@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+type: phase
+id: docs_2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+context: >-
+  pipeline phase GR0_graph_census of
+  docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec
+intent: null
+summary: GR0_graph_census (foundation) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1794574312289
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1794574312289
+lastSeenAt: 1794574312289
+fingerprint: null
+payload:
+  id: GR0_graph_census
+  map: docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec
+  repo: null
+  layer: foundation
+  status: OPEN
+  files:
+    - cos/census/graph.eg
+    - cos/census/test/graph.test.eg
+    - cos/pipeline/cli.eg
+    - docs/atlases/graph-census.md
+  depends_on: []
+  blocks:
+    - MOD-GRAPH-CENSUS
+  spec: docs/substrate.spec
+  graph: 629e68ba748ff8c2
