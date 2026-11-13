@@ -1,0 +1,74 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GW0_gate_census:0239575b68adefb1
+type: graph
+id: phase:GW0_gate_census:0239575b68adefb1
+context: dependency graph of phase GW0_gate_census
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1794574312322
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1794574312322
+lastSeenAt: 1794574312322
+fingerprint: null
+payload:
+  for: GW0_gate_census
+  kind: phase
+  repo: null
+  hash: 0239575b68adefb1
+  nodes:
+    - path: cos/census/gate.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/census/test/gate.test.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/pipeline/cli.eg
+      role: changes
+      exists: true
+      system: cos
+    - path: docs/atlases/gate-census.md
+      role: changes
+      exists: false
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+    dependents:
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GW1_gate_primitive
+    upstream:
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+    downstream:
+      - docs/2026-10-20-belief-loop-phasemap.spec::AV1_adversarial_review
+      - docs/2026-10-20-belief-loop-phasemap.spec::BW1_borrowing
+      - docs/2026-10-20-belief-loop-phasemap.spec::CF1_confidence_from_evidence
+      - docs/2026-10-20-belief-loop-phasemap.spec::CY1_lifecycle_and_injection
+      - docs/2026-10-20-belief-loop-phasemap.spec::CY2_invariants_are_crystals
+      - docs/2026-10-20-belief-loop-phasemap.spec::CY3_belief_panel
+      - docs/2026-10-20-belief-loop-phasemap.spec::EW1_evidence_record_and_weights
+      - docs/2026-10-20-belief-loop-phasemap.spec::RA1_root_cause_through_provenance
+      - docs/2026-10-20-belief-loop-phasemap.spec::RA2_learned_source_trust
+      - docs/2026-10-20-belief-loop-phasemap.spec::XD1_cross_domain_verification
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GW1_gate_primitive
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GW2_gates_at_every_level
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GW3_gate_panel
+    blockedBy:
+      - docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by GR0_graph_census
+      - 'depends on (1): GR0_graph_census'
+      - 'needed by (1): GW1_gate_primitive · all downstream 13'
+    edges:
+      - from: docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec::GR0_graph_census
+        kind: inferred
