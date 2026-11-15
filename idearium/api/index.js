@@ -1793,14 +1793,20 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
           } catch (_) { existingTest = null; }
         }
         if (existingTest != null) got = { code: existingTest, v: { verdict: 'existing', why: `${testPath} is already on disk` }, already: true, existing: true };
+        // 2026-11-15 — his run: "the test writer (gemini) did not answer: guardian call failed: connect ECONNREFUSED 127.0.0.1:7820", and the
+        // build ended there. A writer that does not answer hands the test to the next model on the build's route that is not the one that
+        // codes (rungs[0]): PE6 independence is kept, and a missing Guardian no longer stops a build Ollama can do.
+        let writer = planner, wp = pdp;
+        const tfAlts = (rungs || []).slice(1).map(rg => ({ id: rg.provider || rg.base, dp: paramsOf(rg) }))
+          .filter(x => x.id && x.id !== planner);
         for (let n = 1; n <= 2 && !got; n++) {
           const msg = TF.brief({ plan, phaseKey: phase, does: ctx.does, proof: ctx.proof, testPath, repoName: target.name, feedback: fb });
-          tfRow('writing', { provider: planner, attempt: n, promptChars: msg.length, tokensIn: _tokEst(msg) });
+          tfRow('writing', { provider: writer, attempt: n, promptChars: msg.length, tokensIn: _tokEst(msg) });
           // §0.60.157 — inside WARP like every build path (James, 2026-10-15: "make sure all builds use warp"); TF2 (0.60.141, the
           // coder's) called the agent outside it, and BP-01 caught it. A retry (n > 1) is asked fresh, as the plan's is.
-          let r; try { const rd = await _agentDir(target.uuid); r = await WR.wrap(() => RA.dispatch({ repo: target, repoDir: rd, message: msg, ...pdp, layer: getRepoLayer(), session: `${runId}-tf${n}`, maxToolErrors: policy.maxToolErrors || 0 }), { kind: 'phase-test-first', provider: planner || null, key: `${target.uuid}\n${msg}`, mode: 'cache', fresh: n > 1 }); }
+          let r; try { const rd = await _agentDir(target.uuid); r = await WR.wrap(() => RA.dispatch({ repo: target, repoDir: rd, message: msg, ...wp, layer: getRepoLayer(), session: `${runId}-tf${n}`, maxToolErrors: policy.maxToolErrors || 0 }), { kind: 'phase-test-first', provider: planner || null, key: `${target.uuid}\n${msg}`, mode: 'cache', fresh: n > 1 }); }
           catch (e) { r = { ok: false, error: e.message }; }
-          if (!r || !r.ok) { lastWhy = `the test writer (${planner}) did not answer: ${String((r && r.error) || 'no reply').slice(0, 200)}`; tfRow('no-answer', { provider: planner, attempt: n, error: lastWhy }); break; }
+          if (!r || !r.ok) { lastWhy = `the test writer (${writer}) did not answer: ${String((r && r.error) || 'no reply').slice(0, 200)}`; tfRow('no-answer', { provider: writer, attempt: n, error: lastWhy }); if (tfAlts.length) { const nx = tfAlts.shift(); tfRow('fallback', { provider: nx.id, note: `${writer} did not answer; ${nx.id} writes the test` }); writer = nx.id; wp = nx.dp; n--; continue; } break; }
           const code = TF.extract(r.text);
           if (!code) { fb = lastWhy = 'the reply had no code block'; tfRow('invalid', { provider: planner, attempt: n, note: fb }); continue; }
           const v = await TF.validate({ root: _diskDir, plan, testPath, code });
@@ -9875,7 +9881,10 @@ async function handle(req, res, route, query, body) {
       const until = Date.now() + Math.max(1000, Math.min(270000, parseInt(query.waitMs, 10) || 240000));
       let f = null;
       for (;;) {
-        const mine = (FD.summary(_phaseRows(repo.uuid)).flights || []).filter(x => x.phase === phase).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+        // 2026-11-15 — his run: "Build the phase" DONE, then "no build of CS12… has been started here". A phase of a Nexus map is built in its
+        // owner system's repo (nexus/cos), never in the parent "nexus" the pipeline names; the parent now looks in its systems' repos too.
+        const uuids = [repo.uuid, ...((repo.nexusSelf && repo.nexusSelf.role !== 'system') ? getRepoLayer().list({}).filter(r => r.nexusSelf && r.nexusSelf.role === 'system').map(r => r.uuid) : [])];
+        const mine = uuids.flatMap(u => FD.summary(_phaseRows(u)).flights || []).filter(x => x.phase === phase).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
         f = mine[0] || null;
         if (!f) return err(res, 404, `no build of ${phase} has been started here`);
         if (f.landed || f.ended || Date.now() >= until) break;
