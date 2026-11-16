@@ -400,3 +400,28 @@ phases_addendum_2026_11_15_emb2_measured:
       the JavaScript tasks first (the bench's own control), then its Emerge column; on this PC that means one that fits a GTX 1650 with 4 GB
       (a 7B at Q4 spills to the CPU) or a remote rung.
 
+# ── ADDENDUM 2026-11-15 (map, before code) — EMB2 expanded, slice e: each try a fresh session with the gate's context and the failures before ──
+# James, 2026-11-15: "ollama should start a fresh session, using the gates for context, and the previous failure mode or fault" · the same
+# message: "yes idearium has all of this and i feel like it needs to either move or get copied. look for the phases."
+# Read first (§8.6): the rung already starts each try fresh (one message per try, RA.dispatch noContext, a session id per try, the cache
+# bypassed from try 2) and hands the gate's context (ctx.text, Idearium's context per gate) to the brief; what it never sees is what failed
+# before at this phase or file in Nexus's failure record (Cortex's .failure_mode, GET /api/failure-modes: CS12 alone is refused 23 times,
+# provider-down 9, missed-files 6), and a rung that gives up leaves nothing there for the next session.
+# The phases for moving Idearium's parts (his "move or get copied"): SW8 (Idearium's census, his leaning: chunks, bricks and steps to RAID with
+# the agent tools), the factory map IF1-IF8 (IF_D1, his 2026-11-15: what runs work is COS's; IF1 Idearium asks agents through the pipeline).
+# Move, not copy, by the axioms: a copy is a second writer of the same thing (§10.3 competing truth layers, §5.15 one owner, §16.5). Where to
+# (RAID or COS) is the census's, shown to him first (SW8); this slice moves nothing.
+phases_addendum_2026_11_15_emb2_e:
+  EMB2_ollama_writes_emerge_for_the_pipeline:
+    expanded_2026_11_15_e: >-
+      Each try a fresh session that carries, besides the card and the gate's context, the failures before: the caller hands the rung what
+      Nexus's failure record holds for this phase and file (read by Cortex's route, filtered by where: the phase's map#id and the file), and the
+      brief shows them under "What failed here before (Nexus's failure record): do not repeat it", each with its class, occurrences and
+      summary. A rung that ends without passing posts its last failure to the record (lib/failure-post.js, by route; where <map>#<phase>:<file>,
+      class emerge-rung.<stage>), so the next fresh session at that place starts from it. The rung stays dumb: the history is handed in (the
+      caller reads the record), the post is the caller's too.
+    files_e: [idearium/lib/emerge-rung.cjs, idearium/api/index.js, tests/modules/test-emerge-rung.test.js]
+    depends_on_e: [EMB2_ollama_writes_emerge_for_the_pipeline]
+    proof_e: "a stand-in model: the brief of every try (a fresh message) carries the gate's context and the record's failures for that place; a rung that gives up posts its last failure, and the next rung's brief at that place shows it"
+    axioms_e: "§12 / §17.7 (never fix the symptom twice: the record read before acting), §5.15 (the record is Cortex's, read and written by its route), §1.2"
+    built_e: "0.60.551: historyFrom in the rung, the record read and a give-up posted in Idearium's build; ER-09, test-emerge-rung 9/9. No live model run (the 3B model is the limit, 0.60.550)"

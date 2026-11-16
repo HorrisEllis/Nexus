@@ -39,7 +39,9 @@ const MODULE_ID = 'idearium.lib.emerge-rung';
 
 const _q = (s) => String(s == null ? '' : s);
 const isEg = (f) => /\.eg$/.test(_q(f));
-function brief({ file, exports = [], expectation = null, context = '', feedback = null, card = null } = {}) {
+// EMB2 slice e (2026-11-15), James: "ollama should start a fresh session, using the gates for context, and the previous failure mode or fault".
+// Each try is one fresh message; history is what Nexus's failure record holds for this place (handed in by the caller), shown every try.
+function brief({ file, exports = [], expectation = null, context = '', feedback = null, card = null, history = null } = {}) {
   const names = exports.map(e => (typeof e === 'string' ? e : e.name)).filter(Boolean);
   const eg = isEg(file);
   return [
@@ -50,9 +52,20 @@ function brief({ file, exports = [], expectation = null, context = '', feedback 
     expectation ? (eg ? `\nIt must pass this Emerge test file (run with eg test, beside it):\n\`\`\`eg\n${_q(expectation).slice(0, 6000)}\n\`\`\``
       : `\nIt must pass this test (the expectation, run against its exports):\n\`\`\`js\n${_q(expectation).slice(0, 6000)}\n\`\`\``) : '',
     context ? `\nWhat Nexus holds for this piece:\n${_q(context).slice(0, 3000)}` : '',
+    history ? `\nWhat failed here before (Nexus's failure record) — do not repeat it:\n${_q(history).slice(0, 2000)}` : '',
     feedback ? `\nYOUR LAST TRY FAILED — fix exactly this, keep what was right:\n${_q(feedback).slice(0, 2000)}` : '',
     '\nReply with only the Emerge code in one fenced code block (```eg). No explanation.',
   ].filter(x => x !== '').join('\n');
+}
+
+/** EMB2 slice e: the failure record's entries (Cortex GET /api/failure-modes → failureModes) for these places (a where that equals or
+ *  starts with one of them), as the brief's lines, most occurrences first; null when there are none. Pure. */
+function historyFrom(modes, places = [], { limit = 6 } = {}) {
+  const ps = (places || []).filter(Boolean).map(String);
+  const hit = (modes || []).filter(m => m && m.where && ps.some(p => String(m.where) === p || String(m.where).startsWith(p + ':') || String(m.where).startsWith(p + '#')));
+  if (!hit.length) return null;
+  return hit.sort((a, b) => (b.occurrences || 1) - (a.occurrences || 1)).slice(0, limit)
+    .map(m => `- ${m.faultClass || 'fault'} × ${m.occurrences || 1} at ${m.where}${m.summary ? ': ' + _q(m.summary).slice(0, 240) : ''}`).join('\n');
 }
 
 /** the Emerge code in a reply: an ```eg / ```emerge block, else the first fenced block, else nothing */
@@ -115,11 +128,11 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), repoDir = null
 
   // EMB2 slice c: a planned .eg file. Written in Emerge, checked by its compiler where it will live (eg check, its uses read), retried with
   // what failed, its planned .test.eg run (eg test); only the .eg lands. test: { path, text } of its planned .test.eg, when there is one.
-  async function buildEg({ f, names, context, test, cardText }) {
+  async function buildEg({ f, names, context, test, cardText, history }) {
     const tries = []; let feedback = null, source = null;
     for (let n = 1; n <= maxTries; n++) {
       const t0 = Date.now(); const fail = (stage, why) => { tries.push({ n, stage, why: _q(why).slice(0, 1500), ms: Date.now() - t0 }); feedback = `${stage === 'compile' ? "Emerge's compiler said" : stage === 'test' ? 'eg test said' : stage === 'exports' ? 'Missing' : 'Problem'}: ${why}`; };
-      let text; try { text = await ask(brief({ file: f, exports: names, expectation: test ? test.text : null, context, feedback, card: cardText }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
+      let text; try { text = await ask(brief({ file: f, exports: names, expectation: test ? test.text : null, context, feedback, card: cardText, history }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
       source = extract(text);
       if (!source) { fail('no-code', 'the reply had no Emerge code block'); continue; }
       const missing = names.filter(x => !new RegExp(`^\\s*fn\\s+${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(`, 'm').test(source));
@@ -140,17 +153,17 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), repoDir = null
     return { ok: false, why: last ? `${last.stage}: ${last.why}` : 'no try', tries, source, files: null };
   }
 
-  async function build({ file, exports = [], expectation = null, context = '', test = null } = {}) {
+  async function build({ file, exports = [], expectation = null, context = '', test = null, history = null } = {}) {
     const f = _q(file).replace(/\\/g, '/'); const dir = path.posix.dirname(f); const base = path.posix.basename(f).replace(/\.[cm]?js$/, '');
     const at = (x) => (dir === '.' ? x : `${dir}/${x}`);
     const names = exports.map(e => (typeof e === 'string' ? e : e.name)).filter(Boolean);
     const c = await card();
     if (!c.ok) return { ok: false, why: `no-card: ${c.why}`, tries: [{ n: 0, stage: 'no-card', why: c.why, ms: 0 }], source: null, files: null };
-    if (isEg(f)) return buildEg({ f, names, context, test, cardText: c.text });
+    if (isEg(f)) return buildEg({ f, names, context, test, cardText: c.text, history });
     const tries = []; let feedback = null, source = null;
     for (let n = 1; n <= maxTries; n++) {
       const t0 = Date.now(); const fail = (stage, why) => { tries.push({ n, stage, why: _q(why).slice(0, 1500), ms: Date.now() - t0 }); feedback = `${stage === 'compile' ? "Emerge's compiler said" : stage === 'expect' ? 'The expectation test said' : stage === 'exports' ? 'Missing' : 'Problem'}: ${why}`; };
-      let text; try { text = await ask(brief({ file: f, exports, expectation, context, feedback, card: c.text }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
+      let text; try { text = await ask(brief({ file: f, exports, expectation, context, feedback, card: c.text, history }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
       source = extract(text);
       if (!source) { fail('no-code', 'the reply had no Emerge code block'); continue; }
       const ck = await eg('lang-check', source);
@@ -173,4 +186,4 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), repoDir = null
   return { build, eg, card };
 }
 
-module.exports = { MODULE_ID, VERSION: '1.1.0', brief, extract, adapter, createRung, isEg };
+module.exports = { MODULE_ID, VERSION: '1.2.0', brief, extract, adapter, createRung, isEg, historyFrom };

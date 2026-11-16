@@ -1951,11 +1951,21 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       let egTest = null;
       if (ER.isEg(f)) { const b = f.split('/').pop().replace(/\.eg$/, ''); const tp = ((plan.files || []).map(x => x.path).find(p => p.endsWith('/' + b + '.test.eg') || p === b + '.test.eg')) || null;
         let tt = null; try { tt = tp ? String(codeOf(tp) || '') || null : null; } catch (_) { tt = null; } if (tp && tt) egTest = { path: tp, text: tt }; }
-      let res; try { res = await rung0.build({ file: f, exports: pf.exports || [], expectation: ER.isEg(f) ? null : expectation, context: ctxNote, test: egTest }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
+      // EMB2 slice e (2026-11-15), his "ollama should start a fresh session, using the gates for context, and the previous failure mode or fault":
+      // what Nexus's failure record holds for this phase and file, read by Cortex's route; every fresh try is shown it
+      const place = `${map}#${phase}`; let history = null;
+      try { const fr = await _require('../../lib/nexus-client.js').call('cortex', 'GET', '/api/failure-modes?limit=500', undefined, { timeout: 3000 }); const fb = fr && (fr.body || fr);
+        history = ER.historyFrom((fb && fb.failureModes) || [], [`${place}:${f}`, place, f]); } catch (_) { history = null; }   // Cortex down: built without it, as before
+      let res; try { res = await rung0.build({ file: f, exports: pf.exports || [], expectation: ER.isEg(f) ? null : expectation, context: ctxNote, test: egTest, history }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
       appendRow('idearium_phase_runs', { uuid: `${runId}-${ck.brick}-ew-${Date.now().toString(36)}`, ...base, ...ck, state: res.ok ? 'emerge-passed' : 'emerge-fell-back', provider: `emerge:${rung && rung.provider || 'agent'}`, snapshot: commitId,
         tries: res.tries, note: res.ok ? `${f} written in Emerge — ${res.why}` : `Emerge did not make ${f} (${res.why}); the JavaScript ladder builds it`, ts: Date.now() });
       getIdeaOS().emit('idearium.repo.phase.run', { ...base, ...ck, state: res.ok ? 'emerge-passed' : 'emerge-fell-back', snapshot: commitId });
-      if (!res.ok) return null;
+      if (!res.ok) {   // EMB2 slice e: a give-up goes to the record, so the next fresh session at this place starts from it (by route; never blocks)
+        const last = (res.tries || [])[res.tries.length - 1] || {};
+        _require('../../lib/failure-post.js').post({ faultClass: `emerge-rung.${last.stage || 'gave-up'}`, where: `${place}:${f}`, source: 'idearium/lib/emerge-rung.cjs', system: 'idearium',
+          summary: String(res.why || '').slice(0, 400), evidence: { run: runId, brick: ck.brick, tries: (res.tries || []).map(t => ({ n: t.n, stage: t.stage, why: String(t.why || '').slice(0, 300) })) } }).catch(() => {});
+        return null;
+      }
       const RIp = _require('../../lib/repo-inject.js'); const landed = [];
       for (const [rel, content] of Object.entries(res.files)) {
         if (rel.startsWith('_emerge/') && codeOf(rel) === content) continue;   // the runtime lands once
