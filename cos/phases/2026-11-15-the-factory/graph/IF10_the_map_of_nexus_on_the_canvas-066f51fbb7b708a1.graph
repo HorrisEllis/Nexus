@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794748647188
+exported_at: 1794796110633
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794748647188
-lastSeenAt: 1794748647188
+firstSeenAt: 1794796110633
+lastSeenAt: 1794796110633
 fingerprint: null
 payload:
   for: IF10_the_map_of_nexus_on_the_canvas
@@ -188,7 +188,10 @@ payload:
       - docs/2026-11-15-the-factory-phasemap.spec::IF2_the_build_as_a_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
     unlocks: []
-    conflicts: []
+    conflicts:
+      - with: docs/2026-11-15-the-factory-phasemap.spec::IF13_the_phases_in_cos_the_code_as_it_forms
+        files:
+          - cos/manager/server.js
     dangling: []
     lines:
       - layer 16 · blocked by IF2_the_build_as_a_pipeline, PC4_the_box_kinds_on_the_canvas
@@ -196,6 +199,9 @@ payload:
         depends on (2): IF2_the_build_as_a_pipeline, PC4_the_box_kinds_on_the_canvas · all upstream
         52
       - 'needed by (1): IF11_agents_deployed_per_system_by_hat · all downstream 2'
+      - >-
+        same files as IF13_the_phases_in_cos_the_code_as_it_forms with no order between them:
+        cos/manager/server.js
     edges:
       - from: docs/2026-11-15-the-factory-phasemap.spec::IF2_the_build_as_a_pipeline
         kind: declared

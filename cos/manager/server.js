@@ -135,6 +135,27 @@ function createServer(sup, opts = {}) {
   sup.on('ledger', (e) => { if (!e || !syncSources.includes(e.system) || !/^(spawn|resumed|pulse|pulse-recovered)$/.test(String(e.kind))) return;
     clearTimeout(syncLater[e.system]); const t = setTimeout(() => { syncPipelines({ why: `${e.system} ${e.kind}` }).catch(() => {}); }, e.kind === 'spawn' ? 20000 : 3000); if (t.unref) t.unref(); syncLater[e.system] = t; });
   if (!opts.noPipelineSync) { const t = setTimeout(() => { syncPipelines({ why: 'start' }).catch(() => {}); }, 1500); if (t.unref) t.unref(); }
+  // IF13 (2026-11-15) — James: "i want to be able to see the code being formed, like in idearium." Idearium's event stream (its /sse) heard while it is
+  // up: connected on its spawn, resume or beat in COS's ledger (PR6: heard, not polled); each run and chunk event passed on as cos.phase.code
+  let ideaSse = null;
+  const listenIdearium = () => {
+    if (ideaSse) return; const d = sup.declarations().find(x => x.name === 'idearium'); if (!d || !d.healthUrl) return;
+    let u; try { u = new URL(d.healthUrl); } catch (_) { return; }
+    const q = http.get({ host: u.hostname, port: u.port, path: '/sse', headers: { Accept: 'text/event-stream' } }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); ideaSse = null; return; }
+      let buf = ''; res.setEncoding('utf8');
+      res.on('data', (c) => { buf += c; let i; while ((i = buf.indexOf('\n\n')) >= 0) { const blk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const dl = blk.split('\n').filter(l => l.startsWith('data: ')).map(l => l.slice(6)).join('\n'); if (!dl) continue;
+        let m; try { m = JSON.parse(dl); } catch (_) { continue; }
+        if (!/^idearium\.repo\.(phase\.run|chunk\.(done|fault)|run)$/.test(String(m.type || ''))) continue;
+        const p = m.payload || {};
+        broadcast('cos.phase.code', { type: m.type, phase: p.phase || null, map: p.map || null, state: p.state || null, file: p.file || p.path || null, runId: p.runId || null, at: m.ts || Date.now() }); } });
+      res.on('end', () => { ideaSse = null; }); res.on('error', () => { ideaSse = null; });
+    });
+    q.on('error', () => { ideaSse = null; }); ideaSse = q;
+  };
+  sup.on('ledger', (e) => { if (e && e.system === 'idearium' && /^(spawn|resumed|pulse|pulse-recovered)$/.test(String(e.kind))) { const t = setTimeout(listenIdearium, e.kind === 'spawn' ? 5000 : 0); if (t.unref) t.unref(); } });
+  if (!opts.noPipelineSync) { const t = setTimeout(listenIdearium, 2000); if (t.unref) t.unref(); }
   sup.on('ledger', (entry) => {
     broadcast('cos.ledger', { entry });
     // 2026-11-09 — James: "Also conditions, triggers, events, etc. migrate BrainOS' features to the engine." What COS records is an event the
@@ -408,6 +429,8 @@ function createServer(sup, opts = {}) {
       // PC12 slice e (2026-11-15) — James: "just make every pipeline a .pipeline executable. enforce it." The census of every .pipeline in Nexus and
       // each one's verdict (cos/pipeline/executable.eg); a .pipeline run as the file it is (its verdict first); and no run of a pipeline whose files
       // are not executable, from any door into the engine (the reasons said, 409).
+      // IF13 — the phases Nexus can build now, and a phase's code as its builds wrote it (Idearium's work surface, by route)
+      if (m === 'GET' && p === '/api/cos/pipeline/phase-code') { const r = await pipeline.phaseCode({ phase: u.searchParams.get('phase'), repo: u.searchParams.get('repo') || '' }); return send(res, r.ok ? 200 : (r.code || 502), r); }
       if (m === 'GET' && p === '/api/cos/pipeline/executable') { const r = await pipeline.census({ name: u.searchParams.get('name') || null, file: u.searchParams.get('file') || null }); return send(res, r.ok === false ? (r.code || 500) : 200, r); }
       if (m === 'POST' && p === '/api/cos/pipeline/exec') { if (/^agent:/.test(String(body.by || ''))) return send(res, 403, { ok: false, error: 'an agent proposes; running a pipeline is a person\'s or a rule\'s' }); const r = await pipeline.exec({ file: body.file, vars: body.vars || {}, by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); }
       { const pr = /^\/api\/cos\/automation\/pipelines\/([^/]+)\/run$/.exec(p);
