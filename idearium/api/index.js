@@ -1933,7 +1933,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       let expectation = null; try { if (tpath) expectation = String(codeOf(tpath) || '') || null; } catch (_) { expectation = null; }
       const dp = paramsOf(rung);
       const rung0 = ER.createRung({
-        root: _require('../../lib/nexus-self/systems.js').ROOT, maxTries: 3,
+        root: _require('../../lib/nexus-self/systems.js').ROOT, repoDir: root, maxTries: 3,   // EMB2: a .eg is checked and tested in a shadow of the repo it lands in
         ask: async (message, { tryNo }) => {
           const rd = await _agentDir(target.uuid);
           const r = await WR.wrap(() => RA.dispatch({ repo: target, repoDir: rd, message, ...dp, layer: getRepoLayer(), session: `${runId}-ew-${ck.chunk}-t${tryNo}`, maxToolErrors: policy.maxToolErrors || 0, phase: `${map}::${phase}`, noContext: true }),
@@ -1947,7 +1947,11 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
           return r.ok ? { ok: true, why: `its expectation passed (${r.checks || 0} checks)` } : { ok: false, why: EXT.feedback(r, f) };
         },
       });
-      let res; try { res = await rung0.build({ file: f, exports: pf.exports || [], expectation, context: ctxNote }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
+      // EMB2 slice c (2026-11-15): a planned .eg file is built in Emerge as itself; its planned .test.eg (beside it or in test/) is run by eg test
+      let egTest = null;
+      if (ER.isEg(f)) { const b = f.split('/').pop().replace(/\.eg$/, ''); const tp = ((plan.files || []).map(x => x.path).find(p => p.endsWith('/' + b + '.test.eg') || p === b + '.test.eg')) || null;
+        let tt = null; try { tt = tp ? String(codeOf(tp) || '') || null : null; } catch (_) { tt = null; } if (tp && tt) egTest = { path: tp, text: tt }; }
+      let res; try { res = await rung0.build({ file: f, exports: pf.exports || [], expectation: ER.isEg(f) ? null : expectation, context: ctxNote, test: egTest }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
       appendRow('idearium_phase_runs', { uuid: `${runId}-${ck.brick}-ew-${Date.now().toString(36)}`, ...base, ...ck, state: res.ok ? 'emerge-passed' : 'emerge-fell-back', provider: `emerge:${rung && rung.provider || 'agent'}`, snapshot: commitId,
         tries: res.tries, note: res.ok ? `${f} written in Emerge — ${res.why}` : `Emerge did not make ${f} (${res.why}); the JavaScript ladder builds it`, ts: Date.now() });
       getIdeaOS().emit('idearium.repo.phase.run', { ...base, ...ck, state: res.ok ? 'emerge-passed' : 'emerge-fell-back', snapshot: commitId });
@@ -2049,7 +2053,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       // tried in Emerge first (idearium/lib/emerge-rung.cjs): the first rung's agent writes Emerge, Emerge's compiler checks it (through its
       // command line), what failed goes into the next try, it is built to JavaScript and its expectation test judges it. Passing: its files
       // land as proposals and it is a verified primitive. Not passing: said, and the JavaScript ladder below builds it as before.
-      if (!gate.parent && policy.emergeFirst !== 'off' && /\.[cm]?js$/.test(f) && vfr && vfr.verdict === 'missing' && order.length) {
+      if (!gate.parent && policy.emergeFirst !== 'off' && (/\.[cm]?js$/.test(f) || (/\.eg$/.test(f) && !/\.test\.eg$/.test(f))) && vfr && vfr.verdict === 'missing' && order.length) {   // EMB2: a new .eg too (not its .test.eg)
         const ew = await _emergeBrick({ f, msgV, ck, rung: order[0], ctxNote: (ctx && ctx.text) || '' });
         if (ew) return ew;
       }
