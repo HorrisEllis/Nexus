@@ -14,6 +14,9 @@
  *   ER-07  (EMB2 b, 2026-11-15) the card is Emerge's own, generated from its map of itself: modules, tests and every builtin; the hand card is gone
  *   ER-08  (EMB2 c) a planned .eg built as itself: checked where it will live (its use read), a wrong try's compiler error and a failed
  *          eg test each carried into the next try, its planned .test.eg run; only the .eg lands; wired into ▶ build for a new .eg
+ *   ER-09  (EMB2 e, his "ollama should start a fresh session, using the gates for context, and the previous failure mode or fault") every
+ *          try is one fresh message carrying the gate's context and what the failure record holds for that place; a give-up is posted
+ *          to the record, and the next session's brief at that place shows it
  */
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
@@ -139,6 +142,31 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     } finally { fs.rmSync(repo, { recursive: true, force: true }); }
     const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
     for (const w of ['if (ER.isEg(f))', "p.endsWith('/' + b + '.test.eg')", 'test: egTest', 'repoDir: root']) assert.ok(src.includes(w), w);
+  });
+
+  await test('ER-09', 'EMB2 e: each try fresh, with the gate\'s context and the record\'s failures for that place; a give-up reaches the next session', async () => {
+    const place = 'docs/x-phasemap.spec#XY1_a_phase';
+    const record = [
+      { faultClass: 'refused', where: place, occurrences: 23, summary: 'crashed: ended refused without landing' },
+      { faultClass: 'missed-files', where: place + ':sys/lib/clamp.eg', occurrences: 6, summary: 'the same failure from 3 agents' },
+      { faultClass: 'memory_pressure', where: 'cortex/self-heal', occurrences: 5 } ];
+    const h = R.historyFrom(record, [place + ':sys/lib/clamp.eg', place, 'sys/lib/clamp.eg']);
+    assert.ok(/refused × 23 at docs\/x-phasemap\.spec#XY1_a_phase: crashed/.test(h) && /missed-files × 6/.test(h), h);
+    assert.ok(!/memory_pressure/.test(h), 'only this place');
+    assert.ok(h.indexOf('refused') < h.indexOf('missed-files'), 'most occurrences first');
+    assert.strictEqual(R.historyFrom(record, ['docs/other.spec#Z9']), null, 'nothing for a place with no record');
+    // every try a fresh message: the context and the record's failures in each, the last try's failure only from try 2
+    const seen = []; const rung = R.createRung({ root: ROOT, maxTries: 2, ask: scripted(['no code', 'still no code'], seen) });
+    const r = await rung.build({ file: 'sys/lib/clamp.eg', context: 'GATE CONTEXT: clamp keeps x in range', history: h });
+    assert.strictEqual(r.ok, false); assert.strictEqual(seen.length, 2);
+    for (const m of seen) { assert.ok(m.includes('GATE CONTEXT: clamp keeps x in range'), 'the gate\'s context, every try'); assert.ok(m.includes("What failed here before (Nexus's failure record)") && m.includes('refused × 23'), 'the record, every try'); }
+    assert.ok(!/YOUR LAST TRY FAILED/.test(seen[0]) && /YOUR LAST TRY FAILED/.test(seen[1]), 'each try its own message; the last try\'s failure carried from try 2');
+    // the give-up, as the caller posts it (where <place>:<file>, class emerge-rung.<stage>), is what the next fresh session reads
+    const posted = { faultClass: 'emerge-rung.' + r.tries[r.tries.length - 1].stage, where: place + ':sys/lib/clamp.eg', occurrences: 1, summary: r.why };
+    const next = R.historyFrom([...record, posted], [place + ':sys/lib/clamp.eg', place]);
+    assert.ok(/emerge-rung\.no-code × 1 at docs\/x-phasemap\.spec#XY1_a_phase:sys\/lib\/clamp\.eg/.test(next), next);
+    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    for (const w of ["call('cortex', 'GET', '/api/failure-modes?limit=500'", 'ER.historyFrom(', 'test: egTest, history }', "_require('../../lib/failure-post.js').post({ faultClass: `emerge-rung.${last.stage || 'gave-up'}`, where: `${place}:${f}`"]) assert.ok(src.includes(w), w);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);
