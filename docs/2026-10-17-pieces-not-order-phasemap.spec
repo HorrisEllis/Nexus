@@ -348,3 +348,38 @@ related:
 # The coder's own rule: docs/CLAUDE.md "A dependency graph before every phase".
 # Proof: test-phase-graph 5/5 (PG-03 through the real router; PG-05 in Clear Glass). DG1's own suite stays 3/3. Every suite that
 # builds a phase shows the same result as on 0.60.142.
+
+# ── ADDENDUM 2026-11-15 (0.60.549) — EMB2 slices b and c built; slice a run and blocked by his PC's memory; slice d held for him ──────────────
+# James, 2026-11-15, after "the pipeline is meant to program nexus. where is emerge currently? ollama coding it? any coding it?" and the answer
+# (no: EMB2 mapped, not built): "Yes, build EMB2".
+phases_addendum_2026_11_15_emb2:
+  EMB2_ollama_writes_emerge_for_the_pipeline:
+    built_b: >-
+      0.60.549. The card is Emerge's own: emerge/emerge/lang/cie/card.eg builds it from self.eg's map (every builtin the interpreter, the native
+      table and the prelude carry, with its arguments: 123 today; the prelude's own _helpers left out) under hand-kept syntax lines that now
+      teach use, test blocks, lambdas, try/raise and string braces. The rung reads it through Emerge's command line (eg run
+      lang/cie/card.main.eg), once per rung. The hand-written CARD is deleted, not kept as a fallback (§16.5): no card, the rung stops and says
+      so (stage no-card). Proof: lang/cie/test/card.test.eg 3/3 (every primitive self.eg finds is on the card); ER-07.
+    built_c: >-
+      0.60.549. A planned .eg file is built as itself: written by the agent from the card (its planned .test.eg shown in the brief), checked by
+      eg check in a shadow (a temporary copy of the .eg files of its system and its test's, the candidate and the test written over them, so its
+      uses resolve; nothing written to the repo), retried with the compiler's words or eg test's failures, its planned .test.eg run by eg test;
+      only the .eg lands (no .eg.js, no adapter). Idearium's ▶ build sends a new planned .eg (not a .test.eg) to the rung before the ladder, its
+      test found among the plan's files (<name>.test.eg). Proof: ER-08 (a stand-in model: a typo the compiler names, then a wrong answer eg test
+      names, then the fix: compile → test → pass; only sys/lib/clamp.eg lands; its use of a sibling read); test-emerge-rung 8/8.
+    run_a: >-
+      2026-11-15, his PC (i3-1215U, 15.9 GB RAM, GTX 1650 4 GB; one model installed: huihui_ai/qwen2.5-coder-abliterate:3b). Not measured:
+      the model did not load. On the GPU, "cudaMalloc failed: out of memory" for a 1.9 GB buffer (965 MiB of 4 GB in use); on the CPU
+      (num_gpu 0), std::bad_alloc: 4.8 GB of RAM free but only 2.0 GB of commit (RAM plus page file) left; explorer.exe held 2.4 GB. The
+      task benchmark had printed FAIL 0/4 with 0 tokens as if the model had tried; it now says the model did not run and stops (exit 2).
+      The chunk benchmark already said so. Prediction registered before any real run (FRAMEWORK-THREADS T2): the 3B model writes the clamp
+      fixture through the rung within 4 tries, and fails most of the four bench tasks in Emerge at 3 attempts. To run once memory allows:
+      node bench.js llm --model <m> --attempts 3; node chunks.js run --model <m> --attempts 3; the live rung trial (clamp through the rung).
+    held_d: "filing the remaining CS11 groups and PC12 slices as pipeline requests runs builds on his live COS, which does not have this rung until the branch is merged: held for his word"
+    decisions_2026_11_15:
+      - question: "the hand-written card: keep it as a fallback when Emerge cannot give its card?"
+        chosen: "no: deleted; the rung stops and says no-card"
+        axioms: "§16.5 (delete before you add), §1.2 (nothing silently fails: a stale card would teach a wrong language quietly), §10.3 (one card, Emerge's)"
+      - question: "where a planned .eg is checked and tested"
+        chosen: "a shadow copy of its system's .eg files, the candidate written over them; never the repo"
+        axioms: "§2.2, §5.15 (the rung proposes; the owner's files change only through the proposal), §8.6 (eg check and eg test are Emerge's own)"

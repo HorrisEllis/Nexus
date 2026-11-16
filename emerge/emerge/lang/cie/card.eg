@@ -1,0 +1,61 @@
+// lang/cie/card.eg — the card that teaches a model Emerge, generated from Emerge's map of itself (EMB2 slice b).
+// James, 2026-11-13: "like the pipeline can build all of this if we get ollama working with emerge and the pipeline" · "we have ollama now.
+// lets leverage that. test, benchmark".
+// The card in idearium/lib/emerge-rung.cjs was written by hand on 2026-11-06 and fell behind the language: it said "No imports" and named
+// none of the file, folder or process primitives. Here the syntax lines are kept by hand (they change rarely) and every builtin is DISCOVERED
+// by self.eg (the interpreter's table, the native table, the prelude), with its number of arguments, so the card cannot fall behind again.
+//
+//   names(lang_dir) → every primitive self.eg finds, sorted
+//   card(lang_dir)  → the card: the syntax, then every builtin as name/arity, ten to a line
+// Run from emerge/emerge: lang_dir is "lang".
+
+use "./self.eg" as self
+
+let SYNTAX_LINES = [
+  "You write Emerge (.eg). Syntax you may use:",
+  "fn name(a: num, b: list): map {{ ... }}      fn name(x: num): bool = <expression>      fn(x) = x * 2   (a lambda)",
+  "types: num, bool, string, list, map, any, null",
+  "let x = 1   (constant)     var y = 0   (variable)     y = 2   y += 1   y -= 1",
+  "if a and b {{ ... }} else if not c {{ ... }} else {{ ... }}      or, and, not      conditions must be bool",
+  "while i < len(xs) {{ ... }}      for x in xs {{ ... }}      for i, x in xs {{ ... }}      for k in 1..n {{ ... }}   (1..n excludes n)",
+  "return value     break     skip (continue)     raise(\"why\")     try {{ ... }} else e {{ ... }}",
+  "comparisons: == != < <= > >= contains in starts_with ends_with     arithmetic: + - * / %     a ?? b (b when a is null)",
+  "lists: [1, 2, 3]   xs[i]   len(xs)   push(xs, v) returns a NEW list (xs = push(xs, v))",
+  "maps: {{ ok: true, n: 3 }}   m.ok   m[\"k\"]   a missing key is null   (== compares lists and maps by value)",
+  "strings: \"text\"   s + t   \"{{expr}}\" interpolates, so a literal brace in a string is written {{{{ or }}}}",
+  "modules: use \"./other.eg\" as other   then other.fn(...)   (top-level fns and lets are the exports)",
+  "tests: test \"what it does\" {{ expect f(2) == 4 }}      (a .test.eg file, run by: eg test <file>)",
+  "No semicolons. No classes. Blocks use {{ }}."
+]
+let SYNTAX = join(SYNTAX_LINES, "\n")
+
+fn _arity(a: any): string {
+  if a == null { return "" }
+  if a[1] == -1 { return "(" + str(a[0]) + "+)" }
+  if a[0] == a[1] { return "(" + str(a[0]) + ")" }
+  return "(" + str(a[0]) + ".." + str(a[1]) + ")"
+}
+
+fn _prims(lang_dir: string): map {
+  let obs = self.observe(lang_dir)
+  var out = {}
+  for b in obs.blocks {
+    // a name starting with _ is the prelude's own helper, not a builtin a program calls
+    if b.kind == "primitive" and not (b.id starts_with "_") { out[b.id] = get(b.attrs, "arity", null) }
+  }
+  return out
+}
+
+fn names(lang_dir: string): list = sort(keys(_prims(lang_dir)))
+
+fn card(lang_dir: string): string {
+  let ps = _prims(lang_dir)
+  var lines = []
+  var row = []
+  for n in sort(keys(ps)) {
+    row = push(row, n + _arity(ps[n]))
+    if len(row) == 10 { lines = push(lines, join(row, "  ")); row = [] }
+  }
+  if len(row) > 0 { lines = push(lines, join(row, "  ")) }
+  return SYNTAX + "\n\nBuiltins (every one Emerge has, found in its own sources; (n) is how many arguments, (n+) n or more):\n" + join(lines, "\n")
+}

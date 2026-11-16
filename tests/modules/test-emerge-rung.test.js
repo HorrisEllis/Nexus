@@ -11,6 +11,9 @@
  *   ER-05  wired into ▶ build: only a NEW planned JS file, only with routing.emerge_first not off, before the JavaScript ladder; a pass is
  *          proposed and stored as a verified primitive; Emerge reached only through its command line
  *   ER-06  the setting: routing.emerge_first prefer (default) | off — in the policy, Idearium's config, the settings screen, the command
+ *   ER-07  (EMB2 b, 2026-11-15) the card is Emerge's own, generated from its map of itself: modules, tests and every builtin; the hand card is gone
+ *   ER-08  (EMB2 c) a planned .eg built as itself: checked where it will live (its use read), a wrong try's compiler error and a failed
+ *          eg test each carried into the next try, its planned .test.eg run; only the .eg lands; wired into ▶ build for a new .eg
  */
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
@@ -34,7 +37,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   console.log('\n⬡  Emerge writes the brick (EMB1)\n');
 
   await test('ER-01', 'the brief, the code from a reply, the adapter', () => {
-    const b = R.brief({ file: 'lib/clamp.js', exports: [{ name: 'clamp' }], expectation: 'assert.strictEqual(clamp(9, 0, 5), 5)', context: 'NEXUS NOTE', feedback: 'main.eg:3:22: error: "high" is not defined' });
+    const b = R.brief({ file: 'lib/clamp.js', exports: [{ name: 'clamp' }], expectation: 'assert.strictEqual(clamp(9, 0, 5), 5)', context: 'NEXUS NOTE', feedback: 'main.eg:3:22: error: "high" is not defined', card: 'You write Emerge (.eg). (the card)' });
     for (const w of ['You write Emerge (.eg)', 'becomes lib/clamp.js', 'top-level functions (they are its exports): clamp', 'clamp(9, 0, 5)', 'NEXUS NOTE', 'YOUR LAST TRY FAILED', '"high" is not defined', '```eg']) assert.ok(b.includes(w), w);
     assert.strictEqual(R.extract('here:\n```eg\nfn a(): num = 1\n```\nthanks'), 'fn a(): num = 1\n');
     assert.strictEqual(R.extract('```\nfn a(): num = 1\n```'), 'fn a(): num = 1\n'); assert.strictEqual(R.extract('no code at all'), null);
@@ -79,7 +82,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
 
   await test('ER-05', 'wired into ▶ build: new JS files only, not when off, before the ladder; proposed and stored verified; Emerge only by its command line', () => {
     const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
-    const hook = src.indexOf("if (!gate.parent && policy.emergeFirst !== 'off' && /\\.[cm]?js$/.test(f) && vfr && vfr.verdict === 'missing' && order.length)");
+    const hook = src.indexOf("if (!gate.parent && policy.emergeFirst !== 'off' && (/\\.[cm]?js$/.test(f) || (/\\.eg$/.test(f) && !/\\.test\\.eg$/.test(f))) && vfr && vfr.verdict === 'missing' && order.length)");
     const ladder = src.indexOf('const out = await PRt.climb({ rungs: order, policy,', hook);
     assert.ok(hook > 0 && ladder > hook, 'the Emerge rung runs before the JavaScript ladder');
     assert.ok(/if \(ew\) return ew;/.test(src.slice(hook, ladder)), 'a pass returns the brick; a fall back goes on to the ladder');
@@ -97,6 +100,45 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     assert.match(ui, /routing\.emerge_first/); assert.match(ui, /rtSet\('emerge_first', b\.dataset\.rtEw\)/);
     const row = require(path.join(ROOT, 'idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'system.routing');
     assert.deepStrictEqual(row.req({ args: ['emerge_first', 'off'], flags: {} }).body, { key: 'routing.emerge_first', value: 'off', actor: 'command' });
+  });
+
+  await test('ER-07', 'EMB2 b: the card is Emerge\'s own, from its map of itself; the hand-written card is gone', async () => {
+    const rung = R.createRung({ root: ROOT, ask: async () => '' });
+    const c = await rung.card(); assert.ok(c.ok, c.why);
+    assert.match(c.text, /^You write Emerge \(\.eg\)/); assert.ok(!/No imports/.test(c.text), 'the hand card said "No imports"');
+    for (const w of ['use "./other.eg" as other', 'test "what it does"', 'read_file(1)', 'list_dir(1)', 'proc_run(2)', 'push(2)']) assert.ok(c.text.includes(w), w);
+    assert.strictEqual(R.CARD, undefined, 'no hand-written card left to fall back on');
+    const seen = []; const r2 = R.createRung({ root: ROOT, ask: scripted([block(CLAMP)], seen) }); await r2.build({ file: 'clamp.js', exports: ['clamp'] });
+    assert.ok(seen[0].startsWith(c.text), 'every brief opens with Emerge\'s card');
+    const none = R.createRung({ root: ROOT, cli: path.join(os.tmpdir(), 'no-emerge-here', 'cli.js'), ask: async () => block(CLAMP) });
+    const n = await none.build({ file: 'clamp.eg' }); assert.strictEqual(n.ok, false); assert.strictEqual(n.tries[0].stage, 'no-card');
+  });
+
+  await test('ER-08', 'EMB2 c: a planned .eg built as itself, checked where it lives, its .test.eg run; errors carried; only the .eg lands', async () => {
+    // a stand-in repo: a system folder with a module the new file uses, and the planned test beside it
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-repo-'));
+    fs.mkdirSync(path.join(repo, 'sys', 'lib', 'test'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'sys', 'lib', 'base.eg'), 'fn lo(): num = 0\nfn hi(): num = 5\n');
+    const TEST = 'use "../clamp.eg" as C\ntest "clamp holds" {\n  expect C.clamp(9) == 5\n  expect C.clamp(-1) == 0\n  expect C.clamp(3) == 3\n}\n';
+    const USE = 'use "./base.eg" as B\n';
+    const typo = USE + 'fn clamp(x: num): num {\n  if x < B.lo() { return B.lo() }\n  if x > B.hi() { return high }\n  return x\n}';
+    const wrong = USE + 'fn clamp(x: num): num {\n  if x < B.lo() { return B.lo() }\n  return x\n}';
+    const right = USE + 'fn clamp(x: num): num {\n  if x < B.lo() { return B.lo() }\n  if x > B.hi() { return B.hi() }\n  return x\n}';
+    const seen = [];
+    const rung = R.createRung({ root: ROOT, repoDir: repo, maxTries: 3, ask: scripted([block(typo), block(wrong), block(right)], seen) });
+    try {
+      const r = await rung.build({ file: 'sys/lib/clamp.eg', exports: ['clamp'], test: { path: 'sys/lib/test/clamp.test.eg', text: TEST } });
+      assert.ok(r.ok, JSON.stringify(r.tries)); assert.deepStrictEqual(r.tries.map(t => t.stage), ['compile', 'test', 'pass']);
+      assert.match(r.tries[0].why, /clamp\.eg:4:\d+: error: "high" is not defined/);
+      assert.match(seen[1], /YOUR LAST TRY FAILED[\s\S]*Emerge's compiler said: [\s\S]*"high" is not defined/);
+      assert.match(seen[2], /YOUR LAST TRY FAILED[\s\S]*eg test said:/);
+      assert.match(seen[0], /It must pass this Emerge test file[\s\S]*expect C\.clamp\(9\) == 5/);
+      assert.match(r.tries[2].why, /sys\/lib\/test\/clamp\.test\.eg: 1 passed/);
+      assert.deepStrictEqual(Object.keys(r.files), ['sys/lib/clamp.eg'], 'only the .eg lands: no .eg.js, no adapter, no runtime');
+      assert.ok(!fs.existsSync(path.join(repo, 'sys', 'lib', 'clamp.eg')), 'nothing written to the repo: the rung proposes');
+    } finally { fs.rmSync(repo, { recursive: true, force: true }); }
+    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    for (const w of ['if (ER.isEg(f))', "p.endsWith('/' + b + '.test.eg')", 'test: egTest', 'repoDir: root']) assert.ok(src.includes(w), w);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

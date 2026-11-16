@@ -764,3 +764,15 @@ then they are written by hand.
   single-quoted string, a regular expression's backslashes eaten by the shell), each caught by `node --check` before any run.
 - **Gaps found:** no YAML reader in Emerge (CIE14, known), so the door reads the files and runs the engine's validator, and Emerge judges.
   No `if` as an expression inside a lambda was assumed and avoided (a helper `rank` instead), not tested.
+
+## 2026-11-15 — the card from Emerge's map of itself, and a .eg built as itself (EMB2 b, c, 0.60.549)
+- **Measured:** the end states were written in the map before the code (EMB2 proof: "the card names every primitive self.eg finds"; "a
+  fixture phase planning one .eg with a .test.eg is built by a stand-in model through the rung ... and lands only the .eg").
+- **His words:** "Yes, build EMB2" (after "the pipeline is meant to program nexus ... ollama coding it? any coding it?").
+- **Code:** `emerge/emerge/lang/cie/card.eg` (Emerge), `card.main.eg`, `lang/cie/test/card.test.eg` (3 tests); `idearium/lib/emerge-rung.cjs` (the .eg path).
+- **Result:** card.test 3/3; test-emerge-rung 8/8 (ER-07, ER-08 new).
+- **Failed runs before the pass:** card.eg 2: a string across lines (Emerge strings are one line: the syntax became a list of lines), and a
+  return type (a map declared as list; the checker said it at run time with the value). The rung 1: a name out of scope in the shadow's folder list.
+- **The real model:** not measured. His 3B model did not load (GPU out of memory; CPU bad_alloc with 2.0 GB of commit left). The task
+  benchmark had reported that as FAIL 0/4 with 0 tokens; it now says the model did not run. Prediction T2-P5 stays open.
+- **Gaps found:** none new in Emerge; multi-line strings are not in the language (known, worked around with join).

@@ -20,6 +20,11 @@
  *   files (on pass) — what lands, beside the planned file:  <dir>/<name>.eg (the source) · <dir>/<name>.eg.js (built) · _emerge/** (Emerge's
  *     runtime, once at the root) · <file> (three lines: the runtime, then the module's top-level functions as plain exports)
  *   brief(), extract(), adapter() are pure and exported for the tests.
+ *
+ * EMB2 (2026-11-15), James: "like the pipeline can build all of this if we get ollama working with emerge and the pipeline":
+ *   - the card is Emerge's own (rung.card(): eg run lang/cie/card.main.eg, generated from its map of itself); no card → stage no-card, stopped
+ *   - a planned .eg file is built as itself (build({ file: 'x.eg', test: { path, text } })): checked by eg check in a shadow of its system's
+ *     .eg files (its uses read), retried with what failed, its planned .test.eg run by eg test (stage test); only the .eg lands
  */
 const fs = require('fs');
 const os = require('os');
@@ -27,29 +32,23 @@ const path = require('path');
 const { execFile } = require('child_process');
 
 const MODULE_ID = 'idearium.lib.emerge-rung';
-// the one piece of Emerge a model needs to write a brick (its syntax, kept small); from Emerge's own bench card (bench/chunks.js), with modules
-const CARD = `You write Emerge (.eg). Syntax you may use:
-fn name(a: num, b: list): map { ... }      fn name(x: num): bool = <expression>
-types: num, bool, list, map, string, any
-let x = 1   (constant)     var y = 0   (variable)     y = 2   y += 1   y -= 1
-if a and b { ... } else if not c { ... } else { ... }        or, and, not
-while i < len(xs) { ... }      for k in 1..n { ... }   (k goes 1 .. n-1; the end is excluded)
-return value     break     skip (continue)
-comparisons: == != < <= > >=      arithmetic: + - * / %
-lists: [1, 2, 3]   xs[i]   len(xs)   push(xs, v) returns a NEW list (use: xs = push(xs, v))
-maps: { ok: true, n: 3 }   m.ok   (== compares lists and maps by value)
-strings: "text"   s + t   len(s)
-No semicolons. No classes. No imports. Blocks use { }. Every top-level fn is exported.`;
+// EMB2 slice b (2026-11-15): the card that teaches a model Emerge is Emerge's own (emerge/emerge/lang/cie/card.eg), generated from its map of
+// itself (cie/self.eg: every builtin with its arguments), read through Emerge's command line (eg run lang/cie/card.main.eg). The hand-written
+// card of 2026-11-06 said "No imports" and named none of the file, folder or process builtins; it is gone, not kept as a fallback (§16.5):
+// without Emerge's card the rung stops and says so (stage no-card).
 
 const _q = (s) => String(s == null ? '' : s);
-function brief({ file, exports = [], expectation = null, context = '', feedback = null } = {}) {
+const isEg = (f) => /\.eg$/.test(_q(f));
+function brief({ file, exports = [], expectation = null, context = '', feedback = null, card = null } = {}) {
   const names = exports.map(e => (typeof e === 'string' ? e : e.name)).filter(Boolean);
+  const eg = isEg(file);
   return [
-    CARD,
+    card || "(Emerge's card was not given)",
     '',
-    `Write the Emerge module that becomes ${file}.`,
+    eg ? `Write the Emerge module ${file}.` : `Write the Emerge module that becomes ${file}.`,
     names.length ? `It must define these top-level functions (they are its exports): ${names.join(', ')}.` : 'Its top-level functions are its exports.',
-    expectation ? `\nIt must pass this test (the expectation, run against its exports):\n\`\`\`js\n${_q(expectation).slice(0, 6000)}\n\`\`\`` : '',
+    expectation ? (eg ? `\nIt must pass this Emerge test file (run with eg test, beside it):\n\`\`\`eg\n${_q(expectation).slice(0, 6000)}\n\`\`\``
+      : `\nIt must pass this test (the expectation, run against its exports):\n\`\`\`js\n${_q(expectation).slice(0, 6000)}\n\`\`\``) : '',
     context ? `\nWhat Nexus holds for this piece:\n${_q(context).slice(0, 3000)}` : '',
     feedback ? `\nYOUR LAST TRY FAILED — fix exactly this, keep what was right:\n${_q(feedback).slice(0, 2000)}` : '',
     '\nReply with only the Emerge code in one fenced code block (```eg). No explanation.',
@@ -75,9 +74,36 @@ module.exports = require('./${base}.eg.js')(createRuntime({ file: '${base}.eg', 
 `;
 }
 
-function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, maxTries = 3, timeoutMs = 60000, cli = null } = {}) {
+function createRung({ root = path.resolve(__dirname, '..', '..'), repoDir = null, ask, expect, maxTries = 3, timeoutMs = 60000, cli = null } = {}) {
   if (typeof ask !== 'function') throw new Error('ask(message) is required: the agent that writes the Emerge');
   const CLI = cli || path.join(root, 'emerge', 'emerge', 'cli.js');
+  const EGJS = path.join(path.dirname(CLI), 'lang', 'eg.js');   // Emerge's toolchain, by its command line (eg run | check | test)
+  const run = (args, cwd) => new Promise((resolve) => {
+    execFile(process.execPath, [EGJS, ...args], { cwd, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) =>
+      resolve({ code: err ? (typeof err.code === 'number' ? err.code : 1) : 0, out: String(stdout || ''), err: String(stderr || '') + (err && !stderr && typeof err.code !== 'number' ? err.message : '') }));
+  });
+  // EMB2 slice b: Emerge's card, generated by Emerge from its map of itself; read once per rung
+  let _card = null;
+  const card = async () => {
+    if (_card) return _card;
+    if (!fs.existsSync(EGJS)) return { ok: false, why: `Emerge is not here (${EGJS})` };
+    const r = await run(['run', 'lang/cie/card.main.eg'], path.dirname(CLI));
+    if (r.code !== 0 || !/^You write Emerge/.test(r.out)) return { ok: false, why: `Emerge did not give its card: ${(r.err || r.out).trim().split('\n').slice(-3).join(' | ') || 'no answer'}` };
+    return (_card = { ok: true, text: r.out.trim() });
+  };
+  // EMB2 slice c: a planned .eg file is checked and tested where it will live, in a shadow: a temporary copy of the .eg files of the system it
+  // belongs to (its first folder) and of its test's, with the candidate and its test written over them. Nothing is written to the repo.
+  const shadow = (files) => {
+    const src = repoDir || root, d = fs.mkdtempSync(path.join(os.tmpdir(), 'eg-rung-'));
+    const tops = [...new Set(Object.keys(files).filter(k => k.includes('/')).map(k => k.split('/')[0]).filter(t => t && !t.startsWith('.')))];
+    const copy = (rel) => { let names = []; try { names = fs.readdirSync(path.join(src, rel), { withFileTypes: true }); } catch (_) { return; }
+      for (const e of names) { const r = `${rel}/${e.name}`; if (e.isDirectory()) { if (!/^(node_modules|\.git|data|_archive|\.work)$/.test(e.name)) copy(r); }
+        else if (e.name.endsWith('.eg') || e.name.endsWith('.gatetype') || e.name.endsWith('.json')) { fs.mkdirSync(path.join(d, rel), { recursive: true }); fs.copyFileSync(path.join(src, r), path.join(d, r)); } } };
+    for (const t of tops) copy(t);
+    for (const [k, v] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, k)), { recursive: true }); fs.writeFileSync(path.join(d, k), v); }
+    return d;
+  };
+  const tally = (s) => { const m = /(\d+) passed, (\d+) failed/.exec(s); return m ? { passed: +m[1], failed: +m[2] } : null; };
   // Emerge's door, its command line: { ok, code, stdout, stderr, files }
   const eg = (cmd, source, extra = []) => new Promise((resolve) => {
     if (!fs.existsSync(CLI)) return resolve({ ok: false, stderr: `Emerge is not here (${CLI})`, missing: true });
@@ -87,14 +113,44 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
   });
   const firstLines = (s, n = 8) => _q(s).split('\n').map(l => l.trim()).filter(Boolean).slice(0, n).join('\n');
 
-  async function build({ file, exports = [], expectation = null, context = '' } = {}) {
+  // EMB2 slice c: a planned .eg file. Written in Emerge, checked by its compiler where it will live (eg check, its uses read), retried with
+  // what failed, its planned .test.eg run (eg test); only the .eg lands. test: { path, text } of its planned .test.eg, when there is one.
+  async function buildEg({ f, names, context, test, cardText }) {
+    const tries = []; let feedback = null, source = null;
+    for (let n = 1; n <= maxTries; n++) {
+      const t0 = Date.now(); const fail = (stage, why) => { tries.push({ n, stage, why: _q(why).slice(0, 1500), ms: Date.now() - t0 }); feedback = `${stage === 'compile' ? "Emerge's compiler said" : stage === 'test' ? 'eg test said' : stage === 'exports' ? 'Missing' : 'Problem'}: ${why}`; };
+      let text; try { text = await ask(brief({ file: f, exports: names, expectation: test ? test.text : null, context, feedback, card: cardText }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
+      source = extract(text);
+      if (!source) { fail('no-code', 'the reply had no Emerge code block'); continue; }
+      const missing = names.filter(x => !new RegExp(`^\\s*fn\\s+${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(`, 'm').test(source));
+      const d = shadow({ [f]: source, ...(test ? { [test.path]: test.text } : {}) });
+      try {
+        const ck = await run(['check', path.join(d, f)], d);
+        if (ck.code !== 0) { fail('compile', firstLines(ck.err || ck.out) || 'it did not check'); continue; }
+        if (missing.length) { fail('exports', `${missing.join(', ')} — define ${missing.length === 1 ? 'it' : 'them'} as top-level fn`); continue; }
+        if (test) {
+          const t = await run(['test', path.join(d, test.path)], d), c = tally(t.out + t.err);
+          if (!c || c.failed > 0 || c.passed === 0) { fail('test', firstLines((t.out + '\n' + t.err).split('\n').filter(l => !/^✓/.test(l)).join('\n'), 12) || 'its tests did not pass'); continue; }
+          tries.push({ n, stage: 'pass', why: `checked by Emerge's compiler; ${test.path}: ${c.passed} passed`, ms: Date.now() - t0 });
+        } else tries.push({ n, stage: 'pass', why: "checked by Emerge's compiler; no .test.eg planned for it", ms: Date.now() - t0 });
+        return { ok: true, why: `written in Emerge, checked by its compiler${test ? ' and passed ' + test.path : ''} on try ${n}`, tries, source, files: { [f]: source } };
+      } finally { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) {} }
+    }
+    const last = tries[tries.length - 1];
+    return { ok: false, why: last ? `${last.stage}: ${last.why}` : 'no try', tries, source, files: null };
+  }
+
+  async function build({ file, exports = [], expectation = null, context = '', test = null } = {}) {
     const f = _q(file).replace(/\\/g, '/'); const dir = path.posix.dirname(f); const base = path.posix.basename(f).replace(/\.[cm]?js$/, '');
     const at = (x) => (dir === '.' ? x : `${dir}/${x}`);
     const names = exports.map(e => (typeof e === 'string' ? e : e.name)).filter(Boolean);
+    const c = await card();
+    if (!c.ok) return { ok: false, why: `no-card: ${c.why}`, tries: [{ n: 0, stage: 'no-card', why: c.why, ms: 0 }], source: null, files: null };
+    if (isEg(f)) return buildEg({ f, names, context, test, cardText: c.text });
     const tries = []; let feedback = null, source = null;
     for (let n = 1; n <= maxTries; n++) {
       const t0 = Date.now(); const fail = (stage, why) => { tries.push({ n, stage, why: _q(why).slice(0, 1500), ms: Date.now() - t0 }); feedback = `${stage === 'compile' ? "Emerge's compiler said" : stage === 'expect' ? 'The expectation test said' : stage === 'exports' ? 'Missing' : 'Problem'}: ${why}`; };
-      let text; try { text = await ask(brief({ file: f, exports, expectation, context, feedback }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
+      let text; try { text = await ask(brief({ file: f, exports, expectation, context, feedback, card: c.text }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
       source = extract(text);
       if (!source) { fail('no-code', 'the reply had no Emerge code block'); continue; }
       const ck = await eg('lang-check', source);
@@ -114,7 +170,7 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
     const last = tries[tries.length - 1];
     return { ok: false, why: last ? `${last.stage}: ${last.why}` : 'no try', tries, source, files: null };
   }
-  return { build, eg };
+  return { build, eg, card };
 }
 
-module.exports = { MODULE_ID, VERSION: '1.0.0', CARD, brief, extract, adapter, createRung };
+module.exports = { MODULE_ID, VERSION: '1.1.0', brief, extract, adapter, createRung, isEg };

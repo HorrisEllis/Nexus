@@ -124,6 +124,9 @@ async function llmMode() {
       while (attempts < maxAttempts && !ok) {
         attempts++;
         const reply = await chat(url, model, messages);
+        // EMB2 (2026-11-15): a model that never ran is not a model that failed the task. On his PC Ollama could not load the model (out of
+        // memory) and this printed FAIL 0/4 with 0 tokens, as if the model had tried. Said and stopped instead (§1.2); no result file written.
+        if (reply.error || !reply.message) { console.error(`the model did not run (${model}): ${reply.error || 'no message in the reply'}`); process.exit(2); }
         promptTok += reply.prompt_eval_count || 0; outTok += reply.eval_count || 0;
         const text = (reply.message && reply.message.content) || '';
         const code = extractCode(text);
