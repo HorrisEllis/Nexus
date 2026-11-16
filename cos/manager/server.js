@@ -59,7 +59,7 @@ function createServer(sup, opts = {}) {
   // DK6–DK8 0.60.383 — James, 2026-11-03: "It needs to be a virtual disk. For the virtual envirements for qumu also. Like it holds all the data,
   // snapshots, system state." Each system's qcow2: its metadata, files and data in one ext4, its snapshots inside the same file
   const vdisks = require('../disk/vdisk.js').createVDisks({ root, disks });
-  const cli = require('./cli.js').createCli({ sup, resources, config, notices, proposals, addSystem, usage, disks, vdisks, pipelineSync: (o) => syncPipelines(o), graphCensus: (o) => pipeline.graphCensus(o), locationOf: (name) => _locationOf(name) });
+  const cli = require('./cli.js').createCli({ sup, resources, config, notices, proposals, addSystem, usage, disks, vdisks, pipelineSync: (o) => syncPipelines(o), pipelineCensus: (o) => pipeline.census(o), pipelineExec: (o) => pipeline.exec(o), graphCensus: (o) => pipeline.graphCensus(o), locationOf: (name) => _locationOf(name) });
   sup.on('ledger', (entry) => { try { notices.fromLedger(entry); } catch (_) {} });
   const checkNotice = () => { try { notices.fromNotice(require('../../lib/nexus-update.js').notice({ root })); } catch (_) {} };
   const noticeTick = setInterval(checkNotice, 10 * 60 * 1000); if (noticeTick.unref) noticeTick.unref(); setTimeout(checkNotice, 2000).unref();
@@ -405,6 +405,15 @@ function createServer(sup, opts = {}) {
         if (rt && m === 'POST') { if (/^agent:/.test(String(body.by || ''))) return send(res, 403, { ok: false, error: 'an agent proposes; retrying is a person\'s' }); const r = await pipeline.retry(rt[1], { from: body.from || null, by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); } }
       if (m === 'GET' && p === '/api/cos/procedures') { const r = await boxes.procedures(); return send(res, r.ok ? 200 : (r.code || 500), r); }
       if (m === 'GET' && p === '/api/cos/hub') return send(res, 200, { ok: true, ...(await hub.read()) });
+      // PC12 slice e (2026-11-15) — James: "just make every pipeline a .pipeline executable. enforce it." The census of every .pipeline in Nexus and
+      // each one's verdict (cos/pipeline/executable.eg); a .pipeline run as the file it is (its verdict first); and no run of a pipeline whose files
+      // are not executable, from any door into the engine (the reasons said, 409).
+      if (m === 'GET' && p === '/api/cos/pipeline/executable') { const r = await pipeline.census({ name: u.searchParams.get('name') || null, file: u.searchParams.get('file') || null }); return send(res, r.ok === false ? (r.code || 500) : 200, r); }
+      if (m === 'POST' && p === '/api/cos/pipeline/exec') { if (/^agent:/.test(String(body.by || ''))) return send(res, 403, { ok: false, error: 'an agent proposes; running a pipeline is a person\'s or a rule\'s' }); const r = await pipeline.exec({ file: body.file, vars: body.vars || {}, by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); }
+      { const pr = /^\/api\/cos\/automation\/pipelines\/([^/]+)\/run$/.exec(p);
+        if (pr && m === 'POST') { const g = await automation.handle({ method: 'GET', url: '/automation/pipelines/' + pr[1] }); const pp = g && g.body && g.body.pipeline;
+          if (pp && pp.name) { const c = await pipeline.census({ name: pp.name }); const a = c && c.allowed;
+            if (a && !a.ok) return send(res, 409, { ok: false, error: `${pp.name} is not an executable .pipeline: ${a.why.join('; ')}`, why: a.why }); } } }
       // AE6 slice a — the automation engine's door: workflows, runs, log, pipelines, macros, triggers, webhooks (cos/automation/routes.js, 0.60.534 SW5i)
       if (p.startsWith('/api/cos/automation/')) {
         let out; try { out = await automation.handle({ method: m, url: '/automation' + req.url.slice('/api/cos/automation'.length), body, headers: req.headers, rawBody }); }

@@ -1234,3 +1234,46 @@ phases_addendum_2026_11_13_rca:
 # Open: Nexus's tools (tools/nexus/): the Step box (ERAVOS's eravos.agents.step, the id COS's box.eg already writes into a .erv) and a Pipeline
 # tool (COS's pipelines listed, one opened as boxes, run, each step's state live), shown to him first (PC4's prerequisite, his 2026-11-08).
 # The older template copy, cos/archetype/eravos-canvas, is left as it is.
+
+# ── ADDENDUM 2026-11-15 (0.60.548) — PC12 expanded and slice e built: every pipeline a .pipeline executable, enforced (his) ──────────────────
+# James, 2026-11-15: "the pipelines needs to be explicit in cos ui. the canvas is for the pipelines to be visual". Asked where and in what form
+# (a Pipelines page in the sidebar or inside Automation; a step table, the node files, or both), he answered instead: "just make every pipeline a
+# .pipeline executable. enforce it." Then, mid-build: "just get them working. what is the status?"
+# Read as: explicit = each pipeline IS a .pipeline file on disk and that file runs as it is; what is not an executable .pipeline is said and
+# refused, never shown as if it worked. The canvas stays the visual view of the same files (PC4). No new page.
+# What existed, read first (§8.6): the engine keeps each pipeline as a .pipeline (cos/automation/pipeline.js _writePipe, PN2) and validates it
+# before a run; COS's sync imports every .pipeline file (cos/pipeline/index.js sync, 0.60.517). Gaps: an unreadable file was dropped from the
+# engine's list into `unreadable`, seen by nobody; a .pipeline could only run after import, by the engine's id, never as the file; a source
+# file broken behind a working engine copy was invisible; PC12's census of sequences that are no .pipeline yet was nowhere in COS.
+phases_addendum_2026_11_15_executable:
+  PC12_every_pipeline_in_cos:
+    expanded_2026_11_15_e: >-
+      Slice e, every pipeline a .pipeline executable, enforced. (1) The verdict, in Emerge (cos/pipeline/executable.eg): given every .pipeline
+      file in Nexus (COS's shipped folder; COS's nodes folder with each system's fetched copy; the engine's own folder), each read, typed and
+      passed through the engine's validator by the door (Emerge has no YAML reader yet, CIE14), and the sequences PC12's census names that are
+      no .pipeline yet (registry.json pipelineSources.unfiled), it says for each pipeline whether it is executable and why not (unreadable, not
+      a .pipeline, the validator's problems, archived, no .pipeline yet); where COS's copy and its source differ, that is said (drift). Strict:
+      one broken file makes the pipeline not executable. (2) Enforced: a .pipeline runs as the file (POST /api/cos/pipeline/exec { file },
+      `cos pipeline-exec <file>`): the verdict first, refused 409 with the reasons; then the file becomes the engine's copy (imported, or the
+      copy updated from it, same id) and runs. POST /api/cos/automation/pipelines/:id/run is refused 409 with the reasons when its pipeline's
+      verdict is not executable. Every .pipeline shipped in the repo must pass, or test-cos-pipeline CP-21 fails naming it. (3) Seen:
+      GET /api/cos/pipeline/executable (?name=, ?file=) and `cos pipeline-check`; COS's Automation › Pipelines says "N of M pipelines are
+      executable .pipeline files", marks each pipeline ✓ or ✕ with its file(s), shows why under the open pipeline and offers no ▶ Run when it
+      is not executable, and lists what is not a pipeline in the engine (broken files, sequences with no .pipeline yet).
+    files_e: [cos/pipeline/executable.eg, cos/pipeline/test/executable.test.eg, cos/pipeline/cli.eg, cos/pipeline/index.js, cos/pipeline/registry.json, cos/manager/server.js, cos/manager/cli.js, cos/manager/contract.json, idearium/cli/route-commands.js, cos/ui/automation/engine.js, cos/ui/automation/engine.css, cos/ui/automation/index.html, tests/modules/test-cos-pipeline.test.js, tests/modules/test-cos-hub.test.js]
+    depends_on_e: [PC12_every_pipeline_in_cos, PC8_operate_a_pipeline]
+    proof_e: "eg test executable.test.eg 6/6; test-cos-pipeline CP-21 (every shipped .pipeline executable; broken and unreadable files named; exec refuses a broken file 409, an agent 403, a path outside 403; a good file run as itself, changed on disk and run again as changed, same id; a run by id refused 409 when its source file is broken; the console's pipeline-check; routes and command rows declared); test-cos-hub HB-13 (the tab's count, the ✕ mark, the file and why, ▶ Run not offered) written, not yet run green: Clear Glass's host exits on opening a page on his PC (below)"
+    built_e: "0.60.548"
+    decisions_e:
+      - question: "what \"explicit\" means in COS's UI"
+        james: '"just make every pipeline a .pipeline executable. enforce it." (2026-11-15, answering the where/form question)'
+        chosen: "the .pipeline file is the pipeline and runs as itself; each pipeline's verdict is shown in Automation › Pipelines; no new page"
+        rejected: "a separate Pipelines page in the sidebar; the node files as an editor (his answer asked for neither: §16.4, §16.5)"
+        axioms: "§2.2 (the storage device is the source of truth: the file runs), §1.2 (a pipeline that cannot run says so), §5.15 (COS reads a system's pipeline as the copy it fetched by route; it never writes the owner's file), §8.6 (the engine's validator and COS's sync reused), §17.13 (the verdict in Emerge; the YAML read and the validator stay in JavaScript, where they are, said)"
+      - question: "COS's copy edited in COS (the canvas's Save) and its source file now differ"
+        chosen: "said per pipeline (drift), not resolved here; exec runs the file and so overwrites the engine's copy (the old copy is in Versionium, §17.12); writing back through the owner's route is PC12 slice d"
+        axioms: "§10.3 (competing truth layers are named), §5.15, §0.3"
+    found_e: >-
+      Clear Glass's page driver does not run on his PC (2026-11-15): the Electron host (electron 42.11.6) starts, says ready, and exits 0 the
+      moment it opens a window, from every shell and with the tool sandbox off, in the main checkout too. So every Clear Glass UI test
+      (test-cos-hub HB-04, HB-07..HB-13) fails here with "Clear Glass host exited". Not caused by this slice; not fixed here.

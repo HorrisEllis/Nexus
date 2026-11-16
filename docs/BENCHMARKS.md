@@ -750,3 +750,17 @@ then they are written by hand.
 - **Failed runs before the pass:** 1. The held run's reason was the pattern that did not match, not RAID's words. The gate learned `reasonAt`
   (lib/automation/pipeline.js, changed in place). That was a method gap, not a language one.
 - **Gaps found:** none in Emerge. Characters are compared one by one to make a task id (there is no regular expression replace).
+
+## 2026-11-15 — every pipeline a .pipeline executable, the verdict in Emerge (PC12 slice e, 0.60.548)
+- **Measured:** the end state was written before the code, in the map's addendum: every pipeline is said executable or not, with why; a
+  broken one is refused a run; a good file runs as itself.
+- **His words:** "just make every pipeline a .pipeline executable. enforce it."
+- **Method:** Emerge `test` blocks, then COS's manager in the test sandbox (test-cos-pipeline CP-21) on the real shipped .pipeline files.
+- **Code:** `cos/pipeline/executable.eg` (101 lines), `cos/pipeline/test/executable.test.eg` (49 lines, 6 tests).
+- **Wall time:** the Emerge module and its tests about 10 minutes; the whole slice (door, routes, commands, UI, tests) about 2 hours, most of
+  it in finding where COS runs Nexus from (D:, not the AppData folder) and in a Clear Glass fault that is not this slice's.
+- **Result:** eg test 6/6, first run. CP-21 green on its first full run.
+- **Failed runs before the pass:** 0 in Emerge. In the JavaScript around it, four syntax errors from shell quoting (an apostrophe in a
+  single-quoted string, a regular expression's backslashes eaten by the shell), each caught by `node --check` before any run.
+- **Gaps found:** no YAML reader in Emerge (CIE14, known), so the door reads the files and runs the engine's validator, and Emerge judges.
+  No `if` as an expression inside a lambda was assumed and avoided (a helper `rank` instead), not tested.
