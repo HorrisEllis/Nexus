@@ -156,3 +156,30 @@ order_2026_11_15_his: >-
 order: >-
   IF0 → IF1 (agents through the pipeline: his first words, the smallest seam, and every later stage reuses it) → IF2 (the build, stage by
   stage) → IF3 and IF4 beside each other → IF6 → IF5 → IF7 from the first stage that can be built by the factory; IF8 with GR1.
+
+# ── ADDENDUM 2026-11-15 (map, before code) — IF13: the phases in COS, built by the pipeline, the code seen as it is written (his) ─────────────
+# James, 2026-11-15, after his log of Idearium's build of CS12 (232 runs, 214 held; attempts 82-188 at one step sent to tabs that were not
+# connected or a provider over its hour): "need to get the pipeline doing all of these phases. i want to be able to see the code being formed,
+# like in idearium." · asked which phases and how: "yes. like the tabs with the phases. once we get nexus building nexus, we can build almost
+# anything from threre".
+# Read first (§8.6): the pipeline already builds a phase (cos/pipeline/plan.eg, PC7: context, dag, build, evidence, ledger, each Idearium's
+# route; one build step per file with chunks; POST /api/cos/pipeline/plan {run}, build-next, ready). Idearium shows the code as it is formed
+# in its work surface (idearium/repo/work-surface.js, GET /api/repos/:uuid/worksurface: one card per file, its diff, status, who wrote it, the
+# run and phase it came from) and announces each run as it moves on its event stream (/sse: idearium.repo.phase.run, chunk.done, chunk.fault).
+# COS shows none of it and does not hear Idearium's stream.
+phases_addendum_2026_11_15_if13:
+  IF13_the_phases_in_cos_the_code_as_it_forms:
+    status: OPEN
+    depends_on: [IF0_the_census]
+    james: '"i want to be able to see the code being formed, like in idearium." · "yes. like the tabs with the phases. once we get nexus building nexus, we can build almost anything from threre" (2026-11-15)'
+    files: [cos/pipeline/index.js, cos/manager/server.js, cos/manager/contract.json, cos/manager/cli.js, idearium/cli/route-commands.js, cos/ui/automation/index.html, cos/ui/automation/engine.js, cos/ui/automation/engine.css, tests/modules/test-cos-pipeline.test.js]
+    does: >-
+      COS's Automation tab gains Phases: the phases Nexus can build now (Idearium's queue, by its route), each opened to its build by the
+      pipeline (▶ Build: planned into its own .pipeline and run, its steps live as in Pipelines) and its code as it is formed: one card per file
+      the build wrote, its diff in green and red, its status (proposed, applied, rejected), who wrote it and in which run. Read from Idearium's
+      work surface by route (GET /api/cos/pipeline/phase-code?phase=), never its files (§5.15). Live: COS listens to Idearium's event stream
+      while Idearium is up (connected on its spawn, resume or beat in COS's ledger, PR6: heard, not polled) and passes each run and chunk event
+      on as cos.phase.code; the tab reads the phase's code again when one names its phase. Backend, route, command (cos phases, cos
+      phase-code), UI.
+    proof: "a stand-in Idearium: the ready phases listed; a phase's code read and filtered to that phase; a phase.run event on Idearium's stream reaches COS's stream as cos.phase.code; the routes and rows declared; the tab in Clear Glass (blocked on his PC: its host exits)"
+    axioms: "§5.15 (Idearium's work surface and stream read by its routes), §8.6 (the planned pipeline, the work surface and the stream exist), PR6 (heard, not polled), §5.12 (the tab only shows what the routes give)"

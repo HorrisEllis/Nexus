@@ -1,0 +1,38 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-15-the-factory-phasemap.spec::IF13_the_phases_in_cos_the_code_as_it_forms
+type: phase
+id: docs_2026-11-15-the-factory-phasemap.spec::IF13_the_phases_in_cos_the_code_as_it_forms
+context: >-
+  pipeline phase IF13_the_phases_in_cos_the_code_as_it_forms of
+  docs/2026-11-15-the-factory-phasemap.spec
+intent: null
+summary: IF13_the_phases_in_cos_the_code_as_it_forms (?) — 9 file(s)
+system: idearium
+tags: []
+exported_at: 1794796110638
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1794796110638
+lastSeenAt: 1794796110638
+fingerprint: null
+payload:
+  id: IF13_the_phases_in_cos_the_code_as_it_forms
+  map: docs/2026-11-15-the-factory-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/index.js
+    - cos/manager/server.js
+    - cos/manager/contract.json
+    - cos/manager/cli.js
+    - idearium/cli/route-commands.js
+    - cos/ui/automation/index.html
+    - cos/ui/automation/engine.js
+    - cos/ui/automation/engine.css
+    - tests/modules/test-cos-pipeline.test.js
+  depends_on:
+    - IF0_the_census
+  blocks: []
+  spec: null
+  graph: b82adbaf85370503
