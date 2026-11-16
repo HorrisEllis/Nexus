@@ -1,0 +1,49 @@
+// cos/pipeline/test/executable.test.eg — every pipeline a .pipeline executable, enforced (PC12 slice e). eg test cos/pipeline/test/executable.test.eg
+// James, 2026-11-15: "just make every pipeline a .pipeline executable. enforce it."
+use "../executable.eg" as X
+
+fn good(file, name, sha) = { file: file, from: "cos", kind: "source", read: true, type: "pipeline", name: name, archived: false, problems: [], sha: sha }
+
+test "a .pipeline that reads, is a pipeline and passes the validator is executable" {
+  let o = X.one(good("a.pipeline", "a", "h1"))
+  expect o.executable and len(o.why) == 0
+}
+
+test "what stops a file from running is said, each reason" {
+  expect not X.one({ file: "x.pipeline", read: false, readError: "bad YAML" }).executable
+  expect X.one({ file: "x.pipeline", read: false, readError: "bad YAML" }).why[0] == "its file could not be read: bad YAML"
+  let w = X.one({ file: "w.pipeline", read: true, type: "workflow", name: "w", problems: ["task 1: unknown step type \"nope\""] })
+  expect not w.executable and len(w.why) == 2
+  expect w.why[0] == "a .workflow node, not a .pipeline"
+  expect X.one({ file: "z.pipeline", read: true, type: "pipeline", name: "z", archived: true, problems: [] }).why == ["archived: restore it to run it"]
+}
+
+test "the census: one entry per pipeline, its files together; strict: one broken file makes it not executable" {
+  let bad = { file: "data/a.pipeline", from: "engine", kind: "engine", read: true, type: "pipeline", name: "a", problems: ["the pipeline has no tasks"], sha: "h1" }
+  let v = X.verdict({ files: [good("cos/a.pipeline", "a", "h1"), bad, good("cos/b.pipeline", "b", "h2")] })
+  expect v.total == 2 and v.executable == 1 and v.not == 1
+  expect v.pipelines[0].name == "a" and not v.pipelines[0].executable and len(v.pipelines[0].files) == 2
+  expect v.pipelines[0].why == ["data/a.pipeline: the pipeline has no tasks"]
+  expect v.pipelines[1].name == "b" and v.pipelines[1].executable
+}
+
+test "a file that cannot be read still counts, by its path; a sequence with no .pipeline yet is said" {
+  let v = X.verdict({ files: [{ file: "cos/broken.pipeline", read: false, readError: "not YAML" }], unfiled: [{ name: "RAID's execution sequence", owner: "cortex", file: "lib/execution-pipeline.js" }] })
+  expect v.total == 2 and v.executable == 0
+  expect v.pipelines[0].name == "RAID's execution sequence" and v.pipelines[0].unfiled
+  expect v.pipelines[0].why == ["no .pipeline file: cortex runs it from lib/execution-pipeline.js"]
+  expect v.pipelines[1].name == "cos/broken.pipeline"
+}
+
+test "COS's copy and its source saying different things is drift, said, not hidden" {
+  let v = X.verdict({ files: [good("nodes/from-idearium/i.pipeline", "i", "h1"), good("engine/i.pipeline", "i", "h9")] })
+  expect v.drift == 1 and v.pipelines[0].executable and v.pipelines[0].drift != null
+  expect X.verdict({ files: [good("s/i.pipeline", "i", "h1"), good("e/i.pipeline", "i", "h1")] }).drift == 0
+}
+
+test "allowed: a run is refused with the reasons, or for a name with no file" {
+  let v = X.verdict({ files: [good("a.pipeline", "a", "h"), { file: "b.pipeline", read: true, type: "pipeline", name: "b", problems: ["a cycle: x → y → x"] }] })
+  expect X.allowed(v, "a").ok
+  expect not X.allowed(v, "b").ok and X.allowed(v, "b").why == ["b.pipeline: a cycle: x → y → x"]
+  expect X.allowed(v, "c").why == ["no .pipeline file is named c"]
+}

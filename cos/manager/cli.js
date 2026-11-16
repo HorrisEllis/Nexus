@@ -37,6 +37,8 @@ const TABLE = [
   ['ask', 'ask [@ollama|@copilot|@guardian[:agent]] <your words>   (or: @ollama <your words>)', 'ask an agent, by the floating menu\'s own route (copilot\'s three ways); copilot is woken if asleep; default @copilot'],
   ['raid', 'raid <your words>', 'hand your words to RAID: kept as a .input node, drafted into a contract, its gaps asked of you; any line COS\'s table does not know goes the same way'],
   ['location', 'location [system]', 'where each system lives on this machine, its size, and whether it can be moved (and what holds it if not)'],
+  ['pipeline-check', 'pipeline-check [--all]', 'every pipeline in Nexus: is it an executable .pipeline file, and if not, why (PC12e, his 2026-11-15 "just make every pipeline a .pipeline executable. enforce it."); --all lists the executable ones too'],
+  ['pipeline-exec', 'pipeline-exec <file.pipeline> [name=value …]', 'run a .pipeline file as it is: its verdict first (refused with the reasons), then the file becomes the engine\'s copy and runs'],
   ['pipeline-sync', 'pipeline-sync', 'import every pipeline in Nexus into the Automation tab now: COS\'s own files and each system\'s, by its route; a system that does not answer is named'],
   // AE7 (2026-11-08) — James: "Then an api that eravos can use for the step. So needs full cli commands, events, nodes."
   ['automation', 'automation workflows | run <id> | step <type> [key=value …] | active | log [n] | catalogue | nodes | export <id> | import <file> | pipelines | pipeline <id> | pipeline-run <id> | runs [pipeline-id] | stop <run-id> | pause <run-id> | continue <run-id> | pipeline-export <id> [file] | systems-pipelines <system> | import-from <system> <id>', 'the automation engine COS runs: its workflows, a run, one step on its own (what an ERAVOS box calls), live runs, the log, the step kinds, workflows as nodes'],
@@ -70,12 +72,12 @@ function reachBy(sup) {
   });
 }
 
-function createCli({ sup, resources = null, config = null, notices = null, proposals = null, addSystem = null, usage = null, disks = null, vdisks = null, pipelineSync = null, graphCensus = null, locationOf = null, reach = reachBy(sup), wakeMs = 25000 } = {}) {
+function createCli({ sup, resources = null, config = null, notices = null, proposals = null, addSystem = null, usage = null, disks = null, vdisks = null, pipelineSync = null, pipelineCensus = null, pipelineExec = null, graphCensus = null, locationOf = null, reach = reachBy(sup), wakeMs = 25000 } = {}) {
   async function run(line, { by = 'person' } = {}) {
     // 0.60.517 — "cos <verb>" typed in COS's own console is the verb (his 2026-11-13 `cos pipeline-sync` answered "no verb cos")
     let [verb, ...a] = split(line); if (verb === 'cos' && a.length) verb = a.shift(); const L = [];
     if (!verb) return { ok: true, lines: [] };
-    const acts = ['start', 'stop', 'restart', 'boot', 'take', 'drop', 'add', 'request'];   // PC13: a request is his   // and `disk <system> make` (below)
+    const acts = ['start', 'stop', 'restart', 'boot', 'take', 'drop', 'add', 'request', 'pipeline-exec'];   // PC12e: running a .pipeline is a person's   // PC13: a request is his   // and `disk <system> make` (below)
     if (/^agent:/.test(String(by)) && (acts.includes(verb) || (verb === 'disk' && a[1] === 'make') || (verb === 'vdisk' && /^(make|refresh|snapshot|revert|drop)$/.test(a[1] || '')) || (verb === 'config' && a.length > 1) || (verb === 'notices' && a[0] === 'read')))
       return { ok: false, lines: [`an agent proposes; ${verb} is a person's act (POST /api/cos/proposals)`] };
     const need = (n, usage) => { if (a.length < n) throw Object.assign(new Error(`usage: ${usage}`), { code: 400 }); };
@@ -243,6 +245,18 @@ function createCli({ sup, resources = null, config = null, notices = null, propo
           for (const g of r.graphs) L.push(`  ${g.id.padEnd(17)} ${String(g.writers.length).padStart(2)} write · ${String(g.readers.length).padStart(2)} read · ${g.rows == null ? 'rows: ' + g.rows_why : g.rows + ' rows (' + g.rows_why + ')'}`);
           if (r.unknown.length) { L.push(`named in the code, not declared (${r.unknown.length}):`); for (const x of r.unknown) L.push(`  ${x.name} in ${x.in.join(', ')}`); }
           break; }
+        case 'pipeline-check': {   // PC12 slice e (2026-11-15)
+          if (typeof pipelineCensus !== 'function') throw new Error('the pipeline module is not up yet');
+          const r = await pipelineCensus({}); if (r.ok === false) throw new Error(r.error || 'the census did not answer');
+          L.push(`${r.executable} of ${r.total} pipelines are executable .pipeline files${r.not ? `; ${r.not} are not` : ''}${r.drift ? `; ${r.drift} differ from their source file` : ''}`);
+          for (const p of r.pipelines) { if (p.executable && !a.includes('--all') && !p.drift) continue;
+            L.push(`  ${p.executable ? '✓' : '✕'} ${p.name}${p.files.length ? '  (' + p.files.map(x => x.file).join(', ') + ')' : ''}`); for (const w of p.why) L.push(`      ${w}`); if (p.drift) L.push(`      ${p.drift}`); }
+          break; }
+        case 'pipeline-exec': {
+          if (typeof pipelineExec !== 'function') throw new Error('the pipeline module is not up yet');
+          need(1, row[1]); const file = a[0]; const vars = {}; for (const x of a.slice(1)) { const i = x.indexOf('='); if (i > 0) vars[x.slice(0, i)] = x.slice(i + 1); }
+          const r = await pipelineExec({ file, vars, by: by || 'person' }); if (!r.ok) throw new Error(r.error);
+          L.push(`${r.name} (${r.file}) runs: run ${r.runId}`); break; }
         case 'pipeline-sync': {
           if (typeof pipelineSync !== 'function') throw new Error('the pipeline module is not up yet');
           const r = await pipelineSync({ why: 'asked in the console' });

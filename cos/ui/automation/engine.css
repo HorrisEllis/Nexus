@@ -44,3 +44,12 @@
 .ae-needs { border: 1px solid #e0a030; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 .ae-need { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
 .ae-need select, .ae-need input { padding: 6px 8px; background: transparent; color: inherit; border: 1px solid var(--line, #333); border-radius: 6px; }
+
+/* PC12 slice e (2026-11-15): each pipeline an executable .pipeline, or said why not */
+.ae-exe { font-size: 12.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); margin: 0 0 8px; }
+.ae-exe:empty { display: none; } .ae-exe.ok { border-color: #34d399; color: #34d399; } .ae-exe.bad { border-color: #f87171; color: #f87171; }
+.ae-x.yes { color: #34d399; } .ae-x.no { color: #f87171; }
+.ae-sub { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin: 14px 0 4px; }
+.ae-row.ae-not { cursor: default; }
+.ae-file { font-size: 12.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(52,211,153,.4); margin-bottom: var(--s3); }
+.ae-file.bad { border-color: #f87171; } .ae-file .why { font-size: 11.5px; opacity: .8; }

@@ -1,0 +1,101 @@
+// cos/pipeline/executable.eg — every pipeline a .pipeline executable, enforced (PC12 slice e, docs/2026-11-08-pipeline-canvas-phasemap.spec).
+// James, 2026-11-15: "the pipelines needs to be explicit in cos ui. the canvas is for the pipelines to be visual" · then, asked where and in
+// what form: "just make every pipeline a .pipeline executable. enforce it."
+//
+//   one(f)              → { executable, why: [..] }               one .pipeline file's facts → can it run as it is
+//   verdict(census)     → { ok, total, executable, not, drift, pipelines: [{ name, files, executable, why, drift }] }
+//   allowed(v, name)    → { ok, why }                             may this pipeline run? (refused with its reasons when not)
+//
+// The facts are the door's (cos/pipeline/index.js census): each .pipeline file in Nexus read, its node type, its name, whether it is archived,
+// the engine's validator's problems (cos/automation/pipeline.js validate: a name, tasks, known step types, ids, depends_on, no cycle, gates)
+// and a hash of what it says. The door reads YAML and runs the validator because Emerge has no YAML reader yet (CIE14); the judgment is here.
+// A file is { file, from, kind: "source" | "engine", read, readError?, type?, name?, archived?, problems: [], sha? }.
+// census.unfiled: sequences Nexus runs that are no .pipeline yet (PC12's census), each { name, owner, file }: said, never left out (§1.2).
+// A pipeline is executable when every file it has is: one broken file is not hidden behind a working copy (strict: his "enforce it").
+
+fn one(f: map): map {
+  var why = []
+  if not get(f, "read", false) {
+    why = push(why, "its file could not be read: " + str(get(f, "readError", "no reason given")))
+    return { executable: false, why: why }
+  }
+  let t = get(f, "type", null)
+  if t != "pipeline" {
+    var said = "no node type"
+    if t != null { said = "a ." + str(t) + " node" }
+    why = push(why, said + ", not a .pipeline")
+  }
+  for p in get(f, "problems", []) { why = push(why, str(p)) }
+  if get(f, "archived", false) { why = push(why, "archived: restore it to run it") }
+  return { executable: len(why) == 0, why: why }
+}
+
+fn key_of(f: map): string {
+  let n = get(f, "name", null)
+  if n == null or n == "" { return "file:" + str(get(f, "file", "?")) }
+  return "name:" + str(n)
+}
+
+fn verdict(census: map): map {
+  var groups = {}
+  var order = []
+  for f in get(census, "files", []) {
+    let k = key_of(f)
+    if not has(groups, k) { groups[k] = []; order = push(order, k) }
+    groups[k] = push(groups[k], f)
+  }
+  var out = []
+  var good = 0
+  var drifted = 0
+  for k in order {
+    let fs = groups[k]
+    var why = []
+    var files = []
+    var shas = {}
+    for f in fs {
+      let o = one(f)
+      files = push(files, { file: get(f, "file", null), from: get(f, "from", null), kind: get(f, "kind", null), executable: o.executable })
+      for w in o.why { why = push(why, str(get(f, "file", "?")) + ": " + w) }
+      let s = get(f, "sha", null)
+      if s != null { shas[s] = true }
+    }
+    var drift = null
+    if len(keys(shas)) > 1 {
+      drift = "its files say different things: COS's copy and its source differ (" + join(map_list(fs, fn(f) = str(get(f, "file", "?"))), ", ") + ")"
+      drifted += 1
+    }
+    var name = get(fs[0], "name", null)
+    if name == null { name = get(fs[0], "file", "?") }
+    let ok = len(why) == 0
+    if ok { good += 1 }
+    out = push(out, { name: name, files: files, executable: ok, why: why, drift: drift })
+  }
+  for u in get(census, "unfiled", []) {
+    out = push(out, { name: get(u, "name", "?"), files: [], executable: false, unfiled: true, drift: null,
+      why: ["no .pipeline file: " + str(get(u, "owner", "?")) + " runs it from " + str(get(u, "file", "?"))] })
+  }
+  // not executable first, then by name: what needs him is on top
+  let sorted = sort_by(out, fn(p) = rank(p))
+  return { ok: true, total: len(out), executable: good, not: len(out) - good, drift: drifted, pipelines: sorted }
+}
+
+fn rank(p: map): string {
+  if p.executable { return "1" + str(p.name) }
+  return "0" + str(p.name)
+}
+
+fn map_list(xs: list, f): list {
+  var out = []
+  for x in xs { out = push(out, f(x)) }
+  return out
+}
+
+fn allowed(v: map, name: string): map {
+  for p in get(v, "pipelines", []) {
+    if p.name == name {
+      if p.executable { return { ok: true, why: [] } }
+      return { ok: false, why: p.why }
+    }
+  }
+  return { ok: false, why: ["no .pipeline file is named " + name] }
+}

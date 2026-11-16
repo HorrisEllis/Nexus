@@ -299,6 +299,29 @@ const stand = async (answers) => { const hits = []; const s = http.createServer(
       console.log(`    (updates: ${live === 'on' ? 'live from COS\'s event stream' : 'the 1.5 s fallback — the stream did not open through this cockpit'})`);
     } finally { await browser.close(); slow.close(); }
   });
+  await test('HB-13', 'PC12 slice e in Clear Glass, his "just make every pipeline a .pipeline executable. enforce it.": the tab says how many are executable; each pipeline its file and verdict; a broken one says why and is not offered a run', async () => {
+    const NE = require(path.join(ROOT, 'lib/node-export.js'));
+    const nodes = path.join(process.env.COS_MANAGER_DATA || path.join(dir, 'cos', 'data', 'manager'), 'pipeline', 'nodes'); fs.mkdirSync(nodes, { recursive: true });
+    const SET = (v) => ({ type: 'set', config: { assign: { v } } });
+    fs.writeFileSync(path.join(nodes, 'hb13-broken.pipeline'), NE.toYaml(NE.wrap('pipeline', 'hb13-broken', { id: 'hb13-broken', name: 'hb13-broken', tasks: [{ id: 'a', depends_on: ['ghost'], step: SET('x') }] })));
+    const bid = ((await req(mp, 'POST', '/api/cos/automation/pipelines', { name: 'hb13-broken', tasks: [{ id: 'a', step: SET('x') }], by: 'person' })).body.pipeline || {}).id; assert.ok(bid, 'the engine\'s copy');
+    const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
+    let browser; try { browser = await glass.chromium.launch(); } catch (e) { console.log(`  - HB-13 SKIPPED: the engine could not start (${e.message.split('\n')[0]})`); return; }
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+      await page.goto(`http://127.0.0.1:${cp}/automation/index.html`);
+      const until = async (fn, arg, ms = 15000) => { const t = Date.now() + ms; while (Date.now() < t) { const v = await page.evaluate(fn, arg); if (v) return v; await new Promise(r => setTimeout(r, 120)); } return null; };
+      const said = await until(() => { const t = (document.getElementById('ae-exe') || {}).textContent || ''; return / of \d+ pipelines are executable \.pipeline files/.test(t) ? t : null; });
+      assert.ok(said && /are not, and are not run/.test(said), 'the count, and that some are not: ' + said);
+      assert.ok(await until((i) => { const r = document.querySelector(`[data-pipeline="${i}"]`); return r && r.dataset.executable === 'false' && /✕/.test(r.textContent); }, bid), 'the broken pipeline marked ✕ in the list');
+      assert.ok(await until(() => !!document.querySelector('[data-not]')), 'files that are no pipeline in the engine, and sequences with no .pipeline yet, listed');
+      await page.evaluate((i) => document.querySelector(`[data-pipeline="${i}"]`).click(), bid);
+      assert.ok(await until(() => { const f = document.querySelector('.ae-file'); return f && f.dataset.verdict === 'false' && /ghost/.test(f.textContent) && /hb13-broken\.pipeline/.test(f.textContent); }), 'its file and why it is not executable');
+      assert.ok(await page.evaluate(() => document.querySelector('.ae-btns [data-act="run"]').disabled), '▶ Run is not offered');
+      if (process.env.HB_SHOTS) await page.screenshot({ path: path.join(process.env.HB_SHOTS, 'cos-pipeline-executable.png') });
+      const r = await req(mp, 'POST', `/api/cos/automation/pipelines/${bid}/run`, { by: 'person' }); assert.strictEqual(r.status, 409, 'and refused at the route too');
+    } finally { await browser.close(); }
+  });
 
   cockpit.close(); mgr.close(); cortex.s.close(); idearium.s.close(); sup.shutdown({ by: 'test' }); fs.rmSync(dir, { recursive: true, force: true });
   console.log(`\n  ${passed} passed, ${failed} failed\n`); process.exit(failed ? 1 : 0);

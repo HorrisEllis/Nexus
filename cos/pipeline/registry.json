@@ -104,6 +104,22 @@
         ]
       },
       "test": "test/contract.test.eg"
+    },
+    {
+      "id": "cos.pipeline.executable",
+      "file": "executable.eg",
+      "lang": "emerge",
+      "hooks": {
+        "in": [
+          "executable"
+        ],
+        "out": [
+          "verdict"
+        ]
+      },
+      "test": "test/executable.test.eg",
+      "phase": "PC12_every_pipeline_in_cos",
+      "why": "James, 2026-11-15: \"just make every pipeline a .pipeline executable. enforce it.\""
     }
   ],
   "routes": [
@@ -123,7 +139,9 @@
     "POST /api/cos/pipeline/build-next",
     "POST /api/cos/pipeline/sync",
     "GET /api/cos/pipeline/sources",
-    "GET /api/cos/pipeline/baseline"
+    "GET /api/cos/pipeline/baseline",
+    "GET /api/cos/pipeline/executable",
+    "POST /api/cos/pipeline/exec"
   ],
   "commands": [
     "cos boxes",
@@ -141,7 +159,9 @@
     "cos pipeline-sources",
     "cos frameworks",
     "cos framework-compile",
-    "cos pipeline-baseline"
+    "cos pipeline-baseline",
+    "cos pipeline-check",
+    "cos pipeline-exec"
   ],
   "events": {
     "listens": [
@@ -290,6 +310,46 @@
         "convert": "contract-pipeline",
         "about": "PC12a (0.60.522), his \"all pipelines managable, orchastratred, and programmable in cos\": RAID's contracts, each gate a step that asks RAID to check it (cos/pipeline/contract.eg)"
       }
-    ]
+    ],
+    "unfiled": {
+      "about": "PC12 slice e (2026-11-15): sequences Nexus runs that are no .pipeline file yet (PC12's census of 2026-11-13). Each is said in the executable census as not executable, until its owner serves it as a .pipeline (PC12 slices b, c) and it is taken off this list.",
+      "items": [
+        {
+          "name": "RAID's execution sequence",
+          "owner": "cortex",
+          "file": "lib/execution-pipeline.js"
+        },
+        {
+          "name": "the build loop",
+          "owner": "idearium",
+          "file": "lib/build-pipeline.js"
+        },
+        {
+          "name": "chains",
+          "owner": "lib",
+          "file": "lib/chains.js"
+        },
+        {
+          "name": "the intent flow",
+          "owner": "lib",
+          "file": "lib/intent-flow.js"
+        },
+        {
+          "name": "the chunk build's agent switching",
+          "owner": "lib",
+          "file": "lib/chunk-build-orchestrator.js"
+        },
+        {
+          "name": "a repo's replayable procedures",
+          "owner": "lib",
+          "file": "lib/repo-procedures.js"
+        },
+        {
+          "name": "the phase build's ladder",
+          "owner": "idearium",
+          "file": "idearium (the phase build)"
+        }
+      ]
+    }
   }
 }
