@@ -383,3 +383,20 @@ phases_addendum_2026_11_15_emb2:
       - question: "where a planned .eg is checked and tested"
         chosen: "a shadow copy of its system's .eg files, the candidate written over them; never the repo"
         axioms: "§2.2, §5.15 (the rung proposes; the owner's files change only through the proposal), §8.6 (eg check and eg test are Emerge's own)"
+
+# ── ADDENDUM 2026-11-15 (0.60.550) — EMB2 slice a measured on his PC: the 3B model cannot write Emerge (nor pass the JS tasks) ──────────────
+# James, 2026-11-15, after memory was freed: "that first." The model loaded on the GPU (7.4 s, 62 tokens/s).
+phases_addendum_2026_11_15_emb2_measured:
+  EMB2_ollama_writes_emerge_for_the_pipeline:
+    measured_a: >-
+      huihui_ai/qwen2.5-coder-abliterate:3b, temperature 0, 3 attempts each. bench.js llm: Emerge 0/4 (20,914 tokens), JavaScript 0/4 (6,345
+      tokens), 91 s. chunks.js run (utf8_decode): monolith 0/1 (4,857 tokens), chunked 0/1, stopped at its first unit seq_len (2,484 tokens), 43 s.
+      The live rung (clamp.eg using a sibling, with its .test.eg, 4 tries): try 1 a compile error ("B" is not defined: it left out the use),
+      fixed from the compiler's words; tries 2-4 the same wrong answer, if-branches as values (Rust style), so clamp returned null. The card
+      gained one line (a fn with a { } body gives back only what return gives; if is a statement); run again: two replies with no code, then the
+      same null twice. Reading: this model is the limit (it fails the JavaScript tasks too), not Emerge and not the rung; the rung did what it
+      is for (the compiler's error went in and was fixed; the test's failure went in each time). Prediction T2-P5: its first half failed (no
+      clamp within 4 tries), its second half held but tells nothing about Emerge (JavaScript 0/4 too). Next, by the numbers: a model that passes
+      the JavaScript tasks first (the bench's own control), then its Emerge column; on this PC that means one that fits a GTX 1650 with 4 GB
+      (a 7B at Q4 spills to the CPU) or a remote rung.
+

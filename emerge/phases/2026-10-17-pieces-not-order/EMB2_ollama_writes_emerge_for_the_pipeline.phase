@@ -9,11 +9,11 @@ intent: null
 summary: EMB2_ollama_writes_emerge_for_the_pipeline (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1794790395014
+exported_at: 1794792246746
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794790395014
-lastSeenAt: 1794790395014
+firstSeenAt: 1794792246746
+lastSeenAt: 1794792246746
 fingerprint: null
 payload:
   id: EMB2_ollama_writes_emerge_for_the_pipeline
@@ -32,4 +32,4 @@ payload:
     - EMB1_emerge_writes_the_brick
   blocks: []
   spec: null
-  graph: 1578bd9cd6ceb3d0
+  graph: 7adddfc07f7928bb

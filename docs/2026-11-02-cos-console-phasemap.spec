@@ -446,3 +446,40 @@ phases_addendum_2026_11_14_ch:
 # leaves refused); the Files and Data tabs as one browser with a reading pane; the old Data tab archived. Proof: Clear Glass's driver on a real
 # COS. Open, his same message: updates automatic or a prompt, with reinstall, verify and location settings; a data folder made when a new
 # system is set up.
+
+# ── ADDENDUM 2026-11-15 (map, before code) — SC2 expanded: a system's window at start, a setting of its compartment (his) ──────────────────────
+# James, 2026-11-15, after his PC could not load the 3B model for EMB2 (GPU out of memory; 2.0 GB of commit left, Clear Glass's Electron
+# window among the largest): "that first. then what if we disable clearglass ui to startup, have it in the settings for the compartment?"
+# Read first (§8.6): Clear Glass already has a tray-only mode (clear-glass/src/main/index.js: CG_HEADLESS=1 or --tray-only → no window;
+# co-pilot, the Nexus bridge, its backend on :7704 and the automation engine all boot; a window opens from the tray or co-pilot). COS's
+# per-system settings (cos/manager/system-config.js FIELDS, applied at spawn by adjust(decl)) have Start at boot, which would stop the backend
+# too. So: no new Clear Glass code; one setting, declared by the system that can start without its window.
+phases_addendum_2026_11_15_window:
+  SC2_configuration_per_system:
+    expanded_2026_11_15: >-
+      start.window (Start group, "Window at start"): open | tray, offered for a system whose compartment declares how it starts without its
+      window (runtime.process.ui: { start: <its default>, trayEnv: { <env> } }); for any other system it is null and setting it is refused,
+      named. tray → at its next start COS passes the declared trayEnv (Clear Glass: CG_HEADLESS=1), so it runs with its backend and no window;
+      open → it is not passed. Clear Glass declares ui.start: tray (his "disable clearglass ui to startup"). The setting shows in the system's
+      Configuration tab like every other, with when (next start) and how (enforced: the env var at spawn). Backend, then the route (the
+      existing PATCH /api/cos/systems/:name/config), then the command (the existing `config`), then the UI (the existing Configuration tab).
+    files_2026_11_15: [cos/manager/system-config.js, clear-glass/compartment.json, cos/ui/cockpit/sections/config/section.js, tests/modules/test-cos-console.test.js]
+    depends_on_2026_11_15: [SC2_configuration_per_system]
+    proof_2026_11_15: "a declared ui: start.window reads its declared default; tray puts the trayEnv in the spawned declaration, open leaves it out; set on a system with no ui declared is refused, named; Clear Glass's compartment declares tray"
+    decisions_2026_11_15:
+      - question: "Clear Glass's window at start: off by default, or on with a switch?"
+        james: '"disable clearglass ui to startup, have it in the settings for the compartment"'
+        chosen: "declared tray (no window) by default; open is one setting away"
+        axioms: "§5.15 (Clear Glass declares how it starts windowless; COS only applies it), §8.6 (its tray-only mode and COS's settings exist), §16.4"
+
+# ── ADDENDUM 2026-11-15 (0.60.550) — SC2 expanded, built: a system's window at start ────────────────────────────────────────────────────────
+phases_addendum_2026_11_15_window_built:
+  SC2_configuration_per_system:
+    built_2026_11_15: >-
+      0.60.550. start.window (open | tray) in COS's system configuration, offered where a compartment declares runtime.process.ui { start,
+      trayEnv }; adjust() passes the trayEnv at spawn for tray (his setting, else the declared default) and removes it for open; refused, named,
+      for a system that declares none. Clear Glass declares ui.start tray with CG_HEADLESS=1 (its own tray-only mode: backend, co-pilot and
+      automation run; a window from its tray). The Configuration tab offers open and tray. Proof: test-cos-console CC-13 (CC-01..CC-12 green;
+      CC-09 is Clear Glass's page driver, which exits on opening a window on his PC, failing on the unchanged base too). Not seen live: COS
+      applies it at Clear Glass's next start once this branch is what COS runs.
+
