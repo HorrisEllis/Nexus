@@ -19,6 +19,7 @@ let SYNTAX_LINES = [
   "if a and b {{ ... }} else if not c {{ ... }} else {{ ... }}      or, and, not      conditions must be bool",
   "while i < len(xs) {{ ... }}      for x in xs {{ ... }}      for i, x in xs {{ ... }}      for k in 1..n {{ ... }}   (1..n excludes n)",
   "return value     break     skip (continue)     raise(\"why\")     try {{ ... }} else e {{ ... }}",
+  "A fn with a {{ }} body gives back only what `return` gives (null without it); if is a statement, not a value: write return in each branch.",
   "comparisons: == != < <= > >= contains in starts_with ends_with     arithmetic: + - * / %     a ?? b (b when a is null)",
   "lists: [1, 2, 3]   xs[i]   len(xs)   push(xs, v) returns a NEW list (xs = push(xs, v))",
   "maps: {{ ok: true, n: 3 }}   m.ok   m[\"k\"]   a missing key is null   (== compares lists and maps by value)",

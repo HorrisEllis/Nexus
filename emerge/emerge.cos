@@ -283,7 +283,7 @@ payload:
       emerge/lang/build/current/prelude.js: 7090c7b3e5304f27079f249f4cc1f2f930d6458c0567f467902d88cd56e081e0
       emerge/lang/build/current/primitives.json: 36040565b786191466300e03bfc99e643cf5d3686e2220bd1f46fdb44fa7b041
       emerge/lang/checker.js: 9e5aa8a022ed6f0e636e2d93a7eef186b05adf699e74d6c357db3d3006a65028
-      emerge/lang/cie/card.eg: fed304131d6601a1834dfc8236349444cd168eabef7f59850c34ca03f3cf59da
+      emerge/lang/cie/card.eg: 30ca3aba4d6b413fed99e90d992b5d2b7134c969ac4a62a6bee2c90b3edeb8ae
       emerge/lang/cie/card.main.eg: 5a721d5cbd0a3ae0806cea1e01d76702a77ad1737f8bd1494f18a0da33fb542a
       emerge/lang/cie/check.eg: c6a3f519d642eec9238447ae66def0d1d10dc31ec01d24a31e97c6969d99c5b0
       emerge/lang/cie/contract.eg: 937b8f23b46bbdcaddc1a393942a18b5f7d6abaabd8a973e9c6b9f21255d994d
@@ -458,8 +458,9 @@ payload:
       phases/2026-10-02-emerge-field-memory-build/graph/CRF1_the_axioms_as_constraints-6b50ac38551278d5.graph: 17ea2b7310d84aaf6c10a4ad43c29e087a52ac47ac744f0e4143148e90d8c126
       phases/2026-10-02-emerge-field-memory-build/graph/MR11_rewind_the_mind-253f63ad6dbcd990.graph: a93f04a7be057ae151b0302b335d6c910addc5377c995cbdcccf0c61fa7f2f4e
       phases/2026-10-02-emerge-field-memory-build/graph/_superseded/CRF1_the_axioms_as_constraints-697fc41691bf6a2f.graph: 818f006e869aecb05e669cc3a626d7ae88af7c98f81565307cc8fe378aab75c5
-      phases/2026-10-17-pieces-not-order/EMB2_ollama_writes_emerge_for_the_pipeline.phase: ad3f8799e66125e275f0dcddba89bfedf4e39deddce7300e5c19d88248ed1502
-      phases/2026-10-17-pieces-not-order/graph/EMB2_ollama_writes_emerge_for_the_pipeline-1578bd9cd6ceb3d0.graph: 5d99722b93d9b6935b9301ff9d1c9ba2d39dd13205c4b098c00773c864309b4c
+      phases/2026-10-17-pieces-not-order/EMB2_ollama_writes_emerge_for_the_pipeline.phase: b8564d006db1ad1f3062d6288d2beed7106cd2f10111ff458042a4f2f8cee9fb
+      phases/2026-10-17-pieces-not-order/graph/EMB2_ollama_writes_emerge_for_the_pipeline-7adddfc07f7928bb.graph: 3f44462a7cdfca1cc476daff60e8edb18f7a8bf7647ce103d11731e24e311f77
+      phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-1578bd9cd6ceb3d0.graph: 5d99722b93d9b6935b9301ff9d1c9ba2d39dd13205c4b098c00773c864309b4c
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-579a25f18ba2e73f.graph: 365ed44933ef1d28b3e79172a79987821af0ff75ac35aab8f643e9547fdc3b67
       phases/2026-10-31-emerge-as-a-system/EAS4a_L0_evaluate.phase: 56625f30bc93e53c2d659c7b692e7ad13995404b13d00d466f37f805eecb4d70
       phases/2026-10-31-emerge-as-a-system/EAS4b_L1_compile.phase: 27e5dec4abb700a78548cbf346e1498219e46fa2f4abc5455a2a51d566393e92

@@ -20,6 +20,9 @@ require('../../lib/test-sandbox.js').ensure();
  *   CC-10  update settings (SC7): read; set policy, every N hours, keep-local, each read back and on the ledger; bad values and an agent refused;
  *          the history; a rollback with nothing to roll back refused, said
  *   CC-11  in Clear Glass: the gear in the top bar opens Updates with its settings; a setting saved there is the kernel's
+ *   CC-13  (SC2 expanded 2026-11-15, his "disable clearglass ui to startup, have it in the settings for the compartment") a system's window
+ *          at start: declared ui → start.window offered, its default declared; tray puts the declared env in the spawn, open leaves it
+ *          out; a system with no ui refused, named; Clear Glass's own compartment declares tray (CG_HEADLESS=1)
  *   CC-09  in Clear Glass: the bell counts and lists; the command line answers ps; a system's Configuration shows its settings and saves one;
  *          Add system on Overview adds a system
  */
@@ -49,7 +52,9 @@ const SERVER = (envVar, def) => `const http=require('http');const PORT=parseInt(
   W('alpha/compartment.json', JSON.stringify({ schema: 'nexus.compartment/1', name: 'alpha', runtime: { process: { name: 'alpha', cmd: 'node', args: ['alpha/server.js'], phase: 1, healthUrl: `http://127.0.0.1:${pA}/health` } } }));
   W('beta/config.js', `module.exports={PORT:parseInt(process.env.BETA_PORT||'${pB}',10)};\n`); W('beta/server.js', SERVER('BETA_PORT', pB));
   W('beta/compartment.json', JSON.stringify({ schema: 'nexus.compartment/1', name: 'beta', runtime: { process: { name: 'beta', cmd: 'node', args: ['beta/server.js'], phase: 2, healthUrl: `http://127.0.0.1:${pB}/health` } } }));
-  W('gamma/server.js', SERVER('GAMMA_PORT', 1)); W('delta/server.js', SERVER('DELTA_PORT', 1));
+  W('gamma/server.js', SERVER('GAMMA_PORT', 1));
+  W('omega/compartment.json', JSON.stringify({ schema: 'nexus.compartment/1', name: 'omega', runtime: { process: { name: 'omega', cmd: 'node', args: ['-e', ''], phase: 9, optional: true, healthUrl: 'http://127.0.0.1:1/health', ui: { start: 'tray', trayEnv: { OMEGA_TRAY: '1' } } } } }));   // CC-13
+  W('delta/server.js', SERVER('DELTA_PORT', 1));
   const sup = createSupervisor({ root: tmp, ledgerFile: path.join(tmp, 'data', 'ledger.jsonl'), policy: { phaseGateMs: 6000, restart: { backoffMs: [60000, 60000] } }, log: () => {} });
   const { createServer } = require(path.join(ROOT, 'cos/manager/server.js'));
   const srv = createServer(sup, { root: tmp }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); const M = srv.address().port;
@@ -78,6 +83,23 @@ const SERVER = (envVar, def) => `const http=require('http');const PORT=parseInt(
     r = await send(M, 'PATCH', '/api/cos/systems/beta/config', { patch: { 'disk.size': '1GB' }, by: 'person' }); assert.strictEqual(r.status, 400); assert.match(r.j.error, /no setting "disk\.size"/);
     r = await send(M, 'POST', '/api/cos/systems/beta/config/clear', { keys: ['cpu.priority'], by: 'person' }); assert.strictEqual(r.j.settings['cpu.priority'].from === 'his', false, 'cleared: no longer his');
     assert.ok(sup.ledger({ system: 'beta' }).some(e => e.kind === 'config' && /memory\.limit/.test(e.why)), 'each change on the ledger, before it applies');
+  });
+
+  await test('CC-13', 'a system\'s window at start: offered when declared, tray in the spawn, open not; refused where undeclared; Clear Glass declares tray', async () => {
+    let r = await getJ(M, '/api/cos/systems/omega/config'); assert.strictEqual(r.status, 200, JSON.stringify(r.j));
+    assert.deepStrictEqual([r.j.settings['start.window'].value, r.j.settings['start.window'].from, r.j.settings['start.window'].how.when], ['tray', 'declared', 'next start']);
+    assert.strictEqual(sup.effective('omega').env.OMEGA_TRAY, '1', 'tray: the declared env at spawn, before anything is set');
+    r = await send(M, 'PATCH', '/api/cos/systems/omega/config', { patch: { 'start.window': 'open' }, by: 'person' }); assert.strictEqual(r.status, 200, JSON.stringify(r.j));
+    assert.deepStrictEqual([r.j.settings['start.window'].value, r.j.settings['start.window'].from], ['open', 'his']);
+    assert.strictEqual(sup.effective('omega').env.OMEGA_TRAY, undefined, 'open: not passed');
+    r = await send(M, 'PATCH', '/api/cos/systems/omega/config', { patch: { 'start.window': 'hidden' }, by: 'person' }); assert.strictEqual(r.status, 400);
+    r = await send(M, 'PATCH', '/api/cos/systems/omega/config', { patch: { 'start.window': 'tray' }, by: 'person' }); assert.strictEqual(sup.effective('omega').env.OMEGA_TRAY, '1');
+    r = await send(M, 'PATCH', '/api/cos/systems/beta/config', { patch: { 'start.window': 'tray' }, by: 'person' }); assert.strictEqual(r.status, 400); assert.match(r.j.error, /beta declares no way to start without its window/);
+    assert.strictEqual((await getJ(M, '/api/cos/systems/beta/config')).j.settings['start.window'].value, null, 'not offered where undeclared');
+    const cg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clear-glass/compartment.json'), 'utf8')).runtime.process.ui;
+    assert.deepStrictEqual([cg.start, cg.trayEnv], ['tray', { CG_HEADLESS: '1' }], 'Clear Glass starts with no window unless he sets open');
+    assert.match(fs.readFileSync(path.join(ROOT, 'clear-glass/src/main/index.js'), 'utf8'), /process\.env\.CG_HEADLESS === '1'/, 'and Clear Glass reads that env');
+    assert.match(fs.readFileSync(path.join(ROOT, 'cos/ui/cockpit/sections/config/section.js'), 'utf8'), /'start\.window':\['open','tray'\]/, 'the Configuration tab offers both');
   });
 
   await test('CC-03', 'applied by the supervisor: a new port and an env var on the real process; autostart off skipped, said; restart never leaves it down', async () => {

@@ -776,3 +776,10 @@ then they are written by hand.
 - **The real model:** not measured. His 3B model did not load (GPU out of memory; CPU bad_alloc with 2.0 GB of commit left). The task
   benchmark had reported that as FAIL 0/4 with 0 tokens; it now says the model did not run. Prediction T2-P5 stays open.
 - **Gaps found:** none new in Emerge; multi-line strings are not in the language (known, worked around with join).
+
+## 2026-11-15 — his 3B model on Emerge: measured (EMB2 slice a, 0.60.550)
+- **Model:** huihui_ai/qwen2.5-coder-abliterate:3b on his GTX 1650 (load 7.4 s, 62 tokens/s), temperature 0, 3 attempts.
+- **bench.js llm:** Emerge 0/4 (20,914 tokens), JavaScript 0/4 (6,345 tokens), 91 s. **chunks.js run** (utf8_decode): monolith 0/1, chunked 0/1 (stopped at seq_len), 43 s.
+- **The rung, live:** compile error fixed from the compiler's words on try 2; then the same null three times (if-branches as values). With one card line added: no code twice, then the same null.
+- **Reading:** the model fails the JavaScript control too, so these numbers measure the model, not Emerge. Prediction T2-P5: first half failed, second half held without telling anything.
+- **Gaps found:** the card did not say that a { } body returns only through return (added, did not help this model).
