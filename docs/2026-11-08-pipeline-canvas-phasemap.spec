@@ -1234,3 +1234,106 @@ phases_addendum_2026_11_13_rca:
 # Open: Nexus's tools (tools/nexus/): the Step box (ERAVOS's eravos.agents.step, the id COS's box.eg already writes into a .erv) and a Pipeline
 # tool (COS's pipelines listed, one opened as boxes, run, each step's state live), shown to him first (PC4's prerequisite, his 2026-11-08).
 # The older template copy, cos/archetype/eravos-canvas, is left as it is.
+
+# ── ADDENDUM 2026-11-15 (on 0.60.547 + WIP 73072a393, his machine) — PC8: CS12 run live; the pipeline reaches the build; no agent's reply is read ──
+# James, 2026-11-15: "need the pipeline working. like this is priority. like fully built and running."
+# Done on his PC (session in his nexus folder): the tree COS runs (D:\Backups\Downloads\nexus-0.60.356\nexus, was 0.60.543 on main) checked out to
+# local branch run/eloquent-maxwell (= origin/claude/eloquent-maxwell-o84rdp: main 0.60.547 + WIP 73072a393). No overlap with his local data
+# changes. COS's manager not restarted (its 0.60.546 change is the Files tab only). Idearium restarted through COS (by person); Guardian, Cortex,
+# Copilot, ollama-bridge started (they were stopped or asleep).
+# Runs, read from COS's record (GET /api/cos/automation/pipeline-runs/<id>):
+#   16982fd6: ready..graph met; build 502 "the Versionium snapshot before it failed": Versionium (woken on demand at 14:34) listened on :3754 but
+#     never answered /health (>10 min, CLOSE_WAIT). A copy of its boot (scratch data, :13754, same code) was healthy in 2 s; its migrations
+#     timed 45 ms and 1.5 s. Restarted through COS: healthy in 3 s. Cause of the hang NOT found (the process is elevated; no stack could be read).
+#   4a2f6d25: ready 7.6 s · covered · map · dag 1.4 s · graph 1.4 s · build met 22.7 s (snapshot vtm-67da40ab, built in nexus/core) · landed
+#     ran 958 s and said 409 "ended without landing" — the WIP's landed fix is PROVED live (no 404). Build phrun-mwhy3i9g-u750 stopped at
+#     test-first: the WIP's fallback ran (gemini → chatgpt → claude → deepseek; Ollama is rungs[0], the coder, so excluded by PE6) and every
+#     writer failed. Guardian's jobs: gemini, claude "no reply element found after 180s … selector drift"; chatgpt "needs a sign-in in its
+#     Clear Glass tab"; deepseek delivered_confirmed, "18 mutations, no reply text read yet", timed out at 295 s. Guardian's providerCount 0.
+# The wall now: no agent reply is read from Clear Glass (Clear Glass's and Guardian's, not COS's). The pipeline itself ran every step it could.
+# His call (PE6, a different agent writes the test, vs. getting a build through): asked, not decided by the coder.
+# Then, the same day. James: "okay but we have ollama. also. i fixed claude and gemini. gemini had a element in the way."
+# His fix: Claude's and Gemini's tabs (Gemini had an element over its reply). The coder's reading of "we have ollama", acted on and said as a
+# reading: when every other writer fails, the model that codes (rungs[0], Ollama) writes the test last, the row marked notIndependent (PE6
+# not met, said); TF.validate still keeps a test only if it fails on today's tree. idearium/api/index.js (_phaseBuild, test-first), in place.
+# Run 26d77925: ready timed out (Idearium just restarted: /api/phases/next 15.8 s, the step's limit 30 s). Run 87c80e17: build 502 again:
+# "files/limits timed out after 8000ms". COS had stopped Versionium idle (600 s) and woke it for the build; idearium/repo/snapshot.js retried
+# only unreachable/ECONNRESET/…, not nexus-client's "timed out". Fixed in place: "timed out" is a dropped call (limits, plan and stage are
+# safe to repeat, the code's own comment). Proof: test-idearium-solid SO-01b, fails on the old code, 9/9 on the new.
+# Run a23053bf (build phrun-mwhzb45p-qh0r): every step to build met; the snapshot held (SO-01b's fix); test-first passed; coding chunk by
+# chunk: Ollama's rung failed, the agents were climbed. Gemini and Claude now answer (his fix, 2026-11-15), but neither reply carried the
+# file: Claude's reply as read is 172 characters ("Claude responded: lib/architecture-apply.js … just now"): it used its file-creation
+# feature, a file card whose content opens in a side panel; the latest assistant-message holds no <pre>. Gemini's reply read is 24
+# characters, "tests/modules/run-all.js" (read as the same pattern, a Canvas card: not inspected). The reader (guardian/userscript-claude.js
+# _replyText over his picked resp) reads only the message. ChatGPT: signed out; its cookies are one source (identical token hash in
+# persist:ncp-chatgpt and the default session, read over CDP :9333, values never printed), the token dead at OpenAI (a reload goes to
+# /auth/login); Clear Glass counts a present cookie as signed in, so it keeps re-saving the dead one (a gap, said).
+# James, 2026-11-15, offered (a) ask agents inline and open their cards, or (b) only ask inline: "Ask inline, and open cards"
+# Read before building, from claude.ai's own conversation data on his tab (the page's /chat_conversations, read-only; lengths and heads
+# only): there was no card. Claude answered the job with the whole file in one ```js block (16:23:19, 8,327 characters, end_turn); 19 s later
+# a second job in the same chat, Nexus's own "You just wrote the code block below… Which repo-relative file does it belong in?" (block
+# inject-resolve, lib/repo-prompt-blocks.js), and Claude's one-line answer (16:23:41, the file name) became what the build read. Gemini's
+# "tests/modules/run-all.js" is read as the same (not inspected). The follow-up is sent because the reply's fence had no path and the phase
+# expects two files, so L5 (0.60.205, the phase asked for one file) did not apply, though each request asked for one.
+# Built (JavaScript changed in place; the coder's reading of his choice, said: "ask inline" kept as asked; "open cards" became reading the
+# reply the page holds, plus removing the follow-up that caused the misread):
+#   - lib/phase-plan.js chunkBrief: "Write it in this reply as text: do not create a file, artifact, attachment, document or canvas."
+#   - lib/repo-inject.js expectAsking(repo, file): while a request asks for ONE file, a lone block without a path is that file (L5 widened).
+#   - idearium/api/index.js: every gate's dispatch for one file, and the test writer, name their file (released after the request).
+#   - guardian/userscript-claude.js _replyFromConversation: when the page's text holds no code block, the reply is read from the
+#     conversation the page loaded (the current branch's assistant message written after the job started). Proved on his tab: with the
+#     branch as it was, it returned the page text unchanged (its last reply had no block): the fallback does not invent.
+# Proof: test-log-fixes LF-05b (fails on the old code; 6 of 7, LF-02 fails on the old code too: Guardian's sign-in wall, not looked into);
+# test-plan-code-run-attention 40/40. Also seen: Claude hit its usage limit ("Stopped by a usage limit") on chunk 2.
+# Run 41297178 (resumed by COS at 18:52): build 502 again, the snapshot retried 6 times over 60 s (SO-01b's fix working) and Versionium never
+# answered. Read, not guessed: Versionium (pid 19600) at 0 % CPU and 28 MB with a child git.exe started 18:52:00, itself with a child git;
+# /health silent 60 s. versionium/lib/nexus-releases.js read() runs `git log -p -- lib/version.js` in execFileSync on Versionium's own
+# thread (the boot's POST …/nexus/releases/sync, in-process since 0.60.285 kept the 'recent' path there). His checkout is a partial clone
+# ([blob:none]): git fetched every old blob of lib/version.js from GitHub one by one, and Versionium was frozen for it. The 14:34 hang
+# is read as the same (not proved: that process was gone).
+# Built (JavaScript changed in place): nexus-releases.js and release-notes.js pass GIT_NO_LAZY_FETCH=1 to git in Versionium's process (git
+# 2.53 here); release-backfill-worker.js (the child, 0.60.285) sets VERSIONIUM_GIT_LAZY=1 and may fetch; read() says why a release is
+# not pinned when the history could not be read here. Live on his tree: read() 755 releases in 6 s, none pinned in-process (the
+# records Versionium already holds keep their pins: it fills only what a release lacked). Proof: test-release-backfill-off-process RB-03
+# (the old code passes no env to git), 3/3; test-release-notes 6/6; test-releases RL-03 fails on the old behaviour too (ECONNRESET
+# from its stand-in server, not looked into).
+# Run a14609e8: ready · covered · map · dag · graph · build met (the snapshot held: Versionium no longer freezes on git); landed said 409 at
+# 27 s, "ended auto-retry-held without landing", while build phrun-mwi7jzg3-enlx was planning (gemini). The landed route took the newest
+# flight of the phase, and Idearium's own auto-retry note (run id auto-…, "not retried: CS12 already had 4 automatic economy retries today")
+# is a flight too. Built: lib/flight-data.js latestBuild(flights, phase), phrun-… runs only; the landed route uses it. Proof: test-flight-
+# data FD-10 (the old module has no latestBuild); FD-06 and FD-09 fail beside it (FD-09: other systems' crossings in the census; FD-06
+# not looked into).
+# Also seen: three orphaned git fetch chains (started 14:34, 15:14, 18:52 UTC, the three Versionium freezes) still running under no
+# Versionium; ending them was refused to the coder (elevated): his to end.
+# 19:07–19:25 UTC, read live: Guardian was respawned by COS at 19:07:02. The pipeline's build phrun-mwi7jzg3-enlx stalled at planning
+# (gemini): every gemini job waited at gate 2/8 "no gemini tab free yet — waiting for gemini NCP channel" and was cancelled; Idearium's
+# watchdog closed the build after 10 min and started its own retry (phrun-mwi7y515, "contract": "no Ollama model on the ladder to code
+# the plan"; why Ollama was off the ladder with 3.6 GB free is not traced yet). Gemini's page answers no CDP evaluation (20 s), before
+# and after a navigation to /app: its renderer is unresponsive (Clear Glass's; not looked into). The machine was under load: bash
+# could not fork once ("Resource temporarily unavailable"), Idearium and Guardian missed pulses. The coder's own fault, said: a reload of
+# Claude's tab (to test reconnection) cut a live claude job of the watchdog's build ("disconnected mid-flight", 19:23:04); no tab is
+# touched while a build runs from here on.
+# ── 2026-11-15 — Claude's field map picked again, in Clear Glass, by the coder (his ask) ──
+# James, 2026-11-15, with a screenshot of the picker on Claude's tab holding "div.contents · Claude responded: CLAIMS…" as the box you type in:
+# "is this correct?" · "can you use clearglass and pick it yourself? the interaction field? snapshot tool? map tooll?"
+# Found in Guardian's map (GET :7820/api/agents/claude/selectors), both marked verified by the picker and both wrong: input
+# "div.mt-xs > div.group.group/message-row" (a message row) and resp '[data-mini-claude-message="_r_ar_"]' (one old reply, anchor 0,0).
+# Done on his tab through Clear Glass's own picker (CDP :9333): RE-PICK, a real mouse click on the composer, ↑ PARENT from the empty <p> to
+# div.tiptap.ProseMirror ("Write your prompt to Claude", 1 match), USE AS INPUT → Guardian saved input [data-testid="chat-input"] with the
+# semantic address main › textbox. The reply: the attention panel's loop was not running, so a reply pick from the page is not saved by
+# Clear Glass; Clear Glass's checker (renderer/selector-check.js) was run on the page by the coder on the newest reply →
+# [data-testid="assistant-message"], matched 3, the last is the newest reply; saved in Guardian (source picker, evidence.via says the coder
+# saved it, the panel not open). Proof on the page: NexusFields.find('input') = the chat-input box; find('resp') = the newest reply.
+# send stays the seed (unverified): Claude's own lookup sends. Not done: the same check for ChatGPT, Gemini and DeepSeek.
+# Then James, 2026-11-15: "Yes, check them" (ChatGPT, Gemini, DeepSeek). Read from Guardian's maps and the live tabs:
+#   - gemini: resp was '' div.code-block.ng-animate-disabled '' verified by the picker — a code block, not the reply (its header holds the
+#     file name: the 24-character "tests/modules/run-all.js" the build read). Clear Glass's checker on the newest model-response of chat
+#     11ab59bac53aea69 → model-response (Guardian's stableSelector dropped ng-star-inserted), matched 10; saved (source picker, via says
+#     the coder). Proof after a reload of the tab: NexusFields.find('resp') = MODEL-RESPONSE "Gemini said …". input/send left on their seeds
+#     (the checker offered [data-gramm="false"], a Grammarly attribute: not saved).
+#   - chatgpt: tab on /auth/login; deepseek: tab on /sign_in (signed out since the morning). All their keys are seeds (unverified, so each
+#     script's own lookup runs). Not picked: there is no chat on a sign-in page. His sign-ins first.
+# 20:10 UTC, handover (usage limit): two watchdog builds of CS12 run at once on one contract file (phrun-mwi7y515 chunk 3, phrun-mwi8s9s4
+# chunk 1), both climbing after Guardian's 20:10 restart (another session's .response wait). Two builds of one phase sharing a contract is
+# a fault to map (the watchdog should not start a second while one runs). Pipeline run 1b12241c (19:49) failed: not read. Idearium has not
+# been restarted since FD-10's landed fix; it loads at the next restart. Nothing committed.
