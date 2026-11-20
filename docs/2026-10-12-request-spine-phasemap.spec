@@ -223,7 +223,9 @@ spec:
   phases:
     RQ0_the_inventory_proved:
       layer: docs
-      status: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
+      # roadmap edit 2026-11-17: LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my hea -> IN PROGRESS 2026-11-17.
+      status_previous: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
+      status: "IN PROGRESS 2026-11-17."
       james: '"Priorities and getting it all coding since it’s not really doing much currently."'
       depends_on: []
       files: [docs/2026-10-12-request-spine-phasemap.spec, tests/modules/test-request-spine-inventory.js (new)]

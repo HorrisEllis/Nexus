@@ -125,6 +125,28 @@ phases:
     files: [clear-glass/renderer/guardian-picker.js, _archive]
     does: "Code paths the engine replaced (the picker's own selector building, duplicate element-naming) moved to _archive with a note (§0.3); nothing removed that is still used."
     proof: "the archived paths have no caller; the whole Clear Glass suite unchanged"
+  EE5_signin_detection_in_the_engine:
+    status: "MAPPED 2026-11-15 — James: \"okay. every since we added the login detection in clearglass. it has broken chatgot. can you migrrate it to the element engine with a way to enable and disable it?\""
+    depends_on: [EE3a_the_full_page, SI1_no_userscript_on_a_signin_page, AC2_clear_glass_keeps_through_cos]
+    files: [clear-glass/src/element-engine/signin.js, clear-glass/src/providers/host.js, clear-glass/src/providers/attention.js,
+      clear-glass/src/providers/account-switch.js, clear-glass/src/ipc/bridge.js, clear-glass/src/main/index.js,
+      clear-glass/renderer/element-engine/sections/signin.js, clear-glass/renderer/element-engine.html, idearium/cli/route-commands.js,
+      clear-glass/test/element-engine-signin.test.js]
+    requires: ["Clear Glass restarted to load it (its main process)"]
+    does: >-
+      Every "is this a sign-in page" decision in Clear Glass is one module of the Element Engine, with his switches and editable rules:
+      a switch for all providers and one per provider; each provider's rules are URL paths (today's SIGNIN_PAGE_RE / SIGNIN_RE as the
+      defaults) and elements the page shows (CSS selectors, checked where a window is at hand). Saved in Clear Glass's own data
+      (userData/element-engine/signin.json). Read by host.js _inject (SI1: no userscript on a sign-in page), attention.js (the sign-in
+      panel and the send-back to the chat) and account-switch.js _tabAuth (a sign-in page means signed out). Switched OFF (his "All of
+      it"): no page is a sign-in page: the userscript is injected everywhere, nothing is sent back, no sign-in panel opens.
+      Backend, then route (/cli/element-engine/signin GET, POST person:true), command row (element-engine signin …), then a "Sign-in
+      detection" section on the Element Engine page.
+    decisions: >-
+      His, 2026-11-15, asked side by side: off means "All of it (Recommended)" (not only the moving); the switch is "Both (Recommended)"
+      (one for all, one per provider). By the axioms: §8.6 (today's patterns become the defaults, nothing invented), §5.9 (Clear Glass's
+      data in its own folder), §1.2 (the panel and the logs say when detection is off), REVERSIBILITY (switched back on, today's behaviour).
+    proof: "clear-glass/test/element-engine-signin.test.js; the page section driven in Clear Glass; ChatGPT's tab with detection off for chatgpt gets its userscript"
 
 relations: >-
   GP0_guardian_picker_rebuild (2026-10-29 gigs map) stays open: its scope comes from what he says is wrong with the picker, and EE1 is where

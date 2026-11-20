@@ -94,7 +94,9 @@ phases:
 
   GR0_graph_census:
     layer: foundation
-    status: OPEN
+    # roadmap edit 2026-11-17: OPEN -> IN PROGRESS 2026-11-17.
+    status_previous: "OPEN"
+    status: "IN PROGRESS 2026-11-17."
     depends_on: []
     files: [cos/census/graph.eg, cos/census/test/graph.test.eg, cos/pipeline/cli.eg, docs/atlases/graph-census.md]
     spec: docs/substrate.spec

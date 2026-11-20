@@ -7,11 +7,11 @@ intent: null
 summary: 14 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1793930492199
+exported_at: 1794772942003
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793930492199
-lastSeenAt: 1793930492199
+firstSeenAt: 1794772942003
+lastSeenAt: 1794772942003
 fingerprint: null
 payload:
   for: EE2_hide_what_you_point_at
@@ -116,6 +116,7 @@ payload:
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE3_one_panel
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE3a_the_full_page
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE4_the_old_ways_archived
+      - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE5_signin_detection_in_the_engine
     blockedBy: []
     unlocks:
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE3_one_panel
@@ -126,7 +127,7 @@ payload:
       - layer 2
       - 'depends on (1): EE0_the_merged_plugin · all upstream 2'
       - >-
-        needed by (2): EE3_one_panel, EE3a_the_full_page · all downstream 3 · finishing it unlocks
+        needed by (2): EE3_one_panel, EE3a_the_full_page · all downstream 4 · finishing it unlocks
         EE3_one_panel, EE3a_the_full_page
     edges:
       - from: docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE0_the_merged_plugin

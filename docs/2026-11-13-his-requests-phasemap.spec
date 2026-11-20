@@ -13,3 +13,9 @@ phases:
     files: [docs/2026-11-13-his-requests-phasemap.spec]
     does: "this map: where the pipeline writes each of his requests as a phase"
     proof: "the pipeline's add step writes HR1 here"
+
+  HR1_idearium_build_vars_repo_nexus_phase_pc8_operate:
+    status: pending
+    depends_on: []
+    does: >
+      idearium-build --vars {"repo":"nexus","phase":"PC8_operate_a_pipeline","does":"slice c: the pipeline ledger, run.ledger in the request bundle, written by runs.eg; the agent step keeps Guardians jobId,why:<your words>}' cos requests cos request-show <request id>
