@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC37_the_chain_in_emerge
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC37_the_chain_in_emerge
+context: pipeline phase PC37_the_chain_in_emerge of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC37_the_chain_in_emerge (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795775221295
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795775221295
+lastSeenAt: 1795775221295
+fingerprint: null
+payload:
+  id: PC37_the_chain_in_emerge
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/chain.eg
+    - cos/pipeline/test/chain.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 5e20fcb4d77ca15f
