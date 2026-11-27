@@ -60,6 +60,10 @@ async function retarget() {
   // next answer reloaded the cockpit's home: his tab gone. Now the window leaves the cockpit only after DOWN_TICKS checks in a row miss (~10 s),
   // and when the cockpit answers again it opens the page he was on (its URL, hash included), not the home.
   if (t.kind === 'cockpit') downs = 0; else if (target && target.kind === 'cockpit' && ++downs < DOWN_TICKS) return;
+  // 2026-11-27 — James: "can you decouple the ui from the backend so it stops doing this?" (the start page, "ports 7799, 7820, 4800 already in
+  // use", while Nexus itself held them). The window no longer judges the backend by how fast it answers: once the cockpit is open it stays
+  // there while COS's own ports are held (its processes alive, however busy: 119 stalls of 5-97 s were seen); it leaves only when they are free.
+  if (target && target.kind === 'cockpit' && t.kind !== 'cockpit') { try { const held = await require('../runtime.js').portsBusy([7797, 7799]); if (held.length) return; } catch (_) {} }
   if (!target || target.kind !== t.kind) {
     if (t.kind === 'cockpit') win.loadURL(lastCockpitUrl && W.allowedUrl(lastCockpitUrl) ? lastCockpitUrl : t.url);
     else { try { const u = win.webContents.getURL(); if (/^http:\/\/127\.0\.0\.1:/.test(u)) lastCockpitUrl = u; } catch (_) {} win.loadFile(path.join(__dirname, 'starting.html')); }
