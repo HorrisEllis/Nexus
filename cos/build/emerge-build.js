@@ -75,7 +75,7 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
     row('gap-asked', { gap, model, promptChars: prompt.length, tools: 'discover' });
     if (await wakeOllama()) {
       const t0 = Date.now();
-      const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: 4, discover: true, agent: 'cos.emerge-build' }, 900000).catch((e) => ({ ok: false, error: e.message }));
+      const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: 4, discover: true, agent: 'cos.emerge-build', maxToolChars: 2500 }, 900000).catch((e) => ({ ok: false, error: e.message }));
       const used = ((r && r.toolCallLog) || []).map((c) => c.name + (c.result && c.result.error ? ' (error)' : ''));
       if (r && r.ok && String(r.text || '').trim()) { row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
       row('tools-fell-back', { gap, model, note: `the tool run gave no answer (${(r && r.error) || 'empty'}${used.length ? '; used ' + used.join(', ') : ''}); asked plainly`, tools: used });

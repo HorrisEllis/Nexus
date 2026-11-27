@@ -442,7 +442,7 @@ async function dispatchWithTools(prompt, model, maxIterations, extra = {}) {
   const systemPrompt = 'You are a coding assistant with access to a read_file tool for reading real files in this project. Use it when you need to see a file\'s actual content before answering.';
   return runToolLoop(
     (messages, toolSchemas) => callOllamaChatWithTools(model, messages, toolSchemas, undefined, undefined, extra.known),
-    extra.system || systemPrompt, prompt, { maxIterations: maxIterations || 6, ...(Array.isArray(extra.tools) && extra.tools.length ? { allowedTools: extra.tools } : {}), ...(extra.offer ? { offer: extra.offer } : {}), ...(extra.agent ? { agent: extra.agent } : {}) }
+    extra.system || systemPrompt, prompt, { maxIterations: maxIterations || 6, ...(Array.isArray(extra.tools) && extra.tools.length ? { allowedTools: extra.tools } : {}), ...(extra.offer ? { offer: extra.offer } : {}), ...(extra.maxToolChars ? { maxToolChars: extra.maxToolChars } : {}), ...(extra.agent ? { agent: extra.agent } : {}) }
   );
 }
 
