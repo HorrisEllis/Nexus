@@ -25,6 +25,9 @@ function windowTarget({ cockpitUp = false, linked = null, started = null, error 
   if (!linked && installError) return { kind: 'starting', why: `Nexus is not installed: ${String(installError).split('\n')[0]} — press Install Nexus to try again`, canInstall: true };
   if (!linked) return { kind: 'starting', why: 'Nexus is not installed yet: press Install Nexus (from GitHub), or link your own folder in Versions & manual update', canInstall: true };
   if (error && /not answering/.test(String(error))) return { kind: 'starting', why: `Nexus ${String(error).split('\n')[0].replace(/^nexus /, '')}`, canRestart: true };   // MG35b
+  // 2026-11-27 (decoupled, his "decouple the ui from the backend so it stops doing this"): ports held by Nexus itself are not "did not start":
+  // COS is running and busy; the window keeps connecting, with no button to start a second copy
+  if (error && /already in use/.test(String(error))) return { kind: 'starting', why: 'COS is running but busy right now: reconnecting… (nothing to start; it opens by itself when COS answers)' };
   if (error) return { kind: 'starting', why: `Nexus did not start: ${String(error).split('\n')[0]}` };
   if (started === false) return { kind: 'starting', why: `${linked.version || 'Nexus'} is linked but not started: press Start` };
   return { kind: 'starting', why: `starting Nexus ${linked.version || ''} from ${linked.dir} — the cockpit opens here when COS's manager answers on :${port}`.replace(/\s+/g, ' ') };
