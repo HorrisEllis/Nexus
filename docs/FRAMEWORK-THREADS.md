@@ -714,3 +714,11 @@ by the focus.
   one of its three examples is a prompt's own text recorded as an input by the argument split, and none shows what it does (the four fixers
   in order), so "return t" fits most of it. What it shows: his "works backwards from the end-state": a composing function's examples must come
   from what the module's test needs of it, not only from recorded calls. Grade: open (5 of 13). Bias: the coder fixed the card mid-run.
+- **Contingency planning made explicit (2026-11-26), conceptual:** designing what a build does when it fails, the coder laid out: a failure
+  is matched to the phase that covers it (PC28); his framework's sections generate the branches for that failure (reframe, change the method,
+  another angle, end state first: TN3); each branch is a node with its own gate and a tool lease that expires when the gate passes (PC5); the
+  first branch to pass becomes the trunk, the others are kept as fallbacks with Intelligence's tension on why they lost (PC26, CF1). His
+  words on reading it: "this just helped me discover how i contingincy plan. what we juts talked about. thats how nexus has fallbacks for
+  everything." Status: conceptual, nothing built; the hardcoded fallbacks it replaces are build-phase.js's WAYS. Prediction (registered before
+  any run): branches his framework generates for a failure pass more often than the fixed WAYS on the same failures. Bias: the coder drafted
+  the design he recognised; judged by the same hands until a run compares them.

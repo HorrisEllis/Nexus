@@ -2165,6 +2165,28 @@ phases_addendum_2026_11_24_model_server:
     does: >
       His 2026-11-26: "so have it build looking glass. i want to be able to have the pipeline build specs. no .md i told you that." A pipeline step turns a plan held as .md (a PHASEMAP.md, a ROADMAP.md, a phased SPEC.md) into a .spec phasemap through Idearium's roadmap import (idearium/repo/roadmap-import.js), for Nexus's own docs as well as an imported project's, so the queue can see its phases. First use: docs/looking-glass/PHASEMAP.md (his Looking Glass, phases 0-12) into docs/looking-glass/looking-glass-phasemap.spec. The import's gaps found on it: it refused Nexus's own repo, and it read only `## Phase N` headings (Looking Glass uses `### Phase N`).
 
+  PC37_the_chain_in_emerge:
+    status: OPEN
+    depends_on: []
+    james: '"yes only emerge. never js." (2026-11-26, his yes to a build drawn as its causal chain, the preview made from the real build records) · "this just helped me discover how i contingincy plan. what we juts talked about. thats how nexus has fallbacks for everything."'
+    files: [cos/pipeline/chain.eg, cos/pipeline/test/chain.test.eg]
+    does: >-
+      The reading of a build as its causal chain, pure, in Emerge, for the canvas to draw (PC26): helpers(pieces) gives, for each piece a
+      helper serves, the names of its helpers (a piece's blocks field names the piece it serves); counts(pieces) gives how many passed,
+      how many in all, and how many are helpers; ending(state) reads a build's last state as "built" (examples-passed, landed), "stopped"
+      (examples-failed, refused, heal-failed) or "running" (anything else). pieces is a list of maps with name, status and maybe blocks.
+    examples:
+      - 'helpers([{ name: "a" }, { name: "b", blocks: "a" }, { name: "c", blocks: "a" }]) == { a: ["b", "c"] }'
+      - 'helpers([{ name: "a" }]) == {}'
+      - 'counts([{ name: "a", status: "passed" }, { name: "b", status: "held", blocks: "a" }]) == { passed: 1, total: 2, helpers: 1 }'
+      - 'counts([]) == { passed: 0, total: 0, helpers: 0 }'
+      - 'ending("examples-passed") == "built"'
+      - 'ending("landed") == "built"'
+      - 'ending("examples-failed") == "stopped"'
+      - 'ending("refused") == "stopped"'
+      - 'ending("gap-asked") == "running"'
+    proof: "its test from these examples passes, built by the pipeline on the 3b; the canvas draws a build's chain from it"
+
 # ADDENDUM 2026-11-26 (later) — PC31 expanded, his words on the canvas (the build's pieces drawn loose under its step)
 # James: "what are they for? or in the nodes. also nodes need all the info inside of them. the first node should be deterministic and shows the
 # raid compartment created with each request. the worksurface for the pipeline. then the last node is the end state. each end state needs to
