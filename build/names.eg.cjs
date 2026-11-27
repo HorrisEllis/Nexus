@@ -8,35 +8,37 @@ module.exports = function load($) {
   let v_WORD = $.str(["abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"]);
   $.at(6, F);
   let v_DIGITS = $.str(["0123456789"]);
+  $.at(9, F);
+  let v_RESERVED = $.list([$.str(["use"]), $.str(["as"]), $.str(["fn"]), $.str(["compartment"]), $.str(["component"]), $.str(["template"]), $.str(["spawn"]), $.str(["despawn"]), $.str(["wire"]), $.str(["send"]), $.str(["state"]), $.str(["constraint"]), $.str(["invariant"]), $.str(["on"]), $.str(["axiom"]), $.str(["test"]), $.str(["let"]), $.str(["var"]), $.str(["if"]), $.str(["else"]), $.str(["while"]), $.str(["for"]), $.str(["in"]), $.str(["break"]), $.str(["skip"]), $.str(["return"]), $.str(["emit"]), $.str(["with"]), $.str(["record"]), $.str(["gap"]), $.str(["promote"]), $.str(["try"]), $.str(["expect"]), $.str(["whatif"]), $.str(["true"]), $.str(["false"]), $.str(["null"]), $.str(["and"]), $.str(["or"]), $.str(["not"]), $.str(["contains"]), $.str(["starts_with"]), $.str(["ends_with"]), $.str(["matches"])]);
   function v_is_name(v_s) {
     v_s = $.ty(v_s, "any", false, "parameter s of is_name");
-    $.at(10, F);
-    if ($.truth($.eq($.call($.b["len"], [v_s]), 0), "if")) {
-      $.at(10, F);
-      return $.ty(false, "any", false, "return value of is_name");
-    }
-    $.at(11, F);
-    if ($.truth($.contains(v_DIGITS, $.index(v_s, 0)), "if")) {
-      $.at(11, F);
-      return $.ty(false, "any", false, "return value of is_name");
-    }
-    $.at(12, F);
-    let v_i = 0;
     $.at(13, F);
-    for (;;) {
+    if ($.truth($.eq($.call($.b["len"], [v_s]), 0), "if")) {
       $.at(13, F);
+      return $.ty(false, "any", false, "return value of is_name");
+    }
+    $.at(14, F);
+    if ($.truth($.contains(v_DIGITS, $.index(v_s, 0)), "if")) {
+      $.at(14, F);
+      return $.ty(false, "any", false, "return value of is_name");
+    }
+    $.at(15, F);
+    let v_i = 0;
+    $.at(16, F);
+    for (;;) {
+      $.at(16, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_s])), "while")) break;
       {
-        $.at(14, F);
+        $.at(17, F);
         if ($.truth($.not($.contains(v_WORD, $.index(v_s, v_i))), "if")) {
-          $.at(14, F);
+          $.at(17, F);
           return $.ty(false, "any", false, "return value of is_name");
         }
-        $.at(15, F);
+        $.at(18, F);
         v_i = $.add(v_i, 1);
       }
     }
-    $.at(17, F);
+    $.at(20, F);
     return $.ty(true, "any", false, "return value of is_name");
     return $.ty(null, "any", false, "return value of is_name");
   }
@@ -44,65 +46,78 @@ module.exports = function load($) {
     v_sentence = $.ty(v_sentence, "any", false, "parameter sentence of names_from");
     v_name = $.ty(v_name, "any", false, "parameter name of names_from");
     v_arity = $.ty(v_arity, "any", false, "parameter arity of names_from");
-    $.at(23, F);
+    $.at(26, F);
     let v_parts = $.call($.b["split"], [$.call($.b["str"], [v_sentence]), $.add(v_name, $.str(["("]))]);
-    $.at(24, F);
+    $.at(27, F);
     if ($.truth($.cmp("<", $.call($.b["len"], [v_parts]), 2), "if")) {
-      $.at(24, F);
+      $.at(27, F);
       return $.ty($.list([]), "any", false, "return value of names_from");
     }
-    $.at(25, F);
+    $.at(28, F);
     let v_inside = $.index($.call($.b["split"], [$.index(v_parts, 1), $.str([")"])]), 0);
-    $.at(26, F);
+    $.at(29, F);
     if ($.truth($.eq($.call($.b["trim"], [v_inside]), $.str([""])), "if")) {
-      $.at(26, F);
+      $.at(29, F);
       if ($.truth($.eq(v_arity, 0), "if")) {
-        $.at(26, F);
+        $.at(29, F);
         return $.ty($.list([]), "any", false, "return value of names_from");
       } else {
-        $.at(26, F);
+        $.at(29, F);
         return $.ty($.list([]), "any", false, "return value of names_from");
       }
     }
-    $.at(27, F);
+    $.at(30, F);
     let v_out = $.list([]);
-    $.at(28, F);
+    $.at(31, F);
     for (const v_a of $.iter($.call($.b["split"], [v_inside, $.str([","])]), false)) {
-      $.at(29, F);
+      $.at(32, F);
       let v_n = $.call($.b["trim"], [$.index($.call($.b["split"], [$.call($.b["trim"], [v_a]), $.str([":"])]), 0)]);
-      $.at(30, F);
+      $.at(33, F);
       if ($.truth($.not($.call(v_is_name, [v_n])), "if")) {
-        $.at(30, F);
+        $.at(33, F);
         return $.ty($.list([]), "any", false, "return value of names_from");
       }
-      $.at(31, F);
-      v_out = $.call($.b["push"], [v_out, v_n]);
+      $.at(34, F);
+      let v_safe = v_n;
+      $.at(35, F);
+      for (const v_w of $.iter(v_RESERVED, false)) {
+        $.at(35, F);
+        if ($.truth($.eq(v_n, v_w), "if")) {
+          $.at(35, F);
+          v_safe = $.add(v_n, $.str(["_"]));
+        }
+      }
+      $.at(36, F);
+      v_out = $.call($.b["push"], [v_out, v_safe]);
     }
-    $.at(33, F);
+    $.at(38, F);
     if ($.truth($.neq($.call($.b["len"], [v_out]), v_arity), "if")) {
-      $.at(33, F);
+      $.at(38, F);
       return $.ty($.list([]), "any", false, "return value of names_from");
     }
-    $.at(34, F);
+    $.at(39, F);
     return $.ty(v_out, "any", false, "return value of names_from");
     return $.ty(null, "any", false, "return value of names_from");
   }
-  $.at(37, F);
-  $.test("names from the sentence", 37, function () {
-    $.at(38, F);
+  $.at(42, F);
+  $.test("names from the sentence", 42, function () {
+    $.at(43, F);
     $.expect($.eq($.call(v_names_from, [$.str(["overfit(body, example_values, sentence) returns the first value"]), $.str(["overfit"]), 3]), $.list([$.str(["body"]), $.str(["example_values"]), $.str(["sentence"])])), null);
-    $.at(39, F);
+    $.at(44, F);
     $.expect($.eq($.call(v_names_from, [$.str(["move(item: map, to: string) moves it"]), $.str(["move"]), 2]), $.list([$.str(["item"]), $.str(["to"])])), null);
-    $.at(40, F);
+    $.at(45, F);
     $.expect($.eq($.call(v_names_from, [$.str(["overfit(body, values) returns"]), $.str(["overfit"]), 3]), $.list([])), null);
-    $.at(41, F);
+    $.at(46, F);
     $.expect($.eq($.call(v_names_from, [$.str(["no call here"]), $.str(["overfit"]), 3]), $.list([])), null);
-    $.at(42, F);
+    $.at(47, F);
     $.expect($.eq($.call(v_names_from, [$.str(["f(1x, y)"]), $.str(["f"]), 2]), $.list([])), null);
+    $.at(48, F);
+    $.expect($.eq($.call(v_names_from, [$.str(["ending(state) reads a build's last state"]), $.str(["ending"]), 1]), $.list([$.str(["state_"])])), null);
   });
   return Object.assign(Object.create(null), {
     "WORD": v_WORD,
     "DIGITS": v_DIGITS,
+    "RESERVED": v_RESERVED,
     "is_name": v_is_name,
     "names_from": v_names_from,
   });

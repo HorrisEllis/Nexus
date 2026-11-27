@@ -4,6 +4,9 @@
 // function's call with as many names as the examples pass, those names are used; otherwise the list is empty and a, b, c stay.
 let WORD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
 let DIGITS = "0123456789"
+// 2026-11-26: PC37's ending(state) — "state" is reserved in Emerge, so the skeleton itself did not compile and every piece was blocked
+// (the coder's names step caused it). A reserved name read from the sentence becomes name_ (the autocorrect's rule, idearium/lib/autocorrect.eg)
+let RESERVED = ["use", "as", "fn", "compartment", "component", "template", "spawn", "despawn", "wire", "send", "state", "constraint", "invariant", "on", "axiom", "test", "let", "var", "if", "else", "while", "for", "in", "break", "skip", "return", "emit", "with", "record", "gap", "promote", "try", "expect", "whatif", "true", "false", "null", "and", "or", "not", "contains", "starts_with", "ends_with", "matches"]
 
 // is_name(s: string) -> bool — letters, digits and _, not starting with a digit, not empty
 fn is_name(s: any): any {
@@ -28,7 +31,9 @@ fn names_from(sentence: any, name: any, arity: any): any {
   for a in split(inside, ",") {
     let n = trim(split(trim(a), ":")[0])
     if not is_name(n) { return [] }
-    out = push(out, n)
+    var safe = n
+    for w in RESERVED { if n == w { safe = n + "_" } }
+    out = push(out, safe)
   }
   if len(out) != arity { return [] }
   return out
@@ -40,4 +45,5 @@ test "names from the sentence" {
   expect names_from("overfit(body, values) returns", "overfit", 3) == []
   expect names_from("no call here", "overfit", 3) == []
   expect names_from("f(1x, y)", "f", 2) == []
+  expect names_from("ending(state) reads a build's last state", "ending", 1) == ["state_"]
 }
