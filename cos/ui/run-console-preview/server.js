@@ -63,6 +63,20 @@ async function handle(q, r) {
             return { name: x.replace(/^.*#/, '').replace(/\.gap$/, ''), status: ((/^\s*status:\s*([\w-]+)/m.exec(t) || [])[1]) || 'open', blocks: ((/^\s*blocks:\s*([\w$]+)/m.exec(t) || [])[1]) || null, tries: (t.match(/^\s*said:/gm) || []).length, at: fs.statSync(path.join(dir, x)).mtimeMs, said: tail(t, 1500) }; }); } catch (_) {} } } catch (_) {}
     return json(r, { at: Date.now(), jobs: out, runs: rr, pipelines: pipes, systems: up, host, loaded, build });
   }
+  // 2026-11-29 — PC26's backend. James: "it needs to show all of this." One piece's whole story from its .gap (gap-tries.eg, Emerge): every
+  // try with its model, body, verdict and fix, what it struggles with, its helpers. /gap?phase=<phase>&name=<piece>
+  if (u.pathname === '/gap') {
+    const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
+    if (!/^[\w.-]+$/.test(ph) || !/^[\w$]+$/.test(nm)) return json(r, { error: 'phase and name are required' });
+    try { const T = path.join(ROOT, 'idearium', 'data', 'tasks');
+      for (const repo of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, repo)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
+        const f = fs.readdirSync(path.join(T, repo, d)).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
+        const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
+        const G = require('./gap-tries.eg.cjs')(createRuntime({ file: 'gap-tries.eg', loadModule: () => null }));
+        const out = JSON.parse(JSON.stringify(G.tries(fs.readFileSync(path.join(T, repo, d, f), 'utf8')), (k, v) => (v instanceof Map ? Object.fromEntries(v) : v)));
+        return json(r, Object.assign({ phase: ph, name: nm }, out)); } } catch (e) { return json(r, { error: e.message }); }
+    return json(r, { error: 'no saved piece ' + nm + ' in ' + ph });
+  }
   // the side panel's terminal: COS's console lines, and its command line (the same route COS's Console page uses; what is typed there is his)
   if (u.pathname === '/logs') return json(r, await get(7799, '/api/cos/console?limit=' + Math.min(800, Number(u.searchParams.get('limit')) || 300)));
   if (u.pathname === '/cli' && q.method === 'POST') {
