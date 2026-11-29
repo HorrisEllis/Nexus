@@ -49,6 +49,11 @@
     },
     {
       "method": "POST",
+      "path": "/api/cos/compartments",
+      "out": "{ ok, compartment, created }: the compartment of { name, purpose?, networkIsolated?, by? }, made by COS's host when there is none (DO8, MG8; James 2026-11-29: \"always commands and routes for cross system interaction\")"
+    },
+    {
+      "method": "POST",
       "path": "/api/cos/automation/pipelines",
       "out": "{ ok, pipeline }: a new pipeline from { name, description, vars, settings, tasks }"
     },
