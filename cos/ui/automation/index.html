@@ -607,6 +607,13 @@ function growsFrom(p) { const b = S.D && S.D.build; if (!b || !b.gates || !b.gat
   const builds = (p.tasks || []).some((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || ''))); if (!builds) return null;
   const asking = [...(b.rows || [])].reverse().find((r) => r.state === 'gap-asked' || r.state === 'gap-answered');
   return { gates: b.gates, order: (b.gaps || []).filter((g) => !g.helper).map((g) => g.name), now: asking && asking.state === 'gap-asked' ? asking.gap : null, phase: b.phase }; }
+// 2026-11-29 — PC26, lineage is the canvas. James: "it needs to show all of this" · "its all nodes. all visual like a tree. look at the phyases".
+// A piece's tries, read whole from its saved record (/api/cos/view/gap, gap-tries.eg), fetched again when its count moves.
+function triesFor(phase, name, count) { const T = S.tries || (S.tries = {}), k = phase + '#' + name, c = T[k];
+  if (!c || (c.n !== count && !c.loading)) { T[k] = { n: c ? c.n : -1, d: c && c.d, loading: true };
+    fetch('/api/cos/view/gap?phase=' + encodeURIComponent(phase) + '&name=' + encodeURIComponent(name), { cache: 'no-store' }).then((r) => r.json())
+      .then((d) => { T[k] = { n: count, d: d && !d.error ? d : null }; S.sig = ''; work(); }).catch(() => { T[k] = { n: count, d: null }; }); }
+  return c && c.d; }
 // 2026-11-26 (his, on the canvas: "where it shows the run your script. thats where they need to show the branches. each in relation to the
 // previous, until the beginning"): the tree hangs from the step that builds, wired to it, not apart at the left
 function gateTree(t, L, p) {
@@ -640,7 +647,27 @@ function gateTree(t, L, p) {
       + `<rect x="${gx - 7}" y="${gy - 7}" width="14" height="14" rx="2" transform="rotate(45 ${gx} ${gy})" fill="color-mix(in srgb, ${c} 22%, var(--bg2))" stroke="${c}" stroke-width="1.3"/></g>`;
     if (now) front += mk; else out += mk;
     let end = sy + BH; for (const k of kids.get(g.name) || []) { end = step(k, x + IN, end + SP - (end === sy + BH ? BH + SP : 0), { x: gx, y: gy, side: true }) - 0; }
-    return Math.max(end, sy + BH); };
+    end = Math.max(end, sy + BH);
+    if (S.triesOpen === g.name) end = triesTree(triesFor(t.phase, g.name, g.tries), x, sy + BH, end, g.name);
+    return end; };
+  // 2026-11-29 — PC26: a clicked piece grows its tries as nodes beneath it, a branch per model; each try a node coloured by its verdict (amber
+  // a wrong answer, red did not compile, violet refused by the gate, green passed), a refused one a branch that ends; clicked, its context
+  const triesTree = (d, x, top, below, name) => {
+    const y0 = below + 30;
+    if (!d) { out += `<path class="wire" d="M${x + 16},${top} V${y0 - 4}"/><text x="${x + 26}" y="${y0}" fill="var(--text2)" font-size="10.5" font-family="var(--mono)">reading its tries…</text>`; return y0 + 14; }
+    const models = Object.keys(d.models || {}), LH = 58, NG = 24, R = 8, K = { contract: 'var(--amber)', compile: 'var(--red, #f87171)', gate: 'var(--violet, #a78bfa)', passed: 'var(--ok)' };
+    const said = { contract: 'a wrong answer', compile: 'did not compile', gate: 'refused by the gate', passed: 'passed' };
+    models.forEach((m, li) => { const ly = y0 + li * LH, lx = x + 40, ts = d.tries.map((tr, i) => ({ tr, i })).filter((o) => o.tr.model === m);
+      out += `<path class="wire" d="M${x + 16},${top} V${ly - 8} Q${x + 16},${ly} ${x + 24},${ly} H${lx + 4 + ts.length * NG}"/>`;
+      out += `<text x="${lx}" y="${ly - 14}" fill="var(--text2)" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">${esc(String(m).split('/').pop().toUpperCase())} · ${ts.length} TRIES</text>`;
+      ts.forEach((o, j) => { const cx = lx + 14 + j * NG, c = K[o.tr.kind] || 'var(--text2)', sel = S.sel && S.sel.t === 'try' && S.sel.id === name + '#' + o.i;
+        if (o.tr.kind !== 'passed') out += `<path d="M${cx},${ly + R} V${ly + R + 10} M${cx - 3.5},${ly + R + 10} H${cx + 3.5}" stroke="${c}" stroke-width="1.3" fill="none" opacity=".75"/>`;
+        out += `<g class="trynode" data-try="${esc(name)}#${o.i}" style="cursor:pointer"><title>try ${esc(o.tr.n)} · ${esc(m)} · ${said[o.tr.kind] || o.tr.kind}&#10;click for what it wrote and what it was told</title>`
+          + `<circle cx="${cx}" cy="${ly}" r="${sel ? R + 2 : R}" fill="color-mix(in srgb, ${c} 28%, var(--bg2))" stroke="${sel ? 'var(--bright)' : c}" stroke-width="${sel ? 2 : 1.3}"/>`
+          + `<text x="${cx}" y="${ly + 3}" text-anchor="middle" fill="var(--bright)" font-size="7.5" font-family="var(--mono)" style="pointer-events:none">${esc(o.tr.n)}</text></g>`; }); });
+    const yb = y0 + models.length * LH - 18;
+    if ((d.struggles || []).length) out += `<text x="${x + 40}" y="${yb}" fill="var(--red, #f87171)" font-size="10" font-family="var(--mono)">struggles with: ${esc(d.struggles.join('  ·  '))}</text>`;
+    return yb + 10; };
   for (const g of roots) { const end = step(g, x0, y, prev); prev = { x: x0 + BW + 22, y: y + BH / 2 }; y = end + SP; }
   S.treeEnd = { x: x0, y, from: prev };   /* PC31: the end state hangs after the last node */
   const passed = t.gates.filter((g) => g.status === 'passed').length;
@@ -730,8 +757,9 @@ function bindCanvas() {
   let pd = null;   // a piece box being dragged (gateTree)
   s.addEventListener('mousedown', (e) => { const pc = !e.button && e.target.closest('.piece'); if (!pc) return; e.stopPropagation(); const n = pc.dataset.piece, o = (S.pieceOff || {})[n] || { dx: 0, dy: 0 }; pd = { n, el: pc, x: e.clientX, y: e.clientY, dx: o.dx, dy: o.dy }; pc.style.cursor = 'grabbing'; }, true);
   addEventListener('mousemove', (e) => { if (!pd) return; const k = (S.vp && S.vp.k) || 1; pd.mx = (e.clientX - pd.x) / k; pd.my = (e.clientY - pd.y) / k; pd.el.setAttribute('transform', `translate(${pd.mx},${pd.my})`); });
-  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); select('piece', d.n); openPanel('inspector'); return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
-  s.onmousedown = (e) => { if (e.button || e.target.closest('.node,.gate,.piece')) return; drag = { x: e.clientX, y: e.clientY, vx: S.vp.x, vy: S.vp.y }; s.classList.add('drag'); };
+  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); S.triesOpen = S.triesOpen === d.n ? null : d.n; /* PC26: a click grows or folds its tries */ select('piece', d.n); openPanel('inspector'); return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
+  s.addEventListener('click', (e) => { const tn = e.target.closest('.trynode'); if (!tn) return; e.stopPropagation(); select('try', tn.dataset.try); openPanel('inspector'); });   /* PC26: a try's context */
+  s.onmousedown = (e) => { if (e.button || e.target.closest('.node,.gate,.piece,.trynode')) return; drag = { x: e.clientX, y: e.clientY, vx: S.vp.x, vy: S.vp.y }; s.classList.add('drag'); };
   onmousemove = (e) => { if (!drag) return; S.vp.x = drag.vx + e.clientX - drag.x; S.vp.y = drag.vy + e.clientY - drag.y; applyVp(); };
   onmouseup = () => { drag = null; s.classList.remove('drag'); };
   s.onwheel = (e) => { e.preventDefault(); const r = s.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); };
@@ -964,6 +992,15 @@ const PANELS = [
           + (r && r.vars ? sec('What it was given') + Object.entries(r.vars).map(([k, v]) => kv(k, String(v))).join('') : '') + (p.description ? sec('Why') + `<div class="pre">${esc(p.description)}</div>` : '');
         return sec('The end state') + kv('run', (r && r.status) || 'not run yet') + (b && b.phase ? kv('phase', b.phase) + kv('build', b.last || '—') + kv('nodes passed', `${(b.gates || []).filter((g) => g.status === 'passed').length} of ${(b.gates || []).length}`) : '')
           + `<div class="dk-empty">Met when the phase's own examples pass in Emerge (examples-passed) and it lands. Until then the run goes back to the request and tries the next way.</div>`; }
+      // 2026-11-29 — PC26: a try node's context: what the model wrote, what it was told, the fix it was asked for
+      if (S.sel.t === 'try') { const b = S.D && S.D.build, h = S.sel.id.lastIndexOf('#'), nm = S.sel.id.slice(0, h), i = +S.sel.id.slice(h + 1);
+        const c = b && S.tries && S.tries[b.phase + '#' + nm], tr = c && c.d && c.d.tries[i];
+        if (!tr) return '<div class="dk-empty">That try is not in the record any more.</div>';
+        const said = { contract: 'compiled, gave a wrong answer', compile: 'did not compile', gate: 'refused by the gate', passed: 'passed' };
+        return sec(`Try ${tr.n} of ${c.d.tries.length} · ${nm}`) + kv('model', tr.model) + kv('verdict', said[tr.kind] || tr.kind) + kv('at', tr.at ? new Date(tr.at).toLocaleTimeString() : '—') + (tr.ms ? kv('took', (tr.ms / 1000).toFixed(1) + ' s') : '')
+          + sec('What it wrote') + `<div class="pre">${esc(tr.body || '(nothing)')}</div>`
+          + sec('What it was told') + `<div class="pre">${esc(tr.said || 'passed')}</div>`
+          + (tr.fix ? sec('The fix it was asked for') + `<div class="pre">${esc(tr.fix)}</div>` : ''); }
       if (S.sel.t === 'piece') { const b = S.D && S.D.build, g = b && (b.gates || []).find((x) => x.name === S.sel.id), gp = b && (b.gaps || []).find((x) => x.name === S.sel.id);
         if (!g && !gp) return '<div class="dk-empty">That gate is gone from the build.</div>';
         const rows = ((b && b.rows) || []).filter((x) => x.gap === S.sel.id).slice(-6);
