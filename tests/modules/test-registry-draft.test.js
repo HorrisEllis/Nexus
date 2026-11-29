@@ -37,8 +37,11 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
 
   await test('RD-01', "COS's draft from the tree: contract routes, taxonomy pointed at, files reached into, its way out", () => {
     const contract = JSON.parse(fs.readFileSync(path.join(ROOT, 'cos/interaction-contract.json'), 'utf8'));
-    assert.strictEqual(cos.components.length, contract.routes.length);
-    assert.ok(cos.components.every(c => /served by cos\/vaultd\/server\.js/.test(c.from)));
+    // 2026-11-29 (CS12 recursive modules): a module's contract, named in the system's `modules`, is the system's too
+    const keys = new Set(contract.routes.map(r => `${r.method} ${r.path}`));
+    for (const m of contract.modules || []) for (const r of JSON.parse(fs.readFileSync(path.join(ROOT, 'cos', m), 'utf8')).routes || []) keys.add(`${r.method} ${r.path}`);
+    assert.strictEqual(cos.components.length, keys.size);
+    assert.ok(cos.components.every(c => /served by cos\/vaultd\/server\.js/.test(c.from) || (contract.modules || []).includes(c.from)));
     assert.ok(cos.components.some(c => c.route.method === 'GET' && c.route.path === '/secrets/:compartmentName/:key'));
     assert.strictEqual(cos.events.taxonomy, 'cos/event-taxonomy.js');
     assert.strictEqual(cos.events.declared, Object.keys(require(path.join(ROOT, 'cos/event-taxonomy.js'))).length, 'counted, not copied');

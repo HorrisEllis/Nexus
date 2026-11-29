@@ -869,6 +869,10 @@ export const SPEC = [
     req: (a) => ({ method: 'POST', path: `/api/workshop/${encodeURIComponent(a.args[0] || '')}/skip`, body: { step: 'workshop.sections', by: 'person' } }) },
   { key: 'cos.ps', repo: false, usage: 'cos ps', about: 'every declared system as COS\'s supervisor sees it: state, pid, restarts, circuit',
     req: () => ({ method: 'GET', path: '/api/cos/systems' }) },
+  // 2026-11-29 DO8 — James: "always commands and routes for cross system interaction."
+  { key: 'cos.compartment', repo: false, usage: 'cos compartment <name> [--purpose "…"]', about: 'the compartment of that name, made by COS when there is none (COS\'s drawbridge: POST /api/cos/compartments)',
+    need: (a) => (a.args[0] ? null : '<name>'),
+    req: (a) => ({ method: 'POST', path: '/api/cos/compartments', body: { name: a.args[0], ...(a.flags.purpose ? { purpose: a.flags.purpose } : {}), by: 'person' } }) },
   { key: 'cos.act', repo: false, usage: 'cos <start|stop|restart|touch|reset-circuit|pause|resume> <system> · cos restart cos', about: 'a person\'s act on one system, through COS\'s supervisor (ledgered before it happens); pause and resume suspend its process tree and read it back from the OS (CP5b); `cos restart cos` restarts COS itself to load an update (CE2b: its systems stop and come back)',
     // CE2b (0.60.417) — James, 2026-11-06: "updates need to restart cos." `cos restart cos` is his yes to COS restarting itself (refused while an update writes)
     personOnly: (a) => (a.args[0] === 'restart' && a.args[1] === 'cos' ? 'restarting COS stops every system it runs: his yes, never an agent\'s (an agent proposes)' : null),

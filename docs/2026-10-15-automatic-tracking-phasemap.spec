@@ -169,6 +169,102 @@ phases:
   # carried from the previous map, unchanged: RN2 (changelog from commits), RN3 (Releases view), FR1 (failure reports),
   # ST1 (check runners), RD1b (spec chunks as bricks). AT1 folds into AU1.
 
+  ML1_the_methods_ledger_and_the_lab:
+    status: OPEN
+    depends_on: [AU1_addenda_written_for_you]
+    files: [docs/FRAMEWORK-THREADS.md, cos/playground, cos/spec/torture-chamber.spec, cos/spec/check-catalogue.spec, docs/innovation-toolkit.framework]
+    james: >-
+      2026-11-29, in his other session ("Nexus end-to-end pipeline"): "the timeline needs to show the pieces, rewind, each gate updates the status
+      of the pipeline progress? like each gate, can have have the ability to deny moving past it, like if it doesn't pass needs to keep retrying,
+      iterating, solving, like it has to understand why it failed each retry and form a new strategy, if you can't innovate the solution,
+      innovate the method. decomposition method, solution generation methods you have the list of mine, solution implimentation, and iteration if
+      needed, reframe the solution, try a different angle or perspective. like my framework. thats what i want to be able to do in the lab. like
+      give nexus a problem, and keep having it iterate methods and solutions until it finds it or knows it can't. think like i say find a cure for
+      cancer adnd it tries everything. also can help iterate my framework. nexus is as much a research tool as anything." · here, the same day:
+      "log what i said. like also i want a ledger for the methods, tools, commands, and framework used, and what it tried differently. i want to
+      ground my framework and improve it. like nexus has immense capability. I like to expirament, play, run hypothosis, test, like it will be
+      amazing. cos to make playgrounds, test env, you name it. run labs, trials, each compartment could use an isolated pipeline for its history,
+      progress, methods, choices, like everything made visable, the proof would be in the process. then include math to verify results or
+      outputs, to crystalize them. think of that."
+    does: >-
+      (a) The methods ledger (his law §7.4, "Track methods, solutions, and patterns"): every try of every gate writes one row: the method (which of
+      his framework's: decomposition, solution generation, implementation, iteration, reframe, another angle), the tools and commands it used,
+      the model, what it did differently from the try before, why the try before failed, and the verdict; kept per request and per method, so
+      what works for which kind of problem is read, not remembered, and his framework is grounded in what it did (docs/FRAMEWORK-THREADS.md
+      becomes its readout, not a hand-kept list). (b) The gate holds: a gate that does not pass does not let the pipeline past; each failed try
+      names why and the next try is a new strategy; when solutions run out, the method changes (his "innovate the method"), until it passes or
+      says it cannot, with the evidence of everything it tried. (c) The lab: he gives Nexus a problem; COS makes the compartment, its playground
+      and test environment (cos/playground: sandbox, branches, compare, llm-lab; the torture chamber spec's stations), each with its own isolated
+      pipeline whose history, progress, methods and choices are its timeline (PC24), all visible: the proof is in the process. (d) Math to verify
+      and crystallise: an output is accepted when it passes a stated check, the check catalogue's methods (property-based, metamorphic, fault
+      injection, …) and his equations (PC27: sigma for deviation, delta for gaps), so a result is crystallised with its measure, not asserted.
+      (e) His framework iterated by the same loop: a hypothesis about the framework registered before the run, measured, kept or changed.
+    proof: "a problem given to the lab runs in its own compartment; every try is a row naming its method, tools, what changed and why the last failed; the gate holds until a check passes or the run says it cannot with all it tried; the method ledger reads which method won for that kind of problem"
+    axioms: "§7.4 track methods, solutions and patterns; §2.1 persistence; §2.3 all state observable; §6.1 documentation from proof; §11.1 every cause as important as its effect; §4.1 what cannot be tested cannot be trusted"
+    owner_note: "the gate loop's code (build-phase.js's ways, the framework branches) is being worked in his other session; this phase is the ledger, the lab and the math around it, mapped here so nothing he said is lost"
+    expanded_2026_11_29_the_measure_first: >-
+      His words, to "a loop without a real judge just spins": "thats what the math would be for". So each problem given to the lab begins with
+      its measure of success, stated before the first try (his end state first, applied to research): an objective to reach, an invariant
+      that must hold, a deviation or gap to close (sigma, delta, PC27), or data held back that the answer must predict. A formal problem (code,
+      a proof, an optimisation, a model) is decided by its measure; an empirical one is decided only as far as data allows, and says so. A
+      problem with no stated measure is not run: the lab asks for its measure first, and saying so is itself an answer.
+    expanded_2026_11_29_hypothesis_and_adversary: >-
+      His words: "and hypothosis engine, adversarial system. look at raid. also proof is either tangibility or capability, quantifyability. look
+      at the sigma and delta system, the intelligence system. agnostic. yes look at my framework. attack the weakest load bearing assumption or
+      belief. using the pipeline would cut it down drastically." Read 2026-11-29, what the lab is made of (§8.6, nothing new): his framework's
+      Section 10, Hostile verification (docs/innovation-toolkit.framework: "A foundation is only as strong as its weakest pillar/assumption/
+      method … Before integrating anything, attack it. Ask: weakest assumption? what holds the most weight and what if it fails? … where could it
+      fail silently? if the opposite is true, what emerges?"); the adversary (intelligence/adversarial.js, contradiction between two readings =
+      a gap; lib/meta/adversary-suite.js, six attack classes; EMB12, the adversary gate: three readers on different models); hypotheses
+      (copilot's models as hypotheses with confidence that decay and reconfirm; MR13, the hypothesis tracker; FRAMEWORK-THREADS' predictions
+      registered before results); sigma for deviation (lib/cfr/sigma.js) and delta for gaps (the CFR ledger); RAID's gates, which hold until
+      passed. The loop: a hypothesis is registered before the run; each result is attacked at its weakest load-bearing assumption before it is
+      kept (an adversary gate, any model, agnostic); it is kept only as proof that is tangible (it exists, it runs), capable (it does what was
+      claimed) or quantified (measured: sigma, delta, the stated measure); what fails becomes the next try's reason. Each of these a pipeline
+      step, so the loop runs on the small models and the gates, not by hand.
+    expanded_2026_11_29_confidence_by_the_weakest: >-
+      His words: "confidence score using the weakest load bearing metric, as the highest level of confidence. yes i want to be able to
+      expirament immensly. with them. like imagine all i could do with this". A result's confidence is at most the confidence of its weakest
+      load-bearing support (the minimum over the supports it rests on, never their average, which would let a strong part hide a weak one).
+      Each result names which of its assumptions bear its weight; only those set the cap, so a minor one does not drag it down. The weakest
+      one, named with its score, is the next thing the adversary attacks or the next try strengthens. Every hypothesis, method and result in
+      the lab carries this score, so his experiments compare on one honest measure.
+    expanded_2026_11_29_his_cognition_in_code: >-
+      His words: "yes, weak assumption, belief, or previously held assumption. like first principles. look at my framework. my cognition in
+      code. iterates. mental simulations. cos is immensly poweful can deploy anything it needs or potentially have it built. web servers,
+      appliccation, compiler, a ssytem. etc/" What the adversary attacks is any load-bearing assumption, belief or previously held assumption,
+      taken back to first principles (his framework: Section 4, Constraints & deconstruct; Part 3's "experimental belief"; "first destroy; to
+      understand you must question, soften rigid beliefs"). The lab runs his framework as code, his cognition externalised (docs/innovation-
+      toolkit.framework, its Sections 0-10 as the methods a try can take), and it iterates. Mental simulations come before real trials (his
+      Part 6: "run mental simulations for trial-and-error; more data from fewer real trials; reduces cost"; PC35, mental simulations as a
+      tab of the pipeline canvas). What a trial needs, COS deploys into the trial's own compartment, or has built: a web server, an application,
+      a compiler, a whole system (RQ8, a request deploys what it needs; SC24, the compartment builder).
+    expanded_2026_11_29_his_frameworks_compared: >-
+      His words: "like i want to be able to create, edit and import frameworks to compare. i like writing frameworks. like i want to be able to
+      have the agents use and test them, change how they think. i have tons of them. … i want to be able to have my name on something. run in
+      parralel or branching compartments using versionium or cos. using sigmas and deltas, like i want full control. hats, programmable and
+      customizable hats. could also use as many models as we want using the model server, guardian for providers." So, from what exists:
+      frameworks are files he creates, edits and imports (.framework, lib/node-schemas schema.framework; the pipeline's "Run a framework" step,
+      PC2); a framework sets how an agent thinks, through a hat (the hat forge, PC21: programmable and customisable, its scoped tools); the same
+      problem runs under several frameworks at once, each in its own branching compartment (cos/playground/branch.js and compare.js; Versionium's
+      branches), on as many models as he chooses (the model server's engines; Guardian for the providers), and the frameworks are compared by
+      sigma (deviation), delta (gaps), the stated measure and the weakest-load-bearing confidence, with a control run (no framework) for the
+      value. Every framework of his is credited to James Brooks in its file and in docs/JAMES-BROOKS.md, with its results as the evidence.
+    expanded_2026_11_29_the_method_index_and_the_forge: >-
+      His words (2026-11-29), with his Master Compendium (Volumes I-IV: strategy library, meta-architecture, living system, human operating
+      system; hundreds of named methods and frameworks by domain; his next words: "Just an idea. This is all new. Ignore everything after the
+      4chapter", so it is an idea, not a commitment, and only Volumes I-IV are its source): "Look at this. I did this a long time ago. What if we
+      made these an index. Then used guardian or clearglass to find the method, either asking a provicer to make a framework to import, or
+      finding it online. take the name of one and inject into a provider with the request of what's needed and listen and parse to make a
+      framework node to import into the pipeline to run tests." So: (a) the index: every method named in his compendium is an entry (its name,
+      domain, part and section), searchable; the compendium is his source document, kept whole in Nexus once he places it (not yet in the
+      repo on 2026-11-29). (b) the forge: for an entry, Guardian asks a provider (through Clear Glass; or Clear Glass finds it online) to write
+      the method as a framework in Nexus's shape (lib/node-schemas schema.framework: its steps, inputs, checks), with the request of what is
+      needed; the answer is listened to and parsed into a framework node, checked against the schema (refused, said, if it does not parse), and
+      imported. (c) the trial: the imported framework runs in the lab against a stated measure and a control (above), its results in the methods
+      ledger. Already in Nexus: GapHunter v3 (intelligence/gap/hunter.js, POST /api/intelligence/gap/hunt, its 8-type gap taxonomy, ported from
+      his userscript v8.3), Guardian's ask, Clear Glass, schema.framework and the "Run a framework" step (PC2).
+
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
 drift_accounted:

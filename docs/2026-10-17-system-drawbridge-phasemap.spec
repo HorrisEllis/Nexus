@@ -102,6 +102,20 @@ spec:
         the handshake (DB5), records the crossing on the bus (DB4), then calls it (in-process or HTTP, per DB0b). A capability
         not declared is refused and said why. The archetype's lib/handoff.js is the file-moving form of the same door, for
         work that should be tangible (his words in it); cross() is the call form. Both write the same record.
+      expanded_2026_11_29_many_things_and_the_bookkeeper: >-
+        His words, 2026-11-29 (ideas, mapped, not built): "than architect in idearium can be used to manage each systems architecture. then loom
+        will be on it's way out, or it will read each systems drawbridge. then again cortex is the book keeper. also what about a ledger graph in
+        cortex for the bookkeeping. node ledger. event ledger per system. using the drawbridge as a interaction point, could use that for tracking
+        handoffs, contracts, friction or tension, drawbridge could also move physical files in the re4spective systems input as a queue to hold
+        it. then each system could use that folder to import and run work." · "just know the drawbridge is also the event bus, interaction
+        contract, event gate, and more. its not one thing. just like cie-eg in emerge."
+        Read against what exists: (1) the drawbridge is several things at once (event bus DB4, interaction contract, event gate, handshake DB5,
+        registry DB2), as CIE-EG is in Emerge: never reduced to one. (2) Architect in Idearium manages each system's architecture through its
+        drawbridge (RF0c reads a system against a template or spec). (3) Loom either retires or only reads each system's drawbridge (its
+        capability-map already reads each registry-components.js; COS's added 2026-11-29). (4) Cortex the bookkeeper: a ledger graph, a node
+        ledger and an event ledger per system, fed by every crossing at the drawbridges (handoffs, contracts, friction, tension). (5) The file
+        form: the drawbridge moves a handoff's files into the receiving system's input folder, which holds them as its queue; the system imports
+        and runs work from there (the archetype's lib/handoff.js and its processing/, done/, failed/ folders, cos/archetype/nexus-system/).
     DB4_one_bus_per_system:
       status: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
       does: >-

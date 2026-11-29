@@ -140,6 +140,8 @@ axiom LEDGER_IS_TRUTH          // every runtime writes its event stream to an ap
 axiom GATE_BEFORE_CROSS        // no compartment reaches another without passing its gate
 axiom REGISTRY_IS_THE_DOORWAY   // every crossing between modules is a declared node in the registry; modules are isolated and know only the registry
 axiom COMPONENT_SHAPE           // every component has at least one capability, at least one command invoking it, and its events — each a node (James)
+axiom COMPONENT_BUNDLE          // a component is a bundle of node files: at least one capability, with at least one command, with at least one event, and every node relevant to it (its intent nodes among them); the bundle imports into and exports out of the system as one, and the system's database (the node index) holds and manages it (James, 2026-11-29). Not SMALLEST_UNIT's "nothing bundled": that is one component per file; this bundles a component's nodes
+axiom NODE_TYPE_IN_TAXONOMY     // every new node type is logged in its system's node taxonomy (spec/<system>.node-taxonomy.spec) with a schema for its data structure (schemas/) before a node of it is written (James, 2026-11-29)
 axiom SYSTEM_OWNS_ITS_OWN       // a system holds its own data, schemas, contract, config, heartbeat and pulse, in its own folder; no other system keeps them for it (James)
 axiom NODE_INDEX_IS_JAA       // the node file is canonical; each node type's JAA table (nodes_<type>) is its index and nodes_<type>_ledger its append-only history, in the system's own data folder
 axiom ALL_DATA_ARE_NODES       // the registry, its contract and its config persist as nodes/<type>/<id>.<type> in one envelope — Guardian's layout

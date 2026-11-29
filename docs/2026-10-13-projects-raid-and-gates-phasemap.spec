@@ -244,6 +244,36 @@ spec:
         and apply (RF2), run in three places: an imported project (read against the target shape, its migration proposed as phases), a new one
         (made in the target shape from the start: each system, module and capability its own folder and drawbridge, CS12), and a system that
         drifts (RF0 run again on it; what no longer matches the shape proposed as phases). Through Idearium's steps, on the pipeline, never a script.
+      expanded_2026_11_29_the_target_a_template_or_a_spec: >-
+        His words (2026-11-29), after "Every System needs to reflect genesis. I told you this": "maybe, what if we add the ability to use a
+        template or a spec". The target shape RF0 reads against, RF1 proposes toward and RF2 applies is chosen, not fixed to genesis: a
+        template (genesis, idearium/spec-engine/templates/genesis.spec; an archetype, cos/archetype/nexus-system.js; the blueprints and schemas
+        the compartment builder uses, SC24) or a spec (any system's own .spec, so a system can be made to match what its spec says). The same
+        choice serves his three uses: an import made to a template, a new system made from one (COS's factory create(templateId), MG8), a
+        drifted system read against its own spec. First use: every system against genesis (the system-doors map DO1–DO8; COS, DO8, has none
+        of server.js, its registry, compartment.json, schemas). An idea, his; mapped, not built.
+    RF0c_read_against_a_template_or_a_spec:
+      layer: library
+      systems: [idearium]
+      component: idearium.refactor.shape
+      status: OPEN
+      depends_on: [RF0_architecture_read]
+      files: [idearium/refactor/shape.eg, idearium/refactor/targets/genesis.target.json, idearium/refactor/test/shape.test.eg]
+      james: '"Every System needs to reflect genesis. I told you this" · "maybe, what if we add the ability to use a template or a spec" · "Yes, build it" (2026-11-29)'
+      does: >-
+        Says how far a system is from a chosen target, deterministic, no model. A target is a template (a .target.json: its roles, each
+        { role, own: [paths, <system> filled in], kernel?, state?, why }; genesis's is the 19 roles lib/system-shape.js held as code, moved
+        to data) or a spec (each `path:` the spec names under the system's folder is a role: the file the spec says exists). For each role:
+        own (the system has it), kernel (the core holds it for systems that predate genesis, decision D1), state (made at boot), or missing,
+        with why. Read only; what is missing becomes phases through RF1 and is applied by RF2.
+      examples:
+        - 'role_of({ role: "entry", own: ["server.js"], why: "the one door" }, "cos", ["cos/interaction-contract.json"], []) == { role: "entry", status: "missing", want: "cos/server.js", why: "the one door" }'
+        - 'role_of({ role: "contract", own: ["interaction-contract.json"], why: "x" }, "cos", ["cos/interaction-contract.json"], []) == { role: "contract", status: "own", file: "cos/interaction-contract.json" }'
+        - 'role_of({ role: "store", own: ["jaa-store.js"], kernel: "lib/jaa-store.js", why: "x" }, "cos", [], ["lib/jaa-store.js"]) == { role: "store", status: "kernel", file: "lib/jaa-store.js" }'
+        - 'spec_roles("    path: cos/manager/factory.js\n    path: lib/x.js", "cos") == [{ role: "manager/factory.js", own: ["manager/factory.js"], why: "named in the spec" }]'
+      proof: "every system read against genesis, and COS against its own spec (cos/spec/cos-manager.spec), each role own, kernel, state or missing; the genesis result for each system the same as lib/system-shape.js gives"
+      axioms: "§3.3 map before build; §8.6 reuse (lib/system-shape.js's roles, genesis, the archetype); §5.16 each registry its own; his no-JS rule (Emerge; the roles move from code to data)"
+
     RF1_migration_proposed_as_phases:
       layer: library
       systems: [idearium]

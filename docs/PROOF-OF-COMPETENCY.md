@@ -2030,3 +2030,23 @@ design to one rule, and applied it recursively, while learning the vocabulary as
 **What it does not prove.** No system is at 0 yet; the crossings that are real acts on another system (RAID creating COS compartments, dispatching through Co-pilot) are not yet contracts through RAID; Cortex has not been restarted on the moved files; COS's walls are still in audit, not enforce. The refactor tool needed a fix to do this (it missed requires written without an extension, which would have broken five files).
 
 **His part / the coder's part:** the call, the order, the drawbridge, the core-at-the-root and the rule that shared code is core are his. The reading of each crossing's owner against his axioms, the tool's fix and the moves are the coder's.
+
+### 2026-11-29 — his Section 0 as the pipeline's branching, and the same structure turned on his own cognition
+- **His words:** "Use my framework for branching. Like each gap is an open loop, and using my framework to find branches?" · his Section 0,
+  the same day: "index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask
+  what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)." · after seeing
+  it on a failing node: "anything that is needed, gaps, problems, breaking something down, any next step beyond the original node, needs to
+  branch off to work on. so it can circle back without drifting." · then: "i just had an idea for my own cognition to use compartments and
+  intetion to pull myself back from a branching end-state with compartments. like this really is helping me understand my implicit cognition
+  better, while improving nexus'"
+- **The call, against the alternative:** the pipeline retried one node (PC39 `constraint_of`) 170 times the same way (attempts elsewhere
+  reached 252 and 289). His call: each failure is an open loop that branches by his Section 0 and returns to the gate it left, instead of
+  asking the same way again. The alternative it replaces, retry until it passes, is on record in the same ledger.
+- **Runnable by a stranger:** `node emerge/emerge/lang/eg.js test cos/ui/run-console-preview/open-loop.eg` (2 passed): his seven questions,
+  in his order, answered only from a node's own evidence (pure, no model). The branch-and-return build is PC40 (in progress).
+- **What it found, said plainly:** Section 0's card 4 ("is it a problem or an assumption") pointed away from the model and at what it was
+  given; the specific cause, `constraint` being a reserved word in Emerge (`let constraint` refused at every try), was read from the compile
+  error by the coder, not named by the card. So: the framework aimed the search; it did not by itself find the answer.
+- **His cognition (conceptual, not evidenced):** FRAMEWORK-THREADS T19. Building Nexus makes his implicit method explicit to him; the same
+  compartment and intention structure used on his own thinking. No measurement yet; his own account is the only evidence.
+- **Bias:** the coder wrote the code, chose the node and reads the result.

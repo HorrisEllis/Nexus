@@ -1749,6 +1749,17 @@ phases_addendum_2026_11_24_model_server:
     proof: "a request the 3b has passed before stays on the 3b; one it has failed goes up one rung, said"
   PC23_a_request_a_bar_of_chunks:
     status: "OPEN — preview first (his rule: never build UI without a live-data preview and his yes)"
+    expanded_2026_11_29_a_pipeline_builder_in_human_terms: >-
+      His words, 2026-11-29 (later; mapped, not built): "i feel like we need a pipeline builder ui for adding a new pipeline. like setting the
+      end state. using something similar to spacial void. where you enter you idea or request, and it maps to conditions for the end state or
+      something. that can be later but i need to be able to use the pipeline myself, in human terms." A builder like Idearium's spatial void:
+      he types the idea or request, Nexus maps it to the end state's conditions (RAID's .input → contract template, RQ slice b), and he runs
+      the pipeline himself in plain words. Preview first.
+    expanded_2026_11_29_where_the_model_is: >-
+      His words, 2026-11-29: "it would be nice to show a little indicator of where the model is at. also each dependancy should be nodes on the
+      top layer of the canvas? not one node inbetween the end state and the request." A small indicator of where the model is in its work
+      (which step, which try); and on the canvas each dependency is its own node on the top layer, between the request and the end state,
+      not folded into one. Preview first. Mapped, not built.
     layer: ui
     james: '"progress bars for each request. With green chunks for compiled. Grey for gaps, and red for error, bug or missing. That way we can have non linear pipeline generation." · "cos automation engine and pipelin"'
     depends_on: [PC22_each_request_to_the_smallest_model_that_can]
@@ -1801,6 +1812,22 @@ phases_addendum_2026_11_24_model_server:
     proof: "a: the bridge's own tests pass from inference/bridge/, COS starts it from inference/compartment.json, :3749/health answers; b: a job on the 3b through :3749/api/jobs answers from llama-server, and one build round of build-phase.js runs on it; c: per system, its tests pass with no require of inference/bridge/"
   PC26_lineage_is_the_canvas:
     status: OPEN
+    expanded_2026_11_29_the_canvas_builds_with_him: >-
+      His words, 2026-11-29 (ideas, mapped, not built; his order the same message: "keep decoupling"): "remember that each ui for each system
+      uses the interaction contract. maybe add the template first. like include it in the end state. like as a condition for completing the
+      request. like i want the chat to be able to be aware of nexus when typing an end state. i want to be able to tell it anything and have it
+      figure it out like you do, mostly. like each gate holds the intelligence, automation workslow and pipeline options. like can you expand
+      the pipeline? like it should be capable of more. the automation engine can do much more i feel like. the canvas isn;t the full story, but
+      adding these fields, or options is nice, especially the ability to add more options to gates using the canvas, imagine being on the canvas
+      with the flaoting ui, and the chat, and i tell it some ideas i have and it begins to build it, create a preview of the ui using looking
+      glass, like im trying to make each aspect of projects easier for users and the llms. like the idearium pipeline mapping for instance."
+      Where each lives: (1) the template in the end state, a condition for the request to be complete: the contract template (RQ slice b,
+      docs/2026-10-13-projects-raid-and-gates-phasemap.spec) gains a template condition, read by RF0c (idearium/refactor/shape.eg) and the
+      pipeline's template (OC9). (2) the chat aware of Nexus while the end state is typed: RQ10 (its tools every system's registry).
+      (3) each gate holds the intelligence, automation workflow and pipeline options, and more options are added to a gate on the canvas: here,
+      with the automation engine's whole capability offered, not a subset. (4) on the canvas with the floating UI and the chat, ideas told
+      become a build, previewed as Looking Glass screens (data, his no-JS rule). (5) every system's UI goes through its interaction contract
+      (CS12, the drawbridge). Goal his: each aspect of a project easier for people and for models, Idearium's pipeline mapping first.
     layer: ui
     expanded_2026_11_29_the_canvas_shows_the_work: >-
       His words (2026-11-29): "it needs to show what the agent is doing, with what system, what tool, for what intent. Like it's supposed to be
@@ -2241,6 +2268,12 @@ phases_addendum_2026_11_24_model_server:
 
   PC39_constraints_in_failure_reports:
     status: OPEN
+    expanded_2026_11_29_every_attempt_logged: >-
+      His words, 2026-11-29: "we need each attempt to be logged in the failure mode report to prevent regression and redundancy. like it needs
+      to understand why it failed, can figure out how to approach, use the tools nexus has to understand if it needs to." Seen the same day in
+      the model server's log: tool calls failing on "Context size has been exceeded" (3.9-5.5k chars into a 4096 window), 60 s timeouts then
+      "socket hang up", Guardian jobs at attempt 252 and 289. Each attempt a failure-mode record (Cortex's failure modes) with why; the next
+      attempt reads them first, chooses its approach from them, and may use Nexus's tools to find out. Mapped, not built.
     depends_on: []
     james: '"can you add that in the failure mode reports? like constraints, reveal capability gaps, or oppurtunities." (2026-11-27)'
     files: [cos/pipeline/constraint.eg, cos/pipeline/test/constraint.test.eg]
@@ -2261,6 +2294,19 @@ phases_addendum_2026_11_24_model_server:
 
   PC40_section_0_before_every_branch:
     status: OPEN
+    expanded_2026_11_29_branch_and_circle_back: >-
+      His words, 2026-11-29: "yes anything that is needed, gaps, problems, breaking something down, any next step beyond the original node,
+      needs to branch off to work on. so it can circle back without drifting. what avout the bda, behaviorial drift engine. that would solve
+      the drift, right. like it can move from gate to gate, remember what gate it was on before branching?" · before it: "like it knows all of
+      this but doesn't fix them, why? those should become a branching end state, also it says yours to take but i can't do anything with them."
+      To build (his yes): (1) every gap, problem, constraint, breakdown or next step beyond the node becomes a branch node with its own end
+      state, written to disk (.branch: parent node, parent gate, why, its end state), so the work returns to the gate it left when the branch
+      is met (persistence, his 2026-11-14 law). (2) the builder (cos/build/emerge-build.js) reads the node's constraints and open branches
+      before every try (today only the screen does: cos/ui/run-console-preview/progress.eg, gap-tries.eg, open-loop.eg). (3) taking a branch is
+      a route and a command first, then the button. (4) drift: the BDA (lib/bda/: signals, pendulum regimes STABLE → COLLAPSING, gap patterns,
+      a hash-linked ledger) reads each try's way against the parent's end state; a branch that drifts from it is said and brought back. The
+      coder's reading of (4), to confirm with him: BDA measures drift in behavior; the gate the work returns to is the branch node's parent,
+      kept on disk, not something the BDA remembers.
     depends_on: []
     james: '"section 0 would, like index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)." (2026-11-29; his framework, Section 0: "Is this even a framework problem?" and Section 4''s questions)'
     files: [cos/pipeline/section0.eg, cos/pipeline/test/section0.test.eg]
