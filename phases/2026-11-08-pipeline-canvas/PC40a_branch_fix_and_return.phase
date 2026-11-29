@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+context: pipeline phase PC40a_branch_fix_and_return of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC40a_branch_fix_and_return (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795994945579
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795994945579
+lastSeenAt: 1795994945579
+fingerprint: null
+payload:
+  id: PC40a_branch_fix_and_return
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/build/branch.eg
+    - cos/build/test/branch.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 7e7a78b0b0c27bdb

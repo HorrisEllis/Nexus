@@ -7,11 +7,11 @@ intent: null
 summary: 0 node(s), 0 crossing(s) — not ready
 system: idearium
 tags: []
-exported_at: 1795708594435
+exported_at: 1795994905652
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795708594435
-lastSeenAt: 1795708594435
+firstSeenAt: 1795994905652
+lastSeenAt: 1795994905652
 fingerprint: null
 payload:
   for: PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
@@ -28,6 +28,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
     dependents:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
     upstream:
       - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
       - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
@@ -75,6 +76,8 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
     unlocks: []
@@ -83,7 +86,9 @@ payload:
     lines:
       - layer 17 · blocked by PC26_lineage_is_the_canvas
       - 'depends on (1): PC26_lineage_is_the_canvas · all upstream 44'
-      - 'needed by (1): PC35_mental_simulations_a_tab_in_the_pipeline_canvas_'
+      - >-
+        needed by (2): PC35_mental_simulations_a_tab_in_the_pipeline_canvas_, RQ9_the_cockpit · all
+        downstream 3
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         kind: declared

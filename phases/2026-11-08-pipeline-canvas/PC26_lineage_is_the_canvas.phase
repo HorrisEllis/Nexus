@@ -7,11 +7,11 @@ intent: null
 summary: PC26_lineage_is_the_canvas (ui) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1795958382536
+exported_at: 1795994905602
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795958382536
-lastSeenAt: 1795958382536
+firstSeenAt: 1795994905602
+lastSeenAt: 1795994905602
 fingerprint: null
 payload:
   id: PC26_lineage_is_the_canvas
@@ -26,4 +26,4 @@ payload:
     - PC8_operate_a_pipeline
   blocks: []
   spec: null
-  graph: 7eaacca8d104bf6c
+  graph: f611db8ab129fcd9

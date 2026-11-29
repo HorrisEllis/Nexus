@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC40a_branch_fix_and_return:7e7a78b0b0c27bdb
+type: graph
+id: phase:PC40a_branch_fix_and_return:7e7a78b0b0c27bdb
+context: dependency graph of phase PC40a_branch_fix_and_return
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795994945579
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795994945579
+lastSeenAt: 1795994945579
+fingerprint: null
+payload:
+  for: PC40a_branch_fix_and_return
+  kind: phase
+  repo: null
+  hash: 7e7a78b0b0c27bdb
+  nodes:
+    - path: cos/build/branch.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/build/test/branch.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []
