@@ -47,169 +47,189 @@ module.exports = function load($) {
   }
   function v_ways(v_tries) {
     v_tries = $.ty(v_tries, "any", false, "parameter tries of ways");
-    $.at(28, F);
-    let v_out = $.list([]);
     $.at(29, F);
-    let v_cur = null;
+    let v_out = $.list([]);
     $.at(30, F);
+    let v_i = 0;
+    $.at(31, F);
     for (const v_t of $.iter(v_tries, false)) {
-      $.at(31, F);
-      let v_w = $.call(v_sig, [$.get(v_t, "kind"), $.get(v_t, "said")]);
       $.at(32, F);
-      if ($.truth($.and($.neq(v_cur, null), () => $.eq($.get(v_cur, "way"), v_w)), "if")) {
-        $.at(33, F);
-        $.setMember(v_cur, "last", $.get(v_t, "n"));
-        $.at(34, F);
-        $.setMember(v_cur, "count", $.add($.get(v_cur, "count"), 1));
+      let v_w = $.call(v_sig, [$.get(v_t, "kind"), $.get(v_t, "said")]);
+      $.at(33, F);
+      let v_found = $.neg(1);
+      $.at(34, F);
+      let v_j = 0;
+      $.at(35, F);
+      for (;;) {
         $.at(35, F);
+        if (!$.truth($.and($.cmp("<", v_j, $.call($.b["len"], [v_out])), () => $.cmp("<", v_found, 0)), "while")) break;
+        {
+          $.at(35, F);
+          if ($.truth($.eq($.get($.index(v_out, v_j), "way"), v_w), "if")) {
+            $.at(35, F);
+            v_found = v_j;
+          }
+          $.at(35, F);
+          v_j = $.add(v_j, 1);
+        }
+      }
+      $.at(36, F);
+      if ($.truth($.cmp("<", v_found, 0), "if")) {
+        $.at(37, F);
+        v_out = $.call($.b["push"], [v_out, $.map(["way", v_w, "kind", $.get(v_t, "kind"), "first", $.get(v_t, "n"), "last", $.get(v_t, "n"), "count", 1, "models", $.list([$.get(v_t, "model")]), "at", $.list([v_i])])]);
+      } else {
+        $.at(39, F);
+        let v_cur = $.index(v_out, v_found);
+        $.at(40, F);
+        $.setMember(v_cur, "last", $.get(v_t, "n"));
+        $.at(41, F);
+        $.setMember(v_cur, "count", $.add($.get(v_cur, "count"), 1));
+        $.at(42, F);
+        $.setMember(v_cur, "at", $.call($.b["push"], [$.get(v_cur, "at"), v_i]));
+        $.at(43, F);
         let v_seen = false;
-        $.at(36, F);
+        $.at(44, F);
         for (const v_m of $.iter($.get(v_cur, "models"), false)) {
-          $.at(36, F);
+          $.at(44, F);
           if ($.truth($.eq(v_m, $.get(v_t, "model")), "if")) {
-            $.at(36, F);
+            $.at(44, F);
             v_seen = true;
           }
         }
-        $.at(37, F);
+        $.at(45, F);
         if ($.truth($.not(v_seen), "if")) {
-          $.at(37, F);
+          $.at(45, F);
           $.setMember(v_cur, "models", $.call($.b["push"], [$.get(v_cur, "models"), $.get(v_t, "model")]));
         }
-      } else {
-        $.at(39, F);
-        if ($.truth($.neq(v_cur, null), "if")) {
-          $.at(39, F);
-          v_out = $.call($.b["push"], [v_out, v_cur]);
-        }
-        $.at(40, F);
-        v_cur = $.map(["way", v_w, "kind", $.get(v_t, "kind"), "first", $.get(v_t, "n"), "last", $.get(v_t, "n"), "count", 1, "models", $.list([$.get(v_t, "model")])]);
+        $.at(46, F);
+        $.setIndex(v_out, v_found, v_cur);
       }
+      $.at(48, F);
+      v_i = $.add(v_i, 1);
     }
-    $.at(43, F);
-    if ($.truth($.neq(v_cur, null), "if")) {
-      $.at(43, F);
-      v_out = $.call($.b["push"], [v_out, v_cur]);
-    }
-    $.at(44, F);
+    $.at(50, F);
     return $.ty(v_out, "any", false, "return value of ways");
     return $.ty(null, "any", false, "return value of ways");
   }
   function v_most(v_ws) {
     v_ws = $.ty(v_ws, "any", false, "parameter ws of most");
-    $.at(49, F);
+    $.at(55, F);
     let v_best = null;
-    $.at(50, F);
+    $.at(56, F);
     for (const v_w of $.iter(v_ws, false)) {
-      $.at(50, F);
+      $.at(56, F);
       if ($.truth($.or($.eq(v_best, null), () => $.cmp(">", $.get(v_w, "count"), $.get(v_best, "count"))), "if")) {
-        $.at(50, F);
+        $.at(56, F);
         v_best = v_w;
       }
     }
-    $.at(51, F);
+    $.at(57, F);
     return $.ty(v_best, "any", false, "return value of most");
     return $.ty(null, "any", false, "return value of most");
   }
   function v_branches(v_node) {
     v_node = $.ty(v_node, "any", false, "parameter node of branches");
-    $.at(57, F);
+    $.at(63, F);
     if ($.truth($.get(v_node, "met"), "if")) {
-      $.at(57, F);
+      $.at(63, F);
       return $.ty($.list([]), "any", false, "return value of branches");
     }
-    $.at(58, F);
+    $.at(64, F);
     let v_top = $.call(v_most, [$.get(v_node, "ways")]);
-    $.at(59, F);
+    $.at(65, F);
     let v_out = $.list([]);
-    $.at(61, F);
+    $.at(67, F);
     if ($.truth($.cmp(">", $.get(v_node, "helpers_met"), 0), "if")) {
-      $.at(62, F);
+      $.at(68, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["index what you already have"]), "finding", $.add($.add($.add($.call($.b["str"], [$.get(v_node, "helpers_met")]), $.str([" of "])), $.call($.b["str"], [$.get(v_node, "helpers")])), $.str([" helpers already pass"])), "move", $.add($.add($.str(["build "]), $.get(v_node, "name")), $.str([" from the helpers that pass, not from nothing"]))])]);
     } else {
-      $.at(64, F);
+      $.at(70, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["index what you already have"]), "finding", $.str(["no helper passes yet"]), "move", $.str(["search the module and Pillar for a function that already does this"])])]);
     }
-    $.at(67, F);
+    $.at(73, F);
     let v_weak = $.str(["the sentence and the examples say the same thing"]);
-    $.at(68, F);
+    $.at(74, F);
     for (const v_k of $.iter($.get(v_node, "struggles"), false)) {
-      $.at(68, F);
+      $.at(74, F);
       if ($.truth($.eq(v_k, $.str(["is not defined"])), "if")) {
-        $.at(68, F);
+        $.at(74, F);
         v_weak = $.str(["the names it was given are the names it uses"]);
       }
     }
-    $.at(69, F);
+    $.at(75, F);
     if ($.truth($.and($.and($.neq(v_top, null), () => $.eq($.get(v_top, "kind"), $.str(["compile"]))), () => $.eq(v_weak, $.str(["the sentence and the examples say the same thing"]))), "if")) {
-      $.at(69, F);
+      $.at(75, F);
       v_weak = $.add($.str(["the model knows this part of Emerge: "]), $.get(v_top, "way"));
     }
-    $.at(70, F);
+    $.at(76, F);
     v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["question the weakest load-bearing assumption"]), "finding", v_weak, "move", $.str(["test that assumption first, before another try"])])]);
-    $.at(72, F);
+    $.at(78, F);
     if ($.truth($.and($.neq(v_top, null), () => $.eq($.get(v_top, "kind"), $.str(["contract"]))), "if")) {
-      $.at(73, F);
+      $.at(79, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["reframe"]), "finding", $.add($.add($.str(["it compiles and answers wrong "]), $.call($.b["str"], [$.get(v_top, "count")])), $.str([" times running"])), "move", $.str(["ask for the rule its examples share, or split it into smaller pieces"])])]);
     } else {
-      $.at(75, F);
+      $.at(81, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["reframe"]), "finding", $.str(["it fails before it answers"]), "move", $.str(["ask for the shape first (the loop, the return), then the body"])])]);
     }
-    $.at(78, F);
+    $.at(84, F);
     v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["is it a problem or an assumption"]), "finding", $.str(["the examples are taken as true"]), "move", $.str(["check the examples agree with each other and the sentence; if not, it is the examples, not the model"])])]);
-    $.at(80, F);
+    $.at(86, F);
     let v_down = $.str(["the end state needs it"]);
-    $.at(81, F);
+    $.at(87, F);
     if ($.truth($.and($.neq($.get(v_node, "blocks"), null), () => $.neq($.get(v_node, "blocks"), $.str([""]))), "if")) {
-      $.at(81, F);
+      $.at(87, F);
       v_down = $.add($.get(v_node, "blocks"), $.str([" waits on it"]));
     }
-    $.at(82, F);
+    $.at(88, F);
     v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["the downstream effects of the solution"]), "finding", v_down, "move", $.str(["solve the smallest piece that unblocks it"])])]);
-    $.at(84, F);
+    $.at(90, F);
     if ($.truth($.cmp(">=", $.get(v_node, "tries"), 100), "if")) {
-      $.at(85, F);
+      $.at(91, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["the emergent properties"]), "finding", $.add($.add($.add($.call($.b["str"], [$.get(v_node, "tries")]), $.str([" tries in "])), $.call($.b["str"], [$.call($.b["len"], [$.get(v_node, "ways")])])), $.str([" ways: the same ways come back"])), "move", $.str(["keep the best try and build on it (EMB14, the regression gate)"])])]);
     } else {
-      $.at(87, F);
+      $.at(93, F);
       v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["the emergent properties"]), "finding", $.add($.call($.b["str"], [$.call($.b["len"], [$.get(v_node, "ways")])]), $.str([" ways tried"])), "move", $.str(["watch for a way that repeats"])])]);
     }
-    $.at(90, F);
+    $.at(96, F);
     v_out = $.call($.b["push"], [v_out, $.map(["q", $.str(["zoom out and see the process"]), "finding", $.str(["the pipeline asks the same model the same way"]), "move", $.str(["change method: another model, the sentence asked again, or ask James"])])]);
-    $.at(91, F);
+    $.at(97, F);
     return $.ty(v_out, "any", false, "return value of branches");
     return $.ty(null, "any", false, "return value of branches");
   }
-  $.at(94, F);
-  $.test("tries grouped into ways", 94, function () {
-    $.at(95, F);
-    let v_ws = $.call(v_ways, [$.list([$.map(["n", $.str(["1"]), "kind", $.str(["compile"]), "said", $.str(["main.eg:196:30: error: \"events\" is not defined"]), "model", $.str(["3b"])]), $.map(["n", $.str(["2"]), "kind", $.str(["compile"]), "said", $.str(["main.eg:12:4: error: \"events\" is not defined"]), "model", $.str(["7b"])]), $.map(["n", $.str(["3"]), "kind", $.str(["contract"]), "said", $.str(["compiles, but breaks its contract: f(1) gave 2, its contract says 3"]), "model", $.str(["3b"])])])]);
-    $.at(100, F);
-    $.expect($.eq($.call($.b["len"], [v_ws]), 2), null);
+  $.at(100, F);
+  $.test("tries grouped into ways", 100, function () {
     $.at(101, F);
-    $.expect($.eq($.get($.index(v_ws, 0), "count"), 2), null);
-    $.at(102, F);
+    let v_ws = $.call(v_ways, [$.list([$.map(["n", $.str(["1"]), "kind", $.str(["compile"]), "said", $.str(["main.eg:196:30: error: \"events\" is not defined"]), "model", $.str(["3b"])]), $.map(["n", $.str(["2"]), "kind", $.str(["compile"]), "said", $.str(["main.eg:12:4: error: \"events\" is not defined"]), "model", $.str(["7b"])]), $.map(["n", $.str(["3"]), "kind", $.str(["contract"]), "said", $.str(["compiles, but breaks its contract: f(1) gave 2, its contract says 3"]), "model", $.str(["3b"])]), $.map(["n", $.str(["4"]), "kind", $.str(["compile"]), "said", $.str(["main.eg:7:1: error: \"events\" is not defined"]), "model", $.str(["3b"])])])]);
+    $.at(107, F);
+    $.expect($.eq($.call($.b["len"], [v_ws]), 2), null);
+    $.at(108, F);
+    $.expect($.eq($.get($.index(v_ws, 0), "count"), 3), null);
+    $.at(109, F);
+    $.expect($.eq($.get($.index(v_ws, 0), "at"), $.list([0, 1, 3])), null);
+    $.at(110, F);
+    $.expect($.eq($.get($.index(v_ws, 0), "last"), $.str(["4"])), null);
+    $.at(111, F);
     $.expect($.eq($.get($.index(v_ws, 0), "models"), $.list([$.str(["3b"]), $.str(["7b"])])), null);
-    $.at(103, F);
+    $.at(112, F);
     $.expect($.eq($.get($.index(v_ws, 1), "kind"), $.str(["contract"])), null);
-    $.at(104, F);
+    $.at(113, F);
     $.expect($.eq($.get($.index(v_ws, 1), "way"), $.str(["contract: gave a wrong answer"])), null);
   });
-  $.at(107, F);
-  $.test("an open loop's branches follow his Section 0", 107, function () {
-    $.at(108, F);
+  $.at(116, F);
+  $.test("an open loop's branches follow his Section 0", 116, function () {
+    $.at(117, F);
     let v_b = $.call(v_branches, [$.map(["name", $.str(["changes"]), "met", false, "tries", 151, "ways", $.list([$.map(["way", $.str(["compile: x"]), "kind", $.str(["compile"]), "count", 9])]), "struggles", $.list([$.str(["is not defined"])]), "helpers", 12, "helpers_met", 8, "blocks", $.str([""])])]);
-    $.at(109, F);
+    $.at(118, F);
     $.expect($.eq($.call($.b["len"], [v_b]), 7), null);
-    $.at(110, F);
+    $.at(119, F);
     $.expect($.eq($.get($.index(v_b, 0), "q"), $.str(["index what you already have"])), null);
-    $.at(111, F);
+    $.at(120, F);
     $.expect($.eq($.get($.index(v_b, 0), "finding"), $.str(["8 of 12 helpers already pass"])), null);
-    $.at(112, F);
+    $.at(121, F);
     $.expect($.eq($.get($.index(v_b, 1), "finding"), $.str(["the names it was given are the names it uses"])), null);
-    $.at(113, F);
+    $.at(122, F);
     $.expect($.eq($.get($.index(v_b, 6), "q"), $.str(["zoom out and see the process"])), null);
-    $.at(114, F);
+    $.at(123, F);
     $.expect($.eq($.call(v_branches, [$.map(["met", true])]), $.list([])), null);
   });
   return Object.assign(Object.create(null), {

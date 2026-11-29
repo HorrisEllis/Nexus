@@ -695,10 +695,10 @@ function nodeHtml(ns) {
   // 2026-11-29 — his: "each attempt nodes also that branch. Use my framework for branching." The tries as a tree: each way it tried (a new error,
   // a new kind of failure) forks a branch off the trunk, its attempts as nodes along it (open-loop.eg ways); then, while it is open, the
   // branches his Section 0 finds in its evidence (open-loop.eg branches), proposed, never taken by themselves
-  let at = 0; const WS = (td && td.ways) || [];
-  const tree = WS.length ? `<div class="ns-tree">${WS.map((w, wi) => { const from = at; at += w.count; const c = K[w.kind] || 'var(--text2)';
-      return `<div class="ns-way"><div class="wh"><span style="color:${c}">●</span> way ${wi + 1} · <b>${esc(w.way)}</b> · tries ${esc(w.first)}${w.count > 1 ? '–' + esc(w.last) : ''} · ${w.count} ${w.count === 1 ? 'try' : 'tries'} · ${esc((w.models || []).map((m) => String(m).split(':').pop()).join(', '))}</div>`
-        + `<div class="ns-dots">${T.slice(from, at).map((x, j) => `<span class="ns-dot ${ns.i === from + j ? 'on' : ''}" data-ns="try" data-v="${from + j}" title="try ${esc(x.n)} · ${esc(String(x.model).split('/').pop())} · ${SAID[x.kind] || x.kind}" style="border-color:${c};background:color-mix(in srgb, ${c} 25%, var(--bg2))">${esc(x.n)}</span>`).join('')}</div></div>`; }).join('')}</div>` : (td ? '' : '<div class="dk-empty">Reading its tries…</div>');
+  const WS = (td && td.ways) || [];
+  const tree = WS.length ? `<div class="ns-tree">${WS.map((w, wi) => { const c = K[w.kind] || 'var(--text2)', ix = w.at || [];
+      return `<div class="ns-way"><div class="wh"><span style="color:${c}">●</span> way ${wi + 1} · <b>${esc(w.way)}</b> · ${w.count} ${w.count === 1 ? 'try' : 'tries'} · first #${esc(w.first)}${w.count > 1 ? ', last #' + esc(w.last) : ''} ·${esc((w.models || []).map((m) => String(m).split(':').pop()).join(', '))}</div>`
+        + `<div class="ns-dots">${ix.map((k) => [T[k], k]).filter(([x]) => x).map(([x, k]) => `<span class="ns-dot ${ns.i === k ? 'on' : ''}" data-ns="try" data-v="${k}" title="try ${esc(x.n)} · ${esc(String(x.model).split('/').pop())} · ${SAID[x.kind] || x.kind}" style="border-color:${c};background:color-mix(in srgb, ${c} 25%, var(--bg2))">${esc(x.n)}</span>`).join('')}</div></div>`; }).join('')}</div>` : (td ? '' : '<div class="dk-empty">Reading its tries…</div>');
   const BR = (td && td.branches) || [];
   const brs = BR.length ? `<h4>Open loop · branches from Section 0 (proposed, yours to take)</h4>` + BR.map((x, i) => `<div class="ns-br"><div class="bq">${i + 1} · ${esc(x.q)}</div><div class="bf">${esc(x.finding)}</div><div class="bm">→ ${esc(x.move)}</div></div>`).join('') : '';
   const c2 = `<h4>Its tries · ${T.length} in ${WS.length || '…'} ways · <a href="#" data-ns="zoom" style="color:var(--sky);text-decoration:none;letter-spacing:0">zoom into them on the canvas ▸</a></h4>${tree}${brs}`
