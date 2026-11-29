@@ -1,0 +1,115 @@
+// cos/ui/run-console-preview/open-loop.eg — a node's attempts as branches, and an open loop's next branches from his framework (pure, no model).
+// 2026-11-29 — James: "I love the popup. I want each attempt nodes also that branch. Use my framework for branching. Like each gap is an open
+// loop, and using my framework to find branches?" PC40 maps it: Section 0 before every branch; "anything else gives branch (his framework
+// generates the branches)". His Section 0, in his words the same day: "index what you already have, question weakest load bearing assumption,
+// reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out
+// and see the process (pipeline)." The answers below come only from the node's own evidence; each branch is proposed, never taken by itself.
+
+let DIGITS = "0123456789"
+
+// sig(kind: string, said: string) -> string — what kind of way a try took: its verdict kind and its message without numbers or positions, so
+// "main.eg:196:30: error: x" and "main.eg:12:4: error: x" are the same way
+fn sig(kind: any, said: any): any {
+  var s = str(said)
+  if s contains "error:" { s = split(s, "error:")[1] }
+  if s contains " gave " { s = "gave a wrong answer" }
+  var out = ""
+  var i = 0
+  while i < len(s) and len(out) < 70 {
+    if not (DIGITS contains s[i]) { out = out + s[i] }
+    i += 1
+  }
+  return kind + ": " + trim(out)
+}
+
+// ways(tries: list) -> list — the tries grouped into ways, in order: a try that fails the same way as the one before continues its branch, a
+// new way forks a new branch. Each { way, kind, first, last, count, models } (first/last are try numbers as written in the ledger)
+fn ways(tries: any): any {
+  var out = []
+  var cur = null
+  for t in tries {
+    let w = sig(t.kind, t.said)
+    if cur != null and cur.way == w {
+      cur.last = t.n
+      cur.count = cur.count + 1
+      var seen = false
+      for m in cur.models { if m == t.model { seen = true } }
+      if not seen { cur.models = push(cur.models, t.model) }
+    } else {
+      if cur != null { out = push(out, cur) }
+      cur = { way: w, kind: t.kind, first: t.n, last: t.n, count: 1, models: [t.model] }
+    }
+  }
+  if cur != null { out = push(out, cur) }
+  return out
+}
+
+// most(ws: list) -> map — the way taken the most times
+fn most(ws: any): any {
+  var best = null
+  for w in ws { if best == null or w.count > best.count { best = w } }
+  return best
+}
+
+// branches(node: map) -> list — node is { name, met, tries, ways, struggles, helpers, helpers_met, blocks }. For an open loop (not met), his
+// Section 0's seven questions in his order, each { q, finding, move }: what the node's evidence answers, and the branch it proposes. [] when met.
+fn branches(node: any): any {
+  if node.met { return [] }
+  let top = most(node.ways)
+  var out = []
+  // 1. index what you already have
+  if node.helpers_met > 0 {
+    out = push(out, { q: "index what you already have", finding: str(node.helpers_met) + " of " + str(node.helpers) + " helpers already pass", move: "build " + node.name + " from the helpers that pass, not from nothing" })
+  } else {
+    out = push(out, { q: "index what you already have", finding: "no helper passes yet", move: "search the module and Pillar for a function that already does this" })
+  }
+  // 2. question the weakest load-bearing assumption
+  var weak = "the sentence and the examples say the same thing"
+  for k in node.struggles { if k == "is not defined" { weak = "the names it was given are the names it uses" } }
+  if top != null and top.kind == "compile" and weak == "the sentence and the examples say the same thing" { weak = "the model knows this part of Emerge: " + top.way }
+  out = push(out, { q: "question the weakest load-bearing assumption", finding: weak, move: "test that assumption first, before another try" })
+  // 3. reframe
+  if top != null and top.kind == "contract" {
+    out = push(out, { q: "reframe", finding: "it compiles and answers wrong " + str(top.count) + " times running", move: "ask for the rule its examples share, or split it into smaller pieces" })
+  } else {
+    out = push(out, { q: "reframe", finding: "it fails before it answers", move: "ask for the shape first (the loop, the return), then the body" })
+  }
+  // 4. a problem, or an assumption
+  out = push(out, { q: "is it a problem or an assumption", finding: "the examples are taken as true", move: "check the examples agree with each other and the sentence; if not, it is the examples, not the model" })
+  // 5. the downstream effects of the solution
+  var down = "the end state needs it"
+  if node.blocks != null and node.blocks != "" { down = node.blocks + " waits on it" }
+  out = push(out, { q: "the downstream effects of the solution", finding: down, move: "solve the smallest piece that unblocks it" })
+  // 6. the emergent properties
+  if node.tries >= 100 {
+    out = push(out, { q: "the emergent properties", finding: str(node.tries) + " tries in " + str(len(node.ways)) + " ways: the same ways come back", move: "keep the best try and build on it (EMB14, the regression gate)" })
+  } else {
+    out = push(out, { q: "the emergent properties", finding: str(len(node.ways)) + " ways tried", move: "watch for a way that repeats" })
+  }
+  // 7. zoom out and see the process
+  out = push(out, { q: "zoom out and see the process", finding: "the pipeline asks the same model the same way", move: "change method: another model, the sentence asked again, or ask James" })
+  return out
+}
+
+test "tries grouped into ways" {
+  let ws = ways([
+    { n: "1", kind: "compile", said: "main.eg:196:30: error: \"events\" is not defined", model: "3b" },
+    { n: "2", kind: "compile", said: "main.eg:12:4: error: \"events\" is not defined", model: "7b" },
+    { n: "3", kind: "contract", said: "compiles, but breaks its contract: f(1) gave 2, its contract says 3", model: "3b" }
+  ])
+  expect len(ws) == 2
+  expect ws[0].count == 2
+  expect ws[0].models == ["3b", "7b"]
+  expect ws[1].kind == "contract"
+  expect ws[1].way == "contract: gave a wrong answer"
+}
+
+test "an open loop's branches follow his Section 0" {
+  let b = branches({ name: "changes", met: false, tries: 151, ways: [{ way: "compile: x", kind: "compile", count: 9 }], struggles: ["is not defined"], helpers: 12, helpers_met: 8, blocks: "" })
+  expect len(b) == 7
+  expect b[0].q == "index what you already have"
+  expect b[0].finding == "8 of 12 helpers already pass"
+  expect b[1].finding == "the names it was given are the names it uses"
+  expect b[6].q == "zoom out and see the process"
+  expect branches({ met: true }) == []
+}
