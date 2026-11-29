@@ -2363,3 +2363,23 @@ phases_addendum_2026_11_24_model_server:
 # The gap: the "Build one phase" pipeline is one script box; the build's pieces are drawn as a loose list (gateTree), not as nodes. The work:
 # a build runs as the planned .pipeline (plan.eg), its pieces grown as nodes between the RAID-request node and the end-state node, each node's
 # file holding its context, gate, tools and intent. Preview on live data first (his rule), then built.
+
+handoff_2026_11_29_a_canvas_he_can_use: >-
+  James, 2026-11-29: "Okay. Need the pipeline canvas to be expanded a lot. Also terminal needs to be the chat or console for the pipeline." ·
+  "Like I can't do much with it. I need to be able to actually use the canvas. Phase. Talk to it. Edit, manage all of it."
+  Where it stands (the coder's, 2026-11-29): the canvas SHOWS a lot now (every piece with its progress, a node's own screen with its tries
+  as branches by way, its Section 0 branches, its ledger; Runs with each phase's progress; the regression gate and the plateau branch in the
+  rung) but he can DO little from it. In this order, each phase already mapped, each a preview on live data first, then built:
+  1. PHASE: pick a phase map or phases on the canvas and build them in order (W1 in docs/2026-11-29-warp-2-constraint-relational-field-
+     phasemap.spec: the build queue already takes input.map; the canvas control is missing). Plus: open any phase's node file from its node.
+  2. TALK TO IT: RQ10 (RAID hands his message to Co-pilot, which answers with any model through the model server's tool door) first, then
+     TN1: the Terminal panel becomes that chat (chat-preview's shape), the console one click away, each answer from the run (the node, its
+     tries, its constraints), wearing the pipeline's hat (TN6). Without RQ10 a chat would take his words and stay silent: Co-pilot has no
+     chat route today (checked 2026-11-29).
+  3. EDIT: PC32 on the canvas: a gate's type, its conditions to pass and to start the next step, retries (EMB14's regression gate a type),
+     schedule and event, each editable on the node and saved in the pipeline's node file; add, branch, remove and reorder nodes by hand.
+  4. MANAGE: PC8 (operate a pipeline: run, pause, resume, redo a node, retry from a step, stop) from the node and the node's screen, not only
+     from the list; a node's actions (rebuild this piece, change its model, change its method: EMB16) on its own screen.
+  Not to repeat: the canvas server runs inside COS's manager; nothing there may read files synchronously or throw out of a route (COS
+  crash-looped 09:33-09:42 on 2026-11-29; Cortex failure mode event-loop-stall, filed with its rule). Check COS's boot and stall rows after
+  every deploy to cos/.

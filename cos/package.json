@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "COMPARTMENT OS — Sovereign compartmentalized execution environment",
   "author": "James Brooks (Erosmancer)",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "bin": {
     "cos": "./cli/index.js"

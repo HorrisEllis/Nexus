@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W1_one_map_built_in_order
+type: phase
+id: docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W1_one_map_built_in_order
+context: >-
+  pipeline phase W1_one_map_built_in_order of
+  docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+intent: null
+summary: W1_one_map_built_in_order (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795987819653
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795987819653
+lastSeenAt: 1795987819653
+fingerprint: null
+payload:
+  id: W1_one_map_built_in_order
+  map: docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/build/build-phase.js
+    - cos/ui/automation/index.html
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: d0064156dc244f6d

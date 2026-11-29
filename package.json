@@ -2,7 +2,7 @@
   "name": "nexus",
   "version": "0.60.666",
   "author": "James Brooks (Erosmancer)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "bin": {},
   "workspaces": [

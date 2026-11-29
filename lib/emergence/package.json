@@ -1,4 +1,5 @@
 {
+  "private": true,
   "name": "emergence",
   "version": "0.1.0",
   "description": "Reads text for emotional tone, relational patterns (gaslighting, manipulation, avoidance, mixed signals), and tracks progress toward a stated goal over time. Built on WARP (../warp).",
@@ -11,7 +12,7 @@
     "start": "node cli.js",
     "server": "node server.js"
   },
-  "license": "MIT",
+  "license": "UNLICENSED",
   "author": "James Brooks",
   "dependencies": {},
   "engines": { "node": ">=14" }

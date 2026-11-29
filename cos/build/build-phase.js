@@ -20,11 +20,14 @@ const rounds = []; let best = -1;
 // to the original request: the same map and phase, built again with the next way not yet tried (stronger readers, a fresh plan, the strongest
 // model). When every way is tried, the last branch figures out how: what the builder lacked is written as a phase of the builder's own map
 // through Idearium, with the evidence, so the next build has it. Each attempt is a node grown from the one before, on the canvas.
-const STRONG = 'huihui_ai/qwen2.5-coder-abliterate:7b,huihui_ai/llama3.2-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:3b';
+// 2026-11-29 — James: "Memory first". The 7b held 4,080 MB and was never idle 10 minutes (first strong reader, second rung, seven builds), so
+// COS's idle rule never put it to sleep. The 3bs read first; the 7b last, woken only when it is reached
+const STRONG = 'huihui_ai/llama3.2-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:7b';
+const TOP = 'huihui_ai/qwen2.5-coder-abliterate:7b';
 const WAYS = [
   { id: 'strong-readers', what: 'the stronger readers write and check its examples first', input: { readers: STRONG } },
   { id: 'fresh-plan', what: 'planned again from nothing: its functions read again, its examples asked again', input: { fresh: true } },
-  { id: 'top-model', what: 'the strongest model builds every piece', input: { ladder: STRONG.split(',')[0] } },
+  { id: 'top-model', what: 'the strongest model builds every piece', input: { ladder: TOP } },
 ];
 const backToRequest = (why, extra = {}) => {
   const tried = [].concat(inp.tried || []), attempt = Number(inp.attempt) || 1, way = WAYS.find((w) => !tried.includes(w.id));
@@ -51,6 +54,20 @@ if (inp.fresh) for (const f of [`${PHASE}.examples.json`, `${PHASE}.signatures.j
 // Emerge builder can build (an .eg file of their own that is not a test) each become a branch that plans and builds itself piece by piece
 // (input.steps). They wait on nothing but this step, and the pipeline's parallel setting runs them one at a time: a phase that sticks files
 // its failure and grows its climb, and the next phase still runs.
+// 2026-11-29 — James: "Memory first". Seven builds ran at once (the room rule below held only the scheduled queue), COS stalled up to 97 s
+// with 2 GB free. Every build waits, never fails, while two others run or free memory is under 2.5 GB, and says so; it checks again each minute.
+function roomToBuildSync() {   // the single-phase path below runs synchronously, so the wait is synchronous too (a child asks COS; Atomics sleeps)
+  const os = require('os'), { spawnSync: sp } = require('child_process'), t0 = Date.now(), nap = new Int32Array(new SharedArrayBuffer(4));
+  const ask = "require('http').get({host:'127.0.0.1',port:7799,path:'/api/cos/automation/pipeline-runs?limit=40',timeout:20000},r=>{let t='';r.on('data',c=>t+=c);r.on('end',()=>{try{const j=JSON.parse(t);process.stdout.write(String(j.runs.filter(x=>(x.status==='running'||x.status==='paused')&&/build/i.test(String(x.pipelineName||''))).length))}catch(_){process.stdout.write('0')}})}).on('error',()=>process.stdout.write('0'))";
+  for (let said = ''; Date.now() - t0 < 6 * 3600e3;) {
+    const n = Number(String((sp(process.execPath, ['-e', ask], { encoding: 'utf8', timeout: 30000 }) || {}).stdout || '0').trim()) || 0;
+    const freeGB = os.freemem() / 1073741824, others = Math.max(0, n - 1);
+    if (others < 2 && freeGB >= 2.5) return;
+    const why = `waits for room: ${others} other builds running, ${freeGB.toFixed(1)} GB free (a build starts with fewer than 2 others and 2.5 GB free)`;
+    if (why !== said) { console.error('[build-phase] ' + PHASE + ' ' + why); said = why; }
+    Atomics.wait(nap, 0, 0, 60000); }
+}
+if (!inp.queue) roomToBuildSync();
 if (inp.queue) {
   const http = require('http');
   const get = (port, p) => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port, path: p, timeout: 180000 }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { res(JSON.parse(t)); } catch (_) { res(null); } }); }); q.on('timeout', () => { q.destroy(); res(null); }); q.on('error', () => res(null)); });
@@ -67,6 +84,11 @@ if (inp.queue) {
       if (building.length >= 3) { console.log(JSON.stringify({ ok: true, skipped: true, why: `${building.length} builds already share the engine's three slots: the queue waits for room (slot-contention)`, branches: [] })); process.exit(0); } }
     const q = await get(4800, '/api/phases/next');
     if (!q || !Array.isArray(q.queue)) { console.log(JSON.stringify({ ok: false, why: 'Idearium did not give its queue of ready phases (GET /api/phases/next)' })); process.exit(1); }
+    // 2026-11-29 — W1 (his: "a way to select phasemaps? phases? in the canvas?"): a chosen map narrows the queue to its own phases, or, for a
+    // map of maps (the WARP 2 map), to every phase it names; the queue's own order (dependencies first) is kept
+    if (inp.map) { let ids = new Set(); try { ids = new Set((fs.readFileSync(path.join(ROOT, String(inp.map)), 'utf8').match(/\b[A-Z][A-Za-z]*\d+[a-z]?_[A-Za-z0-9_]+/g) || [])); } catch (_) {}
+      q.queue = q.queue.filter((x) => x.map === inp.map || ids.has(x.id));
+      if (!q.queue.length) { console.log(JSON.stringify({ ok: true, why: `no phase of ${inp.map} is ready (its dependencies not closed, or none open)`, branches: [] })); process.exit(0); } }
     // buildable: an .eg file of its own, and examples the builder can test against, read by the builder's own reader (lib/test-first.js
     // examplesFrom). Found on the first scheduled run (71eefa48): GW0, OL1 and OS3 had none, the builder refused all three, and OS3's 39
     // "pieces" were a JavaScript file's constants
