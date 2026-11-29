@@ -252,7 +252,8 @@ phases:
       value. Every framework of his is credited to James Brooks in its file and in docs/JAMES-BROOKS.md, with its results as the evidence.
     expanded_2026_11_29_the_method_index_and_the_forge: >-
       His words (2026-11-29), with his Master Compendium (Volumes I-IV: strategy library, meta-architecture, living system, human operating
-      system; hundreds of named methods and frameworks by domain) and his GapHunter notes: "Look at this. I did this a long time ago. What if we
+      system; hundreds of named methods and frameworks by domain; his next words: "Just an idea. This is all new. Ignore everything after the
+      4chapter", so it is an idea, not a commitment, and only Volumes I-IV are its source): "Look at this. I did this a long time ago. What if we
       made these an index. Then used guardian or clearglass to find the method, either asking a provicer to make a framework to import, or
       finding it online. take the name of one and inject into a provider with the request of what's needed and listen and parse to make a
       framework node to import into the pipeline to run tests." So: (a) the index: every method named in his compendium is an entry (its name,
