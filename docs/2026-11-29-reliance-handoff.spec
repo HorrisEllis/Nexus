@@ -1,0 +1,35 @@
+# docs/2026-11-29-reliance-handoff.spec — the quickest path to Nexus building itself without Claude. A handoff, written at the end of a
+# session out of tokens. James Brooks, 2026-11-29: "okay. we need the quickest path to remove reliance on you. like what about warp 2? should
+# be a handoff doc" · before it: "Why not make a tool for it. Since each component will only have to map the component registry." · "Can you
+# make a pipeline for building loooking glass? Like I want to be able to import a spec and and have it build in the pipeline. Like idearium
+# does. I want to move the pipeline tools to the automation engine. Have idearium use it instead of the inverse."
+# Read first: CLAUDE.md (law: map to Nexus first, never guess), docs/AXIOMS-v3.1.md Part IV, handoff_2026_11_29 + later_2026_11_29 at the
+# end of docs/2026-10-23-cos-spine-phasemap.spec. Repo: D:\Backups\Downloads\nexus-0.60.356\nexus, main, not pushed (his: after SB1).
+
+handoff_2026_11_29_reliance:
+  why_claude_is_still_needed: >-
+    Measured today, not guessed: COS's pipeline builds phases with the local models (cos/build/build-phase.js → emerge-build.js), but
+    (1) the builder never reads what its own screen already knows (each node's constraints and Section 0 branches: cos/ui/run-console-preview/
+    progress.eg, gap-tries.eg, open-loop.eg), so it asks the same way up to 170 times (PC39); (2) seven runs started at once when COS restarted
+    and held free memory at 5% with failing calls (context overflow, timeouts), because nothing admits work by free memory (CP6f); (3) a
+    model's reserved-word mistake (`let constraint`; Emerge keyword) is not explained to it. Each of these is why a person or Claude steps in.
+  quickest_path: [
+    "1. PC40 items 1-4 (the session started for it hit the usage limit before writing anything; brief in this file's next_session): reserved words in the brief and the error; the builder reads constraints and branches before each try; a gap/constraint becomes a .branch node with its own end state that returns to the gate it left; route + command to take one.",
+    "2. CP6f admission (docs/2026-11-01-the-compartment-phasemap.spec expanded_2026_11_29_freeze_or_stop_through_raid): a run starts only while free memory allows (the machine's own baseline less 2σ, lib/prevention.js), RAID freezes or stops one under pressure, RFR2 keeps its state. Then resume the 7 paused runs (PC38, PC39, PC41, RQ1, RQ2, RF0b, one unnamed) under it.",
+    "3. The pipeline tools into COS's automation engine, Idearium a user of it (his, today): the map is docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec, which his order of 2026-11-08 moved to COS (CLAUDE.md, 'The order'); Idearium's build pipeline is already a .pipeline COS imports (OC9: idearium/pipelines/idearium-build.pipeline). Read that map's open phases before anything.",
+    "4. Import a spec, build it in the pipeline: Looking Glass first (docs/looking-glass/SPEC.spec, roadmap-phasemap.spec). Same steps as Idearium's build pipeline (idea → spec → phases → build), run by COS's engine.",
+    "5. The registry-mapping tool he asked for: RF0c (idearium/refactor/shape.eg) reads a system against genesis; extend it to genesis COMPONENT_BUNDLE (each component: ≥1 capability, ≥1 command, ≥1 event, its nodes) read from each system's registry-components.js, so each system is mapped once and COS then enforces the boundary (CS12)."
+  ]
+  warp_2: >-
+    His: WARP 2 and the constraint relational field are his (CLAUDE.md, 'Ownership'); third in his order of 2026-11-08 (EM2, RF1, CF1;
+    CIE_D5; sigma measures deviation, delta gaps). Maps: docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec,
+    docs/2026-10-24-emerge-warp-system-phasemap.spec; code: lib/warp/core, lib/warp-rung.js (RAID uses both). Its state today was NOT read
+    in this session: read those two maps and the ledger (phase-ledger.cjs ledger) before saying where it stands or how it shortens the path.
+    Do not guess what he means by it here; if the maps do not say how WARP 2 removes reliance, ask him with the readings side by side.
+  state_today: [
+    "COS's drawbridge: cos/registry-components.js (137 routes from its contracts; Loom reads it). POST /api/cos/compartments live and tested; RAID uses it. Cortex 8 system crossings left (3 Emerge runtime → core; 3 snapshot → CS1; Idearium spec engine via an uncalled function; CFR ledger).",
+    "RF0c built: node emerge/emerge/lang/eg.js run idearium/refactor/shape.eg <root> all idearium/refactor/targets/genesis.target.json",
+    "Models: 7B and 3B stopped by his yes; models wake on demand. The 7 runs paused (not cancelled; met pieces kept).",
+    "His ideas mapped today, not built: PC23 (pipeline builder in human terms; the model's place shown; dependencies as top-layer nodes), PC26, PC39, PC40, CP6f, DB3, PIL5, OC9, ML1 (Idearium idea), FRAMEWORK-THREADS T19, PROOF-OF-COMPETENCY 2026-11-29 entries."
+  ]
+  next_session: "Start with quickest_path 1 (PC40), the brief in docs/2026-11-08-pipeline-canvas-phasemap.spec PC40 expanded_2026_11_29_branch_and_circle_back; each item a commit with a phase-ledger line; no restart without his yes; he does not use the CLI (give UI steps)."
