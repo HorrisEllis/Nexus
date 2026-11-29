@@ -7,11 +7,11 @@ intent: null
 summary: RQ9_the_cockpit (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1795959385910
+exported_at: 1795968900214
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795959385910
-lastSeenAt: 1795959385910
+firstSeenAt: 1795968900214
+lastSeenAt: 1795968900214
 fingerprint: null
 payload:
   id: RQ9_the_cockpit
@@ -30,4 +30,4 @@ payload:
     - PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
   blocks: []
   spec: null
-  graph: 0231a102febbc4e5
+  graph: 72a44d8171022f7b
