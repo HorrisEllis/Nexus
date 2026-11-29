@@ -27,6 +27,13 @@ handoff_2026_11_29_reliance:
     phase map on the canvas, the pipeline builds its open phases in dependency order). W1 is the lever for "have Nexus do it": once a map can
     be handed to the pipeline, every item of quickest_path is a map the pipeline builds, one run at a time (CP6f). Merging that branch into
     main is his call.
+  the_gate_to_all_of_it: >-
+    His, 2026-11-29: "i need this building itself, decoupleing. anything the pipeline can do. the quickest path to removing reliance on you."
+    Read from the map (docs/2026-11-08-pipeline-canvas-phasemap.spec, expanded_2026_11_24_nexus_builds_itself): SB1 (one module passes end
+    to end on the 3b) → SB6 (his words in) → SB8 (each wall becomes a request the pipeline builds: Nexus builds what stopped it) and SB7
+    (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
+    PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
+    Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
   warp_2: >-
     His: WARP 2 and the constraint relational field are his (CLAUDE.md, 'Ownership'); third in his order of 2026-11-08 (EM2, RF1, CF1;
     CIE_D5; sigma measures deviation, delta gaps). Maps: docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec,
