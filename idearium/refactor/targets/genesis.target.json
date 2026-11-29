@@ -1,0 +1,26 @@
+{
+  "target": "genesis",
+  "kind": "template",
+  "about": "Genesis's roles for a system (idearium/spec-engine/templates/genesis.spec, the archetype cos/archetype/nexus-system.js). Moved from lib/system-shape.js's ROLES to data, 2026-11-29, RF0c. James Brooks: \"Every System needs to reflect genesis.\" · \"maybe, what if we add the ability to use a template or a spec\"",
+  "roles": [
+    { "role": "entry", "own": ["server.js"], "why": "the one door that starts it" },
+    { "role": "cli", "own": ["cli.js"], "why": "its commands, from its registry" },
+    { "role": "config", "own": ["config.js"], "why": "its configuration: its file, the environment over it" },
+    { "role": "config-file", "own": ["<system>.config.json"], "why": "its configuration values" },
+    { "role": "compartment", "own": ["compartment.json"], "why": "its COS compartment" },
+    { "role": "registry", "own": ["registry-components.js"], "why": "the spine and the drawbridge" },
+    { "role": "contract", "own": ["interaction-contract.json"], "why": "its interaction contract" },
+    { "role": "events", "own": ["event-taxonomy.js"], "why": "its event vocabulary (ET1)" },
+    { "role": "schemas", "own": ["schemas/index.js"], "why": "its own schemas for its node types" },
+    { "role": "spec", "own": ["spec/<system>.spec"], "why": "its living spec" },
+    { "role": "node-taxonomy", "own": ["spec/<system>.node-taxonomy.spec"], "why": "its node types and where each comes from" },
+    { "role": "handshake", "own": ["contracts/handshake.js"], "why": "verify another system's contract before calling it" },
+    { "role": "tests", "own": ["tests/"], "why": "its own tests (D6)" },
+    { "role": "nodes", "own": ["data/nodes/"], "state": true, "why": "its data as nodes (regenerated at boot; state, not committed)" },
+    { "role": "store", "own": ["jaa-store.js"], "kernel": "lib/jaa-store.js", "why": "its JAA database" },
+    { "role": "node-index", "own": ["lib/node-index.js"], "kernel": "lib/node-registry.js", "why": "an index per node type and its history" },
+    { "role": "listener", "own": ["lib/listener.js"], "kernel": "lib/node-registry.js", "why": "a node dropped in goes live" },
+    { "role": "heartbeat", "own": ["lib/heartbeat.js"], "kernel": "lib/system-registry.js", "why": "its pulse, over its health route" },
+    { "role": "boundary", "own": ["lib/boundary.js"], "kernel": "lib/system-boundary.js", "why": "it holds only its own folder" }
+  ]
+}

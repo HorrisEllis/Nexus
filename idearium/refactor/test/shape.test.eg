@@ -1,0 +1,23 @@
+// idearium/refactor/test/shape.test.eg — RF0c's examples. eg test idearium/refactor/test/shape.test.eg
+// James Brooks, 2026-11-29: "maybe, what if we add the ability to use a template or a spec"
+use "../shape.eg" as S
+
+test "a role the system lacks is missing, with what is wanted and why" {
+  expect S.role_of({ role: "entry", own: ["server.js"], why: "the one door" }, "cos", ["cos/interaction-contract.json"], []) == { role: "entry", status: "missing", want: "cos/server.js", why: "the one door" }
+}
+
+test "a role the system has is its own" {
+  expect S.role_of({ role: "contract", own: ["interaction-contract.json"], why: "x" }, "cos", ["cos/interaction-contract.json"], []) == { role: "contract", status: "own", file: "cos/interaction-contract.json" }
+}
+
+test "a role the core holds is the kernel's" {
+  expect S.role_of({ role: "store", own: ["jaa-store.js"], kernel: "lib/jaa-store.js", why: "x" }, "cos", [], ["lib/jaa-store.js"]) == { role: "store", status: "kernel", file: "lib/jaa-store.js" }
+}
+
+test "a role filled in by the system's name" {
+  expect S.role_of({ role: "spec", own: ["spec/<system>.spec"], why: "x" }, "cos", ["cos/spec/cos.spec"], []).status == "own"
+}
+
+test "a spec's paths under the system are its roles; others are not" {
+  expect S.spec_roles("    path: cos/manager/factory.js\n    path: lib/x.js", "cos") == [{ role: "manager/factory.js", own: ["manager/factory.js"], why: "named in the spec" }]
+}

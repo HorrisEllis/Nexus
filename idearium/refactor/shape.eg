@@ -1,0 +1,99 @@
+// idearium/refactor/shape.eg — how far a system is from a chosen target: a template or a spec (RF0c, the refactor tool).
+// Map: docs/2026-10-13-projects-raid-and-gates-phasemap.spec RF0c_read_against_a_template_or_a_spec.
+// James Brooks, 2026-11-29: "Every System needs to reflect genesis. I told you this" · "maybe, what if we add the ability to use a template
+// or a spec" · "Yes, build it". Deterministic, read only, no model. What is missing becomes phases through RF1, applied by RF2.
+//   eg run idearium/refactor/shape.eg <root> <system> <target>     target: a .target.json (a template) or a .spec (the system's own spec)
+//   eg run idearium/refactor/shape.eg <root> all <target>           every system folder that has a registry-components.js
+
+// one role, given the files the system has and the files the core has
+fn role_of(r: map, system: string, have: list, core: list): map {
+  for f in r.own {
+    let p = system + "/" + join(split(f, "<system>"), system)
+    for h in have { if h == p { return { role: r.role, status: "own", file: p } } }
+  }
+  if has(r, "kernel") {
+    for c in core { if c == r.kernel { return { role: r.role, status: "kernel", file: r.kernel } } }
+  }
+  let want = system + "/" + join(split(r.own[0], "<system>"), system)
+  if has(r, "state") and r.state { return { role: r.role, status: "state", file: want, why: "made at boot" } }
+  return { role: r.role, status: "missing", want: want, why: r.why }
+}
+
+// a spec's roles: each `path:` it names under the system's folder is a file the spec says exists
+fn spec_roles(text: string, system: string): list {
+  var out = []
+  for line in split(text, "\n") {
+    let i = find_text(line, "path:")
+    if i >= 0 {
+      var p = slice(line, i + 5)
+      p = join(split(p, " "), "")
+      p = join(split(p, "\""), "")
+      p = join(split(p, "\r"), "")
+      if p starts_with system + "/" {
+        let rel = slice(p, len(system) + 1)
+        out = push(out, { role: rel, own: [rel], why: "named in the spec" })
+      }
+    }
+  }
+  return out
+}
+
+// the roles of a target file: a template's list, or a spec's paths
+fn roles_of(target: string, system: string): list {
+  if target ends_with ".json" { return parse_json(read_file(target)).roles }
+  return spec_roles(read_file(target), system)
+}
+
+// the paths a role asks about, checked on disk, as the lists role_of reads
+fn present(root: string, system: string, roles: list): map {
+  var have = []
+  var core = []
+  for r in roles {
+    for f in r.own {
+      let p = system + "/" + join(split(f, "<system>"), system)
+      if path_exists(root + "/" + p) { have = push(have, p) }
+    }
+    if has(r, "kernel") and path_exists(root + "/" + r.kernel) { core = push(core, r.kernel) }
+  }
+  return { have: have, core: core }
+}
+
+fn shape_of(root: string, system: string, target: string): map {
+  if not is_dir(root + "/" + system) { return { ok: false, system: system, why: "no system folder " + system } }
+  let roles = roles_of(target, system)
+  let p = present(root, system, roles)
+  var out = []
+  var missing = []
+  var own = 0
+  var kernel = 0
+  for r in roles {
+    let x = role_of(r, system, p.have, p.core)
+    out = push(out, x)
+    if x.status == "missing" { missing = push(missing, x.role) }
+    if x.status == "own" { own = own + 1 }
+    if x.status == "kernel" { kernel = kernel + 1 }
+  }
+  return { ok: true, system: system, target: target, matches: len(missing) == 0, own: own, kernel: kernel, missing: missing, roles: out }
+}
+
+fn systems_of(root: string): list {
+  var out = []
+  for d in list_dir(root) {
+    if is_dir(root + "/" + d) and path_exists(root + "/" + d + "/registry-components.js") { out = push(out, d) }
+  }
+  return out
+}
+
+let a = args()
+if len(a) >= 3 {
+  if a[1] == "all" {
+    var rows = []
+    for s in systems_of(a[0]) {
+      let r = shape_of(a[0], s, a[2])
+      rows = push(rows, { system: s, own: r.own, kernel: r.kernel, missing: r.missing })
+    }
+    print(json({ ok: true, target: a[2], systems: rows }))
+  } else {
+    print(json(shape_of(a[0], a[1], a[2])))
+  }
+}
