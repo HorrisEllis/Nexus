@@ -272,7 +272,7 @@ const col = (s) => COL[s] || 'var(--text3)';
 
 const P = 'M'; const ICONS = {
   canvas: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
-  console: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>', runs: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  console: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>', runs: '<path d="M4 6h16M4 12h16M4 18h10"/>', progress: '<circle cx="5" cy="12" r="2.5"/><path d="M7.5 12H11M11 6v12M11 6h3M11 12h3M11 18h3"/><circle cx="17" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   vars: '<path d="M8 4c-2 0-3 1-3 3v2c0 1-1 2-2 2 1 0 2 1 2 2v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1 1 2 2 2-1 0-2 1-2 2v2c0 2-1 3-3 3"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   gaps: '<path d="M4 7h6v4H4zM14 13h6v4h-6z"/><path d="M10 9h2a2 2 0 0 1 2 2v4"/>', ladder: '<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>',
@@ -436,6 +436,8 @@ function palette() {
 // ════ VIEWS (side tabs) ════
 const VIEWS = [
   { id: 'canvas', label: 'Canvas', live: () => S.D && S.D.jobs.some((j) => !bg(j) && j.status === 'running') }, { id: 'runs', label: 'Runs' },
+  // 2026-11-29 — James: "okay but a tab in the canvas" (of the progress preview, PC7 + OS1: every phase read backwards from its end state)
+  { id: 'progress', label: 'Progress' },
   // James, 2026-11-24: "a lot of the tabs need to be steps or gates. not tabs. like its redundant. make it a menu for this stuff". Only the canvas
   // and its runs are tabs; every picker below opens from the Add step menu (hidden: no tab), and the empty proposed tabs are gone
   { id: 'phases', label: 'Phases', hidden: true }, { id: 'components', label: 'Parts', hidden: true },
@@ -821,6 +823,7 @@ function work() {
     bindConsole(); drawPlayer();
     { const o = w.querySelector('[data-calls-open]'), c = w.querySelector('[data-calls-shut]'); if (o) o.onclick = () => { S.callsShut = false; store.set('callsShut', 0); S.sig = ''; work(); }; if (c) c.onclick = () => { S.callsShut = true; store.set('callsShut', 1); S.sig = ''; work(); }; }
   } else if (S.view === 'console') { w.innerHTML = consoleHtml(true); bindConsole(); }
+  else if (S.view === 'progress') { if (!w.querySelector('iframe.prog')) w.innerHTML = '<iframe class="prog" title="Progress" src="/api/cos/view/progress-preview" style="border:0;width:100%;height:100%;flex:1;background:var(--bg)"></iframe>'; }   /* PC7 + OS1, one source: the live progress page */
   else if (S.view === 'runs' && S.runsOf && S.timelineOf) { if (w.querySelector('[data-back]') && w.dataset.tl === S.timelineOf + ':' + JSON.stringify((runs(S.pid).find((x) => x.id === S.timelineOf) || {}).tasks)) return; w.dataset.tl = S.timelineOf + ':' + JSON.stringify((runs(S.pid).find((x) => x.id === S.timelineOf) || {}).tasks); timelineView(w); }
   else if (S.view === 'runs' && !S.runsOf) { if (w.querySelector('.lib-title input')) return; libraryView(w); }   /* not while a name is being typed */
   else if (S.view === 'runs') { const rs = p ? runs(p.id) : [];

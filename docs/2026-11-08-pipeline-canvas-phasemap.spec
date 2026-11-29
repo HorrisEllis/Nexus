@@ -2156,6 +2156,7 @@ phases_addendum_2026_11_24_model_server:
     depends_on: [PC30]
     does: >
       His 2026-11-26: "can we have it work on moving the idearium pipeline features and agent components and stuff to automation engine and the pipeline" (DB1; UD13: Idearium hands its tools to COS and calls COS). A pipeline whose nodes are the migration: a census node lists each Idearium pipeline feature and agent component; each becomes a node that moves one, proven by its own tests before the old one is retired. Said plainly: the pipeline cannot yet move JavaScript or UI by itself (it builds Emerge pieces); the nodes it cannot do are filed as needed-the-coder, each the next capability to give.
+    expanded_2026_11_29: 'His 2026-11-29: "we need to migrate the pipeline tools to the automation engine i feel like. like each pipeline could have its own hat also" (the hat is TN6; the talking line TN1).'
 
   PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te:
     status: pending

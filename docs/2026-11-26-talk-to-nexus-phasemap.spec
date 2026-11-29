@@ -20,6 +20,11 @@ phases:
     status: OPEN
     depends_on: [PC29_copilot_orchestrates_nexus]
     files: [cos/ui/automation/index.html, copilot/routes/pipeline-assist.js]
+    expanded_2026_11_29: >-
+      His 2026-11-29: "each pipeline could have its own hat also. with a cli interface to talk to the agent for the pipeline. like the chat
+      preview file". The line to Copilot takes the shape of cos/ui/chat-preview (the one he liked, RQ9/RQ10: "I like this preview so far"): a
+      command line on the canvas where he types to the pipeline's agent, which wears that pipeline's hat (TN6) and answers from the run (the
+      Progress tab's end-state view, the tries, the constraints). Reuse chat-preview's shape, not a new one.
     does: >-
       A line to Copilot on the pipeline canvas itself, not another tab: he asks or directs, Copilot answers with what the run shows (the node,
       its gate, its context, its failure mode) and can act through the pipeline (grow a branch, resume, redo a node, propose a phase), each act a
