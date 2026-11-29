@@ -305,6 +305,15 @@ phases:
       each naming its children, events, routes, commands and lifecycle; one walk from the root reaches everything) and DB22_the_root_and_the_
       missing_four (the root registry, and registries for orchestrator, components, cos and core). Genesis keeps its one rule (each component
       its own UI element files, his 2026-11-22), which this shape holds: they live in the component's own folder.
+    expanded_2026_11_29_his_drawing: >-
+      His drawing and words (2026-11-29): front end (UI / CLI / SSH) → RAID, the hub → a wire or tunnel → each system's drawbridge; each system
+      inside its compartment. "Then raid routes to each drawbridge. Cos connects to each also. Then we could have each systems modules listed in
+      cos ui in each system. The ability to toggle them or add new modules. Like each system has templates, schemas for modules, data structure,
+      components" · "The drawbridge is how each system interacts. How raid will route. Each contract will be sent." · "Like nexus is cli based.
+      API. And then ui is disposable." So: every interaction is a contract RAID routes to the target's drawbridge (no system calls another);
+      COS reaches each system through its drawbridge too; each system's drawbridge lists its modules, and COS shows them per system, each
+      turned on or off, new ones added from that system's own templates and schemas (modules, data structures, components); CLI and API first,
+      the UI last and replaceable (§3.4, §5.12).
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.

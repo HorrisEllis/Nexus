@@ -238,6 +238,12 @@ spec:
       proof: "for Cortex: each of its 17 crossings named as a contract sent through RAID to the target's drawbridge hook, or a hook to add there, from the live scan and the targets' own registries; nothing moved"
       axioms: "§3.3 map before build; §8.6 reuse (the census and the registries exist); §5.9, §5.10, §5.16 sovereignty, contracts, each registry its own"
       proof: "MASTERMIND read: its three spatial-v2 copies, its cycles, and its layout against the taxonomy, as one report"
+      expanded_2026_11_29_three_uses: >-
+        His words (2026-11-29): "I'm talking about a refactor tool for when importing a project, building a new one, or if a current system
+        drifts." · "Like each system needs to reflect genesis. Idearium has plans for this. A refactor tool." The same read (RF0), proposal (RF1)
+        and apply (RF2), run in three places: an imported project (read against the target shape, its migration proposed as phases), a new one
+        (made in the target shape from the start: each system, module and capability its own folder and drawbridge, CS12), and a system that
+        drifts (RF0 run again on it; what no longer matches the shape proposed as phases). Through Idearium's steps, on the pipeline, never a script.
     RF1_migration_proposed_as_phases:
       layer: library
       systems: [idearium]
