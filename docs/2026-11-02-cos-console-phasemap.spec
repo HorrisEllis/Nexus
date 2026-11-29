@@ -499,6 +499,13 @@ phases_addendum_2026_11_14_ch:
       (Versionium, §17.12). The same as a route and a command row, so an agent can propose a move that he approves (PC15: an agent's act is a
       proposal). D: is a NAS: a move there is said to be slower to read; images a VM boots from stay on a local drive unless he says.
     proof: "on his machine: the page lists C: and D: with what fills them; a folder moved by the page is found at the new place and gone from the old"
+    expanded_2026_11_29_defrag: >-
+      His words (2026-11-29): "Okay but what about when we build new systems. What about cos ui. Like a file system tool or something? Like
+      how you defrag a hard drive?" In Storage and data, per system: its fragmentation (its crossings, files outside its folder or layers,
+      lib/ files that belong to it, its drift from the genesis shape), read by what COS has (cos/sovereign/location.eg, storage.eg,
+      lib/system-boundary.js) and the refactor tool's read (RF0); and Consolidate, which runs the refactor procedure (RF1 proposes the moves as
+      phases, RF2 applies each with his yes, versioned, undoable). Run again later, it is the drift check. A new system is made in the shape from
+      the start (SC24, the compartment builder: templates, schemas, archetypes, blueprints; Architect designs it, his LA0).
   SC20_every_location_a_setting:
     status: OPEN
     depends_on: [SC19_storage_the_drives_and_what_fills_them]
