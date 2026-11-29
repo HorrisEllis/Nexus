@@ -229,6 +229,21 @@ function createServer(sup, opts = {}) {
         return send(res, 202, { ok: true, started: true, install: tunnel.status().install });
       }
       if (m === 'GET' && p === '/api/cos/policy') return send(res, 200, { ok: true, policy: sup.policy(), defaults: sup.DEFAULTS });   // MG18: the defaults too, so a page can say each value's layer
+      // 2026-11-29 (DO8, CS12; MG8's route) — James: "yes. always commands and routes for cross system interaction." A compartment by name,
+      // made when there is none, by COS's own host (cos/host, cos/cli/commands/create.js), so no other system loads COS's code to do it
+      // (RAID did: cortex/core/raid/contract-intake.js). { name, purpose?, networkIsolated? } → { ok, compartment, created }
+      if (m === 'POST' && p === '/api/cos/compartments') {
+        const name = String((body && body.name) || '').trim();
+        if (!name) return send(res, 400, { ok: false, error: 'name is required' });
+        try {
+          const host = require('../host/index.js').createHost();
+          const have = host.store.getCompartmentByName(name);
+          if (have) return send(res, 200, { ok: true, compartment: have, created: false });
+          const made = require('../cli/commands/create.js').createCompartment(host, { name, purpose: body.purpose || null, networkIsolated: body.networkIsolated !== false });
+          sup.note('compartment', `compartment ${name} made for ${String(body.by || 'person')}`, { by: String(body.by || 'person') });
+          return send(res, 201, { ok: true, compartment: made, created: true });
+        } catch (e) { return send(res, 500, { ok: false, error: `compartment ${name}: ${e.message}` }); }
+      }
       // MG18 — the contract, the stream, usage, logs, proposals
       if (m === 'GET' && p === '/api/cos/contract') { try { return send(res, 200, { ok: true, contract: JSON.parse(require('fs').readFileSync(CONTRACT, 'utf8')) }); } catch (e) { return send(res, 500, { ok: false, error: `the contract is unreadable: ${e.message}` }); } }
       if (m === 'GET' && p === '/api/cos/events') {
