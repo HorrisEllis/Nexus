@@ -109,3 +109,29 @@ phases:
     proof: "after a run, the weights that moved name the gates that moved them; his edit outranks the learned value as RQ_D2 says"
 
 order: "RQ1 → RQ2 (the request and its ledger: the frame) · RQ3 → RQ4 → RQ5 → RQ6 → RQ7 (the field), after RQ_D1 and RQ_D2 are his."
+
+## ADDENDUM 2026-11-29 — a request deploys what it needs
+# James, 2026-11-29: "Routing through raid. Also imagine with cos. Deploying servers, applications, systems, anything needed to get a request
+# filled. Testing. Web servers. Game servers. Anything in cos. That's one thing that makes nexus massive. Automated compartments, emerge already
+# accounts for that." The idea is his; the cut into a phase and its gate are the coder's.
+
+addendum_2026_11_29:
+  stands_on: >-
+    Read 2026-11-29 (reuse before build): the ledger's covers found no phase that joins a request to the compartments it needs. The pieces exist
+    apart: PC16_raid_routes_every_interaction (RAID is the hub), PC7_iterate_to_the_end_state (the end state worked backwards to a checklist),
+    MG20_add_deploy_connect (COS deploys a compartment from a template), CS7_spawn_despawn_and_balance (replicas; shelved as an idea, its own
+    concern), and Emerge already has the words: template T(params) is K, spawn T("id", args), despawn x (emerge/emerge/lang/MAP.md).
+  phases:
+    RQ8_a_request_deploys_what_it_needs:
+      depends_on: [RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state, MG20_add_deploy_connect]
+      files: [cos/pipeline/needs.eg, cos/pipeline/test/needs.test.eg]
+      does: >-
+        A request's end state, worked backwards (PC7), names what must exist for it to be met: a web server, a game server, a database, a test
+        environment, an application. Each is a compartment template COS can deploy (MG20), written in Emerge (template … spawn … despawn). RAID
+        routes the request, COS spawns what its checklist needs inside the request's own compartment, the tests run against them, and when the
+        contract is met each is despawned or kept as his rule says. Every spawn and despawn is a node on the canvas (PC26), with its resources
+        (PC28).
+      examples:
+        - 'needs({ end: "a page answers on /health", has: [] }) == [{ kind: "web-server", why: "a page answers on /health" }]'
+        - 'needs({ end: "a page answers on /health", has: ["web-server"] }) == []'
+      proof: "a request whose end state is a page answering /health: RAID routes it, COS spawns a web server compartment, the test reaches it, the contract is met, the compartment is despawned; every step a node on the canvas"
