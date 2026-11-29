@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+type: phase
+id: docs_2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+context: >-
+  pipeline phase RQ8_a_request_deploys_what_it_needs of
+  docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec
+intent: null
+summary: RQ8_a_request_deploys_what_it_needs (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795955013585
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795955013585
+lastSeenAt: 1795955013585
+fingerprint: null
+payload:
+  id: RQ8_a_request_deploys_what_it_needs
+  map: docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/needs.eg
+    - cos/pipeline/test/needs.test.eg
+  depends_on:
+    - RQ1_the_request_waits_in_raid_s_queue
+    - PC7_iterate_to_the_end_state
+    - MG20_add_deploy_connect
+  blocks: []
+  spec: null
+  graph: ea697b056638d545
