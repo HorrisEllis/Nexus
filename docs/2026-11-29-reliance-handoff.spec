@@ -20,6 +20,13 @@ handoff_2026_11_29_reliance:
     "4. Import a spec, build it in the pipeline: Looking Glass first (docs/looking-glass/SPEC.spec, roadmap-phasemap.spec). Same steps as Idearium's build pipeline (idea → spec → phases → build), run by COS's engine.",
     "5. The registry-mapping tool he asked for: RF0c (idearium/refactor/shape.eg) reads a system against genesis; extend it to genesis COMPONENT_BUNDLE (each component: ≥1 capability, ≥1 command, ≥1 event, its nodes) read from each system's registry-components.js, so each system is mapped once and COS then enforces the boundary (CS12)."
   ]
+  also_read_the_other_session: >-
+    His other session's work today is on branch model-server-timeline (worktree D:\Backups\Downloads\nexus-0.60.356\nexus-model-server),
+    11 commits not on main: handoff_2026_11_29_a_canvas_he_can_use (end of docs/2026-11-08-pipeline-canvas-phasemap.spec there: PHASE, TALK,
+    EDIT, MANAGE on the canvas) and docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec (W1_one_map_built_in_order: he picks a
+    phase map on the canvas, the pipeline builds its open phases in dependency order). W1 is the lever for "have Nexus do it": once a map can
+    be handed to the pipeline, every item of quickest_path is a map the pipeline builds, one run at a time (CP6f). Merging that branch into
+    main is his call.
   warp_2: >-
     His: WARP 2 and the constraint relational field are his (CLAUDE.md, 'Ownership'); third in his order of 2026-11-08 (EM2, RF1, CF1;
     CIE_D5; sigma measures deviation, delta gaps). Maps: docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec,
