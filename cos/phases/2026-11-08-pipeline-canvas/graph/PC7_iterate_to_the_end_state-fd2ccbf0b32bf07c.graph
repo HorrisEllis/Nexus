@@ -7,11 +7,11 @@ intent: null
 summary: 34 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795775221085
+exported_at: 1795958382375
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795775221085
-lastSeenAt: 1795775221085
+firstSeenAt: 1795958382375
+lastSeenAt: 1795958382375
 fingerprint: null
 payload:
   for: PC7_iterate_to_the_end_state
@@ -238,7 +238,8 @@ payload:
       - docs/2026-10-12-request-spine-phasemap.spec::RQ15_cells_in_parallel
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D9_meta_autonomous_agnostic_nonlinear
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
-    dependents: []
+    dependents:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
     upstream:
       - docs/2026-10-12-request-spine-phasemap.spec::RQ0_the_inventory_proved
       - docs/2026-10-12-request-spine-phasemap.spec::RQ10_anchors_and_the_diff_reconciled
@@ -315,7 +316,8 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D5_emerge_writes_the_code
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D9_meta_autonomous_agnostic_nonlinear
-    downstream: []
+    downstream:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC6_intelligence_watches_the_runs
@@ -374,7 +376,7 @@ payload:
         depends on (5): PC3_the_build_request_step, PC6_intelligence_watches_the_runs,
         RQ15_cells_in_parallel, PC_D9_meta_autonomous_agnostic_nonlinear,
         PC2_procedures_and_frameworks_as_steps · all upstream 75
-      - 'needed by (0): —'
+      - 'needed by (1): RQ8_a_request_deploys_what_it_needs'
       - >-
         same files as PC8_operate_a_pipeline with no order between them: cos/manager/server.js,
         idearium/cli/route-commands.js, cos/pipeline/cli.eg, cos/pipeline/index.js,

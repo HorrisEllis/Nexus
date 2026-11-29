@@ -7,11 +7,11 @@ intent: null
 summary: 22 node(s), 4 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795676381821
+exported_at: 1795958382556
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795676381821
-lastSeenAt: 1795676381821
+firstSeenAt: 1795958382556
+lastSeenAt: 1795958382556
 fingerprint: null
 payload:
   for: PC29_copilot_orchestrates_nexus
@@ -195,7 +195,8 @@ payload:
     layer: 17
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
-    dependents: []
+    dependents:
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
     upstream:
       - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
       - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
@@ -241,16 +242,22 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
-    downstream: []
+    downstream:
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
-    unlocks: []
+    unlocks:
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
     conflicts: []
     dangling: []
     lines:
       - layer 17 · blocked by PC26_lineage_is_the_canvas
       - 'depends on (1): PC26_lineage_is_the_canvas · all upstream 44'
-      - 'needed by (0): —'
+      - >-
+        needed by (1): TN1_talk_to_copilot_on_the_canvas · all downstream 3 · finishing it unlocks
+        TN1_talk_to_copilot_on_the_canvas
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         kind: declared

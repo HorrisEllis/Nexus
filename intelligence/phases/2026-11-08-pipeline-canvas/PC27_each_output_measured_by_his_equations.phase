@@ -9,11 +9,11 @@ intent: null
 summary: PC27_each_output_measured_by_his_equations (backend) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1795665335690
+exported_at: 1795958382542
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795665335690
-lastSeenAt: 1795665335690
+firstSeenAt: 1795958382542
+lastSeenAt: 1795958382542
 fingerprint: null
 payload:
   id: PC27_each_output_measured_by_his_equations
@@ -29,4 +29,4 @@ payload:
     - PC26_lineage_is_the_canvas
   blocks: []
   spec: null
-  graph: f7304d5d40c4eb8a
+  graph: 4a13b77a994d6c3d

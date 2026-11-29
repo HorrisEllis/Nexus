@@ -1802,6 +1802,22 @@ phases_addendum_2026_11_24_model_server:
   PC26_lineage_is_the_canvas:
     status: OPEN
     layer: ui
+    expanded_2026_11_29_the_canvas_shows_the_work: >-
+      His words (2026-11-29): "it needs to show what the agent is doing, with what system, what tool, for what intent. Like it's supposed to be
+      like tasker, or automate. The pipeline is for workflow automation, reasoning, systematizing, pipelines, like evrything nexus does. Each step
+      builds another node, step, of the entire process of completing the request/end state. Like emergence, or my framework. The conditions
+      leading to an end state. The cause to the effect. I want warp 2 built. Like I want the pipeline to actually show each node in relation to
+      what's being built. It's too jargon. I want user friendly. I want each step shown. I need to be able to edit the nodes. Like this is to make
+      nexus configurable, editable" · "I want the settings for the canvas. Like anything I can adjust I would prefer having options for." · "I
+      have all the solutions. Just need them built, wired or integrated" · "that is stupid. each should be running nonlinear."
+      Each node says, in plain words: what is being done, by which agent or model, in which system, with which tool, for which intent, and
+      what it moves the request towards (its place between the cause and the end state). Every step adds its node as it happens (a gate opened,
+      a piece broken down, a tool called, a wall); nothing is drawn ahead and frozen. The end state sits at the end; each node's wire says
+      what it causes. Any node can be opened and edited (its intent, its model, its tool, its conditions), and the edit is the pipeline's, kept.
+      Plain words on the canvas; the technical record one click deeper. The links are WARP 2's (his, his own): each node a link caused by its
+      contract (emerge-field-memory map, CAUSAL), so the canvas is WARP 2 drawn; WARP 2 to be built where it is not. Canvas settings, as the
+      model server's (every option his): layout, what a node shows, grouping, colours, what grows and how far, follow the work or stay put.
+      Non-linear: a phase's independent pieces run at once (PC23, SB4). Preview first (his rule), in the approved console preview, then COS.
     expanded_2026_11_26_every_next_step_a_node: >-
       His 2026-11-26: "No matter what it is. A new node for any next step. Then we can have a timeline to replay and reuse the pipeline. Then use
       them to learn and optimize. It's the idearium pipeline, the idea pipeline." Every next step, whatever it is (a model call, a retry, a climb,
