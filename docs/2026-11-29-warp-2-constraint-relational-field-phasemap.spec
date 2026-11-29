@@ -39,6 +39,12 @@ handwritten_evidence: >-
   rupture), Balance, Trajectory (the direction of the field, "determined by a number of variables, such as entropy, intention, acceleration"),
   and "RF = The bound field of reciprocated energy, feelings, and effort. The stability relies on what happens (or doesn't) between
   oscillations." A field with named, measured dimensions and a direction set by its variables: the shape WARP 2 measures, in his hand.
+  Then quantified, in his private Notion page "Relational physics" (screenshots kept with the pages; Notion's own page history holds its
+  dates): Equilibrium (EQ), Relation Field (RF, "bound field of reciprocated energy, feelings, and effort"), Trajectory (TJ), Velocity (V: high,
+  "excess energy not absorbed … relational friction"; low, "field is regulated, calm, aligned"), Heat (H), and Acceleration on a 0-100 scale
+  with thresholds ("High Acceleration (50-100): INT exceeds baseline Intensity input significantly"; zero or negative A where "misalignment
+  dominates … friction builds"), each dimension feeding the others ("feeds directly into TMP / Heat / Velocity calculations, so you can see
+  friction, misalignment, or alignment over time"). Deviation from a baseline and change over time: sigma and delta, before the software.
 
 status: "GATHERED 2026-11-29. A map of maps: it writes no phase again; each member keeps its home map and status."
 
