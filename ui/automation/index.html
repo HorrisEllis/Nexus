@@ -386,6 +386,8 @@ const ACTIONS = {
   'call.wrap':    { label: () => S.wrap ? 'No wrap' : 'Wrap lines', icon: 'console', group: 'Call', run: () => { S.wrap = !S.wrap; draw(); } },
   'call.think':   { label: () => S.think ? 'Hide thinking' : 'Show thinking', icon: 'console', group: 'Call', off: () => !(job() && job().thinking) ? 'This call has no thinking.' : null, run: () => { S.think = !S.think; draw(); } },
   'view.fit':     { label: 'Fit to screen', icon: 'fit', kbd: 'F', group: 'View', run: () => fit() },
+  // 2026-11-29 PC42 — James: "like maps have where you zoom in on exactly where its at. like a location button, but a symbol?"
+  'view.here':    { label: 'Where it is now', icon: 'fit', kbd: 'L', group: 'View', run: () => here() },
   'view.in':      { label: 'Zoom in', icon: 'plus', kbd: '+', group: 'View', run: () => zoom(1.2) },
   'view.out':     { label: 'Zoom out', icon: 'minus', kbd: '−', group: 'View', run: () => zoom(1 / 1.2) },
   'view.max':     { label: () => S.max ? 'Show the canvas with the console' : 'Console full height', icon: 'console', kbd: 'C', group: 'View', run: () => { S.max = !S.max; S.sig = ''; S.vp = null; work(); } },
@@ -866,6 +868,20 @@ function zoomToTries(name) { S.triesOpen = name; S.sig = ''; work(); let n = 0;
     if (!isFinite(x0)) return; const r = w.getBoundingClientRect(), bw = x1 - x0 + 60, bh = y1 - y0 + 60, k = Math.max(.25, Math.min(1.6, (r.width - 40) / bw, (r.height - 30) / bh));
     S.vp = { k, x: (r.width - bw * k) / 2 - (x0 - 30) * k, y: Math.max(10, (r.height - bh * k) / 2) - (y0 - 30) * k }; applyVp(); };
   setTimeout(go, 60); }
+// 2026-11-29 PC42 — the locate button: the canvas centres on what is working now (a running node, gate, try or piece; else the selected one)
+function here() { const s = document.querySelector('svg.cv'); if (!s || !S.vp) return fit();
+  const n = s.querySelector('.node.running, .gate.running, .trynode.running, .piece.running') || s.querySelector('.node.sel, .gate.sel'); if (!n) return fit();
+  const r = n.getBoundingClientRect(), b = s.getBoundingClientRect(), k = Math.max(S.vp.k, 1.2);
+  const px = (r.left + r.width / 2 - b.left - S.vp.x) / S.vp.k, py = (r.top + r.height / 2 - b.top - S.vp.y) / S.vp.k;
+  S.vp = { x: b.width / 2 - px * k, y: b.height / 2 - py * k, k }; applyVp();
+  n.style.filter = 'drop-shadow(0 0 8px #4cc2ff)'; setTimeout(() => { n.style.filter = ''; }, 1600); }
+// 2026-11-29 PC42 — James: "only redraw what is moving, event driven but not the whole canvas dude." Same shape → only the changed groups
+// inside the viewport are swapped (clicks are delegated on the svg, so nothing is re-bound); a different shape → the caller draws it whole.
+function patchCanvas(w, p, grows) { const cur = w.querySelector('svg.cv #vp'); if (!cur) return false;
+  const t = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); t.innerHTML = canvasOf(p, grows); const nv = t.querySelector('#vp');
+  if (!nv) return false; const olds = Array.from(cur.children), news = Array.from(nv.children); if (olds.length !== news.length) return false;
+  for (let i = 0; i < news.length; i++) if (olds[i].outerHTML !== news[i].outerHTML) olds[i].replaceWith(news[i]);
+  return true; }
 function applyVp() { const v = $('vp'); if (v && S.vp) v.setAttribute('transform', `translate(${S.vp.x},${S.vp.y}) scale(${S.vp.k})`); }
 function select(t, id) { S.sel = id ? { t, id } : null; S.sig = ''; work(); dock(); }
 function bindCanvas() {
@@ -930,8 +946,10 @@ function work() {
     if (!p) { w.innerHTML = '<div class="empty" style="margin:auto">Choose a pipeline from the menu at the top.</div>'; return; }
     const grows = growsFrom(p), gsig = grows ? grows.gates.map((g) => g.name + g.status + g.tries).join('|') + (grows.now || '') : '';
     const sig = JSON.stringify([S.seek, p.id, p.tasks.length, last(p.id) && last(p.id).tasks, S.sel, !!S.base[p.id] && !S.base[p.id].loading, S.max, S.rev, !!(S.cat && S.cat.catalogue.length), gsig]);
-    if (sig !== S.sig || !w.querySelector('svg.cv')) { S.sig = sig;
-      w.innerHTML = `<div class="canvas-wrap" style="${S.max ? 'display:none;' : ''}${S.callsShut ? 'flex:1 1 auto;' : `flex-basis:${Math.round(S.split * 100)}%`}"><svg class="cv">${canvasOf(p, grows)}</svg><div class="zoom"><button data-a="view.out" title="Zoom out">−</button><button data-a="view.fit" title="Fit (F)">⤢</button><button data-a="view.in" title="Zoom in">+</button></div>${playerHtml()}</div><div class="splitter" id="split" title="Drag to resize · double-click: console full height"></div>${consoleHtml(S.max)}`;
+    const shape = JSON.stringify([p.id, p.tasks.length, grows ? grows.gates.length : 0, S.max, S.callsShut, S.split, S.rev]);
+    if (sig !== S.sig && S.shape === shape && w.querySelector('svg.cv') && patchCanvas(w, p, grows)) { S.sig = sig; }
+    else if (sig !== S.sig || !w.querySelector('svg.cv')) { S.sig = sig; S.shape = shape;
+      w.innerHTML = `<div class="canvas-wrap" style="${S.max ? 'display:none;' : ''}${S.callsShut ? 'flex:1 1 auto;' : `flex-basis:${Math.round(S.split * 100)}%`}"><svg class="cv">${canvasOf(p, grows)}</svg><div class="zoom"><button data-a="view.out" title="Zoom out">−</button><button data-a="view.here" title="Where it is now (L)">⌖</button><button data-a="view.fit" title="Fit (F)">⤢</button><button data-a="view.in" title="Zoom in">+</button></div>${playerHtml()}</div><div class="splitter" id="split" title="Drag to resize · double-click: console full height"></div>${consoleHtml(S.max)}`;
       if (!S.vp) requestAnimationFrame(fit); else applyVp(); bindCanvas(); bindSplit();
     } else { const c = $('console'); if (c) c.outerHTML = consoleHtml(false); }
     bindConsole(); drawPlayer();
