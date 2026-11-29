@@ -33,7 +33,7 @@ module.exports = {
   createCFRField:            require('./field').createCFRField,
   computeRegime:             require('./field').computeRegime,
   EVENT_NUDGES:              require('./field').EVENT_NUDGES,
-  computeSigma:              require('./sigma').computeSigma,
+  computeSigma:              require('../../lib/cfr/sigma').computeSigma,
   computeDelta:              require('./delta').computeDelta,
   CausalGraph:               require('./graph').CausalGraph,
   createContractVerifier:    require('./contract-verifier').createContractVerifier,

@@ -89,7 +89,7 @@ function _getCFR() {
 }
 function _getSigmaLib() {
   if (_sigmaLib) return _sigmaLib;
-  try { _sigmaLib = require('../../intelligence/cfr/sigma'); } catch (_) {}
+  try { _sigmaLib = require('../../lib/cfr/sigma'); } catch (_) {}
   return _sigmaLib;
 }
 

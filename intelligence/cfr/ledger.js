@@ -35,7 +35,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
-const { computeSigma } = require('./sigma');
+const { computeSigma } = require('../../lib/cfr/sigma');
 const { computeDelta  } = require('./delta');
 const { createCFRField } = require('./field');
 const { CausalGraph   } = require('./graph');

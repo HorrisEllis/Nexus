@@ -573,7 +573,7 @@ function _scoreRun({ source, action, result, verified, opts = {} }) {
   let sigma = null, regime = null, drifted = false, reasons = [];
   // Sigma — divergence of this run's shape from baseline (§8.6 real API).
   try {
-    const { computeSigma } = require('../../../intelligence/cfr/sigma');
+    const { computeSigma } = require('../../../lib/cfr/sigma');
     const event = { type: `raid.verify.${action}`, source, ok: verified, stage: result?.stage };
     const baseline = opts.sigmaBaseline || {};
     const s = computeSigma(event, baseline, opts.cfrState || {}, opts.intervalMs || 0);
