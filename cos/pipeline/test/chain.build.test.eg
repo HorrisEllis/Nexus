@@ -1,0 +1,13 @@
+use "../chain.eg" as M
+
+test "PC37_the_chain_in_emerge: its examples (built by the pipeline)" {
+  expect M.helpers([{ name: "a" }, { name: "b", blocks: "a" }, { name: "c", blocks: "a" }]) == { a: ["b", "c"] }
+  expect M.helpers([{ name: "a" }]) == {}
+  expect M.counts([{ name: "a", status: "passed" }, { name: "b", status: "held", blocks: "a" }]) == { passed: 1, total: 2, helpers: 1 }
+  expect M.counts([]) == { passed: 0, total: 0, helpers: 0 }
+  expect M.ending("examples-passed") == "built"
+  expect M.ending("landed") == "built"
+  expect M.ending("examples-failed") == "stopped"
+  expect M.ending("refused") == "stopped"
+  expect M.ending("gap-asked") == "running"
+}
