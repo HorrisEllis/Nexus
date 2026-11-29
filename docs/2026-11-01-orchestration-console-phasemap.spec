@@ -169,6 +169,14 @@ phases:
 
   OC9_templates:
     status: "OPEN — Idearium's build pipeline BUILT 0.60.463 (idearium/pipelines/idearium-build.pipeline; GET /api/pipelines; cos automation import-from idearium; test-pipeline-box PB-06)"
+    expanded_2026_11_29_a_template_is_a_system_and_its_components: >-
+      James, 2026-11-29: "im saying each pipeline could use a template to build from, using a existing system or pillar or cos with the
+      respective components for each template." Each pipeline builds from a template, and a template is an existing thing with its
+      components: a system (its registry's components, e.g. Guardian, the reference shape), Pillar (the reusable component store), or COS
+      (a compartment and its parts). Picking the template gives the pipeline what to build toward and which components to reuse (§8.6),
+      so a build starts from what exists, never blank. Related, built the same day: RF0c (docs/2026-10-13-projects-raid-and-gates-phasemap.spec,
+      idearium/refactor/shape.eg) reads any system against a template or a spec; a system used as a template is read the same way.
+      Mapped, not built.
     expanded_2026_11_09: >-
       James, 2026-11-08/09: "BrainOS looks horrible. It was supposed to be the canvas remember? With only the automation tools for steps. What happened to that. Each system needs to have what it needs to function. So no, don’t move it." · "Merge automation engine and BrainOS backend into the orchastrator then into cos using the canvas." · "Into cos backend. One agnostic automation engine. Like stripping the features from BrainOS, its ui is bad. Also hooking in idearium. The pipeline in idearium is meant to be shown on the canvas. Gates are inbetween steps. So compartment, gate, compartment, gate."
       Built: Idearium's build pipeline as a real .pipeline in Idearium's own folder, served by Idearium (GET /api/pipelines, /api/pipelines/:id; row
