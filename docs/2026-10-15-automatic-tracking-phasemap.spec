@@ -125,6 +125,14 @@ phases:
       generated section is regenerated (AT1 folds in here).
     proof: "a passing phase leaves an addendum naming its tags and proof; nothing written to a spec it does not own"
     to_confirm: "proposed-then-applied vs written directly — the coder recommends proposals, auto-applied by a setting"
+    expanded_2026_11_29: >-
+      His words (2026-11-29): "You have the atlas per system. The specs. The genesis specs. The phases. Changelogs. All this needs updating
+      automatically. You need to use them for maps." Found that day: lib/atlas-generate.js writes each atlas's generated half (numbers,
+      routes, events, files) from the registry, but nothing runs it; the atlases were last written 2026-11-17. So every source of the maps
+      is kept current by the passing step itself, never by hand: a phase that passes regenerates the generated half of the atlas of each
+      system it touched, drafts the addendum for its map and each spec its files belong to (genesis specs included), writes its changelog
+      line, and the phase's status and ledger row (VC2, CS15 for the changelogs). These are what any map is made from (CLAUDE.md law: map it
+      to Nexus first), so a map is never drawn from a stale source.
 
   CS1_every_brick_a_component:
     status: OPEN
