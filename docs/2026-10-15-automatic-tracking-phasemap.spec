@@ -202,6 +202,12 @@ phases:
     proof: "a problem given to the lab runs in its own compartment; every try is a row naming its method, tools, what changed and why the last failed; the gate holds until a check passes or the run says it cannot with all it tried; the method ledger reads which method won for that kind of problem"
     axioms: "§7.4 track methods, solutions and patterns; §2.1 persistence; §2.3 all state observable; §6.1 documentation from proof; §11.1 every cause as important as its effect; §4.1 what cannot be tested cannot be trusted"
     owner_note: "the gate loop's code (build-phase.js's ways, the framework branches) is being worked in his other session; this phase is the ledger, the lab and the math around it, mapped here so nothing he said is lost"
+    expanded_2026_11_29_the_measure_first: >-
+      His words, to "a loop without a real judge just spins": "thats what the math would be for". So each problem given to the lab begins with
+      its measure of success, stated before the first try (his end state first, applied to research): an objective to reach, an invariant
+      that must hold, a deviation or gap to close (sigma, delta, PC27), or data held back that the answer must predict. A formal problem (code,
+      a proof, an optimisation, a model) is decided by its measure; an empirical one is decided only as far as data allows, and says so. A
+      problem with no stated measure is not run: the lab asks for its measure first, and saying so is itself an answer.
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
