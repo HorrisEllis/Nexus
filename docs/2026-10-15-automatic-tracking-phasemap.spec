@@ -208,6 +208,20 @@ phases:
       that must hold, a deviation or gap to close (sigma, delta, PC27), or data held back that the answer must predict. A formal problem (code,
       a proof, an optimisation, a model) is decided by its measure; an empirical one is decided only as far as data allows, and says so. A
       problem with no stated measure is not run: the lab asks for its measure first, and saying so is itself an answer.
+    expanded_2026_11_29_hypothesis_and_adversary: >-
+      His words: "and hypothosis engine, adversarial system. look at raid. also proof is either tangibility or capability, quantifyability. look
+      at the sigma and delta system, the intelligence system. agnostic. yes look at my framework. attack the weakest load bearing assumption or
+      belief. using the pipeline would cut it down drastically." Read 2026-11-29, what the lab is made of (§8.6, nothing new): his framework's
+      Section 10, Hostile verification (docs/innovation-toolkit.framework: "A foundation is only as strong as its weakest pillar/assumption/
+      method … Before integrating anything, attack it. Ask: weakest assumption? what holds the most weight and what if it fails? … where could it
+      fail silently? if the opposite is true, what emerges?"); the adversary (intelligence/adversarial.js, contradiction between two readings =
+      a gap; lib/meta/adversary-suite.js, six attack classes; EMB12, the adversary gate: three readers on different models); hypotheses
+      (copilot's models as hypotheses with confidence that decay and reconfirm; MR13, the hypothesis tracker; FRAMEWORK-THREADS' predictions
+      registered before results); sigma for deviation (lib/cfr/sigma.js) and delta for gaps (the CFR ledger); RAID's gates, which hold until
+      passed. The loop: a hypothesis is registered before the run; each result is attacked at its weakest load-bearing assumption before it is
+      kept (an adversary gate, any model, agnostic); it is kept only as proof that is tangible (it exists, it runs), capable (it does what was
+      claimed) or quantified (measured: sigma, delta, the stated measure); what fails becomes the next try's reason. Each of these a pipeline
+      step, so the loop runs on the small models and the gates, not by hand.
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
