@@ -280,6 +280,15 @@ phases:
       answer, not a pid).
     order: "the systems most reached into first, so a fault there stops cascading: cortex (RAID), cos, intelligence; then the ones that reach out most: idearium, orchestrator, copilot, guardian; each crossing a request the pipeline can carry where it writes the replacement"
     proof: "lib/system-boundary.js sovereignty() reads out 0 for every system; with Cortex stopped, a build's model call and the chat answer with Cortex's absence said, not ECONNREFUSED to a port that is gone"
+    expanded_2026_11_29_each_layer: >-
+      His words: "The drawbridge makes each component agnostic since it used the component registry. Same with emerge cie-eg. The drawbridge on
+      each layer. Each systems boundaries can be enforced using cos." One drawbridge per layer, each existing: a component's record and hooks
+      in the component registry (Emerge's CIE-EG: component … { in …, out … }, read by components(); Pillar and inference already so); a
+      system's registry and interaction contract (11 registries, 595 capabilities); a compartment's declaration and its wall (COS:
+      cos/compartment/boundary.js, cos/manager/walls.js, scripts/cos-walls.js). A caller sees only hooks in a registry, so what stands behind one
+      (JS, Emerge, a model, an engine) is swapped unseen: agnostic. COS enforces each system's boundary by its wall, audit first (a crossing
+      logged "would refuse"), enforce when the audit is empty (his DO_D9): a system leaves CS12 when its sovereignty() out is 0 and its wall
+      is switched to enforce.
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.
