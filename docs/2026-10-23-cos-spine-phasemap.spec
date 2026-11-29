@@ -330,6 +330,20 @@ phases:
       cortex/snapshot shim, used by Guardian, the compartment engine, the self-build loop and two orchestrator files, loads Versionium's snapshot
       code into each process; the code writes Versionium's store and Cortex's database, so it is not shared code: its fix is CS1 (a version is a
       system state: each system offers its state at its drawbridge; Versionium asks each one through RAID).
+    expanded_2026_11_29_the_relational_field: >-
+      His words: "The drawbridge. Makes components agnostic since it's a component registry. Emerge hooks into them also using cie-eg. Then we
+      track everything in and out. It makes the entire system trackable, debuggable, we could call it a relational field instead of a
+      drawbridge. Where the hooks and wires meet? What if we use nodes to represent the architecture? Like any changes are made the drawbridge
+      first, then the system moves them around. What way we can use cos to enforce the boundaries so they don't couple again. This is all
+      systems thinking. The relationships between things. … Then we can have each new component map to the drawbridge first, then get built.
+      That way each systems map is the same format. Easy to query. This is high leverage. And saves the system from crumbling under the
+      complexity." Read as: (a) the drawbridge is where hooks and wires meet; every in and out through it is recorded, so the whole system is
+      traced (the relational field; whether it is his constraint relational field, CF1/RF1, is his to say); (b) the architecture kept as
+      nodes, one per component with its hooks and wires (DB21's one registry shape at every level), and a change is made there first: the
+      node changes, then the refactor tool moves the code to match (RF1 proposes, RF2 applies), so the map leads and the code follows;
+      (c) COS's walls switched to enforce per system once its crossings are 0, so nothing couples again (audit first, his DO_D9);
+      (d) a new component is mapped at its drawbridge first, then built (SC24, the compartment builder; Architect designs, his LA0), so every
+      system's map has one format and one query reads them all. Recorded in docs/FRAMEWORK-THREADS.md and docs/PROOF-OF-COMPETENCY.md.
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.

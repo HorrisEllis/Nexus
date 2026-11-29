@@ -722,3 +722,12 @@ by the focus.
   everything." Status: conceptual, nothing built; the hardcoded fallbacks it replaces are build-phase.js's WAYS. Prediction (registered before
   any run): branches his framework generates for a failure pass more often than the fixed WAYS on the same failures. Bias: the coder drafted
   the design he recognised; judged by the same hands until a run compares them.
+- **Systems thinking: the relationships are the architecture (2026-11-29), executed in part:** his "This is all systems thinking. The
+  relationships between things." Every interaction through each system's drawbridge (its component registry, which is also its event bus and
+  interaction contract; Emerge's components hook in through CIE-EG), so everything in and out is tracked; he would call it "a relational
+  field instead of a drawbridge"; the architecture as nodes, a change made at the drawbridge first and the system moving the code to match;
+  COS's walls enforcing each boundary so nothing couples again; each new component mapped to the drawbridge first, then built, so every
+  system's map has one format. Executed: Nexus's census of crossings 159 → 148 in a day, by its own refactor tool. Conceptual: the relational
+  field, architecture as nodes, drawbridge-first changes, enforcement. Prediction (registered before the result): once Cortex reads 0 crossings
+  and its wall is on enforce, stopping Cortex makes the other systems answer with Cortex's absence said, not hang or fail on a dead port.
+  Bias: the coder chose which crossings to move first and judges the result.

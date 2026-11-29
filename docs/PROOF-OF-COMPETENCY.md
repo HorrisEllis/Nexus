@@ -2020,3 +2020,13 @@ design to one rule, and applied it recursively, while learning the vocabulary as
 **Skill shown:** design by correction, in real time. Each message moved one piece (gates → steps → nodes; one plane → layers; one bar → chunks; a dead end → the request), and each was checked against the screen he was looking at. He named the general shape (one unit at every level, every step a node, the timeline as memory) from the particulars.
 
 **His part / the coder's part:** every rule and call above is his, in his words. The code (build-phase.js's loop, the builder's fixes, the canvas, the list, the Timeline), the reading of the build records, and the prediction wording are the coder's.
+
+### 2026-11-29 — Decoupling first: the systems put on their drawbridges, measured
+
+**His call, against an alternative.** With the chat, its memory and the cockpit on the table, he set them aside: "Before anything. I feel we need to wire each system to its drawbridge. Get them decoupled." · "This is vital. It needs to be done." The same day showed why: Cortex (RAID's home) hung while COS showed it up, and the model list, the builds and the chat all failed with it (a fault in the most reached-into system cascades). His design, in his words: "The drawbridge. Makes components agnostic since it's a component registry. Emerge hooks into them also using cie-eg. Then we track everything in and out. It makes the entire system trackable, debuggable" · "the root folder is for the core system and files" · "Cortex first."
+
+**Run it yourself.** `node -e "const B=require('./lib/system-boundary.js');let t=0;for(const x of B.sovereignty({root:process.cwd()}).systems)t+=x.out;console.log(t)"` counts the places a system reaches into another's code or data (Nexus's own census). Before: 159. After the day's moves: 148 (Cortex 17 → 12). Each move is one commit by Nexus's own refactor tool (lib/architecture-apply.js): sigma, the causal graph, the baseline (four systems' crossings in one move), the telemetry engines and the BDA kernel to the core.
+
+**What it does not prove.** No system is at 0 yet; the crossings that are real acts on another system (RAID creating COS compartments, dispatching through Co-pilot) are not yet contracts through RAID; Cortex has not been restarted on the moved files; COS's walls are still in audit, not enforce. The refactor tool needed a fix to do this (it missed requires written without an extension, which would have broken five files).
+
+**His part / the coder's part:** the call, the order, the drawbridge, the core-at-the-root and the rule that shared code is core are his. The reading of each crossing's owner against his axioms, the tool's fix and the moves are the coder's.
