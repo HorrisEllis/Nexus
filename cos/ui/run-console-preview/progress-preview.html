@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- cos/ui/run-console-preview/progress-preview.html — PREVIEW (live data, for James's yes before it goes on the canvas) of PC7 + OS1 + PC26: every
+     phase the pipeline built in the last day, read backwards from its end state. 2026-11-29, his: "The pipeline. What has it been doing. I need
+     to be able to see what it's outputting. How it fits together. The dependancies being fullfilled. Each chunk. Working backwards from the end
+     state. Like I need to be able to see the progress. Constraints, errors, gaps". Reads /api/cos/view/progress (progress.eg). -->
+<html><head><meta charset="utf-8"><title>Pipeline progress — preview</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#10162a;--card:#141b31;--edge:#243052;--text:#c9d1e6;--dim:#7d89a8;--bright:#eef2ff;--sky:#38bdf8;--amber:#f5a524;--coral:#ff4d63;--ok:#2fd27a;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:12.5px var(--mono);padding:22px 26px}
+.k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}h1{margin:4px 0 4px;font-size:20px;color:var(--bright);font-weight:600}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 20px}.chip{border:1px solid var(--edge);background:var(--card);border-radius:6px;padding:8px 12px}.chip b{display:block;font-size:18px;color:var(--bright)}
+.legend{display:flex;gap:16px;color:var(--dim);font-size:11px;margin-bottom:16px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.phase{border:1px solid var(--edge);background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.head .name{color:var(--bright);font-size:14px}.bar{flex:0 0 160px;height:6px;background:var(--edge);border-radius:3px;overflow:hidden}.bar span{display:block;height:100%;background:var(--ok)}
+.meta{color:var(--dim)}.tree{display:grid;grid-template-columns:200px 1fr;margin-top:12px}
+.end{border:1.5px solid var(--sky);border-radius:8px;padding:10px 12px;align-self:start;background:var(--card)}.end.met{border-color:var(--ok)}
+.end .s{font-size:15px;color:var(--bright);margin:4px 0}.needs{border-left:2px solid var(--edge);margin-left:18px;padding-left:0}
+.need{position:relative;padding:6px 0 6px 22px}.need:before{content:"";position:absolute;left:0;top:19px;width:18px;border-top:2px solid var(--edge)}
+.box{display:inline-block;border:1px solid var(--edge);border-left:3px solid var(--dim);border-radius:6px;padding:6px 10px;background:var(--card);min-width:230px}
+.box.met{border-left-color:var(--ok)}.box.error{border-left-color:var(--coral)}.box.gap{border-left-color:var(--amber)}.box.phase{border-left-color:var(--violet)}
+.box .t{font-size:9.5px;letter-spacing:.1em;color:var(--dim)}.box .n{color:var(--bright)}.box a{color:var(--sky);text-decoration:none;font-size:11px}
+.helpers{display:inline-flex;gap:3px;flex-wrap:wrap;vertical-align:middle;margin-left:10px;max-width:520px}.helpers i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.why{margin:6px 0 2px 4px;padding:6px 10px;border-left:2px solid var(--amber);color:var(--text);line-height:1.5;max-width:900px}.why.error{border-color:var(--coral)}
+.why .h{color:var(--coral)}.files{margin-top:10px;color:var(--dim)}.files span{margin-right:14px}.files .y{color:var(--ok)}.files .no{color:var(--dim)}
+</style></head><body>
+<div class="k">COS · the pipeline · preview of PC7 + OS1, live</div>
+<h1>What the pipeline has been doing</h1>
+<div class="meta" id="sub"></div>
+<div class="sum" id="sum"></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>met</span><span><i style="background:var(--amber)"></i>gap: compiles, wrong answer</span><span><i style="background:var(--coral)"></i>error: does not compile</span><span><i style="background:var(--violet)"></i>a phase it depends on</span></div>
+<div id="list">Reading every build of the last day…</div>
+<script>
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+async function load() {
+  const D = await (await fetch('progress?hours=26', { cache: 'no-store' })).json();
+  const P = D.phases || [], landed = P.filter((p) => p.end === 'met').length, asks = P.reduce((a, p) => a + p.asks, 0), runs = P.reduce((a, p) => a + p.runs, 0);
+  document.getElementById('sub').textContent = 'the last ' + D.hours + ' hours · read ' + new Date(D.at).toLocaleTimeString();
+  document.getElementById('sum').innerHTML = [['phases worked on', P.length], ['landed', landed], ['runs', runs], ['model asks', asks]].map(([l, v]) => `<div class="chip"><b>${v}</b>${l}</div>`).join('');
+  document.getElementById('list').innerHTML = P.map((p) => {
+    const pct = p.need ? Math.round(100 * p.have / p.need) : 0;
+    const needs = p.needs.map((n) => {
+      const cls = n.met ? 'met' : n.kind === 'phase' ? 'phase' : (n.why && n.why.kind) || 'gap';
+      const hs = (n.helpers || []).map((h) => `<i title="${esc(h.name)} · ${h.met ? 'met' : 'not met'} · ${h.tries} tries" style="background:${h.met ? 'var(--ok)' : 'var(--amber)'}"></i>`).join('');
+      const why = !n.met && n.why ? `<div class="why ${n.why.kind}">${esc(n.why.what)}${(n.why.holds || []).map((x) => `<div class="h">⚠ ${esc(x)}</div>`).join('')}</div>` : '';
+      return `<div class="need"><div class="box ${cls}"><div class="t">${n.kind === 'phase' ? 'DEPENDS ON · PHASE' : 'FUNCTION · EMERGE'} · ${n.met ? 'MET' : 'NOT MET'}</div><div class="n">${esc(n.name)}</div>`
+        + (n.kind === 'function' ? `<div class="meta">${n.tries} tries${n.helpers.length ? ' · ' + n.helpers.filter((h) => h.met).length + ' of ' + n.helpers.length + ' helpers met' : ''} · <a href="lineage-preview?phase=${encodeURIComponent(p.id)}&name=${encodeURIComponent(n.name)}" target="_blank">its tries ▸</a></div>` : '')
+        + `</div>${hs ? `<span class="helpers">${hs}</span>` : ''}${why}</div>`; }).join('') || '<div class="need"><div class="box"><div class="n">no pieces saved yet</div></div></div>';
+    const files = (p.files || []).map((f) => `<span class="${f.exists ? 'y' : 'no'}">${f.exists ? '✓' : '○'} ${esc(f.path)}</span>`).join('');
+    return `<div class="phase"><div class="head"><span class="name">${esc(p.id)}</span><div class="bar"><span style="width:${pct}%"></span></div><span class="meta">${p.have} of ${p.need} met · ${p.runs} runs · ${p.asks} asks · last ${ago(p.last)} (${esc(p.lastState)})</span></div>`
+      + `<div class="tree"><div class="end ${p.end === 'met' ? 'met' : ''}"><div class="k">End state</div><div class="s">${p.end === 'met' ? 'met · landed' : 'not met'}</div><div class="meta">its examples pass in Emerge and its module lands</div></div><div class="needs">${needs}</div></div>`
+      + `<div class="files">Output: ${files || '<span class="no">no files named</span>'}</div></div>`; }).join('');
+}
+load(); setInterval(load, 30000);
+</script></body></html>

@@ -65,6 +65,43 @@ async function handle(q, r) {
   }
   // 2026-11-29 — PC26's backend. James: "it needs to show all of this." One piece's whole story from its .gap (gap-tries.eg, Emerge): every
   // try with its model, body, verdict and fix, what it struggles with, its helpers. /gap?phase=<phase>&name=<piece>
+  // 2026-11-29 — PC7 + OS1 + PC26. James: "The pipeline. What has it been doing. … Working backwards from the end state. … Constraints, errors,
+  // gaps". Every phase built in the last day, gathered from its own files (its .phase node, its build records, its saved pieces), shaped
+  // backwards from the end state by progress.eg (Emerge). /progress?hours=26
+  if (u.pathname === '/progress') {
+    const hours = Math.min(168, Number(u.searchParams.get('hours')) || 26), since = Date.now() - hours * 3600e3, B = path.join(ROOT, 'cos', 'data', 'build');
+    const ph = {}, C = handle._prog || (handle._prog = { rec: new Map(), nodes: null, nodesAt: 0 });   /* the disk is slow (22 s for 377 records): each record read once, again only when it grew */
+    for (const f of fs.readdirSync(B).filter((x) => /^cbuild-.*\.jsonl$/.test(x))) { let st; try { st = fs.statSync(path.join(B, f)); } catch (_) { continue; } if (st.mtimeMs < since) continue;
+      let c = C.rec.get(f); if (!c || c.size !== st.size) { c = { size: st.size, rs: fs.readFileSync(path.join(B, f), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return {}; } }) }; C.rec.set(f, c); }
+      const rs = c.rs;
+      const id = (rs[0] || {}).phase; if (!id) continue; const p = ph[id] || (ph[id] = { id, map: (rs[0] || {}).map || null, runs: 0, asks: 0, landed: false, landedAt: null, last: 0, lastState: '', output: null });
+      p.runs++; for (const x of rs) { if (x.state === 'gap-asked') p.asks++; if (x.state === 'landed') { p.landed = true; p.landedAt = x.ts || st.mtimeMs; p.output = x.file || x.note || p.output; } }
+      if (st.mtimeMs > p.last) { p.last = st.mtimeMs; p.lastState = (rs[rs.length - 1] || {}).state || ''; } }
+    const LF = (s) => String(s).replace(/\r\n/g, '\n'), fresh = !C.nodes || Date.now() - C.nodesAt > 600e3, NODES = fresh ? new Map() : C.nodes;   /* every .phase node file, indexed every 10 minutes */
+    if (fresh) { C.nodes = NODES; C.nodesAt = Date.now(); }
+    if (fresh) for (const sys of fs.readdirSync(ROOT)) { const d = path.join(ROOT, sys, 'phases'); let ms = []; try { ms = fs.readdirSync(d); } catch (_) { continue; }
+      for (const m of ms) { let fs2 = []; try { fs2 = fs.readdirSync(path.join(d, m)); } catch (_) { continue; } for (const f of fs2) if (f.endsWith('.phase') && !NODES.has(f.slice(0, -6))) NODES.set(f.slice(0, -6), path.join(d, m, f)); } }
+    const nodeOf = (id) => { const f = NODES.get(id); try { return f ? LF(fs.readFileSync(f, 'utf8')) : ''; } catch (_) { return ''; } };
+    const listOf = (t, k) => { const m = new RegExp('^  ' + k + ':(.*)$', 'm').exec(t); if (!m) return []; const inl = m[1].trim(); if (inl.startsWith('[')) return inl.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean);
+      const out = []; const lines = t.slice(m.index + m[0].length).split('\n'); for (const l of lines.slice(1)) { const mm = /^    - (.*)$/.exec(l); if (!mm) break; out.push(mm[1].trim()); } return out; };
+    const T = path.join(ROOT, 'idearium', 'data', 'tasks'), dirOf = (id) => { for (const r of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(T, r, d); } return null; };
+    const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
+    const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
+    const PG = require('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+    const out = Object.values(ph).sort((a, b) => b.last - a.last).map((p) => {
+      const node = nodeOf(p.id), deps = listOf(node, 'depends_on'), files = listOf(node, 'files');
+      const depends = deps.map((d) => { const dn = nodeOf(d), s = ((/^  status:\s*(\S+)/m.exec(dn) || [])[1] || '').toUpperCase(); return { id: d, met: (ph[d] && ph[d].landed) || /BUILT|CLOSED|DONE|LANDED/.test(s) }; });
+      const dir = dirOf(p.id), pieces = [];
+      if (dir) for (const g of fs.readdirSync(dir).filter((x) => x.endsWith('.gap'))) { const t = LF(fs.readFileSync(path.join(dir, g), 'utf8'));
+        const kinds = []; const km = /\n    kinds:\n((?:      - .*\n)+)/.exec(t); if (km) for (const l of km[1].split('\n')) { const mm = /^      - (.*)$/.exec(l); if (mm) kinds.push(mm[1].replace(/^'|'$/g, '')); }
+        pieces.push({ name: g.replace(/^.*#/, '').replace(/\.gap$/, ''), status: ((/^  status:\s*([\w-]+)/m.exec(t) || [])[1]) || 'open', tries: (t.match(/^      said:/gm) || []).length,
+          causedBy: ((/^  causedBy:\s*([\w$]+)/m.exec(t) || [])[1]) || null, said: lastSaid(t), struggles: kinds }); }
+      const back = plain(PG.backwards({ id: p.id, landed: p.landed, depends, pieces }));
+      return Object.assign(back, { map: p.map, runs: p.runs, asks: p.asks, last: p.last, lastState: p.lastState, landedAt: p.landedAt,
+        files: files.map((f) => ({ path: f, exists: fs.existsSync(path.join(ROOT, f)) })) }); });
+    return json(r, { at: Date.now(), hours, phases: out });
+  }
+  if (u.pathname === '/progress-preview') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(__dirname, 'progress-preview.html'))); }
   if (u.pathname === '/lineage-preview') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(__dirname, 'lineage-preview.html'))); }
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
