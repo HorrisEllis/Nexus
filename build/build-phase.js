@@ -84,6 +84,11 @@ if (inp.queue) {
       if (building.length >= 3) { console.log(JSON.stringify({ ok: true, skipped: true, why: `${building.length} builds already share the engine's three slots: the queue waits for room (slot-contention)`, branches: [] })); process.exit(0); } }
     const q = await get(4800, '/api/phases/next');
     if (!q || !Array.isArray(q.queue)) { console.log(JSON.stringify({ ok: false, why: 'Idearium did not give its queue of ready phases (GET /api/phases/next)' })); process.exit(1); }
+    // 2026-11-29 — W1 (his: "a way to select phasemaps? phases? in the canvas?"): a chosen map narrows the queue to its own phases, or, for a
+    // map of maps (the WARP 2 map), to every phase it names; the queue's own order (dependencies first) is kept
+    if (inp.map) { let ids = new Set(); try { ids = new Set((fs.readFileSync(path.join(ROOT, String(inp.map)), 'utf8').match(/\b[A-Z][A-Za-z]*\d+[a-z]?_[A-Za-z0-9_]+/g) || [])); } catch (_) {}
+      q.queue = q.queue.filter((x) => x.map === inp.map || ids.has(x.id));
+      if (!q.queue.length) { console.log(JSON.stringify({ ok: true, why: `no phase of ${inp.map} is ready (its dependencies not closed, or none open)`, branches: [] })); process.exit(0); } }
     // buildable: an .eg file of its own, and examples the builder can test against, read by the builder's own reader (lib/test-first.js
     // examplesFrom). Found on the first scheduled run (71eefa48): GW0, OL1 and OS3 had none, the builder refused all three, and OS3's 39
     // "pieces" were a JavaScript file's constants
