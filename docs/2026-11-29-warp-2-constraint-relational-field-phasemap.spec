@@ -29,6 +29,16 @@ handwritten_evidence: >-
   Public and dated by a third party: his Threads post as jamesdemontaigne, 1/1/26 (a screenshot kept with the pages): "My lens, is a mirror
   of reality. Oscillating like a pendulum swing. … Learning, adjusting and trying to better is all you can really do to change the future,
   but depends entirely on the weather, or the condition of the relational field." The term "relational field", in public, on 2026-01-01.
+  Five days later, two notebook pages photographed January 6 at 6:12 PM and 9:47 PM (the phone's own timestamps; no year shown, which on his
+  phone means the current year, 2026; the originals keep the full date in their metadata): "Bound relational field" (two people inside a
+  circle: "committed relationship"; "Entropy … friction / resistance (old patterns / fear) … Acceleration (effort)"; "Absolute zero → End: no
+  one thinks, acts, or directs attention"; "reciprocation. The lack of it decreases the size or effect?"), and the field given its dimensions,
+  each defined: Acceleration (pace and intensity), Momentum (reciprocation of energy and effort), Entropy (the friction or resistance of
+  misunderstanding, resentment, fear), Temperature (intensity of feelings and energy put in), Oscillation (push / pull, regulation, the
+  imbalance or differential of a relational field), Equilibrium (the health of the field: what comes after understanding or repairing
+  rupture), Balance, Trajectory (the direction of the field, "determined by a number of variables, such as entropy, intention, acceleration"),
+  and "RF = The bound field of reciprocated energy, feelings, and effort. The stability relies on what happens (or doesn't) between
+  oscillations." A field with named, measured dimensions and a direction set by its variables: the shape WARP 2 measures, in his hand.
 
 status: "GATHERED 2026-11-29. A map of maps: it writes no phase again; each member keeps its home map and status."
 
