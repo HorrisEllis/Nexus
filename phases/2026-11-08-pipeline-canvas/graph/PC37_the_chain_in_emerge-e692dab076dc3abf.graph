@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC37_the_chain_in_emerge:e692dab076dc3abf
+type: graph
+id: phase:PC37_the_chain_in_emerge:e692dab076dc3abf
+context: dependency graph of phase PC37_the_chain_in_emerge
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795943984434
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795943984434
+lastSeenAt: 1795943984434
+fingerprint: null
+payload:
+  for: PC37_the_chain_in_emerge
+  kind: phase
+  repo: null
+  hash: e692dab076dc3abf
+  nodes:
+    - path: cos/pipeline/chain.eg
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/pipeline/test/chain.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

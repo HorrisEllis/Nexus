@@ -7,11 +7,11 @@ intent: null
 summary: PC37_the_chain_in_emerge (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1795775221295
+exported_at: 1795943984434
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795775221295
-lastSeenAt: 1795775221295
+firstSeenAt: 1795943984434
+lastSeenAt: 1795943984434
 fingerprint: null
 payload:
   id: PC37_the_chain_in_emerge
@@ -25,4 +25,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 5e20fcb4d77ca15f
+  graph: e692dab076dc3abf
