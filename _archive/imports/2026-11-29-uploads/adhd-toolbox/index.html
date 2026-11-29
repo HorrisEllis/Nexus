@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <div class="section">
+    <div class="label">What's your body / moment saying?</div>
+    <div class="cue-grid" id="now-cues"></div>
+    <div id="fire-panel"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Spark</div>
+    <div class="card y">
+      <div class="spark" id="now-spark">…</div>
+      <div class="row">
+        <a class="btn y" href="prime.html" data-i="flame">Prime something</a>
+        <button class="btn" onclick="renderSpark()" data-i="refresh">Reframe</button>
+        <button class="btn ghost" onclick="renderSpark(true)">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Dump it before it slips</div>
+    <div class="row">
+      <input type="text" class="big-input grow" id="now-dump" placeholder="anything rattling around…" onkeydown="if(event.key==='Enter')quickDump()">
+      <button class="btn solid" onclick="quickDump()" data-i="arrowDown">Drop</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Coming up</div>
+    <div id="now-upcoming"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Shape so far</div>
+    <div class="kpi" id="now-kpi"></div>
+    <div class="mono muted" style="margin-top:.5rem">Counts only ever go up. Nothing here tracks what didn't happen.</div>
+  </div>
+</section>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/now.js"></script>
+</body>
+</html>

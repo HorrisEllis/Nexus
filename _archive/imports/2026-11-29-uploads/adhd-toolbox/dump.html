@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain dump · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <p class="lede">Empty the RAM. <b>One thought per line</b> — it'll sort itself into buckets you can route later. Nothing gets deleted unless you delete it.</p>
+  <textarea id="dump-input" placeholder="call mum back&#10;dentist thurs 2pm&#10;idea: piggyback rituals on the kettle&#10;what if the grant gets rejected&#10;reply to Jonathan on discord" style="min-height:140px"></textarea>
+  <div class="row" style="margin-top:.5rem">
+    <button class="btn solid" onclick="dumpAll()" data-i="arrowDown">Dump it</button>
+    <span class="mono muted">Ctrl+Enter also works</span>
+  </div>
+  <div class="bucket-bar" id="dump-filter"></div>
+  <div id="dump-list"></div>
+</section>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/dump.js"></script>
+</body>
+</html>

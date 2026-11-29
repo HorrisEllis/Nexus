@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH6_ideas_to_builds
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH6_ideas_to_builds
+context: pipeline phase IH6_ideas_to_builds of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH6_ideas_to_builds (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074379
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074379
+lastSeenAt: 1795953074379
+fingerprint: null
+payload:
+  id: IH6_ideas_to_builds
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/api/index.js
+    - idearium/ui/void.html
+  depends_on:
+    - IH1_journal_in_the_void
+  blocks: []
+  spec: null
+  graph: cd9bd610e9e60a74

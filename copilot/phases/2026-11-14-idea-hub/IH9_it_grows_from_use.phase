@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+context: pipeline phase IH9_it_grows_from_use of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH9_it_grows_from_use (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074390
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074390
+lastSeenAt: 1795953074390
+fingerprint: null
+payload:
+  id: IH9_it_grows_from_use
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/lib/person-model/facts.eg
+    - clear-glass/src/autofill/store.js
+  depends_on:
+    - IH7_one_about_me_store
+  blocks: []
+  spec: null
+  graph: 79231c944308e337

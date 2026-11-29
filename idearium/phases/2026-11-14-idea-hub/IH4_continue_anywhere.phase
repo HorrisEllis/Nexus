@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH4_continue_anywhere
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH4_continue_anywhere
+context: pipeline phase IH4_continue_anywhere of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH4_continue_anywhere (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074373
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074373
+lastSeenAt: 1795953074373
+fingerprint: null
+payload:
+  id: IH4_continue_anywhere
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/api/index.js
+    - cortex/push-recall.js
+    - guardian/server.js
+  depends_on:
+    - IH1_journal_in_the_void
+    - IH3_import_once
+  blocks: []
+  spec: null
+  graph: ac69a8d8773d4747

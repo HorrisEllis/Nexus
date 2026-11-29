@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH2_backed_up
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH2_backed_up
+context: pipeline phase IH2_backed_up of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH2_backed_up (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074366
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074366
+lastSeenAt: 1795953074366
+fingerprint: null
+payload:
+  id: IH2_backed_up
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/api/index.js
+  depends_on:
+    - IH1_journal_in_the_void
+  blocks: []
+  spec: null
+  graph: c8e841ff075fcb01

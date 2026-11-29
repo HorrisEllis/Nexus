@@ -1,0 +1,130 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IH9_it_grows_from_use:79231c944308e337
+type: graph
+id: phase:IH9_it_grows_from_use:79231c944308e337
+context: dependency graph of phase IH9_it_grows_from_use
+intent: null
+summary: 12 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795953074390
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074390
+lastSeenAt: 1795953074390
+fingerprint: null
+payload:
+  for: IH9_it_grows_from_use
+  kind: phase
+  repo: null
+  hash: 79231c944308e337
+  nodes:
+    - path: clear-glass/src/autofill/store.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: copilot/lib/person-model/facts.eg
+      role: changes
+      exists: false
+      system: copilot
+    - path: clear-glass/src/autofill/learn-pick.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/autofill/matcher.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ipc/bridge.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/main/index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: tests/modules/clear-glass-autofill.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/clear-glass-screen-qa.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-active.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-fill-active.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-transfer.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: clear-glass/src/storage/jaa.js
+      role: uses
+      exists: true
+      system: clear-glass
+  edges:
+    - from: clear-glass/src/autofill/store.js
+      to: clear-glass/src/storage/jaa.js
+      kind: requires
+    - from: clear-glass/src/autofill/learn-pick.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/autofill/matcher.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/main/index.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/clear-glass-autofill.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/clear-glass-screen-qa.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-active.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-fill-active.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-transfer.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    dependents:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+    upstream:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    downstream:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+    blockedBy:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-14-idea-hub-phasemap.spec::IH8_every_reader_reads_it
+        files:
+          - clear-glass/src/autofill/store.js
+    dangling: []
+    lines:
+      - layer 1 · blocked by IH7_one_about_me_store
+      - 'depends on (1): IH7_one_about_me_store'
+      - 'needed by (1): IH11_for_people_like_him'
+      - >-
+        same files as IH8_every_reader_reads_it with no order between them:
+        clear-glass/src/autofill/store.js
+    edges:
+      - from: docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+        kind: declared

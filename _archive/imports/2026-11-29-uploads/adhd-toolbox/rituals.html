@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rituals · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <p class="lede">Rituals are <b>pre-decided sequences</b> so you don't spend executive function choosing the next step. Run one and it walks you through, step by step, with a soft timer. Stopping halfway is fine — it just stops.</p>
+  <div class="section">
+    <div class="label">Your rituals</div>
+    <div id="rt-list"></div>
+  </div>
+  <div class="section">
+    <div class="label" id="rt-form-label">Build a ritual</div>
+    <div class="card v">
+      <input type="hidden" id="rt-id">
+      <div class="row" style="margin-bottom:.5rem">
+        <input type="text" id="rt-name" class="grow" placeholder="name, e.g. Launch sequence">
+        <input type="text" id="rt-anchor" class="grow" placeholder="anchor (when / after what), e.g. after coffee">
+      </div>
+      <div class="steps-edit" id="rt-steps"></div>
+      <div class="row" style="margin-top:.5rem">
+        <button class="btn ghost sm" onclick="addStepRow()" data-i="plus">step</button>
+        <span style="flex:1"></span>
+        <button class="btn ghost" onclick="resetRitualForm()">Clear</button>
+        <button class="btn v" onclick="saveRitual()" data-i="check">Save ritual</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="overlay" id="ov-ritual"><div class="ov-box" id="ov-ritual-box"></div></div>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/rituals.js"></script>
+</body>
+</html>

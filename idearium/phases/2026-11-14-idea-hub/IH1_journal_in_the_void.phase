@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH1_journal_in_the_void
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH1_journal_in_the_void
+context: pipeline phase IH1_journal_in_the_void of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH1_journal_in_the_void (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074360
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074360
+lastSeenAt: 1795953074360
+fingerprint: null
+payload:
+  id: IH1_journal_in_the_void
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/ui/void.html
+    - idearium/lib/void.js
+    - idearium/api/index.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: fda8000e594b96f3

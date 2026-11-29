@@ -84,3 +84,67 @@ explicitly_not_decided:
   - "Open Loops and the ADHD Toolkit as their own compartments under COS, or folded in. Their kernel's port :7820 is Guardian's; one must move."
   - "The paper spec of his agentic system (Gemini's suggestion) — to be photographed and imported by IH3 before anything is designed from memory."
   - "Overlap to settle before IH1 is built (his rule: phases expand, they are not written again): the ledger's covers finds V2_void_engine and V8_the_void_sets_the_end_state (docs/2026-10-02-spatial-void-phasemap.spec) and SD6_an_idea_logged_asked_expanded (docs/2026-10-10-idearium-solid-phasemap.spec) on idearium/lib/void.js. IH1 may be an expansion of SD6 rather than a new phase; read SD6 first."
+
+## ADDENDUM 2026-11-29 — the "about me" store, and Open Loops with the ADHD Toolbox as one compartment
+# James, 2026-11-29: "i was hoping we could have a database or document about me that we can pull from. like to make it dynamic. This is
+# something that could really help people like me" · asked "Should I map it as a phase … connected to the user model that already exists?",
+# he answered: "yes and look at my open loops and adhd. look at this also." (sent: D:\Projects\2-Products\Open Loops\ADHD toolbox.zip and
+# OPEN-LOOPS-SPEC.md). The ideas are his; the cut into phases, the order and the consent default are the coder's, named as such.
+
+addendum_2026_11_29:
+  stands_on: >-
+    Read 2026-11-29 before mapping (reuse before build, §8.6; "always use what Nexus has"):
+    - copilot/lib/person-model/index.js (copilot.person-model, 2026-08-17) already keeps him as STATED facts (he said it, never decays, only he
+      changes it) and OBSERVED ones (evidence that can be checked), on top of copilot/lib/user-model.js (confidence, decay, pin/reject/correct).
+      UM1–UM4 (docs/cortex-schema-registry-phasemap.spec, DONE 2026-07-30) put that user model on every path. The store exists; it has no
+      "may be used where", and the autofill profile, the gig vars and docs/JAMES-BROOKS.md each keep their own copy of him.
+    - The ledger's covers, asked for this intent, found phases on the same files but none for one source with consent: FI2, AF1, AC16, AT1,
+      JB4, JB6, GA1a (clear-glass/src/autofill/store.js), VP3, PI3 (person-model). Those stay; IH8 makes them readers of IH7.
+    - OPEN-LOOPS.spec §17 already names the tools: memory.remember, memory.recall, commitment.upcoming. IH5 already carries memory.recall.
+    - Nexus already held OPEN-LOOPS.spec (docs/open-loops/, received 2026-11-01) and open-loops-v0.2.zip. The ADHD Toolbox is new: nine pages
+      on one bus, its kernel v0.3 (listener intake for DMs, SMS and appointments; serves /app/ on :7820). Archived 2026-11-29 in
+      _archive/imports/2026-11-29-uploads/adhd-toolbox/. The zip also carried a powershell.exe (454,656 bytes): it was not extracted or run.
+  decisions:
+    IH_D4_one_source_about_him:
+      status: DECIDED 2026-11-29 (his yes to the proposal)
+      chosen: "One store of facts about him, each with where it came from and when. Every form, proposal, gig, Copilot answer and proof line reads from it; none keeps its own copy. The .autofill file becomes an export of it."
+      by: "his, 2026-11-29: \"a database or document about me that we can pull from. like to make it dynamic\"; IH_D1 (said once)"
+      by_the_axioms: "§0.3 (never lost), §8.6 (reuse before build), §5.9 (the store is Copilot's, read through its routes)"
+    IH_D5_narrowest_use_by_default:
+      status: DECIDED 2026-11-29 (the coder's caution, in the proposal he said yes to)
+      chosen: "Each fact carries 'may be used where' (applications, proposals, copilot, proof, or nowhere outside). A new fact starts at copilot only; health, history and family start at nowhere outside. Only he widens a fact; nothing leaves Nexus without his yes."
+      by_the_axioms: "Group 5C (sovereignty: his data is his), §0.3"
+    IH_D6_asked_the_open_loops_way:
+      status: DECIDED 2026-11-29 (his contract, OPEN-LOOPS.spec §1)
+      chosen: "When the store wants a fact confirmed, it asks the way Open Loops does: Yes / Not now / Reframe, Not now costs nothing, no count of what is missing, never asked twice (IH_D1)."
+      by: "his, OPEN-LOOPS.spec §1: \"Any future feature added to this module must pass these five constraints before merge\""
+  phases:
+    IH7_one_about_me_store:
+      depends_on: []
+      does: "Copilot's person model holds facts as records: id (UUID), text, kind, source (he said it / a document / an application), date, STATED or OBSERVED, and use (where it may be used). The logic is Emerge (facts.eg): add, correct (a new version, the old kept), widen or narrow use, list for a use. Served on copilot's routes."
+      files: [copilot/lib/person-model/facts.eg, copilot/lib/person-model/index.js, copilot/routes/person-model.js]
+      gate: "A fact added, Copilot restarted, it reads back with its source and date; asked for 'applications' it is absent until he widens it; a correction keeps the old version."
+    IH8_every_reader_reads_it:
+      depends_on: [IH7_one_about_me_store]
+      does: "The autofill profile, the proposal and cover-letter writer, the Fiverr gig vars, Copilot and docs/JAMES-BROOKS.md read from IH7 through copilot's route (the drawbridge), each asking only for its own use. The .autofill export and import (AT1) become a view of the store."
+      files: [clear-glass/src/autofill/store.js, copilot/routes/person-model.js, lib/nexus-client.js]
+      gate: "A fact changed once in the store shows in the autofill chip and the next proposal; a fact marked copilot-only never reaches a form."
+    IH9_it_grows_from_use:
+      depends_on: [IH7_one_about_me_store]
+      does: "A finished application (JB6's ledger), an answer he wrote (GA1a) and a correction he makes each propose a fact, shown to him as Yes / Not now / Reframe (IH_D6). Nothing becomes STATED without his yes; nothing is asked twice."
+      files: [copilot/lib/person-model/facts.eg, clear-glass/src/autofill/store.js]
+      gate: "An answer typed into one form is offered as a fact once; after Yes the next form fills it; after Not now nothing changes and it is not asked again that day."
+    IH10_open_loops_and_the_toolbox_in_cos:
+      depends_on: []
+      does: "Open Loops v0.2 and the ADHD Toolbox come into COS as one compartment (its data, its wall, its server.js), on a port that is not Guardian's :7820. OPEN-LOOPS.spec §1's five constraints become its gate. Its memory.remember and commitment.upcoming (§17) are offered to Copilot through the compartment's routes; what it remembers about him goes to IH7 with use copilot-only."
+      files: [_archive/imports/2026-11-29-uploads/adhd-toolbox/, docs/open-loops/OPEN-LOOPS.spec]
+      gate: "The compartment starts from COS; its kernel's 10 tests pass; a 'Not now' leaves no count anywhere; an appointment told to Copilot is listed by commitment.upcoming."
+    IH11_for_people_like_him:
+      depends_on: [IH7_one_about_me_store, IH8_every_reader_reads_it, IH9_it_grows_from_use]
+      does: "The same store for anyone: it starts empty, the person sets every use, exports and deletes it whole. His Section 9: an observable fact (forms ask the same things in a hundred shapes, and that costs more with ADHD or BPD) scaled up."
+      files: [copilot/lib/person-model/facts.eg]
+      gate: "A fresh profile filled from nothing by three applications; exported, deleted, imported, identical."
+  explicitly_not_decided:
+    - "Whether Open Loops and the Toolbox stay his sovereign project that COS runs, or fold into Nexus (still open from IH's first list)."
+    - "The Toolbox and the Open Loops kernel are JS. Run as received (they are his, and replace nothing), or ported to Emerge first? His rule is no new JS; this is not new."
+    - "Which kinds count as sensitive beyond health, history and family."

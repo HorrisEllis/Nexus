@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <div class="section">
+    <div class="label">Appointments · real alerts</div>
+    <p class="small muted" style="margin-bottom:.75rem">Appointments are the one place this toolbox actually nags — a missed dentist doesn't care how gentle the reminder was. Plain facts, reliable alerts.</p>
+    <div class="card o">
+      <div class="row" style="margin-bottom:.5rem">
+        <input type="text" id="ap-quick" class="grow" placeholder="quick: dentist thu 2pm @ high st" onkeydown="if(event.key==='Enter')quickAppt()">
+        <button class="btn o" onclick="quickAppt()">Parse</button>
+      </div>
+      <div class="row">
+        <input type="text" id="ap-title" class="grow" placeholder="what">
+        <input type="datetime-local" id="ap-when" style="width:auto;flex:1;min-width:190px">
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <input type="text" id="ap-loc" class="grow" placeholder="where (optional)">
+        <select id="ap-lead" style="width:auto">
+          <option value="10">10 min before</option>
+          <option value="30" selected>30 min before</option>
+          <option value="60">1 hr before</option>
+          <option value="120">2 hr before</option>
+          <option value="1440">1 day before</option>
+        </select>
+        <button class="btn o" onclick="addAppt()" data-i="calendar">Add</button>
+      </div>
+    </div>
+    <div id="ap-list" style="margin-top:1rem"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Messages · threads waiting on you</div>
+    <p class="small muted" style="margin-bottom:.75rem">Fed by the ClearGlass / bridge listener when the kernel is running (every <code>dm_received</code> and <code>sms_received</code> lands here). SMS replies open your phone's messaging — via Phone Link on Windows. <b>Not now</b> costs nothing.</p>
+    <div class="row" style="margin-bottom:.75rem">
+      <div class="seg" id="msg-seg">
+        <button data-f="open">Open</button>
+        <button data-f="later">Later</button>
+        <button data-f="replied">Replied</button>
+        <button data-f="all">All</button>
+      </div>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" onclick="TB.kernel.pull(true)" data-i="refresh">Pull now</button>
+    </div>
+    <details>
+      <summary>Add one by hand</summary>
+      <div class="inner">
+        <div class="row">
+          <input type="text" id="ms-from" class="grow" placeholder="from">
+          <select id="ms-plat" style="width:auto">
+            <option>sms</option><option>discord</option><option>instagram</option><option>x</option><option>email</option><option>whatsapp</option><option>other</option>
+          </select>
+          <input type="text" id="ms-num" class="grow" placeholder="number (for SMS)">
+        </div>
+        <input type="text" id="ms-text" placeholder="what it's about">
+        <div><button class="btn p" onclick="addMsg()" data-i="plus">Add thread</button></div>
+      </div>
+    </details>
+    <div id="ms-list" style="margin-top:.75rem"></div>
+  </div>
+</section>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/inbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH5_agents_can_look_back
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH5_agents_can_look_back
+context: pipeline phase IH5_agents_can_look_back of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH5_agents_can_look_back (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074376
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074376
+lastSeenAt: 1795953074376
+fingerprint: null
+payload:
+  id: IH5_agents_can_look_back
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/tool-runtime.js
+    - cortex/push-recall.js
+  depends_on:
+    - IH4_continue_anywhere
+  blocks: []
+  spec: null
+  graph: 80f51f354844e118

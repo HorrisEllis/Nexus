@@ -1,0 +1,221 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IH8_every_reader_reads_it:22d24423993d8ae5
+type: graph
+id: phase:IH8_every_reader_reads_it:22d24423993d8ae5
+context: dependency graph of phase IH8_every_reader_reads_it
+intent: null
+summary: 22 node(s), 4 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795953074385
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074385
+lastSeenAt: 1795953074385
+fingerprint: null
+payload:
+  for: IH8_every_reader_reads_it
+  kind: phase
+  repo: null
+  hash: 22d24423993d8ae5
+  nodes:
+    - path: clear-glass/src/autofill/store.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: copilot/routes/person-model.js
+      role: changes
+      exists: true
+      system: copilot
+    - path: lib/nexus-client.js
+      role: changes
+      exists: true
+      system: lib
+    - path: architect/service.js
+      role: used-by
+      exists: true
+      system: architect
+    - path: clear-glass/src/autofill/learn-pick.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/autofill/matcher.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ipc/bridge.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/main/index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: copilot/adversarial.js
+      role: used-by
+      exists: true
+      system: copilot
+    - path: copilot/server.js
+      role: used-by
+      exists: true
+      system: copilot
+    - path: tests/modules/clear-glass-autofill.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/clear-glass-screen-qa.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-active.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-fill-active.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-autofill-transfer.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: clear-glass/src/storage/jaa.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: copilot/lib/person-model/index.js
+      role: uses
+      exists: true
+      system: copilot
+    - path: cortex/core/raid/index.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/core/raid/routing-ir.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/personas.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: lib/nexus-config.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: clear-glass/src/autofill/store.js
+      to: clear-glass/src/storage/jaa.js
+      kind: requires
+    - from: copilot/routes/person-model.js
+      to: copilot/lib/person-model/index.js
+      kind: requires
+    - from: lib/nexus-client.js
+      to: cortex/core/raid/routing-ir.js
+      kind: requires
+    - from: lib/nexus-client.js
+      to: cortex/core/raid/index.js
+      kind: requires
+    - from: lib/nexus-client.js
+      to: cortex/personas.js
+      kind: requires
+    - from: lib/nexus-client.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: lib/nexus-client.js
+      to: lib/nexus-config.js
+      kind: requires
+    - from: clear-glass/src/autofill/learn-pick.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/autofill/matcher.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: clear-glass/src/main/index.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/clear-glass-autofill.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/clear-glass-screen-qa.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-active.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-fill-active.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: tests/modules/test-autofill-transfer.test.js
+      to: clear-glass/src/autofill/store.js
+      kind: requires
+    - from: copilot/server.js
+      to: copilot/routes/person-model.js
+      kind: requires
+    - from: architect/service.js
+      to: lib/nexus-client.js
+      kind: requires
+    - from: copilot/adversarial.js
+      to: lib/nexus-client.js
+      kind: requires
+  crossings:
+    - from: lib/nexus-client.js
+      to: cortex/core/raid/routing-ir.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+    - from: lib/nexus-client.js
+      to: cortex/core/raid/index.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+    - from: lib/nexus-client.js
+      to: cortex/personas.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+    - from: lib/nexus-client.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    dependents:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+    upstream:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    downstream:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+    blockedBy:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+        files:
+          - clear-glass/src/autofill/store.js
+    dangling: []
+    lines:
+      - layer 1 · blocked by IH7_one_about_me_store
+      - 'depends on (1): IH7_one_about_me_store'
+      - 'needed by (1): IH11_for_people_like_him'
+      - >-
+        same files as IH9_it_grows_from_use with no order between them:
+        clear-glass/src/autofill/store.js
+    edges:
+      - from: docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+        kind: declared

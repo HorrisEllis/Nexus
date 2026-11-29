@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piggyback · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <p class="lede">Cognitive piggybacking: hang a new behaviour on something that <b>already happens anyway</b>. Your body and routine become the reminder — no alarm needed. <i>"When I'm hungry → I check in with a friend."</i></p>
+
+  <div class="section">
+    <div class="label">New link</div>
+    <div class="card p">
+      <div class="row" style="margin-bottom:.5rem">
+        <span class="mono muted">When</span>
+        <select id="pg-cue" class="grow" onchange="$('pg-cue-custom').style.display=this.value==='__custom'?'block':'none'"></select>
+      </div>
+      <input type="text" id="pg-cue-custom" placeholder="custom cue, e.g. 'I open Discord'" style="display:none;margin-bottom:.5rem">
+      <div class="row" style="margin-bottom:.5rem">
+        <span class="mono muted">→ I</span>
+        <input type="text" id="pg-action" class="grow" placeholder="e.g. message a friend to check in">
+      </div>
+      <details>
+        <summary>Optional: who / how / why</summary>
+        <div class="inner">
+          <div class="row">
+            <input type="text" id="pg-who" class="grow" placeholder="who (friend name) — makes it a social check-in">
+            <input type="text" id="pg-phone" class="grow" placeholder="their number — adds a one-tap SMS">
+          </div>
+          <input type="text" id="pg-sms" placeholder="pre-filled text, e.g. 'hey, eating lunch — how's your day?'">
+          <input type="text" id="pg-link" placeholder="or any link to open (https://discord.com/…, tel:…)">
+          <input type="text" id="pg-why" placeholder="why this pairing works for you (association)">
+        </div>
+      </details>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn p" onclick="addPiggy()" data-i="link">Link it</button>
+        <button class="btn ghost" onclick="suggestPiggy()" data-i="refresh">Suggest one</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Your links, by cue</div>
+    <div id="pg-list"></div>
+  </div>
+</section>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/piggyback.js"></script>
+</body>
+</html>

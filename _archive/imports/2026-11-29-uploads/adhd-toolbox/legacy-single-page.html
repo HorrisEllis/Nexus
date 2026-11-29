@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --surface: #0e0e1a;
+  --card: #111122;
+  --border: #1e1e36;
+  --border-b: #2c2c4c;
+  --neon: #e8ff47;   /* priming / go */
+  --neon2: #ff4fd8;  /* open / gaps */
+  --neon3: #47ffe8;  /* closed / done */
+  --neon4: #ff8c47;  /* appointments / real alerts */
+  --violet: #9a8cff; /* rituals */
+  --text: #c8c8e8;
+  --muted: #5a5a7e;
+  --bright: #f0f0ff;
+  --mono: 'Syne Mono', ui-monospace, monospace;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Syne', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(232,255,71,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(232,255,71,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* ── HEADER / NAV ── */
+header { position: relative; z-index: 10; padding: 1.5rem 2rem 1rem; display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+.logo { font-family: var(--serif); font-size: 1.9rem; font-weight: 900; color: var(--bright); line-height: 1; letter-spacing: -0.02em; }
+.logo .accent { color: var(--neon); }
+.sub { font-family: var(--mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 0.35rem; }
+.hdr-r { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.chip { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); padding: 0.25rem 0.6rem; display: inline-flex; align-items: center; gap: 0.4rem; background: var(--card); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-b); }
+.dot.on { background: var(--neon3); box-shadow: 0 0 6px var(--neon3); }
+.dot.off { background: var(--muted); }
+
+nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 0; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: rgba(8,8,16,0.92); backdrop-filter: blur(6px); padding: 0 1.5rem; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+.tab { background: none; border: none; border-bottom: 2px solid transparent; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding: 0.9rem 0.9rem; cursor: pointer; white-space: nowrap; transition: color .15s, border-color .15s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--neon); border-bottom-color: var(--neon); }
+.tab .n { color: var(--neon2); margin-left: 0.3rem; }
+
+main { position: relative; z-index: 10; max-width: 920px; margin: 0 auto; padding: 1.75rem 1.25rem 6rem; }
+.view { display: none; animation: fadeIn .3s ease both; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── COMMON ── */
+.label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.7rem; display: flex; align-items: center; gap: 0.75rem; }
+.label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.section { margin-bottom: 2.25rem; }
+.lede { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 1.05rem; color: var(--text); line-height: 1.55; margin-bottom: 1.25rem; max-width: 62ch; }
+.lede b { font-style: normal; font-weight: 900; color: var(--bright); }
+.card { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--border); padding: 1rem 1.15rem; margin-bottom: 1px; position: relative; }
+.card.y { border-left-color: var(--neon); }
+.card.p { border-left-color: var(--neon2); }
+.card.c { border-left-color: var(--neon3); }
+.card.o { border-left-color: var(--neon4); }
+.card.v { border-left-color: var(--violet); }
+.card + .stack-gap { height: 1rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; }
+.row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.row > .grow { flex: 1; min-width: 160px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; }
+.title { font-family: var(--serif); font-size: 1.1rem; color: var(--bright); line-height: 1.35; }
+.small { font-size: 0.72rem; line-height: 1.6; }
+.empty { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 1.5rem 1rem; text-align: center; border: 1px dashed var(--border); }
+
+input[type=text], input[type=datetime-local], input[type=number], input[type=url], textarea, select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.75rem; color: var(--bright); outline: none; font-size: 0.85rem; border-radius: 0;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--neon); box-shadow: 0 0 14px rgba(232,255,71,0.06); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+select option { background: var(--card); }
+.big-input { font-family: var(--serif); font-style: italic; font-size: 1.15rem; border-left: 3px solid var(--neon); }
+
+.btn { background: none; border: 1px solid var(--border-b); color: var(--text); font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase; padding: 0.45rem 0.85rem; cursor: pointer; transition: all .15s; white-space: nowrap; }
+.btn:hover { border-color: var(--text); color: var(--bright); }
+.btn:active { transform: scale(0.97); }
+.btn.y { border-color: var(--neon); color: var(--neon); }
+.btn.y:hover { background: var(--neon); color: var(--bg); }
+.btn.p { border-color: var(--neon2); color: var(--neon2); }
+.btn.p:hover { background: var(--neon2); color: var(--bg); }
+.btn.c { border-color: var(--neon3); color: var(--neon3); }
+.btn.c:hover { background: var(--neon3); color: var(--bg); }
+.btn.o { border-color: var(--neon4); color: var(--neon4); }
+.btn.o:hover { background: var(--neon4); color: var(--bg); }
+.btn.v { border-color: var(--violet); color: var(--violet); }
+.btn.v:hover { background: var(--violet); color: var(--bg); }
+.btn.solid { background: var(--neon); color: var(--bg); border-color: var(--neon); font-weight: 700; }
+.btn.ghost { border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--bright); border-color: var(--border); }
+.btn.sm { padding: 0.3rem 0.55rem; font-size: 0.55rem; }
+.btn[disabled] { opacity: 0.35; pointer-events: none; }
+
+.tag { font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 0.12rem 0.45rem; border: 1px solid var(--border-b); color: var(--muted); white-space: nowrap; }
+.tag.y { border-color: var(--neon); color: var(--neon); }
+.tag.p { border-color: var(--neon2); color: var(--neon2); }
+.tag.c { border-color: var(--neon3); color: var(--neon3); }
+.tag.o { border-color: var(--neon4); color: var(--neon4); }
+.tag.v { border-color: var(--violet); color: var(--violet); }
+
+.seg { display: inline-flex; border: 1px solid var(--border-b); }
+.seg button { background: none; border: none; border-right: 1px solid var(--border-b); font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0.4rem 0.7rem; cursor: pointer; }
+.seg button:last-child { border-right: none; }
+.seg button.on { color: var(--bg); background: var(--neon); }
+
+/* ── NOW / CUES ── */
+.cue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1px; }
+.cue { background: var(--card); border: 1px solid var(--border); padding: 0.9rem 0.8rem; cursor: pointer; text-align: left; transition: all .15s; }
+.cue:hover { border-color: var(--neon2); }
+.cue .e { font-size: 1.35rem; display: block; margin-bottom: 0.3rem; }
+.cue .t { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+.cue .k { font-family: var(--mono); font-size: 0.52rem; color: var(--muted); margin-top: 0.2rem; }
+.cue.sel { border-color: var(--neon2); background: rgba(255,79,216,0.06); }
+
+.fire-panel { margin-top: 1px; background: rgba(255,79,216,0.04); border: 1px solid rgba(255,79,216,0.25); padding: 1rem 1.15rem; animation: fadeIn .25s ease both; }
+.fire-item { display: flex; gap: 0.75rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.fire-item:last-child { border-bottom: none; }
+.fire-item .what { flex: 1; min-width: 180px; font-family: var(--serif); font-size: 1.02rem; color: var(--bright); }
+
+.spark { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: 1.3rem; color: var(--bright); line-height: 1.45; margin: 0.25rem 0 0.9rem; }
+.spark .hl { color: var(--neon); font-style: normal; font-weight: 900; }
+
+.kpi { display: flex; gap: 1px; flex-wrap: wrap; margin-bottom: 1px; }
+.kpi > div { flex: 1; min-width: 130px; background: var(--card); border: 1px solid var(--border); padding: 0.8rem 1rem; }
+.kpi strong { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: 900; color: var(--bright); line-height: 1.1; }
+.kpi span { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── DUMP ── */
+.dump-item { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.7rem 1rem; background: var(--card); border: 1px solid var(--border); margin-bottom: 1px; }
+.dump-item .txt { flex: 1; min-width: 0; font-size: 0.86rem; line-height: 1.5; color: var(--bright); word-wrap: break-word; }
+.dump-item .acts { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+.dump-item.done .txt { color: var(--muted); text-decoration: line-through; }
+.bucket-bar { display: flex; gap: 0.35rem; flex-wrap: wrap; margin: 0.9rem 0; }
+
+/* ── RITUAL RUNNER / OVERLAY ── */
+.overlay { position: fixed; inset: 0; z-index: 100; background: rgba(5,5,10,0.96); display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+.overlay.show { display: flex; animation: fadeIn .25s ease both; }
+.ov-box { width: 100%; max-width: 620px; text-align: center; }
+.ov-kicker { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+.ov-step { font-family: var(--serif); font-size: clamp(1.6rem, 5vw, 2.5rem); font-weight: 900; color: var(--bright); line-height: 1.2; margin-bottom: 1rem; }
+.ov-timer { font-family: var(--mono); font-size: clamp(2.5rem, 10vw, 4.5rem); color: var(--violet); letter-spacing: 0.05em; margin: 0.5rem 0 0.25rem; }
+.ov-next { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1.75rem; }
+.ov-progress { height: 2px; background: var(--border); margin: 0 auto 1.5rem; max-width: 420px; }
+.ov-progress > div { height: 100%; background: var(--violet); box-shadow: 0 0 8px var(--violet); transition: width .4s; }
+.ov-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+.ov-box.alert .ov-step { color: var(--neon4); }
+
+.steps-edit .step-row { display: flex; gap: 0.4rem; margin-bottom: 0.35rem; align-items: center; }
+.steps-edit .step-row input[type=text] { flex: 1; }
+.steps-edit .step-row input[type=number] { width: 72px; }
+
+/* ── PRIME ── */
+.prime-steps { display: flex; gap: 2px; margin-bottom: 1rem; }
+.prime-steps > div { flex: 1; height: 3px; background: var(--border); }
+.prime-steps > div.on { background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+.lever-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 0.5rem 0 1rem; }
+.lever { background: var(--surface); border: 1px solid var(--border); padding: 0.75rem; cursor: pointer; text-align: left; }
+.lever:hover { border-color: var(--neon); }
+.lever.sel { border-color: var(--neon); background: rgba(232,255,71,0.05); }
+.lever b { display: block; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neon); margin-bottom: 0.25rem; }
+.lever span { font-size: 0.7rem; color: var(--text); line-height: 1.5; }
+.primed { background: rgba(232,255,71,0.04); border: 1px solid rgba(232,255,71,0.2); padding: 1.1rem 1.2rem; }
+.primed .k { font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--neon); margin-top: 0.7rem; }
+.primed .k:first-child { margin-top: 0; }
+.primed .v { font-family: var(--serif); font-size: 1.02rem; color: var(--bright); line-height: 1.45; }
+
+/* ── GAPS ── */
+.gap-shape { display: flex; gap: 4px; flex-wrap: wrap; margin: 0.6rem 0; }
+.gap-shape .cell { width: 22px; height: 22px; border: 1px solid var(--border-b); }
+.gap-shape .cell.f { background: var(--neon3); border-color: var(--neon3); box-shadow: 0 0 6px rgba(71,255,232,0.35); }
+.gap-shape .cell.g { border-color: var(--neon2); border-style: dashed; animation: gapPulse 3s ease-in-out infinite; }
+@keyframes gapPulse { 0%,100% { border-color: var(--neon2); } 50% { border-color: var(--neon4); } }
+.member { display: flex; gap: 0.6rem; align-items: center; padding: 0.35rem 0; font-size: 0.82rem; }
+.member input[type=checkbox] { accent-color: var(--neon3); width: 15px; height: 15px; }
+.member.f span { color: var(--muted); }
+
+/* ── INBOX ── */
+.when { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; color: var(--neon4); }
+.msg-from { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; color: var(--bright); }
+.msg-text { font-size: 0.84rem; line-height: 1.55; margin: 0.35rem 0 0.6rem; color: var(--text); }
+.draft { margin-top: 0.5rem; }
+
+/* ── TOAST ── */
+#toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 200; background: var(--card); border: 1px solid var(--neon3); color: var(--bright); font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; padding: 0.65rem 1rem; transition: all .3s; pointer-events: none; max-width: calc(100vw - 32px); }
+#toast.show { opacity: 1; transform: translateX(-50%); }
+
+details summary { cursor: pointer; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding: 0.5rem 0; list-style: none; }
+details summary::before { content: '+ '; color: var(--neon); }
+details[open] summary::before { content: '– '; }
+details .inner { padding: 0.75rem 0 0.25rem; display: grid; gap: 0.5rem; }
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-b); }
+
+@media (max-width: 600px) {
+  header { padding: 1.1rem 1rem 0.8rem; }
+  nav { padding: 0 0.5rem; }
+  main { padding: 1.25rem 1rem 5rem; }
+  .logo { font-size: 1.5rem; }
+  .dump-item { flex-direction: column; }
+  .dump-item .acts { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">ADHD Toolbox<span class="accent">.</span></div>
+    <div class="sub">Rituals · Piggybacking · Priming · Gaps · Dump · Inbox</div>
+  </div>
+  <div class="hdr-r">
+    <span class="chip" id="clock">--:--</span>
+    <span class="chip" title="Open Loops kernel / listener"><span class="dot" id="kdot"></span><span id="kmsg">listener off</span></span>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="tab active" data-v="now">Now</button>
+  <button class="tab" data-v="dump">Brain dump<span class="n" id="n-dump"></span></button>
+  <button class="tab" data-v="piggy">Piggyback</button>
+  <button class="tab" data-v="rituals">Rituals</button>
+  <button class="tab" data-v="prime">Prime</button>
+  <button class="tab" data-v="gaps">Gaps</button>
+  <button class="tab" data-v="inbox">Inbox<span class="n" id="n-inbox"></span></button>
+  <button class="tab" data-v="settings">Settings</button>
+</nav>
+
+<main>
+
+<!-- ════════════ NOW ════════════ -->
+<section class="view active" id="v-now">
+  <div class="section">
+    <div class="label">What's your body / moment saying?</div>
+    <div class="cue-grid" id="now-cues"></div>
+    <div id="fire-panel"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Spark</div>
+    <div class="card y">
+      <div class="spark" id="now-spark">…</div>
+      <div class="row">
+        <button class="btn y" onclick="go('prime')">Prime something</button>
+        <button class="btn" onclick="renderSpark()">Reframe ↻</button>
+        <button class="btn ghost" onclick="renderSpark(true)">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Dump it before it slips</div>
+    <div class="row">
+      <input type="text" class="big-input grow" id="now-dump" placeholder="anything rattling around…" onkeydown="if(event.key==='Enter')quickDump()">
+      <button class="btn solid" onclick="quickDump()">Drop ↓</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Coming up</div>
+    <div id="now-upcoming"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Shape so far</div>
+    <div class="kpi" id="now-kpi"></div>
+    <div class="mono muted" style="margin-top:.5rem">Counts only ever go up. Nothing here tracks what didn't happen.</div>
+  </div>
+</section>
+
+<!-- ════════════ BRAIN DUMP ════════════ -->
+<section class="view" id="v-dump">
+  <p class="lede">Empty the RAM. <b>One thought per line</b> — it'll sort itself into buckets you can route later. Nothing gets deleted unless you delete it.</p>
+  <textarea id="dump-input" placeholder="call mum back&#10;dentist thurs 2pm&#10;idea: piggyback rituals on the kettle&#10;what if the grant gets rejected&#10;reply to Jonathan on discord" style="min-height:140px"></textarea>
+  <div class="row" style="margin-top:.5rem">
+    <button class="btn solid" onclick="dumpAll()">Dump it ↓</button>
+    <span class="mono muted">Ctrl+Enter also works</span>
+  </div>
+
+  <div class="bucket-bar" id="dump-filter"></div>
+  <div id="dump-list"></div>
+</section>
+
+<!-- ════════════ PIGGYBACK ════════════ -->
+<section class="view" id="v-piggy">
+  <p class="lede">Cognitive piggybacking: hang a new behaviour on something that <b>already happens anyway</b>. Your body and routine become the reminder — no alarm needed. <i>"When I'm hungry → I check in with a friend."</i></p>
+
+  <div class="section">
+    <div class="label">New link</div>
+    <div class="card p">
+      <div class="row" style="margin-bottom:.5rem">
+        <span class="mono muted">When</span>
+        <select id="pg-cue" class="grow" onchange="document.getElementById('pg-cue-custom').style.display=this.value==='__custom'?'block':'none'"></select>
+      </div>
+      <input type="text" id="pg-cue-custom" placeholder="custom cue, e.g. 'I open Discord'" style="display:none;margin-bottom:.5rem">
+      <div class="row" style="margin-bottom:.5rem">
+        <span class="mono muted">→ I</span>
+        <input type="text" id="pg-action" class="grow" placeholder="e.g. message a friend to check in">
+      </div>
+      <details>
+        <summary>Optional: who / where / why</summary>
+        <div class="inner">
+          <input type="text" id="pg-who" placeholder="who (friend name) — makes it a social check-in">
+          <input type="text" id="pg-link" placeholder="link to open (sms:…, https://discord.com/…, tel:…)">
+          <input type="text" id="pg-why" placeholder="why this pairing works for you (association)">
+        </div>
+      </details>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn p" onclick="addPiggy()">Link it</button>
+        <button class="btn ghost" onclick="suggestPiggy()">Suggest one ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Your links, by cue</div>
+    <div id="pg-list"></div>
+  </div>
+</section>
+
+<!-- ════════════ RITUALS ════════════ -->
+<section class="view" id="v-rituals">
+  <p class="lede">Rituals are <b>pre-decided sequences</b> so you don't spend executive function choosing the next step. Run one and it walks you through, step by step, with a soft timer. Stopping halfway is fine — it just stops.</p>
+  <div class="section">
+    <div class="label">Your rituals</div>
+    <div id="rt-list"></div>
+  </div>
+  <div class="section">
+    <div class="label" id="rt-form-label">Build a ritual</div>
+    <div class="card v">
+      <input type="hidden" id="rt-id">
+      <div class="row" style="margin-bottom:.5rem">
+        <input type="text" id="rt-name" class="grow" placeholder="name, e.g. Launch sequence">
+        <input type="text" id="rt-anchor" class="grow" placeholder="anchor (when / after what), e.g. after coffee">
+      </div>
+      <div class="steps-edit" id="rt-steps"></div>
+      <div class="row" style="margin-top:.5rem">
+        <button class="btn ghost sm" onclick="addStepRow()">+ step</button>
+        <span style="flex:1"></span>
+        <button class="btn ghost" onclick="resetRitualForm()">Clear</button>
+        <button class="btn v" onclick="saveRitual()">Save ritual</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ PRIME ════════════ -->
+<section class="view" id="v-prime">
+  <p class="lede">Priming lowers the activation energy <b>before</b> you start: name it, attach a reason your brain actually cares about, shrink the first step until it's silly, then do just two minutes.</p>
+
+  <div class="section">
+    <div class="label">Priming run</div>
+    <div class="card y" id="prime-box"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Interest-based levers (INCUP)</div>
+    <p class="small muted" style="margin-bottom:.6rem">ADHD attention runs on interest, not importance. Pick the lever that fits — it reshapes the task, not you.</p>
+    <div class="lever-grid" id="lever-ref"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Spark mode</div>
+    <div class="row" style="margin-bottom:.6rem">
+      <div class="seg" id="bait-seg">
+        <button data-m="curiosity">Curiosity</button>
+        <button data-m="provocation">Provocation</button>
+        <button data-m="pattern">Pattern</button>
+        <button data-m="mix">Mix</button>
+      </div>
+    </div>
+    <p class="small muted">Curiosity asks a question. Provocation plants a doubt about the <i>world</i>, never about you. Pattern shows a real gap from your Gaps tab. You pick the mode — the toolbox never picks it for you.</p>
+  </div>
+
+  <div class="section">
+    <div class="label">Fuel jar</div>
+    <div class="row" style="margin-bottom:.5rem">
+      <input type="text" id="fuel-in" class="grow" placeholder="a win, a why, a person who'd be proud, a quote…" onkeydown="if(event.key==='Enter')addFuel()">
+      <button class="btn y" onclick="addFuel()">Add</button>
+    </div>
+    <div id="fuel-list"></div>
+  </div>
+</section>
+
+<!-- ════════════ GAPS ════════════ -->
+<section class="view" id="v-gaps">
+  <p class="lede">A gap tracker for <b>real, countable sets</b> — five plants, seven chapters, three people to thank. The shape shows what's filled and what's open. No invented gaps: a set with no expected size is just a list.</p>
+  <div class="section">
+    <div class="label">New set</div>
+    <div class="card p">
+      <div class="row">
+        <input type="text" id="gp-label" class="grow" placeholder="set name, e.g. Chapters drafted">
+        <input type="number" id="gp-size" placeholder="size" min="1" max="200" style="width:90px">
+        <button class="btn p" onclick="addGapSet()">Create</button>
+      </div>
+      <input type="text" id="gp-members" placeholder="members, comma-separated (optional) — e.g. intro, method, results" style="margin-top:.5rem">
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Sets</div>
+    <div id="gp-list"></div>
+  </div>
+</section>
+
+<!-- ════════════ INBOX ════════════ -->
+<section class="view" id="v-inbox">
+  <div class="section">
+    <div class="label">Appointments · real alerts</div>
+    <p class="small muted" style="margin-bottom:.75rem">Appointments are the one place this toolbox actually nags — a missed dentist doesn't care how gentle the reminder was. Plain facts, reliable alerts.</p>
+    <div class="card o">
+      <div class="row" style="margin-bottom:.5rem">
+        <input type="text" id="ap-quick" class="grow" placeholder="quick: dentist thu 2pm @ high st" onkeydown="if(event.key==='Enter')quickAppt()">
+        <button class="btn o" onclick="quickAppt()">Parse</button>
+      </div>
+      <div class="row">
+        <input type="text" id="ap-title" class="grow" placeholder="what">
+        <input type="datetime-local" id="ap-when" style="width:auto;flex:1;min-width:190px">
+      </div>
+      <div class="row" style="margin-top:.5rem">
+        <input type="text" id="ap-loc" class="grow" placeholder="where (optional)">
+        <select id="ap-lead" style="width:auto">
+          <option value="10">10 min before</option>
+          <option value="30" selected>30 min before</option>
+          <option value="60">1 hr before</option>
+          <option value="120">2 hr before</option>
+          <option value="1440">1 day before</option>
+        </select>
+        <button class="btn o" onclick="addAppt()">Add</button>
+      </div>
+    </div>
+    <div id="ap-list" style="margin-top:1rem"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">Messages · threads waiting on you</div>
+    <p class="small muted" style="margin-bottom:.75rem">Fed by the ClearGlass / bridge listener when the kernel is running (every <code>dm_received</code> lands here). Same rules as everything else: <b>Not now</b> costs nothing.</p>
+    <div class="row" style="margin-bottom:.75rem">
+      <div class="seg" id="msg-seg">
+        <button data-f="open" class="on">Open</button>
+        <button data-f="later">Later</button>
+        <button data-f="replied">Replied</button>
+        <button data-f="all">All</button>
+      </div>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" onclick="pullKernel(true)">Pull now ↻</button>
+    </div>
+    <details>
+      <summary>Add one by hand</summary>
+      <div class="inner">
+        <div class="row">
+          <input type="text" id="ms-from" class="grow" placeholder="from">
+          <select id="ms-plat" style="width:auto">
+            <option>discord</option><option>instagram</option><option>x</option><option>sms</option><option>email</option><option>whatsapp</option><option>other</option>
+          </select>
+        </div>
+        <input type="text" id="ms-text" placeholder="what it's about">
+        <div><button class="btn p" onclick="addMsg()">Add thread</button></div>
+      </div>
+    </details>
+    <div id="ms-list" style="margin-top:.75rem"></div>
+  </div>
+</section>
+
+<!-- ════════════ SETTINGS ════════════ -->
+<section class="view" id="v-settings">
+  <div class="section">
+    <div class="label">Listener / kernel</div>
+    <div class="card c">
+      <p class="small" style="margin-bottom:.75rem">Run the Open Loops kernel (<code>cd kernel && npm start</code>). The DM listener userscripts POST <code>dm_received</code> / <code>appointment_detected</code> to it, and this page pulls them in. Leave it off and the toolbox still works fully offline.</p>
+      <div class="row" style="margin-bottom:.5rem">
+        <input type="url" id="st-url" class="grow" placeholder="http://127.0.0.1:7820">
+        <input type="text" id="st-token" class="grow" placeholder="token">
+      </div>
+      <div class="row">
+        <label class="row mono"><input type="checkbox" id="st-sync"> Pull from listener every 30s</label>
+        <label class="row mono"><input type="checkbox" id="st-push"> Send brain-dump lines to kernel as loops</label>
+      </div>
+      <div class="row" style="margin-top:.75rem">
+        <button class="btn c" onclick="saveSettings()">Save</button>
+        <button class="btn" onclick="testKernel()">Test connection</button>
+        <span class="mono muted" id="st-test"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Alerts</div>
+    <div class="card o">
+      <p class="small" style="margin-bottom:.6rem">Appointment alerts use a full-screen card in this tab plus a system notification if you allow it. Keep this tab open (pinned tab works).</p>
+      <div class="row">
+        <button class="btn o" onclick="askNotify()">Allow system notifications</button>
+        <span class="mono muted" id="st-notify"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Your data</div>
+    <div class="card">
+      <p class="small" style="margin-bottom:.6rem">Everything lives in this browser's local storage. Export regularly if it matters.</p>
+      <div class="row">
+        <button class="btn" onclick="exportData()">Export JSON</button>
+        <label class="btn">Import JSON<input type="file" accept="application/json" style="display:none" onchange="importData(this.files[0])"></label>
+        <span style="flex:1"></span>
+        <button class="btn ghost" onclick="reseed()">Re-add starter examples</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- overlays -->
+<div class="overlay" id="ov-ritual"><div class="ov-box" id="ov-ritual-box"></div></div>
+<div class="overlay" id="ov-alert"><div class="ov-box alert" id="ov-alert-box"></div></div>
+<div class="overlay" id="ov-timer"><div class="ov-box" id="ov-timer-box"></div></div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════
+const KEY = 'adhd-toolbox-v1';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const now = () => Date.now();
+
+const CUES = [
+  { id: 'hungry',   e: '🍞', t: 'Hungry' },
+  { id: 'thirsty',  e: '💧', t: 'Thirsty' },
+  { id: 'bathroom', e: '🚪', t: 'Bathroom break' },
+  { id: 'tired',    e: '🌙', t: 'Tired / foggy' },
+  { id: 'restless', e: '⚡', t: 'Restless' },
+  { id: 'bored',    e: '🌀', t: 'Bored' },
+  { id: 'anxious',  e: '🌊', t: 'Anxious / looping' },
+  { id: 'stuck',    e: '🧱', t: 'Stuck on a task' },
+  { id: 'finished', e: '✓',  t: 'Just finished something' },
+  { id: 'kettle',   e: '☕', t: 'Kettle / coffee' },
+  { id: 'laptop',   e: '💻', t: 'Opening laptop' },
+  { id: 'home',     e: '🏠', t: 'Getting home' },
+  { id: 'phone',    e: '📱', t: 'Picked up phone' },
+];
+
+function seed() {
+  return {
+    dump: [],
+    piggy: [
+      { id: uid(), cue: 'hungry',   action: 'check in with a friend while the food cooks', who: 'a friend', link: '', why: 'eating is already a pause — pair it with connection', fired: 0 },
+      { id: uid(), cue: 'kettle',   action: 'do 10 squats or stretch while it boils', who: '', link: '', why: 'dead time → body time', fired: 0 },
+      { id: uid(), cue: 'bathroom', action: 'refill water on the way back', who: '', link: '', why: 'already walking past the tap', fired: 0 },
+      { id: uid(), cue: 'laptop',   action: 'read the top 3 of my brain dump before anything else', who: '', link: '', why: 'catch the thread before the internet does', fired: 0 },
+      { id: uid(), cue: 'finished', action: 'run the Shutdown ritual', who: '', link: '', why: 'close the tab in my head, not just the screen', fired: 0 },
+      { id: uid(), cue: 'anxious',  action: 'brain-dump for 2 minutes, no editing', who: '', link: '', why: 'loops spin less once they are written down', fired: 0 },
+    ],
+    rituals: [
+      { id: uid(), name: 'Launch sequence', anchor: 'after first coffee', runs: 0, steps: [
+        { text: 'Water + meds', mins: 2 }, { text: 'Open brain dump, pick ONE thing', mins: 3 },
+        { text: 'Prime it (Prime tab)', mins: 3 }, { text: 'Two-minute start on that one thing', mins: 2 } ] },
+      { id: uid(), name: 'Shutdown', anchor: 'end of a work block', runs: 0, steps: [
+        { text: 'Dump every open thread', mins: 3 }, { text: 'Write the very next step for tomorrow', mins: 2 },
+        { text: 'Check Inbox for appointments', mins: 1 }, { text: 'Close every tab', mins: 1 }, { text: 'Stand up, stretch, leave the room', mins: 1 } ] },
+      { id: uid(), name: 'Reset when stuck', anchor: 'stuck cue', runs: 0, steps: [
+        { text: 'Stand up. Shake out hands.', mins: 1 }, { text: 'Cold water on face or drink', mins: 1 },
+        { text: 'Say the task out loud in one sentence', mins: 1 }, { text: 'Make it 10x smaller', mins: 2 } ] },
+    ],
+    fuel: [
+      'You have shipped things before. They started as a mess too.',
+      'Future-you wakes up with this already done.',
+    ],
+    gaps: [
+      { id: uid(), label: 'Sample — people to thank', size: 4, members: [
+        { id: uid(), text: 'Jonathan', done: true }, { id: uid(), text: 'mum', done: true }, { id: uid(), text: 'the guy at the hardware store', done: false } ] },
+    ],
+    appts: [],
+    msgs: [],
+    primeLog: [],
+    stats: { cuesFired: 0, ritualSteps: 0, ritualsRun: 0, primed: 0, starts: 0, dumped: 0, replied: 0 },
+    settings: { url: 'http://127.0.0.1:7820', token: 'adhd-local-token', sync: false, push: false, baitMode: 'mix', msgFilter: 'open', dumpFilter: 'all' },
+  };
+}
+
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  const base = seed();
+  if (!S) { S = base; return; }
+  for (const k of Object.keys(base)) if (S[k] === undefined) S[k] = base[k];
+  S.stats = { ...base.stats, ...S.stats };
+  S.settings = { ...base.settings, ...S.settings };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage blocked?'); } }
+function bump(k, n = 1) { S.stats[k] = (S.stats[k] || 0) + n; }
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+function cueById(id) { return CUES.find(c => c.id === id) || { id, e: '◇', t: id }; }
+
+// ═══════════════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════════════
+function go(v) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
+  try { sessionStorage.setItem('tb-view', v); } catch (e) {}
+  render(v);
+  window.scrollTo({ top: 0 });
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) go(b.dataset.v); });
+
+function render(v) {
+  ({ now: renderNow, dump: renderDump, piggy: renderPiggy, rituals: renderRituals, prime: renderPrime, gaps: renderGaps, inbox: renderInbox, settings: renderSettings }[v] || renderNow)();
+  renderBadges();
+}
+function renderBadges() {
+  const d = S.dump.filter(x => !x.done).length;
+  const m = S.msgs.filter(x => x.status === 'open').length;
+  $('n-dump').textContent = d ? d : '';
+  $('n-inbox').textContent = m ? m : '';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  NOW
+// ═══════════════════════════════════════════════════════════════════
+let selectedCue = null;
+function renderNow() {
+  const counts = {};
+  S.piggy.forEach(p => counts[p.cue] = (counts[p.cue] || 0) + 1);
+  $('now-cues').innerHTML = CUES.map(c => `
+    <button class="cue ${selectedCue === c.id ? 'sel' : ''}" onclick="fireCue('${c.id}')">
+      <span class="e">${c.e}</span><span class="t">${esc(c.t)}</span>
+      <div class="k">${counts[c.id] ? counts[c.id] + ' linked' : 'nothing linked'}</div>
+    </button>`).join('') +
+    customCues().map(c => `
+    <button class="cue ${selectedCue === c ? 'sel' : ''}" onclick="fireCue(${esc(JSON.stringify(c))})">
+      <span class="e">◇</span><span class="t">${esc(c)}</span><div class="k">${counts[c]} linked</div>
+    </button>`).join('');
+  renderFirePanel();
+  if (!$('now-spark').dataset.set) renderSpark();
+  renderUpcoming();
+  const s = S.stats;
+  $('now-kpi').innerHTML = [
+    [s.cuesFired, 'piggybacks taken'], [s.ritualSteps, 'ritual steps done'], [s.starts, 'two-minute starts'],
+    [s.dumped, 'thoughts dumped'], [s.replied, 'threads answered'],
+  ].map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join('');
+}
+function customCues() {
+  const ids = new Set(CUES.map(c => c.id));
+  return [...new Set(S.piggy.map(p => p.cue).filter(c => !ids.has(c)))];
+}
+function fireCue(id) {
+  selectedCue = selectedCue === id ? null : id;
+  renderNow();
+}
+function renderFirePanel() {
+  const el = $('fire-panel');
+  if (!selectedCue) { el.innerHTML = ''; return; }
+  const c = cueById(selectedCue);
+  const links = S.piggy.filter(p => p.cue === selectedCue);
+  const ritual = selectedCue === 'stuck' ? S.rituals.find(r => /stuck/i.test(r.anchor + r.name)) : null;
+  el.innerHTML = `<div class="fire-panel">
+    <div class="mono" style="color:var(--neon2);margin-bottom:.4rem">${c.e} ${esc(c.t)} → riding along:</div>
+    ${links.length ? links.map(p => `
+      <div class="fire-item">
+        <div class="what">${esc(p.action)}${p.who ? ` <span class="tag p">${esc(p.who)}</span>` : ''}
+          ${p.why ? `<div class="small muted" style="font-family:var(--sans)">${esc(p.why)}</div>` : ''}</div>
+        <div class="row">
+          ${p.link ? `<a class="btn p" href="${esc(safeLink(p.link))}" target="_blank" rel="noopener" onclick="tookPiggy('${p.id}')">Open ↗</a>` : ''}
+          <button class="btn c" onclick="tookPiggy('${p.id}')">Yes ✓</button>
+          <button class="btn ghost" onclick="selectedCue=null;renderNow()">Not now</button>
+        </div>
+      </div>`).join('') : `<div class="small muted" style="padding:.4rem 0">Nothing linked to this cue yet. <a href="#" style="color:var(--neon2)" onclick="linkCue(${esc(JSON.stringify(selectedCue))});return false">Link something →</a></div>`}
+    ${ritual ? `<div class="fire-item"><div class="what">Run “${esc(ritual.name)}”</div><button class="btn v" onclick="runRitual('${ritual.id}')">Run ▶</button></div>` : ''}
+  </div>`;
+}
+function linkCue(c) { go('piggy'); $('pg-cue').value = c; $('pg-action').focus(); }
+function safeLink(l) { return /^(https?:|sms:|tel:|mailto:|discord:)/i.test(l) ? l : 'https://' + l.replace(/^\/+/, ''); }
+function tookPiggy(id) {
+  const p = S.piggy.find(x => x.id === id); if (!p) return;
+  p.fired = (p.fired || 0) + 1; bump('cuesFired'); save();
+  toast('Piggybacked ✓');
+  selectedCue = null; renderNow();
+}
+
+// ── SPARKS (curiosity / provocation / pattern) ──
+const CURIOSITY = [
+  t => `What's the weirdest possible first move on <span class="hl">${t}</span>?`,
+  t => `What would <span class="hl">${t}</span> look like if it only took 10 minutes?`,
+  t => `Which part of <span class="hl">${t}</span> is secretly the interesting part?`,
+  t => `Who would find <span class="hl">${t}</span> fascinating — and what would they notice first?`,
+];
+// §6b: doubt the WORLD or the OUTCOME, never the person.
+const PROVOCATION = [
+  t => `Bet the first step of <span class="hl">${t}</span> takes less than two minutes.`,
+  t => `Doubt <span class="hl">${t}</span> is half as big as it looks from here.`,
+  t => `The kettle'll probably boil before <span class="hl">${t}</span> even gets opened.`,
+  t => `Pretty sure <span class="hl">${t}</span> has a boring bit that's hiding a fun bit.`,
+];
+const BANNED = [/\byou (never|always|can't|won't)\b/i, /\byou'?re\s+(lazy|bad|failing|useless)\b/i];
+const safeSpark = s => !BANNED.some(re => re.test(s.replace(/<[^>]+>/g, '')));
+
+function sparkTopic() {
+  const open = S.dump.filter(d => !d.done && d.bucket !== 'worry');
+  return open.length ? esc(pick(open).text.slice(0, 70)) : 'the next thing';
+}
+function patternSpark() {
+  const sets = S.gaps.filter(g => g.size && g.members.filter(m => m.done).length < g.size);
+  if (!sets.length) return null;
+  const g = pick(sets);
+  const done = g.members.filter(m => m.done).length;
+  const open = g.members.find(m => !m.done);
+  return `<span class="hl">${esc(g.label)}</span>: ${done} of ${g.size}.` + (open ? ` The open one is “${esc(open.text)}”.` : ` ${g.size - g.members.length} still unnamed.`);
+}
+function renderSpark(skip) {
+  let mode = S.settings.baitMode;
+  if (mode === 'mix') mode = pick(['curiosity', 'provocation', 'pattern', 'fuel']);
+  let html = null;
+  if (mode === 'pattern') html = patternSpark();
+  if (mode === 'fuel' && S.fuel.length) html = esc(pick(S.fuel));
+  if (mode === 'provocation') { html = pick(PROVOCATION)(sparkTopic()); if (!safeSpark(html)) html = null; }
+  if (!html) html = pick(CURIOSITY)(sparkTopic());
+  $('now-spark').innerHTML = html;
+  $('now-spark').dataset.set = '1';
+  if (skip) toast('Back in the pool');
+}
+
+function renderUpcoming() {
+  const t = now();
+  const ap = S.appts.filter(a => a.when > t - 3600e3).sort((a, b) => a.when - b.when).slice(0, 3);
+  const msgs = S.msgs.filter(m => m.status === 'open').length;
+  $('now-upcoming').innerHTML = (ap.length ? ap.map(a => `
+    <div class="card o"><div class="row"><span class="when">${fmtWhen(a.when)}</span><span class="title grow">${esc(a.title)}</span>${a.loc ? `<span class="tag">${esc(a.loc)}</span>` : ''}</div></div>`).join('')
+    : `<div class="empty">No appointments on the board</div>`) +
+    (msgs ? `<div class="card p" style="margin-top:1px"><div class="row"><span class="grow small">${msgs} message thread${msgs > 1 ? 's' : ''} open</span><button class="btn p sm" onclick="go('inbox')">Look</button></div></div>` : '');
+}
+
+function quickDump() {
+  const v = $('now-dump').value.trim(); if (!v) return;
+  addDumpLines([v]); $('now-dump').value = ''; toast('Dropped into the dump'); renderNow(); renderBadges();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  BRAIN DUMP
+// ═══════════════════════════════════════════════════════════════════
+const BUCKETS = {
+  task:    { label: 'Task',    cls: 'y' },
+  appt:    { label: 'Appointment', cls: 'o' },
+  message: { label: 'Message', cls: 'p' },
+  idea:    { label: 'Idea',    cls: 'v' },
+  worry:   { label: 'Worry',   cls: '' },
+  someday: { label: 'Someday', cls: 'c' },
+};
+const DAY_RE = /\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day)?\b|\btoday\b|\btomorrow\b|\btonight\b/i;
+const TIME_RE = /\b\d{1,2}(:\d{2})?\s?(am|pm)\b|\b\d{1,2}:\d{2}\b/i;
+function classify(t) {
+  const s = t.toLowerCase();
+  if (/\b(appt|appointment|dentist|doctor|gp|meeting|interview|class|session|therapy|flight|train)\b/.test(s) || (DAY_RE.test(s) && TIME_RE.test(s))) return 'appt';
+  if (/\b(reply|respond|text|message|msg|dm|email|call|ring|ping|get back to|answer)\b/.test(s)) return 'message';
+  if (/\b(worried|worry|anxious|scared|what if|afraid|stress|dread)\b/.test(s)) return 'worry';
+  if (/^(idea|what about|could|maybe build)|\bidea\b|\bwhat if we\b/.test(s)) return 'idea';
+  if (/\b(someday|one day|eventually|would be nice|at some point)\b/.test(s)) return 'someday';
+  return 'task';
+}
+function addDumpLines(lines) {
+  const items = lines.map(l => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean)
+    .map(text => ({ id: uid(), text, ts: now(), bucket: classify(text), done: false }));
+  S.dump.unshift(...items);
+  bump('dumped', items.length);
+  save();
+  if (S.settings.push) items.forEach(i => kernelReq('POST', '/loops', { text: i.text }).catch(() => {}));
+  return items;
+}
+function dumpAll() {
+  const v = $('dump-input').value; if (!v.trim()) return;
+  const n = addDumpLines(v.split('\n')).length;
+  $('dump-input').value = '';
+  toast(`${n} thought${n > 1 ? 's' : ''} out of your head`);
+  renderDump(); renderBadges();
+}
+$('dump-input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) dumpAll(); });
+
+function renderDump() {
+  const f = S.settings.dumpFilter;
+  const counts = { all: S.dump.filter(d => !d.done).length };
+  Object.keys(BUCKETS).forEach(b => counts[b] = S.dump.filter(d => !d.done && d.bucket === b).length);
+  counts.done = S.dump.filter(d => d.done).length;
+  $('dump-filter').innerHTML = ['all', ...Object.keys(BUCKETS), 'done'].map(b =>
+    `<button class="btn sm ${f === b ? 'y' : 'ghost'}" onclick="S.settings.dumpFilter='${b}';save();renderDump()">${b === 'all' ? 'All' : b === 'done' ? 'Done' : BUCKETS[b].label} ${counts[b] || ''}</button>`).join('');
+  const list = S.dump.filter(d => f === 'all' ? !d.done : f === 'done' ? d.done : (!d.done && d.bucket === f));
+  $('dump-list').innerHTML = list.length ? list.map(d => {
+    const b = BUCKETS[d.bucket] || BUCKETS.task;
+    return `<div class="dump-item ${d.done ? 'done' : ''}">
+      <select class="tag ${b.cls}" style="width:auto;padding:.15rem .3rem;background:transparent" onchange="setBucket('${d.id}',this.value)">
+        ${Object.entries(BUCKETS).map(([k, v]) => `<option value="${k}" ${k === d.bucket ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+      <div class="txt">${esc(d.text)}</div>
+      <div class="acts">
+        ${d.done ? `<button class="btn sm ghost" onclick="toggleDump('${d.id}')">Reopen</button>` : `
+        ${d.bucket === 'appt' ? `<button class="btn sm o" onclick="routeAppt('${d.id}')">→ Appt</button>` : ''}
+        ${d.bucket === 'message' ? `<button class="btn sm p" onclick="routeMsg('${d.id}')">→ Inbox</button>` : ''}
+        ${d.bucket === 'task' ? `<button class="btn sm y" onclick="routePrime('${d.id}')">Prime ▶</button>` : ''}
+        <button class="btn sm ghost" onclick="routeGap('${d.id}')">→ Gap set</button>
+        <button class="btn sm c" onclick="toggleDump('${d.id}')">Done ✓</button>`}
+        <button class="btn sm ghost" title="delete" onclick="delDump('${d.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty">${f === 'all' ? 'Head empty. Nice.' : 'Nothing in this bucket'}</div>`;
+}
+function setBucket(id, b) { const d = S.dump.find(x => x.id === id); if (d) { d.bucket = b; save(); renderDump(); } }
+function toggleDump(id) { const d = S.dump.find(x => x.id === id); if (d) { d.done = !d.done; save(); renderDump(); renderBadges(); } }
+function delDump(id) { S.dump = S.dump.filter(x => x.id !== id); save(); renderDump(); renderBadges(); }
+function routeAppt(id) {
+  const d = S.dump.find(x => x.id === id); if (!d) return;
+  go('inbox'); $('ap-quick').value = d.text; quickAppt(); d.done = true; save();
+}
+function routeMsg(id) {
+  const d = S.dump.find(x => x.id === id); if (!d) return;
+  const who = (d.text.match(/\b(?:to|back to|reply to|text|call|message|email|ring|ping)\s+([A-Z][\w'-]+|mum|mom|dad)/i) || [])[1] || '';
+  const plat = (d.text.match(/\b(discord|instagram|insta|whatsapp|email|sms|x|twitter)\b/i) || [])[1] || 'other';
+  S.msgs.unshift({ id: uid(), from: who || '—', platform: plat.toLowerCase().replace('insta', 'instagram').replace('twitter', 'x'), text: d.text, ts: now(), status: 'open', source: 'dump' });
+  d.done = true; save(); toast('Moved to Inbox'); renderDump(); renderBadges();
+}
+function routePrime(id) {
+  const d = S.dump.find(x => x.id === id); if (!d) return;
+  P = { step: 0, task: d.text, lever: null, why: '', first: '', env: [], dumpId: id };
+  go('prime');
+}
+function routeGap(id) {
+  const d = S.dump.find(x => x.id === id); if (!d) return;
+  const names = S.gaps.map((g, i) => `${i + 1}. ${g.label}`).join('\n');
+  const ans = prompt(`Add “${d.text}” to which set?\n${names}\n\n(type a number, or a new set name)`);
+  if (!ans) return;
+  const idx = parseInt(ans, 10);
+  let g = !isNaN(idx) && S.gaps[idx - 1];
+  if (!g) { g = { id: uid(), label: ans.trim(), size: null, members: [] }; S.gaps.push(g); }
+  g.members.push({ id: uid(), text: d.text, done: false });
+  d.done = true; save(); toast(`Added to “${g.label}”`); renderDump(); renderBadges();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PIGGYBACK
+// ═══════════════════════════════════════════════════════════════════
+const PIGGY_IDEAS = [
+  ['hungry', 'check in with a friend while the food cooks', 'eating already breaks the work trance'],
+  ['thirsty', 'take meds / vitamins with the water', 'the glass is already in your hand'],
+  ['phone', 'reply to one waiting message before scrolling', 'you were going to touch the phone anyway'],
+  ['home', 'keys + wallet straight into the bowl', 'the door is the trigger'],
+  ['bored', 'send a voice note to someone you miss', 'boredom is under-stimulation — people are stimulating'],
+  ['restless', 'walk the next phone call', 'move the restlessness instead of fighting it'],
+  ['kettle', 'tidy one surface until it boils', 'a built-in two-minute timer'],
+  ['tired', 'step outside for 3 minutes of daylight', 'light and air before more caffeine'],
+  ['finished', 'write one line on what\'s next before stopping', 'leave yourself a breadcrumb'],
+  ['stuck', 'explain the problem to a friend in one text', 'saying it to a person unsticks it'],
+];
+function fillCueSelect() {
+  const opts = CUES.map(c => `<option value="${c.id}">${c.e} ${esc(c.t)}</option>`).join('') +
+    customCues().map(c => `<option value="${esc(c)}">◇ ${esc(c)}</option>`).join('') +
+    `<option value="__custom">+ custom cue…</option>`;
+  const cur = $('pg-cue').value; $('pg-cue').innerHTML = opts; if (cur) $('pg-cue').value = cur;
+}
+function suggestPiggy() {
+  const used = new Set(S.piggy.map(p => p.cue + '|' + p.action));
+  const pool = PIGGY_IDEAS.filter(([c, a]) => !used.has(c + '|' + a));
+  const [c, a, w] = pick(pool.length ? pool : PIGGY_IDEAS);
+  $('pg-cue').value = c; $('pg-action').value = a; $('pg-why').value = w;
+  $('pg-cue-custom').style.display = 'none';
+}
+function addPiggy() {
+  let cue = $('pg-cue').value;
+  if (cue === '__custom') cue = $('pg-cue-custom').value.trim();
+  const action = $('pg-action').value.trim();
+  if (!cue || !action) return toast('Need a cue and an action');
+  S.piggy.push({ id: uid(), cue, action, who: $('pg-who').value.trim(), link: $('pg-link').value.trim(), why: $('pg-why').value.trim(), fired: 0 });
+  save();
+  ['pg-action', 'pg-who', 'pg-link', 'pg-why', 'pg-cue-custom'].forEach(i => $(i).value = '');
+  $('pg-cue-custom').style.display = 'none';
+  toast('Linked'); renderPiggy();
+}
+function delPiggy(id) { S.piggy = S.piggy.filter(p => p.id !== id); save(); renderPiggy(); }
+function renderPiggy() {
+  fillCueSelect();
+  const by = {};
+  S.piggy.forEach(p => (by[p.cue] = by[p.cue] || []).push(p));
+  const keys = Object.keys(by);
+  $('pg-list').innerHTML = keys.length ? keys.map(k => {
+    const c = cueById(k);
+    return `<div class="card p" style="margin-bottom:1rem">
+      <div class="mono" style="color:var(--neon2);margin-bottom:.3rem">${c.e} When ${esc(c.t.toLowerCase())}…</div>
+      ${by[k].map(p => `<div class="fire-item">
+        <div class="what">→ ${esc(p.action)}${p.who ? ` <span class="tag p">${esc(p.who)}</span>` : ''}${p.link ? ` <span class="tag">link</span>` : ''}
+          ${p.why ? `<div class="small muted" style="font-family:var(--sans)">${esc(p.why)}</div>` : ''}</div>
+        <span class="mono muted">${p.fired ? '×' + p.fired : ''}</span>
+        <button class="btn ghost sm" onclick="delPiggy('${p.id}')">✕</button>
+      </div>`).join('')}
+    </div>`;
+  }).join('') : `<div class="empty">No links yet — try “Suggest one”</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  RITUALS
+// ═══════════════════════════════════════════════════════════════════
+function renderRituals() {
+  $('rt-list').innerHTML = S.rituals.length ? S.rituals.map(r => {
+    const mins = r.steps.reduce((a, s) => a + (+s.mins || 0), 0);
+    return `<div class="card v">
+      <div class="row">
+        <div class="grow"><div class="title">${esc(r.name)}</div>
+          <div class="mono muted" style="margin-top:.2rem">${r.anchor ? 'anchor: ' + esc(r.anchor) + ' · ' : ''}${r.steps.length} steps · ~${mins} min${r.runs ? ' · run ×' + r.runs : ''}</div></div>
+        <button class="btn v" onclick="runRitual('${r.id}')">Run ▶</button>
+        <button class="btn ghost sm" onclick="editRitual('${r.id}')">Edit</button>
+        <button class="btn ghost sm" onclick="delRitual('${r.id}')">✕</button>
+      </div>
+      <ol class="small muted" style="margin:.6rem 0 0 1.2rem">${r.steps.map(s => `<li>${esc(s.text)} <span class="mono">${s.mins}m</span></li>`).join('')}</ol>
+    </div>`;
+  }).join('') : `<div class="empty">No rituals yet</div>`;
+  if (!$('rt-steps').children.length) resetRitualForm();
+}
+function addStepRow(text = '', mins = 2) {
+  const d = document.createElement('div'); d.className = 'step-row';
+  d.innerHTML = `<input type="text" placeholder="step" value="${esc(text)}"><input type="number" min="0" max="120" value="${mins}" title="minutes"><button class="btn ghost sm" onclick="this.parentElement.remove()">✕</button>`;
+  $('rt-steps').appendChild(d);
+}
+function resetRitualForm() {
+  $('rt-id').value = ''; $('rt-name').value = ''; $('rt-anchor').value = ''; $('rt-steps').innerHTML = '';
+  addStepRow(); addStepRow(); addStepRow();
+  $('rt-form-label').textContent = 'Build a ritual';
+}
+function editRitual(id) {
+  const r = S.rituals.find(x => x.id === id); if (!r) return;
+  $('rt-id').value = r.id; $('rt-name').value = r.name; $('rt-anchor').value = r.anchor || '';
+  $('rt-steps').innerHTML = ''; r.steps.forEach(s => addStepRow(s.text, s.mins));
+  $('rt-form-label').textContent = 'Editing: ' + r.name;
+  $('rt-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function saveRitual() {
+  const name = $('rt-name').value.trim();
+  const steps = [...$('rt-steps').querySelectorAll('.step-row')].map(r => ({ text: r.children[0].value.trim(), mins: +r.children[1].value || 0 })).filter(s => s.text);
+  if (!name || !steps.length) return toast('Needs a name and at least one step');
+  const id = $('rt-id').value;
+  const existing = id && S.rituals.find(r => r.id === id);
+  if (existing) Object.assign(existing, { name, anchor: $('rt-anchor').value.trim(), steps });
+  else S.rituals.push({ id: uid(), name, anchor: $('rt-anchor').value.trim(), steps, runs: 0 });
+  save(); resetRitualForm(); renderRituals(); toast('Ritual saved');
+}
+function delRitual(id) { if (!confirm('Delete this ritual?')) return; S.rituals = S.rituals.filter(r => r.id !== id); save(); renderRituals(); }
+
+let RUN = null;
+function runRitual(id) {
+  const r = S.rituals.find(x => x.id === id); if (!r) return;
+  RUN = { r, i: 0, left: r.steps[0].mins * 60, paused: false };
+  clearInterval(RUN.t);
+  RUN.t = setInterval(() => { if (!RUN || RUN.paused) return; RUN.left--; if (RUN.left === 0) chime(); drawRun(); }, 1000);
+  $('ov-ritual').classList.add('show'); drawRun();
+}
+function drawRun() {
+  if (!RUN) return;
+  const { r, i, left } = RUN, s = r.steps[i], next = r.steps[i + 1];
+  const over = left < 0;
+  $('ov-ritual-box').innerHTML = `
+    <div class="ov-kicker">${esc(r.name)} · step ${i + 1} of ${r.steps.length}</div>
+    <div class="ov-progress"><div style="width:${(i / r.steps.length) * 100}%"></div></div>
+    <div class="ov-step">${esc(s.text)}</div>
+    <div class="ov-timer" style="${over ? 'color:var(--muted)' : ''}">${s.mins ? (over ? '+' : '') + fmtSec(Math.abs(left)) : '—'}</div>
+    <div class="ov-next">${next ? 'next: ' + esc(next.text) : 'last step'}${over ? ' · no rush, the timer is just a guide' : ''}</div>
+    <div class="ov-actions">
+      <button class="btn solid" onclick="stepDone()">${next ? 'Done → next' : 'Done ✓'}</button>
+      <button class="btn" onclick="RUN.paused=!RUN.paused;drawRun()">${RUN.paused ? 'Resume' : 'Pause'}</button>
+      ${next ? `<button class="btn ghost" onclick="stepSkip()">Skip step</button>` : ''}
+      <button class="btn ghost" onclick="endRun()">Stop here</button>
+    </div>`;
+}
+function stepDone() { bump('ritualSteps'); advance(); }
+function stepSkip() { advance(); }
+function advance() {
+  RUN.i++;
+  if (RUN.i >= RUN.r.steps.length) { RUN.r.runs = (RUN.r.runs || 0) + 1; bump('ritualsRun'); save(); endRun(true); return; }
+  RUN.left = RUN.r.steps[RUN.i].mins * 60; save(); drawRun();
+}
+function endRun(complete) {
+  if (RUN) clearInterval(RUN.t);
+  RUN = null; $('ov-ritual').classList.remove('show'); save();
+  if (complete) toast('Ritual complete ✓');
+  if ($('v-rituals').classList.contains('active')) renderRituals();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PRIME
+// ═══════════════════════════════════════════════════════════════════
+const LEVERS = [
+  { id: 'interest',  t: 'Interest',  d: 'Find the angle you\'re genuinely curious about. Learn one weird thing about it first.' },
+  { id: 'novelty',   t: 'Novelty',   d: 'Change something: new place, new tool, new order, new music.' },
+  { id: 'challenge', t: 'Challenge', d: 'Make it a game: beat a time, a word count, a self-set rule.' },
+  { id: 'urgency',   t: 'Urgency',   d: 'Borrow a deadline: a timer, the kettle, a friend expecting a photo.' },
+  { id: 'passion',   t: 'Passion',   d: 'Connect it to someone or something you care about. Who benefits?' },
+  { id: 'people',    t: 'Body double', d: 'Someone present (call, café, stream). Accountability is social.' },
+];
+const ENV_PRIMES = ['Water nearby', 'Phone in another room', 'One tab only', 'Headphones + one song on repeat', 'Body double on call', 'Move to a new spot', 'Timer visible', 'Snack ready'];
+let P = { step: 0, task: '', lever: null, why: '', first: '', env: [] };
+
+function renderPrime() {
+  $('lever-ref').innerHTML = LEVERS.map(l => `<div class="lever"><b>${l.t}</b><span>${l.d}</span></div>`).join('');
+  document.querySelectorAll('#bait-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === S.settings.baitMode));
+  renderFuel();
+  drawPrime();
+}
+function primeBar(n) { return `<div class="prime-steps">${[0, 1, 2, 3, 4].map(i => `<div class="${i <= n ? 'on' : ''}"></div>`).join('')}</div>`; }
+function drawPrime() {
+  const box = $('prime-box');
+  const back = P.step > 0 ? `<button class="btn ghost" onclick="P.step--;drawPrime()">← back</button>` : '';
+  if (P.step === 0) {
+    const tasks = S.dump.filter(d => !d.done && d.bucket === 'task').slice(0, 6);
+    box.innerHTML = primeBar(0) + `
+      <div class="mono muted" style="margin-bottom:.4rem">1 · Name the thing</div>
+      <input type="text" class="big-input" id="pr-task" value="${esc(P.task)}" placeholder="the thing I keep not starting…" onkeydown="if(event.key==='Enter')primeNext()">
+      ${tasks.length ? `<div class="row" style="margin-top:.5rem">${tasks.map(t => `<button class="btn sm ghost" onclick="P.task=${esc(JSON.stringify(t.text))};P.dumpId='${t.id}';drawPrime()">${esc(t.text.slice(0, 40))}</button>`).join('')}</div>` : ''}
+      <div class="row" style="margin-top:.8rem"><button class="btn y" onclick="primeNext()">Next →</button></div>`;
+    setTimeout(() => $('pr-task') && $('pr-task').focus(), 30);
+  } else if (P.step === 1) {
+    box.innerHTML = primeBar(1) + `
+      <div class="mono muted" style="margin-bottom:.4rem">2 · Pick a lever for “${esc(P.task)}”</div>
+      <div class="lever-grid">${LEVERS.map(l => `<button class="lever ${P.lever === l.id ? 'sel' : ''}" onclick="P.lever='${l.id}';drawPrime()"><b>${l.t}</b><span>${l.d}</span></button>`).join('')}</div>
+      <input type="text" id="pr-why" value="${esc(P.why)}" placeholder="how that lever applies here, in your words">
+      <div class="row" style="margin-top:.8rem">${back}<button class="btn y" onclick="primeNext()">Next →</button></div>`;
+  } else if (P.step === 2) {
+    box.innerHTML = primeBar(2) + `
+      <div class="mono muted" style="margin-bottom:.4rem">3 · Shrink the first step until it's almost silly</div>
+      <input type="text" class="big-input" id="pr-first" value="${esc(P.first)}" placeholder="e.g. open the doc and type the title" onkeydown="if(event.key==='Enter')primeNext()">
+      <p class="small muted" style="margin-top:.5rem">Test: could you do it in under two minutes, tired, with no decisions? If not, shrink again.</p>
+      <div class="row" style="margin-top:.8rem">${back}<button class="btn y" onclick="primeNext()">Next →</button></div>`;
+  } else if (P.step === 3) {
+    box.innerHTML = primeBar(3) + `
+      <div class="mono muted" style="margin-bottom:.4rem">4 · Set the stage (pick any)</div>
+      <div class="row">${ENV_PRIMES.map(e => `<button class="btn sm ${P.env.includes(e) ? 'y' : 'ghost'}" onclick="toggleEnv(${esc(JSON.stringify(e))})">${esc(e)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:.8rem">${back}<button class="btn y" onclick="primeNext()">Next →</button></div>`;
+  } else {
+    const lever = LEVERS.find(l => l.id === P.lever);
+    box.innerHTML = primeBar(4) + `
+      <div class="primed">
+        <div class="k">The thing</div><div class="v">${esc(P.task)}</div>
+        ${lever ? `<div class="k">Lever · ${lever.t}</div><div class="v">${esc(P.why || lever.d)}</div>` : ''}
+        <div class="k">First silly step</div><div class="v">${esc(P.first || 'open it')}</div>
+        ${P.env.length ? `<div class="k">Stage</div><div class="v">${P.env.map(esc).join(' · ')}</div>` : ''}
+      </div>
+      <div class="row" style="margin-top:1rem">
+        ${back}
+        <button class="btn solid" onclick="startTwo()">Two-minute start ▶</button>
+        <button class="btn" onclick="resetPrime()">New prime</button>
+      </div>`;
+  }
+}
+function primeNext() {
+  if (P.step === 0) { P.task = ($('pr-task').value || '').trim(); if (!P.task) return toast('Name it first — even badly'); }
+  if (P.step === 1) P.why = $('pr-why').value.trim();
+  if (P.step === 2) P.first = $('pr-first').value.trim();
+  P.step++;
+  if (P.step === 4) { bump('primed'); S.primeLog.unshift({ ts: now(), task: P.task, lever: P.lever, first: P.first }); S.primeLog = S.primeLog.slice(0, 50); save(); }
+  drawPrime();
+}
+function toggleEnv(e) { P.env = P.env.includes(e) ? P.env.filter(x => x !== e) : [...P.env, e]; drawPrime(); }
+function resetPrime() { P = { step: 0, task: '', lever: null, why: '', first: '', env: [] }; drawPrime(); }
+document.querySelectorAll('#bait-seg button').forEach(b => b.onclick = () => { S.settings.baitMode = b.dataset.m; save(); delete $('now-spark').dataset.set; renderPrime(); });
+
+let TWO = null;
+function startTwo() {
+  bump('starts'); save();
+  TWO = { left: 120 };
+  clearInterval(TWO.t);
+  TWO.t = setInterval(() => { TWO.left--; if (TWO.left === 0) chime(); drawTwo(); }, 1000);
+  $('ov-timer').classList.add('show'); drawTwo();
+}
+function drawTwo() {
+  const done = TWO.left <= 0;
+  $('ov-timer-box').innerHTML = `
+    <div class="ov-kicker">two-minute start</div>
+    <div class="ov-step">${esc(P.first || P.task)}</div>
+    <div class="ov-timer" style="color:var(--neon)">${done ? '+' + fmtSec(-TWO.left) : fmtSec(TWO.left)}</div>
+    <div class="ov-next">${done ? 'Two minutes done. That counts, whatever happens next.' : 'just this. nothing else.'}</div>
+    <div class="ov-actions">
+      ${done ? `<button class="btn solid" onclick="closeTwo(true)">Keep going (close timer)</button><button class="btn" onclick="closeTwo()">That's enough for now</button>`
+             : `<button class="btn ghost" onclick="closeTwo()">Stop</button>`}
+    </div>`;
+}
+function closeTwo(keep) {
+  if (TWO) clearInterval(TWO.t); TWO = null; $('ov-timer').classList.remove('show');
+  if (P.dumpId && keep) { /* leave the dump item open — finishing is a separate event */ }
+  toast(keep ? 'Rolling ✓' : 'Started counts ✓');
+}
+
+function addFuel() { const v = $('fuel-in').value.trim(); if (!v) return; S.fuel.unshift(v); $('fuel-in').value = ''; save(); renderFuel(); }
+function delFuel(i) { S.fuel.splice(i, 1); save(); renderFuel(); }
+function renderFuel() {
+  $('fuel-list').innerHTML = S.fuel.length ? S.fuel.map((f, i) => `<div class="card y"><div class="row"><span class="grow" style="font-family:var(--serif);font-style:italic">${esc(f)}</span><button class="btn ghost sm" onclick="delFuel(${i})">✕</button></div></div>`).join('') : `<div class="empty">Jar's empty — add a win or a reason</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GAPS
+// ═══════════════════════════════════════════════════════════════════
+function addGapSet() {
+  const label = $('gp-label').value.trim(); if (!label) return toast('Name the set');
+  const size = parseInt($('gp-size').value, 10) || null;
+  const members = $('gp-members').value.split(',').map(s => s.trim()).filter(Boolean).map(text => ({ id: uid(), text, done: false }));
+  S.gaps.unshift({ id: uid(), label, size: size ? Math.max(size, members.length) : null, members });
+  ['gp-label', 'gp-size', 'gp-members'].forEach(i => $(i).value = '');
+  save(); renderGaps();
+}
+function renderGaps() {
+  $('gp-list').innerHTML = S.gaps.length ? S.gaps.map(g => {
+    const done = g.members.filter(m => m.done).length;
+    const total = g.size || g.members.length;
+    const closed = g.size && done >= g.size;
+    const cells = g.size ? Array.from({ length: g.size }, (_, i) => `<div class="cell ${i < done ? 'f' : 'g'}"></div>`).join('') : '';
+    const unnamed = g.size ? Math.max(0, g.size - g.members.length) : 0;
+    return `<div class="card ${closed ? 'c' : 'p'}" style="margin-bottom:1rem">
+      <div class="row"><div class="title grow">${esc(g.label)}</div>
+        <span class="mono ${closed ? '' : 'muted'}" style="${closed ? 'color:var(--neon3)' : ''}">${g.size ? `${done} / ${g.size}` : `${done} / ${total} · open-ended`}</span>
+        <button class="btn ghost sm" onclick="delGap('${g.id}')">✕</button></div>
+      ${cells ? `<div class="gap-shape">${cells}</div>` : ''}
+      ${g.members.map(m => `<label class="member ${m.done ? 'f' : ''}"><input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMember('${g.id}','${m.id}')"><span>${esc(m.text)}</span>
+        <button class="btn ghost sm" style="margin-left:auto" onclick="event.preventDefault();delMember('${g.id}','${m.id}')">✕</button></label>`).join('')}
+      ${unnamed ? `<div class="mono muted" style="margin:.3rem 0">${unnamed} slot${unnamed > 1 ? 's' : ''} not named yet</div>` : ''}
+      <div class="row" style="margin-top:.4rem"><input type="text" class="grow" placeholder="add member" onkeydown="if(event.key==='Enter'){addMember('${g.id}',this.value);this.value=''}"></div>
+    </div>`;
+  }).join('') : `<div class="empty">No sets yet</div>`;
+}
+function gapById(id) { return S.gaps.find(g => g.id === id); }
+function toggleMember(gid, mid) { const m = gapById(gid)?.members.find(x => x.id === mid); if (m) { m.done = !m.done; save(); renderGaps(); } }
+function delMember(gid, mid) { const g = gapById(gid); if (g) { g.members = g.members.filter(m => m.id !== mid); save(); renderGaps(); } }
+function addMember(gid, text) {
+  const g = gapById(gid); text = text.trim(); if (!g || !text) return;
+  g.members.push({ id: uid(), text, done: false });
+  if (g.size && g.members.length > g.size) g.size = g.members.length;
+  save(); renderGaps();
+}
+function delGap(id) { if (!confirm('Delete this set?')) return; S.gaps = S.gaps.filter(g => g.id !== id); save(); renderGaps(); }
+
+// ═══════════════════════════════════════════════════════════════════
+//  INBOX — appointments + messages
+// ═══════════════════════════════════════════════════════════════════
+const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+function parseWhen(s) {
+  const t = s.toLowerCase();
+  const d = new Date(); d.setSeconds(0, 0);
+  let dayFound = false;
+  if (/\btomorrow\b/.test(t)) { d.setDate(d.getDate() + 1); dayFound = true; }
+  else if (/\b(today|tonight)\b/.test(t)) dayFound = true;
+  else {
+    const m = t.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/);
+    if (m) { const target = DAYS.indexOf(m[1]); let diff = (target - d.getDay() + 7) % 7; if (diff === 0) diff = 7; d.setDate(d.getDate() + diff); dayFound = true; }
+    const dm = t.match(/\b(\d{1,2})[\/.](\d{1,2})\b/);
+    if (dm) { d.setMonth(+dm[2] - 1, +dm[1]); if (d < new Date()) d.setFullYear(d.getFullYear() + 1); dayFound = true; }
+  }
+  const tm = t.match(/\b(\d{1,2})(?::(\d{2}))?\s?(am|pm)\b/) || t.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (tm) {
+    let h = +tm[1]; const mi = +(tm[2] || 0);
+    if (tm[3] === 'pm' && h < 12) h += 12; if (tm[3] === 'am' && h === 12) h = 0;
+    d.setHours(h, mi);
+    if (!dayFound && d < new Date()) d.setDate(d.getDate() + 1);
+  } else if (/\btonight\b/.test(t)) d.setHours(19, 0);
+  else if (dayFound) d.setHours(9, 0);
+  else return null;
+  return d;
+}
+function quickAppt() {
+  const s = $('ap-quick').value.trim(); if (!s) return;
+  const when = parseWhen(s);
+  const loc = (s.match(/@\s*(.+)$/) || s.match(/\bat ([A-Z][\w\s']+)$/) || [])[1] || '';
+  const title = s.replace(/@.*$/, '')
+    .replace(/\b(today|tonight|tomorrow|(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(day)?|\d{1,2}(:\d{2})?\s?(am|pm)|\d{1,2}:\d{2}|\d{1,2}[\/.]\d{1,2}|at|on)\b/gi, '')
+    .replace(/\s{2,}/g, ' ').trim();
+  $('ap-title').value = title || s;
+  $('ap-loc').value = loc.trim();
+  if (when) $('ap-when').value = toLocalInput(when);
+  else toast('Couldn’t read a time — set it below');
+}
+function toLocalInput(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function addAppt() {
+  const title = $('ap-title').value.trim(); const w = $('ap-when').value;
+  if (!title || !w) return toast('Needs a what and a when');
+  const a = { id: uid(), title, when: new Date(w).getTime(), loc: $('ap-loc').value.trim(), lead: +$('ap-lead').value, alerted: false, source: 'manual' };
+  S.appts.push(a); save();
+  ['ap-quick', 'ap-title', 'ap-when', 'ap-loc'].forEach(i => $(i).value = '');
+  toast('Appointment set'); renderInbox();
+  if (kernelOn) kernelReq('POST', '/commitments', { title: a.title, when: a.when, location: a.loc || null, reminder_lead_minutes: a.lead }).then(c => { if (c && c.id) { a.kernelId = c.id; save(); } }).catch(() => {});
+}
+function delAppt(id) { S.appts = S.appts.filter(a => a.id !== id); save(); renderInbox(); }
+function fmtWhen(ts) {
+  const d = new Date(ts), t = new Date();
+  const sameDay = d.toDateString() === t.toDateString();
+  const tmr = new Date(t); tmr.setDate(t.getDate() + 1);
+  const day = sameDay ? 'Today' : d.toDateString() === tmr.toDateString() ? 'Tomorrow' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${day} ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+}
+function relTime(ts) {
+  const m = Math.round((ts - now()) / 60000);
+  if (Math.abs(m) < 60) return m >= 0 ? `in ${m} min` : `${-m} min ago`;
+  const h = Math.round(m / 60);
+  if (Math.abs(h) < 48) return h >= 0 ? `in ${h} hr` : `${-h} hr ago`;
+  const d = Math.round(h / 24); return d >= 0 ? `in ${d} days` : `${-d} days ago`;
+}
+function renderInbox() {
+  const t = now();
+  const up = S.appts.filter(a => a.when >= t - 3600e3).sort((a, b) => a.when - b.when);
+  const past = S.appts.filter(a => a.when < t - 3600e3).sort((a, b) => b.when - a.when).slice(0, 5);
+  $('ap-list').innerHTML = (up.length ? up.map(a => apptCard(a)).join('') : `<div class="empty">Nothing scheduled</div>`) +
+    (past.length ? `<details style="margin-top:.5rem"><summary>Past</summary><div class="inner">${past.map(a => apptCard(a, true)).join('')}</div></details>` : '');
+
+  document.querySelectorAll('#msg-seg button').forEach(b => b.classList.toggle('on', b.dataset.f === S.settings.msgFilter));
+  const f = S.settings.msgFilter;
+  const list = S.msgs.filter(m => f === 'all' || m.status === f).sort((a, b) => b.ts - a.ts);
+  $('ms-list').innerHTML = list.length ? list.map(m => `
+    <div class="card ${m.status === 'replied' ? 'c' : 'p'}">
+      <div class="row"><span class="msg-from grow">${esc(m.from || '—')}</span><span class="tag">${esc(m.platform || 'other')}</span><span class="mono muted">${relTime(m.ts)}</span></div>
+      <div class="msg-text">${esc(m.text)}</div>
+      ${m.url ? `<a class="mono" style="color:var(--neon2)" href="${esc(safeLink(m.url))}" target="_blank" rel="noopener">open thread ↗</a>` : ''}
+      ${m.status !== 'replied' ? `<div class="row" style="margin-top:.5rem">
+        <button class="btn c sm" onclick="msgStatus('${m.id}','replied')">Replied ✓</button>
+        ${m.status === 'open' ? `<button class="btn ghost sm" onclick="msgStatus('${m.id}','later')">Not now</button>` : `<button class="btn ghost sm" onclick="msgStatus('${m.id}','open')">Back to open</button>`}
+        <button class="btn ghost sm" onclick="toggleDraft('${m.id}')">${m.draft ? 'Draft ✎' : 'Draft reply'}</button>
+        <button class="btn ghost sm" onclick="delMsg('${m.id}')">✕</button>
+      </div>
+      <div class="draft" id="dr-${m.id}" style="display:none"><textarea placeholder="rough reply — copy it over when ready" oninput="setDraft('${m.id}',this.value)">${esc(m.draft || '')}</textarea>
+        <button class="btn sm" style="margin-top:.3rem" onclick="navigator.clipboard&&navigator.clipboard.writeText(S.msgs.find(x=>x.id==='${m.id}').draft||'').then(()=>toast('Copied'))">Copy</button></div>` : ''}
+    </div>`).join('') : `<div class="empty">${f === 'open' ? 'No threads waiting' : 'Nothing here'}</div>`;
+}
+function apptCard(a, past) {
+  return `<div class="card o" style="${past ? 'opacity:.55' : ''}">
+    <div class="row"><span class="when">${fmtWhen(a.when)}</span><span class="title grow">${esc(a.title)}</span>
+      ${a.loc ? `<span class="tag">${esc(a.loc)}</span>` : ''}${a.source && a.source !== 'manual' ? `<span class="tag c">${esc(a.source)}</span>` : ''}
+      <span class="mono muted">${relTime(a.when)} · alert ${a.lead >= 60 ? a.lead / 60 + 'h' : a.lead + 'm'} before</span>
+      <button class="btn ghost sm" onclick="delAppt('${a.id}')">✕</button></div></div>`;
+}
+document.querySelectorAll('#msg-seg button').forEach(b => b.onclick = () => { S.settings.msgFilter = b.dataset.f; save(); renderInbox(); });
+function addMsg() {
+  const text = $('ms-text').value.trim(); if (!text) return;
+  S.msgs.unshift({ id: uid(), from: $('ms-from').value.trim(), platform: $('ms-plat').value, text, ts: now(), status: 'open', source: 'manual' });
+  $('ms-text').value = ''; $('ms-from').value = ''; save(); renderInbox(); renderBadges();
+}
+function msgStatus(id, st) {
+  const m = S.msgs.find(x => x.id === id); if (!m) return;
+  m.status = st;
+  if (st === 'replied') { bump('replied'); if (m.kernelId && kernelOn) kernelReq('POST', `/loops/${m.kernelId}/discharge`, { mode: 'desk', note: 'replied via toolbox' }).catch(() => {}); }
+  save(); renderInbox(); renderBadges();
+}
+function delMsg(id) { S.msgs = S.msgs.filter(m => m.id !== id); save(); renderInbox(); renderBadges(); }
+function toggleDraft(id) { const el = $('dr-' + id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+function setDraft(id, v) { const m = S.msgs.find(x => x.id === id); if (m) { m.draft = v; save(); } }
+
+// ── appointment alerts (the one place we nag) ──
+function checkAlerts() {
+  const t = now();
+  for (const a of S.appts) {
+    if (a.alerted || a.when < t - 5 * 60e3) continue;
+    if (a.when - a.lead * 60e3 <= t) { a.alerted = true; save(); showAlert(a); break; }
+  }
+}
+function showAlert(a) {
+  chime(); chime(600);
+  $('ov-alert-box').innerHTML = `
+    <div class="ov-kicker" style="color:var(--neon4)">appointment · ${relTime(a.when)}</div>
+    <div class="ov-step">${esc(a.title)}</div>
+    <div class="ov-timer" style="color:var(--neon4);font-size:clamp(1.6rem,6vw,2.6rem)">${fmtWhen(a.when)}</div>
+    <div class="ov-next">${a.loc ? esc(a.loc) : ''}</div>
+    <div class="ov-actions">
+      <button class="btn o" onclick="$('ov-alert').classList.remove('show')">Got it</button>
+      <button class="btn ghost" onclick="snoozeAlert('${a.id}')">Remind me in 10 min</button>
+    </div>`;
+  $('ov-alert').classList.add('show');
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(a.title, { body: fmtWhen(a.when) + (a.loc ? ' · ' + a.loc : ''), requireInteraction: true }); } catch (e) {}
+}
+function snoozeAlert(id) {
+  const a = S.appts.find(x => x.id === id); if (a) { a.alerted = false; a.lead = Math.max(1, Math.round((a.when - now()) / 60e3) - 10); save(); }
+  $('ov-alert').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  KERNEL / LISTENER (Open Loops v0.2 on 127.0.0.1:7820)
+// ═══════════════════════════════════════════════════════════════════
+let kernelOn = false;
+async function kernelReq(method, path, body) {
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const r = await fetch(S.settings.url.replace(/\/$/, '') + path, {
+      method, signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'X-Auth-Token': S.settings.token },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+function setKernel(on, msg) {
+  kernelOn = on;
+  $('kdot').className = 'dot ' + (on ? 'on' : S.settings.sync ? 'off' : '');
+  $('kmsg').textContent = msg || (on ? 'listener live' : S.settings.sync ? 'listener offline' : 'listener off');
+}
+async function pullKernel(manual) {
+  if (!S.settings.sync && !manual) return;
+  try {
+    const [loops, commits] = await Promise.all([kernelReq('GET', '/loops'), kernelReq('GET', '/commitments')]);
+    let added = 0;
+    const known = new Set(S.msgs.map(m => m.kernelId).filter(Boolean));
+    for (const l of loops) {
+      // Only listener-sourced loops (DMs) become messages; plain loops stay in the kernel.
+      if (!l.source || l.source === 'manual' || l.source === 'toolbox' || known.has(l.id)) continue;
+      const meta = l.meta || {};
+      S.msgs.unshift({ id: uid(), kernelId: l.id, from: meta.from || meta.author || meta.sender || '—', platform: String(l.source).replace(/^(dm_|bridge_)/, ''),
+        text: l.text, url: meta.url || '', ts: l.created_at || now(), status: l.status === 'open' ? 'open' : 'replied', source: 'listener' });
+      added++;
+    }
+    const knownA = new Set(S.appts.map(a => a.kernelId).filter(Boolean));
+    for (const c of commits) {
+      if (knownA.has(c.id)) continue;
+      S.appts.push({ id: uid(), kernelId: c.id, title: c.title, when: c.when, loc: c.location || '', lead: c.reminder_lead_minutes || 30, alerted: c.when < now() - 5 * 60e3, /* the kernel's _alerted only means it logged to its console — the toolbox owns the real alert */ source: c.source === 'ai_captured' ? 'listener' : 'kernel' });
+      added++;
+    }
+    save(); setKernel(true);
+    if (added) { toast(`${added} new from the listener`); renderBadges(); const v = document.querySelector('.view.active').id.slice(2); if (v === 'inbox' || v === 'now') render(v); }
+    else if (manual) toast('Up to date');
+  } catch (e) {
+    setKernel(false);
+    if (manual) toast('Kernel not reachable — is it running?');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════════════════════════════
+function renderSettings() {
+  $('st-url').value = S.settings.url; $('st-token').value = S.settings.token;
+  $('st-sync').checked = S.settings.sync; $('st-push').checked = S.settings.push;
+  $('st-notify').textContent = 'Notification' in window ? 'status: ' + Notification.permission : 'not supported in this browser';
+}
+function saveSettings() {
+  S.settings.url = $('st-url').value.trim() || 'http://127.0.0.1:7820';
+  S.settings.token = $('st-token').value.trim();
+  S.settings.sync = $('st-sync').checked; S.settings.push = $('st-push').checked;
+  save(); setKernel(false); toast('Saved'); if (S.settings.sync) pullKernel();
+}
+async function testKernel() {
+  $('st-test').textContent = 'checking…';
+  try { const h = await kernelReq('GET', '/health'); $('st-test').textContent = `✓ ${h.name || 'kernel'} ${h.version || ''}`; setKernel(true); }
+  catch (e) { $('st-test').textContent = '✕ ' + e.message; setKernel(false); }
+}
+function askNotify() {
+  if (!('Notification' in window)) return toast('Not supported here');
+  Notification.requestPermission().then(renderSettings);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `adhd-toolbox-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importData(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!d || typeof d !== 'object' || !Array.isArray(d.dump)) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); load(); toast('Imported'); go('now'); } catch (e) { toast('That file doesn’t look like a toolbox export'); } };
+  r.readAsText(file);
+}
+function reseed() {
+  const b = seed();
+  const have = new Set(S.piggy.map(p => p.cue + '|' + p.action));
+  b.piggy.forEach(p => { if (!have.has(p.cue + '|' + p.action)) S.piggy.push(p); });
+  const rn = new Set(S.rituals.map(r => r.name));
+  b.rituals.forEach(r => { if (!rn.has(r.name)) S.rituals.push(r); });
+  save(); toast('Starter examples added back');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  UTIL
+// ═══════════════════════════════════════════════════════════════════
+function fmtSec(s) { const m = Math.floor(s / 60), x = s % 60; return String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+let AC;
+function chime(delay = 0) {
+  setTimeout(() => {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = 660; o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.15, AC.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.9); o.start(); o.stop(AC.currentTime + 1);
+    } catch (e) {}
+  }, delay);
+}
+function tickClock() { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('ov-alert').classList.contains('show')) $('ov-alert').classList.remove('show'); }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════
+load(); save();
+setKernel(false);
+let startView = 'now'; try { startView = sessionStorage.getItem('tb-view') || 'now'; } catch (e) {}
+go(startView);
+tickClock(); setInterval(tickClock, 15e3);
+checkAlerts(); setInterval(checkAlerts, 20e3);
+if (S.settings.sync) pullKernel(); setInterval(() => pullKernel(), 30e3);
+</script>
+</body>
+</html>

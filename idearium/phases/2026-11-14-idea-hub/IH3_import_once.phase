@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH3_import_once
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH3_import_once
+context: pipeline phase IH3_import_once of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH3_import_once (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074370
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074370
+lastSeenAt: 1795953074370
+fingerprint: null
+payload:
+  id: IH3_import_once
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/lib/void.js
+    - idearium/api/index.js
+  depends_on:
+    - IH1_journal_in_the_void
+  blocks: []
+  spec: null
+  graph: 0e9879d81ca391e1

@@ -1,0 +1,12 @@
+{
+  "name": "open-loops",
+  "version": "0.3.0",
+  "description": "ADHD open-loop -> curiosity/provocation/pattern-completion -> outside-exploration engine. PDA-safe, agoraphobia-aware. Sovereign project, not owned by MASTERMIND or NEXUS.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/run.js"
+  },
+  "dependencies": {},
+  "engines": { "node": ">=18" }
+}

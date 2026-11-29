@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH11_for_people_like_him
+context: pipeline phase IH11_for_people_like_him of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH11_for_people_like_him (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074397
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074397
+lastSeenAt: 1795953074397
+fingerprint: null
+payload:
+  id: IH11_for_people_like_him
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/lib/person-model/facts.eg
+  depends_on:
+    - IH7_one_about_me_store
+    - IH8_every_reader_reads_it
+    - IH9_it_grows_from_use
+  blocks: []
+  spec: null
+  graph: 894e8d452e720422

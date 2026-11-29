@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaps · ADHD Toolbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Fraunces:ital,wght@0,300;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/toolbox.css">
+</head>
+<body>
+<main>
+<section class="view active">
+  <p class="lede">A gap tracker for <b>real, countable sets</b> — five plants, seven chapters, three people to thank. The shape shows what's filled and what's open. No invented gaps: a set with no expected size is just a list.</p>
+  <div class="section">
+    <div class="label">New set</div>
+    <div class="card p">
+      <div class="row">
+        <input type="text" id="gp-label" class="grow" placeholder="set name, e.g. Chapters drafted">
+        <input type="number" id="gp-size" placeholder="size" min="1" max="200" style="width:90px">
+        <button class="btn p" onclick="addGapSet()" data-i="plus">Create</button>
+      </div>
+      <input type="text" id="gp-members" placeholder="members, comma-separated (optional) — e.g. intro, method, results" style="margin-top:.5rem">
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Sets</div>
+    <div id="gp-list"></div>
+  </div>
+</section>
+</main>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages/gaps.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IH11_for_people_like_him:894e8d452e720422
+type: graph
+id: phase:IH11_for_people_like_him:894e8d452e720422
+context: dependency graph of phase IH11_for_people_like_him
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795953074397
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074397
+lastSeenAt: 1795953074397
+fingerprint: null
+payload:
+  for: IH11_for_people_like_him
+  kind: phase
+  repo: null
+  hash: 894e8d452e720422
+  nodes:
+    - path: copilot/lib/person-model/facts.eg
+      role: changes
+      exists: false
+      system: copilot
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH8_every_reader_reads_it
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+    dependents: []
+    upstream:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH8_every_reader_reads_it
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+    downstream: []
+    blockedBy:
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH8_every_reader_reads_it
+      - docs/2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 2 · blocked by IH7_one_about_me_store, IH8_every_reader_reads_it,
+        IH9_it_grows_from_use
+      - 'depends on (3): IH7_one_about_me_store, IH8_every_reader_reads_it, IH9_it_grows_from_use'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-14-idea-hub-phasemap.spec::IH7_one_about_me_store
+        kind: declared
+      - from: docs/2026-11-14-idea-hub-phasemap.spec::IH8_every_reader_reads_it
+        kind: declared
+      - from: docs/2026-11-14-idea-hub-phasemap.spec::IH9_it_grows_from_use
+        kind: declared

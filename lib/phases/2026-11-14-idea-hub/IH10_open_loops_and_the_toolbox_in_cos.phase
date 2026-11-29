@@ -1,0 +1,27 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-14-idea-hub-phasemap.spec::IH10_open_loops_and_the_toolbox_in_cos
+type: phase
+id: docs_2026-11-14-idea-hub-phasemap.spec::IH10_open_loops_and_the_toolbox_in_cos
+context: pipeline phase IH10_open_loops_and_the_toolbox_in_cos of docs/2026-11-14-idea-hub-phasemap.spec
+intent: null
+summary: IH10_open_loops_and_the_toolbox_in_cos (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1795953074395
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074395
+lastSeenAt: 1795953074395
+fingerprint: null
+payload:
+  id: IH10_open_loops_and_the_toolbox_in_cos
+  map: docs/2026-11-14-idea-hub-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/open-loops/OPEN-LOOPS.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: fbead82a69b23bc2

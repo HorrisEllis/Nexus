@@ -1,0 +1,43 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IH10_open_loops_and_the_toolbox_in_cos:fbead82a69b23bc2
+type: graph
+id: phase:IH10_open_loops_and_the_toolbox_in_cos:fbead82a69b23bc2
+context: dependency graph of phase IH10_open_loops_and_the_toolbox_in_cos
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795953074395
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795953074395
+lastSeenAt: 1795953074395
+fingerprint: null
+payload:
+  for: IH10_open_loops_and_the_toolbox_in_cos
+  kind: phase
+  repo: null
+  hash: fbead82a69b23bc2
+  nodes:
+    - path: docs/open-loops/OPEN-LOOPS.spec
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []
