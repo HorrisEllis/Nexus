@@ -239,6 +239,17 @@ phases:
       Part 6: "run mental simulations for trial-and-error; more data from fewer real trials; reduces cost"; PC35, mental simulations as a
       tab of the pipeline canvas). What a trial needs, COS deploys into the trial's own compartment, or has built: a web server, an application,
       a compiler, a whole system (RQ8, a request deploys what it needs; SC24, the compartment builder).
+    expanded_2026_11_29_his_frameworks_compared: >-
+      His words: "like i want to be able to create, edit and import frameworks to compare. i like writing frameworks. like i want to be able to
+      have the agents use and test them, change how they think. i have tons of them. … i want to be able to have my name on something. run in
+      parralel or branching compartments using versionium or cos. using sigmas and deltas, like i want full control. hats, programmable and
+      customizable hats. could also use as many models as we want using the model server, guardian for providers." So, from what exists:
+      frameworks are files he creates, edits and imports (.framework, lib/node-schemas schema.framework; the pipeline's "Run a framework" step,
+      PC2); a framework sets how an agent thinks, through a hat (the hat forge, PC21: programmable and customisable, its scoped tools); the same
+      problem runs under several frameworks at once, each in its own branching compartment (cos/playground/branch.js and compare.js; Versionium's
+      branches), on as many models as he chooses (the model server's engines; Guardian for the providers), and the frameworks are compared by
+      sigma (deviation), delta (gaps), the stated measure and the weakest-load-bearing confidence, with a control run (no framework) for the
+      value. Every framework of his is credited to James Brooks in its file and in docs/JAMES-BROOKS.md, with its results as the evidence.
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
