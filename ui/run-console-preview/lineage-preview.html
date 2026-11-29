@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- cos/ui/run-console-preview/lineage-preview.html — PREVIEW of PC26 (lineage is the canvas), live data, for James's yes before it is built into
+     the canvas. 2026-11-29, his: "it needs to show all of this." Reads /api/cos/view/gap (gap-tries.eg). Every try is a branch off the piece's
+     trunk, its model's side (3b above, 7b below), its verdict its colour; a refused branch ends; click one to open it. -->
+<html><head><meta charset="utf-8"><title>Lineage — preview</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#10162a;--card:#141b31;--edge:#243052;--text:#c9d1e6;--dim:#7d89a8;--bright:#eef2ff;--sky:#38bdf8;--amber:#f5a524;--coral:#ff4d63;--ok:#2fd27a;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px var(--mono);display:grid;grid-template-columns:1fr 420px;height:100vh}
+main{overflow:auto;padding:22px 26px}aside{border-left:1px solid var(--edge);background:var(--panel);overflow:auto;padding:18px}
+.k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1{margin:4px 0 2px;font-size:20px;color:var(--bright);font-weight:600}.sub{color:var(--dim);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.chip{border:1px solid var(--edge);background:var(--card);border-radius:6px;padding:8px 12px}
+.chip b{display:block;font-size:18px;color:var(--bright)}.chip.amber b{color:var(--amber)}.chip.coral b{color:var(--coral)}.chip.ok b{color:var(--ok)}
+.legend{display:flex;gap:16px;color:var(--dim);font-size:11px;margin:6px 0 4px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+svg{display:block}svg .stem{stroke-width:1.6}svg .tip{cursor:pointer}svg .tip:hover{stroke:var(--bright);stroke-width:2}
+.sel{stroke:var(--bright)!important;stroke-width:2.5!important}
+.paths{margin-top:18px;border-left:2px dashed var(--violet);padding-left:14px}.paths div{color:var(--violet);margin:5px 0}
+.paths span{color:var(--dim)}pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:10px;color:var(--bright);margin:6px 0 12px}
+.said{border-left:3px solid var(--amber);padding:6px 10px;background:var(--card);margin:6px 0 12px;line-height:1.5}.said.compile{border-color:var(--coral)}.said.passed{border-color:var(--ok)}
+.fix{color:var(--sky);margin-bottom:10px}.meta{color:var(--dim);margin-bottom:10px}
+.nav{display:flex;gap:8px;margin:8px 0 12px}.nav button{background:var(--card);color:var(--text);border:1px solid var(--edge);border-radius:5px;padding:5px 10px;font:inherit;cursor:pointer}
+.struggle span{display:inline-block;border:1px solid var(--coral);color:var(--coral);border-radius:4px;padding:2px 7px;margin:3px 4px 0 0}
+</style></head><body>
+<main>
+  <div class="k">Piece · Emerge · preview of PC26, live</div>
+  <h1 id="title">…</h1><div class="sub" id="sub"></div>
+  <div class="row" id="chips"></div>
+  <div class="legend"><span><i style="background:var(--amber)"></i>compiled, wrong answer</span><span><i style="background:var(--coral)"></i>did not compile</span><span><i style="background:var(--violet)"></i>refused by the gate</span><span><i style="background:var(--ok)"></i>passed</span></div>
+  <svg id="tree"></svg>
+  <div class="k" style="margin-top:18px">What it struggles with</div><div class="struggle" id="struggle"></div>
+  <div class="k" style="margin-top:18px">Helpers it split into (paths down)</div><div class="paths" id="paths"></div>
+</main>
+<aside id="side"><div class="k">Click a branch</div><p style="color:var(--dim)">Each branch is one try. Open it to see what the model wrote, what it was told, and the fix it was asked for.</p></aside>
+<script>
+const qs = new URLSearchParams(location.search), PH = qs.get('phase') || 'RQ2_one_ledger_by_id', NM = qs.get('name') || 'lineage';
+const COL = { contract: 'var(--amber)', compile: 'var(--coral)', gate: 'var(--violet)', passed: 'var(--ok)' };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const short = (m) => (String(m).split(':').pop() || m);
+let D = null, sel = -1;
+async function load() {
+  D = await (await fetch('gap?phase=' + encodeURIComponent(PH) + '&name=' + encodeURIComponent(NM))).json();
+  if (D.error) { document.getElementById('title').textContent = D.error; return; }
+  const T = D.tries, n = T.length, k = (x) => T.filter((t) => t.kind === x).length;
+  document.getElementById('title').textContent = NM + '  ·  ' + D.status;
+  document.getElementById('sub').textContent = PH + '  ·  ' + n + ' tries  ·  ' + (T[0] ? T[0].at.slice(11, 16) : '') + ' → ' + (T[n - 1] ? T[n - 1].at.slice(11, 16) : '');
+  document.getElementById('chips').innerHTML = [['tries', n, ''], ['wrong answer', k('contract'), 'amber'], ['did not compile', k('compile'), 'coral'], ['refused by gate', k('gate'), ''], ['passed', k('passed'), 'ok']]
+    .concat(Object.entries(D.models).map(([m, c]) => [short(m), c, ''])).map(([l, v, c]) => `<div class="chip ${c}"><b>${v}</b>${esc(l)}</div>`).join('');
+  document.getElementById('struggle').innerHTML = D.struggles.map((s) => `<span>${esc(s)}</span>`).join('') || '<span style="border-color:var(--edge);color:var(--dim)">none named</span>';
+  document.getElementById('paths').innerHTML = D.helpers.map((h) => `<div>└─ ${esc(h)} <span>· a helper it tried to lean on</span></div>`).join('') || '<span>none</span>';
+  draw();
+}
+function draw() {
+  const T = D.tries, n = T.length, gap = 22, x0 = 150, W = x0 + n * gap + 60, H = 300, mid = 150;
+  const models = Object.keys(D.models), up = (m) => models.indexOf(m) % 2 === 0;
+  let s = `<line x1="20" y1="${mid}" x2="${W - 20}" y2="${mid}" stroke="var(--edge)" stroke-width="3"/>`;
+  s += `<rect x="14" y="${mid - 22}" width="110" height="44" rx="7" fill="var(--card)" stroke="var(--amber)"/><text x="26" y="${mid - 4}" fill="var(--dim)" font-size="10">NODE · EMERGE</text><text x="26" y="${mid + 13}" fill="var(--bright)" font-size="13">${esc(NM)}</text>`;
+  models.forEach((m, i) => s += `<text x="${x0}" y="${i % 2 === 0 ? 22 : H - 10}" fill="var(--dim)" font-size="11">${esc(short(m))} ${i % 2 === 0 ? '↑' : '↓'}</text>`);
+  T.forEach((t, i) => {
+    const x = x0 + i * gap + 10, u = up(t.model), len = 46 + (i % 3) * 18, y = u ? mid - len : mid + len, c = COL[t.kind] || 'var(--dim)';
+    s += `<path class="stem" d="M${x - 8} ${mid} Q ${x} ${mid} ${x} ${y}" fill="none" stroke="${c}" opacity=".75"/>`;
+    s += `<circle class="tip${i === sel ? ' sel' : ''}" data-i="${i}" cx="${x}" cy="${y}" r="6" fill="${c}" stroke="var(--bg)" stroke-width="1.5"><title>try ${t.n} · ${esc(short(t.model))} · ${t.kind}</title></circle>`;
+    if (t.kind !== 'passed') s += `<line x1="${x - 4}" y1="${y + (u ? -11 : 11) - 3}" x2="${x + 4}" y2="${y + (u ? -11 : 11) + 3}" stroke="${c}" stroke-width="2"/>`;
+  });
+  const last = T[n - 1];
+  s += `<rect x="${W - 50}" y="${mid - 9}" width="18" height="18" transform="rotate(45 ${W - 41} ${mid})" fill="none" stroke="${last && last.kind === 'passed' ? 'var(--ok)' : 'var(--sky)'}" stroke-width="2"/>`;
+  const svg = document.getElementById('tree'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = s;
+  svg.querySelectorAll('.tip').forEach((e) => e.onclick = () => open(+e.dataset.i));
+}
+function open(i) {
+  sel = i; draw(); const t = D.tries[i];
+  document.getElementById('side').innerHTML = `<div class="k">Try ${esc(t.n)} of ${D.tries.length}</div>
+    <div class="nav"><button onclick="open(${Math.max(0, i - 1)})">← earlier</button><button onclick="open(${Math.min(D.tries.length - 1, i + 1)})">later →</button></div>
+    <div class="meta">${esc(t.model)}<br>${esc(t.at)}${t.ms ? ' · ' + (t.ms / 1000).toFixed(1) + ' s' : ''}</div>
+    <div class="k">What it wrote</div><pre>${esc(t.body) || '(nothing)'}</pre>
+    <div class="k">What it was told</div><div class="said ${t.kind}">${esc(t.said) || 'passed'}</div>
+    ${t.fix ? `<div class="k">The fix it was asked for</div><div class="fix">${esc(t.fix)}</div>` : ''}`;
+}
+load(); setInterval(() => { if (sel < 0) load(); }, 15000);
+</script></body></html>

@@ -65,6 +65,7 @@ async function handle(q, r) {
   }
   // 2026-11-29 — PC26's backend. James: "it needs to show all of this." One piece's whole story from its .gap (gap-tries.eg, Emerge): every
   // try with its model, body, verdict and fix, what it struggles with, its helpers. /gap?phase=<phase>&name=<piece>
+  if (u.pathname === '/lineage-preview') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(__dirname, 'lineage-preview.html'))); }
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
     if (!/^[\w.-]+$/.test(ph) || !/^[\w$]+$/.test(nm)) return json(r, { error: 'phase and name are required' });
