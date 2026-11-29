@@ -29,6 +29,13 @@ handwritten_evidence: >-
   Public and dated by a third party: his Threads post as jamesdemontaigne, 1/1/26 (a screenshot kept with the pages): "My lens, is a mirror
   of reality. Oscillating like a pendulum swing. … Learning, adjusting and trying to better is all you can really do to change the future,
   but depends entirely on the weather, or the condition of the relational field." The term "relational field", in public, on 2026-01-01.
+  Dated by Gmail, Feb 16 (2026; the node's own lastUpdated reads 2026-02-16), an email he sent himself: "Nexus + UGD integration", the field
+  as a data model (screenshot kept with the pages). Each node carries deltaMagnitude, gradientSteepness, tensionLevel, polarityIndex,
+  oscillationFreq, entropyContrib, shadowContrib and its connections, across domains (Cognitive, Emotional, Relational, Operational, Market,
+  Innovation), time (Past, Present, Future) and scale (Micro, Meso, Macro); node types belief, gap, bottleneck, shadow, emergent; a leverage
+  heatmap of delta against tension; delta vectors propagating between nodes; a fractal micro-to-macro map; simulation with hostile
+  verification (invert assumptions, stress-test contrasts, explore negative space); next-step interventions ranked by leverage. Said plainly:
+  the email's text reads as an assistant's answer he kept; the dimensions and terms are his framework's. Its gates ran on SISO, his mentor's.
   Dated by ChatGPT's own history, "Wed, Jun 3 at 12:22 PM" (a Wednesday in 2026), his "NEXUS — Session Handoff Document, Version 2.9.0, Date
   2026-06-03, Author James Brooks (Erosmancer)" (screenshot kept with the pages): already a "detector.js — truncation/sigma/delta evaluator" on
   AI output, gaps kept as records ("gap-hunter.js — gap taxonomy v3"), "The spec reduces input entropy. The detector + retry loop handles
