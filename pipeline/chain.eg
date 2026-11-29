@@ -1,0 +1,268 @@
+// ending_state(state_) — "built" (examples-passed, landed), "stopped" (examples-failed, refused, heal-failed) or "running" (anything else).
+fn ending_state(state_: any): any {
+  if state_ == "examples-passed" or state_ == "landed" {
+    return "built"
+  } else if state_ == "examples-failed" or state_ == "refused" or state_ == "heal-failed" {
+    return "stopped"
+  } else {
+    return "running"
+  }
+}
+
+// find_blocks_for_piece(pieces, piece_name) — the names of pieces that are blocked by the given piece
+fn find_blocks_for_piece(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// find_helpers(pieces, piece_name) — what helpers needs
+fn find_helpers(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// find_helpers_for_piece(pieces, piece_name) — the names of pieces that serve the given piece
+fn find_helpers_for_piece(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.blocks)
+    }
+  }
+  return out
+}
+
+// find_helpers_map(pieces, piece_name) — { a: ["b", "c"] }
+fn find_helpers_map(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// find_helper_blocks(pieces, piece_name) — the blocks associated with the given piece, or an empty list when not found.
+fn find_helper_blocks(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// find_helper_blocks_from_pieces(pieces, piece_name) — the blocks associated with the given piece, or an empty list when not found.
+fn find_helper_blocks_from_pieces(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// find_key_value_pair_from_body(body, key) — the value associated with the given key in the body, or "" when not found.
+fn find_key_value_pair_from_body(body: any, key: any): any {
+  var out = ""
+  for pair in body {
+    if pair.key == key {
+      out = pair.value
+      break
+    }
+  }
+  return out
+}
+
+// find_pieces_by_block(pieces, block_name) — the names of pieces that block the given piece
+fn find_pieces_by_block(pieces: any, block_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == block_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// find_pieces_that_need(pieces, piece_name) — the names of pieces that need the given piece
+fn find_pieces_that_need(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// get_blocks_for_piece(pieces, piece_name) — the blocks associated with the given piece, or an empty list when not found.
+fn get_blocks_for_piece(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.blocks)
+    }
+  }
+  return out
+}
+
+// get_first_value(body, example_values) — the first value in body that matches any value in example_values
+fn get_first_value(body: any, example_values: any): any {
+  for value in body {
+    if value in example_values {
+      return value
+    }
+  }
+  return null
+}
+
+// get_helpers(pieces, piece_name) — { a: ["b", "c"] }
+fn get_helpers(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// get_helpers_for_piece(pieces, piece_name) — { a: ["b", "c"] }
+fn get_helpers_for_piece(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// get_helpers_map(pieces, piece_name) — { a: ["b", "c"] }
+fn get_helpers_map(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// get_helper_blocks(pieces, piece_name) — the blocks associated with the given piece, or an empty list when not found.
+fn get_helper_blocks(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// get_helper_blocks_from_pieces(pieces, piece_name) — the blocks associated with the given piece, or an empty list when not found.
+fn get_helper_blocks_from_pieces(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return out
+}
+
+// helpers_map(pieces, piece_name) — { a: ["b", "c"] }
+fn helpers_map(pieces: any, piece_name: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks == piece_name {
+      if piece_name in out {
+        out[piece_name] = push(out[piece_name], piece.blocks)
+      } else {
+        out[piece_name] = [piece.blocks]
+      }
+    }
+  }
+  return out
+}
+
+// helpers(pieces) — helpers(pieces) gives, for each piece a helper serves, the names of its helpers (a piece's blocks field names the piece it serves)
+fn helpers(pieces: any): any {
+  var out = {}
+  for piece in pieces {
+    if piece.blocks != null {
+      for block in piece.blocks {
+        if block in out {
+          out[block] = push(out[block], piece.name)
+        } else {
+          out[block] = [piece.name]
+        }
+      }
+    }
+  }
+  return out
+}
+
+// counts(pieces) — counts(pieces) gives how many passed, how many in all, and how many are helpers
+fn counts(pieces: any): any {
+  var passed = 0
+  var total = 0
+  var helpers = 0
+  
+  for piece in pieces {
+  total += 1
+  if piece.status == "passed" {
+    passed += 1
+  }
+  if piece.blocks != null {
+    helpers += 1
+  }
+  }
+  
+  return { passed: passed, total: total, helpers: helpers }
+}
+
+// ending(state_) — ending(state) reads a build's last state as "built" (examples-passed, landed), "stopped" (examples-failed, refused, heal-failed) or "running" (anything else). pieces is a list of maps with name, status and maybe blocks.
+fn ending(state_: any): any {
+  if state_ == "examples-passed" or state_ == "landed" {
+  return "built"
+  } else if state_ == "examples-failed" or state_ == "refused" {
+  return "stopped"
+  } else {
+  return "running"
+  }
+}
