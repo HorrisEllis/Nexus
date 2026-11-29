@@ -22,25 +22,31 @@ fn sig(kind: any, said: any): any {
   return kind + ": " + trim(out)
 }
 
-// ways(tries: list) -> list — the tries grouped into ways, in order: a try that fails the same way as the one before continues its branch, a
-// new way forks a new branch. Each { way, kind, first, last, count, models } (first/last are try numbers as written in the ledger)
+// ways(tries: list) -> list — the tries grouped into the ways they took, wherever a way comes back (2026-11-29: grouped only side by side,
+// changes' 153 tries read as 139 ways; the models alternate between the same few). In the order each way first appeared; each { way, kind,
+// first, last, count, models, at } where at holds the positions of its tries in the list (first/last are try numbers as the ledger writes them)
 fn ways(tries: any): any {
   var out = []
-  var cur = null
+  var i = 0
   for t in tries {
     let w = sig(t.kind, t.said)
-    if cur != null and cur.way == w {
+    var found = -1
+    var j = 0
+    while j < len(out) and found < 0 { if out[j].way == w { found = j }; j += 1 }
+    if found < 0 {
+      out = push(out, { way: w, kind: t.kind, first: t.n, last: t.n, count: 1, models: [t.model], at: [i] })
+    } else {
+      var cur = out[found]
       cur.last = t.n
       cur.count = cur.count + 1
+      cur.at = push(cur.at, i)
       var seen = false
       for m in cur.models { if m == t.model { seen = true } }
       if not seen { cur.models = push(cur.models, t.model) }
-    } else {
-      if cur != null { out = push(out, cur) }
-      cur = { way: w, kind: t.kind, first: t.n, last: t.n, count: 1, models: [t.model] }
+      out[found] = cur
     }
+    i += 1
   }
-  if cur != null { out = push(out, cur) }
   return out
 }
 
@@ -95,10 +101,13 @@ test "tries grouped into ways" {
   let ws = ways([
     { n: "1", kind: "compile", said: "main.eg:196:30: error: \"events\" is not defined", model: "3b" },
     { n: "2", kind: "compile", said: "main.eg:12:4: error: \"events\" is not defined", model: "7b" },
-    { n: "3", kind: "contract", said: "compiles, but breaks its contract: f(1) gave 2, its contract says 3", model: "3b" }
+    { n: "3", kind: "contract", said: "compiles, but breaks its contract: f(1) gave 2, its contract says 3", model: "3b" },
+    { n: "4", kind: "compile", said: "main.eg:7:1: error: \"events\" is not defined", model: "3b" }
   ])
   expect len(ws) == 2
-  expect ws[0].count == 2
+  expect ws[0].count == 3
+  expect ws[0].at == [0, 1, 3]
+  expect ws[0].last == "4"
   expect ws[0].models == ["3b", "7b"]
   expect ws[1].kind == "contract"
   expect ws[1].way == "contract: gave a wrong answer"
