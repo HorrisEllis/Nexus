@@ -32,7 +32,9 @@ if (!MAP || !PHASE) { console.error('usage: --map <docs/….spec> --phase <PHASE
 
 // 2026-11-29: the time alone collided: builds the pipeline starts together began in the same millisecond and wrote into one record
 // (cbuild-mx1o8z98 held PC39, RQ1 and PC41 at once, and PC39 "failed" on RQ1's test). The process id and a random tail make it one build's.
-const RUN = `cbuild-${Date.now().toString(36)}-${process.pid.toString(36)}${Math.random().toString(36).slice(2, 5)}`, LOG = path.join(ROOT, 'cos', 'data', 'build', RUN + '.jsonl');
+// · then his "Wouldn't UUIDs and ids work better for the backend": a real UUID (the prefix kept, every reader matches cbuild-*.jsonl);
+// one id per build, the one the id ledger (RQ2) joins on
+const RUN = `cbuild-${require('crypto').randomUUID()}`, LOG = path.join(ROOT, 'cos', 'data', 'build', RUN + '.jsonl');
 // the phase, read the way Idearium reads it (2026-11-26, the first scheduled run: GW0's and OL1's maps each had one loose line elsewhere,
 // strict YAML refused the whole map, and the phase was never read): the whole map strictly first; failing that, Loom's phase reader finds
 // the phase's own lines and only that block is parsed; failing that, Loom's fields (its sentence, its files, its spec modules) stand in
