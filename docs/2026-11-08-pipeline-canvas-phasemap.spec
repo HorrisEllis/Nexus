@@ -1749,6 +1749,12 @@ phases_addendum_2026_11_24_model_server:
     proof: "a request the 3b has passed before stays on the 3b; one it has failed goes up one rung, said"
   PC23_a_request_a_bar_of_chunks:
     status: "OPEN — preview first (his rule: never build UI without a live-data preview and his yes)"
+    expanded_2026_11_29_a_pipeline_builder_in_human_terms: >-
+      His words, 2026-11-29 (later; mapped, not built): "i feel like we need a pipeline builder ui for adding a new pipeline. like setting the
+      end state. using something similar to spacial void. where you enter you idea or request, and it maps to conditions for the end state or
+      something. that can be later but i need to be able to use the pipeline myself, in human terms." A builder like Idearium's spatial void:
+      he types the idea or request, Nexus maps it to the end state's conditions (RAID's .input → contract template, RQ slice b), and he runs
+      the pipeline himself in plain words. Preview first.
     expanded_2026_11_29_where_the_model_is: >-
       His words, 2026-11-29: "it would be nice to show a little indicator of where the model is at. also each dependancy should be nodes on the
       top layer of the canvas? not one node inbetween the end state and the request." A small indicator of where the model is in its work
