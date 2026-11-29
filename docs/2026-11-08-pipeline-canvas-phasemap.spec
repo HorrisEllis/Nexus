@@ -1801,6 +1801,22 @@ phases_addendum_2026_11_24_model_server:
     proof: "a: the bridge's own tests pass from inference/bridge/, COS starts it from inference/compartment.json, :3749/health answers; b: a job on the 3b through :3749/api/jobs answers from llama-server, and one build round of build-phase.js runs on it; c: per system, its tests pass with no require of inference/bridge/"
   PC26_lineage_is_the_canvas:
     status: OPEN
+    expanded_2026_11_29_the_canvas_builds_with_him: >-
+      His words, 2026-11-29 (ideas, mapped, not built; his order the same message: "keep decoupling"): "remember that each ui for each system
+      uses the interaction contract. maybe add the template first. like include it in the end state. like as a condition for completing the
+      request. like i want the chat to be able to be aware of nexus when typing an end state. i want to be able to tell it anything and have it
+      figure it out like you do, mostly. like each gate holds the intelligence, automation workslow and pipeline options. like can you expand
+      the pipeline? like it should be capable of more. the automation engine can do much more i feel like. the canvas isn;t the full story, but
+      adding these fields, or options is nice, especially the ability to add more options to gates using the canvas, imagine being on the canvas
+      with the flaoting ui, and the chat, and i tell it some ideas i have and it begins to build it, create a preview of the ui using looking
+      glass, like im trying to make each aspect of projects easier for users and the llms. like the idearium pipeline mapping for instance."
+      Where each lives: (1) the template in the end state, a condition for the request to be complete: the contract template (RQ slice b,
+      docs/2026-10-13-projects-raid-and-gates-phasemap.spec) gains a template condition, read by RF0c (idearium/refactor/shape.eg) and the
+      pipeline's template (OC9). (2) the chat aware of Nexus while the end state is typed: RQ10 (its tools every system's registry).
+      (3) each gate holds the intelligence, automation workflow and pipeline options, and more options are added to a gate on the canvas: here,
+      with the automation engine's whole capability offered, not a subset. (4) on the canvas with the floating UI and the chat, ideas told
+      become a build, previewed as Looking Glass screens (data, his no-JS rule). (5) every system's UI goes through its interaction contract
+      (CS12, the drawbridge). Goal his: each aspect of a project easier for people and for models, Idearium's pipeline mapping first.
     layer: ui
     expanded_2026_11_29_the_canvas_shows_the_work: >-
       His words (2026-11-29): "it needs to show what the agent is doing, with what system, what tool, for what intent. Like it's supposed to be
