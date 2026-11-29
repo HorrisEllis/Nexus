@@ -314,6 +314,22 @@ phases:
       COS reaches each system through its drawbridge too; each system's drawbridge lists its modules, and COS shows them per system, each
       turned on or off, new ones added from that system's own templates and schemas (modules, data structures, components); CLI and API first,
       the UI last and replaceable (§3.4, §5.12).
+    cortex_first_2026_11_29: >-
+      His words: "Cortex first. Right?" (CS12's order: the most reached into first). Done by the refactor tool (lib/architecture-apply.js, its
+      SM1 gap fixed in 8e09eabc0: requires written without an extension), each a commit: intelligence/cfr/sigma.js, cfr/graph.js,
+      baseline.js, telemetry-codec/engines.js and bda/ → lib/ (the core: shared algorithms run by each system on its own data; RF R2; his
+      "the root folder is for the core"). Crossings 159 → 149 that day before bda. Cortex's remaining, each with its way:
+      (1) RAID creating COS hosts and compartments in its own process (boot.js → cos/host, cos/foundation/snapshot; contract-intake.js →
+      cos/host, cos/cli/commands/create): a contract through RAID to COS's drawbridge (COS creates compartments, MG20, SC24).
+      (2) RAID dispatching an agent through Co-pilot's code (contract-intake.js, officiator.js → copilot/lifeline dispatchToNcpAgent): a
+      contract to Co-pilot's drawbridge. (3) contract-intake.js importing Idearium's spec engine: a contract to Idearium's drawbridge.
+      (4) tools/materialize-cli.js → loom/scanners/capability-map: Loom's scanner, asked through Loom's drawbridge (or the tool belongs to Loom:
+      R1, code to the system it serves). (5) the Emerge runtime (boot.js, eg-build/resolve.js): the language itself; it goes with the refactor
+      tool's own proposal _emerge → core. (6) contract-intake.js → intelligence/cfr/ledger.js: the ledger code writes Cortex's own database
+      (cortex/memory/jaa-db) and needs three intelligence files; its owner settled first (§5.15). (7) Not Cortex's but through it: the
+      cortex/snapshot shim, used by Guardian, the compartment engine, the self-build loop and two orchestrator files, loads Versionium's snapshot
+      code into each process; the code writes Versionium's store and Cortex's database, so it is not shared code: its fix is CS1 (a version is a
+      system state: each system offers its state at its drawbridge; Versionium asks each one through RAID).
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.
