@@ -109,6 +109,10 @@ module.exports = {
   KEEP_ALIVE_MAX_B:        parseFloat(process.env.OLLAMA_KEEP_ALIVE_MAX_B || '4'),
   KEEP_ALIVE_BIG:          process.env.OLLAMA_KEEP_ALIVE_BIG != null ? process.env.OLLAMA_KEEP_ALIVE_BIG : '0',
   RAW_FIRST_TOKEN_MS:      parseInt(process.env.OLLAMA_RAW_FIRST_TOKEN_MS     || '300000', 10),
+  // 2026-11-29 admission (PC18): an engine starts only when its model file + this floor fits in free memory; a call waits up to ADMIT_WAIT_MS
+  // for it, then is refused with the numbers. To move into the model server's settings (Queue / Memory) when the bridge moves in (PC25).
+  ADMIT_FLOOR_MB:          parseInt(process.env.NEXUS_ADMIT_FLOOR_MB          || '1500', 10),
+  ADMIT_WAIT_MS:           parseInt(process.env.NEXUS_ADMIT_WAIT_MS           || '120000', 10),
   RAW_GENERATE_TOTAL_MS:   parseInt(process.env.OLLAMA_RAW_GENERATE_TOTAL_MS  || '600000', 10),
   CONTINUE_MAX_ROUNDS:     parseInt(process.env.OLLAMA_CONTINUE_MAX_ROUNDS    || '3', 10),
 

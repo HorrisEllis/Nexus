@@ -85,6 +85,12 @@ async function _msPort(model) {
   }
   // PC20 (his, 2026-11-24: "can you hook that into cos superviser?"): COS's supervisor starts the engine (the model server declared it), stops
   // it when idle, restarts it on a crash and stops it with COS; this process never starts one of its own
+  // 2026-11-29 admission (PC18: "only uses what it needs"): an engine starts only when its model fits in free memory above the floor; else the
+  // call waits (bounded; the only check made, and only to admit) and is refused with the numbers, never started to crash
+  { const fsz = (() => { try { return require('fs').statSync(args[args.indexOf('-m') + 1]).size; } catch (_) { return 0; } })();
+    const floor = (config.ADMIT_FLOOR_MB || 1500) * 1048576, need = fsz + floor, until = Date.now() + (config.ADMIT_WAIT_MS || 120000);
+    while (require('os').freemem() < need && Date.now() < until) await new Promise((r) => setTimeout(r, 3000));
+    if (require('os').freemem() < need) throw new Error(`"${model}" does not fit: it needs ${Math.round(need / 1048576)} MB free (its file ${Math.round(fsz / 1048576)} MB + the floor ${Math.round(floor / 1048576)} MB), ${Math.round(require('os').freemem() / 1048576)} MB are free; not started`); }
   if (!_starting.has(model)) {
     _starting.set(model, (async () => {
       console.log(`[model-server] asking COS to start ${proc} (${model}) on :${port}`);
@@ -332,10 +338,16 @@ function _generateOnceRaw(model, prompt, maxTokens, idleMs, caller, extra = {}) 
     return Promise.resolve({ text: rp.res.text, thinking: rp.res.thinking, doneReason: rp.res.doneReason, evalCount: rp.res.evalCount });
   }
   // 2026-11-24 PC25 b: a model the model server holds runs on its engine; the tape, the activity log and the result shape stay the same
+  // 2026-11-29 — James: "we need to be able to isolated and route to them. contract based. yes like it only uses what it needs." Found: 20 of 23
+  // failed jobs were ECONNREFUSED (an engine gone under the call, at 96% memory). Now: the engine keeps a pulse while it answers (COS's idle clock
+  // restarts each minute: a long answer is never idled out under it); a dead engine (refused, reset) is started again and the call made once more.
+  const tell = (d, kind) => { if (typeof extra.onDelta === 'function') { try { extra.onDelta(d, kind); } catch (_) {} } };
+  const once = (port) => { const l = _launch.get(model), proc = l && l.v && l.v.process; const beat = proc ? setInterval(() => _cosAct(proc, 'touch'), 60000) : null;
+    return _llamaGenerate(port, model, prompt, want, options, extra, idleMs, tell).finally(() => { if (beat) clearInterval(beat); }); };
+  const dead = (e) => /ECONNREFUSED|ECONNRESET|socket hang up/i.test(String(e && e.message));
   return _msPort(model).then((port) => {
     if (!port) return _ollamaGenerate();
-    const tell = (d, kind) => { if (typeof extra.onDelta === 'function') { try { extra.onDelta(d, kind); } catch (_) {} } };
-    return _llamaGenerate(port, model, prompt, want, options, extra, idleMs, tell).then(
+    return once(port).catch((e) => { if (!dead(e)) throw e; console.warn(`[model-server] ${model}: its engine went away (${e.message}); started again, asked once more`); _launch.delete(model); return _msPort(model).then((p2) => once(p2)); }).then(
       (o) => { const out = { text: o.text, thinking: o.thinking, doneReason: o.done_reason || null, evalCount: o.eval_count || null }; done(true, null, out, o); return out; },
       (e) => { done(false, e.message, e.partial || {}); throw e; });
   });
