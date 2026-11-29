@@ -602,7 +602,7 @@ let _bdaKernelInstance = null;
 function _bdaKernel() {
   if (_bdaKernelInstance) return _bdaKernelInstance;
   try {
-    const bda = require('../../../intelligence/bda');
+    const bda = require('../../../lib/bda');
     if (bda && bda.BDAKernel) _bdaKernelInstance = new bda.BDAKernel();
   } catch (_) { _bdaKernelInstance = null; }
   return _bdaKernelInstance;

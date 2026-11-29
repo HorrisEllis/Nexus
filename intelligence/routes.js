@@ -86,7 +86,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
   // HTTP surface.
   const liminalGaps  = require('./liminal');           // 12 domain-agnostic gap detectors
   const gap          = require('./gap');               // { hunter, predicate, ledger } lazy getters
-  const { BDAKernel }= require('./bda');
+  const { BDAKernel }= require('../lib/bda');
   const causalAnomaly= require('./causal/anomaly');
   const { createCompoundEngine } = require('./causal/compound');
   const alk          = require('./alk');
