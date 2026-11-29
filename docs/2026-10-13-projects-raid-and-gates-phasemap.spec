@@ -213,6 +213,27 @@ spec:
         decompose), cycles and coupling (CK-004, CK-104), duplicates (CK-008), files that sit outside any layer, and how far
         its layout is from the target taxonomy (architecture-spec and genesis: system / layer / component, Guardian's node
         files). Read only.
+    RF0b_each_crossing_and_its_door:
+      layer: library
+      systems: [idearium]
+      component: idearium.refactor.crossings
+      status: OPEN
+      depends_on: [RF0_architecture_read]
+      files: [idearium/refactor/crossings.eg, idearium/refactor/test/crossings.test.eg]
+      james: '"Get nexus decoupling the system. As much as possible. Like use the pipeline for what you can. Idearium phases were planned out to add a tool or capability for refactoring but also for each new systme" · "Get it all built. Do not waste tokens." (2026-11-29); the open part of RF0 (its component-level read), for CS12 (docs/2026-10-23-cos-spine-phasemap.spec)'
+      does: >-
+        The component-level read RF0 left open, in Emerge. Given the crossings (lib/system-boundary.js scan: { from, to, fromSystem, toSystem,
+        kind }) and each target system's registry (its components, each with its route and the file that serves it), it says for each crossing
+        of kind system the door that already offers what is reached (a component of the target whose file is the crossing's target), or that
+        none does. RF1 turns each into a phase: "use door X" or "add a door for Y to <system>". Read only.
+      examples:
+        - 'crossings_of([{ from: "cortex/a.js", to: "intelligence/b.js", fromSystem: "cortex", toSystem: "intelligence", kind: "system" }, { from: "cortex/a.js", to: "lib/c.js", fromSystem: "cortex", toSystem: "lib", kind: "kernel" }], "cortex") == [{ from: "cortex/a.js", to: "intelligence/b.js", system: "intelligence" }]'
+        - 'door_for({ to: "intelligence/b.js", system: "intelligence" }, [{ id: "intelligence.b", file: "intelligence/b.js", route: "GET /api/b" }]) == { id: "intelligence.b", route: "GET /api/b" }'
+        - 'door_for({ to: "intelligence/z.js", system: "intelligence" }, [{ id: "intelligence.b", file: "intelligence/b.js", route: "GET /api/b" }]) == null'
+        - 'proposal({ from: "cortex/a.js", to: "intelligence/b.js", system: "intelligence" }, { id: "intelligence.b", route: "GET /api/b" }) == { from: "cortex/a.js", to: "intelligence/b.js", act: "use door", door: "intelligence.b" }'
+        - 'proposal({ from: "cortex/a.js", to: "intelligence/z.js", system: "intelligence" }, null) == { from: "cortex/a.js", to: "intelligence/z.js", act: "add door", door: null }'
+      proof: "for Cortex: each of its 17 crossings named with its door or 'add door', from the live scan and the targets' own registries; nothing moved"
+      axioms: "§3.3 map before build; §8.6 reuse (the census and the registries exist); §5.9, §5.10, §5.16 sovereignty, contracts, each registry its own"
       proof: "MASTERMIND read: its three spatial-v2 copies, its cycles, and its layout against the taxonomy, as one report"
     RF1_migration_proposed_as_phases:
       layer: library
