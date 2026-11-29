@@ -7,11 +7,11 @@ intent: null
 summary: 31 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795588111232
+exported_at: 1795994905397
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795588111232
-lastSeenAt: 1795588111232
+firstSeenAt: 1795994905397
+lastSeenAt: 1795994905397
 fingerprint: null
 payload:
   for: PC9_the_desktop_driver
@@ -238,6 +238,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::RCA1_cos_assistant_navigates_with_him
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
     blockedBy: []
     unlocks:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
@@ -282,7 +283,7 @@ payload:
       - 'depends on (1): PC_D14_a_desktop_driver_for_agents'
       - >-
         needed by (2): PC10_our_own_remote_control, PC18_cos_runs_the_model_server · all downstream
-        10 · finishing it unlocks PC10_our_own_remote_control, PC18_cos_runs_the_model_server
+        11 · finishing it unlocks PC10_our_own_remote_control, PC18_cos_runs_the_model_server
       - >-
         same files as PC2_procedures_and_frameworks_as_steps with no order between them:
         cos/manager/server.js
