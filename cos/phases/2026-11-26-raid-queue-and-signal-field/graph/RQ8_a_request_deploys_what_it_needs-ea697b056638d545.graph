@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795955013585
+exported_at: 1795968900211
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795955013585
-lastSeenAt: 1795955013585
+firstSeenAt: 1795968900211
+lastSeenAt: 1795968900211
 fingerprint: null
 payload:
   for: RQ8_a_request_deploys_what_it_needs
@@ -36,8 +36,11 @@ payload:
       - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ1_the_request_waits_in_raid_s_queue
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
       - docs/2026-10-24-cos-manager-phasemap.spec::MG20_add_deploy_connect
+      - docs/2026-08-28-self-building-pipeline-phasemap.spec::SBP2_loom_idearium_template_to_cos_blueprint_bridge
     dependents: []
     upstream:
+      - docs/2026-08-28-self-building-pipeline-phasemap.spec::SBP1_reconcile_repo_layer_vs_cos_compartment
+      - docs/2026-08-28-self-building-pipeline-phasemap.spec::SBP2_loom_idearium_template_to_cos_blueprint_bridge
       - docs/2026-10-05-cos-machines-phasemap.spec::EL1_electron_compiler
       - docs/2026-10-05-cos-machines-phasemap.spec::OS1_compartments_as_operating_systems
       - docs/2026-10-05-cos-machines-phasemap.spec::VM1_control_like_vmware
@@ -204,8 +207,9 @@ payload:
         layer 22 · blocked by RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state,
         MG20_add_deploy_connect
       - >-
-        depends on (3): RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state,
-        MG20_add_deploy_connect · all upstream 153
+        depends on (4): RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state,
+        MG20_add_deploy_connect, SBP2_loom_idearium_template_to_cos_blueprint_bridge · all upstream
+        155
       - 'needed by (0): —'
     edges:
       - from: docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ1_the_request_waits_in_raid_s_queue
@@ -213,4 +217,6 @@ payload:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
         kind: declared
       - from: docs/2026-10-24-cos-manager-phasemap.spec::MG20_add_deploy_connect
+        kind: declared
+      - from: docs/2026-08-28-self-building-pipeline-phasemap.spec::SBP2_loom_idearium_template_to_cos_blueprint_bridge
         kind: declared

@@ -123,8 +123,18 @@ addendum_2026_11_29:
     concern), and Emerge already has the words: template T(params) is K, spawn T("id", args), despawn x (emerge/emerge/lang/MAP.md).
   phases:
     RQ8_a_request_deploys_what_it_needs:
-      depends_on: [RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state, MG20_add_deploy_connect]
+      depends_on: [RQ1_the_request_waits_in_raid_s_queue, PC7_iterate_to_the_end_state, MG20_add_deploy_connect, SBP2_loom_idearium_template_to_cos_blueprint_bridge]
       files: [cos/pipeline/needs.eg, cos/pipeline/test/needs.test.eg]
+      expanded_2026_11_29_idearium: >-
+        His, the same day: "Yes, and look at Iderium." Read: most of the deploy side exists, in Idearium and COS. Idearium's spec engine
+        offers COS archetypes and blueprints in the workshop's template picker (/api/workshop/templates, idearium/spec-engine/templates.js
+        readCompartmentTemplate) and runs a compartment's CI in a real sandbox (POST /api/repos/:uuid/ci/run, with its runs and stage logs).
+        COS has blueprints, reusable multi-compartment topologies (cos/blueprint: schema, registry), and archetypes (cos/archetype: nexus-system,
+        the eravos ones, a detector). The agents already hold the tools: sandbox/cos-blueprint (create an instance from a blueprint, status,
+        destroy), sandbox/cos-compartment (create, start, stop, destroy, files scoped to one compartment), sandbox/cos-archetype. Missing: no
+        blueprint is saved yet (a web server, a game server, a database, a test environment), and SBP2 (an Idearium template becomes a COS
+        blueprint) is open. So RQ8 builds only needs.eg (an end state's need to a blueprint's name); the spawn is cos-blueprint create, the test
+        is Idearium's sandbox CI, the teardown is cos-blueprint destroy. Each blueprint is written once, through SBP2, from Idearium's templates.
       does: >-
         A request's end state, worked backwards (PC7), names what must exist for it to be met: a web server, a game server, a database, a test
         environment, an application. Each is a compartment template COS can deploy (MG20), written in Emerge (template … spawn … despawn). RAID

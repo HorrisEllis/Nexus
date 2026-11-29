@@ -9,11 +9,11 @@ intent: null
 summary: RQ8_a_request_deploys_what_it_needs (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1795955013585
+exported_at: 1795968900211
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795955013585
-lastSeenAt: 1795955013585
+firstSeenAt: 1795968900211
+lastSeenAt: 1795968900211
 fingerprint: null
 payload:
   id: RQ8_a_request_deploys_what_it_needs
@@ -28,6 +28,7 @@ payload:
     - RQ1_the_request_waits_in_raid_s_queue
     - PC7_iterate_to_the_end_state
     - MG20_add_deploy_connect
+    - SBP2_loom_idearium_template_to_cos_blueprint_bridge
   blocks: []
   spec: null
   graph: ea697b056638d545
