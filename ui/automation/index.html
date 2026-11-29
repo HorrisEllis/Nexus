@@ -778,7 +778,7 @@ function bindCanvas() {
   onmousemove = (e) => { if (!drag) return; S.vp.x = drag.vx + e.clientX - drag.x; S.vp.y = drag.vy + e.clientY - drag.y; applyVp(); };
   onmouseup = () => { drag = null; s.classList.remove('drag'); };
   s.onwheel = (e) => { e.preventDefault(); const r = s.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); };
-  s.onclick = (e) => { if (e.target.closest('.cv-back')) { S.inside = null; S.sig = ''; work(); setTimeout(fit, 60); return; } const op = e.target.closest('.cv-open'); if (op) { S.inside = op.dataset.open; S.sig = ''; work(); setTimeout(fit, 60); return; }
+  s.onclick = (e) => { if (e.target.closest('.cv-back')) { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); return; } const op = e.target.closest('.cv-open'); if (op) { S.inside = op.dataset.open; S.sig = ''; work(); setTimeout(fit, 60); return; }
     const n = e.target.closest('.node'), g = e.target.closest('.gate'), tn = e.target.closest('.trynode');
     if (tn) { select('try', tn.dataset.try); openPanel('inspector'); } /* PC26: a try's context */ else if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate); else if (S.sel && !e.target.closest('.piece')) select(null); };
   // a pipeline box opens into its own canvas and back (PC4: "A pipeline or procedure box opens into its own canvas and back (recursive)")
@@ -1170,8 +1170,15 @@ async function savePipe() { const d = S.drafts[S.pid]; if (!d) return; const bod
   if (j) { delete S.drafts[S.pid]; delete S.edits[S.pid]; if (isNew && j.pipeline) S.pid = j.pipeline.id; S.sig = ''; await tick(); draw(); } }
 // the build shown is the open pipeline's own: its run's phase (vars, or its build step's input) from when that run started (2026-11-26)
 function buildScope() { const p = pipe(); if (!p) return ''; const r = last(p.id), bt = (p.tasks || []).find((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || ''))); if (!bt) return '?phase=&since=' + Date.now();
+  // 2026-11-29 — a phase he opened from Progress stays on the canvas (its newest build, whichever run made it) until he goes back
+  if (S.phasePick) return `?phase=${encodeURIComponent(S.phasePick)}&since=0`;
   const inp = bt.step.config.input || {}, ph = (r && r.vars && r.vars.phase) || (/\{\{/.test(String(inp.phase || '')) ? '' : (inp.phase || ''));
   return `?phase=${encodeURIComponent(ph)}&since=${r && (r.startedAt || r.at) ? (r.startedAt || r.at) : Date.now()}`; }
+// 2026-11-29 — James: "you click on the pipeline and show the progress … click on each node". A phase clicked in the Progress view opens the
+// canvas inside the build step, on that phase's build
+addEventListener('message', (e) => { if (e.origin !== location.origin) return; const m = e.data || {}; if (m.type !== 'open-phase' || !m.phase) return; const p = pipe(); if (!p) return;
+  const bt = (p.tasks || []).find((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || ''))); if (!bt) return;
+  S.phasePick = String(m.phase); S.inside = bt.id; S.sel = null; S.triesOpen = null; S.view = 'canvas'; S.sig = ''; tick().then(() => { draw(); setTimeout(fit, 80); }); });
 async function tick() { try { const prev = S.D; S.D = await (await fetch('/api/cos/view/data' + buildScope(), { cache: 'no-store' })).json(); S.ok = Date.now(); watch(prev, S.D); } catch (_) {}
   if (S.D && !pipe() && S.D.pipelines[0]) { S.pid = S.D.pipelines[0].id; loadBase(S.pid); }
   await loadLogs();
