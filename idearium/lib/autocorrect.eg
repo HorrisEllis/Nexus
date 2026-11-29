@@ -181,11 +181,41 @@ fn rename_outside(t: any, ws: any): any {
   return join(out, "\"")
 }
 
+// 2026-11-29 — James: "Yes, fix it" (of what PC26's canvas showed: PC41's leverage, try 78 of 78, the 7b wrote `tension * weight * slope` with
+// no return, and the function gave null). A body that is one expression and never returns gets its return.
+// needs_return(t: string) -> string — the expression to return when the body is a single line that is an expression (no return anywhere, not a
+// statement, not an assignment); "" otherwise
+fn needs_return(t: any): any {
+  var lines = []
+  for l in split(str(t), "\n") { if len(trim(l)) > 0 { lines = push(lines, trim(l)) } }
+  if len(lines) != 1 { return "" }
+  let e = lines[0]
+  for w in ["return", "let ", "var ", "if ", "for ", "while ", "emit ", "record ", "gap ", "expect ", "}}", "{{"] {
+    if e starts_with w { return "" }
+  }
+  if (" " + e + " ") contains " return " { return "" }
+  let bare = replace_all(replace_all(replace_all(replace_all(e, "==", ""), "!=", ""), "<=", ""), ">=", "")
+  if bare contains "=" or bare contains "+=" { return "" }
+  return e
+}
+
 // autocorrect(body: string) -> map — return { body: fix_outside(body) with reserved names renamed, fixes: fixes_in(body) }
 fn autocorrect(body: any): any {
   // the rename is said as a fix ("reserved:matches"): the rung uses a corrected body only when its fixes are named (emerge-rung.cjs)
   let ws = declared_reserved(body)
   var fixes = fixes_in(body)
   for w in ws { fixes = push(fixes, "reserved:" + w) }
-  return { body: rename_outside(fix_outside(body), ws), fixes: fixes }
+  var out = rename_outside(fix_outside(body), ws)
+  let e = needs_return(out)
+  if e != "" { out = "  return " + e; fixes = push(fixes, "return:added") }
+  return { body: out, fixes: fixes }
+}
+
+test "a single expression gets its return" {
+  expect needs_return("  tension * weight * slope") == "tension * weight * slope"
+  expect needs_return("  return a + b") == ""
+  expect needs_return("  x = 1") == ""
+  expect needs_return("  a == b") == "a == b"
+  expect needs_return("  var out = []\n  return out") == ""
+  expect autocorrect("  tension * weight * f_slope(slope, threshold)").body == "  return tension * weight * f_slope(slope, threshold)"
 }
