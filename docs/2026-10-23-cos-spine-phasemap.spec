@@ -289,6 +289,16 @@ phases:
       (JS, Emerge, a model, an engine) is swapped unseen: agnostic. COS enforces each system's boundary by its wall, audit first (a crossing
       logged "would refuse"), enforce when the audit is empty (his DO_D9): a system leaves CS12 when its sovereignty() out is 0 and its wall
       is switched to enforce.
+    expanded_2026_11_29_recursive_modules: >-
+      His words: "Like each systems modules could be isolated in their own folder. With each component and capability isolated in its own
+      folder with all respective files. Like recursive modular architecture. Each module in nexus are the 17 systems. Each with their own
+      modules, each of those with their own? Like the more isolated we can get each layer the less resources we need per system." One shape at
+      every level: a system is a module, its modules are modules, a component or capability is a module; each its own folder holding all its
+      files (code, data, tests, spec) and its own drawbridge (its registry entry), reached only through it, walled by COS at its level. So: a
+      call opens only the folder it needs (COS's on-demand start, one level down and the next), each piece is measured and capped alone, a
+      fault stays in its folder, the pipeline builds and swaps one capability folder against its own test. Pillar and Emerge's CIE-EG components
+      are this shape already. The move is per system, after its crossings are 0: each capability moved into its folder, its callers through its
+      hook; sovereignty() and the walls then read per folder, not only per system.
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.
