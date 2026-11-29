@@ -166,3 +166,10 @@ addendum_2026_11_29:
         he can see, correct and delete any of it. Work the chat starts runs as a pipeline (each step a node, PC26), shown folded under the answer.
       slices: "a) Co-pilot answers the chat through RAID (the reply understands, asks only what is missing); b) every chat, his and Guardian's and the coder's, read into one index of his words by date and chat id; c) before each answer, what he said on this before, with its chat and date, given to the agent; d) his model (user-model.js) read and grown from every chat, shown to him, editable; e) remember this: pinned memory, his; f) a synthesis across chats as a pipeline step, kept"
       proof: "he asks about something he said in another chat days ago; the answer names it, with its chat and date, without him repeating it; a thing he asked to be remembered is there a week later, unchanged"
+      expanded_2026_11_29_every_capability: >-
+        His words: "Yes, I didn't think of it. Can add whatever I want to its capability. To any of the systems, like the intelligence system.
+        Look at what I mean." Read 2026-11-29: the systems' own registries hold 595 capabilities (idearium 136, clear-glass 131, copilot 81,
+        intelligence 69: its patterns of him, failure modes, reuse index, assembled context, friction and tension, the live loom map, …). The
+        chat's agent has no tool list of its own: its tools are what the registries hold when it answers, reached through each system's
+        drawbridge (§5.16), offered to it by intent (only what the request needs, RL_D10). A capability he adds to any system's registry is the
+        chat's in its next answer, with no wiring between. Slice g: the registries as the agent's tools (PC21's hats and agent tools, by registry).
