@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:EMB14_the_regression_gate:2e64b79d32e49b44
+type: graph
+id: phase:EMB14_the_regression_gate:2e64b79d32e49b44
+context: dependency graph of phase EMB14_the_regression_gate
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795973180512
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795973180512
+lastSeenAt: 1795973180512
+fingerprint: null
+payload:
+  for: EMB14_the_regression_gate
+  kind: phase
+  repo: null
+  hash: 2e64b79d32e49b44
+  nodes:
+    - path: cos/build/regress.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/build/test/regress.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

@@ -650,7 +650,9 @@ function openNode(name) { S.nodeScreen = { name, i: null, phase: (S.D && S.D.bui
 function closeNode() { S.nodeScreen = null; const el = $('nodescreen'); if (el) el.className = ''; }
 function showNode() { const ns = S.nodeScreen; if (!ns) return; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el);
     el.addEventListener('click', (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; const [k, v] = [x.dataset.ns, x.dataset.v];
-      if (k === 'close') closeNode(); else if (k === 'node') { S.nodeScreen = { name: v, i: null, phase: S.nodeScreen.phase }; showNode(); } else if (k === 'try') { S.nodeScreen.i = +v; showNode(); } }); }
+      e.preventDefault();
+      if (k === 'zoom') { const nm = S.nodeScreen.name, ph = S.nodeScreen.phase, p = pipe(), bt = p && (p.tasks || []).find((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || '')));
+        closeNode(); if (bt && ph) { S.inside = bt.id; S.phasePick = ph; S.view = 'canvas'; } tick().then(() => zoomToTries(nm)); } else if (k === 'close') closeNode(); else if (k === 'node') { S.nodeScreen = { name: v, i: null, phase: S.nodeScreen.phase }; showNode(); } else if (k === 'try') { S.nodeScreen.i = +v; showNode(); } }); }
   const keep = {}; el.querySelectorAll('.ns-col').forEach((c, i) => keep[i] = c.scrollTop); el.innerHTML = nodeHtml(ns); el.className = 'open'; el.querySelectorAll('.ns-col').forEach((c, i) => c.scrollTop = keep[i] || 0); }
 function nodeHtml(ns) {
   const ph = ns.phase || (S.D && S.D.build && S.D.build.phase), b = S.D && S.D.build && S.D.build.phase === ph ? S.D.build : null, row = (a, v, c) => `<div class="ns-row"><span>${esc(a)}</span><span${c ? ` style="color:${c}"` : ''}>${esc(v)}</span></div>`;
@@ -671,7 +673,7 @@ function nodeHtml(ns) {
   const td = g ? triesFor(ph, ns.name, g.tries) : null, T = (td && td.tries) || [], frac = met ? 1 : hs.length ? hm / hs.length : 0;
   const head = `<div class="ns-head"><div><div class="ns-k">Node · Emerge${g && g.blocks ? ' · helper of ' + esc(g.blocks) : ''} · ${esc(ph || '')}</div><div class="ns-name">${esc(ns.name)}</div></div>`
     + `<div class="ns-bar"><span style="width:${Math.round(frac * 100)}%"></span></div><span style="color:${met ? 'var(--ok)' : 'var(--amber)'}">${met ? 'met' : esc((g && g.status) || (gp && gp.state) || 'open')}</span>`
-    + `<span style="color:var(--text2)">${g ? g.tries : gp ? gp.asks : 0} tries${hs.length ? ' · ' + hm + ' of ' + hs.length + ' helpers met' : ''}</span>${X}</div>`;
+    + `<span style="color:var(--text2)"><a href="#" data-ns="zoom" style="color:var(--sky);text-decoration:none" title="Close this and zoom the canvas into its tries">${g ? g.tries : gp ? gp.asks : 0} tries ▸ on the canvas</a>${hs.length ? ' · ' + hm + ' of ' + hs.length + ' helpers met' : ''}</span>${X}</div>`;
   // column 1: progress, helpers (each opens its own screen), error or gap, constraints
   const c1 = `<h4>Progress</h4>${row('met', met ? 'yes' : 'not yet', met ? 'var(--ok)' : 'var(--amber)')}${nd && nd.helper ? `<div class="ns-h" data-ns="node" data-v="${esc(nd.need.name)}">↑ helper of ${esc(nd.need.name)}</div>` : ''}`
     + (hs.length ? `<h4>Helpers · ${hm} of ${hs.length} met</h4>` + hs.map((h) => `<div class="ns-h" data-ns="node" data-v="${esc(h.name)}" style="color:${h.met ? 'var(--ok)' : 'var(--amber)'}">${h.met ? '✓' : '○'} ${esc(h.name)} <span style="color:var(--text3)">· ${h.tries} tries</span></div>`).join('') : '')
@@ -683,7 +685,7 @@ function nodeHtml(ns) {
     ts.forEach((o, j) => { const cx = 24 + j * NG, c = K[o.x.kind] || 'var(--text2)', on = ns.i === o.i; svg += `<g class="tn" data-ns="try" data-v="${o.i}"><title>try ${esc(o.x.n)} · ${SAID[o.x.kind] || o.x.kind}</title><circle cx="${cx}" cy="${ly}" r="${on ? R + 2 : R}" fill="color-mix(in srgb, ${c} 28%, var(--bg2))" stroke="${on ? 'var(--bright)' : c}" stroke-width="${on ? 2 : 1.2}"/></g>`; }); });
   svg += '</svg>';
   const pick = ns.i != null ? T[ns.i] : T[T.length - 1];
-  const c2 = `<h4>Its tries · ${T.length}${td ? '' : ' · reading…'}</h4><div style="overflow-x:auto">${svg}</div>`
+  const c2 = `<h4>Its tries · ${T.length}${td ? '' : ' · reading…'} · <a href="#" data-ns="zoom" style="color:var(--sky);text-decoration:none;letter-spacing:0">zoom into them on the canvas ▸</a></h4><div style="overflow-x:auto">${svg}</div>`
     + (pick ? `<h4>Try ${esc(pick.n)} of ${T.length} · ${esc(String(pick.model).split('/').pop())} · ${SAID[pick.kind] || pick.kind}${ns.i == null ? ' · the newest' : ''}</h4>${row('at', pick.at ? new Date(pick.at).toLocaleString() : '—')}${pick.ms ? row('took', (pick.ms / 1000).toFixed(1) + ' s') : ''}`
       + `<h4>What it wrote</h4><div class="ns-pre">${esc(pick.body || '(nothing)')}</div><h4>What it was told</h4><div class="ns-pre ${pick.kind === 'compile' ? 'err' : pick.kind === 'passed' ? '' : 'gap'}">${esc(pick.said || 'passed')}</div>`
       + (pick.fix ? `<h4>The fix it was asked for</h4><div class="ns-pre">${esc(pick.fix)}</div>` : '') : '');
@@ -836,6 +838,15 @@ function fit() { const p = withGrown(pipe()), w = document.querySelector('.canva
   if (!b) { const L = layout(p); b = { x: 0, y: 0, width: L.w, height: L.h }; }
   const k = Math.max(.15, Math.min(1.2, (r.width - 40) / b.width, (r.height - 30) / b.height)); S.vp = { k, x: (r.width - b.width * k) / 2 - b.x * k, y: Math.max(10, (r.height - b.height * k) / 2) - b.y * k }; applyVp(); }
 function zoom(f, cx, cy) { const s = document.querySelector('svg.cv'); if (!s || !S.vp) return; const r = s.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy; const k = Math.min(2.5, Math.max(.2, S.vp.k * f)); S.vp.x = cx - (cx - S.vp.x) * k / S.vp.k; S.vp.y = cy - (cy - S.vp.y) * k / S.vp.k; S.vp.k = k; applyVp(); }
+// 2026-11-29 — James: "when it says how ever many tries. should be able to zoom in and show the tries in the canvas". The node's tries grow on
+// the canvas and the view zooms to them (to the node and its branches, once they are drawn)
+function zoomToTries(name) { S.triesOpen = name; S.sig = ''; work(); let n = 0;
+  const go = () => { const w = document.querySelector('.canvas-wrap'), ts = [...document.querySelectorAll('svg.cv .trynode')], pc = document.querySelector(`svg.cv .piece[data-piece="${CSS.escape(name)}"]`);
+    if ((!ts.length || !w) && n++ < 40) return setTimeout(go, 500); if (!w) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const e of ts.concat(pc ? [pc] : [])) { const b = e.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); }
+    if (!isFinite(x0)) return; const r = w.getBoundingClientRect(), bw = x1 - x0 + 60, bh = y1 - y0 + 60, k = Math.max(.25, Math.min(1.6, (r.width - 40) / bw, (r.height - 30) / bh));
+    S.vp = { k, x: (r.width - bw * k) / 2 - (x0 - 30) * k, y: Math.max(10, (r.height - bh * k) / 2) - (y0 - 30) * k }; applyVp(); };
+  setTimeout(go, 60); }
 function applyVp() { const v = $('vp'); if (v && S.vp) v.setAttribute('transform', `translate(${S.vp.x},${S.vp.y}) scale(${S.vp.k})`); }
 function select(t, id) { S.sel = id ? { t, id } : null; S.sig = ''; work(); dock(); }
 function bindCanvas() {
