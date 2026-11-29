@@ -260,6 +260,27 @@ phases:
       them here — said, per the order of delivery.)
     proof: in Clear Glass, a version taken and restored from the screen
 
+  CS12_every_system_on_its_drawbridge:
+    status: OPEN
+    depends_on: [CS_D7_sovereign_first]
+    james: '"Before anything. I feel we need to wire each system to its drawbridge. Get them decoupled." (2026-11-29), carrying out his own CS_D7 of 2026-10-23: "Dont they need to be sovereign first? Then hooked into their own component registry for the event bus, and interaction contract"'
+    found: >-
+      2026-11-29, the day it was asked: Cortex (RAID's home) hung while its process held its port and COS showed it up; every RAID approval
+      failed; COS's drawbridge route refused the model server's hooks; the bridge, with no model list, fell back to the uninstalled Ollama's port;
+      the builds' calls failed (ECONNREFUSED :11434). Measured by Nexus's own lib/system-boundary.js sovereignty(): 159 crossings (a system
+      reaching into another's code or data, not through its door): 129 of capability, 30 of data. Out: idearium 33, orchestrator 26, copilot 20,
+      guardian 19, cortex 17, clear-glass 12, diagnostic 10, versionium 9, intelligence 7, cos 4, architect 2; ollama, loom, emerge, pillar,
+      components 0. Reached into: cortex 126, cos 87, intelligence 85, copilot 35, loom 34. Sovereign: components and pillar only.
+    does: >-
+      Each crossing is replaced by a call through the other system's drawbridge (its registry's hooks or its declared routes, §5.16), one system
+      at a time, until sovereignty() reads 0 out for it; then its registry, then its compartment (CS_D7's road: crossings → registry →
+      compartment → ready). A capability crossing becomes a route or hook call; a data crossing becomes the owner's route for that data, or the
+      data moves to the system that reads it. Every caller survives the other system being down: it gets a said refusal, never a hang or a
+      fallback to something gone (the 2026-11-29 cascade). A system that holds its port but does not answer is not "up" (COS's health is an
+      answer, not a pid).
+    order: "the systems most reached into first, so a fault there stops cascading: cortex (RAID), cos, intelligence; then the ones that reach out most: idearium, orchestrator, copilot, guardian; each crossing a request the pipeline can carry where it writes the replacement"
+    proof: "lib/system-boundary.js sovereignty() reads out 0 for every system; with Cortex stopped, a build's model call and the chat answer with Cortex's absence said, not ECONNREFUSED to a port that is gone"
+
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.
 # Also what we can use as a virtual disk for os based? Or miniworlds? Look at the specs."
