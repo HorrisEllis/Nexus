@@ -436,8 +436,6 @@ function palette() {
 // ════ VIEWS (side tabs) ════
 const VIEWS = [
   { id: 'canvas', label: 'Canvas', live: () => S.D && S.D.jobs.some((j) => !bg(j) && j.status === 'running') }, { id: 'runs', label: 'Runs' },
-  // 2026-11-29 — James: "okay but a tab in the canvas" (of the progress preview, PC7 + OS1: every phase read backwards from its end state)
-  { id: 'progress', label: 'Progress' },
   // James, 2026-11-24: "a lot of the tabs need to be steps or gates. not tabs. like its redundant. make it a menu for this stuff". Only the canvas
   // and its runs are tabs; every picker below opens from the Add step menu (hidden: no tab), and the empty proposed tabs are gone
   { id: 'phases', label: 'Phases', hidden: true }, { id: 'components', label: 'Parts', hidden: true },
@@ -616,6 +614,16 @@ function triesFor(phase, name, count) { const T = S.tries || (S.tries = {}), k =
     fetch('/api/cos/view/gap?phase=' + encodeURIComponent(phase) + '&name=' + encodeURIComponent(name), { cache: 'no-store' }).then((r) => r.json())
       .then((d) => { T[k] = { n: count, d: d && !d.error ? d : null }; S.sig = ''; work(); }).catch(() => { T[k] = { n: count, d: null }; }); }
   return c && c.d; }
+// 2026-11-29 — PC7 on the canvas. James: "the canvas ui should show each node and all the progress made … i should be able to click on each
+// node and have it show the progress, context, a ledger, everything about that node and what was done". A phase read backwards from its end
+// state (/api/cos/view/progress, progress.eg), read again every 30 s; needOf finds a node in it (a function, or a helper of one).
+function progOf(phase) { const P = S.prog || (S.prog = { at: 0, d: null, loading: false, phase: null });
+  if (phase && !P.loading && (P.phase !== phase || Date.now() - P.at > 30000)) { P.loading = true; P.phase = phase;
+    fetch('/api/cos/view/progress?hours=26&phases=' + encodeURIComponent(phase), { cache: 'no-store' }).then((r) => r.json())
+      .then((d) => { P.d = d; P.at = Date.now(); P.loading = false; S.sig = ''; work(); dock(); }).catch(() => { P.loading = false; P.at = Date.now(); }); }
+  return P.d && (P.d.phases || []).find((x) => x.id === phase) || null; }
+function needOf(pr, name) { if (!pr) return null; for (const n of pr.needs || []) { if (n.name === name) return { need: n, helper: null };
+    const h = (n.helpers || []).find((x) => x.name === name); if (h) return { need: n, helper: h }; } return null; }
 // 2026-11-26 (his, on the canvas: "where it shows the run your script. thats where they need to show the branches. each in relation to the
 // previous, until the beginning"): the tree hangs from the step that builds, wired to it, not apart at the left
 function gateTree(t, L, p) {
@@ -636,15 +644,20 @@ function gateTree(t, L, p) {
   // unblocks. Clicked, a step or its gate shows its context in the Inspector.
   let front = '';
   const BW = 214, BH = 62, SP = 34, IN = 250, x0 = A ? A.x : 40; let out = '', y = A ? A.y + 84 + 70 : 420, G0 = bt && L && L.gpos && L.gpos[bt.id], prev = G0 ? { x: G0.x, y: G0.y } : null;   /* each node branches off the gate before it (his, 2026-11-26) */
+  const PR = progOf(t.phase);
   const step = (g, x, sy, from) => { const c = col(g.status), now = g.name === t.now, sel = S.sel && S.sel.t === 'piece' && S.sel.id === g.name; const o = OFF[g.name]; if (o) { x += o.dx; sy += o.dy; }
+    // 2026-11-29 — its progress on the box: the helpers met of its helpers, a bar, and why it is not met in the hover
+    const nd = needOf(PR, g.name), hs = (nd && !nd.helper && nd.need.helpers) || [], hm = hs.filter((h) => h.met).length, frac = g.status === 'passed' ? 1 : hs.length ? hm / hs.length : 0;
+    const why = nd && !nd.helper && nd.need.why ? '\n' + nd.need.why.kind + ': ' + nd.need.why.what + (nd.need.why.holds || []).map((h) => '\n⚠ ' + h).join('') : '';
     const gx = x + BW + 22, gy = sy + BH / 2;
     if (from) out += `<path class="wire ${g.status === 'passed' ? 'done' : ''}" d="${from.side ? `M${from.x + 9},${from.y} H${x - 18} Q${x - 8},${from.y} ${x - 8},${from.y + 10} V${gy - 8} Q${x - 8},${gy} ${x},${gy}` : `M${from.x},${from.y + 9} V${sy - 16} H${x + BW / 2} V${sy}`}"/>`;
-    const mk = `<g class="piece ${sel ? 'sel' : ''}" data-piece="${esc(g.name)}" style="cursor:pointer"><title>${esc(g.name)} · ${esc(g.status)} · ${g.tries} tries · click for its context</title>`
+    const mk = `<g class="piece ${sel ? 'sel' : ''}" data-piece="${esc(g.name)}" style="cursor:pointer"><title>${esc(g.name)} · ${esc(g.status)} · ${g.tries} tries${hs.length ? ' · ' + hm + ' of ' + hs.length + ' helpers met' : ''}${esc(why)}\nclick: its progress, context, ledger and tries</title>`
       + `<rect x="${x}" y="${sy}" width="${BW}" height="${BH}" rx="9" fill="var(--bg2)" stroke="${now || sel ? 'var(--bright)' : 'var(--edge)'}" stroke-width="${now || sel ? 1.8 : 1}"${now ? ' stroke-dasharray="5 3"' : ''}/>`
       + `<rect x="${x}" y="${sy + 9}" width="3" height="${BH - 18}" rx="1.5" fill="${c}"/>`
       + `<text x="${x + 14}" y="${sy + 17}" fill="var(--text2)" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">NODE · EMERGE${g.blocks ? ' · HELPER' : ''}</text>`
       + `<text x="${x + 14}" y="${sy + 35}" fill="var(--bright)" font-size="12.5" font-family="var(--mono)">${esc(g.name.length > 26 ? g.name.slice(0, 25) + '…' : g.name)}</text>`
-      + `<text x="${x + 14}" y="${sy + 52}" fill="${c}" font-size="10.5" font-family="var(--mono)">${esc(now ? 'being built' : g.status)} · ${g.tries} tries</text>`
+      + `<text x="${x + 14}" y="${sy + 52}" fill="${c}" font-size="10.5" font-family="var(--mono)">${esc(now ? 'being built' : g.status)} · ${g.tries} tries${hs.length ? ' · ' + hm + '/' + hs.length + ' helpers' : ''}</text>`
+      + `<rect x="${x + 14}" y="${sy + BH - 5}" width="${BW - 28}" height="2.5" rx="1.2" fill="var(--edge)"/><rect x="${x + 14}" y="${sy + BH - 5}" width="${Math.round((BW - 28) * frac)}" height="2.5" rx="1.2" fill="var(--ok)"/>`
       + `<path d="M${x + BW},${gy} H${gx - 9}" class="wire ${g.status === 'passed' ? 'done' : ''}"/>`
       + `<rect x="${gx - 7}" y="${gy - 7}" width="14" height="14" rx="2" transform="rotate(45 ${gx} ${gy})" fill="color-mix(in srgb, ${c} 22%, var(--bg2))" stroke="${c}" stroke-width="1.3"/></g>`;
     if (now) front += mk; else out += mk;
@@ -742,7 +755,8 @@ function svgOf(p, under = '') {   // under: drawn in the same view (pan and zoom
     if (under && S.treeEnd) { ex = S.treeEnd.x; ey = S.treeEnd.y; from = S.treeEnd.from; if (from) wires += `<path class="wire ${met ? 'done' : ''}" d="M${from.x},${from.y + 9} V${ey - 16} H${ex + W / 2} V${ey}"/>`; }
     else { const leaves = p.tasks.filter((t) => pos[t.id] && !p.tasks.some((u) => (u.depends_on || []).includes(t.id))); ex = Math.max(...ids.map((id) => pos[id].x)) + W + 90; ey = pos[leaves[0] ? leaves[0].id : ids[0]].y;
       for (const t of leaves) { const g = gpos[t.id]; wires += `<path class="wire ${met ? 'done' : ''}" d="M${g.x + 9},${g.y} C${g.x + 50},${g.y} ${ex - 50},${ey + H / 2} ${ex - 2},${ey + H / 2}"/>`; } }
-    ends += card(ex, ey, 'END STATE · CONTRACT', met ? 'met' : (r ? 'not met yet' : 'not run yet'), r ? `run ${r.status || '—'}` : '', ec, '__end', 'The end state: what this run must reach, and whether it has. Click for it.');
+    const epr = under && S.D && S.D.build ? progOf(S.D.build.phase) : null;   /* 2026-11-29: what it needs, met of needed (PC7) */
+    ends += card(ex, ey, 'END STATE · CONTRACT', met || (epr && epr.end === 'met') ? 'met' : (r ? 'not met yet' : 'not run yet'), epr ? `${epr.have} of ${epr.need} needs met · run ${r ? r.status || '—' : '—'}` : r ? `run ${r.status || '—'}` : '', ec, '__end', 'The end state: what this run must reach, and whether it has. Click for its checklist.');
   }
   return `<g id="vp">${wires}${under}${gates}${nodes}${ends}</g>`;
 }
@@ -823,11 +837,17 @@ function work() {
     bindConsole(); drawPlayer();
     { const o = w.querySelector('[data-calls-open]'), c = w.querySelector('[data-calls-shut]'); if (o) o.onclick = () => { S.callsShut = false; store.set('callsShut', 0); S.sig = ''; work(); }; if (c) c.onclick = () => { S.callsShut = true; store.set('callsShut', 1); S.sig = ''; work(); }; }
   } else if (S.view === 'console') { w.innerHTML = consoleHtml(true); bindConsole(); }
-  else if (S.view === 'progress') { if (!w.querySelector('iframe.prog')) w.innerHTML = '<iframe class="prog" title="Progress" src="/api/cos/view/progress-preview" style="border:0;width:100%;height:100%;flex:1;background:var(--bg)"></iframe>'; }   /* PC7 + OS1, one source: the live progress page */
   else if (S.view === 'runs' && S.runsOf && S.timelineOf) { if (w.querySelector('[data-back]') && w.dataset.tl === S.timelineOf + ':' + JSON.stringify((runs(S.pid).find((x) => x.id === S.timelineOf) || {}).tasks)) return; w.dataset.tl = S.timelineOf + ':' + JSON.stringify((runs(S.pid).find((x) => x.id === S.timelineOf) || {}).tasks); timelineView(w); }
   else if (S.view === 'runs' && !S.runsOf) { if (w.querySelector('.lib-title input')) return; libraryView(w); }   /* not while a name is being typed */
   else if (S.view === 'runs') { const rs = p ? runs(p.id) : [];
-    w.innerHTML = `<div class="page"><h2><a href="#" data-lib style="color:var(--sky);text-decoration:none;font-size:12px">◂ all pipelines</a> · ${esc((p && p.name) || '')} · Runs <span style="color:var(--text3);font:12px var(--mono)">${rs.length}</span></h2>${rs.length ? `<table class="t"><thead><tr><th>Status</th><th>Started</th><th>Took</th><th>Steps</th><th>Error</th></tr></thead><tbody>${rs.map((r) => `<tr data-run="${esc(r.id)}"><td><span class="pill" style="color:${col(r.status)}"><span class="sd" style="background:${col(r.status)}"></span>${esc(r.status)}</span></td><td class="m">${r.at ? new Date(r.at).toLocaleString() : '—'}</td><td class="m">${r.at ? dur((r.end || Date.now()) - r.at) : '—'}</td><td><div class="mini">${p.tasks.map((t) => `<i title="${esc(t.label)}: ${esc(st(r, t.id))}" style="background:${col(st(r, t.id))}"></i>`).join('')}</div></td><td class="m" style="color:var(--coral)">${esc((r.error || '').slice(0, 120))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No runs yet.</div>'}</div>`;
+    // 2026-11-29 — James: "i want runs and progress the same page … you click on the pipeline and show the progress". The pipeline's own phases
+    // (its runs' vars.phase), each read backwards from its end state (PC7), above its runs
+    const phs = [...new Set(rs.map((x) => x.vars && x.vars.phase).filter(Boolean))].slice(0, 40);
+    const progHtml = phs.length ? `<iframe class="prog" title="Progress" src="/api/cos/view/progress-preview?phases=${encodeURIComponent(phs.join(','))}&embed=1" style="border:1px solid var(--edge);border-radius:10px;width:100%;height:70vh;background:var(--bg);margin:6px 0 18px"></iframe>` : '';
+    const html = `<div class="page" data-key="${esc((p && p.id) || '') + '|' + esc(phs.join(','))}"><h2><a href="#" data-lib style="color:var(--sky);text-decoration:none;font-size:12px">◂ all pipelines</a> · ${esc((p && p.name) || '')} · Runs <span style="color:var(--text3);font:12px var(--mono)">${rs.length}</span></h2>${progHtml}<div class="runs-body">${rs.length ? `<table class="t"><thead><tr><th>Status</th><th>Started</th><th>Took</th><th>Steps</th><th>Error</th></tr></thead><tbody>${rs.map((r) => `<tr data-run="${esc(r.id)}"><td><span class="pill" style="color:${col(r.status)}"><span class="sd" style="background:${col(r.status)}"></span>${esc(r.status)}</span></td><td class="m">${r.at ? new Date(r.at).toLocaleString() : '—'}</td><td class="m">${r.at ? dur((r.end || Date.now()) - r.at) : '—'}</td><td><div class="mini">${p.tasks.map((t) => `<i title="${esc(t.label)}: ${esc(st(r, t.id))}" style="background:${col(st(r, t.id))}"></i>`).join('')}</div></td><td class="m" style="color:var(--coral)">${esc((r.error || '').slice(0, 120))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No runs yet.</div>'}</div></div>`;
+    // the progress keeps its place: when the page is already this pipeline's, only its runs are drawn again (the frame is not reloaded)
+    { const pg = w.querySelector('.page[data-key]'), key = ((p && p.id) || '') + '|' + phs.join(',');
+      if (pg && pg.dataset.key === key && pg.querySelector('iframe.prog')) { const t = document.createElement('div'); t.innerHTML = html; pg.querySelector('.runs-body').innerHTML = t.querySelector('.runs-body').innerHTML; } else w.innerHTML = html; }
     { const lb = w.querySelector('[data-lib]'); if (lb) lb.onclick = (e) => { e.preventDefault(); S.runsOf = null; draw(); }; }
     w.querySelectorAll('[data-run]').forEach((tr) => { tr.style.cursor = 'pointer'; tr.title = 'Open its timeline'; tr.onclick = () => { S.timelineOf = tr.dataset.run; delete w.dataset.tl; draw(); }; });
     w.querySelectorAll('[data-run]').forEach((tr) => tr.oncontextmenu = (e) => { e.preventDefault(); menu([{ label: 'Copy run id', icon: 'copy', run: () => copy(tr.dataset.run) }, { label: 'Retry this run', icon: 'retry', disabled: later }, { label: 'Open its flight record', icon: 'flight', disabled: 'Joins with the Flight view.' }], { x: e.clientX, y: e.clientY }); });
@@ -993,7 +1013,13 @@ const PANELS = [
       if (S.sel.t === 'piece' && (S.sel.id === '__origin' || S.sel.id === '__end')) { const r = last(p.id), b = S.D && S.D.build;
         if (S.sel.id === '__origin') return sec('The request') + kv('pipeline', p.name || p.id) + kv('asked by', (r && r.by) || '—') + kv('started', r && r.startedAt ? new Date(r.startedAt).toLocaleString() : 'not run yet')
           + (r && r.vars ? sec('What it was given') + Object.entries(r.vars).map(([k, v]) => kv(k, String(v))).join('') : '') + (p.description ? sec('Why') + `<div class="pre">${esc(p.description)}</div>` : '');
+        // 2026-11-29 — the end state's checklist, worked backwards (PC7): each thing it needs, met or not, and why not
+        const pr = b && b.phase ? progOf(b.phase) : null;
+        const list = pr ? sec(`What it needs · ${pr.have} of ${pr.need} met`) + (pr.needs || []).map((n) => `<div class="kv"><span style="color:${n.met ? 'var(--ok)' : n.why && n.why.kind === 'error' ? 'var(--coral)' : 'var(--amber)'}">${n.met ? '✓' : '○'} ${esc(n.name)}</span><span>${n.kind === 'phase' ? 'phase' : n.tries + ' tries' + (n.helpers.length ? ' · ' + n.helpers.filter((h) => h.met).length + '/' + n.helpers.length + ' helpers' : '')}</span></div>`
+          + (!n.met && n.why ? `<div class="pre" style="margin:2px 0 8px">${esc(n.why.kind + ': ' + n.why.what)}${(n.why.holds || []).map((h) => '\n⚠ ' + esc(h)).join('')}</div>` : '')).join('')
+          + sec('What it outputs') + (pr.files || []).map((f) => kv((f.exists ? '✓ ' : '○ ') + f.path.split('/').pop(), f.exists ? 'written' : 'not yet')).join('') : '';
         return sec('The end state') + kv('run', (r && r.status) || 'not run yet') + (b && b.phase ? kv('phase', b.phase) + kv('build', b.last || '—') + kv('nodes passed', `${(b.gates || []).filter((g) => g.status === 'passed').length} of ${(b.gates || []).length}`) : '')
+          + (pr ? kv('runs', pr.runs) + kv('model asks', pr.asks) : '') + list
           + `<div class="dk-empty">Met when the phase's own examples pass in Emerge (examples-passed) and it lands. Until then the run goes back to the request and tries the next way.</div>`; }
       // 2026-11-29 — PC26: a try node's context: what the model wrote, what it was told, the fix it was asked for
       if (S.sel.t === 'try') { const b = S.D && S.D.build, h = S.sel.id.lastIndexOf('#'), nm = S.sel.id.slice(0, h), i = +S.sel.id.slice(h + 1);
@@ -1007,11 +1033,19 @@ const PANELS = [
       if (S.sel.t === 'piece') { const b = S.D && S.D.build, g = b && (b.gates || []).find((x) => x.name === S.sel.id), gp = b && (b.gaps || []).find((x) => x.name === S.sel.id);
         if (!g && !gp) return '<div class="dk-empty">That gate is gone from the build.</div>';
         const rows = ((b && b.rows) || []).filter((x) => x.gap === S.sel.id).slice(-6);
-        return sec('Gate: ' + S.sel.id) + kv('phase', b.phase || '—') + kv('status', (g && g.status) || (gp && gp.state) || '—') + kv('tries', g ? g.tries : (gp ? gp.asks : '—'))
+        // 2026-11-29 — everything about the node (his: "progress, context, a ledger, everything about that node and what was done"): its
+        // progress and why it is not met (PC7), then its context, then its ledger (every try across every run, newest first: PC26's record)
+        const nd = needOf(progOf(b.phase), S.sel.id), n0 = nd && (nd.helper ? null : nd.need), td = g ? triesFor(b.phase, S.sel.id, g.tries) : null;
+        const said = { contract: 'wrong answer', compile: 'did not compile', gate: 'refused by the gate', passed: 'passed' };
+        const prog = sec('Progress') + kv('met', g && g.status === 'passed' ? 'yes' : 'not yet') + (nd && nd.helper ? kv('helper of', nd.need.name) : '')
+          + (n0 && n0.helpers.length ? kv('helpers met', n0.helpers.filter((h) => h.met).length + ' of ' + n0.helpers.length) + `<div class="pre">${n0.helpers.map((h) => (h.met ? '✓ ' : '○ ') + h.name + ' · ' + h.tries + ' tries').map(esc).join('\n')}</div>` : '')
+          + (n0 && n0.why ? sec(n0.why.kind === 'error' ? 'Error' : 'Gap') + `<div class="pre ${n0.why.kind === 'error' ? 'bad' : ''}">${esc(n0.why.what)}</div>` + ((n0.why.holds || []).length ? sec('Constraints') + `<div class="pre">${(n0.why.holds || []).map((h) => '⚠ ' + esc(h)).join('\n')}</div>` : '') : '');
+        const ledger = td && td.tries ? sec(`Ledger · ${td.tries.length} tries, newest first`) + `<div class="pre" style="max-height:260px;overflow:auto">${td.tries.slice().reverse().slice(0, 200).map((x) => `${(x.at || '').slice(5, 16).replace('T', ' ')}  #${x.n}  ${String(x.model).split('/').pop()}  ${said[x.kind] || x.kind}`).map(esc).join('\n')}</div><div class="dk-empty">Its tries grow beneath it on the canvas as branches; click one for what it wrote. Click the node again to fold them.</div>` : (g ? sec('Ledger') + '<div class="dk-empty">Reading its tries…</div>' : '');
+        return sec('Node: ' + S.sel.id) + kv('phase', b.phase || '—') + kv('status', (g && g.status) || (gp && gp.state) || '—') + kv('tries', g ? g.tries : (gp ? gp.asks : '—')) + prog + sec('Context')
           + (g && g.blocks ? kv('unblocks', g.blocks) : '') + (gp && gp.model ? kv('model', gp.model) : '') + (gp && gp.helper ? kv('kind', 'a helper the build broke out') : '')
           + (gp && gp.note ? sec('Last note') + `<div class="pre">${esc(gp.note)}</div>` : '')
           + (g && g.said ? sec('What was said in it') + `<div class="pre">${esc(g.said)}</div>` : '')
-          + (rows.length ? sec('Its record') + `<div class="pre">${rows.map((x) => `${new Date(x.t).toLocaleTimeString()} ${x.state}${x.note ? ' · ' + x.note : ''}`).map(esc).join('\n')}</div>` : ''); }
+          + (rows.length ? sec('What was done in this run') + `<div class="pre">${rows.map((x) => `${new Date(x.t).toLocaleTimeString()} ${x.state}${x.note ? ' · ' + x.note : ''}`).map(esc).join('\n')}</div>` : '') + ledger; }
       const t = task(S.sel.id); if (!t) return '<div class="dk-empty">That step is gone.</div>';
       const r = last(p.id), tr = r && r.tasks[t.id], b = S.base[p.id] && S.base[p.id].steps && S.base[p.id].steps[t.id], cfg = (t.step && t.step.config) || {}, others = p.tasks.filter((x) => x.id !== t.id);
       const runInfo = sec('Last run') + kv('status', tr ? tr.status : '—') + kv('took', tr && tr.ms != null ? dur(tr.ms) : '—') + (b ? kv('usual', dur(b.mean_ms) + ' ± ' + dur(b.sigma_ms) + ' over ' + b.n) : '')
