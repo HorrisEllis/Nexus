@@ -868,6 +868,12 @@ function zoomToTries(name) { S.triesOpen = name; S.sig = ''; work(); let n = 0;
     if (!isFinite(x0)) return; const r = w.getBoundingClientRect(), bw = x1 - x0 + 60, bh = y1 - y0 + 60, k = Math.max(.25, Math.min(1.6, (r.width - 40) / bw, (r.height - 30) / bh));
     S.vp = { k, x: (r.width - bw * k) / 2 - (x0 - 30) * k, y: Math.max(10, (r.height - bh * k) / 2) - (y0 - 30) * k }; applyVp(); };
   setTimeout(go, 60); }
+// 2026-11-29 PC42 — James: "Yes, add that" (open any past run's layer, PC39's included). Every phase this pipeline's runs built, newest
+// first; picking one pins the canvas to that phase's newest build (S.phasePick, the same pin Progress uses); "newest run" lets it go.
+function phasePickHtml(p) { const phs = [...new Set(runs(p.id).map((r) => r.vars && r.vars.phase).filter(Boolean))]; if (phs.length < 2 && !S.phasePick) return '';
+  return `<select data-phasepick title="Show the layer of any phase this pipeline built" style="max-width:220px;background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:6px;font-size:11px"><option value="">newest run</option>${phs.map((x) => `<option value="${esc(x)}" ${S.phasePick === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`; }
+function bindPhasePick(w) { const sel = w.querySelector('[data-phasepick]'); if (!sel) return;
+  sel.onchange = () => { S.phasePick = sel.value || null; if (S.phasePick) { const bt = (pipe().tasks || []).find((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || ''))); if (bt) S.inside = bt.id; } S.sig = ''; tick(); }; }
 // 2026-11-29 PC42 — the locate button: the canvas centres on what is working now (a running node, gate, try or piece; else the selected one)
 function here() { const s = document.querySelector('svg.cv'); if (!s || !S.vp) return fit();
   const n = s.querySelector('.node.running, .gate.running, .trynode.running, .piece.running') || s.querySelector('.node.sel, .gate.sel'); if (!n) return fit();
@@ -953,8 +959,8 @@ function work() {
     // when i double click"); only the poll's own changes patch
     if (S.sig && sig !== S.sig && S.shape === shape && w.querySelector('svg.cv') && patchCanvas(w, p, grows)) { S.sig = sig; }
     else if (sig !== S.sig || !w.querySelector('svg.cv')) { S.sig = sig; S.shape = shape;
-      w.innerHTML = `<div class="canvas-wrap" style="${S.max ? 'display:none;' : ''}${S.callsShut ? 'flex:1 1 auto;' : `flex-basis:${Math.round(S.split * 100)}%`}"><svg class="cv">${canvasOf(p, grows)}</svg><div class="zoom"><button data-a="view.out" title="Zoom out">−</button><button data-a="view.here" title="Where it is now (L)">⌖</button><button data-a="view.fit" title="Fit (F)">⤢</button><button data-a="view.in" title="Zoom in">+</button></div>${playerHtml()}</div><div class="splitter" id="split" title="Drag to resize · double-click: console full height"></div>${consoleHtml(S.max)}`;
-      if (!S.vp) requestAnimationFrame(fit); else applyVp(); bindCanvas(); bindSplit();
+      w.innerHTML = `<div class="canvas-wrap" style="${S.max ? 'display:none;' : ''}${S.callsShut ? 'flex:1 1 auto;' : `flex-basis:${Math.round(S.split * 100)}%`}"><svg class="cv">${canvasOf(p, grows)}</svg><div class="zoom"><button data-a="view.out" title="Zoom out">−</button><button data-a="view.here" title="Where it is now (L)">⌖</button>${phasePickHtml(p)}<button data-a="view.fit" title="Fit (F)">⤢</button><button data-a="view.in" title="Zoom in">+</button></div>${playerHtml()}</div><div class="splitter" id="split" title="Drag to resize · double-click: console full height"></div>${consoleHtml(S.max)}`;
+      if (!S.vp) requestAnimationFrame(fit); else applyVp(); bindCanvas(); bindSplit(); bindPhasePick(w);
     } else { const c = $('console'); if (c) c.outerHTML = consoleHtml(false); }
     bindConsole(); drawPlayer();
     { const o = w.querySelector('[data-calls-open]'), c = w.querySelector('[data-calls-shut]'); if (o) o.onclick = () => { S.callsShut = false; store.set('callsShut', 0); S.sig = ''; work(); }; if (c) c.onclick = () => { S.callsShut = true; store.set('callsShut', 1); S.sig = ''; work(); }; }
