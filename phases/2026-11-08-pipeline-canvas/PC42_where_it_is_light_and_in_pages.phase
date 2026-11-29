@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+context: >-
+  pipeline phase PC42_where_it_is_light_and_in_pages of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC42_where_it_is_light_and_in_pages (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795995573072
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795995573072
+lastSeenAt: 1795995573072
+fingerprint: null
+payload:
+  id: PC42_where_it_is_light_and_in_pages
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/ui/automation/canvas.js
+    - cos/ui/automation/index.html
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: c834888d37adb773
