@@ -14,6 +14,19 @@ origin: >-
   probability. I call it a constraint field." · "Map the invariance, primitives, principles, in the overlap. Now you have the boundary for the
   constraint field. The signal." · "One gap = anomaly. Two = coincidence. Three = an invariant (not a fact)."
 
+handwritten_evidence: >-
+  His notebook pages, photographed as he finished them (his practice: "I also take a picture each time i finish some notes"), sent
+  2026-11-29 and kept privately outside the public repository (nexus-storage/evidence/notebook-constraint-field/, six pages; ignored by git).
+  The first page is dated in his hand "06/15/2?" (the year is his to confirm). In his words on the pages: "Constraint fields / Compartments"
+  (written down the margin of "Ideation Methods") · "Emergence / synthesis — Constraint fields / signal to noise" · "I synthesize gaps,
+  primitives, creates fields from combining multiple variables as a multidimensional field" · "Constraint field. Combined primitives as a
+  field or model. Invariants" · "Compartments can be used for the fields. Emergence, synthesis, create boundaries" · "Reduce the surface area,
+  to reduce wasted cognitive bandwidth. Signal to noise" · "probabilistic field … Start with immutable deterministic variables, expand to
+  probabilistic, optimal conditions, minimal, and what's a deal breaker" · "Invariants: identity, drift, gaps, context, intention / reason /
+  meaning, constraints" · "What exists outside of what is (combined metrics), variables, primitives, principles, invariants, confirmed to be
+  true. Reduces possibility space, scope of attention, wasted time and effort." These are the field's core (declared deterministic constraints
+  first, a probabilistic field built on them, the gap measured), in his hand, before the software.
+
 status: "GATHERED 2026-11-29. A map of maps: it writes no phase again; each member keeps its home map and status."
 
 what_it_is: >-
