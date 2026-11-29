@@ -222,6 +222,13 @@ phases:
       kept (an adversary gate, any model, agnostic); it is kept only as proof that is tangible (it exists, it runs), capable (it does what was
       claimed) or quantified (measured: sigma, delta, the stated measure); what fails becomes the next try's reason. Each of these a pipeline
       step, so the loop runs on the small models and the gates, not by hand.
+    expanded_2026_11_29_confidence_by_the_weakest: >-
+      His words: "confidence score using the weakest load bearing metric, as the highest level of confidence. yes i want to be able to
+      expirament immensly. with them. like imagine all i could do with this". A result's confidence is at most the confidence of its weakest
+      load-bearing support (the minimum over the supports it rests on, never their average, which would let a strong part hide a weak one).
+      Each result names which of its assumptions bear its weight; only those set the cap, so a minor one does not drag it down. The weakest
+      one, named with its score, is the next thing the adversary attacks or the next try strengthens. Every hypothesis, method and result in
+      the lab carries this score, so his experiments compare on one honest measure.
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
