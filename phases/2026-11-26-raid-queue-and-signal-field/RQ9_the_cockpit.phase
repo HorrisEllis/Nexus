@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+type: phase
+id: docs_2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+context: pipeline phase RQ9_the_cockpit of docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec
+intent: null
+summary: RQ9_the_cockpit (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795959385910
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795959385910
+lastSeenAt: 1795959385910
+fingerprint: null
+payload:
+  id: RQ9_the_cockpit
+  map: docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/ui/cockpit-raid-preview/server.js
+    - cos/ui/cockpit-raid-preview/index.html
+  depends_on:
+    - RQ1_the_request_waits_in_raid_s_queue
+    - RQ2_one_ledger_by_id
+    - PC26_lineage_is_the_canvas
+    - PC29_copilot_orchestrates_nexus
+    - PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+  blocks: []
+  spec: null
+  graph: 0231a102febbc4e5
