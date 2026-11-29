@@ -50,9 +50,11 @@ async function load() {
         + (n.kind === 'function' ? `<div class="meta">${n.tries} tries${n.helpers.length ? ' · ' + n.helpers.filter((h) => h.met).length + ' of ' + n.helpers.length + ' helpers met' : ''} · <a href="lineage-preview?phase=${encodeURIComponent(p.id)}&name=${encodeURIComponent(n.name)}" target="_blank">its tries ▸</a></div>` : '')
         + `</div>${hs ? `<span class="helpers">${hs}</span>` : ''}${why}</div>`; }).join('') || '<div class="need"><div class="box"><div class="n">no pieces saved yet</div></div></div>';
     const files = (p.files || []).map((f) => `<span class="${f.exists ? 'y' : 'no'}">${f.exists ? '✓' : '○'} ${esc(f.path)}</span>`).join('');
-    return `<div class="phase"><div class="head"><span class="name">${esc(p.id)}</span><div class="bar"><span style="width:${pct}%"></span></div><span class="meta">${p.have} of ${p.need} met · ${p.runs} runs · ${p.asks} asks · last ${ago(p.last)} (${esc(p.lastState)})</span></div>`
+    return `<div class="phase"><div class="head"><span class="name">${esc(p.id)}</span>${EMBED ? `<a href="#" class="open" data-open="${esc(p.id)}" style="color:var(--sky);text-decoration:none">open on the canvas ▸</a>` : ''}<div class="bar"><span style="width:${pct}%"></span></div><span class="meta">${p.have} of ${p.need} met · ${p.runs} runs · ${p.asks} asks · last ${ago(p.last)} (${esc(p.lastState)})</span></div>`
       + `<div class="tree"><div class="end ${p.end === 'met' ? 'met' : ''}"><div class="k">End state</div><div class="s">${p.end === 'met' ? 'met · landed' : 'not met'}</div><div class="meta">its examples pass in Emerge and its module lands</div></div><div class="needs">${needs}</div></div>`
       + `<div class="files">Output: ${files || '<span class="no">no files named</span>'}</div></div>`; }).join('');
 }
+// on the Runs page: a phase opens on the canvas (the page around it listens for open-phase)
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-open]'); if (!a) return; e.preventDefault(); parent.postMessage({ type: 'open-phase', phase: a.dataset.open }, '*'); });
 load(); setInterval(load, 30000);
 </script></body></html>
