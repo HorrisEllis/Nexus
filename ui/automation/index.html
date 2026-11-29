@@ -744,15 +744,18 @@ function gateTree(t, L, p) {
     if (!d) { out += `<path class="wire" d="M${x + 16},${top} V${y0 - 4}"/><text x="${x + 26}" y="${y0}" fill="var(--text2)" font-size="10.5" font-family="var(--mono)">reading its tries…</text>`; return y0 + 14; }
     const models = Object.keys(d.models || {}), LH = 58, NG = 24, R = 8, K = { contract: 'var(--amber)', compile: 'var(--red, #f87171)', gate: 'var(--violet, #a78bfa)', passed: 'var(--ok)' };
     const said = { contract: 'a wrong answer', compile: 'did not compile', gate: 'refused by the gate', passed: 'passed' };
-    models.forEach((m, li) => { const ly = y0 + li * LH, lx = x + 40, ts = d.tries.map((tr, i) => ({ tr, i })).filter((o) => o.tr.model === m);
-      out += `<path class="wire" d="M${x + 16},${top} V${ly - 8} Q${x + 16},${ly} ${x + 24},${ly} H${lx + 4 + ts.length * NG}"/>`;
+    // 2026-11-29: a branch wraps every 25 tries into another row (151 in one line could not be zoomed into)
+    const PER = 25, RH = 30; let ly0 = y0;
+    models.forEach((m) => { const ly = ly0, lx = x + 40, ts = d.tries.map((tr, i) => ({ tr, i })).filter((o) => o.tr.model === m), rows = Math.max(1, Math.ceil(ts.length / PER));
+      ly0 += LH + (rows - 1) * RH;
+      out += `<path class="wire" d="M${x + 16},${top} V${ly - 8} Q${x + 16},${ly} ${x + 24},${ly} H${lx + 4 + Math.min(ts.length, PER) * NG}"/>`;
       out += `<text x="${lx}" y="${ly - 14}" fill="var(--text2)" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">${esc(String(m).split('/').pop().toUpperCase())} · ${ts.length} TRIES</text>`;
-      ts.forEach((o, j) => { const cx = lx + 14 + j * NG, c = K[o.tr.kind] || 'var(--text2)', sel = S.sel && S.sel.t === 'try' && S.sel.id === name + '#' + o.i;
+      ts.forEach((o, jj) => { const j = jj % PER, ly = ly0 - LH - (rows - 1) * RH + Math.floor(jj / PER) * RH, cx = lx + 14 + j * NG, c = K[o.tr.kind] || 'var(--text2)', sel = S.sel && S.sel.t === 'try' && S.sel.id === name + '#' + o.i;
         if (o.tr.kind !== 'passed') out += `<path d="M${cx},${ly + R} V${ly + R + 10} M${cx - 3.5},${ly + R + 10} H${cx + 3.5}" stroke="${c}" stroke-width="1.3" fill="none" opacity=".75"/>`;
         out += `<g class="trynode" data-try="${esc(name)}#${o.i}" style="cursor:pointer"><title>try ${esc(o.tr.n)} · ${esc(m)} · ${said[o.tr.kind] || o.tr.kind}&#10;click for what it wrote and what it was told</title>`
           + `<circle cx="${cx}" cy="${ly}" r="${sel ? R + 2 : R}" fill="color-mix(in srgb, ${c} 28%, var(--bg2))" stroke="${sel ? 'var(--bright)' : c}" stroke-width="${sel ? 2 : 1.3}"/>`
           + `<text x="${cx}" y="${ly + 3}" text-anchor="middle" fill="var(--bright)" font-size="7.5" font-family="var(--mono)" style="pointer-events:none">${esc(o.tr.n)}</text></g>`; }); });
-    const yb = y0 + models.length * LH - 18;
+    const yb = ly0 - 18;
     if ((d.struggles || []).length) out += `<text x="${x + 40}" y="${yb}" fill="var(--red, #f87171)" font-size="10" font-family="var(--mono)">struggles with: ${esc(d.struggles.join('  ·  '))}</text>`;
     return yb + 10; };
   for (const g of roots) { const end = step(g, x0, y, prev); prev = { x: x0 + BW + 22, y: y + BH / 2 }; y = end + SP; }
