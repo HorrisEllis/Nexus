@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- PREVIEW ONLY (RQ9, docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec) — the cockpit over RAID. James, 2026-11-29: "Like I need a cockpit
+     to control and command the agents. Track and manage them. To them what to build. Like through raid." Live data, plain words; nothing is sent. -->
+<html lang="en" data-theme="nexus">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cockpit · COS</title>
+<link rel="stylesheet" href="/core/theme.css"><link rel="stylesheet" href="/core/core.css">
+<style>
+  body { margin: 0; background: var(--nx-ink, #0b0d12); color: var(--nx-text, #d9e1ea); font: 13.5px var(--font, system-ui); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line-soft); }
+  header h1 { font-size: 17px; margin: 0; color: var(--nx-bright); } header .sub { color: var(--nx-muted); font-size: 12px; }
+  .ask { flex: 1; display: flex; gap: 8px; max-width: 760px; margin-left: auto; }
+  .ask input { flex: 1; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--nx-ink) 70%, transparent); color: var(--nx-bright); font: 13.5px var(--font); }
+  .ask button { height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 13px var(--font); opacity: .5; }
+  .grid { display: grid; grid-template-columns: 300px 1fr 300px; height: calc(100vh - 62px); }
+  .col { overflow: auto; padding: 14px; } .col + .col { border-left: 1px solid var(--line-soft); }
+  h2 { font: 600 10.5px var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--nx-muted); margin: 6px 0 10px; }
+  .ck-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-soft); margin-bottom: 8px; cursor: pointer; background: var(--glass, rgba(255,255,255,.02)); }
+  .ck-item:hover { border-color: var(--ac-border-hi); } .ck-item.on { border-color: var(--ac-border-hi); background: var(--ac-ghost); }
+  .ck-item b { color: var(--nx-bright); font-weight: 500; display: block; } .ck-item small { color: var(--nx-muted); font-size: 11.5px; }
+  .ck-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .ck-acts { display: flex; gap: 6px; margin-top: 6px; } .ck-acts span { font: 11px var(--mono, monospace); color: var(--nx-dim); border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 8px; }
+  .ck-canvas { position: relative; } .ck-end { padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--ac-border-hi); color: var(--nx-bright); margin-bottom: 14px; }
+  .ck-tree { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .ck-branch { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
+  .ck-node { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--glass, rgba(255,255,255,.02)); }
+  .ck-node.kid { margin-left: 18px; position: relative; } .ck-node.kid::before { content: ''; position: absolute; left: -12px; top: -9px; bottom: 50%; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); width: 10px; }
+  .ck-node b { color: var(--nx-bright); font-weight: 500; } .ck-node .ck-say { font-size: 12.5px; margin-top: 3px; } .ck-node .ck-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .ck-node .ck-meta span { font: 10.5px var(--mono, monospace); color: var(--nx-dim); border: 1px solid var(--line-soft); border-radius: 6px; padding: 1px 6px; }
+  .ck-node.now { border-color: var(--nx-bright); box-shadow: 0 0 0 3px var(--ac-ghost); }
+  .ck-empty { color: var(--nx-muted); padding: 24px 6px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; height: auto; } .col + .col { border-left: 0; border-top: 1px solid var(--line-soft); } .ask { max-width: none; } header { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<header><div><h1>Cockpit</h1><div class="sub">every request goes through RAID · preview: nothing is sent</div></div>
+  <div class="ask"><input id="ask" placeholder="Tell Nexus what to build, in your words…"><button disabled title="Preview: sending goes to RAID once built">Send to RAID</button></div></header>
+<div class="grid">
+  <section class="col"><h2>Requests (RAID)</h2><div id="left"></div></section>
+  <section class="col ck-canvas"><h2 id="ctitle">The request's steps</h2><div id="mid" class="ck-empty">Pick a request or a run on the left.</div></section>
+  <section class="col"><h2>Agents now</h2><div id="right"></div></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ago = (t) => { if (!t) return ''; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; };
+const nice = (p) => String(p || '').replace(/^[A-Z]+\d+[a-z]?_/, '').replace(/_/g, ' ');
+const short = (m) => String(m || '').replace(/^.*\//, '').replace(/-Instruct-abliterated-i1-GGUF/, '');
+const RUNC = { running: 'var(--sky)', ok: 'var(--ok)', done: 'var(--ok)', failed: 'var(--red, #f87171)', interrupted: 'var(--amber)' };
+// a gate's state in plain words (his: "It's too jargon. I want user friendly.")
+const WORD = { passed: ['done', 'var(--ok)'], blocked: ['waiting on a smaller piece', 'var(--amber)'], held: ['stuck: needs help', 'var(--red, #f87171)'], open: ['to do', 'var(--text3, #7d8590)'], escalated: ['handed to a bigger model', 'var(--violet, #a78bfa)'] };
+let D = null, SEL = null, G = [];
+function left() {
+  const runs = D.runs.filter((r) => r.phase), reqs = D.inputs;
+  $('left').innerHTML = (runs.length ? runs.map((r) => `<div class="ck-item ${SEL === r.id ? 'on' : ''}" data-run="${r.id}"><b><span class="ck-dot" style="background:${RUNC[r.status] || 'var(--nx-muted)'}"></span>Build: ${esc(nice(r.phase))}</b><small>${esc(r.status)} · started ${ago(r.at)}</small><div class="ck-acts"><span>pause</span><span>cancel</span><span>raise</span></div></div>`).join('') : '')
+    + `<h2 style="margin-top:16px">Your words to RAID</h2>` + (reqs.length ? reqs.slice().reverse().map((x) => `<div class="ck-item"><b>“${esc(x.text)}”</b><small>RAID sent it to ${esc(x.agent || '…')} · ${ago(x.at)}</small></div>`).join('') : '<div class="ck-empty">None yet.</div>')
+    + `<h2 style="margin-top:16px">RAID's queue</h2>` + Object.entries(D.queue.reduce((a, c) => (a[c.status] = (a[c.status] || 0) + 1, a), {})).map(([s, n]) => `<div class="ck-item"><b>${n} ${esc(s)}</b><small>${esc([...new Set(D.queue.filter((c) => c.status === s).map((c) => c.source))].join(', '))}</small></div>`).join('');
+  $('left').querySelectorAll('[data-run]').forEach((el) => el.onclick = () => { SEL = el.dataset.run; draw(); loadGates(); });
+}
+function mid() {
+  const r = D.runs.find((x) => x.id === SEL); if (!r) return;
+  $('ctitle').textContent = 'Steps toward: ' + nice(r.phase);
+  const now = D.jobs.filter((j) => j.phase === r.phase || (!j.phase && G.some((g) => g.name === j.gap)));
+  const by = new Map(G.map((g) => [g.name, g])), kids = new Map(); for (const g of G) if (g.blocks && by.has(g.blocks)) (kids.get(g.blocks) || kids.set(g.blocks, []).get(g.blocks)).push(g);
+  const roots = G.filter((g) => !(g.blocks && by.has(g.blocks))).sort((a, b) => a.at - b.at);
+  const node = (g, kid) => { const [w, c] = WORD[g.status] || [g.status, 'var(--nx-dim)'], on = now.find((j) => j.gap === g.name);
+    return `<div class="ck-node ${kid ? 'kid' : ''} ${on ? 'now' : ''}"><b>${esc(g.name.replace(/_/g, ' '))}</b><div class="ck-say" style="color:${c}">${on ? 'being written now' : w}</div>
+      <div class="ck-meta"><span>agent: ${esc(on ? short(on.model) : 'the 3b')}</span><span>system: model server</span><span>tool: Emerge compiler</span><span>intent: coding</span><span>${g.tries} tries</span>${g.blocks ? `<span>so that: ${esc(g.blocks.replace(/_/g, ' '))}</span>` : ''}</div></div>`
+      + (kids.get(g.name) || []).map((k) => node(k, true)).join(''); };
+  const done = G.filter((g) => g.status === 'passed').length;
+  $('mid').className = ''; $('mid').innerHTML = `<div class="ck-end"><b>End state:</b> ${esc(nice(r.phase))} built, tested and landed · ${done} of ${G.length} steps done</div>`
+    + (G.length ? `<div class="ck-tree">${roots.map((g) => `<div class="ck-branch">${node(g, false)}</div>`).join('')}</div>` : '<div class="ck-empty">No steps yet: the build has not opened a gate.</div>');
+}
+function right() {
+  $('right').innerHTML = (D.jobs.length ? D.jobs.map((j) => `<div class="ck-item"><b><span class="ck-dot" style="background:${j.status === 'running' ? 'var(--sky)' : 'var(--nx-muted)'}"></span>${esc(short(j.model))}</b><small>${j.status === 'running' ? 'writing' : 'waiting to write'} <b style="display:inline">${esc(String(j.gap || j.intent || '').replace(/_/g, ' '))}</b>${j.phase ? ' for ' + esc(nice(j.phase)) : ''} · ${ago(j.at)}</small></div>`).join('') : '<div class="ck-empty">No agent is working right now.</div>')
+    + (D.failed ? `<div class="ck-item"><b style="color:var(--amber)">${D.failed} calls failed recently</b><small>each one is a wall to look at</small></div>` : '')
+    + `<h2 style="margin-top:16px">Engines</h2>` + D.engines.map((e) => `<div class="ck-item"><b><span class="ck-dot" style="background:${e.state === 'up' ? 'var(--ok)' : 'var(--nx-muted)'}"></span>${esc(e.name.replace(/^model-/, '').slice(0, 34))}</b><small>${esc(e.state)}${e.port ? ' · private port' : ''}</small></div>`).join('');
+}
+function draw() { left(); mid(); right(); }
+async function loadGates() { const r = D.runs.find((x) => x.id === SEL); if (!r) return; try { G = (await (await fetch('/gates?phase=' + encodeURIComponent(r.phase))).json()).gates || []; } catch (_) { G = []; } mid(); }
+async function tick() { try { D = await (await fetch('/data')).json(); if (!SEL) { const r = D.runs.find((x) => x.phase && x.status === 'running'); if (r) { SEL = r.id; await loadGates(); } } draw(); } catch (_) {} }
+tick(); setInterval(() => { tick(); if (SEL) loadGates(); }, 8000);
+</script>
+</body>
+</html>
