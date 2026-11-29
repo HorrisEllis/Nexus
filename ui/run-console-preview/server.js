@@ -116,7 +116,17 @@ async function handle(q, r) {
         const f = fs.readdirSync(path.join(T, repo, d)).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
         const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
         const G = require('./gap-tries.eg.cjs')(createRuntime({ file: 'gap-tries.eg', loadModule: () => null }));
-        const out = JSON.parse(JSON.stringify(G.tries(fs.readFileSync(path.join(T, repo, d, f), 'utf8')), (k, v) => (v instanceof Map ? Object.fromEntries(v) : v)));
+        const plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+        const out = plain(G.tries(fs.readFileSync(path.join(T, repo, d, f), 'utf8')));
+        // 2026-11-29 — his: "each attempt nodes also that branch. Use my framework for branching. … each gap is an open loop" (open-loop.eg):
+        // the tries grouped into the ways they took, and, while it is open, his Section 0's seven questions asked of its evidence as branches
+        try { const OL = require('./open-loop.eg.cjs')(createRuntime({ file: 'open-loop.eg', loadModule: () => null }));
+          const hs = [...new Set(out.helpers || [])], dir = path.join(T, repo, d);
+          const hm = hs.filter((h) => { try { const t = fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((x) => x.endsWith('#' + h + '.gap')) || ''), 'utf8'); return /^  status:\s*passed/m.test(t); } catch (_) { return false; } }).length;
+          out.ways = plain(OL.ways(out.tries || []));
+          const blocks = ((/^  causedBy:\s*([\w$]+)/m.exec(fs.readFileSync(path.join(dir, f), 'utf8')) || [])[1]) || '';
+          out.branches = plain(OL.branches({ name: nm, met: out.status === 'passed', tries: (out.tries || []).length, ways: out.ways, struggles: out.struggles || [], helpers: hs.length, helpers_met: hm, blocks: blocks === 'null' ? '' : blocks }));
+        } catch (e) { out.waysError = e.message; }
         return json(r, Object.assign({ phase: ph, name: nm }, out)); } } catch (e) { return json(r, { error: e.message }); }
     return json(r, { error: 'no saved piece ' + nm + ' in ' + ph });
   }
