@@ -27,7 +27,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
 };
 
 const sysLattice = require('../../intelligence/spatial/system-lattice');
-const { CausalGraph } = require('../../intelligence/cfr/graph');
+const { CausalGraph } = require('../../lib/cfr/graph');
 
 test('T-001', 'addNode persists a real row to Cortex', () => {
   sysLattice.reset();

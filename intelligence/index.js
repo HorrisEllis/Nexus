@@ -467,7 +467,7 @@ async function _scanPatterns() {
     // and one known by coincidence must not look the same (§0.1).
     let _graph = null;
     try {
-      const { CausalGraph } = require('../intelligence/cfr/graph');
+      const { CausalGraph } = require('../lib/cfr/graph');
       if (CausalGraph) {
         _graph = new CausalGraph();
         for (const e of events) _graph.ingest(e);

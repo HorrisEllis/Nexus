@@ -27,7 +27,7 @@
 const { randomUUID } = require('crypto');
 const fs             = require('fs');
 const path           = require('path');
-const { CausalGraph } = require('../../intelligence/cfr/graph.js');
+const { CausalGraph } = require('../../lib/cfr/graph.js');
 
 const ROOT      = path.join(__dirname, '../..');
 // §SANDBOX 2026-09-25 — tests get a temp NEXUS_DATA_ROOT (lib/test-sandbox.js).

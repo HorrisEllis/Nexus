@@ -57,7 +57,7 @@ test('IC-002', 'precursors are walked with ancestors() — a real causedBy walk,
 });
 
 test('IC-003', 'ancestors() returns NODE ENTRIES — the handler matches the real shape, verified in intelligence/cfr/graph.js', () => {
-  const g = fs.readFileSync(path.join(ROOT, 'intelligence/cfr/graph.js'), 'utf8');
+  const g = fs.readFileSync(path.join(ROOT, 'lib', 'cfr', 'graph.js'), 'utf8');
   const fn = g.slice(g.indexOf('  ancestors(id'), g.indexOf('descendants(id'));
   assert.ok(/result\.unshift\(entry\)/.test(fn), 'the graph returns full entries, not bare ids');
   assert.ok(/a\.uuid \|\| a\.id/.test(SRC), 'so the consumer must read .uuid/.id off each entry');
@@ -76,7 +76,7 @@ test('IC-005', 'every precursor now CARRIES ITS EVIDENCE — coincidence and cau
 });
 
 test('IC-006', 'REAL: the graph separates a genuine causal chain from a coincidence in the same window', () => {
-  const { CausalGraph } = require('../../intelligence/cfr/graph');
+  const { CausalGraph } = require('../../lib/cfr/graph');
   const g = new CausalGraph();
   const now = Date.now();
   g.ingest({ uuid: 'root',  type: 'db.slow',       ts: now - 20000 });

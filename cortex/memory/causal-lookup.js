@@ -28,7 +28,7 @@ const { jaaDB } = require('./jaa-db.js');
 let _CausalGraph = null;
 function _getCausalGraphClass() {
   if (_CausalGraph) return _CausalGraph;
-  ({ CausalGraph: _CausalGraph } = require('../../intelligence/cfr/graph.js'));
+  ({ CausalGraph: _CausalGraph } = require('../../lib/cfr/graph.js'));
   return _CausalGraph;
 }
 

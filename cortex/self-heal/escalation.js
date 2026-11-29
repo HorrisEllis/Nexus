@@ -57,7 +57,7 @@ const faultTaxonomy = require('./fault-taxonomy');
 // this class of signal — "retry storm oscillation" is named in its own
 // header), just never wired to the one consumer that was always meant to
 // use it.
-const { OscillationEngine } = require('../../intelligence/telemetry-codec/engines.js');
+const { OscillationEngine } = require('../../lib/telemetry-codec/engines.js');
 
 const MODULE_ID = 'cortex/self-heal/escalation';
 const VERSION = '1.0.0';

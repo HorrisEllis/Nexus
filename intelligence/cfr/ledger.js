@@ -38,7 +38,7 @@ const { randomUUID } = require('crypto');
 const { computeSigma } = require('../../lib/cfr/sigma');
 const { computeDelta  } = require('./delta');
 const { createCFRField } = require('./field');
-const { CausalGraph   } = require('./graph');
+const { CausalGraph   } = require('../../lib/cfr/graph');
 
 // §DYNAMIC-TENSION 2026-08-23 — James: "I want to use delta to measure the
 // tension gaps... no hardcoded. dynamic updating over time." Lazy,

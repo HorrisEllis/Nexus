@@ -19,7 +19,7 @@
  *     this exact table.
  */
 const { jaaDB, uid } = require('./store.js');
-const { CausalGraph } = require('../../intelligence/cfr/graph.js');
+const { CausalGraph } = require('../../lib/cfr/graph.js');
 
 const MODULE_ID  = 'versionium/causality';
 const MAX_DEPTH  = 20;

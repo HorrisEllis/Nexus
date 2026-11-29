@@ -200,7 +200,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
   let _CausalGraph = null;
   const getCausalGraphClass = () => {
     if (_CausalGraph !== null) return _CausalGraph;
-    try { _CausalGraph = require('./cfr/graph').CausalGraph; } catch (_) { _CausalGraph = false; }
+    try { _CausalGraph = require('../lib/cfr/graph').CausalGraph; } catch (_) { _CausalGraph = false; }
     return _CausalGraph;
   };
 
