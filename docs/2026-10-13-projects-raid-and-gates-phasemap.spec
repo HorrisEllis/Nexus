@@ -225,14 +225,17 @@ spec:
         The component-level read RF0 left open, in Emerge. Given the crossings (lib/system-boundary.js scan: { from, to, fromSystem, toSystem,
         kind }) and each target system's registry (its components, each with its route and the file that serves it), it says for each crossing
         of kind system the door that already offers what is reached (a component of the target whose file is the crossing's target), or that
-        none does. RF1 turns each into a phase: "use door X" or "add a door for Y to <system>". Read only.
+        none does. RF1 turns each into a phase. Corrected 2026-11-29, his words: "The drawbridge is how each system interacts. How raid will
+        route. Each contract will be sent." No system calls another, by route or by code: the crossing becomes a contract the system sends
+        to RAID (PC16, §5.2, §9.1), which routes it to the target's drawbridge, to the hook that serves it ("send through RAID to hook X");
+        where the target's drawbridge has no such hook, the phase adds it there first ("add hook to <system>'s drawbridge"). Read only.
       examples:
         - 'crossings_of([{ from: "cortex/a.js", to: "intelligence/b.js", fromSystem: "cortex", toSystem: "intelligence", kind: "system" }, { from: "cortex/a.js", to: "lib/c.js", fromSystem: "cortex", toSystem: "lib", kind: "kernel" }], "cortex") == [{ from: "cortex/a.js", to: "intelligence/b.js", system: "intelligence" }]'
         - 'door_for({ to: "intelligence/b.js", system: "intelligence" }, [{ id: "intelligence.b", file: "intelligence/b.js", route: "GET /api/b" }]) == { id: "intelligence.b", route: "GET /api/b" }'
         - 'door_for({ to: "intelligence/z.js", system: "intelligence" }, [{ id: "intelligence.b", file: "intelligence/b.js", route: "GET /api/b" }]) == null'
-        - 'proposal({ from: "cortex/a.js", to: "intelligence/b.js", system: "intelligence" }, { id: "intelligence.b", route: "GET /api/b" }) == { from: "cortex/a.js", to: "intelligence/b.js", act: "use door", door: "intelligence.b" }'
-        - 'proposal({ from: "cortex/a.js", to: "intelligence/z.js", system: "intelligence" }, null) == { from: "cortex/a.js", to: "intelligence/z.js", act: "add door", door: null }'
-      proof: "for Cortex: each of its 17 crossings named with its door or 'add door', from the live scan and the targets' own registries; nothing moved"
+        - 'proposal({ from: "cortex/a.js", to: "intelligence/b.js", system: "intelligence" }, { id: "intelligence.b", route: "GET /api/b" }) == { from: "cortex/a.js", to: "intelligence/b.js", act: "send through RAID", hook: "intelligence.b" }'
+        - 'proposal({ from: "cortex/a.js", to: "intelligence/z.js", system: "intelligence" }, null) == { from: "cortex/a.js", to: "intelligence/z.js", act: "add hook to the drawbridge", hook: null }'
+      proof: "for Cortex: each of its 17 crossings named as a contract sent through RAID to the target's drawbridge hook, or a hook to add there, from the live scan and the targets' own registries; nothing moved"
       axioms: "§3.3 map before build; §8.6 reuse (the census and the registries exist); §5.9, §5.10, §5.16 sovereignty, contracts, each registry its own"
       proof: "MASTERMIND read: its three spatial-v2 copies, its cycles, and its layout against the taxonomy, as one report"
     RF1_migration_proposed_as_phases:
