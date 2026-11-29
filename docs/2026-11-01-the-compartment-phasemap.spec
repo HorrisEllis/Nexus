@@ -380,6 +380,14 @@ phases:
     proof: "a fixture refused outbound when off; its throughput under the throttle; switched back live"
   CP6f_raid_balances_load:
     status: "BUILT 0.60.413 — test-cos-resources CR-08..CR-11, test-cos-resources-page RP-03; his reading: balance the machine"
+    expanded_2026_11_29_freeze_or_stop_through_raid: >-
+      His words, 2026-11-29, after 7 phase builds resumed at once when COS restarted (19:50) and held free memory at 5.2% (453 pressure flags in
+      12 h; his machine's usual is 29.6%): "it is supposed to use the load balancer and resource manager, using raid i feel like, freeze the
+      agent or stop it, if memory is to high using the rewind engine/rfr2?" Found: the balance lowers priority only (frees no memory), the halt
+      floor stood at 0.1% free so its stop proposal never came, and pipeline runs (cos/build/build-phase.js) are not compartments it reads.
+      To build: under memory pressure (the machine's own baseline less 2σ, lib/prevention.js), RAID decides per agent or run: freeze it (pause
+      the run, suspend its process tree, CP5b) or stop it, with its state kept by the rewind engine (RFR2, lib/rfr2-bridge.js) so it resumes
+      where it was; runs started only while memory allows (admission, as the model client does: ollama/lib/ollama-client.js). Mapped, not built.
     spec: cos/spec/compartment.spec
     blocks: [MOD-CP-BALANCE]
     depends_on: [CP6a_caps_priority_accounting, CP6b_raid_approves_what_cos_does_by_rule]

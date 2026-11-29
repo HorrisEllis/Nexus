@@ -1749,6 +1749,11 @@ phases_addendum_2026_11_24_model_server:
     proof: "a request the 3b has passed before stays on the 3b; one it has failed goes up one rung, said"
   PC23_a_request_a_bar_of_chunks:
     status: "OPEN — preview first (his rule: never build UI without a live-data preview and his yes)"
+    expanded_2026_11_29_where_the_model_is: >-
+      His words, 2026-11-29: "it would be nice to show a little indicator of where the model is at. also each dependancy should be nodes on the
+      top layer of the canvas? not one node inbetween the end state and the request." A small indicator of where the model is in its work
+      (which step, which try); and on the canvas each dependency is its own node on the top layer, between the request and the end state,
+      not folded into one. Preview first. Mapped, not built.
     layer: ui
     james: '"progress bars for each request. With green chunks for compiled. Grey for gaps, and red for error, bug or missing. That way we can have non linear pipeline generation." · "cos automation engine and pipelin"'
     depends_on: [PC22_each_request_to_the_smallest_model_that_can]
@@ -2257,6 +2262,12 @@ phases_addendum_2026_11_24_model_server:
 
   PC39_constraints_in_failure_reports:
     status: OPEN
+    expanded_2026_11_29_every_attempt_logged: >-
+      His words, 2026-11-29: "we need each attempt to be logged in the failure mode report to prevent regression and redundancy. like it needs
+      to understand why it failed, can figure out how to approach, use the tools nexus has to understand if it needs to." Seen the same day in
+      the model server's log: tool calls failing on "Context size has been exceeded" (3.9-5.5k chars into a 4096 window), 60 s timeouts then
+      "socket hang up", Guardian jobs at attempt 252 and 289. Each attempt a failure-mode record (Cortex's failure modes) with why; the next
+      attempt reads them first, chooses its approach from them, and may use Nexus's tools to find out. Mapped, not built.
     depends_on: []
     james: '"can you add that in the failure mode reports? like constraints, reveal capability gaps, or oppurtunities." (2026-11-27)'
     files: [cos/pipeline/constraint.eg, cos/pipeline/test/constraint.test.eg]
