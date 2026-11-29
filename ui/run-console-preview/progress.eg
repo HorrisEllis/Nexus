@@ -1,0 +1,71 @@
+// cos/ui/run-console-preview/progress.eg — a phase in flight read backwards from its end state (pure, no model): what the end state needs (the
+// phases it depends on, the functions its examples call), which of those are met, and for each one not met the constraint holding it.
+// PC7 (iterate to the end state: "the gap between have and need") drawn with OS1 (every run on one surface) and PC26 (the tries).
+// 2026-11-29 — James: "The pipeline. What has it been doing. I need to be able to see what it's outputting. How it fits together. The dependancies
+// being fullfilled. Each chunk. Working backwards from the end state. Like I need to be able to see the progress. Constraints, errors, gaps"
+
+// constraint_of_piece(said: string, tries: num, struggles: list) -> map — why a piece is not met, in his three words: an error (it does not
+// compile), a gap (it compiles but the answer is wrong), a constraint (what holds it: the same way asked again and again, what it struggles with)
+fn constraint_of_piece(said: any, tries: any, struggles: any): any {
+  let s = trim(str(said))
+  var kind = "gap"
+  var what = "not tried yet"
+  if s contains "error:" { kind = "error"; what = "does not compile: " + slice(s, 0, 160) }
+  if s starts_with "compiles, but" { kind = "gap"; what = "compiles, gives the wrong answer: " + slice(s, 0, 160) }
+  if s != "" and not (s contains "error:") and not (s starts_with "compiles, but") { kind = "gap"; what = slice(s, 0, 160) }
+  var holds = []
+  if tries >= 100 { holds = push(holds, str(tries) + " tries: the same way asked again, no new way found") }
+  for k in struggles { holds = push(holds, "struggles with " + k) }
+  return { kind: kind, what: what, holds: holds }
+}
+
+// backwards(phase: map) -> map — phase is { id, landed, depends: [{ id, met }], pieces: [{ name, status, tries, causedBy, said, struggles }] }.
+// The end state is met when the phase landed. It needs every dependency met and every top-level function passed; each function needs its
+// helpers. Gives { id, end, needs: [...], have, need } where have/need count what is met against what is required (the delta).
+fn backwards(phase: any): any {
+  var needs = []
+  var have = 0
+  var need = 0
+  for d in phase.depends {
+    need += 1
+    if d.met { have += 1 }
+    needs = push(needs, { kind: "phase", name: d.id, met: d.met, tries: 0, helpers: [], why: null })
+  }
+  for p in phase.pieces {
+    if p.causedBy == null or p.causedBy == "" or p.causedBy == "null" {
+      need += 1
+      let met = p.status == "passed"
+      if met { have += 1 }
+      var helpers = []
+      for h in phase.pieces {
+        if h.causedBy == p.name { helpers = push(helpers, { name: h.name, met: h.status == "passed", tries: h.tries }) }
+      }
+      var why = null
+      if not met { why = constraint_of_piece(p.said, p.tries, p.struggles) }
+      needs = push(needs, { kind: "function", name: p.name, met: met, tries: p.tries, helpers: helpers, why: why })
+    }
+  }
+  var end = "not met"
+  if phase.landed { end = "met" }
+  return { id: phase.id, end: end, needs: needs, have: have, need: need }
+}
+
+test "a phase read backwards from its end state" {
+  let r = backwards({ id: "RQ2", landed: false, depends: [{ id: "RQ1", met: false }], pieces: [
+    { name: "lineage", status: "held", tries: 131, causedBy: null, said: "compiles, but breaks its contract: gave []", struggles: ["is not defined"] },
+    { name: "walk", status: "passed", tries: 1, causedBy: "lineage", said: "", struggles: [] }
+  ] })
+  expect r.end == "not met"
+  expect r.need == 2
+  expect r.have == 0
+  expect r.needs[0].kind == "phase"
+  expect r.needs[1].name == "lineage"
+  expect r.needs[1].helpers[0].met == true
+  expect r.needs[1].why.kind == "gap"
+  expect r.needs[1].why.holds == ["131 tries: the same way asked again, no new way found", "struggles with is not defined"]
+}
+
+test "an error is said as an error" {
+  expect constraint_of_piece("main.eg:66:17: error: \"id\" is not defined", 3, []).kind == "error"
+  expect constraint_of_piece("", 0, []).what == "not tried yet"
+}
