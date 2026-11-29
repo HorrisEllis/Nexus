@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795947350770
+exported_at: 1795959385887
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795947350770
-lastSeenAt: 1795947350770
+firstSeenAt: 1795959385887
+lastSeenAt: 1795959385887
 fingerprint: null
 payload:
   for: RQ1_the_request_waits_in_raid_s_queue
@@ -33,9 +33,13 @@ payload:
   dag:
     layer: 0
     deps: []
-    dependents: []
+    dependents:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
     upstream: []
-    downstream: []
+    downstream:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
     blockedBy: []
     unlocks: []
     conflicts: []
@@ -43,5 +47,5 @@ payload:
     lines:
       - layer 0 · ready
       - 'depends on (0): —'
-      - 'needed by (0): —'
+      - 'needed by (2): RQ8_a_request_deploys_what_it_needs, RQ9_the_cockpit'
     edges: []

@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795947350773
+exported_at: 1795959385891
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795947350773
-lastSeenAt: 1795947350773
+firstSeenAt: 1795959385891
+lastSeenAt: 1795959385891
 fingerprint: null
 payload:
   for: RQ2_one_ledger_by_id
@@ -35,10 +35,12 @@ payload:
     deps: []
     dependents:
       - docs/2026-11-26-clear-glass-engine-phasemap.spec::CGE8_logins_by_id_into_the_mesh_and_guardian
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN5_lineage_shows_file_changes
     upstream: []
     downstream:
       - docs/2026-11-26-clear-glass-engine-phasemap.spec::CGE8_logins_by_id_into_the_mesh_and_guardian
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN5_lineage_shows_file_changes
     blockedBy: []
     unlocks:
@@ -49,6 +51,6 @@ payload:
       - layer 0 · ready
       - 'depends on (0): —'
       - >-
-        needed by (2): CGE8_logins_by_id_into_the_mesh_and_guardian, TN5_lineage_shows_file_changes
-        · finishing it unlocks TN5_lineage_shows_file_changes
+        needed by (3): CGE8_logins_by_id_into_the_mesh_and_guardian, RQ9_the_cockpit,
+        TN5_lineage_shows_file_changes · finishing it unlocks TN5_lineage_shows_file_changes
     edges: []

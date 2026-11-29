@@ -135,3 +135,14 @@ addendum_2026_11_29:
         - 'needs({ end: "a page answers on /health", has: [] }) == [{ kind: "web-server", why: "a page answers on /health" }]'
         - 'needs({ end: "a page answers on /health", has: ["web-server"] }) == []'
       proof: "a request whose end state is a page answering /health: RAID routes it, COS spawns a web server compartment, the test reaches it, the contract is met, the compartment is despawned; every step a node on the canvas"
+    RQ9_the_cockpit:
+      depends_on: [RQ1_the_request_waits_in_raid_s_queue, RQ2_one_ledger_by_id, PC26_lineage_is_the_canvas, PC29_copilot_orchestrates_nexus, PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te]
+      files: [cos/ui/cockpit-raid-preview/server.js, cos/ui/cockpit-raid-preview/index.html]
+      james: '"Like I need a cockpit to control and command the agents. Track and manage them. To them what to build. Like through raid. I feel like" · "yes." (2026-11-29)'
+      does: >-
+        One screen over RAID, the only way in: left, RAID's queue (every request, its state, his to add, order, pause or cancel); centre, the
+        chosen request's canvas (PC26: each step a node in plain words, its agent or model, system, tool and intent, growing toward the end state,
+        editable); right, the agents (each one's work now, its model, its load, its walls). A command, typed or clicked, goes to RAID, which
+        routes, approves and records it (RQ2); the cockpit never commands an agent itself. Replaces the rejected three-canvas cockpit preview.
+        Preview first on live data (his rule), then COS.
+      proof: "a request added in the cockpit waits in RAID's queue, is routed, its steps appear on its canvas as they happen, and its ledger reads the same by its id"
