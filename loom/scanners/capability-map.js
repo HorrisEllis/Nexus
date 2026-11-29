@@ -71,6 +71,8 @@ const SYSTEMS = Object.freeze({
   // §0.60.127 DB9 — read by lib/system-registry.js and found missing: both have a registry-components.js that loom never read
   'intelligence': 'intelligence',
   'versionium': 'versionium',
+  // 2026-11-29 DO8 — COS's registry, its drawbridge, accepted from its DB16 draft (James: "the drawbridge is the key to cutting down complexity")
+  'cos': 'cos',
 });
 
 function _cmpVersion(a, b) {

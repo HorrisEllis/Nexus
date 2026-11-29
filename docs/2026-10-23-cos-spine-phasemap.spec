@@ -330,6 +330,13 @@ phases:
       cortex/snapshot shim, used by Guardian, the compartment engine, the self-build loop and two orchestrator files, loads Versionium's snapshot
       code into each process; the code writes Versionium's store and Cortex's database, so it is not shared code: its fix is CS1 (a version is a
       system state: each system offers its state at its drawbridge; Versionium asks each one through RAID).
+    expanded_2026_11_29_cos_on_its_drawbridge: >-
+      His words: "the drawbridge is the key to cutting down complexity for each component since the y can map to the component registry, each
+      drawbridge can be used to map and manage each systems components, making it significantly easier to understand, maybe also queryable
+      using the database for each server.js." Done the same day: COS's registry accepted (cos/registry-components.js, 136 routes read from
+      cos/interaction-contract.json and the module contract it names, cos/manager/contract.json; DB16, DO8), and Loom reads it
+      (loom/scanners/capability-map.js SYSTEMS). COS against genesis (RF0c): 10 roles missing → 9. Mapped, not built: each drawbridge queryable
+      through its own server.js's database (each system's JAA store, its node index per type).
     expanded_2026_11_29_the_relational_field: >-
       His words: "The drawbridge. Makes components agnostic since it's a component registry. Emerge hooks into them also using cie-eg. Then we
       track everything in and out. It makes the entire system trackable, debuggable, we could call it a relational field instead of a
