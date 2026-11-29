@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+context: pipeline phase PC43_every_step_a_node of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC43_every_step_a_node (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1795996042020
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795996042020
+lastSeenAt: 1795996042020
+fingerprint: null
+payload:
+  id: PC43_every_step_a_node
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/build/build-phase.js
+    - cos/build/emerge-build.js
+    - cos/ui/automation/index.html
+  depends_on:
+    - PC40a_branch_fix_and_return
+  blocks: []
+  spec: null
+  graph: e5d317dc4f3c42a7

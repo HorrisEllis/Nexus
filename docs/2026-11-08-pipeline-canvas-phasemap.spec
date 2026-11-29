@@ -2292,6 +2292,20 @@ phases_addendum_2026_11_24_model_server:
       - 'constraint_of("something else went wrong") == { constraint: "unknown", reveals: "question" }'
     proof: "its test passes, built by the pipeline on the 3b; each failure filed with Cortex carries its constraint and what it reveals"
 
+  PC43_every_step_a_node:
+    status: OPEN
+    depends_on: [PC40a_branch_fix_and_return]
+    files: [cos/build/build-phase.js, cos/build/emerge-build.js, cos/automation, cos/ui/automation/index.html]
+    james: '"where are all tthe nodes? like one node isn''t a pipeline. every single step, needs a node. where are they?" (2026-11-29)'
+    does: >-
+      Found 2026-11-29: COS's "Build one phase (you pick it)" pipeline (ea631a8f) has ONE task, "Build {{vars.phase}}"; build-phase.js does
+      every piece, helper, try, gate and climb inside it, so the canvas draws one node. Instead, picking a phase makes a pipeline of nodes:
+      one task per piece of the phase's skeleton (emerge-build --only <piece>, which exists), wired by the phase's own dependency graph
+      (phase-specs.cjs), then the module's test as the last node; a helper a piece breaks into, a branch (PC40a) and a retry each become a
+      node as they happen, on the top layer (PC23: "each dependancy should be nodes on the top layer"). The engine already runs tasks with
+      dependsOn; nothing new is drawn by hand: the canvas draws the pipeline's real tasks.
+    proof: "a phase picked: the canvas shows one node per piece, wired by its dependencies, each lit as it runs; a helper or branch appears as its own node"
+
   PC42_where_it_is_light_and_in_pages:
     status: OPEN
     depends_on: []

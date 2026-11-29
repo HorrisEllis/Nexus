@@ -1,0 +1,73 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC43_every_step_a_node:e5d317dc4f3c42a7
+type: graph
+id: phase:PC43_every_step_a_node:e5d317dc4f3c42a7
+context: dependency graph of phase PC43_every_step_a_node
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795996042019
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795996042019
+lastSeenAt: 1795996042019
+fingerprint: null
+payload:
+  for: PC43_every_step_a_node
+  kind: phase
+  repo: null
+  hash: e5d317dc4f3c42a7
+  nodes:
+    - path: cos/build/build-phase.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/build/emerge-build.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/automation/index.html
+      role: changes
+      exists: true
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+        files:
+          - cos/build/emerge-build.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        files:
+          - cos/ui/automation/index.html
+    dangling: []
+    lines:
+      - layer 1 · blocked by PC40a_branch_fix_and_return
+      - 'depends on (1): PC40a_branch_fix_and_return'
+      - >-
+        needed by (1): PC42_where_it_is_light_and_in_pages · finishing it unlocks
+        PC42_where_it_is_light_and_in_pages
+      - >-
+        same files as PC25_the_bridge_moves_into_the_model_server with no order between them:
+        cos/build/emerge-build.js
+      - >-
+        same files as PC26_lineage_is_the_canvas with no order between them:
+        cos/ui/automation/index.html
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+        kind: declared

@@ -1,0 +1,59 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC42_where_it_is_light_and_in_pages:fe24b55d6c6bb56d
+type: graph
+id: phase:PC42_where_it_is_light_and_in_pages:fe24b55d6c6bb56d
+context: dependency graph of phase PC42_where_it_is_light_and_in_pages
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795996042028
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795996042028
+lastSeenAt: 1795996042028
+fingerprint: null
+payload:
+  for: PC42_where_it_is_light_and_in_pages
+  kind: phase
+  repo: null
+  hash: fe24b55d6c6bb56d
+  nodes:
+    - path: cos/ui/automation/canvas.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/automation/index.html
+      role: changes
+      exists: true
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+    dependents: []
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+    downstream: []
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        files:
+          - cos/ui/automation/index.html
+    dangling: []
+    lines:
+      - layer 2 · blocked by PC43_every_step_a_node
+      - 'depends on (1): PC43_every_step_a_node · all upstream 2'
+      - 'needed by (0): —'
+      - >-
+        same files as PC26_lineage_is_the_canvas with no order between them:
+        cos/ui/automation/index.html
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+        kind: inferred

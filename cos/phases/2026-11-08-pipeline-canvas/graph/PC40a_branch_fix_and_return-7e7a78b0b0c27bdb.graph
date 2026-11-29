@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795994945579
+exported_at: 1795996042036
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795994945579
-lastSeenAt: 1795994945579
+firstSeenAt: 1795996042036
+lastSeenAt: 1795996042036
 fingerprint: null
 payload:
   for: PC40a_branch_fix_and_return
@@ -33,15 +33,21 @@ payload:
   dag:
     layer: 0
     deps: []
-    dependents: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
     upstream: []
-    downstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
     blockedBy: []
-    unlocks: []
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
     conflicts: []
     dangling: []
     lines:
       - layer 0 · ready
       - 'depends on (0): —'
-      - 'needed by (0): —'
+      - >-
+        needed by (1): PC43_every_step_a_node · all downstream 2 · finishing it unlocks
+        PC43_every_step_a_node
     edges: []
