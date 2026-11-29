@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- PREVIEW (RQ9 revised 2026-11-29) — a chat with the system, through RAID. James: "No. Like I need a chat console. Exactly like this one. Not
+     overwhelm. A way to talk to the system." One column: what he says, what the system answers; what it did folded under its answer. -->
+<html lang="en" data-theme="nexus">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talk to Nexus · COS</title>
+<link rel="stylesheet" href="/core/theme.css"><link rel="stylesheet" href="/core/core.css">
+<style>
+  html, body { height: 100%; } body { margin: 0; background: var(--nx-ink, #0b0d12); color: var(--nx-text, #d9e1ea); font: 14.5px/1.55 var(--font, system-ui); display: flex; flex-direction: column; }
+  .log { flex: 1; overflow: auto; } .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 12px; }
+  .me { margin: 18px 0 6px auto; max-width: 85%; width: fit-content; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--ac-ghost, rgba(96,165,250,.12)); border: 1px solid var(--ac-border-hi, rgba(96,165,250,.4)); color: var(--nx-bright); white-space: pre-wrap; }
+  .sys { margin: 6px 0 18px; color: var(--nx-text); } .sys p { margin: 0 0 8px; } .sys ul { margin: 4px 0 8px 18px; padding: 0; } .sys li { margin: 2px 0; }
+  .did { margin-top: 6px; } .did summary { cursor: pointer; color: var(--nx-muted); font: 12px var(--mono, monospace); list-style: none; } .did summary::before { content: '▸ '; } .did[open] summary::before { content: '▾ '; }
+  .did div { font: 12px var(--mono, monospace); color: var(--nx-dim); padding: 2px 0 2px 14px; }
+  .hello { color: var(--nx-muted); text-align: center; margin-top: 18vh; } .hello b { display: block; color: var(--nx-bright); font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .bar { border-top: 1px solid var(--line-soft); } .bar .wrap { padding: 12px 18px 16px; display: flex; gap: 8px; }
+  textarea { flex: 1; resize: none; height: 46px; max-height: 160px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--nx-ink) 70%, transparent); color: var(--nx-bright); font: 14.5px var(--font); box-sizing: border-box; }
+  textarea:focus { outline: none; border-color: var(--ac-border-hi); box-shadow: 0 0 0 3px var(--ac-ghost); }
+  button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 14px var(--font); cursor: pointer; } button[disabled] { opacity: .4; }
+  .wait { color: var(--nx-muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="log" id="log"><div class="wrap" id="msgs"></div></div>
+<div class="bar"><div class="wrap"><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+<script>
+const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// RAID's open gaps, asked back as plain questions (his: "It's too jargon. I want user friendly.")
+const ASK = { 'which system owns this work': 'Which part of Nexus should do this?', 'what is invoked: a capability or a command': 'Is this something to build, or something to run?',
+  'the end state: what must be true when it is done': 'How will we know it is done? What should be true at the end?', 'what must be known or done first (the DAG)': 'Does anything need to happen first?' };
+const WHO = { ollama: 'a local model', guardian: 'Guardian', copilot: 'Co-pilot', claude: 'Claude' };
+function answer(x) {
+  const d = x.decision || {}, c = x.contract || {}, gaps = c.gaps || [];
+  const who = WHO[d.agent] || d.agent || 'an agent';
+  const head = gaps.length ? `<p>Got it. I'll give this to ${esc(who)}. Before it starts, help me fill in ${gaps.length === 1 ? 'one thing' : gaps.length + ' things'}:</p><ul>${gaps.map((g) => `<li>${esc(ASK[g] || g)}</li>`).join('')}</ul>` : `<p>Got it. ${esc(who)} has it, and nothing is missing to start.</p>`;
+  const did = [`routed to ${d.agent || '?'} (${d.reason || 'no reason given'})`, c.id ? `contract ${c.id}${c.booked ? ' booked' : ''}` : 'no contract yet', `request ${x.id}`];
+  return `<div class="sys">${head}<details class="did"><summary>what it did · ${did.length} steps</summary>${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
+}
+const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
+async function load() { try { const r = await (await fetch('/history')).json(); const xs = (r.inputs || []).slice(-30);
+  $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
+async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; $('go').disabled = true;
+  if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
+  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Sending to RAID…</div>`); $('log').scrollTop = 1e9;
+  try { const r = await (await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })).json(); const x = r.input || r;
+    $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x }); }
+  catch (e) { $('w').outerHTML = `<div class="sys"><p>Couldn't reach RAID: ${esc(e.message)}</p></div>`; }
+  $('go').disabled = false; $('log').scrollTop = 1e9; $('t').focus(); }
+$('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
+load();
+</script>
+</body>
+</html>
