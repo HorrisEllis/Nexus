@@ -2294,6 +2294,19 @@ phases_addendum_2026_11_24_model_server:
 
   PC40_section_0_before_every_branch:
     status: OPEN
+    expanded_2026_11_29_branch_and_circle_back: >-
+      His words, 2026-11-29: "yes anything that is needed, gaps, problems, breaking something down, any next step beyond the original node,
+      needs to branch off to work on. so it can circle back without drifting. what avout the bda, behaviorial drift engine. that would solve
+      the drift, right. like it can move from gate to gate, remember what gate it was on before branching?" · before it: "like it knows all of
+      this but doesn't fix them, why? those should become a branching end state, also it says yours to take but i can't do anything with them."
+      To build (his yes): (1) every gap, problem, constraint, breakdown or next step beyond the node becomes a branch node with its own end
+      state, written to disk (.branch: parent node, parent gate, why, its end state), so the work returns to the gate it left when the branch
+      is met (persistence, his 2026-11-14 law). (2) the builder (cos/build/emerge-build.js) reads the node's constraints and open branches
+      before every try (today only the screen does: cos/ui/run-console-preview/progress.eg, gap-tries.eg, open-loop.eg). (3) taking a branch is
+      a route and a command first, then the button. (4) drift: the BDA (lib/bda/: signals, pendulum regimes STABLE → COLLAPSING, gap patterns,
+      a hash-linked ledger) reads each try's way against the parent's end state; a branch that drifts from it is said and brought back. The
+      coder's reading of (4), to confirm with him: BDA measures drift in behavior; the gate the work returns to is the branch node's parent,
+      kept on disk, not something the BDA remembers.
     depends_on: []
     james: '"section 0 would, like index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)." (2026-11-29; his framework, Section 0: "Is this even a framework problem?" and Section 4''s questions)'
     files: [cos/pipeline/section0.eg, cos/pipeline/test/section0.test.eg]
