@@ -88,7 +88,8 @@ async function handle(q, r) {
     const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
     const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
     const PG = require('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
-    const out = Object.values(ph).sort((a, b) => b.last - a.last).map((p) => {
+    const want = String(u.searchParams.get('phases') || '').split(',').map((x) => x.trim()).filter(Boolean);   /* one pipeline's own phases (its runs' vars.phase) */
+    const out = Object.values(ph).filter((p) => !want.length || want.includes(p.id)).sort((a, b) => b.last - a.last).map((p) => {
       const node = nodeOf(p.id), deps = listOf(node, 'depends_on'), files = listOf(node, 'files');
       const depends = deps.map((d) => { const dn = nodeOf(d), s = ((/^  status:\s*(\S+)/m.exec(dn) || [])[1] || '').toUpperCase(); return { id: d, met: (ph[d] && ph[d].landed) || /BUILT|CLOSED|DONE|LANDED/.test(s) }; });
       const dir = dirOf(p.id), pieces = [];

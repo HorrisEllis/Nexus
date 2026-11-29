@@ -32,8 +32,11 @@
 <script>
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+// 2026-11-29 — on the Runs page, for one pipeline: ?phases=a,b (its runs' phases, the last week) and ?embed=1 (no page title)
+const Q = new URLSearchParams(location.search), PHS = Q.get('phases') || '', EMBED = Q.get('embed') === '1';
+if (EMBED) { document.querySelectorAll('body > .k, body > h1').forEach((e) => e.remove()); document.body.style.padding = '14px 16px'; }
 async function load() {
-  const D = await (await fetch('progress?hours=26', { cache: 'no-store' })).json();
+  const D = await (await fetch('progress?hours=' + (PHS ? 168 : 26) + (PHS ? '&phases=' + encodeURIComponent(PHS) : ''), { cache: 'no-store' })).json();
   const P = D.phases || [], landed = P.filter((p) => p.end === 'met').length, asks = P.reduce((a, p) => a + p.asks, 0), runs = P.reduce((a, p) => a + p.runs, 0);
   document.getElementById('sub').textContent = 'the last ' + D.hours + ' hours · read ' + new Date(D.at).toLocaleTimeString();
   document.getElementById('sum').innerHTML = [['phases worked on', P.length], ['landed', landed], ['runs', runs], ['model asks', asks]].map(([l, v]) => `<div class="chip"><b>${v}</b>${l}</div>`).join('');
