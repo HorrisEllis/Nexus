@@ -1254,7 +1254,15 @@ function synthesizeContract(req = {}) {
 // evidence of connection) and the contract's own real onFail policy
 // (retry/fallbackAgent/halt) takes over exactly as designed.
 async function _realAgentExecutor(queueRow) {
-  const { dispatchToNcpAgent } = require('../../../copilot/lifeline.js');
+  // 2026-11-29 (CS12, Cortex first; his: "The drawbridge is how each system interacts"): RAID no longer loads Co-pilot's code
+  // (require('../../../copilot/lifeline.js').dispatchToNcpAgent). The same dispatch is asked of Co-pilot at its drawbridge, POST /api/prompt
+  // { backend: 'guardian' }, through lib/nexus-client (a system and a path, never a file; COS wakes Co-pilot if it sleeps). Co-pilot down is
+  // a said refusal ({ ok: false, error }), which the retry/fallback below already handles. §5.9, §5.10, §8.6.
+  const dispatchToNcpAgent = async (prompt, o = {}) => {
+    try { const r = await require('../../../lib/nexus-client.js').post('copilot', '/api/prompt', { prompt, backend: 'guardian', agent: o.provider && o.provider !== 'auto' ? o.provider : undefined }, { timeout: 300000 });
+      return r && r.ok ? { ok: true, text: r.text, provider: r.provider_used, jobId: r.jobId || null } : { ok: false, error: (r && r.error) || 'Co-pilot gave no answer' }; }
+    catch (e) { return { ok: false, error: 'Co-pilot is not answering: ' + e.message }; }
+  };
   // §BUGFIX — found by this executor's own first real test run: reading
   // .forAgent off the raw contract object (queueRow.contract) silently
   // returned 'auto' even when a real forAgent was submitted, because

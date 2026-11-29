@@ -254,7 +254,13 @@ async function _synthesizeCore(prompt, opts = {}) {
   if (!hat) {
     return { ok: false, reason: 'the_officiator hat is not seeded — run lib/hat-seed.js\'s seedHats() first' };
   }
-  const { dispatchToNcpAgent } = require('../../../copilot/lifeline.js');
+  // 2026-11-29 (CS12, Cortex first): Co-pilot is asked at its drawbridge, POST /api/prompt { backend: 'guardian' }, through lib/nexus-client;
+  // its code is no longer loaded here (was require('../../../copilot/lifeline.js').dispatchToNcpAgent). §5.9, §5.10.
+  const dispatchToNcpAgent = async (p, o = {}) => {
+    try { const r = await require('../../../lib/nexus-client.js').post('copilot', '/api/prompt', { prompt: p, backend: 'guardian', agent: o.provider && o.provider !== 'auto' ? o.provider : undefined }, { timeout: 300000 });
+      return r && r.ok ? { ok: true, text: r.text, provider: r.provider_used, jobId: r.jobId || null } : { ok: false, error: (r && r.error) || 'Co-pilot gave no answer' }; }
+    catch (e) { return { ok: false, error: 'Co-pilot is not answering: ' + e.message }; }
+  };
   // §WB2 0.60.73 — WARP around the agent RAID chose (James: "Option 1"): an identical prompt retained 3 times is served
   // from WARP's cache; a reply that does not parse as a contract fails the hard axiom, so it is never retained or served.
   const parses = [{ id: 'parses-as-contract', severity: 'hard', check: (e) => !!_parseSynthesizedContract(e.data.output) }];
