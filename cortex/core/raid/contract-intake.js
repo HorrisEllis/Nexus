@@ -850,12 +850,12 @@ async function processNext(executor) {
   // less run degrades to exactly today's behavior (DOM events not
   // ledgered), never a blocked or failed contract over this.
   try {
-    const { createHost } = require('../../../cos/host/index.js');
-    const { createCompartment } = require('../../../cos/cli/commands/create.js');
-    const host = createHost();
+    // 2026-11-29 (CS12, Cortex first; DO8) — James: "always commands and routes for cross system interaction." COS makes the compartment,
+    // asked through its drawbridge (POST /api/cos/compartments); RAID no longer loads COS's host code into its own process.
     const cosName = `raid-${queued.id}`;
-    const cosComp = host.store.getCompartmentByName(cosName)
-      || createCompartment(host, { name: cosName, purpose: `RAID contract ${queued.id}`, networkIsolated: true });
+    const made = await require('../../../lib/nexus-client.js').post('cos', '/api/cos/compartments', { name: cosName, purpose: `RAID contract ${queued.id}`, networkIsolated: true, by: 'rule:raid' }, { timeout: 15000 });
+    if (!made || !made.ok || !made.compartment) throw new Error((made && made.error) || 'COS gave no compartment');
+    const cosComp = made.compartment;
     const body = JSON.stringify({ compartmentUuid: cosComp.id, queueId: queued.id });
     const req = require('http').request({
       hostname: '127.0.0.1', port: parseInt(process.env.CLEARGL_IPC_PORT || '7702', 10),
