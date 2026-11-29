@@ -555,7 +555,8 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
           // EMB7, measured 2026-11-23: a refused template body kept as a lesson was copied into every free try after it ("xs" three times).
           // So a template that does not compile is kept on disk as what it was (tried), but never given to the next try as a body to read.
           if (!ck.ok && via) { const said = firstLines(ck.stderr, 2); note({ body: null, tried: body, via, triedSaid: said, said: 'a template did not fit this function', fix: 'write the body yourself', ms: Date.now() - t0 }); tries.push({ n, stage: 'template:' + name, why: 'did not fit: ' + said, gap, model: who.name }); n--; continue; }   // the template is an extra try: it never takes one of the free ones
-          if (!ck.ok) { seen.push({ body }); const said = firstLines(ck.stderr); const hn = String(G.fix_for(String(ck.stderr || ''), body)).trim(); note({ body, said, fix: hn, ms: Date.now() - t0 }); tries.push({ n, stage: 'gap:' + name, why: "Emerge's compiler said: " + said + (hn ? '\nThe fix: ' + hn : ''), ms: Date.now() - t0, gap, model: who.name }); continue; }
+          if (!ck.ok) { rec.scores = (Array.isArray(rec.scores) ? rec.scores : []).concat(0).slice(-40);   // a body that does not compile holds no example
+            seen.push({ body }); const said = firstLines(ck.stderr); const hn = String(G.fix_for(String(ck.stderr || ''), body)).trim(); note({ body, said, fix: hn, ms: Date.now() - t0 }); tries.push({ n, stage: 'gap:' + name, why: "Emerge's compiler said: " + said + (hn ? '\nThe fix: ' + hn : ''), ms: Date.now() - t0, gap, model: who.name }); continue; }
           // EMB8 (2026-11-24) — the contract is a gate, not only a hint. His "The dag should create the expectations. Create the check list."
           // A piece that compiles is run against its own examples (Emerge runs the module so far, dependencies first, so they are filled);
           // one that breaks an example is refused with what it gave against what the contract says (measured: add_kind compiled, and
@@ -578,6 +579,7 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
               // node's best only if it drops none the best held and holds more; a try that drops one is said with what it dropped
               let regress = '';
               { const RG = _regressEg(); if (RG) { const held = exs.filter((l, i) => same(outs[i], wantOf(l))).map(callOf), cand = { held, score: held.length };
+                rec.scores = (Array.isArray(rec.scores) ? rec.scores : []).concat(held.length).slice(-40);   // the node's scores, for the plateau branch
                 const best = rec.best ? { held: rec.best.held || [], score: rec.best.score || 0 } : null;
                 if (RG.keep(best, cand)) { rec.best = { body, held, score: held.length, of: exs.length, n: rec.attempts.length + 1, at: new Date().toISOString(), model: who.name || model };
                   tries.push({ n, stage: 'best:' + name, why: `the best so far: ${held.length} of ${exs.length} examples held`, gap, model: who.name }); }
@@ -607,6 +609,15 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
         if (ok || held) continue;
         // understand why it is struggling, then link the gap that stops it in between (bounded: §14.4), with the same small model first
         const st = G.struggle(rec.attempts); rec.struggle = st;
+        // 2026-11-29 — James: "i feel like it needs to use the framework to find branches before it moves on" · "trying different 3b model
+        // also" (of "157 tries: the same way asked again, no new way found"). Before another helper is broken out: if the node's scores have
+        // plateaued (EMB14: no new best over the last 6 tries), his Section 0's "zoom out and see the process" branch is taken: change method,
+        // the next model on the ladder (the other 3bs before the 7b), said on the node as the branch it took
+        { const RG = _regressEg(); if (RG && Array.isArray(rec.scores) && r + 1 < L.length && RG.plateau(rec.scores, 6)) {
+          rungOf[name] = r + 1; rec.status = 'escalated'; rec.branches = (rec.branches || []).concat({ at: new Date().toISOString(), q: 'zoom out and see the process', finding: `no new best in the last 6 tries (scores ${rec.scores.slice(-6).join(', ')})`, move: `change method: ${who.name || 'rung ' + (r + 1)} → ${L[r + 1].name || 'rung ' + (r + 2)}` });
+          rec.scores = []; if (store) store.write(name, rec);
+          tries.push({ n: 0, stage: 'branch', why: name + ': plateau, Section 0 "zoom out": ' + (who.name || 'rung ' + (r + 1)) + ' → ' + (L[r + 1].name || 'rung ' + (r + 2)) });
+          continue; } }
         // James, 2026-11-26: "needs to stop creating more pieces unless it has completed all of the so far". No helper, no climb, while a piece the
         // plan named is still untried: the struggling piece waits at the back of the line and the untried one goes first (RQ1 grew 18 helpers
         // under move while take_next and enqueue stayed placeholders)

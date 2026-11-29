@@ -728,3 +728,20 @@ related:
 # compiler side, no model: it refused one on the next run), a helper's sentence never a type word, numbered cases with raw replies kept, the
 # bridge woken through RAID with proof, a step that did not build its phase fails. 13 of 18 pieces; served_by held at 110 tries: the 3b
 # parses JSON where its sentence says read as text. T17 judged in docs/FRAMEWORK-THREADS.md.
+
+## ADDENDUM 2026-11-29 — a passed piece crystallises into Pillar
+# James, 2026-11-29: "should be writting to pillar when it passes or crystalizes." Earlier the same week: "should be able to compile, test,
+# verify to use crystalization memory and save to pillar."
+
+addendum_2026_11_29_pillar:
+  phases:
+    EMB15_a_passed_piece_crystallises_into_pillar:
+      depends_on: [EMB14_the_regression_gate]
+      files: [pillar/pillar.eg, idearium/lib/emerge-rung.cjs]
+      does: >-
+        A piece that passes its examples (and a module that lands) is written to Pillar as a component: its body, its examples, its sentence,
+        its id and the run that made it. The next build that needs the same function finds it there first (Section 0: index what you already
+        have) instead of asking a model again. Through Pillar's in hooks, never a write into its folder.
+      examples:
+        - 'crystal({ name: "has_key", body: "return contains(keys(m), k)", examples: 2, run: "r1" }) == { kind: "component", name: "has_key", examples: 2, from: "r1" }'
+      proof: "has_key passes in one phase; the next phase that needs has_key takes it from Pillar with no model call, said on its node"

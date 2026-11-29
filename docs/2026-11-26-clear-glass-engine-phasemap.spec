@@ -100,3 +100,27 @@ phases:
       intent routing (CA5): an intent that wants a web model is sent through Guardian to the signed-in account by its id.
     proof: "an intent routed to ChatGPT goes Copilot -> model server -> Guardian -> the mesh tab of account <id>, and every hop names the same id"
 order: "CGE1 first (it says what to fix); CGE2 if the engine is the cause; CGE3 after it, every provider proven by its probe; CGE5 with CGE3; CGE4 any time."
+
+## ADDENDUM 2026-11-29 — Clear Glass as the model server's and Copilot's internet
+# James, 2026-11-29: "also the model server can be integrated with clearglass to give it full internet access. like i want copilot to be able to
+# execute tasks, use clearglass to index adn query sites like github, find images or what ever they are called for ui elements or anything we
+# add as a search index tools for the search engine." The idea is his; the reading and the cut are the coder's.
+
+addendum_2026_11_29_internet:
+  stands_on: >-
+    Read 2026-11-29 (reuse before build): Clear Glass already offers agents the web as tools, lib/agent-tools/tools/clear-glass/: browser,
+    browser-automation, search-engine, dom-archaeology, net, macro, command-index, userscripts. The model server's tool door (POST /api/jobs/tools,
+    discover mode, lib/agent-tools runToolLoop with offer/allowed) uses that same toolbox, so integrating is offering them at the door, through
+    Clear Glass's drawbridge (its routes, never a require across the wall), not new tools.
+  phases:
+    CGE9_the_web_as_tools_for_every_model:
+      depends_on: [CGE3_web_models_as_engines]
+      files: [lib/agent-tools/tools/clear-glass/search-engine.js, lib/agent-tools/index.js]
+      does: >-
+        The model server's tool door and Copilot offer Clear Glass's web tools (open a page, read it, search, follow links, run a macro), each
+        call going to Clear Glass's own routes. A search index is a tool like any other: GitHub (repos, code, issues), images and UI elements (icons,
+        components, screenshots), and any index he adds later as a row, not code. Every call is a node on the run's canvas with the page it read.
+      examples:
+        - 'index_of("github") == { tool: "clear-glass.search-engine", site: "github.com" }'
+        - 'index_of("ui images") == { tool: "clear-glass.search-engine", site: "images" }'
+      proof: "Copilot asked to find a GitHub repo for a canvas library opens it through Clear Glass, reads its README, and answers with the link; the calls show on the canvas"

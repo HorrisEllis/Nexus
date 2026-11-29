@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-pieces-not-order-phasemap.spec::EMB15_a_passed_piece_crystallises_into_pillar
+type: phase
+id: docs_2026-10-17-pieces-not-order-phasemap.spec::EMB15_a_passed_piece_crystallises_into_pillar
+context: >-
+  pipeline phase EMB15_a_passed_piece_crystallises_into_pillar of
+  docs/2026-10-17-pieces-not-order-phasemap.spec
+intent: null
+summary: EMB15_a_passed_piece_crystallises_into_pillar (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795975037749
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795975037749
+lastSeenAt: 1795975037749
+fingerprint: null
+payload:
+  id: EMB15_a_passed_piece_crystallises_into_pillar
+  map: docs/2026-10-17-pieces-not-order-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - pillar/pillar.eg
+    - idearium/lib/emerge-rung.cjs
+  depends_on:
+    - EMB14_the_regression_gate
+  blocks: []
+  spec: null
+  graph: c6e5bd16a2fa9245

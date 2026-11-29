@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-26-clear-glass-engine-phasemap.spec::CGE9_the_web_as_tools_for_every_model
+type: phase
+id: docs_2026-11-26-clear-glass-engine-phasemap.spec::CGE9_the_web_as_tools_for_every_model
+context: >-
+  pipeline phase CGE9_the_web_as_tools_for_every_model of
+  docs/2026-11-26-clear-glass-engine-phasemap.spec
+intent: null
+summary: CGE9_the_web_as_tools_for_every_model (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795975009550
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795975009550
+lastSeenAt: 1795975009550
+fingerprint: null
+payload:
+  id: CGE9_the_web_as_tools_for_every_model
+  map: docs/2026-11-26-clear-glass-engine-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/agent-tools/tools/clear-glass/search-engine.js
+    - lib/agent-tools/index.js
+  depends_on:
+    - CGE3_web_models_as_engines
+  blocks: []
+  spec: null
+  graph: 6962bd43bcc17e77
