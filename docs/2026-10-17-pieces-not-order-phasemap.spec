@@ -273,6 +273,14 @@ phases:
     proof: "a function that failed on the 3b and climbed to the 16b in run cbuild-mwv6i9p5 (fix_equal) is broken down on the 3b first, each break shown in its .gap record, before any other model is asked"
     axioms: "§14.4 bounded (the bound kept, counted on what is added); deterministic and cheapest first (RL_D3, his economy); persistence (each break a node on disk)"
   EMB3_the_autocorrect:
+    expanded_2026_11_29_aware_of_emerge: >-
+      His 2026-11-29: "Could use the autocorrect. Like the system could be aware of the emerge. Like the traversal of each primitive to the
+      next. Could also use my framework. Multidimential field, oh warp 2 right?" Done the same day: de_rust (the 3b wrote Rust on PC38's
+      changes: let mut, List::new(), &mut, .clone() read back as Emerge, the fix said as foreign:rust). Mapped, not built, the coder's
+      reading for him to confirm: Emerge's grammar as a graph of its primitives (emerge/emerge/lang/MAP.md), each with what may follow it; a
+      body is a walk through that graph, and the first step off it is where the fix goes. With WARP 2, each body is a point in a field whose
+      dimensions are those primitives and the examples it holds, and the distance from the nearest body that passes says which fix to try
+      first.
     # roadmap edit 2026-11-20: OPEN -> IN PROGRESS 2026-11-20.
     # 2026-11-23: IN PROGRESS -> BUILT 0.60.642 (the 3b in small pieces; its 10 examples pass; see the addenda below)
     status_previous: "IN PROGRESS 2026-11-20."
@@ -383,7 +391,7 @@ phases:
     depends_on: []
     james: '"should we have a regression gate? to make sure its additive or iterative, or recursive? that way it can iterate each attempt, that would make it impossible for a model not to be able to get it completled i feel like. worst case it iterates to the end?" · "like has a ledger per node, kept until it''s complete? that could also double as a regression gate. also using the pipeline as one also?" (2026-11-29)'
     seen: "the Progress view and the node screen, 2026-11-29: every stuck piece asked again and again from nothing (lineage 132 tries, changes 149, move 2,879), each try thrown away, no try building on the one before."
-    files: [cos/build/regress.eg, cos/build/test/regress.test.eg]
+    files: [idearium/lib/regress.eg, idearium/lib/emerge-rung.cjs]   # 2026-11-29: in Idearium beside the rung that judges tries (cos/build would cross the wall)
     does: >-
       A try is kept only if it holds every example the best try so far held, and at least as many (never fewer: no regression); then it is the
       new best, and the next ask starts from the best body with only its failing examples, so each try adds to the last instead of starting

@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795649875078
+exported_at: 1795974519421
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795649875078
-lastSeenAt: 1795649875078
+firstSeenAt: 1795974519421
+lastSeenAt: 1795974519421
 fingerprint: null
 payload:
   for: EMB3_the_autocorrect
@@ -75,6 +75,7 @@ payload:
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB10_the_engine_decisions_in_emerge
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB11_autocorrect_learns_method_words
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB12_the_adversary_gate
+      - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB14_the_regression_gate
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB4_torrent_pieces
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB5_trials_start_at_raid
       - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB6_the_end_state_first
@@ -94,7 +95,7 @@ payload:
       - >-
         needed by (4): EMB4_torrent_pieces, EMB6_the_end_state_first,
         EMB10_the_engine_decisions_in_emerge, EMB11_autocorrect_learns_method_words · all downstream
-        9 · finishing it unlocks EMB6_the_end_state_first, EMB10_the_engine_decisions_in_emerge,
+        10 · finishing it unlocks EMB6_the_end_state_first, EMB10_the_engine_decisions_in_emerge,
         EMB11_autocorrect_learns_method_words
     edges:
       - from: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB1_emerge_writes_the_brick

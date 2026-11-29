@@ -2161,6 +2161,13 @@ phases_addendum_2026_11_24_model_server:
     depends_on: [PC30]
     does: >
       His 2026-11-26: "we need axioms per node, pipeline, conditions, triggers, and a ability to schedule. edit retry logic." Each node and each pipeline carries its axioms (constraints checked before it runs: WARP 2's link through the field's constraints), its conditions (when), its triggers and schedule (the engine's own, the Schedule page made visible), and its retry logic (how many, how long between, what changes on each try: a bigger model, a smaller piece), all editable on the canvas and saved in the pipeline's node file.
+    expanded_2026_11_29_the_gate_holds_the_intelligence: >-
+      His 2026-11-29: "Regression gate should be cheap right? Like the gates should hold all of the intelligence. Retry logic. Type of gate.
+      Conditions to pass the gate or to start the next step. Schedule. Event. Then decouple the systems." Each gate is the one place that
+      holds, as data: its type (contract, compile, regression, adversary, Section 0, human), its conditions to pass and to start the next
+      step, its retry logic (with EMB14's regression gate as a type: a try kept only if it drops nothing the best held and holds more; a
+      plateau changes method), its schedule and the event that wakes it. EMB14 is built in the rung today (idearium/lib/regress.eg); moving
+      the rung's other checks into gate types is this phase.
 
   PC33_the_pipeline_moves_idearium_s_pipeline_features_:
     status: pending

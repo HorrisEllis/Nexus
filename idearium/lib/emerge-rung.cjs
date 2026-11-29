@@ -47,6 +47,13 @@ function _autocorrect() {
 }
 // 2026-11-29: the question's plain hints (idearium/lib/hints.eg, Emerge), loaded like the autocorrect; absent, the question goes without them
 let _hn;
+// 2026-11-29 — EMB14, the regression gate (idearium/lib/regress.eg, Emerge), loaded like the hints; absent, the rung goes on without it
+let _rg, _awRet;
+function _regressEg() {
+  if (_rg !== undefined) return _rg;
+  try { const { createRuntime } = require('../../_emerge/lang/runtime.js'); _rg = require('./regress.eg.cjs')(createRuntime({ file: 'regress.eg', loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.cjs'))(r) })); } catch (_) { _rg = null; }
+  return _rg;
+}
 function _hintsEg() {
   if (_hn !== undefined) return _hn;
   try { const { createRuntime } = require('../../_emerge/lang/runtime.js'); _hn = require('./hints.eg.cjs')(createRuntime({ file: 'hints.eg', loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.cjs'))(r) })); } catch (_) { _hn = null; }
@@ -507,7 +514,10 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
         let ok = false, repeated = false;
         for (let n = 1; n <= maxTries && !ok; n++) {
           const t0 = Date.now(); let text;
-          const lesson = G.lesson(rec.attempts, keep);   // a fresh chat each try, told what every earlier try at this gap met (gaps.eg)
+          let lesson = G.lesson(rec.attempts, keep);   // a fresh chat each try, told what every earlier try at this gap met (gaps.eg)
+          // EMB14 (2026-11-29): the next ask starts from the node's best try (its ledger keeps it), so each try adds to the last
+          { const RG = _regressEg(), nEx = (((skel.fns.find(x => x.name === name) || {}).contract || {}).examples || []).length;
+            if (RG && rec.best && rec.best.body) { const bl = String(RG.lesson({ body: rec.best.body, score: rec.best.score, held: rec.best.held }, Math.min(nEx, 6))); if (bl) lesson = String(lesson || '') + '\n' + bl; } }
           // EMB7: a gap's first try on the smallest model is a template (CIE rung 2): the 3b picks a shape and fills its holes, Emerge renders it;
           // what it renders goes through every check below like any body. A template that does not fit or does not render falls back to the free body.
           let via = null;
@@ -523,6 +533,10 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
             catch (e) { tries.push({ n, stage: 'template:' + name, why: 'no answer: ' + e.message, gap }); } }
           if (text == null) try { const small = process.env.EMERGE_RUNG_SMALL !== '0' && (((skel.fns.find(x => x.name === name) || {}).contract || {}).examples || []).length; text = await who.ask(small ? briefPiece({ skel, filled, name, lesson }) : briefGap({ skel, filled, name, expectation, lesson, method: fillMethod }), { tryNo: n, gap: name, rung: r }); } catch (e) { tries.push({ n, stage: 'gap:' + name, why: 'no answer: ' + e.message, ms: Date.now() - t0, gap }); break; }
           let body = bodyOf(text, name);
+          // 2026-11-29 — a body that is one expression and never returns gets its return before any check (autocorrect.eg with_return):
+          // it compiles, so the compile-time repair never saw it, and it gave nothing (PC41's leverage, try 78)
+          if (body) { try { const { createRuntime } = require('../../_emerge/lang/runtime.js'); const AW = _awRet || (_awRet = require('./autocorrect.eg.cjs')(createRuntime({ file: 'autocorrect.eg', loadModule: (abs, rr) => require(abs.replace(/\.eg$/, '.cjs'))(rr) })));
+            const wr = AW.with_return(String(body)); if (wr && wr.added) { body = String(wr.body); tries.push({ n, stage: 'repair:' + name, why: 'autocorrect: return:added', gap, model: who.name }); } } catch (_) {} }
           if (!body) { note({ body: null, said: 'the reply had no body', fix: 'Reply with only the lines of the body.', ms: Date.now() - t0 }); tries.push({ n, stage: 'gap:' + name, why: 'the reply had no body', ms: Date.now() - t0, gap, model: who.name }); continue; }
           // a body already refused: no more tries on this model, the next one up takes the gap (gaps.eg repeats)
           const seen = refused[name + '@' + r] || (refused[name + '@' + r] = []);
@@ -560,7 +574,15 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
               const outs = String((run && run.stdout) || '').replace(/\r/g, '').split('\n'), same = (a, b) => { const lit = (t) => { try { return JSON.parse(t); } catch (_) { return require('vm').runInNewContext(`(${t})`, {}, { timeout: 50 }); } };   // 2026-11-25: { text: "", done: true } is a literal, not JSON
                 try { return _deq(JSON.parse(a), lit(b)); } catch (_) { return a === b; } };
               const bad = exs.map((l, i) => (same(outs[i], wantOf(l)) ? null : `${callOf(l)} gave ${outs[i] === undefined || outs[i] === '' ? 'nothing' : outs[i]}, its contract says ${wantOf(l)}`)).filter(Boolean);
-              if (bad.length) { seen.push({ body }); const said = 'compiles, but breaks its contract: ' + bad.slice(0, 3).join('; ') + (run && !run.ok ? ' (' + firstLines(run.stderr, 1) + ')' : '');
+              // EMB14 — the regression gate, from what the examples already said (no extra run): the examples this try holds; it becomes the
+              // node's best only if it drops none the best held and holds more; a try that drops one is said with what it dropped
+              let regress = '';
+              { const RG = _regressEg(); if (RG) { const held = exs.filter((l, i) => same(outs[i], wantOf(l))).map(callOf), cand = { held, score: held.length };
+                const best = rec.best ? { held: rec.best.held || [], score: rec.best.score || 0 } : null;
+                if (RG.keep(best, cand)) { rec.best = { body, held, score: held.length, of: exs.length, n: rec.attempts.length + 1, at: new Date().toISOString(), model: who.name || model };
+                  tries.push({ n, stage: 'best:' + name, why: `the best so far: ${held.length} of ${exs.length} examples held`, gap, model: who.name }); }
+                else { const dr = Array.from(RG.dropped(best, cand) || []).map(String); if (dr.length) regress = ' · it dropped what the best try held: ' + dr.slice(0, 2).join('; '); } } }
+              if (bad.length) { seen.push({ body }); const said = 'compiles, but breaks its contract: ' + bad.slice(0, 3).join('; ') + (run && !run.ok ? ' (' + firstLines(run.stderr, 1) + ')' : '') + regress;
                 note({ body, said, fix: 'make every example of ' + name + ' hold: write the rule they share, not one case', ms: Date.now() - t0 }); tries.push({ n, stage: 'contract:' + name, why: said, ms: Date.now() - t0, gap, model: who.name }); continue; } } }
           // EMB12 — the adversary gate: a piece that passed its examples is attacked from its sentence; one the two adversaries agree against is
           // refused with their case; a case they read differently is a tension in the spec (kept on the gap, his to settle); a case that holds

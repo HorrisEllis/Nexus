@@ -199,6 +199,31 @@ fn needs_return(t: any): any {
   return e
 }
 
+// 2026-11-29 — James: "Could use the autocorrect. Like the system could be aware of the emerge." Seen on PC38's changes, try 157: the 3b wrote
+// Rust ("let mut changes: List<string> = List::new(); … push_list(&mut changes, key.clone())"). Rust read back into Emerge where the meaning
+// is the same: let mut x → var x, a type after a let's name dropped, Vec::new() / List::new() → [], &mut x and &x → x, .clone() dropped.
+// de_rust(t: string) -> string — t with those Rust habits written as Emerge; t unchanged when it has none
+fn de_rust(t: any): any {
+  var out = []
+  for line in split(str(t), "\n") {
+    var l = line
+    if l contains "let mut " { l = replace_all(l, "let mut ", "var ") }
+    // a type after the name: "var x: List<string> = " → "var x = "
+    if (trim(l) starts_with "var " or trim(l) starts_with "let ") and (l contains ": ") and (l contains " = ") {
+      let head = split(l, " = ")[0]
+      if head contains ": " { l = split(head, ": ")[0] + " = " + join(slice(split(l, " = "), 1, len(split(l, " = "))), " = ") }
+    }
+    for k in ["Vec::new()", "List::new()", "vec![]", "Vec::<String>::new()"] { if l contains k { l = replace_all(l, k, "[]") } }
+    if l contains "&mut " { l = replace_all(l, "&mut ", "") }
+    if l contains "(&" { l = replace_all(l, "(&", "(") }
+    if l contains ", &" { l = replace_all(l, ", &", ", ") }
+    if l contains ".clone()" { l = replace_all(l, ".clone()", "") }
+    if l contains ".to_string()" { l = replace_all(l, ".to_string()", "") }
+    out = push(out, l)
+  }
+  return join(out, "\n")
+}
+
 // autocorrect(body: string) -> map — return { body: fix_outside(body) with reserved names renamed, fixes: fixes_in(body) }
 fn autocorrect(body: any): any {
   // the rename is said as a fix ("reserved:matches"): the rung uses a corrected body only when its fixes are named (emerge-rung.cjs)
@@ -206,9 +231,25 @@ fn autocorrect(body: any): any {
   var fixes = fixes_in(body)
   for w in ws { fixes = push(fixes, "reserved:" + w) }
   var out = rename_outside(fix_outside(body), ws)
-  let e = needs_return(out)
-  if e != "" { out = "  return " + e; fixes = push(fixes, "return:added") }
+  let dr = de_rust(out)
+  if dr != out { out = dr; fixes = push(fixes, "foreign:rust") }
   return { body: out, fixes: fixes }
+}
+
+// with_return(body: string) -> map — { body, added }: a whole function body that is one expression, returned (2026-11-29: inside autocorrect it
+// broke EMB3's own examples, which are fragments like "a != b", and it never ran where needed: the autocorrect runs on bodies that do not
+// compile, and "tension * weight * slope" compiles and returns nothing; the rung applies this to every body before it is checked)
+fn with_return(body: any): any {
+  let e = needs_return(body)
+  if e == "" { return { body: body, added: false } }
+  return { body: "  return " + e, added: true }
+}
+
+test "Rust read back into Emerge" {
+  expect de_rust("  let mut changes: List<string> = List::new();") == "  var changes = [];"
+  expect de_rust("    push_list(&mut changes, key.clone());") == "    push_list(changes, key);"
+  expect de_rust("  var out = []") == "  var out = []"
+  expect autocorrect("  let mut xs: Vec<i32> = Vec::new()\n  return xs").fixes == ["foreign:rust"]
 }
 
 test "a single expression gets its return" {
@@ -217,5 +258,6 @@ test "a single expression gets its return" {
   expect needs_return("  x = 1") == ""
   expect needs_return("  a == b") == "a == b"
   expect needs_return("  var out = []\n  return out") == ""
-  expect autocorrect("  tension * weight * f_slope(slope, threshold)").body == "  return tension * weight * f_slope(slope, threshold)"
+  expect with_return("  tension * weight * f_slope(slope, threshold)").body == "  return tension * weight * f_slope(slope, threshold)"
+  expect autocorrect("a != b").body == "a != b"
 }

@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-pieces-not-order-phasemap.spec::EMB14_the_regression_gate
+type: phase
+id: docs_2026-10-17-pieces-not-order-phasemap.spec::EMB14_the_regression_gate
+context: pipeline phase EMB14_the_regression_gate of docs/2026-10-17-pieces-not-order-phasemap.spec
+intent: null
+summary: EMB14_the_regression_gate (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795974519432
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795974519432
+lastSeenAt: 1795974519432
+fingerprint: null
+payload:
+  id: EMB14_the_regression_gate
+  map: docs/2026-10-17-pieces-not-order-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/lib/regress.eg
+    - idearium/lib/emerge-rung.cjs
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: a7b960f24bcc9941

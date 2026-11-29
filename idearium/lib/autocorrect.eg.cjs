@@ -18,7 +18,9 @@ module.exports = function load($) {
   $.fn("rename_word", 3, v_rename_word);
   $.fn("rename_outside", 2, v_rename_outside);
   $.fn("needs_return", 1, v_needs_return);
+  $.fn("de_rust", 1, v_de_rust);
   $.fn("autocorrect", 1, v_autocorrect);
+  $.fn("with_return", 1, v_with_return);
   function v_replace_all(v_t, v_a, v_b) {
     v_t = $.ty(v_t, "any", false, "parameter t of replace_all");
     v_a = $.ty(v_a, "any", false, "parameter a of replace_all");
@@ -415,46 +417,135 @@ module.exports = function load($) {
     return $.ty(v_e, "any", false, "return value of needs_return");
     return $.ty(null, "any", false, "return value of needs_return");
   }
+  function v_de_rust(v_t) {
+    v_t = $.ty(v_t, "any", false, "parameter t of de_rust");
+    $.at(207, F);
+    let v_out = $.list([]);
+    $.at(208, F);
+    for (const v_line of $.iter($.call($.b["split"], [$.call($.b["str"], [v_t]), $.str(["\n"])]), false)) {
+      $.at(209, F);
+      let v_l = v_line;
+      $.at(210, F);
+      if ($.truth($.contains(v_l, $.str(["let mut "])), "if")) {
+        $.at(210, F);
+        v_l = $.call(v_replace_all, [v_l, $.str(["let mut "]), $.str(["var "])]);
+      }
+      $.at(212, F);
+      if ($.truth($.and($.and($.or($.startsWith($.call($.b["trim"], [v_l]), $.str(["var "])), () => $.startsWith($.call($.b["trim"], [v_l]), $.str(["let "]))), () => $.contains(v_l, $.str([": "]))), () => $.contains(v_l, $.str([" = "]))), "if")) {
+        $.at(213, F);
+        let v_head = $.index($.call($.b["split"], [v_l, $.str([" = "])]), 0);
+        $.at(214, F);
+        if ($.truth($.contains(v_head, $.str([": "])), "if")) {
+          $.at(214, F);
+          v_l = $.add($.add($.index($.call($.b["split"], [v_head, $.str([": "])]), 0), $.str([" = "])), $.call($.b["join"], [$.call($.b["slice"], [$.call($.b["split"], [v_l, $.str([" = "])]), 1, $.call($.b["len"], [$.call($.b["split"], [v_l, $.str([" = "])])])]), $.str([" = "])]));
+        }
+      }
+      $.at(216, F);
+      for (const v_k of $.iter($.list([$.str(["Vec::new()"]), $.str(["List::new()"]), $.str(["vec![]"]), $.str(["Vec::<String>::new()"])]), false)) {
+        $.at(216, F);
+        if ($.truth($.contains(v_l, v_k), "if")) {
+          $.at(216, F);
+          v_l = $.call(v_replace_all, [v_l, v_k, $.str(["[]"])]);
+        }
+      }
+      $.at(217, F);
+      if ($.truth($.contains(v_l, $.str(["&mut "])), "if")) {
+        $.at(217, F);
+        v_l = $.call(v_replace_all, [v_l, $.str(["&mut "]), $.str([""])]);
+      }
+      $.at(218, F);
+      if ($.truth($.contains(v_l, $.str(["(&"])), "if")) {
+        $.at(218, F);
+        v_l = $.call(v_replace_all, [v_l, $.str(["(&"]), $.str(["("])]);
+      }
+      $.at(219, F);
+      if ($.truth($.contains(v_l, $.str([", &"])), "if")) {
+        $.at(219, F);
+        v_l = $.call(v_replace_all, [v_l, $.str([", &"]), $.str([", "])]);
+      }
+      $.at(220, F);
+      if ($.truth($.contains(v_l, $.str([".clone()"])), "if")) {
+        $.at(220, F);
+        v_l = $.call(v_replace_all, [v_l, $.str([".clone()"]), $.str([""])]);
+      }
+      $.at(221, F);
+      if ($.truth($.contains(v_l, $.str([".to_string()"])), "if")) {
+        $.at(221, F);
+        v_l = $.call(v_replace_all, [v_l, $.str([".to_string()"]), $.str([""])]);
+      }
+      $.at(222, F);
+      v_out = $.call($.b["push"], [v_out, v_l]);
+    }
+    $.at(224, F);
+    return $.ty($.call($.b["join"], [v_out, $.str(["\n"])]), "any", false, "return value of de_rust");
+    return $.ty(null, "any", false, "return value of de_rust");
+  }
   function v_autocorrect(v_body) {
     v_body = $.ty(v_body, "any", false, "parameter body of autocorrect");
-    $.at(205, F);
+    $.at(230, F);
     let v_ws = $.call(v_declared_reserved, [v_body]);
-    $.at(206, F);
+    $.at(231, F);
     let v_fixes = $.call(v_fixes_in, [v_body]);
-    $.at(207, F);
+    $.at(232, F);
     for (const v_w of $.iter(v_ws, false)) {
-      $.at(207, F);
+      $.at(232, F);
       v_fixes = $.call($.b["push"], [v_fixes, $.add($.str(["reserved:"]), v_w)]);
     }
-    $.at(208, F);
+    $.at(233, F);
     let v_out = $.call(v_rename_outside, [$.call(v_fix_outside, [v_body]), v_ws]);
-    $.at(209, F);
-    let v_e = $.call(v_needs_return, [v_out]);
-    $.at(210, F);
-    if ($.truth($.neq(v_e, $.str([""])), "if")) {
-      $.at(210, F);
-      v_out = $.add($.str(["  return "]), v_e);
-      $.at(210, F);
-      v_fixes = $.call($.b["push"], [v_fixes, $.str(["return:added"])]);
+    $.at(234, F);
+    let v_dr = $.call(v_de_rust, [v_out]);
+    $.at(235, F);
+    if ($.truth($.neq(v_dr, v_out), "if")) {
+      $.at(235, F);
+      v_out = v_dr;
+      $.at(235, F);
+      v_fixes = $.call($.b["push"], [v_fixes, $.str(["foreign:rust"])]);
     }
-    $.at(211, F);
+    $.at(236, F);
     return $.ty($.map(["body", v_out, "fixes", v_fixes]), "any", false, "return value of autocorrect");
     return $.ty(null, "any", false, "return value of autocorrect");
   }
-  $.at(214, F);
-  $.test("a single expression gets its return", 214, function () {
-    $.at(215, F);
+  function v_with_return(v_body) {
+    v_body = $.ty(v_body, "any", false, "parameter body of with_return");
+    $.at(243, F);
+    let v_e = $.call(v_needs_return, [v_body]);
+    $.at(244, F);
+    if ($.truth($.eq(v_e, $.str([""])), "if")) {
+      $.at(244, F);
+      return $.ty($.map(["body", v_body, "added", false]), "any", false, "return value of with_return");
+    }
+    $.at(245, F);
+    return $.ty($.map(["body", $.add($.str(["  return "]), v_e), "added", true]), "any", false, "return value of with_return");
+    return $.ty(null, "any", false, "return value of with_return");
+  }
+  $.at(248, F);
+  $.test("Rust read back into Emerge", 248, function () {
+    $.at(249, F);
+    $.expect($.eq($.call(v_de_rust, [$.str(["  let mut changes: List<string> = List::new();"])]), $.str(["  var changes = [];"])), null);
+    $.at(250, F);
+    $.expect($.eq($.call(v_de_rust, [$.str(["    push_list(&mut changes, key.clone());"])]), $.str(["    push_list(changes, key);"])), null);
+    $.at(251, F);
+    $.expect($.eq($.call(v_de_rust, [$.str(["  var out = []"])]), $.str(["  var out = []"])), null);
+    $.at(252, F);
+    $.expect($.eq($.get($.call(v_autocorrect, [$.str(["  let mut xs: Vec<i32> = Vec::new()\n  return xs"])]), "fixes"), $.list([$.str(["foreign:rust"])])), null);
+  });
+  $.at(255, F);
+  $.test("a single expression gets its return", 255, function () {
+    $.at(256, F);
     $.expect($.eq($.call(v_needs_return, [$.str(["  tension * weight * slope"])]), $.str(["tension * weight * slope"])), null);
-    $.at(216, F);
+    $.at(257, F);
     $.expect($.eq($.call(v_needs_return, [$.str(["  return a + b"])]), $.str([""])), null);
-    $.at(217, F);
+    $.at(258, F);
     $.expect($.eq($.call(v_needs_return, [$.str(["  x = 1"])]), $.str([""])), null);
-    $.at(218, F);
+    $.at(259, F);
     $.expect($.eq($.call(v_needs_return, [$.str(["  a == b"])]), $.str(["a == b"])), null);
-    $.at(219, F);
+    $.at(260, F);
     $.expect($.eq($.call(v_needs_return, [$.str(["  var out = []\n  return out"])]), $.str([""])), null);
-    $.at(220, F);
-    $.expect($.eq($.get($.call(v_autocorrect, [$.str(["  tension * weight * f_slope(slope, threshold)"])]), "body"), $.str(["  return tension * weight * f_slope(slope, threshold)"])), null);
+    $.at(261, F);
+    $.expect($.eq($.get($.call(v_with_return, [$.str(["  tension * weight * f_slope(slope, threshold)"])]), "body"), $.str(["  return tension * weight * f_slope(slope, threshold)"])), null);
+    $.at(262, F);
+    $.expect($.eq($.get($.call(v_autocorrect, [$.str(["a != b"])]), "body"), $.str(["a != b"])), null);
   });
   return Object.assign(Object.create(null), {
     "replace_all": v_replace_all,
@@ -475,7 +566,9 @@ module.exports = function load($) {
     "rename_word": v_rename_word,
     "rename_outside": v_rename_outside,
     "needs_return": v_needs_return,
+    "de_rust": v_de_rust,
     "autocorrect": v_autocorrect,
+    "with_return": v_with_return,
   });
 };
 if (require.main === module) {
