@@ -35,7 +35,7 @@ const GapHunter             = require('../intelligence/gap/hunter');
 const { SEAMQueue, STATE }  = require('../lib/seam/queue.js');
 const { parseSpec, parseSpecFile, extractPrerequisite } = require('../lib/seam/spec-parser.js');
 const { createQueue }       = require('../lib/queue');
-const { createBaseline }    = require('../intelligence/baseline');
+const { createBaseline }    = require('../lib/baseline');
 // §PHASE-15-CLOSE: /cli/exec previously only matched its own static switch
 // table — any command for a component registered after this file was last
 // edited had no path in. This wires guardian's dispatch into the same
