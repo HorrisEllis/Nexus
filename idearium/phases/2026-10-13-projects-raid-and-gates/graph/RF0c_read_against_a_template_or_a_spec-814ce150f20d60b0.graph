@@ -1,0 +1,63 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RF0c_read_against_a_template_or_a_spec:814ce150f20d60b0
+type: graph
+id: phase:RF0c_read_against_a_template_or_a_spec:814ce150f20d60b0
+context: dependency graph of phase RF0c_read_against_a_template_or_a_spec
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795980056699
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795980056699
+lastSeenAt: 1795980056699
+fingerprint: null
+payload:
+  for: RF0c_read_against_a_template_or_a_spec
+  kind: phase
+  repo: null
+  hash: 814ce150f20d60b0
+  nodes:
+    - path: idearium/refactor/shape.eg
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/refactor/targets/genesis.target.json
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/refactor/test/shape.test.eg
+      role: changes
+      exists: true
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 4
+    deps:
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0_architecture_read
+    dependents: []
+    upstream:
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::CK0_the_catalogue_written
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::CK1_the_catalogue_runs
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::PL0_his_projects_imported_for_real
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::PL1_many_projects_at_once
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::PL4_import_reports_what_is_broken
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::PL6_global_links_seen
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0_architecture_read
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::VM0_versionium_managed_per_repo
+    downstream: []
+    blockedBy:
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0_architecture_read
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 4 · blocked by RF0_architecture_read
+      - 'depends on (1): RF0_architecture_read · all upstream 8'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0_architecture_read
+        kind: declared

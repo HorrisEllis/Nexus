@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-13-projects-raid-and-gates-phasemap.spec::RF0c_read_against_a_template_or_a_spec
+type: phase
+id: docs_2026-10-13-projects-raid-and-gates-phasemap.spec::RF0c_read_against_a_template_or_a_spec
+context: >-
+  pipeline phase RF0c_read_against_a_template_or_a_spec of
+  docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+intent: null
+summary: RF0c_read_against_a_template_or_a_spec (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1795980056699
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795980056699
+lastSeenAt: 1795980056699
+fingerprint: null
+payload:
+  id: RF0c_read_against_a_template_or_a_spec
+  map: docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/refactor/shape.eg
+    - idearium/refactor/targets/genesis.target.json
+    - idearium/refactor/test/shape.test.eg
+  depends_on:
+    - RF0_architecture_read
+  blocks: []
+  spec: null
+  graph: 814ce150f20d60b0

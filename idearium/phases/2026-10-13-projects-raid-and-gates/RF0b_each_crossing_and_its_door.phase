@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-13-projects-raid-and-gates-phasemap.spec::RF0b_each_crossing_and_its_door
+type: phase
+id: docs_2026-10-13-projects-raid-and-gates-phasemap.spec::RF0b_each_crossing_and_its_door
+context: >-
+  pipeline phase RF0b_each_crossing_and_its_door of
+  docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+intent: null
+summary: RF0b_each_crossing_and_its_door (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795980056694
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795980056694
+lastSeenAt: 1795980056694
+fingerprint: null
+payload:
+  id: RF0b_each_crossing_and_its_door
+  map: docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/refactor/crossings.eg
+    - idearium/refactor/test/crossings.test.eg
+  depends_on:
+    - RF0_architecture_read
+  blocks: []
+  spec: null
+  graph: 097aa2b728c0bf24

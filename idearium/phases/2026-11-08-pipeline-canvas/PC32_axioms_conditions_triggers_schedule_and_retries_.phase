@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
+context: >-
+  pipeline phase PC32_axioms_conditions_triggers_schedule_and_retries_ of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC32_axioms_conditions_triggers_schedule_and_retries_ (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1795994905638
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795994905638
+lastSeenAt: 1795994905638
+fingerprint: null
+payload:
+  id: PC32_axioms_conditions_triggers_schedule_and_retries_
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files:
+    - idearium/lib/regress.eg
+  depends_on:
+    - PC30_the_library_of_pipelines_renamable_not_a_drop_do
+  blocks: []
+  spec: null
+  graph: 0895c91e00472ceb

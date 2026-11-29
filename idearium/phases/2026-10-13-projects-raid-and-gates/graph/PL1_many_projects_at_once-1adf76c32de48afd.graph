@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 4 crossing(s)
 system: idearium
 tags: []
-exported_at: 1792787677431
+exported_at: 1795980056664
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792787677431
-lastSeenAt: 1792787677431
+firstSeenAt: 1795980056664
+lastSeenAt: 1795980056664
 fingerprint: null
 payload:
   for: PL1_many_projects_at_once
@@ -150,6 +150,8 @@ payload:
     downstream:
       - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::PL5_specs_become_the_roadmap
       - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0_architecture_read
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0b_each_crossing_and_its_door
+      - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF0c_read_against_a_template_or_a_spec
       - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF1_migration_proposed_as_phases
       - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::RF2_applied_one_phase_at_a_time
       - docs/2026-10-13-projects-raid-and-gates-phasemap.spec::VM0_versionium_managed_per_repo
@@ -165,7 +167,7 @@ payload:
       - layer 1 · ready
       - 'depends on (1): PL0_his_projects_imported_for_real'
       - >-
-        needed by (1): VM0_versionium_managed_per_repo · all downstream 5 · finishing it unlocks
+        needed by (1): VM0_versionium_managed_per_repo · all downstream 7 · finishing it unlocks
         VM0_versionium_managed_per_repo
       - 'same files as PL6_global_links_seen with no order between them: lib/project-decompose.js'
     edges:
