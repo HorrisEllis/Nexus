@@ -566,3 +566,13 @@ handoff_2026_11_29:
   mapped_today: "CS12 (decoupling, his drawing, recursive modules, the root core, the relational field, Cortex's checklist), RF0 three uses (import, new, drift), RF0b, SC19 defrag, SC28, SC29, AU1 (atlases, specs, changelogs kept current by the passing step), RQ9 (cockpit → chat), RQ10 (the chat that remembers, its tools every system's registry), PC18/PC_D17 (our own model server: llama-server as a plugin, its settings), PC26 (the canvas shows the work), EMB9."
   not_pushed: "Everything since 0.60.647's tags is on main in D:\Backups\Downloads\nexus-0.60.356\nexus, not pushed (his: push after SB1 passes; SB1 has not passed)."
   next: "Cortex's 8 contracts through RAID, one crossing per commit, each tested (start Co-pilot or COS: his choice was asked, not answered); then _emerge → core; then switch Cortex's wall to enforce and stop Cortex to test the prediction in docs/FRAMEWORK-THREADS.md."
+  later_2026_11_29: >-
+    Done after the handoff: RF0c (idearium/refactor/shape.eg, a system read against a template or a spec; fcc834704); COS's registry
+    accepted, its drawbridge (cos/registry-components.js, 137 routes from its contracts; Loom reads it; 325ad3b11); POST /api/cos/compartments
+    on COS's drawbridge, RAID uses it (Cortex 10 → 8 system crossings; live, tested; 8a00e1b70); genesis COMPONENT_BUNDLE and
+    NODE_TYPE_IN_TAXONOMY (fe04d4671). Memory: 7 build-phase runs resumed at once by COS's restart (19:50) held free memory at 5%; the 7B and
+    3B models stopped and the 7 runs paused (his yes; PC38, PC39, PC41, RQ1, RQ2, RF0b, one unnamed; their met pieces kept). His ideas mapped:
+    PC26, DB3, PIL5, OC9, CP6f, PC23, PC39, PC40. NEXT (his yes, 2026-11-29): PC40_branch_and_circle_back: constraints and gaps become branch
+    nodes with end states on disk that return to the gate they left; the builder (cos/build/emerge-build.js) reads them before each try; route
+    + command to take a branch; BDA for drift; Emerge's reserved words in the brief and the compile error (PC39 note: `let constraint`). Then
+    CP6f: RAID freezes or stops runs under memory pressure, admission by memory, before resuming the 7 runs."
