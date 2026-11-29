@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "namespace": "cos",
   "_built_2026_10_05": "EV0 (2), docs/2026-10-02-emerge-field-memory-build-phasemap.spec — projected from the server source, not hand-reconciled; lib/route-contract-check.js holds it to the code (served and declared must match). cos/kernel.js keeps http out of cos core; vaultd is its one server. The /api/cos/* routes are served by idearium and live in idearium's contract.",
+  "_corrected_2026_11_29": "The /api/cos/* routes are now served by COS's own manager (cos/manager/server.js) and declared in its module contract, cos/manager/contract.json, named below in modules (CS12 recursive modules; DO8). James: \"remember that each ui for each system uses the interaction contract\".",
+  "modules": ["manager/contract.json"],
   "ports": {
     "vaultd": 3760
   },
