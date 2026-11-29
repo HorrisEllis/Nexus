@@ -731,3 +731,15 @@ by the focus.
   field, architecture as nodes, drawbridge-first changes, enforcement. Prediction (registered before the result): once Cortex reads 0 crossings
   and its wall is on enforce, stopping Cortex makes the other systems answer with Cortex's absence said, not hang or fail on a dead port.
   Bias: the coder chose which crossings to move first and judges the result.
+
+## T19 — compartments and intention for his own cognition, registered 2026-11-29 (conceptual)
+- His words, 2026-11-29, while mapping PC40 (branch off, circle back to the gate without drifting): "maybe add that i just had an idea for my
+  own cognition to use compartments and intetion to pull myself back from a branching end-state with compartments. like this really is
+  helping me understand my implicit cognition better, while improving nexus'"
+- The idea: the same structure Nexus is getting (each branch a compartment with its own end state, the intention as the parent it returns to,
+  drift noticed and brought back) used by him on his own thinking: when a thought branches, it is held in its own compartment, and the
+  intention is the gate he returns to.
+- Status: conceptual. Nothing executed or measured. What would make it testable is his to say (for example, his own count of threads
+  resumed versus dropped, before and after he uses it). The direction runs both ways: his framework shapes Nexus, and building Nexus makes
+  his implicit cognition explicit to him (his words).
+- Bias: written by the coder from one message; his own account is the evidence.
