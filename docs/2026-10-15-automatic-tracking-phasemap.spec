@@ -169,6 +169,40 @@ phases:
   # carried from the previous map, unchanged: RN2 (changelog from commits), RN3 (Releases view), FR1 (failure reports),
   # ST1 (check runners), RD1b (spec chunks as bricks). AT1 folds into AU1.
 
+  ML1_the_methods_ledger_and_the_lab:
+    status: OPEN
+    depends_on: [AU1_addenda_written_for_you]
+    files: [docs/FRAMEWORK-THREADS.md, cos/playground, cos/spec/torture-chamber.spec, cos/spec/check-catalogue.spec, docs/innovation-toolkit.framework]
+    james: >-
+      2026-11-29, in his other session ("Nexus end-to-end pipeline"): "the timeline needs to show the pieces, rewind, each gate updates the status
+      of the pipeline progress? like each gate, can have have the ability to deny moving past it, like if it doesn't pass needs to keep retrying,
+      iterating, solving, like it has to understand why it failed each retry and form a new strategy, if you can't innovate the solution,
+      innovate the method. decomposition method, solution generation methods you have the list of mine, solution implimentation, and iteration if
+      needed, reframe the solution, try a different angle or perspective. like my framework. thats what i want to be able to do in the lab. like
+      give nexus a problem, and keep having it iterate methods and solutions until it finds it or knows it can't. think like i say find a cure for
+      cancer adnd it tries everything. also can help iterate my framework. nexus is as much a research tool as anything." · here, the same day:
+      "log what i said. like also i want a ledger for the methods, tools, commands, and framework used, and what it tried differently. i want to
+      ground my framework and improve it. like nexus has immense capability. I like to expirament, play, run hypothosis, test, like it will be
+      amazing. cos to make playgrounds, test env, you name it. run labs, trials, each compartment could use an isolated pipeline for its history,
+      progress, methods, choices, like everything made visable, the proof would be in the process. then include math to verify results or
+      outputs, to crystalize them. think of that."
+    does: >-
+      (a) The methods ledger (his law §7.4, "Track methods, solutions, and patterns"): every try of every gate writes one row: the method (which of
+      his framework's: decomposition, solution generation, implementation, iteration, reframe, another angle), the tools and commands it used,
+      the model, what it did differently from the try before, why the try before failed, and the verdict; kept per request and per method, so
+      what works for which kind of problem is read, not remembered, and his framework is grounded in what it did (docs/FRAMEWORK-THREADS.md
+      becomes its readout, not a hand-kept list). (b) The gate holds: a gate that does not pass does not let the pipeline past; each failed try
+      names why and the next try is a new strategy; when solutions run out, the method changes (his "innovate the method"), until it passes or
+      says it cannot, with the evidence of everything it tried. (c) The lab: he gives Nexus a problem; COS makes the compartment, its playground
+      and test environment (cos/playground: sandbox, branches, compare, llm-lab; the torture chamber spec's stations), each with its own isolated
+      pipeline whose history, progress, methods and choices are its timeline (PC24), all visible: the proof is in the process. (d) Math to verify
+      and crystallise: an output is accepted when it passes a stated check, the check catalogue's methods (property-based, metamorphic, fault
+      injection, …) and his equations (PC27: sigma for deviation, delta for gaps), so a result is crystallised with its measure, not asserted.
+      (e) His framework iterated by the same loop: a hypothesis about the framework registered before the run, measured, kept or changed.
+    proof: "a problem given to the lab runs in its own compartment; every try is a row naming its method, tools, what changed and why the last failed; the gate holds until a check passes or the run says it cannot with all it tried; the method ledger reads which method won for that kind of problem"
+    axioms: "§7.4 track methods, solutions and patterns; §2.1 persistence; §2.3 all state observable; §6.1 documentation from proof; §11.1 every cause as important as its effect; §4.1 what cannot be tested cannot be trusted"
+    owner_note: "the gate loop's code (build-phase.js's ways, the framework branches) is being worked in his other session; this phase is the ledger, the lab and the math around it, mapped here so nothing he said is lost"
+
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
 drift_accounted:
