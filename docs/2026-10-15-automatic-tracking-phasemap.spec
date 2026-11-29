@@ -250,6 +250,19 @@ phases:
       branches), on as many models as he chooses (the model server's engines; Guardian for the providers), and the frameworks are compared by
       sigma (deviation), delta (gaps), the stated measure and the weakest-load-bearing confidence, with a control run (no framework) for the
       value. Every framework of his is credited to James Brooks in its file and in docs/JAMES-BROOKS.md, with its results as the evidence.
+    expanded_2026_11_29_the_method_index_and_the_forge: >-
+      His words (2026-11-29), with his Master Compendium (Volumes I-IV: strategy library, meta-architecture, living system, human operating
+      system; hundreds of named methods and frameworks by domain) and his GapHunter notes: "Look at this. I did this a long time ago. What if we
+      made these an index. Then used guardian or clearglass to find the method, either asking a provicer to make a framework to import, or
+      finding it online. take the name of one and inject into a provider with the request of what's needed and listen and parse to make a
+      framework node to import into the pipeline to run tests." So: (a) the index: every method named in his compendium is an entry (its name,
+      domain, part and section), searchable; the compendium is his source document, kept whole in Nexus once he places it (not yet in the
+      repo on 2026-11-29). (b) the forge: for an entry, Guardian asks a provider (through Clear Glass; or Clear Glass finds it online) to write
+      the method as a framework in Nexus's shape (lib/node-schemas schema.framework: its steps, inputs, checks), with the request of what is
+      needed; the answer is listened to and parsed into a framework node, checked against the schema (refused, said, if it does not parse), and
+      imported. (c) the trial: the imported framework runs in the lab against a stated measure and a control (above), its results in the methods
+      ledger. Already in Nexus: GapHunter v3 (intelligence/gap/hunter.js, POST /api/intelligence/gap/hunt, its 8-type gap taxonomy, ported from
+      his userscript v8.3), Guardian's ask, Clear Glass, schema.framework and the "Run a framework" step (PC2).
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
