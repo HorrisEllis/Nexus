@@ -4,7 +4,7 @@
   "description": "NEXUS sovereign browser — SISO-native →E→E→",
   "main": "src/main/index.js",
   "author": "James Brooks (Erosmancer)",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "start": "electron .",

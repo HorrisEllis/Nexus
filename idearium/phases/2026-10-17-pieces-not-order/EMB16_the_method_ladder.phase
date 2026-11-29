@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
+type: phase
+id: docs_2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
+context: pipeline phase EMB16_the_method_ladder of docs/2026-10-17-pieces-not-order-phasemap.spec
+intent: null
+summary: EMB16_the_method_ladder (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795986941897
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795986941897
+lastSeenAt: 1795986941897
+fingerprint: null
+payload:
+  id: EMB16_the_method_ladder
+  map: docs/2026-10-17-pieces-not-order-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/lib/methods.eg
+    - idearium/lib/emerge-rung.cjs
+  depends_on:
+    - EMB14_the_regression_gate
+    - PC40_section_0_before_every_branch
+  blocks: []
+  spec: null
+  graph: e1e16ff0d61c4586

@@ -1,0 +1,21 @@
+Nexus — Proprietary License
+
+Copyright (c) 2025-2026 James Brooks. All rights reserved.
+
+Nexus, including its systems (COS, Emerge, WARP 2, Pillar, the constraint relational field, Idearium, Clear Glass, Cortex, the
+pipeline and its canvas, and the Innovation Toolkit framework as it is written into this software), its source code, specifications,
+phase maps, documentation and designs, is the property of James Brooks.
+
+No permission is granted to copy, fork, modify, merge, publish, distribute, sublicense, sell, or create derivative works of this
+software or any part of it, in source or compiled form, and no permission is granted to use it to train or evaluate machine learning
+models, without the prior written permission of James Brooks.
+
+Viewing this repository, where it is visible, grants no license of any kind.
+
+Exceptions, under their own terms:
+- lib/siso/ (Event -> Gate -> Stream) is the work of James Brooks's mentor, on which he built; it is not claimed here.
+- Third-party packages and files keep their own licenses, as stated in them.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+For permission, contact James Brooks.

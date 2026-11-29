@@ -745,3 +745,41 @@ addendum_2026_11_29_pillar:
       examples:
         - 'crystal({ name: "has_key", body: "return contains(keys(m), k)", examples: 2, run: "r1" }) == { kind: "component", name: "has_key", examples: 2, from: "r1" }'
       proof: "has_key passes in one phase; the next phase that needs has_key takes it from Pillar with no model call, said on its node"
+
+## ADDENDUM 2026-11-29 — the method ladder: if the solution cannot be found, change the method
+# James, 2026-11-29: "the timeline needs to show the pieces, rewind, each gate updates the status of the pipeline progress? like each gate, can
+# have the ability to deny moving past it, like if it doesn't pass needs to keep retrying, iterating, solving, like it has to understand why it
+# failed each retry and form a new strategy, if you can't innovate the solution, innovate the method. decomposition method, solution generation
+# methods you have the list of mine, solution implimentation, and iteration if needed, reframe the solution, try a different angle or
+# perspective. like my framework. thats what i want to be able to do in the lab. like give nexus a problem, and keep having it iterate methods
+# and solutions until it finds it or knows it can't. think like i say find a cure for cancer adnd it tries everything. also can help iterate my
+# framework. nexus is as much a research tool as anything."
+
+addendum_2026_11_29_method_ladder:
+  stands_on: >-
+    Built today: EMB14's regression gate (a try kept only if it adds) and the plateau branch (no new best in 6 tries changes the model);
+    open-loop.eg (his Section 0's seven questions asked of a node's evidence). Mapped: EMB5 (trials start at RAID and run in the Lab), PC7
+    (iterate to the end state), PC38 (the timeline: snapshot_at, changes), PC40 (Section 0 before every branch), and the research end states
+    (docs/2026-10-02-emerge-field-memory-build-phasemap.spec: CLAIM, DATA, CONSISTENCY, REVIEW conditions). His framework's methods, in
+    docs/innovation-toolkit.framework: Section 3 (find the gap, frame the problem, decompose), 4 (constraints and deconstruct), 5 (reframe,
+    horizontal contamination), 6 (map the leverage), 7 (outside the box), 9 (outside-the-mind innovation), 10 (hostile verification), 14
+    (cross-domain systems thinking), 16 (iterate and integrate).
+  phases:
+    EMB16_the_method_ladder:
+      depends_on: [EMB14_the_regression_gate, PC40_section_0_before_every_branch]
+      files: [idearium/lib/methods.eg, idearium/lib/emerge-rung.cjs]
+      does: >-
+        A gate denies passage until its condition is met. Each retry first says why the last one failed (its error, gap or constraint, from its
+        record) and the strategy it takes next; the strategy is new or it is not taken. When the solutions plateau (EMB14), the method changes,
+        in his framework's order: decompose (Section 3), find the constraint and deconstruct (4), reframe (5), map the leverage (6), outside the
+        box (7), outside the mind: another model or source (9), hostile verification of the best so far (10), cross-domain: the same shape
+        solved elsewhere (14), integrate and iterate (16). A problem ends in one of two ways only: met, or every method tried, with what each
+        method found and why it could not finish, said plainly, never a silent stop. Every method and every try is a node on the timeline,
+        each gate's verdict updates the pipeline's progress, and any point can be rewound to and tried again another way. The same loop runs
+        code, research (claims checked at their sources through Clear Glass) and his framework itself: a method that keeps failing is a finding
+        about the framework, kept for him.
+      examples:
+        - 'next_method([], "plateau") == "decompose"'
+        - 'next_method(["decompose", "constraints"], "plateau") == "reframe"'
+        - 'next_method(["decompose", "constraints", "reframe", "leverage", "outside_box", "outside_mind", "hostile", "cross_domain", "integrate"], "plateau") == "exhausted"'
+      proof: "a piece that plateaus changes method in his order, each method a node with its finding; a piece no method solves ends 'exhausted' with every method's finding, not a silent stop"
