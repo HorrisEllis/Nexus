@@ -946,8 +946,12 @@ function work() {
     if (!p) { w.innerHTML = '<div class="empty" style="margin:auto">Choose a pipeline from the menu at the top.</div>'; return; }
     const grows = growsFrom(p), gsig = grows ? grows.gates.map((g) => g.name + g.status + g.tries).join('|') + (grows.now || '') : '';
     const sig = JSON.stringify([S.seek, p.id, p.tasks.length, last(p.id) && last(p.id).tasks, S.sel, !!S.base[p.id] && !S.base[p.id].loading, S.max, S.rev, !!(S.cat && S.cat.catalogue.length), gsig]);
-    const shape = JSON.stringify([p.id, p.tasks.length, grows ? grows.gates.length : 0, S.max, S.callsShut, S.split, S.rev]);
-    if (sig !== S.sig && S.shape === shape && w.querySelector('svg.cv') && patchCanvas(w, p, grows)) { S.sig = sig; }
+    // the layer is part of the shape (2026-11-29 fix, his: "where is all the zoom in? all the branches? ... when i double clikced"): a step's
+    // own layer (S.inside), the pipeline stack, the selection and the seek all draw whole; only a step's state inside the same layer patches
+    const shape = JSON.stringify([p.id, p.tasks.length, grows ? grows.gates.length : 0, grows ? (grows.now || '') : '', S.inside || '', (S.stack || []).length, S.sel || '', S.seek || 0, S.max, S.callsShut, S.split, S.rev]);
+    // an asked-for draw (S.sig cleared: a double-click into a step's layer, Back, Escape) is always drawn whole (his: "just have it draw
+    // when i double click"); only the poll's own changes patch
+    if (S.sig && sig !== S.sig && S.shape === shape && w.querySelector('svg.cv') && patchCanvas(w, p, grows)) { S.sig = sig; }
     else if (sig !== S.sig || !w.querySelector('svg.cv')) { S.sig = sig; S.shape = shape;
       w.innerHTML = `<div class="canvas-wrap" style="${S.max ? 'display:none;' : ''}${S.callsShut ? 'flex:1 1 auto;' : `flex-basis:${Math.round(S.split * 100)}%`}"><svg class="cv">${canvasOf(p, grows)}</svg><div class="zoom"><button data-a="view.out" title="Zoom out">−</button><button data-a="view.here" title="Where it is now (L)">⌖</button><button data-a="view.fit" title="Fit (F)">⤢</button><button data-a="view.in" title="Zoom in">+</button></div>${playerHtml()}</div><div class="splitter" id="split" title="Drag to resize · double-click: console full height"></div>${consoleHtml(S.max)}`;
       if (!S.vp) requestAnimationFrame(fit); else applyVp(); bindCanvas(); bindSplit();
