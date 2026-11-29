@@ -743,3 +743,5 @@ by the focus.
   resumed versus dropped, before and after he uses it). The direction runs both ways: his framework shapes Nexus, and building Nexus makes
   his implicit cognition explicit to him (his words).
 - Bias: written by the coder from one message; his own account is the evidence.
+- Proof entry: docs/PROOF-OF-COMPETENCY.md, "2026-11-29 — his Section 0 as the pipeline's branching". Executed part: Section 0 encoded
+  (cos/ui/run-console-preview/open-loop.eg, 2/2) and applied to PC39's 170 tries; it aimed the search, the coder found the reserved word.
