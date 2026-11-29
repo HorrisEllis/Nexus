@@ -13,6 +13,8 @@ const get = (port, p, ms = 6000) => new Promise((res) => { const q = http.get({ 
 const tail = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(-n) : s; };
 const head = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n) : s; };
 let PH = null;
+// 2026-11-29 — an Emerge module this file loads is read again when it changes (COS reloads this file on change, not what it requires)
+const fresh = (rel) => { const f = require.resolve(rel); try { const t = fs.statSync(f).mtimeMs; if ((fresh.at || (fresh.at = {}))[f] !== t) { delete require.cache[f]; fresh.at[f] = t; } } catch (_) {} return require(f); };
 const json = (r, o) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify(o)); };
 // 2026-11-25 (his: "the automation build the same. not stripped. but built"): the handler is also COS's, at /api/cos/view/* (cos/manager/server.js),
 // which gives it the path under /api/cos/view (q.viewUrl) and the body it already read (q.cosBody)
@@ -90,7 +92,7 @@ async function handle(q, r) {
     const T = path.join(ROOT, 'idearium', 'data', 'tasks'), dirOf = (id) => { for (const r of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(T, r, d); } return null; };
     const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
     const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
-    const PG = require('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+    const PG = fresh('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
     const want = String(u.searchParams.get('phases') || '').split(',').map((x) => x.trim()).filter(Boolean);   /* one pipeline's own phases (its runs' vars.phase) */
     const out = Object.values(ph).filter((p) => !want.length || want.includes(p.id)).sort((a, b) => b.last - a.last).map((p) => {
       const node = nodeOf(p.id), deps = listOf(node, 'depends_on'), files = listOf(node, 'files');
@@ -115,12 +117,12 @@ async function handle(q, r) {
       for (const repo of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, repo)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
         const f = fs.readdirSync(path.join(T, repo, d)).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
         const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
-        const G = require('./gap-tries.eg.cjs')(createRuntime({ file: 'gap-tries.eg', loadModule: () => null }));
+        const G = fresh('./gap-tries.eg.cjs')(createRuntime({ file: 'gap-tries.eg', loadModule: () => null }));
         const plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
         const out = plain(G.tries(fs.readFileSync(path.join(T, repo, d, f), 'utf8')));
         // 2026-11-29 — his: "each attempt nodes also that branch. Use my framework for branching. … each gap is an open loop" (open-loop.eg):
         // the tries grouped into the ways they took, and, while it is open, his Section 0's seven questions asked of its evidence as branches
-        try { const OL = require('./open-loop.eg.cjs')(createRuntime({ file: 'open-loop.eg', loadModule: () => null }));
+        try { const OL = fresh('./open-loop.eg.cjs')(createRuntime({ file: 'open-loop.eg', loadModule: () => null }));
           const hs = [...new Set(out.helpers || [])], dir = path.join(T, repo, d);
           const hm = hs.filter((h) => { try { const t = fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((x) => x.endsWith('#' + h + '.gap')) || ''), 'utf8'); return /^  status:\s*passed/m.test(t); } catch (_) { return false; } }).length;
           out.ways = plain(OL.ways(out.tries || []));
