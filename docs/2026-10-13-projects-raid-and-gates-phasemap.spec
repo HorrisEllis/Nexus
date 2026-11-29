@@ -244,6 +244,14 @@ spec:
         and apply (RF2), run in three places: an imported project (read against the target shape, its migration proposed as phases), a new one
         (made in the target shape from the start: each system, module and capability its own folder and drawbridge, CS12), and a system that
         drifts (RF0 run again on it; what no longer matches the shape proposed as phases). Through Idearium's steps, on the pipeline, never a script.
+      expanded_2026_11_29_the_target_a_template_or_a_spec: >-
+        His words (2026-11-29), after "Every System needs to reflect genesis. I told you this": "maybe, what if we add the ability to use a
+        template or a spec". The target shape RF0 reads against, RF1 proposes toward and RF2 applies is chosen, not fixed to genesis: a
+        template (genesis, idearium/spec-engine/templates/genesis.spec; an archetype, cos/archetype/nexus-system.js; the blueprints and schemas
+        the compartment builder uses, SC24) or a spec (any system's own .spec, so a system can be made to match what its spec says). The same
+        choice serves his three uses: an import made to a template, a new system made from one (COS's factory create(templateId), MG8), a
+        drifted system read against its own spec. First use: every system against genesis (the system-doors map DO1–DO8; COS, DO8, has none
+        of server.js, its registry, compartment.json, schemas). An idea, his; mapped, not built.
     RF1_migration_proposed_as_phases:
       layer: library
       systems: [idearium]
