@@ -71,8 +71,11 @@ async function handle(q, r) {
   if (u.pathname === '/progress') {
     const hours = Math.min(168, Number(u.searchParams.get('hours')) || 26), since = Date.now() - hours * 3600e3, B = path.join(ROOT, 'cos', 'data', 'build');
     const ph = {}, C = handle._prog || (handle._prog = { rec: new Map(), nodes: null, nodesAt: 0 });   /* the disk is slow (22 s for 377 records): each record read once, again only when it grew */
-    for (const f of fs.readdirSync(B).filter((x) => /^cbuild-.*\.jsonl$/.test(x))) { let st; try { st = fs.statSync(path.join(B, f)); } catch (_) { continue; } if (st.mtimeMs < since) continue;
-      let c = C.rec.get(f); if (!c || c.size !== st.size) { c = { size: st.size, rs: fs.readFileSync(path.join(B, f), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return {}; } }) }; C.rec.set(f, c); }
+    for (const f of fs.readdirSync(B).filter((x) => /^cbuild-.*\.jsonl$/.test(x))) { let st, c = C.rec.get(f);
+      /* a record untouched for an hour is a finished build: not asked of the disk again */
+      if (c && Date.now() - c.mtime > 3600e3) st = { mtimeMs: c.mtime, size: c.size }; else { try { st = fs.statSync(path.join(B, f)); } catch (_) { continue; } }
+      if (st.mtimeMs < since) { if (!c) C.rec.set(f, { size: st.size, mtime: st.mtimeMs, rs: null }); continue; }
+      if (!c || c.size !== st.size || !c.rs) { c = { size: st.size, mtime: st.mtimeMs, rs: fs.readFileSync(path.join(B, f), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return {}; } }) }; C.rec.set(f, c); }
       const rs = c.rs;
       const id = (rs[0] || {}).phase; if (!id) continue; const p = ph[id] || (ph[id] = { id, map: (rs[0] || {}).map || null, runs: 0, asks: 0, landed: false, landedAt: null, last: 0, lastState: '', output: null });
       p.runs++; for (const x of rs) { if (x.state === 'gap-asked') p.asks++; if (x.state === 'landed') { p.landed = true; p.landedAt = x.ts || st.mtimeMs; p.output = x.file || x.note || p.output; } }
@@ -93,7 +96,8 @@ async function handle(q, r) {
       const node = nodeOf(p.id), deps = listOf(node, 'depends_on'), files = listOf(node, 'files');
       const depends = deps.map((d) => { const dn = nodeOf(d), s = ((/^  status:\s*(\S+)/m.exec(dn) || [])[1] || '').toUpperCase(); return { id: d, met: (ph[d] && ph[d].landed) || /BUILT|CLOSED|DONE|LANDED/.test(s) }; });
       const dir = dirOf(p.id), pieces = [];
-      if (dir) for (const g of fs.readdirSync(dir).filter((x) => x.endsWith('.gap'))) { const t = LF(fs.readFileSync(path.join(dir, g), 'utf8'));
+      if (dir) for (const g of fs.readdirSync(dir).filter((x) => x.endsWith('.gap'))) { const gf = path.join(dir, g); let gs; try { gs = fs.statSync(gf); } catch (_) { continue; }
+        const GC = C.gap || (C.gap = new Map()); let gc = GC.get(gf); if (!gc || gc.size !== gs.size) { gc = { size: gs.size, t: LF(fs.readFileSync(gf, 'utf8')) }; GC.set(gf, gc); } const t = gc.t;
         const kinds = []; const km = /\n    kinds:\n((?:      - .*\n)+)/.exec(t); if (km) for (const l of km[1].split('\n')) { const mm = /^      - (.*)$/.exec(l); if (mm) kinds.push(mm[1].replace(/^'|'$/g, '')); }
         pieces.push({ name: g.replace(/^.*#/, '').replace(/\.gap$/, ''), status: ((/^  status:\s*([\w-]+)/m.exec(t) || [])[1]) || 'open', tries: (t.match(/^      said:/gm) || []).length,
           causedBy: ((/^  causedBy:\s*([\w$]+)/m.exec(t) || [])[1]) || null, said: lastSaid(t), struggles: kinds }); }
