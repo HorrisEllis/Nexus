@@ -1291,6 +1291,10 @@ addEventListener('message', (e) => { if (e.origin !== location.origin) return; c
 async function tick() { try { const prev = S.D; S.D = await (await fetch('/api/cos/view/data' + buildScope(), { cache: 'no-store' })).json(); S.ok = Date.now(); watch(prev, S.D); } catch (_) {}
   if (S.D && !pipe() && S.D.pipelines[0]) { S.pid = S.D.pipelines[0].id; loadBase(S.pid); }
   await loadLogs();
+  // 2026-11-29 PC42 — James: "only redraw what is moving, event driven but not the whole canvas dude." Nothing changed since the last
+  // tick (the data and the log lines the same) → nothing is drawn again; a change redraws (the per-node patch is PC42's next slice).
+  { let sig = ''; try { sig = JSON.stringify(S.D) + '|' + ((S.logs || []).length) + '|' + JSON.stringify((S.logs || []).slice(-1)); } catch (_) {}
+    if (sig && sig === S.lastSig) return; S.lastSig = sig; }
   if (!MENU) topbar(); side(); work();
   const typing = document.activeElement && document.activeElement.id === 'cliLine';
   if (typing) { const p = PANELS.find((x) => x.id === 'terminal'), tm = $('term'), tmp = document.createElement('div'); tmp.innerHTML = p.render(); tm.innerHTML = tmp.querySelector('#term').innerHTML; tm.scrollTop = tm.scrollHeight; rail(); }
