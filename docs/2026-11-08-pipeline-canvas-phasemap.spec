@@ -2292,6 +2292,21 @@ phases_addendum_2026_11_24_model_server:
       - 'constraint_of("something else went wrong") == { constraint: "unknown", reveals: "question" }'
     proof: "its test passes, built by the pipeline on the 3b; each failure filed with Cortex carries its constraint and what it reveals"
 
+  PC42_where_it_is_light_and_in_pages:
+    status: OPEN
+    depends_on: []
+    files: [cos/ui/automation/canvas.js, cos/ui/automation/index.html, cos/ui/automation]
+    james: '"can you make it easier to understand where it''s at? maybe like button, like maps have where you zoom in on exactly where its at. like a location button, but a symbol? its laggy, can you make sure the cos ui and canvas float above the interaction contract? and also that they are seperate pages? not a monolith" (2026-11-29)'
+    does: >-
+      (1) A locate button (a symbol, like a map's my-location): the canvas pans and zooms to the node working now, its gate lit. (2) Lag,
+      measured 2026-11-29: canvas.js redraws every 1 s while a run is open and re-fetches the whole run every 1.5 s, comparing it as JSON;
+      draw only when something changed, and take changes as COS's events (GET /api/cos/events, the stream it already serves) instead of
+      polling (PR6, heartbeat not polling). (3) Floats above the interaction contract (DB7): every read and act is a route in
+      cos/manager/contract.json, nothing else. (4) Separate pages: cos/ui/automation/index.html is one 200 KB file; each part (canvas, a
+      node's screen, runs, console, settings) its own page or component file, per genesis's one-component-one-file and its own UI files.
+      Preview on live data first (his rule).
+    proof: "the locate button centres the running node; the canvas draws only on change (CPU idle with a run open); every call is a contract route; the page is split into files, each under 30 KB"
+
   PC40a_branch_fix_and_return:
     status: OPEN
     depends_on: []
