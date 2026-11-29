@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC39_constraints_in_failure_reports
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC39_constraints_in_failure_reports
+context: >-
+  pipeline phase PC39_constraints_in_failure_reports of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC39_constraints_in_failure_reports (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795942219885
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795942219885
+lastSeenAt: 1795942219885
+fingerprint: null
+payload:
+  id: PC39_constraints_in_failure_reports
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/constraint.eg
+    - cos/pipeline/test/constraint.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 823e6b126bfed0f1

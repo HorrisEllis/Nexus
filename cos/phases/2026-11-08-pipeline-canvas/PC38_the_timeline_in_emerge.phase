@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC38_the_timeline_in_emerge
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC38_the_timeline_in_emerge
+context: pipeline phase PC38_the_timeline_in_emerge of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC38_the_timeline_in_emerge (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795942219878
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795942219878
+lastSeenAt: 1795942219878
+fingerprint: null
+payload:
+  id: PC38_the_timeline_in_emerge
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/timeline.eg
+    - cos/pipeline/test/timeline.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 087630383bfac6df

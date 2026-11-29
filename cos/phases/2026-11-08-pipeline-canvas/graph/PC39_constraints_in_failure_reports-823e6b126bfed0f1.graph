@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC39_constraints_in_failure_reports:823e6b126bfed0f1
+type: graph
+id: phase:PC39_constraints_in_failure_reports:823e6b126bfed0f1
+context: dependency graph of phase PC39_constraints_in_failure_reports
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795942219885
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795942219885
+lastSeenAt: 1795942219885
+fingerprint: null
+payload:
+  for: PC39_constraints_in_failure_reports
+  kind: phase
+  repo: null
+  hash: 823e6b126bfed0f1
+  nodes:
+    - path: cos/pipeline/constraint.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/pipeline/test/constraint.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

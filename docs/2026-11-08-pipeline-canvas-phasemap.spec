@@ -2187,6 +2187,43 @@ phases_addendum_2026_11_24_model_server:
       - 'ending("gap-asked") == "running"'
     proof: "its test from these examples passes, built by the pipeline on the 3b; the canvas draws a build's chain from it"
 
+  PC38_the_timeline_in_emerge:
+    status: OPEN
+    depends_on: []
+    james: '"the timeline doesn''t do anything so far ... each gate snapshotted. then imagine, could rewind the pipeline with more understanding." · "yes." (2026-11-27, to the pipeline building the timeline''s logic in Emerge)'
+    files: [cos/pipeline/timeline.eg, cos/pipeline/test/timeline.test.eg]
+    does: >-
+      The timeline's reading, pure, in Emerge, for the canvas to draw and rewind: snapshot_at(events, t) gives each task's last status at
+      or before time t (events are maps with task, status and at); changes(before, after) gives, in order, the tasks whose status differs
+      between two snapshots (a task new in after counts).
+    examples:
+      - 'snapshot_at([{ task: "a", status: "running", at: 1 }, { task: "a", status: "done", at: 5 }], 3) == { a: "running" }'
+      - 'snapshot_at([{ task: "a", status: "running", at: 1 }, { task: "a", status: "done", at: 5 }], 6) == { a: "done" }'
+      - 'snapshot_at([], 1) == {}'
+      - 'changes({ a: "running", b: "waiting" }, { a: "done", b: "waiting" }) == ["a"]'
+      - 'changes({}, { a: "done" }) == ["a"]'
+    proof: "its test from these examples passes, built by the pipeline on the 3b; the canvas rewinds a run to any time from it"
+
+  PC39_constraints_in_failure_reports:
+    status: OPEN
+    depends_on: []
+    james: '"can you add that in the failure mode reports? like constraints, reveal capability gaps, or oppurtunities." (2026-11-27)'
+    files: [cos/pipeline/constraint.eg, cos/pipeline/test/constraint.test.eg]
+    does: >-
+      Every failure report names the constraint it met and what that reveals. constraint_of(reason) reads a failure's own words: the
+      context size ("context size", "tokens") and memory ("memory", "out of memory") and time ("timed out", "timeout") are limits to work
+      around, reveals "opportunity"; the sovereignty wall ("boundary", "cannot load"), a reserved word ("expected a parameter name", "expected
+      a variable name"), a missing engine or tool ("no engine", "not found", "unknown tool") are capabilities missing, reveals "gap"; anything
+      else is { constraint: "unknown", reveals: "question" }.
+    examples:
+      - 'constraint_of("request (4400 tokens) exceeds the available context size (4096 tokens)") == { constraint: "context", reveals: "opportunity" }'
+      - 'constraint_of("COS boundary: nexus-self-ollama cannot load cortex/memory/jaa-db.js") == { constraint: "wall", reveals: "gap" }'
+      - 'constraint_of("main.eg:12:11: error: expected a parameter name, found state") == { constraint: "reserved word", reveals: "gap" }'
+      - 'constraint_of("the model server has no engine for the 7b") == { constraint: "engine", reveals: "gap" }'
+      - 'constraint_of("the Ollama job timed out") == { constraint: "time", reveals: "opportunity" }'
+      - 'constraint_of("something else went wrong") == { constraint: "unknown", reveals: "question" }'
+    proof: "its test passes, built by the pipeline on the 3b; each failure filed with Cortex carries its constraint and what it reveals"
+
 # ADDENDUM 2026-11-26 (later) — PC31 expanded, his words on the canvas (the build's pieces drawn loose under its step)
 # James: "what are they for? or in the nodes. also nodes need all the info inside of them. the first node should be deterministic and shows the
 # raid compartment created with each request. the worksurface for the pipeline. then the last node is the end state. each end state needs to
