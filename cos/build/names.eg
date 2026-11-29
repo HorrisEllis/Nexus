@@ -39,6 +39,108 @@ fn names_from(sentence: any, name: any, arity: any): any {
   return out
 }
 
+// 2026-11-29 — James: "where is the lineage. open loops create tension." RQ2's lineage was blocked 53 tries (31 on the 3b, 22 on the 7b):
+// its sentence never writes lineage(...), so it was read as lineage(a, b), and the 7b kept writing `id` and `ledger` ("id" is not defined).
+// When the sentence gives no names, they are read from the first example's own values: what each argument IS names it.
+
+// args_of(example: string, name: string) -> list — the top-level argument texts of the first "name(...)" in the example
+fn args_of(example: any, name: any): any {
+  let parts = split(str(example), name + "(")
+  if len(parts) < 2 { return [] }
+  let s = join(slice(parts, 1, len(parts)), name + "(")
+  var out = []
+  var cur = ""
+  var depth = 0
+  var quoted = false
+  var i = 0
+  while i < len(s) {
+    let c = s[i]
+    if quoted {
+      cur = cur + c
+      if c == "\\" and i + 1 < len(s) { cur = cur + s[i + 1]; i += 1 }
+      if c == "\"" { quoted = false }
+    } else {
+      if c == "\"" { quoted = true; cur = cur + c }
+      if c == "(" or c == "[" or c == "{{" { depth += 1; cur = cur + c }
+      if c == "]" or c == "}}" { depth -= 1; cur = cur + c }
+      if c == ")" {
+        if depth == 0 { if len(trim(cur)) > 0 { out = push(out, trim(cur)) }; return out }
+        depth -= 1
+        cur = cur + c
+      }
+      if c == "," {
+        if depth == 0 { out = push(out, trim(cur)); cur = "" } else { cur = cur + c }
+      }
+      if not (c == "\"" or c == "(" or c == "[" or c == "{{" or c == "]" or c == "}}" or c == ")" or c == ",") { cur = cur + c }
+    }
+    i += 1
+  }
+  return []
+}
+
+// name_of_value(arg: string, all: list) -> string — a name for one argument from what it is: a list of maps "rows", a list "items", a map
+// "row", a string that is some map's field value that field's name (an id given beside rows with id: "g1" is "id"), another string "text",
+// true or false "flag", a number "n"
+fn name_of_value(arg: any, all: any): any {
+  let a = trim(arg)
+  if starts_with_text(a, "[") {
+    if a contains "{{" { return "rows" }
+    return "items"
+  }
+  if starts_with_text(a, "{{") { return "row" }
+  if starts_with_text(a, "\"") {
+    for other in all {
+      if other != arg and (other contains (": " + a)) {
+        let before = split(other, ": " + a)[0]
+        var j = len(before) - 1
+        var field = ""
+        while j >= 0 and (WORD contains before[j]) { field = before[j] + field; j -= 1 }
+        if is_name(field) { return field }
+      }
+    }
+    return "text"
+  }
+  if a == "true" or a == "false" { return "flag" }
+  return "n"
+}
+
+// starts_with_text(s: string, p: string) -> bool
+fn starts_with_text(s: any, p: any): any {
+  if len(s) < len(p) { return false }
+  return slice(s, 0, len(p)) == p
+}
+
+// names_from_example(example: string, name: string, arity: num) -> list — arity names read from the example's values, each unique (a second
+// "rows" is "rows_2") and never a reserved word; [] when the example does not hold arity arguments
+fn names_from_example(example: any, name: any, arity: any): any {
+  let args = args_of(example, name)
+  if len(args) != arity { return [] }
+  var out = []
+  for a in args {
+    var n = name_of_value(a, args)
+    for w in RESERVED { if n == w { n = n + "_" } }
+    var k = 2
+    let base = n
+    while list_has(out, n) { n = base + "_" + str(k); k += 1 }
+    out = push(out, n)
+  }
+  return out
+}
+
+// list_has(xs: list, x: any) -> bool
+fn list_has(xs: any, x: any): any {
+  for v in xs { if v == x { return true } }
+  return false
+}
+
+test "names from the example's values" {
+  expect names_from_example("lineage([{{ id: \"g1\", kind: \"gate\", parent: \"s1\" }}, {{ id: \"r1\", parent: null }}], \"g1\") == [\"r1\"]", "lineage", 2) == ["rows", "id"]
+  expect names_from_example("lineage([], \"x\") == [\"x\"]", "lineage", 2) == ["items", "text"]
+  expect names_from_example("f(1, 2)", "f", 2) == ["n", "n_2"]
+  expect names_from_example("f({{ a: 1 }}, true)", "f", 2) == ["row", "flag"]
+  expect names_from_example("f(1)", "f", 2) == []
+}
+
 test "names from the sentence" {
   expect names_from("overfit(body, example_values, sentence) returns the first value", "overfit", 3) == ["body", "example_values", "sentence"]
   expect names_from("move(item: map, to: string) moves it", "move", 2) == ["item", "to"]
