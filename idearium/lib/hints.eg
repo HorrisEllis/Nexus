@@ -14,6 +14,31 @@ fn kind_of(v: any): string {
   return "a map"
 }
 
+// formula(does: string, name: string) -> string — when the sentence says what the function IS ("name(a, b) is a × b"), that expression as
+// Emerge (× read as *), up to the sentence's end; "" when it does not, or when the expression holds anything but names, numbers, + - * /,
+// brackets and commas. 2026-11-29: PC41's leverage, 55 tries, its sentence giving the body word for word (his Section 0: a rule, not a branch)
+let EXPR = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ +-*/(),."
+fn formula(does: any, name: any): any {
+  let parts = split(str(does), name + "(")
+  if len(parts) < 2 { return "" }
+  let after = split(parts[1], ") is ")
+  if len(after) < 2 { return "" }
+  var e = join(split(after[1], "×"), "*")
+  e = trim(split(split(split(e, ". ")[0], ";")[0], ", never")[0])
+  if len(e) > 0 and e[len(e) - 1] == "." { e = slice(e, 0, len(e) - 1) }
+  if len(e) == 0 { return "" }
+  // words mean a condition in prose ("1 + slope while slope is at or below threshold"), not a formula to copy
+  for w in [" while ", " when ", " if ", " is ", " or ", " and ", " the ", " of ", " at ", " below ", " above ", " than "] {
+    if (" " + e + " ") contains w { return "" }
+  }
+  var i = 0
+  while i < len(e) {
+    if not (EXPR contains e[i]) { return "" }
+    i += 1
+  }
+  return e
+}
+
 // hints(does: string, siblings: list, expected: any) -> list — a line for each function of the module the sentence itself names, and one
 // saying the kind of value it returns when that is not a map
 fn hints(does: any, siblings: any, expected: any): any {
@@ -26,6 +51,12 @@ fn hints(does: any, siblings: any, expected: any): any {
     if k != "a map" { out = push(out, "It returns " + k + " (like " + json(expected) + "), not a map around it.") }
   }
   return out
+}
+
+test "the body the sentence gives" {
+  expect formula("leverage(tension, weight, slope, threshold) is tension × weight × f_slope(slope, threshold).", "leverage") == "tension * weight * f_slope(slope, threshold)"
+  expect formula("f_slope(slope, threshold) is 1 + slope while slope is at or below threshold", "f_slope") == ""
+  expect formula("the sum of two numbers", "add") == ""
 }
 
 test "hints from the sentence and the examples" {

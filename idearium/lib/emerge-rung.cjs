@@ -319,7 +319,10 @@ function briefPiece({ skel, filled, name, lesson = '' }) {
   // value the examples expect (PC41's leverage: 13 tries rewriting f_slope and wrapping 9 as { result: 9 })
   const hints = (() => { try { const H = _hintsEg(); if (!H) return []; let want = null; const s0 = ex[0] ? _q(ex[0]) : ''; const k = s0.search(/\)\s*==/);
     if (k >= 0) { try { want = require('vm').runInNewContext(`(${s0.slice(k + 1).replace(/^\s*==\s*/, '')})`, {}, { timeout: 50 }); } catch (_) {} }
-    return Array.from(H.hints(String(me.does || ''), skel.fns.filter((x) => x.name !== name && filled[x.name] != null).map((x) => x.name), want === undefined ? null : want)).map(String); } catch (_) { return []; } })();
+    const out = Array.from(H.hints(String(me.does || ''), skel.fns.filter((x) => x.name !== name && filled[x.name] != null).map((x) => x.name), want === undefined ? null : want)).map(String);
+    const f = String(H.formula(String(me.does || ''), name) || '');   // the body the sentence gives word for word (his Section 0: a rule)
+    if (f) out.unshift('Its sentence gives the body: return ' + f);
+    return out; } catch (_) { return []; } })();
   return [cardFor(ex, me.does), '',
     `Write the body of this one Emerge function${me.does ? ' (' + me.does + ')' : ''}:`, `fn ${name}(${(me.params || []).join(', ')}) {`, '  ___', '}', '',
     ex.length ? 'It must give exactly these (write the rule they share; other inputs are tested too):\n' + ex.map((x) => '  ' + egLine(x)).join('\n') : '',
