@@ -152,3 +152,17 @@ addendum_2026_11_29:
         line each, opened on a click; nothing else on the screen. Every message goes to RAID (POST /api/raid/input, by person); the answer is
         RAID's own: who it routed to, the contract booked, and the contract's open gaps asked back as plain questions; his answers fill them.
         The queue, the canvas and the agents stay one click away from a message, never on screen at once. Preview: cos/ui/chat-preview.
+    RQ10_the_chat_that_remembers:
+      depends_on: [RQ9_the_cockpit, PC29_copilot_orchestrates_nexus, PC22_each_request_to_the_smallest_model_that_can]
+      james: '"Needs to use copilot. I want it to be agent agnostic. Use the pipeline. Keep track of history for persistent memory. Like I want it to be what current ai isn''t. Like understand me. Build a model. Remember what I want it to. Synthesize across past conversation. Can reference each chat. Can use guardian and the models. Like I talk to Alexander a lot and it doesn''t remeber enough. None of you guys do. Wasting potential." (2026-11-29)'
+      reuse: "copilot/lib/user-model.js (what he is, as hypotheses with confidence that decay and reconfirm; topics linked by co-occurrence), copilot/lib/activity-recall.js, Guardian's captured chats (GET /api/chats: transcripts from Claude and ChatGPT), the coder's session transcripts, his dated words across docs, RAID's inputs and ledger (RQ2), the model server and Guardian as the agents"
+      does: >-
+        Every message of his goes to RAID, which hands it to Co-pilot; Co-pilot answers with any agent (a local model, Guardian's ChatGPT or Claude,
+        Claude last), the agent chosen by RAID's routing, never fixed: agent agnostic. Before it answers, it is given what it needs from his memory,
+        by reference and small (RL_D10, context by id): what he has said on this before, across every chat (Nexus's, Guardian's, the coder's), the
+        model of him (his hypotheses and their confidence), and what he asked it to remember. Each conversation is a node with its own ledger;
+        any chat can be referenced by its id ("like we said on the 24th"), and a synthesis across chats is a step of the pipeline, kept, not
+        recomputed. "Remember this" is his: pinned, never decays, never overwritten by what is learned; what is learned decays unless seen again;
+        he can see, correct and delete any of it. Work the chat starts runs as a pipeline (each step a node, PC26), shown folded under the answer.
+      slices: "a) Co-pilot answers the chat through RAID (the reply understands, asks only what is missing); b) every chat, his and Guardian's and the coder's, read into one index of his words by date and chat id; c) before each answer, what he said on this before, with its chat and date, given to the agent; d) his model (user-model.js) read and grown from every chat, shown to him, editable; e) remember this: pinned memory, his; f) a synthesis across chats as a pipeline step, kept"
+      proof: "he asks about something he said in another chat days ago; the answer names it, with its chat and date, without him repeating it; a thing he asked to be remembered is there a week later, unchanged"
