@@ -392,7 +392,9 @@ async function endState({ ph, plan, src, mapText }) {
         if (arity.size) { const P = ['a', 'b', 'c', 'd', 'e', 'f'];
           // 2026-11-26 — the names come from the sentence when it writes the call (cos/build/names.eg, Emerge): a, b, c only when it does not
           const NM = (() => { try { const { createRuntime } = require(path.join(ROOT, '_emerge', 'lang', 'runtime.js')); return require('./names.eg.cjs')(createRuntime({ file: 'names.eg', loadModule: () => null })); } catch (_) { return null; } })();
-          const namesOf = (name, k) => { try { const n = NM ? Array.from(NM.names_from(String(ph.does || ''), name, k)).map(String) : []; return n.length === k ? n : P.slice(0, k); } catch (_) { return P.slice(0, k); } };
+          // 2026-11-29 — RQ2's lineage, 53 tries as lineage(a, b): with no names in the sentence, the first example's values name them (rows, id)
+          const fromEx = (name, k) => { try { const ex = exs.map(String).find((e) => new RegExp('^\\s*' + name + '\\s*\\(').test(e)); return ex && NM && NM.names_from_example ? Array.from(NM.names_from_example(ex, name, k)).map(String) : []; } catch (_) { return []; } };
+          const namesOf = (name, k) => { try { const n = NM ? Array.from(NM.names_from(String(ph.does || ''), name, k)).map(String) : []; if (n.length === k) return n; const e = fromEx(name, k); return e.length === k ? e : P.slice(0, k); } catch (_) { return P.slice(0, k); } };
           exports = [...arity].map(([name, k]) => { const ps = namesOf(name, k); return { name, signature: `${name}(${ps.join(', ')})`, params: ps, does: String(ph.does || '') }; });
           row('signatures-from-examples', { note: `${target}: ${exports.map((x) => x.signature).join('; ')}, read from its ${exs.length} examples (no model)` }); }
       }
