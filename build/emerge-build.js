@@ -20,7 +20,9 @@ const fs = require('fs'), os = require('os'), path = require('path'), http = req
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const arg = (k, d = null) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
-const MAP = arg('map'), PHASE = arg('phase'), REPO = arg('repo', 'nexus-id-repo-50f0890c'), LAND = !!arg('land');
+// 2026-11-29: a build whose examples pass lands its module into Nexus unless told --land off. Before, it landed only with --land, which the
+// build pipeline never passed: PC37 passed its examples on 11-27 and its chain.eg stayed in a temp folder, so nothing the pipeline built was kept.
+const MAP = arg('map'), PHASE = arg('phase'), REPO = arg('repo', 'nexus-id-repo-50f0890c'), LAND = String(arg('land', 'on')) !== 'off';
 const LADDER = String(arg('ladder', 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:7b')).split(',').map((s) => s.trim()).filter(Boolean);
 // James, 2026-11-23: "each step builds upon the last". --pieces <file.json>: the phase's small pieces, each [{ name, sig, ret, does, body }], already written and passed: no model is asked again
 const PIECES = arg('pieces') ? JSON.parse(fs.readFileSync(arg('pieces'), 'utf8')) : null, pieceBody = (gap) => { const p = (PIECES || []).find((x) => x.name === gap); if (!p) throw new Error('no piece ' + gap); return p.body; };
