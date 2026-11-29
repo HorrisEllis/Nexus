@@ -29,6 +29,11 @@ handwritten_evidence: >-
   Public and dated by a third party: his Threads post as jamesdemontaigne, 1/1/26 (a screenshot kept with the pages): "My lens, is a mirror
   of reality. Oscillating like a pendulum swing. … Learning, adjusting and trying to better is all you can really do to change the future,
   but depends entirely on the weather, or the condition of the relational field." The term "relational field", in public, on 2026-01-01.
+  Dated by ChatGPT's own history, "Wed, Jun 3 at 12:22 PM" (a Wednesday in 2026), his "NEXUS — Session Handoff Document, Version 2.9.0, Date
+  2026-06-03, Author James Brooks (Erosmancer)" (screenshot kept with the pages): already a "detector.js — truncation/sigma/delta evaluator" on
+  AI output, gaps kept as records ("gap-hunter.js — gap taxonomy v3"), "The spec reduces input entropy. The detector + retry loop handles
+  residual variance", and the term in use: `memory search "constraint fields"`. (SISO is listed there as the foundation's event bus: his
+  mentor's, which WARP 2 replaces.)
   Five days later, two notebook pages photographed January 6 at 6:12 PM and 9:47 PM (the phone's own timestamps; no year shown, which on his
   phone means the current year, 2026; the originals keep the full date in their metadata): "Bound relational field" (two people inside a
   circle: "committed relationship"; "Entropy … friction / resistance (old patterns / fear) … Acceleration (effort)"; "Absolute zero → End: no
