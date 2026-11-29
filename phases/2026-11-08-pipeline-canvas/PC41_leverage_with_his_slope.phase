@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC41_leverage_with_his_slope
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC41_leverage_with_his_slope
+context: pipeline phase PC41_leverage_with_his_slope of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC41_leverage_with_his_slope (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795944890152
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795944890152
+lastSeenAt: 1795944890152
+fingerprint: null
+payload:
+  id: PC41_leverage_with_his_slope
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/leverage.eg
+    - cos/pipeline/test/leverage.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: f54ba25273561990
