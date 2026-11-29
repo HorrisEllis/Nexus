@@ -2144,6 +2144,17 @@ phases_addendum_2026_11_24_model_server:
     depends_on: [PC26, PC30]
     does: >
       His 2026-11-26: "the raid compartment created with the request, needs to be the beginning of each pipeline. where it originates from, and the end state need to be shown on each. like it needs to all be explicit." Every pipeline's first node is the RAID request it came from (its .input, its compartment, who asked and why) and its last node is the contract (the end state and its conditions, RAID's verdict); the canvas draws both, and a run's tree hangs between them.
+    expanded_2026_11_29_the_work_surface: >-
+      His 2026-11-29: "the first node needs to be the compartment thats being used as the workarea. like the one that raid creates. like all of
+      the files and context, contract, dag, pre-req, all of the pipelines outputs? like everything the pipeline has produced? or should it be
+      per gate? like each step is a node that is also the work area or work surface, which could also be a model for the learning?"
+      The coder's reading, his to confirm: both, in layers, not one or the other. (1) The first node is the request's RAID compartment, the
+      work surface of the whole request: its files, context, contract, DAG, prerequisites, and every output the pipeline has produced, each
+      named by id (RQ2's ledger). (2) Each gate holds the slice of that surface its node needs and leases it (his tool contracts, 2026-11-26:
+      granted in the gate, expiring when the gate passes, PC5); when it passes, the gate snapshots what it read and what it produced. (3) Those
+      snapshots, in order, are the run's timeline (PC38: snapshot_at, changes) and the learning model's examples: what a node had, what it did,
+      what came of it. One surface, sliced per gate, recorded per step. Why not only per gate: the contract, the DAG and the end state belong to
+      the request, not to one step; why not only one surface: a node that sees everything cannot be replayed or learned from on its own.
 
   PC32_axioms_conditions_triggers_schedule_and_retries_:
     status: pending
