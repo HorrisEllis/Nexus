@@ -116,6 +116,19 @@ phases:
 
   PIL5_the_duplicates_census:
     status: OPEN
+    expanded_2026_11_29_genesis_components_in_pillar: >-
+      His words, 2026-11-29 (ideas, mapped, not built): "what if we have it so changes to genesis, propogate to each system, like only the
+      deterministic aspects of each system/ like at some point i want genesis components built in pillar for reuse. i also want the highest
+      leverage components building in the pipeline. the most common components from as much code bases as we can find. i feel thats what
+      genesis is. each component opr primitive is its own file with its own ui elements, configuration options for the server.js using
+      .option nodes? that way we could synthesize the ui and even reuse the ui elements??"
+      Read against what exists: (1) a genesis change propagates to each system, its deterministic parts only: RF0c reads each system against
+      genesis (idearium/refactor/shape.eg), RF1 proposes, RF2 applies; the sealed archetype (DB19, DB20) is genesis's own copy. (2) genesis
+      components built in Pillar for reuse: this census finds the duplicates; the commonest components across as many codebases as can be
+      found (imported projects, PL4) are what genesis holds, built by the pipeline highest leverage first. (3) each component or primitive its
+      own file with its own UI elements (genesis's 2026-11-22 rule) and its server.js configuration as .option nodes (a node type, so in the
+      system's taxonomy with a schema, genesis NODE_TYPE_IN_TAXONOMY). (4) the UI synthesized from those elements and reused (Looking Glass
+      screens as data).
     depends_on: [PIL3_conformance, PIL4_three_identities]
     spec: pillar/spec/pillar.spec
     blocks: [MOD-PIL-MIGRATION]
