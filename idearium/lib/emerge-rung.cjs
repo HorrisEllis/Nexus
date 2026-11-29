@@ -45,6 +45,13 @@ function _autocorrect() {
     _ac = (b) => { const r = m.autocorrect(String(b)); return { body: String(r.body), fixes: Array.from(r.fixes || []).map(String) }; }; } catch (_) { _ac = null; }
   return _ac;
 }
+// 2026-11-29: the question's plain hints (idearium/lib/hints.eg, Emerge), loaded like the autocorrect; absent, the question goes without them
+let _hn;
+function _hintsEg() {
+  if (_hn !== undefined) return _hn;
+  try { const { createRuntime } = require('../../_emerge/lang/runtime.js'); _hn = require('./hints.eg.cjs')(createRuntime({ file: 'hints.eg', loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.cjs'))(r) })); } catch (_) { _hn = null; }
+  return _hn;
+}
 // a parameter assigned in a body: copy it once and use the copy (Emerge's parameters are read-only), outside quoted text only
 const _unParam = (b, n) => '  var ' + n + '_v = ' + n + '\n' + String(b).split(/("(?:[^"\\\n]|\\.)*")/).map((x, i) => (i % 2 ? x : x.replace(new RegExp('\\b' + n + '\\b', 'g'), n + '_v'))).join('');
 // the one piece of Emerge a model needs to write a brick (its syntax, kept small); from Emerge's own bench card (bench/chunks.js), with modules
@@ -308,11 +315,17 @@ function briefPiece({ skel, filled, name, lesson = '' }) {
   const me = skel.fns.find((x) => x.name === name) || {}, c = me.contract || {}, ex = (c.examples || []).slice(0, 6), cs = (c.constraints || []).slice(0, 4);
   const others = skel.fns.filter((x) => x.name !== name && filled[x.name] != null).map((x) => `fn ${x.name}(${(x.params || []).join(', ')})`);   // only what exists can be called
   const last = _q(lesson).split('\n').filter((l) => /^Refused|^The fix:/.test(l)).slice(-2).join('\n');
+  // 2026-11-29: what the gate knows, said plainly (idearium/lib/hints.eg, Emerge): a module function the sentence names, and the kind of
+  // value the examples expect (PC41's leverage: 13 tries rewriting f_slope and wrapping 9 as { result: 9 })
+  const hints = (() => { try { const H = _hintsEg(); if (!H) return []; let want = null; const s0 = ex[0] ? _q(ex[0]) : ''; const k = s0.search(/\)\s*==/);
+    if (k >= 0) { try { want = require('vm').runInNewContext(`(${s0.slice(k + 1).replace(/^\s*==\s*/, '')})`, {}, { timeout: 50 }); } catch (_) {} }
+    return Array.from(H.hints(String(me.does || ''), skel.fns.filter((x) => x.name !== name && filled[x.name] != null).map((x) => x.name), want === undefined ? null : want)).map(String); } catch (_) { return []; } })();
   return [cardFor(ex, me.does), '',
     `Write the body of this one Emerge function${me.does ? ' (' + me.does + ')' : ''}:`, `fn ${name}(${(me.params || []).join(', ')}) {`, '  ___', '}', '',
     ex.length ? 'It must give exactly these (write the rule they share; other inputs are tested too):\n' + ex.map((x) => '  ' + egLine(x)).join('\n') : '',
     cs.length ? 'Constraints:\n' + cs.map((x) => '  - ' + _q(x.says || x)).join('\n') : '',
     others.length ? 'Other functions in the module you may call (signatures only):\n' + others.map((x) => '  ' + x).join('\n') : '',
+    hints.length ? hints.join('\n') : '',
     last ? 'Your last try was refused:\n' + last : '',
     `Reply with only the body of ${name} (the lines that replace ___), no fn line, no explanation.`].filter((x) => x !== '').join('\n');
 }
