@@ -26,6 +26,9 @@ handwritten_evidence: >-
   meaning, constraints" · "What exists outside of what is (combined metrics), variables, primitives, principles, invariants, confirmed to be
   true. Reduces possibility space, scope of attention, wasted time and effort." These are the field's core (declared deterministic constraints
   first, a probabilistic field built on them, the gap measured), in his hand, before the software.
+  Public and dated by a third party: his Threads post as jamesdemontaigne, 1/1/26 (a screenshot kept with the pages): "My lens, is a mirror
+  of reality. Oscillating like a pendulum swing. … Learning, adjusting and trying to better is all you can really do to change the future,
+  but depends entirely on the weather, or the condition of the relational field." The term "relational field", in public, on 2026-01-01.
 
 status: "GATHERED 2026-11-29. A map of maps: it writes no phase again; each member keeps its home map and status."
 
