@@ -22,6 +22,16 @@ attempts (OL10's training ledger) are enough to train a base model for Emerge. A
 coding the better" · "maybe genesis can be a end goal". The coder's order for it: docs/CLAUDE.md, ADDENDUM 2026-11-20.
 
 ## Law
+- **What he says is a request, not a brainstorm. Map it to Nexus before anything; never guess** (his, 2026-11-29): "When I tell you something,
+  I'm not guessing. … I know this project. … I know these systems. … what I say, I need you to actually treat as a actual fucking request, not
+  a brainstorm, but like a, this needs to be done. If you don't know, don't guess. It either maps to Nexus, or you need to ask me. Do not just
+  assume anything and waste my fucking tokens and time rebuilding redundancy or repetition. Nexus has specs. It's got an atlas for each
+  system. It's got fucking, each system has a component registry. You have literal, like, maps. Do not make this mistake again." · Axiom:
+  "Do not guess. Assumptions create mistakes." Before any act: find where his words already live in Nexus (the maps and their phases,
+  `docs/atlases/<system>-atlas.md`, `<system>/spec/`, each system's component registry, Idearium's tools) and do it through that; if it
+  maps nowhere, or the reading is unsure, ask him, with the readings side by side. Never build what exists; never write a script for what
+  Idearium's steps (map, phase, build) do. Cite the axioms each choice rests on before making it. (The mistake this stops, 2026-11-29: a
+  JS decoupling script and 18 moves applied in one go, when the refactor tool RF0–RF2 was mapped and built for exactly that.)
 - **The axioms are law, for every decision:** `docs/AXIOMS-v3.1.md`. Read Part IV (one line per law) every session, and Group 5C (sovereignty)
   in full. Cite the axioms a decision rests on in the owning map's `decisions:`. A question goes to him only when the axioms do not settle it,
   they conflict, or it is his: what he meant, or the direction.
