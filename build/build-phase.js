@@ -59,6 +59,12 @@ if (inp.queue) {
     if (inp.pipelineId) { const rs = await get(7799, `/api/cos/automation/pipeline-runs?pipelineId=${encodeURIComponent(inp.pipelineId)}&limit=5`);
       const going = ((rs && rs.runs) || []).filter((r) => r.status === 'running' || r.status === 'paused');
       if (going.length > 1) { console.log(JSON.stringify({ ok: true, skipped: true, why: `an earlier run is still going (${going.slice(1).map((r) => r.id.slice(0, 8)).join(', ')}): this one steps aside`, branches: [] })); process.exit(0); } }
+    // 2026-11-29 — the constraint he asked to be acknowledged ("constraints and failure modes need to be acknowledged"): seven builds shared
+    // the 3b's three slots (Cortex failure mode slot-contention), each waiting its turn. The scheduled builder also steps aside while three
+    // or more builds of any phase already run, saying so; the queue is taken when there is room (his f(slope): contract near instability)
+    { const all = await get(7799, '/api/cos/automation/pipeline-runs?limit=40');
+      const building = ((all && all.runs) || []).filter((r) => (r.status === 'running' || r.status === 'paused') && /build/i.test(String(r.pipelineName || '')) && r.pipelineId !== inp.pipelineId);
+      if (building.length >= 3) { console.log(JSON.stringify({ ok: true, skipped: true, why: `${building.length} builds already share the engine's three slots: the queue waits for room (slot-contention)`, branches: [] })); process.exit(0); } }
     const q = await get(4800, '/api/phases/next');
     if (!q || !Array.isArray(q.queue)) { console.log(JSON.stringify({ ok: false, why: 'Idearium did not give its queue of ready phases (GET /api/phases/next)' })); process.exit(1); }
     // buildable: an .eg file of its own, and examples the builder can test against, read by the builder's own reader (lib/test-first.js
