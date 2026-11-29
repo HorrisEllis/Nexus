@@ -378,6 +378,28 @@ phases:
       A helper is attacked the same way from its own sentence, so a body like "return method" cannot pass (F8).
     proof: "on EMB10's pieces: a wrong served_by that passes its three examples is broken by an adversary's case; a right one survives every case; a helper whose body is 'return method' is refused; two adversaries reading the sentence differently flag the spec. Then EMB10 built through it, and Nexus runs on it (PC13's rule)."
     axioms: "§8.6 (RAID's adversary-suite and the contract gate reused), his dialectic (thesis: the builder; antithesis: the adversary; Emerge judges; Intelligence measures the tension), §17.13 (the arbitration in Emerge)"
+  EMB14_the_regression_gate:
+    status: OPEN
+    depends_on: []
+    james: '"should we have a regression gate? to make sure its additive or iterative, or recursive? that way it can iterate each attempt, that would make it impossible for a model not to be able to get it completled i feel like. worst case it iterates to the end?" · "like has a ledger per node, kept until it''s complete? that could also double as a regression gate. also using the pipeline as one also?" (2026-11-29)'
+    seen: "the Progress view and the node screen, 2026-11-29: every stuck piece asked again and again from nothing (lineage 132 tries, changes 149, move 2,879), each try thrown away, no try building on the one before."
+    files: [cos/build/regress.eg, cos/build/test/regress.test.eg]
+    does: >-
+      A try is kept only if it holds every example the best try so far held, and at least as many (never fewer: no regression); then it is the
+      new best, and the next ask starts from the best body with only its failing examples, so each try adds to the last instead of starting
+      over. The node's ledger (its .gap, kept until the node is met) holds the best and its score, so it is the gate's memory across runs. The
+      same gate on the pipeline: a run is kept only when its end state's needs met do not go down (PC7's have never falls).
+      Said plainly, the coder's part: the gate stops a node going backwards; it does not by itself guarantee the end. A model can plateau,
+      the best stuck at the same score; after a set number of tries with no new best, the node changes method (another model, the sentence
+      asked again, the piece split, or a question to him) instead of iterating to the end.
+    examples:
+      - 'keep({ held: ["a", "b"], score: 2 }, { held: ["a", "b", "c"], score: 3 }) == true'
+      - 'keep({ held: ["a", "b"], score: 2 }, { held: ["a", "c", "d"], score: 3 }) == false'
+      - 'keep({ held: [], score: 0 }, { held: ["a"], score: 1 }) == true'
+      - 'plateau([3, 3, 3, 3, 3], 5) == true'
+      - 'plateau([1, 2, 3, 3], 5) == false'
+    proof: "a piece whose tries each hold more of its examples than the last until it passes; a try that drops an example the best held is refused, said with the example it dropped"
+
   EMB13_fits_the_sentence_in_emerge:
     status: OPEN
     depends_on: []
