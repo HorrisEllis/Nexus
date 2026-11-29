@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RQ2_one_ledger_by_id:6b10b636ae3d2df8
+type: graph
+id: phase:RQ2_one_ledger_by_id:6b10b636ae3d2df8
+context: dependency graph of phase RQ2_one_ledger_by_id
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795947350773
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795947350773
+lastSeenAt: 1795947350773
+fingerprint: null
+payload:
+  for: RQ2_one_ledger_by_id
+  kind: phase
+  repo: null
+  hash: 6b10b636ae3d2df8
+  nodes:
+    - path: cortex/core/raid/id-ledger.eg
+      role: changes
+      exists: false
+      system: cortex
+    - path: cortex/core/raid/test/id-ledger.test.eg
+      role: changes
+      exists: false
+      system: cortex
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-26-clear-glass-engine-phasemap.spec::CGE8_logins_by_id_into_the_mesh_and_guardian
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN5_lineage_shows_file_changes
+    upstream: []
+    downstream:
+      - docs/2026-11-26-clear-glass-engine-phasemap.spec::CGE8_logins_by_id_into_the_mesh_and_guardian
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN5_lineage_shows_file_changes
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN5_lineage_shows_file_changes
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (2): CGE8_logins_by_id_into_the_mesh_and_guardian, TN5_lineage_shows_file_changes
+        · finishing it unlocks TN5_lineage_shows_file_changes
+    edges: []

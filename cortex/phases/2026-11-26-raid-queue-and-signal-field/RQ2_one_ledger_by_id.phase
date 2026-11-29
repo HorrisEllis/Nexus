@@ -7,11 +7,11 @@ intent: null
 summary: RQ2_one_ledger_by_id (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1795718798824
+exported_at: 1795947350773
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795718798824
-lastSeenAt: 1795718798824
+firstSeenAt: 1795947350773
+lastSeenAt: 1795947350773
 fingerprint: null
 payload:
   id: RQ2_one_ledger_by_id
@@ -22,8 +22,7 @@ payload:
   files:
     - cortex/core/raid/id-ledger.eg
     - cortex/core/raid/test/id-ledger.test.eg
-  depends_on:
-    - RQ1_the_request_waits_in_raid_s_queue
+  depends_on: []
   blocks: []
   spec: null
-  graph: 4005d996c5db11bf
+  graph: 6b10b636ae3d2df8

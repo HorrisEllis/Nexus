@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD23_examples_without_him_recorded_facts_first_then_t
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD23_examples_without_him_recorded_facts_first_then_t
+context: >-
+  pipeline phase UD23_examples_without_him_recorded_facts_first_then_t of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD23_examples_without_him_recorded_facts_first_then_t (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806743
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806743
+lastSeenAt: 1795726806743
+fingerprint: null
+payload:
+  id: UD23_examples_without_him_recorded_facts_first_then_t
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files: []
+  depends_on:
+    - UD3_the_decompose_step_one_branch_per_piece_down_to_
+    - UD8_every_piece_attacked_and_measured
+  blocks: []
+  spec: null
+  graph: ed00b90529e6b4b6

@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD22_constraints_acknowledged_before_every_decision
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD22_constraints_acknowledged_before_every_decision
+context: >-
+  pipeline phase UD22_constraints_acknowledged_before_every_decision of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD22_constraints_acknowledged_before_every_decision (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806741
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806741
+lastSeenAt: 1795726806741
+fingerprint: null
+payload:
+  id: UD22_constraints_acknowledged_before_every_decision
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files: []
+  depends_on:
+    - UD3_the_decompose_step_one_branch_per_piece_down_to_
+  blocks: []
+  spec: null
+  graph: 829cc3752167f173

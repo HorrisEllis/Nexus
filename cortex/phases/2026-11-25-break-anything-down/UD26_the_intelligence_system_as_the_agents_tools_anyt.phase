@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD26_the_intelligence_system_as_the_agents_tools_anyt
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD26_the_intelligence_system_as_the_agents_tools_anyt
+context: >-
+  pipeline phase UD26_the_intelligence_system_as_the_agents_tools_anyt of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD26_the_intelligence_system_as_the_agents_tools_anyt (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806750
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806750
+lastSeenAt: 1795726806750
+fingerprint: null
+payload:
+  id: UD26_the_intelligence_system_as_the_agents_tools_anyt
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files: []
+  depends_on:
+    - UD4_anything_in_every_input_read_into_the_same_tree_
+  blocks: []
+  spec: null
+  graph: 011a52e954aca026

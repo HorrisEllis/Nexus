@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD24_the_dag_from_the_end_state_backwards
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD24_the_dag_from_the_end_state_backwards
+context: >-
+  pipeline phase UD24_the_dag_from_the_end_state_backwards of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD24_the_dag_from_the_end_state_backwards (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806747
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806747
+lastSeenAt: 1795726806747
+fingerprint: null
+payload:
+  id: UD24_the_dag_from_the_end_state_backwards
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files:
+    - cortex/core/raid/contract-template.js
+    - cos/pipeline/backward.eg
+    - lib/end-state.js
+  depends_on:
+    - UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+    - UD2_is_it_even_a_framework_problem_the_gate_before_b
+  blocks: []
+  spec: null
+  graph: fdbdcd7367b7da12

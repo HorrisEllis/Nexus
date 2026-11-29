@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD19_the_phases_built_bottom_up_node_by_node
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD19_the_phases_built_bottom_up_node_by_node
+context: >-
+  pipeline phase UD19_the_phases_built_bottom_up_node_by_node of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD19_the_phases_built_bottom_up_node_by_node (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806735
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806735
+lastSeenAt: 1795726806735
+fingerprint: null
+payload:
+  id: UD19_the_phases_built_bottom_up_node_by_node
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files: []
+  depends_on:
+    - UD3_the_decompose_step_one_branch_per_piece_down_to_
+    - UD18_every_model_call_a_node
+  blocks: []
+  spec: null
+  graph: 84f82a44df814547

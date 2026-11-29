@@ -1,0 +1,131 @@
+envelope: 1
+uuid: nexus-export-graph-phase:UD24_the_dag_from_the_end_state_backwards:fdbdcd7367b7da12
+type: graph
+id: phase:UD24_the_dag_from_the_end_state_backwards:fdbdcd7367b7da12
+context: dependency graph of phase UD24_the_dag_from_the_end_state_backwards
+intent: null
+summary: 10 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795760113305
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795760113305
+lastSeenAt: 1795760113305
+fingerprint: null
+payload:
+  for: UD24_the_dag_from_the_end_state_backwards
+  kind: phase
+  repo: null
+  hash: fdbdcd7367b7da12
+  nodes:
+    - path: cortex/core/raid/contract-template.js
+      role: changes
+      exists: true
+      system: cortex
+    - path: cos/pipeline/backward.eg
+      role: changes
+      exists: true
+      system: cos
+    - path: lib/end-state.js
+      role: changes
+      exists: true
+      system: lib
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/core/raid/input.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: lib/agent-build-loop.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/project-container.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: tests/modules/test-raid-input.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cortex/core/raid/contract-gates.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+  edges:
+    - from: cortex/core/raid/contract-template.js
+      to: cortex/core/raid/contract-gates.js
+      kind: requires
+    - from: lib/end-state.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: cortex/boot.js
+      to: cortex/core/raid/contract-template.js
+      kind: requires
+    - from: cortex/core/raid/input.js
+      to: cortex/core/raid/contract-template.js
+      kind: requires
+    - from: tests/modules/test-raid-input.test.js
+      to: cortex/core/raid/contract-template.js
+      kind: requires
+    - from: lib/agent-build-loop.js
+      to: lib/end-state.js
+      kind: requires
+    - from: lib/project-container.js
+      to: lib/end-state.js
+      kind: requires
+  crossings:
+    - from: lib/end-state.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+    dependents:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD29_every_piece_placed_in_the_constraint_field_meani
+    upstream:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+    downstream:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD29_every_piece_placed_in_the_constraint_field_meani
+    blockedBy:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+    unlocks:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD29_every_piece_placed_in_the_constraint_field_meani
+    conflicts:
+      - with: docs/2026-11-25-break-anything-down-phasemap.spec::UD13_idearium_decomposition_moves_into_the_pipeline
+        files:
+          - lib/end-state.js
+    dangling: []
+    lines:
+      - >-
+        layer 2 · blocked by UD1_the_unit_a_piece_with_its_parent_contract_gate_a,
+        UD2_is_it_even_a_framework_problem_the_gate_before_b
+      - >-
+        depends on (2): UD1_the_unit_a_piece_with_its_parent_contract_gate_a,
+        UD2_is_it_even_a_framework_problem_the_gate_before_b
+      - >-
+        needed by (1): UD29_every_piece_placed_in_the_constraint_field_meani · finishing it unlocks
+        UD29_every_piece_placed_in_the_constraint_field_meani
+      - >-
+        same files as UD13_idearium_decomposition_moves_into_the_pipeline with no order between
+        them: lib/end-state.js
+    edges:
+      - from: docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+        kind: declared
+      - from: docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+        kind: declared

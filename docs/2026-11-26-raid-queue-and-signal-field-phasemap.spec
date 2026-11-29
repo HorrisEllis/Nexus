@@ -54,7 +54,8 @@ phases:
     proof: "a request asked through COS is RAID's queue row first; its pipeline run names that row's id; met closes the row"
   RQ2_one_ledger_by_id:
     status: OPEN
-    depends_on: [RQ1_the_request_waits_in_raid_s_queue]
+    depends_on: []   # 2026-11-29: the lineage function needs nothing of the queue; the queue's rows join the ledger when RQ1 lands
+    james_2026_11_29: '"Probably be in Cortex would be better, considering it''s the bookkeeper." (of the causal graph: each row names its cause, its parent, by UUID; Cortex keeps it and answers a lineage by id)'
     files: [cortex/core/raid/id-ledger.eg, cortex/core/raid/test/id-ledger.test.eg]
     does: >-
       One ledger where every id meets: the request, its contract, its pipeline run, each node (.step), each gate (.gate) and the context each

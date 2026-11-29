@@ -1,0 +1,52 @@
+envelope: 1
+uuid: nexus-export-graph-phase:UD26_the_intelligence_system_as_the_agents_tools_anyt:011a52e954aca026
+type: graph
+id: phase:UD26_the_intelligence_system_as_the_agents_tools_anyt:011a52e954aca026
+context: dependency graph of phase UD26_the_intelligence_system_as_the_agents_tools_anyt
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1795726806750
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806750
+lastSeenAt: 1795726806750
+fingerprint: null
+payload:
+  for: UD26_the_intelligence_system_as_the_agents_tools_anyt
+  kind: phase
+  repo: null
+  hash: 011a52e954aca026
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 4
+    deps:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD4_anything_in_every_input_read_into_the_same_tree_
+    dependents:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD27_mastermind_brought_in_decomposed_converted_to_em
+    upstream:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD3_the_decompose_step_one_branch_per_piece_down_to_
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD4_anything_in_every_input_read_into_the_same_tree_
+    downstream:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD27_mastermind_brought_in_decomposed_converted_to_em
+    blockedBy:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD4_anything_in_every_input_read_into_the_same_tree_
+    unlocks:
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD27_mastermind_brought_in_decomposed_converted_to_em
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 4 · blocked by UD4_anything_in_every_input_read_into_the_same_tree_
+      - 'depends on (1): UD4_anything_in_every_input_read_into_the_same_tree_ · all upstream 4'
+      - >-
+        needed by (1): UD27_mastermind_brought_in_decomposed_converted_to_em · finishing it unlocks
+        UD27_mastermind_brought_in_decomposed_converted_to_em
+    edges:
+      - from: docs/2026-11-25-break-anything-down-phasemap.spec::UD4_anything_in_every_input_read_into_the_same_tree_
+        kind: declared

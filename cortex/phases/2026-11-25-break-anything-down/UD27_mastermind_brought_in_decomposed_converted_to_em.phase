@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-25-break-anything-down-phasemap.spec::UD27_mastermind_brought_in_decomposed_converted_to_em
+type: phase
+id: docs_2026-11-25-break-anything-down-phasemap.spec::UD27_mastermind_brought_in_decomposed_converted_to_em
+context: >-
+  pipeline phase UD27_mastermind_brought_in_decomposed_converted_to_em of
+  docs/2026-11-25-break-anything-down-phasemap.spec
+intent: null
+summary: UD27_mastermind_brought_in_decomposed_converted_to_em (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1795726806752
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795726806752
+lastSeenAt: 1795726806752
+fingerprint: null
+payload:
+  id: UD27_mastermind_brought_in_decomposed_converted_to_em
+  map: docs/2026-11-25-break-anything-down-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files: []
+  depends_on:
+    - UD26_the_intelligence_system_as_the_agents_tools_anyt
+  blocks: []
+  spec: null
+  graph: fca2f2fc5bf09df6

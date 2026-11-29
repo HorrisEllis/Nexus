@@ -7,11 +7,11 @@ intent: null
 summary: 31 node(s), 9 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795571379261
+exported_at: 1795775221143
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795571379261
-lastSeenAt: 1795571379261
+firstSeenAt: 1795775221143
+lastSeenAt: 1795775221143
 fingerprint: null
 payload:
   for: PC16_raid_routes_every_interaction
