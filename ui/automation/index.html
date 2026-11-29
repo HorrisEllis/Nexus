@@ -946,11 +946,11 @@ function libraryView(w) {
       + `<div style="font-size:12px;color:var(--text2);margin-top:4px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${col(r && r.status)};margin-right:6px"></span>${r ? esc(r.status) + ' · ' + ago(r.at) : 'no recent run'}</div></div>`
       + `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:440px">${btn('open', 'Open')}${btn('run', 'Run', live ? 'It is running.' : x.archived ? 'Deleted: restore it first.' : null)}${live && live.status === 'paused' ? btn('continue', 'Continue') : btn('pause', 'Pause', live ? null : 'Nothing running.')}${btn('stop', 'Stop', live ? null : 'Nothing running.')}${btn('rename', 'Rename')}${btn('runs', 'Runs')}${x.archived ? btn('restore', 'Restore') : btn('archive', 'Delete')}</div></div>`
       + segs((x.tasks || []).map((t) => ({ name: t.label || t.id, status: r && r.tasks && r.tasks[t.id] ? r.tasks[t.id].status : 'waiting' })).concat(tk.length > (x.tasks || []).length ? Object.entries(r.tasks).filter(([k]) => !(x.tasks || []).some((t) => t.id === k)).map(([k, v]) => ({ name: v.label || k, status: v.status })) : []), `steps ${done} of ${all}`)
-      + pieceRows(x, rs) + `</div>`; };
+      + pieceRows(x, rs, segs) + `</div>`; };
   // 2026-11-29 — James: "each node needs to show on the ui for the pipeline. not some of them. all of them. like each piece like a torrent. not
   // one bar that says nothing. and i want to be able to hover over it. each step needs to show." Every phase this pipeline's runs built, one row
   // each; every piece of it (each function the end state needs and each helper under it) its own segment, hovered for its state, tries and why.
-  const pieceRows = (x, rs) => { const all = progAll(); if (!all) return ''; const phs = [...new Set(rs.map((y) => y.vars && y.vars.phase).filter(Boolean))].slice(0, 6);
+  const pieceRows = (x, rs, segs) => { const all = progAll(); if (!all) return ''; const phs = [...new Set(rs.map((y) => y.vars && y.vars.phase).filter(Boolean))].slice(0, 6);
     return phs.map((ph) => { const pr = all.find((q) => q.id === ph); if (!pr) return ''; const items = [];
       for (const n of pr.needs || []) { const why = n.why ? '\n' + n.why.kind + ': ' + n.why.what + (n.why.holds || []).map((h) => '\n⚠ ' + h).join('') : '';
         items.push({ name: n.name + (n.kind === 'phase' ? ' (a phase it depends on)' : ' (needed by the end state)'), status: n.met ? 'passed' : n.why && n.why.kind === 'error' ? 'error' : 'held', tip: `${n.met ? 'met' : 'not met'} · ${n.tries || 0} tries${n.helpers && n.helpers.length ? ' · ' + n.helpers.filter((h) => h.met).length + '/' + n.helpers.length + ' helpers met' : ''}${why}` });
