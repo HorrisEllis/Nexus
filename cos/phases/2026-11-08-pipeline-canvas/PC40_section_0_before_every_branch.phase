@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC40_section_0_before_every_branch
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC40_section_0_before_every_branch
+context: pipeline phase PC40_section_0_before_every_branch of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC40_section_0_before_every_branch (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1795943984466
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795943984466
+lastSeenAt: 1795943984466
+fingerprint: null
+payload:
+  id: PC40_section_0_before_every_branch
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/section0.eg
+    - cos/pipeline/test/section0.test.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 6447fb4e138043d0

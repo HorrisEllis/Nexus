@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC40_section_0_before_every_branch:6447fb4e138043d0
+type: graph
+id: phase:PC40_section_0_before_every_branch:6447fb4e138043d0
+context: dependency graph of phase PC40_section_0_before_every_branch
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795943984466
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795943984466
+lastSeenAt: 1795943984466
+fingerprint: null
+payload:
+  for: PC40_section_0_before_every_branch
+  kind: phase
+  repo: null
+  hash: 6447fb4e138043d0
+  nodes:
+    - path: cos/pipeline/section0.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/pipeline/test/section0.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

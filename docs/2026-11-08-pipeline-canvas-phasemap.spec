@@ -2224,6 +2224,26 @@ phases_addendum_2026_11_24_model_server:
       - 'constraint_of("something else went wrong") == { constraint: "unknown", reveals: "question" }'
     proof: "its test passes, built by the pipeline on the 3b; each failure filed with Cortex carries its constraint and what it reveals"
 
+  PC40_section_0_before_every_branch:
+    status: OPEN
+    depends_on: []
+    james: '"section 0 would, like index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)." (2026-11-29; his framework, Section 0: "Is this even a framework problem?" and Section 4''s questions)'
+    files: [cos/pipeline/section0.eg, cos/pipeline/test/section0.test.eg]
+    does: >-
+      His Section 0 as the gate before any branch, in his order: index what Nexus already has (phases, pieces, tools, earlier fixes);
+      question the weakest load-bearing assumption; reframe; is it a problem or an assumption; the downstream effects of the solution; the
+      emergent properties; zoom out to the process (the pipeline, chain.eg). The findings are a map; verdict(findings) decides, first that
+      applies: already_have (a non-empty string naming what exists) gives "reuse"; problem false gives "close"; assumption true gives "test";
+      mechanical true gives "rule"; anything else gives "branch" (his framework generates the branches). questions() gives his seven, in order.
+    examples:
+      - 'verdict({ already_have: "EMB13 fits.eg" }) == "reuse"'
+      - 'verdict({ already_have: "", problem: false }) == "close"'
+      - 'verdict({ problem: true, assumption: true }) == "test"'
+      - 'verdict({ problem: true, mechanical: true }) == "rule"'
+      - 'verdict({ problem: true }) == "branch"'
+      - 'verdict({}) == "branch"'
+    proof: "its test passes, built by the pipeline on the 3b; a failure goes through section0 before any branch, and its verdict is a row on the canvas"
+
 # ADDENDUM 2026-11-26 (later) — PC31 expanded, his words on the canvas (the build's pieces drawn loose under its step)
 # James: "what are they for? or in the nodes. also nodes need all the info inside of them. the first node should be deterministic and shows the
 # raid compartment created with each request. the worksurface for the pipeline. then the last node is the end state. each end state needs to
