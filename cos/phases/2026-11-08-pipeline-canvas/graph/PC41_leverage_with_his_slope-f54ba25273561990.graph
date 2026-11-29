@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC41_leverage_with_his_slope:f54ba25273561990
+type: graph
+id: phase:PC41_leverage_with_his_slope:f54ba25273561990
+context: dependency graph of phase PC41_leverage_with_his_slope
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1795944890152
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1795944890152
+lastSeenAt: 1795944890152
+fingerprint: null
+payload:
+  for: PC41_leverage_with_his_slope
+  kind: phase
+  repo: null
+  hash: f54ba25273561990
+  nodes:
+    - path: cos/pipeline/leverage.eg
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/pipeline/test/leverage.test.eg
+      role: changes
+      exists: false
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

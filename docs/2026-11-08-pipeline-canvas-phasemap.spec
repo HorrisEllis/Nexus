@@ -2244,6 +2244,27 @@ phases_addendum_2026_11_24_model_server:
       - 'verdict({}) == "branch"'
     proof: "its test passes, built by the pipeline on the 3b; a failure goes through section0 before any branch, and its verdict is a row on the canvas"
 
+  PC41_leverage_with_his_slope:
+    status: OPEN
+    depends_on: []
+    james: '"so warp? need the slope, most effective with the elast amount of token" (2026-11-29) · his framework, Section 6: "Leverage = Tension × Weight × f(Slope)", "f(slope) = slope amplifies leverage up to a threshold, then inverts it. optimal slope is just below critical instability, not maximum"'
+    files: [cos/pipeline/leverage.eg, cos/pipeline/test/leverage.test.eg]
+    does: >-
+      His leverage, pure, so the pipeline ranks its own next move with no model: f_slope(slope, threshold) is 1 + slope while slope is at
+      or below threshold, and past it falls back by as much as it went over, 1 + threshold - (slope - threshold), never below 0;
+      leverage(tension, weight, slope, threshold) is tension × weight × f_slope(slope, threshold). The threshold is his to set (a setting;
+      the 1 in the examples is a placeholder, not his number). Replaces friction.js's slope, which only amplifies (the cross-reference's
+      mismatch, 2026-11-04).
+    examples:
+      - 'f_slope(0, 1) == 1'
+      - 'f_slope(0.5, 1) == 1.5'
+      - 'f_slope(1, 1) == 2'
+      - 'f_slope(1.5, 1) == 1.5'
+      - 'f_slope(5, 1) == 0'
+      - 'leverage(2, 3, 0.5, 1) == 9'
+      - 'leverage(2, 3, 5, 1) == 0'
+    proof: "its test passes, built by the pipeline on the 3b; the pipeline orders its failures and branches by it"
+
 # ADDENDUM 2026-11-26 (later) — PC31 expanded, his words on the canvas (the build's pieces drawn loose under its step)
 # James: "what are they for? or in the nodes. also nodes need all the info inside of them. the first node should be deterministic and shows the
 # raid compartment created with each request. the worksurface for the pipeline. then the last node is the end state. each end state needs to
