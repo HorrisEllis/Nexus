@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795943984466
+exported_at: 1795994905691
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795943984466
-lastSeenAt: 1795943984466
+firstSeenAt: 1795994905691
+lastSeenAt: 1795994905691
 fingerprint: null
 payload:
   for: PC40_section_0_before_every_branch
@@ -33,9 +33,11 @@ payload:
   dag:
     layer: 0
     deps: []
-    dependents: []
+    dependents:
+      - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
     upstream: []
-    downstream: []
+    downstream:
+      - docs/2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
     blockedBy: []
     unlocks: []
     conflicts: []
@@ -43,5 +45,5 @@ payload:
     lines:
       - layer 0 · ready
       - 'depends on (0): —'
-      - 'needed by (0): —'
+      - 'needed by (1): EMB16_the_method_ladder'
     edges: []
