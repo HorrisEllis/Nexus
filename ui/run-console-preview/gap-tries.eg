@@ -1,0 +1,154 @@
+// cos/ui/run-console-preview/gap-tries.eg — a saved piece's whole story read from its .gap file: every try (model, what it wrote, what it was
+// told, the fix asked), what it struggles with and the helpers it split into (pure, no model). PC26's backend: the canvas draws each try as a
+// branch, its model named, its verdict on it, the path that passed lit.
+// 2026-11-29 — James: "it needs to show all of this. warp 2. we probably have the answers mapped out. end state first does that inherently."
+// (of RQ2's lineage: 53 tries, stuck because it was asked as lineage(a, b); the canvas said only "blocked · 53 tries").
+
+// indent(line: string) -> num — the spaces before the first other character
+fn indent(line: any): any {
+  var i = 0
+  while i < len(line) and line[i] == " " { i += 1 }
+  return i
+}
+
+// unquote(v: string) -> string — a YAML scalar without its quotes ('it''s' is it's)
+fn unquote(v: any): any {
+  let t = trim(v)
+  if len(t) >= 2 and t[0] == "'" and t[len(t) - 1] == "'" { return join(split(slice(t, 1, len(t) - 1), "''"), "'") }
+  if len(t) >= 2 and t[0] == "\"" and t[len(t) - 1] == "\"" { return slice(t, 1, len(t) - 1) }
+  return t
+}
+
+// value_at(lines: list, i: num, rest: string) -> map — a key's value starting on line i: a plain or quoted scalar, or a block (>- folded with
+// spaces, | kept line by line) made of the lines indented deeper than the key; { text, next } where next is the first line after it
+fn value_at(lines: any, i: any, rest: any): any {
+  let r = trim(rest)
+  if not (r starts_with ">" or r starts_with "|") { return { text: unquote(r), next: i + 1 } }
+  let folded = r starts_with ">"
+  let base = indent(lines[i])
+  var j = i + 1
+  var parts = []
+  while j < len(lines) and (trim(lines[j]) == "" or indent(lines[j]) > base) {
+    if folded { parts = push(parts, trim(lines[j])) } else { parts = push(parts, slice(lines[j], base + 2, len(lines[j]))) }
+    j += 1
+  }
+  if folded { return { text: join(parts, " "), next: j } }
+  return { text: join(parts, "\n"), next: j }
+}
+
+// verdict_kind(said: string) -> string — "contract" when it compiled but gave the wrong answers, "compile" when Emerge refused it, "gate" when
+// the build's own gate refused it before running (a whole-structure parameter, an overfit literal), "passed" when nothing was said against it
+fn verdict_kind(said: any): any {
+  let s = trim(said)
+  if s == "" { return "passed" }
+  if s starts_with "compiles, but" { return "contract" }
+  if s contains "error:" { return "compile" }
+  return "gate"
+}
+
+// list_under(lines: list, key: string) -> list — the "- item" lines directly under "key:" (struggle kinds, blockedBy)
+fn list_under(lines: any, key: any): any {
+  var out = []
+  var i = 0
+  while i < len(lines) {
+    if trim(lines[i]) == key + ":" {
+      let base = indent(lines[i])
+      var j = i + 1
+      while j < len(lines) and indent(lines[j]) > base and trim(lines[j]) starts_with "- " {
+        out = push(out, unquote(slice(trim(lines[j]), 2, len(trim(lines[j])))))
+        j += 1
+      }
+      return out
+    }
+    i += 1
+  }
+  return out
+}
+
+// tries(gap_text: string) -> map — { status, tries: [{ n, at, model, body, said, fix, ms, kind }], struggles, helpers, models: { model: count } }
+fn tries(gap_text: any): any {
+  let lines = split(str(gap_text), "\n")
+  var out = []
+  var cur = null
+  var status = "open"
+  var i = 0
+  while i < len(lines) {
+    let line = lines[i]
+    let t = trim(line)
+    if t starts_with "- 'n':" {
+      if cur != null { out = push(out, cur) }
+      cur = { n: trim(slice(t, 6, len(t))), at: "", model: "", body: "", said: "", fix: "", ms: "" }
+      i += 1
+    } else {
+      if cur != null and indent(line) == 6 and (t contains ":") {
+        let k = split(t, ":")[0]
+        let rest = slice(t, len(k) + 1, len(t))
+        let v = value_at(lines, i, rest)
+        if k == "at" { cur.at = v.text }
+        if k == "model" { cur.model = v.text }
+        if k == "body" { cur.body = v.text }
+        if k == "said" { cur.said = v.text }
+        if k == "fix" { cur.fix = v.text }
+        if k == "ms" { cur.ms = v.text }
+        i = v.next
+      } else {
+        if indent(line) < 6 and cur != null and not (t starts_with "- ") { out = push(out, cur); cur = null }
+        if indent(line) == 2 and t starts_with "status:" { status = unquote(slice(t, 7, len(t))) }
+        i += 1
+      }
+    }
+  }
+  if cur != null { out = push(out, cur) }
+  var models = {}
+  var done = []
+  for x in out {
+    var y = x
+    y.kind = verdict_kind(x.said)
+    if models[x.model] == null { models[x.model] = 0 }
+    models[x.model] = models[x.model] + 1
+    done = push(done, y)
+  }
+  return { status: status, tries: done, struggles: list_under(lines, "kinds"), helpers: list_under(lines, "blockedBy"), models: models }
+}
+
+test "a piece's tries, read from its gap" {
+  let g = join([
+    "payload:",
+    "  id: lineage",
+    "  status: blocked",
+    "  attempts:",
+    "    - 'n': 1",
+    "      at: '2026-11-29T10:18:12.011Z'",
+    "      model: qwen:3b",
+    "      body: |2-",
+    "          var out = []",
+    "          return out",
+    "      said: >-",
+    "        compiles, but breaks its contract: gave [],",
+    "        its contract says [\"x\"]",
+    "      fix: 'write the rule they share'",
+    "      ms: 5807",
+    "    - 'n': 2",
+    "      model: qwen:7b",
+    "      said: 'main.eg:66:17: error: \"id\" is not defined'",
+    "  struggle:",
+    "    kinds:",
+    "      - ;",
+    "      - is not defined",
+    "  blockedBy:",
+    "    - find_ancestors",
+    "  file: x.eg"
+  ], "\n")
+  let r = tries(g)
+  expect r.status == "blocked"
+  expect len(r.tries) == 2
+  expect r.tries[0].model == "qwen:3b"
+  expect r.tries[0].body == "  var out = []\n  return out"
+  expect r.tries[0].said == "compiles, but breaks its contract: gave [], its contract says [\"x\"]"
+  expect r.tries[0].kind == "contract"
+  expect r.tries[0].fix == "write the rule they share"
+  expect r.tries[1].kind == "compile"
+  expect r.struggles == [";", "is not defined"]
+  expect r.helpers == ["find_ancestors"]
+  expect r.models["qwen:7b"] == 1
+}
