@@ -299,6 +299,12 @@ phases:
       fault stays in its folder, the pipeline builds and swaps one capability folder against its own test. Pillar and Emerge's CIE-EG components
       are this shape already. The move is per system, after its crossings are 0: each capability moved into its folder, its callers through its
       hook; sovereignty() and the walls then read per folder, not only per system.
+      His next words: "Yes and the root folder is for the core system and files. Look at genesis." The root is the top level of the same
+      recursion: Nexus's core and its one root registry, whose children are the systems. Already designed, shelved 2026-11-07, picked up here:
+      docs/2026-10-17-system-drawbridge-phasemap.spec DB21_one_registry_schema_every_level (one registry shape for root, system and component,
+      each naming its children, events, routes, commands and lifecycle; one walk from the root reaches everything) and DB22_the_root_and_the_
+      missing_four (the root registry, and registries for orchestrator, components, cos and core). Genesis keeps its one rule (each component
+      its own UI element files, his 2026-11-22), which this shape holds: they live in the component's own folder.
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.
