@@ -146,3 +146,9 @@ addendum_2026_11_29:
         routes, approves and records it (RQ2); the cockpit never commands an agent itself. Replaces the rejected three-canvas cockpit preview.
         Preview first on live data (his rule), then COS.
       proof: "a request added in the cockpit waits in RAID's queue, is routed, its steps appear on its canvas as they happen, and its ledger reads the same by its id"
+      revised_2026_11_29_a_chat: >-
+        His words on the three-column preview: "No. Like I need a chat console. Exactly like this one. Not overwhelm. A way to talk to the
+        system." So the cockpit is a chat, as Claude Code's: he writes, the system answers; what it does shows under its answer, folded, one
+        line each, opened on a click; nothing else on the screen. Every message goes to RAID (POST /api/raid/input, by person); the answer is
+        RAID's own: who it routed to, the contract booked, and the contract's open gaps asked back as plain questions; his answers fill them.
+        The queue, the canvas and the agents stay one click away from a message, never on screen at once. Preview: cos/ui/chat-preview.
