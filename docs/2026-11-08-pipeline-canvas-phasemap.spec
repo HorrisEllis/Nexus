@@ -2292,6 +2292,25 @@ phases_addendum_2026_11_24_model_server:
       - 'constraint_of("something else went wrong") == { constraint: "unknown", reveals: "question" }'
     proof: "its test passes, built by the pipeline on the 3b; each failure filed with Cortex carries its constraint and what it reveals"
 
+  PC40a_branch_fix_and_return:
+    status: OPEN
+    depends_on: []
+    files: [cos/build/branch.eg, cos/build/test/branch.test.eg]
+    james: '"like it needs to fix the constraints, not just list them." · "it should be fixing those constraints automataclly, like taking note of the current gate, branching fixing, then going back to the original gate. does not persist without finding the solution, no repitition." (2026-11-29)'
+    does: >-
+      The pure core of PC40's branch-and-return, in Emerge, no model: a constraint on a node becomes a branch with the gate it left noted;
+      the next move is the first open branch whose way was not tried before (never the same way twice); a met branch returns to the gate it
+      left. The builder (cos/build/emerge-build.js) calls it before each try (a later slice).
+    examples:
+      - 'branch_of("constraint_of", "compile", "reserved word: constraint") == { parent: "constraint_of", gate: "compile", why: "reserved word: constraint", end_state: "met: reserved word: constraint", status: "open" }'
+      - 'tried_before([{ way: "rename constraint" }, { way: "split it" }], "split it") == true'
+      - 'tried_before([{ way: "rename constraint" }], "split it") == false'
+      - 'next_branch([{ why: "a", status: "met" }, { why: "b", status: "open" }, { why: "c", status: "open" }]) == { why: "b", status: "open" }'
+      - 'next_branch([{ why: "a", status: "met" }]) == null'
+      - 'return_gate({ parent: "constraint_of", gate: "compile", status: "met" }) == { node: "constraint_of", gate: "compile" }'
+      - 'return_gate({ parent: "constraint_of", gate: "compile", status: "open" }) == null'
+    proof: "eg test cos/build/test/branch.test.eg passes, built by the pipeline (cos/build/build-phase.js), not by hand"
+
   PC40_section_0_before_every_branch:
     status: OPEN
     expanded_2026_11_29_branch_and_circle_back: >-
