@@ -229,6 +229,16 @@ phases:
       Each result names which of its assumptions bear its weight; only those set the cap, so a minor one does not drag it down. The weakest
       one, named with its score, is the next thing the adversary attacks or the next try strengthens. Every hypothesis, method and result in
       the lab carries this score, so his experiments compare on one honest measure.
+    expanded_2026_11_29_his_cognition_in_code: >-
+      His words: "yes, weak assumption, belief, or previously held assumption. like first principles. look at my framework. my cognition in
+      code. iterates. mental simulations. cos is immensly poweful can deploy anything it needs or potentially have it built. web servers,
+      appliccation, compiler, a ssytem. etc/" What the adversary attacks is any load-bearing assumption, belief or previously held assumption,
+      taken back to first principles (his framework: Section 4, Constraints & deconstruct; Part 3's "experimental belief"; "first destroy; to
+      understand you must question, soften rigid beliefs"). The lab runs his framework as code, his cognition externalised (docs/innovation-
+      toolkit.framework, its Sections 0-10 as the methods a try can take), and it iterates. Mental simulations come before real trials (his
+      Part 6: "run mental simulations for trial-and-error; more data from fewer real trials; reduces cost"; PC35, mental simulations as a
+      tab of the pipeline canvas). What a trial needs, COS deploys into the trial's own compartment, or has built: a web server, an application,
+      a compiler, a whole system (RQ8, a request deploys what it needs; SC24, the compartment builder).
 
 order: "GT2 → QA2 → GA1 → KT1 → CX1 → CP1 → CS1 → AU1 → RT2 → RN2 → RN3 → FR1 → MC1 → ST1 → LA1 (after LA0)"
 
