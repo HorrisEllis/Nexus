@@ -251,6 +251,13 @@ table.t .nm { font-weight: 500; color: var(--bright); } table.t .sub { margin-to
 #nodescreen .ns-h{cursor:pointer;padding:3px 6px;border-radius:5px}#nodescreen .ns-h:hover{background:var(--bg2);color:var(--bright)}
 #nodescreen .ns-led{cursor:pointer;padding:3px 6px;border-radius:4px;white-space:nowrap}#nodescreen .ns-led:hover,#nodescreen .ns-led.on{background:var(--bg2);color:var(--bright)}
 #nodescreen svg .tn{cursor:pointer}#nodescreen svg .tn:hover circle{stroke:var(--bright)}
+#nodescreen .ns-tree{border-left:2px solid var(--edge);margin:6px 0 8px 8px;padding-left:0}#nodescreen .ns-way{position:relative;padding:6px 0 8px 22px}
+#nodescreen .ns-way:before{content:"";position:absolute;left:0;top:15px;width:18px;border-top:2px solid var(--edge)}#nodescreen .ns-way .wh{color:var(--text2);margin-bottom:5px}
+#nodescreen .ns-way .wh b{color:var(--bright);font-weight:500}#nodescreen .ns-dots{display:flex;flex-wrap:wrap;gap:4px;padding-left:4px;border-left:2px solid var(--edge);margin-left:4px}
+#nodescreen .ns-dot{width:15px;height:15px;border-radius:50%;cursor:pointer;border:1.3px solid;font-size:7px;line-height:13px;text-align:center;color:var(--bright)}#nodescreen .ns-dot.on{outline:2px solid var(--bright)}
+#nodescreen .ns-br{border:1px dashed var(--violet,#a78bfa);border-radius:8px;padding:8px 10px;margin:6px 0 6px 22px;position:relative;background:color-mix(in srgb,var(--violet,#a78bfa) 6%,transparent)}
+#nodescreen .ns-br:before{content:"";position:absolute;left:-22px;top:16px;width:20px;border-top:2px dashed var(--violet,#a78bfa)}#nodescreen .ns-br .bq{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet,#a78bfa)}
+#nodescreen .ns-br .bf{color:var(--text2);margin:3px 0}#nodescreen .ns-br .bm{color:var(--bright)}
 </style>
 </head>
 <body>
@@ -685,7 +692,16 @@ function nodeHtml(ns) {
     ts.forEach((o, j) => { const cx = 24 + j * NG, c = K[o.x.kind] || 'var(--text2)', on = ns.i === o.i; svg += `<g class="tn" data-ns="try" data-v="${o.i}"><title>try ${esc(o.x.n)} · ${SAID[o.x.kind] || o.x.kind}</title><circle cx="${cx}" cy="${ly}" r="${on ? R + 2 : R}" fill="color-mix(in srgb, ${c} 28%, var(--bg2))" stroke="${on ? 'var(--bright)' : c}" stroke-width="${on ? 2 : 1.2}"/></g>`; }); });
   svg += '</svg>';
   const pick = ns.i != null ? T[ns.i] : T[T.length - 1];
-  const c2 = `<h4>Its tries · ${T.length}${td ? '' : ' · reading…'} · <a href="#" data-ns="zoom" style="color:var(--sky);text-decoration:none;letter-spacing:0">zoom into them on the canvas ▸</a></h4><div style="overflow-x:auto">${svg}</div>`
+  // 2026-11-29 — his: "each attempt nodes also that branch. Use my framework for branching." The tries as a tree: each way it tried (a new error,
+  // a new kind of failure) forks a branch off the trunk, its attempts as nodes along it (open-loop.eg ways); then, while it is open, the
+  // branches his Section 0 finds in its evidence (open-loop.eg branches), proposed, never taken by themselves
+  let at = 0; const WS = (td && td.ways) || [];
+  const tree = WS.length ? `<div class="ns-tree">${WS.map((w, wi) => { const from = at; at += w.count; const c = K[w.kind] || 'var(--text2)';
+      return `<div class="ns-way"><div class="wh"><span style="color:${c}">●</span> way ${wi + 1} · <b>${esc(w.way)}</b> · tries ${esc(w.first)}${w.count > 1 ? '–' + esc(w.last) : ''} · ${w.count} ${w.count === 1 ? 'try' : 'tries'} · ${esc((w.models || []).map((m) => String(m).split(':').pop()).join(', '))}</div>`
+        + `<div class="ns-dots">${T.slice(from, at).map((x, j) => `<span class="ns-dot ${ns.i === from + j ? 'on' : ''}" data-ns="try" data-v="${from + j}" title="try ${esc(x.n)} · ${esc(String(x.model).split('/').pop())} · ${SAID[x.kind] || x.kind}" style="border-color:${c};background:color-mix(in srgb, ${c} 25%, var(--bg2))">${esc(x.n)}</span>`).join('')}</div></div>`; }).join('')}</div>` : (td ? '' : '<div class="dk-empty">Reading its tries…</div>');
+  const BR = (td && td.branches) || [];
+  const brs = BR.length ? `<h4>Open loop · branches from Section 0 (proposed, yours to take)</h4>` + BR.map((x, i) => `<div class="ns-br"><div class="bq">${i + 1} · ${esc(x.q)}</div><div class="bf">${esc(x.finding)}</div><div class="bm">→ ${esc(x.move)}</div></div>`).join('') : '';
+  const c2 = `<h4>Its tries · ${T.length} in ${WS.length || '…'} ways · <a href="#" data-ns="zoom" style="color:var(--sky);text-decoration:none;letter-spacing:0">zoom into them on the canvas ▸</a></h4>${tree}${brs}`
     + (pick ? `<h4>Try ${esc(pick.n)} of ${T.length} · ${esc(String(pick.model).split('/').pop())} · ${SAID[pick.kind] || pick.kind}${ns.i == null ? ' · the newest' : ''}</h4>${row('at', pick.at ? new Date(pick.at).toLocaleString() : '—')}${pick.ms ? row('took', (pick.ms / 1000).toFixed(1) + ' s') : ''}`
       + `<h4>What it wrote</h4><div class="ns-pre">${esc(pick.body || '(nothing)')}</div><h4>What it was told</h4><div class="ns-pre ${pick.kind === 'compile' ? 'err' : pick.kind === 'passed' ? '' : 'gap'}">${esc(pick.said || 'passed')}</div>`
       + (pick.fix ? `<h4>The fix it was asked for</h4><div class="ns-pre">${esc(pick.fix)}</div>` : '') : '');
