@@ -656,7 +656,7 @@ function gateTree(t, L, p) {
       + `<rect x="${x}" y="${sy + 9}" width="3" height="${BH - 18}" rx="1.5" fill="${c}"/>`
       + `<text x="${x + 14}" y="${sy + 17}" fill="var(--text2)" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">NODE · EMERGE${g.blocks ? ' · HELPER' : ''}</text>`
       + `<text x="${x + 14}" y="${sy + 35}" fill="var(--bright)" font-size="12.5" font-family="var(--mono)">${esc(g.name.length > 26 ? g.name.slice(0, 25) + '…' : g.name)}</text>`
-      + `<text x="${x + 14}" y="${sy + 52}" fill="${c}" font-size="10.5" font-family="var(--mono)">${esc(now ? 'being built' : g.status)} · ${g.tries} tries${hs.length ? ' · ' + hm + '/' + hs.length + ' helpers' : ''}</text>`
+      + `<text x="${x + 14}" y="${sy + 52}" fill="${c}" font-size="10.5" font-family="var(--mono)">${esc(now ? 'building' : g.status)} · ${g.tries} tries${hs.length ? ' · ' + hm + '/' + hs.length + ' met' : ''}</text>`
       + `<rect x="${x + 14}" y="${sy + BH - 5}" width="${BW - 28}" height="2.5" rx="1.2" fill="var(--edge)"/><rect x="${x + 14}" y="${sy + BH - 5}" width="${Math.round((BW - 28) * frac)}" height="2.5" rx="1.2" fill="var(--ok)"/>`
       + `<path d="M${x + BW},${gy} H${gx - 9}" class="wire ${g.status === 'passed' ? 'done' : ''}"/>`
       + `<rect x="${gx - 7}" y="${gy - 7}" width="14" height="14" rx="2" transform="rotate(45 ${gx} ${gy})" fill="color-mix(in srgb, ${c} 22%, var(--bg2))" stroke="${c}" stroke-width="1.3"/></g>`;
