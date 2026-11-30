@@ -901,11 +901,16 @@ function bindCanvas() {
       if (t && /build-phase/.test(String(cfg.script || '')) && !S.inside) return expandStep(t.id);   /* a step's own layer */
       if (t && kind(t) === 'pipeline') { const q = allPipes().find((x) => x.id === cfg.pipeline || x.name === cfg.pipeline); if (q) { S.stack.push(S.pid); return choose(q.id, true); } toast('That pipeline is not in COS: ' + (cfg.pipeline || '?')); } }
     if (e.target.closest('.node,.gate')) openPanel('inspector'); };
-  s.oncontextmenu = (e) => { e.preventDefault(); const n = e.target.closest('.node'), g = e.target.closest('.gate');
+  s.oncontextmenu = (e) => { e.preventDefault();
+    // 2026-11-29 — James: "right click on a node, and in the context menu have at the top, open? open lineage? also collapse to collapse. like i
+    // want to open the node menu." A piece: Open (its screen: history and progress), then Expand to its tries or Collapse them.
+    const pc = e.target.closest('.piece'); if (pc && pc.dataset.piece && pc.dataset.piece !== '__origin') { const nm = pc.dataset.piece;
+      return menu([{ h: nm }, { label: 'Open', icon: 'panel', run: () => openNode(nm) }, S.triesOpen === nm ? { label: 'Collapse', icon: 'fit', run: () => { S.triesOpen = null; S.sig = ''; work(); } } : { label: 'Expand', icon: 'fit', run: () => zoomToTries(nm) }], { x: e.clientX, y: e.clientY }); }
+    const n = e.target.closest('.node'), g = e.target.closest('.gate');
     if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate);
     const t = S.sel && task(S.sel.id);
-    // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"
-    const ex = n ? [{ label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : [];
+    // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"; a step already open: Collapse (back to the pipeline)
+    const ex = n ? [S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
 }
