@@ -929,7 +929,7 @@ function bindCanvas() {
     // 2026-11-30 — James: "fix the node lineage, i can't open it … no right click on the node. no sandwitch menu": Open lineage first, node and gate
     // 2026-11-30 — his: 'nope where is the old one?': a build step opens the old node screen (what it needs worked backwards, every piece, its tries)
     const lin = { label: 'Open', icon: 'panel', run: () => { const id = n ? n.dataset.step : g.dataset.gate, tt = task(id), cf = (tt && tt.step && tt.step.config) || {};
-      if (n && /build-phase/.test(String(cf.script || ''))) return openNode('__end'); openStepScreen(id, n ? 'step' : 'gate'); } };
+      if (n && /build-phase/.test(String(cf.script || ''))) { S.view = 'runs'; S.runsOf = S.pid; return draw(); }   /* his: 'where is the full progress page?' */ openStepScreen(id, n ? 'step' : 'gate'); } };
     const ex = n ? [lin, S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : g ? [lin, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
