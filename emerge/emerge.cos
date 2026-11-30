@@ -224,8 +224,10 @@ payload:
       emerge/lang/ledger.js: 258c7a45d0af50be69449d8a2c8c6eb5c762065cb382a7297c24b6a603711e7b
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
-      emerge/lang/native/bin/emerge: 67c179cb7e1c903d6706626bf6024994f07ae88e8e43d515f2343f5e4fe99935
-      emerge/lang/native/bin/emerge.sha256: 6496a7b08b599ab169f0fad78bc96aae0beb4fd0cf747dcdc13fcdbaf8621a5d
+      emerge/lang/native/bin/emerge: d1b15a4486d460945d3a1683a62c5e455bfbd689a21b8043bcf7481f2a0e2a54
+      emerge/lang/native/bin/emerge.exe: 654acffd7eb1fda083c63ae8650281468a47c685fca15d8eb1e1dadb430cca5c
+      emerge/lang/native/bin/emerge.exe.sha256: e5415b3da717f4c1a6296cb917833edf2b9cf434b5a6017873763baed97bd77b
+      emerge/lang/native/bin/emerge.sha256: 0a66b9cc1eb4037aaca56140446cd2482dfbc18c96954827f14c1995669d0c0e
       emerge/lang/native/check_env_text.eg: 594af5dcefae3c399d20bb412b05e928346019b33fb4446f2093182630423b2c
       emerge/lang/native/codegen.eg: fb0f911c1e8c8ad71829d8ce601e37896025f0b4587add6e75194be889cf7e80
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
