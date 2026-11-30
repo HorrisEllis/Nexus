@@ -44,6 +44,14 @@ decisions:
       constraint types); a gate passes only when all of them are solved; hard ones are never violated at any step. Same idea as his PC32
       note of the same day ("the pipeline should focus on its constraints maybe we could make that a gate condition. pillar for components").
 
+  HN_D4_raid_reasons_the_model_thinks:
+    status: "DECIDED 2026-11-30 (his)"
+    chosen: >-
+      "what about the model uses raid each choice it makes, like so raid can use tool or agent routing. like raid is the reasoning engine for
+      nexus. the llm is the mind." Every choice the model makes (which tool, which agent, which next thought) is a request to RAID, which
+      routes it (tool or agent) and records it; the model proposes, RAID decides and acts. HN2's thought-by-thought pipeline and HN3's
+      reach go through RAID. Same message: "also can replace node per system with emerge.exe soon. the chat needs to be able to be useful soon."
+      (emerge.exe per system is CIE10/CIE11 of docs/2026-11-06-cie-eg-build-phasemap.spec.)
 phases:
   HN0_his_framework_for_every_agent:
     status: OPEN
