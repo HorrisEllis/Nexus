@@ -166,6 +166,15 @@ async function handle2(q, r, u) {
     return json(r, out);
   }
   // provenance: the phase's ledger history and the repo's lineage, from Idearium's own routes (it may not answer: said, not hidden)
+  // 2026-11-30 — James: "Yes but almost everything from the code tab" · "Yes, build preview". The Code tab's panels for the canvas's slide-out
+  // tabs, read from Idearium's own routes (its door; nothing copied, Idearium keeps them): runs (with rewind), flight, activity, responses
+  if (u.pathname === '/code') {
+    const map = { runs: 'runs', flight: 'flight?limit=20', activity: 'activity?limit=40', responses: 'agent/history?limit=20' };
+    const what = u.searchParams.get('what'), repo = u.searchParams.get('repo') || 'nexus-id-repo-50f0890c';
+    if (!map[what]) return json(r, { ok: false, error: `what is one of ${Object.keys(map).join(', ')}` });
+    const d = await get(4800, `/api/repos/${encodeURIComponent(repo)}/${map[what]}`, 40000);
+    return json(r, d || { ok: false, error: 'Idearium is not answering' });
+  }
   if (u.pathname === '/lineage') {
     const ph = u.searchParams.get('phase'), repo = u.searchParams.get('repo');
     const [hist, lin] = await Promise.all([ph ? get(4800, '/api/phases/ledger/history?phase=' + encodeURIComponent(ph), 5000) : null, repo ? get(4800, '/api/repos/' + encodeURIComponent(repo) + '/lineage', 5000) : null]);

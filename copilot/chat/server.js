@@ -113,7 +113,7 @@ async function specFlow(name, buf) {
   if (!rows.length) return { error: "I couldn't find any phases in it. A phase map lists its phases with their files and depends_on." };
   const ids = new Set(rows.map((r) => r.phase)), todo = rows.filter((r) => !r.done);
   const list = rows.map((r) => { const p = (r.phaseEnv && r.phaseEnv.payload) || {}; return { phase: r.phase, done: !!r.done, deps: (p.depends_on || []).filter((d) => ids.has(d)), files: p.files || [], end: endStates(text, r.phase) }; });
-  const ladder = 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:7b';
+  const ladder = 'huihui_ai/qwen2.5-coder-abliterate:3b';   // only 3b (his, 2026-11-30)
   const tasks = list.filter((x) => !x.done).map((x) => ({ id: x.phase, label: 'Build ' + x.phase, depends_on: x.deps.filter((d) => todo.some((t) => t.phase === d)), step: { type: 'script', config: { script: 'build-phase.js', input: { map: rel, phase: x.phase, rounds: '3', ladder }, timeoutMs: 3600000 } }, retries: 0, onFail: 'stop' }));
   const made = await NX.post('cos', '/api/cos/automation/pipelines', { name: 'Build ' + path.basename(name, '.spec'), description: `His spec ${path.basename(name)}, uploaded in the chat: one build step per phase, in the order its DAG gives.`, vars: {}, settings: { parallel: 1 }, tasks }, { timeout: 30000 }).catch((e) => ({ ok: false, error: e.message }));
   const pid = made && (made.pipeline ? made.pipeline.id : made.id);
