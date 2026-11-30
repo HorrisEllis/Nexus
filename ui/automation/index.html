@@ -674,9 +674,13 @@ function openStepScreen(id, kind) { const p = pipe(), t = p && task(id); if (!t)
   const probs = [st.error, st.why, st.gateWhy].filter(Boolean); if (!S.lin[p.id]) loadLin(p);
   const ins = PANELS.find((x) => x.id === 'inspector'), lin = PANELS.find((x) => x.id === 'lineage'); let edit = '', lineage = '';
   try { edit = ins.render(); } catch (e) { edit = `<div class="dk-empty">${esc(e.message)}</div>`; } try { lineage = lin.render(); } catch (e) { lineage = `<div class="dk-empty">${esc(e.message)}</div>`; }
+  // 2026-11-30 — his: 'okay now the progress when you open the node.' A build step's screen leads with its full progress (the Runs page's own frame)
+  const bphs = /build-phase/.test(String(((t.step || {}).config || {}).script || '')) ? [...new Set(runs(p.id).map((x) => x.vars && x.vars.phase).filter(Boolean))].slice(0, 40) : [];
+  const prog = bphs.length ? `<div class="ns-col" style="padding:0"><iframe title="Progress" src="/api/cos/view/progress-preview?phases=${encodeURIComponent(bphs.join(','))}&embed=1" style="border:0;width:100%;height:100%;background:var(--bg)"></iframe></div>` : '';
   el.innerHTML = `<div class="ns-head"><div><div class="ns-k">${kind === 'gate' ? 'Gate · ' : ''}${esc(cap(String(kind || 'step')))} · ${esc(p.name)}</div><div class="ns-name">${esc(t.label || t.id)}</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>`
-    + `<div class="ns-body"><div class="ns-col"><h4>Progress</h4>${row('status', st.status || (r ? 'waiting' : 'not run yet'))}${st.ms ? row('took', dur(st.ms)) : ''}${r ? row('run', (r.status || '') + ' · ' + ago(r.at)) : ''}<h4>Problems</h4>${probs.length ? probs.map((x) => `<div class="ns-pre err">${esc(x)}</div>`).join('') : '<div class="dk-empty">None recorded.</div>'}</div>`
-    + `<div class="ns-col"><h4>Lineage</h4>${lineage}</div><div class="ns-col"><h4>Edit</h4>${edit}</div></div>`;
+    + (prog ? `<div class="ns-body" style="grid-template-columns:1fr 360px">${prog}<div class="ns-col"><h4>Lineage</h4>${lineage}<h4>Edit</h4>${edit}</div></div>` : '')
+    + (prog ? '' : `<div class="ns-body"><div class="ns-col"><h4>Progress</h4>${row('status', st.status || (r ? 'waiting' : 'not run yet'))}${st.ms ? row('took', dur(st.ms)) : ''}${r ? row('run', (r.status || '') + ' · ' + ago(r.at)) : ''}<h4>Problems</h4>${probs.length ? probs.map((x) => `<div class="ns-pre err">${esc(x)}</div>`).join('') : '<div class="dk-empty">None recorded.</div>'}</div>`
+    + `<div class="ns-col"><h4>Lineage</h4>${lineage}</div><div class="ns-col"><h4>Edit</h4>${edit}</div></div>`);
   el.className = 'open'; }
 function showNode() { const ns = S.nodeScreen; if (!ns) return; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el);
     el.addEventListener('click', (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; const [k, v] = [x.dataset.ns, x.dataset.v];
@@ -929,7 +933,7 @@ function bindCanvas() {
     // 2026-11-30 — James: "fix the node lineage, i can't open it … no right click on the node. no sandwitch menu": Open lineage first, node and gate
     // 2026-11-30 — his: 'nope where is the old one?': a build step opens the old node screen (what it needs worked backwards, every piece, its tries)
     const lin = { label: 'Open', icon: 'panel', run: () => { const id = n ? n.dataset.step : g.dataset.gate, tt = task(id), cf = (tt && tt.step && tt.step.config) || {};
-      if (n && /build-phase/.test(String(cf.script || ''))) { S.view = 'runs'; S.runsOf = S.pid; return draw(); }   /* his: 'where is the full progress page?' */ openStepScreen(id, n ? 'step' : 'gate'); } };
+       openStepScreen(id, n ? 'step' : 'gate'); } };
     const ex = n ? [lin, S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : g ? [lin, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
