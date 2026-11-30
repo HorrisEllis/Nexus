@@ -34,6 +34,13 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  FIRST_clear_glass_background_only: >-
+    His, 2026-11-29 (last words of the day): "Clear Glass background-only mode. this is important" · earlier: "clearglass isn't loading. can we
+    have background only mode. to reserve resources?" Found: COS starts it as `electron .` (clear-glass/compartment.json runtime.process);
+    windows are made in clear-glass/src/main/compartment-window.js, src/main/float-cli.js, src/driver/glass-host/main.js and its main entry.
+    Build: a background-only mode (a COS setting for Clear Glass, and its --background flag in the declaration): no window opens and nothing
+    is painted, its browser sessions and agents keep serving Guardian; a window opens only when he asks (tray or COS). Check memory before and
+    after (his machine sits at ~80% used).
   the_chat_remote_and_ideas: >-
     His, 2026-11-29: "just get me building with nexus." · "i want to be able to connect remotely to this chat. using the cloudflared. pump ideas
     into and log them into idearium or a compartment. somewhere they wont get lost. i want to be able to go for a walk and still talk to nexus

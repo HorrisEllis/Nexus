@@ -72,7 +72,7 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
   const ms = AG.models || [], ags = (AG.agents || []).filter((a) => !['nexus', 'local'].includes(a.id));
   menuEl.innerHTML = head('MODELS ON THIS MACHINE') + (ms.length ? ms.map((m) => row('model', m.id, m.label, '', AG.current === 'nexus' && AG.model === m.id)).join('') : '<div style="padding:9px 12px;opacity:.5">reading the model server…</div>')
     + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('AGENTS') + ags.map((a) => row('agent', a.id, a.label, a.note, AG.current === a.id)).join('');
-  Object.assign(menuEl.style, { display: 'block', minWidth: '300px', border: '0', borderRadius: '12px', padding: '6px', background: 'rgba(22,26,38,.98)', boxShadow: '0 16px 40px rgba(0,0,0,.55)', backdropFilter: 'blur(8px)' });
+  Object.assign(menuEl.style, { display: 'block', color: '#fff', minWidth: '300px', border: '0', borderRadius: '12px', padding: '6px', background: 'rgba(22,26,38,.98)', boxShadow: '0 16px 40px rgba(0,0,0,.55)', backdropFilter: 'blur(8px)' });
   const r = $('who').getBoundingClientRect(); menuEl.style.top = Math.max(8, r.top - menuEl.offsetHeight - 6) + 'px'; menuEl.style.left = Math.max(8, r.right - menuEl.offsetWidth) + 'px';
   menuEl.querySelectorAll('[data-model],[data-agent]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
     d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : { agent: d.dataset.agent }) }); loadAgents(); }; }); };
