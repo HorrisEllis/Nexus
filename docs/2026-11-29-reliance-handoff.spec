@@ -34,6 +34,14 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  chat_menus_done_right: >-
+    His, 2026-11-29 (end): "the paper clip looks bad. looks cheap. also have a menu like yours so nexus/raid can know how to handle it." ·
+    (on the Personalities panel) "okay, now make this right. not a after thought. a full menu. stop having lazy, type every single word boxes
+    everywhere." Build, preview first, in copilot/chat (each part its own file): (1) the 📎 becomes a clean + button opening a menu like
+    Claude's: what the file is for, so RAID knows how to handle it (Build this spec · Put it in a compartment and understand it · Save as an
+    idea in Idearium · …), each choice a route RAID handles; (2) Personalities as a full profile editor, not text boxes: picks and sliders and
+    chips for tone, traits, how it talks, what it knows, values, with free text only where nothing else fits; a profile previewed by a sample
+    reply. Same rule everywhere: choose, don't type.
   FIRST_clear_glass_background_only: >-
     His, 2026-11-29 (last words of the day): "Clear Glass background-only mode. this is important" · earlier: "clearglass isn't loading. can we
     have background only mode. to reserve resources?" Found: COS starts it as `electron .` (clear-glass/compartment.json runtime.process);
