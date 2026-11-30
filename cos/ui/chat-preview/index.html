@@ -74,6 +74,30 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
   menuEl.querySelectorAll('[data-model],[data-agent]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
     d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : { agent: d.dataset.agent }) }); loadAgents(); }; }); };
 document.addEventListener('click', (e) => { if (!menuEl.contains(e.target) && e.target !== $('who')) menuEl.style.display = 'none'; });
+// 2026-11-29 — James: "i want to be able to change, edit, create personalities, in the settings, like fully personality profile. completely
+// unrestricted." ⚙ beside the picker: his profiles, each a name and its full text, written as he likes; one is used for every answer.
+const gear = document.createElement('button'); gear.textContent = '⚙'; gear.title = 'Settings: personalities';
+gear.style.cssText = 'position:fixed;top:10px;right:' + (($('who').offsetWidth || 160) + 26) + 'px;z-index:40;background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:6px 8px;border-radius:8px;opacity:.75';
+document.body.appendChild(gear);
+const pane = document.createElement('div'); pane.style.cssText = 'position:fixed;top:48px;right:18px;width:min(560px,92vw);max-height:80vh;overflow:auto;z-index:60;display:none;background:rgba(22,26,38,.98);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.6);padding:16px;font-size:13px';
+document.body.appendChild(pane);
+let PER = { active: null, profiles: {} }, editing = null;
+const field = 'width:100%;box-sizing:border-box;background:rgba(255,255,255,.04);border:0;border-radius:8px;color:inherit;padding:9px 10px;font:inherit';
+const btn = (id, t, strong) => `<button data-p="${id}" style="background:${strong ? '#4cc2ff' : 'rgba(255,255,255,.06)'};color:${strong ? '#071018' : 'inherit'};border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit">${t}</button>`;
+function drawPane() { const ids = Object.keys(PER.profiles); const cur = editing && PER.profiles[editing] ? PER.profiles[editing] : { name: editing || '', text: '' };
+  pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">Personalities</b>${btn('close', 'Close')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${ids.map((id) => `<button data-edit="${esc(id)}" style="background:${id === editing ? 'rgba(76,194,255,.18)' : 'rgba(255,255,255,.05)'};border:0;border-radius:16px;padding:6px 12px;color:inherit;cursor:pointer;font:inherit">${esc(PER.profiles[id].name || id)}${PER.active === id ? ' ●' : ''}</button>`).join('')}${btn('new', '+ New')}</div>
+    ${editing !== null ? `<input id="pn" placeholder="Name" value="${esc(cur.name)}" style="${field};margin-bottom:8px">
+    <textarea id="pt" placeholder="Who it is, how it talks, what it knows and cares about, anything at all." style="${field};min-height:260px;resize:vertical">${esc(cur.text)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">${btn('save', 'Save')}${btn('use', PER.active === editing ? 'In use' : 'Save and use', true)}${ids.includes(editing) ? btn('del', 'Delete') : ''}</div>` : `<div style="opacity:.6">${ids.length ? 'Pick one to edit, or make a new one.' : 'No personalities yet. Make one.'}${PER.active ? '' : ' Answers use no personality now.'}</div>${PER.active ? `<div style="margin-top:10px">${btn('none', 'Use no personality')}</div>` : ''}`}`;
+  pane.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { editing = b.dataset.edit; drawPane(); });
+  const save = async (use) => { const name = ($('pn') && $('pn').value.trim()) || editing || 'Untitled'; const id = PER.profiles[editing] ? editing : name;
+    PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, name, text: $('pt').value, ...(use ? { use: true } : {}) }) })).json(); editing = id; drawPane(); };
+  pane.querySelectorAll('[data-p]').forEach((b) => b.onclick = async () => { const k = b.dataset.p;
+    if (k === 'close') pane.style.display = 'none'; else if (k === 'new') { editing = ''; drawPane(); } else if (k === 'save') save(false); else if (k === 'use') save(true);
+    else if (k === 'del') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: editing, remove: true }) })).json(); editing = null; drawPane(); }
+    else if (k === 'none') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ use: null }) })).json(); drawPane(); } }); }
+gear.onclick = async () => { if (pane.style.display === 'block') { pane.style.display = 'none'; return; } PER = await (await fetch('/personas')).json(); editing = null; drawPane(); pane.style.display = 'block'; };
 const menuEl = document.createElement('div'); menuEl.id = 'slash'; menuEl.style.cssText = 'position:fixed;display:none;z-index:50;min-width:240px;background:var(--bg2,#151924);border:1px solid var(--edge,#2a3142);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px';
 document.body.appendChild(menuEl);
 function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.exec(v); if (!m) { menuEl.style.display = 'none'; return; }
