@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
-<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75">📎</button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="position:fixed;top:10px;right:18px;z-index:40;background:none;border:0;color:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:.9">Nexus ⌄</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75">📎</button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="position:fixed;z-index:40;background:none;border:0;color:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:.7">Nexus ⌄</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // RAID's open gaps, asked back as plain questions (his: "It's too jargon. I want user friendly.")
@@ -61,6 +61,9 @@ const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === 
 // the model server answers slowly when cold: ask again until its models are in
 const loadAgents = (n = 0) => fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); if (!(j.models || []).length && n < 20) setTimeout(() => loadAgents(n + 1), 3000); }).catch(() => { if (n < 20) setTimeout(() => loadAgents(n + 1), 3000); });
 loadAgents();
+// 2026-11-29 — James: "move the drop down for the model selection underneath the input field to the right with no border like yours is"
+const placeWho = () => { const r = $('t').getBoundingClientRect(), w = $('who'); w.style.top = (r.bottom + 4) + 'px'; w.style.left = (r.right - w.offsetWidth) + 'px'; };
+addEventListener('resize', placeWho); setInterval(placeWho, 500); placeWho();
 // 2026-11-29 — James: "and the drop down for the model like yours": a small menu above the button, the model server's models and the agents
 $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'block') { menuEl.style.display = 'none'; return; }
   // 2026-11-29 — James: "an actual menu ... list the actual models also make it look nicer looks cheap. like right under the search bar on the right. no border."
@@ -70,7 +73,7 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
   menuEl.innerHTML = head('MODELS ON THIS MACHINE') + (ms.length ? ms.map((m) => row('model', m.id, m.label, '', AG.current === 'nexus' && AG.model === m.id)).join('') : '<div style="padding:9px 12px;opacity:.5">reading the model server…</div>')
     + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('AGENTS') + ags.map((a) => row('agent', a.id, a.label, a.note, AG.current === a.id)).join('');
   Object.assign(menuEl.style, { display: 'block', minWidth: '300px', border: '0', borderRadius: '12px', padding: '6px', background: 'rgba(22,26,38,.98)', boxShadow: '0 16px 40px rgba(0,0,0,.55)', backdropFilter: 'blur(8px)' });
-  const r = $('who').getBoundingClientRect(); menuEl.style.top = (r.bottom + 6) + 'px'; menuEl.style.left = Math.max(8, r.right - menuEl.offsetWidth) + 'px';
+  const r = $('who').getBoundingClientRect(); menuEl.style.top = Math.max(8, r.top - menuEl.offsetHeight - 6) + 'px'; menuEl.style.left = Math.max(8, r.right - menuEl.offsetWidth) + 'px';
   menuEl.querySelectorAll('[data-model],[data-agent]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
     d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : { agent: d.dataset.agent }) }); loadAgents(); }; }); };
 document.addEventListener('click', (e) => { if (!menuEl.contains(e.target) && e.target !== $('who')) menuEl.style.display = 'none'; });
