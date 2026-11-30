@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus · Run canvas (preview)</title>
+<!-- PREVIEW, on live data. James, 2026-11-24: "it needs to be the visual canvas. not a eye sore of a list. like a real time canvas ... like the cli,
+     the side tabs like idearium". From the flight map he liked: its colours, its chips, its slide-out, its timeline; subtract, never add. -->
+<style>
+  :root { --bg:#04060b; --ink:#e8ecf6; --dim:#7a8299; --line:#182033; --g:#36f2b0; --a:#ffbe55; --r:#ff5d7d; --b:#4ea1ff; --v:#c38bff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 "Segoe UI", system-ui, sans-serif; overflow:hidden; }
+  .bar { position:absolute; top:0; left:0; right:0; height:54px; display:flex; align-items:center; gap:8px; padding:0 18px; background:linear-gradient(#090c15,#04060bdd); border-bottom:1px solid var(--line); z-index:8; }
+  .bar b { font:600 11px ui-monospace,Consolas,monospace; letter-spacing:.18em; color:var(--dim); margin-right:12px; }
+  .chip { display:flex; align-items:center; gap:7px; background:#0c111c; border:1px solid var(--line); border-radius:999px; padding:6px 12px 6px 9px; color:var(--dim); font-size:13px; }
+  .chip i { width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 8px var(--c); }
+  .chip select { background:transparent; color:var(--ink); border:0; font:inherit; outline:none; max-width:420px; }
+  .chip select option { background:#0c111c; }
+  .sp { flex:1; } .mono { font:12px ui-monospace,Consolas,monospace; color:var(--dim); }
+  .stage { position:absolute; top:54px; left:0; right:46px; bottom:132px; overflow:hidden; cursor:grab; }
+  .stage.drag { cursor:grabbing; } .stage svg { width:100%; height:100%; display:block; }
+  .edge { stroke:#23304d; stroke-width:1.6; fill:none; }
+  .edge.hot { stroke:var(--b); stroke-dasharray:6 8; animation:flow 1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset:-14; } }
+  .node circle.core { stroke-width:2; }
+  .node text { font:600 12px "Segoe UI", system-ui, sans-serif; fill:var(--ink); text-anchor:middle; pointer-events:none; }
+  .node text.sub { font:11px ui-monospace,Consolas,monospace; fill:var(--dim); }
+  .node { cursor:pointer; } .node.sel circle.core { stroke:#fff; }
+  .pulse { animation:pulse 1.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes pulse { 50% { transform:scale(1.35); opacity:.25; } }
+  /* the right rail: Idearium's side tabs, each sliding its panel out */
+  .rail { position:absolute; top:54px; right:0; width:46px; bottom:132px; border-left:1px solid var(--line); background:#060912; display:flex; flex-direction:column; align-items:center; padding-top:10px; gap:4px; z-index:7; }
+  .rail button { writing-mode:vertical-rl; transform:rotate(180deg); background:none; border:0; color:var(--dim); font:600 11px ui-monospace,Consolas,monospace; letter-spacing:.14em; padding:12px 6px; cursor:pointer; border-radius:8px; }
+  .rail button.on, .rail button:hover { color:var(--ink); background:#0d1220; }
+  .panel { position:absolute; right:56px; top:68px; bottom:146px; width:390px; background:#080b14f2; border:1px solid var(--line); border-radius:14px; padding:16px; backdrop-filter:blur(8px); overflow:auto; transform:translateX(460px); transition:transform .25s; z-index:6; }
+  .panel.on { transform:none; }
+  .panel h2 { margin:0 0 2px; font-size:18px; } .k { font:600 10px ui-monospace,Consolas,monospace; letter-spacing:.16em; color:var(--dim); margin:14px 0 6px; }
+  .panel pre { background:#050810; border:1px solid var(--line); border-radius:10px; padding:10px; font:12px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; margin:0; color:#cfe3ff; }
+  .ev { font:12px ui-monospace,Consolas,monospace; padding:5px 0; border-top:1px solid #111829; color:#c8cee0; } .ev em { font-style:normal; color:var(--dim); margin-right:8px; }
+  .st { display:inline-block; font:600 11px ui-monospace,Consolas,monospace; padding:2px 8px; border-radius:999px; border:1px solid; }
+  .x { position:absolute; right:12px; top:10px; background:none; border:0; color:var(--dim); font-size:18px; cursor:pointer; }
+  .menu { position:absolute; z-index:20; background:#0b0f1a; border:1px solid #2a3350; border-radius:10px; padding:4px; display:none; min-width:170px; box-shadow:0 10px 30px #0009; }
+  .menu button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--ink); font:13px "Segoe UI", system-ui; padding:7px 10px; border-radius:6px; cursor:pointer; } .menu button:hover { background:#141b2d; }
+  /* the timeline and the command line */
+  .tl { position:absolute; left:0; right:0; bottom:46px; height:86px; background:#070a12; border-top:1px solid var(--line); padding:10px 18px; display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; z-index:8; }
+  .tl .ctl { display:flex; gap:6px; } .tl .ctl button { width:34px; height:34px; border-radius:50%; border:1px solid #232c44; background:#0d1220; color:var(--ink); cursor:pointer; font-size:13px; }
+  .track { position:relative; height:52px; } .track svg { width:100%; height:100%; display:block; cursor:pointer; }
+  .now { font:600 13px ui-monospace,Consolas,monospace; min-width:190px; text-align:right; }
+  .cli { position:absolute; left:0; right:0; bottom:0; height:46px; background:#05070d; border-top:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:0 18px; z-index:9; }
+  .cli span { font:600 12px ui-monospace,Consolas,monospace; color:var(--g); }
+  .cli input { flex:1; background:transparent; border:0; outline:none; color:var(--ink); font:13px ui-monospace,Consolas,monospace; }
+  .out { position:absolute; left:18px; right:64px; bottom:140px; max-height:40%; overflow:auto; background:#05070df2; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font:12px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; display:none; z-index:9; }
+  .out.on { display:block; }
+  .hint { position:absolute; left:18px; top:66px; color:var(--dim); font-size:12px; z-index:5; }
+  @media (prefers-reduced-motion: reduce) { .pulse, .edge.hot { animation:none; } }
+</style></head>
+<body>
+<div class="bar"><b>NEXUS · RUN CANVAS</b>
+  <span class="chip" style="--c:var(--b)"><i></i><select id="pick" title="a build: its phase and when"></select></span>
+  <span class="chip" style="--c:var(--g)"><i></i><span id="cPassed">0 passed</span></span>
+  <span class="chip" style="--c:var(--r)"><i></i><span id="cHeld">0 held</span></span>
+  <span class="chip" style="--c:#4a5578"><i></i><span id="cOpen">0 not reached</span></span>
+  <span class="sp"></span><span class="mono" id="live">—</span>
+</div>
+<div class="hint">each function is a gate · right-click for its tabs · scroll to zoom · drag to pan</div>
+<div class="stage" id="stage"><svg id="svg" viewBox="0 0 1600 760"><g id="cam"><g id="edges"></g><g id="nodes"></g></g></svg></div>
+<nav class="rail" id="rail"><button data-t="contract">CONTRACT</button><button data-t="attempts">ATTEMPTS</button><button data-t="code">CODE</button><button data-t="ledger">LEDGER</button></nav>
+<aside class="panel" id="panel"><button class="x" id="px">✕</button><div id="pbody"></div></aside>
+<div class="menu" id="menu"><button data-t="contract">Contract</button><button data-t="attempts">Attempts</button><button data-t="code">Code that passed</button><button data-t="ledger">Its ledger</button></div>
+<div class="out" id="out"></div>
+<div class="tl"><div class="ctl"><button id="back" title="to the start">⏮</button><button id="live2" title="back to live">●</button></div>
+  <div class="track"><svg id="trk" viewBox="0 0 1000 52" preserveAspectRatio="none"></svg></div><div class="now" id="now"></div></div>
+<div class="cli"><span>cos ›</span><input id="cmd" placeholder="a COS command, e.g. status, tunnel status, help  (Enter runs it; Esc closes the output)" autocomplete="off"></div>
+<script>
+const $ = (s) => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (p) p.appendChild(e); return e; };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+let R = null, sel = null, tab = 'contract', at = null, view = { x: 0, y: 0, k: 1 }, timer = null;
+const COL = { passed: 'var(--g)', held: 'var(--r)', open: '#4a5578', asking: 'var(--b)' };
+
+async function loadRuns() {
+  const j = await fetch('/data/runs').then((r) => r.json()).catch(() => ({ runs: [] }));
+  const s = $('#pick'), was = s.value; s.innerHTML = '';
+  for (const r of j.runs) { const o = document.createElement('option'); o.value = r.run; o.textContent = `${r.phase || '?'} · ${new Date(r.at).toLocaleString()} · ${r.passed}/${r.pieces || '?'} passed`; s.appendChild(o); }
+  if (was && [...s.options].some((o) => o.value === was)) s.value = was; else { const good = j.runs.find((r) => r.pieces) || j.runs[0]; if (good) s.value = good.run; }
+}
+async function load() {
+  const id = $('#pick').value; if (!id) return;
+  const j = await fetch('/data/run?id=' + encodeURIComponent(id)).then((r) => r.json()).catch(() => null); if (!j || !j.ok) return;
+  R = j; draw(); timeline(); if (sel) openPanel(sel, tab, true);
+  $('#live').textContent = j.done ? 'finished · ' + (j.events.at(-1) || {}).state : '● live · asking ' + (j.asking || '…');
+  clearTimeout(timer); if (!j.done) timer = setTimeout(load, 2000);
+}
+function stateOf(n) {
+  if (at == null && R.asking === n) return 'asking';
+  if (at != null) { const ev = R.events.filter((e) => e.t <= at && e.state === 'gap-asked'); if ((ev.at(-1) || {}).gap === n) return 'asking'; }
+  const p = R.pieces.find((x) => x.name === n); return p ? (p.status === 'passed' ? 'passed' : 'held') : 'open';
+}
+function draw() {
+  const names = R.order.length ? R.order : R.pieces.map((p) => p.name);
+  const body = (n) => (R.pieces.find((p) => p.name === n) || {}).body || '';
+  const calls = (n) => names.filter((m) => m !== n && new RegExp('\\b' + m + '\\s*\\(').test(body(n)));
+  // the build's own order (dependencies first) left to right, on a gentle wave so labels never collide; the call lines drawn over it
+  const pos = {}, n0 = Math.max(1, names.length - 1);
+  names.forEach((n, i) => { pos[n] = { x: 120 + i * (1360 / n0), y: 380 + (i % 2 ? 120 : -120) * (names.length > 6 ? 1 : 0) }; });
+  const E = $('#edges'), N = $('#nodes'); E.innerHTML = ''; N.innerHTML = '';
+  for (const n of names) for (const m of calls(n)) { const a = pos[m], b = pos[n]; el('path', { class: 'edge' + (stateOf(n) === 'asking' ? ' hot' : ''), d: `M${a.x},${a.y} C${(a.x + b.x) / 2},${a.y} ${(a.x + b.x) / 2},${b.y} ${b.x},${b.y}` }, E); }
+  let c = { passed: 0, held: 0, open: 0 };
+  for (const n of names) {
+    const s = stateOf(n), p = pos[n], g = el('g', { class: 'node' + (sel === n ? ' sel' : ''), transform: `translate(${p.x},${p.y})` }, N);
+    c[s === 'asking' ? 'open' : s]++;
+    el('circle', { r: 30, fill: COL[s], opacity: .12, class: s === 'asking' ? 'pulse' : '' }, g);
+    el('circle', { r: 20, fill: '#0a0f1c', stroke: COL[s], class: 'core' }, g);
+    const t = el('text', { y: 4 }, g); t.textContent = (R.pieces.find((x) => x.name === n) || {}).tries ?? '·';
+    const lab = el('text', { y: 46 }, g); lab.textContent = n;
+    const sub = el('text', { y: 61, class: 'sub' }, g); sub.textContent = s === 'asking' ? 'the model is on it' : s === 'held' ? 'held' : s === 'passed' ? 'passed its contract' : '';
+    g.addEventListener('click', () => openPanel(n, tab));
+    g.addEventListener('contextmenu', (e) => { e.preventDefault(); sel = n; const m = $('#menu'); m.style.left = e.clientX + 'px'; m.style.top = e.clientY + 'px'; m.style.display = 'block'; });
+  }
+  $('#cPassed').textContent = c.passed + ' passed'; $('#cHeld').textContent = c.held + ' held'; $('#cOpen').textContent = c.open + ' not reached';
+}
+function openPanel(n, t, quiet) {
+  sel = n; tab = t; const p = R.pieces.find((x) => x.name === n) || {}, ex = R.contract[n] || [], ev = R.events.filter((e) => e.gap === n || (e.gap || '').endsWith(':' + n));
+  const st = stateOf(n), badge = `<span class="st" style="color:${COL[st]};border-color:${COL[st]}">${st === 'asking' ? 'the model is on it' : st}</span>`;
+  const parts = {
+    contract: `<div class="k">ITS CONTRACT · WHAT IT MUST GIVE</div>${ex.length ? ex.map((x) => `<div class="ev">${esc(x)}</div>`).join('') : '<div class="ev"><em>no examples recorded for it yet</em></div>'}`,
+    attempts: `<div class="k">TRIES</div><div class="ev"><em>tries</em>${p.tries ?? 0} · <em>models</em>${esc((p.models || []).join(', ') || '—')}</div><div class="k">LAST WORD</div><div class="ev">${esc(p.last || '—')}</div>`,
+    code: `<div class="k">THE CODE THAT PASSED</div>${p.body ? `<pre>${esc(p.body)}</pre>` : '<div class="ev"><em>nothing has passed yet</em></div>'}`,
+    ledger: `<div class="k">ITS LEDGER · ${ev.length} ENTRIES</div>${ev.slice(-40).reverse().map((e) => `<div class="ev"><em>${new Date(e.t).toLocaleTimeString()}</em>${esc(e.state)}${e.model ? ' · ' + esc(e.model.replace(/.*\//, '')) : ''}</div>`).join('') || '<div class="ev"><em>none</em></div>'}`,
+  };
+  $('#pbody').innerHTML = `<h2>${esc(n)}</h2>${badge}${parts[t]}`;
+  $('#panel').classList.add('on'); document.querySelectorAll('.rail button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  if (!quiet) draw();
+}
+function timeline() {
+  const T = $('#trk'); T.innerHTML = ''; const ev = R.events.filter((e) => /gap-asked|emerge-|examples-|pieces|round/.test(e.state)); if (!ev.length) return;
+  const t0 = R.events[0].t, t1 = Math.max(R.events.at(-1).t, t0 + 1), x = (t) => ((t - t0) / (t1 - t0)) * 1000;
+  el('line', { x1: 0, y1: 26, x2: 1000, y2: 26, stroke: '#1c2540' }, T);
+  for (const e of ev) { const c = e.state === 'gap-asked' ? 'var(--b)' : /passed/.test(e.state) ? 'var(--g)' : /held|failed/.test(e.state) ? 'var(--r)' : 'var(--a)'; el('circle', { cx: x(e.t), cy: 26, r: e.state === 'gap-asked' ? 3 : 5, fill: c }, T); }
+  if (at != null) el('line', { x1: x(at), y1: 4, x2: x(at), y2: 48, stroke: '#fff', 'stroke-width': 1.5 }, T);
+  $('#now').textContent = at == null ? 'live' : new Date(at).toLocaleTimeString() + ' (replay)';
+  T.onclick = (e) => { const r = T.getBoundingClientRect(); at = t0 + ((e.clientX - r.left) / r.width) * (t1 - t0); draw(); timeline(); };
+}
+// zoom in fixed steps, drag to pan
+const cam = () => $('#cam').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
+$('#stage').addEventListener('wheel', (e) => { e.preventDefault(); const steps = [.5, .67, .8, 1, 1.25, 1.5, 2]; const i = steps.indexOf(view.k); view.k = steps[Math.max(0, Math.min(steps.length - 1, (i < 0 ? 3 : i) + (e.deltaY < 0 ? 1 : -1)))]; cam(); }, { passive: false });
+let drag = null; $('#stage').addEventListener('mousedown', (e) => { if (e.button) return; drag = { x: e.clientX - view.x, y: e.clientY - view.y }; $('#stage').classList.add('drag'); });
+addEventListener('mousemove', (e) => { if (!drag) return; view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; cam(); });
+addEventListener('mouseup', () => { drag = null; $('#stage').classList.remove('drag'); });
+addEventListener('click', (e) => { if (!e.target.closest('#menu')) $('#menu').style.display = 'none'; });
+$('#menu').addEventListener('click', (e) => { const t = e.target.dataset.t; if (t && sel) openPanel(sel, t); $('#menu').style.display = 'none'; });
+$('#rail').addEventListener('click', (e) => { const t = e.target.dataset.t; if (t) { if (!sel && R) sel = (R.order || [])[0]; if (sel) openPanel(sel, t); } });
+$('#px').onclick = () => { $('#panel').classList.remove('on'); sel = null; draw(); };
+$('#back').onclick = () => { if (R) { at = R.events[0].t; draw(); timeline(); } };
+$('#live2').onclick = () => { at = null; draw(); timeline(); };
+$('#pick').onchange = () => { at = null; sel = null; $('#panel').classList.remove('on'); load(); };
+$('#cmd').addEventListener('keydown', async (e) => {
+  const o = $('#out'); if (e.key === 'Escape') { o.classList.remove('on'); return; } if (e.key !== 'Enter' || !e.target.value.trim()) return;
+  const line = e.target.value.trim(); e.target.value = ''; o.classList.add('on'); o.textContent += `cos › ${line}\n`;
+  const r = await fetch('/cli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line }) }).then((x) => x.json()).catch((x) => ({ ok: false, error: String(x) }));
+  o.textContent += (r.lines || r.out || []).join ? (r.lines || r.out || []).join('\n') + '\n' : (r.error || JSON.stringify(r).slice(0, 2000)) + '\n'; o.scrollTop = o.scrollHeight;
+});
+(async () => { await loadRuns(); await load(); setInterval(loadRuns, 10000); })();
+</script>
+</body></html>
