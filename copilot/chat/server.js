@@ -12,7 +12,7 @@
 // Every turn is kept (data/chat/turns.jsonl) and the recent ones go with the next question.
 //   node cos/ui/chat-preview/server.js [--port 47160]
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
+const ROOT = path.resolve(__dirname, '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
 const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
