@@ -50,7 +50,11 @@ handoff_2026_11_29_reliance:
     tools), not pasted: its parts become nodes in the compartment, and the model reads parts, within its window. His, after: "always breaks
     it down, if it is too big. like the same size model uses the same model of the compartment? agnostic." Read: the part size is set by the
     window of the model that will read it (read from the model server's settings, never a fixed number), so any model, any size, works; a
-    piece too big for the chosen model is broken down again, always. (3) A Guardian agent that
+    piece too big for the chosen model is broken down again, always. His, after: "no lifeline. only when it can't handle it. only than, if
+    the 3b can code the 3b can handle requests" · "it always needs to understand the request, index, map to nexus, use my framework, using a
+    relational model." So: the local 3b answers requests; the lifeline only when the local model truly cannot (said, and recorded why); every
+    request first understood: indexed, mapped to Nexus (its maps, atlases, registries), read through his framework (Section 0) and the
+    relational field (what it relates to, constrains, leaves open as gaps), before anything acts. (3) A Guardian agent that
     is not logged in: the chat pops up that agent's login (Clear Glass) to fix it, then goes on.
   next_ui_build_first: >-
     His, 2026-11-29 (end of the day; supersedes next_ui_preview below, whose sidebar preview he rejected and which was deleted): "yes gates
