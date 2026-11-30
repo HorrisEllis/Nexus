@@ -56,7 +56,7 @@ function recall(text) { const all = turns(); if (!all.length) return '';
   const scored = all.filter((t) => t.at >= from && t.at <= to).map((t) => { const s = (String(t.text) + ' ' + String(t.reply || '')).toLowerCase(); return { t, n: keys.reduce((a, k) => a + (s.includes(k) ? 1 : 0), 0) }; })
     .filter((x) => x.n > 0 || (from && !keys.length)).sort((a, b) => b.n - a.n || b.t.at - a.t.at).slice(0, 5);
   return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 400)}`).join('\n\n'); }
-async function reply(agent, text) {
+async function reply(agent, text, inputId) {
   const past = turns().slice(-6).map((t) => `James: ${t.text}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 600)}`).join('\n\n');
   const cp = readJson(STATE, {}).compartment; let inside = '';
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
@@ -78,7 +78,16 @@ async function reply(agent, text) {
   // 2026-11-30 — James: "the chat reliable. i want to use nexus. so far over the entire 7 months, copilot has regressed, and barely been helpful".
   // Found: every answer went through Co-pilot (/api/prompt), and Co-pilot was not running, so even the 3b never answered. Nexus and the local
   // model now ask the model server directly (POST /api/jobs, owner copilot.chat, session cos-chat: /live streams it); Co-pilot stays after it
-  if (plan.some(([b]) => b === 'ollama')) {
+  // 2026-11-30 — his: ".input node into the raid queue? then inference queue?" · "like input, and then gets a .output or .response in return to
+  // complete the request?" RAID answers the chat's own .input: it queues it for inference and its .response completes the request
+  if (inputId && plan.some(([b]) => b === 'ollama')) {
+    const a = await call('POST', '/api/raid/inputs/' + encodeURIComponent(inputId) + '/answer', { prompt, model: chosen, sessionId: 'cos-chat' });
+    if (a && a.ok) { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 1500)); const g = await call('GET', '/api/raid/inputs/' + encodeURIComponent(inputId) + '/response'), x = g && g.response;
+        if (x && x.status === 'complete' && x.text) return { text: String(x.text).trim(), by: `Nexus · ${shortModel(x.model || chosen)} · through RAID` };
+        if (x && x.status === 'failed') { last = { ok: false, error: 'RAID: ' + x.why }; break; } } }
+    else last = { ok: false, error: 'RAID did not take it: ' + ((a && a.error) || 'no answer') };
+  }
+  if (plan.some(([b]) => b === 'ollama')) {   // also when RAID could not answer: the direct way is the fallback
     const j = await ask(3749, 'POST', '/api/jobs', { prompt, model: chosen, sessionId: 'cos-chat', componentId: 'copilot.chat', intent: 'ask', maxTokens: 800, timeoutMs: 240000 }, 15000, 'the model server');
     const id = j && j.jobId;
     if (id) { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 1500));
@@ -217,7 +226,7 @@ http.createServer(async (req, res) => {
     if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};
-    const a = await reply(rt.agent, rt.text); keep({ id: x.id || null, at: Date.now(), text: rt.text, to: rt.agent, reply: a.text, by: a.by, error: a.error || null });
+    const a = await reply(rt.agent, rt.text, x.id || null); keep({ id: x.id || null, at: Date.now(), text: rt.text, to: rt.agent, reply: a.text, by: a.by, error: a.error || null });
     return send('application/json', JSON.stringify({ ...r, reply: a.text, replyBy: a.by, replyError: a.error || null, agent: rt.agent })); }
   if (req.url.startsWith('/core/')) { const f = path.join(ROOT, 'cos', 'ui', 'core', path.basename(req.url)); if (fs.existsSync(f)) return send(f.endsWith('.css') ? 'text/css' : 'application/javascript', fs.readFileSync(f)); }
   send('text/html; charset=utf-8', fs.readFileSync(path.join(__dirname, 'index.html')));

@@ -1118,6 +1118,18 @@ const server = http.createServer(async (req, res) => {
   // RD9 slice a (2026-11-12), his: "inputs into raid, saved as a .input node, then raid decides what to do with using the routing."
   // RD9 slice b (2026-11-14): the contract template an input is filled into, its fields and what fills each
   if (p === '/api/raid/contract-template' && req.method === 'GET') { const T = require('./core/raid/contract-template.js'); json(res, 200, { ok: true, fields: T.TEMPLATE, tags: String(T.TAG) }); return; }
+  // 2026-11-30 — James: "yes. like input, and then gets a .output or .response in return to complete the request?" · "Yes, build it".
+  // POST /api/raid/inputs/<id>/answer { prompt, model, sessionId }: RAID puts the .input on the inference queue; GET …/response reads the
+  // .response beside it, completing it from the model server's job when that is done (core/raid/answer.js). Each system by its route.
+  { const am = /^\/api\/raid\/inputs\/([^/]+)\/(answer|response)$/.exec(p);
+    if (am) { const RA = require('./core/raid/answer.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+      const NX = require('../lib/nexus-client.js'), id = decodeURIComponent(am[1]);
+      let r;
+      if (am[2] === 'answer' && req.method === 'POST') { let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
+        r = await RA.dispatch(dir, id, b || {}, { post: (s, pth, body) => NX.post(s, pth, body, { timeout: 20000 }) }); }
+      else if (am[2] === 'response' && req.method === 'GET') r = await RA.read(dir, id, { get: (s, pth) => NX.get(s, pth, { timeout: 10000 }) });
+      else r = { ok: false, code: 405, error: 'POST …/answer, GET …/response' };
+      json(res, r.ok ? 200 : (r.code || 400), r); return; } }
   if (p === '/api/raid/input' || p === '/api/raid/inputs') {
     const RI = require('./core/raid/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
     if (req.method !== 'POST') { json(res, 200, { ok: true, inputs: RI.list({ dir, limit: Number(url.searchParams.get('limit')) || 50 }) }); return; }
