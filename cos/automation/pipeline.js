@@ -51,8 +51,20 @@ function _frameworks() {
   return out;
 }
 function _ladderEg() { if (!_ladderMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _ladderMod = require('./eg-build/ladder.js')(RT.createRuntime({ file: require('path').join(__dirname, 'ladder.eg') })); } return _ladderMod; }
+let _constraintsMod = null;
+function _constraintsEg() { if (!_constraintsMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _constraintsMod = require('./eg-build/constraints.js')(RT.createRuntime({ file: require('path').join(__dirname, 'constraints.eg') })); } return _constraintsMod; }
 function gateOpen(gate, output) {
   if (gate && gate.element !== undefined) { gate = { ...gate }; delete gate.element; }   // the element gate is read by the gate step (PL7)
+  // HN7 (2026-11-30) — James: "maybe gates won't pass until the constraints are solved. maybe rate them by hard or soft, and all soft constraints
+  // have to be solved before the gates pass." gate.constraints: true (the output's own .constraints) or a path in the output ("body.constraints");
+  // the check is Emerge's (cos/automation/constraints.eg); every other key of the gate must hold too
+  if (gate && gate.constraints !== undefined) { const at = gate.constraints; gate = { ...gate }; delete gate.constraints;
+    let v = output; try { if (typeof v === 'string') v = JSON.parse(v); } catch (_) {}
+    const path = at === true ? ['constraints'] : String(at).split('.');
+    for (const k of path) v = v == null ? undefined : v[k];
+    let c; try { c = _constraintsEg().check(v === undefined ? null : v); } catch (e) { return { open: false, why: `the constraints could not be checked: ${e.message}` }; }
+    if (!c.open) return { open: false, why: c.why };
+    return gateOpen(gate, output); }
   // PC12a (0.60.522) — a closed gate says the owner's own words when it names where they are in the output (reasonAt: "body.check.reasons"):
   // a RAID gate that did not pass holds the run saying RAID's reason, not the pattern that did not match (§1.2)
   if (gate && gate.reasonAt !== undefined) { const at = gate.reasonAt; gate = { ...gate }; delete gate.reasonAt;
