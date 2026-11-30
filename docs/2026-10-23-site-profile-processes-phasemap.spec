@@ -121,10 +121,10 @@ phases:
       fine, because then that's not creating a dependency." · "Like when you download a file and choose where. And make the file type that
       directory, not all downloads. Per site downloads, or per file extension." Earlier the same day: "each system holds its own data".
     does: >-
-      Where a download is saved is chosen per file type and per site, like a browser's "choose where to save": Clear Glass's options hold a
-      folder per extension (downloadsByType, e.g. ".response" to Guardian's folder: a setting, not a dependency between the systems) and
-      whether to ask; each site's profile holds its own folder and ask (site keys downloads.folder, downloads.ask, read by
-      readers.downloadPolicy). The download listener (adapter.js will-download) takes, in order: the file type's folder, the site's folder,
+      Where a download is saved is chosen per file type and per site, like a browser's "choose where to save": the file type's folder is a download
+      listener (options' downloadListeners of 2026-08-28, which nothing applied until now) with a folder target ({ filenamePattern: "*.response",
+      linkTarget: { type: "folder", path } }: a setting, not a dependency between the systems), and downloadsAsk says whether to ask; each site's profile holds its own folder and ask (site keys downloads.folder, downloads.ask, read by
+      readers.downloadPolicy). The download listener (adapter.js will-download) takes, in order: the first matching download listener's folder, the site's folder,
       downloadDirectory, Electron's default; ask shows the save dialog. The downloads list keeps one entry per job (a reply sent again is
       updated, not added again: the repeats he saw).
     proof: "a .response download lands in its type's folder, a download from a site with a folder lands there, ask shows the dialog, an entry posted twice with one jobId is one row; site settings show the two keys"

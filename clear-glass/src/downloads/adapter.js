@@ -23,18 +23,23 @@ const path = require('path');
 const { emit } = require('../core/bus');
 
 /**
- * saveRule({ filename, pageUrl, byType, site, fallback, askAll }) → { dir, ask, why }   pure (SP7, 2026-11-30)
+ * saveRule({ filename, pageUrl, agentId, listeners, site, fallback, askAll }) → { dir, ask, why }   pure (SP7, 2026-11-30)
  * James: "Like when you download a file and choose where. And make the file type that directory, not all downloads. Per site downloads, or
- * per file extension." In order: the file type's folder (downloadsByType, by extension, case-insensitive), the site's folder (its site
- * profile's downloads.folder), the downloads folder (downloadDirectory), else Electron's default (dir null). ask: the site's or Clear
- * Glass's "ask where" — the save dialog opens on the chosen folder.
+ * per file extension." · "it needs to download through the download listener also". The file type's folder is a download listener
+ * (options' downloadListeners, 2026-08-28: a filename pattern and where to route it), with a folder target { type: 'folder', path };
+ * before this nothing applied them. In order: the first enabled listener whose pattern ("*.response", case-insensitive) and agent match,
+ * the site's folder (its site profile's downloads.folder), the downloads folder (downloadDirectory), else Electron's default (dir null).
+ * ask: the site's or Clear Glass's "ask where" — the save dialog opens on the chosen folder.
  */
-function saveRule({ filename = '', pageUrl = null, byType = {}, site = null, fallback = null, askAll = false } = {}) {
-  const ext = path.extname(String(filename)).toLowerCase();
-  const types = {};
-  for (const [k, v] of Object.entries(byType || {})) if (v) types[(k.startsWith('.') ? k : '.' + k).toLowerCase()] = v;
+const _glob = (p) => new RegExp('^' + String(p).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+function saveRule({ filename = '', pageUrl = null, agentId = null, listeners = [], site = null, fallback = null, askAll = false } = {}) {
   const ask = !!askAll || !!(site && site.ask);
-  if (ext && types[ext]) return { dir: types[ext], ask, why: `file type ${ext}` };
+  for (const l of listeners || []) {
+    if (!l || l.enabled === false || !l.linkTarget || l.linkTarget.type !== 'folder' || !l.linkTarget.path) continue;
+    if (l.agentId && l.agentId !== agentId) continue;
+    if (l.filenamePattern && !_glob(l.filenamePattern).test(String(filename))) continue;
+    return { dir: l.linkTarget.path, ask, why: `download listener ${l.filenamePattern || '(every file)'}` };
+  }
   if (site && site.folder) return { dir: site.folder, ask, why: `site ${(() => { try { return new URL(pageUrl).host; } catch (_) { return pageUrl; } })()}` };
   if (fallback) return { dir: fallback, ask, why: 'downloads folder' };
   return { dir: null, ask, why: 'default' };
@@ -48,7 +53,7 @@ function attach({ session, agentId, store, getDownloadDirectory, getRules, log =
     let pageUrl = null; try { pageUrl = webContents && webContents.getURL ? webContents.getURL() : null; } catch (_) {}
     let rules = {}; try { rules = typeof getRules === 'function' ? (getRules(pageUrl) || {}) : {}; } catch (err) { log(`[downloads/adapter] rules unreadable, using the downloads folder: ${err.message}`); }
     const fallback = typeof getDownloadDirectory === 'function' ? getDownloadDirectory() : null;
-    const r = saveRule({ filename: item.getFilename(), pageUrl, byType: rules.byType, site: rules.site, fallback, askAll: rules.askAll });
+    const r = saveRule({ filename: item.getFilename(), pageUrl, agentId, listeners: rules.listeners, site: rules.site, fallback, askAll: rules.askAll });
     try {
       if (r.ask) item.setSaveDialogOptions({ title: 'Save download', defaultPath: r.dir ? path.join(r.dir, item.getFilename()) : item.getFilename() });   // no save path: Electron asks
       else if (r.dir) { require('fs').mkdirSync(r.dir, { recursive: true }); item.setSavePath(path.join(r.dir, item.getFilename())); }
