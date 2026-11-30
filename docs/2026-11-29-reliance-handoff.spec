@@ -47,7 +47,10 @@ handoff_2026_11_29_reliance:
     Build, in his order: (1) chat → RAID → everything: the chat sends only to RAID; RAID decides who answers, wakes the system it needs (COS
     starts Co-pilot or the model server, and RAID waits for it), or routes to a Guardian agent; the chat shows RAID's answer. The same
     request path as everything else. (2) An uploaded file is DECOMPOSED by Nexus's own tools (its chunking and decomposition, the agent
-    tools), not pasted: its parts become nodes in the compartment, and the model reads parts, within its window. (3) A Guardian agent that
+    tools), not pasted: its parts become nodes in the compartment, and the model reads parts, within its window. His, after: "always breaks
+    it down, if it is too big. like the same size model uses the same model of the compartment? agnostic." Read: the part size is set by the
+    window of the model that will read it (read from the model server's settings, never a fixed number), so any model, any size, works; a
+    piece too big for the chosen model is broken down again, always. (3) A Guardian agent that
     is not logged in: the chat pops up that agent's login (Clear Glass) to fix it, then goes on.
   next_ui_build_first: >-
     His, 2026-11-29 (end of the day; supersedes next_ui_preview below, whose sidebar preview he rejected and which was deleted): "yes gates
