@@ -752,13 +752,20 @@ let BUILTINS = {
   remove_path: ["rt_b_remove_path", 1, 1], list_dir: ["rt_b_list_dir", 1, 1],
   wrap_add: ["rt_b_wrap_add", 2, 2], wrap_sub: ["rt_b_wrap_sub", 2, 2], wrap_mul: ["rt_b_wrap_mul", 2, 2],
   proc_start: ["rt_b_proc_start", 2, 2], proc_wait: ["rt_b_proc_wait", 1, 1], proc_wait_ms: ["rt_b_proc_wait_ms", 2, 2],
-  proc_signal: ["rt_b_proc_signal", 2, 2], proc_run: ["rt_b_proc_run", 2, 2]
+  proc_signal: ["rt_b_proc_signal", 2, 2], proc_run: ["rt_b_proc_run", 2, 2],
+  // the surface door (Looking Glass's plumbing layer; rt_win.eg): answered on the Windows target only so far, refused by name elsewhere
+  surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
+  surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0]
+}
+fn surface_gate(name) {
+  if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
+  return null
 }
 // builtins that take any number of arguments: the arguments go to the runtime as one list
 let VARIADIC = { print: "rt_print", eprint: "rt_eprint", min: "rt_b_min", max: "rt_b_max" }
 let INTRINSICS = { mem_get: 1, mem_set: 2, mem_get8: 1, mem_set8: 2, mem_copy: 3, sys6: 6, add_ovf: 2, sub_ovf: 2,
   mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1,
-  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8 }
+  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8, win_call12: 13, win_wndproc_addr: 0 }
 // IEEE double operations on 64-bit patterns (SSE2): rax = first operand, rcx = second → xmm0, xmm1
 let MOVQ_X0_RAX = [0x66, 0x48, 0x0F, 0x6E, 0xC0]
 let MOVQ_X1_RCX = [0x66, 0x48, 0x0F, 0x6E, 0xC9]
@@ -778,6 +785,7 @@ fn load_builtin_value(name) {
   }
   let b = get(BUILTINS, name)
   if b == null { refuse("{name} used as a value") }
+  surface_gate(name)
   lea_label(static_fn_range("bt:" + name, b[1], b[2], name))
   return null
 }
@@ -893,6 +901,7 @@ fn gen_builtin_call(name, args) {
   }
   let b = get(BUILTINS, name)
   if b == null { refuse("the builtin {name}") }
+  surface_gate(name)
   let na = len(args)
   if na < b[1] or na > b[2] { raise("native: {name} takes {b[1]} to {b[2]} argument(s), got {na}") }
   push_args(args)
@@ -955,32 +964,51 @@ fn gen_intrinsic(name, args) {
   }
   // CIE12: win_call("Name", a1 … a7) calls KERNEL32's Name, Windows x64 convention: a1–a4 in rcx rdx r8 r9, a5–a7 on the stack above
   // 32 bytes of shadow space, rsp 16-aligned at the call. rbx (unused by the code generator, kept by Windows) holds the arguments' base.
-  if name == "win_call" {
-    if TARGET != "windows" { refuse("win_call outside the Windows target") }
+  // The name is "Function" (KERNEL32) or "DLL:Function" (2026-11-30, his E4: "allow others … compatability is important"): USER32 and GDI32
+  // for the surface door. win_call12 is the same with twelve arguments.
+  if name == "win_call" or name == "win_call12" {
+    if TARGET != "windows" { refuse("{name} outside the Windows target") }
     let nm = args[0]
-    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: win_call takes the function's name as a plain string") }
-    let fname = nm.parts[0]
-    WIN_IMPORTS[fname] = true
-    push_args(slice(args, 1))                // a1 at [rbx+48] … a7 at [rbx]
+    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: {name} takes the function's name as a plain string") }
+    var dll = "KERNEL32.dll"
+    var fname = nm.parts[0]
+    let k = index_of(fname, ":")
+    if k >= 0 {
+      dll = slice(fname, 0, k)
+      fname = slice(fname, k + 1)
+    }
+    if not has(WIN_IMPORTS, dll) { WIN_IMPORTS[dll] = {} }
+    WIN_IMPORTS[dll][fname] = true
+    let n = len(args) - 1
+    push_args(slice(args, 1))                // a1 at [rbx + 8(n−1)] … an at [rbx]
     e(x.mov_rr(x.RBX, x.RSP))
     e(x.and_rsp_16())
-    e(x.sub_rsp(64))
-    e(x.load(x.RAX, x.RBX, 16))
-    e(x.store(x.RSP, 32, x.RAX))
-    e(x.load(x.RAX, x.RBX, 8))
-    e(x.store(x.RSP, 40, x.RAX))
-    e(x.load(x.RAX, x.RBX, 0))
-    e(x.store(x.RSP, 48, x.RAX))
-    e(x.load(x.RAX, x.RBX, 32))
+    var frame = 32 + 8 * (n - 4)
+    if frame % 16 != 0 { frame += 8 }
+    e(x.sub_rsp(frame))
+    var i = 4
+    while i < n {                            // a5 … an above the shadow space
+      e(x.load(x.RAX, x.RBX, 8 * (n - 1 - i)))
+      e(x.store(x.RSP, 32 + 8 * (i - 4), x.RAX))
+      i += 1
+    }
+    e(x.load(x.RAX, x.RBX, 8 * (n - 3)))
     e(x.mov_r8_rr(x.RAX))
-    e(x.load(x.RAX, x.RBX, 24))
+    e(x.load(x.RAX, x.RBX, 8 * (n - 4)))
     e(x.mov_r9_rr(x.RAX))
-    e(x.load(x.RCX, x.RBX, 48))
-    e(x.load(x.RDX, x.RBX, 40))
+    e(x.load(x.RCX, x.RBX, 8 * (n - 1)))
+    e(x.load(x.RDX, x.RBX, 8 * (n - 2)))
     e(x.call_rip())
     e({ rel32: fname })
     e(x.mov_rr(x.RSP, x.RBX))
-    e(x.add_rsp(56))
+    e(x.add_rsp(8 * n))
+    return null
+  }
+  // the address of the window procedure's entry (win_wndproc_thunk below), for RegisterClassExA
+  if name == "win_wndproc_addr" {
+    if TARGET != "windows" { refuse("win_wndproc_addr outside the Windows target") }
+    e(x.lea_rip(x.RAX))
+    e({ rel32: "win_wndproc_thunk" })
     return null
   }
   if name == "sys6" {
@@ -1563,7 +1591,10 @@ fn compile_bundle(bundle) {
     e(x.mov_ri(x.RAX, 60))
     e(x.syscall())
   }
-  if TARGET == "windows" { win_veh() }
+  if TARGET == "windows" {
+    win_veh()
+    win_wndproc_thunk()
+  }
   for m in bundle.modules {
     mod = mods[m.id]
     raw = m.raw
@@ -1582,12 +1613,19 @@ fn compile_bundle(bundle) {
   var items = code
   for it in data { items[len(items)] = it }
   if TARGET == "windows" {
-    WIN_IMPORTS["ExitProcess"] = true
-    WIN_IMPORTS["AddVectoredExceptionHandler"] = true
-    WIN_IMPORTS["VirtualAlloc"] = true
-    var names = []
-    for k, v in WIN_IMPORTS { names[len(names)] = k }
-    return pe.pe_exe(items, "_start", [{ dll: "KERNEL32.dll", names: sort(names) }], 3, WIN_STACK, true)
+    if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
+    WIN_IMPORTS["KERNEL32.dll"]["ExitProcess"] = true
+    WIN_IMPORTS["KERNEL32.dll"]["AddVectoredExceptionHandler"] = true
+    WIN_IMPORTS["KERNEL32.dll"]["VirtualAlloc"] = true
+    var dlls = []
+    for k, v in WIN_IMPORTS { dlls[len(dlls)] = k }
+    var libs = []
+    for dll in sort(dlls) {
+      var names = []
+      for k, v in WIN_IMPORTS[dll] { names[len(names)] = k }
+      libs[len(libs)] = { dll: dll, names: sort(names) }
+    }
+    return pe.pe_exe(items, "_start", libs, 3, WIN_STACK, true)
   }
   return elf.elf(items, "_start")
 }
@@ -1612,6 +1650,20 @@ fn win_start() {
   e(x.call())
   e({ rel32: rt_label("win_entry") })
   store_global("entry_sp")
+  return null
+}
+
+// win_wndproc_thunk(hwnd, msg, wparam, lparam in rcx rdx r8 r9) → the runtime's win_wndproc (rt_win.eg), raw code called the code
+// generator's way (arguments pushed in order, the caller pops). Windows keeps rbx rbp rsi rdi across a call; the runtime's code does not,
+// so the thunk keeps them. Only a program whose runtime has win_wndproc (every Windows program: rt_win.eg) gets it.
+fn win_wndproc_thunk() {
+  e({ label: "win_wndproc_thunk" })
+  e([0x55, 0x53, 0x56, 0x57])               // push rbp, rbx, rsi, rdi
+  e([0x51, 0x52, 0x41, 0x50, 0x41, 0x51])   // push rcx, rdx, r8, r9: the four arguments, in order
+  e(x.call())
+  e({ rel32: rt_label("win_wndproc") })
+  e(x.add_rsp(32))
+  e([0x5F, 0x5E, 0x5B, 0x5D, 0xC3])         // pop rdi, rsi, rbx, rbp; ret
   return null
 }
 

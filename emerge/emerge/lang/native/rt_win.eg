@@ -222,3 +222,156 @@ fn win_entry() {
   mem_set(blk + 16 + argc * 8, 0)
   return blk
 }
+
+// ── the surface door (Looking Glass's plumbing layer, LG1; CIE12, 2026-11-30) ─────────────────────────────────────────────────────────
+// James, 2026-11-30: "yes this is a layered ui system. look at the spec." · "i want looking glass to create something complelely new to replace
+// html". Looking Glass SPEC §2.2: the bottom layer is "Plumbing: OS surface, borderless window, input, GPU context". The OS gives a blank
+// surface, a way to put pixels on it, and input; everything drawn is Looking Glass's. These builtins are that door on Windows (user32, gdi32:
+// his E4, "allow others … compatability is important"); another OS answers the same words its own way. Programs never see Windows.
+//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" · surface_width() · surface_height()
+// The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the rest drags (LG2 asks the scene).
+// Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
+var s_hwnd = 0
+var s_w = 0
+var s_h = 0
+var s_resized = 0
+var s_paint = 0
+var s_closed = 0
+
+fn win_i32(a) {
+  let v = mem_get(a) & 4294967295
+  if v >= 2147483648 { return v - 4294967296 }
+  return v
+}
+fn win_lo16s(v) {
+  let x = v & 65535
+  if x >= 32768 { return x - 65536 }
+  return x
+}
+
+// the window procedure: Windows calls it (through the code generator's win_wndproc_thunk) for every message to the surface
+fn win_wndproc(hwnd, msg, wp, lp) {
+  if msg == 132 {                                           // WM_NCHITTEST: our own drag and resize
+    win_call("USER32.dll:GetWindowRect", hwnd, w_scr + 448, 0, 0, 0, 0, 0)
+    let x = win_lo16s(lp) - win_i32(w_scr + 448)
+    let y = win_lo16s(lp >> 16) - win_i32(w_scr + 452)
+    let w = win_i32(w_scr + 456) - win_i32(w_scr + 448)
+    let h = win_i32(w_scr + 460) - win_i32(w_scr + 452)
+    let l = x < 8
+    let r = x >= w - 8
+    let t = y < 8
+    let b = y >= h - 8
+    if t and l { return 13 }
+    if t and r { return 14 }
+    if b and l { return 16 }
+    if b and r { return 17 }
+    if l { return 10 }
+    if r { return 11 }
+    if t { return 12 }
+    if b { return 15 }
+    return 2                                                // HTCAPTION: drag
+  }
+  if msg == 5 {                                             // WM_SIZE
+    s_w = lp & 65535
+    s_h = (lp >> 16) & 65535
+    s_resized = 1
+    return 0
+  }
+  if msg == 15 {                                            // WM_PAINT
+    win_call("USER32.dll:BeginPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
+    win_call("USER32.dll:EndPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
+    s_paint = 1
+    return 0
+  }
+  if msg == 20 { return 1 }                                 // WM_ERASEBKGND: Looking Glass paints every pixel
+  if msg == 256 and wp == 27 {                              // Escape
+    win_call("USER32.dll:DestroyWindow", hwnd, 0, 0, 0, 0, 0, 0)
+    return 0
+  }
+  if msg == 2 {                                             // WM_DESTROY
+    s_closed = 1
+    win_call("USER32.dll:PostQuitMessage", 0, 0, 0, 0, 0, 0, 0)
+    return 0
+  }
+  return win_call("USER32.dll:DefWindowProcA", hwnd, msg, wp, lp, 0, 0, 0)
+}
+
+fn win_need_num(v, what) {
+  if not rt_is_num(v) { rt_fail2(what, " must be a whole num") }
+  return v >> 3
+}
+
+fn rt_b_surface_open(wv, hv) {
+  let w = win_need_num(wv, "surface_open: the width")
+  let h = win_need_num(hv, "surface_open: the height")
+  if w < 1 or h < 1 or w > 16384 or h > 16384 { rt_fail("surface_open: a size from 1 to 16384 on each side") }
+  if s_hwnd != 0 { rt_fail("surface_open: this program has its surface already") }
+  win_call("USER32.dll:SetProcessDPIAware", 0, 0, 0, 0, 0, 0, 0)
+  let inst = win_call("GetModuleHandleA", 0, 0, 0, 0, 0, 0, 0)
+  let cls = rt_cpath("LookingGlassSurface")
+  let wc = w_scr + 256
+  mem_set(wc, 80 + (3 << 32))                               // cbSize 80 · style CS_HREDRAW | CS_VREDRAW
+  mem_set(wc + 8, win_wndproc_addr())
+  mem_set(wc + 16, 0)
+  mem_set(wc + 24, inst)
+  mem_set(wc + 32, 0)
+  mem_set(wc + 40, win_call("USER32.dll:LoadCursorA", 0, 32512, 0, 0, 0, 0, 0))
+  mem_set(wc + 48, 0)
+  mem_set(wc + 56, 0)
+  mem_set(wc + 64, cls)
+  mem_set(wc + 72, 0)
+  if win_dw(win_call("USER32.dll:RegisterClassExA", wc, 0, 0, 0, 0, 0, 0)) == 0 { rt_fail("surface_open: Windows refused the window class") }
+  s_w = w
+  s_h = h
+  s_hwnd = win_call12("USER32.dll:CreateWindowExA", 0, cls, rt_cpath("Looking Glass"), 2415919104, 200, 200, w, h, 0, 0, inst, 0)
+  if s_hwnd == 0 { rt_fail("surface_open: Windows refused the window") }
+  return NULL
+}
+
+fn rt_b_surface_show(px, wv, hv) {
+  if s_hwnd == 0 or s_closed == 1 { rt_fail("surface_show: no open surface (surface_open first)") }
+  let w = win_need_num(wv, "surface_show: the width")
+  let h = win_need_num(hv, "surface_show: the height")
+  if rt_kind(px) != K_BYTES { rt_fail2("surface_show: the pixels must be bytes (BGRX), got ", rt_type_name(px)) }
+  if mem_get(px + 8) != w * h * 4 { rt_fail("surface_show: the pixels are not width x height x 4 bytes") }
+  let bmi = w_scr + 640
+  mem_set(bmi, 40 + (w << 32))
+  mem_set(bmi + 8, ((0 - h) & 4294967295) + (1 << 32) + (32 << 48))
+  mem_set(bmi + 16, 0)
+  mem_set(bmi + 24, 0)
+  mem_set(bmi + 32, 0)
+  let hdc = win_call("USER32.dll:GetDC", s_hwnd, 0, 0, 0, 0, 0, 0)
+  win_call12("GDI32.dll:SetDIBitsToDevice", hdc, 0, 0, w, h, 0, 0, 0, h, px + 16, bmi, 0)
+  win_call("USER32.dll:ReleaseDC", s_hwnd, hdc, 0, 0, 0, 0, 0)
+  return NULL
+}
+
+fn rt_b_surface_next() {
+  if s_hwnd == 0 { rt_fail("surface_next: no surface (surface_open first)") }
+  while 1 {
+    if s_closed == 1 { return "close" }
+    if s_resized == 1 {
+      s_resized = 0
+      s_paint = 0
+      return "resize"
+    }
+    if s_paint == 1 {
+      s_paint = 0
+      return "paint"
+    }
+    let r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0))
+    if r == 0 or r == 4294967295 {
+      s_closed = 1
+    } else {
+      win_call("USER32.dll:TranslateMessage", w_scr + 384, 0, 0, 0, 0, 0, 0)
+      win_call("USER32.dll:DispatchMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)
+    }
+  }
+  return NULL
+}
+
+fn rt_b_surface_width() { return rt_mknum(s_w) }
+fn rt_b_surface_height() { return rt_mknum(s_h) }
+
+fn win_call12(name, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0
+fn win_wndproc_addr() = 0
