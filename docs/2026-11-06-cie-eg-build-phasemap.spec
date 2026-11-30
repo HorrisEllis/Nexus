@@ -28,6 +28,11 @@ decisions:
     open: >-
       To bring to him when CIE10 is reached (not settled by the axioms): on Windows a socket needs ws2_32.dll, and CIE-EG 0 allows only
       kernel32 and the OS crypto library ("Nothing else is borrowed"). On Linux sockets are plain syscalls and the conflict does not arise.
+    open_answered_2026_11_30: >-
+      Answered by his E4 ruling (CIE12 decided_2026_11_30_E4_his): "so yes allow others i guess. though i would rather invent my own than use
+      other dlls, but compatability is important. so yes." The ws2_32 option was laid out to him before it ("ws2_32: the network, CIE_D2").
+      So CIE10's Windows door may use ws2_32 under the runtime's door. Asked of him the same day: "can we make the pipeline replace the rest of
+      the js from emerge."
   CIE_D3_sha256_from_the_cpu:
     status: "DECIDED 2026-11-06 by his spec and axioms (CIE-004, 10.2, §0.1, §1.2)"
     context: >-
