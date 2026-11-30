@@ -29,6 +29,10 @@ const turns = () => { try { return fs.readFileSync(TURNS, 'utf8').split('\n').fi
 const keep = (t) => { try { fs.mkdirSync(D, { recursive: true }); fs.appendFileSync(TURNS, JSON.stringify(t) + '\n'); } catch (_) {} };
 // who this message is for, and the text left: "/alexander hi", "@claude hi", "talk to alexander", "start a conversation with chatgpt"
 function route(text) { const state = readJson(STATE, { agent: 'nexus' });
+  // nicknames, said plainly (his: "i want to be able to tell copilot the nickname"): "call chatgpt alexander", "alexander is chatgpt"
+  let n = /^(?:call|name)\s+([a-z0-9_-]+)\s+([a-z0-9_-]+)[\s.!]*$/i.exec(text) || null; let pair = n ? [n[2], n[1]] : null;
+  if (!pair) { n = /^([a-z0-9_-]+)\s+is\s+(chatgpt|claude|gemini|local|nexus|[a-z0-9_-]+)[\s.!]*$/i.exec(text); if (n && AGENTS.some((a) => a.id === n[2].toLowerCase())) pair = [n[1], n[2]]; }
+  if (pair) { const names = readJson(NAMES, {}); const id = agentOf(pair[1]) || pair[1].toLowerCase(); names[pair[0].toLowerCase()] = id; writeJson(NAMES, names); return { agent: state.agent || 'nexus', text: '', named: { name: pair[0], id } }; }
   let m = /^[/@]([a-z0-9_-]+)\s*/i.exec(text); if (m) return { agent: agentOf(m[1]) || 'nexus', text: text.slice(m[0].length), once: true };
   m = /^(?:i want to )?(?:talk to|talk with|switch to|start a conversation with|chat with)\s+([a-z0-9_-]+)[\s.,!]*(.*)$/i.exec(text);
   if (m) { const agent = agentOf(m[1]) || 'nexus'; writeJson(STATE, { agent }); return { agent, text: m[2] || '', switched: true }; }
@@ -54,6 +58,7 @@ http.createServer(async (req, res) => {
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);
+    if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};
     const a = await reply(rt.agent, rt.text); keep({ id: x.id || null, at: Date.now(), text: rt.text, to: rt.agent, reply: a.text, by: a.by, error: a.error || null });
