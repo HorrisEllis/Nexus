@@ -39,25 +39,73 @@ function route(text) { const state = readJson(STATE, { agent: 'nexus' });
   return { agent: state.agent || 'nexus', text }; }
 async function reply(agent, text) {
   const past = turns().slice(-6).map((t) => `James: ${t.text}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 600)}`).join('\n\n');
-  const prompt = `You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer plainly and briefly; say what you do not know.${agent === 'nexus' ? ' You have Nexus\'s tools (its commands, Clear Glass, the pipeline, Idearium\'s repo tools): use them when the answer is in Nexus.' : ''}\n\n${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
-  const plan = agent === 'nexus' ? [['ollama', null, true], ['guardian', null, true]] : agent === 'local' ? [['ollama', null, false]] : [['guardian', agent, false]];
+  const cp = readJson(STATE, {}).compartment; let inside = '';
+  if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
+    inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
+  const prompt = `You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}${agent === 'nexus' ? ' You have Nexus\'s tools (its commands, Clear Glass, the pipeline, Idearium\'s repo tools): use them when the answer is in Nexus.' : ''}\n\n${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
+  // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
+  // the tool list for now; the lifeline agents (large windows) get the tools
+  const plan = agent === 'nexus' ? [['ollama', null, false], ['guardian', null, true]] : agent === 'local' ? [['ollama', null, false]] : [['guardian', agent, false]];
   let last = null;
+  // the model bridge sleeps when idle (COS); wake it with COS's touch first, as the builder does (cos/build/emerge-build.js), and wait for it
+  const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
+  if (plan.some(([b]) => b === 'ollama')) { await NX.post('cos', '/api/cos/systems/ollama-bridge/touch', { by: 'rule:chat' }, { timeout: 15000 }).catch(() => null);
+    for (let i = 0; i < 15; i++) { if (await NX.get('ollama-bridge', '/health', { timeout: 3000, noWake: true }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 2000)); } }
   for (const [backend, who, tools] of plan) {
     // Co-pilot by name, never a port (lib/nexus-client.js finds it and wakes it through COS when it sleeps); tools: every registered agent tool
     const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, ...(who ? { agent: who } : {}), ...(tools ? { tools: { scope: 'all', maxIterations: 6 } } : {}), sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
     if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: agent === 'nexus' ? 'Nexus' : nameOf(agent) };
     last = r;
   }
-  return { text: '', by: null, error: (last && last.error) || 'no answer' };
+  // said like a person, the raw error kept for "what it did"
+  const raw = String((last && last.error) || 'no answer');
+  const plain = /bridge|ollama/i.test(raw) ? "I couldn't reach a local model just now (the model bridge didn't answer)." : /guardian|lifeline|provider/i.test(raw) ? "I couldn't reach that agent through Guardian (is its browser tab open in Clear Glass?)." : "I couldn't get an answer just now.";
+  return { text: '', by: null, error: plain + ' Try again in a moment.', raw };
+}
+// 2026-11-29 — James: "I want the chat to have a upload button to upload into a compartment which creates a hat for the compartment, constrains
+// copilot/agent to that compartment. Use commands from nexus and agent tools parse and decompose it, to understand it. The I want to be able to tell
+// nexus what to do with it." · "any files, raid routes to relavant model. kinds determine the agent?" · "okay the upload is vital. do that now" ·
+// "it needs to use raid and the model server." An upload: COS makes the compartment (its drawbridge, POST /api/cos/compartments); the file goes
+// in it (its folder when this process may write there, else data/chat/uploads/<compartment>); a hat confines the chat to it (checked by
+// lib/hat-forge.js validate(), kept as data/chat/hats/<compartment>.hat.json; registering it in Cortex waits on a route for it); RAID gets the
+// request (POST /api/raid/input, by person, with the compartment and the file); the model server reads it by kind (text now; image, audio and
+// video have no model on the server yet, said). From then on the chat talks inside that compartment until "leave the compartment".
+const KINDS = { text: /\.(txt|md|spec|json|ya?ml|js|cjs|mjs|ts|eg|py|html|css|csv|log|xml|sh|ps1|ini|toml)$/i, image: /\.(png|jpe?g|svg|gif|webp|bmp)$/i, video: /\.(mp4|mkv|avi|mov|webm)$/i, audio: /\.(mp3|wav|flac|ogg|m4a)$/i };
+const kindOf = (name, buf) => { for (const [k, re] of Object.entries(KINDS)) if (re.test(name)) return k; return buf && !buf.slice(0, 4000).includes(0) ? 'text' : 'binary'; };
+async function upload(name, buf) {
+  const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
+  const slug = String(name).toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'upload';
+  const made = await NX.post('cos', '/api/cos/compartments', { name: 'chat-' + slug, purpose: `his upload ${name}, from the chat`, networkIsolated: true, by: 'person' }, { timeout: 20000 }).catch((e) => ({ ok: false, error: e.message }));
+  if (!made || !made.ok) return { error: `COS didn't make the compartment: ${(made && made.error) || 'no answer'}` };
+  const comp = made.compartment; let dir = null;
+  for (const d of [comp.fs && comp.fs.root && path.join(comp.fs.root, 'inbox'), path.join(D, 'uploads', comp.id)].filter(Boolean)) { try { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, path.basename(name)), buf); dir = d; break; } catch (_) {} }
+  if (!dir) return { error: 'the file could not be written into the compartment' };
+  const kind = kindOf(name, buf);
+  const hat = { name: ('hat_' + slug.replace(/-/g, '_')).slice(0, 49).replace(/^hat_(\d)/, 'hat_f$1'), baseAgent: 'ollama', compartment: comp.id, compartmentName: comp.name,
+    responsibilities: [{ description: `Work only inside COS compartment ${comp.name} (${comp.id}) and its file ${path.basename(name)} (${kind}); nothing outside it.` }] };
+  let valid = null; try { valid = require(path.join(ROOT, 'lib', 'hat-forge.js')).validate(hat); } catch (e) { valid = { ok: false, errors: [e.message] }; }
+  writeJson(path.join(D, 'hats', comp.id + '.hat.json'), { ...hat, valid: valid && valid.ok !== false, at: Date.now() });
+  const raid = await call('POST', '/api/raid/input', { text: `I uploaded ${path.basename(name)} into compartment ${comp.name}: understand it, then I'll say what to do with it.`, by: 'person', from: 'chat', args: { compartmentId: comp.id, file: path.join(dir, path.basename(name)), kind, hat: hat.name } });
+  writeJson(STATE, { ...readJson(STATE, {}), compartment: { id: comp.id, name: comp.name, file: path.join(dir, path.basename(name)), kind, hat: hat.name } });
+  let said;
+  if (kind === 'text') { const a = await reply('nexus', `I just put the file ${path.basename(name)} into compartment ${comp.name}. Read it, say plainly what it is, break it into its parts, and what it could be used for. Here it is:\n\n${buf.toString('utf8').slice(0, 6000)}`);
+    said = a.text || a.error; }
+  else said = `It's a ${kind} file. The model server has no model for ${kind} yet, so I can't read inside it. It's kept in the compartment for when one is added.`;
+  return { ok: true, said: `Put ${path.basename(name)} into its own compartment, ${comp.name}, with a hat that keeps me inside it. RAID has it as your request.\n\n${said}`, raidId: raid && (raid.input || raid).id, compartment: comp.name, where: dir };
 }
 http.createServer(async (req, res) => {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+  if (req.url.startsWith('/upload') && req.method === 'POST') { const name = decodeURIComponent((new URL(req.url, 'http://x').searchParams.get('name')) || 'upload.bin'); const parts = []; let n = 0;
+    for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
+    const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
+    return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
   if (req.url === '/agents') return send('application/json', JSON.stringify({ current: (readJson(STATE, {}).agent) || 'nexus', agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) }));
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const byId = new Map(turns().map((t) => [t.id, t]));
     return send('application/json', JSON.stringify({ inputs: ((r && r.inputs) || []).filter((x) => x.by === 'person').map((x) => byId.has(x.id) ? { ...x, reply: byId.get(x.id).reply, replyBy: byId.get(x.id).by } : x) })); }
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);
+    if (/^(leave|exit|close)( the)? compartment[\s.!]*$/i.test(text)) { const st = readJson(STATE, {}); const was = st.compartment; delete st.compartment; writeJson(STATE, st); const said = was ? `Left ${was.name}. I'm back to all of Nexus.` : "We weren't in a compartment."; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};
