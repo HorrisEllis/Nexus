@@ -34,6 +34,13 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  the_chat_remote_and_ideas: >-
+    His, 2026-11-29: "just get me building with nexus." · "i want to be able to connect remotely to this chat. using the cloudflared. pump ideas
+    into and log them into idearium or a compartment. somewhere they wont get lost. i want to be able to go for a walk and still talk to nexus
+    on my phone." The chat is COS-supervised now (copilot-chat, copilot/chat, :47160). Next: (1) reach it from his phone through COS's
+    cloudflared tunnel (cos/manager/tunnel.js; his own sign-in in front, never open to the world); the page laid out for a phone; (2) an idea
+    said in the chat ("idea: …", or the chat recognising one) saved to Idearium's ideas (the store nexus_save_idea writes) with his words and
+    the date, and listed back on asking; (3) everything in "the_chat_next_his_words" below.
   the_chat_next_his_words: >-
     His, 2026-11-29 (last of the day): "nope full settings, not a after thought. each page its own file." · "clearglass isn't loading. can we
     have background only mode. to reserve resources?" · "needs to route to fallback if: Couldn't reach RAID: Failed to fetch ... use the
