@@ -65,6 +65,34 @@ function _servedFile(port) {
   });
 }
 const _launch = new Map(), _starting = new Map();
+// 2026-11-30 — James: "yes" (COS frees the idle model when the one asked for does not fit) · "what about a .5 or 1.5 or just a 3b monitoring the
+// resource monitor? like a load balancer?" CP6f (RAID balances the machine; admission before a start, expanded 2026-11-29). Seen: the chat's
+// Llama refused ("needs 3637 MB free, 3255 MB are free") while another model's engine sat loaded doing nothing. Before waiting, the engines of
+// other models that are processing nothing (their own /slots: no slot is_processing) are stopped through COS, one at a time, until it fits.
+// Deterministic: a number and a rule decide; an engine that does not say it is idle is never stopped.
+function _getJson(port, p, ms = 5000) {
+  return new Promise((res) => {
+    http.get({ hostname: '127.0.0.1', port, path: p, timeout: ms }, (r) => { let d = ''; r.on('data', (c) => d += c); r.on('end', () => { try { res(JSON.parse(d)); } catch (_) { res(null); } }); })
+      .on('error', () => res(null)).on('timeout', function () { this.destroy(); res(null); });
+  });
+}
+async function _freeIdle(proc, need) {
+  const c = await _getJson(COS_PORT, '/api/cos/systems', 10000), freed = [];
+  const others = ((c && c.systems) || []).filter((x) => /^model-/.test(x.name) && x.name !== proc && x.state === 'up' && x.port);
+  for (const x of others) {
+    if (require('os').freemem() >= need) break;
+    const slots = await _getJson(x.port, '/slots');
+    if (!Array.isArray(slots) || slots.some((s) => s && s.is_processing)) continue;   // busy, or it does not say: left alone
+    const body = JSON.stringify({ by: 'rule:model-server', why: `${proc} needs ${Math.round(need / 1048576)} MB free; ${x.name} is idle`,
+      proof: { kind: 'measured', decidedBy: 'ollama/lib/ollama-client.js', why: `free ${Math.round(require('os').freemem() / 1048576)} MB < need ${Math.round(need / 1048576)} MB; ${x.name}: no slot processing`, at: Date.now() } });
+    const ok = await new Promise((res) => { const q = http.request({ hostname: '127.0.0.1', port: COS_PORT, path: `/api/cos/systems/${encodeURIComponent(x.name)}/stop`, method: 'POST', timeout: 15000,
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, (r) => { let d = ''; r.on('data', (k) => d += k); r.on('end', () => { try { res(JSON.parse(d).ok !== false); } catch (_) { res(false); } }); });
+      q.on('error', () => res(false)).on('timeout', function () { this.destroy(); res(false); }); q.end(body); });
+    console.log(`[model-server] ${proc} does not fit: ${ok ? 'stopped' : 'could not stop'} idle ${x.name}`);
+    if (ok) { freed.push(x.name); await new Promise((r) => setTimeout(r, 4000)); }
+  }
+  return freed;
+}
 // the port of a model the model server holds, its engine started when it is not answering; null when the model server does not hold it
 async function _msPort(model) {
   const names = await _msModels();
@@ -92,6 +120,7 @@ async function _msPort(model) {
   // call waits (bounded; the only check made, and only to admit) and is refused with the numbers, never started to crash
   { const fsz = (() => { try { return require('fs').statSync(args[args.indexOf('-m') + 1]).size; } catch (_) { return 0; } })();
     const floor = (config.ADMIT_FLOOR_MB || 1500) * 1048576, need = fsz + floor, until = Date.now() + (config.ADMIT_WAIT_MS || 120000);
+    if (require('os').freemem() < need) await _freeIdle(proc, need).catch(() => []);
     while (require('os').freemem() < need && Date.now() < until) await new Promise((r) => setTimeout(r, 3000));
     if (require('os').freemem() < need) throw new Error(`"${model}" does not fit: it needs ${Math.round(need / 1048576)} MB free (its file ${Math.round(fsz / 1048576)} MB + the floor ${Math.round(floor / 1048576)} MB), ${Math.round(require('os').freemem() / 1048576)} MB are free; not started`); }
   if (!_starting.has(model)) {
