@@ -62,7 +62,7 @@ const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === 
 const loadAgents = (n = 0) => fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); if (!(j.models || []).length && n < 20) setTimeout(() => loadAgents(n + 1), 3000); }).catch(() => { if (n < 20) setTimeout(() => loadAgents(n + 1), 3000); });
 loadAgents();
 // 2026-11-29 — James: "move the drop down for the model selection underneath the input field to the right with no border like yours is"
-const placeWho = () => { const r = $('t').getBoundingClientRect(), w = $('who'); w.style.top = (r.bottom + 4) + 'px'; w.style.left = (r.right - w.offsetWidth) + 'px'; };
+const placeWho = () => { const r = $('t').getBoundingClientRect(), w = $('who'); w.style.top = (r.bottom - w.offsetHeight - 6) + 'px'; w.style.left = (r.right - w.offsetWidth - 10) + 'px'; w.style.color = '#fff'; };   /* inside the box, bottom right (his: "still cant see the font") */
 addEventListener('resize', placeWho); setInterval(placeWho, 500); placeWho();
 // 2026-11-29 — James: "and the drop down for the model like yours": a small menu above the button, the model server's models and the agents
 $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'block') { menuEl.style.display = 'none'; return; }
