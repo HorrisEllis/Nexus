@@ -40,7 +40,13 @@ handoff_2026_11_29_reliance:
     windows are made in clear-glass/src/main/compartment-window.js, src/main/float-cli.js, src/driver/glass-host/main.js and its main entry.
     Build: a background-only mode (a COS setting for Clear Glass, and its --background flag in the declaration): no window opens and nothing
     is painted, its browser sessions and agents keep serving Guardian; a window opens only when he asks (tray or COS). Check memory before and
-    after (his machine sits at ~80% used).
+    after (his machine sits at ~80% used). His, after: "clearglass is meant to be cli first, ui additive." So background-only is Clear
+    Glass's true default: its CLI and driver (sessions, agents, automation) run with no UI; the UI is added on top only when opened.
+  when_a_model_does_not_know: >-
+    His, 2026-11-29: "what if when a model doesn't know something it tries to find the closest example. template. schema, spec, file anything and
+    reverse engineer it using the pipeline." Read: a gap the model cannot fill is first searched against what Nexus holds (Pillar, the node
+    index, templates, schemas, specs, files; reuse §8.6), the closest match taken as the example, and a pipeline reverse-engineers it (what it
+    does, its parts, its contract) into the piece needed, before any bigger model or the lifeline.
   the_chat_remote_and_ideas: >-
     His, 2026-11-29: "just get me building with nexus." · "i want to be able to connect remotely to this chat. using the cloudflared. pump ideas
     into and log them into idearium or a compartment. somewhere they wont get lost. i want to be able to go for a walk and still talk to nexus
