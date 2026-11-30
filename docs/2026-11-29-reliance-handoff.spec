@@ -34,6 +34,21 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  the_chat_his_design: >-
+    His, 2026-11-29 (end): "nope. stop. decompose it" · "it needs to wake the system up, or route to guardian. like it needs to wait for
+    copilot, if it isn't online. raid and cos create one." · "can we have it so when we try like chatgpt, claude or any guardian model, if it
+    isn't logged have it popup with the login to fix it." · "like chat to raid, raid to everything else. that way it uses the same process for
+    requests like you do." · before: "the upload is vital" · "it needs to use raid and the model server" · "talk like its a person".
+    State (cos/ui/chat-preview, server :47160, not yet supervised by COS): / menu, his names (data/chat/names.json), "talk to <name>",
+    replies through Co-pilot /api/prompt (local, then the lifeline), turns kept (data/chat/turns.jsonl); 📎 upload: COS makes a compartment
+    (POST /api/cos/compartments), the file goes in (data/chat/uploads/<id> when the service's folder is not writable), a hat checked by
+    lib/hat-forge.js validate(), RAID gets the request; Co-pilot restarted with the local-wait fix. Wrong today: the chat calls Co-pilot
+    itself and pastes the file's text into the prompt.
+    Build, in his order: (1) chat → RAID → everything: the chat sends only to RAID; RAID decides who answers, wakes the system it needs (COS
+    starts Co-pilot or the model server, and RAID waits for it), or routes to a Guardian agent; the chat shows RAID's answer. The same
+    request path as everything else. (2) An uploaded file is DECOMPOSED by Nexus's own tools (its chunking and decomposition, the agent
+    tools), not pasted: its parts become nodes in the compartment, and the model reads parts, within its window. (3) A Guardian agent that
+    is not logged in: the chat pops up that agent's login (Clear Glass) to fix it, then goes on.
   next_ui_build_first: >-
     His, 2026-11-29 (end of the day; supersedes next_ui_preview below, whose sidebar preview he rejected and which was deleted): "yes gates
     are the most intelligent part of the pipeline but i can't do anything also need a pipeline builder ui for when creating a new pipe;line".
