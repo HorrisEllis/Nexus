@@ -22,6 +22,10 @@ attempts (OL10's training ledger) are enough to train a base model for Emerge. A
 coding the better" · "maybe genesis can be a end goal". The coder's order for it: docs/CLAUDE.md, ADDENDUM 2026-11-20.
 
 ## Law
+- **The session ledger: read it first, fill it last** (his, 2026-11-29): "everytime we end a session you fill a ledger, that way each time
+  builds off the last and can be used across sesssino". Start every session by reading the last entries of `docs/SESSION-LEDGER.jsonl`
+  (and the `read_next` they name). End every session by appending one line: `at`, `session`, `his_words` (verbatim), `done`,
+  `broke_and_reverted`, `open`, `read_next`, `commits`. Append only; commit it with the session's last commit.
 - **What he says is a request, not a brainstorm. Map it to Nexus before anything; never guess** (his, 2026-11-29): "When I tell you something,
   I'm not guessing. … I know this project. … I know these systems. … what I say, I need you to actually treat as a actual fucking request, not
   a brainstorm, but like a, this needs to be done. If you don't know, don't guess. It either maps to Nexus, or you need to ask me. Do not just
