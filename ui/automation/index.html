@@ -910,7 +910,9 @@ function bindCanvas() {
     if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate);
     const t = S.sel && task(S.sel.id);
     // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"; a step already open: Collapse (back to the pipeline)
-    const ex = n ? [S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : [];
+    // 2026-11-30 — James: "fix the node lineage, i can't open it … no right click on the node. no sandwitch menu": Open lineage first, node and gate
+    const lin = { label: 'Open lineage', icon: 'ledger', run: () => openPanel('lineage') };
+    const ex = n ? [lin, S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : g ? [lin, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
 }
@@ -1259,7 +1261,8 @@ async function runCli(line) { S.cli.push({ system: 'you', ts: Date.now(), stream
   S.cli.push(...(out.length ? out : ['(no output)']).map((l) => ({ system: 'cos', ts: Date.now(), stream: 'reply', line: String(l) }))); S.cli = S.cli.slice(-200); dock(); }
 function dock() {
   const col2 = $('dock-col'), keep = {}; col2.querySelectorAll('.dk-panel').forEach((x) => keep[x.dataset.p] = x.querySelector('.dk-body').scrollTop);
-  const open = PANELS.filter((x) => !x.hidden && S.open.has(x.id)); col2.className = open.length ? 'open' : '';
+  // 2026-11-30 — a hidden panel stays off the rail but opens when asked for (lineage from a node's right-click); before, it never drew
+  const open = PANELS.filter((x) => S.open.has(x.id)); col2.className = open.length ? 'open' : '';
   col2.innerHTML = open.map((x) => `<section class="dk-panel ${S.folded.has(x.id) ? 'folded' : ''}" data-p="${x.id}"><div class="dk-head"><button class="dk-fold">${S.folded.has(x.id) ? '▸' : '▾'}</button><b>${x.label}</b><span class="dk-grow"></span><span class="dk-n">${x.count ? x.count() : ''}</span><button class="dk-x" title="Close">×</button></div><div class="dk-body">${S.D ? x.render() : '<div class="dk-empty">Reading…</div>'}</div></section>`).join('');
   col2.querySelectorAll('.dk-panel').forEach((el) => { const id = el.dataset.p; el.querySelector('.dk-body').scrollTop = keep[id] || 0;
     const fold = () => { S.folded.has(id) ? S.folded.delete(id) : S.folded.add(id); save(); dock(); };
