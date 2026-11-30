@@ -84,7 +84,9 @@ async function handle(q, r) {
 }
 const FP = fs.promises, tickYield = () => new Promise((res) => setImmediate(res));
 async function progressOf(u, C) {
-    const hours = Math.min(168, Number(u.searchParams.get('hours')) || 26), since = Date.now() - hours * 3600e3, B = path.join(ROOT, 'cos', 'data', 'build');
+    // 2026-11-29 — James: "why would the progress view fade? ... they are supposed to persist". Every build's ledger is read, however old (the
+    // reads are asynchronous and a finished ledger is read once, then cached); ?hours is kept in the answer but no longer cuts anything.
+    const hours = Number(u.searchParams.get('hours')) || 0, since = 0, B = path.join(ROOT, 'cos', 'data', 'build');
     const ph = {}; let n = 0;   /* the disk is slow (22 s for 377 records): each record read once, again only when it grew */
     for (const f of (await FP.readdir(B)).filter((x) => /^cbuild-.*\.jsonl$/.test(x))) { let st, c = C.rec.get(f); if (++n % 20 === 0) await tickYield();
       /* a record untouched for an hour is a finished build: not asked of the disk again */
