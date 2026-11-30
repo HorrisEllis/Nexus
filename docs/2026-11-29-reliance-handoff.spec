@@ -34,6 +34,21 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  next_ui_build_first: >-
+    His, 2026-11-29 (end of the day; supersedes next_ui_preview below, whose sidebar preview he rejected and which was deleted): "yes gates
+    are the most intelligent part of the pipeline but i can't do anything also need a pipeline builder ui for when creating a new pipe;line".
+    State of cos/ui/automation/index.html: restored to the original (d9362e32c), then df78e2f60 added only: side tabs pull out OVER the canvas
+    (no style change), Chat as a left tab and a side tab (cos/ui/chat-preview, its server on :47160), double-click on a piece zooms to its
+    tries (single click waits 260 ms then opens the piece's screen). Do not change the style; no dropdowns; icons; nothing removed; preview
+    first, then his yes. Build, in order, each previewed first:
+    (1) A FULL-SCREEN GATE EDITOR when a gate is opened (PC32 + its 2026-11-29 ledger notes): everything COS's engine can set on a gate (read
+    the engine's gate and step schema in cos/automation first, never guess): its type, the conditions to pass and to start the next step,
+    retries (the regression gate a type), schedule, events, variables, saved in the pipeline's node file. Today a gate can only be seen.
+    (2) A PIPELINE BUILDER for a new pipeline (PC23 expanded_2026_11_29_a_pipeline_builder_in_human_terms + PC26 notes): he types the
+    request or picks a contract / phase / phase map; Nexus maps it to end-state conditions; the steps are made from its DAG / prereqs as a
+    checklist of nodes (PC43: every step a node); "run your script" only by choice; on a problem, his Section 0 and dialectic thinking give
+    fallback fixes (PC40a, PC40). Then (3) the side-tab panels filled with Idearium's features (Code tab right panels, agent chat + context,
+    phases, settings; copied, Idearium keeps them).
   next_ui_preview: >-
     His yes, 2026-11-29 ("Yes, preview first"): a live-data PREVIEW at cos/ui/automation/preview/ (http://127.0.0.1:7797/automation/preview/)
     of Idearium's side panels copied into COS's Automation canvas, replacing COS's Steps/Pipeline/Context/Changes tabs (his: "worthless"):
