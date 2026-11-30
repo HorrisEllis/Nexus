@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
-<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75">📎</button><input id="upf" type="file" style="display:none"><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75">📎</button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="background:none;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:inherit;font-size:12px;cursor:pointer;padding:4px 8px;white-space:nowrap;opacity:.85">Nexus ▾</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // RAID's open gaps, asked back as plain questions (his: "It's too jargon. I want user friendly.")
@@ -56,8 +56,19 @@ $('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.sh
 // 2026-11-29 — James: "why not / instead? also what about a little menu like you have?" Typing / opens a small menu of who answers (Nexus with its
 // tools, the local model, each Guardian agent by his names: Alexander is ChatGPT); picking one fills /name. "talk to <name>" keeps it.
 let AG = { current: 'nexus', agents: [] };
-const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === id); $('t').placeholder = `Talking to ${a ? a.label : id}. Type / to choose who.`; };
-fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); }).catch(() => {});
+const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === id), m = (AG.models || []).find((x) => x.id === AG.model);
+  const label = id === 'nexus' ? `Nexus · ${m ? m.label : '3b'}` : (a ? a.label : id); $('who').textContent = label + ' ▾'; $('t').placeholder = `Talking to ${label}. Just say it.`; };
+const loadAgents = () => fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); }).catch(() => {});
+loadAgents();
+// 2026-11-29 — James: "and the drop down for the model like yours": a small menu above the button, the model server's models and the agents
+$('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'block') { menuEl.style.display = 'none'; return; }
+  const row = (key, val, label, note, on) => `<div data-${key}="${esc(val)}" style="padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:12px"><span>${esc(label)}${on ? ' ✓' : ''}</span><span style="opacity:.55">${esc(note || '')}</span></div>`;
+  menuEl.innerHTML = '<div style="padding:4px 10px;opacity:.5;font-size:11px">MODELS · on this machine</div>' + (AG.models || []).map((m) => row('model', m.id, m.label, '', AG.current === 'nexus' && AG.model === m.id)).join('')
+    + '<div style="padding:8px 10px 4px;opacity:.5;font-size:11px">AGENTS · through Guardian</div>' + AG.agents.filter((a) => !['nexus', 'local'].includes(a.id)).map((a) => row('agent', a.id, a.label, a.note, AG.current === a.id)).join('');
+  const r = $('who').getBoundingClientRect(); Object.assign(menuEl.style, { display: 'block', left: r.left + 'px', top: '0px' }); menuEl.style.top = (r.top - menuEl.offsetHeight - 6) + 'px';
+  menuEl.querySelectorAll('[data-model],[data-agent]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
+    d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : { agent: d.dataset.agent }) }); loadAgents(); }; }); };
+document.addEventListener('click', (e) => { if (!menuEl.contains(e.target) && e.target !== $('who')) menuEl.style.display = 'none'; });
 const menuEl = document.createElement('div'); menuEl.id = 'slash'; menuEl.style.cssText = 'position:fixed;display:none;z-index:50;min-width:240px;background:var(--bg2,#151924);border:1px solid var(--edge,#2a3142);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px';
 document.body.appendChild(menuEl);
 function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.exec(v); if (!m) { menuEl.style.display = 'none'; return; }
