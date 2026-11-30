@@ -188,6 +188,11 @@ http.createServer(async (req, res) => {
   // with RAID's filing of each (only requests RAID has from: 'chat'); what he typed in COS's console stays there
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
     return send('application/json', JSON.stringify({ inputs: turns().map((t) => ({ ...((t.id && raid.get(t.id)) || {}), id: t.id || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.error ? { replyError: t.error } : {}) })) })); }
+  // 2026-11-30 — James: "the way the models stream to the work area, the chat needs to do that also. it doesn't update". The model server keeps
+  // each call's text so far (partial, partialThinking); /live gives the chat's own running call (session cos-chat), the way the canvas reads it
+  if (req.url === '/live') { const j = await ask(3749, 'GET', '/api/jobs', null, 5000, 'the model server');
+    const run = ((j && j.jobs) || []).filter((x) => x.sessionId === 'cos-chat' && x.status === 'running').sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
+    return send('application/json', JSON.stringify(run ? { live: true, text: run.partial || '', thinking: run.partialThinking || '', model: run.model || null } : { live: false })); }
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);

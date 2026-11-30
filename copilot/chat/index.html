@@ -48,9 +48,12 @@ async function load() { try { const r = await (await fetch('/history')).json(); 
 async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; $('go').disabled = true;
   if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
   $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Thinking… (RAID has it; Co-pilot is answering)</div>`); $('log').scrollTop = 1e9;
-  try { const r = await (await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })).json(); const x = r.input || r;
+  // 2026-11-30 — his: "the way the models stream to the work area, the chat needs to do that also": the answer as it is written (/live)
+  const live = setInterval(async () => { try { const l = await (await fetch('/live', { cache: 'no-store' })).json(); const w = $('w');
+    if (w && l.live && (l.text || l.thinking)) { w.innerHTML = (l.thinking && !l.text ? `<p style="opacity:.55;white-space:pre-wrap">${esc(l.thinking.slice(-1200))}</p>` : '') + `<p style="white-space:pre-wrap">${esc(l.text)}</p>`; $('log').scrollTop = 1e9; } } catch (_) {} }, 500);
+  try { const r = await (await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })).json(); clearInterval(live); const x = r.input || r;
     $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError }); if (r.agent) who(r.agent); }
-  catch (e) { $('w').outerHTML = `<div class="sys"><p>Couldn't reach RAID: ${esc(e.message)}</p></div>`; }
+  catch (e) { clearInterval(live); $('w').outerHTML = `<div class="sys"><p>Couldn't reach RAID: ${esc(e.message)}</p></div>`; }
   $('go').disabled = false; $('log').scrollTop = 1e9; $('t').focus(); }
 $('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
 // 2026-11-29 — James: "why not / instead? also what about a little menu like you have?" Typing / opens a small menu of who answers (Nexus with its
