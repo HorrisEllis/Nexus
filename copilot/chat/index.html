@@ -60,7 +60,7 @@ $('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.sh
 // tools, the local model, each Guardian agent by his names: Alexander is ChatGPT); picking one fills /name. "talk to <name>" keeps it.
 let AG = { current: 'nexus', agents: [] };
 const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === id), m = (AG.models || []).find((x) => x.id === AG.model);
-  const label = id === 'nexus' ? `Nexus · ${m ? m.label : '3b'}` : (a ? a.label : id); $('who').textContent = label + '  ⌄'; $('t').placeholder = `Talking to ${label}. Just say it.`; };
+  const label = id === 'nexus' ? `Nexus · ${m ? m.label : '3b'}` : (a ? a.label : id); $('who').textContent = label + '  ⌄'; $('t').placeholder = `Talking to ${id === 'nexus' ? 'Nexus' : (a ? a.label : id)}.`; };
 // the model server answers slowly when cold: ask again until its models are in
 const loadAgents = (n = 0) => fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); if (!(j.models || []).length && n < 20) setTimeout(() => loadAgents(n + 1), 3000); }).catch(() => { if (n < 20) setTimeout(() => loadAgents(n + 1), 3000); });
 loadAgents();
