@@ -144,8 +144,31 @@ async function upload(name, buf) {
   else said = `It's a ${kind} file. The model server has no model for ${kind} yet, so I can't read inside it. It's kept in the compartment for when one is added.`;
   return { ok: true, said: `Put ${path.basename(name)} into its own compartment, ${comp.name}, with a hat that keeps me inside it. RAID has it as your request.\n\n${said}`, raidId: raid && (raid.input || raid).id, compartment: comp.name, where: dir };
 }
+// 2026-11-30 — James: "the cloudflared qr code in the settings, can you have that use the chat. that way i can use it from anywhere?" · "just
+// make it optional" · "in the network settings". A request through the tunnel (Cloudflare marks it: cf-connecting-ip) is let in only when COS
+// says no passphrase is set (Network settings, outbound.tunnel.chatPass) or the phone holds a sign-in it was given; on this machine nothing
+// changes. COS keeps the passphrase (a salted hash); the chat only asks COS. Sign-ins are kept on disk (data/chat/sessions.json), 30 days.
+const SESS = path.join(D, 'sessions.json'), DAY = 864e5;
+let _need = { at: 0, v: false }, _fails = [];
+async function signinNeeded() { if (Date.now() - _need.at < 15000) return _need.v; const r = await ask(7799, 'POST', '/api/cos/network/chat-signin', {}, 8000, 'COS'); _need = { at: Date.now(), v: !(r && r.required === false) }; return _need.v; }
+const cookieOf = (req) => (/(?:^|;\s*)nxchat=([a-f0-9]{48})/.exec(req.headers.cookie || '') || [])[1] || null;
+function signedIn(tok) { const s = readJson(SESS, {}); return !!(tok && s[tok] && s[tok] > Date.now()); }
+const SIGNIN = (msg) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0e14;color:#cfd6e4;font:15px system-ui">`
+  + `<form method="post" action="/signin" style="display:grid;gap:12px;width:min(320px,86vw)"><b style="font-size:20px;color:#fff">Nexus</b>${msg ? `<span style="color:#f87171">${msg}</span>` : ''}`
+  + `<input name="pass" type="password" autofocus placeholder="Your passphrase" style="padding:12px;border-radius:10px;border:1px solid #2a3142;background:#121722;color:#fff;font:inherit">`
+  + `<button style="padding:12px;border-radius:10px;border:0;background:#38bdf8;color:#04121c;font:600 15px system-ui">Sign in</button></form>`;
+
 http.createServer(async (req, res) => {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+  if (req.headers['cf-connecting-ip'] && await signinNeeded()) {
+    if (req.url === '/signin' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; const pass = new URLSearchParams(t).get('pass') || '';
+      _fails = _fails.filter((x) => Date.now() - x < 600000); if (_fails.length >= 10) return send('text/html; charset=utf-8', SIGNIN('Too many tries. Wait ten minutes.'));
+      const r = await ask(7799, 'POST', '/api/cos/network/chat-signin', { pass }, 8000, 'COS');
+      if (!(r && r.ok)) { _fails.push(Date.now()); return send('text/html; charset=utf-8', SIGNIN('That passphrase is not right.')); }
+      const tok = require('crypto').randomBytes(24).toString('hex'), s = readJson(SESS, {}); for (const k of Object.keys(s)) if (s[k] < Date.now()) delete s[k]; s[tok] = Date.now() + 30 * DAY; writeJson(SESS, s);
+      res.writeHead(303, { location: '/', 'set-cookie': `nxchat=${tok}; Max-Age=${30 * 86400}; Path=/; HttpOnly; Secure; SameSite=Strict`, 'cache-control': 'no-store' }); return res.end(); }
+    if (!signedIn(cookieOf(req))) return send('text/html; charset=utf-8', SIGNIN(''));
+  }
   if (req.url.startsWith('/upload') && req.method === 'POST') { const name = decodeURIComponent((new URL(req.url, 'http://x').searchParams.get('name')) || 'upload.bin'); const parts = []; let n = 0;
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });

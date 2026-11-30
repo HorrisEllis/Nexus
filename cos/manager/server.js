@@ -210,6 +210,8 @@ function createServer(sup, opts = {}) {
       if (m === 'GET' && p === '/api/cos/ledger') return send(res, 200, { ok: true, entries: sup.ledger({ limit: Number(u.searchParams.get('limit')) || 100, system: u.searchParams.get('system') }) });
       if (m === 'GET' && p === '/api/cos/legacy-callers') return send(res, 200, { ok: true, callers: door.legacyCallers() });   // MG16: who still calls /tables and /files
       // CA3 (cos/spec/network.spec MOD-NET-ROUTES) — James: "Gate behind settings to open. Make a full detailed settings for network."
+      // 2026-11-30 — the chat's optional sign-in (his: "just make it optional" · "in the network settings"): { pass } → { required, ok }; the hash stays here
+      if (p === '/api/cos/network/chat-signin' && m === 'POST') { const N = require('./network-settings.js'); return send(res, 200, N.chatSignin(body && body.pass != null ? String(body.pass) : null)); }
       if (p === '/api/cos/network' && m === 'GET') { const N = require('./network-settings.js'); return send(res, 200, { ok: true, settings: N.view(), gates: Object.fromEntries(Object.keys(N.REACH).map(e => [e, N.gate(e)])) }); }
       if (p === '/api/cos/network' && m === 'PATCH') { const N = require('./network-settings.js'); const r = N.patch(body.patch, { by: body.by }); if (r.ok) sup.note('network', `network settings changed: ${r.changed.map(c => c.path).join(', ')}`, { by: body.by }); return send(res, r.ok ? 200 : r.code, r.ok ? { ...r, gates: Object.fromEntries(Object.keys(N.REACH).map(e => [e, N.gate(e)])) } : r); }
       // CA3b — the cloudflared tunnel: its state and addresses; start / stop (a person's or a rule's, NET-003); fetch cloudflared (the same gate: it reaches out)
