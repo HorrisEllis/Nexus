@@ -2320,6 +2320,22 @@ phases_addendum_2026_11_24_model_server:
       node's screen, runs, console, settings) its own page or component file, per genesis's one-component-one-file and its own UI files.
       Preview on live data first (his rule).
     proof: "the locate button centres the running node; the canvas draws only on change (CPU idle with a run open); every call is a contract route; the page is split into files, each under 30 KB"
+    expanded_2026_11_30_channels_and_isolated_elements: >-
+      James, 2026-11-30, after changes he had not asked for spread through the one canvas file: "the canvas, right, needs to be broken up. It
+      needs to be broken up into pages, because I'm sick of you changing shit that I didn't ask for you to change. … Each menu needs to be its
+      own page. The canvas needs to be its own page. Each tab needs to be its own page." · "I'm not asking you to move components. There should
+      not be components." · "should it be a tab? or like a floating menu button channel? like with looking glass. i want to have a dynamic ui for
+      any ui in nexus, have it dynamically adapt to the system. … like tv ui. like if we click on idearium, it rearranges into the ui, instead of
+      needing a entire built ui for each system. like then we could talk to copilot. have him pull up the canvas ui. or any system. have the page
+      dynamically adapt to the request. like eravos cavas does with field, or workshop" · "yes. like each ui element would need to be isolated
+      from each other. each gate. every different element."
+      Read (the coder's, to confirm on the preview): one shell with no system's UI built into it; every page a channel (the TV UI's channel model:
+      a channel list he edits, each channel its own page), brought up by one floating channel button, not tabs: the canvas, runs and progress,
+      the chat, the node menu, each menu, each panel; then each system (Idearium, COS, Clear Glass, …) is a channel too. Every UI element is
+      isolated from every other (each gate, each node, each menu its own page or frame), so a change to one cannot reach another. Copilot
+      switches channels through RAID ("pull up the canvas"), and a channel opens on what the request names (this pipeline, this node, this
+      phase), the way ERAVOS's canvas rearranges into field or workshop. Looking Glass does it natively later (UI as data); the pages move there
+      without being redesigned. Behaviour identical; preview on live data before his screen changes.
 
   PC40a_branch_fix_and_return:
     status: OPEN
