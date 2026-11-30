@@ -1,0 +1,52 @@
+envelope: 1
+uuid: nexus-export-graph-phase:HN7_gates_closed_until_the_constraints_are_solved:3a444c05aae4ccab
+type: graph
+id: phase:HN7_gates_closed_until_the_constraints_are_solved:3a444c05aae4ccab
+context: dependency graph of phase HN7_gates_closed_until_the_constraints_are_solved
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796050280084
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050280084
+lastSeenAt: 1796050280084
+fingerprint: null
+payload:
+  for: HN7_gates_closed_until_the_constraints_are_solved
+  kind: phase
+  repo: null
+  hash: 3a444c05aae4ccab
+  nodes:
+    - path: docs/2026-11-08-pipeline-canvas-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+    dependents: []
+    upstream:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+    downstream: []
+    blockedBy:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
+        files:
+          - cos/automation
+    dangling: []
+    lines:
+      - layer 1 · blocked by HN0_his_framework_for_every_agent
+      - 'depends on (1): HN0_his_framework_for_every_agent'
+      - 'needed by (0): —'
+      - 'same files as HN2_one_thought_at_a_time with no order between them: cos/automation'
+    edges:
+      - from: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+        kind: declared
