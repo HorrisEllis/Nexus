@@ -34,6 +34,9 @@ const DEFAULTS = Object.freeze({   // autopilot's constants (the test reads both
 /** every process the systems declare (runtime.process / runtime.processes, lib/cli/compartments.js MG15a), {{root}} filled */
 // CA4 — the Windows service (cos/app/service.js) runs this supervisor in session 0, which has no desktop
 const serviceMode = () => process.env.COS_SERVICE === '1';
+// PG4 (2026-11-30) — what a process gets when it starts, in Emerge (cos/manager/allocate.eg, compiled to eg-build/allocate.js)
+let _allocateMod = null;
+function _allocateEg() { if (!_allocateMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _allocateMod = require('./eg-build/allocate.js')(RT.createRuntime({ file: path.join(__dirname, 'allocate.eg') })); } return _allocateMod; }
 // SC16 (expanded 2026-11-08) — James: "also can we have cos.exe run the command prompts in the background?" Electron reached through its
 // node_modules/.bin launcher is a .cmd on Windows that runs `node …\electron\cli.js` in a console of its own (the empty
 // "C:\Program Files\nodejs\node" window he saw). Electron's own program sits beside it (electron/dist/electron.exe), a windowed app with no
@@ -304,6 +307,15 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       cmd = realElectron(cmd);
     } else if (d.cwd && !path.isAbsolute(cmd) && /[\\/]/.test(cmd)) cmd = path.join(cwd, cmd);
     let args = [...(d.args || [])]; let env = null, via = null;
+    // PG4 (2026-11-30) — James: "Dynamic everything." {{threads}} in a declaration is decided now, from the real cores and the models already
+    // running (cos/manager/allocate.eg); a GPU-loaded model (-ngl 99) only samples on the CPU
+    if (args.some((a) => a === '{{threads}}')) {
+      let n = 4; try { const os = require('os'); const cores = Math.max(1, Math.round(os.cpus().length / 2));
+        const runningModels = [...S.values()].filter((x) => x !== S.get(d.name) && /^model-/.test(x.decl.name) && running(x)).length;
+        const ngl = Number(args[args.indexOf('-ngl') + 1]); n = _allocateEg().threads(cores, runningModels, args.includes('-ngl') && ngl >= 99);
+        log(`[${d.name}] threads ${n}: ${cores} real cores, ${runningModels} model(s) already running${ngl >= 99 ? ', on the GPU' : ''}`); } catch (e) { log(`[${d.name}] threads left at ${n}: ${e.message}`); }
+      args = args.map((a) => a === '{{threads}}' ? String(n) : a);
+    }
     const BOUNDARY = path.join(__dirname, '..', 'compartment', 'boundary.js');
     const walled = d.boundary && Array.isArray(d.boundary.allow);
     // CP1a — an allowed mount reached through a junction or symlink (a worktree's node_modules) is the same mount: its real path is allowed too
