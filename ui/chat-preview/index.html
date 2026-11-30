@@ -37,7 +37,10 @@ function answer(x) {
   if (x.replyBy) did.unshift(`answered by ${x.replyBy}`);
   // 2026-11-29 — Co-pilot's answer first (his: "i need the chat more than anything to talk to copilot and nexus"); RAID's filing under it
   const said = x.reply ? `<p style="white-space:pre-wrap">${esc(x.reply)}</p>` : x.replyError ? `<p>No model answered: ${esc(x.replyError)}</p>` : '';
-  return `<div class="sys">${said || head}<details class="did"><summary>what it did · ${did.length} steps</summary>${said ? head : ''}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
+  // 2026-11-29 — James: "i want to talk like its a person, not a robot caller". The reply is the answer; RAID's intake (its checklist) never is:
+  // it sits folded under "what it did" with the rest of the filing.
+  const main = said || (x.reply === undefined && !x.replyError ? '<p style="opacity:.55">(no reply was kept for this one)</p>' : '');
+  return `<div class="sys">${main}<details class="did"><summary>what it did · ${did.length} steps</summary>${head}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
 }
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
 async function load() { try { const r = await (await fetch('/history')).json(); const xs = (r.inputs || []).slice(-30);
