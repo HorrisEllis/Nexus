@@ -42,6 +42,32 @@ function pick(catalog, text, n = 2) {
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name));
   return [...CORE, ...scored.slice(0, n).map((x) => x.name)];
 }
+
+// The systems by the words he uses for them (COS's own names are the truth; these are only how he says them)
+const SAYS = { 'clear glass': 'clear-glass', clearglass: 'clear-glass', 'co-pilot': 'copilot', copilot: 'copilot', raid: 'cortex', chat: 'copilot-chat', 'model server': 'ollama-bridge', models: 'ollama-bridge', pipeline: 'cos', automation: 'cos' };
+const cut = (x, n) => { const t = typeof x === 'string' ? x : JSON.stringify(x); return t.length > n ? t.slice(0, n) + ' …' : t; };
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer in ' + ms / 1000 + ' s')), ms))]);
+const TOOL_MS = 15000;   // a tool that takes longer is said ("could not be searched: no answer in 15 s"), never waited on (seen: query_recall 140 s)
+/** gather(text) → { facts: [string], tools: [names] }: what Nexus knows about the request, read now. Systems he names → their state in COS;
+    his words → Nexus's memory (query_recall); a question about code → Idearium's code search. Each fact names its source. */
+async function gather(text, { get, ask }) {
+  const t = String(text || '').toLowerCase(), facts = [], used = [];
+  const run = async (name, args) => { used.push(name); const r = await within(ask('copilot', '/api/tools/run', { name, args, agent: 'raid' }), TOOL_MS); return r && (r.result !== undefined ? r.result : r); };
+  try { const c = await within(get('cos', '/api/cos/systems'), 8000), all = (c && c.systems) || []; used.push('cos.systems');
+    const named = new Set(all.filter((x) => t.includes(x.name) || t.includes(x.name.replace(/-/g, ' '))).map((x) => x.name));
+    for (const [w, n] of Object.entries(SAYS)) if (t.includes(w)) named.add(n);
+    const pick = all.filter((x) => named.has(x.name) && !/^model-/.test(x.name));
+    const line = (x) => `${x.name}: ${x.state}${x.pid ? ', pid ' + x.pid : ''}${x.startedAt ? ', up since ' + new Date(x.startedAt).toISOString() : ''}${x.onDemand ? ', wakes on demand' : ''}${x.lastExit ? ', last exit ' + cut(x.lastExit, 120) : ''}`;
+    if (pick.length) facts.push('From COS (each system as COS sees it now):\n' + pick.map(line).join('\n'));
+    else if (/status|running|\bup\b|down|working|broken|online|offline|state/.test(t)) facts.push('From COS (every system now):\n' + all.filter((x) => !/^model-/.test(x.name)).map((x) => `${x.name}: ${x.state}`).join(', '));
+  } catch (e) { facts.push('COS could not be read: ' + e.message); }
+  try { const r = await run('query_recall', { query: String(text).slice(0, 300) }); const s = cut(r, 1500); if (s && !/^\s*(null|\{\}|\[\])\s*$/.test(s)) facts.push("From Nexus's memory (query_recall):\n" + s); }
+  catch (e) { facts.push("Nexus's memory could not be searched: " + e.message); }
+  if (/code|file|function|where is|where does|how does|implement|bug|module|route/.test(t)) {
+    try { const r = await run('idearium.code_search.tool', { query: String(text).slice(0, 200), limit: 5 }); facts.push("From Idearium's code search:\n" + cut(r, 1500)); }
+    catch (e) { facts.push("Idearium's code search could not run: " + e.message); } }
+  return { facts, tools: used };
+}
 const LIVE = new Set();   // tool answers in flight in this process; a pending one this process does not know was cut off by a restart
 
 async function dispatch(dir, id, { prompt, model, sessionId, tools, text } = {}, { post, get, ask } = {}) {
@@ -49,20 +75,24 @@ async function dispatch(dir, id, { prompt, model, sessionId, tools, text } = {},
   if (!fs.existsSync(path.join(dir, `${id}.input`))) return { ok: false, code: 404, error: `no input ${id}` };
   if (!String(prompt || '').trim()) return { ok: false, code: 400, error: 'an answer needs its prompt: { "prompt": "…" }' };
   const had = _read(dir, id); if (had && had.status !== 'failed') return { ok: true, response: had };
+  // 2026-11-30, tried: Co-pilot's tool loop on the 3b. It wrote tool calls as prose ("nexus.command.tool idearium.code_search … please wait")
+  // and made none (toolCallLog empty, 3 runs). So RAID runs the read-only tools itself, deterministically, and the model speaks only from what
+  // they returned (HN_D4: RAID reasons, the model thinks; his: "if you dont know, dont pretend … find the answer, from nexus first").
+  // The gathering runs after the answer to this call (a .response pending, "gathering"): the chat reads it as it reads any pending one.
   if (tools && get && ask) {
-    let cat = []; try { const l = await get('copilot', '/api/tools/list'); cat = (l && l.tools) || []; } catch (e) { cat = null; }
-    if (cat) {
-      const scope = pick(cat, text || prompt);
-      const response = { id, status: 'pending', via: 'copilot', tools: scope, model: model || null, at: Date.now() };
-      _write(dir, id, response); LIVE.add(id);
-      ask('copilot', '/api/prompt', { prompt, backend: 'ollama', ...(model ? { model } : {}), tools: { scope, maxIterations: 4 }, sessionId: sessionId || 'raid', timeoutMs: 300000 })
-        .then((r) => { const t = r && r.ok !== false && String(r.text || '').trim();
-          _write(dir, id, t ? { ...response, status: 'complete', text: t, used: (r.toolCalls || r.tools || []).map((c) => c && (c.name || c.tool)).filter(Boolean), doneAt: Date.now() }
-            : { ...response, status: 'failed', why: 'Co-pilot: ' + ((r && r.error) || 'no answer'), doneAt: Date.now() }); })
-        .catch((e) => _write(dir, id, { ...response, status: 'failed', why: 'Co-pilot: ' + e.message, doneAt: Date.now() }))
-        .finally(() => LIVE.delete(id));
-      return { ok: true, response };
-    }   // Co-pilot unreachable: the plain answer below, without tools
+    const pend = { id, status: 'pending', gathering: true, model: model || null, at: Date.now() };
+    _write(dir, id, pend); LIVE.add(id);
+    (async () => {
+      let found; try { found = await gather(text || prompt, { get, ask }); } catch (e) { found = { facts: [], tools: [], why: e.message }; }
+      let p = prompt;
+      // 2026-11-30, seen: told Idearium was up (COS), the 3b repeated its own earlier made-up "scheduled maintenance" from the conversation
+      if (found.facts.length) { const at = p.lastIndexOf('James:'); const block = 'What Nexus found just now, read from its systems. These are real and newer than anything said earlier in the conversation: where an earlier reply says otherwise, the earlier reply was wrong, so say so. Say which source each fact came from; anything not here was not checked:\n' + found.facts.join('\n\n') + '\n\n';
+        p = at > -1 ? p.slice(0, at) + block + p.slice(at) : block + p; }
+      let j; try { j = await post('ollama', '/api/jobs', { prompt: p, ...(model ? { model } : {}), sessionId: sessionId || 'raid', componentId: 'raid.answer', requestId: id, intent: 'ask', maxTokens: 800, timeoutMs: 240000 }); } catch (e) { j = { ok: false, error: e.message }; }
+      _write(dir, id, j && j.jobId ? { id, status: 'pending', jobId: j.jobId, model: model || null, tools: found.tools, facts: found.facts.length, at: pend.at }
+        : { id, status: 'failed', why: `the inference queue did not take it: ${(j && j.error) || 'no answer'}`, tools: found.tools, at: pend.at, doneAt: Date.now() });
+    })().catch((e) => _write(dir, id, { ...pend, status: 'failed', why: e.message, doneAt: Date.now() })).finally(() => LIVE.delete(id));
+    return { ok: true, response: pend };
   }
   let j; try { j = await post('ollama', '/api/jobs', { prompt, ...(model ? { model } : {}), sessionId: sessionId || 'raid', componentId: 'raid.answer', requestId: id, intent: 'ask', maxTokens: 800, timeoutMs: 240000 }); } catch (e) { j = { ok: false, error: e.message }; }
   const response = j && j.jobId ? { id, status: 'pending', jobId: j.jobId, model: model || null, at: Date.now() } : { id, status: 'failed', why: `the inference queue did not take it: ${(j && j.error) || 'no answer'}`, at: Date.now() };
@@ -74,8 +104,8 @@ async function read(dir, id, { get } = {}) {
   if (!SAFE.test(String(id || ''))) return { ok: false, code: 400, error: 'no such input id' };
   const r = _read(dir, id); if (!r) return { ok: false, code: 404, error: `no .response for ${id} yet` };
   if (r.status !== 'pending') return { ok: true, response: r };
-  if (r.via === 'copilot') { if (LIVE.has(id)) return { ok: true, response: r };
-    const cut = { ...r, status: 'failed', why: 'cut off: RAID restarted while Co-pilot was answering', doneAt: Date.now() }; _write(dir, id, cut); return { ok: true, response: cut }; }
+  if (r.via === 'copilot' || r.gathering) { if (LIVE.has(id)) return { ok: true, response: r };
+    const cut = { ...r, status: 'failed', why: 'cut off: RAID restarted while it was gathering', doneAt: Date.now() }; _write(dir, id, cut); return { ok: true, response: cut }; }
   let g; try { g = await get('ollama', '/api/jobs/' + encodeURIComponent(r.jobId)); } catch (e) { return { ok: true, response: { ...r, checking: e.message } }; }
   const x = g && g.job; if (!x) return { ok: true, response: r };
   if (x.status === 'complete' && String(x.result || '').trim()) { const done = { ...r, status: 'complete', text: String(x.result).trim(), model: x.model || r.model, doneAt: Date.now() }; _write(dir, id, done); return { ok: true, response: done }; }
@@ -83,4 +113,4 @@ async function read(dir, id, { get } = {}) {
   return { ok: true, response: { ...r, partial: x.partial || '' } };
 }
 
-module.exports = { dispatch, read, pick, CORE, MODULE_ID: 'cortex.raid.answer' };
+module.exports = { dispatch, read, pick, gather, CORE, MODULE_ID: 'cortex.raid.answer' };

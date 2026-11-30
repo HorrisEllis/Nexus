@@ -72,8 +72,11 @@ async function _msPort(model) {
   let l = _launch.get(model);
   if (!l || Date.now() - l.at > 60000) {
     const r = await _cosHook('launch', { model });
-    if (!r || !r.ok) { console.warn(`[model-server] ${model}: no launch plan — ${(r && r.why) || 'COS did not answer'}`); return null; }
-    l = { at: Date.now(), v: r.value }; _launch.set(model, l);
+    // 2026-11-30, seen: with memory at 2.8% free COS answered late, every call here returned null, and each job went to Ollama's old address
+    // (127.0.0.1:11434, uninstalled: ECONNREFUSED) while the model's own engine was up. A plan already known is used until COS answers again.
+    if ((!r || !r.ok) && l) console.warn(`[model-server] ${model}: COS did not answer for its launch plan; the last one is used`);
+    else if (!r || !r.ok) { console.warn(`[model-server] ${model}: no launch plan — ${(r && r.why) || 'COS did not answer'}`); return null; }
+    else { l = { at: Date.now(), v: r.value }; _launch.set(model, l); }
   }
   const { port, args, process: proc } = l.v;
   // 2026-11-24: an engine answering on the port is used only when it serves this model's file (a port once gave the 3b to every DeepSeek request)
