@@ -93,7 +93,34 @@ async function reply(agent, text) {
 // video have no model on the server yet, said). From then on the chat talks inside that compartment until "leave the compartment".
 const KINDS = { text: /\.(txt|md|spec|json|ya?ml|js|cjs|mjs|ts|eg|py|html|css|csv|log|xml|sh|ps1|ini|toml)$/i, image: /\.(png|jpe?g|svg|gif|webp|bmp)$/i, video: /\.(mp4|mkv|avi|mov|webm)$/i, audio: /\.(mp3|wav|flac|ogg|m4a)$/i };
 const kindOf = (name, buf) => { for (const [k, re] of Object.entries(KINDS)) if (re.test(name)) return k; return buf && !buf.slice(0, 4000).includes(0) ? 'text' : 'binary'; };
+// 2026-11-29 — James: "this is the most important. so i can actually build with nexus. i want to be able to upload a spec, have it decomposed and
+// a dag created to make a check list of files, and conditions for the end state, and have it create a pipeline to start building it." · "no raid
+// creates the compartments. using cos. like the pipeline does." A phase map (.spec) uploaded: read by Idearium's own phase tool (phase-specs.cjs
+// derive: each phase, its files, what it depends on), each phase's end state read from its own proof and examples, a checklist, and a COS pipeline
+// made of one build step per phase (the build pipeline's own step: build-phase.js), wired by the DAG, one at a time (memory). RAID gets the
+// request with the map; the pipeline's runs make their compartments through RAID and COS, as every build does. "start building" runs it.
+function endStates(text, phase) { const lines = String(text).split(/\r?\n/), i = lines.findIndex((l) => new RegExp('^\\s{2}' + phase + ':\\s*$').test(l)); if (i < 0) return [];
+  const out = []; for (let j = i + 1; j < lines.length && !/^\s{0,2}\S/.test(lines[j]); j++) { const l = lines[j]; let m = /^\s+proof:\s*["']?(.+?)["']?\s*$/.exec(l); if (m) out.push(m[1]); m = /^\s+-\s+'(.+==.+)'\s*$/.exec(l); if (m && out.length < 8) out.push(m[1]); }
+  return out; }
+async function specFlow(name, buf) {
+  const NX = require(path.join(ROOT, 'lib', 'nexus-client.js')), slug = String(name).toLowerCase().replace(/\.spec$/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 50);
+  const dir = path.join(D, 'uploads', 'spec-' + slug); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, path.basename(name)); fs.writeFileSync(file, buf);
+  const rel = path.relative(ROOT, file).split(path.sep).join('/'), text = buf.toString('utf8');
+  let rows; try { rows = require(path.join(ROOT, 'idearium', 'spec-engine', 'phase-specs.cjs')).derive({ map: rel, mapsDir: dir }); } catch (e) { return { error: `I couldn't read its phases: ${e.message}` }; }
+  if (!rows.length) return { error: "I couldn't find any phases in it. A phase map lists its phases with their files and depends_on." };
+  const ids = new Set(rows.map((r) => r.phase)), todo = rows.filter((r) => !r.done);
+  const list = rows.map((r) => { const p = (r.phaseEnv && r.phaseEnv.payload) || {}; return { phase: r.phase, done: !!r.done, deps: (p.depends_on || []).filter((d) => ids.has(d)), files: p.files || [], end: endStates(text, r.phase) }; });
+  const ladder = 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:7b';
+  const tasks = list.filter((x) => !x.done).map((x) => ({ id: x.phase, label: 'Build ' + x.phase, depends_on: x.deps.filter((d) => todo.some((t) => t.phase === d)), step: { type: 'script', config: { script: 'build-phase.js', input: { map: rel, phase: x.phase, rounds: '3', ladder }, timeoutMs: 3600000 } }, retries: 0, onFail: 'stop' }));
+  const made = await NX.post('cos', '/api/cos/automation/pipelines', { name: 'Build ' + path.basename(name, '.spec'), description: `His spec ${path.basename(name)}, uploaded in the chat: one build step per phase, in the order its DAG gives.`, vars: {}, settings: { parallel: 1 }, tasks }, { timeout: 30000 }).catch((e) => ({ ok: false, error: e.message }));
+  const pid = made && (made.pipeline ? made.pipeline.id : made.id);
+  const raid = await call('POST', '/api/raid/input', { text: `Build my spec ${path.basename(name)}: its ${tasks.length} phases in DAG order.`, by: 'person', from: 'chat', args: { map: rel, pipelineId: pid || null } });
+  if (pid) writeJson(STATE, { ...readJson(STATE, {}), lastPipeline: { id: pid, name: 'Build ' + path.basename(name, '.spec') } });
+  const check = list.map((x, i) => `${x.done ? '✓' : '○'} ${i + 1}. ${x.phase}${x.deps.length ? `  (after ${x.deps.join(', ')})` : ''}\n     files: ${x.files.join(', ') || 'none listed'}${x.end.length ? '\n     done when: ' + x.end.slice(0, 3).join(' · ') : ''}`).join('\n');
+  return { ok: true, said: `I read ${path.basename(name)}: ${rows.length} phases, ${todo.length} still to build.\n\n${check}\n\n${pid ? `The pipeline "Build ${path.basename(name, '.spec')}" is ready on the canvas, one step per phase in that order. Say "start building" when you want it to run.` : `I couldn't make the pipeline: ${(made && made.error) || 'no answer'}.`}`, raidId: raid && (raid.input || raid).id };
+}
 async function upload(name, buf) {
+  if (/\.spec$/i.test(name)) { const r = await specFlow(name, buf); return { ok: r.ok, said: r.said || r.error, raidId: r.raidId }; }
   const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
   const slug = String(name).toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'upload';
   const made = await NX.post('cos', '/api/cos/compartments', { name: 'chat-' + slug, purpose: `his upload ${name}, from the chat`, networkIsolated: true, by: 'person' }, { timeout: 20000 }).catch((e) => ({ ok: false, error: e.message }));
@@ -129,6 +156,11 @@ http.createServer(async (req, res) => {
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);
+    if (/^(start|begin|go|run)( the)? (building|build|it|pipeline)[\s.!]*$/i.test(text)) { const lp = readJson(STATE, {}).lastPipeline;
+      if (!lp) { const said = "There's no spec pipeline waiting. Upload a spec with 📎 first."; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
+      const run = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('cos', `/api/cos/automation/pipelines/${lp.id}/run`, { by: 'person' }, { timeout: 30000 }).catch((e) => ({ ok: false, error: e.message }));
+      const said = run && run.ok !== false ? `Started "${lp.name}". It builds one phase at a time; watch it on the canvas.` : `It didn't start: ${(run && run.error) || 'no answer'}`;
+      keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (/^(leave|exit|close)( the)? compartment[\s.!]*$/i.test(text)) { const st = readJson(STATE, {}); const was = st.compartment; delete st.compartment; writeJson(STATE, st); const said = was ? `Left ${was.name}. I'm back to all of Nexus.` : "We weren't in a compartment."; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
