@@ -2623,7 +2623,7 @@ const server = http.createServer(async (req, res) => {
             model_used: body.backend === 'ollama' ? (olModel || null) : undefined, toolCallLog, tools: toolsInfo, requestId });
           return;
         }
-        const result = await dispatchFn(prompt, { canonical: body.backend === 'guardian' && typeof body.canonical === 'string' ? body.canonical : undefined, provider: body.agent || undefined, agentId: body.agentId || undefined, compartmentId: body.backend === 'ollama' ? (body.compartmentId || undefined) : undefined, repoUuid: body.backend === 'ollama' ? (body.repoUuid || undefined) : undefined, timeoutMs: body.backend === 'guardian' ? (body.timeoutMs || undefined) : undefined, model: olModel, requestId, sessionId });
+        const result = await dispatchFn(prompt, { canonical: body.backend === 'guardian' && typeof body.canonical === 'string' ? body.canonical : undefined, provider: body.agent || undefined, agentId: body.agentId || undefined, compartmentId: body.backend === 'ollama' ? (body.compartmentId || undefined) : undefined, repoUuid: body.backend === 'ollama' ? (body.repoUuid || undefined) : undefined, timeoutMs: body.timeoutMs || undefined /* 2026-11-29: a local model's wait is the caller's too (a cold model took 37 s; the lifeline gave up at 35: his chat got nothing) */, model: olModel, requestId, sessionId });
         if (result?.ok || result?.text) {
           json(res, 200, { ok: true, text: result.text, provider_used: body.backend === 'guardian' ? (result.provider || body.agent) : 'ollama', model_used: body.backend === 'ollama' ? (result.model || olModel || null) : undefined, requestId });
         } else {
