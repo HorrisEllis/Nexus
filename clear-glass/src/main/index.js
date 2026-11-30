@@ -2428,7 +2428,9 @@ function closeCompartmentWindows() {
 async function openWindowOnAsk(via) {
   const w = windows.get('default');
   if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); return { ok: true, reused: true, via }; }
-  await openAgentWindow({ agentId: 'default', url: (nexusOptions && nexusOptions.get().defaultStartUrl) || 'about:blank', via });
+  // 2026-11-30 — James: "why is nexus opening in snowflake automatically?" `via` here is who asked (tray, route), never a network route: passed
+  // on as openAgentWindow's `via` it opened the window as a Snowflake compartment (cg-snow-default). The window opens direct, as his policy says.
+  await openAgentWindow({ agentId: 'default', url: (nexusOptions && nexusOptions.get().defaultStartUrl) || 'about:blank' });
   console.log(`[ClearGlass] window opened on asking (${via})`);
   return { ok: true, opened: true, via };
 }
