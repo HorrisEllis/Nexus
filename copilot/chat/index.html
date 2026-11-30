@@ -45,17 +45,39 @@ function answer(x) {
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
 async function load() { try { const r = await (await fetch('/history')).json(); const xs = (r.inputs || []).slice(-30);
   $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
-async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; $('go').disabled = true;
+// 2026-11-30 — James: "have the input cache in to the DOM if Nexus is offline … and then when it comes back online, have it pushed automatically
+// … the moment it establishes the handshake, pass it off and hand it off." What can't reach Nexus waits in this page's outbox (kept by the
+// browser, so a reload keeps it) and goes the moment Nexus answers again: on reload, when the phone is back online, when the page is looked at,
+// and, only while something waits, a knock every 15 s (never otherwise). What's being typed is kept too, so a reload loses nothing.
+const OUT = 'nxchat.outbox', DRAFT = 'nxchat.draft';
+const outbox = () => { try { return JSON.parse(localStorage.getItem(OUT) || '[]'); } catch (_) { return []; } };
+const keepOut = (xs) => { try { localStorage.setItem(OUT, JSON.stringify(xs)); } catch (_) {} };
+const waiting = (text) => `<div class="me">${esc(text)}</div><div class="sys outq"><p style="opacity:.55">Nexus is offline. Kept here; it sends itself when Nexus is back.</p></div>`;
+let knock = null, flushing = false;
+async function flush() { if (flushing) return; const xs = outbox(); if (!xs.length) { clearInterval(knock); knock = null; return; }
+  try { const r = await fetch('/agents', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); await r.json(); } catch (_) { if (!knock) knock = setInterval(flush, 15000); return; }
+  flushing = true; clearInterval(knock); knock = null; $('msgs').querySelectorAll('.outq').forEach((n) => { n.previousElementSibling && n.previousElementSibling.remove(); n.remove(); });
+  while (outbox().length) { const [x, ...rest] = outbox(); const ok = await send(x.text, true); if (!ok) { knock = setInterval(flush, 15000); break; } keepOut(rest); }
+  flushing = false; }
+window.addEventListener('online', flush); document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; try { localStorage.removeItem(DRAFT); } catch (_) {}
+  if (outbox().length) { keepOut([...outbox(), { text, at: Date.now() }]); $('msgs').insertAdjacentHTML('beforeend', waiting(text)); $('log').scrollTop = 1e9; flush(); return; }
+  await send(text, false); }
+async function send(text, queued) { $('go').disabled = true;
   if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
   $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Thinking… (RAID has it; Co-pilot is answering)</div>`); $('log').scrollTop = 1e9;
   // 2026-11-30 — his: "the way the models stream to the work area, the chat needs to do that also": the answer as it is written (/live)
   const live = setInterval(async () => { try { const l = await (await fetch('/live', { cache: 'no-store' })).json(); const w = $('w');
     if (w && l.live && (l.text || l.thinking)) { w.innerHTML = (l.thinking && !l.text ? `<p style="opacity:.55;white-space:pre-wrap">${esc(l.thinking.slice(-1200))}</p>` : '') + `<p style="white-space:pre-wrap">${esc(l.text)}</p>`; $('log').scrollTop = 1e9; } } catch (_) {} }, 500);
-  try { const r = await (await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })).json(); clearInterval(live); const x = r.input || r;
+  let sent = true;
+  try { const res = await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); const r = await res.json(); clearInterval(live); const x = r.input || r;
     $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError }); if (r.agent) who(r.agent); }
-  catch (e) { clearInterval(live); $('w').outerHTML = `<div class="sys"><p>Couldn't reach RAID: ${esc(e.message)}</p></div>`; }
-  $('go').disabled = false; $('log').scrollTop = 1e9; $('t').focus(); }
+  catch (e) { clearInterval(live); sent = false; const w = $('w'); w.previousElementSibling && w.previousElementSibling.remove(); w.outerHTML = waiting(text);
+    if (!queued) keepOut([...outbox(), { text, at: Date.now() }]); if (!knock) knock = setInterval(flush, 15000); }
+  $('go').disabled = false; $('log').scrollTop = 1e9; if (!queued) $('t').focus(); return sent; }
 $('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
+$('t').addEventListener('input', () => { try { localStorage.setItem(DRAFT, $('t').value); } catch (_) {} });
+try { const d = localStorage.getItem(DRAFT); if (d && !$('t').value) $('t').value = d; } catch (_) {}
 // 2026-11-29 — James: "why not / instead? also what about a little menu like you have?" Typing / opens a small menu of who answers (Nexus with its
 // tools, the local model, each Guardian agent by his names: Alexander is ChatGPT); picking one fills /name. "talk to <name>" keeps it.
 let AG = { current: 'nexus', agents: [] };
@@ -126,7 +148,9 @@ $('upf').onchange = async () => { const f = $('upf').files[0]; $('upf').value = 
   catch (e) { $('w').outerHTML = `<div class="sys"><p>The upload didn't go through: ${esc(e.message)}</p></div>`; }
   $('log').scrollTop = 1e9; };
 $('t').addEventListener('input', slashMenu); $('t').addEventListener('blur', () => setTimeout(() => menuEl.style.display = 'none', 150));
-load();
+// what waited in the outbox shows under the history, then goes if Nexus is up (his: "right when the page reloads")
+load().then(() => { const xs = outbox(); if (!xs.length) return; if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
+  $('msgs').insertAdjacentHTML('beforeend', xs.map((x) => waiting(x.text)).join('')); $('log').scrollTop = 1e9; flush(); });
 </script>
 </body>
 </html>
