@@ -342,7 +342,9 @@ phases:
       (CIE_D3): the OS's is bcrypt.dll, not KERNEL32, so it waits on E4 (his: kernel32 only, or more DLLs).
     decided_2026_11_30_E4: >-
       Asked: should emerge.exe stay KERNEL32-only, or also use user32/gdi32/bcrypt? His answer, 2026-11-30: "this is os agnostic" · "100% emerge".
-      The coder's reading, said so it can be corrected: no OS library does Emerge's work. The OS is only the door (KERNEL32 on Windows, the
+      CORRECTED the same day, his: "im saying by allowing other dlls" — the reading below was the coder's and wrong; E4 is NOT decided. He asked
+      for the leverage of allowing other DLLs (what each would do), with Emerge OS-agnostic and 100% Emerge. The wrong reading, kept:
+      no OS library does Emerge's work. The OS is only the door (KERNEL32 on Windows, the
       kernel on Linux: read, write, files, memory, time, exit); everything above it, hashing included, is Emerge. So slice (d) is dropped:
       SHA-256's second source is not the OS's bcrypt; Emerge's own SHA-256 (CIE2: the CPU's SHA instructions, and its plain Emerge code) stays
       the only one, and no DLL beyond KERNEL32 is imported by emerge.exe. Open, asked of him: whether "os agnostic" also means rt.eg should
