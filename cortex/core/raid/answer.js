@@ -26,7 +26,9 @@ function _read(dir, id) { try { return NE.fromYaml(fs.readFileSync(fileOf(dir, i
 // is far more than a small model's window, so RAID chooses (HN_D4: "raid is the reasoning engine for nexus. the llm is the mind"): it fills
 // the .input's gap "what is invoked" with the few tools whose words meet the request, plus a core that answers about Nexus itself, and only
 // those are offered; Co-pilot runs the tool loop on the model (scope enforced there). Deterministic: the same words pick the same tools.
-const CORE = ['nexus_help', 'query_movement', 'call_system', 'nexus.recall.tool', 'agent_chat'];   // about Nexus, a system's state, any system's route, memory, the other agents
+// 2026-11-30 — his: "if you dont know, dont pretend, i dont know isn't an answer. either find the answer, from nexus first, clearglass, the user,
+// lifeline, another agent, etc." ambiguity_pull is that ladder, cheapest first (memory and chat history, Nexus's map, another agent, the browser); ask_james is the user.
+const CORE = ['nexus_help', 'query_movement', 'call_system', 'nexus.recall.tool', 'ambiguity_pull', 'agent_chat', 'ask_james'];   // about Nexus, a system's state, any system's route, memory, the other agents
 const STOP = new Set('the a an and or but of to in on for with what whats how why who is are was were be can could would should do does did you your my me i it its this that there their them they about from into just like then than have has had not no yes get got make want need please tell show give know see'.split(' '));
 const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.length > 4 && !/(ss|us|is)$/.test(w) ? w.replace(/(ing|ed|s)$/, '') : w);
 /** pick(catalog, text, n) → tool names: the core, then the n tools whose name, group, summary and note share the most words with the request */

@@ -43,7 +43,7 @@ function answer(x) {
   return `<div class="sys">${main}<details class="did"><summary>what it did · ${did.length} steps</summary>${head}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
 }
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
-async function load() { try { const r = await (await fetch('/history')).json(); const xs = (r.inputs || []).slice(-30);
+async function load() { try { const r = await (await fetch('/history')).json(); const xs = r.inputs || [];   // 2026-11-30 — his: "that history needs to be perminint": every turn, kept on disk and shown, none dropped
   $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
 // 2026-11-30 — James: "have the input cache in to the DOM if Nexus is offline … and then when it comes back online, have it pushed automatically
 // … the moment it establishes the handshake, pass it off and hand it off." What can't reach Nexus waits in this page's outbox (kept by the
