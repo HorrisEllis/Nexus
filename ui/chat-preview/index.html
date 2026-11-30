@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
-<div class="bar"><div class="wrap"><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75">📎</button><input id="upf" type="file" style="display:none"><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // RAID's open gaps, asked back as plain questions (his: "It's too jargon. I want user friendly.")
@@ -66,6 +66,15 @@ function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.ex
   menuEl.innerHTML = list.map((a) => `<div data-id="${esc(a.id)}" style="padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:12px"><span>${esc(a.label)}${a.id === AG.current ? ' ✓' : ''}</span><span style="opacity:.55">${esc(a.note || '')}</span></div>`).join('');
   const r = $('t').getBoundingClientRect(); Object.assign(menuEl.style, { display: 'block', left: r.left + 'px', top: (r.top - menuEl.offsetHeight - 6) + 'px' });
   menuEl.querySelectorAll('[data-id]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = ''; d.onclick = () => { $('t').value = '/' + d.dataset.id + ' '; menuEl.style.display = 'none'; $('t').focus(); }; }); }
+// 2026-11-29 — James: "the upload is vital": 📎 sends the file to its own compartment (COS), with a hat, filed with RAID, read by the model server
+$('up').onclick = () => $('upf').click();
+$('upf').onchange = async () => { const f = $('upf').files[0]; $('upf').value = ''; if (!f) return;
+  if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
+  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">📎 ${esc(f.name)}</div><div class="sys wait" id="w">Putting it into its own compartment and reading it…</div>`); $('log').scrollTop = 1e9;
+  try { const r = await (await fetch('/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json();
+    $('w').outerHTML = `<div class="sys"><p style="white-space:pre-wrap">${esc(r.reply || r.error || 'no answer')}</p></div>`; }
+  catch (e) { $('w').outerHTML = `<div class="sys"><p>The upload didn't go through: ${esc(e.message)}</p></div>`; }
+  $('log').scrollTop = 1e9; };
 $('t').addEventListener('input', slashMenu); $('t').addEventListener('blur', () => setTimeout(() => menuEl.style.display = 'none', 150));
 load();
 </script>
