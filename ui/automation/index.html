@@ -119,6 +119,11 @@ svg.cv.drag { cursor: grabbing; }
 /* the dock — Idearium's #dock-col / #dock-rail, as written there */
 #dock-col { width: 0; flex: none; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; font-family: var(--mono); transition: width .2s; }
 #dock-col.open { width: min(380px, 38vw); padding: 10px 8px 10px 10px; }
+/* 2026-11-29 — James: "side tabs. they pull out from the side. nothing less." The panels slide out OVER the canvas beside the tabs (no column
+   taking the canvas's room, no backdrop); their own look unchanged. right: set from the rail's real width in rail(). */
+.stage { position: relative; }
+#dock-col { position: absolute; top: 0; bottom: 0; right: 40px; z-index: 30; background: transparent; }
+#chat-frame { position: fixed; z-index: 31; border: 0; border-radius: 0 0 10px 10px; display: none; background: var(--bg); }
 #dock-col .dk-panel { flex: 0 0 auto; display: flex; flex-direction: column; max-height: 62vh; background: var(--nx-card, var(--bg2)); border: 1px solid var(--nx-rim, rgba(255,255,255,.12)); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,.45); overflow: hidden; }
 #dock-col .dk-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--nx-rim, rgba(255,255,255,.08)); font-size: 11px; color: var(--text); cursor: default; }
 #dock-col .dk-panel.folded .dk-head { border-bottom: 0; }
@@ -457,6 +462,8 @@ function palette() {
 // ════ VIEWS (side tabs) ════
 const VIEWS = [
   { id: 'canvas', label: 'Canvas', live: () => S.D && S.D.jobs.some((j) => !bg(j) && j.status === 'running') }, { id: 'runs', label: 'Runs' },
+  // 2026-11-29 — James: "the chat preview can you add that as a tab and side tab?" (cos/ui/chat-preview: a chat with the system, through RAID)
+  { id: 'chat', label: 'Chat' },
   // James, 2026-11-24: "a lot of the tabs need to be steps or gates. not tabs. like its redundant. make it a menu for this stuff". Only the canvas
   // and its runs are tabs; every picker below opens from the Add step menu (hidden: no tab), and the empty proposed tabs are gone
   { id: 'phases', label: 'Phases', hidden: true }, { id: 'components', label: 'Parts', hidden: true },
@@ -873,7 +880,7 @@ function bindCanvas() {
   let pd = null;   // a piece box being dragged (gateTree)
   s.addEventListener('mousedown', (e) => { const pc = !e.button && e.target.closest('.piece'); if (!pc) return; e.stopPropagation(); const n = pc.dataset.piece, o = (S.pieceOff || {})[n] || { dx: 0, dy: 0 }; pd = { n, el: pc, x: e.clientX, y: e.clientY, dx: o.dx, dy: o.dy }; pc.style.cursor = 'grabbing'; }, true);
   addEventListener('mousemove', (e) => { if (!pd) return; const k = (S.vp && S.vp.k) || 1; pd.mx = (e.clientX - pd.x) / k; pd.my = (e.clientY - pd.y) / k; pd.el.setAttribute('transform', `translate(${pd.mx},${pd.my})`); });
-  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); select('piece', d.n); if (d.n === '__origin') openPanel('inspector'); else openNode(d.n); /* 2026-11-29: a node opens its own screen */ return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
+  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); select('piece', d.n); if (d.n === '__origin') openPanel('inspector'); else { clearTimeout(S.clickWait); S.clickWait = setTimeout(() => openNode(d.n), 260); } /* waits 260 ms so a double-click zooms in instead (his, 2026-11-29: "give me the double cick!") *//* 2026-11-29: a node opens its own screen */ return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
   s.onmousedown = (e) => { if (e.button || e.target.closest('.node,.gate,.piece,.trynode')) return; drag = { x: e.clientX, y: e.clientY, vx: S.vp.x, vy: S.vp.y }; s.classList.add('drag'); };
   onmousemove = (e) => { if (!drag) return; S.vp.x = drag.vx + e.clientX - drag.x; S.vp.y = drag.vy + e.clientY - drag.y; applyVp(); };
   onmouseup = () => { drag = null; s.classList.remove('drag'); };
@@ -882,7 +889,8 @@ function bindCanvas() {
     const n = e.target.closest('.node'), g = e.target.closest('.gate'), tn = e.target.closest('.trynode');
     if (tn) { select('try', tn.dataset.try); openPanel('inspector'); } /* PC26: a try's context */ else if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate); else if (S.sel && !e.target.closest('.piece')) select(null); };
   // a pipeline box opens into its own canvas and back (PC4: "A pipeline or procedure box opens into its own canvas and back (recursive)")
-  s.ondblclick = (e) => { const n = e.target.closest('.node'); if (n) { const t = task(n.dataset.step) || (withGrown(pipe()).tasks || []).find((x) => x.id === n.dataset.step), cfg = (t && t.step && t.step.config) || {};
+  s.ondblclick = (e) => { const pc = e.target.closest('.piece'); if (pc && pc.dataset.piece && pc.dataset.piece !== '__origin') { clearTimeout(S.clickWait); return zoomToTries(pc.dataset.piece); }   /* 2026-11-29, his: double-click zooms in to a piece's tries */
+    const n = e.target.closest('.node'); if (n) { const t = task(n.dataset.step) || (withGrown(pipe()).tasks || []).find((x) => x.id === n.dataset.step), cfg = (t && t.step && t.step.config) || {};
       if (t && /build-phase/.test(String(cfg.script || '')) && !S.inside) { S.inside = t.id; S.sig = ''; work(); setTimeout(fit, 60); return; }   /* a step's own layer */
       if (t && kind(t) === 'pipeline') { const q = allPipes().find((x) => x.id === cfg.pipeline || x.name === cfg.pipeline); if (q) { S.stack.push(S.pid); return choose(q.id, true); } toast('That pipeline is not in COS: ' + (cfg.pipeline || '?')); } }
     if (e.target.closest('.node,.gate')) openPanel('inspector'); };
@@ -951,7 +959,8 @@ function work() {
     { const lb = w.querySelector('[data-lib]'); if (lb) lb.onclick = (e) => { e.preventDefault(); S.runsOf = null; draw(); }; }
     w.querySelectorAll('[data-run]').forEach((tr) => { tr.style.cursor = 'pointer'; tr.title = 'Open its timeline'; tr.onclick = () => { S.timelineOf = tr.dataset.run; delete w.dataset.tl; draw(); }; });
     w.querySelectorAll('[data-run]').forEach((tr) => tr.oncontextmenu = (e) => { e.preventDefault(); menu([{ label: 'Copy run id', icon: 'copy', run: () => copy(tr.dataset.run) }, { label: 'Retry this run', icon: 'retry', disabled: later }, { label: 'Open its flight record', icon: 'flight', disabled: 'Joins with the Flight view.' }], { x: e.clientX, y: e.clientY }); });
-  } else if (S.view === 'vars' || S.view === 'settings') { const e = Object.entries((p && (S.view === 'vars' ? p.vars : p.settings)) || {});
+  } else if (S.view === 'chat') { if (!w.querySelector('iframe.chatv')) w.innerHTML = `<iframe class="chatv" title="Chat" src="${CHAT_URL}" style="border:0;flex:1 1 auto;width:100%;height:100%;background:var(--bg)"></iframe>`; }
+  else if (S.view === 'vars' || S.view === 'settings') { const e = Object.entries((p && (S.view === 'vars' ? p.vars : p.settings)) || {});
     w.innerHTML = `<div class="page"><h2>${S.view === 'vars' ? 'Variables' : 'Settings'}</h2>${e.length ? `<table class="t"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>${e.map(([k, x]) => `<tr><td class="m" style="color:var(--text)">${esc(k)}</td><td class="m">${esc(typeof x === 'string' ? x : JSON.stringify(x))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None set.</div>'}</div>`;
   } else w.innerHTML = `<div class="empty" style="margin:auto;max-width:440px;text-align:center"><b style="font-size:14px;color:var(--bright)">${esc(v.label)}</b>${esc(v.proposed)}<br><span style="color:var(--violet)">Proposed · yours to choose</span></div>`;
   const c = $('code'); if (c) c.scrollTop = (S.follow && bottom) || !pc ? c.scrollHeight : ptop; const nl = w.querySelector('.calls .list'); if (nl) nl.scrollTop = ltop;
@@ -1114,7 +1123,15 @@ function field(f, val, path, t) {
   return `<div class="fld">${ty === 'checkbox' || ty === 'boolean' || ty === 'bool' ? '' : `<label class="fl" for="${id}">${esc(f.label || f.key)}${f.required ? ' <i>*</i>' : ''}</label>`}${c}${f.help ? `<div class="fh">${esc(f.help)}</div>` : ''}</div>`;
 }
 const rows = (obj, which, hint) => `<div data-rows="${which}">${Object.entries(obj || {}).map(([k, v]) => `<div class="vrow"><input data-part="k" value="${esc(k)}" placeholder="name" spellcheck="false"><input data-part="v" value="${esc(typeof v === 'string' ? v : JSON.stringify(v))}" placeholder="value" spellcheck="false"><button class="dk-x" data-rowdel title="Remove">×</button></div>`).join('')}<button class="addrow" data-rowadd>+ ${esc(hint)}</button></div>`;
+// the chat (cos/ui/chat-preview, its own server) as a side tab too: one frame made once and laid over its panel, so a dock redraw never reloads it
+const CHAT_URL = 'http://127.0.0.1:47160/';
+function placeChat() { let f = $('chat-frame'); const slot = document.querySelector('#dock-col .dk-panel[data-p="chat"]:not(.folded) .chat-slot');
+  if (!slot) { if (f) f.style.display = 'none'; return; }
+  if (!f) { f = document.createElement('iframe'); f.id = 'chat-frame'; f.title = 'Chat'; f.src = CHAT_URL; document.body.appendChild(f); }
+  const r = slot.getBoundingClientRect(); Object.assign(f.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
+addEventListener('resize', () => placeChat());
 const PANELS = [
+  { id: 'chat', label: 'Chat', render() { return '<div class="chat-slot" style="height:58vh"></div>'; } },
   { id: 'inspector', label: 'Inspector', render() { const p = pipe();
       if (!S.cat) loadCat();
       if (!S.sel || !p) return '<div class="dk-empty">Click a step or a gate to change it. Add steps with <b>Add step</b> at the top, the <b>Steps</b> panel, or right-click.</div>';
@@ -1234,6 +1251,7 @@ function dock() {
     el.querySelector('.dk-fold').onclick = fold; el.querySelector('.dk-head').ondblclick = fold; el.querySelector('.dk-x').onclick = () => { S.open.delete(id); save(); dock(); rail(); };
     el.querySelector('.dk-head').oncontextmenu = (e) => { e.preventDefault(); menu([{ label: S.folded.has(id) ? 'Expand' : 'Collapse', icon: 'panel', run: fold }, { label: 'Close', icon: 'stop', run: () => { S.open.delete(id); save(); dock(); rail(); } }, '-', ...fromActions(['dock.all', 'dock.none'])], { x: e.clientX, y: e.clientY }); }; });
   col2.querySelectorAll('[data-call]').forEach((x) => x.onclick = () => { S.job = x.dataset.call; S.pinned = true; if (S.view !== 'canvas' && S.view !== 'console') S.view = 'console'; draw(); });
+  col2.onscroll = placeChat; requestAnimationFrame(placeChat);
   col2.querySelectorAll('[data-goto]').forEach((x) => x.onclick = () => choose(x.dataset.goto));
   // the forms: every box writes into the draft as it changes; a choice that changes which fields show redraws the panel
   const val = (el) => el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value;
@@ -1269,6 +1287,7 @@ function rail() {
   $('dock-rail').innerHTML = PANELS.filter((x) => !x.hidden).map((x) => { const n = x.count ? x.count() : ''; return `<button class="dk-tab ${S.open.has(x.id) ? 'on' : ''}" data-r="${x.id}">${x.live && x.live() ? '<span class="dk-dot"></span>' : ''}<span class="dk-l">${x.label}</span>${n !== '' ? `<span class="dk-n ${x.warn ? 'warn' : ''}">${n}</span>` : ''}</button>`; }).join('');
   $('dock-rail').querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { const k = b.dataset.r; S.open.has(k) ? S.open.delete(k) : (S.open.add(k), S.folded.delete(k)); save(); dock(); rail(); };
     b.oncontextmenu = (e) => { e.preventDefault(); menu(fromActions(['dock.all', 'dock.none']), { x: e.clientX, y: e.clientY }); }; });
+  $('dock-col').style.right = $('dock-rail').offsetWidth + 'px';   /* the panels slide out beside the tabs, over the canvas */
 }
 
 function draw() { topbar(); side(); work(); dock(); rail(); }
