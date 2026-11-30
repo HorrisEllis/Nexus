@@ -340,6 +340,13 @@ phases:
       stage 0 (d1b15a44…), so no Node is needed on Windows to rebuild either; (c) every suite under emerge.exe (native.test and selfhost.test
       run Linux binaries: they need a Windows runner); (d) SHA-256 from the OS as the second source
       (CIE_D3): the OS's is bcrypt.dll, not KERNEL32, so it waits on E4 (his: kernel32 only, or more DLLs).
+    decided_2026_11_30_E4: >-
+      Asked: should emerge.exe stay KERNEL32-only, or also use user32/gdi32/bcrypt? His answer, 2026-11-30: "this is os agnostic" · "100% emerge".
+      The coder's reading, said so it can be corrected: no OS library does Emerge's work. The OS is only the door (KERNEL32 on Windows, the
+      kernel on Linux: read, write, files, memory, time, exit); everything above it, hashing included, is Emerge. So slice (d) is dropped:
+      SHA-256's second source is not the OS's bcrypt; Emerge's own SHA-256 (CIE2: the CPU's SHA instructions, and its plain Emerge code) stays
+      the only one, and no DLL beyond KERNEL32 is imported by emerge.exe. Open, asked of him: whether "os agnostic" also means rt.eg should
+      stop speaking Linux's system-call numbers (today win_sys6 translates them) and call one neutral door that each OS answers.
     requires: ["Windows x86-64 (his machine, through Remote Control)"]
     prerequisites: []
     does: "kernel32 imports and the PE import table; SHA-256 from the OS library as the second source (CIE_D3); emerge.exe rebuilds itself on Windows byte for byte"
