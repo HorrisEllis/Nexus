@@ -34,6 +34,12 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  hats_keep_copilot_and_the_pipeline_apart: >-
+    His, 2026-11-29, seeing the chat's Co-pilot calls ("ask", qwen2.5-coder:3b, "Hello! How can I assist you today?") in a build pipeline's
+    MODEL CALLS on the canvas: "this is an issue. considering thats the point of the hats. copilot is for copilot. the pipeline workers are the
+    for the pipeline". Fix: every model call carries its hat and caller (the bridge already logs "for copilot.lifeline" vs "for
+    cos.emerge-build"); the canvas lists only its pipeline's calls, the chat only its own; Co-pilot and the pipeline workers do not share one
+    model queue (each hat its own lane).
   chat_menus_done_right: >-
     His, 2026-11-29 (end): "the paper clip looks bad. looks cheap. also have a menu like yours so nexus/raid can know how to handle it." ·
     (on the Personalities panel) "okay, now make this right. not a after thought. a full menu. stop having lazy, type every single word boxes
