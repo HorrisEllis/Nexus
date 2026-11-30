@@ -120,7 +120,7 @@ http.createServer(async (req, res) => {
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
     return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
-  if (req.url === '/agents') { const st = readJson(STATE, {}); const ms = await models();
+  if (req.url === '/agents') { const st = readJson(STATE, {}); const pending = models(); const ms = MODELS.list.length ? MODELS.list : await Promise.race([pending, new Promise((r) => setTimeout(() => r([]), 2500))]);
     return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/qwen2.5-coder-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
   if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
