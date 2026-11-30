@@ -81,7 +81,7 @@ async function reply(agent, text, inputId) {
   // 2026-11-30 — his: ".input node into the raid queue? then inference queue?" · "like input, and then gets a .output or .response in return to
   // complete the request?" RAID answers the chat's own .input: it queues it for inference and its .response completes the request
   if (inputId && plan.some(([b]) => b === 'ollama')) {
-    const a = await call('POST', '/api/raid/inputs/' + encodeURIComponent(inputId) + '/answer', { prompt, model: chosen, sessionId: 'cos-chat' });
+    const a = await call('POST', '/api/raid/inputs/' + encodeURIComponent(inputId) + '/answer', { prompt, model: chosen, sessionId: 'cos-chat', tools: agent === 'nexus', text });
     if (a && a.ok) { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 1500)); const g = await call('GET', '/api/raid/inputs/' + encodeURIComponent(inputId) + '/response'), x = g && g.response;
         if (x && x.status === 'complete' && x.text) return { text: String(x.text).trim(), by: `Nexus · ${shortModel(x.model || chosen)} · through RAID` };
         if (x && x.status === 'failed') { last = { ok: false, error: 'RAID: ' + x.why }; break; } } }

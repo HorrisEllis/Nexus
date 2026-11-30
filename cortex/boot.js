@@ -1126,7 +1126,7 @@ const server = http.createServer(async (req, res) => {
       const NX = require('../lib/nexus-client.js'), id = decodeURIComponent(am[1]);
       let r;
       if (am[2] === 'answer' && req.method === 'POST') { let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
-        r = await RA.dispatch(dir, id, b || {}, { post: (s, pth, body) => NX.post(s, pth, body, { timeout: 20000 }) }); }
+        r = await RA.dispatch(dir, id, b || {}, { post: (s, pth, body) => NX.post(s, pth, body, { timeout: 20000 }), get: (s, pth) => NX.get(s, pth, { timeout: 15000, noWake: true }), ask: (s, pth, body) => NX.post(s, pth, body, { timeout: 330000 }) }); }
       else if (am[2] === 'response' && req.method === 'GET') r = await RA.read(dir, id, { get: (s, pth) => NX.get(s, pth, { timeout: 10000 }) });
       else r = { ok: false, code: 405, error: 'POST …/answer, GET …/response' };
       json(res, r.ok ? 200 : (r.code || 400), r); return; } }
