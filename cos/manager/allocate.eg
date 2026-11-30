@@ -1,0 +1,34 @@
+// cos/manager/allocate.eg — what a process gets when COS starts it, decided at that moment from what is already running (PG4_place_and_admit).
+// James Brooks, 2026-11-30: "Why not 12 or 14? Like dynamic allocation." · "Yes. Dynamic everything. We could do dynamic context based on the
+// gates context and the side of the request." COS owns the machine's resources (the model server only declares what it needs): a model's
+// threads are chosen when it starts, from the real cores and the models already running. Pure; the supervisor calls it and fills {{threads}}.
+//
+// threads(cores, running, gpu) → the -t for a model starting now
+//   cores:   real cores (not logical threads: two threads on one core share its math units, so past the real cores a model gets slower)
+//   running: how many models are already running
+//   gpu:     true when the model's layers are on the GPU (its CPU threads only sample: a quarter of its share is enough)
+// The cores are shared between every model running and the one starting, one core always kept for COS and the builder.
+
+fn threads(cores: num, running: num, gpu: bool): num {
+  var usable = cores - 1
+  if usable < 1 { usable = 1 }
+  var n = floor(usable / (running + 1))
+  if gpu { n = floor(n / 2) }
+  if n < 2 { n = 2 }
+  if n > cores { n = cores }
+  return n
+}
+
+test "alone on 8 cores, on the CPU: 7 (one kept for COS)" {
+  expect threads(8, 0, false) == 7
+}
+test "alone on 8 cores, on the GPU: 3 (it only samples)" {
+  expect threads(8, 0, true) == 3
+}
+test "a third model on 8 cores, on the CPU: 2 each" {
+  expect threads(8, 2, false) == 2
+}
+test "never under 2, never over the cores" {
+  expect threads(2, 5, true) == 2
+  expect threads(4, 0, false) == 3
+}
