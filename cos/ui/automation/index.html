@@ -911,7 +911,7 @@ function bindCanvas() {
     const t = S.sel && task(S.sel.id);
     // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"; a step already open: Collapse (back to the pipeline)
     // 2026-11-30 — James: "fix the node lineage, i can't open it … no right click on the node. no sandwitch menu": Open lineage first, node and gate
-    const lin = { label: 'Open lineage', icon: 'ledger', run: () => openPanel('lineage') };
+    const lin = { label: 'Open lineage', icon: 'ledger', run: () => openPanel('inspector') };   // the lineage is in the Inspector (his, 2026-11-30)
     const ex = n ? [lin, S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : g ? [lin, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
@@ -1255,8 +1255,12 @@ const PANELS = [
     render() { const D = S.D; return sec('Ollama') + (D.loaded.length ? D.loaded.map((m) => kv(model(m.name), (m.vramMB / 1024).toFixed(1) + ' GB VRAM')).join('') : '<div class="dk-empty">No model loaded.</div>')
       + sec('Systems') + D.systems.map((s) => `<div class="kv"><span>${esc(s.name)}</span><span style="color:${s.state === 'up' ? 'var(--ok)' : s.state === 'degraded' ? 'var(--amber)' : 'var(--text3)'}">${esc(s.state)}</span></div>`).join(''); } },
 ];
+// 2026-11-30 — James: "inspector should be the lineage. not a side tab" · "where is the lineage." The Inspector shows the lineage under what
+// it already shows (provenance, idea lineage, repo lineage); the Lineage panel itself stays off the rail
+{ const I = PANELS.find((x) => x.id === 'inspector'), Lp = PANELS.find((x) => x.id === 'lineage');
+  if (I && Lp) { const base = I.render; I.render = function () { let a = ''; try { a = base.call(this); } catch (e) { a = `<div class="dk-empty">${esc(e.message)}</div>`; } return a + Lp.render.call(Lp); }; } }
 async function loadLin(p) { S.lin[p.id] = { loading: true }; const v = p.vars || {};
-  try { S.lin[p.id] = await (await fetch(`/api/cos/view/lineage?phase=${encodeURIComponent(v.phase || '')}&repo=${encodeURIComponent(v.repo || '')}`)).json(); } catch (_) { S.lin[p.id] = { idearium: false }; } if (S.open.has('lineage')) dock(); }
+  try { S.lin[p.id] = await (await fetch(`/api/cos/view/lineage?phase=${encodeURIComponent(v.phase || '')}&repo=${encodeURIComponent(v.repo || '')}`)).json(); } catch (_) { S.lin[p.id] = { idearium: false }; } if (S.open.has('lineage') || S.open.has('inspector')) dock(); }
 async function loadLogs() { if (!S.open.has('terminal')) return; try { const d = await (await fetch('/api/cos/view/logs?limit=300')).json(); S.logs = (d && d.lines) || []; } catch (_) {} }
 async function runCli(line) { S.cli.push({ system: 'you', ts: Date.now(), stream: 'cmd', line: 'cos> ' + line }); dock();
   let out = []; try { out = (await (await fetch('/api/cos/view/cli', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ line }) })).json()).lines || []; } catch (e) { out = [e.message]; }
