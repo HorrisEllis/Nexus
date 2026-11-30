@@ -16,6 +16,17 @@
 // compile itself (stage 1 → stage 2). Anything outside the native subset is refused by name, never skipped.
 use "./x64.eg" as x
 use "./elf.eg" as elf
+use "./pe.eg" as pe
+
+// CIE12_windows (2026-11-30, his "Yes, CIE12 now"): the target the bundle is written for. "linux" (the default) is untouched, byte for byte;
+// "windows" writes a PE32+ that talks to KERNEL32 through rt_win.eg (win_sys6, win_call) instead of the Linux kernel.
+var TARGET = "linux"
+var WIN_IMPORTS = {}
+fn set_target(t) {
+  if t != "linux" and t != "windows" { raise("emerge: no target {t} (linux, windows)") }
+  TARGET = t
+  return null
+}
 
 var code = []
 var data = []
@@ -747,7 +758,7 @@ let BUILTINS = {
 let VARIADIC = { print: "rt_print", eprint: "rt_eprint", min: "rt_b_min", max: "rt_b_max" }
 let INTRINSICS = { mem_get: 1, mem_set: 2, mem_get8: 1, mem_set8: 2, mem_copy: 3, sys6: 6, add_ovf: 2, sub_ovf: 2,
   mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1,
-  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2 }
+  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8 }
 // IEEE double operations on 64-bit patterns (SSE2): rax = first operand, rcx = second → xmm0, xmm1
 let MOVQ_X0_RAX = [0x66, 0x48, 0x0F, 0x6E, 0xC0]
 let MOVQ_X1_RCX = [0x66, 0x48, 0x0F, 0x6E, 0xC9]
@@ -934,6 +945,42 @@ fn gen_intrinsic(name, args) {
     e(x.mov_rr(x.RSP, x.RAX))
     e(x.load(x.RBP, x.RSP, 8))
     e([0xFF, 0x24, 0x24])
+    return null
+  }
+  // CIE12: on Windows a system call is a call of the runtime's win_sys6 (rt_win.eg), which answers it through KERNEL32
+  if name == "sys6" and TARGET == "windows" {
+    push_args(args)
+    call_label(rt_label("win_sys6"), 6)
+    return null
+  }
+  // CIE12: win_call("Name", a1 … a7) calls KERNEL32's Name, Windows x64 convention: a1–a4 in rcx rdx r8 r9, a5–a7 on the stack above
+  // 32 bytes of shadow space, rsp 16-aligned at the call. rbx (unused by the code generator, kept by Windows) holds the arguments' base.
+  if name == "win_call" {
+    if TARGET != "windows" { refuse("win_call outside the Windows target") }
+    let nm = args[0]
+    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: win_call takes the function's name as a plain string") }
+    let fname = nm.parts[0]
+    WIN_IMPORTS[fname] = true
+    push_args(slice(args, 1))                // a1 at [rbx+48] … a7 at [rbx]
+    e(x.mov_rr(x.RBX, x.RSP))
+    e(x.and_rsp_16())
+    e(x.sub_rsp(64))
+    e(x.load(x.RAX, x.RBX, 16))
+    e(x.store(x.RSP, 32, x.RAX))
+    e(x.load(x.RAX, x.RBX, 8))
+    e(x.store(x.RSP, 40, x.RAX))
+    e(x.load(x.RAX, x.RBX, 0))
+    e(x.store(x.RSP, 48, x.RAX))
+    e(x.load(x.RAX, x.RBX, 32))
+    e(x.mov_r8_rr(x.RAX))
+    e(x.load(x.RAX, x.RBX, 24))
+    e(x.mov_r9_rr(x.RAX))
+    e(x.load(x.RCX, x.RBX, 48))
+    e(x.load(x.RDX, x.RBX, 40))
+    e(x.call_rip())
+    e({ rel32: fname })
+    e(x.mov_rr(x.RSP, x.RBX))
+    e(x.add_rsp(56))
     return null
   }
   if name == "sys6" {
@@ -1496,6 +1543,7 @@ fn compile_bundle(bundle) {
   e({ label: "_start" })
   e(x.mov_rr(x.RAX, x.RSP))
   store_global("entry_sp")
+  if TARGET == "windows" { win_start() }
   for m in bundle.modules {
     e(x.call())
     e({ rel32: "init:" + m.id })
@@ -1504,9 +1552,18 @@ fn compile_bundle(bundle) {
       e({ rel32: rt_label("rt_init") })
     }
   }
-  e(x.mov_ri(x.RDI, 0))
-  e(x.mov_ri(x.RAX, 60))
-  e(x.syscall())
+  if TARGET == "windows" {
+    e(x.and_rsp_16())
+    e(x.sub_rsp(32))
+    e(x.mov_ri(x.RCX, 0))
+    e(x.call_rip())
+    e({ rel32: "ExitProcess" })
+  } else {
+    e(x.mov_ri(x.RDI, 0))
+    e(x.mov_ri(x.RAX, 60))
+    e(x.syscall())
+  }
+  if TARGET == "windows" { win_veh() }
   for m in bundle.modules {
     mod = mods[m.id]
     raw = m.raw
@@ -1524,5 +1581,76 @@ fn compile_bundle(bundle) {
   gen_thunks()
   var items = code
   for it in data { items[len(items)] = it }
+  if TARGET == "windows" {
+    WIN_IMPORTS["ExitProcess"] = true
+    WIN_IMPORTS["AddVectoredExceptionHandler"] = true
+    WIN_IMPORTS["VirtualAlloc"] = true
+    var names = []
+    for k, v in WIN_IMPORTS { names[len(names)] = k }
+    return pe.pe_exe(items, "_start", [{ dll: "KERNEL32.dll", names: sort(names) }], 3, WIN_STACK, true)
+  }
   return elf.elf(items, "_start")
+}
+
+// ── CIE12_windows: the program's start and its memory handler ─────────────────────────────────────────────────────────────────────────
+// The stack the .exe asks for, committed whole by its header (Windows commits a stack one guard page at a time otherwise, and a frame bigger
+// than a page would jump past it). Committed is charged, not taken: pages become memory only when touched.
+let WIN_STACK = 67108864
+
+// _start on Windows, after entry_sp is kept: the memory handler is registered (AddVectoredExceptionHandler(1, win_veh)), then win_entry
+// (rt_win.eg) builds the argc/argv block rt.eg reads and its address becomes entry_sp. At entry rsp is 8 mod 16 (after the loader's call).
+fn win_start() {
+  e(x.mov_rr(x.RBX, x.RSP))
+  e(x.and_rsp_16())
+  e(x.sub_rsp(32))
+  e(x.mov_ri(x.RCX, 1))
+  e([0x48, 0x8D, 0x15])                     // lea rdx, [rip+win_veh]
+  e({ rel32: "win_veh" })
+  e(x.call_rip())
+  e({ rel32: "AddVectoredExceptionHandler" })
+  e(x.mov_rr(x.RSP, x.RBX))
+  e(x.call())
+  e({ rel32: rt_label("win_entry") })
+  store_global("entry_sp")
+  return null
+}
+
+// win_veh(EXCEPTION_POINTERS* in rcx) → -1 (continue) or 0 (search on). An access violation inside the reserved heap [w_lo, w_hi) commits the
+// 16 MiB around it and the faulting instruction runs again: the heap is taken as it is touched, as Linux's MAP_NORESERVE is. Anything else is
+// not this handler's (0), so a real fault still ends the program.
+fn win_veh() {
+  e({ label: "win_veh" })
+  e([0x53])                                 // push rbx (kept for the caller; rsp is now 16-aligned)
+  e([0x48, 0x8B, 0x01])                     // mov rax, [rcx]            the EXCEPTION_RECORD
+  e([0x81, 0x38, 0x05, 0x00, 0x00, 0xC0])   // cmp dword [rax], 0xC0000005  access violation
+  e(x.jcc("ne"))
+  e({ rel32: "win_veh_no" })
+  e([0x48, 0x8B, 0x50, 0x28])               // mov rdx, [rax+0x28]       ExceptionInformation[1]: the address
+  e(x.load_rip(x.RBX))
+  e({ rel32: global_label("rt", "w_lo") })
+  e(x.alu_rr(x.CMP, x.RDX, x.RBX))
+  e([0x0F, 0x82])                           // jb
+  e({ rel32: "win_veh_no" })
+  e(x.load_rip(x.RBX))
+  e({ rel32: global_label("rt", "w_hi") })
+  e(x.alu_rr(x.CMP, x.RDX, x.RBX))
+  e([0x0F, 0x83])                           // jae
+  e({ rel32: "win_veh_no" })
+  e(x.mov_rr(x.RCX, x.RDX))
+  e(x.alu_imm(4, x.RCX, -16777216))         // and rcx, ~(16 MiB − 1)
+  e(x.mov_ri(x.RDX, 16777216))
+  e([0x41, 0xB8, 0x00, 0x10, 0x00, 0x00])   // mov r8d, MEM_COMMIT
+  e([0x41, 0xB9, 0x04, 0x00, 0x00, 0x00])   // mov r9d, PAGE_READWRITE
+  e(x.sub_rsp(32))
+  e(x.call_rip())
+  e({ rel32: "VirtualAlloc" })
+  e(x.add_rsp(32))
+  e(x.test_rax())
+  e(x.jcc("eq"))
+  e({ rel32: "win_veh_no" })
+  e(x.mov_ri(x.RAX, -1))
+  e([0x5B, 0xC3])                           // pop rbx; ret
+  e({ label: "win_veh_no" })
+  e([0x31, 0xC0, 0x5B, 0xC3])               // xor eax, eax; pop rbx; ret
+  return null
 }

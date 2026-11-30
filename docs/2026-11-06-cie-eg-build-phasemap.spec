@@ -323,10 +323,20 @@ phases:
     proof: "examples/counter.eg native equals the interpreter line for line; a lambda in a map literal runs each line; native refuses a let write as the checker does"
   CIE12_windows:
     status: OPEN
-    depends_on: [CIE11_retire_the_interpreter]
+    depends_on: []
     spec: emerge/emerge/spec/cie-eg.spec
     blocks: [MOD-NATIVE-WINDOWS]
-    files: [emerge/emerge/lang/native/pe.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg]
+    files: [emerge/emerge/lang/native/pe.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt_win.eg, emerge/emerge/lang/native/rt_win_text.eg, emerge/emerge/lang/native/emerge.eg]
+    expanded_2026_11_30_emerge_exe_now: >-
+      James, 2026-11-30: "want to get emerge.exe built." · asked whether to build CIE12 before CIE10 and CIE11 (the map's order), his answer:
+      "Yes, CIE12 now". So depends_on was [CIE11_retire_the_interpreter] and is [] by his call: Windows output needs none of CIE10/CIE11 (the
+      interpreter is only stage 0, as on Linux). The design is his Progress-2026-11-30b draft (emerge-windows/PLAN.md, rt_win.eg: rt.eg's sys6
+      answered by win_sys6 over KERNEL32; a win_call intrinsic; --target windows). The coder's changes to it, for his 16 GB machine: the heap is
+      reserved and committed 16 MiB at a time where it is first touched (a vectored exception handler, as Linux's MAP_NORESERVE), not up to 8 GB
+      at start; the stack is committed by the .exe header (64 MiB), not probed. Slices: (a) BUILT 2026-11-30: --target windows, hello.exe,
+      Looking Glass tests/core.eg 93 checks and render_bmp.eg's two frames equal to their goldens, Linux output byte for byte unchanged;
+      (b) emerge.exe compiles itself, stage 1 == stage 2; (c) every suite under emerge.exe; (d) SHA-256 from the OS as the second source
+      (CIE_D3): the OS's is bcrypt.dll, not KERNEL32, so it waits on E4 (his: kernel32 only, or more DLLs).
     requires: ["Windows x86-64 (his machine, through Remote Control)"]
     prerequisites: []
     does: "kernel32 imports and the PE import table; SHA-256 from the OS library as the second source (CIE_D3); emerge.exe rebuilds itself on Windows byte for byte"

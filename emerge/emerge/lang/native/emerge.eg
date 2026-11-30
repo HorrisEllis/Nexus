@@ -6,6 +6,7 @@
 use "./front.eg" as front
 use "./codegen.eg" as cg
 use "./rt_text.eg" as rt_text
+use "./rt_win_text.eg" as rt_win_text
 use "./prelude_text.eg" as prelude_text
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
@@ -141,11 +142,12 @@ fn load_as(path, raw, text, want_id) {
 fn main() {
   let a = args()
   if len(a) == 0 {
-    print("usage: emerge <main.eg> [-o out] [--test]")
+    print("usage: emerge <main.eg> [-o out] [--test] [--target linux|windows]")
     return 1
   }
   var main_path = ""
   var out = ""
+  var target = "linux"
   var i = 0
   while i < len(a) {
     if a[i] == "-o" and i + 1 < len(a) {
@@ -154,16 +156,29 @@ fn main() {
     } else if a[i] == "--test" {
       TEST_MODE = true
       i += 1
+    } else if a[i] == "--target" and i + 1 < len(a) {
+      target = a[i + 1]
+      i += 2
     } else {
       main_path = a[i]
       i += 1
     }
   }
+  cg.set_target(target)
+  // CIE12: Windows paths may come with backslashes; the compiler's own paths are "/" (Windows takes both)
+  if target == "windows" {
+    main_path = replace(main_path, "\\", "/")
+    out = replace(out, "\\", "/")
+  }
   if out == "" {
     out = basename(main_path)
     if out ends_with ".eg" { out = slice(out, 0, len(out) - 3) }
+    if target == "windows" { out = out + ".exe" }
   }
-  load("<runtime>/rt.eg", true, rt_text.TEXT)
+  // CIE12: on Windows the runtime is rt.eg with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls)
+  var rt_src = rt_text.TEXT
+  if target == "windows" { rt_src = rt_src + "\n" + rt_win_text.TEXT }
+  load("<runtime>/rt.eg", true, rt_src)
   load_as("<prelude>", false, prelude_text.TEXT, "prelude")
   MAIN_PATH = normalize(main_path)
   let m = load(MAIN_PATH, false, null)

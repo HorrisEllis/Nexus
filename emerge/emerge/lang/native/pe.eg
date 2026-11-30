@@ -106,7 +106,15 @@ fn idata_libs(libs, rva) {
 fn pe(items, entry, dll, imports) = pe_libs(items, entry, [{ dll: dll, names: imports }], 3)
 
 /** pe_libs(items, entry_label, [{ dll, names }], subsystem) → bytes of a runnable .exe; subsystem 3 console, 2 windows (GUI) */
-fn pe_libs(items, entry, libs, subsystem) {
+fn pe_libs(items, entry, libs, subsystem) = pe_exe(items, entry, libs, subsystem, 0x100000, false)
+
+/** pe_exe(…, stack, writable) — CIE12_windows (2026-11-30): a compiled Emerge program keeps its globals and data beside its code, as the Linux
+ *  ELF does (one read-write-execute segment), so its .text is writable; its stack (bytes) is reserved and committed whole. pe_libs is unchanged. */
+fn pe_exe(items, entry, libs, subsystem, stack, writable) {
+  var stack_commit = 0x1000
+  if writable { stack_commit = stack }
+  var text_flags = 0x60000020
+  if writable { text_flags = 0xE0000020 }
   let idata_rva = SECTION_ALIGN
   let imp = idata_libs(libs, idata_rva)
   let idata_len = len(imp.blob)
@@ -132,13 +140,13 @@ fn pe_libs(items, entry, libs, subsystem) {
     x.le64(IMAGE_BASE), x.le32(SECTION_ALIGN), x.le32(FILE_ALIGN),
     x.le16(6), x.le16(0), x.le16(0), x.le16(0), x.le16(6), x.le16(0), x.le32(0),
     x.le32(image_size), x.le32(headers_size), x.le32(0), x.le16(subsystem), x.le16(0x8100),
-    x.le64(0x100000), x.le64(0x1000), x.le64(0x100000), x.le64(0x1000),
+    x.le64(stack), x.le64(stack_commit), x.le64(0x100000), x.le64(0x1000),
     x.le32(0), x.le32(16),
     dirs
   ]
   let sections = [
     name8(".idata"), x.le32(idata_len), x.le32(idata_rva), x.le32(idata_raw), x.le32(headers_size), x.le32(0), x.le32(0), x.le16(0), x.le16(0), x.le32(0xC0000040),
-    name8(".text"), x.le32(len(text)), x.le32(text_rva), x.le32(text_raw), x.le32(headers_size + idata_raw), x.le32(0), x.le32(0), x.le16(0), x.le16(0), x.le32(0x60000020)
+    name8(".text"), x.le32(len(text)), x.le32(text_rva), x.le32(text_raw), x.le32(headers_size + idata_raw), x.le32(0), x.le32(0), x.le16(0), x.le16(0), x.le32(text_flags)
   ]
   let head = bytes([dos, coff, opt, sections])
   if len(head) > headers_size { raise("pe: headers are {len(head)} bytes, more than {headers_size}") }

@@ -1,0 +1,224 @@
+// lang/native/rt_win.eg — the Windows half of the native runtime (CIE12_windows, docs/2026-11-06-cie-eg-build-phasemap.spec). KERNEL32 only
+// (CIE-EG 0; E4, his, still standing: user32/gdi32 are not reached from here). James, 2026-11-30: "want to get emerge.exe built." · "Yes, CIE12 now".
+// The design is the draft in his Progress-2026-11-30b (emerge-windows/PLAN.md, rt_win.eg); the coder's changes to it are said where they are.
+//
+// Raw mode, like rt.eg, and carried inside the compiler the same way (rt_win_text.eg, made by embed.eg). `emerge prog.eg --target windows` appends
+// this text to rt.eg's before parsing, so the two are one module; on the Linux target it is never loaded and Linux output is byte for byte as before.
+//
+// rt.eg talks to the kernel through sys6(number, a, b, c, d, e) with Linux numbers. On the Windows target the code generator turns every sys6 into a
+// call of win_sys6 below, which maps the numbers the runtime needs onto KERNEL32 and refuses every other number by name. A failure returns a negative
+// number, as a Linux system call does, so rt.eg's own checks (fd < 0, r < 0, w <= 0) work unchanged.
+//   0 read → ReadFile · 1 write → WriteFile · 2 open → CreateFileA (flags 0: read; 577: create/truncate and write) · 3 close → CloseHandle
+//   9 mmap → VirtualAlloc (reserve) · 21 access → GetFileAttributesA · 35 nanosleep → Sleep · 60 exit → ExitProcess · 90 chmod → nothing to do
+//   228 clock_gettime → GetSystemTimeAsFileTime (clock 0) or GetTickCount64 (any other clock)
+// Not here (refused by name when reached, never faked): processes (57, 59, 61, 62, 293, 33), directories (83, 84, 87, 82, 217, 4), open's other flags.
+//
+// win_call(name, a1 … a7) is the one new intrinsic (codegen.eg): it calls the KERNEL32 function `name` (a string literal; the code generator records
+// it for the import table) with the Windows x64 convention. Unused arguments are 0. A DWORD or BOOL result has garbage in the top half of rax, so
+// win_dw() masks it; a HANDLE or pointer result is whole.
+//
+// Memory (the coder's change to the draft, for a 16 GB machine that sits near 90% used): Linux gives the heap as MAP_NORESERVE, pages taken only
+// when touched. Windows does the same here: the heap is only RESERVED (no commit charge), and a vectored exception handler the code generator writes
+// (codegen.eg win_veh) commits 16 MiB of it at a time where the program first touches it. The draft committed up to 8 GB at start. The stack is
+// committed whole by the .exe's header (64 MiB, like a generous Linux stack), so the draft's 8 MiB stack probe is not needed.
+
+fn win_call(name, a1, a2, a3, a4, a5, a6, a7) = 0
+
+var w_scr = 0           // a page of scratch at the heap's start: [0] a byte count, [8] a FILETIME
+var w_lo = 0            // the reserved heap [w_lo, w_hi), 16 MiB aligned; the exception handler commits inside it only
+var w_hi = 0
+
+fn win_dw(v) { return v & 4294967295 }
+
+fn win_refuse(n) {
+  let sb = rt_sb_new()
+  rt_sb_str(sb, "windows: system call ")
+  rt_sb_dec(sb, n)
+  rt_sb_str(sb, " is not in the Windows runtime yet (KERNEL32 only)")
+  return rt_die_lit(rt_sb_done(sb))
+}
+
+// fds 0, 1, 2 are the standard handles; any other fd is the HANDLE itself
+fn win_h(fd) {
+  if fd == 0 { return win_call("GetStdHandle", -10, 0, 0, 0, 0, 0, 0) }
+  if fd == 1 { return win_call("GetStdHandle", -11, 0, 0, 0, 0, 0, 0) }
+  if fd == 2 { return win_call("GetStdHandle", -12, 0, 0, 0, 0, 0, 0) }
+  return fd
+}
+
+// the kernel does not take the handler's commit for a buffer it writes into: touch every page of it first, from the program, so the handler runs
+fn win_touch(buf, n) {
+  var t = 0
+  var p = buf
+  while p < buf + n {
+    t = mem_get8(p)
+    p = p + 4096
+  }
+  if n > 0 { t = mem_get8(buf + n - 1) }
+  return t
+}
+
+// the heap: reserve size bytes plus 32 MiB, aligned to 16 MiB inside; commit the first 16 MiB (the scratch page lives there); the rest is
+// committed as it is touched (win_veh). The runtime gets the heap after the scratch page.
+fn win_mmap(size) {
+  let total = size + 33554432
+  let p = win_call("VirtualAlloc", 0, total, 8192, 4, 0, 0, 0)
+  if p == 0 { return -12 }
+  w_lo = (p + 16777215) & -16777216
+  w_hi = w_lo + ((size + 4096 + 16777215) & -16777216)
+  if win_call("VirtualAlloc", w_lo, 16777216, 4096, 4, 0, 0, 0) == 0 { return -12 }
+  w_scr = w_lo
+  return w_lo + 4096
+}
+
+fn win_write(fd, buf, n) {
+  var cnt = n
+  if cnt > 1073741824 { cnt = 1073741824 }
+  win_touch(buf, cnt)
+  mem_set(w_scr, 0)
+  let ok = win_dw(win_call("WriteFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
+  if ok == 0 { return -5 }
+  return win_dw(mem_get(w_scr))
+}
+
+fn win_read(fd, buf, n) {
+  var cnt = n
+  if cnt > 1073741824 { cnt = 1073741824 }
+  win_touch(buf, cnt)
+  mem_set(w_scr, 0)
+  let ok = win_dw(win_call("ReadFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
+  if ok == 0 {
+    if win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 109 { return 0 }   // ERROR_BROKEN_PIPE: the writer closed, end of input
+    return -5
+  }
+  return win_dw(mem_get(w_scr))
+}
+
+// open(path, flags, mode): flags 0 reads an existing file; 577 (O_WRONLY|O_CREAT|O_TRUNC) writes, making or emptying it
+fn win_open(path, flags) {
+  var h = -1
+  if flags == 0 {
+    h = win_call("CreateFileA", path, 2147483648, 3, 0, 3, 128, 0)
+  } else if flags == 577 {
+    h = win_call("CreateFileA", path, 1073741824, 1, 0, 2, 128, 0)
+  } else {
+    let sb = rt_sb_new()
+    rt_sb_str(sb, "windows: open with flags ")
+    rt_sb_dec(sb, flags)
+    rt_sb_str(sb, " is not in the Windows runtime yet (directories are not read here)")
+    return rt_die_lit(rt_sb_done(sb))
+  }
+  if h == -1 { return -2 }
+  return h
+}
+
+fn win_clock(clk, tp) {
+  if clk == 0 {
+    win_call("GetSystemTimeAsFileTime", w_scr + 8, 0, 0, 0, 0, 0, 0)
+    let ft = mem_get(w_scr + 8)                       // 100 ns ticks since 1601-01-01
+    mem_set(tp, ft / 10000000 - 11644473600)
+    mem_set(tp + 8, (ft % 10000000) * 100)
+    return 0
+  }
+  let ms = win_call("GetTickCount64", 0, 0, 0, 0, 0, 0, 0)
+  mem_set(tp, ms / 1000)
+  mem_set(tp + 8, (ms % 1000) * 1000000)
+  return 0
+}
+
+fn win_sys6(n, a, b, c, d, e) {
+  if n == 1 { return win_write(a, b, c) }
+  if n == 0 { return win_read(a, b, c) }
+  if n == 9 { return win_mmap(b) }
+  if n == 2 { return win_open(a, b) }
+  if n == 3 {
+    if a > 2 { win_call("CloseHandle", a, 0, 0, 0, 0, 0, 0) }
+    return 0
+  }
+  if n == 60 {
+    win_call("ExitProcess", a, 0, 0, 0, 0, 0, 0)
+    return 0
+  }
+  if n == 21 {
+    if win_dw(win_call("GetFileAttributesA", a, 0, 0, 0, 0, 0, 0)) == 4294967295 { return -2 }
+    return 0
+  }
+  if n == 228 { return win_clock(a, b) }
+  if n == 35 {
+    var ms = mem_get(a) * 1000 + mem_get(a + 8) / 1000000
+    if ms > 4294967294 { ms = 4294967294 }
+    win_call("Sleep", ms, 0, 0, 0, 0, 0, 0)
+    return 0
+  }
+  if n == 90 { return 0 }
+  return win_refuse(n)
+}
+
+// ── entry: Windows gives a program no argc/argv block; rt.eg reads one (rt_sp: argc, argv…, 0, envp…, 0). _start calls win_entry, whose result
+// becomes entry_sp. It splits GetCommandLineA the way CommandLineToArgvW does: the program name by quotes only, the rest with 2n backslashes +
+// quote → n backslashes and a toggle, 2n+1 → n backslashes and a literal quote, backslashes elsewhere literal.
+fn win_entry() {
+  let cl = win_call("GetCommandLineA", 0, 0, 0, 0, 0, 0, 0)
+  var n = 0
+  while mem_get8(cl + n) != 0 { n = n + 1 }
+  let size = n * 9 + 128
+  let blk = win_call("VirtualAlloc", 0, size, 12288, 4, 0, 0, 0)
+  if blk == 0 {
+    win_call("ExitProcess", 1, 0, 0, 0, 0, 0, 0)
+    return 0
+  }
+  var out = blk + 8 * (n / 2 + 4)
+  var argc = 0
+  var i = 0
+  while 1 {
+    while mem_get8(cl + i) == 32 or mem_get8(cl + i) == 9 { i = i + 1 }
+    if mem_get8(cl + i) == 0 { break }
+    mem_set(blk + 8 + argc * 8, out)
+    argc = argc + 1
+    var inq = 0
+    while 1 {
+      let c = mem_get8(cl + i)
+      if c == 0 { break }
+      if inq == 0 and (c == 32 or c == 9) { break }
+      if c == 92 and argc > 1 {
+        var bs = 0
+        while mem_get8(cl + i) == 92 {
+          bs = bs + 1
+          i = i + 1
+        }
+        if mem_get8(cl + i) == 34 {
+          var h = bs / 2
+          while h > 0 {
+            mem_set8(out, 92)
+            out = out + 1
+            h = h - 1
+          }
+          if bs % 2 == 1 {
+            mem_set8(out, 34)
+            out = out + 1
+            i = i + 1
+          }
+        } else {
+          while bs > 0 {
+            mem_set8(out, 92)
+            out = out + 1
+            bs = bs - 1
+          }
+        }
+      } else if c == 34 {
+        inq = 1 - inq
+        i = i + 1
+      } else {
+        mem_set8(out, c)
+        out = out + 1
+        i = i + 1
+      }
+    }
+    mem_set8(out, 0)
+    out = out + 1
+  }
+  mem_set(blk, argc)
+  mem_set(blk + 8 + argc * 8, 0)
+  mem_set(blk + 16 + argc * 8, 0)
+  return blk
+}

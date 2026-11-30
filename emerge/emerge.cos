@@ -19,7 +19,7 @@ payload:
   repo:
     url: https://github.com/HorrisEllis/emerge
     commit: f02324025d60b9fe8a38e201f65770e2f13f0079
-    lockedAt: '2026-11-26'
+    lockedAt: '2026-11-30'
     path: emerge/
     note: >-
       the snapshot changes only by a new lock (scripts/emerge-lock.js --write). Since 2026-11-05 (EAS_D6, his "A": Emerge is a system in Nexus, emerge/ its
@@ -227,13 +227,13 @@ payload:
       emerge/lang/native/bin/emerge: 67c179cb7e1c903d6706626bf6024994f07ae88e8e43d515f2343f5e4fe99935
       emerge/lang/native/bin/emerge.sha256: 6496a7b08b599ab169f0fad78bc96aae0beb4fd0cf747dcdc13fcdbaf8621a5d
       emerge/lang/native/check_env_text.eg: 594af5dcefae3c399d20bb412b05e928346019b33fb4446f2093182630423b2c
-      emerge/lang/native/codegen.eg: d40b2510d393228acd737c21a7ba3559422d360910a60ac4e3345a71ef3f29fa
+      emerge/lang/native/codegen.eg: fb0f911c1e8c8ad71829d8ce601e37896025f0b4587add6e75194be889cf7e80
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
       emerge/lang/native/debug_text.eg: ef120bd428b0e4450f07beb7e0c7bc4bf3e96d19261dd066ea2fe813470c1b98
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: c7e88a10121f8166ef0fddf7bb729288a452c1d5ef201506a88c0a0e84439c5f
+      emerge/lang/native/emerge.eg: 1c37afcba00ea3979057c53bf8c997492cfb1552a2c7f8e0a102128243527dea
       emerge/lang/native/front.eg: 7a9fa5f22cfa08f876094b276f88a7b0a155f9074afa68d612297d5ddbcd7104
       emerge/lang/native/hello: ee9b52b8c13131c2a6221baca663c0006960b348aa40bebea3a03f6f29e1fe73
       emerge/lang/native/hello.exe: 40ebae4595da614a1ab436968d2adb136ca5015415b0b9da7853bdb33a01ed3c
@@ -243,12 +243,14 @@ payload:
       emerge/lang/native/lower.eg: 94e7eb7a0b701b921db6bad86583ce30e243cc4af1ca7b97a969c60bc4f2aed4
       emerge/lang/native/milestone.eg: 9adeb1a116cd66794300242ce23c56affdf2bdbaa72a8aa4f6aaf1cb73af92d8
       emerge/lang/native/observe_text.eg: 4ac45757eafc17dab60d0f6a082ffd7ccedb397ffb6ef8a47d9e37677a8ff28e
-      emerge/lang/native/pe.eg: 4a1b6da308b7ecbcb9c14c2d66364997046907680fc4341a78269bf79a622c7b
+      emerge/lang/native/pe.eg: edac28ebc03360e30e1893c476fc00a6286a6e55d541fe78aec01393e34f7cba
       emerge/lang/native/prelude_text.eg: f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0
       emerge/lang/native/primitives_text.eg: 205e254a31030398b052e077a0ea7afe9da42f377379a90dad0e6b31c89a8d81
       emerge/lang/native/regex_text.eg: 15f52c11a77a2368525c2f7fbae0a38aeb783966e5e3e3c2dde241e3c3e53ff5
       emerge/lang/native/rt.eg: 456c69faf1b57d2da5901e94c74ab8d70d756862c06bdfb3cfd27b8915c13e79
       emerge/lang/native/rt_text.eg: fc7bb90886e9a475bcd8cbc6017e9f2f1b7ec78f270c1f72ca8794c430721b9f
+      emerge/lang/native/rt_win.eg: 22d4c09be429b40f41fd957913449c1d57d19a5f70f058c8a7ec3658aa96c969
+      emerge/lang/native/rt_win_text.eg: f4bfce62753d33a4f091b413c2f36444a3646ccbd72f19b697ca238e86cf81f4
       emerge/lang/native/window-screen.json: 23005057be5e5cbc52cec82106d9550d6ec2d7678fde3e6aad1b65a2a8cbeeca
       emerge/lang/native/window.eg: 5793ede2dca2b91cab47de7658dd8305805763d856cb7a1dcc0b519a851af849
       emerge/lang/native/window.exe: 30ee0157b84df39dc89341a44918dd406ce901c8c281649cb46a06ee5808ee32
