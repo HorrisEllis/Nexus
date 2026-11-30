@@ -75,6 +75,18 @@ async function reply(agent, text) {
   const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
   if (plan.some(([b]) => b === 'ollama')) { await NX.post('cos', '/api/cos/systems/ollama-bridge/touch', { by: 'rule:chat' }, { timeout: 15000 }).catch(() => null);
     for (let i = 0; i < 15; i++) { if (await NX.get('ollama-bridge', '/health', { timeout: 3000, noWake: true }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 2000)); } }
+  // 2026-11-30 — James: "the chat reliable. i want to use nexus. so far over the entire 7 months, copilot has regressed, and barely been helpful".
+  // Found: every answer went through Co-pilot (/api/prompt), and Co-pilot was not running, so even the 3b never answered. Nexus and the local
+  // model now ask the model server directly (POST /api/jobs, owner copilot.chat, session cos-chat: /live streams it); Co-pilot stays after it
+  if (plan.some(([b]) => b === 'ollama')) {
+    const j = await ask(3749, 'POST', '/api/jobs', { prompt, model: chosen, sessionId: 'cos-chat', componentId: 'copilot.chat', intent: 'ask', maxTokens: 800, timeoutMs: 240000 }, 15000, 'the model server');
+    const id = j && j.jobId;
+    if (id) { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 1500));
+        const g = await ask(3749, 'GET', '/api/jobs/' + encodeURIComponent(id), null, 8000, 'the model server'), x = g && g.job;
+        if (x && x.status === 'complete' && String(x.result || '').trim()) return { text: String(x.result).trim(), by: `Nexus · ${shortModel(chosen)}` };
+        if (x && /failed|error|cancel/i.test(String(x.status))) { last = { ok: false, error: 'the model server: ' + (x.error || x.status) }; break; } } }
+    else last = { ok: false, error: 'the model server did not take it: ' + ((j && j.error) || 'no answer') };
+  }
   for (const [backend, who, tools] of plan) {
     // Co-pilot by name, never a port (lib/nexus-client.js finds it and wakes it through COS when it sleeps); tools: every registered agent tool
     const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, ...(backend === 'ollama' ? { model: chosen } : {}), ...(who ? { agent: who } : {}), ...(tools ? { tools: { scope: 'all', maxIterations: 6 } } : {}), sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
