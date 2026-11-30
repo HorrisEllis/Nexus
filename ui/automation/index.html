@@ -1209,7 +1209,7 @@ const PANELS = [
       else h += sec('Settings') + `<div class="fld"><label class="fl">Configuration (JSON)</label><textarea data-f="cfgjson" rows="6" spellcheck="false">${esc(JSON.stringify(cfg, null, 1))}</textarea><div class="fh">This kind (${esc((t.step && t.step.type) || '—')}) is not in the engine's catalogue, so its settings are shown as JSON.</div></div>`;
       h += sec('Gate') + `<div class="kv row" data-opengate><span>${esc(gtext(t.gate))}</span><span>closed → ${esc(t.onFail || 'stop')}${t.retries ? ' · ↻' + t.retries : ''} ›</span></div>`;
       return h + runInfo; } },
-  { id: 'library', label: 'Steps', render() { if (!S.cat || S.cat.loading) { loadCat(); return '<div class="dk-empty">Reading the step catalogue…</div>'; }
+  { id: 'library', label: 'Steps', hidden: true /* 2026-11-30 his: 'remove steps side tab' */, render() { if (!S.cat || S.cat.loading) { loadCat(); return '<div class="dk-empty">Reading the step catalogue…</div>'; }
       const cats = S.cat.catalogue, groups = [...new Set(cats.map((x) => x.group))];
       return `<div class="dk-empty">Click to add ${S.sel ? 'after the selected step' : 'at the end'}. From COS's engine: ${cats.length} kinds.</div><input class="libq" placeholder="Filter" spellcheck="false">`
         + groups.map((g) => `<div class="dk-sec">${esc(g)}</div>` + cats.filter((x) => x.group === g).map((x) => `<button class="libi" data-add="${esc(x.type)}" title="${esc(x.help || '')}"><span class="gl">${esc(x.icon)}</span><span><b>${esc(x.label)}</b><small>${esc(x.help || '')}</small></span></button>`).join('')).join(''); } },
@@ -1304,7 +1304,9 @@ function dock() {
     f.onsubmit = (e) => { e.preventDefault(); const l = inp.value.trim(); if (!l) return; S.hist.push(l); S.hi = S.hist.length; S.draft = ''; runCli(l); }; }
 }
 function rail() {
-  $('dock-rail').innerHTML = PANELS.filter((x) => !x.hidden).map((x) => { const n = x.count ? x.count() : ''; return `<button class="dk-tab ${S.open.has(x.id) ? 'on' : ''}" data-r="${x.id}">${x.live && x.live() ? '<span class="dk-dot"></span>' : ''}<span class="dk-l">${x.label}</span>${n !== '' ? `<span class="dk-n ${x.warn ? 'warn' : ''}">${n}</span>` : ''}</button>`; }).join('');
+  // 2026-11-30 — James: "remove worthless side tabs that do nothing. theyre not for meta data. they need to have practical valie" · "remove steps side tab"
+  // · "all of them are garbage." No side tabs on the rail; the panels still open from the node (click: Inspector; right-click: Open lineage)
+  $('dock-rail').innerHTML = PANELS.filter((x) => false && !x.hidden).map((x) => { const n = x.count ? x.count() : ''; return `<button class="dk-tab ${S.open.has(x.id) ? 'on' : ''}" data-r="${x.id}">${x.live && x.live() ? '<span class="dk-dot"></span>' : ''}<span class="dk-l">${x.label}</span>${n !== '' ? `<span class="dk-n ${x.warn ? 'warn' : ''}">${n}</span>` : ''}</button>`; }).join('');
   $('dock-rail').querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { const k = b.dataset.r; S.open.has(k) ? S.open.delete(k) : (S.open.add(k), S.folded.delete(k)); save(); dock(); rail(); };
     b.oncontextmenu = (e) => { e.preventDefault(); menu(fromActions(['dock.all', 'dock.none']), { x: e.clientX, y: e.clientY }); }; });
   $('dock-col').style.right = $('dock-rail').offsetWidth + 'px';   /* the panels slide out beside the tabs, over the canvas */
