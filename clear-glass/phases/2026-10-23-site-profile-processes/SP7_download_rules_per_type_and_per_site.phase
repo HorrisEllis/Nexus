@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-23-site-profile-processes-phasemap.spec::SP7_download_rules_per_type_and_per_site
+type: phase
+id: docs_2026-10-23-site-profile-processes-phasemap.spec::SP7_download_rules_per_type_and_per_site
+context: >-
+  pipeline phase SP7_download_rules_per_type_and_per_site of
+  docs/2026-10-23-site-profile-processes-phasemap.spec
+intent: null
+summary: SP7_download_rules_per_type_and_per_site (integration) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796037702499
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796037702499
+lastSeenAt: 1796037702499
+fingerprint: null
+payload:
+  id: SP7_download_rules_per_type_and_per_site
+  map: docs/2026-10-23-site-profile-processes-phasemap.spec
+  repo: null
+  layer: integration
+  status: OPEN
+  files:
+    - clear-glass/src/site-settings/keys.js
+    - clear-glass/src/site-settings/readers.js
+    - clear-glass/src/options/store.js
+    - clear-glass/src/downloads/adapter.js
+    - clear-glass/src/downloads/store.js
+    - clear-glass/src/main/index.js
+  depends_on:
+    - SP2_each_feature_reads_its_site_value
+  blocks: []
+  spec: clear-glass/spec/site-profile.spec
+  graph: eb7edb84262da59a

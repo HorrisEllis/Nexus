@@ -45,8 +45,12 @@ const KEYS = Object.freeze([
   { key: 'gates.timeoutMs',      feature: 'gates',     type: 'int',      min: 100,  max: 60000,  default: 2500, does: 'How long a gate block waits to open, unless the step says' },
   { key: 'pipelines.enabled',    feature: 'pipelines', type: 'bool',     default: true,   does: 'Pipelines may run on this site, including the ones that run when a page of it opens' },
   { key: 'guardian.capture',     feature: 'guardian',  type: 'bool',     default: true,   global: 'guardian.capture', does: 'Chats on this site are captured' },
+  // SP7 2026-11-30 — James: "Like when you download a file and choose where. And make the file type that directory, not all downloads. Per site
+  // downloads, or per file extension." A file type's own folder (Clear Glass's options, downloadsByType) comes first; then this site's.
+  { key: 'downloads.folder',     feature: 'downloads', type: 'string',   default: null,   does: "The folder this site's downloads are saved in (none: the file type's folder, else the downloads folder)" },
+  { key: 'downloads.ask',        feature: 'downloads', type: 'bool',     default: false,  does: 'Ask where to save each download from this site' },
 ]);
-const FEATURES = Object.freeze(['autofill', 'portfolio', 'macros', 'workflows', 'passwords', 'network', 'resume', 'accessibility', 'driver', 'gates', 'pipelines', 'mesh', 'guardian']);
+const FEATURES = Object.freeze(['autofill', 'portfolio', 'macros', 'workflows', 'passwords', 'network', 'resume', 'accessibility', 'driver', 'gates', 'pipelines', 'mesh', 'guardian', 'downloads']);
 const BY_KEY = new Map(KEYS.map(k => [k.key, k]));
 
 function byFeature(feature) { return KEYS.filter(k => k.feature === feature); }

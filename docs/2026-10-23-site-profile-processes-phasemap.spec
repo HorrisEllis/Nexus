@@ -108,3 +108,23 @@ phases:
     does: >-
       The Processes window (☰ and Shift+Esc): processes and their tabs with memory and CPU every 2 s, Close / End confirmed, the activity feed.
     proof: in Clear Glass, rows render, a background tab closes from its row, the feed shows it
+
+  SP7_download_rules_per_type_and_per_site:
+    layer: integration
+    status: OPEN
+    depends_on: [SP2_each_feature_reads_its_site_value]
+    files: [clear-glass/src/site-settings/keys.js, clear-glass/src/site-settings/readers.js, clear-glass/src/options/store.js, clear-glass/src/downloads/adapter.js, clear-glass/src/downloads/store.js, clear-glass/src/main/index.js]
+    spec: clear-glass/spec/site-profile.spec
+    origin: >-
+      James, 2026-11-30, on agent replies missing from Clear Glass's Library and downloads since 2026-11-01: "it needs to download through the
+      download listener also, dude. The download manager is a store as well" · "Unless you have the downloads location set to Guardian, that's
+      fine, because then that's not creating a dependency." · "Like when you download a file and choose where. And make the file type that
+      directory, not all downloads. Per site downloads, or per file extension." Earlier the same day: "each system holds its own data".
+    does: >-
+      Where a download is saved is chosen per file type and per site, like a browser's "choose where to save": Clear Glass's options hold a
+      folder per extension (downloadsByType, e.g. ".response" to Guardian's folder: a setting, not a dependency between the systems) and
+      whether to ask; each site's profile holds its own folder and ask (site keys downloads.folder, downloads.ask, read by
+      readers.downloadPolicy). The download listener (adapter.js will-download) takes, in order: the file type's folder, the site's folder,
+      downloadDirectory, Electron's default; ask shows the save dialog. The downloads list keeps one entry per job (a reply sent again is
+      updated, not added again: the repeats he saw).
+    proof: "a .response download lands in its type's folder, a download from a site with a folder lands there, ask shows the dialog, an entry posted twice with one jobId is one row; site settings show the two keys"

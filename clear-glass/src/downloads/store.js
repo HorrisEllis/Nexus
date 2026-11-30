@@ -48,6 +48,10 @@ class DownloadsStore {
   load() {
     try { this.items = this._rows().load(); }
     catch (err) { console.warn('[Downloads] load error:', err.message); }
+    // SP7 2026-11-30 — rows the replay already doubled (one job, several rows) fold into the newest; list rows only, no file is touched
+    const seen = new Set(), before = this.items.length;
+    this.items = this.items.filter(i => { if (!i || !i.jobId) return true; if (seen.has(i.jobId)) return false; seen.add(i.jobId); return true; });
+    if (this.items.length !== before) { console.log(`[Downloads] ${before - this.items.length} repeated reply row(s) folded into one per job`); this._persist(); }
     return this.items;
   }
 
@@ -62,6 +66,12 @@ class DownloadsStore {
    *          startedAt, updatedAt }
    */
   add(entry) {
+    // SP7 2026-11-30 — one entry per job: a reply sent again (Guardian's pending queue replays what failed) updates its row instead of adding
+    // another (James: "looping in the downloads"). Ordinary downloads carry no jobId and are added as before.
+    if (entry && entry.jobId) {
+      const had = this.items.find(i => i.jobId === entry.jobId);
+      if (had) return this.updateState(had.id, entry.state || had.state, { bytes: entry.bytes || had.bytes, savePath: entry.savePath || had.savePath });
+    }
     const record = {
       id: `dl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       agentId:   entry.agentId || null,

@@ -88,6 +88,11 @@ const DEFAULTS = {
   // downloads path" (unchanged behavior); a real path here is honored by
   // src/downloads/adapter.js's will-download handler.
   downloadDirectory: null,
+  // SP7 2026-11-30 — James: "Like when you download a file and choose where. And make the file type that directory, not all downloads. Per site
+  // downloads, or per file extension." A folder per file extension ({ ".response": "<Guardian's folder>" }: a setting, not a dependency
+  // between systems), checked before the site's folder and downloadDirectory; downloadsAsk shows the save dialog for every download.
+  downloadsByType: {},
+  downloadsAsk: false,
 
   // Co-pilot pane
   autoOpenCopilotPane:   true,

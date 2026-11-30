@@ -7,11 +7,11 @@ intent: null
 summary: SP6_the_processes_screen (ui) — 10 file(s)
 system: idearium
 tags: []
-exported_at: 1792754193317
+exported_at: 1796037702498
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792754193317
-lastSeenAt: 1792754193317
+firstSeenAt: 1796037702498
+lastSeenAt: 1796037702498
 fingerprint: null
 payload:
   id: SP6_the_processes_screen
@@ -37,4 +37,4 @@ payload:
   blocks:
     - MOD-SP-PROCESSES-UI
   spec: clear-glass/spec/site-profile.spec
-  graph: ba0b54480cfed70e
+  graph: 8ae5ae84fd289d78

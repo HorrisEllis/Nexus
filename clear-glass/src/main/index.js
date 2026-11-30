@@ -2527,6 +2527,9 @@ async function openAgentWindow({ agentId = randomUUID(), url = 'about:blank', vi
         agentId,
         store: downloads,
         getDownloadDirectory: () => nexusOptions?.get()?.downloadDirectory || null,
+        // SP7 2026-11-30 — a folder per file type and per site (his: "Per site downloads, or per file extension")
+        getRules: (pageUrl) => ({ byType: nexusOptions?.get()?.downloadsByType || {}, askAll: !!nexusOptions?.get()?.downloadsAsk,
+          site: (() => { try { return require('../site-settings/readers.js').downloadPolicy(pageUrl); } catch (_) { return null; } })() }),
       });
     } catch (err) {
       console.warn(`[ClearGlass/Downloads] wiring failed for ${agentId}:`, err.message);

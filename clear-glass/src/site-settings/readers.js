@@ -65,5 +65,7 @@ function gatePolicy(url) {
   return p ? { settleMs: p.gates.settleMs, timeoutMs: p.gates.timeoutMs } : null;
 }
 function pipelinesAllowed(url) { const p = _profile('pipelines', url); return p ? p.pipelines.enabled !== false : null; }
+// SP7 (2026-11-30) — where this site's downloads go: { folder, ask } | null
+function downloadPolicy(url)   { const p = _profile('downloads', url); return p && p.downloads ? { folder: p.downloads.folder || null, ask: p.downloads.ask === true } : null; }
 
-module.exports = { install, installed, gatePolicy, pipelinesAllowed, autofillFor, portfolioFor, macrosOnLoad, workflowsAllowed, passwordPolicy, resumeMode, driverPolicy, meshAgent, guardianPolicy, tabMode, keepOff };
+module.exports = { install, installed, gatePolicy, pipelinesAllowed, downloadPolicy, autofillFor, portfolioFor, macrosOnLoad, workflowsAllowed, passwordPolicy, resumeMode, driverPolicy, meshAgent, guardianPolicy, tabMode, keepOff };

@@ -22,16 +22,37 @@
 const path = require('path');
 const { emit } = require('../core/bus');
 
-function attach({ session, agentId, store, getDownloadDirectory, log = console.log } = {}) {
+/**
+ * saveRule({ filename, pageUrl, byType, site, fallback, askAll }) → { dir, ask, why }   pure (SP7, 2026-11-30)
+ * James: "Like when you download a file and choose where. And make the file type that directory, not all downloads. Per site downloads, or
+ * per file extension." In order: the file type's folder (downloadsByType, by extension, case-insensitive), the site's folder (its site
+ * profile's downloads.folder), the downloads folder (downloadDirectory), else Electron's default (dir null). ask: the site's or Clear
+ * Glass's "ask where" — the save dialog opens on the chosen folder.
+ */
+function saveRule({ filename = '', pageUrl = null, byType = {}, site = null, fallback = null, askAll = false } = {}) {
+  const ext = path.extname(String(filename)).toLowerCase();
+  const types = {};
+  for (const [k, v] of Object.entries(byType || {})) if (v) types[(k.startsWith('.') ? k : '.' + k).toLowerCase()] = v;
+  const ask = !!askAll || !!(site && site.ask);
+  if (ext && types[ext]) return { dir: types[ext], ask, why: `file type ${ext}` };
+  if (site && site.folder) return { dir: site.folder, ask, why: `site ${(() => { try { return new URL(pageUrl).host; } catch (_) { return pageUrl; } })()}` };
+  if (fallback) return { dir: fallback, ask, why: 'downloads folder' };
+  return { dir: null, ask, why: 'default' };
+}
+
+function attach({ session, agentId, store, getDownloadDirectory, getRules, log = console.log } = {}) {
   if (!session || typeof session.on !== 'function') throw new Error('downloads/adapter.attach needs a real Electron session');
   if (!store) throw new Error('downloads/adapter.attach needs a DownloadsStore');
 
   const handler = (event, item, webContents) => {
-    const dir = typeof getDownloadDirectory === 'function' ? getDownloadDirectory() : null;
-    if (dir) {
-      try { item.setSavePath(path.join(dir, item.getFilename())); }
-      catch (err) { log(`[downloads/adapter] setSavePath failed, using default: ${err.message}`); }
-    }
+    let pageUrl = null; try { pageUrl = webContents && webContents.getURL ? webContents.getURL() : null; } catch (_) {}
+    let rules = {}; try { rules = typeof getRules === 'function' ? (getRules(pageUrl) || {}) : {}; } catch (err) { log(`[downloads/adapter] rules unreadable, using the downloads folder: ${err.message}`); }
+    const fallback = typeof getDownloadDirectory === 'function' ? getDownloadDirectory() : null;
+    const r = saveRule({ filename: item.getFilename(), pageUrl, byType: rules.byType, site: rules.site, fallback, askAll: rules.askAll });
+    try {
+      if (r.ask) item.setSaveDialogOptions({ title: 'Save download', defaultPath: r.dir ? path.join(r.dir, item.getFilename()) : item.getFilename() });   // no save path: Electron asks
+      else if (r.dir) { require('fs').mkdirSync(r.dir, { recursive: true }); item.setSavePath(path.join(r.dir, item.getFilename())); }
+    } catch (err) { log(`[downloads/adapter] the ${r.why} folder (${r.dir}) failed, using the default: ${err.message}`); }
 
     const record = store.add({
       agentId,
@@ -78,4 +99,4 @@ function attach({ session, agentId, store, getDownloadDirectory, log = console.l
   return { detach() { try { session.removeListener('will-download', handler); } catch (_) {} } };
 }
 
-module.exports = { attach };
+module.exports = { attach, saveRule };
