@@ -34,14 +34,17 @@ function answer(x) {
   const who = WHO[d.agent] || d.agent || 'an agent';
   const head = gaps.length ? `<p>Got it. I'll give this to ${esc(who)}. Before it starts, help me fill in ${gaps.length === 1 ? 'one thing' : gaps.length + ' things'}:</p><ul>${gaps.map((g) => `<li>${esc(ASK[g] || g)}</li>`).join('')}</ul>` : `<p>Got it. ${esc(who)} has it, and nothing is missing to start.</p>`;
   const did = [`routed to ${d.agent || '?'} (${d.reason || 'no reason given'})`, c.id ? `contract ${c.id}${c.booked ? ' booked' : ''}` : 'no contract yet', `request ${x.id}`];
-  return `<div class="sys">${head}<details class="did"><summary>what it did · ${did.length} steps</summary>${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
+  if (x.replyBy) did.unshift(`answered by ${x.replyBy}`);
+  // 2026-11-29 — Co-pilot's answer first (his: "i need the chat more than anything to talk to copilot and nexus"); RAID's filing under it
+  const said = x.reply ? `<p style="white-space:pre-wrap">${esc(x.reply)}</p>` : x.replyError ? `<p>No model answered: ${esc(x.replyError)}</p>` : '';
+  return `<div class="sys">${said || head}<details class="did"><summary>what it did · ${did.length} steps</summary>${said ? head : ''}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
 }
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
 async function load() { try { const r = await (await fetch('/history')).json(); const xs = (r.inputs || []).slice(-30);
   $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
 async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; $('go').disabled = true;
   if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
-  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Sending to RAID…</div>`); $('log').scrollTop = 1e9;
+  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Thinking… (RAID has it; Co-pilot is answering)</div>`); $('log').scrollTop = 1e9;
   try { const r = await (await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })).json(); const x = r.input || r;
     $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x }); }
   catch (e) { $('w').outerHTML = `<div class="sys"><p>Couldn't reach RAID: ${esc(e.message)}</p></div>`; }
