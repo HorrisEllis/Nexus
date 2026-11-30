@@ -34,6 +34,14 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  next_ui_preview: >-
+    His yes, 2026-11-29 ("Yes, preview first"): a live-data PREVIEW at cos/ui/automation/preview/ (http://127.0.0.1:7797/automation/preview/)
+    of Idearium's side panels copied into COS's Automation canvas, replacing COS's Steps/Pipeline/Context/Changes tabs (his: "worthless"):
+    (1) Idearium's Code tab right panels (activity, response ledger, each agent call's context: idearium/ui/js/code-tab-panels.js,
+    code-surface.js, code-dock.js), (2) the agent chat with its context (agent-blocks.js, agent-options.js), (4) phases and settings.
+    "don't remove them from idearium, copy until the backend migrates." No dropdowns; icons/buttons; reads through contract routes; show him a
+    screenshot and wait for his yes before the real tab. Ledger: PC26 notes of 2026-11-29 (commit 78d07ba68). Done the same day on the real
+    canvas (checked live): only changed nodes redraw; ⌖ locate; a click on a piece opens its screen; a double-click zooms to its tries.
   warp_2: >-
     His: WARP 2 and the constraint relational field are his (CLAUDE.md, 'Ownership'); third in his order of 2026-11-08 (EM2, RF1, CF1;
     CIE_D5; sigma measures deviation, delta gaps). Maps: docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec,
