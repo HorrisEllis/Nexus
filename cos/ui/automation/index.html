@@ -877,6 +877,9 @@ function applyVp() { const v = $('vp'); if (v && S.vp) v.setAttribute('transform
 function select(t, id) { S.sel = id ? { t, id } : null; S.sig = ''; work(); dock(); }
 // 2026-11-29 — James: "fix the double click now". A click selects, and selecting redraws the canvas, so the second click of a double-click
 // lands on a new element and the browser never fires dblclick. The double-click is counted here instead: the same thing clicked twice in 400 ms.
+// a step expanded (double-click, or right-click › Expand): its own layer; when its run has written nothing to show yet, said, not silent
+function expandStep(id) { if (S.inside === id) return; S.inside = id; S.sig = ''; work(); setTimeout(fit, 60);
+  if (!growsFrom(pipe())) toast('Nothing to expand yet: this run has not written any pieces. It fills in as the build goes.'); }
 function tapTwice(key) { const now = Date.now(), h = S.lastTap; S.lastTap = { key, t: now }; if (h && h.key === key && now - h.t < 400) { S.lastTap = null; return true; } return false; }
 function bindCanvas() {
   const s = document.querySelector('svg.cv'); if (!s) return; let drag = null;
@@ -895,12 +898,15 @@ function bindCanvas() {
   // a pipeline box opens into its own canvas and back (PC4: "A pipeline or procedure box opens into its own canvas and back (recursive)")
   s.ondblclick = (e) => { const pc = e.target.closest('.piece'); if (pc && pc.dataset.piece && pc.dataset.piece !== '__origin') { clearTimeout(S.clickWait); return zoomToTries(pc.dataset.piece); }   /* 2026-11-29, his: double-click zooms in to a piece's tries */
     const n = e.target.closest('.node'); if (n) { const t = task(n.dataset.step) || (withGrown(pipe()).tasks || []).find((x) => x.id === n.dataset.step), cfg = (t && t.step && t.step.config) || {};
-      if (t && /build-phase/.test(String(cfg.script || '')) && !S.inside) { S.inside = t.id; S.sig = ''; work(); setTimeout(fit, 60); return; }   /* a step's own layer */
+      if (t && /build-phase/.test(String(cfg.script || '')) && !S.inside) return expandStep(t.id);   /* a step's own layer */
       if (t && kind(t) === 'pipeline') { const q = allPipes().find((x) => x.id === cfg.pipeline || x.name === cfg.pipeline); if (q) { S.stack.push(S.pid); return choose(q.id, true); } toast('That pipeline is not in COS: ' + (cfg.pipeline || '?')); } }
     if (e.target.closest('.node,.gate')) openPanel('inspector'); };
   s.oncontextmenu = (e) => { e.preventDefault(); const n = e.target.closest('.node'), g = e.target.closest('.gate');
     if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate);
-    const t = S.sel && task(S.sel.id); menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
+    const t = S.sel && task(S.sel.id);
+    // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"
+    const ex = n ? [{ label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : [];
+    menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
 }
 
