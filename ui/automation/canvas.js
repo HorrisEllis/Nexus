@@ -93,10 +93,7 @@
     const d = await api('GET', A('/pipelines/' + encodeURIComponent(id)));
     C.p = JSON.parse(JSON.stringify(d.pipeline)); C.layers = d.layers || [];
     C.root.classList.add('open'); live(); await refreshRun(); draw(); tab(null);
-    // 2026-11-29 PC42 — James: "only redraw what is moving, event driven but not the whole canvas". The tick moves only the clocks (each
-    // element marked data-since); the canvas is drawn again only when the run itself changes (the poll below compares it first).
-    clearInterval(C.clock); C.clock = setInterval(() => { if (!C.run || C.run.status !== 'running' || !C.root.classList.contains('open')) return;
-      const now = Date.now(); for (const e of C.root.querySelectorAll('[data-since]')) e.textContent = (e.dataset.prefix || '') + secs(now - Number(e.dataset.since)); }, 1000);
+    clearInterval(C.clock); C.clock = setInterval(() => { if (C.run && C.run.status === 'running' && C.root.classList.contains('open') && !C.root.querySelector('.pc-drawer.open [data-f]:focus')) draw(); }, 1000);
     clearInterval(C.poll); C.poll = setInterval(async () => { if (!C.root.classList.contains('open')) return; const was = JSON.stringify(C.run && C.run.tasks); await refreshRun(); if (JSON.stringify(C.run && C.run.tasks) !== was) { draw(); if (C.tab === 'OUTPUTS') tab('OUTPUTS'); } }, 1500);
   }
   // 0.60.537 — James, 2026-11-14: "okay clicking play should show it running in real time". The engine's events on COS's stream
@@ -148,7 +145,7 @@
       const r = (C.run && C.run.tasks && C.run.tasks[t.id]) || {};
       kids.push(el('div', { class: 'pc-node' + (C.sel && C.sel.id === t.id && C.sel.kind === 'step' ? ' sel' : ''), 'data-step': t.id, 'data-state': st(t.id), title: r.error || r.note || '',
         onclick: () => select('step', t.id), ondblclick: () => { select('step', t.id); tab('EDIT'); } },
-        [el('b', { text: t.label || t.id }), el('small', Object.assign({ text: st(t.id) === 'running' && r.startedAt ? 'running · ' + secs(Date.now() - r.startedAt) : r.ms != null && st(t.id) ? `${st(t.id)} · ${secs(r.ms)}` : kindOf(t) }, st(t.id) === 'running' && r.startedAt ? { 'data-since': String(r.startedAt), 'data-prefix': 'running · ' } : {}))]));
+        [el('b', { text: t.label || t.id }), el('small', { text: st(t.id) === 'running' && r.startedAt ? 'running · ' + secs(Date.now() - r.startedAt) : r.ms != null && st(t.id) ? `${st(t.id)} · ${secs(r.ms)}` : kindOf(t) })]));
       if (t.gate) { const gx = p.x + W + 12, gy = p.y + H / 2 - 9, g = r.gate || null;
         kids.push(el('div', { class: 'pc-gate' + (C.sel && C.sel.id === t.id && C.sel.kind === 'gate' ? ' sel' : ''), 'data-gate': t.id, 'data-outcome': g ? g.outcome : '', style: `left:${gx}px;top:${gy}px`, title: g && g.why ? g.why : 'gate',
           onclick: () => select('gate', t.id), ondblclick: () => { select('gate', t.id); tab('EDIT'); } }));
@@ -175,7 +172,7 @@
       btns.push(b('run', '▶ Run', () => { if (C.dirty) { say('bad', 'Save first: a run runs the saved pipeline.'); tab('EDIT'); return; } h.run && Promise.resolve(h.run(C.p.id)).then(tick); }, 'go')); }
     return el('div', { class: 'pc-run' }, [el('h3', {}, [el('span', { text: C.p.name || C.p.id }), el('small', { class: status, text: '● ' + status })]),
       el('div', { class: 'pc-row' }, [el('span', { text: 'step' }), el('em', { text: run ? `${done} of ${tasks.length}${on ? ' · ' + (on.label || on.id) : ''}` : `${tasks.length} steps` })]),
-      run && run.startedAt ? el('div', { class: 'pc-row' }, [el('span', { text: run.status === 'running' ? 'running for' : 'took' }), el('em', Object.assign({ 'data-elapsed': '', text: secs((run.finishedAt || Date.now()) - run.startedAt) }, run.status === 'running' && !run.finishedAt ? { 'data-since': String(run.startedAt) } : {}))]) : null,
+      run && run.startedAt ? el('div', { class: 'pc-row' }, [el('span', { text: run.status === 'running' ? 'running for' : 'took' }), el('em', { 'data-elapsed': '', text: secs((run.finishedAt || Date.now()) - run.startedAt) })]) : null,
       el('div', { class: 'pc-row' }, [el('span', { text: 'updates' }), el('em', { 'data-live': C.liveOn ? 'on' : 'off', text: C.liveOn ? '● live' : 'every 1.5 s' })]),
       el('div', { class: 'pc-btns' }, btns)]);
   }
