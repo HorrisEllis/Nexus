@@ -13,7 +13,7 @@
 //   node cos/ui/chat-preview/server.js [--port 47160]
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
-const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json');
+const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
 if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
@@ -62,7 +62,10 @@ async function reply(agent, text) {
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
     inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
   const mem = recall(text);
-  const prompt = `You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}\n\n${mem ? 'From earlier conversations (with their dates; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
+  // 2026-11-29 — James: "i want to be able to change, edit, create personalities, in the settings, like fully personality profile. completely
+  // unrestricted." The active profile is his own words, put first, as written (data/chat/personalities.json).
+  const PS = readJson(PERS, { active: null, profiles: {} }), persona = PS.active && PS.profiles[PS.active] ? String(PS.profiles[PS.active].text || '') : '';
+  const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}\n\n${mem ? 'From earlier conversations (with their dates; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
   const chosen = readJson(STATE, {}).model || 'huihui_ai/qwen2.5-coder-abliterate:3b';
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
   // the tool list for now; the lifeline agents (large windows) get the tools
@@ -149,6 +152,13 @@ http.createServer(async (req, res) => {
     return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
   if (req.url === '/agents') { const st = readJson(STATE, {}); const pending = models(); const ms = MODELS.list.length ? MODELS.list : await Promise.race([pending, new Promise((r) => setTimeout(() => r([]), 2500))]);
     return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/qwen2.5-coder-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
+  if (req.url === '/personas' && req.method === 'GET') return send('application/json', JSON.stringify(readJson(PERS, { active: null, profiles: {} })));
+  if (req.url === '/personas' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
+    const P = readJson(PERS, { active: null, profiles: {} }); const id = String(b.id || b.name || '').trim();
+    if (b.remove && P.profiles[id]) { delete P.profiles[id]; if (P.active === id) P.active = null; }
+    else if (id) { if (b.text !== undefined || b.name !== undefined) P.profiles[id] = { name: String(b.name || id), text: String(b.text || ''), at: Date.now() }; if (b.use) P.active = id; }
+    else if (b.use === null) P.active = null;
+    writeJson(PERS, P); return send('application/json', JSON.stringify({ ok: true, ...P })); }
   if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const byId = new Map(turns().map((t) => [t.id, t]));
