@@ -23,7 +23,7 @@ const arg = (k, d = null) => { const i = process.argv.indexOf('--' + k); return 
 // 2026-11-29: a build whose examples pass lands its module into Nexus unless told --land off. Before, it landed only with --land, which the
 // build pipeline never passed: PC37 passed its examples on 11-27 and its chain.eg stayed in a temp folder, so nothing the pipeline built was kept.
 const MAP = arg('map'), PHASE = arg('phase'), REPO = arg('repo', 'nexus-id-repo-50f0890c'), LAND = String(arg('land', 'on')) !== 'off';
-const LADDER = String(arg('ladder', 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/llama3.2-abliterate:3b,huihui_ai/smallthinker-abliterated:3b,huihui_ai/qwen2.5-coder-abliterate:7b')).split(',').map((s) => s.trim()).filter(Boolean);
+const LADDER = String(arg('ladder', 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/llama3.2-abliterate:3b,huihui_ai/smallthinker-abliterated:3b')).split(',').map((s) => s.trim()).filter(Boolean);
 // James, 2026-11-23: "each step builds upon the last". --pieces <file.json>: the phase's small pieces, each [{ name, sig, ret, does, body }], already written and passed: no model is asked again
 const PIECES = arg('pieces') ? JSON.parse(fs.readFileSync(arg('pieces'), 'utf8')) : null, pieceBody = (gap) => { const p = (PIECES || []).find((x) => x.name === gap); if (!p) throw new Error('no piece ' + gap); return p.body; };
 const OLLAMA = Number(arg('ollama-port', 3749)), TASKS = arg('tasks', path.join(ROOT, 'idearium', 'data', 'tasks'));
@@ -411,7 +411,7 @@ async function endState({ ph, plan, src, mapText }) {
         // name(params) — description). The builder repairs an unread answer itself: any shape is read (fn/def/function, bullets, backticks, bold,
         // a description or none); when nothing reads, the model is asked again with its own answer shown and the form it missed, climbing from
         // the smallest model (his: "a bigger model, only if we hit an actual wall"). Each unread answer is kept on disk as the evidence.
-        const writers = [...new Set(['huihui_ai/qwen2.5-coder-abliterate:3b', 'huihui_ai/qwen2.5-coder-abliterate:7b', String(arg('spec-writer', 'huihui_ai/qwen2.5-coder-abliterate:7b'))])];
+        const writers = [...new Set(['huihui_ai/qwen2.5-coder-abliterate:3b', String(arg('spec-writer', 'huihui_ai/qwen2.5-coder-abliterate:3b'))]   /* no 7b (his, 2026-11-30) */)];
         const SKIP = new Set(['if', 'for', 'while', 'return', 'print', 'len', 'range', 'map', 'filter', 'sum', 'max', 'min', 'example', 'name']);
         const readSigs = (t) => { const seen = new Set(), out = [];
           for (const x of String(t || '').matchAll(/^[ \t]*(?:[-*•]|\d+[.)])?[ \t]*[`*]*[ \t]*(?:(?:pub[ \t]+)?(?:fn|def|function|export[ \t]+function)[ \t]+)?([a-z_]\w*)[ \t]*\(([^)\n]*)\)[ \t]*[`*]*[ \t]*(?:->[^—–:\n]*)?[ \t]*(?:[—–:-]+[ \t]*(.*))?$/gim)) {
@@ -488,7 +488,7 @@ async function endState({ ph, plan, src, mapText }) {
     const three = READERS.length >= 3 ? READERS : ADVERSARIES.length >= 3 ? ADVERSARIES : ['huihui_ai/qwen2.5-coder-abliterate:3b', 'huihui_ai/llama3.2-abliterate:3b', 'huihui_ai/smallthinker-abliterated:3b'];
     // 2026-11-26 — James: "cheap first, as long as thats noted" · "the pipeline is worthless until that happens end to end with something real".
     // The small readers first; where they agree on nothing, the readers climb once (the strongest writes, two others check) and the climb is a row.
-    const STRONG = String(arg('strong-readers', 'huihui_ai/qwen2.5-coder-abliterate:7b,huihui_ai/llama3.2-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:3b')).split(',').map((x) => x.trim()).filter(Boolean);
+    const STRONG = String(arg('strong-readers', 'huihui_ai/llama3.2-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/smallthinker-abliterated:3b')).split(',').map((x) => x.trim()).filter(Boolean);
     const readersOf = (ms) => ms.map((m) => ({ name: m, ask: (message, { gap } = {}) => ask(message, m, (gap || '') + ':examples', 1) }));
     const agreed = [];
     for (const e of (src.exports || []).filter((x) => /\(/.test(x.signature || ''))) {
@@ -502,7 +502,7 @@ async function endState({ ph, plan, src, mapText }) {
       // 3b writes in turn, the other two checking, before any bigger model is asked.
       const turn = (k) => [...three.slice(k), ...three.slice(0, k)];
       const RUNGS = [{ id: 'small-again', ms: three }, ...three.slice(1).map((m, i) => ({ id: '3b:' + m.split('/').pop(), ms: turn(i + 1) })),
-        { id: '7b', ms: ['huihui_ai/qwen2.5-coder-abliterate:7b', ...three.slice(0, 2)] }, { id: 'strongest', ms: STRONG }];
+        { id: 'strongest', ms: STRONG }];   // the 7b rung is gone: only 3b (his, 2026-11-30)
       for (const rung of RUNGS) {
         if (r.examples.length || rung.ms.length < 3) break;
         row('climbed', { gap: e.name, rung: rung.id, note: `no case agreed for ${e.name} (${String(r.why || '').slice(0, 120)}); next rung ${rung.id}: ${rung.ms.join(', ')}` });
