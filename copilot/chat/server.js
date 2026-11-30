@@ -66,7 +66,7 @@ async function reply(agent, text, inputId) {
   // unrestricted." The active profile is his own words, put first, as written (data/chat/personalities.json).
   const PS = readJson(PERS, { active: null, profiles: {} }), persona = PS.active && PS.profiles[PS.active] ? String(PS.profiles[PS.active].text || '') : '';
   const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}\n\n${mem ? 'From earlier conversations (with their dates; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
-  const chosen = readJson(STATE, {}).model || 'huihui_ai/qwen2.5-coder-abliterate:3b';
+  const chosen = readJson(STATE, {}).model || 'huihui_ai/llama3.2-abliterate:3b';
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
   // the tool list for now; the lifeline agents (large windows) get the tools
   const plan = agent === 'nexus' ? [['ollama', null, false], ['guardian', null, true]] : agent === 'local' ? [['ollama', null, false]] : [['guardian', agent, false]];
@@ -195,7 +195,7 @@ http.createServer(async (req, res) => {
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
     return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
   if (req.url === '/agents') { const st = readJson(STATE, {}); const pending = models(); const ms = MODELS.list.length ? MODELS.list : await Promise.race([pending, new Promise((r) => setTimeout(() => r([]), 2500))]);
-    return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/qwen2.5-coder-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
+    return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/llama3.2-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
   if (req.url === '/personas' && req.method === 'GET') return send('application/json', JSON.stringify(readJson(PERS, { active: null, profiles: {} })));
   if (req.url === '/personas' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const P = readJson(PERS, { active: null, profiles: {} }); const id = String(b.id || b.name || '').trim();
