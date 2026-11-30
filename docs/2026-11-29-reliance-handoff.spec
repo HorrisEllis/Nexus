@@ -34,6 +34,17 @@ handoff_2026_11_29_reliance:
     (beyond Emerge files: routes, UI). Until SB1 passes, every route or screen (node controls, PC8) still needs the coder. So the order is:
     PC40a (running in the pipeline since 2026-11-29: branch, fix, return; no repetition) → wire it into the builder → SB1 passes → SB8.
     Decoupling runs beside it in the pipeline (RF0b running). One or two runs at a time until CP6f admits by memory.
+  the_chat_next_his_words: >-
+    His, 2026-11-29 (last of the day): "nope full settings, not a after thought. each page its own file." · "clearglass isn't loading. can we
+    have background only mode. to reserve resources?" · "needs to route to fallback if: Couldn't reach RAID: Failed to fetch ... use the
+    smallest model possible. only if nothing else works." · "do you think it's time for round table?"
+    Built that day (cos/ui/chat-preview, commits 410def591 → this): model picker under the input, right, no border; memory by date; spec
+    upload → phases, DAG, checklist, end states, a COS pipeline ("start building"); personalities (⚙). Next, in order: (1) the chat's server
+    supervised by COS (its "Failed to fetch" is the chat's own server down, not RAID), and when the chat cannot reach RAID or Co-pilot, the
+    smallest model on the model server answers directly, last; (2) a full Settings page for the chat, its own file (personalities, agents
+    and names, models, tools, frameworks, apps, widgets), and the chat split into one file per part; (3) Clear Glass "background only": no
+    window, its browser and agents still serving Guardian, to save memory; (4) the round table (his idea: several agents at once on one
+    question), after (1).
   the_chat_his_design: >-
     His, 2026-11-29 (end): "nope. stop. decompose it" · "it needs to wake the system up, or route to guardian. like it needs to wait for
     copilot, if it isn't online. raid and cos create one." · "can we have it so when we try like chatgpt, claude or any guardian model, if it
