@@ -83,14 +83,22 @@ const CG_VERSION  = '3.24.0';   // 0.39.357 the driver's dblclick
 // '--headless' and '--tray-only' are ours, not Chromium's. If Chromium sees
 // '--headless' it enables headless rendering mode — which sites can detect.
 // We read them first, then remove them so they never reach Chromium.
-const _CG_FLAGS = ['--headless', '--tray-only'];
-const HEADLESS = (
-  process.env.CG_HEADLESS === '1' ||
-  _CG_FLAGS.some(f => process.argv.includes(f))
-);
+// CGB1 (2026-11-29) — James: "Clear Glass background-only mode. this is important" · "clearglass is meant to be cli first, ui additive."
+// Background-only is now the default: no window opens at boot and nothing is painted; the CLI, driver, browser sessions and agents serve
+// Guardian as before. A window opens only when he asks (tray, a second launch, POST /window/open, or any open request).
+// His switch is COS's: the system's Environment setting CG_BACKGROUND ('0' = open the window at boot, '1' = background), which wins over
+// the flags; then --window (a window) or --background / --tray-only / --headless (background); else background.
+const _CG_FLAGS = ['--headless', '--tray-only', '--background', '--window'];
+const HEADLESS = (() => {
+  const env = process.env.CG_BACKGROUND;
+  if (env === '0' || env === '1') return env === '1';
+  if (process.env.CG_HEADLESS === '1') return true;
+  if (process.argv.includes('--window')) return false;
+  return true;
+})();
 // Strip from argv immediately — before app is created
 process.argv = process.argv.filter(a => !_CG_FLAGS.includes(a));
-if (HEADLESS) console.log('[ClearGlass] tray-only mode (no window, no headless Chromium)');
+if (HEADLESS) console.log('[ClearGlass] background-only (CLI first, UI additive): no window until one is asked for; CG_BACKGROUND=0 in COS opens it at boot');
 
 
 // ── NEXUS port map — matches nexus-connect.js PORTS exactly ───────────────
@@ -363,8 +371,7 @@ async function acquireSingleInstanceLockOrExit() {
 acquireSingleInstanceLockOrExit().then(acquired => {
   if (!acquired) return; // already exited inside acquireSingleInstanceLockOrExit
   app.on('second-instance', (_event, commandLine) => {
-    const w = windows.values().next().value;
-    if (w) { w.show(); w.focus(); }
+    if (!commandLine.some(a => a.startsWith('nexus://'))) openWindowOnAsk('second launch').catch(e => console.warn(`[ClearGlass] window not opened: ${e.message}`));   // CGB1
     // §NEXUS-URI 2026-09-16 — on Windows/Linux a second launch via a
     // registered nexus:// link arrives here as a plain argv entry, not
     // through 'open-url' (that event is macOS-only). Same dispatch as
@@ -1199,6 +1206,15 @@ async function _startWire() {
       // window would just stay blank instead of loading the requested URL.
       // Real fix: check whether *any* open window already shows this
       // origin before creating a new one, and focus that one instead.
+      // CGB1 (2026-11-29) — background-only: the window is opened when asked (COS, the tray, a second launch), never at boot by default
+      if (u === '/window' && req.method === 'GET') {
+        const open = [...windows.values()].filter(w => w && !(w.isDestroyed && w.isDestroyed()));
+        return res.end(JSON.stringify({ ok: true, background: HEADLESS, windows: open.length, visible: open.filter(w => { try { return w.isVisible(); } catch (_) { return false; } }).length }));
+      }
+      if (u === '/window/open' && req.method === 'POST') {
+        try { return res.end(JSON.stringify(await openWindowOnAsk('http'))); }
+        catch (e) { res.writeHead(500); return res.end(JSON.stringify({ ok: false, error: e.message })); }
+      }
       if (u === '/open' && req.method === 'POST') {
         const { url: openUrl, agentId: openAgent } = parsed;
         if (!openUrl) { res.writeHead(400); return res.end(JSON.stringify({ error: 'url required' })); }
@@ -2187,10 +2203,7 @@ function buildTray(mesh) {
   tray = new Tray(icon);
   tray.setToolTip(`Clear Glass v${CG_VERSION} — NEXUS Browser →E→E→`);
   _rebuildTrayMenu(mesh);
-  tray.on('double-click', () => {
-    const w = windows.values().next().value;
-    if (w) { w.show(); w.focus(); }
-  });
+  tray.on('double-click', () => { openWindowOnAsk('tray').catch(e => console.warn(`[ClearGlass] window not opened: ${e.message}`)); });   // CGB1
 }
 
 function _rebuildTrayMenu(mesh) {
@@ -2200,9 +2213,10 @@ function _rebuildTrayMenu(mesh) {
   }));
 
   // Dynamic NEXUS status for tray label
-  const modeLabel = HEADLESS ? ' [HEADLESS]' : '';
+  const modeLabel = HEADLESS ? ' [background]' : '';
   const menuTemplate = [
     { label: `Clear Glass v${CG_VERSION}${modeLabel}`, enabled: false },
+    { label: '⬡ Open Clear Glass',   click: () => openWindowOnAsk('tray').catch(e => console.warn(`[ClearGlass] window not opened: ${e.message}`)) },   // CGB1
     { label: `NEXUS :9000 · Guardian :7820 · Copilot :3750`, enabled: false },
     { type: 'separator' },
     ...agentItems,
@@ -2400,6 +2414,16 @@ function closeCompartmentWindows() {
     if (w && !w.isDestroyed()) { try { w.destroy(); closed.push(id); } catch (e) { console.warn(`[kill-switch] ${id} not closed: ${e.message}`); } }
   }
   return closed;
+}
+
+// CGB1 (2026-11-29) — James: "clearglass is meant to be cli first, ui additive." The one way the UI is added on asking: the default
+// window, made the first time he asks for it and shown after that.
+async function openWindowOnAsk(via) {
+  const w = windows.get('default');
+  if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); return { ok: true, reused: true, via }; }
+  await openAgentWindow({ agentId: 'default', url: (nexusOptions && nexusOptions.get().defaultStartUrl) || 'about:blank', via });
+  console.log(`[ClearGlass] window opened on asking (${via})`);
+  return { ok: true, opened: true, via };
 }
 
 async function openAgentWindow({ agentId = randomUUID(), url = 'about:blank', via } = {}) {

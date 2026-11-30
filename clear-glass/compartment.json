@@ -29,12 +29,15 @@
       "name": "clear-glass",
       "cmd": "electron",
       "args": [
-        "."
+        ".",
+        "--background"
       ],
       "cwd": "clear-glass",
       "env": {
-        "GUARDIAN_DIR": "{{root}}/guardian"
+        "GUARDIAN_DIR": "{{root}}/guardian",
+        "CG_BACKGROUND": "1"
       },
+      "backgroundAbout": "CGB1 (2026-11-29), James: \"Clear Glass background-only mode. this is important\" · \"clearglass is meant to be cli first, ui additive.\" Background-only is the default: no window at boot, its CLI, driver, sessions and agents serve Guardian. CG_BACKGROUND is his switch in COS (the system's Environment settings): 0 opens the window at boot. A window opens on asking: the tray, a second launch, POST http://127.0.0.1:7704/window/open.",
       "phase": 3,
       "optional": true,
       "healthUrl": "http://127.0.0.1:7704/health",
