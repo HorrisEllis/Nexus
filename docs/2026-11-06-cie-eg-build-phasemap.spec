@@ -349,6 +349,15 @@ phases:
       SHA-256's second source is not the OS's bcrypt; Emerge's own SHA-256 (CIE2: the CPU's SHA instructions, and its plain Emerge code) stays
       the only one, and no DLL beyond KERNEL32 is imported by emerge.exe. Open, asked of him: whether "os agnostic" also means rt.eg should
       stop speaking Linux's system-call numbers (today win_sys6 translates them) and call one neutral door that each OS answers.
+    decided_2026_11_30_E4_his: >-
+      DECIDED, his, 2026-11-30, after the leverage of each DLL was laid out (user32 + gdi32: windows and drawing; ws2_32: the network, CIE_D2;
+      bcrypt: a second SHA-256, CIE_D3): "yes this is to replace electron. so yes allow others i guess. though i would rather invent my own than
+      use other dlls, but compatability is important. so yes. This is the framework for making emerge applications."
+      So: emerge.exe and the programs it builds may import Windows DLLs beyond KERNEL32, for compatibility; each sits only under the runtime's
+      door, the Emerge above it unchanged. His direction kept beside it: he would rather invent his own than use other DLLs, so a DLL is the
+      compatible door of today, not the design. What this is for, his words: replacing Electron; the framework for making Emerge applications
+      (Looking Glass, docs/looking-glass/roadmap-phasemap.spec). Which DLL each phase uses is named in that phase when it is built; nothing is
+      built by this decision alone.
     requires: ["Windows x86-64 (his machine, through Remote Control)"]
     prerequisites: []
     does: "kernel32 imports and the PE import table; SHA-256 from the OS library as the second source (CIE_D3); emerge.exe rebuilds itself on Windows byte for byte"
