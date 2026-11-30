@@ -15,7 +15,7 @@ const path = require('path');
 
 const DEFAULTS = Object.freeze({
   outbound: { enabled: false,
-    tunnel: { enabled: false, provider: 'cloudflare', token: '', hostname: '', systems: ['orchestrator'] },
+    tunnel: { enabled: false, provider: 'cloudflare', token: '', hostname: '', systems: ['orchestrator'], chatPass: '' },
     rendezvous: { enabled: false, url: '', deviceName: '', allowedDevices: [] } },
   inbound: { enabled: false,
     mapping: { enabled: false, protocols: ['upnp', 'pcp', 'natpmp'], ports: [], leaseSeconds: 3600 },
@@ -24,7 +24,7 @@ const DEFAULTS = Object.freeze({
   tls: { requiredInbound: true, certPath: '', keyPath: '' },
   compartments: {},
 });
-const SECRETS = ['outbound.tunnel.token', 'inbound.ddns.token'];
+const SECRETS = ['outbound.tunnel.token', 'inbound.ddns.token', 'outbound.tunnel.chatPass'];
 const FIXED = { 'inbound.ssh.keysOnly': true, 'tls.requiredInbound': true };
 // which switches open which engine (the anonymous service's names); both the master and its own must be on
 const REACH = Object.freeze({ tunnel: ['outbound.enabled', 'outbound.tunnel.enabled'], relay: ['outbound.enabled', 'outbound.rendezvous.enabled'],
@@ -38,7 +38,7 @@ const SYS = /^[a-z][a-z0-9-]{0,40}$/;
 
 // every leaf path and its rule: what a patch may set
 const RULES = {
-  'outbound.enabled': 'bool', 'outbound.tunnel.enabled': 'bool', 'outbound.tunnel.provider': ['cloudflare', 'ngrok'], 'outbound.tunnel.token': 'secret', 'outbound.tunnel.hostname': 'domain', 'outbound.tunnel.systems': 'systems',
+  'outbound.enabled': 'bool', 'outbound.tunnel.enabled': 'bool', 'outbound.tunnel.provider': ['cloudflare', 'ngrok'], 'outbound.tunnel.token': 'secret', 'outbound.tunnel.hostname': 'domain', 'outbound.tunnel.systems': 'systems', 'outbound.tunnel.chatPass': 'secret',
   'outbound.rendezvous.enabled': 'bool', 'outbound.rendezvous.url': 'url', 'outbound.rendezvous.deviceName': 'name', 'outbound.rendezvous.allowedDevices': 'names',
   'inbound.enabled': 'bool', 'inbound.mapping.enabled': 'bool', 'inbound.mapping.protocols': 'protocols', 'inbound.mapping.ports': 'ports', 'inbound.mapping.leaseSeconds': [60, 86400],
   'inbound.ddns.enabled': 'bool', 'inbound.ddns.provider': ['duckdns', 'cloudflare'], 'inbound.ddns.domain': 'domain', 'inbound.ddns.token': 'secret', 'inbound.ddns.intervalSeconds': [60, 86400],
@@ -98,6 +98,9 @@ function patch(p, { by = null } = {}) {
   const ls = leaves(p || {}); if (!ls.length) return { ok: false, code: 400, error: 'nothing to change' };
   const bad = ls.map(([k, v]) => [k, check(k, v)]).filter(([, e]) => e);
   if (bad.length) return { ok: false, code: 400, error: bad.map(([k, e]) => `${k}: ${e}`).join('; ') };
+  // 2026-11-30 — James: "the cloudflared qr code in the settings, can you have that use the chat. that way i can use it from anywhere?" ·
+  // "just make it optional" · "in the network settings". The chat's passphrase is kept only as a salted hash; empty = no sign-in
+  for (const kv of ls) if (kv[0] === 'outbound.tunnel.chatPass' && kv[1]) { const salt = require('crypto').randomBytes(8).toString('hex'); kv[1] = 'sha256:' + salt + ':' + require('crypto').createHash('sha256').update(salt + kv[1]).digest('hex'); }
   const s = load(); for (const [k, v] of ls) set(s, k, v);
   fs.mkdirSync(path.dirname(file()), { recursive: true }); const tmp = `${file()}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(s, null, 2), { mode: 0o600 }); fs.renameSync(tmp, file());
@@ -106,4 +109,10 @@ function patch(p, { by = null } = {}) {
   return { ok: true, settings: view(), changed };
 }
 
-module.exports = { load, view, patch, gate, DEFAULTS, REACH, RULES, SECRETS, MODULE_ID: 'cos.manager.network-settings', VERSION: '1.0.0' };
+/** the chat's sign-in (2026-11-30, his: optional, in Network settings): required only when a passphrase is set; the secret never leaves COS */
+function chatSignin(pass) { let h = ''; try { h = String(get(load(), 'outbound.tunnel.chatPass') || ''); } catch (_) {}
+  if (!h) return { required: false, ok: true };
+  if (pass == null) return { required: true };
+  const [, salt, want] = h.split(':'); const got = require('crypto').createHash('sha256').update(salt + String(pass)).digest('hex');
+  return { required: true, ok: got.length === want.length && require('crypto').timingSafeEqual(Buffer.from(got), Buffer.from(want)) }; }
+module.exports = { load, view, patch, gate, chatSignin, DEFAULTS, REACH, RULES, SECRETS, MODULE_ID: 'cos.manager.network-settings', VERSION: '1.0.0' };
