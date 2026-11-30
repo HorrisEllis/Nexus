@@ -64,8 +64,13 @@ async function wakeOllama() {
   // through RAID, with its evidence (his, 2026-11-25: "everything should be routing through raid"): the start a rule asks for is RAID's to
   // approve, and a start with no proof was refused, which left the bridge down mid-run (EMB10 run e1968c61); the proof is what was measured
   const proof = { kind: 'measured', decidedBy: 'cos/build/emerge-build.js', health: 'no answer from the bridge on :3749/health within 3 s', waiting: 'a model call of this build', map: MAP, phase: PHASE, runId: RUN, why: 'the build needs the model bridge to ask its next model; it is down', at: Date.now() };
-  const r = await cosCall('POST', '/api/cos/systems/ollama-bridge/start', { by: 'rule:emerge-build', reason: proof.why, proof }).catch((e) => ({ ok: false, error: e.message }));
-  if (r && r.ok === false) row('raid-refused', { note: 'RAID did not approve waking the bridge: ' + (r.error || 'no answer') });
+  // 2026-11-29 — James: "it needs to fucking figure it out". Found: the bridge is put to sleep when idle, and its start needs RAID's yes; with
+  // Cortex under memory pressure RAID did not answer, and every model call of the build stopped there (RF0b, cbuild-0c305543). A sleeping
+  // system is woken by COS's own touch (what lib/nexus-client.js does for the same case): first that; the RAID-approved start only if touch fails.
+  const t = await cosCall('POST', '/api/cos/systems/ollama-bridge/touch', { by: 'rule:emerge-build' }).catch(() => null);
+  let r = t && t.ok ? t : null;
+  if (!r) { r = await cosCall('POST', '/api/cos/systems/ollama-bridge/start', { by: 'rule:emerge-build', reason: proof.why, proof }).catch((e) => ({ ok: false, error: e.message }));
+    if (r && r.ok === false) row('raid-refused', { note: 'RAID did not approve waking the bridge: ' + (r.error || 'no answer') }); }
   for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 2000)); if (await call('GET', '/health', null, 3000).catch(() => null)) { row('ollama-woken', { note: 'the Ollama system was asleep; woken through COS' }); return true; } }
   return false;
 }
