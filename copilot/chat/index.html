@@ -13,7 +13,7 @@
   .did { margin-top: 6px; } .did summary { cursor: pointer; color: var(--nx-muted); font: 12px var(--mono, monospace); list-style: none; } .did summary::before { content: '▸ '; } .did[open] summary::before { content: '▾ '; }
   .did div { font: 12px var(--mono, monospace); color: var(--nx-dim); padding: 2px 0 2px 14px; }
   .hello { color: var(--nx-muted); text-align: center; margin-top: 18vh; } .hello b { display: block; color: var(--nx-bright); font-size: 20px; font-weight: 500; margin-bottom: 6px; }
-  .bar { border-top: 1px solid var(--line-soft); } .bar .wrap { padding: 12px 18px 16px; display: flex; gap: 8px; }
+  .bar { border-top: 1px solid var(--line-soft); } .bar .wrap { padding: 12px 18px 2px; display: flex; gap: 8px; }
   textarea { flex: 1; resize: none; height: 46px; max-height: 160px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--nx-ink) 70%, transparent); color: var(--nx-bright); font: 14.5px var(--font); box-sizing: border-box; }
   textarea:focus { outline: none; border-color: var(--ac-border-hi); box-shadow: 0 0 0 3px var(--ac-ghost); }
   button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 14px var(--font); cursor: pointer; } button[disabled] { opacity: .4; }
@@ -63,10 +63,10 @@ const loadAgents = (n = 0) => fetch('/agents').then((r) => r.json()).then((j) =>
 loadAgents();
 // 2026-11-29 — James: "move the drop down for the model selection underneath the input field to the right with no border like yours is"
 // his: "no i said under the input field": a row of its own under the input, right side (like Claude's model line), in the page's flow
-const under = document.createElement('div'); under.style.cssText = 'display:flex;justify-content:flex-end;padding:4px 2px 2px';
+const under = document.createElement('div'); under.style.cssText = 'display:flex;justify-content:flex-end;max-width:760px;margin:0 auto;padding:0 18px 8px;box-sizing:border-box';
 $('t').closest('.wrap').insertAdjacentElement('afterend', under); under.appendChild($('who'));
 Object.assign($('who').style, { position: 'static', top: '', left: '', color: '#fff' });
-const placeWho = () => { const r = $('t').closest('.wrap').getBoundingClientRect(); under.style.width = r.width + 'px'; under.style.margin = '0 auto'; };
+const placeWho = () => {};
 addEventListener('resize', placeWho); setInterval(placeWho, 500); placeWho();
 // 2026-11-29 — James: "and the drop down for the model like yours": a small menu above the button, the model server's models and the agents
 $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'block') { menuEl.style.display = 'none'; return; }
