@@ -1,0 +1,62 @@
+envelope: 1
+uuid: nexus-export-graph-phase:HN2_one_thought_at_a_time:bcae87795d887ee3
+type: graph
+id: phase:HN2_one_thought_at_a_time:bcae87795d887ee3
+context: dependency graph of phase HN2_one_thought_at_a_time
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796050056586
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056586
+lastSeenAt: 1796050056586
+fingerprint: null
+payload:
+  for: HN2_one_thought_at_a_time
+  kind: phase
+  repo: null
+  hash: bcae87795d887ee3
+  nodes:
+    - path: copilot/chat/server.js
+      role: changes
+      exists: true
+      system: copilot
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+    dependents:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN4_the_small_model_first
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN6_the_proof
+    upstream:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+    downstream:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN4_the_small_model_first
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN6_the_proof
+    blockedBy:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+    unlocks:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN4_the_small_model_first
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
+    conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
+        files:
+          - copilot/chat/server.js
+    dangling: []
+    lines:
+      - layer 1 · blocked by HN1_the_hat_is_a_compartment_with_a_ledger
+      - 'depends on (1): HN1_the_hat_is_a_compartment_with_a_ledger'
+      - >-
+        needed by (3): HN4_the_small_model_first, HN5_crystallise, HN6_the_proof · finishing it
+        unlocks HN4_the_small_model_first, HN5_crystallise
+      - 'same files as HN3_everything_in_reach with no order between them: copilot/chat/server.js'
+    edges:
+      - from: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+        kind: declared

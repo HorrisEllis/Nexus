@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
+context: pipeline phase HN3_everything_in_reach of docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN3_everything_in_reach (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796050056596
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056596
+lastSeenAt: 1796050056596
+fingerprint: null
+payload:
+  id: HN3_everything_in_reach
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/chat/server.js
+    - idearium/cli/route-commands.js
+  depends_on:
+    - HN1_the_hat_is_a_compartment_with_a_ledger
+  blocks: []
+  spec: null
+  graph: 7ecd040b4c5f2fa2

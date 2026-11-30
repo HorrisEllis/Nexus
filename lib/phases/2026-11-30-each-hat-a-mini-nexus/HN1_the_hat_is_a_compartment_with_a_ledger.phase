@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+context: >-
+  pipeline phase HN1_the_hat_is_a_compartment_with_a_ledger of
+  docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN1_the_hat_is_a_compartment_with_a_ledger (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796050056571
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056571
+lastSeenAt: 1796050056571
+fingerprint: null
+payload:
+  id: HN1_the_hat_is_a_compartment_with_a_ledger
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/hat-forge.js
+    - copilot/chat/server.js
+    - cos/manager/server.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 7a1c0192b4d5d8b1

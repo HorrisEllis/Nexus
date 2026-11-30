@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN6_the_proof
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN6_the_proof
+context: pipeline phase HN6_the_proof of docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN6_the_proof (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796050056604
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056604
+lastSeenAt: 1796050056604
+fingerprint: null
+payload:
+  id: HN6_the_proof
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+  depends_on:
+    - HN2_one_thought_at_a_time
+    - HN3_everything_in_reach
+    - HN4_the_small_model_first
+  blocks: []
+  spec: null
+  graph: 9f69663ec86fa078

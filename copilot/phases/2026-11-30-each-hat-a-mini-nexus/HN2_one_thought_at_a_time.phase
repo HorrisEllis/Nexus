@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
+context: pipeline phase HN2_one_thought_at_a_time of docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN2_one_thought_at_a_time (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796050056587
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056587
+lastSeenAt: 1796050056587
+fingerprint: null
+payload:
+  id: HN2_one_thought_at_a_time
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/chat/server.js
+  depends_on:
+    - HN1_the_hat_is_a_compartment_with_a_ledger
+  blocks: []
+  spec: null
+  graph: bcae87795d887ee3

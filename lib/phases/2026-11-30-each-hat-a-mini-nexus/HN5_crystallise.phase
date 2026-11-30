@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
+context: pipeline phase HN5_crystallise of docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN5_crystallise (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796050056602
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050056602
+lastSeenAt: 1796050056602
+fingerprint: null
+payload:
+  id: HN5_crystallise
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/hat-forge.js
+  depends_on:
+    - HN2_one_thought_at_a_time
+  blocks: []
+  spec: null
+  graph: 4cda18ea592936a2
