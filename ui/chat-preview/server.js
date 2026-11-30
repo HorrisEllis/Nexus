@@ -37,12 +37,33 @@ function route(text) { const state = readJson(STATE, { agent: 'nexus' });
   m = /^(?:i want to )?(?:talk to|talk with|switch to|start a conversation with|chat with)\s+([a-z0-9_-]+)[\s.,!]*(.*)$/i.exec(text);
   if (m) { const agent = agentOf(m[1]) || 'nexus'; writeJson(STATE, { agent }); return { agent, text: m[2] || '', switched: true }; }
   return { agent: state.agent || 'nexus', text }; }
+// 2026-11-29 — James: "build it. stop mapping and build the chat. its the most important part. i want to be like do you remember yester day when?
+// also copilot is agnostic. so any agent or model can occupy it. and the drop down for the model like yours. make it so i can actually use nexus."
+// The models: the model server's own list, through its drawbridge (POST /api/cos/systems/inference/hook/models), never a list kept here.
+let MODELS = { at: 0, list: [] };
+async function models() { if (Date.now() - MODELS.at < 60000 && MODELS.list.length) return MODELS.list;
+  const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('cos', '/api/cos/systems/inference/hook/models', { by: 'rule:chat' }, { timeout: 60000 }).catch(() => null);
+  const list = ((r && r.value && r.value.models) || []).map((m) => m.name).filter(Boolean); if (list.length) MODELS = { at: Date.now(), list }; return MODELS.list; }
+const shortModel = (m) => String(m || '').replace(/^.*\//, '').replace(/-abliterated?/g, '').replace(/-instruct/i, '').replace(/-i1-gguf:q4_k_m/i, '');
+// memory: the turns most like what he asks, with their dates; "yesterday", "today", "last week" narrow by date
+const STOP = new Set('the a an and or but to of in on at for is are was were be it that this with i you we me my your do did does when what how why can could would should about remember yesterday today'.split(' '));
+function recall(text) { const all = turns(); if (!all.length) return '';
+  const words = String(text).toLowerCase().match(/[a-z0-9]{3,}/g) || [], keys = [...new Set(words.filter((w) => !STOP.has(w)))];
+  const day = 864e5, now = Date.now(); let from = 0, to = now;
+  if (/yesterday/i.test(text)) { const d = new Date(); d.setHours(0, 0, 0, 0); from = d.getTime() - day; to = d.getTime(); }
+  else if (/today/i.test(text)) { const d = new Date(); d.setHours(0, 0, 0, 0); from = d.getTime(); }
+  else if (/last week/i.test(text)) from = now - 7 * day;
+  const scored = all.filter((t) => t.at >= from && t.at <= to).map((t) => { const s = (String(t.text) + ' ' + String(t.reply || '')).toLowerCase(); return { t, n: keys.reduce((a, k) => a + (s.includes(k) ? 1 : 0), 0) }; })
+    .filter((x) => x.n > 0 || (from && !keys.length)).sort((a, b) => b.n - a.n || b.t.at - a.t.at).slice(0, 5);
+  return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 400)}`).join('\n\n'); }
 async function reply(agent, text) {
   const past = turns().slice(-6).map((t) => `James: ${t.text}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 600)}`).join('\n\n');
   const cp = readJson(STATE, {}).compartment; let inside = '';
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
     inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
-  const prompt = `You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}${agent === 'nexus' ? ' You have Nexus\'s tools (its commands, Clear Glass, the pipeline, Idearium\'s repo tools): use them when the answer is in Nexus.' : ''}\n\n${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
+  const mem = recall(text);
+  const prompt = `You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly; say what you do not know.${inside}\n\n${mem ? 'From earlier conversations (with their dates; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
+  const chosen = readJson(STATE, {}).model || 'huihui_ai/qwen2.5-coder-abliterate:3b';
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
   // the tool list for now; the lifeline agents (large windows) get the tools
   const plan = agent === 'nexus' ? [['ollama', null, false], ['guardian', null, true]] : agent === 'local' ? [['ollama', null, false]] : [['guardian', agent, false]];
@@ -53,8 +74,8 @@ async function reply(agent, text) {
     for (let i = 0; i < 15; i++) { if (await NX.get('ollama-bridge', '/health', { timeout: 3000, noWake: true }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 2000)); } }
   for (const [backend, who, tools] of plan) {
     // Co-pilot by name, never a port (lib/nexus-client.js finds it and wakes it through COS when it sleeps); tools: every registered agent tool
-    const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, ...(who ? { agent: who } : {}), ...(tools ? { tools: { scope: 'all', maxIterations: 6 } } : {}), sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
-    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: agent === 'nexus' ? 'Nexus' : nameOf(agent) };
+    const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, ...(backend === 'ollama' ? { model: chosen } : {}), ...(who ? { agent: who } : {}), ...(tools ? { tools: { scope: 'all', maxIterations: 6 } } : {}), sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: backend === 'ollama' ? `Nexus · ${shortModel(chosen)}` : nameOf(who || agent) };
     last = r;
   }
   // said like a person, the raw error kept for "what it did"
@@ -99,7 +120,10 @@ http.createServer(async (req, res) => {
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
     return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
-  if (req.url === '/agents') return send('application/json', JSON.stringify({ current: (readJson(STATE, {}).agent) || 'nexus', agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) }));
+  if (req.url === '/agents') { const st = readJson(STATE, {}); const ms = await models();
+    return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/qwen2.5-coder-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
+  if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
+    const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const byId = new Map(turns().map((t) => [t.id, t]));
     return send('application/json', JSON.stringify({ inputs: ((r && r.inputs) || []).filter((x) => x.by === 'person').map((x) => byId.has(x.id) ? { ...x, reply: byId.get(x.id).reply, replyBy: byId.get(x.id).by } : x) })); }
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
