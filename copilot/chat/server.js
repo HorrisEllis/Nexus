@@ -161,8 +161,10 @@ http.createServer(async (req, res) => {
     writeJson(PERS, P); return send('application/json', JSON.stringify({ ok: true, ...P })); }
   if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
-  if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const byId = new Map(turns().map((t) => [t.id, t]));
-    return send('application/json', JSON.stringify({ inputs: ((r && r.inputs) || []).filter((x) => x.by === 'person').map((x) => byId.has(x.id) ? { ...x, reply: byId.get(x.id).reply, replyBy: byId.get(x.id).by } : x) })); }
+  // 2026-11-29 — James: "pipeline stays on the pipeline. chat is the chat." The chat shows what was said in the chat: its own turns, in order,
+  // with RAID's filing of each (only requests RAID has from: 'chat'); what he typed in COS's console stays there
+  if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
+    return send('application/json', JSON.stringify({ inputs: turns().map((t) => ({ ...((t.id && raid.get(t.id)) || {}), id: t.id || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.error ? { replyError: t.error } : {}) })) })); }
   if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);
