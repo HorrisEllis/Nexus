@@ -96,6 +96,7 @@ const HEADLESS = (() => {
   if (process.argv.includes('--window')) return false;
   return true;
 })();
+let _quitting = false;   // CGQ1: set when Quit is asked for (before-quit)
 // Strip from argv immediately — before app is created
 process.argv = process.argv.filter(a => !_CG_FLAGS.includes(a));
 if (HEADLESS) console.log('[ClearGlass] background-only (CLI first, UI additive): no window until one is asked for; CG_BACKGROUND=0 in COS opens it at boot');
@@ -401,7 +402,13 @@ acquireSingleInstanceLockOrExit().then(acquired => {
     if (argvUri) dispatchNexusUri(argvUri);
   });
   app.on('window-all-closed', e => e.preventDefault()); // tray-first — never quit on last window close
-  app.on('before-quit', shutdown);
+  // CGQ1 (2026-11-30) — Quit always quits: windows close for real while quitting, and a cleanup that hangs past 5 s does not hold the process
+  app.on('before-quit', () => {
+    if (_quitting) return;
+    _quitting = true;
+    setTimeout(() => { console.warn('[ClearGlass] cleanup took over 5 s: exiting anyway'); app.exit(0); }, 5000).unref();
+    shutdown().catch(e => console.warn(`[ClearGlass] cleanup failed: ${e.message}`));
+  });
   // macOS delivers a registered-scheme launch here, at any point in the
   // app's life, not only at startup.
   app.on('open-url', (event, uri) => { event.preventDefault(); dispatchNexusUri(uri); });
@@ -2577,7 +2584,8 @@ async function openAgentWindow({ agentId = randomUUID(), url = 'about:blank', vi
   win.on('close', e => {
     // §axiom: tray-first — but now genuinely controllable via Nexus options
     // instead of hardcoded. If the option is off, this is a real close.
-    if (nexusOptions?.get().hideToTrayOnClose ?? true) {
+    // CGQ1 (2026-11-30) — James: "clearglass won't close from the trey" · "yes fix it.": while quitting, a close is a close (hiding cancelled the quit)
+    if (!_quitting && (nexusOptions?.get().hideToTrayOnClose ?? true)) {
       e.preventDefault();
       win.hide();
     }
