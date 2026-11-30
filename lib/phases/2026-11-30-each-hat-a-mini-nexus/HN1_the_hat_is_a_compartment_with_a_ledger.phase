@@ -9,11 +9,11 @@ intent: null
 summary: HN1_the_hat_is_a_compartment_with_a_ledger (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796050056571
+exported_at: 1796050280092
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796050056571
-lastSeenAt: 1796050056571
+firstSeenAt: 1796050280092
+lastSeenAt: 1796050280092
 fingerprint: null
 payload:
   id: HN1_the_hat_is_a_compartment_with_a_ledger
@@ -28,4 +28,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 7a1c0192b4d5d8b1
+  graph: ebbf1b8103c3428f

@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796050056599
+exported_at: 1796050280100
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796050056599
-lastSeenAt: 1796050056599
+firstSeenAt: 1796050280100
+lastSeenAt: 1796050280100
 fingerprint: null
 payload:
   for: HN4_the_small_model_first
@@ -41,6 +41,12 @@ payload:
       - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
     unlocks: []
     conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+        files:
+          - copilot/chat/server.js
       - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
         files:
           - copilot/chat/server.js
@@ -49,6 +55,12 @@ payload:
       - layer 2 · blocked by HN2_one_thought_at_a_time
       - 'depends on (1): HN2_one_thought_at_a_time · all upstream 2'
       - 'needed by (1): HN6_the_proof'
+      - >-
+        same files as HN0_his_framework_for_every_agent with no order between them:
+        copilot/chat/server.js
+      - >-
+        same files as HN8_learn_index_bound_decompose with no order between them:
+        copilot/chat/server.js
       - 'same files as HN3_everything_in_reach with no order between them: copilot/chat/server.js'
     edges:
       - from: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time

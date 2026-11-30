@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+context: >-
+  pipeline phase HN7_gates_closed_until_the_constraints_are_solved of
+  docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN7_gates_closed_until_the_constraints_are_solved (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796050280085
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050280085
+lastSeenAt: 1796050280085
+fingerprint: null
+payload:
+  id: HN7_gates_closed_until_the_constraints_are_solved
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+  depends_on:
+    - HN0_his_framework_for_every_agent
+  blocks: []
+  spec: null
+  graph: 3a444c05aae4ccab

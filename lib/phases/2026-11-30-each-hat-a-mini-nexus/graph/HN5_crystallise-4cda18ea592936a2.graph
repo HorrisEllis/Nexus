@@ -7,11 +7,11 @@ intent: null
 summary: 14 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796050056602
+exported_at: 1796050280102
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796050056602
-lastSeenAt: 1796050056602
+firstSeenAt: 1796050280102
+lastSeenAt: 1796050280102
 fingerprint: null
 payload:
   for: HN5_crystallise
@@ -129,12 +129,16 @@ payload:
     blockedBy:
       - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
     unlocks: []
-    conflicts: []
+    conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+        files:
+          - lib/hat-forge.js
     dangling: []
     lines:
       - layer 2 · blocked by HN2_one_thought_at_a_time
       - 'depends on (1): HN2_one_thought_at_a_time · all upstream 2'
       - 'needed by (0): —'
+      - 'same files as HN8_learn_index_bound_decompose with no order between them: lib/hat-forge.js'
     edges:
       - from: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
         kind: declared

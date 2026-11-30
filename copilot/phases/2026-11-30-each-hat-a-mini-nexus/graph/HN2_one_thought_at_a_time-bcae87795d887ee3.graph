@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796050056586
+exported_at: 1796050280095
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796050056586
-lastSeenAt: 1796050056586
+firstSeenAt: 1796050280095
+lastSeenAt: 1796050280095
 fingerprint: null
 payload:
   for: HN2_one_thought_at_a_time
@@ -46,6 +46,15 @@ payload:
       - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN4_the_small_model_first
       - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN5_crystallise
     conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+        files:
+          - cos/automation
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+        files:
+          - copilot/chat/server.js
       - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
         files:
           - copilot/chat/server.js
@@ -56,6 +65,15 @@ payload:
       - >-
         needed by (3): HN4_the_small_model_first, HN5_crystallise, HN6_the_proof · finishing it
         unlocks HN4_the_small_model_first, HN5_crystallise
+      - >-
+        same files as HN0_his_framework_for_every_agent with no order between them:
+        copilot/chat/server.js
+      - >-
+        same files as HN7_gates_closed_until_the_constraints_are_solved with no order between them:
+        cos/automation
+      - >-
+        same files as HN8_learn_index_bound_decompose with no order between them:
+        copilot/chat/server.js
       - 'same files as HN3_everything_in_reach with no order between them: copilot/chat/server.js'
     edges:
       - from: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger

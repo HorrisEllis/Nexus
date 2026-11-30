@@ -1,0 +1,76 @@
+envelope: 1
+uuid: nexus-export-graph-phase:HN0_his_framework_for_every_agent:f185460f2b749aa4
+type: graph
+id: phase:HN0_his_framework_for_every_agent:f185460f2b749aa4
+context: dependency graph of phase HN0_his_framework_for_every_agent
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796050280079
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050280079
+lastSeenAt: 1796050280079
+fingerprint: null
+payload:
+  for: HN0_his_framework_for_every_agent
+  kind: phase
+  repo: null
+  hash: f185460f2b749aa4
+  nodes:
+    - path: copilot/chat/server.js
+      role: changes
+      exists: true
+      system: copilot
+    - path: docs/innovation-toolkit.md
+      role: changes
+      exists: false
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+    upstream: []
+    downstream:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN7_gates_closed_until_the_constraints_are_solved
+    conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN3_everything_in_reach
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN4_the_small_model_first
+        files:
+          - copilot/chat/server.js
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (1): HN7_gates_closed_until_the_constraints_are_solved · finishing it unlocks
+        HN7_gates_closed_until_the_constraints_are_solved
+      - >-
+        same files as HN8_learn_index_bound_decompose with no order between them:
+        copilot/chat/server.js
+      - >-
+        same files as HN1_the_hat_is_a_compartment_with_a_ledger with no order between them:
+        copilot/chat/server.js
+      - 'same files as HN2_one_thought_at_a_time with no order between them: copilot/chat/server.js'
+      - 'same files as HN3_everything_in_reach with no order between them: copilot/chat/server.js'
+      - 'same files as HN4_the_small_model_first with no order between them: copilot/chat/server.js'
+    edges: []

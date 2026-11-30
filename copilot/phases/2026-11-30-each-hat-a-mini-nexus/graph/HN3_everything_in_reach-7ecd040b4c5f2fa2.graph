@@ -7,11 +7,11 @@ intent: null
 summary: 23 node(s), 2 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796050056596
+exported_at: 1796050280098
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796050056596
-lastSeenAt: 1796050056596
+firstSeenAt: 1796050280098
+lastSeenAt: 1796050280098
 fingerprint: null
 payload:
   for: HN3_everything_in_reach
@@ -203,6 +203,12 @@ payload:
       - docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN1_the_hat_is_a_compartment_with_a_ledger
     unlocks: []
     conflicts:
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+        files:
+          - copilot/chat/server.js
+      - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+        files:
+          - copilot/chat/server.js
       - with: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN2_one_thought_at_a_time
         files:
           - copilot/chat/server.js
@@ -214,6 +220,12 @@ payload:
       - layer 1 · blocked by HN1_the_hat_is_a_compartment_with_a_ledger
       - 'depends on (1): HN1_the_hat_is_a_compartment_with_a_ledger'
       - 'needed by (1): HN6_the_proof'
+      - >-
+        same files as HN0_his_framework_for_every_agent with no order between them:
+        copilot/chat/server.js
+      - >-
+        same files as HN8_learn_index_bound_decompose with no order between them:
+        copilot/chat/server.js
       - 'same files as HN2_one_thought_at_a_time with no order between them: copilot/chat/server.js'
       - 'same files as HN4_the_small_model_first with no order between them: copilot/chat/server.js'
     edges:

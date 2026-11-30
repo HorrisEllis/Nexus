@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN8_learn_index_bound_decompose
+context: >-
+  pipeline phase HN8_learn_index_bound_decompose of
+  docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN8_learn_index_bound_decompose (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796050280089
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050280089
+lastSeenAt: 1796050280089
+fingerprint: null
+payload:
+  id: HN8_learn_index_bound_decompose
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/hat-forge.js
+    - copilot/chat/server.js
+  depends_on:
+    - HN1_the_hat_is_a_compartment_with_a_ledger
+  blocks: []
+  spec: null
+  graph: 0f111af97bc08476

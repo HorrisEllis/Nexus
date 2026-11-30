@@ -31,7 +31,52 @@ decisions:
     chosen: "With the hat, never the model: \"no. hats are agnostic.\" · \"a hat is a compartment\""
     axioms: ["§5.9 each system holds its own data (a hat's memory is its compartment's)", "persistence law 2026-11-14 (every part a node file)", "§0.3 nothing lost"]
 
+  HN_D2_no_bigger_model:
+    status: "DECIDED 2026-11-30 (his)"
+    chosen: >-
+      "i don't see any reason why it would need a bigger model. always use my problem solving framework." The small model is the model; when it
+      cannot, the answer is the method (his framework, the constraints, decomposition), not a larger model. HN4 is read against this.
+  HN_D3_gates_pass_when_the_constraints_are_solved:
+    status: "DECIDED 2026-11-30 (his; the exact rule for hard constraints to confirm)"
+    chosen: >-
+      "could nexus do that for the agents? maybe gates won't pass until the constraints are solved. maybe rate them by hard or soft, and all
+      soft constraints have to be solved before the gates pass." Read: every constraint on a step is rated hard or soft (Emerge's own
+      constraint types); a gate passes only when all of them are solved; hard ones are never violated at any step. Same idea as his PC32
+      note of the same day ("the pipeline should focus on its constraints maybe we could make that a gate condition. pillar for components").
+
 phases:
+  HN0_his_framework_for_every_agent:
+    status: OPEN
+    depends_on: []
+    files: [copilot/chat/server.js, docs/innovation-toolkit.md]
+    james: '"always use my problem solving framework. could nexus do that for the agents?" (2026-11-30)'
+    does: >-
+      Nexus runs his problem-solving framework (the Innovation Toolkit, Section 0) for the agent before and around each thought: the problem,
+      its constraints (hard and soft), its gaps, the dialectic alternatives; the agent receives the framework's output as the step's brief,
+      so a small model never has to hold the method itself.
+    proof: "a request in the chat: the step's brief shows the framework's parts filled by Nexus, deterministically, before the model is asked"
+
+  HN7_gates_closed_until_the_constraints_are_solved:
+    status: OPEN
+    depends_on: [HN0_his_framework_for_every_agent]
+    files: [cos/automation, docs/2026-11-08-pipeline-canvas-phasemap.spec]
+    james: '"maybe gates won\''t pass until the constraints are solved. maybe rate them by hard or soft, and all soft constraints have to be solved before the gates pass." (2026-11-30)'
+    does: >-
+      A gate's pass condition is its step's constraints: each rated hard or soft; the gate stays closed while any is unsolved, and reports
+      which, so the next thought works on exactly that. Shared with the pipeline's gates (PC32, PC40a notes of 2026-11-30).
+    proof: "a step with one soft constraint unsolved does not pass; solving it passes the gate; the gate's record names each constraint and its state"
+
+  HN8_learn_index_bound_decompose:
+    status: OPEN
+    depends_on: [HN1_the_hat_is_a_compartment_with_a_ledger]
+    files: [lib/hat-forge.js, copilot/chat/server.js]
+    james: '"a processes for the agents to learn, like a dag, index context into a table, then use the tables boundaries as boundaries? then maybe like a decomposition tool?" (2026-11-30)'
+    does: >-
+      The agent's learning process: what it reads is indexed into a table (rows of facts, each with its source); the table's edges are the
+      agent's boundaries (it acts only on what the table holds, a gap is named when it needs more); work is laid out as a DAG; what is too
+      big is decomposed with Nexus's own decomposition and chunking tools (reused, not rewritten), each part within the model's window.
+    proof: "a task bigger than the 3b's window: its context table, its DAG and its parts shown, each part answered inside the table's bounds"
+
   HN1_the_hat_is_a_compartment_with_a_ledger:
     status: OPEN
     depends_on: []
@@ -87,4 +132,4 @@ phases:
       judged by someone other than the hands that built it where possible; failures kept.
     proof: "the predictions, the runs and the results in FRAMEWORK-THREADS.md"
 
-order: "HN1, then HN2 and HN3 side by side, then HN4 and HN5, then HN6. His same message: \"also need more stability. need to get nexus working end to end.\" — that is SB1 and the session ledger's open items; this map does not jump ahead of them without his say."
+order: "HN0 and HN1 first, then HN7 and HN8, then HN2 and HN3 side by side, then HN4 and HN5, then HN6. His same message: \"also need more stability. need to get nexus working end to end.\" — that is SB1 and the session ledger's open items; this map does not jump ahead of them without his say."

@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+type: phase
+id: docs_2026-11-30-each-hat-a-mini-nexus-phasemap.spec::HN0_his_framework_for_every_agent
+context: >-
+  pipeline phase HN0_his_framework_for_every_agent of
+  docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+intent: null
+summary: HN0_his_framework_for_every_agent (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796050280079
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796050280079
+lastSeenAt: 1796050280079
+fingerprint: null
+payload:
+  id: HN0_his_framework_for_every_agent
+  map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - copilot/chat/server.js
+    - docs/innovation-toolkit.md
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: f185460f2b749aa4
