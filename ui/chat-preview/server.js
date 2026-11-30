@@ -17,14 +17,20 @@ const call = (method, p, body) => ask(3748, method, p, body, 30000, 'RAID');
 const turns = () => { try { return fs.readFileSync(TURNS, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean); } catch (_) { return []; } };
 const keep = (t) => { try { fs.mkdirSync(path.dirname(TURNS), { recursive: true }); fs.appendFileSync(TURNS, JSON.stringify(t) + '\n'); } catch (_) {} };
 async function reply(text) {
+  // 2026-11-29 — James: "i also want to talk to chatgpt, claude, or any of the guardian agents." A message that starts with @<agent> goes to that
+  // Guardian agent (the lifeline, by name); @local to the local model only; otherwise local first, then the lifeline.
+  const at = /^@([a-z0-9_-]+)\s+/i.exec(text); const agent = at ? at[1].toLowerCase() : null; if (at) text = text.slice(at[0].length);
+  const plan = agent === 'local' ? [['ollama', null]] : agent ? [['guardian', agent]] : [['ollama', null], ['guardian', null]];
   const past = turns().slice(-6).map((t) => `James: ${t.text}\nNexus: ${String(t.reply || '').slice(0, 600)}`).join('\n\n');
   const prompt = `You are Nexus, answering James Brooks in his chat with the system (COS, RAID, Co-pilot, Idearium, Emerge and the other systems are Nexus's). Answer plainly and briefly; say what you do not know.\n\n${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nNexus:`;
-  for (const backend of ['ollama', 'guardian']) {
+  let last = null;
+  for (const [backend, who] of plan) {
     // Co-pilot by name, never a port (lib/nexus-client.js finds it and wakes it through COS when it sleeps)
-    const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: backend === 'ollama' ? 240000 : 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
-    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.provider_used || backend, backend };
-    if (backend === 'guardian') return { text: '', by: null, backend, error: (r && r.error) || 'no answer' };
+    const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('copilot', '/api/prompt', { prompt, backend, ...(who ? { agent: who } : {}), sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: backend === 'ollama' ? 240000 : 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.provider_used || who || backend, backend };
+    last = r;
   }
+  return { text: '', by: null, error: (last && last.error) || 'no answer' };
 }
 http.createServer(async (req, res) => {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
