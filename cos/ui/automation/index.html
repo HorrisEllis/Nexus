@@ -317,7 +317,7 @@ const icon = (k) => `<svg class="i" viewBox="0 0 24 24">${ICONS[k] || ''}</svg>`
 // ── state ──
 const S = { view: (v => ['console', 'vars', 'settings'].includes(v) ? 'canvas' : v)(store.get('view', 'canvas')), max: false, stack: [], phases: null, comps: null, cat: null, cmds: {}, trig: {}, drafts: {}, edits: {}, rev: 0, lin: {}, logs: null, cli: [], draft: '', hist: [], hi: 0, pid: store.get('pid', null), sel: null, job: null, pinned: false, all: false, follow: true, wrap: true, think: false,
   open: new Set(store.get('dock', ['inspector']).filter((x) => !['activity', 'build', 'outputs', 'lineage'].includes(x))), folded: new Set(store.get('folded', [])), split: store.get('split', .6), callsShut: !!store.get('callsShut', 0), D: null, ok: 0, base: {}, vp: null, sig: '' };
-const pipe = () => S.drafts[S.pid] || (S.D && S.D.pipelines.find((p) => p.id === S.pid));
+const pipe = () => S.drafts[S.pid] || (S.D && (S.D.pipelines || []).find((p) => p.id === S.pid));
 const allPipes = () => [...(S.D ? S.D.pipelines : []), ...Object.values(S.drafts).filter((d) => !(S.D && S.D.pipelines.some((p) => p.id === d.id)))];
 // ── the draft: every edit changes a copy of the pipeline; Save writes it through COS once built, Discard drops it ──
 function draft() { if (!S.drafts[S.pid]) S.drafts[S.pid] = JSON.parse(JSON.stringify(S.D.pipelines.find((p) => p.id === S.pid))); return S.drafts[S.pid]; }
@@ -840,7 +840,7 @@ function svgOf(p, under = '') {   // under: drawn in the same view (pan and zoom
     const card = (x, y, ty, lb, sb, c, id, tip) => { const sel = S.sel && S.sel.t === 'piece' && S.sel.id === id, gx = x + W + 22, gy = y + H / 2;
       return `<g class="piece ${sel ? 'sel' : ''}" data-piece="${id}" style="cursor:pointer"><title>${esc(tip)}</title><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9" fill="var(--bg2)" stroke="${sel ? 'var(--bright)' : c}" stroke-width="1.4"/>`
         + `<rect x="${x}" y="${y + 9}" width="3" height="${H - 18}" rx="1.5" fill="${c}"/><text x="${x + 14}" y="${y + 18}" fill="var(--text2)" font-size="9.5" font-family="var(--mono)" letter-spacing=".08em">${ty}</text>`
-        + `<text x="${x + 14}" y="${y + 38}" fill="var(--bright)" font-size="12.5" font-family="var(--mono)">${esc(lb.length > 27 ? lb.slice(0, 26) + '…' : lb)}</text><text x="${x + 14}" y="${y + 58}" fill="var(--text2)" font-size="10.5" font-family="var(--mono)">${esc(sb.length > 36 ? sb.slice(0, 35) + '…' : sb)}</text>`
+        + `<text x="${x + 14}" y="${y + 38}" fill="var(--bright)" font-size="12.5" font-family="var(--mono)">${esc(cap(lb.length > 27 ? lb.slice(0, 26) + '…' : lb))}</text><text x="${x + 14}" y="${y + 58}" fill="var(--text2)" font-size="10.5" font-family="var(--mono)">${esc(cap(sb.length > 36 ? sb.slice(0, 35) + '…' : sb))}</text>`
         + `<path d="M${x + W},${gy} H${gx - 9}" class="wire"/><rect x="${gx - 7}" y="${gy - 7}" width="14" height="14" rx="2" transform="rotate(45 ${gx} ${gy})" fill="var(--bg2)" stroke="${c}" stroke-width="1.3"/></g>`; };
     const roots = p.tasks.filter((t) => pos[t.id] && !(t.depends_on || []).some((d) => pos[d]));
     const minX = Math.min(...ids.map((id) => pos[id].x)), y0 = Math.min(...roots.map((t) => pos[t.id].y));
@@ -1118,7 +1118,9 @@ function bindSplit() { const sp = $('split'); if (!sp) return; sp.ondblclick = (
   const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); store.set('split', S.split); fit(); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); }; }
 
 // ════ PANELS — Idearium's dock; each declared once, drawn by dock() ════
-const kv = (a, b, attrs = '') => `<div class="kv ${attrs ? 'row' : ''}" ${attrs}><span>${esc(a)}</span><span title="${esc(b)}">${esc(b)}</span></div>`;
+// 2026-11-30 — James: "stop with the lowercase" · "looks childish". Labels and status lines start with a capital; names, ids and paths stay exact
+const cap = (s) => { s = String(s == null ? '' : s); return /^[a-z]/.test(s) && !/^[a-z0-9_.-]+[_.:/-]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s; };
+const kv = (a, b, attrs = '') => `<div class="kv ${attrs ? 'row' : ''}" ${attrs}><span>${esc(cap(a))}</span><span title="${esc(b)}">${esc(cap(b))}</span></div>`;
 const sec = (t) => `<div class="dk-sec">${esc(t)}</div>`;
 // ── forms, generated: a step's fields come from the engine's catalogue (type, options, default, help, when) ──
 const GATES = [['', 'Always opens'], ['notEmpty', 'Output is not empty'], ['contains', 'Output contains…'], ['equals', 'Output equals…'], ['matches', 'Output matches a pattern…'], ['element', 'A page element… (Clear Glass)']];   // cos/automation/pipeline.js gateOpen
@@ -1325,7 +1327,10 @@ function buildScope() { const p = pipe(); if (!p) return ''; const r = last(p.id
 addEventListener('message', (e) => { if (e.origin !== location.origin) return; const m = e.data || {}; if (m.type !== 'open-phase' || !m.phase) return; const p = pipe(); if (!p) return;
   const bt = (p.tasks || []).find((t) => t.step && t.step.config && /build-phase/.test(String(t.step.config.script || ''))); if (!bt) return;
   S.phasePick = String(m.phase); S.inside = bt.id; S.sel = null; S.triesOpen = null; S.view = 'canvas'; S.sig = ''; tick().then(() => { draw(); setTimeout(fit, 80); }); });
-async function tick() { try { const prev = S.D; S.D = await (await fetch('/api/cos/view/data' + buildScope(), { cache: 'no-store' })).json(); S.ok = Date.now(); watch(prev, S.D); } catch (_) {}
+// 2026-11-30 — James: "can't navigate the canvas ui, its frozen". A failed answer (COS starved, a 502) used to replace the last good data, so the
+// canvas emptied and every draw threw (pipe() on no pipelines); now the last good data stays and the answer that failed is kept as S.staleWhy
+async function tick() { try { const prev = S.D; const r = await fetch('/api/cos/view/data' + buildScope(), { cache: 'no-store' }); const d = await r.json().catch(() => null);
+  if (r.ok && d && Array.isArray(d.pipelines)) { S.D = d; S.ok = Date.now(); S.staleWhy = null; watch(prev, S.D); } else S.staleWhy = (d && d.error) || `COS answered ${r.status}`; } catch (e) { S.staleWhy = e.message; }
   if (S.D && !pipe() && S.D.pipelines[0]) { S.pid = S.D.pipelines[0].id; loadBase(S.pid); }
   await loadLogs();
   if (!MENU) topbar(); side(); work();
