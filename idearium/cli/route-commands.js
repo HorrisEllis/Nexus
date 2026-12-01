@@ -873,6 +873,10 @@ export const SPEC = [
   { key: 'cos.compartment', repo: false, usage: 'cos compartment <name> [--purpose "…"]', about: 'the compartment of that name, made by COS when there is none (COS\'s drawbridge: POST /api/cos/compartments)',
     need: (a) => (a.args[0] ? null : '<name>'),
     req: (a) => ({ method: 'POST', path: '/api/cos/compartments', body: { name: a.args[0], ...(a.flags.purpose ? { purpose: a.flags.purpose } : {}), by: 'person' } }) },
+  // 2026-11-30 — James: "have a nice prompt asking if i want to exit cos, or shut it down." Shut down is the command behind the Quit prompt
+  { key: 'cos.shutdown', repo: false, usage: 'cos shutdown', about: 'stop every system, then COS itself (under the Windows service: the service stops and is not started again). A person\'s act',
+    personOnly: () => 'shutting COS down stops everything: his act, never an agent\'s (an agent proposes)',
+    req: () => ({ method: 'POST', path: '/api/cos/shutdown', body: { by: 'person' } }) },
   { key: 'cos.act', repo: false, usage: 'cos <start|stop|restart|touch|reset-circuit|pause|resume> <system> · cos restart cos', about: 'a person\'s act on one system, through COS\'s supervisor (ledgered before it happens); pause and resume suspend its process tree and read it back from the OS (CP5b); `cos restart cos` restarts COS itself to load an update (CE2b: its systems stop and come back)',
     // CE2b (0.60.417) — James, 2026-11-06: "updates need to restart cos." `cos restart cos` is his yes to COS restarting itself (refused while an update writes)
     personOnly: (a) => (a.args[0] === 'restart' && a.args[1] === 'cos' ? 'restarting COS stops every system it runs: his yes, never an agent\'s (an agent proposes)' : null),

@@ -658,6 +658,11 @@ function createServer(sup, opts = {}) {
         return send(res, 200, { ok: true, system: fn(name, { by: body.by }) });
       }
       // CE2b — his yes to an update's ask: { by: person, what: cos | <system> }; refused while the update is still writing, and never an agent's
+      // 2026-11-30 — James: "need a nice quit button underneath the planned" · "have a nice prompt asking if i want to exit cos, or shut it down." ·
+      // "Yes, build it". Shut down: every system stopped, then COS itself (the Windows service's own stop, so it is not started again). His act only.
+      if (m === 'POST' && p === '/api/cos/shutdown') { if (String(body.by || '') !== 'person') return send(res, 403, { ok: false, error: 'shutting COS down is a person\'s act: { "by": "person" } (an agent or a rule proposes)' });
+        if (typeof opts.shutdownCos !== 'function') return send(res, 409, { ok: false, error: 'this manager was not started to shut itself down' });
+        return send(res, 200, opts.shutdownCos({ by: 'person' })); }
       if (m === 'POST' && p === '/api/cos/update/restart') { if (!body.by) return send(res, 400, { ok: false, error: 'say who acts: { "by": "person" }' }); if (/^agent:/.test(String(body.by))) return send(res, 403, { ok: false, error: 'an agent proposes; restarting after an update is a person\'s' }); const r = await updates.restart({ what: body.what, by: body.by }); return send(res, r.ok ? 200 : r.code || 409, r); }
       if (m === 'POST' && p === '/api/cos/update/apply') { if (!needBy()) return; const r = await updates.apply({ mode: body.mode || 'update', by: body.by, resolve: body.resolve === 'fix' ? 'fix' : null, backupWith: body.backupWith === 'git' ? 'git' : null }); return send(res, r.ok ? 200 : 409, r); }   // CE2: mode update | keep-local; then each changed system restarted · UP14: his answer to a conflict (resolve: fix) or to no backup (backupWith: git)
       if (m === 'POST' && p === '/api/cos/boot') { if (!needBy()) return; return send(res, 200, { ok: true, ...(await sup.boot({ set: body.set, by: body.by })) }); }
@@ -711,7 +716,21 @@ if (require.main === module) {
     }, 300).unref();
     return { ok: true, how: viaAutopilot ? 'autopilot starts it again and boots its systems' : 'relaunch.js starts it again with --boot' };
   };
-  listen(sup, undefined, { root, restartCos }).then(async (srv) => { srvRef = srv;
+  // 2026-11-30 — his Quit › Shut down: answer first, stop every system, then COS. Under the Windows service the service's own stop (sc stop
+  // NexusCOS, from LocalSystem) so Windows does not start it again; otherwise the process ends.
+  const shutdownCos = ({ by = 'person' } = {}) => {
+    const svc = process.env.COS_SERVICE === '1';
+    if (sup.note) sup.note('shutdown', `COS shuts down: every system stopped, then COS${svc ? ' (the Windows service stops)' : ''}`, { by });
+    setTimeout(() => {
+      try { duties && duties.stop(); } catch (_) {}
+      try { sup.shutdown({ by: `shutdown:${by}` }); } catch (_) {}
+      if (svc) { try { require('child_process').spawn('sc.exe', ['stop', 'NexusCOS'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (_) {}
+        setTimeout(() => process.exit(0), 20000); }
+      else { try { if (srvRef) srvRef.close(); if (uiRef) uiRef.close(); } catch (_) {} setTimeout(() => process.exit(0), 1500); }
+    }, 400).unref();
+    return { ok: true, how: svc ? 'every system stops, then the Windows service NexusCOS stops' : 'every system stops, then COS ends' };
+  };
+  listen(sup, undefined, { root, restartCos, shutdownCos }).then(async (srv) => { srvRef = srv;
     console.log(`[cos] manager on 127.0.0.1:${srv.address().port} — ${sup.list().length} systems declared`);
     // AE6 slice b (2026-11-08) — James: "basically i want it to be the main subrate for all automation". The engine starts with COS, so a
     // scheduled or triggered workflow fires without waiting for a first request (in the orchestrator it woke only on one). --no-automation leaves it off.

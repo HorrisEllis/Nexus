@@ -325,6 +325,12 @@
       "out": "his yes to an update's ask: a system restarted, or COS restarting itself (its systems stopped; autopilot starts it again, else relaunch.js, with --boot); refused while an update is still writing (409), an agent's refused (403). GET /api/cos/update carries pending { to, cos, systems, closes } (CE2b, 2026-11-06)"
     },
     {
+      "method": "POST",
+      "path": "/api/cos/shutdown",
+      "in": "{ by: person }",
+      "out": "2026-11-30, his Quit › Shut down: every system stopped, then COS itself (under the Windows service: sc stop NexusCOS, so Windows does not start it again). Anything but a person: 403"
+    },
+    {
       "method": "GET",
       "path": "/api/cos/notices",
       "out": "{ notices[] (newest first: id, at, kind update|system|notice, level info|warn|error, title, body, system, read, action), counts { unread, update, system, notice, error } } ?unread=1&kind=&limit= (SC1, 2026-11-02)"
@@ -861,6 +867,7 @@
         "GET /api/cos/update",
         "POST /api/cos/update/apply",
         "POST /api/cos/update/restart",
+        "POST /api/cos/shutdown",
         "POST /api/cos/systems/:name/:op",
         "GET /api/cos/notices",
         "POST /api/cos/notices/read",
