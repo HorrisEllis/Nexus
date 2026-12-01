@@ -106,6 +106,14 @@ decisions:
       the Nexus repo, the service renamed COS, its config in COS's folder) and migration (a compartment moved between machines through COS).
       The coder's reading of the order, for his yes: the switch cannot come before CS12, since today COS's manager lives in nexus/cos/ and 87
       crossings reach into it.
+  CS_D16_cs12_doors_built_in_emerge:
+    chosen: >-
+      CS12's crossings are closed by building each system's door in Emerge (the pipeline's "Build one phase" builder writes Emerge), one system
+      at a time, not by moving the existing JavaScript with the refactor tool: the same work then also moves that system off Node toward
+      emerge.exe (his "replace node.exe"). The refactor tool (RF0–RF2) stays for what is only a move.
+    by: >-
+      his, 2026-11-30, asked "each door in Emerge" or "the refactor tool on the pipeline": "highest leverage." The coder's reading of the higher
+      leverage: the Emerge door, for the two goals it serves at once (decoupled and off Node) and because the pipeline already builds Emerge.
 
 phases:
 

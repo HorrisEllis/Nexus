@@ -55,12 +55,14 @@ function recall(text) { const all = turns(); if (!all.length) return '';
   else if (/last week/i.test(text)) from = now - 7 * day;
   const scored = all.filter((t) => t.at >= from && t.at <= to).map((t) => { const s = (String(t.text) + ' ' + String(t.reply || '')).toLowerCase(); return { t, n: keys.reduce((a, k) => a + (s.includes(k) ? 1 : 0), 0) }; })
     .filter((x) => x.n > 0 || (from && !keys.length)).sort((a, b) => b.n - a.n || b.t.at - a.t.at).slice(0, 5);
-  return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 400)}`).join('\n\n'); }
+  // 2026-11-30 — his: "we can have it use a new chat each input. injecting context upstream, for the next request." What he said, never what a
+  // model answered (a model's old answer is not a fact): the context for this request is his words and what RAID reads fresh
+  return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}`).join('\n'); }
 async function reply(agent, text, inputId) {
   // 2026-11-30, seen three times: the 3b copied its own earlier replies (made-up "maintenance", "not responding") over the facts RAID read
-  // fresh. What he said stays whole; of the model's own replies only the last, short, so the history informs and does not drown the facts
-  const recent = turns().slice(-6);
-  const past = recent.map((t, i) => `James: ${t.text}` + (i === recent.length - 1 && t.reply ? `\nNexus (its last reply, may be wrong): ${String(t.reply).slice(0, 240)}` : '')).join('\n');
+  // fresh. His answer: "we can have it use a new chat each input. injecting context upstream, for the next request." Each input is a new chat:
+  // no model reply is carried; the context injected is what he said lately (his words, in order) and, from RAID, what is true now
+  const past = turns().slice(-6).map((t) => `James: ${t.text}`).join('\n');
   const cp = readJson(STATE, {}).compartment; let inside = '';
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
     inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
@@ -68,7 +70,7 @@ async function reply(agent, text, inputId) {
   // 2026-11-29 — James: "i want to be able to change, edit, create personalities, in the settings, like fully personality profile. completely
   // unrestricted." The active profile is his own words, put first, as written (data/chat/personalities.json).
   const PS = readJson(PERS, { active: null, profiles: {} }), persona = PS.active && PS.profiles[PS.active] ? String(PS.profiles[PS.active].text || '') : '';
-  const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly. Never pretend to know: what you have not read from Nexus is not known yet, and \"I don't know\" is not an answer. Find it, in this order: Nexus first (its tools, memory and systems), then Clear Glass, then another agent or the lifeline, then ask James; say where each fact came from.${inside}\n\n${mem ? 'From earlier conversations (with their dates; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'The conversation so far:\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
+  const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly. Never pretend to know: what you have not read from Nexus is not known yet, and \"I don't know\" is not an answer. Find it, in this order: Nexus first (its tools, memory and systems), then Clear Glass, then another agent or the lifeline, then ask James; say where each fact came from.${inside}\n\n${mem ? 'What he said in earlier conversations (his words, dated; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'What James said lately, in order (his words; each message is a new chat, your earlier replies are not kept):\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
   const chosen = readJson(STATE, {}).model || 'huihui_ai/llama3.2-abliterate:3b';
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
   // the tool list for now; the lifeline agents (large windows) get the tools
