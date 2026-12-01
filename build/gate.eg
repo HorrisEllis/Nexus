@@ -1,0 +1,138 @@
+// cos/build/gate.eg — the landing gate: what a build may write into Nexus, decided from its source and its examples, no model.
+// James Brooks, 2026-11-30: "need end to end proof" · "Yes, prove one" · then, shown RQ1 built end to end but with ~20 functions nobody asked
+// for, one calling itself forever and a bug the examples missed: "Tighten, then rebuild". His rule: new checks are written in Emerge.
+//
+// judge(source, test, required) → { ok, source, kept, removed, missing, loops, why }
+//   source:   the module the rungs built (fn blocks, each with its // line above)
+//   test:     the phase's examples test (calls written M.name(...))
+//   required: names the phase must define besides those its examples call
+// Kept: every function the examples or the phase require, and what those call, transitively. Removed: the rest (said, never silent).
+// Refused (ok false): a required function missing, or one whose whole body only calls itself (it never ends).
+
+/** xs with every y of ys after it */
+fn append_all(xs: list, ys: list): list {
+  var out = xs
+  for y in ys { out = push(out, y) }
+  return out
+}
+
+fn ident_char(c: string): bool {
+  return (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_"
+}
+
+/** the identifiers in a text, in order (letters, digits, _) */
+fn words(text: string): list {
+  var out = []
+  var cur = ""
+  var i = 0
+  let n = len(text)
+  while i < n {
+    let c = slice(text, i, i + 1)
+    if ident_char(c) { cur = cur + c } else {
+      if cur != "" { out = push(out, cur) }
+      cur = ""
+    }
+    i = i + 1
+  }
+  if cur != "" { out = push(out, cur) }
+  return out
+}
+
+/** the name a line declares, or "" ("fn take_next(rows: any): any {" → "take_next") */
+fn declared(line: string): string {
+  let t = trim(line)
+  if slice(t, 0, 3) != "fn " { return "" }
+  let rest = slice(t, 3, len(t))
+  let p = index_of(rest, "(")
+  if p < 1 { return "" }
+  return trim(slice(rest, 0, p))
+}
+
+/** the module as blocks: { name, text } per fn (its comment lines above it included); the text before the first fn is the head */
+fn blocks(source: string): map {
+  let ls = split(source, "\n")
+  var out = []
+  var head = []
+  var pending = []
+  var cur = null
+  for l in ls {
+    let nm = declared(l)
+    if nm != "" {
+      if cur != null { out = push(out, cur) }
+      cur = { name: nm, lines: push(pending, l) }
+      pending = []
+    } else if slice(trim(l), 0, 2) == "//" {
+      pending = push(pending, l)
+    } else if cur == null {
+      head = push(head, l)
+      pending = []
+    } else {
+      cur = { name: cur.name, lines: push(append_all(cur.lines, pending), l) }
+      pending = []
+    }
+  }
+  if cur != null { out = push(out, cur) }
+  return { head: head, fns: map(out, fn(b) { return { name: b.name, text: join(b.lines, "\n") } }) }
+}
+
+/** the names a text calls: each identifier written right before "(" (a parameter or a field that shares a function's name is not a call) */
+fn calls(text: string): list {
+  let parts = split(text, "(")
+  var out = []
+  var i = 0
+  while i + 1 < len(parts) {
+    let ws = words(parts[i])
+    let p = parts[i]
+    if len(ws) > 0 and len(p) > 0 and ident_char(slice(p, len(p) - 1, len(p))) {
+      let w = ws[len(ws) - 1]
+      if not (out contains w) { out = push(out, w) }
+    }
+    i = i + 1
+  }
+  return out
+}
+
+/** the names the test calls as M.name( */
+fn called_by_test(examples: string): list {
+  let parts = split(examples, "M.")
+  var out = []
+  var i = 1
+  while i < len(parts) {
+    let ws = words(parts[i])
+    let p = parts[i]
+    if len(ws) > 0 and slice(p, 0, len(ws[0])) == ws[0] and not (out contains ws[0]) { out = push(out, ws[0]) }
+    i = i + 1
+  }
+  return out
+}
+
+/** a body that only returns a call to itself never ends */
+fn loops_forever(b: map): bool {
+  let ls = filter(split(b.text, "\n"), fn(l) { return trim(l) != "" and slice(trim(l), 0, 2) != "//" })
+  if len(ls) != 3 { return false }
+  let mid = trim(ls[1])
+  return slice(mid, 0, 7 + len(b.name)) == "return " + b.name and slice(mid, 7 + len(b.name), 8 + len(b.name)) == "("
+}
+
+fn judge(source: string, examples: string, required: list): map {
+  let B = blocks(source)
+  let names = map(B.fns, fn(b) { return b.name })
+  let roots = unique(append_all(called_by_test(examples), required))
+  let missing = filter(roots, fn(r) { return not (names contains r) })
+  // what the roots call, transitively, among this module's own functions
+  var keep = filter(roots, fn(r) { return names contains r })
+  var i = 0
+  while i < len(keep) {
+    let b = find(B.fns, fn(x) { return x.name == keep[i] })
+    let ws = calls(slice(b.text, index_of(b.text, "fn " + b.name) + 3 + len(b.name), len(b.text)))
+    for w in ws { if (names contains w) and not (keep contains w) { keep = push(keep, w) } }
+    i = i + 1
+  }
+  let loops = map(filter(B.fns, fn(b) { return (keep contains b.name) and loops_forever(b) }), fn(b) { return b.name })
+  let removed = filter(names, fn(n) { return not (keep contains n) })
+  let kept_text = map(filter(B.fns, fn(b) { return keep contains b.name }), fn(b) { return b.text })
+  var why = []
+  if len(missing) > 0 { why = push(why, "missing: " + join(missing, ", ")) }
+  if len(loops) > 0 { why = push(why, "calls itself forever: " + join(loops, ", ")) }
+  return { ok: len(missing) == 0 and len(loops) == 0, source: trim(join(append_all([join(B.head, "\n")], kept_text), "\n\n")) + "\n", kept: keep, removed: removed, missing: missing, loops: loops, why: join(why, "; ") }
+}
