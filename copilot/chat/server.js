@@ -57,7 +57,10 @@ function recall(text) { const all = turns(); if (!all.length) return '';
     .filter((x) => x.n > 0 || (from && !keys.length)).sort((a, b) => b.n - a.n || b.t.at - a.t.at).slice(0, 5);
   return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 400)}`).join('\n\n'); }
 async function reply(agent, text, inputId) {
-  const past = turns().slice(-6).map((t) => `James: ${t.text}\n${t.by || 'Nexus'}: ${String(t.reply || '').slice(0, 600)}`).join('\n\n');
+  // 2026-11-30, seen three times: the 3b copied its own earlier replies (made-up "maintenance", "not responding") over the facts RAID read
+  // fresh. What he said stays whole; of the model's own replies only the last, short, so the history informs and does not drown the facts
+  const recent = turns().slice(-6);
+  const past = recent.map((t, i) => `James: ${t.text}` + (i === recent.length - 1 && t.reply ? `\nNexus (its last reply, may be wrong): ${String(t.reply).slice(0, 240)}` : '')).join('\n');
   const cp = readJson(STATE, {}).compartment; let inside = '';
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
     inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
