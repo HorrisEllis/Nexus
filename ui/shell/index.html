@@ -26,6 +26,10 @@
     </div>
     <div class="rail-foot">
       <nav class="nav" id="nav-foot"></nav>
+      <!-- 2026-11-30 — James: "need a nice quit button underneath the planned" · "have a nice prompt asking if i want to exit cos, or shut it down." -->
+      <button class="quit" id="quit" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+        <span>Quit</span></button>
       <div class="bus-state" id="bus-state" title="the manager's event stream">
         <span class="dot" data-s="declared"></span><span class="label">connecting</span><span class="mono faint" id="bus-count"></span>
       </div>
@@ -90,6 +94,20 @@
     <div class="palette panel" role="dialog" aria-label="Go to">
       <div class="palette-in"><span class="ic"></span><input id="goto-q" placeholder="Go to a page or a system…" autocomplete="off" spellcheck="false"></div>
       <div class="palette-list" id="goto-list"></div>
+    </div>
+  </div>
+
+  <div class="scrim quit-veil" id="quit-veil" hidden>
+    <div class="quit-ask panel" role="dialog" aria-modal="true" aria-labelledby="quit-h">
+      <h2 id="quit-h">Leave COS?</h2>
+      <p id="quit-p">Choose how. Nothing is stopped until you pick one.</p>
+      <button class="quit-choice" type="button" data-pick="exit">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 16l4-4-4-4M14 12H4"/></svg></span>
+        <span><b>Exit COS</b><small>Closes this window. Nexus keeps running in the background: your systems, the chat, the pipeline.</small></span></button>
+      <button class="quit-choice down" type="button" data-pick="shutdown">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0"/></svg></span>
+        <span><b>Shut down</b><small>Stops every system, then COS itself. Runs in progress are saved and resume on the next start.</small></span></button>
+      <div class="quit-row"><button class="btn quiet" type="button" id="quit-cancel">Cancel</button></div>
     </div>
   </div>
 

@@ -148,6 +148,8 @@ function watchUpdates() {
   setTimeout(tick, 60000); setInterval(tick, 10 * 60000);
 }
 async function quit() { quitting = true; try { if (sh) sh.cancel(); } catch (_) {} try { await ctl.stopAll(); } catch (_) {} app.quit(); }
+// 2026-11-30 — his Quit › Exit COS: the window closes and Nexus keeps running (the service, every system, the chat, the pipeline): nothing stopped
+function exitWindow() { quitting = true; try { if (sh) sh.cancel(); } catch (_) {} setTimeout(() => app.quit(), 150); return { ok: true }; }
 
 async function afterArrival(x) {
   const pol = await ctl.applyPolicy(x);
@@ -168,6 +170,7 @@ function watchInbox() {
 function ipc() {
   const h = (name, fn) => ipcMain.handle('cos:' + name, async (_e, ...a) => { try { return await fn(...a); } catch (e) { return { ok: false, error: e.message }; } });
   h('state', () => ctl.state());
+  h('exit', () => exitWindow());   // 2026-11-30: Quit › Exit COS (the window only)
   h('openVersions', () => openVersions()); h('starting', () => target || W.windowTarget({}));   // MG36
   h('install', () => installNexus());   // CA5: Install Nexus (from GitHub), from the starting page
   // 0.1.2 — a newer COS: the check, and the release page opened in the browser (only a github.com release page of this repo)
