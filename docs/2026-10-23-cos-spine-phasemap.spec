@@ -86,6 +86,26 @@ decisions:
   CS_D14_autopilot_to_orchestrator:
     chosen: "lib/nexus/autopilot.js → orchestrator/autopilot.js, still its own process"
     by: "his question, 2026-10-24: \"what about moving autopilot ot the porchastrator folder?\"; the coder recommended yes. Recorded as DB23 in the drawbridge map; phased here."
+  CS_D15_cos_is_the_service_nexus_a_project_it_runs:
+    chosen: >-
+      COS is the Windows service (and, later, the operating system), not Nexus: the service is COS's own supervisor, its settings and logs in
+      COS's folder; Nexus is one project COS runs, as any other. Every system is a compartment isolated from the rest, reached only through its
+      drawbridge, wherever it runs; RAID and COS carry the traffic between them; COS is the orchestrator that starts, balances, moves and
+      migrates them, so each application is portable and managed: automated, piped, sandboxed. Supersedes CA4's "Nexus's headless part runs as
+      the Windows service NexusCOS" (docs/2026-11-02-cos-the-application-phasemap.spec) for what the service is.
+    by: >-
+      his, 2026-11-30. Found that day: the service NexusCOS ("Nexus (COS supervisor)") is COS's cos-svc.exe running Nexus's lib/nexus/autopilot.js,
+      its service.json in Nexus's data folder. He: "also cos was supposed to be the service not nexus" · asked whether he meant the name or COS
+      running Nexus as a project: "yeah. like cos is going to be beginning to the operating system. another consiqunce of the draw bridge is
+      having the systems spread out communicating using raid and cos. like cos is the orchastrator. i feel like each system can be a compartment
+      isolated from the rest. connected through the draw bridge. They can be anywhere. using cos to move and migrate. think how powerful that is.
+      each application in a opperating system portable and managable. automation. pipeline, isolated sandboxed. you name it"
+    road: >-
+      Already phased here, in order: CS12 (every system on its drawbridge: 159 crossings measured 2026-11-29, to 0), CS4/CS9 (every system and
+      project a compartment), CS11 (RAID in COS's exe, CS_D8), CS7 (spawn, despawn, balance); then the service switch (COS's supervisor out of
+      the Nexus repo, the service renamed COS, its config in COS's folder) and migration (a compartment moved between machines through COS).
+      The coder's reading of the order, for his yes: the switch cannot come before CS12, since today COS's manager lives in nexus/cos/ and 87
+      crossings reach into it.
 
 phases:
 
