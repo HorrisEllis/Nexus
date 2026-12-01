@@ -593,6 +593,16 @@ async function endState({ ph, plan, src, mapText }) {
     if (round < ROUNDS && await heal(topName, 'it compiled, but the examples test failed', diff, res.source)) continue;
     process.exit(1);
   }
+  // 2026-11-30 — James: "Tighten, then rebuild." RQ1 landed with its 5 examples passing and ~20 functions nobody asked for (one calling itself
+  // forever) and view missing. The landing gate, in Emerge (cos/build/gate.eg, compiled to eg-build/gate.js): of each .eg file only what the
+  // examples (and the phase's own requires:) call is kept, transitively; a required function missing, or one that only calls itself, refuses.
+  { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')), G = require('./eg-build/gate.js')(RT.createRuntime({ file: path.join(__dirname, 'gate.eg') }));
+    const required = Array.isArray(ph.requires) ? ph.requires.map(String) : [];
+    for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
+      const v = G.judge(String(c), testText, required);
+      row(v.ok ? 'gate-passed' : 'gate-refused', { note: v.ok ? `kept ${v.kept.join(', ')}; removed ${v.removed.length}${v.removed.length ? ' (' + v.removed.join(', ') + ')' : ''}` : v.why, file: rel, kept: v.kept, removed: v.removed, missing: v.missing, loops: v.loops });
+      if (!v.ok) process.exit(1);
+      res.files[rel] = v.source; } }
   if (LAND) { for (const [rel, c] of Object.entries(res.files || {})) { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); }
     const tf2 = path.join(ROOT, testPath); fs.mkdirSync(path.dirname(tf2), { recursive: true }); fs.writeFileSync(tf2, testText);
     row('landed', { note: `${Object.keys(res.files || {}).length} file(s) and ${testPath} written into Nexus`, files: Object.keys(res.files || {}) }); }
