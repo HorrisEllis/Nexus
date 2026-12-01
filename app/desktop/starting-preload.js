@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('cosStart', {
   // CA10 (COS 0.10.0) — Settings › Update: is a newer COS out, and install it (checked, silent; COS closes and starts again)
   appCheck: () => ipcRenderer.invoke('cos:appUpdate'),
   appInstall: () => ipcRenderer.invoke('cos:appInstall'),
+  // 2026-11-30 — James: "have a nice prompt asking if i want to exit cos, or shut it down." Exit closes this window only: Nexus keeps running
+  exit: () => ipcRenderer.invoke('cos:exit'),
 });
 // CE7 — "Also make it borderless.": the window has no frame unless he chose Windows' one, so the page is told, and its top bar becomes where the
 // window is dragged (cos/ui/shell/page.css). In a browser the same page has no mark and is unchanged. The overlay's height rides on the mark.

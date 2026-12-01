@@ -233,5 +233,26 @@
     BUS.lanes(S.systems.map(s => s.name)); renderNav(); route(); connect(); refreshTop(); refreshProposals();
     // PR6 slice a: the 5 s refresh is gone; the top is drawn from each cos.usage sample on the stream
   }
+  // 2026-11-30 — James: "need a nice quit button underneath the planned" · "have a nice prompt asking if i want to exit cos, or shut it down." ·
+  // "Yes, build it". Exit COS closes the window only (the COS window's own call; in a browser, the tab); Shut down is POST /api/cos/shutdown
+  // (the command `cos shutdown`): every system stopped, then COS. Nothing acts until he picks.
+  (function quitPrompt() {
+    const veil = $('quit-veil'), say = $('quit-p'), picks = veil.querySelectorAll('[data-pick]');
+    const open = () => { say.textContent = 'Choose how. Nothing is stopped until you pick one.'; picks.forEach((b) => { b.disabled = false; }); veil.hidden = false; };
+    const close = () => { veil.hidden = true; };
+    $('quit').onclick = open; $('quit-cancel').onclick = close;
+    veil.addEventListener('click', (e) => { if (e.target === veil) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !veil.hidden) close(); });
+    picks.forEach((b) => b.onclick = async () => {
+      picks.forEach((x) => { x.disabled = true; });
+      if (b.dataset.pick === 'exit') {
+        if (window.cosStart && window.cosStart.exit) { say.textContent = 'Closing the window. Nexus keeps running.'; await window.cosStart.exit(); return; }
+        say.textContent = 'This is a browser tab: close it. Nexus keeps running.'; window.close(); picks.forEach((x) => { x.disabled = false; }); return;
+      }
+      say.textContent = 'Shutting down: every system stops, then COS…';
+      try { const r = await COS.call('POST', '/api/cos/shutdown', { by: 'person' }); say.textContent = `Shutting down: ${r.how || 'every system stops, then COS'}. This window can be closed.`; }
+      catch (e) { say.textContent = `It did not shut down: ${e.message}`; picks.forEach((x) => { x.disabled = false; }); }
+    });
+  })();
   start();
 })();
