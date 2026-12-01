@@ -57,14 +57,19 @@ async function gather(text, { get, ask }) {
     const named = new Set(all.filter((x) => t.includes(x.name) || t.includes(x.name.replace(/-/g, ' '))).map((x) => x.name));
     for (const [w, n] of Object.entries(SAYS)) if (t.includes(w)) named.add(n);
     const pick = all.filter((x) => named.has(x.name) && !/^model-/.test(x.name));
-    const line = (x) => `${x.name}: ${x.state}${x.pid ? ', pid ' + x.pid : ''}${x.startedAt ? ', up since ' + new Date(x.startedAt).toISOString() : ''}${x.onDemand ? ', wakes on demand' : ''}${x.lastExit ? ', last exit ' + cut(x.lastExit, 120) : ''}`;
-    if (pick.length) facts.push('From COS (each system as COS sees it now):\n' + pick.map(line).join('\n'));
-    else if (/status|running|\bup\b|down|working|broken|online|offline|state/.test(t)) facts.push('From COS (every system now):\n' + all.filter((x) => !/^model-/.test(x.name)).map((x) => `${x.name}: ${x.state}`).join(', '));
+    // 2026-11-30 — James: "source should name the exact file not just 'cos logs'". Each block names the route it was read from and the file
+    // that answers it. COS's state words in plain ones (seen: "desktop" read by the 3b as "not responding")
+    const plain = (x) => x.state === 'desktop' ? (x.inYourSession ? 'running in your Windows session (the service leaves windowed apps to it)' : 'NOT running: the service leaves it to your Windows session, and nothing there has started it')
+      : x.state === 'idle' ? 'asleep (wakes when asked)' : x.state === 'declared' ? 'not started' : x.state;
+    const line = (x) => `${x.name}: ${plain(x)}${x.pid ? ', pid ' + x.pid : ''}${x.startedAt ? ', up since ' + new Date(x.startedAt).toISOString() : ''}${x.lastExit ? ', last exit ' + cut(x.lastExit, 120) : ''}`;
+    const SRC = 'Source: GET http://127.0.0.1:7799/api/cos/systems, answered by cos/manager/supervisor.js (status()), read at ' + new Date().toISOString();
+    if (pick.length) facts.push(SRC + '\n' + pick.map(line).join('\n'));
+    else if (/status|running|\bup\b|down|working|broken|online|offline|state/.test(t)) facts.push(SRC + '\n' + all.filter((x) => !/^model-/.test(x.name)).map((x) => `${x.name}: ${plain(x)}`).join('; '));
   } catch (e) { facts.push('COS could not be read: ' + e.message); }
-  try { const r = await run('query_recall', { query: String(text).slice(0, 300) }); const s = cut(r, 1500); if (s && !/^\s*(null|\{\}|\[\])\s*$/.test(s)) facts.push("From Nexus's memory (query_recall):\n" + s); }
+  try { const r = await run('query_recall', { query: String(text).slice(0, 300) }); const s = cut(r, 1500); if (s && !/^\s*(null|\{\}|\[\])\s*$/.test(s)) facts.push("Source: the query_recall tool (lib/agent-tools), run through Co-pilot's POST /api/tools/run; each entry below names its own store:\n" + s); }
   catch (e) { facts.push("Nexus's memory could not be searched: " + e.message); }
   if (/code|file|function|where is|where does|how does|implement|bug|module|route/.test(t)) {
-    try { const r = await run('idearium.code_search.tool', { query: String(text).slice(0, 200), limit: 5 }); facts.push("From Idearium's code search:\n" + cut(r, 1500)); }
+    try { const r = await run('idearium.code_search.tool', { query: String(text).slice(0, 200), limit: 5 }); facts.push("Source: Idearium's code search (idearium.code_search.tool); each hit below names its file and lines, quote them as file:line:\n" + cut(r, 1500)); }
     catch (e) { facts.push("Idearium's code search could not run: " + e.message); } }
   return { facts, tools: used };
 }
