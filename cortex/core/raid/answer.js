@@ -71,6 +71,13 @@ async function gather(text, { get, ask }) {
   if (/code|file|function|where is|where does|how does|implement|bug|module|route/.test(t)) {
     try { const r = await run('idearium.code_search.tool', { query: String(text).slice(0, 200), limit: 5 }); facts.push("Source: Idearium's code search (idearium.code_search.tool); each hit below names its file and lines, quote them as file:line:\n" + cut(r, 1500)); }
     catch (e) { facts.push("Idearium's code search could not run: " + e.message); } }
+  // 2026-11-30 — James: "yes. see if you can get nexus to using the chat" (CS12, every system on its drawbridge; CS_D15). A question about
+  // decoupling reads COS's sovereignty scorecard (GET /api/cos/sovereign, cos/manager/pipeline.js sovereign()), per system
+  if (/drawbridge|decoupl|sovereign|crossing|cs12|isolat|compartment|coupl/.test(t)) {
+    try { const r = await within(get('cos', '/api/cos/sovereign'), 20000); used.push('cos.sovereign');
+      const rows = ((r && r.systems) || []).map((x) => `${x.system}: ${x.has}/${x.of} parts${x.missing && x.missing.length ? ', lacks ' + x.missing.join(', ') : ', whole'}`);
+      facts.push('Source: GET http://127.0.0.1:7799/api/cos/sovereign, answered by cos/manager/pipeline.js sovereign() (the sovereignty scorecard, SW0)\n' + (rows.join('\n') || cut(r, 1200))); }
+    catch (e) { facts.push("COS's sovereignty scorecard could not be read: " + e.message); } }
   return { facts, tools: used };
 }
 const LIVE = new Set();   // tool answers in flight in this process; a pending one this process does not know was cut off by a restart
