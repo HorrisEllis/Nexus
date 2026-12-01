@@ -74,7 +74,7 @@ async function gather(text, { get, ask }) {
   // 2026-11-30 — James: "yes. see if you can get nexus to using the chat" (CS12, every system on its drawbridge; CS_D15). A question about
   // decoupling reads COS's sovereignty scorecard (GET /api/cos/sovereign, cos/manager/pipeline.js sovereign()), per system
   if (/drawbridge|decoupl|sovereign|crossing|cs12|isolat|compartment|coupl/.test(t)) {
-    try { const r = await within(get('cos', '/api/cos/sovereign'), 20000); used.push('cos.sovereign');
+    try { const r = await within(get('cos', '/api/cos/sovereign'), 45000); used.push('cos.sovereign');
       const rows = ((r && r.systems) || []).map((x) => `${x.system}: ${x.has}/${x.of} parts${x.missing && x.missing.length ? ', lacks ' + x.missing.join(', ') : ', whole'}`);
       facts.push('Source: GET http://127.0.0.1:7799/api/cos/sovereign, answered by cos/manager/pipeline.js sovereign() (the sovereignty scorecard, SW0)\n' + (rows.join('\n') || cut(r, 1200))); }
     catch (e) { facts.push("COS's sovereignty scorecard could not be read: " + e.message); } }
