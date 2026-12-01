@@ -51,6 +51,13 @@ phases:
       - 'take_next([{ id: "a", state: "met" }]) == null'
       - 'enqueue([], { id: "r1" }) == [{ id: "r1", state: "queued" }]'
       - 'enqueue([{ id: "r1", state: "queued" }], { id: "r2" }) == [{ id: "r1", state: "queued" }, { id: "r2", state: "queued" }]'
+      # expanded 2026-11-30 — his "Tighten, then rebuild": the first end-to-end build (cbuild-b28a9816) passed the five above while enqueue reset
+      # every row to queued and view was missing. These close both. view is the coder's reading of "view" (a count per state), his to change.
+      - 'enqueue([{ id: "r1", state: "running" }], { id: "r2" }) == [{ id: "r1", state: "running" }, { id: "r2", state: "queued" }]'
+      - 'take_next([{ id: "a", state: "running" }, { id: "b", state: "queued" }, { id: "c", state: "queued" }]) == { id: "b", state: "queued" }'
+      - 'view([{ id: "a", state: "met" }, { id: "b", state: "queued" }, { id: "c", state: "queued" }]) == { queued: 2, running: 0, held: 0, met: 1, refused: 0 }'
+      - 'view([]) == { queued: 0, running: 0, held: 0, met: 0, refused: 0 }'
+    requires: [enqueue, take_next, move, view]
     proof: "a request asked through COS is RAID's queue row first; its pipeline run names that row's id; met closes the row"
   RQ2_one_ledger_by_id:
     status: OPEN

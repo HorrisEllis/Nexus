@@ -1,0 +1,140 @@
+// create_move_request(request: any, new_state: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn create_move_request(request: any, new_state: any): any {
+  return { id: request.id, state: new_state }
+}
+
+// create_move_request_and_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn create_move_request_and_why(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// create_move_request_with_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn create_move_request_with_why(request: any, new_state: any, why: any): any {
+  return create_move_request_with_why(request, new_state, why)
+}
+
+// create_new_request(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn create_new_request(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// find_pieces_that_need(pieces: any, piece_name: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn find_pieces_that_need(pieces: any, piece_name: any): any {
+  var out = []
+  for piece in pieces {
+    if piece.name == piece_name {
+      out = push(out, piece.name)
+    }
+  }
+  return { pieces: out }
+}
+
+// get_move_request(id: any, state_: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn get_move_request(id: any, state_: any, why: any): any {
+  return { id: id, state: state_, why: why }
+}
+
+// get_move_request_state() — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn get_move_request_state(): any {
+  return { id: "r1", state: "running", why: "taken by COS" }
+}
+
+// get_why() — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn get_why(): any {
+  return { reason: "The piece move called and needs (named by its own try)" }
+}
+
+// move_request(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_request(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// move_request_and_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view. It is built from create_move_request_and_why (in that order: the first is applied first), functions of this module that already exist
+fn move_request_and_why(request: any, new_state: any, why: any): any {
+  return create_move_request_and_why(request, new_state, why)
+}
+
+// move_request_state(request: any, new_state: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_request_state(request: any, new_state: any): any {
+  return { id: request.id, state: new_state }
+}
+
+// move_request_with_state(request: any, new_state: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_request_with_state(request: any, new_state: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// move_request_with_state_and_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_request_with_state_and_why(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// move_request_with_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_request_with_why(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// move_with_request(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn move_with_request(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// request() — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn request(): any {
+  return { id: "r1", state: "running", why: "taken by COS" }
+}
+
+// update_move_request(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn update_move_request(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// update_move_request_state(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn update_move_request_state(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// update_move_request_state_and_why(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn update_move_request_state_and_why(request: any, new_state: any, why: any): any {
+  return { id: request.id, state: new_state, why: why }
+}
+
+// update_request_state(request: any, new_state: any, why: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view. It is built from create_move_request_and_why (in that order: the first is applied first), functions of this module that already exist
+fn update_request_state(request: any, new_state: any, why: any): any {
+  return create_move_request_and_why(request, new_state, why)
+}
+
+// why() — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn why(): any {
+  return { reason: "The piece move called and needs (named by its own try)" }
+}
+
+// move(id: any, state_: any, why: any) — move(id, state, why), view.
+fn move(id: any, state_: any, why: any): any {
+  let new_state = state_
+  let new_why = why
+  return create_move_request_and_why(id, new_state, new_why)
+}
+
+// take_next(rows: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn take_next(rows: any): any {
+  var next = null
+  for row in rows {
+    if row.state == "queued" {
+      if next == null or row.id < next.id {
+        next = row
+      }
+    }
+  }
+  return next
+}
+
+// enqueue(items: any, row: any) — A request (his, an agent's, a rule's) is a row in RAID's queue from the moment it is asked until its pipeline's contract is met: its id, who asked, the words, the end state, the pipeline that carries it, where it stands (queued, running, held, met, refused). COS takes the next row; it never holds a request RAID does not have. Pure: enqueue, take_next, move(id, state, why), view.
+fn enqueue(items: any, row: any): any {
+  var out = []
+  for r in items {
+    out = push(out, { id: r.id, state: "queued" })
+  }
+  out = push(out, { id: row.id, state: "queued" })
+  return out
+}

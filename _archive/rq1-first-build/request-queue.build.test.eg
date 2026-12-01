@@ -1,0 +1,9 @@
+use "../request-queue.eg" as M
+
+test "RQ1_the_request_waits_in_raid_s_queue: its examples (built by the pipeline)" {
+  expect M.move({ id: "r1", state: "queued" }, "running", "taken by COS") == { id: "r1", state: "running", why: "taken by COS" }
+  expect M.take_next([{ id: "a", state: "met" }, { id: "b", state: "queued" }]) == { id: "b", state: "queued" }
+  expect M.take_next([{ id: "a", state: "met" }]) == null
+  expect M.enqueue([], { id: "r1" }) == [{ id: "r1", state: "queued" }]
+  expect M.enqueue([{ id: "r1", state: "queued" }], { id: "r2" }) == [{ id: "r1", state: "queued" }, { id: "r2", state: "queued" }]
+}
