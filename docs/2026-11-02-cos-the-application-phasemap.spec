@@ -120,6 +120,20 @@ phases_addendum_2026_11_04:
       window, when the service holds Nexus, starts the windowed systems itself in his session.
     proof: "test-cos-service: the install and remove commands exactly; nssm found or said missing; status read; the supervisor leaves Clear Glass to
       the session under COS_SERVICE=1 and starts it otherwise. On Windows: unverified until his run (said)."
+    expanded_2026_11_30_the_session_hook_in_emerge: >-
+      James, 2026-11-30: "yes clearglass struggles to restart or start sometimes. maybe it can be the first consumer of emerge.exe for replacing
+      node" · asked whether he meant Clear Glass's starter or all of Clear Glass: "no i mean the way it hooks into the superviser". Found, read in
+      the source: the service (session 0) leaves Clear Glass in state "desktop" (supervisor.js isWindowed: no pid of COS's, never restarted), and
+      the one thing that starts it is cos/app/desktop-systems.js inside the COS window (Electron), once, at its startAll. So Clear Glass starts only
+      while the COS window runs, and nothing in his session restarts it when it dies or hangs (seen 2026-11-30: state desktop, inYourSession false).
+      To build: the session hook as an Emerge program, emerge.exe's first consumer in place of Node: native --target windows (KERNEL32 only:
+      CreateProcessW, WaitForSingleObject, GetExitCodeProcess, TerminateProcess), started by the logon task in his session. It reads the windowed
+      systems' declarations (the compartment.json runtime.process that desktop-systems.js reads), starts each, holds its process handle, restarts
+      it on exit with the supervisor's backoff (1/3/8 s, at most 10 an hour, then says it gave up), and takes COS's asks as node files
+      (persistence law 2026-11-14): the service writes <name>.ask (start | stop | restart) in the hook's folder, the hook acts and writes
+      <name>.state (pid, since, restarts, last exit), which the supervisor reads for the "desktop" row in place of guessing. No socket, no Node,
+      no Electron in the hook; the COS window stops being needed for Clear Glass to run.
+    expanded_2026_11_30_status: "MAPPED 2026-11-30. Not built."
 
 # ── ADDENDUM 2026-11-04 (b) — his: COS installs Nexus from GitHub itself ─────────────────────────────────────────────────────────────
 # James, 2026-11-04, with COS 0.5.0 open on "no Nexus folder is linked yet": "okay. what is this ? where is the cos ui ? also, have it pull from the
