@@ -49,24 +49,8 @@
       "onDemandWhy": "2026-11-17, James: \"its wasting my tokens.\" Copilot is the door every model call goes through (lib/model-door.js, /api/route, /api/prompt). Idle-stopped as on-demand, nothing woke it (Idearium calls 127.0.0.1:3750 directly, not through COS), so the route to Ollama was gone and the build ladder climbed to the paid browser agents. Always on.",
       "maxOldSpaceMB": 384
     },
-    "processes": [
-      {
-        "name": "copilot-chat",
-        "cmd": "node",
-        "args": [
-          "copilot/chat/server.js",
-          "--port",
-          "47160"
-        ],
-        "phase": 3,
-        "optional": true,
-        "healthUrl": "http://127.0.0.1:47160/",
-        "heartbeat": "copilot-chat",
-        "compartment": "nexus-self-copilot",
-        "onDemand": false,
-        "about": "2026-11-29, James: \"the chat's small server still isn't run by COS ... okay so fix that.\" The chat with Nexus (talk to Co-pilot), supervised by COS."
-      }
-    ]
+    "processes": [],
+    "chatAbout": "2026-11-30, James: \"copilot and copilot chat should not be seperate\". The chat is served by Co-pilot itself on :3750 (copilot/server.js → copilot/chat/server.js handle()); the separate copilot-chat process (:47160, 2026-11-29) is gone. Through the tunnel only the chat's paths are open."
   },
   "data": {
     "dataDir": "copilot/data",

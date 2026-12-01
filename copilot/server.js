@@ -921,6 +921,13 @@ const server = http.createServer(async (req, res) => {
   const method = req.method;
   const p      = url.pathname;
 
+  // 2026-11-30 — James: "copilot and copilot chat should not be seperate". Co-pilot serves its chat itself (copilot/chat/server.js handle()):
+  // the chat's paths go to it; a request through the tunnel (Cloudflare marks it: cf-connecting-ip) reaches the chat and nothing else of
+  // Co-pilot's (its /api/prompt, /api/tools/run … stay on this machine)
+  { let CH = null; try { CH = require('./chat/server.js'); } catch (e) { if (req.headers['cf-connecting-ip']) { json(res, 503, { ok: false, error: 'the chat could not load: ' + e.message }); return; } }
+    if (CH && CH.isChat(p) && method !== 'OPTIONS') { try { await CH.handle(req, res); } catch (e) { if (!res.headersSent) json(res, 500, { ok: false, error: 'the chat: ' + e.message }); } return; }
+    if (req.headers['cf-connecting-ip']) { json(res, 403, { ok: false, error: 'only the chat is open through the tunnel' }); return; } }
+
   if (method === 'OPTIONS') { json(res, 200, {}); return; }
 
   // §LEDGER-WIRE 2026-08-17 — the CANONICAL ledger stream, in component-ledger

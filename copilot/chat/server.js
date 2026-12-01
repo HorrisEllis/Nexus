@@ -179,7 +179,11 @@ const SIGNIN = (msg) => `<!doctype html><meta name="viewport" content="width=dev
   + `<input name="pass" type="password" autofocus placeholder="Your passphrase" style="padding:12px;border-radius:10px;border:1px solid #2a3142;background:#121722;color:#fff;font:inherit">`
   + `<button style="padding:12px;border-radius:10px;border:0;background:#38bdf8;color:#04121c;font:600 15px system-ui">Sign in</button></form>`;
 
-http.createServer(async (req, res) => {
+// 2026-11-30 — James: "copilot and copilot chat should not be seperate". The chat is Co-pilot's: copilot/server.js serves it on its own port
+// through handle() (no process of its own). Run directly (node copilot/chat/server.js) it still serves alone, as a fallback.
+const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/live', '/agents', '/personas', '/pick', '/signin']);
+const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/upload') || p.startsWith('/core/'); };
+async function handle(req, res) {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
   if (req.headers['cf-connecting-ip'] && await signinNeeded()) {
     if (req.url === '/signin' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; const pass = new URLSearchParams(t).get('pass') || '';
@@ -230,4 +234,6 @@ http.createServer(async (req, res) => {
     return send('application/json', JSON.stringify({ ...r, reply: a.text, replyBy: a.by, replyError: a.error || null, agent: rt.agent })); }
   if (req.url.startsWith('/core/')) { const f = path.join(ROOT, 'cos', 'ui', 'core', path.basename(req.url)); if (fs.existsSync(f)) return send(f.endsWith('.css') ? 'text/css' : 'application/javascript', fs.readFileSync(f)); }
   send('text/html; charset=utf-8', fs.readFileSync(path.join(__dirname, 'index.html')));
-}).listen(PORT, '127.0.0.1', () => console.log(`chat preview on http://127.0.0.1:${PORT}/`));
+}
+if (require.main === module) http.createServer(handle).listen(PORT, '127.0.0.1', () => console.log(`chat on http://127.0.0.1:${PORT}/ (alone; Co-pilot serves it on its own port)`));
+module.exports = { handle, isChat };
