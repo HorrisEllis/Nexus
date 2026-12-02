@@ -51,6 +51,23 @@ phases:
     does: >
       His Section 14 ('Any output can be fed into any system'): his words, a .spec, a phasemap, a file or a folder, a page, a framework section, a run's record each enter through one reader into the same piece tree, so the decompose step never knows what it was given.
 
+    expanded_2026_12_02_the_mapping_pipeline:
+      james: '"need to improve the mapping pipeline like in idearium, input node from the chat -> analyze it => find gaps for questions to ask and build a table and index, and then it can ask one by one like a check list. database tables to reduce tasks to line by line requests, then responses are logged per response then analyzed, as a dag so the model doesn''t have to hold it in the context. gaps are uncertainty. entries are tagged with a status, each can be in the pipeline as step by step tasks for the agent. each check pointed, gated, broken down. this would reduce the amount of complexity and improve its focus, maybe each task is a contract fed into the contact drainer in raid. that way it can focus, have a queue, wont forget survives restarts, is debuggable. the pipeline is unbelievable. each reuqest or contract once send to the pipeline needs to work backwards one step at a time, the dag, each creating a node working backwards to beginning using cuasal chaining. then can combine overlap into higher leverage outputs. like database tables are what the models use to store information for later. database can be mental models. where it stores lessons, context, tasks, anything that needs persistence. each entry is a node also. basically the pipeline is a node based canvas, the gates define the edges." (2026-12-02)'
+      mapped: >-
+        Each step to what carries it: the input node from the chat (this phase, UD4); analysed into its gaps, a gap being uncertainty (UD15, the
+        gap field, idearium/lib gaps.eg); the gaps as a table of questions with an index, asked one at a time like a checklist, each response
+        logged as its own row and analysed (RQ6, RQ8; the table is what is missing); each row tagged with a status and each task a contract fed to
+        RAID's drainer (cortex/core/raid/contract-intake.js, worker.js: a queue that survives restarts, its dependencies, its retries; RQ1);
+        each contract worked backwards one step at a time into a DAG by causal chaining (UD24, cos/pipeline/backward.eg, built); overlap combined
+        into higher-leverage outputs (UD5, UD16); the tables as the models' persistent memory (lessons, context, tasks), each entry a node
+        (UD15, UD18); the pipeline a node canvas whose edges are its gates (PC4, PC26, PC43); Idearium's mapping moved into the pipeline (UD13).
+      first_slice: >-
+        the question table, pure Emerge (cos/pipeline/questions.eg, its test): from the gaps of an input, rows { id, gap, question, status:
+        open | asked | answered | closed, answers: [] , parent }; next_question gives the one to ask now (the checklist, one at a time); answer
+        logs a response as its own entry and closes the gap or opens the gaps it raises (the DAG: each answer a node whose parent is its
+        question); as_contracts gives each open row as a RAID contract (contract-intake's shape) so the drainer runs them in order. The table is a
+        node file, so it survives restarts.
+      files_to_add: [cos/pipeline/questions.eg, cos/pipeline/test/questions.test.eg]
   UD5_invariants_across_pieces_become_components:
     status: pending
     depends_on: [UD3]
