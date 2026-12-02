@@ -1,0 +1,61 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD3_more_kinds:63018e56f6280293
+type: graph
+id: phase:AD3_more_kinds:63018e56f6280293
+context: dependency graph of phase AD3_more_kinds
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796250305031
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796250305031
+lastSeenAt: 1796250305031
+fingerprint: null
+payload:
+  for: AD3_more_kinds
+  kind: phase
+  repo: null
+  hash: 63018e56f6280293
+  nodes:
+    - path: emerge/kinds/scene/handler.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/schema/handler.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/spec/handler.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by AD2_boxes
+      - 'depends on (1): AD2_boxes · all upstream 4'
+      - 'needed by (1): AD8_any_media_as_a_node'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+        kind: declared

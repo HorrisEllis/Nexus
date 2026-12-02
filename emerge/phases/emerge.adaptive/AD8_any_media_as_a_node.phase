@@ -7,11 +7,11 @@ intent: null
 summary: AD8_any_media_as_a_node (?) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1796250084507
+exported_at: 1796250305047
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796250084507
-lastSeenAt: 1796250084507
+firstSeenAt: 1796250305047
+lastSeenAt: 1796250305047
 fingerprint: null
 payload:
   id: AD8_any_media_as_a_node
@@ -20,10 +20,10 @@ payload:
   layer: null
   status: OPEN
   files:
-    - emerge/emerge/kinds/media/handler.eg
+    - emerge/kinds/media/handler.eg
   depends_on:
     - AD3_more_kinds
     - A_D8_any_media
   blocks: []
   spec: null
-  graph: 498538df83d3977c
+  graph: b8f3b5ccc922fdbc

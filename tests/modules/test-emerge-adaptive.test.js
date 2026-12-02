@@ -5,7 +5,7 @@
 // and adapt..." · "okay. lets get it built. it needs to stay soverein though."
 // The parser (kinds/box.eg) and the opener (kinds/open.eg) are Emerge; open.eg runs interpreted and, on Windows, compiled by emerge.exe.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
-const ROOT = path.resolve(__dirname, '..', '..'), LANG = path.join(ROOT, 'emerge', 'emerge', 'lang'), KINDS = path.join(ROOT, 'emerge', 'emerge', 'kinds');
+const ROOT = path.resolve(__dirname, '..', '..'), LANG = path.join(ROOT, 'emerge', 'emerge', 'lang'), KINDS = path.join(ROOT, 'emerge', 'kinds');
 const EMERGE = path.join(LANG, 'native', 'bin', process.platform === 'win32' ? 'emerge.exe' : 'emerge');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'egadapt-')), fwd = (p) => p.split(path.sep).join('/');
 const sample = path.join(dir, 'app.eg');

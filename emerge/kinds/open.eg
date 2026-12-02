@@ -1,4 +1,4 @@
-// emerge/emerge/kinds/open.eg — a file opened by its kind (emerge.adaptive.spec AD0, AD1; A_D1, A_D3, A_D7).
+// emerge/kinds/open.eg — a file opened by its kind (emerge.adaptive.spec AD0, AD1; A_D1, A_D3, A_D7).
 // James Brooks, 2026-12-02: "can we have .eg files adaptive? like emerge reads the file by the kind and executes in relation to. like if its a
 // program it will run like an exe?" · "what if adapt to its usage. like if it was run though emerge but requested something like through cli
 // or through its meta layer, could dynamically change the kind and adapt..." · "okay. lets get it built. it needs to stay soverein though."
@@ -46,7 +46,7 @@ let a = args()
 var file = null
 var want = null
 var want_id = null
-var kinds_path = "emerge/emerge/kinds/kinds.eg"
+var kinds_path = "emerge/kinds/kinds.eg"
 var i = 0
 while i < len(a) {
   if a[i] == "--as" and i + 1 < len(a) {

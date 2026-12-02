@@ -80,6 +80,14 @@ spec:
         His, 2026-12-02: "than we can use them for nodes also. my own node based file extension. than it can be anything. media file, image,
         animated image, video, anything". The readings: .eg for everything (the kind inside says what it is), or a new extension of his for
         nodes. Media kinds join his pinned file-format work (EmergentGraphics ADDENDUM 2026-12-02, pin 1). AD8.
+    A_D9_cfr_cie_for_adaptive_files:
+      status: "OPEN (his to confirm the reading)"
+      text: >-
+        His, 2026-12-02: "cfr-cie.eg. for the dyanamic or adaptive .eg files." The coder's reading: what decides a box's kind on request, and what
+        happens between boxes, is CFR-CIE-EG's (the constraint relational field over CIE-EG's gates), named cfr-cie.eg. To confirm.
+    A_D10_one_folder_flat:
+      status: DECIDED
+      text: '"emerge/emerge/kinds/ why? nexus/emerge/kinds/ no nested files." (his, 2026-12-02). The kinds live at emerge/kinds/, flat. Moved.'
     A_D0_lift_the_pin:
       status: "DECIDED 2026-12-02 by James: \"okay. lets get it built.\""
       text: Until he lifts the pin, no phase here is built. AD0 and AD4, the first ones, wait on this decision, so the build queue holds all.
@@ -87,12 +95,12 @@ spec:
   phases:
     AD0_a_file_runs_by_its_kind:
       status: >-
-        BUILT 2026-12-02 (0.60.674): emerge/emerge/kinds/box.eg (his format: boundaries, ids, uuids, explicit values, boxes in boxes),
+        BUILT 2026-12-02 (0.60.674): emerge/kinds/box.eg (his format: boundaries, ids, uuids, explicit values, boxes in boxes),
         kinds/kinds.eg (the registry, itself in his format), kinds/open.eg (open <file> [--as kind] [--id box]); program, test and node; a
         box adapts on request (A_D7). Interpreted and native (open.eg compiled by emerge.exe); tests/modules/test-emerge-adaptive.test.js.
         Not yet: emerge.exe itself dispatching by kind (today the opener is its own program, open.eg).
       depends_on: [A_D0_lift_the_pin]
-      files: [emerge/emerge/kinds/box.eg, emerge/emerge/kinds/kinds.eg, emerge/emerge/kinds/open.eg]
+      files: [emerge/kinds/box.eg, emerge/kinds/kinds.eg, emerge/kinds/open.eg]
       does: >-
         `emerge file.eg` reads the file's declared kind and hands it to that kind's handler from the registry (A_D1, A_D2). The first kinds:
         program (compile and run), node (load and show), test (run and report). A file with no kind, or a kind not registered, is refused
@@ -104,13 +112,13 @@ spec:
         compiler, kept in the cache the registry's settings name (data/emerge/kinds-cache), reused until either changes. Native Windows
         gained the two calls it needed (rt_win.eg: mkdir, stat).
       depends_on: [AD0_a_file_runs_by_its_kind]
-      files: [emerge/emerge/kinds/open.eg, emerge/emerge/lang/native/rt_win.eg]
+      files: [emerge/kinds/open.eg, emerge/emerge/lang/native/rt_win.eg]
       does: A program's build kept by the hash of the file and the compiler, reused until either changes (A_D3).
       proof: "the second run of an unchanged program starts without compiling; one changed byte compiles again"
     AD2_boxes:
       status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
       depends_on: [AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax]
-      files: [emerge/emerge/lang/native/front.eg, emerge/emerge/kinds/registry.eg]
+      files: [emerge/emerge/lang/native/front.eg, emerge/kinds/registry.eg]
       does: >-
         A file as a tree of boxes (A_D5): each box declares its kind, is handed to its own handler behind its own gate, and may hold further
         boxes. Each box's pass is its own memory region (regions per gate, Nexus 0.60.673).
@@ -118,7 +126,7 @@ spec:
     AD3_more_kinds:
       status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
       depends_on: [AD2_boxes]
-      files: [emerge/emerge/kinds/scene/handler.eg, emerge/emerge/kinds/schema/handler.eg, emerge/emerge/kinds/spec/handler.eg]
+      files: [emerge/kinds/scene/handler.eg, emerge/kinds/schema/handler.eg, emerge/kinds/spec/handler.eg]
       does: >-
         scene (opened by EmergentGraphics), schema (checks data), spec (compiled into phases), each a kind bundle registered like the first
         ones, none special-cased.
@@ -126,7 +134,7 @@ spec:
     AD4_only_trusted_files_run:
       status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
       depends_on: [A_D0_lift_the_pin]
-      files: [emerge/emerge/kinds/trust.eg]
+      files: [emerge/kinds/trust.eg]
       does: >-
         A_D4: a file runs only when signed by a trusted key; anything else opens in its own COS compartment, read and shown, never run. Needs
         the Ed25519 and certificate pieces of emerge.git.spec (GIT3, GIT4) when that pin is lifted.
@@ -134,7 +142,7 @@ spec:
     AD5_double_click_on_windows:
       status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
       depends_on: [AD0_a_file_runs_by_its_kind, AD4_only_trusted_files_run]
-      files: [emerge/emerge/kinds/associate.eg]
+      files: [emerge/kinds/associate.eg]
       does: >-
         .eg opened by emerge.exe for his user only (HKCU, no admin), so a double-click runs a file by its kind. A change to his machine's
         settings: made only on his yes, and undone by the same tool.
@@ -150,7 +158,7 @@ spec:
     AD7_yaml_and_markdown_into_his_format:
       status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
       depends_on: [AD2_boxes, A_D5_the_box_syntax]
-      files: [emerge/emerge/kinds/convert/yaml.eg, emerge/emerge/kinds/convert/markdown.eg]
+      files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg]
       james: '"i want to replace yaml?" · "yes, and we can add conveting .md files to that list." (2026-12-02)'
       does: >-
         If he picks (d): YAML and Markdown converted into his format and back, in Emerge, so old and new files sit side by side. New files are
@@ -161,9 +169,15 @@ spec:
     AD8_any_media_as_a_node:
       status: "LATER (waits on A_D8_any_media, his)"
       depends_on: [AD3_more_kinds, A_D8_any_media]
-      files: [emerge/emerge/kinds/media/handler.eg]
+      files: [emerge/kinds/media/handler.eg]
       james: '"my own node based file extension. than it can be anything. media file, image, animated image, video, anything" (2026-12-02)'
       does: >-
         A node file whose box holds media: an image, an animated image, a video, with its kind and its id and uuid like any box. Read as node, it
         gives its data; opened as its media kind, it is shown (EmergentGraphics). The formats themselves are his pinned file-format work.
       proof: "an image box opens as an image and reads as a node with its size and its uuid"
+    AD9_emerge_exe_opens_by_kind:
+      status: "OPEN (his: \"yes emerge.exe\", 2026-12-02)"
+      depends_on: [AD0_a_file_runs_by_its_kind]
+      files: [emerge/emerge/lang/native/emerge.eg, emerge/kinds/open.eg]
+      does: "emerge.exe itself opens a box file by its kind (emerge file.eg [--as kind]); one program, not a separate opener."
+      proof: "emerge.exe app.eg runs the program box; emerge.exe app.eg --as node gives its data; a plain .eg with no box compiles as before"

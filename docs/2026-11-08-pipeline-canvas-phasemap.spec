@@ -341,6 +341,44 @@ phases:
       Every iteration is a record; nothing is claimed done without the end-state test's pass.
     proof: "a stand-in project whose end state needs two missing pieces: the loop finds both, builds each (stand-in Emerge), passes on iteration 3; a project it cannot reach stops on its budget, said, with what is missing"
 
+  # ── 2026-12-02, his, on the node view (a screenshot of add_kind, EMB3_the_autocorrect, 2 tries, the seven Section 0 branches) ──
+  PC44_pick_what_the_framework_proposes:
+    status: OPEN
+    depends_on: []
+    files: [cos/ui/automation/index.html, cos/build/build-phase.js]
+    james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
+    does: >-
+      The node view's open-loop branches (Section 0 of his framework, "proposed, yours to take") become choices: he picks one; the pick is a node
+      (his words, the branch, the time) and the next try follows it. Until he picks, the run does not choose for him.
+    proof: "on add_kind he picks branch 4 (is it a problem or an assumption); the next try runs that check first and its node names his pick"
+  PC45_methods_and_tools_shown:
+    status: OPEN
+    depends_on: []
+    files: [cos/ui/automation/index.html, cos/build/build-phase.js]
+    james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
+    does: >-
+      Every try shows the method it used (the framework section, the agent tool, the system) beside what it wrote, so he sees how each answer was
+      reached, not only that it failed.
+    proof: "each try in the node view names its method and its tool; a try with none says so"
+  PC46_find_and_map_the_gaps_second:
+    status: OPEN
+    depends_on: []
+    files: [cos/build/build-phase.js, cos/build/backplan.eg]
+    james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
+    does: >-
+      The second step of every run: find and map what is missing (files, context, dependencies, relationships, uncertainty, ambiguity), every
+      gap written as a node, before the next step starts. A gap the run cannot close goes to him as a question.
+    proof: "a run on a piece with a missing file and an unclear word stops at step 2 with both gaps mapped; filled, it goes on"
+  PC47_branches_as_alternative_timelines:
+    status: OPEN
+    depends_on: [PC44_pick_what_the_framework_proposes]
+    files: [cos/ui/automation/index.html, cos/build/build-phase.js]
+    james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
+    does: >-
+      Branches for alternative timelines, ideas, fallbacks and solutions: each a node on the canvas, run side by side or held, compared on the same
+      end-state test; the one he keeps becomes the line, the others stay as branches (nothing deleted).
+    proof: "two branches of one piece run; both kept; the canvas shows which passed the end-state test"
+
 expands:
   # the phases that own the rest of the ask, each expanded in its own map with his words (2026-11-08), not rewritten here
   - "EO3_work_tools (docs/2026-11-01-eravos-orchestration-tools-phasemap.spec): the procedure, tool, system and build boxes beside macro, pipeline, workflow and agent"

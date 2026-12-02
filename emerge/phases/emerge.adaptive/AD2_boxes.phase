@@ -7,11 +7,11 @@ intent: null
 summary: AD2_boxes (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796248906846
+exported_at: 1796250305028
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796248906846
-lastSeenAt: 1796248906846
+firstSeenAt: 1796250305028
+lastSeenAt: 1796250305028
 fingerprint: null
 payload:
   id: AD2_boxes
@@ -21,10 +21,10 @@ payload:
   status: OPEN
   files:
     - emerge/emerge/lang/native/front.eg
-    - emerge/emerge/kinds/registry.eg
+    - emerge/kinds/registry.eg
   depends_on:
     - AD0_a_file_runs_by_its_kind
     - A_D5_the_box_syntax
   blocks: []
   spec: null
-  graph: a0fe19e52f8a46f4
+  graph: 2ce85927a4d03e59

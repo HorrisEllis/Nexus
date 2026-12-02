@@ -1,0 +1,65 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD2_boxes:2ce85927a4d03e59
+type: graph
+id: phase:AD2_boxes:2ce85927a4d03e59
+context: dependency graph of phase AD2_boxes
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796250305028
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796250305028
+lastSeenAt: 1796250305028
+fingerprint: null
+payload:
+  for: AD2_boxes
+  kind: phase
+  repo: null
+  hash: 2ce85927a4d03e59
+  nodes:
+    - path: emerge/emerge/lang/native/front.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/registry.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+      - emerge/emerge/spec/emerge.adaptive.spec::AD7_yaml_and_markdown_into_his_format
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+      - emerge/emerge/spec/emerge.adaptive.spec::AD7_yaml_and_markdown_into_his_format
+      - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
+    blockedBy: []
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+      - emerge/emerge/spec/emerge.adaptive.spec::AD7_yaml_and_markdown_into_his_format
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · ready
+      - 'depends on (2): AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax · all upstream 3'
+      - >-
+        needed by (2): AD3_more_kinds, AD7_yaml_and_markdown_into_his_format · all downstream 3 ·
+        finishing it unlocks AD3_more_kinds, AD7_yaml_and_markdown_into_his_format
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+        kind: declared

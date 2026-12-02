@@ -1,4 +1,4 @@
-// emerge/emerge/kinds/kinds.eg — the kind registry, in his own format (emerge.adaptive.spec A_D2: kinds are registered, not hardcoded).
+// emerge/kinds/kinds.eg — the kind registry, in his own format (emerge.adaptive.spec A_D2: kinds are registered, not hardcoded).
 // James Brooks, 2026-12-02: "no hardcoded kinds unless they earn there place" · "okay. lets get it built. it needs to stay soverein though."
 // A kind is a box here: body says whether its box holds fields or text (code); runs says whether opening it runs something (only a
 // trusted, declared kind runs; reading as node never runs anything). A new kind is a new box here, and a handler for it in open.eg.

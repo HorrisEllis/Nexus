@@ -7,11 +7,11 @@ intent: null
 summary: AD0_a_file_runs_by_its_kind (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796250084482
+exported_at: 1796250305022
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796250084482
-lastSeenAt: 1796250084482
+firstSeenAt: 1796250305022
+lastSeenAt: 1796250305022
 fingerprint: null
 payload:
   id: AD0_a_file_runs_by_its_kind
@@ -20,11 +20,11 @@ payload:
   layer: null
   status: OPEN
   files:
-    - emerge/emerge/kinds/box.eg
-    - emerge/emerge/kinds/kinds.eg
-    - emerge/emerge/kinds/open.eg
+    - emerge/kinds/box.eg
+    - emerge/kinds/kinds.eg
+    - emerge/kinds/open.eg
   depends_on:
     - A_D0_lift_the_pin
   blocks: []
   spec: null
-  graph: 1b63b2879d05268a
+  graph: 4173967bb37d3888
