@@ -38,6 +38,14 @@ decisions:
         - spatial memory (one point of the nodes) and the automation engine: later, on the same ledger.
       To confirm with him: the memory types; whether a fault's record lives in RAID's data (RAID in COS, CS_D8) with Cortex keeping a copy, or
       in Cortex with RAID reading it.
+    settled_2026_12_02: >-
+      James, 2026-12-02: "cos is supposed to be the service. not nexus. the systems will use emerge.exe instead of js. then cos can hook them
+      into the service through that. i am building this from the goal of a operating system." With CS_D15 (his, 2026-11-30: COS is the
+      service, later the operating system; Nexus one project it runs) and CS_D8 (RAID's always-on half in COS's exe): a fault's record lives with
+      RAID, inside COS the service, and Cortex keeps a copy (his "but also stored in cortex"). Each system runs on emerge.exe, not node, and
+      COS hooks it into the service through it (CA4's session hook, CIE13). The deciding parts built so far are Emerge already (gate.eg,
+      steps.eg, ways.eg, run-ledger.eg) and move with RAID; their JavaScript doors (COS's manager routes, Cortex's failure-mode route) are what
+      emerge.exe replaces. Still his to confirm: the memory types.
   RQ_D1_which_metrics:
     status: PENDING — his
     question: "Which measures make an input's signal-to-noise? (the field's dimensions)"
