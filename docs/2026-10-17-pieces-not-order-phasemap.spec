@@ -236,7 +236,7 @@ phases:
     james: '"component. like look at the component registry. like its all here. look at the architecture spec and genasis" · asked whether to apply THE_CONTRACT_JOINS_THEM (genesis 1.6.0, proposed 2026-11-14, mapped, never applied): "yes like constraints, need to be acknowledged also. my framework does all of this. at every level across any domain" · "the primitives are the boundaries for the structure. Anything that can''t be changed without changing the shape of the structure. The dag should create the expectations. Create the check list. Pre-req is for prerequisites for understanding requests before starting. Using my framework." · "Pipeline. Pipeline. Pipeline. As simple as possible." (2026-11-23)'
     found: "2026-11-23: the 3b fills a piece well when the piece carries its own end state and copies when it does not (EMB6, EMB7: add_kind, given only its name, copied the Emerge card in every try). The component is already the agnostic block, the same at every level (genesis: 'nexus is recursive ... the same architecture on every level'; BEHAVIOR_IS_THE_COMPONENT: same input, same output). Its schema says what it is for, its capabilities, hooks and consumers, but not what it returns: THE_CONTRACT_JOINS_THEM was the missing field."
     reading: "the coder's, to confirm: one contract block, the same on a system, a module, a component and a hook (one function, a direct in-hook): signature (the values it accepts), examples (input → output), constraints (each acknowledged: an invariant, the shape that cannot change; a boundary, a range; a rule; a resource), and its depends_on, read from the wires. A level whose contract is missing is the next thing to map; a leaf with a contract is what the 3b fills."
-    files: [idearium/spec-engine/templates/system/schemas/schema.component, idearium/spec-engine/templates/system/schemas/schema.hook, idearium/spec-engine/templates/genesis.spec, cos/build/emerge-build.js, idearium/lib/emerge-rung.cjs, tests/modules/test-emerge-rung.test.js]
+    files: [idearium/spec-engine/templates/system/schemas/schema.component, idearium/spec-engine/templates/system/schemas/schema.hook, idearium/spec-engine/templates/genesis.spec, cos/build/emerge-build.js, idearium/lib/emerge-rung.cjs, tests/modules/test-emerge-rung.test.js, cos/build/steps.eg, cos/build/eg-build/steps.js, cos/build/test/steps.test.eg, cos/automation/constraints.eg]
     does: >-
       THE_CONTRACT_JOINS_THEM applied. The component and hook schemas gain one field, contract: { signature, examples, constraints }. The same
       block at every level, so the pipeline reads any system, module, component or function one way. The pipeline walks down until every piece
@@ -245,6 +245,25 @@ phases:
       and he approves them. First slice: the schema field; the builder records each function's examples against the built module (its Emerge
       twin when the planned file is only an adapter); the rung gives each gap its own examples and constraints.
     proof: "prediction registered 2026-11-23 before the run: add_kind (EMB3), the one piece the 3b could not fill from its name alone (14 refused tries, the Emerge card copied in every one), passes on the 3b once its brief carries its own recorded examples, with no hand-written description."
+    expanded_2026_12_01_a_gate_after_each_step: >-
+      James, 2026-12-01: "thats the point of the dag. idearium pipeline. like each step should be mapped out, phased, in steps, etc. like it
+      shouldn't be bline" · "continue. yes, like it shouldn't contintinue without solving soft, constraints and hard ones when applicable.
+      iterative action only" · the same day: "It should be branching off to fix anything red before moving on. Like errors or problems or
+      constraints, should be fixed before progressing."
+      Found: the builder checked its result only at the end (the examples test, then the landing gate, 0.60.666+), so a miss surfaced a whole
+      ladder of models later: RQ1's reader saw 5 of 9 examples and every rung was refused "missing: view" 30 minutes on; the next rebuild
+      tested a module whose move was blocked after 3,518 tries, three rounds a rung, the same way each time; and with no model reachable the
+      rung reported "every gap passed" for a skeleton of four "return null" (§1.2, §1.3).
+      Built (cos/build/steps.eg, Emerge, no model): a gate after each step, each a constraint in HN7's form, decided by HN7's own check
+      (cos/automation/constraints.eg); a red gate stops the step there with its reason as a row, and where a function is to blame the round heals
+      that function and goes again (iterative), never testing around it:
+        1. read: the examples read equal the examples the phase lists (counted from the map's own lines; a comment between them is no end)
+        2. plan: the plan holds every function the examples call and every one the phase requires
+        4. pieces: every planned function has a piece that passed in the gap store (a skeleton's empty body is never a built function)
+        3. defined: every name a function calls is written in the module, a parameter, or one of Emerge's builtins
+        then the phase's own constraints, soft and hard, in HN7's form, before the landing gate; one written as words is said, not counted.
+      Not done here: a red piece healed the same way again (move's 3,518 tries) is PC40a's "never the same way twice".
+    proof_2026_12_01: "cos/build/test/steps.test.eg passes (11 with HN7's); on the real RQ1 map the builder rows read 9 of 9 and the plan with view; with no model reachable it stops at pieces naming all four functions never built, not at a test of four return null; on RQ1's real gap store the pieces gate says 'move (blocked)'"
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN
