@@ -48,4 +48,16 @@ function install(root, { exec = null, npm = npmPath(), now = Date.now } = {}) {
   });
 }
 
-module.exports = { check, install, stamp, npmPath, MODULE_ID: 'cos.manager.deps', VERSION: '1.0.0' };
+// 2026-12-02 — James: "need to add that to the cos settings. have it popup as a popup with a button to download". What is missing, counted:
+// the packages package-lock.json names at the top of node_modules that are not on disk, and npm's own .bin folder (found missing after a delete
+// went through a worktree's node_modules junction on 2026-12-01: Electron could not be found through .bin and Clear Glass would not start).
+function missing(root, { readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), exists = fs.existsSync } = {}) {
+  let lock = null; try { lock = readJson(path.join(root, 'package-lock.json')); } catch (_) { return { packages: [], count: 0, bin: !exists(path.join(root, 'node_modules', '.bin')), why: 'no package-lock.json to compare' }; }
+  const top = (k) => k.startsWith('node_modules/') && k.split('/').length === (k.split('/')[1] || '').startsWith('@') + 2;   // node_modules/x or node_modules/@s/x
+  const names = Object.keys(lock.packages || {}).filter(top).filter((k) => !(lock.packages[k] && lock.packages[k].link));
+  const gone = names.filter((k) => !exists(path.join(root, k))).map((k) => k.slice('node_modules/'.length));
+  return { packages: gone.slice(0, 40), count: gone.length, of: names.length, bin: !exists(path.join(root, 'node_modules', '.bin')) };
+}
+function status(root, io) { const c = check(root); const m = missing(root, io); return { needed: c.needed || m.count > 0 || m.bin, why: m.count ? `${m.count} of ${m.of} packages are missing${m.bin ? ' and npm\'s .bin folder' : ''}` : m.bin ? 'npm\'s .bin folder is missing' : c.why, missing: m }; }
+
+module.exports = { check, install, stamp, npmPath, missing, status, MODULE_ID: 'cos.manager.deps', VERSION: '1.1.0' };

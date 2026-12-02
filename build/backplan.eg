@@ -1,0 +1,151 @@
+// cos/build/backplan.eg — how many pieces a build needs, and in what order, worked backwards from its end state (UD24 into the build's plan step).
+// James Brooks, 2026-12-02: "the pipeline needs to figure out how many pieces it needs with analysis and deomposition using the request, the dag
+// and bidirectional causal chaining." · on wiring the backward analysis into the build's plan step: "yes."
+// The end state is the root (cos/pipeline/backward.eg). Every function the plan exports is a condition of it; each function's own needs are read
+// from its plan's words (the other exports its "does" names: idearium/lib/gaps.eg needs, the same rule) and become its conditions in turn, each
+// joined by WARP 2's causal layer, which refuses a cycle. Pieces already passed are met. Then forward from the leaves: a piece is ready when
+// what it needs is met, so independent pieces never wait on each other and one failure blocks only what needs it.
+// Pure, no model, no I/O.
+//   plan(end_state, pass_when, exports, passed) → { pieces, needs, waves, met, refused, count, dag }
+//     exports: [{ name, does }]   passed: [names]
+//     pieces: the functions to build, leaves first; needs: { name: [names it waits on] }; waves: the order, each wave all ready together;
+//     refused: a need that would close a cycle, said (the piece then waits on nothing it cannot have); dag: RAID's contract DAG (as_contract_dag)
+use "../pipeline/backward.eg" as B
+
+// a description shared with another function is the phase's, not this function's own words: it says nothing about what this one needs
+// (found 2026-12-02 on RQ1's real plan: every export carried the phase's whole text, so each seemed to need all the others)
+fn needs_of(name: string, exports: list): list {
+  let me = find(exports, fn(e) = e.name == name)
+  let text = str(get(me ?? {}, "does", ""))
+  if find(exports, fn(e) = e.name != name and str(get(e, "does", "")) == text) != null { return [] }
+  return map(filter(exports, fn(e) = e.name != name and find_text(text, e.name) >= 0), fn(e) = e.name)
+}
+
+fn plan(end_state: string, pass_when: any, exports: list, passed: list): map {
+  var dag = B.start(end_state, pass_when)
+  // the end state needs every exported function (its examples call them)
+  let r0 = B.propose(dag, "end", map(exports, fn(e) = { what: e.name, pass_when: "its examples pass" }), [])
+  dag = r0.dag
+  var refused = r0.refused
+  var idof = {}
+  for n in values(dag.nodes) { if n.id != "end" { idof[n.what] = n.id } }
+  // each function's needs, read from its own words: those are its conditions (backwards, one level per function)
+  for e in exports {
+    let deps = needs_of(e.name, exports)
+    let r = B.propose(dag, idof[e.name], map(deps, fn(d) = { what: d, pass_when: "its examples pass", unit: true }), [])
+    dag = r.dag
+    refused = append_all(refused, r.refused)
+  }
+  var needs = {}
+  for e in exports {
+    let node = dag.nodes[idof[e.name]]
+    needs[e.name] = map(node.needs, fn(id) = dag.nodes[id].what)
+  }
+  // forward from the leaves: waves of pieces whose needs are met; passed pieces are met already
+  var met = filter(passed, fn(p) = has(needs, p))
+  var waves = []
+  var left = filter(map(exports, fn(e) = e.name), fn(n) = not (met contains n))
+  var guard = 0
+  while len(left) > 0 and guard < 100 {
+    let wave = filter(left, fn(n) = all(needs[n], fn(d) = met contains d))
+    if len(wave) == 0 {
+      waves = push(waves, left)     // what is left waits on a refused need: built together, said in refused
+      left = []
+    } else {
+      waves = push(waves, wave)
+      met = append_all(met, wave)
+      left = filter(left, fn(n) = not (wave contains n))
+    }
+    guard = guard + 1
+  }
+  var pieces = []
+  for w in waves { pieces = append_all(pieces, w) }
+  return { pieces: pieces, needs: needs, waves: waves, met: filter(passed, fn(p) = has(needs, p)), refused: refused, count: len(pieces), dag: B.as_contract_dag(dag) }
+}
+
+// ── 2026-12-02 — every piece mapped to its primitives before anything is built ──
+// James: "it should be using primitives. like first principles. signal to noise. smallest unit of each piece. like my framework says. like
+// emerge should have. like each step knows what its doing. all the pieces mapped first. then built"
+// The vocabulary is what Nexus already has (gathered by build-phase.js, never invented here): Pillar's primitive contracts, Emerge's own
+// operations, and the Emerge functions Nexus already has. A piece is built from the primitives its own words name (signal); a piece whose words
+// name none is not yet at first principles: it is a gap, put as a question, to be broken down before it is built.
+//   map_piece(e, vocab, reading) → { name, does, built_from: [{ id, kind, title }], read_by, gaps: [{ word, teach }], mapped }
+//   map_all(exports, vocab, readings) → { pieces: [...], mapped, unmapped, gaps: [{ piece, word, question }] }   readings: { name: reading }
+
+fn word_char(c: string): bool = (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "_"
+
+// does `w` stand as a word (or its plural) in `text`? Both lower case.
+fn names_word(text: string, w: string): bool {
+  var from = 0
+  let n = len(text)
+  while from < n {
+    let rest = slice(text, from, n)
+    let i = find_text(rest, w)
+    if i < 0 { return false }
+    let at = from + i
+    let before = at == 0 or not word_char(slice(text, at - 1, at))
+    var end = at + len(w)
+    if end < n and slice(text, end, end + 1) == "s" { end = end + 1 }
+    let after = end >= n or not word_char(slice(text, end, end + 1))
+    if before and after { return true }
+    from = at + 1
+  }
+  return false
+}
+
+// reading: Emerge's own reading of the piece's words (say, through RAID to Emerge's drawbridge: POST /api/raid/read), or null when Emerge did
+// not answer. A word say does not know but Nexus has (a primitive, an operation, a function) is known; what is left is a gap, with say's own way
+// to teach it, so each closed gap is learned once (eg teach … as <word>, kept in emerge/emerge/lang/say/taught.eg).
+fn map_piece(e: map, vocab: list, reading: any): map {
+  let text = lower(str(get(e, "does", "")))
+  let own = lower(str(get(e, "name", "")))
+  var from = []
+  for v in vocab {
+    let t = lower(str(get(v, "title", "")))
+    if t != "" and t != own and names_word(text, t) and find(from, fn(x) = x.id == v.id) == null {
+      from = push(from, { id: v.id, kind: get(v, "kind", "primitive"), title: get(v, "title", "") })
+    }
+  }
+  var gaps = []
+  var read = false
+  if reading != null and get(reading, "gaps", null) != null {
+    read = true
+    for g in get(reading, "gaps", []) {
+      let w = lower(str(get(g, "word", "")))
+      let known = w == "" or w == own or find(vocab, fn(v) = lower(str(get(v, "title", ""))) == w or lower(str(get(v, "title", ""))) + "s" == w) != null
+      if not known and find(gaps, fn(x) = x.word == w) == null { gaps = push(gaps, { word: w, teach: str(get(g, "say", "")) }) }
+    }
+  }
+  var mapped = len(from) > 0
+  if read { mapped = len(gaps) == 0 }
+  return { name: e.name, does: get(e, "does", ""), built_from: from, read_by: if_read(read), gaps: gaps, mapped: mapped }
+}
+
+fn if_read(read: bool): string {
+  if read { return "emerge say, through RAID" }
+  return "the vocabulary only (Emerge did not answer)"
+}
+
+fn map_all(exports: list, vocab: list, readings: map): map {
+  // the plan's own pieces are known words to each other (one piece names another it needs)
+  let siblings = map(exports, fn(e) = { id: "piece:" + e.name, kind: "piece", title: e.name })
+  var whole = vocab
+  for x in siblings { whole = push(whole, x) }
+  let ps = map(exports, fn(e) = map_piece(e, whole, get(readings, e.name, null)))
+  let un = filter(ps, fn(p) = not p.mapped)
+  var gaps = []
+  for p in un {
+    if len(p.gaps) > 0 {
+      for g in p.gaps { gaps = push(gaps, { piece: p.name, word: g.word, question: p.name + ": \"" + g.word + "\" is not in Nexus's words yet — " + g.teach }) }
+    } else {
+      gaps = push(gaps, { piece: p.name, word: "", question: p.name + " names no primitive Nexus has: what is it made of? (break it down before it is built)" })
+    }
+  }
+  return { pieces: ps, mapped: map(filter(ps, fn(p) = p.mapped), fn(p) = p.name), unmapped: map(un, fn(p) = p.name), gaps: gaps }
+}
+
+fn append_all(xs: list, ys: list): list {
+  var out = xs
+  for y in ys { out = push(out, y) }
+  return out
+}

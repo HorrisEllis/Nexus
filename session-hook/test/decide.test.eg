@@ -1,0 +1,49 @@
+// cos/session-hook/test/decide.test.eg — the session hook's decisions. eg test cos/session-hook/test/decide.test.eg
+use "../decide.eg" as D
+
+test "a windowed system waits for COS's start (one already running is never started twice), then starts" {
+  let w = D.step(D.fresh("clear-glass"), false, null, "", 1000)
+  expect w.act == "none" and w.s.state == "idle", str(w)
+  let r = D.step(w.s, false, null, "start", 2000)
+  expect r.act == "start" and r.s.state == "running", str(r)
+}
+
+test "it ended: restarted after 1 s, then 3 s, then 8 s, never sooner" {
+  var s = D.step(D.fresh("clear-glass"), false, null, "start", 0).s
+  let a = D.step(s, false, 1, "", 10000)
+  expect a.act == "none" and a.s.state == "waiting" and a.s.wait_until == 11000 and a.s.last_exit == 1, str(a)
+  expect D.step(a.s, false, null, "", 10500).act == "none", "not before its backoff"
+  let b = D.step(a.s, false, null, "", 11000)
+  expect b.act == "start" and b.s.state == "running", str(b)
+  let c = D.step(b.s, false, 1, "", 20000)
+  expect c.s.wait_until == 23000, "3 s the second time: " + str(c.s.wait_until)
+  let d = D.step(D.step(c.s, false, null, "", 23000).s, false, 1, "", 30000)
+  expect d.s.wait_until == 38000, "8 s the third time: " + str(d.s.wait_until)
+}
+
+test "ten ends in an hour: it gives up and says so, until COS asks again" {
+  var s = D.step(D.fresh("clear-glass"), false, null, "start", 0).s
+  var now = 1000
+  for i in range(10) {
+    s = D.step(s, false, 1, "", now).s
+    now = now + 10000
+    s = D.step(s, false, null, "", now).s
+    now = now + 1000
+  }
+  let g = D.step(s, false, 1, "", now)
+  expect g.s.state == "gave-up" and find_text(g.s.why, "10 times in an hour") >= 0, str(g.s)
+  expect D.step(g.s, false, null, "", now + 99999).act == "none", "a crash loop is not restarted forever"
+  let back = D.step(g.s, false, null, "start", now + 100000)
+  expect back.act == "start" and back.s.state == "running" and len(back.s.restarts) == 0, str(back)
+}
+
+test "COS's asks: stop stops it and it stays stopped; restart stops then starts; start when running does nothing" {
+  let run = D.step(D.fresh("clear-glass"), false, null, "start", 0).s
+  let st = D.step(run, true, null, "stop", 5)
+  expect st.act == "stop" and st.s.state == "stopped", str(st)
+  expect D.step(st.s, false, null, "", 9999).act == "none", "stopped stays stopped"
+  let rs = D.step(run, true, null, "restart", 7)
+  expect rs.act == "stop" and rs.s.state == "waiting", str(rs)
+  expect D.step(rs.s, false, null, "", 7).act == "start", "then started"
+  expect D.step(run, true, null, "start", 8).act == "none", "already running"
+}
