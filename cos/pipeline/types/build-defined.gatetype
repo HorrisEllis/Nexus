@@ -1,0 +1,59 @@
+{
+  "id": "build-defined",
+  "about": "every name a function calls is written, a parameter, or an Emerge builtin (missing: how many are not).",
+  "madeBy": "shipped",
+  "checks": [
+    {
+      "kind": "number",
+      "path": "missing",
+      "atMost": 0
+    }
+  ],
+  "gapAfter": 2,
+  "on": {
+    "open": [
+      {
+        "do": "note"
+      }
+    ],
+    "closed": [
+      {
+        "do": "route",
+        "owner": "cortex",
+        "ref": "POST /api/failure-modes",
+        "body": {
+          "faultClass": "name-undefined",
+          "where": "{{task}}",
+          "source": "cos.gate",
+          "system": "cos/build",
+          "summary": "{{why}}",
+          "evidence": {
+            "pipeline": "{{pipeline}}",
+            "output": "{{output}}"
+          }
+        }
+      }
+    ],
+    "gap": [
+      {
+        "do": "route",
+        "owner": "cortex",
+        "ref": "POST /api/failure-modes",
+        "body": {
+          "faultClass": "name-undefined-repeated",
+          "where": "{{task}}",
+          "source": "cos.gate",
+          "system": "cos/build",
+          "summary": "{{why}}",
+          "evidence": {
+            "pipeline": "{{pipeline}}",
+            "output": "{{output}}"
+          }
+        }
+      },
+      {
+        "do": "hold"
+      }
+    ]
+  }
+}

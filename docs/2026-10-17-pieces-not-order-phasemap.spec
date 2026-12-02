@@ -236,7 +236,7 @@ phases:
     james: '"component. like look at the component registry. like its all here. look at the architecture spec and genasis" · asked whether to apply THE_CONTRACT_JOINS_THEM (genesis 1.6.0, proposed 2026-11-14, mapped, never applied): "yes like constraints, need to be acknowledged also. my framework does all of this. at every level across any domain" · "the primitives are the boundaries for the structure. Anything that can''t be changed without changing the shape of the structure. The dag should create the expectations. Create the check list. Pre-req is for prerequisites for understanding requests before starting. Using my framework." · "Pipeline. Pipeline. Pipeline. As simple as possible." (2026-11-23)'
     found: "2026-11-23: the 3b fills a piece well when the piece carries its own end state and copies when it does not (EMB6, EMB7: add_kind, given only its name, copied the Emerge card in every try). The component is already the agnostic block, the same at every level (genesis: 'nexus is recursive ... the same architecture on every level'; BEHAVIOR_IS_THE_COMPONENT: same input, same output). Its schema says what it is for, its capabilities, hooks and consumers, but not what it returns: THE_CONTRACT_JOINS_THEM was the missing field."
     reading: "the coder's, to confirm: one contract block, the same on a system, a module, a component and a hook (one function, a direct in-hook): signature (the values it accepts), examples (input → output), constraints (each acknowledged: an invariant, the shape that cannot change; a boundary, a range; a rule; a resource), and its depends_on, read from the wires. A level whose contract is missing is the next thing to map; a leaf with a contract is what the 3b fills."
-    files: [idearium/spec-engine/templates/system/schemas/schema.component, idearium/spec-engine/templates/system/schemas/schema.hook, idearium/spec-engine/templates/genesis.spec, cos/build/emerge-build.js, idearium/lib/emerge-rung.cjs, tests/modules/test-emerge-rung.test.js, cos/build/steps.eg, cos/build/eg-build/steps.js, cos/build/test/steps.test.eg, cos/automation/constraints.eg]
+    files: [idearium/spec-engine/templates/system/schemas/schema.component, idearium/spec-engine/templates/system/schemas/schema.hook, idearium/spec-engine/templates/genesis.spec, cos/build/emerge-build.js, idearium/lib/emerge-rung.cjs, tests/modules/test-emerge-rung.test.js, cos/build/steps.eg, cos/build/eg-build/steps.js, cos/build/test/steps.test.eg, cos/automation/constraints.eg, cos/pipeline/types/build-read.gatetype, cos/pipeline/types/build-plan.gatetype, cos/pipeline/types/build-pieces.gatetype, cos/pipeline/types/build-defined.gatetype, cos/pipeline/types/build-constraints.gatetype, cos/pipeline/index.js, cos/manager/server.js, cos/manager/contract.json, idearium/cli/route-commands.js]
     does: >-
       THE_CONTRACT_JOINS_THEM applied. The component and hook schemas gain one field, contract: { signature, examples, constraints }. The same
       block at every level, so the pipeline reads any system, module, component or function one way. The pipeline walks down until every piece
@@ -264,6 +264,21 @@ phases:
         then the phase's own constraints, soft and hard, in HN7's form, before the landing gate; one written as words is said, not counted.
       Not done here: a red piece healed the same way again (move's 3,518 tries) is PC40a's "never the same way twice".
     proof_2026_12_01: "cos/build/test/steps.test.eg passes (11 with HN7's); on the real RQ1 map the builder rows read 9 of 9 and the plan with view; with no model reachable it stops at pieces naming all four functions never built, not at a test of four return null; on RQ1's real gap store the pieces gate says 'move (blocked)'"
+    corrected_2026_12_01_gates_are_options: >-
+      James, 2026-12-01, on 0.60.668: "that should be a gate condition option. not hardcoded. faults and failure modes are first priority data,
+      have been from the start, raid is the reasoning system also, which the models should have access to or they can talk to copilot. need the
+      pipeline capable of building itself. the gates are supposed to be the most intelligent part. also the goal is to get copilot as capable as
+      nexus is. like the system works for copilot and copilot understands nexus."
+      0.60.668 decided each step in the builder's own code. Now the builder only measures (cos/build/steps.eg); each step's gate is a COS gate
+      type, data he edits or replaces (PC5, PC32): shipped build-read, build-plan, build-pieces, build-defined, build-constraints
+      (cos/pipeline/types/), chosen per step (--gates, or the phase's own gates: map; "none" skips one, said). COS decides it for real through
+      POST /api/cos/gates/decide (command cos gate-decide): closed files its fault with Cortex first (POST /api/failure-modes, a named fault
+      class), the same reason twice is a gap that files again and holds, never healed the same way again (PC40a's way is next). A gate decided
+      outside a request keeps its own node file (<COS data>/pipeline/gates/<pipeline>/<step>.gate: its context and every verdict), his
+      2026-12-01 rule that each gate holds its own history (PC43).
+      Open, mapped elsewhere, not done here: RAID reasoning on a closed gate (a gate's asks can name RAID's route; which route is RAID's to give),
+      the models reaching RAID or Co-pilot (RQ10, PC29), Co-pilot as capable as Nexus (PC29).
+    proof_2026_12_01_b: "the five types load in COS (GET /api/cos/gate-types); decided by COS's own door on the real types: read open, pieces closed with its fault filed in Cortex (200), the same red again a gap, filed again and held; the gate's node file holds both verdicts and streak 2; with the decide route not yet live, the builder stops at its first gate and says so"
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN

@@ -50,16 +50,32 @@ function readPhase(mapText) {
 fs.mkdirSync(path.dirname(LOG), { recursive: true });
 const row = (state, o = {}) => { const r = { run: RUN, map: MAP, phase: PHASE, state, ...o, ts: Date.now() }; fs.appendFileSync(LOG, JSON.stringify(r) + '\n'); console.log(`[${new Date().toLocaleTimeString()}] ${state}${o.note ? ' — ' + o.note : ''}`); };
 // EMB8 (2026-12-01) — James: "like it shouldn't contintinue without solving soft, constraints and hard ones when applicable. iterative action
-// only". A gate after each step (cos/build/steps.eg); each gives a constraint and HN7's check (cos/automation/constraints.eg) decides whether the
-// next step may start. Every gate is a row (step, solved or not, why), so the build's record shows where it stopped and what to fix.
+// only" · then: "that should be a gate condition option. not hardcoded. faults and failure modes are first priority data" · "the gates are
+// supposed to be the most intelligent part". The builder only MEASURES each step (cos/build/steps.eg: examples unread, what the plan lacks, red
+// pieces, unwritten names). Whether the step goes on is its GATE's: a COS gate type chosen per step (shipped: cos/pipeline/types/build-*.gatetype;
+// or --gates '{"pieces":"<type>"}', or the phase's own gates: map; "none" skips a step's gate, said), decided by COS for real through
+// POST /api/cos/gates/decide: its context kept (the same reason twice is a gap), and a closed gate files its fault with Cortex first. COS not
+// answering: the step stops, said, never passed unchecked. Every gate is a row of the build's record.
+const GATE_DEFAULTS = { read: 'build-read', plan: 'build-plan', pieces: 'build-pieces', defined: 'build-defined', constraints: 'build-constraints' };
+const GATE_ARG = (() => { try { return arg('gates') ? JSON.parse(String(arg('gates'))) : {}; } catch (_) { return {}; } })();
+let GATE_TYPES = { ...GATE_DEFAULTS, ...GATE_ARG };
+const setPhaseGates = (ph) => { if (ph && ph.gates && typeof ph.gates === 'object' && !Array.isArray(ph.gates)) GATE_TYPES = { ...GATE_DEFAULTS, ...ph.gates, ...GATE_ARG }; };
 const STEPS = { _g: null, _c: null, _k: null,
   get gates() { if (!this._g) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._g = require('./eg-build/steps.js')(RT.createRuntime({ file: path.join(__dirname, 'steps.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) })); } return this._g; },   // its use of gate.eg loads gate.js beside it
   get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'automation', 'constraints.eg') })); } return this._c; },
   known() { if (!this._k) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._k = Object.keys(RT.createRuntime({ file: path.join(__dirname, 'steps.eg') }).b || {}); } return this._k; } };
-function stepGate(step, g, extra = {}) {
-  const h = STEPS.check.check([g]);
-  row(h.open ? 'gate-passed' : 'gate-refused', { step, note: `${step}: ${g.why}`, constraint: g, ...extra });
-  return h.open;
+async function stepGate(step, g, extra = {}) {
+  const type = GATE_TYPES[step];
+  if (type === 'none') { row('gate-skipped', { step, note: `${step}: its gate is set to none (measured: ${g.why})`, measured: g, ...extra }); return true; }
+  if (!type) { row('gate-refused', { step, note: `${step}: no gate type is set for this step; nothing goes on unchecked`, measured: g, ...extra }); return false; }
+  const output = g.counts ? { ...g.counts, why: g.why } : { missing: g.solved ? 0 : Math.max(1, (g.missing || g.red || g.holes || []).length), why: g.why,
+    ...(g.missing ? { lacks: g.missing } : {}), ...(g.red ? { red: g.red } : {}), ...(g.holes ? { holes: g.holes, by: g.by } : {}) };
+  const r = await cosCall('POST', '/api/cos/gates/decide', { gate: { type }, output, pipeline: `cos-build:${PHASE}`, task: `${PHASE}:${step}`, run: RUN });
+  const d = r && r.decision;
+  if (!d) { row('gate-refused', { step, gate: type, note: `${step}: COS did not decide its gate ${type} (${(r && r.error) || 'no answer on :' + COS_PORT}); the step stops here, never passed unchecked`, measured: g, ...extra }); return false; }
+  const open = d.outcome === 'open'; STEPS.last = d.outcome;   // a gap holds: the caller does not heal the same way again
+  row(open ? 'gate-passed' : 'gate-refused', { step, gate: type, outcome: d.outcome, note: `${step} (${type}): ${g.why}${open ? '' : ' — ' + d.outcome + ': ' + d.why}`, saw: d.saw, actions: d.actions, measured: g, ...extra });
+  return open;
 }
 
 // the Ollama system's job route (its door records every call on the tape): post, then poll until it answers
@@ -370,6 +386,7 @@ async function endState({ ph, plan, src, mapText }) {
   row('started', { note: `ladder ${LADDER.join(' → ')}${LAND ? '; lands when the examples pass' : ''}`, ladder: LADDER });
   // 1. the phase, from its map
   const mapText = fs.readFileSync(path.join(ROOT, MAP), 'utf8'), ph = readPhase(mapText);
+  setPhaseGates(ph);   // EMB8: the phase's own gates: map, when it sets one
   if (!ph) { row('refused', { note: `no phase ${PHASE} in ${MAP}` }); process.exit(1); }
   const files = [].concat(ph.files || []), body = require('js-yaml').dump({ [PHASE]: ph });
   // 2. the plan: deterministic, from the phase's own words (Idearium's planner does the same first)
@@ -473,7 +490,7 @@ async function endState({ ph, plan, src, mapText }) {
   const testPath = PURE ? path.posix.join(path.posix.dirname(src.path), 'test', path.posix.basename(src.path).replace(/\.eg$/, '') + '.build.test.eg') : TF.pathFor(plan, PHASE);
   let examples = TF.examplesFrom(mapText, PHASE);
   // EMB8 gate 1 (2026-12-01): every example the phase lists was read, or the build stops here and says how many (RQ1's reader saw 5 of 9)
-  if (!stepGate('read', STEPS.gates.read_gate(examples.length, STEPS.gates.examples_listed(mapText, PHASE)))) process.exit(1);
+  if (!(await stepGate('read', STEPS.gates.read_gate(examples.length, STEPS.gates.examples_listed(mapText, PHASE))))) process.exit(1);
   // UD23 (his: "It needs to never need you at somepoint. Follows the axioms. Inside nexus first."): no examples in the map, so three readers
   // agree on them from each function's own sentence; only agreed ones are used, written down as agreed-not-confirmed (his yes may confirm)
   // the spec before any model (his, 2026-11-26: "the specs are what the examples should be i feel like. spec engin"): the spec module whose
@@ -533,7 +550,7 @@ async function endState({ ph, plan, src, mapText }) {
   }
   // EMB8 gate 2 (2026-12-01): the plan holds every function the examples call and every one the phase requires, before any model is asked
   { const planned = (src.exports || []).map((e) => e.name), lines = examples.map((e) => String((e && (e.line || e.call)) || e)), required = Array.isArray(ph.requires) ? ph.requires.map(String) : [];
-    if (!stepGate('plan', STEPS.gates.plan_gate(planned, lines, required))) process.exit(1); }
+    if (!(await stepGate('plan', STEPS.gates.plan_gate(planned, lines, required)))) process.exit(1); }
   // a pure Emerge target is tested in Emerge: each example a line of one test block, its call made on the module (M.)
   const egTest = () => { const names = new Set((src.exports || []).map((e) => e.name)); const lines = examples.map((l) => String(l).trim()).filter((l) => names.has((/^([A-Za-z_]\w*)\s*\(/.exec(l) || [])[1]));
     if (!lines.length) return null; return `use "../${path.posix.basename(src.path)}" as M\n\ntest "${PHASE}: its examples (built by the pipeline)" {\n${lines.map((l) => '  expect M.' + l.replace(/"(?:[^"\\]|\\.)*"/g, (s) => s.replace(/[{}]/g, (m) => '\\' + m))).join('\n')}\n}\n`; };
@@ -600,10 +617,11 @@ async function endState({ ph, plan, src, mapText }) {
     // EMB8 gate 4 (2026-12-01): every planned function has a piece that passed in the gap store, or the round heals the first red one and goes
     // again; a skeleton's empty bodies are never tested as if built (found the same day: four "return null" reported as "every gap passed")
     { const planned = (src.exports || []).map((e) => e.name), g = STEPS.gates.pieces_gate(planned, ps.map((x) => ({ name: x.name, status: x.status })));
-      if (!stepGate('pieces', g, { round })) { const first = String((g.red || [])[0] || topName).replace(/\s*\(.*$/, ''); if (round < ROUNDS && await heal(first, g.why, g.why, res.source)) continue; process.exit(1); } }
+      if (!(await stepGate('pieces', g, { round }))) { if (STEPS.last === 'gap') { row('held', { step: 'pieces', note: `the same red twice: a gap, held for a new way (PC40a), not healed again: ${g.why}` }); process.exit(1); } const first = String((g.red || [])[0] || topName).replace(/\s*\(.*$/, ''); if (round < ROUNDS && await heal(first, g.why, g.why, res.source)) continue; process.exit(1); } }
     { let red = null;
       for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
-        const g = STEPS.gates.defined_gate(String(c), STEPS.known()); if (!stepGate('defined', g, { file: rel, round })) { red = g; break; } }
+        const g = STEPS.gates.defined_gate(String(c), STEPS.known()); if (!(await stepGate('defined', g, { file: rel, round }))) { red = g; break; } }
+      if (red && STEPS.last === 'gap') { row('held', { step: 'defined', note: `the same red twice: a gap, held for a new way (PC40a), not healed again: ${red.why}` }); process.exit(1); }
       if (red) { if (round < ROUNDS && await heal(red.by[0], red.why, red.why, res.source)) continue; process.exit(1); } }
     // 6. the proof: the examples test, run against what the rung built, in a scratch copy (nothing in Nexus changes unless --land)
     T = fs.mkdtempSync(path.join(os.tmpdir(), 'cbuild-')); const put = (rel, c) => { const f = path.join(T, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
@@ -628,7 +646,8 @@ async function endState({ ph, plan, src, mapText }) {
   // ({ id, kind, solved, why }); one written only as words cannot be checked and is said, never counted as solved
   { const cs = Array.isArray(ph.constraints) ? ph.constraints : [], checkable = cs.filter((c) => c && typeof c === 'object' && (c.kind === 'hard' || c.kind === 'soft'));
     if (cs.length > checkable.length) row('constraints-unchecked', { note: `${cs.length - checkable.length} of the phase's constraints are words, not { id, kind, solved }: not checked`, words: cs.filter((c) => !checkable.includes(c)).map(String).slice(0, 10) });
-    if (checkable.length) { const h = STEPS.check.check(checkable); row(h.open ? 'gate-passed' : 'gate-refused', { step: 'constraints', note: `constraints: ${h.open ? 'every one solved' : h.why}`, unsolved: h.unsolved, broken: h.broken }); if (!h.open) process.exit(1); } }
+    if (checkable.length) { const h = STEPS.check.check(checkable), counts = { broken: checkable.filter((c) => c.kind === 'hard' && c.broken === true).length, hard: checkable.filter((c) => c.kind === 'hard' && c.solved !== true).length, soft: checkable.filter((c) => c.kind === 'soft' && c.solved !== true).length };
+      if (!(await stepGate('constraints', { solved: h.open, why: h.open ? 'every constraint solved' : h.why, counts }))) process.exit(1); } }
   { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')), G = require('./eg-build/gate.js')(RT.createRuntime({ file: path.join(__dirname, 'gate.eg') }));
     const required = Array.isArray(ph.requires) ? ph.requires.map(String) : [];
     for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
