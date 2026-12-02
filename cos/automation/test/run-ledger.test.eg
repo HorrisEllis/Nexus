@@ -1,0 +1,69 @@
+// cos/automation/test/run-ledger.test.eg — each run of a pipeline, one entry in its ledger. eg test cos/automation/test/run-ledger.test.eg
+// James, 2026-12-01: "the pipeline needs a ledger for each run, for each pipeline. with what work, what model, what was learned, what
+// contraints, what problems it solved, need a field to track trajectoru"
+use "../run-ledger.eg" as RL
+
+let P = { id: "build-page", name: "Build the page", description: "build the landing page from the spec", endState: { says: "the landing page passes its test" },
+  settings: { parallel: 1 },
+  tasks: [
+    { id: "plan", label: "plan the page", step: { type: "agent", config: { model: "ollama:llama3.2:3b" } } },
+    { id: "write", label: "write the page", step: { type: "agent", config: { agent: "{{vars.agent}}" } }, gate: { constraints: true } }
+  ] }
+
+let RUN = { id: "r1", pipelineId: "build-page", pipelineName: "Build the page", status: "ok", startedAt: 1000, finishedAt: 9000,
+  decisions: [{ chose: "ollama:qwen2.5-coder", task: "write", attempt: 2 }],
+  tasks: {
+    plan: { label: "plan the page", status: "done", attempts: 1, ms: 100, startedAt: 1100, events: [{ at: 1100, status: "running", attempts: 1 }, { at: 1200, status: "done", ms: 100 }] },
+    write: { label: "write the page", status: "failed", attempts: 2, ms: 300, startedAt: 1300, agent: "ollama:qwen2.5-coder", recovered: true, error: "the test failed",
+      events: [{ at: 1300, status: "running", attempts: 1 }, { at: 1400, agent: "ollama:qwen2.5-coder", note: "agent: rung 2" }, { at: 1500, status: "failed", error: "the test failed" }] },
+    "write.1": { label: "fix the landing page test", status: "done", attempts: 1, grownFrom: "write", why: "the page test failed", startedAt: 1600, events: [{ at: 1600, status: "waiting" }, { at: 1700, status: "done" }] },
+    "write.2": { label: "translate the weather report into French", status: "done", attempts: 1, grownFrom: "write.1", why: "curious", startedAt: 1800, events: [{ at: 1800, status: "done" }] }
+  } }
+
+let OUTS = { plan: { learned: "the spec names three sections", constraints: [{ id: "fits", kind: "soft", solved: true, why: "under 4096 tokens" }] }, write: null, "write.1": { solved: "the heading was missing" } }
+
+test "work: every step, with what it ended as" {
+  let e = RL.entry({ run: RUN, pipeline: P, outputs: OUTS, prev: null })
+  expect e.run == "r1" and e.pipeline == "build-page" and e.status == "ok" and e.ms == 8000
+  expect e.work.total == 4 and e.work.done == 3, e.work.summary
+}
+
+test "models: the step's own, the ladder's rung and RAID's choice; a template is not a model" {
+  let e = RL.entry({ run: RUN, pipeline: P, outputs: OUTS, prev: null })
+  expect e.models contains "ollama:llama3.2:3b" and e.models contains "ollama:qwen2.5-coder", json(e.models)
+  expect not (e.models contains "{{vars.agent}}")
+}
+
+test "learned, constraints and solved: what the steps said and what the run shows" {
+  let e = RL.entry({ run: RUN, pipeline: P, outputs: OUTS, prev: null })
+  expect any(e.learned, fn(x) = x.what == "the spec names three sections"), json(e.learned)
+  expect any(e.learned, fn(x) = find_text(x.what, "branched to recover") >= 0)
+  expect any(e.constraints, fn(x) = x.what == "soft fits (under 4096 tokens): solved"), json(e.constraints)
+  expect any(e.constraints, fn(x) = find_text(x.what, "HN7") >= 0)
+  expect any(e.solved, fn(x) = x.what == "the heading was missing")
+  expect any(e.solved, fn(x) = x.what == "the test failed" and find_text(x.from, "write.1") >= 0), json(e.solved)
+  expect any(e.solved, fn(x) = x.what == "end state met: the landing page passes its test")
+}
+
+test "trajectory: the path in order, each branch with its depth and its drift from the intent and end state" {
+  let e = RL.entry({ run: RUN, pipeline: P, outputs: OUTS, prev: null })
+  let t = e.trajectory
+  expect t.path[0].at == 1100 and t.path[len(t.path) - 1].at == 1800
+  expect len(t.branches) == 2
+  let b1 = find(t.branches, fn(b) = b.id == "write.1")
+  let b2 = find(t.branches, fn(b) = b.id == "write.2")
+  expect b1.depth == 1 and b1.drifted == false, json(b1)
+  expect b2.depth == 2 and b2.drifted == true, json(b2)
+  expect t.drift.drifted == ["write.2"] and t.drift.max_depth == 2
+  expect t.drift.intent == "build the landing page from the spec" and t.drift.end_state == "the landing page passes its test"
+}
+
+test "since the last run: what changed, read from the ledger's last entry" {
+  let e = RL.entry({ run: RUN, pipeline: P, outputs: OUTS, prev: { run: "r0", status: "failed", ms: 10000, work: { done: 1 }, models: [] } })
+  expect e.trajectory.since_last.status_was == "failed" and e.trajectory.since_last.ms_change == -2000 and e.trajectory.since_last.steps_done_was == 1
+}
+
+test "an empty run is still an entry, said" {
+  let e = RL.entry({ run: { id: "x", status: "failed", tasks: {} }, pipeline: {}, outputs: {}, prev: null })
+  expect e.work.total == 0 and e.trajectory.drift.mean_alignment == null and e.trajectory.drift.intent == null
+}

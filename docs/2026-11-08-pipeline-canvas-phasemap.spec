@@ -680,7 +680,7 @@ built_2026_11_09_plan:
     status: OPEN   # slice a BUILT 0.60.481 (a delta and a baseline per step; RAID's decisions as steps; the bar); slice b BUILT 0.60.484 (pause, continue, retry from a step)
     james: '"seeing, changing, managing, diagnosing, exporting, testing, agnostic." · "record each step in raids decision, dynamically building each step, as it goes. it all needs to be visable."'
     depends_on: [PC_D13_the_pipeline_works_first_then_cos_optimised, PC5_programmable_gate_types]
-    files: [lib/automation/pipeline.js, lib/automation/routes.js, lib/automation/engine.js, cos/manager/automation-door.js, cos/pipeline/runs.eg, cos/pipeline/cli.eg, cos/ui/automation/engine.js, cos/ui/automation/page.js, idearium/cli/route-commands.js, cos/pipeline/index.js, cos/manager/server.js, tests/modules/test-cos-pipeline.test.js, idearium/api/index.js, idearium/pipelines/idearium-build.pipeline, lib/nexus-client.js, lib/repo-agent.js, guardian/lib/ncp-handler.js, guardian/server.js, tests/modules/test-ncp-handler-sr3.js, tests/modules/test-pipelines.test.js, cos/automation/pipeline.js, cos/automation/engine.js, cos/automation/routes.js, guardian/lib/jobs.js, cos/pipeline/runs.eg, cos/pipeline/cli.eg, cos/pipeline/test/runs.test.eg]
+    files: [lib/automation/pipeline.js, lib/automation/routes.js, lib/automation/engine.js, cos/manager/automation-door.js, cos/pipeline/runs.eg, cos/pipeline/cli.eg, cos/ui/automation/engine.js, cos/ui/automation/page.js, idearium/cli/route-commands.js, cos/pipeline/index.js, cos/manager/server.js, tests/modules/test-cos-pipeline.test.js, idearium/api/index.js, idearium/pipelines/idearium-build.pipeline, lib/nexus-client.js, lib/repo-agent.js, guardian/lib/ncp-handler.js, guardian/server.js, tests/modules/test-ncp-handler-sr3.js, tests/modules/test-pipelines.test.js, cos/automation/pipeline.js, cos/automation/engine.js, cos/automation/routes.js, guardian/lib/jobs.js, cos/pipeline/runs.eg, cos/pipeline/cli.eg, cos/pipeline/test/runs.test.eg, cos/automation/run-ledger.eg, cos/automation/eg-build/run-ledger.js, cos/automation/test/run-ledger.test.eg, tests/modules/test-pipeline-ledger.test.js, cos/ui/automation/canvas.js, lib/bda/pendulum.js]
     requires: [node]
     prerequisites: ["the census of 2026-11-10 (below)"]
     census_2026_11_10: >-
@@ -788,6 +788,32 @@ built_2026_11_09_plan:
     # - Two execFile calls in cos/pipeline/index.js got windowsHide (SC16).
     # Next slices: pause, resume and retry; the dry run; the diagnosis view; export of a run.
     slice_a_built: "0.60.481"
+    expanded_2026_12_01_the_pipeline_ledger: >-
+      James, 2026-12-01: "the pipeline needs a ledger for each run, for each pipeline. with what work, what model, what was learned, what
+      contraints, what problems it solved, need a field to track trajectoru". Asked what trajectory tracks (three meanings in Nexus: WARP 2's
+      TJ, the failure-mode field, Versionium's changes over time), his answer: "warp 2 will be a layer above the drawbridge. almost like a
+      translation layer. or like discernent. the interaction point or relationfield. i need though to know the pipelines history. I have no
+      idea what is has actually done. and that way copilot can track and query the history of the pipeline. and keep me updated. behavior
+      drift engine needs to be wired in also to track drift from original intent or end state for the pipeline. for when it branches."
+      Slice d, the pipeline's ledger. It is not slice c: c is the event ledger of ONE run (step, job, response lines; still open). d is one
+      ledger per PIPELINE, one entry per run, the run's account. It is built on what exists: the run record and each step's event ledger
+      (0.60.538), the grown branches (PC26), the ladder's agent (IF22), RAID's decisions (slice a), HN7's constraints, the BDA (lib/bda, named
+      for branches by PC40's (4)).
+        - backend: cos/automation/pipeline.js appends one JSON line per run to <pipelines>/ledgers/<pipeline id>.ledger when the run ends (an
+          interrupted run too), never rewritten; the entry is Emerge's (cos/automation/run-ledger.eg): work, models, learned, constraints,
+          solved, trajectory. Trajectory = his "history" (the path, every event of every step and attempt, in order) + his drift: each branch's
+          alignment with the intent (description), the end state (endState.says) and the planned steps, its depth, drifted below a third, and
+          the BDA's pendulum over the series (regime, trend, prediction, confidence); since_last against the line before. WARP 2 above it is
+          his next layer, not this slice.
+        - each failed attempt's error is now an event on its step, so a retry's solved problem can be named.
+        - route GET /api/cos/automation/pipeline-ledger?pipelineId=&run=&q=&limit= (q: every word, for Co-pilot); command cos pipeline-ledger;
+          UI: the canvas's RUNS tab opens each run to its entry. The event automation.pipeline.ledger is emitted for Co-pilot's "keep me
+          updated" (its listener is open).
+      Axioms: his 2026-11-14 persistence law (a node file, appended as it happens), §2.3 state observable, §3.4 his order (backend, route,
+      command, UI), §8.6 reuse (run record, step ledger, BDA), §17.13 Emerge for the new logic, §1.2 (a run with no line, an interrupted run,
+      a short BDA series are each said, never silent), do not guess (trajectory asked, his reading taken).
+    proof_slice_d: "tests/modules/test-pipeline-ledger.test.js (a run that fails, branches and recovers is one line with every field; a second run appended, the first untouched; the reader and the route; the command row) and cos/automation/test/run-ledger.test.eg pass; one real run on COS's engine leaves its line; the live COS's ledgers fill from its next start; the RUNS tab seen in Clear Glass"
+    slice_d_built: "0.60.667"
   PC9_the_desktop_driver:
     status: OPEN   # slice a BUILT 0.60.483 (the driver, its routes and command, the Desktop tab); the Windows backend proved on his PC next
     james: '"I’m saying for you. Like look at clearglass. Nexus nerve, cleardriver injecting coordinates into the dom."'
@@ -2447,3 +2473,15 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
   Not to repeat: the canvas server runs inside COS's manager; nothing there may read files synchronously or throw out of a route (COS
   crash-looped 09:33-09:42 on 2026-11-29; Cortex failure mode event-loop-stall, filed with its rule). Check COS's boot and stall rows after
   every deploy to cos/.
+
+# ADDENDUM 2026-12-01 — PC8 slice d, the pipeline's ledger (0.60.667)
+# James: "the pipeline needs a ledger for each run, for each pipeline. with what work, what model, what was learned, what contraints, what
+# problems it solved, need a field to track trajectoru" · "i need though to know the pipelines history. I have no idea what is has actually
+# done. and that way copilot can track and query the history of the pipeline. and keep me updated. behavior drift engine needs to be wired in
+# also to track drift from original intent or end state for the pipeline. for when it branches."
+# Built: every run of every pipeline appends one entry to <pipelines>/ledgers/<id>.ledger (cos/automation/run-ledger.eg builds it; the BDA's
+# pendulum reads the drift); GET /api/cos/automation/pipeline-ledger; cos pipeline-ledger; the canvas's RUNS tab.
+# Measured: one real run on COS's engine (script steps, a real retry, a real branch): 3 of 3, its line with every field, the branch 62.5% on
+# course, the BDA "UNGROUNDED" at 15% confidence on three points (said as such, not trusted).
+# Open: the live COS was down (:7799), so its own ledgers start at its next start; the tab not yet seen in Clear Glass; Co-pilot's "keep me
+# updated" listens for automation.pipeline.ledger (not built); the alignment is word overlap, a first measure his WARP 2 layer may replace.
