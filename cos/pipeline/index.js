@@ -108,8 +108,23 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     let node = null; try { node = NX.fromYaml(fs.readFileSync(file, 'utf8')); } catch (_) { node = null; }
     const was = (node && node.payload) || { pipeline: q.pipelineId, task: q.task, context: {}, verdicts: [] };
     const v = await gate(q, { context: was.context || {} });
-    const verdict = { at: Date.now(), run: q.runId || null, type: q.gate && q.gate.type, outcome: v.outcome, why: v.why || null, saw: v.saw || [], actions: (v.actions || []).map((a) => ({ do: a.do, to: a.to || null, ok: a.ok !== false, said: a.said || null })) };
-    const payload = { ...was, type: q.gate && q.gate.type, context: v.next || was.context || {}, verdicts: [...(was.verdicts || []), verdict].slice(-200) };
+    const stepSaid = (() => { let o = q.output; if (typeof o === 'string') { try { o = JSON.parse(o); } catch (_) { return null; } } return o && typeof o === 'object' && o.why ? String(o.why).slice(0, 600) : null; })();
+    const verdict = { at: Date.now(), run: q.runId || null, type: q.gate && q.gate.type, outcome: v.outcome, why: v.why || null, stepSaid, saw: v.saw || [], actions: (v.actions || []).map((a) => ({ do: a.do, to: a.to || null, ok: a.ok !== false, said: a.said || null })) };
+    // EMB8 (2026-12-02) — James: "i want the method listed when they solve a problem with my framework methods, a agent tool or a system." A gate
+    // that opens after it was closed or a gap solved that problem: the solution is kept in the gate's own node (the problem, the methods the step
+    // reported, when) and the fault it filed is marked solved in Cortex with those methods (its one writer, by route)
+    const prev = (was.verdicts || [])[(was.verdicts || []).length - 1], solutions = [...(was.solutions || [])];
+    if (v.outcome === 'open' && prev && prev.outcome !== 'open') {
+      let out = q.output; if (typeof out === 'string') { try { out = JSON.parse(out); } catch (_) { out = {}; } }
+      const methods = Array.isArray(out && out.methods) ? out.methods.filter((m) => m && m.kind && m.ref) : [];
+      const sol = { at: Date.now(), run: q.runId, problem: prev.stepSaid || prev.why || null, methods, said: methods.length ? 'solved by ' + methods.map((m) => `${m.kind} ${m.ref}`).join(', ') : 'solved, no method named' };
+      let ty = null; try { ty = await gates.get(String(q.gate && q.gate.type)); } catch (_) { ty = null; }
+      const filed = ty && ty.on && [].concat(ty.on.closed || []).find((a) => a && a.do === 'route' && a.owner === 'cortex' && a.body && a.body.faultClass);
+      if (filed) { const a = await ask('cortex', 'POST /api/failure-modes/solved', { faultClass: filed.body.faultClass, where: q.task, methods, by: 'cos.gate', summary: sol.said });
+        sol.cortex = a.error ? `not marked: ${a.error}` : `answered ${a.status}`; verdict.actions.push({ do: 'route', to: 'cortex POST /api/failure-modes/solved', ok: !a.error && a.status < 400, said: sol.cortex }); }
+      solutions.push(sol); v.solved = sol;
+    }
+    const payload = { ...was, type: q.gate && q.gate.type, context: v.next || was.context || {}, verdicts: [...(was.verdicts || []), verdict].slice(-200), solutions: solutions.slice(-100) };
     try { fs.mkdirSync(path.dirname(file), { recursive: true }); const env = NX.wrap('gate', `${q.pipelineId}/${q.task}`, payload, { context: `COS's gate for ${q.task} (${q.pipelineId})`, intent: `the step ${q.task} goes on only when its gate is open`, system: 'cos' });
       const tmp = file + '.tmp'; fs.writeFileSync(tmp, NX.toYaml(env)); fs.renameSync(tmp, file); v.node = path.relative(path.join(__dirname, '..', '..'), file).replace(/\\/g, '/'); } catch (e) { v.nodeError = e.message; }
     if (v.outcome === 'gap' || v.outcome === 'closed') fire(`pipeline.gate.${v.outcome}`, { name: `${q.pipelineId}/${q.task}`, pipelineId: q.pipelineId, task: q.task, type: v.type, why: v.why });

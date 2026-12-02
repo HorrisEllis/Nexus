@@ -1266,6 +1266,13 @@ const server = http.createServer(async (req, res) => {
   // James, 2026-10-17: "failure mode report thats also a macro to import into a cos test env." · "do it. … we need to add this
   // all to nexus, there is boundaries mapping it". Every failure reaches the .failure_mode record through its one writer
   // (self-heal/failure-intake.js), by this route — other systems post here, they never require cortex's files.
+  // EMB8 (2026-12-01, his "i want the method listed when they solve a problem"): a failure mode solved, with the methods that solved it
+  if (p === '/api/failure-modes/solved' && method === 'POST') {
+    let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
+    const r = require('./self-heal/failure-intake.js').solved(b || {});
+    json(res, r.ok ? 200 : 400, r);
+    return;
+  }
   if (p === '/api/failure-modes' && method === 'POST') {
     const b = await readBody(req);
     let view = null;

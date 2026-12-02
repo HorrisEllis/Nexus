@@ -1,6 +1,6 @@
 {
   "id": "build-defined",
-  "about": "every name a function calls is written, a parameter, or an Emerge builtin (missing: how many are not).",
+  "about": "every name a function calls is written, a parameter, or an Emerge builtin (missing: how many are not). Past a gap, the build is asked again the next way not yet tried (ways, his to reorder): his framework's steps first, then the models.",
   "madeBy": "shipped",
   "checks": [
     {
@@ -55,5 +55,86 @@
         "do": "hold"
       }
     ]
-  }
+  },
+  "ways": [
+    {
+      "id": "fw-priming",
+      "kind": "framework",
+      "ref": "innovation-toolkit:priming",
+      "what": "his framework, priming: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-gap",
+      "kind": "framework",
+      "ref": "innovation-toolkit:gap",
+      "what": "his framework, gap: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-constraints",
+      "kind": "framework",
+      "ref": "innovation-toolkit:constraints",
+      "what": "his framework, constraints: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-reframe",
+      "kind": "framework",
+      "ref": "innovation-toolkit:reframe",
+      "what": "his framework, reframe: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-leverage",
+      "kind": "framework",
+      "ref": "innovation-toolkit:leverage",
+      "what": "his framework, leverage: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-outside-box",
+      "kind": "framework",
+      "ref": "innovation-toolkit:outside-box",
+      "what": "his framework, outside-box: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-sandbox",
+      "kind": "framework",
+      "ref": "innovation-toolkit:sandbox",
+      "what": "his framework, sandbox: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-outside-mind",
+      "kind": "framework",
+      "ref": "innovation-toolkit:outside-mind",
+      "what": "his framework, outside-mind: the stuck piece worked through this step first"
+    },
+    {
+      "id": "fw-hostile",
+      "kind": "framework",
+      "ref": "innovation-toolkit:hostile",
+      "what": "his framework, hostile: the stuck piece worked through this step first"
+    },
+    {
+      "id": "strong-readers",
+      "kind": "model",
+      "what": "the stronger readers write and check its examples first",
+      "input": {
+        "readers": "huihui_ai/llama3.2-abliterate:3b,huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/smallthinker-abliterated:3b"
+      }
+    },
+    {
+      "id": "fresh-plan",
+      "kind": "model",
+      "what": "planned again from nothing: its functions read again, its examples asked again",
+      "input": {
+        "fresh": true
+      }
+    },
+    {
+      "id": "top-model",
+      "kind": "model",
+      "ref": "huihui_ai/qwen2.5-coder-abliterate:3b",
+      "what": "the strongest 3b builds every piece",
+      "input": {
+        "ladder": "huihui_ai/qwen2.5-coder-abliterate:3b"
+      }
+    }
+  ]
 }

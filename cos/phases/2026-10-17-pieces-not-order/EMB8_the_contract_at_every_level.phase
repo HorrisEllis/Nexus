@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-10-17-pieces-not-order-phasemap.spec::EMB8_the_contract_at_every_level
 context: pipeline phase EMB8_the_contract_at_every_level of docs/2026-10-17-pieces-not-order-phasemap.spec
 intent: null
-summary: EMB8_the_contract_at_every_level (?) — 12 file(s)
+summary: EMB8_the_contract_at_every_level (?) — 20 file(s)
 system: idearium
 tags: []
-exported_at: 1796198275490
+exported_at: 1796199434346
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796198275490
-lastSeenAt: 1796198275490
+firstSeenAt: 1796199434346
+lastSeenAt: 1796199434346
 fingerprint: null
 payload:
   id: EMB8_the_contract_at_every_level
@@ -32,8 +32,16 @@ payload:
     - cos/manager/server.js
     - cos/manager/contract.json
     - idearium/cli/route-commands.js
+    - cos/build/ways.eg
+    - cos/build/eg-build/ways.js
+    - cos/build/test/ways.test.eg
+    - cos/build/build-phase.js
+    - cos/automation/pipeline.js
+    - cortex/self-heal/failure-intake.js
+    - cortex/boot.js
+    - cortex/registry-components.js
   depends_on:
     - EMB6_the_end_state_first
   blocks: []
   spec: null
-  graph: bcce0edf3a9e8387
+  graph: e807e0e3b47dc622

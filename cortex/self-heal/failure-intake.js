@@ -90,4 +90,18 @@ function list({ status = null, faultClass = null, repoUuid = null, limit = 100 }
 
 function get(uuid) { return (jaaDB.query(TABLE, r => r.uuid === uuid, 1) || [])[0] || null; }
 
-module.exports = { MODULE_ID, VERSION, TABLE, signatureOf, write, record, list, get };
+/** solved({ faultClass, where, methods, by, summary }) — EMB8 (2026-12-01). James: "i want the method listed when they solve a problem with my
+ *  framework methods, a agent tool or a system." · "faults and failure modes are first priority data". The open failure mode of that signature
+ *  (and its repeated twin, <faultClass>-repeated) becomes solved, keeping HOW: methods [{ kind: framework | tool | system | model, ref }].
+ *  Nothing open to solve is said, never invented. Through this one writer (§10.1). */
+function solved({ faultClass, where, methods = [], by = null, summary = null, at = null } = {}) {
+  if (!faultClass || !where) return { ok: false, error: 'faultClass and where are required: which failure was solved, and where' };
+  const ms = (Array.isArray(methods) ? methods : []).filter((m) => m && m.kind && m.ref).map((m) => ({ kind: String(m.kind), ref: String(m.ref) })).slice(0, 40);
+  const sigs = [signatureOf(faultClass, where), signatureOf(`${faultClass}-repeated`, where)], now = at || Date.now();
+  const open = jaaDB.query(TABLE, r => sigs.includes(r.signature) && OPEN(r), 10) || [];
+  if (!open.length) return { ok: true, solved: 0, signatures: sigs, said: 'no open failure mode with that signature' };
+  for (const r of open) jaaDB.update(TABLE, { uuid: r.uuid }, { status: 'solved', solvedAt: now, solvedBy: ms, solvedNote: summary ? String(summary).slice(0, 400) : null, solvedByWho: by });
+  return { ok: true, solved: open.length, uuids: open.map((r) => r.uuid), methods: ms };
+}
+
+module.exports = { MODULE_ID, VERSION, TABLE, signatureOf, write, record, list, get, solved };
