@@ -106,6 +106,9 @@ async function handle(A, { method, url, body = {}, headers = {}, rawBody = '' },
     }
     // 0.60.539 — his "track each file moving through the backend. tagging each step, and gate": a file's trail across every run
     if (path === '/automation/pipeline-trail' && method === 'GET') { const f = q('file'); return f ? ok({ ok: true, file: f, trail: P.trail(f) }) : ok({ ok: false, error: 'file is required: ?file=<path>' }, 400); }
+    // PC8 slice d (2026-12-01, his "the pipeline needs a ledger for each run, for each pipeline"): each pipeline's ledger, one entry per run
+    // (work, models, learned, constraints, solved, trajectory with its drift from the intent and end state); ?q= words for Co-pilot's questions
+    if (path === '/automation/pipeline-ledger' && method === 'GET') return ok(P.ledger(q('pipelineId') || null, { limit: parseInt(q('limit'), 10) || 20, run: q('run') || null, q: q('q') || null }));
     if (path === '/automation/pipeline-runs' && method === 'GET') return ok({ ok: true, runs: P.runs(q('pipelineId') || null, parseInt(q('limit'), 10) || 20) });
     if (p[2] === 'pipeline-runs' && p[3]) {
       if (!p[4] && method === 'GET') { const r = P.getRun(p[3]); return r ? ok({ ok: true, run: r }) : ok({ ok: false, error: `no run ${p[3]}` }, 404); }

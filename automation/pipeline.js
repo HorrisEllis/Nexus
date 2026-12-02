@@ -50,6 +50,8 @@ function _frameworks() {
     _fwCache.set(p, { mtime: st.mtimeMs, fw }); if (fw && fw.id) out[fw.id] = fw; }
   return out;
 }
+let _runLedgerMod = null;   // PC8 slice d: each run's entry in its pipeline's ledger, in Emerge
+function _runLedgerEg() { if (!_runLedgerMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _runLedgerMod = require('./eg-build/run-ledger.js')(RT.createRuntime({ file: require('path').join(__dirname, 'run-ledger.eg') })); } return _runLedgerMod; }
 function _ladderEg() { if (!_ladderMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _ladderMod = require('./eg-build/ladder.js')(RT.createRuntime({ file: require('path').join(__dirname, 'ladder.eg') })); } return _ladderMod; }
 let _constraintsMod = null;
 function _constraintsEg() { if (!_constraintsMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _constraintsMod = require('./eg-build/constraints.js')(RT.createRuntime({ file: require('path').join(__dirname, 'constraints.eg') })); } return _constraintsMod; }
@@ -299,6 +301,48 @@ class Pipelines {
   }
 
   _saveRun(run) { try { this._write(path.join(this.runsDir, `${run.id}.json`), run); } catch (e) { run.saveError = e.message; } }
+  // PC8 slice d (2026-12-01) — James: "the pipeline needs a ledger for each run, for each pipeline. with what work, what model, what was learned,
+  // what contraints, what problems it solved, need a field to track trajectoru" · "i need though to know the pipelines history. I have no idea
+  // what is has actually done. and that way copilot can track and query the history of the pipeline. ... behavior drift engine needs to be wired
+  // in also to track drift from original intent or end state for the pipeline. for when it branches." One node file per pipeline,
+  // <pipelines>/ledgers/<id>.ledger, one JSON line per run, appended when the run ends (never rewritten). The entry is Emerge's
+  // (run-ledger.eg); the drift regime is the BDA's pendulum (lib/bda/pendulum.js) over the branches' alignment with the intent and end state.
+  _ledgerFile(pipelineId) { return path.join(this.dir, 'ledgers', `${String(pipelineId).replace(/[^\w.-]/g, '_')}.ledger`); }
+  _writeLedger(run) {
+    try {
+      const pipe = this.get(run.pipelineId) || { id: run.pipelineId, tasks: [] };   // the pipeline as saved: the plan the branches are measured against
+      const steps = this.steps(run.id), outputs = {};
+      for (const id of Object.keys(run.tasks || {})) { let o = steps[id] && steps[id].output !== undefined ? steps[id].output : run.tasks[id].output;
+        if (typeof o === 'string' && /^\s*\{/.test(o)) { try { o = JSON.parse(o); } catch (_) {} } outputs[id] = o && typeof o === 'object' && !Array.isArray(o) ? o : null; }
+      const file = this._ledgerFile(run.pipelineId);
+      const prev = this.ledger(run.pipelineId, { limit: 1 }).entries[0] || null;
+      const plain = JSON.parse(JSON.stringify({ run, pipeline: pipe, outputs, prev }));
+      const e = _runLedgerEg().entry(plain);
+      const series = (e.trajectory && e.trajectory.drift && e.trajectory.drift.series) || [];
+      if (series.length >= 2) { const P = require('../../lib/bda/pendulum.js');
+        const b = P.compute(series.map((a) => ({ signals: Object.fromEntries(P.SIGNAL_KEYS.map((k) => [k, a])) })));
+        e.trajectory.drift.bda = b ? { regime: b.regime, sigma: b.sigma, delta: b.delta, trend: b.trend, slope: b.slope, confidence: b.confidence, n: b.n, prediction: b.prediction } : null; }   // confidence: the BDA's own (n / 8); a short series is said as such
+      else e.trajectory.drift.bda = null;
+      fs.mkdirSync(path.dirname(file), { recursive: true }); fs.appendFileSync(file, JSON.stringify(e) + '\n');
+      this._emit('automation.pipeline.ledger', { pipelineId: run.pipelineId, runId: run.id, status: e.status, summary: e.work && e.work.summary, drifted: e.trajectory.drift.drifted || [], regime: e.trajectory.drift.bda ? e.trajectory.drift.bda.regime : null });
+      return e;
+    } catch (err) { run.ledgerError = err.message; try { this._saveRun(run); } catch (_) {} return null; }
+  }
+  /** ledger(pipelineId, { limit, run, q }) — the pipeline's runs, newest first: each run's work, models, learned, constraints, solved, trajectory.
+   *  run: that one run's entry; q: only entries whose text holds every word of q (for Co-pilot's questions). pipelineId null: every pipeline. */
+  ledger(pipelineId, { limit = 20, run = null, q = null } = {}) {
+    let files = [];
+    if (pipelineId) files = [this._ledgerFile(pipelineId)];
+    else { try { files = fs.readdirSync(path.join(this.dir, 'ledgers')).filter((f) => f.endsWith('.ledger')).map((f) => path.join(this.dir, 'ledgers', f)); } catch (_) { files = []; } }
+    let out = [];
+    for (const f of files) { let t = ''; try { t = fs.readFileSync(f, 'utf8'); } catch (_) { continue; }
+      for (const l of t.split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch (_) {} } }
+    if (run) out = out.filter((e) => e.run === run);
+    if (q) { const ws = String(q).toLowerCase().split(/\s+/).filter(Boolean); out = out.filter((e) => { const s = JSON.stringify(e).toLowerCase(); return ws.every((w) => s.includes(w)); }); }
+    out.sort((a, b) => (b.finishedAt || b.at || 0) - (a.finishedAt || a.at || 0));
+    const total = out.length;
+    return { ok: true, pipelineId: pipelineId || null, total, entries: out.slice(0, Math.max(1, Math.min(500, Number(limit) || 20))) };
+  }
   // 0.60.538 — James, 2026-11-14: "dag is a node file, contract is a node file, each step can be a node file. each .pileline is a node file. stop
   // using memory for storage. persistence is non negiatiable until the contract has been fullfilled, or dag is complete". Each step of a run is its
   // own node file, runs/<run>/<step>.process_step, written on every change: its state, its event ledger and its WHOLE output (what later steps
@@ -345,6 +389,7 @@ class Pipelines {
       const full = this.getRun(r.id) || r; full.status = 'interrupted'; full.finishedAt = Date.now(); full.error = 'cut off by a restart; resumed from its last finished step';
       const res = await this.run(r.pipelineId, { vars: r.vars || {}, wait: false, done, meta: { resume_of: r.id, by }, gates: (gates || (r.openGates ? 'open' : null)) });
       full.resumedBy = res && res.runId || null; this._saveRun(full);
+      this._writeLedger(full);   // PC8 slice d: a run cut off by a restart is a line too, never a silent gap
       this._emit('automation.pipeline.resumed', { pipelineId: r.pipelineId, runId: res && res.runId, resume_of: r.id, met: Object.keys(done) });
       out.push({ was: r.id, now: res && res.runId, met: Object.keys(done), ok: !!(res && res.ok) });
     }
@@ -498,6 +543,8 @@ class Pipelines {
       const t0 = Date.now(); let last = null;
       for (let a = 1; a <= tries; a++) {
         if (run.cancelled) { last = { error: run.cancelled }; break; }
+        // PC8 slice d: each failed attempt is on the step's own ledger with its error, so the run's ledger can say what a later attempt solved
+        if (a > 1 && last && last.error) ledger(t.id, { note: `attempt ${a - 1} failed`, error: last.error });
         // PC8 slice a (2026-11-10, his "each step measured by a delta"): when the step started, and its wait after the steps it waits on finished
         if (a === 1) { const after = Math.max(run.startedAt, ...(t.depends_on || []).map(d => run.tasks[d] && run.tasks[d].finishedAt || 0)); const now = Date.now();
           set(t.id, { status: 'running', attempts: a, startedAt: now, waitMs: now - after }); } else set(t.id, { status: 'running', attempts: a });
@@ -606,6 +653,7 @@ class Pipelines {
     // a task never reached (the run stopped) stays waiting; said as not run
     for (const t of p.tasks) if (run.tasks[t.id].status === 'waiting') run.tasks[t.id].error = stop ? 'not run: the pipeline stopped' : 'not run';
     run.finishedAt = Date.now(); this._saveRun(run);
+    this._writeLedger(run);   // PC8 slice d: the run's line in its pipeline's ledger, before it is said done
     this._emit('automation.pipeline.done', { pipelineId: p.id, runId: run.id, status: run.status });
   }
 }
