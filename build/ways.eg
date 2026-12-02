@@ -1,0 +1,47 @@
+// cos/build/ways.eg — the next way past a gap, never the same way twice, and the methods that solved a problem (EMB8, PC40a, 2026-12-02).
+// Map: docs/2026-10-17-pieces-not-order-phasemap.spec EMB8, expanded_2026_12_02_ways_and_methods.
+// James Brooks, 2026-12-01: "it should be fixing those constraints automataclly, like taking note of the current gate, branching fixing, then
+// going back to the original gate. does not persist without finding the solution, no repitition." (PC40a) · 2026-12-02: "yes and i want the
+// method listed when they solve a problem with my framework methods, a agent tool or a system."
+// Pure, no model. A way is data, held by the gate type (cos/pipeline/types/build-*.gatetype, ways:): { id, kind, ref?, what, input? }
+//   kind: "framework" (ref "<framework>:<step>", one of his framework's steps, the method handed to the build), "tool" (ref an agent tool),
+//   "system" (ref a system that answers by its route), "model" (the readers or the ladder, input as before).
+
+let KINDS = ["framework", "tool", "system", "model"]
+
+/** the first way not tried yet, in the gate's order; null when every way was tried (then the builder writes what it lacked: figure out how) */
+fn next_way(ways: list, tried: list): any = find(ways, fn(w) { return not (tried contains str(get(w, "id", ""))) })
+
+/** a way's faults, each named; none → usable */
+fn way_problems(w: any): list {
+  var ps = []
+  if type_of(w) != "map" { return ["a way is a map: \{ id, kind, what \}"] }
+  if str(get(w, "id", "")) == "" { ps = push(ps, "a way needs an id") }
+  if not (KINDS contains str(get(w, "kind", ""))) { ps = push(ps, "way " + str(get(w, "id", "?")) + ": kind is one of " + join(KINDS, ", ")) }
+  if str(get(w, "kind", "")) == "framework" and find_text(str(get(w, "ref", "")), ":") < 1 { ps = push(ps, "way " + str(get(w, "id", "?")) + ": a framework way names <framework>:<step>") }
+  return ps
+}
+
+fn add_one(out: list, kind: string, ref: any): list {
+  let r = str(ref ?? "")
+  if r == "" { return out }
+  if any(out, fn(m) { return m.kind == kind and m.ref == r }) { return out }
+  return push(out, { kind: kind, ref: r })
+}
+
+/** the methods that solved it: the way taken (his framework step, a tool, a system, a model), the agent tools the models used, the systems
+ *  that answered, the models that wrote it; each once, in that order */
+fn methods_of(way: any, tools: list, systems: list, models: list): list {
+  var out = []
+  if type_of(way) == "map" { out = add_one(out, str(get(way, "kind", "model")), get(way, "ref", get(way, "id", null))) }
+  for t in tools { out = add_one(out, "tool", t) }
+  for s in systems { out = add_one(out, "system", s) }
+  for m in models { out = add_one(out, "model", m) }
+  return out
+}
+
+/** how a solution reads in one line: "solved by framework innovation-toolkit:reframe, tool read_file, model qwen" */
+fn said(methods: list): string {
+  if len(methods) == 0 { return "solved, no method named" }
+  return "solved by " + join(map(methods, fn(m) { return m.kind + " " + m.ref }), ", ")
+}

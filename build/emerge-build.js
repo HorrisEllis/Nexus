@@ -60,6 +60,17 @@ const GATE_DEFAULTS = { read: 'build-read', plan: 'build-plan', pieces: 'build-p
 const GATE_ARG = (() => { try { return arg('gates') ? JSON.parse(String(arg('gates'))) : {}; } catch (_) { return {}; } })();
 let GATE_TYPES = { ...GATE_DEFAULTS, ...GATE_ARG };
 const setPhaseGates = (ph) => { if (ph && ph.gates && typeof ph.gates === 'object' && !Array.isArray(ph.gates)) GATE_TYPES = { ...GATE_DEFAULTS, ...ph.gates, ...GATE_ARG }; };
+// EMB8 / PC40a (2026-12-02) — James: "yes and i want the method listed when they solve a problem with my framework methods, a agent tool or a
+// system." The way this build was asked (--way, from build-phase.js: his framework step, a tool, a system, a model) and its method (--method
+// <framework>:<step>, resolved by COS's method.eg: the text reaches the heal's diagnosis and every piece's context). What solved it is listed:
+// the way, the agent tools the models used (from the tool door's log), the systems, the models that wrote the passed pieces (cos/build/ways.eg).
+const WAY = (() => { try { return arg('way') ? JSON.parse(String(arg('way'))) : null; } catch (_) { return null; } })();
+const METHOD = arg('method') ? String(arg('method')) : null;
+let METHOD_TEXT = '';
+const TOOLS_USED = new Set(), SYSTEMS_USED = new Set();
+const WAYS_EG = { _w: null, get w() { if (!this._w) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._w = require('./eg-build/ways.js')(RT.createRuntime({ file: path.join(__dirname, 'ways.eg') })); } return this._w; } };
+const plainOf = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+const methodsOf = (models) => plainOf(WAYS_EG.w.methods_of(WAY || (METHOD ? { kind: 'framework', ref: METHOD } : null), [...TOOLS_USED], [...SYSTEMS_USED], models || []));
 const STEPS = { _g: null, _c: null, _k: null,
   get gates() { if (!this._g) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._g = require('./eg-build/steps.js')(RT.createRuntime({ file: path.join(__dirname, 'steps.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) })); } return this._g; },   // its use of gate.eg loads gate.js beside it
   get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'automation', 'constraints.eg') })); } return this._c; },
@@ -68,7 +79,7 @@ async function stepGate(step, g, extra = {}) {
   const type = GATE_TYPES[step];
   if (type === 'none') { row('gate-skipped', { step, note: `${step}: its gate is set to none (measured: ${g.why})`, measured: g, ...extra }); return true; }
   if (!type) { row('gate-refused', { step, note: `${step}: no gate type is set for this step; nothing goes on unchecked`, measured: g, ...extra }); return false; }
-  const output = g.counts ? { ...g.counts, why: g.why } : { missing: g.solved ? 0 : Math.max(1, (g.missing || g.red || g.holes || []).length), why: g.why,
+  const output = g.counts ? { ...g.counts, why: g.why, ...(g.methods ? { methods: g.methods } : {}) } : { missing: g.solved ? 0 : Math.max(1, (g.missing || g.red || g.holes || []).length), why: g.why, ...(g.methods ? { methods: g.methods } : {}),
     ...(g.missing ? { lacks: g.missing } : {}), ...(g.red ? { red: g.red } : {}), ...(g.holes ? { holes: g.holes, by: g.by } : {}) };
   const r = await cosCall('POST', '/api/cos/gates/decide', { gate: { type }, output, pipeline: `cos-build:${PHASE}`, task: `${PHASE}:${step}`, run: RUN });
   const d = r && r.decision;
@@ -116,7 +127,7 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
       const t0 = Date.now();
       const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: 4, discover: true, agent: 'cos.emerge-build', maxToolChars: 2500 }, 900000).catch((e) => ({ ok: false, error: e.message }));
       const used = ((r && r.toolCallLog) || []).map((c) => c.name + (c.result && c.result.error ? ' (error)' : ''));
-      if (r && r.ok && String(r.text || '').trim()) { row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
+      if (r && r.ok && String(r.text || '').trim()) { for (const u of ((r && r.toolCallLog) || [])) if (u && u.name && !(u.result && u.result.error)) TOOLS_USED.add(String(u.name)); row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
       row('tools-fell-back', { gap, model, note: `the tool run gave no answer (${(r && r.error) || 'empty'}${used.length ? '; used ' + used.join(', ') : ''}); asked plainly`, tools: used });
     }
   }
@@ -387,6 +398,10 @@ async function endState({ ph, plan, src, mapText }) {
   // 1. the phase, from its map
   const mapText = fs.readFileSync(path.join(ROOT, MAP), 'utf8'), ph = readPhase(mapText);
   setPhaseGates(ph);   // EMB8: the phase's own gates: map, when it sets one
+  if (WAY) row('way', { note: `asked again the way ${WAY.id} (${WAY.kind}${WAY.ref ? ' ' + WAY.ref : ''})`, way: WAY });
+  if (METHOD) { let r; try { r = require(path.join(ROOT, 'cos', 'automation', 'pipeline.js')).resolveMethod(METHOD); } catch (e) { r = { ok: false, problems: [e.message] }; }
+    if (!r.ok) { row('refused', { note: `the method ${METHOD} is not one COS has: ${(r.problems || []).join('; ')}` }); process.exit(1); }
+    METHOD_TEXT = String(r.method || '').slice(0, 1500); row('method', { note: `${METHOD}: ${METHOD_TEXT.slice(0, 300)}`, method: METHOD }); }
   if (!ph) { row('refused', { note: `no phase ${PHASE} in ${MAP}` }); process.exit(1); }
   const files = [].concat(ph.files || []), body = require('js-yaml').dump({ [PHASE]: ph });
   // 2. the plan: deterministic, from the phase's own words (Idearium's planner does the same first)
@@ -585,7 +600,9 @@ async function endState({ ph, plan, src, mapText }) {
     // a module that compiled but failed the examples: what it was and what it returned go in as a refused try, so the next is told not to repeat it
     if (built) rec.attempts = (rec.attempts || []).concat({ n: 'test', at: new Date().toISOString(), model: 'the examples test', body: String(built).slice(0, 2500), said: 'compiled, but the examples test failed:\n' + String(evidence || '').slice(0, 900), fix: '', ok: false });
     const refused = (rec.attempts || []).filter((a) => !a.ok && a.n !== 'diagnosis').slice(-4);
-    const prompt = [ER.CARD, '', `This Emerge function keeps failing: ${rec.signature || name}${rec.does ? ' — ' + rec.does : ''}.`, why ? `Where it stopped: ${why}` : '',
+    const prompt = [ER.CARD, '', METHOD_TEXT ? `Work it through this method first (his framework, ${METHOD}):
+${METHOD_TEXT}
+` : '', `This Emerge function keeps failing: ${rec.signature || name}${rec.does ? ' — ' + rec.does : ''}.`, why ? `Where it stopped: ${why}` : '',
       built ? 'The module that compiled (all of it):\n' + String(built).slice(0, 2500) : '',
       evidence ? 'What the test said (actual against expected):\n' + String(evidence).slice(0, 1500) : '', '', 'Its last refused tries, each with what refused it:',
       ...refused.map((a, i) => `--- try ${i + 1} (${a.model || '?'}): ${a.said}\n${String(a.body || '').slice(0, 700)}`), '',
@@ -603,7 +620,8 @@ async function endState({ ph, plan, src, mapText }) {
   let res = null, t = null, out = '', T = null;
   for (let round = 1; round <= ROUNDS; round++) {
     row('round', { note: `round ${round} of ${ROUNDS}`, round });
-    try { res = await rung.build({ file: src.path, exports: PIECES ? PIECES.map((p) => ({ name: p.name, signature: `${p.name}(${p.sig}) -> ${p.ret}`, does: p.does })) : withContracts(withParams(src.path, src.exports || [])), expectation: testText, context: String(ph.does || ''), contract, only: arg('only', null) || null }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
+    try { res = await rung.build({ file: src.path, exports: PIECES ? PIECES.map((p) => ({ name: p.name, signature: `${p.name}(${p.sig}) -> ${p.ret}`, does: p.does })) : withContracts(withParams(src.path, src.exports || [])), expectation: testText, context: String(ph.does || '') + (METHOD_TEXT ? `
+Method (his framework, ${METHOD}): ${METHOD_TEXT}` : ''), contract, only: arg('only', null) || null }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
     row(res.ok ? 'emerge-passed' : 'emerge-held', { note: res.why, tries: (res.tries || []).length, gapFiles: res.gapFiles || [], round });
     // the lab view (his "i need to see pipeline"): each piece's outcome kept in this build's own rows, so COS shows it without reading Idearium's files
     const ps = [];   // EMB8 gate 4 reads them too
@@ -616,11 +634,12 @@ async function endState({ ph, plan, src, mapText }) {
     // function calls is written; a hole is healed at the function that calls it and the round goes again (iterative), never tested around
     // EMB8 gate 4 (2026-12-01): every planned function has a piece that passed in the gap store, or the round heals the first red one and goes
     // again; a skeleton's empty bodies are never tested as if built (found the same day: four "return null" reported as "every gap passed")
-    { const planned = (src.exports || []).map((e) => e.name), g = STEPS.gates.pieces_gate(planned, ps.map((x) => ({ name: x.name, status: x.status })));
+    { const planned = (src.exports || []).map((e) => e.name), g = plainOf(STEPS.gates.pieces_gate(planned, ps.map((x) => ({ name: x.name, status: x.status }))));
+      if (g.solved) g.methods = methodsOf([...new Set(ps.filter((x) => planned.includes(x.name)).flatMap((x) => x.models || []))]);
       if (!(await stepGate('pieces', g, { round }))) { if (STEPS.last === 'gap') { row('held', { step: 'pieces', note: `the same red twice: a gap, held for a new way (PC40a), not healed again: ${g.why}` }); process.exit(1); } const first = String((g.red || [])[0] || topName).replace(/\s*\(.*$/, ''); if (round < ROUNDS && await heal(first, g.why, g.why, res.source)) continue; process.exit(1); } }
     { let red = null;
       for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
-        const g = STEPS.gates.defined_gate(String(c), STEPS.known()); if (!(await stepGate('defined', g, { file: rel, round }))) { red = g; break; } }
+        const g = plainOf(STEPS.gates.defined_gate(String(c), STEPS.known())); if (g.solved) g.methods = methodsOf([]); if (!(await stepGate('defined', g, { file: rel, round }))) { red = g; break; } }
       if (red && STEPS.last === 'gap') { row('held', { step: 'defined', note: `the same red twice: a gap, held for a new way (PC40a), not healed again: ${red.why}` }); process.exit(1); }
       if (red) { if (round < ROUNDS && await heal(red.by[0], red.why, red.why, res.source)) continue; process.exit(1); } }
     // 6. the proof: the examples test, run against what the rung built, in a scratch copy (nothing in Nexus changes unless --land)
@@ -657,6 +676,7 @@ async function endState({ ph, plan, src, mapText }) {
       res.files[rel] = v.source; } }
   if (LAND) { for (const [rel, c] of Object.entries(res.files || {})) { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); }
     const tf2 = path.join(ROOT, testPath); fs.mkdirSync(path.dirname(tf2), { recursive: true }); fs.writeFileSync(tf2, testText);
+    { const ms = methodsOf([]); row('solved', { note: plainOf(WAYS_EG.w.said(ms)), methods: ms, way: WAY }); }
     row('landed', { note: `${Object.keys(res.files || {}).length} file(s) and ${testPath} written into Nexus`, files: Object.keys(res.files || {}) }); }
   process.exit(0);
 })().catch((e) => { row('error', { note: e.stack.split('\n').slice(0, 3).join(' | ') }); process.exit(1); });

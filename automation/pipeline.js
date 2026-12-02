@@ -658,4 +658,7 @@ class Pipelines {
   }
 }
 
-module.exports = { validate, layers, gateOpen, siteMatches, elementGateProblems, Pipelines, TASK_STATUS, MODULE_ID: 'nexus.lib.automation.pipeline' };
+// EMB8 (2026-12-02): a method named as "<framework>:<step>" (a build's way) resolved the same way a task's method: is, by method.eg
+function resolveMethod(m) { if (typeof m === 'string' && /^[\w-]+:[\w-]+$/.test(m)) { const [framework, step] = m.split(':'); m = { framework, steps: [step] }; } return _methodEg().resolve(m, _frameworks()); }
+
+module.exports = { validate, layers, gateOpen, siteMatches, elementGateProblems, Pipelines, TASK_STATUS, resolveMethod, MODULE_ID: 'nexus.lib.automation.pipeline' };

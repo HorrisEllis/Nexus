@@ -30,15 +30,26 @@ const WAYS = [
   { id: 'fresh-plan', what: 'planned again from nothing: its functions read again, its examples asked again', input: { fresh: true } },
   { id: 'top-model', what: 'the strongest model builds every piece', input: { ladder: TOP } },
 ];
+// EMB8 / PC40a (2026-12-02) — James: "yes and i want the method listed when they solve a problem with my framework methods, a agent tool or a
+// system." The ways past a gap are the gate's (cos/pipeline/types/build-pieces.gatetype ways:, his own copy in COS's data first): his framework's
+// steps, then the models; the next one not tried is Emerge's choice (cos/build/ways.eg next_way), never the same way twice. A framework way hands
+// the build its method (--method <framework>:<step>); every way rides with the build (--way) so what solved it is named.
+const gateWays = () => { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', 'build-pieces.gatetype'), path.join(ROOT, 'cos', 'pipeline', 'types', 'build-pieces.gatetype')]) {
+  try { const ty = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(ty.ways) && ty.ways.length) return ty.ways.map((w) => ({ ...w, input: { ...(w.input || {}), ...(w.kind === 'framework' ? { method: w.ref } : {}) } })); } catch (_) {} }
+  return WAYS.map((w) => ({ kind: 'model', ...w })); };
+const nextWay = (tried) => { try { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')), W = require('./eg-build/ways.js')(RT.createRuntime({ file: path.join(__dirname, 'ways.eg') }));
+  const plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x))); const w = W.next_way(gateWays(), tried); return w == null ? null : plain(w); }
+  catch (e) { const ws = gateWays(); return ws.find((w) => !tried.includes(w.id)) || null; } };
+const wayArgs = () => [...(inp.method ? ['--method', String(inp.method)] : []), ...(inp.way ? ['--way', JSON.stringify(inp.way)] : [])];
 const backToRequest = (why, extra = {}) => {
-  const tried = [].concat(inp.tried || []), attempt = Number(inp.attempt) || 1, way = WAYS.find((w) => !tried.includes(w.id));
+  const tried = [].concat(inp.tried || []), attempt = Number(inp.attempt) || 1, way = nextWay(tried);
   const origin = { map: MAP, phase: PHASE, rounds: inp.rounds, ...(inp.steps ? { steps: true } : {}), origLadder: inp.origLadder || LADDER, ladder: inp.origLadder || LADDER };
   const failure = { id: `${PHASE}:failure-${attempt}`, label: `file the failure: ${PHASE}, attempt ${attempt}`, recovers: false, why: 'the evidence goes to Cortex, counted (anomaly, coincidence, invariant)',
     step: { type: 'http', config: { method: 'POST', url: 'http://127.0.0.1:3748/api/failure-modes', failOnHttpError: false,
       body: JSON.stringify({ faultClass: 'not-built', where: PHASE, system: 'cos/build', summary: `${PHASE} attempt ${attempt} (${tried.join(', ') || 'first way'}): ${why}`.slice(0, 600), evidence: rounds }) } } };
   const next = way
     ? { id: `${PHASE}:attempt-${attempt + 1}`, label: `back to the request: build ${PHASE} again (attempt ${attempt + 1}, ${way.id})`, why: `${why} → ${way.what}`,
-      step: { type: 'script', config: { script: 'build-phase.js', input: { ...origin, ...way.input, attempt: attempt + 1, tried: [...tried, way.id] }, timeoutMs: 3600000 } } }
+      step: { type: 'script', config: { script: 'build-phase.js', input: { ...origin, ...way.input, way: { id: way.id, kind: way.kind || 'model', ref: way.ref || null }, attempt: attempt + 1, tried: [...tried, way.id] }, timeoutMs: 3600000 } } }
     : { id: `${PHASE}:how`, label: `figure out how: what the builder lacked for ${PHASE}, written as a phase`, why: `every way was tried (${tried.join(', ')}): ${why}`,
       step: { type: 'http', config: { method: 'POST', url: 'http://127.0.0.1:4800/api/repos/nexus-id-repo-cd326725/phases/add', failOnHttpError: false,
         body: JSON.stringify({ map: 'docs/2026-11-25-break-anything-down-phasemap.spec', prefix: 'UD', dependsOn: [],
@@ -117,7 +128,7 @@ if (inp.steps) {
     .map((x) => ({ f: x.f, rs: rowsOf(x.f) })).filter((b) => (b.rs[0] || {}).phase === PHASE);
   const pieceStep = (name, why, deps) => ({ id: `${PHASE}:${SID(name)}`, label: `build ${name}`, why, ...(deps ? { depends_on: deps } : {}),
     step: { type: 'script', config: { script: 'build-phase.js', input: { ...inp, piece: name }, timeoutMs: 2700000 } } });
-  const run1 = (piece) => spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...(piece ? ['--only', piece] : []), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
+  const run1 = (piece) => spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(piece ? ['--only', piece] : []), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
   if (!inp.piece) {
     let b = inp.fresh ? null : builds()[0]; if (!b || !b.rs.some((r) => r.state === 'planned')) { run1(null); b = builds()[0]; }
     const rs = (b && b.rs) || [];
@@ -157,7 +168,7 @@ if (inp.steps) {
   rounds.push({ round: 1, run: null, last: me.status || 'held', passed: 0, of: 1, note: String(me.last || '').slice(0, 300) });
 } else {
 for (let i = 1; i <= ROUNDS; i++) {
-  spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
+  spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
   const run = lastRun(), rs = run ? rowsOf(run.f) : [], end = rs[rs.length - 1] || {}, pcs = ([...rs].reverse().find((r) => r.state === 'pieces') || {}).pieces || [];
   const planned = new Set((((rs.find((r) => r.state === 'planned') || {}).exports) || []).map((x) => x.name)),
     // 2026-11-25: progress is the planned functions that hold, not every piece: helpers the model invents (six parse_json helpers for EMB10's
