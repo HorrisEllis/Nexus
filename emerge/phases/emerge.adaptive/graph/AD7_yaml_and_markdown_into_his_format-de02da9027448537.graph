@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796249193026
+exported_at: 1796250084503
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796249193026
-lastSeenAt: 1796249193026
+firstSeenAt: 1796250084503
+lastSeenAt: 1796250084503
 fingerprint: null
 payload:
   for: AD7_yaml_and_markdown_into_his_format
@@ -44,12 +44,11 @@ payload:
     downstream: []
     blockedBy:
       - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
-      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
     unlocks: []
     conflicts: []
     dangling: []
     lines:
-      - layer 3 · blocked by AD2_boxes, A_D5_the_box_syntax
+      - layer 3 · blocked by AD2_boxes
       - 'depends on (2): AD2_boxes, A_D5_the_box_syntax · all upstream 4'
       - 'needed by (0): —'
     edges:

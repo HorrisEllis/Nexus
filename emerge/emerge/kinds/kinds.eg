@@ -1,0 +1,28 @@
+// emerge/emerge/kinds/kinds.eg — the kind registry, in his own format (emerge.adaptive.spec A_D2: kinds are registered, not hardcoded).
+// James Brooks, 2026-12-02: "no hardcoded kinds unless they earn there place" · "okay. lets get it built. it needs to stay soverein though."
+// A kind is a box here: body says whether its box holds fields or text (code); runs says whether opening it runs something (only a
+// trusted, declared kind runs; reading as node never runs anything). A new kind is a new box here, and a handler for it in open.eg.
+
+box kinds : registry id "emerge.kinds" uuid "48616671-b287-49cb-b32a-88d466406278" {
+  box program : kind id "kind.program" uuid "d2383637-bad7-4557-b827-fa815a6ba63a" {
+    body = "text"
+    runs = true
+    does = "compiled by emerge.exe once (cached by the hash of the code and the compiler), then run like an exe"
+  }
+  box test : kind id "kind.test" uuid "9124dd11-e7c4-41ff-9475-2285e462b5d1" {
+    body = "text"
+    runs = true
+    does = "run like a program; exit 0 passes, anything else fails"
+  }
+  box node : kind id "kind.node" uuid "7cbb200b-5cbe-4429-9cd7-b872b739e5af" {
+    body = "fields"
+    runs = false
+    does = "the box as data, machine readable: every box can be read as node"
+  }
+}
+
+box open : settings id "emerge.open.settings" uuid "31ef9eca-a78d-4fc9-a08a-b9442416a2e9" {
+  compiler = "emerge/emerge/lang/native/bin/emerge.exe"
+  cache = "data/emerge/kinds-cache"
+  target = "windows"
+}

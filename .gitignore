@@ -56,3 +56,5 @@ inference/inference.cos
 emerge/bench/build-data/
 # cos/data/manager/session-hook: this PC's session hook (its built .exe, its declaration, the .ask and .state node files it trades with the supervisor), 2026-12-02
 cos/data/manager/session-hook/
+# 2026-12-02 emerge.adaptive.spec AD1: compiled program boxes, rebuilt from their code (never committed)
+data/emerge/kinds-cache/

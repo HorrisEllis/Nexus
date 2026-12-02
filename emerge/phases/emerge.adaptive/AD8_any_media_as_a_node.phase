@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD8_any_media_as_a_node
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD8_any_media_as_a_node
+context: pipeline phase AD8_any_media_as_a_node of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD8_any_media_as_a_node (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796250084507
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796250084507
+lastSeenAt: 1796250084507
+fingerprint: null
+payload:
+  id: AD8_any_media_as_a_node
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/kinds/media/handler.eg
+  depends_on:
+    - AD3_more_kinds
+    - A_D8_any_media
+  blocks: []
+  spec: null
+  graph: 498538df83d3977c

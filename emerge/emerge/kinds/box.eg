@@ -1,0 +1,306 @@
+// emerge/emerge/kinds/box.eg — his own format: boxes with defined boundaries, ids and uuids (emerge.adaptive.spec A_D5, replacing YAML).
+// James Brooks, 2026-12-02: "boxes, with defined boundaries with ids and uuids. to make them machine readable." · "i want to replace yaml?"
+// A box:   box <name> : <kind> id "<id>" uuid "<uuid>" adapts [<kind>, …] {
+//            <field> = <value>          explicit values only: "quoted strings", numbers, true, false, null, [lists], {maps}
+//            box … { … }                boxes inside boxes, each its own layer
+//          }
+// A kind whose body is text (text_kinds: program, test, …) keeps its body verbatim, dedented; its closing } stands on its own line.
+// One line also works: box ui : scene id "a.ui" uuid "…" { size = [480, 320]; title = "x" }
+// Nothing is guessed (his law): a bare word as a value (`no`, `yes`, `on`) is refused, not read as a boolean the way YAML does; a box with
+// no id or no uuid is refused; an id used twice in one file is refused. Every refusal names its line.
+//   parse(text, text_kinds) → { ok, boxes, why }
+//   find(boxes, id)         → the box with that id (depth first), or null
+//   write(boxes)            → the text again, in one canonical form (parse(write(b)) gives b back)
+// Native subset: yes.
+
+fn is_space(c) = c == " " or c == "\t" or c == "\r"
+fn is_name_char(c) = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_" or c == "-" or c == "."
+
+fn trim(s) {
+  var a = 0
+  var b = len(s)
+  while a < b and is_space(slice(s, a, a + 1)) { a = a + 1 }
+  while b > a and is_space(slice(s, b - 1, b)) { b = b - 1 }
+  return slice(s, a, b)
+}
+
+fn is_in(xs, x) {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+fn starts(s, p) = len(s) >= len(p) and slice(s, 0, len(p)) == p
+fn ends(s, p) = len(s) >= len(p) and slice(s, len(s) - len(p), len(s)) == p
+fn fail(line, why) = { ok: false, why: "line " + str(line) + ": " + why }
+
+/** the braces of a line outside its strings and its // comment: { opens, closes } */
+fn braces(s) {
+  var opens = 0
+  var closes = 0
+  var i = 0
+  var in_str = false
+  let n = len(s)
+  while i < n {
+    let c = slice(s, i, i + 1)
+    if in_str {
+      if c == "\\" { i = i + 1 } else if c == "\"" { in_str = false }
+    } else if c == "\"" {
+      in_str = true
+    } else if c == "/" and slice(s, i + 1, i + 2) == "/" {
+      i = n
+    } else if c == "\{" {
+      opens = opens + 1
+    } else if c == "\}" {
+      closes = closes + 1
+    }
+    i = i + 1
+  }
+  return { opens: opens, closes: closes }
+}
+
+/** the header's words: names, ":", quoted strings (unquoted), "[…]" lists of names, "{" */
+fn header_words(s) {
+  var out = []
+  var i = 0
+  let n = len(s)
+  while i < n {
+    let c = slice(s, i, i + 1)
+    if is_space(c) {
+      i = i + 1
+    } else if c == "\"" {
+      var j = i + 1
+      while j < n and slice(s, j, j + 1) != "\"" { j = j + 1 }
+      out = push(out, { t: "str", v: slice(s, i + 1, j) })
+      i = j + 1
+    } else if c == "[" {
+      var j = i + 1
+      while j < n and slice(s, j, j + 1) != "]" { j = j + 1 }
+      var names = []
+      for part in split(slice(s, i + 1, j), ",") {
+        let p = trim(part)
+        if len(p) > 0 { names = push(names, p) }
+      }
+      out = push(out, { t: "list", v: names })
+      i = j + 1
+    } else if c == ":" or c == "\{" {
+      out = push(out, { t: c, v: c })
+      i = i + 1
+    } else {
+      var j = i
+      while j < n and is_name_char(slice(s, j, j + 1)) { j = j + 1 }
+      if j == i { return { ok: false, why: "unexpected \"" + c + "\" in the box's header" } }
+      out = push(out, { t: "name", v: slice(s, i, j) })
+      i = j
+    }
+  }
+  return { ok: true, words: out }
+}
+
+/** `box <name> : <kind> id "…" uuid "…" adapts […] {` → the box, without its body */
+fn header(line_text, line) {
+  let h = header_words(slice(line_text, 4, len(line_text)))
+  if not h.ok { return fail(line, h.why) }
+  let w = h.words
+  if len(w) < 4 or w[0].t != "name" or w[1].t != ":" or w[2].t != "name" {
+    return fail(line, "a box begins: box <name> : <kind> id \"…\" uuid \"…\" \{")
+  }
+  var b = { name: w[0].v, kind: w[2].v, id: null, uuid: null, adapts: [], fields: {}, order: [], boxes: [], text: null, line: line }
+  var i = 3
+  var open = false
+  while i < len(w) {
+    let k = w[i]
+    if k.t == "\{" {
+      open = true
+      i = i + 1
+      if i < len(w) { return fail(line, "the header ends at its \{") }
+    } else if k.t == "name" and (k.v == "id" or k.v == "uuid") {
+      if i + 1 >= len(w) or w[i + 1].t != "str" { return fail(line, k.v + " takes a quoted value") }
+      if k.v == "id" { b.id = w[i + 1].v } else { b.uuid = w[i + 1].v }
+      i = i + 2
+    } else if k.t == "name" and k.v == "adapts" {
+      if i + 1 >= len(w) or w[i + 1].t != "list" { return fail(line, "adapts takes a list of kinds: adapts [node, test]") }
+      b.adapts = w[i + 1].v
+      i = i + 2
+    } else {
+      return fail(line, "\"" + str(k.v) + "\" is not part of a box's header (id, uuid, adapts)")
+    }
+  }
+  if not open { return fail(line, "the box's header ends with \{ (its boundary)") }
+  if b.id == null or len(b.id) == 0 { return fail(line, "box " + b.name + " has no id") }
+  if b.uuid == null or len(b.uuid) == 0 { return fail(line, "box " + b.name + " has no uuid") }
+  return { ok: true, box: b }
+}
+
+/** `name = value` into the box; the value must be explicit */
+fn field(b, text, line) {
+  let eq = find_text(text, "=")
+  if eq < 1 { return fail(line, "a line inside a box is a field (name = value), a box, or \}") }
+  let name = trim(slice(text, 0, eq))
+  let raw = trim(slice(text, eq + 1, len(text)))
+  var ok_name = len(name) > 0
+  for i in 0..len(name) {
+    if not is_name_char(slice(name, i, i + 1)) { ok_name = false }
+  }
+  if not ok_name { return fail(line, "\"" + name + "\" is not a field name") }
+  if has(b.fields, name) { return fail(line, "field " + name + " is set twice in box " + b.id) }
+  var v = null
+  try {
+    v = parse_json(raw)
+  } else e {
+    return fail(line, "the value of " + name + " is not explicit: " + raw + " (strings are quoted; booleans are true or false)")
+  }
+  var bb = b
+  bb.fields[name] = v
+  bb.order = push(bb.order, name)
+  return { ok: true, box: bb }
+}
+
+/** the lines of a text body, dedented */
+fn dedent(lines) {
+  var least = 100000
+  for l in lines {
+    if len(trim(l)) > 0 {
+      var k = 0
+      while k < len(l) and is_space(slice(l, k, k + 1)) { k = k + 1 }
+      if k < least { least = k }
+    }
+  }
+  var out = []
+  for l in lines {
+    if len(trim(l)) == 0 { out = push(out, "") } else { out = push(out, slice(l, least, len(l))) }
+  }
+  return join(out, "\n")
+}
+
+/** the boxes and fields from line i on, until a lone } (inside a box) or the end (at the top); { ok, items, i } */
+fn body(lines, i, b, text_kinds, top) {
+  var bb = b
+  var boxes = []
+  var k = i
+  while k < len(lines) {
+    let t = trim(lines[k])
+    if len(t) == 0 or starts(t, "//") {
+      k = k + 1
+    } else if t == "\}" {
+      if top { return fail(k + 1, "a \} with no box open") }
+      return { ok: true, box: bb, boxes: boxes, i: k + 1 }
+    } else if starts(t, "box ") {
+      let r = one_box(lines, k, text_kinds)
+      if not r.ok { return r }
+      boxes = push(boxes, r.box)
+      k = r.i
+    } else if top {
+      return fail(k + 1, "at the top of a file there are only boxes")
+    } else {
+      let f = field(bb, t, k + 1)
+      if not f.ok { return f }
+      bb = f.box
+      k = k + 1
+    }
+  }
+  if top { return { ok: true, box: bb, boxes: boxes, i: k } }
+  return fail(b.line, "box " + b.id + " is never closed (its boundary is a \})")
+}
+
+/** one box starting at line k; { ok, box, i } with i the line after it */
+fn one_box(lines, k, text_kinds) {
+  let t = trim(lines[k])
+  // one line: box … { a = 1; b = 2 }
+  if ends(t, "\}") and braces(t).opens == braces(t).closes and braces(t).opens > 0 {
+    let open = find_text(t, "\{")
+    let h = header(slice(t, 0, open + 1), k + 1)
+    if not h.ok { return h }
+    var b = h.box
+    let inner = trim(slice(t, open + 1, len(t) - 1))
+    if is_in(text_kinds, b.kind) {
+      b.text = inner
+    } else if len(inner) > 0 {
+      for part in split(inner, ";") {
+        if len(trim(part)) > 0 {
+          let f = field(b, trim(part), k + 1)
+          if not f.ok { return f }
+          b = f.box
+        }
+      }
+    }
+    return { ok: true, box: b, i: k + 1 }
+  }
+  let h = header(t, k + 1)
+  if not h.ok { return h }
+  var b = h.box
+  if is_in(text_kinds, b.kind) {
+    var depth = 1
+    var j = k + 1
+    var raw = []
+    while j < len(lines) and depth > 0 {
+      let br = braces(lines[j])
+      depth = depth + br.opens - br.closes
+      if depth > 0 { raw = push(raw, lines[j]) } else if trim(lines[j]) != "\}" {
+        return fail(j + 1, "a " + b.kind + " box closes with a \} on its own line")
+      }
+      j = j + 1
+    }
+    if depth > 0 { return fail(k + 1, "box " + b.id + " is never closed (its boundary is a \})") }
+    b.text = dedent(raw)
+    return { ok: true, box: b, i: j }
+  }
+  let r = body(lines, k + 1, b, text_kinds, false)
+  if not r.ok { return r }
+  var done = r.box
+  done.boxes = r.boxes
+  return { ok: true, box: done, i: r.i }
+}
+
+fn ids_into(boxes, seen) {
+  var s = seen
+  for b in boxes {
+    if has(s, b.id) { return { ok: false, why: "line " + str(b.line) + ": id \"" + b.id + "\" is used twice (also line " + str(s[b.id]) + ")" } }
+    s[b.id] = b.line
+    let r = ids_into(b.boxes, s)
+    if not r.ok { return r }
+    s = r.seen
+  }
+  return { ok: true, seen: s }
+}
+
+fn parse(text, text_kinds) {
+  let lines = split(text, "\n")
+  let r = body(lines, 0, null, text_kinds, true)
+  if not r.ok { return { ok: false, boxes: [], why: r.why } }
+  let u = ids_into(r.boxes, {})
+  if not u.ok { return { ok: false, boxes: [], why: u.why } }
+  return { ok: true, boxes: r.boxes, why: "" }
+}
+
+fn find(boxes, id) {
+  for b in boxes {
+    if b.id == id { return b }
+    let inner = find(b.boxes, id)
+    if inner != null { return inner }
+  }
+  return null
+}
+
+fn write_box(b, pad) {
+  var head = pad + "box " + b.name + " : " + b.kind + " id " + json(b.id) + " uuid " + json(b.uuid)
+  if len(b.adapts) > 0 { head = head + " adapts [" + join(b.adapts, ", ") + "]" }
+  var out = [head + " \{"]
+  if b.text != null {
+    for l in split(b.text, "\n") {
+      if len(l) == 0 { out = push(out, "") } else { out = push(out, pad + "  " + l) }
+    }
+  } else {
+    for name in b.order { out = push(out, pad + "  " + name + " = " + json(b.fields[name])) }
+    for c in b.boxes { out = push(out, write_box(c, pad + "  ")) }
+  }
+  out = push(out, pad + "\}")
+  return join(out, "\n")
+}
+
+fn write(boxes) {
+  var out = []
+  for b in boxes { out = push(out, write_box(b, "")) }
+  return join(out, "\n\n") + "\n"
+}

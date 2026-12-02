@@ -1,0 +1,133 @@
+// emerge/emerge/kinds/open.eg — a file opened by its kind (emerge.adaptive.spec AD0, AD1; A_D1, A_D3, A_D7).
+// James Brooks, 2026-12-02: "can we have .eg files adaptive? like emerge reads the file by the kind and executes in relation to. like if its a
+// program it will run like an exe?" · "what if adapt to its usage. like if it was run though emerge but requested something like through cli
+// or through its meta layer, could dynamically change the kind and adapt..." · "okay. lets get it built. it needs to stay soverein though."
+// Usage: open <file> [--as <kind>] [--id <box id>] [--kinds <registry file>]
+//   The box (the first one, or the one --id names) is handed to the handler of the kind asked for: its own kind when none is asked; another
+//   only when the box adapts to it (adapts [...]); node always (reading never runs anything). Anything else is refused, naming the kinds it
+//   adapts to. Nothing is guessed.
+//   program  compiled by emerge.exe once, kept in the cache by the hash of its code and of the compiler, then run like an exe (AD1)
+//   test     run the same way; exit 0 passes
+//   node     the box as data (json), machine readable
+// Not yet (pinned phases of the same spec): only trusted files run (AD4: today a program runs because its own file asked for it, from his
+// machine); scene, schema and spec kinds (AD3); double-click (AD5).
+use "./box.eg" as bx
+
+fn hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn as_data(b) {
+  var kids = []
+  for c in b.boxes { kids = push(kids, as_data(c)) }
+  return { name: b.name, kind: b.kind, id: b.id, uuid: b.uuid, adapts: b.adapts, fields: b.fields, boxes: kids, text: b.text }
+}
+
+fn refuse(why) {
+  eprint("open: " + why)
+  exit(2)
+}
+
+fn is_in(xs, x) {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+// ── the arguments ──
+let a = args()
+var file = null
+var want = null
+var want_id = null
+var kinds_path = "emerge/emerge/kinds/kinds.eg"
+var i = 0
+while i < len(a) {
+  if a[i] == "--as" and i + 1 < len(a) {
+    want = a[i + 1]
+    i = i + 2
+  } else if a[i] == "--id" and i + 1 < len(a) {
+    want_id = a[i + 1]
+    i = i + 2
+  } else if a[i] == "--kinds" and i + 1 < len(a) {
+    kinds_path = a[i + 1]
+    i = i + 2
+  } else {
+    if file == null { file = a[i] }
+    i = i + 1
+  }
+}
+if file == null { refuse("usage: open <file> [--as <kind>] [--id <box id>]") }
+
+// ── the registry, itself in his format ──
+if not path_exists(kinds_path) { refuse("no kind registry at " + kinds_path) }
+let reg = bx.parse(read_file(kinds_path), [])
+if not reg.ok { refuse(kinds_path + ": " + reg.why) }
+let kinds_box = bx.find(reg.boxes, "emerge.kinds")
+let settings = bx.find(reg.boxes, "emerge.open.settings")
+if kinds_box == null or settings == null { refuse(kinds_path + " needs the boxes emerge.kinds and emerge.open.settings") }
+var kinds = {}
+var text_kinds = []
+for k in kinds_box.boxes {
+  kinds[k.name] = k.fields
+  if k.fields.body == "text" { text_kinds = push(text_kinds, k.name) }
+}
+
+// ── the file and its box ──
+if not path_exists(file) { refuse("no file at " + file) }
+let parsed = bx.parse(read_file(file), text_kinds)
+if not parsed.ok { refuse(file + ": " + parsed.why) }
+if len(parsed.boxes) == 0 { refuse(file + " holds no box") }
+var b = parsed.boxes[0]
+if want_id != null {
+  b = bx.find(parsed.boxes, want_id)
+  if b == null { refuse(file + " has no box with id \"" + want_id + "\"") }
+}
+
+// ── the kind it is opened as: declared, or adapted to on request ──
+var as_kind = b.kind
+if want != null { as_kind = want }
+var allowed = [b.kind]
+for k in push(b.adapts, "node") {
+  if not is_in(allowed, k) { allowed = push(allowed, k) }
+}
+if not is_in(allowed, as_kind) { refuse("box " + b.id + " is a " + b.kind + "; it adapts to " + join(allowed, ", ") + ", not " + as_kind) }
+if not has(kinds, as_kind) { refuse("no kind \"" + as_kind + "\" in " + kinds_path + " (registered: " + join(keys(kinds), ", ") + ")") }
+
+if as_kind == "node" {
+  print(json(as_data(b)))
+  exit(0)
+}
+
+if as_kind == "program" or as_kind == "test" {
+  if b.text == null { refuse("box " + b.id + " holds no code to run as " + as_kind + " (a " + b.kind + " box holds fields)") }
+  let compiler = settings.fields.compiler
+  let cache = settings.fields.cache
+  if not path_exists(compiler) { refuse("no compiler at " + compiler + " (emerge.open.settings in " + kinds_path + ")") }
+  // the build's name: the hash of the code and of the compiler, so a new compiler or one changed byte builds again (AD1)
+  let key = slice(hex(sha256(b.text + "\n" + hex(sha256(read_bytes(compiler))))), 0, 24)
+  if not path_exists(cache) { make_dir(cache) }
+  let src = cache + "/" + key + ".eg"
+  let exe = cache + "/" + key + ".exe"
+  if not path_exists(exe) {
+    write_file(src, b.text + "\n")
+    let code = proc_wait(proc_start(compiler, [src, "-o", exe, "--target", settings.fields.target]))
+    if code != 0 or not path_exists(exe) { refuse("box " + b.id + " did not compile (the compiler said why, above)") }
+    eprint("open: " + b.id + " compiled (" + key + ")")
+  }
+  let code = proc_wait(proc_start(exe, []))
+  if as_kind == "test" {
+    if code == 0 { print("pass " + b.id) } else { print("fail " + b.id + " (exit " + str(code) + ")") }
+    if code == 0 { exit(0) }
+    exit(1)
+  }
+  exit(code)
+}
+
+refuse("kind \"" + as_kind + "\" is registered but has no handler yet")

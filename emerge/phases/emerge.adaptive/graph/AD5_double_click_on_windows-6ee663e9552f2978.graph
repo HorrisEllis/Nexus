@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796248906852
+exported_at: 1796250084498
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796248906852
-lastSeenAt: 1796248906852
+firstSeenAt: 1796250084498
+lastSeenAt: 1796250084498
 fingerprint: null
 payload:
   for: AD5_double_click_on_windows
@@ -40,14 +40,13 @@ payload:
     downstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD6_the_kind_is_what_cos_loads
     blockedBy:
-      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
       - emerge/emerge/spec/emerge.adaptive.spec::AD4_only_trusted_files_run
     unlocks:
       - emerge/emerge/spec/emerge.adaptive.spec::AD6_the_kind_is_what_cos_loads
     conflicts: []
     dangling: []
     lines:
-      - layer 2 · blocked by AD0_a_file_runs_by_its_kind, AD4_only_trusted_files_run
+      - layer 2 · blocked by AD4_only_trusted_files_run
       - 'depends on (2): AD0_a_file_runs_by_its_kind, AD4_only_trusted_files_run · all upstream 3'
       - >-
         needed by (1): AD6_the_kind_is_what_cos_loads · finishing it unlocks

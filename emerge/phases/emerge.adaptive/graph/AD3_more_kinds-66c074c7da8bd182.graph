@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796248906848
+exported_at: 1796250084493
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796248906848
-lastSeenAt: 1796248906848
+firstSeenAt: 1796250084493
+lastSeenAt: 1796250084493
 fingerprint: null
 payload:
   for: AD3_more_kinds
@@ -38,13 +38,15 @@ payload:
     layer: 3
     deps:
       - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
-    dependents: []
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
     upstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
       - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
       - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
       - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
-    downstream: []
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
     blockedBy:
       - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
     unlocks: []
@@ -53,7 +55,7 @@ payload:
     lines:
       - layer 3 · blocked by AD2_boxes
       - 'depends on (1): AD2_boxes · all upstream 4'
-      - 'needed by (0): —'
+      - 'needed by (1): AD8_any_media_as_a_node'
     edges:
       - from: emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
         kind: declared

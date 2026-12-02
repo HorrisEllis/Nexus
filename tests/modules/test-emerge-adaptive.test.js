@@ -1,0 +1,94 @@
+'use strict';
+// tests/modules/test-emerge-adaptive.test.js — adaptive .eg files (emerge/emerge/spec/emerge.adaptive.spec AD0, AD1; A_D5, A_D7).
+// James Brooks, 2026-12-02: "boxes, with defined boundaries with ids and uuids. to make them machine readable." · "what if adapt to its usage.
+// like if it was run though emerge but requested something like through cli or through its meta layer, could dynamically change the kind
+// and adapt..." · "okay. lets get it built. it needs to stay soverein though."
+// The parser (kinds/box.eg) and the opener (kinds/open.eg) are Emerge; open.eg runs interpreted and, on Windows, compiled by emerge.exe.
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..', '..'), LANG = path.join(ROOT, 'emerge', 'emerge', 'lang'), KINDS = path.join(ROOT, 'emerge', 'emerge', 'kinds');
+const EMERGE = path.join(LANG, 'native', 'bin', process.platform === 'win32' ? 'emerge.exe' : 'emerge');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'egadapt-')), fwd = (p) => p.split(path.sep).join('/');
+const sample = path.join(dir, 'app.eg');
+fs.writeFileSync(sample, [
+  '// a sample in his format',
+  'box app : program id "t.app" uuid "00000000-0000-4000-8000-000000000001" adapts [test] {',
+  '  let x = 2',
+  '  if x > 1 {',
+  '    print("hello from a box, x = " + str(x))',
+  '  }',
+  '}',
+  '',
+  'box settings : node id "t.settings" uuid "00000000-0000-4000-8000-000000000002" {',
+  '  title = "COS"',
+  '  size = [480, 320]',
+  '  dark = true',
+  '  box ui : scene id "t.ui" uuid "00000000-0000-4000-8000-000000000003" { size = [480, 320]; title = "x" }',
+  '}', ''].join('\n'));
+const reg = path.join(dir, 'kinds.eg');
+fs.writeFileSync(reg, fs.readFileSync(path.join(KINDS, 'kinds.eg'), 'utf8')
+  .replace(/^  compiler = .*$/m, `  compiler = ${JSON.stringify(fwd(EMERGE))}`)
+  .replace(/^  cache = .*$/m, `  cache = ${JSON.stringify(fwd(path.join(dir, 'cache', 'deep')))}`));
+const bad = (name, text) => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; };
+
+let p = 0, f = 0;
+const t = (id, d, fn) => { try { fn(); console.log(`  ✓ ${id} ${d}`); p++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.message}`); f++; } };
+const interp = (...a) => spawnSync(process.execPath, [path.join(LANG, 'eg.js'), 'run', path.join(KINDS, 'open.eg'), ...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 });
+
+// runs: whether this way of opening can run a program box. The interpreter's proc_wait reads Linux's /proc (lang/runtime.js), so on Windows
+// the interpreter cannot wait for the program it starts; that gap predates the adaptive files. Native Windows runs them (the cases ADN-*).
+const skip = (id, d, why) => { console.log(`  - ${id} ${d} (skipped: ${why})`); };
+function cases(tag, run, runs = true) {
+  const WHY = "the interpreter's proc_wait reads /proc, Linux only";
+  if (!runs) { skip(`${tag}-01`, 'a program box runs by its declared kind', WHY); skip(`${tag}-02`, 'the cached build', WHY); }
+  const r1 = runs ? run(sample) : null;
+  if (runs) t(`${tag}-01`, 'a program box runs by its declared kind (compiled once by emerge.exe)', () => { assert.strictEqual(r1.status, 0, r1.stderr); assert.match(r1.stdout, /hello from a box, x = 2/); });
+  const r2 = runs ? run(sample) : null;
+  if (runs) t(`${tag}-02`, 'the second run uses the cached build (no compile)', () => { assert.strictEqual(r2.status, 0, r2.stderr); assert.doesNotMatch(r2.stderr, /compiled/); assert.match(r2.stdout, /x = 2/); });
+  const n = run(sample, '--as', 'node');
+  t(`${tag}-03`, 'asked for node, the same box gives its data, machine readable, without running', () => { const j = JSON.parse(n.stdout.trim()); assert.strictEqual(j.id, 't.app'); assert.strictEqual(j.uuid, '00000000-0000-4000-8000-000000000001'); assert.doesNotMatch(n.stdout, /hello from a box, x = 2\n/); });
+  const te = runs ? run(sample, '--as', 'test') : null;
+  if (!runs) skip(`${tag}-04`, 'it adapts to test on request', WHY);
+  else t(`${tag}-04`, 'it adapts to test on request: runs and reports pass', () => { assert.strictEqual(te.status, 0, te.stderr); assert.match(te.stdout, /pass t\.app/); });
+  const sc = run(sample, '--as', 'scene');
+  t(`${tag}-05`, 'a kind it does not adapt to is refused, naming the kinds it does', () => { assert.strictEqual(sc.status, 2); assert.match(sc.stderr, /adapts to program, test, node, not scene/); });
+  const nested = run(sample, '--id', 't.ui');
+  t(`${tag}-06`, 'a box inside a box is found by its id; its kind not registered is refused, naming the registry', () => { assert.strictEqual(nested.status, 2); assert.match(nested.stderr, /no kind "scene"/); });
+  const nd = run(sample, '--id', 't.ui', '--as', 'node');
+  t(`${tag}-07`, 'that nested one-line box read as node: its fields', () => { const j = JSON.parse(nd.stdout.trim()); assert.deepStrictEqual(j.fields, { size: [480, 320], title: 'x' }); });
+  const sp = run(sample, '--id', 't.settings', '--as', 'program');
+  t(`${tag}-08`, 'a fields box asked to run as program is refused (it holds no code)', () => { assert.strictEqual(sp.status, 2); assert.match(sp.stderr, /is a node; it adapts to node, not program/); });
+  const yes = run(bad('bare.eg', 'box x : node id "a" uuid "b" {\n  ok = no\n}\n'));
+  t(`${tag}-09`, 'a bare word is refused, never guessed as a boolean the way YAML does', () => { assert.strictEqual(yes.status, 2); assert.match(yes.stderr, /line 2: the value of ok is not explicit: no/); });
+  const noid = run(bad('noid.eg', 'box x : node uuid "b" {\n}\n'));
+  t(`${tag}-10`, 'a box with no id is refused', () => { assert.strictEqual(noid.status, 2); assert.match(noid.stderr, /line 1: box x has no id/); });
+  const twice = run(bad('twice.eg', 'box x : node id "a" uuid "b" {\n}\nbox y : node id "a" uuid "c" {\n}\n'));
+  t(`${tag}-11`, 'an id used twice in one file is refused, naming both lines', () => { assert.strictEqual(twice.status, 2); assert.match(twice.stderr, /line 3: id "a" is used twice \(also line 1\)/); });
+  const open = run(bad('open.eg', 'box x : node id "a" uuid "b" {\n  n = 1\n'));
+  t(`${tag}-12`, 'a box never closed is refused (its boundary is a })', () => { assert.strictEqual(open.status, 2); assert.match(open.stderr, /never closed/); });
+}
+
+console.log('  interpreted');
+cases('ADI', (...a) => interp(...a), process.platform !== 'win32');
+if (process.platform === 'win32') {
+  const exe = path.join(dir, 'open.exe');
+  const c = spawnSync(EMERGE, ['open.eg', '-o', exe, '--target', 'windows'], { cwd: KINDS, encoding: 'utf8', timeout: 600000 });
+  t('ADN-00', 'open.eg compiles natively with emerge.exe', () => assert.ok(fs.existsSync(exe), c.stderr || c.stdout));
+  console.log('  native');
+  if (fs.existsSync(exe)) cases('ADN', (...a) => spawnSync(exe, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 }));
+}
+// the round trip: parse → write → parse gives the same boxes (line numbers aside)
+const rt = path.join(dir, 'rt.eg');
+fs.writeFileSync(rt, [
+  `use ${JSON.stringify(fwd(path.join(KINDS, 'box.eg')))} as bx`,
+  'fn plain(bs) {',
+  '  var out = []',
+  '  for b in bs { out = push(out, { name: b.name, kind: b.kind, id: b.id, uuid: b.uuid, adapts: b.adapts, fields: b.fields, order: b.order, text: b.text, boxes: plain(b.boxes) }) }',
+  '  return out',
+  '}',
+  'let a = bx.parse(read_file(args()[0]), ["program", "test"])',
+  'let b = bx.parse(bx.write(a.boxes), ["program", "test"])',
+  'print(str(a.ok and b.ok and json(plain(a.boxes)) == json(plain(b.boxes))))', ''].join('\n'));
+const rr = spawnSync(process.execPath, [path.join(LANG, 'eg.js'), 'run', rt, sample], { encoding: 'utf8', timeout: 300000 });
+t('ADR-01', 'parse, write, parse again: the same boxes', () => assert.strictEqual(rr.stdout.trim(), 'true', rr.stderr));
+try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+console.log(`\n  ${p} passed, ${f} failed`); process.exit(f ? 1 : 0);
