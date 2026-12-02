@@ -102,7 +102,8 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
   // <pipeline>/<task>.gate (the NEXUS envelope): its context (so the same reason twice becomes a gap) and every verdict, appended as it happens
   // (persistence, his 2026-11-14 law). One writer: this door.
   const _gateNodeFile = (pipelineId, task) => path.join(dataDir, 'pipeline', 'gates', String(pipelineId).replace(/[^\w.:-]/g, '_').replace(/:/g, '~'), `${String(task).replace(/[^\w.:-]/g, '_').replace(/:/g, '~')}.gate`);
-  const decideOutside = (q) => inOrder(async () => {
+  const decideOutside = (q0) => inOrder(async () => {
+    const q = { ...q0, runId: q0.runId ? String(q0.runId) : `outside:${q0.pipelineId}` };   // no run given (the command): still a string, never null
     const NX = require(path.join(__dirname, '..', '..', 'lib', 'node-export.js')), file = _gateNodeFile(q.pipelineId, q.task);
     let node = null; try { node = NX.fromYaml(fs.readFileSync(file, 'utf8')); } catch (_) { node = null; }
     const was = (node && node.payload) || { pipeline: q.pipelineId, task: q.task, context: {}, verdicts: [] };
