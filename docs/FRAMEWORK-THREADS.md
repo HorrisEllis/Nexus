@@ -540,14 +540,14 @@ by the focus.
   (plan → test from examples → rung) can take **none** of them. Its words give signatures for 49. Only 3 open phases in all 260 maps name a test
   that exists. Found: the missing rung is the first one, the **end state** (his "end state first"). A phase has no checkable end state until
   someone writes its examples. The rule is not changed here. Who writes the end state (the 3b from the proof's words, the coder, or him) is
-  asked before the splitter is built. Reproduce: `node ../nexus-build-data/t15-fixture.js` from the repo root.
+  asked before the splitter is built. Reproduce: `node emerge/bench/build-data/t15-fixture.js` from the repo root.
 - **EMB6, the end state by the 3b (2026-11-23, his choice: "The 3b, I approve"):** the prediction (in the map before the run) was at least 3
   checked examples for at least 2 of the first three queued phases whose words give signatures. **Held on form, failed on meaning.** GW1 got 19
   and GWK1 got 6 on the first answer. OS1 got none: its file is a server, with no functions. Run against the code those phases already have,
   **0 of 25 agree** (10 throw, 15 differ). The 3b guessed the data shapes: every `walk` call was refused with "chain must be { id, steps:[...] }",
   and most GW1 lines return their input unchanged. Nexus's checks (form, a planned function, parses, no contradiction) cannot see meaning.
   Grade: Failed (meaning). Bias: the coder chose the existing code as the reference. That code may not meet the phase either.
-  Reproduce: `node cos/build/emerge-build.js --map <map> --phase <id> --end-state`, then `node ../nexus-build-data/es-vs-code.js <id>…`.
+  Reproduce: `node cos/build/emerge-build.js --map <map> --phase <id> --end-state`, then `node emerge/bench/build-data/es-vs-code.js <id>…`.
 - **EMB6, answers recorded from the code (2026-11-23, his: "Yes, record from code"):** the 3b writes only the calls. Nexus runs the existing
   code on each in a throwaway folder and keeps the answer only if a second run agrees. A refused call, with the code's reason, is the next
   try's lesson. From answer 9 on, the 3b also saw the start of the stuck function and the private helpers it calls. Same prediction, same
@@ -585,13 +585,13 @@ by the focus.
   3b chose the list shape with `xs`, a name from the Emerge card, for functions that work on text. Found: the 3b chooses badly, as it invents
   badly. Code templates are off by default now (EMERGE_RUNG_TEMPLATES=1 turns them on). Next: Nexus chooses, and the 3b only fills. The spec
   names the template, as CIE intended ("every hole is one expression from the spec"). Grade: Failed. Bias: the coder chose the 7 shapes and
-  the fixture. Runs: ../nexus-build-data/emb7-ab (registered/, on2/).
+  the fixture. Runs: emerge/bench/build-data/emb7-ab (registered/, on2/).
 
 ## T16 — "a continuous data stream to inject what we need into the model upstream", registered and measured 2026-11-23
 
 - **His words:** 2026-11-23, "can't we just use a continuous data stream to inject what we need into the model upstream?"
 - **What the coder did with it:** **executed**, one form: a gate on the 3b's token stream cut a line that broke Emerge, wrote one correcting
-  comment into the answer and let it continue (nexus-build-data/stream-gate.js).
+  comment into the answer and let it continue (emerge/bench/build-data/stream-gate.js).
 - **Prediction (the coder's, written before the run):** more of the 4 pieces pass with the gate than without.
 - **Evidence:** **failed.** 8 of 24 with and without, 2.8 s against 1.9 s. The model also wrote Go and Python shapes the gate's list missed. The
   stronger form, a grammar of Emerge applied while each token is chosen, is untested.
@@ -677,7 +677,7 @@ by the focus.
 - **Run 1 and 2 (the registered fixture, add_kind's saved history of 22 refused tries kept):** failed, 0 of 6. Every try was word for word the same refused body (`value: v`): the lesson shown before each try quotes the refused body, and the 3b copies it, contract or not. Found on the way: two skeleton rebuilds in the rung dropped the contract (fixed), and the recorder loaded an Emerge build bare (fixed: loaded with its runtime, as its adapter does).
 - **Run 3 (the same, with add_kind's history set aside, kept on disk):** add_kind compiled on its first try, and all 13 of 13 pieces passed Emerge's compiler on the 3b alone. The module's examples test still failed (`autocorrect("if !x { y }")` should list `"!"`): add_kind's body replaces the item instead of adding it, so it answers the shape of its one example and not the rule. One example is too few for a rule.
 - **Grade:** Failed (prediction), with a real gain: a fresh piece with its contract compiles first try where 25 tries without failed. **What it shows:** (1) a lesson that quotes a refused body poisons every later try; (2) one example per piece is not an end state; the 3b needs examples that separate the rule (at least: add new, skip present, skip empty). Next: lessons that say what was wrong without the body; 3 examples per piece chosen to differ.
-- **Bias:** the coder chose to set the history aside and judged the runs. Runs: ../nexus-build-data/emb7-ab (contract, contract2, contract3).
+- **Bias:** the coder chose to set the history aside and judged the runs. Runs: emerge/bench/build-data/emb7-ab (contract, contract2, contract3).
 
 - **EMB8, registered 2026-11-24 before the run (his: "yes, okay. continue the pipeline"):** EMB3 (autocorrect, 13 functions) rebuilt from
   nothing (an empty pieces folder) on the 3b alone, with each function's brief carrying its contract (up to 3 examples recorded from the
@@ -706,7 +706,7 @@ by the focus.
   first try** (it had failed every one of 11 tries with the long brief), then fix_equal (3 tries) and fix_logic (4), each run against its own
   examples. Held at fix_bang (6 tries, an Emerge syntax error). Found on the way: COS had put the Ollama system to sleep and a job in flight was
   lost with it; the builder now wakes it through COS and asks again. Grade: the registered prediction still open (3 of 13 so far); the effect of
-  the small brief on replace_all: 1 of 1 first try against 0 of 11. Bias: one run, the coder built the brief. Run: ../nexus-build-data/emb8-rebuild7.
+  the small brief on replace_all: 1 of 1 first try against 0 of 11. Bias: one run, the coder built the brief. Run: emerge/bench/build-data/emb8-rebuild7.
 - **EMB8, run 7 resumed after the card fix (2026-11-24):** the Emerge card had told the model starts_with and ends_with were calls; in Emerge
   they are words between two values, so every try that used them could not compile (found by the contract gate; checked by hand: the call
   form fails, `t starts_with "!"` gives true). Fixed. From the same saved pieces: fix_bang and fix_semi passed their contracts: **5 of 13
@@ -745,3 +745,38 @@ by the focus.
 - Bias: written by the coder from one message; his own account is the evidence.
 - Proof entry: docs/PROOF-OF-COMPETENCY.md, "2026-11-29 — his Section 0 as the pipeline's branching". Executed part: Section 0 encoded
   (cos/ui/run-console-preview/open-loop.eg, 2/2) and applied to PC39's 170 tries; it aimed the search, the coder found the reserved word.
+
+## T20 — "its a translation layer for requests … signal to noise": WARP 2's scope, registered 2026-12-02 before anything is built (conceptual)
+- His words, 2026-12-02 (all quoted in emerge/emerge/spec/field.spec's ADDENDUM 2026-12-02): "warp 2 makes deterministic more dynamic." ·
+  "one engine which would have an api channel, then each system can have their own config. like i want the agents using it to build with.
+  its not only for emerge. its agnostic. could use it like uncertainty is outside the field, whats known is inside. what is requested is on
+  the inside what isnt the outside. signal to noise" · "why not raid? raid is the hub for inbound and outbound data." · "it was desined to
+  replace siso." · "like it can be used for each layer. its also synthesis. like combines variables make up a field. like the gap field." ·
+  "this is a huge bunch of theories. should we be tracking this."
+- The theories, each one claim: (a) one engine with a config per system serves every system and every layer (agnostic); (b) a layer's
+  variables combined make its field, and the gap field is one such field; (c) a request translated into the field splits into signal
+  (inside), noise (outside, not requested) and gaps (outside, uncertain); (d) building with only the signal as context lands pieces in fewer
+  tries; (e) RAID, as the hub, is where requests are translated; inside each system the same engine replaces SISO.
+- Where specced: field.spec CRF-006..CRF-009, MOD-CRF-SYNTH, -CONFIG, -TRANSLATE, -CHANNEL; phases W2-W5 and decisions W_D1, W_D2 in
+  docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec.
+- Predictions, registered now, before W2-W5 are built:
+  - P1 (b, exact): the gap field's existing cases (idearium/lib/gaps.eg tests) give the same gaps through synthesise. Pass or fail, no judgement.
+  - P2 (d, measured): on the same set of stuck pieces, tries per landed piece with translate's signal as the whole context is lower than
+    with today's retry ("it failed"). Baseline from 2026-11-29: 5,425 asks for one phase; one function 157 tries in 35 ways.
+  - P3 (c, his judgement): of what translate sets aside as noise for his requests, he marks few as actually needed. The threshold is his to
+    set before the first run.
+  - P4 (a, exact): after CF1 merges CFR and RFR2 into the one engine, one change to the engine changes the fields of every config that uses
+    it, and no system keeps its own copy (the boundary census shows none).
+- Status: conceptual. Nothing executed or measured.
+- Bias: written by the coder from his messages; P2 and P3 are judged by the same hands that build W4 unless he runs them himself (his
+  2026-11-07 rule: a prediction judged by the same hands is post-hoc).
+
+**T4 measured, 2026-12-02 (his: "continue with it, before anything").** Built: emerge/emerge/field/wave.eg (CF1 part c), test 5/5: the baseline
+from the signal's own crests and troughs, each signal declaring which way its gap runs, delta the gap past its own band, sigma the deviation in
+swings, tension greatest at the deepest dip. Replayed on the Orchestrator's recorded CFR ledger (9,352 events, 9,297 measured; the signal: the
+time since the last event of the same type, the gap a spike):
+- **T4-P1: confirmed.** CFR as recorded: sigma never above 0.234, 0 gaps from sigma, 0 from delta tension. The one instrument: 1,442 gaps
+  (orchestrator.pulse 1,387, system.offline 23, system.registered 12, pulse.missed 12, system.online 8).
+- **T4-P2: open, and a warning.** 1,388 of 9,297 measured events flagged (about 15%) is likely too many: the pulse is bursty (its own trough
+  100 ms, crest 5,265 ms), median tension 1.2 swings. Whether those are late pulses or noise needs known-good runs to judge; not judged here.
+- Bias: built and replayed by the coder; the counts are mechanical, the reading of P2 is not yet done.

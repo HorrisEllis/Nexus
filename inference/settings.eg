@@ -21,7 +21,10 @@ fn model_defaults(name: string, bytes: num, i: num): map {
   if big { after = "free its memory" }
   // 2026-11-30 — James: "We have a lot of cpu overhead." · "Why not 12 or 14? Like dynamic allocation." · "Yes. Dynamic everything." Threads
   // are "auto": COS decides them when the model starts, from the real cores and the models already running (cos/manager/allocate.eg)
-  return { on: bytes < 15000000000, port: 9931 + i, slots: slots, ctx: ctx, gpu_layers: gpu, threads: "auto", after: after, serves: serves }
+  // 2026-12-02: the engine's prompt cache in RAM, in MiB (its default is 8,192: a 3b server reached 8.6 GB on a 16 GB PC and COS fell over).
+  // 512 keeps a request's recent prompts for reuse without taking the machine; his to change per model like every value here.
+  let cache_ram = 512
+  return { on: bytes < 15000000000, port: 9931 + i, slots: slots, ctx: ctx, gpu_layers: gpu, threads: "auto", after: after, serves: serves, cache_ram: cache_ram }
 }
 
 /** a model's own port, from its name: the same every time, whatever other models are added or removed (2026-11-24: by place in the list,

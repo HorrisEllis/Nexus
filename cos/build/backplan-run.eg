@@ -1,0 +1,12 @@
+// cos/build/backplan-run.eg — the door build-phase.js runs: reads { end_state, pass_when, exports, passed, primitives, readings } from a JSON file, prints the plan and the map of each piece to its primitives as
+// JSON (cos/build/backplan.eg). eg run cos/build/backplan-run.eg <input.json>
+// Run, not compiled: backplan.eg uses cos/pipeline/backward.eg, which the compiler will not build from another folder.
+use "backplan.eg" as P
+
+let a = args()
+if len(a) < 1 { eprint("usage: eg run cos/build/backplan-run.eg <input.json>")
+  exit(2) }
+let q = parse_json(read_file(a[0]))
+var out = P.plan(str(get(q, "end_state", "the end state")), get(q, "pass_when", null), get(q, "exports", []), get(q, "passed", []))
+out.map = P.map_all(get(q, "exports", []), get(q, "primitives", []), get(q, "readings", {}))
+print(json(out))

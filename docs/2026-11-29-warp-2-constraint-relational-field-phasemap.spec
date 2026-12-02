@@ -66,7 +66,7 @@ what_it_is: >-
   lattice of what resembles, follows and is missing. Each dimension declares what it expects BEFORE the work exists; after, the work's position
   is measured against every expectation: sigma (how far it deviates from normal) and delta (the gap between declared and shown). The largest
   delta names the cause, and the next step repairs that cause. A feature is a transition the field admits; code is a point the field narrows
-  to (emerge/emerge/spec/field.spec). Agnostic: code, plans, documents, RAID's decisions, research claims, his framework itself.
+  to (warp/spec/warp-2.spec). Agnostic: code, plans, documents, RAID's decisions, research claims, his framework itself.
 
 where_it_stands:
   built: >-
@@ -74,7 +74,7 @@ where_it_stands:
     4/4 (run 2026-11-29). Around it, built the same day and already field-shaped: the regression gate (idearium/lib/regress.eg: a try kept only
     if it adds), the open loop's branches from his Section 0 (cos/ui/run-console-preview/open-loop.eg), a piece's end state worked backwards
     (progress.eg).
-  specced_not_built: "MOD-CRF-REWIND, MOD-CRF-FAILURE, MOD-CRF-NARROW, MOD-CRF-AXIOMS (emerge/emerge/spec/field.spec)."
+  specced_not_built: "MOD-CRF-REWIND, MOD-CRF-FAILURE, MOD-CRF-NARROW, MOD-CRF-AXIOMS (warp/spec/warp-2.spec)."
   still_on_siso: "35 files require lib/siso (counted 2026-11-29); PIL5's census moves each meaning onto Pillar's own contracts and the field."
 
 members:
@@ -121,7 +121,7 @@ why_worth_protecting: >-
   replaces it. It is a method (declare, measure, name the gap, route the repair) that applies to any generated work, which is where its value
   and its protectability are. Done: Nexus is proprietary (LICENSE, 2026-11-29); an invention disclosure is drafted
   (docs/invention-disclosure-constraint-field.spec, 2026-11-26, not legal advice, nothing filed). To know, the coder's reading, not legal
-  advice: the disclosure and emerge/emerge/spec/field.spec have been in the PUBLIC GitHub repository since at least 2026-11-26 (field.spec
+  advice: the disclosure and warp/spec/warp-2.spec have been in the PUBLIC GitHub repository since at least 2026-11-26 (field.spec
   earlier). A public disclosure starts clocks: in the US an inventor's own disclosure has a one-year grace period to file; many other countries
   require filing before any public disclosure. So: make the repository private, and take the disclosure to a patent attorney or the USPTO
   Patent Pro Bono Program soon, with the earliest public date.
@@ -139,3 +139,128 @@ phases:
     examples:
       - 'queue_of({ map: "docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec" }) builds only that map''s members, core first'
     proof: "he picks this map on the canvas; the pipeline builds RF1 before CF1 before EM2, each a node with its progress"
+  # ── 2026-12-02, WARP 2's scope (his, W_D1 and W_D2 below): its modules in warp/spec/warp-2.spec, these phases build them ──
+  W2_a_field_per_layer_by_synthesis:
+    status: "BUILT 2026-12-02 — emerge/emerge/field/synth.eg, test/synth.test.eg 6/6; field, causal, warp still 4/4 each"
+    expanded_2026_12_02_the_analysis_draws_the_edges: >-
+      his, 2026-12-02: "like the pieces from the analsys define the edges of the field. or the conidions for the emergent end state." A
+      field's variables are not written by hand: they are the pieces the backward analysis finds (UD24, cos/pipeline/backward.eg: the
+      conditions that must hold for the end state), each condition one variable with its expectation and band. So the field's edges are the
+      conditions for the emergent end state; inside is every condition met. Next slice: from_conditions(end_state, conditions) → field.
+    expanded_2026_12_02_fields_managed_per_layer: 'his: "fields can be added, removed and managed per layer." A layer holds many fields: add_field, remove_field, set_weight, each pure and said.'
+    depends_on: []
+    spec: warp/spec/warp-2.spec
+    blocks: [MOD-CRF-SYNTH]
+    files: [emerge/emerge/field/synth.eg, emerge/emerge/field/test/synth.test.eg]
+    james: '"like it can be used for each layer. its also synthesis. like combines variables make up a field. like the gap field." (2026-12-02)'
+    does: >-
+      synthesise(layer, variables, config): a layer's variables combined into one field; each point's position its sigma and delta on every
+      variable at once; layers nest. The gap field is the first one expressed through it, so its existing cases are the proof.
+    proof: "idearium/lib/gaps.eg's cases give the same gaps through synthesise; a child field's position read from its parent"
+  W3_each_system_its_own_config:
+    status: OPEN
+    depends_on: [W2_a_field_per_layer_by_synthesis]
+    spec: warp/spec/warp-2.spec
+    blocks: [MOD-CRF-CONFIG]
+    files: [emerge/emerge/field/config.eg, emerge/emerge/field/test/config.test.eg]
+    james: '"one engine which would have an api channel, then each system can have their own config." (2026-12-02)'
+    does: >-
+      Each system's field config in its own data folder (<system>/data/field.json), read through its drawbridge; CFR's per-system pattern
+      (intelligence/cfr/index.js) reused. Every weight a row he can edit (RQ7).
+    proof: "two systems, two configs, one input: two fields; one weight changed changes only its own system's field"
+  W4_a_request_translated_into_the_field:
+    status: "BUILT 2026-12-02 (slice a, the chat's front door) — emerge/emerge/field/translate.eg, test 7/7; wired in copilot/chat/server.js reply(): intent, signal from his turns, 590 maps/specs/atlases, recall answered from his turns, an unknown or ambiguous request one question. Next: config per system (W3), RAID's intake (RQ3-RQ5), the pipeline's request analysis"
+    depends_on: [W2_a_field_per_layer_by_synthesis, W3_each_system_its_own_config]
+    spec: warp/spec/warp-2.spec
+    blocks: [MOD-CRF-TRANSLATE]
+    files: [emerge/emerge/field/translate.eg, emerge/emerge/field/test/translate.test.eg]
+    james: '"uncertainty is outside the field, whats known is inside. what is requested is on the inside what isnt the outside. signal to noise" (2026-12-02)'
+    does: >-
+      translate(request, field) → signal (inside, the builder's whole context), noise (outside, kept with the constraint that excluded it),
+      gaps (uncertain, each a row of UD4's question table). Feeds RQ5 (RAID's noise filter) and UD21 (each piece built through the field).
+    proof: "a fixture request with one known, one unrequested and one ambiguous part: one signal item, one noise item with its reason, one gap with its question"
+  W5_the_channel_at_the_hub:
+    status: "BUILT 2026-12-02 (slice a, in Cortex until RAID moves into COS) — POST /api/raid/field/translate on RAID's drawbridge (cortex/interaction-contract.json), cortex/core/raid/front-door.js; every POST /api/raid/input keeps its understanding on the .input node and its gaps go with the contract as questions (test-raid-input RI-08); the chat asks the route, giving its own turns (no load by path). His: \"the drawbridge right?\". Crossing named: RAID loads WARP's built translate by path until WARP is packaged (W_D3)"
+    depends_on: [W4_a_request_translated_into_the_field, CS11_raid_in_the_exe]
+    spec: warp/spec/warp-2.spec
+    blocks: [MOD-CRF-CHANNEL]
+    files: [emerge/emerge/field/channel.eg, cortex/core/raid/routing.js]
+    james: '"why not raid? raid is the hub for inbound and outbound data." (2026-12-02)'
+    does: >-
+      RAID's routes serve the engine's channel: each request in and each result out translated against the receiving system's config.
+      Its route moves with RAID into COS (CS11); the second file is where RAID's routes are today and changes with that move.
+    proof: "one request through RAID's route gives the same translation as translate() in process"
+
+decisions:
+  W_D1_one_engine_an_api_channel_a_config_per_system:
+    status: DECIDED 2026-12-02
+    james: >-
+      2026-12-02, asked what WARP 2's scope is: "what about the constraint relation field? warp 2. like whats it scope? like should it be in
+      raid? i cant tell on one hand changing it once would propogate but on the either it can be a universal translation layer for each system.
+      a signal to noise filter or rfr2, look at cfr in the intelligence system, rfr2 also. signal to noise in raid. it would have different
+      filters, anything. per system would make it customizable, or we use an api and each system its own config or something." · then, on the
+      coder's reading: "yes but its a translation layer for requests right? maybe one engine which would have an api channel, then each system
+      can have their own config. like i want the agents using it to build with. its not only for emerge. its agnostic. could use it like
+      uncertainty is outside the field, whats known is inside. what is requested is on the inside what isnt the outside. signal to noise" ·
+      earlier the same day: "warp 2 makes deterministic more dynamic."
+    decided: >-
+      (1) ONE engine, reached through an API channel: fixed once, every user of it gets the fix. Written in Emerge (field.eg, causal.eg,
+      warp.eg), used by anything: it is not only for Emerge. (2) Each system its OWN config behind its own drawbridge, in its own data folder:
+      its dimensions, filters, weights and thresholds (RAID a signal-to-noise filter on its inputs, RQ3-RQ5; Intelligence health and causality;
+      Emerge's build its checks); every weight a row he can edit (RQ7). The pattern already exists in CFR: one engine, an instance per system
+      (intelligence/cfr/index.js, createCFRLedger({ ledgerDir, systemId })). (3) A translation layer for REQUESTS: a request is placed in the
+      field; what is requested and known is inside (signal); what is not requested is outside (noise, set aside with the reason, RQ5); what is
+      uncertain is outside too, and each such point is a gap (UD4's question table, IP11's one primitive: uncertainty is low confidence,
+      ambiguity two close readings). (4) The agents build WITH it: each piece's ask is narrowed to the inside of the field (UD21, EMB8: the gate
+      is the model's external context). (5) COS reads every system's field through its API: the layer above the drawbridge (PC8's 2026-12-01
+      expansion). Where its channel lives: RAID (W_D2; the line written here first, "Not RAID's", is superseded and kept there).
+    axioms: "§5.9-§5.16 sovereignty (each system's config in its own folder, reached by API); §8.6 reuse before build (CFR's per-system pattern, RFR2's modules, the Emerge field); §1.2 do not guess (W_D2 is his)."
+    coder_note: >-
+      The risk, named: three fields today (CFR, RFR2, the Emerge field) drift apart until CFR's and RFR2's meanings move into the one engine
+      (CF1_cfr_improved_with_rfr2, PIL5's census). So the consolidation comes before new features.
+  W_D2_where_the_engine_api_channel_lives:
+    status: DECIDED 2026-12-02 by James (follows PC_D15, 2026-11-13)
+    james: >-
+      2026-12-02, on the coder's three readings: "why not raid? raid is the hub for inbound and outbound data." · his own decision of
+      2026-11-13 (PC_D15, docs/2026-11-08-pipeline-canvas-phasemap.spec): "let's hook in RAID finally as the hub for all the interactions.
+      Everything routes through RAID."
+    chosen: >-
+      The engine's API channel is RAID's. Every request and every agent's call already crosses RAID (PC_D15, PC16), so the field sees every
+      crossing without each system calling it: the translation of a request (inside, signal; outside, noise and gaps) happens where the request
+      enters, and what goes out is measured where it leaves. Each system's config stays in its own folder (W_D1 (2)); RAID reads it through that
+      system's drawbridge. The engine stays one Emerge layer (W_D1 (1)); RAID hosts its channel, it does not own its code.
+    superseded_reading: >-
+      The coder's earlier readings, kept (§0.3): (a) its own system, the coder's lean; (b) inside Intelligence; (c) inside Emerge's server; and
+      W_D1's line "Not RAID's: RAID is its first large user, not its home", written before PC_D15 was checked. The coder missed his own
+      decision; RAID being down already stops every request, so the field going down with it costs nothing extra.
+    expanded_2026_12_02_every_layer_and_synthesis:
+      james: >-
+        2026-12-02, told RAID alone cannot replace SISO (SISO runs inside each system: 35 files call lib/siso): "good idea? but it was desined
+        to replace siso." · then: "like it can be used for each layer. its also synthesis. like combines variables make up a field. like the gap
+        field." · "raid should move to the superviser in cos i feel like and the orchastrator should migrate also ."
+      reading: >-
+        The engine is used at EVERY layer, not one place: inside each system where SISO runs today (its events, gates and streams; PIL5 moves
+        the 35 uses over), at RAID for what crosses between systems (requests in, results out), and at any layer above or below (a piece, a
+        gate, a run, a pipeline, the whole of Nexus). At each layer it is SYNTHESIS: the variables of that layer combined make up a field, and the
+        gap field (lib/gap-field.js; idearium/lib/gaps.eg) is one such field: its variables combined, what is outside it is a gap. One engine,
+        many fields, one per layer, each with its own config. RAID's channel goes where RAID goes: into COS's supervisor (CS_D8, CS11), so the
+        hub's field runs in COS. Related, his 2026-10-24 (CS_D11, cos-spine map): "move emerge and integrate with warp and make it as system."
+    to_know: "RAID lives inside Cortex (cortex/core/raid), and Cortex is first on CS12's road to its own drawbridge: the channel rides on that."
+  W_D3_warp_its_own_system_packaged_and_shipped:
+    status: DECIDED 2026-12-02 by James
+    james: >-
+      2026-12-02: "okay so warp 2.spec. identity is important. not field? why field? like nexus is agnostic. its going to be a lab for
+      hypothesis" · "yes the spec should be in the relevant systems folder. i also want warp to be able to be packaged and shipped. like any of
+      this that could be packaged and shipped eventually. this is a massive project. intelligence amplifier, application factory, improve your
+      thinking. speed up humanity. learn the quickest possible way subjective to the user. like teaches you only the parts you need from a
+      project. like how systems thinkers learn. or analytical thinkers integrate like a constaint field or warp as its called" · "need to be
+      building this already. the intelligence tool has so much of this capability is almost never used."
+    chosen: >-
+      The spec is warp/spec/warp-2.spec (moved from emerge/emerge/spec/field.spec, history kept), in the warp system his CS_D11 named
+      (2026-10-24). WARP 2 is the engine; a field is what it builds. It is to be packaged and shipped on its own, so its code depends only on
+      Emerge and Pillar; Intelligence's CFR and RFR2 are sources moved in (CF1), never runtime dependencies. Its .eg files stay in
+      emerge/emerge/field/ until the warp system's folder is built.
+    vision: >-
+      His, recorded as the direction, not a phase: Nexus as a lab for hypotheses (T20 registers each before it is built); WARP 2 as the way an
+      analytical or systems thinker integrates; the products named: an intelligence amplifier, an application factory, learning the quickest
+      way for each user (only the parts of a project that user needs: the inside of that user's field).

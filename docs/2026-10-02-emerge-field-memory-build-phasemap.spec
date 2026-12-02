@@ -281,11 +281,11 @@ spec:
       layer: foundation
       systems: [warp, cos, loom]
       value: { score: 3, cost: XL, for: [ownership], why: "an engine that is his, not SISO; high to him, slow to pay back" }
-      status: OPEN   # 2026-11-06: specced in emerge/emerge/spec/field.spec (MOD-CRF-WARP)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-WARP)
       status_before_field: 'LATER — off the path; partly built — warp/core Link, Expectation, Engine, Ledger exist (declutter 2026-10-09)'
       status_before: "PARTIAL (1.7.18, 0.39.323, WARP 2.0.0) — Link, Expectation, Ledger, Engine in warp/core; warp/adapters/siso-gates.js and emerge-field.js; tests/modules/test-warp2.test.js 6/6. Proof: every link has causedBy or root:true — met; an unmet expectation is a gap naming both ends — met; 1.x tests pass unchanged and a 1.x Stream records through the adapter — met, but Nexus's consumers still run on 1.x directly, not yet through it; no file in warp/core carries SISO's shape — NOT met: 1.x's Event/Gate/Stream/StreamLog stay in core/ until the consumers move. Emerge's constraints come in through an adapter, not warp/core, because warp/core imports nothing outside warp/ (MANIFEST)."
       depends_on: [RF1_relational_field, CF1_cfr_improved_with_rfr2, PIL5_the_duplicates_census]   # 2026-11-06: was [EM1_emerge_core, SH1_shadow_space] (the field layering: core first)
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-WARP]
       james: '"maybe fork it, for me." · "and had it back." · "okay but keep updating it. i dont need it until its been converted to cfr"'
       handback: the forked warp/ (1.5.0 at 0.39.318) is kept updated here and zipped back to James only once it has been converted to CFR — not before.
@@ -304,17 +304,17 @@ spec:
         substrate built on both — to confirm with him.
       proof: "every link in the ledger has causedBy or root:true; an expectation unmet in its window is a gap naming both ends; every 1.x WARP test and every Nexus WARP consumer passes through the adapter; no file in warp/core carries SISO's shape"
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-WARP of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): WARP replaced: Link, Expectation, Gate, Stream as compounds of the field (Group 14 addendum); pipelines adapted until moved.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-WARP of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): WARP replaced: Link, Expectation, Gate, Stream as compounds of the field (Group 14 addendum); pipelines adapted until moved.
 
     CF1_cfr_improved_with_rfr2:
       layer: foundation
       systems: [intelligence, guardian, cortex, orchestrator, idearium]
       value: { score: 4, cost: L, for: [quality, compounding], why: "causes stop being guessed; every failure traces to its real source" }
-      status: OPEN   # 2026-11-06: specced in emerge/emerge/spec/field.spec (MOD-CRF-CAUSAL)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-CAUSAL)
       status_before_field: 'LATER — off the path — field memory, CFR, labs, accounts and client jobs come after the loop works (declutter 2026-10-09)'
       status_before: OPEN
       depends_on: [RF1_relational_field]   # 2026-11-06: was [EM1_emerge_core, EM2_warp_his_own] (the field layering: core first)
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-CAUSAL]
       files: [intelligence/cfr/graph.js, intelligence/cfr/ledger.js, intelligence/cfr/field.js, intelligence/cfr/sigma.js, intelligence/cfr/delta.js, intelligence/cfr/contract-verifier.js, intelligence/rfr2/]
       does: >-
@@ -332,7 +332,7 @@ spec:
         The two RFR2 trees reconciled per EM0's report (Nexus causality 5.0.2 is newer than the upload's 5.0.0).
       proof: "a recorded 2s-adjacent pair no longer appears in traceToRoot; a seeded field replays identically; rewind to entry N reproduces the field at N; the verifier names the missing link on a broken sequence; CFR's existing consumers (idearium, guardian, cortex, orchestrator) pass unchanged"
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-CAUSAL of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): CFR on RFR2 in .eg, over the field: typed causal relations, time order never causal, sigma and delta.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-CAUSAL of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): CFR on RFR2 in .eg, over the field: typed causal relations, time order never causal, sigma and delta.
       expanded_2026_11_07_sigma_delta: >-
         James, 2026-11-07, shown that CFR's computeSigma opens 'sigma.spike' gaps at 0.70 and that an ordinary event tops out at 0.234
         (the coder offered (a) sigma as a pure statistical deviation or (b) a weighted anomaly score, recommending (a)): "Its gaps. Deltas
@@ -385,11 +385,11 @@ spec:
       layer: foundation
       systems: [nexstore, idearium, intelligence, emerge]
       value: { score: 3, cost: XL, for: [foundation, compounding], why: "one field instead of seven graphs; right, but the largest migration" }
-      status: OPEN   # 2026-11-06: specced in emerge/emerge/spec/field.spec (MOD-CRF-FIELD)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-FIELD)
       status_before_field: 'LATER — off the path — field memory, CFR, labs, accounts and client jobs come after the loop works (declutter 2026-10-09)'
       status_before: OPEN
       depends_on: [EM1_emerge_core, PIL2_contracts]   # 2026-11-06: was [EM1_emerge_core, CF1_cfr_improved_with_rfr2] (the field layering: core first)
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-FIELD]
       files: [lib/nexstore/, emerge/core/relation.js, idearium/repo/graph.js, intelligence/cfr/graph.js]
       does: >-
@@ -403,7 +403,7 @@ spec:
         step with its old reader kept until the Lens matches it.
       proof: "the CODE graph's answers from the old store and from the Lens agree on a fixture repo; a provenance node with five sources is accepted, a causal diamond is rejected; a semantic edge carries its confidence"
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-FIELD of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): the field core: nodes at levels, five relation families, constraints from Pillar; it now comes first, and causality (CF1) builds on it.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-FIELD of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): the field core: nodes at levels, five relation families, constraints from Pillar; it now comes first, and causality (CF1) builds on it.
 
     OT1_one_write_path:
       layer: library
@@ -571,11 +571,11 @@ spec:
       layer: service
       systems: [intelligence, cos]
       value: { score: 3, cost: M, for: [safety], why: "rewind memory with the machine; pairs with RW1" }
-      status: OPEN   # 2026-11-06: specced in emerge/emerge/spec/field.spec (MOD-CRF-REWIND)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-REWIND)
       status_before_field: 'LATER — off the path — field memory, CFR, labs, accounts and client jobs come after the loop works (declutter 2026-10-09)'
       status_before: OPEN
       depends_on: [RF1_relational_field, OT1_one_write_path]   # 2026-11-06: was [CF1_cfr_improved_with_rfr2, OT1_one_write_path] (the field layering: core first)
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-REWIND]
       reuses: [docs/2026-10-02-workshop-codex-rewind-phasemap.spec RW1]
       does: >-
@@ -593,7 +593,7 @@ spec:
         part of Idearium he meant).
       decision_REWIND_D0: "DECIDED 2026-11-06 (his): rewind lives in the gates, like Idearium's; MR11 carries it; RS2 superseded into MR11; flight recorder later (RS1)"
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-REWIND of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): rewind on failure: refold to the last good seq of the CIE-EG ledger, branch, retry from there.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-REWIND of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): rewind on failure: refold to the last good seq of the CIE-EG ledger, branch, retry from there.
       expanded_2026_11_06_rewind: >-
         James, 2026-11-06, asked which of RS2 (the workshop's rewind) and MR11 (the field's) carries rewind: "Rewind would live in the gates. Like
         ideariums. Flight recorder eventually." Expanded (his rule: phases expand): rewind is the gates' — a snapshot per gate (docs/2026-10-15-gate-
@@ -607,7 +607,7 @@ spec:
       status: OPEN   # 2026-11-06: in Pillar's order, after PIL2 and PIL3 (his yes to the field generating code)
       status_before: 'LATER — off the path — field memory, CFR, labs, accounts and client jobs come after the loop works (declutter 2026-10-09)'
       depends_on: [PIL2_contracts, PIL3_conformance, RF1_relational_field, MR1_recall_triad_and_context_table]   # RF1 added 2026-11-06 (narrowing runs on the field core); 2026-11-06: was [EM2_warp_his_own, CF1_cfr_improved_with_rfr2, MR1_recall_triad_and_context_table]; EM2 and CF1 now follow Pillar (the conversion) and no longer gate the field generating code
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-NARROW]
       files: [idearium/spec-engine/warp-build-dispatch.js, idearium/spec-engine/chunk-dispatch.js, lib/pipeline-routing.js, emerge/emerge/lang/cie/synth.eg, idearium/lib/emerge-rung.cjs, pillar/contracts/*.eg]
       does: >-
@@ -635,7 +635,7 @@ spec:
         are not local (speed) need a system gate at the end state, and the search must prune at every node. Order: after Pillar's contracts and
         cases (PIL2, PIL3); the WARP/SISO conversion (EM2, CF1, RF1) stays after Pillar.
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-NARROW of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): the field generates code: narrowing from both ends, ranked by his weighting and leverage.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-NARROW of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): the field generates code: narrowing from both ends, ranked by his weighting and leverage.
     CRF1_the_axioms_as_constraints:
       status: "HELD 2026-11-06 (his doubt) — kept, not built, not removed"
       status_before_hold: OPEN
@@ -644,7 +644,7 @@ spec:
         example." Held in his words: the phase and MOD-CRF-AXIOMS stay (§0.3); nothing is built on them until he says what the top layer is.
         Reading, to confirm with him: "an example" = the axioms illustrated what a top layer of laws could be, not a decision that they are it.
       depends_on: [RF1_relational_field]
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-AXIOMS]
       files: [emerge/emerge/field/axioms.eg, emerge/emerge/field/test/axioms.test.eg, docs/AXIOMS-v3.1.md, cos/spec/check-catalogue.spec]
       requires: [node, "the Emerge language (eg)"]
@@ -1022,11 +1022,11 @@ spec:
       layer: library
       systems: [cortex, intelligence, idearium]
       value: { score: 4, cost: M, for: [compounding, quality], why: "every failure teaches the next attempt; patterns become anti-recipes and fixes" }
-      status: OPEN   # 2026-11-06: specced in emerge/emerge/spec/field.spec (MOD-CRF-FAILURE)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-FAILURE)
       status_before_field: 'LATER — off the path — field memory, CFR, labs, accounts and client jobs come after the loop works (declutter 2026-10-09)'
       status_before: OPEN
       depends_on: [PR1_proof_run_the_delivery_checker, CF1_cfr_improved_with_rfr2]
-      spec: emerge/emerge/spec/field.spec
+      spec: warp/spec/warp-2.spec
       blocks: [MOD-CRF-FAILURE]
       files: [cortex/self-heal/failure-mode-forensics.js, cortex/self-heal/fault-taxonomy.js, idearium/repo/proof-run.js]
       does: >-
@@ -1036,7 +1036,7 @@ spec:
         states by default ("this kind of project usually breaks here — check it").
       proof: "three fixture runs failing the same way produce one clustered mode with its count, its replay macro, and a default check proposed for the next end state"
       expanded_2026_11_06_field: >-
-        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-FAILURE of emerge/emerge/spec/field.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): his D4 failure-mode report as a region of the field; his one/two/three rule; promoted only by a passing test.
+        James, 2026-11-06: "Let’s spec out the constrain field … Constrained relational field. Or emergence also. Replacing warp. Let’s get it all specced." · "build it as a layer of emerge like compounding". Expanded (his rule: phases expand): this phase builds MOD-CRF-FAILURE of warp/spec/warp-2.spec, the constrained relational field (a layer of Emerge over Pillar, written in .eg): his D4 failure-mode report as a region of the field; his one/two/three rule; promoted only by a passing test.
 
     MS1_mental_simulation:
       layer: library

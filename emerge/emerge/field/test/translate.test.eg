@@ -1,0 +1,58 @@
+// emerge/emerge/field/test/translate.test.eg — WARP 2's front door (W4). eg test emerge/emerge/field/test/translate.test.eg
+// The three checks are his chat's own turns (data/chat/turns.jsonl, 2026-12-01): "warp" answered "I'm not aware of any warp system";
+// "what have we talked about?" answered with a status report; a vague message must get one question, never a guess.
+use "../translate.eg" as T
+
+fn known(): list {
+  return [
+    { id: "docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec", kind: "map", title: "WARP 2 and the constraint relational field", text: "a map of maps: the field, causality, sigma and delta" },
+    { id: "warp/spec/warp-2.spec", kind: "spec", title: "warp-2", text: "WARP 2: one engine, a field per layer; signal inside, noise outside, gaps as questions" },
+    { id: "docs/2026-11-08-pipeline-canvas-phasemap.spec", kind: "map", title: "the pipeline canvas", text: "steps as boxes, wires as the flow into the hooks of gates" },
+    { id: "turn-1", kind: "turn", title: "", text: "warp 2", at: 100 },
+    { id: "turn-2", kind: "turn", title: "", text: "i want to talk to claude", at: 200 },
+    { id: "turn-3", kind: "turn", title: "", text: "the pipeline needs a ledger for each run", at: 300 }
+  ]
+}
+
+test "\"warp\" finds WARP 2: its map and spec are inside, the pipeline canvas is not" {
+  let r = T.translate("warp", known(), {})
+  expect r.intent == "explain" and r.inside == true, str(r.gaps)
+  let ids = map(r.signal, fn(x) = x.id)
+  expect ids contains "warp/spec/warp-2.spec" and ids contains "docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec", str(ids)
+  expect not (ids contains "docs/2026-11-08-pipeline-canvas-phasemap.spec"), "the canvas holds no word of the request"
+}
+
+test "\"warp 2\" puts the item whose title holds the whole phrase first" {
+  let r = T.translate("warp 2", known(), {})
+  expect r.signal[0].id == "docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec" or r.signal[0].id == "warp/spec/warp-2.spec", str(map(r.signal, fn(x) = x.id))
+}
+
+test "\"what have we talked about?\" is recall: his own past turns, newest first, not a status report" {
+  let r = T.translate("what have we talked about?", known(), {})
+  expect r.intent == "recall" and len(r.gaps) == 0, str(r)
+  expect len(r.signal) == 3 and r.signal[0].id == "turn-3" and r.signal[2].id == "turn-1", str(map(r.signal, fn(x) = x.id))
+}
+
+test "recall with a subject narrows to the turns that hold it" {
+  let r = T.translate("remember what i said about the pipeline ledger", known(), {})
+  expect r.intent == "recall" and len(r.signal) >= 1 and r.signal[0].id == "turn-3", str(map(r.signal, fn(x) = x.id))
+}
+
+test "something Nexus does not have is one question, never a guess; an empty message asks what is wanted" {
+  let r = T.translate("quantum gardening", known(), {})
+  expect r.inside == false and len(r.gaps) == 1 and r.gaps[0].kind == "unknown" and find_text(r.gaps[0].question, "quantum gardening") >= 0, str(r.gaps)
+  let e = T.translate("hmm?", known(), {})
+  expect len(e.gaps) == 1 and e.gaps[0].kind == "empty", str(e.gaps)
+}
+
+test "what is left outside is kept with why, and counted" {
+  let r = T.translate("pipeline gates", known(), { floor: 1 })
+  expect r.noise_count >= 1, str(r.noise_count)
+  expect len(filter(r.noise, fn(n) = find_text(n.why, "holds only") == 0)) == len(r.noise), str(r.noise)
+}
+
+test "an act is recognized as an act" {
+  expect T.intent_of("build the ledger for the pipeline") == "act", "build"
+  expect T.intent_of("idea: a gig that builds booking sites") == "idea", "idea"
+  expect T.intent_of("which systems are up") == "status", "status"
+}

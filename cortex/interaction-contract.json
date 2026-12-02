@@ -126,6 +126,16 @@
       "description": "RD9: the latest inputs, newest first, each with its decision and the contract it became"
     },
     {
+      "method": "POST",
+      "path": "/api/raid/read",
+      "description": "2026-12-02: words read word for word, through RAID to Emerge's drawbridge (POST /lang/say { json }). { sentences } → { readings: [{ sentence, meaning: { gaps: [{ word, say }] } | error }] }: what is understood and each word not yet in the vocabulary, with how to teach it"
+    },
+    {
+      "method": "POST",
+      "path": "/api/raid/field/translate",
+      "description": "W5 (2026-12-02): the front door on RAID's drawbridge. { text, items? } → { intent, keywords, signal, noise, noise_count, gaps, inside }: WARP 2's translate over what Nexus already has (phase maps, specs, atlases, his turns). Every POST /api/raid/input is understood the same way and keeps it as understood; its gaps go with the contract as questions"
+    },
+    {
       "method": "GET",
       "path": "/api/raid/contract-template",
       "description": "RD9 slice b: the contract template's fields (system, agent, hat, capability, command, data, tags, dag, outcome), what fills each, the tag grammar"

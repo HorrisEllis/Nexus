@@ -169,6 +169,23 @@ phases:
 
   OC9_templates:
     status: "OPEN — Idearium's build pipeline BUILT 0.60.463 (idearium/pipelines/idearium-build.pipeline; GET /api/pipelines; cos automation import-from idearium; test-pipeline-box PB-06)"
+    expanded_2026_12_02_pipeline_types_are_compartment_types: >-
+      James, 2026-12-02: "like i feel like the pipeline needs to have types. like build pipeline. processing pipeline. reasoning pipeline.
+      mapping pipeline. planning pipeline(phases and breaking them into nodes.) learning pipeline. expirament pipeline. iteration pipeline.
+      problem solving pipeline. it would be nice to have a schema or template for building pipelines from a node file. add types to a
+      taxonomy. have a ledger for each system change each pipeline, like each gate adds and tags the ledger. like pipelines aren't meant to
+      be static but each nodes needs to brach into its needed variables than those into theirs also. using analysis while working backwords.
+      like each piece of each step needs branches also." · then: "yes like pipeline types can be cos compartment types with templates or
+      schemas for the deterministic aspect, use pillar for reusing components." · "the pipeline should be more capable than this".
+      Mapped: the nine types (build, processing, reasoning, mapping, planning, learning, experiment, iteration, problem solving) join the
+      kinds of PC_D0 (build, automation, debug, coding, agnostic) in the taxonomy (MOD-OC-TAXONOMY, OC7). Each type is a COS compartment type
+      (cos/archetype: an archetype with its schema, cos/archetype/schema.js; a blueprint, cos/blueprint) whose template and schema are the
+      deterministic part, and whose components come from Pillar (pillar/: reused, never copied). A pipeline is made from a .pipeline node
+      file that names its type; the type's template fills what the node leaves out. Still one box shape and one engine (PC_D0): a type is a
+      template, not a second engine. Each node branches into the variables it needs, and those into theirs, worked backwards from its end
+      state (UD24, cos/pipeline/backward.eg), the variables of each node being what its WARP 2 field is synthesised from (W2,
+      emerge/emerge/field/synth.eg, built 2026-12-02). Each gate adds a tagged row to the pipeline's ledger (PC8 slice d, built 0.60.667;
+      RQ2 provenance; L16).
     expanded_2026_11_29_a_template_is_a_system_and_its_components: >-
       James, 2026-11-29: "im saying each pipeline could use a template to build from, using a existing system or pillar or cos with the
       respective components for each template." Each pipeline builds from a template, and a template is an existing thing with its

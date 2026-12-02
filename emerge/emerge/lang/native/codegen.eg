@@ -757,6 +757,13 @@ let BUILTINS = {
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0]
 }
+// 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
+let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal" }
+fn rt_name_of(name, b) {
+  if TARGET == "windows" and has(WIN_PROC, name) { return WIN_PROC[name] }
+  if TARGET == "windows" and name == "proc_run" { refuse("proc_run on the Windows target (not yet: proc_start and proc_wait are)") }
+  return b[0]
+}
 fn surface_gate(name) {
   if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
   return null
@@ -818,7 +825,7 @@ fn gen_thunks() {
         e({ label: next })
         push_rax()
       }
-      call_rt(b[0], np)
+      call_rt(rt_name_of(name, b), np)
       e(x.mov_rr(x.RSP, x.RBP))
       e(x.pop(x.RBP))
       e(x.ret())
@@ -910,7 +917,7 @@ fn gen_builtin_call(name, args) {
     push_imm(2i)
     k += 1
   }
-  call_rt(b[0], b[2])
+  call_rt(rt_name_of(name, b), b[2])
   return null
 }
 

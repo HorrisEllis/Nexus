@@ -59,7 +59,7 @@
  * §1.3  Gaps are derived only. Never authored directly.
  */
 
-const { Event, Gate, Stream, StreamLog } = require('../siso');
+const { Event, Gate, Stream, StreamLog } = require('../warp')   /* WARP 2, his own (was SISO, his mentor's), 2026-12-02 */;
 const { BOUNDARIES } = require('./tier-contract');
 
 // ── Event constants ───────────────────────────────────────────────────────────

@@ -9,7 +9,7 @@ spec:
   # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:
-    name:        field
+    name:        warp-2   # was "field" (the coder's name, never confirmed); his: "identity is important" (2026-12-02)
     version:     0.1.0
     author:      james-brooks
     created_at:  2026-11-06T00:00:00Z
@@ -70,6 +70,22 @@ spec:
         description: "Written in Emerge: every source file of the field is .eg; WARP and SISO pipelines that still exist are recorded through an adapter until moved, never removed blind."
         type: hard
         enforced_by: [GATE-CRF-EG]
+      - id: CRF-006
+        description: "Agnostic: the engine knows no domain. Code, plans, documents, requests, RAID's decisions and his framework are each a set of variables and constraints handed to the same engine (W_D1, his 2026-12-02: 'its not only for emerge. its agnostic')."
+        type: hard
+        enforced_by: [GATE-CRF-LAYER]
+      - id: CRF-007
+        description: "One engine, a field per layer: each layer (a piece, a gate, a run, a system, the hub) synthesises its own variables into its own field; a fix to the engine reaches every layer, and no layer keeps a copy of the engine."
+        type: hard
+        enforced_by: [GATE-CRF-LAYER]
+      - id: CRF-008
+        description: "Each system's config (its variables, filters, weights, thresholds) lives in that system's own data folder and is read only through its drawbridge (§5.9-§5.16); every weight is a row he can edit (RQ7)."
+        type: hard
+        enforced_by: [GATE-CRF-SOVEREIGN]
+      - id: CRF-009
+        description: "Inside the field is what is requested and known (signal); outside is what is not requested (noise, set aside with the constraint that excluded it, never deleted) and what is uncertain (a gap, put as a question, never guessed)."
+        type: hard
+        enforced_by: [GATE-CRF-ADMIT]
 
   schemas:
 
@@ -183,6 +199,14 @@ spec:
       exports: ["Event", "Gate", "Stream", "createLink", "createExpectation", "Ledger", "Engine"]
       behavioral_contracts: ["unchanged until moved (no blind removal)"]
       error_paths: ["a pipeline no adapter covers → listed by the census"]
+
+    - id: IF-RAID
+      name: raid
+      path: cortex/core/raid
+      description: "RAID, the hub every interaction routes through (PC_D15). It hosts the field's channel (W_D2); moving into COS's supervisor (CS_D8, CS11)."
+      exports: ["/api/raid/* routes"]
+      behavioral_contracts: ["reached by its routes only, wherever it lives (§5.15)"]
+      error_paths: ["RAID down → no request crosses; in-process fields keep working"]
 
   modules:
 
@@ -312,16 +336,116 @@ spec:
       error_paths: ["a pipeline whose behaviour the field cannot reproduce → kept on WARP, the difference named"]
       acceptance: ["test-warp2's cases pass on the field's link and expect; one SISO pipeline recorded through the adapter"]
 
+    # ── 2026-12-02, WARP 2's scope (his; W_D1, W_D2 in docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec) ──
+    - id: MOD-CRF-SYNTH
+      name: field-synthesis
+      uuid: nexus-emerge-field-synth-v1-0000-2026-1202-001
+      path: emerge/emerge/field/synth.eg
+      phase: W2_a_field_per_layer_by_synthesis
+      description: >-
+        His 2026-12-02: "its also synthesis. like combines variables make up a field. like the gap field." A layer's variables (each with its
+        measure, its expected value and its weight) are combined into one field over that layer; each point's position is its sigma (deviation
+        from normal) and delta (gap from declared) on every variable at once. The gap field (lib/gap-field.js, idearium/lib/gaps.eg) is the
+        first field to be expressed this way: its variables combined, what falls outside is a gap. Layers nest: a piece's field is a point in
+        its gate's field, a gate's in its run's, a run's in its system's, a system's in the hub's.
+      deps: [{ name: field-core }, { name: field-causal }]
+      schema_refs: [FieldNode, Relation]
+      exports: ["variable(name, expected, band, weight) → a variable", "field(name, variables) → a field", "layer(name) → a layer of fields", "add_field(layer, field), remove_field(layer, name), set_weight(layer, field, variable, w): fields added, removed and managed per layer", "position(field, point) → { inside, sigma, delta, by_variable, gaps, cause }", "place(layer, point) → each field's position", "nest(child_position) → a point in the parent layer", "as_gap(field, gap) → the gap field's report shape"]
+      gate_pipeline: ["GATE-CRF-LAYER: the same engine for every layer; a layer gives only variables and config", "GATE-CRF-EG"]
+      behavioral_contracts: ["the same variables and config give the same field", "a variable with no measure is a gap, not zero"]
+      error_paths: ["a variable whose measure fails → that point is a gap naming the variable, never a pass"]
+      acceptance: ["the gap field's cases (idearium/lib/gaps.eg tests) give the same gaps through synthesise; two layers nested: the child's position read from the parent"]
+
+    - id: MOD-CRF-CONFIG
+      name: field-config-per-system
+      uuid: nexus-emerge-field-config-v1-0000-2026-1202-001
+      path: emerge/emerge/field/config.eg
+      phase: W3_each_system_its_own_config
+      description: >-
+        His 2026-12-02: "one engine which would have an api channel, then each system can have their own config." Each system declares its
+        field config in its own data folder (<system>/data/field.json: variables, filters, weights, thresholds, the layer it applies to), served
+        by its drawbridge. The pattern exists in CFR (intelligence/cfr/index.js: one engine, an instance per system by systemId and ledgerDir).
+        RAID's signal-to-noise filter (RQ3-RQ5), Intelligence's health and causality (CFR's coherence, friction, resonance, entropy) and the
+        build's checks are three configs of one engine.
+      deps: [{ name: field-synthesis }]
+      schema_refs: [FieldNode]
+      exports: ["load(system) → config (through the system's drawbridge)", "validate(config) → gaps", "row(config, weight) → an editable row (RQ7)"]
+      gate_pipeline: ["GATE-CRF-SOVEREIGN: a config is read only from its owner, through its route", "GATE-CRF-EG"]
+      behavioral_contracts: ["no system reads another's config directly", "a missing config is the engine's defaults, said, never invented per system"]
+      error_paths: ["an unreachable owner → the field runs on its last known config, marked stale"]
+      acceptance: ["two systems with different configs give two fields from the same input; changing one weight changes only that system's field"]
+
+    - id: MOD-CRF-TRANSLATE
+      name: field-request-translation
+      uuid: nexus-emerge-field-translate-v1-0000-2026-1202-001
+      path: emerge/emerge/field/translate.eg
+      phase: W4_a_request_translated_into_the_field
+      description: >-
+        His 2026-12-02: "its a translation layer for requests" · "uncertainty is outside the field, whats known is inside. what is requested is
+        on the inside what isnt the outside. signal to noise" · "warp 2 makes deterministic more dynamic". A request (his words, a contract, an
+        agent's call) is placed in the receiving layer's field: what is requested and known is inside (the signal, handed to the builder as its
+        whole context); what is not requested is noise (set aside with the constraint that excluded it, RQ5); what is uncertain is a gap (a row in
+        UD4's question table, asked one at a time). The deterministic checks stay exact; the field chooses which matter for this request and why.
+        The agents build with it: each piece's ask is narrowed to the inside (UD21, EMB8).
+      deps: [{ name: field-synthesis }, { name: field-config-per-system }]
+      schema_refs: [Transition]
+      exports: ["translate(request, field) → { signal, noise: [{ item, excluded_by }], gaps: [{ variable, question }] }"]
+      gate_pipeline: ["GATE-CRF-ADMIT: nothing uncertain passes as known", "GATE-CRF-EG"]
+      behavioral_contracts: ["every item of the request lands in exactly one of signal, noise, gaps", "noise is kept with its reason, never deleted"]
+      error_paths: ["a request no variable can judge → one gap: the whole request, put to him"]
+      acceptance: ["a fixture request with one known, one unrequested and one ambiguous part gives one signal item, one noise item with its reason, one gap with its question"]
+
+    - id: MOD-CRF-CHANNEL
+      name: field-hub-channel
+      uuid: nexus-emerge-field-channel-v1-0000-2026-1202-001
+      path: emerge/emerge/field/channel.eg
+      phase: W5_the_channel_at_the_hub
+      description: >-
+        His 2026-12-02: "why not raid? raid is the hub for inbound and outbound data", after PC_D15 (2026-11-13: "Everything routes through
+        RAID"). The engine's API channel is served by RAID's routes: every request entering and every result leaving is translated
+        (MOD-CRF-TRANSLATE) against the receiving system's config. RAID hosts the channel, it does not own the engine's code. RAID moves into
+        COS's supervisor (CS_D8, CS11), so the hub's field runs in COS; inside each system the same engine runs in process, where SISO runs today
+        (MOD-CRF-WARP; his "it was desined to replace siso").
+      deps: [{ name: field-request-translation }, { name: raid }]
+      schema_refs: [Transition]
+      exports: ["POST /api/raid/field/translate { system, request } → translation", "GET /api/raid/field/:system → that system's field, read through its drawbridge"]
+      gate_pipeline: ["GATE-CRF-SOVEREIGN", "GATE-CRF-EG"]
+      behavioral_contracts: ["RAID being down stops requests anyway: the channel adds no new dependency", "in-process use never calls the channel"]
+      error_paths: ["the receiving system's config unreachable → stale config, said on the translation"]
+      acceptance: ["one request through RAID's route gives the same translation as translate() in process"]
+
   events:
     - { name: field.transition.admitted, payload: "{ id, changes, caused_by }" }
     - { name: field.transition.refused,  payload: "{ id, constraint, reason }" }
     - { name: field.gap.opened,          payload: "{ variable, constraint, caused_by }" }
 
   enforcement:
-    gates: [GATE-CRF-ADMIT, GATE-CRF-CAUSE, GATE-CRF-HISTORY, GATE-CRF-EG]
+    gates: [GATE-CRF-ADMIT, GATE-CRF-CAUSE, GATE-CRF-HISTORY, GATE-CRF-EG, GATE-CRF-LAYER, GATE-CRF-SOVEREIGN]
 
   tests:
     - "tests/modules/test-substrate-spec.test.js — this spec compiles at specDepth 1.0, no BLACK node, invariants valid"
     - "emerge/emerge/field/test/*.eg — each module's acceptance as Emerge test blocks, written with its phase"
 
   # ADDENDUM 2026-11-19 (0.60.601) — MOD-CRF-FIELD built, its core: James, 2026-11-19: "This just can't turn static. Constraint relational field." field.eg (field, propose, relate, observe, state_of, history_of), field.test.eg 4/4. state and history are reserved words in Emerge: state_of, history_of.
+
+  # ADDENDUM 2026-12-02 — WARP 2's scope specced (his): James, 2026-12-02, in order: "warp 2 makes deterministic more dynamic." · "what about the
+  # constraint relation field? warp 2. like whats it scope? like should it be in raid? ... it can be a universal translation layer for each
+  # system. a signal to noise filter or rfr2, look at cfr in the intelligence system, rfr2 also. signal to noise in raid. it would have different
+  # filters, anything. per system would make it customizable, or we use an api and each system its own config or something." · "yes but its a
+  # translation layer for requests right? maybe one engine which would have an api channel, then each system can have their own config. like i
+  # want the agents using it to build with. its not only for emerge. its agnostic. could use it like uncertainty is outside the field, whats known
+  # is inside. what is requested is on the inside what isnt the outside. signal to noise" · "why not raid? raid is the hub for inbound and
+  # outbound data." · "good idea? but it was desined to replace siso." · "like it can be used for each layer. its also synthesis. like combines
+  # variables make up a field. like the gap field." · "this is a huge bunch of theories. should we be tracking this. also i feel it needs to be
+  # specced out thats a axioms. like update the specs. and spec warp 2"
+  # Added: CRF-006..CRF-009 (agnostic; one engine, a field per layer; config per system; inside/outside), MOD-CRF-SYNTH, MOD-CRF-CONFIG,
+  # MOD-CRF-TRANSLATE, MOD-CRF-CHANNEL, gates GATE-CRF-LAYER and GATE-CRF-SOVEREIGN. Phases W2-W5 in the WARP 2 map; decisions W_D1, W_D2 there.
+  # Tracked as thread T20 in docs/FRAMEWORK-THREADS.md, predictions registered before anything is built. Nothing built; status stays specced.
+
+  # ADDENDUM 2026-12-02 (later) — named WARP 2, moved to warp/spec/ (his): "okay so warp 2.spec. identity is important. not field? why field? like
+  # nexus is agnostic. its going to be a lab for hypothesis" · "yes i like that also fields can be added, removed and managed per layer." · "yes
+  # the spec should be in the relevant systems folder. i also want warp to be able to be packaged and shipped. like any of this that could be
+  # packaged and shipped eventually." · "need to be building this already. the intelligence tool has so much of this capability is almost never
+  # used." WARP 2 is the engine; a field is what it builds. A layer holds many fields, each added, removed and weighted on its own
+  # (MOD-CRF-SYNTH's exports). Shippable: WARP 2 is to be packaged on its own, so its code depends on nothing outside Emerge and Pillar;
+  # Intelligence's CFR and RFR2 are sources whose meanings move in (CF1), never runtime dependencies.

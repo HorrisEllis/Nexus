@@ -351,7 +351,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     // 2026-11-04 CA4 (CA_D1b) — James: "run in service with admin privilages". Under the Windows service (COS_SERVICE=1, session 0) a process with a
     // window (an Electron app: Clear Glass) cannot be seen: it is left to his session, where the COS window starts it, and said (§0.0, §1.2)
     if (serviceMode() && isWindowed(d, c)) {
-      if (s.state !== 'desktop') write('refused', name, 'has a window: under the Windows service it starts in your session (the COS window starts it), not here', { by });
+      if (s.state !== 'desktop') write('refused', name, 'has a window: under the Windows service it starts in your session (the session hook, or the COS window), not here', { by });
       s.state = 'desktop'; return false;
     }
     // MG15b (2026-11-18) — found running it: a system left alive by an earlier manager but missing from running.node held its port, so every new
@@ -428,12 +428,27 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   const running = (s) => !!s.proc;
 
   function start(name, { by = 'person' } = {}) { const s = must(name); if (running(s)) return { ...view(s), said: 'already running: nothing done' }; clearTimers(s); spawnNow(name, by); return view(s); }
+  // 2026-12-02 — the session hook (cos/session-hook/hook.eg, native Emerge; his "it only needs to hook into the superviser"): a windowed system runs
+  // in his session, held by the hook, never by this process. The supervisor asks by node file (<name>.ask: start | stop | restart, the persistence
+  // law) and reads the hook's <name>.state (watchDesktop below). Without the hook built, the file waits unread and the old way stands.
+  const HOOK = path.join(path.dirname(LEDGER), 'session-hook');
+  function hookAsk(name, act, by) {
+    try { fs.mkdirSync(HOOK, { recursive: true }); fs.writeFileSync(path.join(HOOK, `${name}.ask`), act); write('asked', name, `the session hook asked to ${act} it (${HOOK})`, { by }); return true; }
+    catch (e) { return false; }
+  }
+  function hookState(name, now = Date.now()) {
+    try { const st = JSON.parse(fs.readFileSync(path.join(HOOK, `${name}.state`), 'utf8')); return now - Number(st.at) < 5000 ? st : null; } catch (_) { return null; }
+  }
   function stop(name, { by = 'person' } = {}) {
-    const s = must(name); clearTimers(s); if (!running(s)) { if (s.state !== 'circuit-open') s.state = 'stopped'; return { ...view(s), said: 'not running' }; }
+    const s = must(name);
+    if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'stop', by); return { ...view(s), said: 'the session hook was asked to stop it' }; }
+    clearTimers(s); if (!running(s)) { if (s.state !== 'circuit-open') s.state = 'stopped'; return { ...view(s), said: 'not running' }; }
     _unpauseForExit(s); s.state = 'stopping'; s.by = by; const p = s.proc; try { p.kill('SIGTERM'); } catch (_) {}
     later(s, P.stopGraceMs, () => { if (s.proc === p) try { p.kill('SIGKILL'); } catch (_) {} }); return view(s);
   }
-  function restart(name, { by = 'person' } = {}) { const s = must(name); if (!running(s)) return start(name, { by }); _unpauseForExit(s); s.state = 'restarting'; s.by = by; try { s.proc.kill('SIGTERM'); } catch (_) {} return view(s); }
+  function restart(name, { by = 'person' } = {}) { const s = must(name);
+    if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'restart', by); return { ...view(s), said: 'the session hook was asked to restart it' }; }
+    if (!running(s)) return start(name, { by }); _unpauseForExit(s); s.state = 'restarting'; s.by = by; try { s.proc.kill('SIGTERM'); } catch (_) {} return view(s); }
   // 2026-11-25 (his: "you need to fix it so cos can shut it down" · "this is meant to be autonomous"): a declared process already answering on its
   // port, with no process held (started by an earlier manager, or before it was declared), is adopted, never started a second time, so COS can
   // stop it, idle it out and count its memory. The model server's engines were found so: running, unknown to COS, unstoppable but by hand.
@@ -557,8 +572,16 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   async function watchDesktop() {
     for (const s of S.values()) {
       if (s.state !== 'desktop' || s.proc) continue;
-      const url = eff(s.decl).healthUrl; if (!url) continue;
-      let ok = false; try { ok = !!(await checkHealth(url)); } catch (_) {}
+      // the session hook's own word first (its .state, fresh within 5 s): running or not, why, its restarts; then the health, as before
+      const hs = hookState(s.decl.name); s.hook = hs ? { state: hs.state, running: !!hs.running, why: hs.why, restartsThisHour: hs.restarts_this_hour, lastExit: hs.last_exit } : null;
+      const url = eff(s.decl).healthUrl; if (!url && !hs) continue;
+      // the hook running it is proof enough; otherwise (not its, or not started by it) the health still decides
+      let ok = !!(hs && hs.running); if (!ok && url) { try { ok = !!(await checkHealth(url)); } catch (_) {} }
+      // 2026-12-02 — his "into the resource manager and load balancer": a windowed system's process is known by id (the COS window's word, or
+      // whoever holds its port when COS did not start it), so the resource manager counts its memory and the balancer can lower it like any
+      // other; stopping it still goes through the COS window's ask (stop() above), never by this id
+      if (ok) { let pid = hs && hs.pid ? Number(hs.pid) : null; if (!pid && process.platform === 'win32') { const port = _portOf(eff(s.decl)); if (port) { try { pid = _holderOf(port) || null; } catch (_) {} } } s.deskPid = pid; }
+      else s.deskPid = null;
       if (ok && !s.desktopUp) write('desktop-up', s.decl.name, `running in your session: its health answers at ${url}`);
       if (!ok && s.desktopUp) write('desktop-down', s.decl.name, `no longer answers at ${url} (closed in your session?)`);
       s.desktopUp = ok;
@@ -568,7 +591,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   function view(s) {
     const d = eff(s.decl);
-    return { name: d.name, system: d.system, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
+    return { name: d.name, system: d.system, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, hook: s.state === 'desktop' ? (s.hook || null) : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid || s.deskPid || null, heldBy: s.pid ? 'cos' : s.deskPid ? 'his session' : null, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
       healthUrl: d.healthUrl || null, ui: d.ui || null, critical: !!d.critical, compartment: d.compartment || null, walled: !!(d.boundary && d.boundary.allow), wallMode: d.boundary ? (d.boundary.mode || 'enforce') : null, wallVia: d.boundary && d.boundary.allow ? (/electron/i.test(String(d.cmd)) ? 'NODE_OPTIONS' : '--require') : null, bootPhase: d.onDemand ? null : (d.phase ?? null), onDemand: !!d.onDemand,
       restarts: { count: s.restarts, last: s.lastExit ? s.lastExit.ts : null, backoffMs: s.backoffMs }, circuit: { ...s.circuit }, startedAt: s.startedAt, by: s.by,
       // MG16: what autopilot's /status carried, so the door answers in its shape

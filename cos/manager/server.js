@@ -47,6 +47,7 @@ function createServer(sup, opts = {}) {
   // SC1–SC4 0.60.380 (docs/2026-11-02-cos-console-phasemap.spec) — James, 2026-11-02: "notification bell for update, system status,  notications" ·
   // "Need configuration for each system" · "add system" · "Need the system cli". The bell keeps what the ledger and the update tool say; the
   // configuration is applied by the supervisor through one hook (adjust); adding a system is a proposal; the CLI is COS's own table.
+  let DEPS_JOB = null;   // 2026-12-02: the dependency install COS runs when he presses Download (GET/POST /api/cos/deps)
   const notices = require('./notices.js').createNotices({ file: path.join(path.dirname(sup.ledgerFile), 'notices.json'), emit: (e, d) => broadcast(e, d) });
   const config = require('./system-config.js').createSystemConfig(sup, { resources });
   sup.setHooks({ adjust: config.adjust });
@@ -308,6 +309,21 @@ function createServer(sup, opts = {}) {
       if (cp && m === 'PATCH') { try { return send(res, 200, { ok: true, caps: resources.setCaps(decodeURIComponent(cp[1]), body.patch || {}, { by: body.by }) }); } catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } }
       // CP1a (his 2026-11-01: "continue moving the rest of the systems into cos.") — every compartment's wall and what it has said
       if (m === 'GET' && p === '/api/cos/walls') { const w = require('./walls.js').report(sup); return send(res, 200, { ok: true, walls: w, counts: { enforce: w.filter(x => x.mode === 'enforce').length, audit: w.filter(x => x.mode === 'audit').length, bare: w.filter(x => x.mode === 'none').length, enforceReady: w.filter(x => x.enforceReady).length } }); }
+      // 2026-12-02 — James: "need to add that to the cos settings. have it popup as a popup with a button to download". Nexus's dependencies: what is
+      // missing (GET), and the download and install (POST: npm install in its own process; the supervisor never waits on it), kept as one job
+      if (m === 'GET' && p === '/api/cos/deps') { const D = require('./deps.js'); return send(res, 200, { ok: true, ...D.status(root), job: DEPS_JOB }); }
+      if (m === 'POST' && p === '/api/cos/deps/install') {
+        if (DEPS_JOB && DEPS_JOB.state === 'running') return send(res, 200, { ok: true, job: DEPS_JOB, said: 'already installing' });
+        const D = require('./deps.js'); DEPS_JOB = { state: 'running', since: Date.now(), by: body.by || 'person' };
+        sup.note('deps', `downloading and installing Nexus's dependencies (npm install), asked by ${DEPS_JOB.by}`, { by: DEPS_JOB.by });
+        D.install(root).then((r) => {
+          DEPS_JOB = { ...DEPS_JOB, state: r.ok ? 'done' : 'failed', ms: r.ms, code: r.code, tail: String(r.tail || '').trim().split('\n').slice(-4).join('\n') };
+          sup.note('deps', r.ok ? `dependencies installed in ${Math.round(r.ms / 1000)} s` : `npm install failed (exit ${r.code})`, { by: DEPS_JOB.by });
+          try { notices.add({ kind: 'system', level: r.ok ? 'info' : 'warn', title: r.ok ? "Nexus's dependencies are installed" : "Installing Nexus's dependencies failed",
+            body: r.ok ? 'Restart Clear Glass (or COS) to use them.' : DEPS_JOB.tail, key: `deps:${DEPS_JOB.since}` }); } catch (_) {}
+        });
+        return send(res, 200, { ok: true, job: DEPS_JOB });
+      }
       // SC1 — the bell
       if (m === 'GET' && p === '/api/cos/notices') return send(res, 200, { ok: true, notices: notices.list({ unread: u.searchParams.get('unread') === '1', kind: u.searchParams.get('kind'), limit: u.searchParams.get('limit') }), counts: notices.counts() });
       if (m === 'POST' && p === '/api/cos/notices/read') return send(res, 200, { ok: true, ...notices.read({ ids: body.ids, all: body.all === true }) });

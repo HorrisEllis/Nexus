@@ -1,0 +1,37 @@
+// emerge/emerge/field/test/wave.test.eg — the one instrument (CF1 part c, thread T4). eg test emerge/emerge/field/test/wave.test.eg
+// James, 2026-11-07: "Deltas measure gaps and sigmas measure deviation" · "the baseline is the sum of both peaks ... if it dips is the point with
+// the most tension" · "Hardcoded needs to earn its place."
+use "../wave.eg" as W
+
+fn rhythm(): list = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6]
+
+test "the baseline is learned from the signal's own crests and troughs, not a fixed scale" {
+  let b = W.baseline(rhythm())
+  expect b.crest == 14 and b.trough == 6 and b.mid == 10 and b.swing == 4, str(b)
+  let scaled = W.baseline(map(rhythm(), fn(v) = v * 1000))
+  expect scaled.mid == 10000 and scaled.swing == 4000, "the same rhythm at any scale: " + str(scaled)
+}
+
+test "inside its own band: deviation (sigma) but no gap (delta 0)" {
+  let m = W.measure(rhythm(), 13, "both")
+  expect m.gap == false and m.delta == 0 and m.sigma == 0.75, str(m)
+}
+
+test "the deepest dip past the trough carries the most tension; a gap is delta's" {
+  let shallow = W.measure(rhythm(), 5, "dip")
+  let deep = W.measure(rhythm(), 2, "dip")
+  expect shallow.gap and deep.gap and deep.tension > shallow.tension, str(deep)
+  expect deep.delta == 4 and deep.tension == 1 and find_text(deep.why, "below its trough") >= 0, deep.why
+}
+
+test "each signal declares which way its gap runs: latency spikes, throughput dips" {
+  expect W.measure(rhythm(), 2, "spike").gap == false, "a dip is no gap for a spike signal"
+  expect W.measure(rhythm(), 20, "spike").gap == true, "a spike is"
+  expect W.measure(rhythm(), 20, "dip").gap == false, "a spike is no gap for a dip signal"
+}
+
+test "T4-P1's case: an ordinary event far off its own baseline opens a gap (CFR's fixed sigma could not: it topped out at 0.234)" {
+  let quiet = [100, 102, 99, 101, 100, 102, 99, 101]
+  let m = W.measure(quiet, 112, "spike")
+  expect m.gap and m.sigma > 5, str(m)
+}

@@ -119,7 +119,7 @@ const SYSTEMS = {
   // §LEDGER-FIX: paths now match flat JSONL written by ledger-writer + jaaDB
   guardian:    { port: 7820, dataDir: 'guardian/data',    healthPath: '/health',   label: 'Guardian' },   // 0.60.208 DL3: guardian's own folder
   cortex:      { port: 3748, dataDir: 'cortex/data',      healthPath: '/health', label: 'Cortex' },
-  idearium:    { port: 4800, dataDir: 'data/idearium',    healthPath: '/health', label: 'Idearium' },
+  idearium:    { port: 4800, dataDir: 'idearium/data',    healthPath: '/health', label: 'Idearium' },   // DL3 2026-12-01: idearium's own folder
   orchestrator:{ port: 9000, dataDir: 'orchestrator/data',healthPath: '/health',   label: 'Orchestrator' },
   // §RETIRED 2026-09-06 — emerge is no longer a standalone process
   // (see PULSE_ALL_2026-09-06 in the phasemap): copilot/module-

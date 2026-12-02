@@ -23,13 +23,12 @@ function ideariumDataDir() {
 }
 
 /**
- * idearium's event ledger lives in the shared data root (data/idearium/),
- * next to every other system's, not under idearium/data. NEXUS_DATA_ROOT is
- * that root's existing override (lib/ledger-writer.js, intelligence/alk).
+ * idearium's event ledger lives in idearium's own data folder (DL3, 2026-12-01; James, 2026-10-21: "no data folder in the root").
+ * Was the shared root (data/idearium/), superseded and kept here (§0.3): `path.join(NEXUS_DATA_ROOT || <repo>/data, 'idearium')`.
+ * The files already there come home at Idearium's next boot (lib/data-home.js bringHome, rule "idearium/*" in docs/data-layout.spec).
  */
 function ideariumLedgerDir() {
-  sandbox.ensure();
-  return path.join(process.env.NEXUS_DATA_ROOT || path.resolve(__dirname, '..', '..', 'data'), 'idearium');
+  return ideariumDataDir();
 }
 
 /** A config path like 'data/nodes/chunk' is relative to idearium/ — resolve its data/ part here. */

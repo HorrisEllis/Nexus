@@ -1,4 +1,4 @@
-// emerge/emerge/field/causal.eg — the field's causal layer (MOD-CRF-CAUSAL, phase CF1_cfr_improved_with_rfr2; emerge/emerge/spec/field.spec).
+// emerge/emerge/field/causal.eg — the field's causal layer (MOD-CRF-CAUSAL, phase CF1_cfr_improved_with_rfr2; warp/spec/warp-2.spec).
 // James Brooks's design (CFR on RFR2's discipline); built 2026-11-26 as the ground WARP 2 stands on. James, 2026-11-26: "Warp should be
 // replaced by warp 2.0. Replace siso".
 // A causal relation is typed when it is made: its basis is explicit (a declared causedBy), a rule, or an adapter's lifecycle pair. Time order

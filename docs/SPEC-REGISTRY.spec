@@ -2100,3 +2100,7 @@ spec:
 # towards the end state using the pipeline." The DAG from today to Nexus coding itself through its pipeline, tiers T0–T7 over the existing
 # phases (PF2/RC2 done → GD5a, PC8c → PC16 → RD9, RQ13, RQ7, RQ23, RQ8, NX1 → PC17, EQ4 → IF1..IF7, PC3 → IF9..IF12 → NX2). The whole system in
 # his words: docs/atlases/nexus-atlas.md, first section; architecture-spec meta.whole_system points there.
+# ADDENDUM 2026-12-02 — moved: emerge/emerge/spec/field.spec → warp/spec/warp-2.spec (git mv, history kept). James, 2026-12-02: "okay so warp
+# 2.spec. identity is important. not field? why field? like nexus is agnostic." · "yes the spec should be in the relevant systems folder." The name
+# "field" was the coder's (marked to confirm, never confirmed); WARP 2 is the engine, a field is what it builds, one per layer. warp/ is the
+# system his CS_D11 made (2026-10-24: "make it as system"); its .eg code stays in emerge/emerge/field/ until that system is built.

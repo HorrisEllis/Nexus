@@ -58,7 +58,30 @@ function recall(text) { const all = turns(); if (!all.length) return '';
   // 2026-11-30 — his: "we can have it use a new chat each input. injecting context upstream, for the next request." What he said, never what a
   // model answered (a model's old answer is not a fact): the context for this request is his words and what RAID reads fresh
   return scored.map(({ t }) => `[${new Date(t.at).toLocaleString()}] James: ${String(t.text).slice(0, 300)}`).join('\n'); }
+// 2026-12-02 — the front door (WARP 2's translate, emerge/emerge/field/translate.eg, W4; served on RAID's drawbridge, W5). James: "i want copilot to be able to recognize the
+// structure or identify the intent thats the point of the field and signal to noise" · "no chat histrory is lost and is queryable". Found in
+// this chat's own turns: "warp" was answered "I'm not aware of any warp system", "what have we talked about?" with a status report. Before any
+// model, every message is placed in the field of what Nexus already has (his past turns, the phase maps, the specs, the atlases): what is
+// inside is the signal the model answers from; a recall is answered from his own turns; what is uncertain is one question, never a guess.
+// It is RAID's: the chat asks RAID's drawbridge (POST /api/raid/field/translate, his "the drawbridge right?"), giving its own turns as items
+// (the chat's data stays the chat's); RAID adds what Nexus already has (the phase maps, the specs, the atlases) and WARP 2 decides.
+async function frontDoor(text) {
+  const mine = turns().filter((t) => String(t.text || '').trim()).map((t) => ({ id: 'turn-' + t.at, kind: 'turn', title: '', text: String(t.text), at: t.at }));
+  const r = await ask(3748, 'POST', '/api/raid/field/translate', { text, items: mine.slice(-1500) }, 60000, 'RAID');
+  return r && r.ok ? r : { error: (r && r.error) || 'RAID gave no reading' };
+}
 async function reply(agent, text, inputId) {
+  if (agent === 'nexus' || agent === 'local') {
+    const fd = await frontDoor(text);
+    if (fd && !fd.error) {
+      const by = 'Nexus · the front door (WARP 2)';
+      if (fd.intent === 'recall' && fd.signal.length) return { text: 'What you said, newest first:\n' + fd.signal.map((x) => `• ${new Date(x.at).toLocaleString()} — ${String(x.text).slice(0, 200)}`).join('\n'), by };
+      const g = (fd.gaps || [])[0];
+      if (g && (g.kind === 'ambiguous' || (g.kind === 'unknown' && (fd.intent === 'explain' || fd.intent === 'ask')))) return { text: g.question, by };
+      if (fd.signal.length) text = `${text}\n\nWhat Nexus already has on this (answer from it; if it does not cover the question, say so plainly):\n` +
+        fd.signal.filter((x) => x.kind !== 'turn').slice(0, 5).map((x) => `- ${x.kind} ${x.title} (${x.id}): ${String(x.text).slice(0, 300)}`).join('\n');
+    }
+  }
   // 2026-11-30, seen three times: the 3b copied its own earlier replies (made-up "maintenance", "not responding") over the facts RAID read
   // fresh. His answer: "we can have it use a new chat each input. injecting context upstream, for the next request." Each input is a new chat:
   // no model reply is carried; the context injected is what he said lately (his words, in order) and, from RAID, what is true now

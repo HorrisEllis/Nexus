@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W3_each_system_its_own_config
+type: phase
+id: docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W3_each_system_its_own_config
+context: >-
+  pipeline phase W3_each_system_its_own_config of
+  docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+intent: null
+summary: W3_each_system_its_own_config (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796213436666
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796213436666
+lastSeenAt: 1796213436666
+fingerprint: null
+payload:
+  id: W3_each_system_its_own_config
+  map: docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/field/config.eg
+    - emerge/emerge/field/test/config.test.eg
+  depends_on:
+    - W2_a_field_per_layer_by_synthesis
+  blocks:
+    - MOD-CRF-CONFIG
+  spec: warp/spec/warp-2.spec
+  graph: da1b9c56d44ed850

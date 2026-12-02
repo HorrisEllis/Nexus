@@ -86,6 +86,19 @@ const RI = require('../../cortex/core/raid/input.js'); const NE = require('../..
     const down = await RI.take({ text: 'write it in emerge', from: 'cli', by: 'person', args: { contract: { emerge: true, system: 'emerge', command: 'emerge.lang.build', dag: [{ id: 'w' }], outcome: { what: 'x' } } } }, { dir, book, say: async () => { throw new Error('ECONNREFUSED'); }, decide: async () => ({ agent: 'ollama' }) });
     assert.ok(down.contract.gaps.some(g => /Emerge could not read it: ECONNREFUSED/.test(g)), 'Emerge down is a gap, said');
   });
+  // 2026-12-02 — the front door (cortex/core/raid/front-door.js, WARP 2's translate): every input is understood before it is routed
+  await t('RI-08', 'his "recognize the structure or identify the intent": an input keeps what it is for, what Nexus has on it, and its uncertainty as a question', async () => {
+    const FD = require(path.join(__dirname, '..', '..', 'cortex', 'core', 'raid', 'front-door.js'));
+    const fdir = fs.mkdtempSync(path.join(os.tmpdir(), 'ri8-'));
+    const understand = async (w, id) => FD.summary(FD.understand(w, { inputsDir: fdir, exclude: id }));
+    const known = await RI.take({ text: 'tell me about warp 2', from: 'chat', by: 'person' }, { dir: fdir, understand, decide: async () => ({ provider: 'local' }) });
+    assert.strictEqual(known.understood.intent, 'explain');
+    assert.ok(known.understood.signal.some(x => /warp-2/.test(x.id)), JSON.stringify(known.understood.signal.map(x => x.id)));
+    assert.ok(RI.list({ dir: fdir })[0].understood, 'kept on the .input node');
+    const unknown = await RI.take({ text: 'quantum gardening', from: 'chat', by: 'person' }, { dir: fdir, understand, decide: async () => ({ provider: 'local' }) });
+    assert.strictEqual(unknown.understood.gaps[0].kind, 'unknown'); assert.ok(/quantum gardening/.test(unknown.understood.gaps[0].question));
+    fs.rmSync(fdir, { recursive: true, force: true });
+  });
   fs.rmSync(cdir, { recursive: true, force: true }); fs.rmSync(root, { recursive: true, force: true });
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(`\n  ${p} passed, ${f} failed`); process.exit(f ? 1 : 0);

@@ -29,7 +29,7 @@
  *   gaps               Gap[]     (what's missing, ranked by downstream impact)
  */
 
-const { Event, Gate, Stream, StreamLog } = require('../siso');
+const { Event, Gate, Stream, StreamLog } = require('../warp')   /* WARP 2, his own (was SISO, his mentor's), 2026-12-02 */;
 
 // ── Event type constants ──────────────────────────────────────────────────────
 

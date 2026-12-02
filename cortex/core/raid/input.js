@@ -18,13 +18,16 @@ const fileOf = (dir, id) => path.join(dir, `${id}.input`);
 const write = (dir, id, payload, summary) => { fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(fileOf(dir, id), NE.toYaml(NE.wrap('input', id, payload, { system: 'cortex', context: 'an input to RAID, kept before it is routed (RD9)', intent: String(payload.text).slice(0, 120), summary }))); };
 
-async function take({ text, from, by, args } = {}, { dir, decide, book = null, say = null, now = Date.now } = {}) {
+async function take({ text, from, by, args } = {}, { dir, decide, book = null, say = null, understand = null, now = Date.now } = {}) {
   const words = String(text == null ? '' : text).trim();
   if (!words) return { ok: false, code: 400, error: 'an input needs its words: { "text": "…" }' };
   if (!by) return { ok: false, code: 400, error: 'say who asks: { "by": "person" }' };
   const at = now(), id = `in-${at}-${crypto.randomBytes(3).toString('hex')}`;
   const payload = { id, text: words, args: args || null, from: from || 'unknown', by, at, envelopeId: null, decision: null };
   write(dir, id, payload, 'not routed yet');
+  // 2026-12-02 — the front door (front-door.js, WARP 2's translate): what the request is for, what Nexus already has on it, and what is
+  // uncertain, kept on the input before it is routed; its questions go with the contract as its gaps (never guessed)
+  if (understand) { try { payload.understood = await understand(words, id); } catch (e) { payload.understood = { error: e.message }; } }
   const env = envelopeLib.make(words, { from: payload.from, payload: { text: words, args: args || null, input: id }, ts: at });
   let decision; try { decision = { ...(await decide(words, env)), at: now() }; } catch (e) { decision = { error: `RAID could not decide: ${e.message}`, at: now() }; }
   payload.envelopeId = env.envelopeId; payload.decision = decision;
@@ -45,10 +48,12 @@ async function take({ text, from, by, args } = {}, { dir, decide, book = null, s
     if (!d.ok) contract = { id: null, booked: false, problems: d.problems, gaps: d.gaps.map(g => g.missing) };
     else { let r; try { r = await book(cid, d.payload); } catch (e) { r = { ok: false, error: e.message }; }
       contract = { id: cid, booked: !!(r && r.ok !== false), ...(r && r.ok === false ? { error: r.error } : {}), gaps: d.gaps.map(g => g.missing) }; }
+    const asks = ((payload.understood && payload.understood.gaps) || []).map((g) => g.question).filter(Boolean);
+    if (asks.length) contract.questions = asks;
     payload.contract = contract;
   }
   write(dir, id, payload, decision.error ? 'not decided' : `routed: ${decision.provider || decision.target || decision.agent || 'decided'}${contract ? (contract.booked ? `; contract ${contract.id}` : '; no contract') : ''}`);
-  return { ok: true, id, file: fileOf(dir, id), envelopeId: env.envelopeId, decision, ...(contract ? { contract } : {}) };
+  return { ok: true, id, file: fileOf(dir, id), envelopeId: env.envelopeId, decision, ...(payload.understood ? { understood: payload.understood } : {}), ...(contract ? { contract } : {}) };
 }
 function list({ dir, limit = 50 } = {}) {
   let names = []; try { names = fs.readdirSync(dir).filter(f => f.endsWith('.input')).sort().reverse().slice(0, limit); } catch (_) {}

@@ -51,3 +51,8 @@ inference/data/
 
 # PC20: the model server writes its own engine declarations from its settings, with this PC's paths
 inference/inference.cos
+
+# emerge/bench/build-data: the EMB runs (moved from ../nexus-build-data 2026-12-01); evidence, kept out of git as before
+emerge/bench/build-data/
+# cos/data/manager/session-hook: this PC's session hook (its built .exe, its declaration, the .ask and .state node files it trades with the supervisor), 2026-12-02
+cos/data/manager/session-hook/

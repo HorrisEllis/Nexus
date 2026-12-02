@@ -373,5 +373,135 @@ fn rt_b_surface_next() {
 fn rt_b_surface_width() { return rt_mknum(s_w) }
 fn rt_b_surface_height() { return rt_mknum(s_h) }
 
+// ── processes on Windows (2026-12-02) ──
+// James, 2026-12-02, asked whether to build emerge.exe's first consumer (the session hook that starts and restarts Clear Glass in his session,
+// docs/2026-11-02-cos-the-application-phasemap.spec expanded_2026_11_30_the_session_hook_in_emerge): "yes". The Linux target's processes are
+// fork/execve/wait4 (rt.eg CIE13 slice c); these are the same builtins from KERNEL32, chosen by the code generator on --target windows:
+//   proc_start(cmd, args) → id      CreateProcessA; the id is the process HANDLE (what proc_wait and proc_signal take), the thread handle closed
+//   proc_wait(id) → code            WaitForSingleObject(INFINITE), then GetExitCodeProcess
+//   proc_wait_ms(id, ms) → code|null the same for at most ms; null while it runs (WAIT_TIMEOUT 258)
+//   proc_signal(id, sig) → bool     0 asks whether it still runs; any other number ends it (TerminateProcess, exit code 128 + sig)
+// The command line is built the way Windows programs read it: each part in quotes, a quote inside escaped with \, backslashes before a quote
+// or the end doubled. A command that cannot be started fails the program with the command named, as rt.eg does.
+// a part is quoted only when it must be (empty, or holding a space, a tab or a quote): cmd.exe reads "/c" as a word, not a switch
+fn rt_w_needs_quotes(s) {
+  let n = mem_get(s + 8)
+  if n == 0 { return 1 }
+  var i = 0
+  while i < n {
+    let c = mem_get8(s + 24 + i)
+    if c == 32 or c == 9 or c == 34 { return 1 }
+    i = i + 1
+  }
+  return 0
+}
+fn rt_w_quote(buf, at, s) {
+  let n = mem_get(s + 8)
+  var p = at
+  if rt_w_needs_quotes(s) == 0 {
+    mem_copy(buf + p, s + 24, n)
+    return p + n
+  }
+  mem_set8(buf + p, 34)
+  p = p + 1
+  var i = 0
+  while i < n {
+    let c = mem_get8(s + 24 + i)
+    if c == 34 {
+      mem_set8(buf + p, 92)
+      p = p + 1
+    }
+    if c == 92 {
+      var next = 0
+      if i + 1 < n { next = mem_get8(s + 24 + i + 1) }
+      if i + 1 == n or next == 34 {
+        mem_set8(buf + p, 92)
+        p = p + 1
+      }
+    }
+    mem_set8(buf + p, c)
+    p = p + 1
+    i = i + 1
+  }
+  mem_set8(buf + p, 34)
+  return p + 1
+}
+fn rt_w_cmdline(cmd, args) {
+  if rt_kind(cmd) != K_STR { rt_fail2("a command must be a string, got ", rt_type_name(cmd)) }
+  if rt_kind(args) != K_LIST { rt_fail2("a command's arguments are a list of strings, got ", rt_type_name(args)) }
+  let n = mem_get(args + 8)
+  let items = mem_get(args + 24)
+  var total = mem_get(cmd + 8) * 2 + 3
+  var i = 0
+  while i < n {
+    let a = mem_get(items + i * 8)
+    if rt_kind(a) != K_STR { rt_fail2("a command's arguments are strings, got ", rt_type_name(a)) }
+    total = total + mem_get(a + 8) * 2 + 3
+    i = i + 1
+  }
+  let buf = rt_alloc(total + 1)
+  var at = rt_w_quote(buf, 0, cmd)
+  i = 0
+  while i < n {
+    mem_set8(buf + at, 32)
+    at = rt_w_quote(buf, at + 1, mem_get(items + i * 8))
+    i = i + 1
+  }
+  mem_set8(buf + at, 0)
+  return buf
+}
+fn rt_w_handle(v, who) {
+  if not rt_is_num(v) or (v >> 3) < 1 { rt_fail2(who, " needs a process id from proc_start") }
+  return v >> 3
+}
+fn rt_w_code(h) {
+  let c = rt_alloc(8)
+  mem_set(c, 0)
+  if win_dw(win_call("GetExitCodeProcess", h, c, 0, 0, 0, 0, 0)) == 0 { rt_fail("proc_wait: Windows gave no exit code") }
+  return rt_mknum(mem_get(c) & 4294967295)
+}
+fn rt_w_proc_start(cmd, args) {
+  let line = rt_w_cmdline(cmd, args)
+  let si = rt_alloc(104)
+  var k = 0
+  while k < 104 {
+    mem_set(si + k, 0)
+    k = k + 8
+  }
+  mem_set(si, 104)
+  let pi = rt_alloc(24)
+  mem_set(pi, 0)
+  mem_set(pi + 8, 0)
+  mem_set(pi + 16, 0)
+  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 0, 0, 0, 0, si, pi, 0, 0))
+  if ok == 0 { rt_fail2("proc_start: cannot start ", rt_tostr(cmd)) }
+  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  return rt_mknum(mem_get(pi))
+}
+fn rt_w_proc_wait(v) {
+  let h = rt_w_handle(v, "proc_wait")
+  win_call("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
+  return rt_w_code(h)
+}
+fn rt_w_proc_wait_ms(v, limit) {
+  let h = rt_w_handle(v, "proc_wait_ms")
+  if not rt_is_num(limit) or (limit >> 3) < 0 { rt_fail("proc_wait_ms needs a whole num of milliseconds, 0 or more") }
+  let r = win_dw(win_call("WaitForSingleObject", h, limit >> 3, 0, 0, 0, 0, 0))
+  if r == 258 { return NULL }
+  return rt_w_code(h)
+}
+fn rt_w_proc_signal(v, sig) {
+  let h = rt_w_handle(v, "proc_signal")
+  if not rt_is_num(sig) or (sig >> 3) < 0 or (sig >> 3) > 64 { rt_fail("proc_signal needs a signal number, 0 to 64") }
+  let alive = win_dw(win_call("WaitForSingleObject", h, 0, 0, 0, 0, 0, 0)) == 258
+  if (sig >> 3) == 0 {
+    if alive { return TRUE }
+    return FALSE
+  }
+  if not alive { return FALSE }
+  if win_dw(win_call("TerminateProcess", h, 128 + (sig >> 3), 0, 0, 0, 0, 0)) == 0 { return FALSE }
+  return TRUE
+}
+
 fn win_call12(name, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0
 fn win_wndproc_addr() = 0

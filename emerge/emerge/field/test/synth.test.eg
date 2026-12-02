@@ -1,0 +1,57 @@
+// emerge/emerge/field/test/synth.test.eg — WARP 2's synthesis (W2). eg test emerge/emerge/field/test/synth.test.eg
+// James, 2026-12-02: "its also synthesis. like combines variables make up a field. like the gap field." · "fields can be added, removed and
+// managed per layer."
+use "../synth.eg" as S
+
+fn build_field(): map {
+  return S.field("build", [S.variable("tries", 1, 2, 1), S.variable("compiles", true, 0, 3), S.variable("tests_failed", 0, 0, 2)])
+}
+
+test "a point that meets every declared variable is inside, its sigma measured, nothing outside" {
+  let p = S.position(build_field(), { tries: 2, compiles: true, tests_failed: 0 })
+  expect p.inside == true and p.delta == 0 and p.cause == null, str(p)
+  expect p.sigma > 0 and p.sigma < 1, "tries 2 against 1 ± 2 is inside but deviates: " + str(p.sigma)
+}
+
+test "the outside variable that weighs most names the cause; an unmeasured variable is a gap, not a pass" {
+  let p = S.position(build_field(), { tries: 9, compiles: false })
+  expect p.inside == false and p.delta == 3, str(p)
+  expect p.cause == "compiles", "compiles weighs 3 and missed: " + str(p.cause)
+  expect len(p.gaps) == 1 and p.gaps[0].variable == "tests_failed", str(p.gaps)
+}
+
+test "what the field never asked about is unrequested: outside, kept, named" {
+  let p = S.position(build_field(), { tries: 1, compiles: true, tests_failed: 0, mood: "tired", colour: "red" })
+  expect p.inside == true and p.unrequested == ["colour", "mood"], str(p.unrequested)
+}
+
+test "fields are added, removed and weighted per layer; the layer before is unchanged" {
+  let L0 = S.layer("gate")
+  let a = S.add_field(L0, build_field())
+  expect a.ok == true and a.layer.order == ["build"], a.why
+  expect S.add_field(a.layer, build_field()).ok == false, "a field is added once"
+  let b = S.add_field(a.layer, S.field("cost", [S.variable("seconds", 30, 30, 1)]))
+  let w = S.set_weight(b.layer, "build", "compiles", 10)
+  expect w.ok == true and w.layer.fields.build.variables.compiles.weight == 10, w.why
+  expect b.layer.fields.build.variables.compiles.weight == 3, "set_weight is pure: the layer before keeps its weight"
+  let r = S.remove_field(w.layer, "cost")
+  expect r.ok == true and r.layer.order == ["build"] and not has(r.layer.fields, "cost"), r.why
+  expect S.remove_field(r.layer, "cost").ok == false, "removing a field that is not there is said"
+}
+
+test "a layer places a point in every field; a position nests as a point of the parent layer; a gap takes the gap field's shape" {
+  let L = S.add_field(S.add_field(S.layer("gate"), build_field()).layer, S.field("cost", [S.variable("seconds", 30, 30, 1)])).layer
+  let pl = S.place(L, { tries: 1, compiles: true, tests_failed: 0, seconds: 90 })
+  expect pl.inside == false and len(pl.positions) == 2 and pl.positions[1].cause == "seconds", str(pl)
+  let n = S.nest(pl.positions[1])
+  let parent = S.field("run", [S.variable("delta", 0, 0, 1)])
+  expect S.position(parent, n).inside == false, "the child's miss is the parent's deviation"
+  let g = S.as_gap(S.position(build_field(), {}), S.position(build_field(), {}).gaps[0])
+  expect g.source == "warp-2" and g.domain == "build" and find_text(g.body, "not measured") >= 0, str(g)
+}
+
+test "the same field and point give the same position" {
+  let a = S.position(build_field(), { tries: 4, compiles: true })
+  let b = S.position(build_field(), { tries: 4, compiles: true })
+  expect str(a) == str(b), "deterministic"
+}

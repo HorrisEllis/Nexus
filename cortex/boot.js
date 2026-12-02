@@ -1130,6 +1130,34 @@ const server = http.createServer(async (req, res) => {
       else if (am[2] === 'response' && req.method === 'GET') r = await RA.read(dir, id, { get: (s, pth) => NX.get(s, pth, { timeout: 10000 }) });
       else r = { ok: false, code: 405, error: 'POST …/answer, GET …/response' };
       json(res, r.ok ? 200 : (r.code || 400), r); return; } }
+  // 2026-12-02 — the front door on RAID's drawbridge (W5, warp/spec/warp-2.spec MOD-CRF-CHANNEL). James: "why not raid? raid is the hub for
+  // inbound and outbound data" · "the drawbridge right?". POST /api/raid/field/translate { text, items? } → intent, signal, noise, gaps: any
+  // system asks it by route (the chat gives its own turns as items: its data stays its own); every input below is understood the same way.
+  if (p === '/api/raid/field/translate' && req.method === 'POST') {
+    let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
+    if (!b || !String(b.text || '').trim()) { json(res, 400, { ok: false, error: 'the words to understand: { "text": "…", "items"?: [{ id, kind, title, text, at }] }' }); return; }
+    try { const FD = require('./core/raid/front-door.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+      json(res, 200, { ok: true, ...FD.understand(String(b.text), { items: Array.isArray(b.items) ? b.items.slice(0, 2000) : null, inputsDir: dir }) }); }
+    catch (e) { json(res, 500, { ok: false, error: 'the front door: ' + e.message }); }
+    return;
+  }
+  // 2026-12-02 — words read word for word, through RAID to Emerge's drawbridge (POST emerge /lang/say { json }). James: "yes integrate. i feel
+  // a lot of integration between systems is missing. remember raid is the routing service. everything through raid, then raid to the
+  // drawbridge." POST /api/raid/read { sentences: [..] } → [{ sentence, meaning: { gaps: [{ word, say }], … } | error }]: the build's map step
+  // reads each piece this way (cos/build/build-phase.js), so what a piece is made of is Emerge's reading, never a guess.
+  if (p === '/api/raid/read' && req.method === 'POST') {
+    let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
+    const ss = (b && Array.isArray(b.sentences) ? b.sentences : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 60);
+    if (!ss.length) { json(res, 400, { ok: false, error: 'the words to read: { "sentences": ["…"] }' }); return; }
+    const NX = require('../lib/nexus-client.js'), out = [];
+    for (const sentence of ss) {
+      const o = await NX.post('emerge', '/lang/say', { sentence, json: true }, { timeout: 60000 }).catch((e) => ({ error: e.message }));
+      const line = String((o && o.stdout) || '').trim().split('\n').pop(); let r = null; try { r = JSON.parse(line); } catch (_) {}
+      out.push(r && r.meaning ? { sentence, meaning: r.meaning } : { sentence, error: (o && (o.error || o.stderr)) || 'Emerge gave no reading' });
+    }
+    json(res, 200, { ok: true, by: 'emerge (its drawbridge, through RAID)', readings: out });
+    return;
+  }
   if (p === '/api/raid/input' || p === '/api/raid/inputs') {
     const RI = require('./core/raid/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
     if (req.method !== 'POST') { json(res, 200, { ok: true, inputs: RI.list({ dir, limit: Number(url.searchParams.get('limit')) || 50 }) }); return; }
@@ -1139,7 +1167,9 @@ const server = http.createServer(async (req, res) => {
     // Emerge reads a request whose work is Emerge code (its own route, POST /lang/say { json: true }); Cortex never runs Emerge's files
     const say = async (sentence) => { const o = await require('../lib/nexus-client.js').post('emerge', '/lang/say', { sentence, json: true });
       const line = String((o && o.stdout) || '').trim().split('\n').pop(); try { return JSON.parse(line); } catch (_) { return { error: (o && (o.error || o.stderr)) || 'Emerge gave no reading' }; } };
-    const r = await RI.take(b || {}, { dir, book, say, decide: async (intent) => _raidDecide(intent, { sigmaFloor: _field.entropy, regime: _field.regime }) });
+    const FD = require('./core/raid/front-door.js');
+    const understand = async (words, id) => FD.summary(FD.understand(words, { items: Array.isArray(b && b.items) ? b.items.slice(0, 2000) : null, inputsDir: dir, exclude: id }));
+    const r = await RI.take(b || {}, { dir, book, say, understand, decide: async (intent) => _raidDecide(intent, { sigmaFloor: _field.entropy, regime: _field.regime }) });
     json(res, r.ok ? 200 : (r.code || 400), r); return;
   }
 

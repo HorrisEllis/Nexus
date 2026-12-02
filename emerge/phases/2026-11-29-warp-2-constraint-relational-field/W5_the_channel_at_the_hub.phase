@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W5_the_channel_at_the_hub
+type: phase
+id: docs_2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W5_the_channel_at_the_hub
+context: >-
+  pipeline phase W5_the_channel_at_the_hub of
+  docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+intent: null
+summary: W5_the_channel_at_the_hub (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796213436671
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796213436671
+lastSeenAt: 1796213436671
+fingerprint: null
+payload:
+  id: W5_the_channel_at_the_hub
+  map: docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/field/channel.eg
+    - cortex/core/raid/routing.js
+  depends_on:
+    - W4_a_request_translated_into_the_field
+    - CS11_raid_in_the_exe
+  blocks:
+    - MOD-CRF-CHANNEL
+  spec: warp/spec/warp-2.spec
+  graph: aa37ff576a42db16

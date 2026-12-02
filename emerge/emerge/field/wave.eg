@@ -1,0 +1,84 @@
+// emerge/emerge/field/wave.eg — the one instrument: sigma and delta on a baseline each signal learns from its own peaks (CF1 part c; thread T4).
+// Phase CF1_cfr_improved_with_rfr2 (docs/2026-10-02-emerge-field-memory-build-phasemap.spec), decided by James Brooks, 2026-11-07:
+// "Its gaps. Deltas measure gaps and sigmas measure deviation" · "Basically the baseline is the sum of both peaks. The tension points, are the
+// baseline or if it dips is the point with the most tension" · "oscillations are a part of nature. Hermetic principles or esoteric philosophy"
+// (Rhythm and Polarity, confirmed) · "Hardcoded needs to earn its place. Nexus is meant to be non-linear, agnostic. Sigmas and deltas are how nexus
+// finds gaps, measures tension or friction. It's meant to be an agnostic way to systems think." Continued 2026-12-02 (his: "continue with it,
+// before anything").
+// Pure; no domain knowledge and no fixed scale: everything is learned from the signal's own values.
+//   peaks(values) → { crests: [..], troughs: [..] }   the signal's own turning points (a crest is above both neighbours, a trough below both)
+//   baseline(values) → { mid, crest, trough, swing, learned }
+//       crest and trough: the mean of its crests and of its troughs (its highest and lowest value when it has none);
+//       mid: where the two poles meet, (crest + trough) / 2 — the baseline set by both peaks; swing: (crest − trough) / 2, its own amplitude
+//   measure(values, x, way) → { x, baseline, sigma, delta, tension, gap, why }
+//       way: "spike" (its gap is above: latency), "dip" (below: throughput), or "both" — each signal declares which way its gap runs
+//       sigma: how far x departs from the mid, in swings (deviation; signed)
+//       delta: how far x goes past its own band in the gap's direction (0 inside the band): the gap, delta's alone
+//       tension: delta in swings — the deepest dip (or highest spike) past the band carries the most
+//       gap: delta > 0; why says which pole and by how much
+
+fn mean_of(xs: list): num {
+  if len(xs) == 0 { return 0 }
+  var s = 0
+  for x in xs { s = s + x }
+  return s / len(xs)
+}
+
+fn peaks(values: list): map {
+  var crests = []
+  var troughs = []
+  var i = 1
+  let n = len(values)
+  while i < n - 1 {
+    let a = values[i - 1]
+    let b = values[i]
+    let c = values[i + 1]
+    if b > a and b >= c { crests = push(crests, b) }
+    if b < a and b <= c { troughs = push(troughs, b) }
+    i = i + 1
+  }
+  return { crests: crests, troughs: troughs }
+}
+
+fn baseline(values: list): map {
+  if len(values) == 0 { return { mid: 0, crest: 0, trough: 0, swing: 0, learned: "no values yet" } }
+  let p = peaks(values)
+  var crest = 0
+  var trough = 0
+  var learned = "from its own crests and troughs"
+  if len(p.crests) > 0 { crest = mean_of(p.crests) } else {
+    crest = max(values)
+    learned = "from its highest and lowest values (no turning points yet)"
+  }
+  if len(p.troughs) > 0 { trough = mean_of(p.troughs) } else {
+    trough = min(values)
+    learned = "from its highest and lowest values (no turning points yet)"
+  }
+  if trough > crest {
+    let t = trough
+    trough = crest
+    crest = t
+  }
+  return { mid: (crest + trough) / 2, crest: crest, trough: trough, swing: (crest - trough) / 2, learned: learned }
+}
+
+fn measure(values: list, x: num, way: string): map {
+  let b = baseline(values)
+  var sigma = 0
+  if b.swing > 0 { sigma = (x - b.mid) / b.swing }
+  var delta = 0
+  var pole = ""
+  if (way == "spike" or way == "both") and x > b.crest {
+    delta = x - b.crest
+    pole = "above its crest"
+  }
+  if (way == "dip" or way == "both") and x < b.trough {
+    delta = b.trough - x
+    pole = "below its trough"
+  }
+  var tension = 0
+  if delta > 0 and b.swing > 0 { tension = delta / b.swing } else if delta > 0 { tension = delta }
+  var why = "inside its own band (" + str(b.trough) + " to " + str(b.crest) + ")"
+  if delta > 0 { why = str(x) + " is " + str(delta) + " " + pole + " (" + str(tension) + " swings): a gap" }
+  return { x: x, baseline: b, sigma: sigma, delta: delta, tension: tension, gap: delta > 0, why: why }
+}

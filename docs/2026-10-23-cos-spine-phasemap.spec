@@ -379,6 +379,21 @@ phases:
       (c) COS's walls switched to enforce per system once its crossings are 0, so nothing couples again (audit first, his DO_D9);
       (d) a new component is mapped at its drawbridge first, then built (SC24, the compartment builder; Architect designs, his LA0), so every
       system's map has one format and one query reads them all. Recorded in docs/FRAMEWORK-THREADS.md and docs/PROOF-OF-COMPETENCY.md.
+    expanded_2026_12_01_the_goal: >-
+      His words, after the root data/ clean-up began (DL3) and the sibling worktree copies were removed: "the goal is to seperate each system
+      into their own compartments. then the superviser would keep track and manage them in cos. cos will be an opperating system some point.
+      the orchastrator its own system. once they are all wired to their drawbridge. in charge of their own data. then they can be managed by
+      cos like their desktop applications." Restates CS_D15 and this phase's road (crossings → registry → compartment → ready); the data
+      half is DL3 (docs/2026-10-21-data-layout-phasemap.spec): a data crossing ends when the owner holds its data. Measured the same day,
+      sovereignty() out: architect 2, intelligence 7, versionium 8, cortex 8, diagnostic 9, cos 9, clear-glass 12, guardian 17, copilot 20,
+      orchestrator 25, idearium 32 (149, as after cortex_first); in: cortex 126, cos 85, intelligence 68. Without a registry (drawbridge):
+      orchestrator, emerge; without a compartment: cos, emerge. Reading, to confirm: "the orchastrator its own system" keeps the Orchestrator
+      a system of its own (a compartment COS supervises), not folded into COS, while COS stays the supervisor (CS_D15).
+      Answered 2026-12-02 (his): "raid should move to the superviser in cos i feel like and the orchastrator should migrate also ." The
+      reading above is superseded and kept (§0.3): the Orchestrator migrates into COS's supervisor, as already decided 2026-11-08 (MG_D5, "Cos
+      is meant to be the orchastrator"; MG38_the_orchestrator_into_cos, docs/2026-10-24-cos-manager-phasemap.spec), and RAID moves into COS
+      (CS_D8 2026-10-23, CS11 his 2026-11-13 "moves into cos. i feel like"; step 1 group A built 0.60.523, groups B-F open). Both keep "i feel
+      like": each first file move is still shown to him before it happens.
 
 # ── ADDENDUM 2026-10-23 — the .spec is how a compartment declares; the virtual disk and miniworlds (his correction) ───────────────
 # Context: the map above had CS4 read each system's compartment.json as its declaration. James, 2026-10-23: "No .spec is how it declares.

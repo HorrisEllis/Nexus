@@ -17,7 +17,9 @@ const { createQueue }    = require('../lib/queue');
 
 const ROOT     = path.join(__dirname, '..');
 const PORT     = 4800;
-const PID_FILE = path.join(ROOT, 'data/idearium/idearium.pid');
+// DL3 2026-12-01: idearium's own data folder (was ROOT/data/idearium; James, 2026-10-21: "no data folder in the root")
+const IDATA    = require('./lib/data-dir.cjs').ideariumDataDir();
+const PID_FILE = path.join(IDATA, 'idearium.pid');
 const cmd      = process.argv[2];
 
 if      (cmd === 'status') checkStatus();
@@ -48,19 +50,19 @@ function stopService() {
 }
 
 function startService() {
-  fs.mkdirSync(path.join(ROOT, 'data/idearium'), { recursive: true });
+  fs.mkdirSync(IDATA, { recursive: true });
   fs.writeFileSync(PID_FILE, String(process.pid));
 
   const ico = createICO({
     name: 'idearium',
-    root: path.join(ROOT, 'data/idearium'),
+    root: IDATA,
   });
 
   const baseline = createBaseline({
     name:           'idearium',
-    ledgerDir:      path.join(ROOT, 'data/idearium/ledger'),
-    failuresDir:    path.join(ROOT, 'data/idearium/failures'),
-    invariantDir:   path.join(ROOT, 'data/idearium/invariant'),
+    ledgerDir:      path.join(IDATA, 'ledger'),
+    failuresDir:    path.join(IDATA, 'failures'),
+    invariantDir:   path.join(IDATA, 'invariant'),
     baselineN:      20,
     sigmaThreshold: 0.3,
     onGap: (gap) => {
@@ -70,11 +72,11 @@ function startService() {
   });
 
   const queue = createQueue({
-    inputDir:    path.join(ROOT, 'data/idearium/input'),
-    outputDir:   path.join(ROOT, 'data/idearium/output'),
-    failuresDir: path.join(ROOT, 'data/idearium/failures'),
-    logsDir:     path.join(ROOT, 'data/idearium/conversations'),
-    queueDir:    path.join(ROOT, 'data/idearium/queue'),
+    inputDir:    path.join(IDATA, 'input'),
+    outputDir:   path.join(IDATA, 'output'),
+    failuresDir: path.join(IDATA, 'failures'),
+    logsDir:     path.join(IDATA, 'conversations'),
+    queueDir:    path.join(IDATA, 'queue'),
   });
 
   const replayed = queue.replay();

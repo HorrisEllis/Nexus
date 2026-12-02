@@ -1,4 +1,4 @@
-// emerge/emerge/field/warp.eg — WARP 2, James Brooks's own (MOD-CRF-WARP, phase EM2_warp_his_own; emerge/emerge/spec/field.spec).
+// emerge/emerge/field/warp.eg — WARP 2, James Brooks's own (MOD-CRF-WARP, phase EM2_warp_his_own; warp/spec/warp-2.spec).
 // James, 2026-11-26: "Warp should be replaced by warp 2.0. Replace siso". Earlier (EM2): "okay but siso is taken. by someone. its identicle.
 // i need my own" · "still i want to make warp mine". Written fresh on the field's primitives, not edited from the SISO-shaped files (SISO is
 // his mentor's, Jonathan Bailey's; it stays attributed where it is, and is replaced here).

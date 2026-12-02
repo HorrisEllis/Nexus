@@ -1,6 +1,6 @@
 'use strict';
 /**
- * compiler/pipeline.js — spec-compiler as a SISO stream
+ * compiler/pipeline.js — spec-compiler as a WARP 2 stream (was a SISO stream until 2026-12-02; the design note below is kept as written)
  * UUID: spec-compiler-pipeline-v2-0000-0001
  * Version: 1.1.0
  *
@@ -39,7 +39,7 @@
 const fs   = require('fs');
 const path = require('path');
 
-const { Event, Gate, Stream, StreamLog } = require('../siso');
+const { Event, Gate, Stream, StreamLog } = require('../warp')   /* WARP 2, his own (was SISO, his mentor's), 2026-12-02 */;
 const { loadHost }                       = require('./host');
 const {
   emitT0, emitT1,
@@ -331,6 +331,9 @@ function createPipeline(logLevel = 'EVENTS') {
   stream.register(new T0Gate());
   stream.register(new T1Gate());
   stream.register(new WritebackGate());
+  // WARP 2 (2026-12-02, his "i want siso replaced asap"): declared before anything happens — the load must cause the compile's end (complete or
+  // skipped) within 12 events; one not met is a gap naming both ends, returned with the result
+  stream.expect(E.COMPLETE, 12);
 
   return { stream, log };
 }
@@ -401,6 +404,10 @@ async function compile(specPath, outputDir, options = {}) {
   await driveAsync(stream, new Event(E.LOAD, { specPath, options: opts }));
 
   const { pending } = stream.sampleHere();
+  // the run is over: what it was expected to cause and did not, and the causal chain of how it ended (WARP 2)
+  const gaps = stream.done ? stream.done() : [];
+  const end = pending.find(e => e.type === E.COMPLETE || e.type === E.SKIPPED || e.type === E.ERROR);
+  const warp = { gaps: end && end.type !== E.COMPLETE ? gaps : [], chain: end && end.link && stream.chain ? stream.chain(end.link) : [] };
 
   if (verbose) {
     const logData = log.sample();
@@ -413,15 +420,15 @@ async function compile(specPath, outputDir, options = {}) {
 
   // Find result event
   const complete = pending.find(e => e.type === E.COMPLETE);
-  if (complete) return { ok: true,  ...complete.data };
+  if (complete) return { ok: true,  ...complete.data, warp };
 
   const skipped  = pending.find(e => e.type === E.SKIPPED);
-  if (skipped)  return { ok: true,  skipped: true, ...skipped.data };
+  if (skipped)  return { ok: true,  skipped: true, ...skipped.data, warp };
 
   const error    = pending.find(e => e.type === E.ERROR);
-  if (error)    return { ok: false, ...error.data };
+  if (error)    return { ok: false, ...error.data, warp };
 
-  return { ok: false, error: 'pipeline produced no result', pending };
+  return { ok: false, error: 'pipeline produced no result', pending, warp: { gaps, chain: [] } };
 }
 
 /**

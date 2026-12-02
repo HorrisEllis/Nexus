@@ -61,7 +61,7 @@ decisions:
     james: '"once emerge is done then warp 2 and the relational constraint field."'
     chosen: >-
       The order after the JavaScript removal (CIE4–CIE13, CIE11 last): WARP 2 (EM2_warp_his_own) and the relational constraint field (RF1_relational_field,
-      CF1_cfr_improved_with_rfr2, specced in emerge/emerge/spec/field.spec), then the field's view (CP11_the_diagnostic_map, expanded the same day).
+      CF1_cfr_improved_with_rfr2, specced in warp/spec/warp-2.spec), then the field's view (CP11_the_diagnostic_map, expanded the same day).
       And Emerge debugs its own code when compiling: the checker runs inside the native compiler (CIE6 slice b); the JavaScript harness that judges
       check.eg today is temporary, until Emerge can do it (CIE9).
   CIE_D6_the_open_loop_20_sessions:

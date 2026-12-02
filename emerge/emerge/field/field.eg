@@ -1,5 +1,5 @@
 // emerge/emerge/field/field.eg — the constrained relational field, its core (MOD-CRF-FIELD, phase RF1_relational_field;
-// emerge/emerge/spec/field.spec). The smallest unit first.
+// warp/spec/warp-2.spec). The smallest unit first.
 // James, 2026-11-19: "This just can't turn static. Constraint relational field." · 2026-11-06: "Let’s spec out the constrain field … Replacing
 // warp." · AXIOMS §14 addendum: a feature is a transition in the constraint field: proposed, judged by every constraint that holds over the
 // state it would make, recorded before it applies.
