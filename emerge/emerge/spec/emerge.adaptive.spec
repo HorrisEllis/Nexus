@@ -54,6 +54,10 @@ spec:
         Readings for him to pick from, side by side: (a) indentation, like YAML, a box being a key with its kind (`ui: scene`); (b) Emerge's own
         braces, a box being `box ui : scene { … }`; (c) the node envelope, a box being a node with its type, nested under payload. (a) reads as
         he described it ("similar to a yaml file"); (b) keeps one grammar for code and boxes; (c) matches the node files Nexus already has.
+        (d), added 2026-12-02 on his "i want to replace yaml?" then "yes": his own format, replacing YAML. Explicit, with no type guessing
+        (YAML reads `no` as false and `1.10` as 1.1), each box declaring its kind, read and written by Emerge. Found in this session: YAML
+        anchors broke on Windows line endings, and the phase graph misread 22 of his decisions by reading a fixed window of YAML text; an
+        explicit box with a declared kind and a clear end has neither problem. Its migration is AD7.
     A_D0_lift_the_pin:
       status: "OPEN (his: \"spec it pinned\", 2026-12-02)"
       text: Until he lifts the pin, no phase here is built. AD0 and AD4, the first ones, wait on this decision, so the build queue holds all.
@@ -114,3 +118,14 @@ spec:
         On COS as an operating system (his "maybe on our operating system"): the kind is what the system itself loads and runs, each kind in
         the compartment its archetype gives, with no file association. Mapped here; specced in COS's own spec when COS becomes the OS.
       proof: "a file opened on COS runs in the compartment its kind names"
+    AD7_yaml_and_markdown_into_his_format:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD2_boxes, A_D5_the_box_syntax]
+      files: [emerge/emerge/kinds/convert/yaml.eg, emerge/emerge/kinds/convert/markdown.eg]
+      james: '"i want to replace yaml?" · "yes, and we can add conveting .md files to that list." (2026-12-02)'
+      does: >-
+        If he picks (d): YAML and Markdown converted into his format and back, in Emerge, so old and new files sit side by side. New files are
+        written in his format; old .spec maps and .md documents move one system at a time, each checked by converting there and back and
+        comparing. Markdown's headings become boxes and its sections their contents. Builds on what Idearium already does: `repo convert`
+        (a project's Markdown into specs, sections kept) is the JavaScript version of the Markdown half.
+      proof: "a system's .spec maps and .md documents converted, converted back, and identical in meaning; Nexus's phase graph reads the converted maps with the same phases and statuses"

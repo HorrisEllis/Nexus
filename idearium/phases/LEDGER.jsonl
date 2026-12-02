@@ -1099,3 +1099,4 @@
 {"at":"2026-12-02T22:02:02.679Z","phase":"AD4_only_trusted_files_run","map":null,"event":"written","by":"coder","why":"emerge.adaptive.spec, pinned (his: \"Yes, spec it pinned\"); held by A_D0_lift_the_pin","version":"0.60.673"}
 {"at":"2026-12-02T22:02:03.546Z","phase":"AD5_double_click_on_windows","map":null,"event":"written","by":"coder","why":"emerge.adaptive.spec, pinned (his: \"Yes, spec it pinned\"); held by A_D0_lift_the_pin","version":"0.60.673"}
 {"at":"2026-12-02T22:02:04.412Z","phase":"AD6_the_kind_is_what_cos_loads","map":null,"event":"written","by":"coder","why":"emerge.adaptive.spec, pinned (his: \"Yes, spec it pinned\"); held by A_D0_lift_the_pin","version":"0.60.673"}
+{"at":"2026-12-02T22:06:33.280Z","phase":"AD7_yaml_and_markdown_into_his_format","map":null,"event":"written","by":"coder","why":"his: \"i want to replace yaml?\" · \"yes, and we can add conveting .md files to that list.\"; A_D5 option (d); pinned","version":"0.60.673"}
