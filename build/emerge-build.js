@@ -49,6 +49,18 @@ function readPhase(mapText) {
 }
 fs.mkdirSync(path.dirname(LOG), { recursive: true });
 const row = (state, o = {}) => { const r = { run: RUN, map: MAP, phase: PHASE, state, ...o, ts: Date.now() }; fs.appendFileSync(LOG, JSON.stringify(r) + '\n'); console.log(`[${new Date().toLocaleTimeString()}] ${state}${o.note ? ' — ' + o.note : ''}`); };
+// EMB8 (2026-12-01) — James: "like it shouldn't contintinue without solving soft, constraints and hard ones when applicable. iterative action
+// only". A gate after each step (cos/build/steps.eg); each gives a constraint and HN7's check (cos/automation/constraints.eg) decides whether the
+// next step may start. Every gate is a row (step, solved or not, why), so the build's record shows where it stopped and what to fix.
+const STEPS = { _g: null, _c: null, _k: null,
+  get gates() { if (!this._g) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._g = require('./eg-build/steps.js')(RT.createRuntime({ file: path.join(__dirname, 'steps.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) })); } return this._g; },   // its use of gate.eg loads gate.js beside it
+  get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'automation', 'constraints.eg') })); } return this._c; },
+  known() { if (!this._k) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._k = Object.keys(RT.createRuntime({ file: path.join(__dirname, 'steps.eg') }).b || {}); } return this._k; } };
+function stepGate(step, g, extra = {}) {
+  const h = STEPS.check.check([g]);
+  row(h.open ? 'gate-passed' : 'gate-refused', { step, note: `${step}: ${g.why}`, constraint: g, ...extra });
+  return h.open;
+}
 
 // the Ollama system's job route (its door records every call on the tape): post, then poll until it answers
 const call = (method, p, body, ms = 30000) => new Promise((res, rej) => { const b = body ? JSON.stringify(body) : null;
@@ -460,6 +472,8 @@ async function endState({ ph, plan, src, mapText }) {
   const TF = require(path.join(ROOT, 'lib', 'test-first.js')), moduleType = TF.moduleTypeFor(ROOT, src.path);
   const testPath = PURE ? path.posix.join(path.posix.dirname(src.path), 'test', path.posix.basename(src.path).replace(/\.eg$/, '') + '.build.test.eg') : TF.pathFor(plan, PHASE);
   let examples = TF.examplesFrom(mapText, PHASE);
+  // EMB8 gate 1 (2026-12-01): every example the phase lists was read, or the build stops here and says how many (RQ1's reader saw 5 of 9)
+  if (!stepGate('read', STEPS.gates.read_gate(examples.length, STEPS.gates.examples_listed(mapText, PHASE)))) process.exit(1);
   // UD23 (his: "It needs to never need you at somepoint. Follows the axioms. Inside nexus first."): no examples in the map, so three readers
   // agree on them from each function's own sentence; only agreed ones are used, written down as agreed-not-confirmed (his yes may confirm)
   // the spec before any model (his, 2026-11-26: "the specs are what the examples should be i feel like. spec engin"): the spec module whose
@@ -517,6 +531,9 @@ async function endState({ ph, plan, src, mapText }) {
       try { fs.mkdirSync(TASKS, { recursive: true }); fs.writeFileSync(path.join(TASKS, `${PHASE}.examples.json`), JSON.stringify({ phase: PHASE, map: MAP, agreedBy: three, confirmedByJames: false, at: Date.now(), examples: agreed }, null, 1)); } catch (_) {}
     }
   }
+  // EMB8 gate 2 (2026-12-01): the plan holds every function the examples call and every one the phase requires, before any model is asked
+  { const planned = (src.exports || []).map((e) => e.name), lines = examples.map((e) => String((e && (e.line || e.call)) || e)), required = Array.isArray(ph.requires) ? ph.requires.map(String) : [];
+    if (!stepGate('plan', STEPS.gates.plan_gate(planned, lines, required))) process.exit(1); }
   // a pure Emerge target is tested in Emerge: each example a line of one test block, its call made on the module (M.)
   const egTest = () => { const names = new Set((src.exports || []).map((e) => e.name)); const lines = examples.map((l) => String(l).trim()).filter((l) => names.has((/^([A-Za-z_]\w*)\s*\(/.exec(l) || [])[1]));
     if (!lines.length) return null; return `use "../${path.posix.basename(src.path)}" as M\n\ntest "${PHASE}: its examples (built by the pipeline)" {\n${lines.map((l) => '  expect M.' + l.replace(/"(?:[^"\\]|\\.)*"/g, (s) => s.replace(/[{}]/g, (m) => '\\' + m))).join('\n')}\n}\n`; };
@@ -572,11 +589,22 @@ async function endState({ ph, plan, src, mapText }) {
     try { res = await rung.build({ file: src.path, exports: PIECES ? PIECES.map((p) => ({ name: p.name, signature: `${p.name}(${p.sig}) -> ${p.ret}`, does: p.does })) : withContracts(withParams(src.path, src.exports || [])), expectation: testText, context: String(ph.does || ''), contract, only: arg('only', null) || null }); } catch (e) { res = { ok: false, why: e.message, tries: [] }; }
     row(res.ok ? 'emerge-passed' : 'emerge-held', { note: res.why, tries: (res.tries || []).length, gapFiles: res.gapFiles || [], round });
     // the lab view (his "i need to see pipeline"): each piece's outcome kept in this build's own rows, so COS shows it without reading Idearium's files
-    try { const pre = require(path.join(ROOT, 'lib', 'node-export.js')).fileIdOf(src.path + '#'), ps = [];
+    const ps = [];   // EMB8 gate 4 reads them too
+    try { const pre = require(path.join(ROOT, 'lib', 'node-export.js')).fileIdOf(src.path + '#');
       for (const fn of (store && fs.existsSync(store.dir) ? fs.readdirSync(store.dir) : []).filter((x) => x.startsWith(pre) && x.endsWith('.gap'))) { const nm = fn.slice(pre.length, -4), r = store.read(nm); if (!r) continue; const a = Array.isArray(r.attempts) ? r.attempts : [];
         ps.push({ name: nm, status: r.status || 'open', tries: a.length, models: [...new Set(a.map((x) => String(x.model || '').replace(/.*\//, '')).filter(Boolean))], last: String((a[a.length - 1] || {}).said || '').slice(0, 140), body: r.status === 'passed' ? String(r.body || '').slice(0, 1200) : null }); }
       row('pieces', { note: `${ps.filter((x) => x.status === 'passed').length} of ${ps.length} pieces passed`, pieces: ps, round }); } catch (e) { row('pieces', { note: 'the pieces were not read: ' + e.message, round }); }
     if (!res.ok) { const m = /gap (\w+) did not fill/.exec(String(res.why || '')); if (round < ROUNDS && await heal(m ? m[1] : topName, res.why)) continue; process.exit(1); }
+    // EMB8 gate 3 (2026-12-01, his "It should be branching off to fix anything red before moving on"): before the examples test, every name a
+    // function calls is written; a hole is healed at the function that calls it and the round goes again (iterative), never tested around
+    // EMB8 gate 4 (2026-12-01): every planned function has a piece that passed in the gap store, or the round heals the first red one and goes
+    // again; a skeleton's empty bodies are never tested as if built (found the same day: four "return null" reported as "every gap passed")
+    { const planned = (src.exports || []).map((e) => e.name), g = STEPS.gates.pieces_gate(planned, ps.map((x) => ({ name: x.name, status: x.status })));
+      if (!stepGate('pieces', g, { round })) { const first = String((g.red || [])[0] || topName).replace(/\s*\(.*$/, ''); if (round < ROUNDS && await heal(first, g.why, g.why, res.source)) continue; process.exit(1); } }
+    { let red = null;
+      for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
+        const g = STEPS.gates.defined_gate(String(c), STEPS.known()); if (!stepGate('defined', g, { file: rel, round })) { red = g; break; } }
+      if (red) { if (round < ROUNDS && await heal(red.by[0], red.why, red.why, res.source)) continue; process.exit(1); } }
     // 6. the proof: the examples test, run against what the rung built, in a scratch copy (nothing in Nexus changes unless --land)
     T = fs.mkdtempSync(path.join(os.tmpdir(), 'cbuild-')); const put = (rel, c) => { const f = path.join(T, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
     for (const pj of ['package.json', path.join(src.path.split('/')[0], 'package.json')]) { const c = codeOf(pj); if (c) put(pj, c); }
@@ -596,6 +624,11 @@ async function endState({ ph, plan, src, mapText }) {
   // 2026-11-30 — James: "Tighten, then rebuild." RQ1 landed with its 5 examples passing and ~20 functions nobody asked for (one calling itself
   // forever) and view missing. The landing gate, in Emerge (cos/build/gate.eg, compiled to eg-build/gate.js): of each .eg file only what the
   // examples (and the phase's own requires:) call is kept, transitively; a required function missing, or one that only calls itself, refuses.
+  // EMB8 (2026-12-01): the phase's own constraints, soft and hard, held before anything lands, when the phase states them in HN7's form
+  // ({ id, kind, solved, why }); one written only as words cannot be checked and is said, never counted as solved
+  { const cs = Array.isArray(ph.constraints) ? ph.constraints : [], checkable = cs.filter((c) => c && typeof c === 'object' && (c.kind === 'hard' || c.kind === 'soft'));
+    if (cs.length > checkable.length) row('constraints-unchecked', { note: `${cs.length - checkable.length} of the phase's constraints are words, not { id, kind, solved }: not checked`, words: cs.filter((c) => !checkable.includes(c)).map(String).slice(0, 10) });
+    if (checkable.length) { const h = STEPS.check.check(checkable); row(h.open ? 'gate-passed' : 'gate-refused', { step: 'constraints', note: `constraints: ${h.open ? 'every one solved' : h.why}`, unsolved: h.unsolved, broken: h.broken }); if (!h.open) process.exit(1); } }
   { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')), G = require('./eg-build/gate.js')(RT.createRuntime({ file: path.join(__dirname, 'gate.eg') }));
     const required = Array.isArray(ph.requires) ? ph.requires.map(String) : [];
     for (const [rel, c] of Object.entries(res.files || {})) { if (!/\.eg$/.test(rel)) continue;
