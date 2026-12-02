@@ -210,23 +210,7 @@
     C.db.replaceChildren(el('div', { class: 'pc-list', 'data-trail': f }, t.length ? t.map(x => el('div', { text: [x.at ? new Date(x.at).toLocaleString() : '', x.pipelineName || x.pipeline, x.label || x.step, x.status, x.gate ? 'gate ' + x.gate : '', x.error || ''].filter(Boolean).join(' · ') })) : [el('div', { text: 'No step has named this file yet.' })]),
       el('button', { class: 'pc-btn', style: 'margin-top:10px', onclick: () => tab('OUTPUTS'), text: '← back to the step' })); }
   async function runsList() { let rs = []; try { rs = (await api('GET', A('/pipeline-runs?pipelineId=' + encodeURIComponent(C.p.id) + '&limit=20'))).runs || []; } catch (e) { return C.db.replaceChildren(el('p', { class: 'pc-say bad', text: e.message })); }
-    // PC8 slice d (his 2026-12-01: "i need though to know the pipelines history. I have no idea what is has actually done"): each run opens to
-    // its entry in the pipeline's ledger: the work, the models, what was learned, the constraints, what it solved, and its trajectory
-    let led = {}; try { for (const e of ((await api('GET', A('/pipeline-ledger?pipelineId=' + encodeURIComponent(C.p.id) + '&limit=50'))).entries || [])) led[e.run] = e; } catch (_) {}
-    const items = (title, xs) => el('div', {}, [el('b', { text: `${title} (${(xs || []).length})` }), ...(xs || []).slice(0, 30).map(x => el('div', { text: '· ' + (typeof x === 'string' ? x : (x.step ? x.step + ': ' : '') + x.what) }))]);
-    const entry = (e) => { const d = (e.trajectory && e.trajectory.drift) || {}, s = e.trajectory && e.trajectory.since_last;
-      return el('div', { 'data-ledger-run': e.run, style: 'padding:6px 0 8px 12px' }, [
-        el('div', { text: 'Work: ' + ((e.work && e.work.summary) || '') + (e.ms != null ? ' in ' + secs(e.ms) : '') }),
-        el('div', { text: 'Models: ' + ((e.models || []).join(', ') || 'none named') }),
-        items('Learned', e.learned), items('Constraints', e.constraints), items('Solved', e.solved),
-        el('b', { text: 'Trajectory' }),
-        el('div', { text: `${(e.trajectory && e.trajectory.path || []).length} events · ${d.branches || 0} branch(es), deepest ${d.max_depth || 0}` + (d.mean_alignment != null ? ` · on course ${Math.round(d.mean_alignment * 100)}%` : '') + (d.bda ? ` · drift regime ${d.bda.regime} (${d.bda.trend}; BDA confidence ${Math.round((d.bda.confidence || 0) * 100)}% on ${d.bda.n} point${d.bda.n === 1 ? '' : 's'})` : '') }),
-        (d.drifted || []).length ? el('div', { class: 'pc-say bad', text: 'Drifted from the intent and end state: ' + d.drifted.join(', ') }) : null,
-        ...((e.trajectory && e.trajectory.branches) || []).map(b => el('div', { text: `↳ ${b.id} from ${b.from}${b.why ? ': ' + b.why : ''} · ${b.status}${b.alignment != null ? ' · on course ' + Math.round(b.alignment * 100) + '%' : ''}` })),
-        s ? el('div', { text: `Since the run before: it was ${s.status_was}` + (s.ms_change != null ? `, ${s.ms_change > 0 ? 'slower' : 'faster'} by ${secs(Math.abs(s.ms_change))}` : '') }) : null].filter(Boolean)); };
-    C.db.replaceChildren(el('div', { class: 'pc-list' }, rs.length ? rs.map(r => { const line = `${String(r.id).slice(0, 8)} · ${r.status} · ${r.startedAt ? new Date(r.startedAt).toLocaleString() : ''}`; const e = led[r.id];
-      if (!e) return el('div', { text: line + (r.finishedAt ? ' · no ledger entry (ran before the ledger)' : '') });
-      return el('details', {}, [el('summary', { text: line + ' · ' + ((e.work && e.work.summary) || '') }), entry(e)]); }) : [el('div', { text: 'No runs yet.' })])); }
+    C.db.replaceChildren(el('div', { class: 'pc-list' }, rs.length ? rs.map(r => el('div', { text: `${String(r.id).slice(0, 8)} · ${r.status} · ${r.startedAt ? new Date(r.startedAt).toLocaleString() : ''}` })) : [el('div', { text: 'No runs yet.' })])); }
   const field = (label, input) => el('div', { class: 'pc-kv' }, [el('label', { text: label }), input]);
   function editStep(t) {
     const s = t.step || (t.step = { type: 'api', config: {} }); const c = s.config || (s.config = {});
