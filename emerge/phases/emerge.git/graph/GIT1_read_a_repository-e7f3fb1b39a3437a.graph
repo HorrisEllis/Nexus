@@ -1,0 +1,68 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GIT1_read_a_repository:e7f3fb1b39a3437a
+type: graph
+id: phase:GIT1_read_a_repository:e7f3fb1b39a3437a
+context: dependency graph of phase GIT1_read_a_repository
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248533171
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248533171
+lastSeenAt: 1796248533171
+fingerprint: null
+payload:
+  for: GIT1_read_a_repository
+  kind: phase
+  repo: null
+  hash: e7f3fb1b39a3437a
+  nodes:
+    - path: emerge/emerge/lib/git/index.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lib/git/objects.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lib/git/pack.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lib/git/refs.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+    dependents:
+      - emerge/emerge/spec/emerge.git.spec::GIT2_pull_into_a_compartment
+      - emerge/emerge/spec/emerge.git.spec::GIT6_reach_github
+    upstream:
+      - emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    downstream:
+      - emerge/emerge/spec/emerge.git.spec::GIT2_pull_into_a_compartment
+      - emerge/emerge/spec/emerge.git.spec::GIT6_reach_github
+    blockedBy:
+      - emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+    unlocks:
+      - emerge/emerge/spec/emerge.git.spec::GIT2_pull_into_a_compartment
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by GIT0_sha1_and_inflate
+      - 'depends on (1): GIT0_sha1_and_inflate · all upstream 2'
+      - >-
+        needed by (2): GIT2_pull_into_a_compartment, GIT6_reach_github · finishing it unlocks
+        GIT2_pull_into_a_compartment
+    edges:
+      - from: emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+        kind: declared

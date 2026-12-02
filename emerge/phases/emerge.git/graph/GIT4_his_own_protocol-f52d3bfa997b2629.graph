@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GIT4_his_own_protocol:f52d3bfa997b2629
+type: graph
+id: phase:GIT4_his_own_protocol:f52d3bfa997b2629
+context: dependency graph of phase GIT4_his_own_protocol
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248533180
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248533180
+lastSeenAt: 1796248533180
+fingerprint: null
+payload:
+  for: GIT4_his_own_protocol
+  kind: phase
+  repo: null
+  hash: f52d3bfa997b2629
+  nodes:
+    - path: emerge/emerge/lib/crypto/cert.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lib/crypto/channel.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.git.spec::GIT3_primitives_for_the_wire
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+      - emerge/emerge/spec/emerge.git.spec::GIT3_primitives_for_the_wire
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    downstream: []
+    blockedBy:
+      - emerge/emerge/spec/emerge.git.spec::GIT3_primitives_for_the_wire
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by GIT3_primitives_for_the_wire
+      - 'depends on (1): GIT3_primitives_for_the_wire · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.git.spec::GIT3_primitives_for_the_wire
+        kind: declared

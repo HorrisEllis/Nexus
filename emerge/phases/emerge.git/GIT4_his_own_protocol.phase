@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.git.spec::GIT4_his_own_protocol
+type: phase
+id: emerge_emerge_spec_emerge.git.spec::GIT4_his_own_protocol
+context: pipeline phase GIT4_his_own_protocol of emerge/emerge/spec/emerge.git.spec
+intent: null
+summary: GIT4_his_own_protocol (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796248298997
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248298997
+lastSeenAt: 1796248298997
+fingerprint: null
+payload:
+  id: GIT4_his_own_protocol
+  map: emerge/emerge/spec/emerge.git.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lib/crypto/channel.eg
+    - emerge/emerge/lib/crypto/cert.eg
+  depends_on:
+    - GIT3_primitives_for_the_wire
+  blocks: []
+  spec: null
+  graph: f52d3bfa997b2629

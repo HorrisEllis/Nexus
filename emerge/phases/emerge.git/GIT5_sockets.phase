@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.git.spec::GIT5_sockets
+type: phase
+id: emerge_emerge_spec_emerge.git.spec::GIT5_sockets
+context: pipeline phase GIT5_sockets of emerge/emerge/spec/emerge.git.spec
+intent: null
+summary: GIT5_sockets (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796248533182
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248533182
+lastSeenAt: 1796248533182
+fingerprint: null
+payload:
+  id: GIT5_sockets
+  map: emerge/emerge/spec/emerge.git.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/native/rt_win.eg
+  depends_on:
+    - G_D0_lift_the_pin
+  blocks: []
+  spec: null
+  graph: 926d5745f9a7677b

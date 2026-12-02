@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.git.spec::GIT2_pull_into_a_compartment
+type: phase
+id: emerge_emerge_spec_emerge.git.spec::GIT2_pull_into_a_compartment
+context: pipeline phase GIT2_pull_into_a_compartment of emerge/emerge/spec/emerge.git.spec
+intent: null
+summary: GIT2_pull_into_a_compartment (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796248298991
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248298991
+lastSeenAt: 1796248298991
+fingerprint: null
+payload:
+  id: GIT2_pull_into_a_compartment
+  map: emerge/emerge/spec/emerge.git.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lib/git/compartment.eg
+  depends_on:
+    - GIT1_read_a_repository
+  blocks: []
+  spec: null
+  graph: 4e4c818da562f4dd

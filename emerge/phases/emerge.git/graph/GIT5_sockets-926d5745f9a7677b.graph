@@ -1,0 +1,50 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GIT5_sockets:926d5745f9a7677b
+type: graph
+id: phase:GIT5_sockets:926d5745f9a7677b
+context: dependency graph of phase GIT5_sockets
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248533182
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248533182
+lastSeenAt: 1796248533182
+fingerprint: null
+payload:
+  for: GIT5_sockets
+  kind: phase
+  repo: null
+  hash: 926d5745f9a7677b
+  nodes:
+    - path: emerge/emerge/lang/native/rt_win.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    dependents:
+      - emerge/emerge/spec/emerge.git.spec::GIT6_reach_github
+    upstream:
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    downstream:
+      - emerge/emerge/spec/emerge.git.spec::GIT6_reach_github
+    blockedBy:
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by G_D0_lift_the_pin
+      - 'depends on (1): G_D0_lift_the_pin'
+      - 'needed by (1): GIT6_reach_github'
+    edges:
+      - from: emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+        kind: declared

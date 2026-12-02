@@ -1,0 +1,50 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GIT2_pull_into_a_compartment:4e4c818da562f4dd
+type: graph
+id: phase:GIT2_pull_into_a_compartment:4e4c818da562f4dd
+context: dependency graph of phase GIT2_pull_into_a_compartment
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248533174
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248533174
+lastSeenAt: 1796248533174
+fingerprint: null
+payload:
+  for: GIT2_pull_into_a_compartment
+  kind: phase
+  repo: null
+  hash: 4e4c818da562f4dd
+  nodes:
+    - path: emerge/emerge/lib/git/compartment.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.git.spec::GIT1_read_a_repository
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.git.spec::GIT0_sha1_and_inflate
+      - emerge/emerge/spec/emerge.git.spec::GIT1_read_a_repository
+      - emerge/emerge/spec/emerge.git.spec::G_D0_lift_the_pin
+    downstream: []
+    blockedBy:
+      - emerge/emerge/spec/emerge.git.spec::GIT1_read_a_repository
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by GIT1_read_a_repository
+      - 'depends on (1): GIT1_read_a_repository · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.git.spec::GIT1_read_a_repository
+        kind: declared
