@@ -167,6 +167,72 @@ fn rt_rcopy(v, mark) {
   mem_set(v + 8, c)
   return c
 }
+// ── pixels (2026-12-02; his "its laggy" about the native chat) ──
+// A frame kept as BGRX bytes and written in place, so nothing converts a list of colours into bytes on every frame (that was 300 ms of
+// a 450 ms frame at 800 x 600). A colour is 0xRRGGBB, which little-endian is exactly B, G, R, X in memory.
+//   pixels(w, h, c) → bytes, every pixel c · pixel_row(b, i, n, c): n pixels from pixel i set to c · pixel_get(b, i) → c · pixel_set(b, i, c)
+fn rt_pix_num(v, what) {
+  if not rt_is_num(v) { rt_fail2(what, " must be a whole num") }
+  return v >> 3
+}
+fn rt_pix_buf(b, what) {
+  if rt_kind(b) != K_BYTES { rt_fail2(what, " needs the pixels (bytes) pixels() made") }
+  return mem_get(b + 8) >> 2
+}
+fn rt_pix_run(p, n, c) {
+  let c2 = c | (c << 32)
+  var q = p
+  var i = 0
+  let pairs = n >> 1
+  while i < pairs {
+    mem_set(q, c2)
+    q = q + 8
+    i = i + 1
+  }
+  if (n & 1) == 1 {
+    mem_set8(q, c & 255)
+    mem_set8(q + 1, (c >> 8) & 255)
+    mem_set8(q + 2, (c >> 16) & 255)
+    mem_set8(q + 3, 0)
+  }
+  return 0
+}
+fn rt_b_pixels(wv, hv, cv) {
+  let w = rt_pix_num(wv, "pixels: the width")
+  let h = rt_pix_num(hv, "pixels: the height")
+  let n = w * h
+  if w < 0 or h < 0 or n > 16777216 { rt_fail("pixels: 0 to 16777216 pixels") }
+  let b = rt_bytes_new(n * 4)
+  rt_pix_run(b + 16, n, rt_pix_num(cv, "pixels: the colour") & 16777215)
+  return b
+}
+fn rt_b_pixel_row(b, iv, nv, cv) {
+  let total = rt_pix_buf(b, "pixel_row")
+  let i = rt_pix_num(iv, "pixel_row: the first pixel")
+  let n = rt_pix_num(nv, "pixel_row: the count")
+  if i < 0 or n < 0 or i + n > total { rt_fail("pixel_row: outside the pixels") }
+  rt_pix_run(b + 16 + i * 4, n, rt_pix_num(cv, "pixel_row: the colour") & 16777215)
+  return NULL
+}
+fn rt_b_pixel_get(b, iv) {
+  let total = rt_pix_buf(b, "pixel_get")
+  let i = rt_pix_num(iv, "pixel_get: the pixel")
+  if i < 0 or i >= total { rt_fail("pixel_get: outside the pixels") }
+  let p = b + 16 + i * 4
+  return rt_mknum(mem_get8(p) | (mem_get8(p + 1) << 8) | (mem_get8(p + 2) << 16))
+}
+fn rt_b_pixel_set(b, iv, cv) {
+  let total = rt_pix_buf(b, "pixel_set")
+  let i = rt_pix_num(iv, "pixel_set: the pixel")
+  if i < 0 or i >= total { rt_fail("pixel_set: outside the pixels") }
+  let c = rt_pix_num(cv, "pixel_set: the colour")
+  let p = b + 16 + i * 4
+  mem_set8(p, c & 255)
+  mem_set8(p + 1, (c >> 8) & 255)
+  mem_set8(p + 2, (c >> 16) & 255)
+  return NULL
+}
+
 fn rt_b_region_begin() { return (rt_hp << 3) | 3 }
 fn rt_b_region_end(mv, kept) {
   if (mv & 7) != 3 { rt_fail("region_end needs the mark region_begin gave") }

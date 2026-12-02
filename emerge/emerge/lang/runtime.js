@@ -1233,6 +1233,18 @@ function createRuntime(opts = {}) {
   // reclaims memory itself, so a region is a mark and region_end gives back what it was handed: the same program, the same results
   def('region_begin', 0, () => 0);
   def('region_end', 2, (m, v) => v);
+  // 2026-12-02 pixels (his "its laggy"): a frame as BGRX bytes written in place, the same natively (native/rt.eg rt_b_pix*)
+  const pixNum = (v, what) => { if (typeof v !== 'number' || !Number.isInteger(v)) err(`${what} must be a whole num`); return v; };
+  const pixBuf = (b, what) => { if (!(b instanceof EBytes)) err(`${what} needs the pixels (bytes) pixels() made`); return b.b.length >> 2; };
+  const pixRun = (u, i, n, c) => { for (let k = i; k < i + n; k++) { u[k * 4] = c & 255; u[k * 4 + 1] = (c >> 8) & 255; u[k * 4 + 2] = (c >> 16) & 255; u[k * 4 + 3] = 0; } };
+  def('pixels', 3, (w, h, c) => { pixNum(w, 'pixels: the width'); pixNum(h, 'pixels: the height'); if (w < 0 || h < 0 || w * h > 16777216) err('pixels: 0 to 16777216 pixels');
+    const u = new Uint8Array(w * h * 4); pixRun(u, 0, w * h, pixNum(c, 'pixels: the colour') & 0xffffff); return new EBytes(u); });
+  def('pixel_row', 4, (b, i, n, c) => { const t = pixBuf(b, 'pixel_row'); pixNum(i, 'pixel_row: the first pixel'); pixNum(n, 'pixel_row: the count');
+    if (i < 0 || n < 0 || i + n > t) err('pixel_row: outside the pixels'); pixRun(b.b, i, n, pixNum(c, 'pixel_row: the colour') & 0xffffff); return null; });
+  def('pixel_get', 2, (b, i) => { const t = pixBuf(b, 'pixel_get'); pixNum(i, 'pixel_get: the pixel'); if (i < 0 || i >= t) err('pixel_get: outside the pixels');
+    return b.b[i * 4] | (b.b[i * 4 + 1] << 8) | (b.b[i * 4 + 2] << 16); });
+  def('pixel_set', 3, (b, i, c) => { const t = pixBuf(b, 'pixel_set'); pixNum(i, 'pixel_set: the pixel'); if (i < 0 || i >= t) err('pixel_set: outside the pixels');
+    pixRun(b.b, i, 1, pixNum(c, 'pixel_set: the colour') & 0xffffff); return null; });
   // CIE13 slice c (2026-11-13): processes, the same natively (native/rt.eg rt_b_proc_*). The interpreter cannot wait on a child without
   // giving up its turn, so it reads the child's state from /proc (Linux), as the native runtime asks the kernel. Scaffold, retired with CIE11.
   {
