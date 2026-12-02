@@ -239,8 +239,10 @@ fn win_entry() {
 // html". Looking Glass SPEC §2.2: the bottom layer is "Plumbing: OS surface, borderless window, input, GPU context". The OS gives a blank
 // surface, a way to put pixels on it, and input; everything drawn is Looking Glass's. These builtins are that door on Windows (user32, gdi32:
 // his E4, "allow others … compatability is important"); another OS answers the same words its own way. Programs never see Windows.
-//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02) · surface_width() · surface_height()
-// The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the rest drags (LG2 asks the scene).
+//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02)
+//   | "move" | "down" | "up" | "key" | "wheel" (EGX-M1, 2026-12-02) · surface_width() · surface_height() · surface_x() · surface_y() · surface_key()
+// The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the top 28 px drag (the title band)
+// but for its right 44 px (where a program draws its close box), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
 // Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
 var s_hwnd = 0
 var s_w = 0
@@ -248,6 +250,11 @@ var s_h = 0
 var s_resized = 0
 var s_paint = 0
 var s_closed = 0
+// EGX-M1 input (2026-12-02; his: "okay i need a demonstation. nothing exists until proven. like need the electron replacement.")
+var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel
+var s_mx = 0
+var s_my = 0
+var s_key = 0
 
 fn win_i32(a) {
   let v = mem_get(a) & 4294967295
@@ -280,7 +287,32 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     if r { return 11 }
     if t { return 12 }
     if b { return 15 }
-    return 2                                                // HTCAPTION: drag
+    if y < 28 and x < w - 44 { return 2 }                   // HTCAPTION: the title band drags, but for its right 44 px (the close box)
+    return 1                                                // HTCLIENT: the program's (EGX-M1)
+  }
+  if msg == 512 or msg == 513 or msg == 514 {               // WM_MOUSEMOVE · WM_LBUTTONDOWN · WM_LBUTTONUP
+    s_mx = win_lo16s(lp)
+    s_my = win_lo16s(lp >> 16)
+    if msg == 512 { s_ev = 1 }
+    if msg == 513 {
+      s_ev = 2
+      win_call("USER32.dll:SetCapture", hwnd, 0, 0, 0, 0, 0, 0)
+    }
+    if msg == 514 {
+      s_ev = 3
+      win_call("USER32.dll:ReleaseCapture", 0, 0, 0, 0, 0, 0, 0)
+    }
+    return 0
+  }
+  if msg == 258 {                                           // WM_CHAR
+    s_key = wp & 65535
+    s_ev = 4
+    return 0
+  }
+  if msg == 522 {                                           // WM_MOUSEWHEEL: notches, + away from the user
+    s_key = win_lo16s(wp >> 16) / 120
+    s_ev = 5
+    return 0
   }
   if msg == 5 {                                             // WM_SIZE
     s_w = lp & 65535
@@ -373,6 +405,15 @@ fn rt_b_surface_next() {
       s_paint = 0
       return "paint"
     }
+    if s_ev != 0 {
+      let e = s_ev
+      s_ev = 0
+      if e == 1 { return "move" }
+      if e == 2 { return "down" }
+      if e == 3 { return "up" }
+      if e == 4 { return "key" }
+      return "wheel"
+    }
     let r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0))
     if r == 0 or r == 4294967295 {
       s_closed = 1
@@ -388,6 +429,66 @@ fn rt_b_surface_next() {
 
 fn rt_b_surface_width() { return rt_mknum(s_w) }
 fn rt_b_surface_height() { return rt_mknum(s_h) }
+fn rt_b_surface_x() { return rt_mknum(s_mx) }
+fn rt_b_surface_y() { return rt_mknum(s_my) }
+fn rt_b_surface_key() { return rt_mknum(s_key) }
+
+// ── localhost sockets (2026-12-02, the demo's bridge to COS's HTTP routes on :7799; the same piece as CIE10 and GIT5) ──
+// To this machine only (127.0.0.1): a program reaches another system through its API routes (AXIOMS §5.9), never outside the machine yet.
+//   net_open(port) → handle | null (refused) · net_send(h, text) → bytes sent (fewer when the connection went) · net_recv(h) → text, read until the
+//   other side closes or resets (a reset is not fatal: a screen must outlive a dropped answer; 2026-12-02, found by the first live Stop) · net_close(h)
+// WS2_32: WSAStartup once (WSADATA at scratch +1024), socket(AF_INET, SOCK_STREAM, IPPROTO_TCP), connect (sockaddr_in at scratch +1536).
+var n_up = 0
+fn rt_b_net_open(pv) {
+  let port = win_need_num(pv, "net_open: the port")
+  if port < 1 or port > 65535 { rt_fail("net_open: a port from 1 to 65535") }
+  if n_up == 0 {
+    if win_dw(win_call("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net_open: Windows refused sockets (WSAStartup)") }
+    n_up = 1
+  }
+  let s = win_call("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
+  if s == -1 { rt_fail("net_open: Windows refused a socket") }
+  let a = w_scr + 1536
+  mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
+  mem_set(a + 8, 0)
+  if win_dw(win_call("WS2_32.dll:connect", s, a, 16, 0, 0, 0, 0)) != 0 {
+    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+    return NULL
+  }
+  return rt_mknum(s)
+}
+fn rt_b_net_send(hv, t) {
+  let s = win_need_num(hv, "net_send: the handle")
+  if rt_kind(t) != K_STR { rt_fail2("net_send: the text must be a string, got ", rt_type_name(t)) }
+  let n = mem_get(t + 8)
+  var at = 0
+  while at < n {
+    let r = win_i32v(win_dw(win_call("WS2_32.dll:send", s, t + 24 + at, n - at, 0, 0, 0, 0)))
+    if r <= 0 { return rt_mknum(at) }                      // the connection went: the count says how far it got
+    at = at + r
+  }
+  return rt_mknum(n)
+}
+fn rt_b_net_recv(hv) {
+  let s = win_need_num(hv, "net_recv: the handle")
+  let sb = rt_sb_new()
+  while 1 {
+    rt_sb_room(sb, 65536)
+    let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb) + mem_get(sb + 8), 65536, 0, 0, 0, 0)))
+    if r <= 0 { break }                                    // closed, or reset by the other side: what arrived is the answer
+    mem_set(sb + 8, mem_get(sb + 8) + r)
+  }
+  return rt_str_from(mem_get(sb), mem_get(sb + 8))
+}
+fn rt_b_net_close(hv) {
+  let s = win_need_num(hv, "net_close: the handle")
+  win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  return NULL
+}
+fn win_i32v(v) {
+  if v >= 2147483648 { return v - 4294967296 }
+  return v
+}
 
 // ── processes on Windows (2026-12-02) ──
 // James, 2026-12-02, asked whether to build emerge.exe's first consumer (the session hook that starts and restarts Clear Glass in his session,
