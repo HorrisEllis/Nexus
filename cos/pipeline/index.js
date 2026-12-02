@@ -83,6 +83,11 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     if (!r.ok) return { outcome: 'closed', open: false, why: r.error, saw: [], actions: [] };
     const v = r.verdict; v.actions = (v.actions || []).map(a => ({ ...a, ...(a.do === 'route' ? {} : { ok: true }) }));
     if (dry) { v.actions = v.actions.map(a => ({ do: a.do, said: 'not done: a try' })); return v; }
+    // EMB8 (2026-12-02, his "if a system is down and causes a failure mode, it needs to be included in the failuremode log"): a fault a gate files
+    // carries the cause the step reported (the system that was down, declared by the step from what it saw) and its effect (this step, in COS)
+    const _out = (() => { let o = q.output; if (typeof o === 'string') { try { o = JSON.parse(o); } catch (_) { return null; } } return o && typeof o === 'object' ? o : null; })();
+    for (const c of v.calls || []) if (c.owner === 'cortex' && /failure-modes$/.test(String(c.ref || '')) && c.body && typeof c.body === 'object') {
+      c.body = { ...c.body, effect: { system: 'cos', where: q.task }, ...(_out && _out.cause && _out.cause.system ? { cause: _out.cause } : {}) }; }
     for (const c of v.calls || []) { const a = await ask(c.owner, c.ref, c.body); const said = { do: 'route', to: `${c.owner} ${c.ref}`, ok: !a.error && a.status < 400, said: a.error || `answered ${a.status}` }; v.actions = v.actions.map(x => (x === c || (x.do === 'route' && x.ref === c.ref && x.owner === c.owner && !x.to) ? said : x)); }
     for (const u of v.unbuilt || []) v.actions.push({ do: 'said', ok: false, said: u });
     if ((v.calls || []).length || (v.unbuilt || []).length) await eg('gate-actions', { base: dataDir, runId: q.runId, task: q.task, actions: v.actions });

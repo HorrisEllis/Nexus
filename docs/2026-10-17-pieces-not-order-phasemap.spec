@@ -293,6 +293,19 @@ phases:
       (POST /api/failure-modes/solved, its one writer, a new route in its registry). The build's record gets a solved row when it lands.
       Not done: a system way that asks RAID to reason (RAID names no reasoning route today); the six test faults of 2026-12-01/02 in Cortex.
     proof_2026_12_02: "cos/build/test/ways.test.eg 3 of 3; COS's door: the pieces gate closed on move (fault filed, 200), then open with the reframe way → its node keeps 'problem: 1 of 4 planned functions not built: move (blocked); solved by framework innovation-toolkit:reframe, tool read_file, tool search_code, model …3b'; the builder on RQ1 takes --way and --method (the reframe text resolved), a method COS lacks refused by name; Cortex's solved route live after Cortex restarts"
+    expanded_2026_12_02_where_the_failure_lies: >-
+      James, 2026-12-02, asked why the faults go to Cortex: "yes, or where the failure lies. if a system is down and causes a failure mode, it
+      needs to be included in the failuremode log. rfr2 is meant to track the cause and the effect, same with warp 2."
+      Read as: Cortex keeps the books (his 2026-11-09 rule), and each failure says where it lies. A failure mode now carries its cause
+      ({ system, kind: down | refused | error, why }: the system that was down, declared by the reporter from what it saw, RFR2's C-1, never
+      inferred) and its effect ({ system, where }: where it showed), and liesIn: the cause's system, else the reporter's
+      (cortex/self-heal/failure-intake.js, its one writer; the same failure again keeps each cause it had). A build gate's fault carries the
+      cause its step saw (COS's door adds the effect: COS, the step); the builder declares the model server down when waking it fails; COS not
+      deciding a gate is filed by the builder straight with Cortex, its cause COS.
+      Open: each cause → effect as an RFR2 edge (Intelligence's kernel takes bus events with causedBy, and Intelligence is declared, not
+      running); WARP 2's layer above (his); keeping each fault in the data of the system where it lies (IM6, Cortex keeping the catalog) is the
+      reading to confirm with him.
+    proof_2026_12_02_b: "after Cortex and COS restart: a gate fault from a build that saw the model server down lies in ollama-bridge, its effect the step in COS; a gate COS did not decide is filed by the builder with COS as its cause"
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN

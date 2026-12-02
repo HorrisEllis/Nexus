@@ -49,20 +49,30 @@ function write(entry) {
 }
 
 /** record(failure) — dedup by signature, count occurrences, enrich a new one */
-function record({ faultClass, where, source = null, system = null, summary = null, anchor = null, evidence = null, occurredAt = null } = {}, { enrich = true, forensics = null, context = null } = {}) {
+// EMB8 (2026-12-02) — James: "if a system is down and causes a failure mode, it needs to be included in the failuremode log. rfr2 is meant to
+// track the cause and the effect, same with warp 2." A failure may name its cause (the system that was down, refused, timed out: { system, kind,
+// why }) and its effect (where it showed: { system, where }), both declared by the reporter from what it saw (RFR2's rule C-1: never inferred
+// here). liesIn is the system where the failure lies: the cause's system when one is named, else the reporting system.
+function _causeOf(c) { if (!c || typeof c !== 'object' || !c.system) return null; return { system: String(c.system), kind: String(c.kind || 'error'), why: c.why ? String(c.why).slice(0, 400) : null }; }
+function _effectOf(e) { if (!e || typeof e !== 'object' || !(e.system || e.where)) return null; return { system: e.system ? String(e.system) : null, where: e.where ? String(e.where).slice(0, 200) : null }; }
+
+function record({ faultClass, where, source = null, system = null, summary = null, anchor = null, evidence = null, occurredAt = null, cause = null, effect = null } = {}, { enrich = true, forensics = null, context = null } = {}) {
   if (!faultClass || !where) return { ok: false, error: 'faultClass and where are required: what kind of failure, and where it happened (a test, a phase, a run)' };
   const signature = signatureOf(faultClass, where);
   const now = occurredAt || Date.now();
+  const c = _causeOf(cause), ef = _effectOf(effect), liesIn = c ? c.system : (system || null);
   const existing = (jaaDB.query(TABLE, r => r.signature === signature && OPEN(r), 1) || [])[0] || null;
   if (existing) {
     const occurrences = (existing.occurrences || 1) + 1;
-    jaaDB.update(TABLE, { uuid: existing.uuid }, { occurrences, lastSeenAt: now, evidence: _clip(evidence) || existing.evidence || null, ...(anchor ? { anchor } : {}) });
-    return { ok: true, uuid: existing.uuid, created: false, occurrences, signature };
+    jaaDB.update(TABLE, { uuid: existing.uuid }, { occurrences, lastSeenAt: now, evidence: _clip(evidence) || existing.evidence || null, ...(anchor ? { anchor } : {}),
+      ...(c ? { cause: c, liesIn, causes: [...(existing.causes || []), { ...c, at: now }].slice(-20) } : {}), ...(ef ? { effect: ef } : {}) });
+    return { ok: true, uuid: existing.uuid, created: false, occurrences, signature, liesIn: c ? liesIn : (existing.liesIn || null) };
   }
   const row = write({
     faultClass, gapUuid: null, friction: null, enteredAt: now, source: source || MODULE_ID,
     signature, where, system, summary: summary ? String(summary).slice(0, 400) : null, anchor: anchor || null,
     evidence: _clip(evidence), occurrences: 1, firstSeenAt: now, lastSeenAt: now, status: 'open', via: 'intake',
+    ...(c ? { cause: c, causes: [{ ...c, at: now }] } : {}), ...(ef ? { effect: ef } : {}), liesIn,
     // stamped by the route at the moment it arrived: the CFR field (truth), Nerve's windows (VIEW only — its own invariant:
     // never used to pick a cause), the environment. A report built later cannot recover any of these.
     ...(context && context.cfrAtEntry ? { cfrAtEntry: context.cfrAtEntry } : {}),
@@ -79,7 +89,7 @@ function record({ faultClass, where, source = null, system = null, summary = nul
       } catch (e) { console.warn(`[${MODULE_ID}] enrichment failed for ${row.uuid} (the row is written either way): ${e.message}`); }
     });
   }
-  return { ok: true, uuid: row.uuid, created: true, occurrences: 1, signature };
+  return { ok: true, uuid: row.uuid, created: true, occurrences: 1, signature, liesIn };
 }
 
 function list({ status = null, faultClass = null, repoUuid = null, limit = 100 } = {}) {
