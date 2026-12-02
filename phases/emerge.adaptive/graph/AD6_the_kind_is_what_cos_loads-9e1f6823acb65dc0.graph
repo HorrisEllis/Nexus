@@ -1,0 +1,51 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD6_the_kind_is_what_cos_loads:9e1f6823acb65dc0
+type: graph
+id: phase:AD6_the_kind_is_what_cos_loads:9e1f6823acb65dc0
+context: dependency graph of phase AD6_the_kind_is_what_cos_loads
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248906854
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906854
+lastSeenAt: 1796248906854
+fingerprint: null
+payload:
+  for: AD6_the_kind_is_what_cos_loads
+  kind: phase
+  repo: null
+  hash: 9e1f6823acb65dc0
+  nodes:
+    - path: cos/spec/cos.spec
+      role: changes
+      exists: true
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD4_only_trusted_files_run
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    downstream: []
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by AD5_double_click_on_windows
+      - 'depends on (1): AD5_double_click_on_windows · all upstream 4'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+        kind: declared
