@@ -480,6 +480,22 @@ fn rt_b_net_recv(hv) {
   }
   return rt_str_from(mem_get(sb), mem_get(sb + 8))
 }
+// net_poll(h) → null while nothing has arrived · text (what arrived now) · "" once the other side has closed. Never waits (select, timeout 0),
+// so a screen keeps drawing while a slow answer (a model's reply) is on its way. 2026-12-02, the chat: his "next phase. get the chat built."
+// Scratch: fd_set at +1600 (count, then the socket at +1608), timeval {0, 0} at +1664.
+fn rt_b_net_poll(hv) {
+  let s = win_need_num(hv, "net_poll: the handle")
+  mem_set(w_scr + 1600, 1)
+  mem_set(w_scr + 1608, s)
+  mem_set(w_scr + 1664, 0)
+  let ready = win_i32v(win_dw(win_call("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
+  if ready <= 0 { return NULL }
+  let sb = rt_sb_new()
+  rt_sb_room(sb, 65536)
+  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  if r <= 0 { return rt_str_from(mem_get(sb), 0) }
+  return rt_str_from(mem_get(sb), r)
+}
 fn rt_b_net_close(hv) {
   let s = win_need_num(hv, "net_close: the handle")
   win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)

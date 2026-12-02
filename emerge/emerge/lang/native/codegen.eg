@@ -760,7 +760,8 @@ let BUILTINS = {
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0],
   // EGX-M1 input and localhost sockets (2026-12-02, the demo: cos-ui.exe, COS without Electron); Windows only so far, like the surface door
   surface_x: ["rt_b_surface_x", 0, 0], surface_y: ["rt_b_surface_y", 0, 0], surface_key: ["rt_b_surface_key", 0, 0],
-  net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1]
+  net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1],
+  net_poll: ["rt_b_net_poll", 1, 1]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
 let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal" }
