@@ -753,6 +753,8 @@ let BUILTINS = {
   wrap_add: ["rt_b_wrap_add", 2, 2], wrap_sub: ["rt_b_wrap_sub", 2, 2], wrap_mul: ["rt_b_wrap_mul", 2, 2],
   proc_start: ["rt_b_proc_start", 2, 2], proc_wait: ["rt_b_proc_wait", 1, 1], proc_wait_ms: ["rt_b_proc_wait_ms", 2, 2],
   proc_signal: ["rt_b_proc_signal", 2, 2], proc_run: ["rt_b_proc_run", 2, 2],
+  // regions: memory per gate pass (2026-12-02, his "Regions per gate"; rt.eg rt_b_region_begin/end)
+  region_begin: ["rt_b_region_begin", 0, 0], region_end: ["rt_b_region_end", 2, 2],
   // the surface door (Looking Glass's plumbing layer; rt_win.eg): answered on the Windows target only so far, refused by name elsewhere
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0]

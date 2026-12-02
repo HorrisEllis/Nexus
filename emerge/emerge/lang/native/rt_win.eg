@@ -228,7 +228,7 @@ fn win_entry() {
 // html". Looking Glass SPEC §2.2: the bottom layer is "Plumbing: OS surface, borderless window, input, GPU context". The OS gives a blank
 // surface, a way to put pixels on it, and input; everything drawn is Looking Glass's. These builtins are that door on Windows (user32, gdi32:
 // his E4, "allow others … compatability is important"); another OS answers the same words its own way. Programs never see Windows.
-//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" · surface_width() · surface_height()
+//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02) · surface_width() · surface_height()
 // The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the rest drags (LG2 asks the scene).
 // Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
 var s_hwnd = 0
@@ -325,6 +325,9 @@ fn rt_b_surface_open(wv, hv) {
   s_h = h
   s_hwnd = win_call12("USER32.dll:CreateWindowExA", 0, cls, rt_cpath("Looking Glass"), 2415919104, 200, 200, w, h, 0, 0, inst, 0)
   if s_hwnd == 0 { rt_fail("surface_open: Windows refused the window") }
+  // 2026-12-02 — a tick four times a second (USER32 SetTimer), so a program can notice what changed outside it (Looking Glass's live
+  // editing: the scene file is read again and the frame drawn when it differs). His: "the editor can edit the ui in realtime. lets get it built"
+  win_call("USER32.dll:SetTimer", s_hwnd, 1, 250, 0, 0, 0, 0)
   return NULL
 }
 
@@ -362,6 +365,8 @@ fn rt_b_surface_next() {
     let r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0))
     if r == 0 or r == 4294967295 {
       s_closed = 1
+    } else if (mem_get(w_scr + 392) & 4294967295) == 275 {
+      return "tick"                                          // WM_TIMER: the surface's tick (2026-12-02)
     } else {
       win_call("USER32.dll:TranslateMessage", w_scr + 384, 0, 0, 0, 0, 0, 0)
       win_call("USER32.dll:DispatchMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)

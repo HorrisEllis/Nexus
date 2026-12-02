@@ -15,7 +15,7 @@
 //   K_MAP   [kind][count][capacity][keys][vals][index][index capacity]   insertion-ordered, string keys, by reference
 //   K_BYTES [kind][length][bytes …]                             immutable
 //   K_INT   [kind][value]                                       a 64-bit int outside the small range
-// Memory is one reserved region (mmap), handed out by a bump pointer. Nothing is freed yet.
+// Memory is one reserved region (mmap), handed out by a bump pointer. A gate's pass frees what it made with region_begin/region_end (below).
 
 // ── intrinsics: stubs so the JS checker accepts this file; the code generator emits instructions instead ─────────────
 fn mem_get(a) = 0
@@ -77,6 +77,117 @@ fn rt_alloc(n) {
   rt_hp = rt_hp + ((n + 7) & -8)
   if rt_hp > rt_he { rt_die_lit("out of memory") }
   return p
+}
+
+// ── regions: memory per gate pass (2026-12-02) ───────────────
+// James Brooks, 2026-12-02, asked how native Emerge reclaims memory (it freed nothing: a live Looking Glass window grew 0.65 MB a second):
+// "Regions per gate". A gate pass (one tick of a UI, one request, one build step) begins a region; when it ends, everything it made is freed in
+// one step except what it hands on, which is copied out first (with everything it reaches that was made in the pass). Deterministic: the same
+// program frees the same memory at the same points.
+//   region_begin() → mark          where the allocator stands now (a small int)
+//   region_end(mark, kept) → kept  kept, relocated below the mark; every other value made since the mark is gone. A value made in the pass
+//                                  and held anywhere else (a variable outside, a module's own state) must be handed on in kept, or rebuilt
+//                                  before it is read again.
+// The copy is Cheney's, in place of a collector: each object copied leaves its new address behind (kind 255), so shared parts and cycles stay
+// shared. Copied once to fresh memory above the region, then down to the mark; when the kept part would not fit below its old place, the
+// region is kept whole that once (said by nothing, never wrong). What is freed is zeroed, because the runtime relies on fresh memory being zero.
+// A loop takes the mark ONCE, for its gate, and ends every pass at it: then the last pass's kept copy is freed too. A mark per pass leaves each
+// pass's kept copy below the next mark, out of reach (Looking Glass lg1, 2026-12-02: ~1.9 KB per event, until the mark moved to the gate).
+let K_FWD = 255
+fn rt_rcopy(v, mark) {
+  if not rt_is_ptr(v) or v < mark { return v }
+  let w = mem_get(v)
+  let k = w & 255
+  if k == K_FWD { return mem_get(v + 8) }
+  var c = 0
+  if k == K_STR {
+    let n = mem_get(v + 8)
+    c = rt_alloc(24 + n)
+    mem_copy(c, v, 24 + n)
+  } else if k == K_BYTES {
+    let n = mem_get(v + 8)
+    c = rt_alloc(16 + n)
+    mem_copy(c, v, 16 + n)
+  } else if k == K_INT or k == K_FLT {
+    c = rt_alloc(16)
+    mem_copy(c, v, 16)
+  } else if k == K_LIST {
+    let n = mem_get(v + 8)
+    let cap = mem_get(v + 16)
+    let old = mem_get(v + 24)
+    c = rt_alloc(32)
+    mem_copy(c, v, 32)
+    mem_set(v, K_FWD)
+    mem_set(v + 8, c)
+    let items = rt_alloc(cap * 8)
+    mem_set(c + 24, items)
+    var i = 0
+    while i < n {
+      mem_set(items + i * 8, rt_rcopy(mem_get(old + i * 8), mark))
+      i = i + 1
+    }
+    return c
+  } else if k == K_MAP {
+    let n = mem_get(v + 8)
+    let cap = mem_get(v + 16)
+    let ks = mem_get(v + 24)
+    let vs = mem_get(v + 32)
+    let ix = mem_get(v + 40)
+    let ixcap = mem_get(v + 48)
+    c = rt_alloc(56)
+    mem_copy(c, v, 56)
+    mem_set(v, K_FWD)
+    mem_set(v + 8, c)
+    let nks = rt_alloc(cap * 8)
+    let nvs = rt_alloc(cap * 8)
+    let nix = rt_alloc(ixcap * 8)
+    mem_copy(nix, ix, ixcap * 8)
+    mem_set(c + 24, nks)
+    mem_set(c + 32, nvs)
+    mem_set(c + 40, nix)
+    var i = 0
+    while i < n {
+      mem_set(nks + i * 8, rt_rcopy(mem_get(ks + i * 8), mark))
+      mem_set(nvs + i * 8, rt_rcopy(mem_get(vs + i * 8), mark))
+      i = i + 1
+    }
+    return c
+  } else if k == K_FN {
+    c = rt_alloc(48)
+    mem_copy(c, v, 48)
+    mem_set(v, K_FWD)
+    mem_set(v + 8, c)
+    mem_set(c + 24, rt_rcopy(mem_get(c + 24), mark))
+    mem_set(c + 32, rt_rcopy(mem_get(c + 32), mark))
+    return c
+  } else {
+    return v                                                   // a kind this copy does not know is left where it is (never moved)
+  }
+  mem_set(v, K_FWD)
+  mem_set(v + 8, c)
+  return c
+}
+fn rt_b_region_begin() { return (rt_hp << 3) | 3 }
+fn rt_b_region_end(mv, kept) {
+  if (mv & 7) != 3 { rt_fail("region_end needs the mark region_begin gave") }
+  let mark = mv >> 3
+  if mark < 0 or mark > rt_hp { rt_fail("region_end: that mark is not this program's (or its region already ended)") }
+  let top = rt_hp
+  let up = rt_rcopy(kept, mark)                                // 1. what is handed on, copied above the region
+  let size = rt_hp - top
+  if mark + size > top { return up }                           // would not fit below its old place: the region is kept whole this once
+  let high = rt_hp                                             // the highest byte the pass and the copy touched
+  rt_hp = mark
+  let kept_now = rt_rcopy(up, mark)                            // 2. down to the mark; everything else made in the pass is gone
+  // 3. the runtime's own rule kept true: memory above the allocator is zero (it never zeroes a new allocation, because a bump allocator only
+  // ever handed out fresh pages, which the OS gives zeroed; a map's empty index is that zero). Found 2026-12-02: without this, the third
+  // back-to-back pass built a map on the last pass's bytes and its index was garbage.
+  var z = rt_hp
+  while z < high {
+    mem_set(z, 0)
+    z = z + 8
+  }
+  return kept_now
 }
 
 // ── failing ──────────────────────────────────────────────────────────────────

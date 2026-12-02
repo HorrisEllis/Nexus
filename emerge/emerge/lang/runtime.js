@@ -1229,6 +1229,10 @@ function createRuntime(opts = {}) {
   // CIE13 slice a (2026-11-13): the clock, the same natively (native/rt.eg rt_b_now_ms, rt_b_sleep_ms). Whole milliseconds.
   def('now_ms', 0, () => Date.now());
   def('sleep_ms', 1, n => { if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) err('sleep_ms needs a whole num of milliseconds, 0 or more'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, n); return null; });
+  // 2026-12-02 regions (his "Regions per gate"): natively a gate pass's memory is freed at region_end except what it hands on; here JavaScript
+  // reclaims memory itself, so a region is a mark and region_end gives back what it was handed: the same program, the same results
+  def('region_begin', 0, () => 0);
+  def('region_end', 2, (m, v) => v);
   // CIE13 slice c (2026-11-13): processes, the same natively (native/rt.eg rt_b_proc_*). The interpreter cannot wait on a child without
   // giving up its turn, so it reads the child's state from /proc (Linux), as the native runtime asks the kernel. Scaffold, retired with CIE11.
   {
