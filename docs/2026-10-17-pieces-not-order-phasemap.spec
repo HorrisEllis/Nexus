@@ -306,6 +306,23 @@ phases:
       running); WARP 2's layer above (his); keeping each fault in the data of the system where it lies (IM6, Cortex keeping the catalog) is the
       reading to confirm with him.
     proof_2026_12_02_b: "after Cortex and COS restart: a gate fault from a build that saw the model server down lies in ollama-bridge, its effect the step in COS; a gate COS did not decide is filed by the builder with COS as its cause"
+    expanded_2026_12_02_the_gate_is_the_context:
+      james: '"okay so when it requests data should be injected into the gate not the model. then it can be used to as a external context storage. we can use the gap field to filter the data, or use raid signal to noise filter to use a mulidimential field to filter out irrevelant data from the context also, and use dynamic context allocation per gate. we have the tools for this. we can also break down the information, we can also have it parse the data piece by piece using analysis and have it build a mental model to learn the context  in relation to how it understands to reduce context limits" (2026-12-02)'
+      found: >-
+        RQ2's build, 2026-12-02 (cbuild-beef1671): every tool run asked of the 3b was 4,109 to 4,226 tokens against the model server's 4,096
+        (set back from 12,288 on 2026-11-30 for memory), so each fell back to a plain ask: the 3b never had the tools. The tool loop runs inside
+        the model server's job (POST /api/jobs/tools, discover mode): every tool's description and every tool result (up to 2,500 characters
+        each) goes into the model's own prompt.
+      does: >-
+        The gate is the model's external context. What a model asks for (a tool's result, a file, the map, the contract, the work surface) is
+        put into the gate's own node (its context, PC31's lease), never straight into the prompt; the gate chooses what enters the prompt within
+        the model's budget (its context size, less room for the answer: dynamic allocation per gate), by relevance: the gap field (lib/gap-field.js)
+        and RAID's signal-to-noise filter (cortex/core/raid/snr-filter.js; RQ3 to RQ5's multidimensional field) leave out what is irrelevant;
+        only the tools the piece needs are described. What does not fit is broken down and read piece by piece (EMB9, the analysis), each piece
+        folded into the gate's model of the context (what it has understood, short), which is what the next ask carries instead of the raw text.
+      reuse: "PC31 (each gate holds its slice), EMB8 2026-11-24 (only what the piece needs, the rest by reference), EMB9 (break down by the gap field), RAID's SNR pre-gate, RQ3-RQ5, the gate nodes of 0.60.669 (COS data, pipeline/gates/)"
+      first_slice: "the budget, pure Emerge (cos/build/context.eg): given the model's context size, the answer's room and the gate's items each with its size and relevance, choose what enters the prompt and keep the rest in the gate by reference; the tool list cut to the tools the piece needs. Then the tool loop's results land in the gate's node instead of the prompt."
+      to_confirm: "the mental model's form (a running summary the gate keeps, or a node graph of what it understood); which filter decides first (the gap field or RAID's SNR)"
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN
