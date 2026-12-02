@@ -21,6 +21,23 @@ meta:
   credit: "WARP 2, the constraint relational field and this framing are James Brooks's. RAID's SNR filter is Nexus's; SISO is his mentor's and is not used here."
 
 decisions:
+  RQ_D3_raid_runs_the_request_through_the_pipeline:
+    status: "HIS DIRECTION, 2026-12-02 (\"im thinking\"): recorded, each part mapped below; what is to confirm is named"
+    james: '"yes raid actually is better since its the reasoning. but also stored in cortex. i am thinking for cortex to have serveral memory types, ledgers for each new piece of date the meta data for where, why, status, date and time, the agents involved, everything important for provenance. the gates hold the context. the system needs to learn from faults and failure modes, which is the point of the event ledgers for each systems events, like each event is recorded per request or contract, one at a time, like in the pipeline should the lifecycle of each contract. than it records causality, can debug, visual canvas for all of the systems activity, cause and effect, help it improve itself or the users reasoning, systematize things, optimize the process, the pipeline is going to be unbelievably huge, then it can eventually be for the memory architectures, like spacially which is one point of the nodes. and the automation engine. like everything routes through raid, raid uses the pipeline to run the request im thinking."'
+    reading: >-
+      The coder's map of it, each part to the phase that carries it:
+        - RAID is the reasoning, so a fault is RAID's to reason over, and stored in Cortex (the book keeper): Cortex's one failure-mode writer
+          (FMR2) now keeps cause, effect and liesIn (0.60.671, EMB8); RAID reading them is RQ6/RQ7's.
+        - everything routes through RAID; RAID runs each request through the pipeline: RQ1 (the request in RAID's queue until its pipeline's
+          contract is met), PC16, CS_D8 (RAID's always-on half in COS).
+        - a ledger for each new piece of data, with its provenance (where, why, status, when, the agents involved): RQ2, expanded below.
+        - the gates hold the context: PC5, PC32, EMB8 (each gate's own node, 0.60.669).
+        - each system's events, recorded per request or contract, one at a time, the contract's lifecycle in the pipeline: PC28, SW3, TL3.
+        - causality, debugging, the canvas of every system's activity, cause and effect: RFR2 (Intelligence), PC26, IF10, the flight map.
+        - several memory types in Cortex: today only by time (cortex/memory/tiers.js: working, short, long); which types he means is his.
+        - spatial memory (one point of the nodes) and the automation engine: later, on the same ledger.
+      To confirm with him: the memory types; whether a fault's record lives in RAID's data (RAID in COS, CS_D8) with Cortex keeping a copy, or
+      in Cortex with RAID reading it.
   RQ_D1_which_metrics:
     status: PENDING — his
     question: "Which measures make an input's signal-to-noise? (the field's dimensions)"
@@ -73,6 +90,14 @@ phases:
       - 'lineage([{ id: "g1", kind: "gate", parent: "s1" }, { id: "s1", kind: "step", parent: "r1" }, { id: "r1", kind: "request", parent: null }], "g1") == ["r1", "s1", "g1"]'
       - 'lineage([], "x") == ["x"]'
     proof: "from one gate's id the ledger names its node, run, contract and request, and the request's id lists every node it grew"
+    expanded_2026_12_02_provenance: >-
+      James, 2026-12-02: "ledgers for each new piece of date the meta data for where, why, status, date and time, the agents involved,
+      everything important for provenance." Each row also keeps: where (the system and file or route it was made in), why (the request's or
+      the step's own words), status (as it changes, each change a new row, never rewritten), at (date and time), agents (every agent and model
+      involved), and cause (the id that caused it, RFR2's declared edge). Its home stays Cortex (his 2026-11-29), RAID's reasoning reads it.
+    examples_2026_12_02:
+      - 'provenance([{ id: "p1", kind: "piece", parent: "r1", where: "cos/build", why: "move", status: "built", at: 2, agents: ["qwen"] }, { id: "p1", status: "open", at: 1 }], "p1") == { id: "p1", status: "built", at: 2, history: ["open", "built"] }'
+      - 'agents_of([{ id: "p1", agents: ["qwen"] }, { id: "g1", parent: "p1", agents: ["raid"] }], "g1") == ["qwen", "raid"]'
   RQ3_signal_metrics_of_an_input:
     status: OPEN
     depends_on: [RQ_D1_which_metrics, ML1_metric_point]
