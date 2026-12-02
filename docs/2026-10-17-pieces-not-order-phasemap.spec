@@ -325,9 +325,10 @@ phases:
       to_confirm: "the mental model's form (a running summary the gate keeps, or a node graph of what it understood); which filter decides first (the gap field or RAID's SNR)"
       why: >-
         James, 2026-12-02: "this is also so it can learn how the agent learns so nexus can learn to optimize and bridge. this is a non-linear
-        adaptive agnostic system that builds linearly. this should greatly improve the capabiliy for neux". So the gate keeps, per ask: what the
+        adaptive agnostic system that builds linearly. this should greatly improve the capabiliy for neux" · then, correcting it: "i meant the
+        modeszl'" (the models, not the agents: how each model learns). So the gate keeps, per ask: what the
         model asked for, what the gate gave it (and left out, and why), what the model understood (its model of the context), and whether the
-        piece then passed. That record is how Nexus learns how the agent learns: which context, filter and allocation let a small model pass,
+        piece then passed. That record is how Nexus learns how each model learns: which context, filter and allocation let a small model pass,
         kept for the routing to optimize and for the bridge (OL10's training ledger: the verified attempts; §15.3 learning is cumulative, §14.5
         the ledger is the learning system). Non-linear and adaptive in what each gate chooses, linear in how the build proceeds: one gate after
         another, each met before the next.
