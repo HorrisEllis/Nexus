@@ -814,6 +814,14 @@ built_2026_11_09_plan:
       a short BDA series are each said, never silent), do not guess (trajectory asked, his reading taken).
     proof_slice_d: "tests/modules/test-pipeline-ledger.test.js (a run that fails, branches and recovers is one line with every field; a second run appended, the first untouched; the reader and the route; the command row) and cos/automation/test/run-ledger.test.eg pass; one real run on COS's engine leaves its line; the live COS's ledgers fill from its next start; the RUNS tab seen in Clear Glass"
     slice_d_built: "0.60.667"
+    corrected_2026_12_01_history_in_the_node: >-
+      James, 2026-12-01: "Look in Claude.md. Each node, step, gate, needs to have its history contained within its respective node. Like the ui should be the visual ledger. Do not change anything until you decompose the canvas ui. No monolith. Needs to be broken down by page and elements. You keep changing something I don't want you to change in past conversations."
+      Slice d as built (0.60.667) writes the run's account into a separate per-pipeline file (<pipelines>/ledgers/<id>.ledger). By §10.2
+      (projections are derived, not written) and §10.3 (competing truth layers are a failure) that file is a second record beside the step
+      nodes. The history moves into each node (PC43, expanded_2026_12_01); the pipeline's ledger becomes a projection read from its nodes by
+      the same route (GET /api/cos/automation/pipeline-ledger), and the per-pipeline file stops being written once PC43's node history is built.
+      The entry's builder (run-ledger.eg) is kept: it becomes the projection. The RUNS-tab view added to canvas.js in 0.60.667 was undone the same
+      day (72ad187b9): the canvas changes only at his word.
   PC9_the_desktop_driver:
     status: OPEN   # slice a BUILT 0.60.483 (the driver, its routes and command, the Desktop tab); the Windows backend proved on his PC next
     james: '"I’m saying for you. Like look at clearglass. Nexus nerve, cleardriver injecting coordinates into the dom."'
@@ -2331,6 +2339,22 @@ phases_addendum_2026_11_24_model_server:
       node as they happen, on the top layer (PC23: "each dependancy should be nodes on the top layer"). The engine already runs tasks with
       dependsOn; nothing new is drawn by hand: the canvas draws the pipeline's real tasks.
     proof: "a phase picked: the canvas shows one node per piece, wired by its dependencies, each lit as it runs; a helper or branch appears as its own node"
+    expanded_2026_12_01_history_in_the_node: >-
+      James, 2026-12-01: "Look in Claude.md. Each node, step, gate, needs to have its history contained within its respective node. Like the ui should be the visual ledger. Do not change anything until you decompose the canvas ui. No monolith. Needs to be broken down by page and elements. You keep changing something I don't want you to change in past conversations."
+      Today (read 2026-12-01): a step's history is split across its runs (runs/<run>/<step>.process_step, one file per step per run, 0.60.538);
+      no node holds its own history across runs; a typed gate keeps its context across runs (cos/pipeline/gate.eg); the pipeline's account is
+      a separate file (PC8 slice d, corrected the same day).
+      To build, backend only (§3.4 raw → library → API → CLI → UI; §5.12 the UI is disposable):
+        - each step and each gate is its own node file in the pipeline's folder, holding its definition and its whole history, appended as it
+          happens (§2.1, §2.2, the 2026-11-14 law): every run, every attempt, the model or agent, the gate's verdict and why, what it learned,
+          its constraints, what it solved, the branch it grew and the gate it returned to. One writer: COS's engine (§10.1, §5.15).
+        - the run, the pipeline's ledger and the canvas are projections read from those nodes, never written beside them (§10.2, §10.3); PC8
+          slice d's route answers from the nodes.
+        - each node change is an event on COS's drawbridge (its component registry, which is its event bus and interaction contract, §5.16, his
+          2026-11-03 words), so any UI or Co-pilot subscribes instead of polling (PR6).
+      Axioms: §2.1, §2.2, §2.3, §5.12, §5.16, §8.5 (foundation first, components wired through the hook and event bus, UI last via the
+      interaction contract), §10.1, §10.2, §10.3, §10.4 (the node type registered in the taxonomy first), §16.2 (systems explain themselves).
+    proof_2026_12_01: "a step's node file holds every run and attempt of that step; deleting the run records changes nothing the node says; GET /api/cos/automation/pipeline-ledger answers the same from the nodes; an event per node change on COS's drawbridge"
 
   PC42_where_it_is_light_and_in_pages:
     status: OPEN
@@ -2362,6 +2386,37 @@ phases_addendum_2026_11_24_model_server:
       switches channels through RAID ("pull up the canvas"), and a channel opens on what the request names (this pipeline, this node, this
       phase), the way ERAVOS's canvas rearranges into field or workshop. Looking Glass does it natively later (UI as data); the pages move there
       without being redesigned. Behaviour identical; preview on live data before his screen changes.
+    expanded_2026_12_01_decomposed_by_page_and_element: >-
+      James, 2026-12-01: "Look in Claude.md. Each node, step, gate, needs to have its history contained within its respective node. Like the ui should be the visual ledger. Do not change anything until you decompose the canvas ui. No monolith. Needs to be broken down by page and elements. You keep changing something I don't want you to change in past conversations." · then: "Yes. Organized neatly and in relation to its modules or components? The more broken down the better it will run. Like the pipeline is doing things but what? Is it useful and why red? It should be branching off to fix anything red before moving on. Like errors or problems or constraints, should be fixed before progressing. Everything should be backend first ui is disposable. The component registry in the drawbridge the event bus. This makes ui dynamic. That's what looking glass is for. Fluid ui that's dynamic. Should we wait for it? I just don't know what the pipeline is doing. Look at the axioms in the docs. Those are law. Reference them before doing anything."
+      The census, read 2026-12-01, nothing moved. The canvas is cos/ui/automation/index.html, one 207 KB file (1,377 lines: style 9-266, script
+      276-1375). A second, older canvas is the Automation tab (engine.html + canvas.js + engine.js); canvas.js was put back at his word
+      (d9362e32c) and stays frozen. Each page or element below becomes its own file, each beside the backend module and route it reads
+      (none owns logic, §5.12, §5.13; each reads only by contract routes and COS's events, §5.10, §8.5):
+        shell (no system's UI in it)   topbar, side, rail, palette, menu, dropdown          reads: nothing but the channel list
+        canvas page                    layout, canvasOf, svgOf, fit, zoom, bindCanvas,     reads: the pipeline node (cos/automation/pipeline.js,
+                                       withGrown, growsFrom                                  GET /api/cos/automation/pipelines/<id>), its step nodes
+        node screen page (one per node) openNode, showNode, nodeHtml, gateTree, triesFor,   reads: that node's own file and history (PC43): the
+                                       progOf, openStepScreen                                visual ledger of that node
+        gate element (one per gate)    the gate drawn on a wire, its verdict                 reads: the gate's node (gate.eg's context, PC43)
+        runs page                      timelineView, fullRun, evOf, player                   reads: the ledger projection (PC8 slice d's route)
+        chat page                      placeChat, the chat panel                             reads: the chat's own route (RAID)
+        console page                   consoleHtml, bindConsole, loadLogs, runCli            reads: COS's logs and the CLI server
+        library and each picker        libraryView, moreView; Phases, Parts, Conditions,      reads: each owner's registry (Idearium, each system's
+                                       Schedule, Commands, Frameworks, Templates             component registry, the step catalogue)
+        each side panel its own page   Inspector, Steps, Variables, Pipeline, Activity,      reads: the node or run it names
+                                       Context, Build, Outputs, Terminal, Lineage, Changes,
+                                       System
+        node menu (right-click)        ACTIONS, menu                                          frozen exactly (b9af55f37), moved whole, never edited
+        step form element              field, forms from the catalogue                        reads: the step catalogue (GET /api/cos/automation/catalogue)
+        not UI                         state S, draft, edit, savePipe, tick, cos()            moves behind COS's routes and events: no state in a page
+      Each piece is a page or element file, never a shared component another page edits (his 2026-11-30: "There should not be components");
+      a change to one cannot reach another. The more broken down, the better it runs (his): each page loads only what it reads.
+      Order, his: backend first. The node history (PC43), red fixed before moving on (PC40) and the drawbridge events come before any page
+      moves; the pages are split only after, behaviour identical, preview on live data before his screen changes.
+      Looking Glass (docs/looking-glass/roadmap-phasemap.spec, 3 of 13 phases done on 2026-12-01) is the fluid UI he names; the coder's
+      reading, his call: do not wait for it for the backend, which both need. The pages read the same routes and events Looking Glass will,
+      so they move there without being redesigned (as written 2026-11-30). Whether the split pages are built now or Looking Glass renders
+      them first is his to decide.
 
   PC40a_branch_fix_and_return:
     status: OPEN
@@ -2414,6 +2469,25 @@ phases_addendum_2026_11_24_model_server:
       - 'verdict({ problem: true }) == "branch"'
       - 'verdict({}) == "branch"'
     proof: "its test passes, built by the pipeline on the 3b; a failure goes through section0 before any branch, and its verdict is a row on the canvas"
+    expanded_2026_12_01_red_before_moving_on: >-
+      James, 2026-12-01: "Like the pipeline is doing things but what? Is it useful and why red? It should be branching off to fix anything red
+      before moving on. Like errors or problems or constraints, should be fixed before progressing."
+      What the pipeline did, read from COS's run records 2026-12-01: every run that day is "Nexus builds itself (bottom up)", every 15 minutes.
+      The long runs (16 to 52 steps) were each cut off by a restart with 3 to 14 red steps; the last four failed at their first step (queue:
+      "build-phase.js exited with 1: no error text"). Run b7e62e1c (52 steps, 14 red), why each was red:
+        1. a build step exits 1 with no error text (RQ1:move, RQ2:lineage): the cause is never seen, so each branch (attempt-2, -3, -4, a
+           smaller model) repeats the same blind try. It branches but does not fix: the same way twice (§17.7 never fix the symptom twice; PC40a
+           "never the same way twice"; §1.2 nothing silently fails).
+        2. a check is red because the file the build should have written does not exist ("no file cortex/core/raid/id-ledger.eg"): a
+           consequence of 1, counted as its own red.
+        3. "waits for room: 1 other builds running" is counted as a failure: contention, not an error (§13.3 every fault class named).
+        4. CGE1's check went red with no branch at all, and the run moved on past it: what he says must not happen (§16.3 never violate a
+           contract to keep going).
+        5. restarts cut runs off about hourly (interrupted, resumed).
+      The rule (his): a red step, error, problem or constraint becomes a branch that fixes it, and nothing after it starts until it is met;
+      the branch first names the cause (the diagnose rung of PC8's stuck ladder; Section 0, this phase), never repeats a way already tried
+      (PC40a), and returns to the gate it left. A red with no cause text is itself the first thing fixed (the step must say why).
+      Axioms: §1.2, §13.3, §16.1 close the nearest gap, §16.2, §16.3, §17.7, §15.1, §15.2.
 
   PC41_leverage_with_his_slope:
     status: OPEN
