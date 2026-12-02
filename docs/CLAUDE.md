@@ -650,3 +650,17 @@ method or framework per gate or step. Remember the pipeline and gates are agnost
   base model for Emerge; (6) genesis.spec built whole (MG2) as the end goal.
 - **Measured, never felt:** every run's numbers go in docs/BENCHMARKS.md; the prediction that tokens per verified function fall as crystals grow is
   written before it is measured (docs/FRAMEWORK-THREADS.md).
+
+## ADDENDUM 2026-12-02 — the database is the working memory; what is unknown is a gap (his)
+James, 2026-12-02: "need to use databases for working memory, anything that can't survive switching models needs to be in the database. like
+the database is the map for the dag, context, the work completed, everything mapped first, then built. all unknown is gaps. including copilots
+responses." · "this is way too much to put into words. like this is architectural, too many layers". Extends the 2026-11-14 law (no state only in
+memory) to the models: no state only in a model's context.
+- **What a model holds is not memory.** Anything that would be lost when the model is switched (the DAG, the context a gate gave it, the work
+  done, the lessons, what it understood) is written to the database as it happens, each entry a node (§2.1, §2.2, §10.4), and the next model
+  reads it from there.
+- **The database is the map.** It is mapped first (the DAG, its context, its gaps), then built from; the build reads the map, never a model's memory.
+- **All unknown is a gap**, Co-pilot's answers included: what a model or Co-pilot says that is not yet verified is an open gap in the table,
+  asked and answered one at a time (UD4 2026-12-02), never taken as known.
+- Where it is mapped: UD4 (the question table), RQ2 (the ledger by id, with provenance), EMB8 (the gate is the model's external context), PC43
+  (each node holds its history).
