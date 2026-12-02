@@ -541,6 +541,12 @@
       "out": "{ decision: { outcome, why, saw, actions (not done), options } } \u2014 nothing runs, nothing is kept"
     },
     {
+      "method": "POST",
+      "path": "/api/cos/gates/decide",
+      "in": "{ gate: { type, with? }, output, pipeline, task, run?, attempt? }",
+      "out": "{ decision: { outcome, why, saw, actions (done: a closed build gate files its fault with Cortex), context } } \u2014 a step outside the engine (the builder) has its gate decided for real; the type is the caller's option (EMB8, 2026-12-01)"
+    },
+    {
       "method": "GET",
       "path": "/api/cos/frameworks",
       "out": "{ frameworks: [{ file, id?, name?, status?, steps?, runs, why? }] } \u2014 each .framework, and whether it can run as a step"

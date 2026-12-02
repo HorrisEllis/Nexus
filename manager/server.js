@@ -481,6 +481,15 @@ function createServer(sup, opts = {}) {
         if (gm && m === 'GET' && !gm[2]) { const t = await gates.get(gm[1]); return send(res, t ? 200 : 404, t ? { ok: true, type: t } : { ok: false, error: `no gate type "${gm[1]}"` }); }
         if (gm && m === 'POST' && gm[2]) { if (!(await gates.get(gm[1]))) return send(res, 404, { ok: false, error: `no gate type "${gm[1]}"` }); return send(res, 200, { ok: true, decision: await gates.decide({ pipelineId: body.pipeline || 'try', task: body.task || 'try', gate: { type: gm[1], with: body.with || {} }, context: body.context || {}, output: body.output == null ? '' : body.output, dry: true }) }); } }
       if (m === 'POST' && p === '/api/cos/gate-types') { const r = await gates.save(body.type, { by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); }
+      // EMB8 (2026-12-01) — James: "that should be a gate condition option. not hardcoded." · "faults and failure modes are first priority data".
+      // A step outside the engine (the builder) has its gate decided here for real, the same door the engine's typed gates use: its context kept,
+      // its actions done (a closed build gate files its fault with Cortex). The type is the caller's option, never fixed in the caller's code.
+      if (m === 'POST' && p === '/api/cos/gates/decide') {
+        const g = body && body.gate; if (!g || !g.type) return send(res, 400, { ok: false, error: 'name the gate: { gate: { type, with? }, output, pipeline, task }' });
+        if (!(await gates.get(String(g.type)))) return send(res, 404, { ok: false, error: `no gate type "${g.type}"` });
+        const v = await pipeline.decideOutside({ pipelineId: String(body.pipeline || 'outside'), task: String(body.task || 'step'), runId: body.run || null, attempt: Number(body.attempt) || 1, gate: { type: String(g.type), with: g.with || {} }, output: body.output == null ? '' : body.output });
+        return send(res, 200, { ok: true, decision: v });
+      }
       // 2026-11-09 — James: "you did the .frameworks right? .macros? .pipeline? like for steps? its meant to be recursive and meta." A .framework that
       // declares its steps compiles to a pipeline in the engine, which runs as a step of any other; one that only describes is refused, named (409)
       if (m === 'GET' && p === '/api/cos/frameworks') return send(res, 200, { ok: true, frameworks: await pipeline.frameworks.list() });

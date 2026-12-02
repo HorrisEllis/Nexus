@@ -97,6 +97,23 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
   // 2026-11-09 — James: "Also conditions, triggers, events, etc. migrate BrainOS' features to the engine." What the module sees is an event the
   // engine's triggers hear (a workflow "When something happens"): a gate that closed or found a gap, a request met, held or not met.
   const fire = (name, payload) => { try { const E = automation.engine(); if (E && typeof E.emitEvent === 'function') E.emitEvent(name, payload); } catch (_) {} };
+  // EMB8 (2026-12-01) — James: "Each node, step, gate, needs to have its history contained within its respective node" · "faults and failure
+  // modes are first priority data". A gate decided outside a request (the builder's steps) keeps its own node file, <data>/pipeline/gates/
+  // <pipeline>/<task>.gate (the NEXUS envelope): its context (so the same reason twice becomes a gap) and every verdict, appended as it happens
+  // (persistence, his 2026-11-14 law). One writer: this door.
+  const _gateNodeFile = (pipelineId, task) => path.join(dataDir, 'pipeline', 'gates', String(pipelineId).replace(/[^\w.:-]/g, '_').replace(/:/g, '~'), `${String(task).replace(/[^\w.:-]/g, '_').replace(/:/g, '~')}.gate`);
+  const decideOutside = (q) => inOrder(async () => {
+    const NX = require(path.join(__dirname, '..', '..', 'lib', 'node-export.js')), file = _gateNodeFile(q.pipelineId, q.task);
+    let node = null; try { node = NX.fromYaml(fs.readFileSync(file, 'utf8')); } catch (_) { node = null; }
+    const was = (node && node.payload) || { pipeline: q.pipelineId, task: q.task, context: {}, verdicts: [] };
+    const v = await gate(q, { context: was.context || {} });
+    const verdict = { at: Date.now(), run: q.runId || null, type: q.gate && q.gate.type, outcome: v.outcome, why: v.why || null, saw: v.saw || [], actions: (v.actions || []).map((a) => ({ do: a.do, to: a.to || null, ok: a.ok !== false, said: a.said || null })) };
+    const payload = { ...was, type: q.gate && q.gate.type, context: v.next || was.context || {}, verdicts: [...(was.verdicts || []), verdict].slice(-200) };
+    try { fs.mkdirSync(path.dirname(file), { recursive: true }); const env = NX.wrap('gate', `${q.pipelineId}/${q.task}`, payload, { context: `COS's gate for ${q.task} (${q.pipelineId})`, intent: `the step ${q.task} goes on only when its gate is open`, system: 'cos' });
+      const tmp = file + '.tmp'; fs.writeFileSync(tmp, NX.toYaml(env)); fs.renameSync(tmp, file); v.node = path.relative(path.join(__dirname, '..', '..'), file).replace(/\\/g, '/'); } catch (e) { v.nodeError = e.message; }
+    if (v.outcome === 'gap' || v.outcome === 'closed') fire(`pipeline.gate.${v.outcome}`, { name: `${q.pipelineId}/${q.task}`, pipelineId: q.pipelineId, task: q.task, type: v.type, why: v.why });
+    return v;
+  });
   const decideGate = (q) => inOrder(async () => {
     const v = await gate(q);
     if (v && (v.outcome === 'gap' || v.outcome === 'closed')) fire(`pipeline.gate.${v.outcome}`, { name: `${q.pipelineId}/${q.task}`, pipelineId: q.pipelineId, task: q.task, type: v.type, why: v.why });
@@ -412,7 +429,7 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     return { ...out, pipeline: id, latestRun: latest ? { id: latest.id, status: latest.status, decisions: latest.decisions || [] } : null };
   }
 
-  return { boxes, gates, runs, frameworks, frameworkStep, decideGate, onEvent, request, resume, retry, ready, sovereign, graphCensus, locations, storageRead, storageRepair, storageSizes, planPhase, buildNext, sync, sources, fromErv, baseline };
+  return { boxes, gates, runs, frameworks, frameworkStep, decideGate, decideOutside, onEvent, request, resume, retry, ready, sovereign, graphCensus, locations, storageRead, storageRepair, storageSizes, planPhase, buildNext, sync, sources, fromErv, baseline };
 }
 
 module.exports = { createPipeline, MODULE_ID: 'cos.pipeline', VERSION: '1.0.0' };
