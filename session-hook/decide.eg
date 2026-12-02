@@ -1,0 +1,65 @@
+// cos/session-hook/decide.eg — what the session hook does next for one windowed system: pure, no I/O (emerge.exe's first consumer).
+// Map: docs/2026-11-02-cos-the-application-phasemap.spec, expanded_2026_11_30_the_session_hook_in_emerge.
+// James Brooks, 2026-11-30: "yes clearglass struggles to restart or start sometimes. maybe it can be the first consumer of emerge.exe for replacing
+// node" · "no i mean the way it hooks into the superviser". 2026-12-02, on building it: "yes".
+// One system's record: { name, state, restarts: [ms], wait_until, last_exit, since, why }
+//   state: idle (not started; waits for COS's "start") | running | waiting (to restart, after its backoff) | stopped (asked) | gave-up (too many restarts)
+//   step(s, alive, code, ask, now) → { s, act: "start" | "stop" | "none", why }
+//     alive: whether its process runs; code: its exit code when it ended (null otherwise); ask: "start" | "stop" | "restart" | "" (COS's .ask)
+// The supervisor's backoff, the same numbers (cos/manager/supervisor.js): 1 s, 3 s, then 8 s; at most 10 restarts in an hour, then it gives up
+// and says so (a crash loop is never hidden by restarting forever).
+
+let BACKOFF = [1000, 3000, 8000]
+let HOUR = 3600000
+let MAX_PER_HOUR = 10
+
+fn fresh(name: string): map = { name: name, state: "idle", restarts: [], wait_until: 0, last_exit: null, since: 0, why: "not started yet" }
+
+fn with_state(s: map, to: string, why: string, now: num): map {
+  var t = clone(s)
+  t.state = to
+  t.why = why
+  t.since = now
+  return t
+}
+
+fn step(s: map, alive: bool, code: any, ask: string, now: num): map {
+  if ask == "stop" {
+    if alive { return { s: with_state(s, "stopped", "stopped as COS asked", now), act: "stop", why: "COS asked it to stop" } }
+    return { s: with_state(s, "stopped", "stopped as COS asked", now), act: "none", why: "COS asked it to stop; it was not running" }
+  }
+  if ask == "restart" and alive {
+    var r = with_state(s, "waiting", "restarting as COS asked", now)
+    r.wait_until = now
+    return { s: r, act: "stop", why: "COS asked for a restart: stopped, started again next" }
+  }
+  if ask == "start" or ask == "restart" {
+    if alive { return { s: s, act: "none", why: "already running" } }
+    var t = with_state(s, "running", "started as COS asked", now)
+    t.restarts = []
+    return { s: t, act: "start", why: "COS asked it to start" }
+  }
+  if s.state == "stopped" or s.state == "gave-up" { return { s: s, act: "none", why: s.why } }
+  // idle: started only when COS asks (the COS window asks for the ones whose health does not answer): one already running is never started twice
+  if s.state == "idle" { return { s: s, act: "none", why: "waiting for COS to ask it to start" } }
+  if s.state == "running" {
+    if alive { return { s: s, act: "none", why: "running" } }
+    let recent = filter(s.restarts, fn(t) = now - t < HOUR)
+    if len(recent) >= MAX_PER_HOUR {
+      var g = with_state(s, "gave-up", "ended " + str(len(recent)) + " times in an hour (last code " + str(code) + "): not restarted again until COS asks", now)
+      g.last_exit = code
+      return { s: g, act: "none", why: g.why }
+    }
+    let wait = BACKOFF[min(len(recent), len(BACKOFF) - 1)]
+    var w = with_state(s, "waiting", "ended with code " + str(code) + ": restarting in " + str(wait / 1000) + " s", now)
+    w.last_exit = code
+    w.wait_until = now + wait
+    w.restarts = push(recent, now)
+    return { s: w, act: "none", why: w.why }
+  }
+  if s.state == "waiting" {
+    if now >= s.wait_until { return { s: with_state(s, "running", "restarted", now), act: "start", why: "its backoff passed" } }
+    return { s: s, act: "none", why: "waiting out its backoff" }
+  }
+  return { s: s, act: "none", why: "unknown state " + s.state }
+}

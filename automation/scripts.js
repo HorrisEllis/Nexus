@@ -89,7 +89,15 @@ function run(d, name, { input = {}, timeoutMs = 60000, owner = null } = {}) {
     child.on('close', (code) => {
       if (done) return; done = true; clearTimeout(to);
       // a failing script's own last JSON line is kept (PC26: a failure may say what to try next, its branches)
-      if (code !== 0) return rej(Object.assign(new Error(`${path.basename(file)} exited with ${code}: ${stderr.trim().split('\n').slice(-3).join(' | ').slice(0, 400) || 'no error text'}`), { output: _parseOut(stdout) }));
+      // 2026-12-02 — his: "when it fails, it needs to understand why". 19 runs in a day said only "no error text": build-phase.js says
+      // its reason as { why } on stdout; its stderr holds progress notes (a build's "waits for room" lines), which hid the reason. So the
+      // reason is the script's own why first, then stderr's tail, then its last stdout line.
+      if (code !== 0) {
+        const out = _parseOut(stdout);
+        const own = (out && typeof out === 'object' && out.why) ? String(out.why) : '';
+        const why = (own || stderr.trim().split('\n').slice(-3).join(' | ') || stdout.trim().split('\n').slice(-1)[0] || 'no error text').slice(0, 400);
+        return rej(Object.assign(new Error(`${path.basename(file)} exited with ${code}: ${why}`), { output: out }));
+      }
       res({ output: _parseOut(stdout), stdout, stderr, code, ms: Date.now() - t0 });
     });
     try { child.stdin.end(json); } catch (_) {}
