@@ -1,0 +1,69 @@
+// cos/build/test/steps.test.eg — a gate after each build step (EMB8, 2026-12-01). eg test cos/build/test/steps.test.eg
+// James, 2026-12-01: "like it shouldn't contintinue without solving soft, constraints and hard ones when applicable. iterative action only"
+use "../steps.eg" as S
+use "../../automation/constraints.eg" as C
+
+let MAP = join([
+  "phases:",
+  "  RQ1_queue:",
+  "    status: OPEN",
+  "    examples:",
+  "      - 'enqueue([], \{ id: 1 \}) == [\{ id: 1 \}]'",
+  "      - 'take_next([]) == null'",
+  "      # a note between the examples: the reader of 2026-12-01 stopped here",
+  "      - 'view([]) == \{\}'",
+  "      - 'move(1, \"done\", \"ok\") == true'",
+  "    requires: [view]",
+  "  RQ2_other:",
+  "    examples:",
+  "      - 'other(1) == 1'"
+], "\n")
+
+test "gate 1: every listed example counted, a comment in the middle is no end" {
+  expect S.examples_listed(MAP, "RQ1_queue") == 4
+  expect S.examples_listed(MAP, "RQ2_other") == 1
+  expect S.examples_listed(MAP, "RQ9_none") == 0
+  expect S.read_gate(4, 4).solved == true
+  let r = S.read_gate(2, 4)
+  expect r.solved == false and r.kind == "hard"
+  expect r.why == "read 2 of the 4 examples the phase lists"
+  expect S.read_gate(0, 0).solved == true
+}
+
+test "gate 2: the plan holds what the examples call and what the phase requires" {
+  let ex = ["enqueue([], \{ id: 1 \}) == [\{ id: 1 \}]", "take_next([]) == null"]
+  expect S.plan_gate(["enqueue", "take_next", "view"], ex, ["view"]).solved == true
+  let r = S.plan_gate(["enqueue", "take_next"], ex, ["view"])
+  expect r.solved == false and r.why == "the plan lacks view"
+}
+
+test "gate 3: a name called but never written is red before any test runs, naming who calls it" {
+  let ok = join(["// move", "fn move(id: any, s: any): any \{", "  return set_state(id, s)", "\}", "", "// set_state", "fn set_state(id: any, s: any): any \{", "  return str(id) + s", "\}", ""], "\n")
+  expect S.defined_gate(ok, ["str"]).solved == true
+  let bad = join(["// move", "fn move(id: any, s: any): any \{", "  if id == null \{ return null \}", "  return move_request(id, s, M.view(id))", "\}", ""], "\n")
+  let r = S.defined_gate(bad, ["str"])
+  expect r.solved == false
+  expect r.holes == ["move_request"] and r.by == ["move"]
+  expect r.why == "called but never written: move_request (called by move)"
+}
+
+test "gate 4: every planned function has a passed piece; a skeleton with nothing built is red, each named" {
+  expect S.pieces_gate(["a", "b"], [{ name: "a", status: "passed" }, { name: "b", status: "passed" }, { name: "old", status: "open" }]).solved == true
+  let r = S.pieces_gate(["move", "view"], [{ name: "move", status: "blocked" }])
+  expect r.solved == false
+  expect r.why == "2 of 2 planned functions not built: move (blocked), view (never built)"
+  expect S.pieces_gate(["move"], []).solved == false
+}
+
+test "gate 3: a parameter called as a function is not a hole" {
+  let src = join(["// apply", "fn apply(f: any, x: any): any \{", "  return f(x)", "\}", ""], "\n")
+  expect S.defined_gate(src, []).solved == true
+}
+
+test "hold: every gate and the phase's own constraints solved before the next step" {
+  let g = [S.read_gate(4, 4), S.plan_gate(["a"], ["a(1) == 1"], [])]
+  expect C.check(g).open == true
+  expect C.check(push(g, { id: "fits", kind: "soft", solved: false, why: "over 4096 tokens" })).open == false
+  let red = C.check([S.read_gate(2, 4)])
+  expect red.open == false and find_text(red.why, "read 2 of the 4") >= 0
+}

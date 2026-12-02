@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-pieces-not-order-phasemap.spec::EMB8_the_contract_at_every_level
+type: phase
+id: docs_2026-10-17-pieces-not-order-phasemap.spec::EMB8_the_contract_at_every_level
+context: pipeline phase EMB8_the_contract_at_every_level of docs/2026-10-17-pieces-not-order-phasemap.spec
+intent: null
+summary: EMB8_the_contract_at_every_level (?) — 8 file(s)
+system: idearium
+tags: []
+exported_at: 1796196198913
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796196198913
+lastSeenAt: 1796196198913
+fingerprint: null
+payload:
+  id: EMB8_the_contract_at_every_level
+  map: docs/2026-10-17-pieces-not-order-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/spec-engine/templates/genesis.spec
+    - cos/build/emerge-build.js
+    - idearium/lib/emerge-rung.cjs
+    - tests/modules/test-emerge-rung.test.js
+    - cos/build/steps.eg
+    - cos/build/eg-build/steps.js
+    - cos/build/test/steps.test.eg
+    - cos/automation/constraints.eg
+  depends_on:
+    - EMB6_the_end_state_first
+  blocks: []
+  spec: null
+  graph: cd7adbe8ad2b0d98
