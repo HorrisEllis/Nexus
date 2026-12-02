@@ -323,6 +323,14 @@ phases:
       reuse: "PC31 (each gate holds its slice), EMB8 2026-11-24 (only what the piece needs, the rest by reference), EMB9 (break down by the gap field), RAID's SNR pre-gate, RQ3-RQ5, the gate nodes of 0.60.669 (COS data, pipeline/gates/)"
       first_slice: "the budget, pure Emerge (cos/build/context.eg): given the model's context size, the answer's room and the gate's items each with its size and relevance, choose what enters the prompt and keep the rest in the gate by reference; the tool list cut to the tools the piece needs. Then the tool loop's results land in the gate's node instead of the prompt."
       to_confirm: "the mental model's form (a running summary the gate keeps, or a node graph of what it understood); which filter decides first (the gap field or RAID's SNR)"
+      why: >-
+        James, 2026-12-02: "this is also so it can learn how the agent learns so nexus can learn to optimize and bridge. this is a non-linear
+        adaptive agnostic system that builds linearly. this should greatly improve the capabiliy for neux". So the gate keeps, per ask: what the
+        model asked for, what the gate gave it (and left out, and why), what the model understood (its model of the context), and whether the
+        piece then passed. That record is how Nexus learns how the agent learns: which context, filter and allocation let a small model pass,
+        kept for the routing to optimize and for the bridge (OL10's training ledger: the verified attempts; §15.3 learning is cumulative, §14.5
+        the ledger is the learning system). Non-linear and adaptive in what each gate chooses, linear in how the build proceeds: one gate after
+        another, each met before the next.
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN
