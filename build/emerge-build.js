@@ -68,6 +68,12 @@ const WAY = (() => { try { return arg('way') ? JSON.parse(String(arg('way'))) : 
 const METHOD = arg('method') ? String(arg('method')) : null;
 let METHOD_TEXT = '';
 const TOOLS_USED = new Set(), SYSTEMS_USED = new Set();
+// 2026-12-02 — James: "if a system is down and causes a failure mode, it needs to be included in the failuremode log. rfr2 is meant to track the
+// cause and the effect". The system this build saw down (declared from what it saw, never guessed: RFR2's C-1) rides on the next red gate's
+// fault as its cause; COS itself not answering is filed straight with Cortex (COS cannot file it), its cause COS.
+let CAUSE = null;
+const CORTEX_PORT = Number(arg('cortex-port', 3748));
+const fileWithCortex = (body) => new Promise((res) => { const b = JSON.stringify(body); const q = http.request({ host: '127.0.0.1', port: CORTEX_PORT, path: '/api/failure-modes', method: 'POST', timeout: 20000, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { res(JSON.parse(t)); } catch (_) { res({ ok: false, error: 'not JSON' }); } }); }); q.on('error', (e) => res({ ok: false, error: e.code || e.message })); q.on('timeout', () => { q.destroy(); res({ ok: false, error: 'no answer in 20 s' }); }); q.write(b); q.end(); });
 const WAYS_EG = { _w: null, get w() { if (!this._w) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._w = require('./eg-build/ways.js')(RT.createRuntime({ file: path.join(__dirname, 'ways.eg') })); } return this._w; } };
 const plainOf = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
 const methodsOf = (models) => plainOf(WAYS_EG.w.methods_of(WAY || (METHOD ? { kind: 'framework', ref: METHOD } : null), [...TOOLS_USED], [...SYSTEMS_USED], models || []));
@@ -81,9 +87,13 @@ async function stepGate(step, g, extra = {}) {
   if (!type) { row('gate-refused', { step, note: `${step}: no gate type is set for this step; nothing goes on unchecked`, measured: g, ...extra }); return false; }
   const output = g.counts ? { ...g.counts, why: g.why, ...(g.methods ? { methods: g.methods } : {}) } : { missing: g.solved ? 0 : Math.max(1, (g.missing || g.red || g.holes || []).length), why: g.why, ...(g.methods ? { methods: g.methods } : {}),
     ...(g.missing ? { lacks: g.missing } : {}), ...(g.red ? { red: g.red } : {}), ...(g.holes ? { holes: g.holes, by: g.by } : {}) };
+  if (!g.solved && CAUSE) output.cause = CAUSE;
   const r = await cosCall('POST', '/api/cos/gates/decide', { gate: { type }, output, pipeline: `cos-build:${PHASE}`, task: `${PHASE}:${step}`, run: RUN });
   const d = r && r.decision;
-  if (!d) { row('gate-refused', { step, gate: type, note: `${step}: COS did not decide its gate ${type} (${(r && r.error) || 'no answer on :' + COS_PORT}); the step stops here, never passed unchecked`, measured: g, ...extra }); return false; }
+  if (!d) { const why = `COS did not decide the gate ${type} (${(r && r.error) || 'no answer on :' + COS_PORT})`;
+    const f = await fileWithCortex({ faultClass: 'gate-undecided', where: `${PHASE}:${step}`, source: 'cos.build', system: 'cos/build', summary: why, cause: { system: 'cos', kind: r && r.error ? 'error' : 'down', why }, effect: { system: 'cos/build', where: `${PHASE}:${step}` }, evidence: { measured: g, run: RUN } });
+    row('fault-filed', { step, note: `${why}: filed with Cortex, its cause COS (${f && f.ok ? 'answered' : 'not filed: ' + ((f && f.error) || '?')})` });
+    row('gate-refused', { step, gate: type, note: `${step}: COS did not decide its gate ${type} (${(r && r.error) || 'no answer on :' + COS_PORT}); the step stops here, never passed unchecked`, measured: g, ...extra }); return false; }
   const open = d.outcome === 'open'; STEPS.last = d.outcome;   // a gap holds: the caller does not heal the same way again
   row(open ? 'gate-passed' : 'gate-refused', { step, gate: type, outcome: d.outcome, note: `${step} (${type}): ${g.why}${open ? '' : ' — ' + d.outcome + ': ' + d.why}`, saw: d.saw, actions: d.actions, measured: g, ...extra });
   return open;
@@ -111,6 +121,9 @@ async function wakeOllama() {
   if (!r) { r = await cosCall('POST', '/api/cos/systems/ollama-bridge/start', { by: 'rule:emerge-build', reason: proof.why, proof }).catch((e) => ({ ok: false, error: e.message }));
     if (r && r.ok === false) row('raid-refused', { note: 'RAID did not approve waking the bridge: ' + (r.error || 'no answer') }); }
   for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 2000)); if (await call('GET', '/health', null, 3000).catch(() => null)) { row('ollama-woken', { note: 'the Ollama system was asleep; woken through COS' }); return true; } }
+  // 2026-12-02 (his "if a system is down and causes a failure mode, it needs to be included in the failuremode log"): the cause, as seen
+  CAUSE = { system: 'ollama-bridge', kind: 'down', why: `no answer on :${OLLAMA}/health, and waking it through COS did not bring it up` };
+  row('system-down', { note: `the model server (ollama-bridge) is down: ${CAUSE.why}`, cause: CAUSE });
   return false;
 }
 // 2026-11-26: a short answer is asked for with a cap (DeepSeek wrote 29,776 characters for "one line per function" and held the build 20 minutes)
