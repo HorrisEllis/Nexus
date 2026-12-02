@@ -1,0 +1,49 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD1_the_build_cache:f14a66d9a8e71380
+type: graph
+id: phase:AD1_the_build_cache:f14a66d9a8e71380
+context: dependency graph of phase AD1_the_build_cache
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248906843
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906843
+lastSeenAt: 1796248906843
+fingerprint: null
+payload:
+  for: AD1_the_build_cache
+  kind: phase
+  repo: null
+  hash: f14a66d9a8e71380
+  nodes:
+    - path: emerge/emerge/kinds/program/cache.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    downstream: []
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by AD0_a_file_runs_by_its_kind
+      - 'depends on (1): AD0_a_file_runs_by_its_kind · all upstream 2'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+        kind: declared

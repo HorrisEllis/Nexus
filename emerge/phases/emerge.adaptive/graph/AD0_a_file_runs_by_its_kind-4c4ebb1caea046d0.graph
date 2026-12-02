@@ -1,0 +1,63 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD0_a_file_runs_by_its_kind:4c4ebb1caea046d0
+type: graph
+id: phase:AD0_a_file_runs_by_its_kind:4c4ebb1caea046d0
+context: dependency graph of phase AD0_a_file_runs_by_its_kind
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248906839
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906839
+lastSeenAt: 1796248906839
+fingerprint: null
+payload:
+  for: AD0_a_file_runs_by_its_kind
+  kind: phase
+  repo: null
+  hash: 4c4ebb1caea046d0
+  nodes:
+    - path: emerge/emerge/kinds/registry.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lang/native/emerge.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD1_the_build_cache
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD1_the_build_cache
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+      - emerge/emerge/spec/emerge.adaptive.spec::AD6_the_kind_is_what_cos_loads
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD1_the_build_cache
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by A_D0_lift_the_pin
+      - 'depends on (1): A_D0_lift_the_pin'
+      - >-
+        needed by (3): AD1_the_build_cache, AD2_boxes, AD5_double_click_on_windows · all downstream
+        5 · finishing it unlocks AD1_the_build_cache
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+        kind: declared

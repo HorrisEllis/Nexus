@@ -1,0 +1,61 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD2_boxes:a0fe19e52f8a46f4
+type: graph
+id: phase:AD2_boxes:a0fe19e52f8a46f4
+context: dependency graph of phase AD2_boxes
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248906846
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906846
+lastSeenAt: 1796248906846
+fingerprint: null
+payload:
+  for: AD2_boxes
+  kind: phase
+  repo: null
+  hash: a0fe19e52f8a46f4
+  nodes:
+    - path: emerge/emerge/kinds/registry.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/lang/native/front.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD3_more_kinds
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax
+      - 'depends on (2): AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax · all upstream 3'
+      - 'needed by (1): AD3_more_kinds · finishing it unlocks AD3_more_kinds'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+        kind: declared

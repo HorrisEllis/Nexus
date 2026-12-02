@@ -1,0 +1,116 @@
+spec:
+
+  # emerge.adaptive.spec — adaptive .eg files: a file runs by its kind; a file is a tree of boxes, each its own kind and layer. Pinned.
+  # James, 2026-12-02: "can we have .eg files adaptive? like emerge reads the file by the kind and executes in relation to. like if its a
+  # program it will run like an exe? is that possible, maybe on our operating system." · "like imagine its similar to a yaml file. like its
+  # multidimential. each box can be another layer." · "Yes, spec it pinned"
+  # Mapped first (his rule): Idearium's funnel (nexus/emerge, intent spec, 2026-12-02) found no spec that owns this and stopped at "the spec
+  # comes first". What Nexus already has, which this builds on: the node envelope (lib/node-export.js: envelope, uuid, type, id, intent, …;
+  # say.spec reads <name>.node files), node files named by their type (.phase, .capability, .pipeline, .system), emerge.exe compiling a .eg
+  # into an .exe (CIE12), EmergentGraphics' kind bundles (a kind is a bundle of nodes, registered at run time), COS's archetypes and
+  # compartments, and the Ed25519 node certificates of emerge.git.spec (G_D3).
+  # The idea and the calls are his. The readings, the order and the security rules are the coder's, named as such.
+
+  meta:
+    name:        emerge.adaptive
+    version:     0.0.1
+    author:      james-brooks
+    created_at:  2026-12-02T00:00:00Z
+    status:      pinned (spec only; his "spec it pinned")
+    language_stack: [emerge]
+    purpose: >
+      A .eg file says what kind it is, and Emerge acts on that kind: a program runs like an exe, a scene opens as a window, a schema checks
+      data, a spec compiles into phases, a node loads, a test runs and reports. A file is a tree of boxes, like YAML: each box declares its
+      own kind and is its own layer, run by its own handler behind its own gate, and a box can hold further boxes. One file can carry a
+      program, its UI, its data, its tests and its contract together.
+
+  decisions:
+    A_D1_the_kind_is_declared:
+      status: DECIDED
+      text: >-
+        Every file and every box declares its kind; nothing is guessed from its contents (his law: "Do not guess. Assumptions create
+        mistakes."). A box with no kind is refused with the reason, never run as a guess.
+    A_D2_kinds_are_registered_not_hardcoded:
+      status: DECIDED
+      text: >-
+        The kinds are a registry, the way EmergentGraphics' are (his: "no hardcoded kinds unless they earn there place"): each kind is a bundle
+        (its schema, its handler, its tests) in a kinds folder, dropped in and registered. program, scene, schema, spec, node and test are
+        the first kinds, not built-in special cases.
+    A_D3_run_like_an_exe_through_the_cache:
+      status: "PROPOSED (the coder's reading; his to confirm)"
+      text: >-
+        "Run like an exe" is compile once, keyed by the hash of the file and the compiler, and reuse the build until either changes: the static
+        cache he asked for in EmergentGraphics ("all static aspects cache"), applied to programs. The first run compiles; later runs start at
+        once.
+    A_D4_only_trusted_files_run:
+      status: "PROPOSED (the coder's reading; his to confirm)"
+      text: >-
+        The coder's rule, kept beside his idea: running a file on open is how malware spreads (double-clicked .js files are the classic case).
+        A file runs directly only when signed by a key he trusts (his node certificates, Ed25519, emerge.git.spec G_D3). Anything else opens in
+        its own COS compartment, where it is read and shown, never run.
+    A_D5_the_box_syntax:
+      status: "OPEN (his): the shape of a box in the text, when the pin is lifted"
+      text: >-
+        Readings for him to pick from, side by side: (a) indentation, like YAML, a box being a key with its kind (`ui: scene`); (b) Emerge's own
+        braces, a box being `box ui : scene { … }`; (c) the node envelope, a box being a node with its type, nested under payload. (a) reads as
+        he described it ("similar to a yaml file"); (b) keeps one grammar for code and boxes; (c) matches the node files Nexus already has.
+    A_D0_lift_the_pin:
+      status: "OPEN (his: \"spec it pinned\", 2026-12-02)"
+      text: Until he lifts the pin, no phase here is built. AD0 and AD4, the first ones, wait on this decision, so the build queue holds all.
+
+  phases:
+    AD0_a_file_runs_by_its_kind:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [A_D0_lift_the_pin]
+      files: [emerge/emerge/lang/native/emerge.eg, emerge/emerge/kinds/registry.eg]
+      does: >-
+        `emerge file.eg` reads the file's declared kind and hands it to that kind's handler from the registry (A_D1, A_D2). The first kinds:
+        program (compile and run), node (load and show), test (run and report). A file with no kind, or a kind not registered, is refused
+        with the reason.
+      proof: "a program file runs; a node file loads; a test file reports; a file with no kind is refused, naming the line where its kind belongs"
+    AD1_the_build_cache:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD0_a_file_runs_by_its_kind]
+      files: [emerge/emerge/kinds/program/cache.eg]
+      does: A program's build kept by the hash of the file and the compiler, reused until either changes (A_D3).
+      proof: "the second run of an unchanged program starts without compiling; one changed byte compiles again"
+    AD2_boxes:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax]
+      files: [emerge/emerge/lang/native/front.eg, emerge/emerge/kinds/registry.eg]
+      does: >-
+        A file as a tree of boxes (A_D5): each box declares its kind, is handed to its own handler behind its own gate, and may hold further
+        boxes. Each box's pass is its own memory region (regions per gate, Nexus 0.60.673).
+      proof: "one file with a program box, a scene box, a node box and a test box: each runs by its kind; a box refused at its gate leaves the others running"
+    AD3_more_kinds:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD2_boxes]
+      files: [emerge/emerge/kinds/scene/handler.eg, emerge/emerge/kinds/schema/handler.eg, emerge/emerge/kinds/spec/handler.eg]
+      does: >-
+        scene (opened by EmergentGraphics), schema (checks data), spec (compiled into phases), each a kind bundle registered like the first
+        ones, none special-cased.
+      proof: "a scene box opens a window; a schema box refuses data that breaks it; a spec box yields its phases"
+    AD4_only_trusted_files_run:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [A_D0_lift_the_pin]
+      files: [emerge/emerge/kinds/trust.eg]
+      does: >-
+        A_D4: a file runs only when signed by a trusted key; anything else opens in its own COS compartment, read and shown, never run. Needs
+        the Ed25519 and certificate pieces of emerge.git.spec (GIT3, GIT4) when that pin is lifted.
+      proof: "a signed program runs; the same program unsigned, or with one byte changed, opens read-only in a compartment"
+    AD5_double_click_on_windows:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD0_a_file_runs_by_its_kind, AD4_only_trusted_files_run]
+      files: [emerge/emerge/kinds/associate.eg]
+      does: >-
+        .eg opened by emerge.exe for his user only (HKCU, no admin), so a double-click runs a file by its kind. A change to his machine's
+        settings: made only on his yes, and undone by the same tool.
+      proof: "a double-clicked signed program runs; a double-clicked unsigned one opens read-only; the association is removed cleanly"
+    AD6_the_kind_is_what_cos_loads:
+      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      depends_on: [AD5_double_click_on_windows]
+      files: [cos/spec/cos.spec]
+      does: >-
+        On COS as an operating system (his "maybe on our operating system"): the kind is what the system itself loads and runs, each kind in
+        the compartment its archetype gives, with no file association. Mapped here; specced in COS's own spec when COS becomes the OS.
+      proof: "a file opened on COS runs in the compartment its kind names"

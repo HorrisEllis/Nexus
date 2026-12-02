@@ -1,0 +1,51 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD4_only_trusted_files_run:9a5b1904e30bf4b6
+type: graph
+id: phase:AD4_only_trusted_files_run:9a5b1904e30bf4b6
+context: dependency graph of phase AD4_only_trusted_files_run
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796248906850
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906850
+lastSeenAt: 1796248906850
+fingerprint: null
+payload:
+  for: AD4_only_trusted_files_run
+  kind: phase
+  repo: null
+  hash: 9a5b1904e30bf4b6
+  nodes:
+    - path: emerge/emerge/kinds/trust.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD5_double_click_on_windows
+      - emerge/emerge/spec/emerge.adaptive.spec::AD6_the_kind_is_what_cos_loads
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by A_D0_lift_the_pin
+      - 'depends on (1): A_D0_lift_the_pin'
+      - 'needed by (1): AD5_double_click_on_windows · all downstream 2'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+        kind: declared

@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD1_the_build_cache
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD1_the_build_cache
+context: pipeline phase AD1_the_build_cache of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD1_the_build_cache (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796248906843
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796248906843
+lastSeenAt: 1796248906843
+fingerprint: null
+payload:
+  id: AD1_the_build_cache
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/kinds/program/cache.eg
+  depends_on:
+    - AD0_a_file_runs_by_its_kind
+  blocks: []
+  spec: null
+  graph: f14a66d9a8e71380
