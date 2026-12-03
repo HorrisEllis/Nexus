@@ -664,3 +664,7 @@ handoff_2026_11_29:
 # noticing (§5.12); the Windows service runs COS's supervisor itself, under its own name (the rename is mapped in the session that started this
 # one), on emerge.exe rather than node.exe (CA4's session hook, CIE13). Measured the same day: the service killed a busy COS every ~11 min (3
 # missed health checks); now 10 (136163a88, in force since his restart of the service on 2026-12-03).
+# Same day, his: "yes and i want it to integrate smoother. sandboxed and isolated from the system? like vmware? decouple the ui and make it float."
+# Two readings, his to choose: (1) the UI as its own walled compartment process (COS already walls systems: walled, wallMode), holding no state,
+# speaking only through the drawbridge, so its crash or close is nothing to COS (the coder's recommendation: cheap, on 16 GB); (2) the UI in a
+# full VM (COS has cos/compartment/qemu-runtime.js): the strongest isolation, at 1-2 GB more and a guest OS.
