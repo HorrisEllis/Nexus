@@ -217,3 +217,10 @@ phases:
     depends_on: [UD24]
     does: >
       His 2026-11-26: "what about a multidential field, like for meaning? like the intelligence system?" · "yes the other solution. is rigid. the constrain field, makes it fluid and dynamic. cfr and warp 2". A grammar only fixes form (rigid); the constraint field judges meaning (fluid, dynamic). Every piece is placed in his constraint relational field (docs/cfr.spec) along its dimensions: the spec's sentence, its examples, its inputs and outputs, its neighbours, its names. WARP 2 (emerge/emerge/field/warp.eg, causal.eg) declares what each dimension expects before the body is written; the body's place is measured against them (sigma: how far it deviates; delta: the gap between declared and shown), and the largest delta names the cause (RQ1's take_next: its sentence and examples return a row, its body returned nothing). The loop goes back to the request with that named cause instead of a fixed next way. Agnostic: a code piece, a document, a plan, a phase are all placed and measured the same way; the intelligence system's lattice (resembles, follows, missing) is one of its dimensions.
+
+# ADDENDUM 2026-12-02 — UD13 and CS_D8 made urgent (his)
+# James: "the fact that it relies on both so drastically is a problem." Measured the same day: RQ2's pipeline, planned from its phase, could not
+# run while Cortex was down (RAID's approval: "RAID unreachable ... ECONNREFUSED"), and failed at its first step because Idearium's
+# /api/context/find took 180 s. §5.15 rule 3 (one system's outage breaks no other). Order: RAID's approval half in COS, a request held in the
+# queue while Cortex is down, never refused (CS_D8, RQ1); the context, DAG, build and evidence steps as COS's own step kinds (UD13), Idearium
+# asked only when it answers.
