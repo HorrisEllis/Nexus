@@ -1,0 +1,14 @@
+{
+  "id": "referential",
+  "about": "what refers to what, by id: every entry's provenance (where, why, status, when, agents) and its parent, so any id gives back its lineage.",
+  "holds": "ids and their links",
+  "carriedBy": [
+    "RQ2 one ledger by id (Cortex, the book keeper)",
+    "the node index",
+    "Versionium's versions"
+  ],
+  "layer": "memory system: zoomed out from domains and kinds; each pipeline kind a node in it",
+  "cells": "nodes are its cells (each holds its own state and history); gates are the synapses between them",
+  "madeBy": "shipped",
+  "his": "James Brooks, 2026-12-03: \"then zoomed out we can have memory systems, each pipeline kind is a node\" · \"you realize im building a brain right?\" · \"referential. expierential. episosidic. yes and nodes are like brain cells\""
+}
