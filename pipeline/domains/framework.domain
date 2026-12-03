@@ -1,0 +1,18 @@
+{
+  "id": "framework",
+  "about": "designing frameworks and methods: a procedure as nodes and gates, compiled to steps (framework.eg)",
+  "input": "a method, its steps, what each must hold",
+  "endState": "a .framework whose steps compile and run",
+  "gates": [],
+  "carriedBy": [
+    "docs/innovation-toolkit.framework",
+    "GET /api/cos/frameworks"
+  ],
+  "madeBy": "shipped",
+  "layer": "domain: what runs through it",
+  "his": "James Brooks, 2026-12-03: \"the drop menu needs to be updated with a contraint field and radial being added. like the canvas could be used to design memory architecture, reasoning, frameworks, etc.\"",
+  "frameworks": [
+    "innovation-toolkit"
+  ],
+  "frameworksNote": "his own method is the first; any .framework may be named"
+}

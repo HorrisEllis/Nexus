@@ -8,5 +8,6 @@
   "runs": {
     "deterministic": "the way is known (done before): the path that worked is replayed",
     "blind": "never done: works backwards from the end state (backward.eg) until met; then its path is kept and the next run is deterministic"
-  }
+  },
+  "draws": "branching"
 }
