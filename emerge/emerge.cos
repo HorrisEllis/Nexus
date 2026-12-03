@@ -19,7 +19,7 @@ payload:
   repo:
     url: https://github.com/HorrisEllis/emerge
     commit: f02324025d60b9fe8a38e201f65770e2f13f0079
-    lockedAt: '2026-12-02'
+    lockedAt: '2026-12-03'
     path: emerge/
     note: >-
       the snapshot changes only by a new lock (scripts/emerge-lock.js --write). Since 2026-11-05 (EAS_D6, his "A": Emerge is a system in Nexus, emerge/ its
@@ -774,9 +774,10 @@ payload:
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
       emerge/lang/native/bin/emerge: e19a36c29bcbf667e9d6e66c2f57bcfde12a9fcb078ce30b8ea85970ab3179a7
-      emerge/lang/native/bin/emerge.exe: 33a56fdb144a4d4fbb690ca0703e696228f1ca763f86d90bec5f45bbd734f00a
-      emerge/lang/native/bin/emerge.exe.sha256: 1a135ca1778499f59b2987409a09a07dba8744fbc9413b03cbbdbe3beaa1de2c
+      emerge/lang/native/bin/emerge.exe: ab37138547ad6c69021f498f82b64820ef2f013f364787af278fe0a1e09ee82c
+      emerge/lang/native/bin/emerge.exe.sha256: f3abf7d4f9df601ff3efd226f0cd15042d730c99612393f4e467c49ed334026b
       emerge/lang/native/bin/emerge.sha256: b53c1dfaa3fac05b4322c8518d5d7f3e0d021cb8b3d00abe94254c76a781f290
+      emerge/lang/native/box_text.eg: a95be2d1d9a8c24c837c5f51799fdea80e9dac6459b4940e12568b2cd701d90e
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
       emerge/lang/native/codegen.eg: c03b1bea13566de6adebdb6651dfc9f4747e30ae3007c84061910481d2d717e6
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
@@ -784,7 +785,7 @@ payload:
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: 92379651d0940dfb26c2ec2b5d0b44e8597d055c10a8742c96b2fa5920f442fd
+      emerge/lang/native/emerge.eg: b03cb07d732212cb173e5852bc197fef49d6bd77818a5eec5ccc10c9f691f61e
       emerge/lang/native/front.eg: 7a9fa5f22cfa08f876094b276f88a7b0a155f9074afa68d612297d5ddbcd7104
       emerge/lang/native/hello: ee9b52b8c13131c2a6221baca663c0006960b348aa40bebea3a03f6f29e1fe73
       emerge/lang/native/hello.exe: 40ebae4595da614a1ab436968d2adb136ca5015415b0b9da7853bdb33a01ed3c
@@ -905,7 +906,7 @@ payload:
       emerge/tests/lang-door.test.js: 9ce73533af138f82816200f91e6c1bebb600da9d83dcbaf4fa0b7ca19f09b306
       emerge/tests/nesting.test.js: 189638d20a62e31f93b1c5661b5fb2edc5d15f096582afe16d13cc99d3c5dabe
       emerge/tests/skeleton.test.js: d740e0fc50fe15fd4214d4cab0249003f37c6d5edfa1e4d609599dd65f72af19
-      kinds/box.eg: 8cc62b182ec9cbe9149f13a3c082cc929ecdc6f4f921ac2a13b5cf3084bdd0ac
+      kinds/box.eg: 4cdf19e23e31950c16964d19795ed04e037db7f866cab7f537d004da05d47792
       kinds/kinds.eg: c345ccb992c5544187440b77826df131412b25a152e166ae284375a0394f10a6
       kinds/open.eg: d579c276c492133c17051894e03921760892016946788e93a95b61ecee704c23
       phases/2026-10-02-emerge-field-memory-build/CRF1_the_axioms_as_constraints.phase: 13c3b994136bfec388cd90ae7efa9cbad774ee3e322b1da43017f35a698f5351

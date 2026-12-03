@@ -133,6 +133,98 @@ fn header(line_text, line) {
   return { ok: true, box: b }
 }
 
+// ── values: the box format's own, no JSON (his, 2026-12-02: "<cie>/json.eg hell no. no json.") ──
+// "a string" (escapes \" \\ \n \t), a number (-12, 3.5), true, false, null, [a list, of values]. A map is refused: a map is a box.
+
+fn is_digit(c) = c >= "0" and c <= "9"
+
+/** one value from s at i: { ok, v, i, why } */
+fn value_at(s, i0) {
+  var i = i0
+  let n = len(s)
+  while i < n and is_space(slice(s, i, i + 1)) { i = i + 1 }
+  if i >= n { return { ok: false, why: "is missing" } }
+  let c = slice(s, i, i + 1)
+  if c == "\"" {
+    var out = ""
+    var j = i + 1
+    while j < n and slice(s, j, j + 1) != "\"" {
+      var ch = slice(s, j, j + 1)
+      if ch == "\\" {
+        j = j + 1
+        let e = slice(s, j, j + 1)
+        if e == "n" { ch = "\n" } else if e == "t" { ch = "\t" } else if e == "\"" or e == "\\" { ch = e }
+        else { return { ok: false, why: "has an unknown escape \\" + e } }
+      }
+      out = out + ch
+      j = j + 1
+    }
+    if j >= n { return { ok: false, why: "has a string that never closes" } }
+    return { ok: true, v: out, i: j + 1 }
+  }
+  if c == "[" {
+    var xs = []
+    var j = i + 1
+    while j < n and is_space(slice(s, j, j + 1)) { j = j + 1 }
+    if slice(s, j, j + 1) == "]" { return { ok: true, v: [], i: j + 1 } }
+    while j < n {
+      let r = value_at(s, j)
+      if not r.ok { return r }
+      xs = push(xs, r.v)
+      j = r.i
+      while j < n and is_space(slice(s, j, j + 1)) { j = j + 1 }
+      let d = slice(s, j, j + 1)
+      if d == "]" { return { ok: true, v: xs, i: j + 1 } }
+      if d != "," { return { ok: false, why: "has a list whose items are not separated by commas" } }
+      j = j + 1
+    }
+    return { ok: false, why: "has a list that never closes" }
+  }
+  if c == "\{" { return { ok: false, why: "is a map: a map is a box (box <name> : <kind> id … uuid … \{ … \})" } }
+  if c == "-" or is_digit(c) {
+    var j = i + 1
+    var dot = false
+    while j < n and (is_digit(slice(s, j, j + 1)) or (slice(s, j, j + 1) == "." and not dot)) {
+      if slice(s, j, j + 1) == "." { dot = true }
+      j = j + 1
+    }
+    let t = slice(s, i, j)
+    if t == "-" or ends(t, ".") { return { ok: false, why: "has a number cut short: " + t } }
+    return { ok: true, v: num(t), i: j }                          // num, as a literal is: they mix in code (native int and num do not)
+  }
+  var j = i
+  while j < n and is_name_char(slice(s, j, j + 1)) { j = j + 1 }
+  let w = slice(s, i, j)
+  if w == "true" { return { ok: true, v: true, i: j } }
+  if w == "false" { return { ok: true, v: false, i: j } }
+  if w == "null" { return { ok: true, v: null, i: j } }
+  return { ok: false, why: "is not explicit: " + slice(s, i, n) + " (strings are quoted; booleans are true or false)" }
+}
+
+/** the whole of s as one value: { ok, v, why } */
+fn value(s) {
+  let r = value_at(s, 0)
+  if not r.ok { return r }
+  if len(trim(slice(s, r.i, len(s)))) > 0 { return { ok: false, why: "has more after it: " + trim(slice(s, r.i, len(s))) } }
+  return r
+}
+
+fn quote(s) = "\"" + replace(replace(replace(replace(s, "\\", "\\\\"), "\"", "\\\""), "\n", "\\n"), "\t", "\\t") + "\""
+
+/** a value as box text (value(show(v)) gives v back) */
+fn show(v) {
+  let t = type_of(v)
+  if t == "string" { return quote(v) }
+  if t == "list" {
+    var parts = []
+    for x in v { parts = push(parts, show(x)) }
+    return "[" + join(parts, ", ") + "]"
+  }
+  if t == "map" { raise("box: a map is not a value; make it a box") }
+  if v == null { return "null" }
+  return str(v)
+}
+
 /** `name = value` into the box; the value must be explicit */
 fn field(b, text, line) {
   let eq = find_text(text, "=")
@@ -145,14 +237,10 @@ fn field(b, text, line) {
   }
   if not ok_name { return fail(line, "\"" + name + "\" is not a field name") }
   if has(b.fields, name) { return fail(line, "field " + name + " is set twice in box " + b.id) }
-  var v = null
-  try {
-    v = parse_json(raw)
-  } else e {
-    return fail(line, "the value of " + name + " is not explicit: " + raw + " (strings are quoted; booleans are true or false)")
-  }
+  let r = value(raw)
+  if not r.ok { return fail(line, "the value of " + name + " " + r.why) }
   var bb = b
-  bb.fields[name] = v
+  bb.fields[name] = r.v
   bb.order = push(bb.order, name)
   return { ok: true, box: bb }
 }
@@ -284,7 +372,7 @@ fn find(boxes, id) {
 }
 
 fn write_box(b, pad) {
-  var head = pad + "box " + b.name + " : " + b.kind + " id " + json(b.id) + " uuid " + json(b.uuid)
+  var head = pad + "box " + b.name + " : " + b.kind + " id " + quote(b.id) + " uuid " + quote(b.uuid)
   if len(b.adapts) > 0 { head = head + " adapts [" + join(b.adapts, ", ") + "]" }
   var out = [head + " \{"]
   if b.text != null {
@@ -292,7 +380,7 @@ fn write_box(b, pad) {
       if len(l) == 0 { out = push(out, "") } else { out = push(out, pad + "  " + l) }
     }
   } else {
-    for name in b.order { out = push(out, pad + "  " + name + " = " + json(b.fields[name])) }
+    for name in b.order { out = push(out, pad + "  " + name + " = " + show(b.fields[name])) }
     for c in b.boxes { out = push(out, write_box(c, pad + "  ")) }
   }
   out = push(out, pad + "\}")
