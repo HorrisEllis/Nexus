@@ -2642,3 +2642,9 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 #   agnostic   — any step kind, no type's own gates (the engine as it is)
 # Gates as fields: a gate decides over a field of the entries it sees (the constraint field, WARP 2), not only one step's output (PC5, the
 # remake of 2026-12-02).
+
+# ADDENDUM 2026-12-03 — each pipeline mapped to an intent, with its procedures, frameworks, macros and workflows (his)
+# James: "what if each pipeline is mapped to a intent also with different proceedures, frameworks, reusable macros and workflows". An intent is a
+# node (Idearium's intent flow: the context, the DAG, the gaps of a request); each pipeline names the intent it serves (its .pipeline envelope's
+# intent, today only its description) beside its domain and kind; the intent chooses its steps from what exists and reuses them: procedures and
+# .frameworks as steps (PC2, framework.eg), macros and workflows (the engine's step kinds), each reused by id, never written again (§8.6).
