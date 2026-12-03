@@ -668,3 +668,5 @@ handoff_2026_11_29:
 # Two readings, his to choose: (1) the UI as its own walled compartment process (COS already walls systems: walled, wallMode), holding no state,
 # speaking only through the drawbridge, so its crash or close is nothing to COS (the coder's recommendation: cheap, on 16 GB); (2) the UI in a
 # full VM (COS has cos/compartment/qemu-runtime.js): the strongest isolation, at 1-2 GB more and a guest OS.
+# Same day, his answer: "thats true, need to optimize for sovereinty and memory usage." · "not vm, that can come later". Chosen: the UI as its own
+# walled compartment process, speaking only through the drawbridge; a VM later.
