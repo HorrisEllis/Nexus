@@ -9,11 +9,11 @@ intent: null
 summary: CA4_the_supervisor_as_a_windows_service (?) — 9 file(s)
 system: idearium
 tags: []
-exported_at: 1793940673618
+exported_at: 1796285882108
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793940673618
-lastSeenAt: 1793940673618
+firstSeenAt: 1796285882108
+lastSeenAt: 1796285882108
 fingerprint: null
 payload:
   id: CA4_the_supervisor_as_a_windows_service
@@ -38,4 +38,4 @@ payload:
     - MG37_starts_with_windows
   blocks: []
   spec: null
-  graph: 1759f12658ef5172
+  graph: 1eb907dcccf77670

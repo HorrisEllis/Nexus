@@ -1,0 +1,36 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-24-cos-services-phasemap.spec::SV5_our_own_ddns_and_name_servers_and_every_engine_setting
+type: phase
+id: docs_2026-10-24-cos-services-phasemap.spec::SV5_our_own_ddns_and_name_servers_and_every_engine_setting
+context: >-
+  pipeline phase SV5_our_own_ddns_and_name_servers_and_every_engine_setting of
+  docs/2026-10-24-cos-services-phasemap.spec
+intent: null
+summary: SV5_our_own_ddns_and_name_servers_and_every_engine_setting (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796285888458
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796285888458
+lastSeenAt: 1796285888458
+fingerprint: null
+payload:
+  id: SV5_our_own_ddns_and_name_servers_and_every_engine_setting
+  map: docs/2026-10-24-cos-services-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/services/anonymous/engines/ddns.js
+    - cos/services/anonymous/engines/dns.js
+    - cos/services/anonymous/engines/autodns.js
+    - cos/services/anonymous/engines/registrar.js
+    - cos/services/settings.js
+    - cos/manager/system-config.js
+  depends_on:
+    - SV1_a_stack_per_root
+    - SV4_the_doors
+  blocks: []
+  spec: null
+  graph: 06cec63f246a6ac0
