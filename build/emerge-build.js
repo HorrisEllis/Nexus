@@ -155,6 +155,8 @@ const SHORT = /(^|:)(signatures|examples)$/;
 // before it answers. Short asks (signatures, examples) and diagnoses stay plain; a tool run that fails or answers nothing falls back to the
 // plain ask, said, so a build is never worse off. --tools off turns it off.
 const TOOLS_ON = String(arg('tools', 'on')) !== 'off';
+// text that is the model server's own error, never a model's answer (2026-12-02: it reached a body and broke the compile)
+const SERVER_ERR = /context size has been exceeded|exceeds the available context size|model produced output that does not match/i;
 async function ask(prompt, model, gap, tryNo = 1, again = 0) {
   // EMB8 (2026-12-02) — James: "when it requests data should be injected into the gate not the model ... use dynamic context allocation per
   // gate". The gate (build-pieces.gatetype: tools, context) chooses which tools the model is offered, by relevance to the piece, within the
@@ -175,6 +177,7 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
       const used = ((r && r.toolCallLog) || []).map((c) => c.name + (c.result && c.result.error ? ' (error)' : ''));
       // every tool result lands on the gate's work surface (his "everything from the agent tools langs in the gate"), with the ask's size, to learn from
       surfaceAdd(gap, ((r && r.toolCallLog) || []).map((c) => ({ tool: String(c.name || '?'), said: String(c.result && (c.result.error || c.result.text || c.result.output || JSON.stringify(c.result)) || '').slice(0, 1500) })), { model, promptTokens: Math.ceil(asked.length / 4), digestFacts: dg ? dg.facts : 0, answered: !!(r && r.ok && String(r.text || '').trim()) });
+      if (r && r.ok && SERVER_ERR.test(String(r.text || ''))) r.ok = false, r.error = 'the model server answered with an error: ' + String(r.text).slice(0, 160);
       if (r && r.ok && String(r.text || '').trim()) { for (const u of ((r && r.toolCallLog) || [])) if (u && u.name && !(u.result && u.result.error)) TOOLS_USED.add(String(u.name)); row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
       row('tools-fell-back', { gap, model, note: `the tool run gave no answer (${(r && r.error) || 'empty'}${used.length ? '; used ' + used.join(', ') : ''}); asked plainly`, tools: used });
     }
@@ -190,6 +193,7 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
     const g = await call('GET', '/api/jobs/' + encodeURIComponent(id), null, 10000).catch(() => null), j = g && (g.job || (g.data && g.data.job));
     if (!j) { if (++missing >= 5 && again < 2) { row('job-lost', { gap, note: 'the job is gone (the Ollama system restarted?); asked again' }); return ask(prompt, model, gap, tryNo, again + 1); } continue; }
     missing = 0;
+    if (j.status === 'complete' && SERVER_ERR.test(String(j.result || ''))) throw new Error('the model server answered with an error, not code: ' + String(j.result).slice(0, 200));   // 2026-12-02: "Context size has been exceeded" was written into lineage's body
     if (j.status === 'complete') { row('gap-answered', { gap, model, ms: j.durationMs || null, chars: String(j.result || '').length }); return String(j.result || ''); }
     if (j.status === 'failed' || j.status === 'cancelled') throw new Error('the Ollama job ' + j.status + ': ' + (j.error || ''));
   }
