@@ -643,3 +643,13 @@ handoff_2026_11_29:
 #   2. the update check and the model server's planning leave COS's loop (a child process each); a synchronous child call in COS is a red gate.
 #   3. a run cut off by a restart is a fault with its cause (the stall), not only "interrupted".
 #   4. a map whose order contradicts a phase's depends_on is a contradiction gap, raised by a gate before the build (found 2026-12-02 on RQ2).
+
+# ADDENDUM 2026-12-03 — a fallback when a system is down: Cortex's books, and RAID through the drawbridge (his)
+# James: "if cortex was the book keeper, it could always be a fallback for data when a needed system is down. like i want raid to potentially
+# using the drawbridge, to directly reach into a system to the relavant needed data or files. like i feel like the cli and api are great but need
+# a fallback if a system isn;t working." Found the day before: RQ2's pipeline stopped whenever Idearium or Cortex did not answer.
+# The order a read takes: (1) the system's own API or CLI; (2) when it does not answer, RAID reads the data through that system's drawbridge:
+# the reads its component registry declares (which files or stores, read-only), never a write, said as a fallback in the run's record; (3)
+# Cortex's books (its copy of each system's records) when even that is unreachable. Writes stay the owner's alone (§10.1).
+# This amends §5.15 rule 1 ("never reads or writes the owner's files") for reads, through the declared drawbridge only. To confirm with him
+# when built: which reads each system declares.
