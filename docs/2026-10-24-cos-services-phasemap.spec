@@ -104,3 +104,11 @@ James, 2026-10-24: "Continue"
 # exe is the compartment manager, MG13 CLI in the exe, MG14 live thumbnails).
 # Here: each service compartment (SV2) is a member of the category of its template (MG10), and gets MG12's tabs. Its health route is what the
 # Diagnostics tab reads.
+
+# ── ADDENDUM 2026-12-03 — the front door for the Co-pilot chat, and every engine's network part placed (his) ──
+# James, 2026-12-03: "https://copilot.anonymousservers.info/ This should be resolving to copilot. Look in cos ui" · "I need cos to host a mini
+# webserver for copilot Chat. Can you spec integration for the network components from all the engines?"
+# Mapped in docs/2026-12-03-cos-copilot-front-door-phasemap.spec (CW0-CW9). Here: SV1 (stack.js) is still not built and CW4 stands on it; SV5's open
+# question (Cloudflare in front, or our name servers) is carried there as D2, his; the proxy's shipped default vhost admin.<domain> -> 127.0.0.1:9000
+# is the Nexus orchestrator on this machine, so a stack's conf is written by COS and never taken from DEFAULTS (CW-004). The coder's reading, from
+# the code and not run.
