@@ -130,6 +130,9 @@ function createSystemConfig(sup, { resources = null, file = null, totalMB = Math
       if (key === 'network.portEnv' && !has && pe.name) { value = pe.name; from = pe.from.startsWith('discovered') ? 'discovered' : from; }
       settings[key] = { group: f.group, label: f.label, value: value === undefined ? null : value, from, ...(f.unit ? { unit: f.unit } : {}), how };
     }
+    // 2026-12-02 — James: "Yes, add the warning". Both on, on demand wins at boot (supervisor.js boot(): want()), so "Start at boot" is said overridden
+    const sa = settings['start.autostart'], od = settings['start.onDemand'];
+    if (sa && od && sa.value === true && od.value === true) sa.how = { ...sa.how, state: 'overridden', why: 'Start on demand is also on, and it wins: COS will not start it at boot. Turn "Start on demand, stop when idle" off for it to start with COS.' };
     const env = {}; for (const [k, val] of Object.entries(d.env || {})) env[k] = { value: val, from: 'declared' };
     for (const [k, val] of Object.entries(mine)) if (k.startsWith('env.')) env[k.slice(4)] = val === null ? { value: null, from: 'his', removed: true } : { value: val, from: 'his' };
     return { ok: true, name, groups: GROUPS, settings, env, host: { totalMB, cores }, running: { pid: v.pid, state: v.state, port: v.port }, file: FILE };
