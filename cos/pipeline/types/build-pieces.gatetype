@@ -160,7 +160,7 @@
     }
   ],
   "context": {
-    "size": 4096,
+    "size": 8192,
     "answerRoom": 1024,
     "perToolCall": 300,
     "maxToolCalls": 3,

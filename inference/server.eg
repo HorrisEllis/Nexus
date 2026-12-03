@@ -25,6 +25,9 @@ fn args_for(file: string, s: map): list {
   // 3b server grew to 5.9 GB and a 2 GB one to 8.6 GB over a day of builds; on his 16 GB PC free memory fell to 4%, COS's manager stopped
   // answering and every pipeline run was cut off (his: "get the pipeline working end to end. need proof"). The cache is bounded per model.
   if has(s, "cache_ram") { a = push(push(a, "--cache-ram"), str(s.cache_ram)) }
+  // 2026-12-02 (his: "optimized the settings and backend as much as possible"): flash attention and the KV cache type, per model
+  if has(s, "flash_attn") { a = push(push(a, "-fa"), str(s.flash_attn)) }
+  if has(s, "cache_type") { a = push(push(push(push(a, "-ctk"), str(s.cache_type)), "-ctv"), str(s.cache_type)) }
   // 2026-11-26 — James: "Yes. Inference. All the model and agent tools and components." The engine answers tool calls only with its chat
   // templates on (--jinja); on unless a model's settings say tools: false
   if not has(s, "tools") or s.tools { a = push(a, "--jinja") }
