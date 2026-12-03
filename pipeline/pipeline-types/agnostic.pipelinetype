@@ -1,0 +1,14 @@
+{
+  "id": "agnostic",
+  "about": "any steps, any gates: the engine as it is. Every other type narrows this one.",
+  "input": "anything",
+  "endState": "what the pipeline's own end state says",
+  "gates": [],
+  "steps": "any step kind",
+  "carriedBy": [
+    "cos/automation/pipeline.js (the engine)"
+  ],
+  "madeBy": "shipped",
+  "his": "James Brooks, 2026-12-03: \"like pipelines are for running things through. like each pipeline should be a type. like build pipeline, reasoning pipeline, mapping pipepine, exploration or expirament pipeline, causal pipeline, agnostic pipelines. gates can be fields\" · \"yes but agnostic. expanding gates. each gate kind is a seperate file? same with node kinds.\" · \"create the pipeline types\"",
+  "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file"
+}
