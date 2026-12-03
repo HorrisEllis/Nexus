@@ -908,3 +908,12 @@ addendum_2026_11_29_method_ladder:
 # The pagefile: it keeps the machine from crashing when memory runs out; it does not make a model faster or its context usefully larger. A model
 # or its KV cache paged to disk runs on the order of a hundred times slower. The context is bounded by the 4 GB card (and RAM for what spills),
 # not by the pagefile. 34 GB on C: is already enough for that role; a larger one belongs on the fastest drive, only if crashes show it is short.
+
+# ADDENDUM 2026-12-02 (later) — the context grows on demand; the three-layer memory; every tool result lands in the gate (his)
+# James: "i wanted it to dynamically expand or even the agent can request a larger window if needed. then i want to use the mental model database
+# for a three layer memory architecture." · "everything from the agent tools langs in the gate and or mental model"
+#   - the context grows on demand: a model starts at the smallest context its ask needs; when a gate's ask (or the model, by a request) needs more,
+#     its server is started again larger, within what the GPU and RAM hold (8,192 today, set at his "do it", 2ba0be3b6), and back down after.
+#   - three layers (RQ_D3 memory types): working (the window the gate gives), persistent (the database: lessons, context, tasks, each a node),
+#     retrieval and assembly (the gate's budget, context.eg).
+#   - every agent tool result lands in the gate's node or the mental model, never only in the prompt (EMB8 the gate is the context).

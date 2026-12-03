@@ -364,3 +364,10 @@ loom/scanners/event-taxonomy-map.js reading every system's event-taxonomy.js. Th
 compartment only because lib is mounted whole.
 Guardian started and indexed its nodes in audit mode; enforce mode would refuse at the first of these. So GD8 is six edges away for
 Guardian's own code, plus the lib crossings above.
+
+# ADDENDUM 2026-12-02 — GD5a: the listener does not work (his)
+# James: "the listener for guaridna doesn't work. it also needs to read the downloads manager and .response node iun clearglass. the listerner in
+# clearglass needsa to yuse hte doanloads for the dom mutator and node anchor in the element engine."
+# To build under GD5a: Guardian's listener completes a job from Clear Glass's downloads manager and its .response node (read by Clear Glass's
+# route, never its files, §5.15); Clear Glass's own listener feeds the downloads to its DOM mutator and the element engine's node anchor, so a
+# reply is caught where it lands. First: find why the listener fails today (its failure filed with its cause), then the two reads.
