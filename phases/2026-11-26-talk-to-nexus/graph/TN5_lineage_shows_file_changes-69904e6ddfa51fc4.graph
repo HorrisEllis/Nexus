@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795719208544
+exported_at: 1796284617332
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795719208544
-lastSeenAt: 1795719208544
+firstSeenAt: 1796284617332
+lastSeenAt: 1796284617332
 fingerprint: null
 payload:
   for: TN5_lineage_shows_file_changes
@@ -31,12 +31,11 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 2
+    layer: 1
     deps:
       - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ2_one_ledger_by_id
     dependents: []
     upstream:
-      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ1_the_request_waits_in_raid_s_queue
       - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ2_one_ledger_by_id
     downstream: []
     blockedBy:
@@ -51,8 +50,8 @@ payload:
           - cos/ui/automation/index.html
     dangling: []
     lines:
-      - layer 2 · blocked by RQ2_one_ledger_by_id
-      - 'depends on (1): RQ2_one_ledger_by_id · all upstream 2'
+      - layer 1 · blocked by RQ2_one_ledger_by_id
+      - 'depends on (1): RQ2_one_ledger_by_id'
       - 'needed by (0): —'
       - >-
         same files as TN1_talk_to_copilot_on_the_canvas with no order between them:
