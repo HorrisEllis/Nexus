@@ -7,11 +7,11 @@ intent: null
 summary: 40 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795588111325
+exported_at: 1796067017840
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795588111325
-lastSeenAt: 1795588111325
+firstSeenAt: 1796067017840
+lastSeenAt: 1796067017840
 fingerprint: null
 payload:
   for: PC25_the_bridge_moves_into_the_model_server
@@ -278,6 +278,9 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
         files:
           - inference/compartment.json
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+        files:
+          - cos/build/emerge-build.js
     dangling: []
     lines:
       - layer 4 · blocked by PC19_the_model_server_downloads_its_engines_and_models
@@ -286,6 +289,7 @@ payload:
       - >-
         same files as PC20_cos_runs_the_inference_system with no order between them:
         inference/compartment.json
+      - 'same files as PC43_every_step_a_node with no order between them: cos/build/emerge-build.js'
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
         kind: declared

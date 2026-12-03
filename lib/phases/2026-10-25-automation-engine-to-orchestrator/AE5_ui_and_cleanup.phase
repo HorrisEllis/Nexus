@@ -9,11 +9,11 @@ intent: null
 summary: AE5_ui_and_cleanup (ui) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1794349643193
+exported_at: 1796067206448
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794349643193
-lastSeenAt: 1794349643193
+firstSeenAt: 1796067206448
+lastSeenAt: 1796067206448
 fingerprint: null
 payload:
   id: AE5_ui_and_cleanup
@@ -33,4 +33,4 @@ payload:
     - AE6_the_engine_moves_into_cos
   blocks: []
   spec: docs/2026-10-25-automation-engine-sovereignty-graph.md
-  graph: 67e3b8ef33484c43
+  graph: ecd999e5fab13256

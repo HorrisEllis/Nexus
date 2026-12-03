@@ -7,11 +7,11 @@ intent: null
 summary: 22 node(s), 4 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795958382556
+exported_at: 1796067017868
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795958382556
-lastSeenAt: 1795958382556
+firstSeenAt: 1796067017868
+lastSeenAt: 1796067017868
 fingerprint: null
 payload:
   for: PC29_copilot_orchestrates_nexus
@@ -196,6 +196,8 @@ payload:
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
     dependents:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
     upstream:
       - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
@@ -243,6 +245,8 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
     downstream:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
@@ -256,7 +260,8 @@ payload:
       - layer 17 · blocked by PC26_lineage_is_the_canvas
       - 'depends on (1): PC26_lineage_is_the_canvas · all upstream 44'
       - >-
-        needed by (1): TN1_talk_to_copilot_on_the_canvas · all downstream 3 · finishing it unlocks
+        needed by (3): RQ9_the_cockpit, RQ10_the_chat_that_remembers,
+        TN1_talk_to_copilot_on_the_canvas · all downstream 5 · finishing it unlocks
         TN1_talk_to_copilot_on_the_canvas
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas

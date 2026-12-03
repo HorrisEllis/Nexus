@@ -65,6 +65,9 @@ phases:
       file, the axioms, Intelligence, the phase's DAG), Copilot its hat's set (TN6), his framework's sections (TN3). lib's tools get a home
       system first. The bridge's tool-calling (callOllamaChatWithTools) carries them.
     files_expanded: [inference/plugins.json, inference/plugins.eg]
+    expanded_2026_12_02: >-
+      His words, 2026-12-02, asked how Co-pilot starts with the service: "yes but it should be inference, just like ollama should be migrated. and guardian as a engine. idearium agent tools into inference also." Restates Idearium's agent tools as rows in inference's plugin registry (inference/plugins.eg), each tool staying in Idearium and
+      offered through its drawbridge, beside Guardian's and Co-pilot's; lands with PC25's move.
   TN5_lineage_shows_file_changes:
     status: OPEN
     depends_on: [RQ2_one_ledger_by_id]

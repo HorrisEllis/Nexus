@@ -7,11 +7,11 @@ intent: null
 summary: 10 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795583463316
+exported_at: 1796067017822
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463316
-lastSeenAt: 1795583463316
+firstSeenAt: 1796067017822
+lastSeenAt: 1796067017822
 fingerprint: null
 payload:
   for: PC22_each_request_to_the_smallest_model_that_can
@@ -89,6 +89,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
     dependents:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
     upstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
@@ -99,6 +100,7 @@ payload:
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
     unlocks:
@@ -109,8 +111,8 @@ payload:
       - layer 6 · blocked by PC21_hats_and_agent_tools_on_the_model_server
       - 'depends on (1): PC21_hats_and_agent_tools_on_the_model_server · all upstream 6'
       - >-
-        needed by (1): PC23_a_request_a_bar_of_chunks · all downstream 2 · finishing it unlocks
-        PC23_a_request_a_bar_of_chunks
+        needed by (2): PC23_a_request_a_bar_of_chunks, RQ10_the_chat_that_remembers · all downstream
+        3 · finishing it unlocks PC23_a_request_a_bar_of_chunks
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
         kind: declared

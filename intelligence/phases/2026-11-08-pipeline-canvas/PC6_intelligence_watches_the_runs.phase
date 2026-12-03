@@ -7,11 +7,11 @@ intent: null
 summary: PC6_intelligence_watches_the_runs (integration) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1794148716169
+exported_at: 1796067017636
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794148716169
-lastSeenAt: 1794148716169
+firstSeenAt: 1796067017636
+lastSeenAt: 1796067017636
 fingerprint: null
 payload:
   id: PC6_intelligence_watches_the_runs
@@ -31,4 +31,4 @@ payload:
   blocks:
     - MOD-PC-WATCH
   spec: cos/spec/pipeline-canvas.spec
-  graph: 8b67497714cdf27d
+  graph: 5d6826d7d315e7fc

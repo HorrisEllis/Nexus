@@ -1884,6 +1884,13 @@ phases_addendum_2026_11_24_model_server:
         lib/vector-memory, the Orchestrator's loop) reaches it through its routes instead, one system at a time (§5.9–§5.16); "ollama-bridge"
         renamed where it names the model server's process.
     proof: "a: the bridge's own tests pass from inference/bridge/, COS starts it from inference/compartment.json, :3749/health answers; b: a job on the 3b through :3749/api/jobs answers from llama-server, and one build round of build-phase.js runs on it; c: per system, its tests pass with no require of inference/bridge/"
+    expanded_2026_12_02: >-
+      His words, 2026-12-02, asked how Co-pilot starts with the service: "yes but it should be inference, just like ollama should be migrated. and guardian as a engine. idearium agent tools into inference also." Grows this phase from the bridge alone to the three that talk to models: the Ollama bridge (slices a, b as written), Co-pilot's
+      server (copilot/, :3750, its chat) as a hat served by inference rather than a system of its own (TN6's hats), and Guardian as one engine
+      among inference's engines (its agents a backend the way llama-server and Ollama are, PC_D17), so COS starts, stops and settles all of them
+      as one service (the Start at boot setting then applies to inference, not to each). Order to keep every caller working: the bridge (a, b),
+      then Co-pilot, then Guardian. Not yet read: Guardian's own map and atlas, for what an engine of inference must keep of its routes.
+    files_expanded: [copilot/server.js, copilot/chat/server.js, guardian/, inference/compartment.json, inference/plugins.eg]
   PC26_lineage_is_the_canvas:
     status: OPEN
     expanded_2026_11_29_the_canvas_builds_with_him: >-

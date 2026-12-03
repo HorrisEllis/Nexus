@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795588111299
+exported_at: 1796067017808
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795588111299
-lastSeenAt: 1795588111299
+firstSeenAt: 1796067017808
+lastSeenAt: 1796067017808
 fingerprint: null
 payload:
   for: PC20_cos_runs_the_inference_system
@@ -51,6 +51,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
     unlocks:
@@ -65,7 +66,7 @@ payload:
       - 'depends on (1): PC19_the_model_server_downloads_its_engines_and_models · all upstream 4'
       - >-
         needed by (2): PC21_hats_and_agent_tools_on_the_model_server, PC24_every_request_a_timeline
-        · all downstream 4 · finishing it unlocks PC21_hats_and_agent_tools_on_the_model_server
+        · all downstream 5 · finishing it unlocks PC21_hats_and_agent_tools_on_the_model_server
       - >-
         same files as PC25_the_bridge_moves_into_the_model_server with no order between them:
         inference/compartment.json
