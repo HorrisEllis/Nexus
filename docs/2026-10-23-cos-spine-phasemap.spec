@@ -656,3 +656,11 @@ handoff_2026_11_29:
 # Same day, his: "thast why cortex would be a better system. also versionium files are managed by each system, and stored in versions for
 # versionioning and backups." Versionium's versions (each system's files, managed by that system, kept for versioning and backups) are a source
 # in the fallback order too: a file a down system owns is read from its last version when its drawbridge cannot answer.
+
+# ADDENDUM 2026-12-03 — COS's UI floats on the drawbridge; the service is COS's supervisor, on emerge.exe (his)
+# James: "cos ui should float on top. of the drawbridge. as an interaction contract. then the service is the cos superviser, not nexuscos. uses
+# emerge.exe not node." With CS_D15 (COS is the service) and DB7 (every read and act a route in the interaction contract): COS's UI holds no
+# state and reaches COS only through its drawbridge (cos/manager/contract.json and the event stream), so it can be closed or replaced without COS
+# noticing (§5.12); the Windows service runs COS's supervisor itself, under its own name (the rename is mapped in the session that started this
+# one), on emerge.exe rather than node.exe (CA4's session hook, CIE13). Measured the same day: the service killed a busy COS every ~11 min (3
+# missed health checks); now 10 (136163a88, in force since his restart of the service on 2026-12-03).
