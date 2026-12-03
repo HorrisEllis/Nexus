@@ -53,6 +53,8 @@ function _frameworks() {
 let _runLedgerMod = null;   // PC8 slice d: each run's entry in its pipeline's ledger, in Emerge
 function _runLedgerEg() { if (!_runLedgerMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _runLedgerMod = require('./eg-build/run-ledger.js')(RT.createRuntime({ file: require('path').join(__dirname, 'run-ledger.eg') })); } return _runLedgerMod; }
 function _ladderEg() { if (!_ladderMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _ladderMod = require('./eg-build/ladder.js')(RT.createRuntime({ file: require('path').join(__dirname, 'ladder.eg') })); } return _ladderMod; }
+let _depsMod = null;   // 2026-12-03: a DEPS_OPEN refusal grows its dependencies' builds (cos/automation/deps.eg)
+function _depsEg() { if (!_depsMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _depsMod = require('./eg-build/deps.js')(RT.createRuntime({ file: require('path').join(__dirname, 'deps.eg') })); } return _depsMod; }
 let _constraintsMod = null;
 function _constraintsEg() { if (!_constraintsMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _constraintsMod = require('./eg-build/constraints.js')(RT.createRuntime({ file: require('path').join(__dirname, 'constraints.eg') })); } return _constraintsMod; }
 function gateOpen(gate, output) {
@@ -613,6 +615,13 @@ class Pipelines {
       if (last.output !== undefined) full.set(t.id, last.output);
       set(t.id, { status: 'failed', ms: Date.now() - t0, finishedAt: Date.now(), error: last.error + (tries > 1 ? ` (after ${tries} attempts)` : ''), output: last.output !== undefined ? _preview(last.output) : null });
       // it failed, and said what to try next: those branches are its recovery, so the run goes on
+      // 2026-12-03 (his "it needs to not stop. it needs to figure it out"): a refusal that names open dependencies (DEPS_OPEN) grows their
+      // builds first and this step again after them (cos/automation/deps.eg), unless the output already says what to try; never a dependency
+      // this run already branched for (no loop)
+      if (!run.cancelled && last.output && !(last.output && Array.isArray(last.output.branches))) { try {
+        const tried = (run.grown || []).map((g) => String(g.id).split('.dep.')[1]).filter(Boolean);
+        const bs = JSON.parse(JSON.stringify(_depsEg().branches_for(last.output, t.id, t.step, tried), (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+        if (bs.length) last.output = { ...(typeof last.output === 'object' ? last.output : { said: last.output }), branches: bs }; } catch (_) {} }
       const grewN = run.cancelled ? 0 : grow(t.id, last.output, true);
       if (grewN) { run.tasks[t.id].note = `failed; grew ${grewN} branch(es) to recover`; ledger(t.id, { note: run.tasks[t.id].note }); this._saveRun(run); return false; }
       if (t.onFail !== 'continue') stop = true;
