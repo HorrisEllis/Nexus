@@ -619,3 +619,10 @@ handoff_2026_11_29:
     nodes with end states on disk that return to the gate they left; the builder (cos/build/emerge-build.js) reads them before each try; route
     + command to take a branch; BDA for drift; Emerge's reserved words in the brief and the compile error (PC39 note: `let constraint`). Then
     CP6f: RAID freezes or stops runs under memory pressure, admission by memory, before resuming the 7 runs."
+
+# ADDENDUM 2026-12-02 — CS_D8 extended: RAID, the Orchestrator and COS's supervisor become one; Cortex stays the book keeper (his)
+# James: "raid should be in cos eventually cortex is the book keeper. raid, orchastrator, cos superviser should be one at some point". Said after
+# RQ2's pipeline could not run while Cortex was down (RAID's approval in Cortex) and failed on Idearium's 180 s context step. Direction: RAID's
+# whole always-on half (queue, contracts, approval, routing) joins COS's supervisor and the Orchestrator as one service (CS_D15: COS is the
+# service); Cortex keeps the books (ledgers, failure modes, memory) and is read and written by route. First slice: RAID's approval answered inside
+# COS, a request held in the queue while Cortex is down (RQ1), never refused.
