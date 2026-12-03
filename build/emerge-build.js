@@ -80,6 +80,14 @@ const methodsOf = (models) => plainOf(WAYS_EG.w.methods_of(WAY || (METHOD ? { ki
 // EMB8 (2026-12-02): the gate's tools and context (build-pieces.gatetype, his own copy in COS's data first) and the budget (cos/build/context.eg)
 const CONTEXT_EG = { _x: null, get x() { if (!this._x) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._x = require('./eg-build/context.js')(RT.createRuntime({ file: path.join(__dirname, 'context.eg') })); } return this._x; } };
 function gateType(id) { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', id + '.gatetype'), path.join(ROOT, 'cos', 'pipeline', 'types', id + '.gatetype')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {} } return null; }
+// the gate's work surface: one node file per gap (cos/data/build/surface/<phase>/<gap>.surface): what the tools found, and each ask's size
+const SURF_DIR = path.join(ROOT, 'cos', 'data', 'build', 'surface', String(PHASE || 'phase').replace(/[^\w.-]/g, '_'));
+const surfFile = (gap) => path.join(SURF_DIR, String(gap || 'gap').replace(/[^\w.:-]/g, '_').replace(/:/g, '~') + '.surface');
+function surfaceOf(gap) { try { const n = JSON.parse(fs.readFileSync(surfFile(gap), 'utf8')); return n.payload || { entries: [], asks: [] }; } catch (_) { return { entries: [], asks: [] }; } }
+function surfaceAdd(gap, entries, ask) {
+  try { const s = surfaceOf(gap); s.entries = [...(s.entries || []), ...entries.map((e) => ({ ...e, at: Date.now(), run: RUN }))].slice(-200); s.asks = [...(s.asks || []), { ...ask, at: Date.now(), run: RUN }].slice(-200);
+    fs.mkdirSync(SURF_DIR, { recursive: true }); const env = require(path.join(ROOT, 'lib', 'node-export.js')).wrap('gate', `${PHASE}/${gap}`, s, { context: `the work surface of ${gap} (${PHASE})`, intent: 'what the tools found for this piece, and each ask\'s size', system: 'cos' });
+    const f = surfFile(gap), tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(env)); fs.renameSync(tmp, f); } catch (e) { row('surface-not-written', { gap, note: e.message }); } }
 function toolPlan(prompt) {
   const ty = gateType('build-pieces') || {}, tools = Array.isArray(ty.tools) ? ty.tools : [], c = ty.context || {};
   const size = Number(arg('context', c.size || 4096)), per = Number(c.perToolCall || 300), calls = Number(c.maxToolCalls || 3), room = Number(c.answerRoom || 1024) + per * calls;
@@ -159,8 +167,14 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
     row('gap-asked', { gap, model, promptChars: prompt.length, tools: plan.tools, budget: plan.budget, used: plan.used });
     if (await wakeOllama()) {
       const t0 = Date.now();
-      const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: plan.maxCalls, tools: plan.tools, agent: 'cos.emerge-build', maxToolChars: plan.perCallChars }, 900000).catch((e) => ({ ok: false, error: e.message }));
+      // 2026-12-02 — James: "using the gates as work surfaces, and mental models as working memory ... have it learn to reduce context". What
+      // earlier asks of this gap found with the tools is on the gate's work surface; the ask carries its digest (context.eg) in the room left
+      const surf = surfaceOf(gap), room = Math.max(0, plan.budget - plan.used), dg = surf.entries.length ? plainOf(CONTEXT_EG.x.digest(surf.entries, Math.min(room, 600))) : null;
+      const asked = dg && dg.text ? `What this gate already knows (its work surface, ${dg.facts} of ${dg.of} facts):\n${dg.text}\n\n${prompt}` : prompt;
+      const r = await call('POST', '/api/jobs/tools', { prompt: asked, model, maxIterations: plan.maxCalls, tools: plan.tools, agent: 'cos.emerge-build', maxToolChars: plan.perCallChars }, 900000).catch((e) => ({ ok: false, error: e.message }));
       const used = ((r && r.toolCallLog) || []).map((c) => c.name + (c.result && c.result.error ? ' (error)' : ''));
+      // every tool result lands on the gate's work surface (his "everything from the agent tools langs in the gate"), with the ask's size, to learn from
+      surfaceAdd(gap, ((r && r.toolCallLog) || []).map((c) => ({ tool: String(c.name || '?'), said: String(c.result && (c.result.error || c.result.text || c.result.output || JSON.stringify(c.result)) || '').slice(0, 1500) })), { model, promptTokens: Math.ceil(asked.length / 4), digestFacts: dg ? dg.facts : 0, answered: !!(r && r.ok && String(r.text || '').trim()) });
       if (r && r.ok && String(r.text || '').trim()) { for (const u of ((r && r.toolCallLog) || [])) if (u && u.name && !(u.result && u.result.error)) TOOLS_USED.add(String(u.name)); row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
       row('tools-fell-back', { gap, model, note: `the tool run gave no answer (${(r && r.error) || 'empty'}${used.length ? '; used ' + used.join(', ') : ''}); asked plainly`, tools: used });
     }
