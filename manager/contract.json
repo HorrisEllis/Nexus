@@ -548,6 +548,11 @@
     },
     {
       "method": "GET",
+      "path": "/api/cos/automation/pipeline-types",
+      "out": "{ domains: [{ id, about, frameworks }], kinds: [{ id, about }] } — what a pipeline can be given (his 2026-12-03: pipelines by domain, then kind)"
+    },
+    {
+      "method": "GET",
       "path": "/api/cos/frameworks",
       "out": "{ frameworks: [{ file, id?, name?, status?, steps?, runs, why? }] } \u2014 each .framework, and whether it can run as a step"
     },
