@@ -18,5 +18,9 @@
   "layer": "domain: what runs through it",
   "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
   "scaffold": true,
-  "home": "intelligence and raid"
+  "home": "intelligence and raid",
+  "frameworks": [
+    "innovation-toolkit"
+  ],
+  "frameworksNote": "the procedure a pipeline of this domain runs by default; any other .framework may be named instead"
 }
