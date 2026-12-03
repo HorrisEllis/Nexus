@@ -676,3 +676,9 @@ handoff_2026_11_29:
 # version (cos/app/version.js, 0.11.0 the same day), its own build (.github/workflows/cos-app.yml, scripts/build-cos-app.js) and its own releases
 # (cos-v<version>). Its own repository holds the shell, the supervisor and the service host; Nexus links it as the service that runs it. To
 # confirm with him: what moves (cos/app only, or cos/manager and cos/ui too), and the repository's name.
+# His answer, the same day: "https://github.com/HorrisEllis/Compartment-OS — all of cos. then nexu swhen the drawbridges are done will be able to
+# be completely isolated, in different locations, hooked into the emerge.exe that maybe replaces server.js for each system through the drfawbridge?"
+# Decided: all of COS (cos/app, cos/manager, cos/ui, cos/pipeline, cos/automation, cos/build and the service host) moves to
+# github.com/HorrisEllis/Compartment-OS. Found, to plan before the move: COS reaches into Nexus's lib/ and emerge/ by require (lib/node-export,
+# lib/nexus-update, lib/bda, emerge/emerge/lang/runtime); each becomes a route of its owner or a copy COS owns. Then (his): each Nexus system,
+# behind its drawbridge, isolated and anywhere, run as emerge.exe in place of its server.js, hooked into COS's supervisor through the drawbridge.
