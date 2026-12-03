@@ -50,3 +50,27 @@ fn fit(items: list, context: num, answer_room: num, floor: num): map {
   }
   return { take: take, kept: kept, used: used, budget: budget, fits: used <= budget }
 }
+
+/** digest: the gate's mental model, short — the newest distinct facts of its work surface that fit the budget (2026-12-02, his "using the gates
+ *  as work surfaces, and mental models as working memory ... have it learn to reduce context"). An entry: { tool, said }. Newest first, each fact
+ *  once, cut to its first line; what does not fit stays on the surface, by reference */
+fn digest(entries: list, budget: num): map {
+  var lines = []
+  var used = 0
+  var seen = []
+  for e in reverse(entries) {
+    let parts = split(str(get(e, "said", "")), "\n")
+    var first = ""
+    if len(parts) > 0 { first = trim(parts[0]) }
+    let line = str(get(e, "tool", "?")) + ": " + slice(first, 0, 200)
+    if first != "" and not (seen contains line) {
+      let n = tokens_of(line)
+      if used + n <= budget {
+        lines = push(lines, line)
+        seen = push(seen, line)
+        used = used + n
+      }
+    }
+  }
+  return { text: join(lines, "\n"), used: used, facts: len(lines), of: len(entries) }
+}
