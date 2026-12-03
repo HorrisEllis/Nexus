@@ -271,7 +271,9 @@ phases:
     proof: "the same cases, the same counts; a planted fault fails each"
 
   CIE10_the_door_in_emerge:
-    status: OPEN
+    status: OPEN   # slice a BUILT 0.60.674 (door.eg: health, status, nodes, routes matched; commands still JS answer 501 naming their file)
+    expanded_2026_12_02_slice_a: >-
+      James Brooks, 2026-12-02: "Replace node with emerge". Slice a (the coder's): native net_listen, net_accept, net_read (WS2_32, 127.0.0.1) and list_dir on Windows (FindFirstFileA, found missing by this slice) in rt_win.eg; emerge.exe at fixed point ba586d3a. emerge/emerge/door.eg serves GET /health, /status, /nodes/:type, /nodes/:type/:id from the node files and matches all 16 routes; a route whose command is still JavaScript answers 501 naming it and its file (lib/lang.js, lib/compiler.js, lib/handoff.js, lib/modules.js). Run beside the live door on :4911: /health, /nodes/route/<id> equal; /status, /nodes/route, /nodes/command, /nodes/component equal as sets (order: names, not load order); 18 MB flat over 200 requests against node's 73 MB. Not yet: the commands (slices b…), /contract, the handoff drain, the heartbeat bus; COS running door.exe on :4900 is his call when the commands are in.
     depends_on: [CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge]
     spec: emerge/emerge/spec/cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]

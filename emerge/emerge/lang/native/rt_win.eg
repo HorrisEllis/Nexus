@@ -506,6 +506,95 @@ fn win_i32v(v) {
   return v
 }
 
+// ── list_dir on Windows (CIE12; found 2026-12-02 by the door in Emerge: "open with flags 65536 is not in the Windows runtime yet") ──
+// FindFirstFileA / FindNextFileA on "<path>\*": the names without . and .., in byte order (as rt.eg's); a folder not there is [].
+// WIN32_FIND_DATAA at scratch +2048 (its name at +44); the pattern at scratch +2400 (a path up to 1500 bytes).
+fn rt_w_list_dir(path) {
+  let l = rt_list_new(8)
+  let cp = rt_cpath(path)
+  var n = 0
+  while mem_get8(cp + n) != 0 { n = n + 1 }
+  if n > 1500 { rt_fail2("list_dir: the path is too long: ", rt_tostr(path)) }
+  let pat = w_scr + 2400
+  var i = 0
+  while i < n {
+    mem_set8(pat + i, mem_get8(cp + i))
+    i = i + 1
+  }
+  mem_set8(pat + n, 92)                                    // \
+  mem_set8(pat + n + 1, 42)                                // *
+  mem_set8(pat + n + 2, 0)
+  let fd = w_scr + 2048
+  let h = win_call("FindFirstFileA", pat, fd, 0, 0, 0, 0, 0)
+  if h == -1 or win_dw(h) == 4294967295 { return l }
+  var more = 1
+  while more != 0 {
+    var k = 0
+    while mem_get8(fd + 44 + k) != 0 { k = k + 1 }
+    let dot = mem_get8(fd + 44) == 46 and (k == 1 or (k == 2 and mem_get8(fd + 45) == 46))
+    if not dot { rt_list_push(l, rt_str_from(fd + 44, k)) }
+    more = win_dw(win_call("FindNextFileA", h, fd, 0, 0, 0, 0, 0))
+  }
+  win_call("FindClose", h, 0, 0, 0, 0, 0, 0)
+  let items = mem_get(l + 24)
+  let cnt = mem_get(l + 8)
+  var a = 1
+  while a < cnt {
+    let v = mem_get(items + a * 8)
+    var j = a - 1
+    while j >= 0 and rt_str_cmp(mem_get(items + j * 8), v) > 0 {
+      mem_set(items + (j + 1) * 8, mem_get(items + j * 8))
+      j = j - 1
+    }
+    mem_set(items + (j + 1) * 8, v)
+    a = a + 1
+  }
+  return l
+}
+
+// ── the door's side: listening (CIE10, his "Door in Emerge too" 2026-11-06 · "Replace node with emerge" 2026-12-02) ──
+//   net_listen(port) → handle | null (the port is taken) · net_accept(h) → the next connection's handle (waits for it) · net_read(h) → what has
+//   arrived (waits for some), "" once the other side has closed. 127.0.0.1 only, as net_open.
+fn rt_net_up() {
+  if n_up == 0 {
+    if win_dw(win_call("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net: Windows refused sockets (WSAStartup)") }
+    n_up = 1
+  }
+}
+fn rt_b_net_listen(pv) {
+  let port = win_need_num(pv, "net_listen: the port")
+  if port < 1 or port > 65535 { rt_fail("net_listen: a port from 1 to 65535") }
+  rt_net_up()
+  let s = win_call("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
+  if s == -1 { rt_fail("net_listen: Windows refused a socket") }
+  let a = w_scr + 1536
+  mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
+  mem_set(a + 8, 0)
+  if win_dw(win_call("WS2_32.dll:bind", s, a, 16, 0, 0, 0, 0)) != 0 {
+    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+    return NULL                                            // the port is taken (another door is on it)
+  }
+  if win_dw(win_call("WS2_32.dll:listen", s, 64, 0, 0, 0, 0, 0)) != 0 {
+    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+    return NULL
+  }
+  return rt_mknum(s)
+}
+fn rt_b_net_accept(hv) {
+  let s = win_need_num(hv, "net_accept: the handle")
+  let c = win_call("WS2_32.dll:accept", s, 0, 0, 0, 0, 0, 0)
+  if c == -1 or win_dw(c) == 4294967295 { return NULL }
+  return rt_mknum(c)
+}
+fn rt_b_net_read(hv) {
+  let s = win_need_num(hv, "net_read: the handle")
+  let sb = rt_sb_new()
+  rt_sb_room(sb, 65536)
+  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  if r <= 0 { return rt_str_from(mem_get(sb), 0) }
+  return rt_str_from(mem_get(sb), r)
+}
+
 // ── processes on Windows (2026-12-02) ──
 // James, 2026-12-02, asked whether to build emerge.exe's first consumer (the session hook that starts and restarts Clear Glass in his session,
 // docs/2026-11-02-cos-the-application-phasemap.spec expanded_2026_11_30_the_session_hook_in_emerge): "yes". The Linux target's processes are
