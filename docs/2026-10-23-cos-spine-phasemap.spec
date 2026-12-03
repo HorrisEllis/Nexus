@@ -692,3 +692,11 @@ handoff_2026_11_29:
 # Compartment-OS .github/workflows/release.yml (commit e01a46e): when app/version.js changes, it publishes cos-v<version> there, republishing
 # the exe Nexus's cos-app workflow built, its SHA256SUMS checked. Released: https://github.com/HorrisEllis/Compartment-OS/releases/tag/cos-v0.11.0.
 # Open (the cutover): COS builds its own exe in its repo once scripts/build-cos-app.js, lib/zip.js and lib/release-version.js are COS's.
+# ADDENDUM 2026-12-03 — each compartment contains one Nexus system; emerge.exe bridges its drawbridge to the supervisor and to RAID (his)
+# James: "cos is basically meant to be nexus." · "like im saying how each compartment is a nexus system. thats meant to contain the system.
+# using the emerge.exe to bridge the drawbridge to superviser, but also drawbridge to raid."
+# Reading (the coder's): COS is Nexus as an operating system. Each system (Cortex, Idearium, Clear Glass, Guardian, Versionium...) runs inside
+# its own compartment, which contains it. Its process is emerge.exe (replacing its server.js), and that is what bridges the system's drawbridge
+# (component registry, event bus, interaction contract) on two edges: to COS's supervisor (start, stop, health, resume state), and to RAID
+# (the reasoning: requests in, contracts, the data it reaches into when a system is down, with Cortex as the book keeper and fallback).
+# Nothing in the repos moves for this; the Compartment-OS repo is the OS, and each system enters it as a compartment when its drawbridge is done.
