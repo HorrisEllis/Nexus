@@ -61,6 +61,40 @@ fn branches_for(output: any, task_id: string, step: map, tried: list): list {
   return out
 }
 
+/** a system the refusal names as not answering ("[nexus-client] versionium GET ... (after 2 attempts)"): its name, or null */
+fn down_system(output: any): any {
+  let o = as_map(output)
+  if o == null { return null }
+  let body = as_map(get(o, "body", o))
+  let text = str(get(body ?? {}, "error", ""))
+  let at = find_text(text, "[nexus-client] ")
+  if at < 0 { return null }
+  let rest = slice(text, at + 15, len(text))
+  let name = split(rest, " ")[0]
+  if name == "" { return null }
+  return name
+}
+
+/** a refusal because a system it needs is down grows: wake that system through COS, then the step again (never the same system twice) */
+fn wake_branches(output: any, task_id: string, step: map, woken: list): list {
+  let sys = down_system(output)
+  if sys == null or (woken contains sys) { return [] }
+  let id = safe(task_id + ".wake." + sys)
+  return [
+    { id: id, label: "wake " + sys + " (it did not answer)", why: task_id + " was refused: " + sys + " did not answer", step: { type: "api", config: { url: "http://127.0.0.1:7799/api/cos/systems/" + sys + "/start", method: "POST", body: { by: "rule:pipeline", reason: "a step needs it" }, failOnHttpError: false } }, retries: 0, onFail: "continue", recovers: false },
+    { id: safe(task_id + ".again." + sys), label: task_id + " again, " + sys + " woken", why: sys + " was woken", depends_on: [id], step: step, retries: 2 }
+  ]
+}
+
+test "a refusal naming a down system wakes it, then the step again" {
+  let out = { status: 502, body: { ok: false, error: "not built: the Versionium snapshot before it failed — no snapshot was made: [nexus-client] versionium GET /api/versionium/files/li (after 2 attempts)" } }
+  let step = { type: "api", config: { url: "u", body: { phase: "RQ1" } } }
+  expect down_system(out) == "versionium"
+  let bs = wake_branches(out, "build.dep.RQ1", step, [])
+  expect len(bs) == 2 and bs[0].step.config.url == "http://127.0.0.1:7799/api/cos/systems/versionium/start"
+  expect len(wake_branches(out, "build.dep.RQ1", step, ["versionium"])) == 0
+}
+
 test "a DEPS_OPEN refusal grows a branch per open dependency, then the step again after them" {
   let out = { status: 409, ok: false, body: { ok: false, error: "not built: RQ2 waits on RQ1", detail: { code: "DEPS_OPEN", open: [{ key: "docs/m.spec::RQ1_queue" }] } } }
   let step = { type: "api", config: { url: "nexus://idearium/api/repos/x/phases/build", method: "POST", body: { phase: "RQ2_ledger", map: "docs/m.spec" } } }

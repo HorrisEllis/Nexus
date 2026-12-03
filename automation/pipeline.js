@@ -620,7 +620,10 @@ class Pipelines {
       // this run already branched for (no loop)
       if (!run.cancelled && last.output && !(last.output && Array.isArray(last.output.branches))) { try {
         const tried = (run.grown || []).map((g) => String(g.id).split('.dep.')[1]).filter(Boolean);
-        const bs = JSON.parse(JSON.stringify(_depsEg().branches_for(last.output, t.id, t.step, tried), (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+        const plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+        let bs = plain(_depsEg().branches_for(last.output, t.id, t.step, tried));
+        // a system it needs did not answer: wake it through COS, then the step again (never the same system twice in a run)
+        if (!bs.length) { const woken = (run.grown || []).map((g) => String(g.id).split('.wake.')[1]).filter(Boolean); bs = plain(_depsEg().wake_branches(last.output, t.id, t.step, woken)); }
         if (bs.length) last.output = { ...(typeof last.output === 'object' ? last.output : { said: last.output }), branches: bs }; } catch (_) {} }
       const grewN = run.cancelled ? 0 : grow(t.id, last.output, true);
       if (grewN) { run.tasks[t.id].note = `failed; grew ${grewN} branch(es) to recover`; ledger(t.id, { note: run.tasks[t.id].note }); this._saveRun(run); return false; }

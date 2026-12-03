@@ -6,6 +6,8 @@ module.exports = function load($) {
   $.fn("safe", 1, v_safe);
   $.fn("open_deps", 1, v_open_deps);
   $.fn("branches_for", 4, v_branches_for);
+  $.fn("down_system", 1, v_down_system);
+  $.fn("wake_branches", 4, v_wake_branches);
   function v_as_map(v_v) {
     v_v = $.ty(v_v, "any", false, "parameter v of as_map");
     $.at(8, F);
@@ -142,23 +144,89 @@ module.exports = function load($) {
     return $.ty(v_out, "list", false, "return value of branches_for");
     return $.ty(null, "list", false, "return value of branches_for");
   }
-  $.at(64, F);
-  $.test("a DEPS_OPEN refusal grows a branch per open dependency, then the step again after them", 64, function () {
-    $.at(65, F);
-    let v_out = $.map(["status", 409, "ok", false, "body", $.map(["ok", false, "error", $.str(["not built: RQ2 waits on RQ1"]), "detail", $.map(["code", $.str(["DEPS_OPEN"]), "open", $.list([$.map(["key", $.str(["docs/m.spec::RQ1_queue"])])])])])]);
+  function v_down_system(v_output) {
+    v_output = $.ty(v_output, "any", false, "parameter output of down_system");
     $.at(66, F);
-    let v_step = $.map(["type", $.str(["api"]), "config", $.map(["url", $.str(["nexus://idearium/api/repos/x/phases/build"]), "method", $.str(["POST"]), "body", $.map(["phase", $.str(["RQ2_ledger"]), "map", $.str(["docs/m.spec"])])])]);
+    let v_o = $.call(v_as_map, [v_output]);
     $.at(67, F);
-    let v_bs = $.call(v_branches_for, [v_out, $.str(["build"]), v_step, $.list([])]);
+    if ($.truth($.eq(v_o, null), "if")) {
+      $.at(67, F);
+      return $.ty(null, "any", false, "return value of down_system");
+    }
     $.at(68, F);
-    $.expect($.eq($.call($.b["len"], [v_bs]), 2), null);
+    let v_body = $.call(v_as_map, [$.call($.b["get"], [v_o, $.str(["body"]), v_o])]);
     $.at(69, F);
-    $.expect($.and($.eq($.get($.get($.get($.get($.index(v_bs, 0), "step"), "config"), "body"), "phase"), $.str(["RQ1_queue"])), () => $.eq($.get($.get($.get($.get($.index(v_bs, 0), "step"), "config"), "body"), "map"), $.str(["docs/m.spec"]))), null);
+    let v_text = $.call($.b["str"], [$.call($.b["get"], [$.coalesce(v_body, () => $.map([])), $.str(["error"]), $.str([""])])]);
     $.at(70, F);
-    $.expect($.and($.eq($.get($.index(v_bs, 1), "depends_on"), $.list([$.str(["build.dep.RQ1_queue"])])), () => $.eq($.get($.get($.get($.get($.index(v_bs, 1), "step"), "config"), "body"), "phase"), $.str(["RQ2_ledger"]))), null);
+    let v_at = $.call($.b["find_text"], [v_text, $.str(["[nexus-client] "])]);
     $.at(71, F);
-    $.expect($.eq($.call($.b["len"], [$.call(v_branches_for, [v_out, $.str(["build"]), v_step, $.list([$.str(["RQ1_queue"])])])]), 0), null);
+    if ($.truth($.cmp("<", v_at, 0), "if")) {
+      $.at(71, F);
+      return $.ty(null, "any", false, "return value of down_system");
+    }
     $.at(72, F);
+    let v_rest = $.call($.b["slice"], [v_text, $.add(v_at, 15), $.call($.b["len"], [v_text])]);
+    $.at(73, F);
+    let v_name = $.index($.call($.b["split"], [v_rest, $.str([" "])]), 0);
+    $.at(74, F);
+    if ($.truth($.eq(v_name, $.str([""])), "if")) {
+      $.at(74, F);
+      return $.ty(null, "any", false, "return value of down_system");
+    }
+    $.at(75, F);
+    return $.ty(v_name, "any", false, "return value of down_system");
+    return $.ty(null, "any", false, "return value of down_system");
+  }
+  function v_wake_branches(v_output, v_task_id, v_step, v_woken) {
+    v_output = $.ty(v_output, "any", false, "parameter output of wake_branches");
+    v_task_id = $.ty(v_task_id, "string", false, "parameter task_id of wake_branches");
+    v_step = $.ty(v_step, "map", false, "parameter step of wake_branches");
+    v_woken = $.ty(v_woken, "list", false, "parameter woken of wake_branches");
+    $.at(80, F);
+    let v_sys = $.call(v_down_system, [v_output]);
+    $.at(81, F);
+    if ($.truth($.or($.eq(v_sys, null), () => $.contains(v_woken, v_sys)), "if")) {
+      $.at(81, F);
+      return $.ty($.list([]), "list", false, "return value of wake_branches");
+    }
+    $.at(82, F);
+    let v_id = $.call(v_safe, [$.add($.add(v_task_id, $.str([".wake."])), v_sys)]);
+    $.at(83, F);
+    return $.ty($.list([$.map(["id", v_id, "label", $.add($.add($.str(["wake "]), v_sys), $.str([" (it did not answer)"])), "why", $.add($.add($.add(v_task_id, $.str([" was refused: "])), v_sys), $.str([" did not answer"])), "step", $.map(["type", $.str(["api"]), "config", $.map(["url", $.add($.add($.str(["http://127.0.0.1:7799/api/cos/systems/"]), v_sys), $.str(["/start"])), "method", $.str(["POST"]), "body", $.map(["by", $.str(["rule:pipeline"]), "reason", $.str(["a step needs it"])]), "failOnHttpError", false])]), "retries", 0, "onFail", $.str(["continue"]), "recovers", false]), $.map(["id", $.call(v_safe, [$.add($.add(v_task_id, $.str([".again."])), v_sys)]), "label", $.add($.add($.add(v_task_id, $.str([" again, "])), v_sys), $.str([" woken"])), "why", $.add(v_sys, $.str([" was woken"])), "depends_on", $.list([v_id]), "step", v_step, "retries", 2])]), "list", false, "return value of wake_branches");
+    return $.ty(null, "list", false, "return value of wake_branches");
+  }
+  $.at(89, F);
+  $.test("a refusal naming a down system wakes it, then the step again", 89, function () {
+    $.at(90, F);
+    let v_out = $.map(["status", 502, "body", $.map(["ok", false, "error", $.str(["not built: the Versionium snapshot before it failed — no snapshot was made: [nexus-client] versionium GET /api/versionium/files/li (after 2 attempts)"])])]);
+    $.at(91, F);
+    let v_step = $.map(["type", $.str(["api"]), "config", $.map(["url", $.str(["u"]), "body", $.map(["phase", $.str(["RQ1"])])])]);
+    $.at(92, F);
+    $.expect($.eq($.call(v_down_system, [v_out]), $.str(["versionium"])), null);
+    $.at(93, F);
+    let v_bs = $.call(v_wake_branches, [v_out, $.str(["build.dep.RQ1"]), v_step, $.list([])]);
+    $.at(94, F);
+    $.expect($.and($.eq($.call($.b["len"], [v_bs]), 2), () => $.eq($.get($.get($.get($.index(v_bs, 0), "step"), "config"), "url"), $.str(["http://127.0.0.1:7799/api/cos/systems/versionium/start"]))), null);
+    $.at(95, F);
+    $.expect($.eq($.call($.b["len"], [$.call(v_wake_branches, [v_out, $.str(["build.dep.RQ1"]), v_step, $.list([$.str(["versionium"])])])]), 0), null);
+  });
+  $.at(98, F);
+  $.test("a DEPS_OPEN refusal grows a branch per open dependency, then the step again after them", 98, function () {
+    $.at(99, F);
+    let v_out = $.map(["status", 409, "ok", false, "body", $.map(["ok", false, "error", $.str(["not built: RQ2 waits on RQ1"]), "detail", $.map(["code", $.str(["DEPS_OPEN"]), "open", $.list([$.map(["key", $.str(["docs/m.spec::RQ1_queue"])])])])])]);
+    $.at(100, F);
+    let v_step = $.map(["type", $.str(["api"]), "config", $.map(["url", $.str(["nexus://idearium/api/repos/x/phases/build"]), "method", $.str(["POST"]), "body", $.map(["phase", $.str(["RQ2_ledger"]), "map", $.str(["docs/m.spec"])])])]);
+    $.at(101, F);
+    let v_bs = $.call(v_branches_for, [v_out, $.str(["build"]), v_step, $.list([])]);
+    $.at(102, F);
+    $.expect($.eq($.call($.b["len"], [v_bs]), 2), null);
+    $.at(103, F);
+    $.expect($.and($.eq($.get($.get($.get($.get($.index(v_bs, 0), "step"), "config"), "body"), "phase"), $.str(["RQ1_queue"])), () => $.eq($.get($.get($.get($.get($.index(v_bs, 0), "step"), "config"), "body"), "map"), $.str(["docs/m.spec"]))), null);
+    $.at(104, F);
+    $.expect($.and($.eq($.get($.index(v_bs, 1), "depends_on"), $.list([$.str(["build.dep.RQ1_queue"])])), () => $.eq($.get($.get($.get($.get($.index(v_bs, 1), "step"), "config"), "body"), "phase"), $.str(["RQ2_ledger"]))), null);
+    $.at(105, F);
+    $.expect($.eq($.call($.b["len"], [$.call(v_branches_for, [v_out, $.str(["build"]), v_step, $.list([$.str(["RQ1_queue"])])])]), 0), null);
+    $.at(106, F);
     $.expect($.eq($.call($.b["len"], [$.call(v_branches_for, [$.map(["status", 500, "body", $.map(["ok", false])]), $.str(["build"]), v_step, $.list([])])]), 0), null);
   });
   return Object.assign(Object.create(null), {
@@ -166,6 +234,8 @@ module.exports = function load($) {
     "safe": v_safe,
     "open_deps": v_open_deps,
     "branches_for": v_branches_for,
+    "down_system": v_down_system,
+    "wake_branches": v_wake_branches,
   });
 };
 if (require.main === module) {
