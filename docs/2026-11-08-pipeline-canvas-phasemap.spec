@@ -2673,3 +2673,6 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # ADDENDUM 2026-12-03 (0.60.680) — a pipeline is a contract as its end state (his: "like a pipeline is a contract as the end state")
 # The Runs list is Contracts: each card leads with its end state (or the gap), then the pipeline it runs through. Open: RAID's queued contracts
 # run through COS's pipelines by domain (his 2026-12-02: "raid uses the pipeline to run the request"); nothing links them yet.
+# ADDENDUM 2026-12-03 (0.60.681) — the canvas layout is its own field (his: "why does it look like that?")
+# `kind` is the pipeline's kind (linear, nonlinear, associative, agnostic); the canvas's layout (branching, radial, field) is `layout`.
+# The coder's mistake, kept as data: one field carried two meanings and the canvas fell to the field layout.
