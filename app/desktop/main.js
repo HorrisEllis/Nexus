@@ -73,7 +73,7 @@ async function retarget() {
 // MG36 — the old page, kept: Versions & manual update (link a folder, import a zip, switch, roll back)
 function openVersions() {
   if (vwin && !vwin.isDestroyed()) { vwin.show(); vwin.focus(); return { ok: true }; }
-  vwin = new BrowserWindow({ width: 1000, height: 720, minWidth: 640, minHeight: 420, backgroundColor: '#0d0e14', title: 'COS — Versions & manual update', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
+  vwin = new BrowserWindow({ width: 1000, height: 720, minWidth: 640, minHeight: 420, backgroundColor: '#0d0e14', title: 'COS — Versions and updates', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   vwin.loadFile(path.join(__dirname, 'ui', 'index.html'));
   vwin.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -112,7 +112,7 @@ function buildTray() {
   const menu = async () => { const s = await ctl.state(); const items = [{ label: 'Open COS', click: show }, { type: 'separator' }];
     for (const p of s.projects) items.push({ label: `${p.project}: ${p.run && p.run.running ? `running ${p.run.version}${p.run.healthy ? '' : ' (not answering)'}` : 'stopped'}`, enabled: false });
     const S = ctl.settings().settings, flip = (k) => async () => { ctl.setSetting(k, !S[k]); if (k !== 'startHidden') await applyLogon(true); };
-    items.push({ type: 'separator' }, { label: 'Versions & manual update', click: () => openVersions() },
+    items.push({ type: 'separator' }, { label: 'Versions and updates', click: () => openVersions() },
       { type: 'separator' }, { label: 'Start COS with Windows', type: 'checkbox', checked: !!S.startWithWindows, click: flip('startWithWindows') },
       { label: 'Start in the tray', type: 'checkbox', checked: !!S.startHidden, click: flip('startHidden') },
       { label: 'Admin rights at startup (one approval)', type: 'checkbox', checked: !!S.startElevated, enabled: !!S.startWithWindows, click: flip('startElevated') },
