@@ -15,6 +15,10 @@
   "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file",
   "layer": "domain: what runs through it",
   "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
-  "frameworks": [],
-  "frameworksNote": "a gap: no .framework yet for this domain (his: a pipeline runs on frameworks)"
+  "frameworks": [
+    "innovation-toolkit"
+  ],
+  "frameworksNote": "his own method: cross-domain synthesis, analogy, mental simulation; truth and epistemology, subjective to him",
+  "his": "James Brooks, 2026-12-03: \"like im a cross domain synthesizer. i want to play, expirament, create, learn with epistomology but subjective to me, and only the components i need.\"",
+  "only": "only the components a run needs: backward.eg asks from the end state what must be true first, so a run pulls in only what its conditions name"
 }
