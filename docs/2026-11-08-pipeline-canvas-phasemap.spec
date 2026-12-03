@@ -2658,3 +2658,10 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 #   deterministic — the way is known (done before): the path that worked is replayed (the gates' solutions, the pieces already built, reuse §8.6);
 #   blind         — never done: it works backwards from the end state (UD24 backward.eg), each node asked what must be true first, until met.
 # A blind run that meets its end state keeps its path, so the next run of the same intent is deterministic (the experiential memory, Cortex).
+
+# ADDENDUM 2026-12-03 — a pipeline runs on frameworks; when the solution cannot be innovated, the method is (his)
+# James: "yeah it should be a framework. pipeline can use different frameworks. if you cann't innovate the solution, innovate the method".
+# The procedure a pipeline follows is a .framework (compiled to steps by framework.eg, PC2); its checks stay Emerge (.eg). Each domain names its
+# frameworks (cos/pipeline/domains/*.domain frameworks:): reasoning → innovation-toolkit; mapping, build, experiment, causal, semantic have none yet
+# (gaps, each to be written as a .framework). A pipeline may name any framework. When every way of its framework fails (the gate's ways past a
+# gap, EMB8), the next way is another framework: the method changes (EMB16 change method), never the same method twice.

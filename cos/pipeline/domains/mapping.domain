@@ -15,5 +15,7 @@
   "madeBy": "shipped",
   "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file",
   "layer": "domain: what runs through it",
-  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)"
+  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
+  "frameworks": [],
+  "frameworksNote": "a gap: no .framework yet for this domain (his: a pipeline runs on frameworks)"
 }
