@@ -626,3 +626,17 @@ handoff_2026_11_29:
 # whole always-on half (queue, contracts, approval, routing) joins COS's supervisor and the Orchestrator as one service (CS_D15: COS is the
 # service); Cortex keeps the books (ledgers, failure modes, memory) and is read and written by route. First slice: RAID's approval answered inside
 # COS, a request held in the queue while Cortex is down (RQ1), never refused.
+
+# ADDENDUM 2026-12-02 (late) — COS stalls and is restarted; Nexus fixes it, the coder gives direction (his)
+# James: "it should have been nexus. stop hand holding. it needs to fix itself. you only if needed but give direction" · "look deep into cos" ·
+# "if it improves nexus, don't, if not fix it." · "also the intelligence system and debug system should be able to do a lo[t]".
+# Measured: 124 event-loop stalls of 5-27 s in 6 hours; the Windows service kills the unanswering manager and it is handed over again (MG20),
+# cutting every pipeline run (RQ2's was cut 4 times at its context step). 21 are measured by MG20's slow-sync rule: lib/nexus-update.js's
+# synchronous git fetch/status (up to 13.9 s, the update check inside COS's loop) and the model server's planning (spawnSync eg run); about 100
+# are not measured (the rule says a stall happened, never what ran).
+# Direction, for Nexus's own pipeline (each step a node, its red filed as a fault with its cause):
+#   1. measure: on a stall over 5 s COS's manager takes a CPU profile of the blocked loop (node's inspector) and files it with Cortex as a
+#      failure mode (fault class event-loop-stall, the top functions as its cause); Diagnostic and Intelligence read it.
+#   2. the update check and the model server's planning leave COS's loop (a child process each); a synchronous child call in COS is a red gate.
+#   3. a run cut off by a restart is a fault with its cause (the stall), not only "interrupted".
+#   4. a map whose order contradicts a phase's depends_on is a contradiction gap, raised by a gate before the build (found 2026-12-02 on RQ2).
