@@ -562,7 +562,7 @@ function topbar() {
   /* 2026-11-26 (his: "not a dropdown. A list for the pipelines"): the open pipeline's name takes you to the list of all of them */ $('pick').onclick = () => { S.view = 'runs'; S.runsOf = null; draw(); }; $('pick').title = 'All pipelines';
   $('runBtn').onclick = (e) => dropdown(e.currentTarget, fromActions(MENUS.run));
   $('addBtn').onclick = (e) => { loadCat(); dropdown(e.currentTarget, catMenu('after'), { search: true, placeholder: S.sel ? 'Add after the selected step' : 'Add at the end' }); };
-  if ($('modeBtn')) $('modeBtn').onclick = (e) => dropdown(e.currentTarget, [{ h: 'Type' }, ...MODES.map(([k, l, d]) => ({ label: l, desc: d, icon: k === 'branching' ? 'canvas' : k === 'radial' ? 'radial' : 'gate', hint: modeOf(pipe()) === k ? '✓' : '', run: () => { edit((q) => { q.kind = k; }); S.vp = null; S.sig = ''; work(); } })),
+  if ($('modeBtn')) $('modeBtn').onclick = (e) => dropdown(e.currentTarget, [{ h: 'Type' }, ...MODES.map(([k, l, d]) => ({ label: l, desc: d, icon: k === 'branching' ? 'canvas' : k === 'radial' ? 'radial' : 'gate', hint: modeOf(pipe()) === k ? '✓' : '', run: () => { edit((q) => { q.layout = k; }); S.vp = null; S.sig = ''; work(); } })),
     '-', { label: 'COS’s engine runs branching today; radial and the field are drawn and saved, and their run order is the next phase.', disabled: ' ' }]);
   if ($('backBtn')) $('backBtn').onclick = () => { const id = S.stack.pop(); choose(id, true); };
   if ($('draftBtn')) $('draftBtn').onclick = (e) => dropdown(e.currentTarget, fromActions(MENUS.draft));
@@ -586,7 +586,9 @@ const MODES = [
   ['radial', 'Radial', 'Starts at the centre and spreads outward: each ring runs once the ring inside it has passed.'],
   ['field', 'Constraint field', 'Gates are the nodes: each relates the step it reads to the steps it lets through. A step runs when every gate around it holds.'],
 ];
-const modeOf = (p) => (p && p.kind) || 'branching';
+// 2026-12-03 — the canvas's layout is its own field. It was read from p.kind, and when the pipelines were given their kind (linear, nonlinear: his
+// 'pipelines by domain, then kinds') the canvas fell to the constraint-field layout; he asked 'why does it look like that?'. A kind that is a layout still counts.
+const modeOf = (p) => (p && p.layout) || (p && MODES.some((m) => m[0] === p.kind) ? p.kind : 'branching');
 // where a wire meets a box: the point on the box's edge facing (fx, fy)
 function edgeOf(b, fx, fy) { const cx = b.x + W / 2, cy = b.y + H / 2, dx = fx - cx, dy = fy - cy; if (!dx && !dy) return { x: cx, y: cy }; const k = Math.min(Math.abs((W / 2) / (dx || 1e-9)), Math.abs((H / 2) / (dy || 1e-9))); return { x: cx + dx * k, y: cy + dy * k }; }
 function layout(p) {
@@ -1360,7 +1362,7 @@ function rail() {
 function draw() { topbar(); side(); work(); dock(); rail(); }
 // ════ COS (2026-11-25, his: "the automation build the same. not stripped. but built"): every act is a COS route ════
 async function cos(method, p, body, said) { try { const r = await fetch('/api/cos/' + p, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); const ok = r.ok && j.ok !== false; toast(ok ? said : (j.error || 'COS refused (' + r.status + ')'), ok ? '' : 'bad'); tick(); return ok ? j : null; } catch (e) { toast(e.message, 'bad'); return null; } }
-async function savePipe() { const d = S.drafts[S.pid]; if (!d) return; const body = { name: d.name, description: d.description, vars: d.vars, settings: d.settings, tasks: d.tasks, ...(d.domain ? { domain: d.domain } : {}), ...(d.kind ? { kind: d.kind } : {}), ...(d.intent ? { intent: d.intent } : {}), ...(d.framework ? { framework: d.framework } : {}) };
+async function savePipe() { const d = S.drafts[S.pid]; if (!d) return; const body = { name: d.name, description: d.description, vars: d.vars, settings: d.settings, tasks: d.tasks, ...(d.domain ? { domain: d.domain } : {}), ...(d.kind ? { kind: d.kind } : {}), ...(d.intent ? { intent: d.intent } : {}), ...(d.framework ? { framework: d.framework } : {}), ...(d.layout ? { layout: d.layout } : {}) };
   const isNew = /^new-/.test(d.id), j = await cos(isNew ? 'POST' : 'PUT', 'automation/pipelines' + (isNew ? '' : '/' + encodeURIComponent(d.id)), body, 'Saved');
   if (j) { delete S.drafts[S.pid]; delete S.edits[S.pid]; if (isNew && j.pipeline) S.pid = j.pipeline.id; S.sig = ''; await tick(); draw(); } }
 // the build shown is the open pipeline's own: its run's phase (vars, or its build step's input) from when that run started (2026-11-26)
