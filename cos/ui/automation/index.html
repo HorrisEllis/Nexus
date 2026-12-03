@@ -550,7 +550,7 @@ function topbar() {
   $('top').innerHTML = `<div class="logo">C<span>O</span>S</div>
     ${S.stack.length ? `<button class="dd" id="backBtn" title="Back to the pipeline this one sits in">‹ ${esc((allPipes().find((x) => x.id === S.stack[S.stack.length - 1]) || {}).name || 'back')}</button><span style="color:var(--text3)">/</span>` : ''}
     <button class="dd" id="pick"><span class="sd" style="background:${col(r && r.status)}"></span><b>${esc(p ? p.name : 'Choose a pipeline')}</b><span style="color:var(--text3);font:11px var(--mono)">${r ? esc(r.status) + ' · ' + ago(r.at) : ''}</span>${icon('chev').replace('class="i"', 'class="i chev"')}</button>
-    ${p ? `<button class="dd" id="modeBtn" title="The pipeline's type">${icon(modeOf(p) === 'branching' ? 'canvas' : modeOf(p) === 'radial' ? 'radial' : 'gate')}${esc((MODES.find((m) => m[0] === modeOf(p)) || MODES[0])[1])}${icon('chev').replace('class="i"', 'class="i chev"')}</button>` : ''}
+    ${p ? `<button class="dd" id="modeBtn" title="The pipeline's type">${icon(modeOf(p) === 'branching' || modeOf(p) === 'linear' ? 'canvas' : modeOf(p) === 'radial' ? 'radial' : 'gate')}${esc((MODES.find((m) => m[0] === kindOf(p)) || MODES[1])[1])}${icon('chev').replace('class="i"', 'class="i chev"')}</button>` : ''}
     <button class="dd" id="addBtn">${icon('plus')}Add step${icon('chev').replace('class="i"', 'class="i chev"')}</button>
     <button class="dd primary" id="runBtn">${icon('play')}Run${icon('chev').replace('class="i"', 'class="i chev"')}</button>
     ${S.edits[S.pid] ? `<button class="dd" id="draftBtn" title="Your changes are a draft"><span class="sd" style="background:var(--violet)"></span>Draft · ${S.edits[S.pid]} ${S.edits[S.pid] === 1 ? 'change' : 'changes'}${icon('chev').replace('class="i"', 'class="i chev"')}</button>` : ''}
@@ -562,8 +562,8 @@ function topbar() {
   /* 2026-11-26 (his: "not a dropdown. A list for the pipelines"): the open pipeline's name takes you to the list of all of them */ $('pick').onclick = () => { S.view = 'runs'; S.runsOf = null; draw(); }; $('pick').title = 'All pipelines';
   $('runBtn').onclick = (e) => dropdown(e.currentTarget, fromActions(MENUS.run));
   $('addBtn').onclick = (e) => { loadCat(); dropdown(e.currentTarget, catMenu('after'), { search: true, placeholder: S.sel ? 'Add after the selected step' : 'Add at the end' }); };
-  if ($('modeBtn')) $('modeBtn').onclick = (e) => dropdown(e.currentTarget, [{ h: 'Type' }, ...MODES.map(([k, l, d]) => ({ label: l, desc: d, icon: k === 'branching' ? 'canvas' : k === 'radial' ? 'radial' : 'gate', hint: modeOf(pipe()) === k ? '✓' : '', run: () => { edit((q) => { q.layout = k; }); S.vp = null; S.sig = ''; work(); } })),
-    '-', { label: 'COS’s engine runs branching today; radial and the field are drawn and saved, and their run order is the next phase.', disabled: ' ' }]);
+  if ($('modeBtn')) $('modeBtn').onclick = (e) => dropdown(e.currentTarget, [{ h: 'Type' }, ...MODES.map(([k, l, d, lay]) => ({ label: l, desc: d, icon: lay === 'branching' || lay === 'linear' ? 'canvas' : lay === 'radial' ? 'radial' : 'gate', hint: kindOf(pipe()) === k ? '✓' : '', run: () => { edit((q) => { q.kind = k; delete q.layout; }); S.vp = null; S.sig = ''; work(); } })),
+    '-', { label: 'The kind is saved with the pipeline. COS’s engine runs steps by their dependencies today; a run order of its own for radial and the field is the next phase.', disabled: ' ' }]);
   if ($('backBtn')) $('backBtn').onclick = () => { const id = S.stack.pop(); choose(id, true); };
   if ($('draftBtn')) $('draftBtn').onclick = (e) => dropdown(e.currentTarget, fromActions(MENUS.draft));
   $('more').onclick = (e) => dropdown(e.currentTarget, fromActions(MENUS.more));
@@ -581,14 +581,24 @@ async function loadBase(id) { if (!id || S.base[id]) return; S.base[id] = { load
 const W = 214, H = 84, GX = 96, GY = 40;
 // the three pipeline types (his, 2026-11-21): "One the constraint relation field map. Another one that starts from the center and propagates outward.
 // Then we have the normal branching one that can be used for a million things like we have logged to phase."
+// 2026-12-03 — James: "linear needs to be linear. non linear needs to be non linear." · "the drop menu needs to be updated with a contraint field and
+// radial being added. like the canvas could be used to design memory architecture, reasoning, frameworks, etc." The Type menu is the pipeline's kind
+// (cos/pipeline/kinds/*.kind); each kind is drawn as itself (the last field: the layout it draws with).
 const MODES = [
-  ['branching', 'Branching', 'Step by step: a step runs when the steps before it passed their gates. The one phases use.'],
-  ['radial', 'Radial', 'Starts at the centre and spreads outward: each ring runs once the ring inside it has passed.'],
-  ['field', 'Constraint field', 'Gates are the nodes: each relates the step it reads to the steps it lets through. A step runs when every gate around it holds.'],
+  ['linear', 'Linear', 'One line: each step after the one before it, in order.', 'linear'],
+  ['nonlinear', 'Nonlinear', 'Branching: steps side by side where they can run at once; a step runs when the steps before it passed their gates.', 'branching'],
+  ['radial', 'Radial', 'Starts at the centre and spreads outward: each ring runs once the ring inside it has passed.', 'radial'],
+  ['field', 'Constraint field', 'Gates are the nodes: each relates the step it reads to the steps it lets through. A step runs when every gate around it holds.', 'field'],
+  ['associative', 'Associative', 'Linked by meaning, not order: each node beside what it relates to (drawn as the field).', 'field'],
+  ['agnostic', 'Agnostic', 'No fixed shape: deterministic when it has been done, blind from the end state when it has not (drawn branching).', 'branching'],
 ];
-// 2026-12-03 — the canvas's layout is its own field. It was read from p.kind, and when the pipelines were given their kind (linear, nonlinear: his
-// 'pipelines by domain, then kinds') the canvas fell to the constraint-field layout; he asked 'why does it look like that?'. A kind that is a layout still counts.
-const modeOf = (p) => (p && p.layout) || (p && MODES.some((m) => m[0] === p.kind) ? p.kind : 'branching');
+// 2026-12-03 — James: "linear needs to be linear. non linear needs to be non linear." A pipeline is drawn as its kind: linear one line in order,
+// nonlinear branching (steps side by side where they can run at once), associative the field (gates relating steps), agnostic radial (out from its
+// origin). Earlier the same day the canvas read its layout from p.kind and fell to the field for "nonlinear" (his "why does it look like that?").
+// With no kind, the chosen layout (p.layout), else branching.
+const KIND_LAYOUT = Object.fromEntries(MODES.map((m) => [m[0], m[3]])), OLD_LAYOUT = { branching: 'nonlinear', radial: 'radial', field: 'field' };
+const kindOf = (p) => (p && KIND_LAYOUT[p.kind] ? p.kind : p && OLD_LAYOUT[p.layout || p.kind]) || 'nonlinear';   // a pipeline saved with only a layout keeps it
+const modeOf = (p) => KIND_LAYOUT[kindOf(p)];
 // where a wire meets a box: the point on the box's edge facing (fx, fy)
 function edgeOf(b, fx, fy) { const cx = b.x + W / 2, cy = b.y + H / 2, dx = fx - cx, dy = fy - cy; if (!dx && !dy) return { x: cx, y: cy }; const k = Math.min(Math.abs((W / 2) / (dx || 1e-9)), Math.abs((H / 2) / (dy || 1e-9))); return { x: cx + dx * k, y: cy + dy * k }; }
 function layout(p) {
@@ -597,6 +607,12 @@ function layout(p) {
   p.tasks.forEach((t) => L(t.id)); const cols = {}; p.tasks.forEach((t) => (cols[lv[t.id]] = cols[lv[t.id]] || []).push(t.id));
   const pos = {}, gpos = {};
   if (!p.tasks.length) return { pos, gpos, w: 400, h: 200, mode };
+  if (mode === 'linear') {   // one line, in order (each step after the ones it waits on), wrapped into rows to fit the view, never side by side
+    const order = p.tasks.map((t, i) => [t.id, lv[t.id], i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]), wrap = document.querySelector('.canvas-wrap');
+    const aw = (wrap ? wrap.getBoundingClientRect().width : 1400) - 40, per = Math.max(1, Math.min(order.length, Math.floor((aw - 80 + GX) / (W + GX)))), band = H + GY + 40;
+    order.forEach((id, i) => { pos[id] = { x: 40 + (i % per) * (W + GX), y: 40 + Math.floor(i / per) * band }; gpos[id] = { x: pos[id].x + W + 22, y: pos[id].y + H / 2 }; });
+    return { pos, gpos, w: 80 + per * (W + GX) - GX, h: 80 + Math.ceil(order.length / per) * band - 40, mode };
+  }
   if (mode === 'branching') {
     const nC = Object.keys(cols).length, tall = Math.max(...Object.values(cols).map((x) => x.length)), wrap = document.querySelector('.canvas-wrap');
     const rc = wrap ? wrap.getBoundingClientRect() : { width: 1400, height: 500 }, aw = rc.width - 40, ah = rc.height - 50, band = tall * (H + GY) - GY + 70;
@@ -664,6 +680,20 @@ function needOf(pr, name) { if (!pr) return null; for (const n of pr.needs || []
 // own screen over the canvas: its progress and helpers (each opens its own screen), its error, gap and constraints; its tries drawn as branches,
 // the chosen try's code, verdict and fix; its context, what was done in this run, and its ledger. Esc or × closes it.
 function openNode(name) { S.nodeScreen = { name, i: null, phase: (S.D && S.D.build && S.D.build.phase) || (S.prog && S.prog.phase) || null }; showNode(); }   /* the screen keeps its phase while the canvas moves on */
+// 2026-12-03 — James: "need to be able to change and configure the contract. also all of the nodes need to open". The request and the end state
+// (the contract) open their own screen like every step and gate: the contract editable there (end state, name, domain, kind, framework, intent:
+// the same form as Rename), where the run stands, and for a phase build its checklist worked backwards.
+function openContract(which) { const p = pipe(); if (!p) return; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el); }
+  S.nodeScreen = null; S.stepScreen = null; const r = last(p.id), row = (k, v) => '<div class="ns-row"><span>' + esc(k) + '</span><span>' + esc(v) + '</span></div>';
+  const ph = (S.D && S.D.build && S.D.build.phase) || (r && r.vars && r.vars.phase) || null, es = p.endState && p.endState.says;
+  el.onclick = (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; if (x.dataset.ns === 'close') closeNode(); else if (x.dataset.ns === 'checklist') { closeNode(); openNode('__end'); } };
+  el.innerHTML = '<div class="ns-head"><div><div class="ns-k">' + (which === '__origin' ? 'Request · RAID' : 'End state · contract') + ' · ' + esc(p.name) + '</div><div class="ns-name">' + (es ? esc(es) : 'end state not given: a gap') + '</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>'
+    + '<div class="ns-body" style="grid-template-columns:1fr 360px"><div class="ns-col"><h4>The contract</h4><div id="ns-contract"></div></div>'
+    + '<div class="ns-col"><h4>' + (which === '__origin' ? 'The request' : 'Where it stands') + '</h4>' + row('pipeline', p.name || p.id) + row('domain · kind', (p.domain || 'not given') + ' · ' + (p.kind || 'not given')) + row('framework', p.framework || "the domain's")
+    + (p.endState && p.endState.from ? row('from', p.endState.from) : '') + (r ? row('last run', (r.status || '—') + ' · ' + ago(r.at)) + row('asked by', r.by || '—') : row('last run', 'not run yet'))
+    + (r && r.error ? '<div class="ns-pre err">' + esc(String(r.error).slice(0, 600)) + '</div>' : '')
+    + (ph && which === '__end' ? '<button class="lib-b" data-ns="checklist" style="margin-top:10px">Its checklist, worked backwards (' + esc(ph) + ')</button>' : '') + '</div></div>';
+  el.className = 'open'; typeForm(p.id, false, el.querySelector('#ns-contract'), () => openContract(which)); }
 function closeNode() { S.nodeScreen = null; S.stepScreen = null; const el = $('nodescreen'); if (el) el.className = ''; }
 // 2026-11-30 — James: "no inspector. no lineage side tab. if its not a full menu when clicking open or lineage. do not talk to me agaibn" · before:
 // "what about just open, not lineage. then we have a entire menu to work within that node. edit it, see the lineage, clicking on a problem or
@@ -908,7 +938,7 @@ function bindCanvas() {
   let pd = null;   // a piece box being dragged (gateTree)
   s.addEventListener('mousedown', (e) => { const pc = !e.button && e.target.closest('.piece'); if (!pc) return; e.stopPropagation(); const n = pc.dataset.piece, o = (S.pieceOff || {})[n] || { dx: 0, dy: 0 }; pd = { n, el: pc, x: e.clientX, y: e.clientY, dx: o.dx, dy: o.dy }; pc.style.cursor = 'grabbing'; }, true);
   addEventListener('mousemove', (e) => { if (!pd) return; const k = (S.vp && S.vp.k) || 1; pd.mx = (e.clientX - pd.x) / k; pd.my = (e.clientY - pd.y) / k; pd.el.setAttribute('transform', `translate(${pd.mx},${pd.my})`); });
-  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); select('piece', d.n); if (d.n === '__origin') openPanel('inspector'); else { clearTimeout(S.clickWait); if (tapTwice('piece:' + d.n)) zoomToTries(d.n); else S.clickWait = setTimeout(() => openNode(d.n), 400); } /* waits 260 ms so a double-click zooms in instead (his, 2026-11-29: "give me the double cick!") *//* 2026-11-29: a node opens its own screen */ return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
+  addEventListener('mouseup', () => { if (!pd) return; const d = pd; pd = null; if (d.mx == null || Math.abs(d.mx) + Math.abs(d.my) < 4) { d.el.removeAttribute('transform'); select('piece', d.n); if (d.n === '__origin' || d.n === '__end') openContract(d.n); else { clearTimeout(S.clickWait); if (tapTwice('piece:' + d.n)) zoomToTries(d.n); else S.clickWait = setTimeout(() => openNode(d.n), 400); } /* waits 260 ms so a double-click zooms in instead (his, 2026-11-29: "give me the double cick!") *//* 2026-11-29: a node opens its own screen */ return; }   /* a click on a piece's gate: its context */ (S.pieceOff || (S.pieceOff = {}))[d.n] = { dx: d.dx + d.mx, dy: d.dy + d.my }; try { localStorage.setItem('pieceOff:' + S.pieceOffPhase, JSON.stringify(S.pieceOff)); } catch (_) {} S.sig = ''; work(); });
   s.onmousedown = (e) => { if (e.button || e.target.closest('.node,.gate,.piece,.trynode')) return; drag = { x: e.clientX, y: e.clientY, vx: S.vp.x, vy: S.vp.y }; s.classList.add('drag'); };
   onmousemove = (e) => { if (!drag) return; S.vp.x = drag.vx + e.clientX - drag.x; S.vp.y = drag.vy + e.clientY - drag.y; applyVp(); };
   onmouseup = () => { drag = null; s.classList.remove('drag'); };
@@ -926,7 +956,8 @@ function bindCanvas() {
   s.oncontextmenu = (e) => { e.preventDefault();
     // 2026-11-29 — James: "right click on a node, and in the context menu have at the top, open? open lineage? also collapse to collapse. like i
     // want to open the node menu." A piece: Open (its screen: history and progress), then Expand to its tries or Collapse them.
-    const pc = e.target.closest('.piece'); if (pc && pc.dataset.piece && pc.dataset.piece !== '__origin') { const nm = pc.dataset.piece;
+    const pc = e.target.closest('.piece'); if (pc && (pc.dataset.piece === '__origin' || pc.dataset.piece === '__end')) return menu([{ h: pc.dataset.piece === '__end' ? 'End state · contract' : 'Request' }, { label: 'Open', icon: 'panel', run: () => openContract(pc.dataset.piece) }], { x: e.clientX, y: e.clientY });
+    const pc2 = pc; if (pc2 && pc2.dataset.piece && pc2.dataset.piece !== '__origin') { const nm = pc2.dataset.piece;
       return menu([{ h: nm }, { label: 'Open', icon: 'panel', run: () => openNode(nm) }, S.triesOpen === nm ? { label: 'Collapse', icon: 'fit', run: () => { S.triesOpen = null; S.sig = ''; work(); } } : { label: 'Expand', icon: 'fit', run: () => zoomToTries(nm) }], { x: e.clientX, y: e.clientY }); }
     const n = e.target.closest('.node'), g = e.target.closest('.gate');
     if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate);
@@ -1006,9 +1037,11 @@ function work() {
 // "like a pipeline is a contract as the end state": each card leads with its contract (the end state), and says which pipeline it runs through.
 // New pipeline and Rename open one form on the card: its name, domain, kind, framework and intent. The choices come from COS: domains and kinds
 // from GET automation/pipeline-types (each its own .domain/.kind file), frameworks from GET frameworks. Empty means "not given" (a gap), never guessed.
-async function typeForm(id, isNew) { const w = document.querySelector('.lib-row[data-pid="' + CSS.escape(id) + '"]'); if (!w) return;
+async function typeForm(id, isNew, host, after) { const w = host || document.querySelector('.lib-row[data-pid="' + CSS.escape(id) + '"]'); if (!w) return;
   const x = allPipes().find((y) => y.id === id) || {}; let T = { domains: [], kinds: [] }, F = [];
-  try { T = await (await fetch('/api/cos/automation/pipeline-types', { cache: 'no-store' })).json(); } catch (_) {} try { F = ((await (await fetch('/api/cos/frameworks', { cache: 'no-store' })).json()).frameworks || []); } catch (_) {}
+  const to = () => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined);   /* a busy COS never holds the form */
+  try { T = await (await fetch('/api/cos/automation/pipeline-types', { cache: 'no-store', signal: to() })).json(); } catch (_) {} try { F = ((await (await fetch('/api/cos/frameworks', { cache: 'no-store', signal: to() })).json()).frameworks || []); } catch (_) {}
+  if (!(T.kinds || []).length) T.kinds = MODES.map((m) => ({ id: m[0], about: m[2] }));   /* COS not yet answering: the kinds the canvas draws */
   const opt = (list, cur, none) => '<option value="">' + none + '</option>' + (cur && !list.some((o) => o.id === cur) ? [{ id: cur }] : []).concat(list).map((o) => '<option value="' + esc(o.id) + '"' + (o.id === cur ? ' selected' : '') + ' title="' + esc(o.about || o.name || '') + '">' + esc(o.name || o.id) + '</option>').join('');
   const st = 'background:var(--bg1);color:var(--bright);border:1px solid var(--edge);border-radius:6px;padding:4px 6px;font-size:12px', lb = (t, h) => '<label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text2)">' + t + h + '</label>';
   const box = document.createElement('div'); box.className = 'type-form'; box.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--sky);border-radius:8px';
@@ -1019,12 +1052,12 @@ async function typeForm(id, isNew) { const w = document.querySelector('.lib-row[
   w.querySelectorAll('.type-form').forEach((n) => n.remove()); w.appendChild(box); const f = (k) => box.querySelector('[data-f="' + k + '"]'); f('name').value = x.name || ''; f('intent').value = x.intent || ''; f('endState').value = (x.endState && x.endState.says) || ''; f('name').focus(); f('name').select();
   // a domain chosen: its own framework is the default shown (cos/pipeline/domains/*.domain frameworks)
   f('domain').onchange = () => { const dm = (T.domains || []).find((o) => o.id === f('domain').value); if (dm && dm.frameworks && dm.frameworks[0] && !f('framework').value) f('framework').value = dm.frameworks[0]; };
-  const done = () => { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } draw(); };
+  const done = () => { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } if (after) return after(); draw(); };
   box.querySelector('[data-t="cancel"]').onclick = done;
   box.onkeydown = (e) => { if (e.key === 'Escape') done(); else if (e.key === 'Enter' && e.target.tagName === 'INPUT') box.querySelector('[data-t="save"]').click(); };
   box.querySelector('[data-t="save"]').onclick = async () => { const v = { name: f('name').value.trim() || x.name || 'New pipeline', domain: f('domain').value, kind: f('kind').value, framework: f('framework').value, intent: f('intent').value.trim() }; const es = f('endState').value.trim(); if (es && es !== ((x.endState && x.endState.says) || '')) v.endState = { ...(x.endState || {}), says: es };
     const j = isNew ? await cos('POST', 'automation/pipelines', { description: '', vars: {}, settings: {}, tasks: [], ...v }, 'Created') : await cos('PUT', 'automation/pipelines/' + encodeURIComponent(id), v, 'Saved');
-    if (j) { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } S.sig = ''; await tick(); draw(); } }; }
+    if (j) { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } S.sig = ''; await tick(); draw(); if (after) after(); } }; }
 // 2026-11-26 — James: "Also not a dropdown. A list for the pipelines in raid. Update the runs tab with the list of pipelines, with the pieces as a
 // progress bar. Ability it edit, rename, deleted, create, pause, stop, completely manage. Title is what it is. UUID or node id is meta data".
 // Every pipeline a row: its title as it is, its progress (the last run's steps done of all, grown ones too; the open one's build nodes passed),

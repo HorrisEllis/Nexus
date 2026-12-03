@@ -2676,3 +2676,8 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # ADDENDUM 2026-12-03 (0.60.681) — the canvas layout is its own field (his: "why does it look like that?")
 # `kind` is the pipeline's kind (linear, nonlinear, associative, agnostic); the canvas's layout (branching, radial, field) is `layout`.
 # The coder's mistake, kept as data: one field carried two meanings and the canvas fell to the field layout.
+# ADDENDUM 2026-12-03 (0.60.682) — kinds drawn as themselves; the contract node opens and is configured (his)
+# "linear needs to be linear. non linear needs to be non linear." · "need to be able to change and configure the contract. also all of the nodes need
+# to open" · "the drop menu needs to be updated with a contraint field and radial being added. like the canvas could be used to design memory
+# architecture, reasoning, frameworks, etc." The Type menu is the kind (six); the request and end state open the contract screen; domains memory and
+# framework added. Open: the engine's own run order for radial and field; the contract form seen working after a COS restart.

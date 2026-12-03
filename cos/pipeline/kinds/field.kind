@@ -1,0 +1,8 @@
+{
+  "id": "field",
+  "about": "the constraint field: gates are the nodes, each relating the step it reads to the steps it lets through; a step runs when every gate around it holds",
+  "layer": "kind: how it flows",
+  "madeBy": "shipped",
+  "his": "James Brooks, 2026-12-03: \"the drop menu needs to be updated with a contraint field and radial being added. like the canvas could be used to design memory architecture, reasoning, frameworks, etc.\"",
+  "draws": "field"
+}
