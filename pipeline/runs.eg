@@ -20,6 +20,7 @@
 // the next request through the step files, so the gates themselves stay temporary. Every file is a node envelope (as .task, .pipeline), written as
 // JSON (which is YAML), so Emerge reads it back. Time comes in from the caller (at): Emerge has no clock yet (CIE13).
 use "./box.eg" as box
+use "./runmap.eg" as runmap
 
 fn active_dir(base: string): string = base + "/pipeline/runs/active"
 fn done_dir(base: string): string = base + "/pipeline/runs/done"
@@ -144,9 +145,13 @@ fn request(base: string, p: map, vars: any, by: any, at: num, engine_run: any): 
     request: { pipeline: p.id, name: get(p, "name", p.id), vars: vars, varsSaid: said, by: by, at: at }, conditions: conditions,
     contract: { raid: id, booked: null, why: "not booked yet" }, phase: "running", engineRuns: engine_runs, startedAt: at, finishedAt: null },
     "a request through a pipeline, kept until its contract (RAID's) is met (PC5)"))
+  // PC7 slice a (his, 2026-12-02: "each node should serve a purpose and understand it"): mapped before it runs; each step file says what it is for
+  let rm = runmap.map_of(p)
   for t in p.tasks {
     let label = get(t, "label", t.id)
+    let sm = get(rm.steps, t.id, {})
     put(step_file(d, t.id), node("step", id + "." + t.id, label, "waiting", { run: id, task: t.id, label: label, step: t.step, after: get(t, "depends_on", []),
+      purpose: get(sm, "purpose", null), serves: get(sm, "serves", []), path: get(sm, "path", []), branch: get(sm, "branch", false), wave: get(sm, "wave", null),
       takes: get(t, "takes", []), gives: gives_of(t), took: [], gave: [],
       conditions: condition_of(t), status: "waiting", met: false, attempts: 0, output: null, error: null, verdicts: [], gateContext: null, gateAt: null },
       "one step of a request; kept until its conditions are met"))
@@ -158,7 +163,8 @@ fn request(base: string, p: map, vars: any, by: any, at: num, engine_run: any): 
   }
   let g = box.with_gates(box.to_boxes(p))
   let wires = map(g.wires, fn(w) = { from: w.from, to: w.to, carries: carries(p, w) })
-  put(d + "/dag.dag", node("dag", id, get(p, "name", p.id) + ": its DAG", str(len(g.boxes)) + " boxes, " + str(len(wires)) + " wires", { for: id, boxes: g.boxes, wires: wires },
+  put(d + "/dag.dag", node("dag", id, get(p, "name", p.id) + ": its DAG", str(len(g.boxes)) + " boxes, " + str(len(wires)) + " wires", { for: id, boxes: g.boxes, wires: wires,
+    map: { end: rm.end, ends: rm.ends, waves: rm.waves, idle: rm.idle, ok: rm.ok, why: rm.why } },
     "the DAG of a request: each step and its gate, wired; each wire with the node types it carries (box.eg)"))
   return id
 }

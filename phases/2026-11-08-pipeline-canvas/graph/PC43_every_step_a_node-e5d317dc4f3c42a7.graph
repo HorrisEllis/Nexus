@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795996042019
+exported_at: 1796263068845
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795996042019
-lastSeenAt: 1795996042019
+firstSeenAt: 1796263068845
+lastSeenAt: 1796263068845
 fingerprint: null
 payload:
   for: PC43_every_step_a_node
@@ -49,6 +49,21 @@ payload:
     unlocks:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
     conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+        files:
+          - cos/ui/automation/index.html
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
+        files:
+          - cos/ui/automation/index.html
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
+        files:
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+        files:
+          - cos/ui/automation/index.html
+          - cos/build/build-phase.js
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
         files:
           - cos/build/emerge-build.js
@@ -63,11 +78,21 @@ payload:
         needed by (1): PC42_where_it_is_light_and_in_pages · finishing it unlocks
         PC42_where_it_is_light_and_in_pages
       - >-
+        same files as PC44_pick_what_the_framework_proposes with no order between them:
+        cos/ui/automation/index.html, cos/build/build-phase.js
+      - >-
+        same files as PC45_methods_and_tools_shown with no order between them:
+        cos/ui/automation/index.html, cos/build/build-phase.js
+      - >-
+        same files as PC46_find_and_map_the_gaps_second with no order between them:
+        cos/build/build-phase.js
+      - >-
+        same files as PC47_branches_as_alternative_timelines with no order between them:
+        cos/ui/automation/index.html, cos/build/build-phase.js
+      - >-
         same files as PC25_the_bridge_moves_into_the_model_server with no order between them:
         cos/build/emerge-build.js
-      - >-
-        same files as PC26_lineage_is_the_canvas with no order between them:
-        cos/ui/automation/index.html
+      - … and 1 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
         kind: declared

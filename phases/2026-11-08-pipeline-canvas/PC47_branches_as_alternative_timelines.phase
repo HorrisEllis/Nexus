@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+context: >-
+  pipeline phase PC47_branches_as_alternative_timelines of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC47_branches_as_alternative_timelines (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796263067714
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796263067714
+lastSeenAt: 1796263067714
+fingerprint: null
+payload:
+  id: PC47_branches_as_alternative_timelines
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/ui/automation/index.html
+    - cos/build/build-phase.js
+  depends_on:
+    - PC44_pick_what_the_framework_proposes
+  blocks: []
+  spec: null
+  graph: 89629e031e190953

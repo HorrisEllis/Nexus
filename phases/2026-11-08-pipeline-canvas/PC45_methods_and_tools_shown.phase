@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
+context: pipeline phase PC45_methods_and_tools_shown of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC45_methods_and_tools_shown (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796263067699
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796263067699
+lastSeenAt: 1796263067699
+fingerprint: null
+payload:
+  id: PC45_methods_and_tools_shown
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/ui/automation/index.html
+    - cos/build/build-phase.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 872589fe6fb6919e

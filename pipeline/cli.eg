@@ -6,6 +6,7 @@
 use "./box.eg" as box
 use "./gate.eg" as gate
 use "./runs.eg" as runs
+use "./runmap.eg" as runmap
 use "./framework.eg" as framework
 use "./plan.eg" as plan
 use "./baseline.eg" as baseline
@@ -155,6 +156,12 @@ else if cmd == "plan-phase" {
 }
 else if cmd == "request" {
   let q = input()
+  // PC7 slice a (his, 2026-12-02: "supposed to map before the pipeline even runs"): mapped first; a step that serves nothing refuses the request
+  let m = runmap.map_of(q.pipeline)
+  if not m.ok {
+    print(json({ ok: false, code: 400, error: "not run: " + m.why, map: m }))
+    exit(0)
+  }
   let id = runs.request(q.base, q.pipeline, get(q, "vars", {}), get(q, "by", null), q.at, null)
   print(json({ ok: true, request: id, contract: runs.contract_of(id, q.pipeline, get(q, "by", null)) }))
 }
