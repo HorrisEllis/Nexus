@@ -3,6 +3,6 @@
   "about": "branching: a step grows branches from its gates, a red step grows its recovery, any step whose needs are met is ready (the canvas default, branching)",
   "layer": "kind: how it flows",
   "madeBy": "shipped",
-  "his2": "James Brooks, 2026-12-03: \"semantic pipeline? then zoomed out one layer, linear pipelines then we could have, non-linear pipeline. and associative pipelines then zoomed out we can have memory systems, each pipeline kind is a node\" · \"maybe domain, then kinds? what about reasoning as the scaoffold of thought... you realize im building a brain right?\"",
+  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
   "next": "zoomed out: memory systems, each pipeline kind a node"
 }
