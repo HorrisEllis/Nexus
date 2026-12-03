@@ -1,0 +1,17 @@
+{
+  "id": "semantic",
+  "layer": "domain: what runs through it",
+  "about": "meaning and relation: entries linked by what they mean, recalled when the words differ (the vector memory, the lattice).",
+  "input": "an idea, a term, an entry",
+  "endState": "what it means and what it relates to, each link with its evidence",
+  "gates": [
+    "context"
+  ],
+  "steps": "recall, relate, compare meaning",
+  "carriedBy": [
+    "Cortex semantic search (nomic-embed, SNR-gated)",
+    "lib/meta/spatial lattice"
+  ],
+  "madeBy": "shipped",
+  "his2": "James Brooks, 2026-12-03: \"semantic pipeline? then zoomed out one layer, linear pipelines then we could have, non-linear pipeline. and associative pipelines then zoomed out we can have memory systems, each pipeline kind is a node\" · \"maybe domain, then kinds? what about reasoning as the scaoffold of thought... you realize im building a brain right?\""
+}
