@@ -21,3 +21,9 @@ test "fit: required first, then by relevance while it fits; the rest kept by ref
   expect find(r.kept, fn(k) { return k.id == "big" }).why == "over the budget"
   expect find(r.kept, fn(k) { return k.id == "email" }).why == "irrelevant to this piece"
 }
+
+test "a tool counted by its measured size" {
+  let r = X.fit([{ id: "brief", required: true, text: "abcd" }, { id: "read_file", relevance: 1, tokens: 410 }, { id: "file_tree", relevance: 0.5, tokens: 420 }], 1500, 1024, 0)
+  expect r.take == ["brief", "read_file"]
+  expect r.kept[0].why == "over the budget"
+}

@@ -3,6 +3,7 @@
 const F = "context.eg";
 module.exports = function load($) {
   $.fn("tokens_of", 1, v_tokens_of);
+  $.fn("size_of", 1, v_size_of);
   $.fn("words_of", 1, v_words_of);
   $.fn("relevance", 2, v_relevance);
   $.fn("fit", 4, v_fit);
@@ -12,18 +13,29 @@ module.exports = function load($) {
     return $.ty($.call($.b["ceil"], [$.div($.call($.b["len"], [$.call($.b["str"], [$.coalesce(v_text, () => $.str([""]))])]), 4)]), "num", false, "return value of tokens_of");
     return $.ty(null, "num", false, "return value of tokens_of");
   }
-  function v_words_of(v_text) {
-    v_text = $.ty(v_text, "any", false, "parameter text of words_of");
-    $.at(11, F);
-    let v_t = $.call($.b["lower"], [$.call($.b["str"], [$.coalesce(v_text, () => $.str([""]))])]);
+  function v_size_of(v_it) {
+    v_it = $.ty(v_it, "map", false, "parameter it of size_of");
     $.at(12, F);
-    for (const v_ch of $.iter($.list([$.str(["."]), $.str([","]), $.str([":"]), $.str([";"]), $.str(["("]), $.str([")"]), $.str(["\""]), $.str(["'"]), $.str(["/"]), $.str(["_"]), $.str(["-"]), $.str(["\n"]), $.str(["\t"])]), false)) {
+    if ($.truth($.neq($.call($.b["get"], [v_it, $.str(["tokens"]), null]), null), "if")) {
       $.at(12, F);
-      v_t = $.call($.b["replace"], [v_t, v_ch, $.str([" "])]);
+      return $.ty($.call($.b["num"], [$.call($.b["get"], [v_it, $.str(["tokens"]), 0])]), "num", false, "return value of size_of");
     }
     $.at(13, F);
+    return $.ty($.call(v_tokens_of, [$.call($.b["get"], [v_it, $.str(["text"]), $.str([""])])]), "num", false, "return value of size_of");
+    return $.ty(null, "num", false, "return value of size_of");
+  }
+  function v_words_of(v_text) {
+    v_text = $.ty(v_text, "any", false, "parameter text of words_of");
+    $.at(17, F);
+    let v_t = $.call($.b["lower"], [$.call($.b["str"], [$.coalesce(v_text, () => $.str([""]))])]);
+    $.at(18, F);
+    for (const v_ch of $.iter($.list([$.str(["."]), $.str([","]), $.str([":"]), $.str([";"]), $.str(["("]), $.str([")"]), $.str(["\""]), $.str(["'"]), $.str(["/"]), $.str(["_"]), $.str(["-"]), $.str(["\n"]), $.str(["\t"])]), false)) {
+      $.at(18, F);
+      v_t = $.call($.b["replace"], [v_t, v_ch, $.str([" "])]);
+    }
+    $.at(19, F);
     return $.ty($.call($.b["unique"], [$.call($.b["filter"], [$.call($.b["split"], [v_t, $.str([" "])]), $.fn("anonymous", 1, function (v_w) {
-      $.at(13, F);
+      $.at(19, F);
       return $.cmp(">", $.call($.b["len"], [v_w]), 2);
       return null;
     })])]), "list", false, "return value of words_of");
@@ -32,18 +44,18 @@ module.exports = function load($) {
   function v_relevance(v_item_text, v_piece_text) {
     v_item_text = $.ty(v_item_text, "any", false, "parameter item_text of relevance");
     v_piece_text = $.ty(v_piece_text, "any", false, "parameter piece_text of relevance");
-    $.at(18, F);
+    $.at(24, F);
     let v_ws = $.call(v_words_of, [v_item_text]);
-    $.at(19, F);
+    $.at(25, F);
     if ($.truth($.eq($.call($.b["len"], [v_ws]), 0), "if")) {
-      $.at(19, F);
+      $.at(25, F);
       return $.ty(0, "num", false, "return value of relevance");
     }
-    $.at(20, F);
+    $.at(26, F);
     let v_ps = $.call(v_words_of, [v_piece_text]);
-    $.at(21, F);
+    $.at(27, F);
     return $.ty($.div($.call($.b["round"], [$.div($.mul($.call($.b["count"], [v_ws, $.fn("anonymous", 1, function (v_w) {
-      $.at(21, F);
+      $.at(27, F);
       return $.contains(v_ps, v_w);
       return null;
     })]), 100), $.call($.b["len"], [v_ws]))]), 100), "num", false, "return value of relevance");
@@ -54,62 +66,63 @@ module.exports = function load($) {
     v_context = $.ty(v_context, "num", false, "parameter context of fit");
     v_answer_room = $.ty(v_answer_room, "num", false, "parameter answer_room of fit");
     v_floor = $.ty(v_floor, "num", false, "parameter floor of fit");
-    $.at(26, F);
+    $.at(32, F);
     let v_budget = $.sub(v_context, v_answer_room);
-    $.at(27, F);
+    $.at(33, F);
     let v_used = 0;
-    $.at(28, F);
+    $.at(34, F);
     let v_take = $.list([]);
-    $.at(29, F);
+    $.at(35, F);
     let v_kept = $.list([]);
-    $.at(30, F);
+    $.at(36, F);
     for (const v_it of $.iter($.call($.b["filter"], [v_items, $.fn("anonymous", 1, function (v_x) {
-      $.at(30, F);
+      $.at(36, F);
       return $.eq($.call($.b["get"], [v_x, $.str(["required"]), false]), true);
       return null;
     })]), false)) {
-      $.at(31, F);
+      $.at(37, F);
       v_take = $.call($.b["push"], [v_take, $.get(v_it, "id")]);
-      $.at(32, F);
-      v_used = $.add(v_used, $.call(v_tokens_of, [$.call($.b["get"], [v_it, $.str(["text"]), $.str([""])])]));
+      $.at(38, F);
+      v_used = $.add(v_used, $.call(v_size_of, [v_it]));
     }
-    $.at(34, F);
+    $.at(40, F);
     let v_rest = $.call($.b["sort_by"], [$.call($.b["filter"], [v_items, $.fn("anonymous", 1, function (v_x) {
-      $.at(34, F);
+      $.at(40, F);
       return $.neq($.call($.b["get"], [v_x, $.str(["required"]), false]), true);
       return null;
     })]), $.fn("anonymous", 1, function (v_x) {
-      $.at(34, F);
+      $.at(40, F);
       return $.sub(0, $.call($.b["num"], [$.call($.b["get"], [v_x, $.str(["relevance"]), 0])]));
       return null;
     })]);
-    $.at(35, F);
+    $.at(41, F);
     for (const v_it of $.iter(v_rest, false)) {
-      $.at(36, F);
-      let v_n = $.call(v_tokens_of, [$.call($.b["get"], [v_it, $.str(["text"]), $.str([""])])]);
-      $.at(37, F);
+      $.at(42, F);
+      let v_n = $.call(v_size_of, [v_it]);
+      $.at(43, F);
       if ($.truth($.cmp("<", $.call($.b["num"], [$.call($.b["get"], [v_it, $.str(["relevance"]), 0])]), v_floor), "if")) {
-        $.at(37, F);
+        $.at(43, F);
         v_kept = $.call($.b["push"], [v_kept, $.map(["id", $.get(v_it, "id"), "tokens", v_n, "why", $.str(["irrelevant to this piece"])])]);
       } else {
-        $.at(39, F);
+        $.at(45, F);
         if ($.truth($.cmp("<=", $.add(v_used, v_n), v_budget), "if")) {
-          $.at(40, F);
+          $.at(46, F);
           v_take = $.call($.b["push"], [v_take, $.get(v_it, "id")]);
-          $.at(41, F);
+          $.at(47, F);
           v_used = $.add(v_used, v_n);
         } else {
-          $.at(42, F);
+          $.at(48, F);
           v_kept = $.call($.b["push"], [v_kept, $.map(["id", $.get(v_it, "id"), "tokens", v_n, "why", $.str(["over the budget"])])]);
         }
       }
     }
-    $.at(45, F);
+    $.at(51, F);
     return $.ty($.map(["take", v_take, "kept", v_kept, "used", v_used, "budget", v_budget, "fits", $.cmp("<=", v_used, v_budget)]), "map", false, "return value of fit");
     return $.ty(null, "map", false, "return value of fit");
   }
   return Object.assign(Object.create(null), {
     "tokens_of": v_tokens_of,
+    "size_of": v_size_of,
     "words_of": v_words_of,
     "relevance": v_relevance,
     "fit": v_fit,
