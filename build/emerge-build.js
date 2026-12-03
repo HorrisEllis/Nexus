@@ -77,6 +77,20 @@ const fileWithCortex = (body) => new Promise((res) => { const b = JSON.stringify
 const WAYS_EG = { _w: null, get w() { if (!this._w) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._w = require('./eg-build/ways.js')(RT.createRuntime({ file: path.join(__dirname, 'ways.eg') })); } return this._w; } };
 const plainOf = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
 const methodsOf = (models) => plainOf(WAYS_EG.w.methods_of(WAY || (METHOD ? { kind: 'framework', ref: METHOD } : null), [...TOOLS_USED], [...SYSTEMS_USED], models || []));
+// EMB8 (2026-12-02): the gate's tools and context (build-pieces.gatetype, his own copy in COS's data first) and the budget (cos/build/context.eg)
+const CONTEXT_EG = { _x: null, get x() { if (!this._x) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._x = require('./eg-build/context.js')(RT.createRuntime({ file: path.join(__dirname, 'context.eg') })); } return this._x; } };
+function gateType(id) { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', id + '.gatetype'), path.join(ROOT, 'cos', 'pipeline', 'types', id + '.gatetype')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {} } return null; }
+function toolPlan(prompt) {
+  const ty = gateType('build-pieces') || {}, tools = Array.isArray(ty.tools) ? ty.tools : [], c = ty.context || {};
+  const size = Number(arg('context', c.size || 4096)), per = Number(c.perToolCall || 300), calls = Number(c.maxToolCalls || 3), room = Number(c.answerRoom || 1024) + per * calls;
+  if (!tools.length) return { tools: [], why: 'the gate names no tools', budget: size - room, used: 0, maxCalls: calls, perCallChars: per * 4 };
+  const X = CONTEXT_EG.x, plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+  const items = [{ id: '__brief', required: true, text: prompt }, ...tools.map((t) => ({ id: t.name, tokens: Number(t.tokens) || 400, relevance: plain(X.relevance(String(t.about || t.name), prompt)) }))];
+  const f = plain(X.fit(items, size, room, 0));
+  const take = f.take.filter((id) => id !== '__brief');
+  const why = !f.fits ? `the brief alone (${f.used} tokens) is over the budget (${f.budget}): asked plainly` : take.length ? '' : `no tool fits beside the brief (${f.used} of ${f.budget} tokens): ${f.kept.map((k) => k.id + ' ' + k.why).join(', ')}`;
+  return { tools: f.fits ? take : [], why, budget: f.budget, used: f.used, kept: f.kept, maxCalls: calls, perCallChars: per * 4 };
+}
 const STEPS = { _g: null, _c: null, _k: null,
   get gates() { if (!this._g) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._g = require('./eg-build/steps.js')(RT.createRuntime({ file: path.join(__dirname, 'steps.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) })); } return this._g; },   // its use of gate.eg loads gate.js beside it
   get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'automation', 'constraints.eg') })); } return this._c; },
@@ -134,11 +148,18 @@ const SHORT = /(^|:)(signatures|examples)$/;
 // plain ask, said, so a build is never worse off. --tools off turns it off.
 const TOOLS_ON = String(arg('tools', 'on')) !== 'off';
 async function ask(prompt, model, gap, tryNo = 1, again = 0) {
-  if (TOOLS_ON && !SHORT.test(String(gap || '')) && !/^diagnose:/.test(String(gap || '')) && !again) {
-    row('gap-asked', { gap, model, promptChars: prompt.length, tools: 'discover' });
+  // EMB8 (2026-12-02) — James: "when it requests data should be injected into the gate not the model ... use dynamic context allocation per
+  // gate". The gate (build-pieces.gatetype: tools, context) chooses which tools the model is offered, by relevance to the piece, within the
+  // model's context (cos/build/context.eg fit): the brief first, then each tool while it fits, each tool call's answer reserved. Found on RQ2's
+  // build the same day: discover mode offered the whole catalogue and every ask was 4,109-4,226 tokens against the 3b's 4,096, so it never
+  // had the tools. What does not fit is said; a brief too big for any tool is asked plainly, said.
+  const plan = TOOLS_ON && !SHORT.test(String(gap || '')) && !/^diagnose:/.test(String(gap || '')) && !again ? toolPlan(prompt) : null;
+  if (plan && !plan.tools.length) row('tools-left-out', { gap, model, note: plan.why });
+  if (plan && plan.tools.length) {
+    row('gap-asked', { gap, model, promptChars: prompt.length, tools: plan.tools, budget: plan.budget, used: plan.used });
     if (await wakeOllama()) {
       const t0 = Date.now();
-      const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: 4, discover: true, agent: 'cos.emerge-build', maxToolChars: 2500 }, 900000).catch((e) => ({ ok: false, error: e.message }));
+      const r = await call('POST', '/api/jobs/tools', { prompt, model, maxIterations: plan.maxCalls, tools: plan.tools, agent: 'cos.emerge-build', maxToolChars: plan.perCallChars }, 900000).catch((e) => ({ ok: false, error: e.message }));
       const used = ((r && r.toolCallLog) || []).map((c) => c.name + (c.result && c.result.error ? ' (error)' : ''));
       if (r && r.ok && String(r.text || '').trim()) { for (const u of ((r && r.toolCallLog) || [])) if (u && u.name && !(u.result && u.result.error)) TOOLS_USED.add(String(u.name)); row('gap-answered', { gap, model, ms: Date.now() - t0, chars: String(r.text).length, tools: used }); return String(r.text); }
       row('tools-fell-back', { gap, model, note: `the tool run gave no answer (${(r && r.error) || 'empty'}${used.length ? '; used ' + used.join(', ') : ''}); asked plainly`, tools: used });
@@ -642,7 +663,14 @@ Method (his framework, ${METHOD}): ${METHOD_TEXT}` : ''), contract, only: arg('o
       for (const fn of (store && fs.existsSync(store.dir) ? fs.readdirSync(store.dir) : []).filter((x) => x.startsWith(pre) && x.endsWith('.gap'))) { const nm = fn.slice(pre.length, -4), r = store.read(nm); if (!r) continue; const a = Array.isArray(r.attempts) ? r.attempts : [];
         ps.push({ name: nm, status: r.status || 'open', tries: a.length, models: [...new Set(a.map((x) => String(x.model || '').replace(/.*\//, '')).filter(Boolean))], last: String((a[a.length - 1] || {}).said || '').slice(0, 140), body: r.status === 'passed' ? String(r.body || '').slice(0, 1200) : null }); }
       row('pieces', { note: `${ps.filter((x) => x.status === 'passed').length} of ${ps.length} pieces passed`, pieces: ps, round }); } catch (e) { row('pieces', { note: 'the pieces were not read: ' + e.message, round }); }
-    if (!res.ok) { const m = /gap (\w+) did not fill/.exec(String(res.why || '')); if (round < ROUNDS && await heal(m ? m[1] : topName, res.why)) continue; process.exit(1); }
+    // 2026-12-02 (RQ2's run: the rung held, the round healed and went again, and no gate ever saw it): the rung's own hold goes through the
+    // pieces gate first, so the red is named (which piece, why, its cause), filed as a fault, and the same red twice is a gap that holds
+    if (!res.ok) { const m = /gap (\w+) did not fill/.exec(String(res.why || '')); const stuck = m ? m[1] : topName;
+      const planned = (src.exports || []).map((e) => e.name), pg = plainOf(STEPS.gates.pieces_gate(planned, ps.map((x) => ({ name: x.name, status: x.status }))));
+      const g = pg.solved ? { solved: false, why: `the rung held: ${String(res.why || '').slice(0, 300)}`, red: [stuck + ' (held)'] } : { ...pg, why: `${pg.why}; the rung held: ${String(res.why || '').slice(0, 200)}` };
+      await stepGate('pieces', g, { round });
+      if (STEPS.last === 'gap') { row('held', { step: 'pieces', note: `the same red twice: a gap, held for a new way (PC40a), not healed again: ${g.why}` }); process.exit(1); }
+      if (round < ROUNDS && await heal(stuck, res.why)) continue; process.exit(1); }
     // EMB8 gate 3 (2026-12-01, his "It should be branching off to fix anything red before moving on"): before the examples test, every name a
     // function calls is written; a hole is healed at the function that calls it and the round goes again (iterative), never tested around
     // EMB8 gate 4 (2026-12-01): every planned function has a piece that passed in the gap store, or the round heals the first red one and goes

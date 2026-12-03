@@ -136,5 +136,34 @@
         "ladder": "huihui_ai/qwen2.5-coder-abliterate:3b"
       }
     }
-  ]
+  ],
+  "tools": [
+    {
+      "name": "read_file",
+      "about": "read a text file by its path: the module, the map, the contract, an earlier piece",
+      "tokens": 410
+    },
+    {
+      "name": "search_files",
+      "about": "search file content for a string: where a function or a word is used",
+      "tokens": 400
+    },
+    {
+      "name": "file_tree",
+      "about": "list files and directories under a path: what exists beside the module",
+      "tokens": 420
+    },
+    {
+      "name": "query_recall",
+      "about": "search past conversations and lessons for how a piece was solved before",
+      "tokens": 410
+    }
+  ],
+  "context": {
+    "size": 4096,
+    "answerRoom": 1024,
+    "perToolCall": 300,
+    "maxToolCalls": 3,
+    "why": "the 3b models are served with 4,096 tokens (back from 12,288 on 2026-11-30 for memory); tokens are estimated as characters / 4"
+  }
 }
