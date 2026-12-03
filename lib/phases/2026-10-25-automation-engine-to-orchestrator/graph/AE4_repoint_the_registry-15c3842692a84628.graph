@@ -1,0 +1,89 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AE4_repoint_the_registry:15c3842692a84628
+type: graph
+id: phase:AE4_repoint_the_registry:15c3842692a84628
+context: dependency graph of phase AE4_repoint_the_registry
+intent: null
+summary: 4 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796067206439
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796067206439
+lastSeenAt: 1796067206439
+fingerprint: null
+payload:
+  for: AE4_repoint_the_registry
+  kind: phase
+  repo: null
+  hash: 15c3842692a84628
+  nodes:
+    - path: lib/automation-registry.js
+      role: changes
+      exists: true
+      system: lib
+    - path: tests/modules/test-automation-registry.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: idearium/api/index.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: cos/automation/registry.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: lib/automation-registry.js
+      to: cos/automation/registry.js
+      kind: requires
+    - from: idearium/api/index.js
+      to: lib/automation-registry.js
+      kind: requires
+  crossings:
+    - from: lib/automation-registry.js
+      to: cos/automation/registry.js
+      fromSystem: lib
+      toSystem: cos
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE2_browser_driver_port
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE3_the_engine_door
+    dependents:
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE6_the_engine_moves_into_cos
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE5_ui_and_cleanup
+    upstream:
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE1_move_the_core
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE2_browser_driver_port
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE3_the_engine_door
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE_D1_engine_home
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE_D2_state_stays
+    downstream:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG38_the_orchestrator_into_cos
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE5_ui_and_cleanup
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE6_the_engine_moves_into_cos
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE7_eravos_reaches_the_engine
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE9_each_tool_carries_its_dag
+    blockedBy: []
+    unlocks:
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE6_the_engine_moves_into_cos
+      - docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE5_ui_and_cleanup
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3
+      - 'depends on (2): AE2_browser_driver_port, AE3_the_engine_door · all upstream 5'
+      - >-
+        needed by (2): AE6_the_engine_moves_into_cos, AE5_ui_and_cleanup · all downstream 5 ·
+        finishing it unlocks AE6_the_engine_moves_into_cos, AE5_ui_and_cleanup
+    edges:
+      - from: docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE2_browser_driver_port
+        kind: declared
+      - from: docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec::AE3_the_engine_door
+        kind: declared
