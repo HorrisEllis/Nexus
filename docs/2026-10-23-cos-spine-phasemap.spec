@@ -653,3 +653,6 @@ handoff_2026_11_29:
 # Cortex's books (its copy of each system's records) when even that is unreachable. Writes stay the owner's alone (§10.1).
 # This amends §5.15 rule 1 ("never reads or writes the owner's files") for reads, through the declared drawbridge only. To confirm with him
 # when built: which reads each system declares.
+# Same day, his: "thast why cortex would be a better system. also versionium files are managed by each system, and stored in versions for
+# versionioning and backups." Versionium's versions (each system's files, managed by that system, kept for versioning and backups) are a source
+# in the fallback order too: a file a down system owns is read from its last version when its drawbridge cannot answer.

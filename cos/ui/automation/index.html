@@ -914,7 +914,7 @@ function bindCanvas() {
   s.onclick = (e) => { { const nd = e.target.closest('.node'); if (nd && nd.dataset.step && tapTwice('node:' + nd.dataset.step)) return s.ondblclick(e); }   /* a step clicked twice: its own layer */
     if (e.target.closest('.cv-back')) { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); return; } const op = e.target.closest('.cv-open'); if (op) { S.inside = op.dataset.open; S.sig = ''; work(); setTimeout(fit, 60); return; }
     const n = e.target.closest('.node'), g = e.target.closest('.gate'), tn = e.target.closest('.trynode');
-    if (tn) { select('try', tn.dataset.try); openPanel('inspector'); } /* PC26: a try's context */ else if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate); else if (S.sel && !e.target.closest('.piece')) select(null); };
+    if (tn) { select('try', tn.dataset.try); openPanel('inspector'); } /* PC26: a try's context */ else if (n || g) { s.oncontextmenu(e); } /* 2026-12-03, his: "it needs to open the menu when i click on any node": the same node menu, on a left click */ else if (S.sel && !e.target.closest('.piece')) select(null); };
   // a pipeline box opens into its own canvas and back (PC4: "A pipeline or procedure box opens into its own canvas and back (recursive)")
   s.ondblclick = (e) => { const pc = e.target.closest('.piece'); if (pc && pc.dataset.piece && pc.dataset.piece !== '__origin') { clearTimeout(S.clickWait); return zoomToTries(pc.dataset.piece); }   /* 2026-11-29, his: double-click zooms in to a piece's tries */
     const n = e.target.closest('.node'); if (n) { const t = task(n.dataset.step) || (withGrown(pipe()).tasks || []).find((x) => x.id === n.dataset.step), cfg = (t && t.step && t.step.config) || {};

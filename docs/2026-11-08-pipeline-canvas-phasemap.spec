@@ -2623,3 +2623,8 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # boundaries, its syntax, the autocorrect, UD15); synthesis back up (UD6); the relations between entries by RFR2 (causal, declared); the gates as
 # fields over the entries (PC5, the constraint field); the code ledger: each line as it is generated, in order, checked for asymmetry, compile and
 # syntax errors (EMB3's autocorrect, EMB8's gates); every menu per node, more captured, with its controls (PC42, PC43).
+
+# ADDENDUM 2026-12-03 — a click opens a node's menu; a stuck node grows a new node (his)
+# James: "it needs to open the menu when i click on any node. unless it is sufck on one node, needs to create a new node". Built: a left click on a
+# step or a gate opens the same node menu the right click does (a piece already opens its own screen). The run side: a node stuck on one red
+# grows a new node rather than retrying it (deps.eg for open dependencies, 8ac8afd71; the ways past a gap, EMB8).
