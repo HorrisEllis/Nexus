@@ -1100,7 +1100,9 @@ class AutomationEngine {
     finally { clearTimeout(to); }
     let parsed = text;
     if ((res.headers.get('content-type') || '').includes('json') || /^\s*[[{]/.test(text)) { try { parsed = JSON.parse(text); } catch (_) {} }
-    if (!res.ok && cfg.failOnHttpError !== false && cfg.failOnHttpError !== 'false') throw new Error(`${method} ${url} → HTTP ${res.status}: ${String(text).slice(0, 200)}`);
+    // 2026-12-03 (his "it needs to not stop. it needs to figure it out"): a refusal keeps its whole answer as the step's output, so what it
+    // names (an open dependency, its reason) can grow the branches that fix it (cos/automation/deps.eg); before, 200 characters of text survived
+    if (!res.ok && cfg.failOnHttpError !== false && cfg.failOnHttpError !== 'false') { const e = new Error(`${method} ${url} → HTTP ${res.status}: ${String(text).slice(0, 200)}`); e.output = { status: res.status, ok: false, body: parsed }; throw e; }
     return { output: { status: res.status, ok: res.ok, body: parsed }, note: `${method} → ${res.status}` };
   }
 
