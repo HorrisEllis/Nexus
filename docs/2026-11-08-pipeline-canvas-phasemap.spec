@@ -2670,3 +2670,6 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # kind and intent. Open: set domain, kind, intent and framework from New pipeline and Rename.
 # ADDENDUM 2026-12-03 (0.60.679) — New pipeline and Rename set domain, kind, framework, intent (his: "continue. yes")
 # One form on the card; choices from COS (GET automation/pipeline-types for domains and kinds, GET frameworks for frameworks). Empty = "not given".
+# ADDENDUM 2026-12-03 (0.60.680) — a pipeline is a contract as its end state (his: "like a pipeline is a contract as the end state")
+# The Runs list is Contracts: each card leads with its end state (or the gap), then the pipeline it runs through. Open: RAID's queued contracts
+# run through COS's pipelines by domain (his 2026-12-02: "raid uses the pipeline to run the request"); nothing links them yet.

@@ -1000,7 +1000,8 @@ function work() {
   } else w.innerHTML = `<div class="empty" style="margin:auto;max-width:440px;text-align:center"><b style="font-size:14px;color:var(--bright)">${esc(v.label)}</b>${esc(v.proposed)}<br><span style="color:var(--violet)">Proposed · yours to choose</span></div>`;
   const c = $('code'); if (c) c.scrollTop = (S.follow && bottom) || !pc ? c.scrollHeight : ptop; const nl = w.querySelector('.calls .list'); if (nl) nl.scrollTop = ltop;
 }
-// 2026-12-03 — James: "pipelines by domain, then kinds" · "pipeline can use different frameworks" · (asked: New pipeline and Rename set them) "yes".
+// 2026-12-03 — James: "pipelines by domain, then kinds" · "pipeline can use different frameworks" · (asked: New pipeline and Rename set them) "yes" ·
+// "like a pipeline is a contract as the end state": each card leads with its contract (the end state), and says which pipeline it runs through.
 // New pipeline and Rename open one form on the card: its name, domain, kind, framework and intent. The choices come from COS: domains and kinds
 // from GET automation/pipeline-types (each its own .domain/.kind file), frameworks from GET frameworks. Empty means "not given" (a gap), never guessed.
 async function typeForm(id, isNew) { const w = document.querySelector('.lib-row[data-pid="' + CSS.escape(id) + '"]'); if (!w) return;
@@ -1011,15 +1012,15 @@ async function typeForm(id, isNew) { const w = document.querySelector('.lib-row[
   const box = document.createElement('div'); box.className = 'type-form'; box.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--sky);border-radius:8px';
   box.innerHTML = lb('Name', '<input data-f="name" style="' + st + '">') + lb('Domain', '<select data-f="domain" style="' + st + '">' + opt(T.domains || [], x.domain, 'not given') + '</select>')
     + lb('Kind', '<select data-f="kind" style="' + st + '">' + opt(T.kinds || [], x.kind, 'not given') + '</select>') + lb('Framework', '<select data-f="framework" style="' + st + '">' + opt(F, x.framework, 'the domain\'s') + '</select>')
-    + '<div style="grid-column:1/-1">' + lb('Intent: what it is for, in your words', '<input data-f="intent" style="' + st + '">') + '</div>'
+    + '<div style="grid-column:1/-1">' + lb('End state: the contract it runs to', '<input data-f="endState" style="' + st + '">') + '</div>' + '<div style="grid-column:1/-1">' + lb('Intent: what it is for, in your words', '<input data-f="intent" style="' + st + '">') + '</div>'
     + '<div style="grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end"><button class="lib-b" data-t="cancel">Cancel</button><button class="lib-b" data-t="save">Save</button></div>';
-  w.querySelectorAll('.type-form').forEach((n) => n.remove()); w.appendChild(box); const f = (k) => box.querySelector('[data-f="' + k + '"]'); f('name').value = x.name || ''; f('intent').value = x.intent || ''; f('name').focus(); f('name').select();
+  w.querySelectorAll('.type-form').forEach((n) => n.remove()); w.appendChild(box); const f = (k) => box.querySelector('[data-f="' + k + '"]'); f('name').value = x.name || ''; f('intent').value = x.intent || ''; f('endState').value = (x.endState && x.endState.says) || ''; f('name').focus(); f('name').select();
   // a domain chosen: its own framework is the default shown (cos/pipeline/domains/*.domain frameworks)
   f('domain').onchange = () => { const dm = (T.domains || []).find((o) => o.id === f('domain').value); if (dm && dm.frameworks && dm.frameworks[0] && !f('framework').value) f('framework').value = dm.frameworks[0]; };
   const done = () => { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } draw(); };
   box.querySelector('[data-t="cancel"]').onclick = done;
   box.onkeydown = (e) => { if (e.key === 'Escape') done(); else if (e.key === 'Enter' && e.target.tagName === 'INPUT') box.querySelector('[data-t="save"]').click(); };
-  box.querySelector('[data-t="save"]').onclick = async () => { const v = { name: f('name').value.trim() || x.name || 'New pipeline', domain: f('domain').value, kind: f('kind').value, framework: f('framework').value, intent: f('intent').value.trim() };
+  box.querySelector('[data-t="save"]').onclick = async () => { const v = { name: f('name').value.trim() || x.name || 'New pipeline', domain: f('domain').value, kind: f('kind').value, framework: f('framework').value, intent: f('intent').value.trim() }; const es = f('endState').value.trim(); if (es && es !== ((x.endState && x.endState.says) || '')) v.endState = { ...(x.endState || {}), says: es };
     const j = isNew ? await cos('POST', 'automation/pipelines', { description: '', vars: {}, settings: {}, tasks: [], ...v }, 'Created') : await cos('PUT', 'automation/pipelines/' + encodeURIComponent(id), v, 'Saved');
     if (j) { if (isNew) { delete S.drafts[id]; delete S.edits[id]; } S.sig = ''; await tick(); draw(); } }; }
 // 2026-11-26 — James: "Also not a dropdown. A list for the pipelines in raid. Update the runs tab with the list of pipelines, with the pieces as a
@@ -1037,7 +1038,8 @@ function libraryView(w) {
     const btn = (a, label, dis) => `<button class="lib-b" data-act="${a}" data-id="${esc(x.id)}"${dis ? ' disabled title="' + esc(dis) + '"' : ''}>${label}</button>`;
     return `<div class="lib-row" data-pid="${esc(x.id)}" style="border:1px solid var(--edge);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg2)${x.archived ? ';opacity:.55' : ''}">`
       + `<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0">`
-      + `<div class="lib-title" data-id="${esc(x.id)}" style="font-size:14px;color:var(--bright);font-weight:600">${esc(x.name || 'untitled')}</div>`
+      + `<div class="lib-title" data-id="${esc(x.id)}" style="font-size:14px;color:var(--bright);font-weight:600" title="its contract: the end state it runs to">${x.endState && x.endState.says ? esc(x.endState.says) : '<span style="color:var(--coral)">end state not given: a gap</span>'}</div>`
+      + `<div style="font-size:12px;color:var(--text2);margin-top:2px">runs through <b style="color:var(--text1)">${esc(x.name || 'untitled')}</b>${x.framework ? ' · on ' + esc(x.framework) : ''}${x.intent ? ' · ' + esc(x.intent) : ''}</div>`
       + `<div class="m" style="font-size:10.5px;color:var(--text3);margin-top:2px">${esc(x.kind || 'kind not given')} · ${esc(x.id)} · ${(x.tasks || []).length} steps${r && r.by ? ' · asked by ' + esc(r.by) : ''}${x.archived ? ' · deleted (archived)' : ''}</div>`
       + `<div style="font-size:12px;color:var(--text2);margin-top:4px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${col(r && r.status)};margin-right:6px"></span>${r ? esc(r.status) + ' · ' + ago(r.at) : 'no recent run'}</div></div>`
       + `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:440px">${btn('open', 'Open')}${btn('run', 'Run', live ? 'It is running.' : x.archived ? 'Deleted: restore it first.' : null)}${live && live.status === 'paused' ? btn('continue', 'Continue') : btn('pause', 'Pause', live ? null : 'Nothing running.')}${btn('stop', 'Stop', live ? null : 'Nothing running.')}${btn('rename', 'Rename')}${btn('runs', 'Runs')}${x.archived ? btn('restore', 'Restore') : btn('archive', 'Delete')}</div></div>`
@@ -1058,7 +1060,7 @@ function libraryView(w) {
   const grouped = (list) => { const doms = {}; for (const x of list) { const d = x.domain || 'domain not given', k = x.kind || 'kind not given'; ((doms[d] = doms[d] || {})[k] = doms[d][k] || []).push(x); }
     return Object.keys(doms).sort().map((d) => `<div class="lib-dom" style="margin:14px 0 6px"><div style="font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--violet)">${esc(d)} <span style="color:var(--text3)">${Object.values(doms[d]).flat().length}</span></div>`
       + Object.keys(doms[d]).sort().map((k) => `<div style="margin:8px 0 6px 2px;font:11px var(--mono);color:var(--text2)">${esc(k)}</div>${doms[d][k].map(row).join('')}`).join('') + `</div>`).join(''); };
-  w.innerHTML = `<div class="page"><h2 style="display:flex;align-items:center;gap:10px">Pipelines <span style="color:var(--text3);font:12px var(--mono)">${ps.length}</span><span style="flex:1"></span>`
+  w.innerHTML = `<div class="page"><h2 style="display:flex;align-items:center;gap:10px" title="each a contract (its end state), by the pipeline it runs through">Contracts <span style="color:var(--text3);font:12px var(--mono)">${ps.length}</span><span style="flex:1"></span>`
     + `<label style="font-size:12px;color:var(--text2)"><input type="checkbox" data-arch ${S.showArchived ? 'checked' : ''}> show deleted</label><button class="lib-b" data-act="new">+ New pipeline</button></h2>${grouped(ps) || '<div class="empty">No pipelines yet.</div>'}</div>`;
   const by = (id) => allPipes().find((x) => x.id === id), liveOf = (id) => runs(id).find((y) => /running|paused/.test(y.status || ''));
   w.querySelector('[data-arch]').onchange = (e) => { S.showArchived = e.target.checked; draw(); };
