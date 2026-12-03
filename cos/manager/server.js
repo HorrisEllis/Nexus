@@ -822,12 +822,24 @@ if (require.main === module) {
     }
     // 2026-11-01 MG33 — James: "where is cos ui?". Nothing started the cockpit (cos/ui/serve.js) or linked to it: a screen with no way in. The
     // manager now starts it beside itself (COS_UI_PORT, default 7797; --no-ui to leave it off). Its port held → said once, the manager runs on.
-    let ui = null;
+    // 2026-12-03 — James: "okay cos ui and getting it floating. im sick of it crashing and kicking me out" · "cos ui should float on top. of the
+    // drawbridge" · "not vm". Found: the cockpit ran inside this process, so every manager restart (an update, moved code, the service's health
+    // kill) closed it, freed :7797 with :7799, and COS's window flipped to its starting page. It is now its own process, launched outside this
+    // process tree (a short-lived intermediary), so neither a restart nor the service's taskkill /T reaches it; a cockpit already answering is
+    // adopted, never started twice. It reaches COS only through the manager's routes (its drawbridge, §5.12).
     if (!process.argv.includes('--no-ui')) {
-      const uiPort = Number(process.env.COS_UI_PORT) || 7797;
-      ui = require('../ui/serve.js').createServer({ port: uiPort, manager: `http://127.0.0.1:${srv.address().port}` });
-      ui.once('error', (e) => { console.log(`[cos] the cockpit did not start on :${uiPort} (${e.code || e.message}) — the manager runs on without it; node cos/ui/serve.js --port <n> starts it by hand`); ui = null; });
-      ui.listen(uiPort, '127.0.0.1', () => console.log(`[cos] cockpit on http://127.0.0.1:${ui.address().port}/ (COS's UI)`)); uiRef = ui;
+      const uiPort = Number(process.env.COS_UI_PORT) || 7797, mgr = `http://127.0.0.1:${srv.address().port}`;
+      const answers = () => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port: uiPort, path: '/', timeout: 3000 }, (r) => { r.resume(); res(true); }); q.on('error', () => res(false)); q.on('timeout', () => { q.destroy(); res(false); }); });
+      answers().then((up) => {
+        if (up) return console.log(`[cos] cockpit already floating on http://127.0.0.1:${uiPort}/ (its own process): adopted`);
+        const serve = path.join(root, 'cos', 'ui', 'serve.js'), cp = require('child_process');
+        try {
+          const c = process.platform === 'win32'
+            ? cp.spawn('cmd.exe', ['/d', '/c', 'start', '""', '/b', process.execPath, serve, '--port', String(uiPort), '--manager', mgr], { detached: true, stdio: 'ignore', windowsHide: true, cwd: root })
+            : cp.spawn(process.execPath, [serve, '--port', String(uiPort), '--manager', mgr], { detached: true, stdio: 'ignore', cwd: root });
+          c.unref(); console.log(`[cos] cockpit floating on http://127.0.0.1:${uiPort}/ (its own process, outside COS's tree)`);
+        } catch (e) { console.log(`[cos] the cockpit did not start on :${uiPort} (${e.message}) — the manager runs on without it; node cos/ui/serve.js --port <n> starts it by hand`); }
+      });
     }
     if (process.argv.includes('--boot')) {
       // 2026-11-05 DP1 — James: "cos also needs to install the dependancies." A pulled Nexus with a newer package-lock.json (or no node_modules)
