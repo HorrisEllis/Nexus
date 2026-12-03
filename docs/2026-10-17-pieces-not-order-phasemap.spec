@@ -880,3 +880,31 @@ addendum_2026_11_29_method_ladder:
         - 'next_method(["decompose", "constraints"], "plateau") == "reframe"'
         - 'next_method(["decompose", "constraints", "reframe", "leverage", "outside_box", "outside_mind", "hostile", "cross_domain", "integrate"], "plateau") == "exhausted"'
       proof: "a piece that plateaus changes method in his order, each method a node with its finding; a piece no method solves ends 'exhausted' with every method's finding, not a silent stop"
+
+# ADDENDUM 2026-12-02 — the end state, and the quickest and cheapest path to it on the 3b (his)
+# James: "We need to map out the end state. We need the quickest and cheapest path towards the pipeline building stable and reliable code.
+# Using the 3b. One idea, get guardian" · "Variables: Memory shortage. Is llama even optimized fully? like using the pagefile? optimized the
+# settings and backend as much as possible. gpu offloading, cpu offloading, pagefile, everything else you can find, maybe increase the context
+# window if possible. like a 40gb pagefile."
+# END STATE: a phase with examples goes in; the pipeline lands a module whose examples pass, on the 3b alone, unattended; it survives restarts;
+# every red step is named, its fault filed with its cause, and what solved it recorded; measured as phases landed out of phases tried.
+# Measured 2026-12-02: 15.9 GB RAM (5.2 free), GTX 1650 4 GB VRAM (3.6 GB used, 100% busy: the 3bs already run on it), 34 GB pagefile on C:
+# (hand set, peak 6.2 GB), Ryzen 7 3700X 8 cores / 16 threads, llama.cpp build 12716 (flash attention, KV cache types, --cache-ram, speculative
+# decoding all available). Per-model settings in use: only ctx 4096 (llama3.2) and a repetition penalty (smallthinker); nothing tuned for the GPU.
+# Found: the downloaded engine zip (inference/data/engines/llama.cpp/b12716-cuda-12.4/_zips) was never extracted; the build in use is the same.
+# The path, cheapest first, each with its proof:
+#   P1 memory: each 3b on the GPU whole (-ngl all), flash attention on, KV cache q8_0 (-ctk/-ctv q8_0: half the KV memory), the prompt cache
+#      bounded (--cache-ram, found and bounded by another session the same day: servers grew to 5.9 and 8.6 GB), one 3b loaded at a time (the
+#      others idle-stopped, as COS does after 600 s). Proof: free RAM stays above 4 GB through a build; the model server does not go down.
+#   P2 context: with q8_0 KV a 3b at 8,192 tokens fits the 4 GB card (about 2 GB weights, 0.45 GB KV, buffers); the gate's budget follows the
+#      model's own context (gate type context.size). Proof: tool asks fit; none fall back for size.
+#   P3 no cut runs: no code is moved during a proving run (COS restarts a system whose code moved; RQ2 was cut off 11 times on 2026-12-02);
+#      the self-build schedule stays paused while proving (paused at his word, 2026-12-02).
+#   P4 prove on one small phase: RQ2 (one function, 2 examples) through the gates of 0.60.668-0.60.675; then RQ1. Proof: landed.
+#   P5 his idea, "get guardian" (to confirm what he meant): Guardian's agents as the strong reader or diagnosis when the 3bs are stuck, so a
+#      stuck piece gets a better lesson at no model cost on his machine; the 3b still writes every piece.
+#   P6 faster small models: speculative decoding (a 1b draft for the 3b) if the speed is the wall. Measured first.
+#   P7 then the self-build resumes, bottom up.
+# The pagefile: it keeps the machine from crashing when memory runs out; it does not make a model faster or its context usefully larger. A model
+# or its KV cache paged to disk runs on the order of a hundred times slower. The context is bounded by the 4 GB card (and RAM for what spills),
+# not by the pagefile. 34 GB on C: is already enough for that role; a larger one belongs on the fastest drive, only if crashes show it is short.
