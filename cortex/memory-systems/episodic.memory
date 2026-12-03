@@ -9,6 +9,6 @@
   ],
   "layer": "memory system, kept by Cortex (the book keeper); zoomed out from domains and kinds",
   "madeBy": "shipped",
-  "his": "James Brooks, 2026-12-03: \"then zoomed out we can have memory systems, each pipeline kind is a node\" · \"you realize im building a brain right?\" · \"referential. expierential. episosidic. yes and nodes are like brain cells\"",
+  "his": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
   "home": "cortex"
 }
