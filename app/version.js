@@ -45,4 +45,7 @@
 // Nexus (COS's manager answers /api/cos/health), COS attaches to it and shows it; only ports held by something else still stop the start.
 // 0.10.3 (Nexus 0.60.557): James, 2026-11-17: "the ui keeps crashing and kicking me out of the pipeline tab. i want that to stop, also keeps refreshing the overview of the systems." · "cos ui needs to stop refreshing and kicking me off the page when it reloads. pissing me off." The window re-checked the cockpit every 2 s with a 1.5 s wait; one slow
 // answer (96% memory) flipped it to the starting page and the next reloaded the cockpit's home. Now ~10 s of misses before it leaves, and back on his page.
-module.exports = { version: '0.10.3' };
+// 0.11.0 (Nexus 0.60.677): James, 2026-12-03: "im sick of it crashing and kicking me out" · "Versions manual update ... even the sentence is terrible" · "or pushed to github as a
+// release". A system COS cannot start (spawn electron ENOENT, node_modules\.bin missing) is said on its state, never an error box (electron.exe used
+// directly); the tray item reads Versions and updates (Windows took its & as a shortcut marker); the service waits 10 missed health checks, not 3.
+module.exports = { version: '0.11.0' };
