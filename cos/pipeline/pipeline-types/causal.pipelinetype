@@ -1,0 +1,18 @@
+{
+  "id": "causal",
+  "about": "cause and effect of what ran: events in order, each declared cause an edge, faults with their causes, what solved them.",
+  "input": "a run, an event ledger, a failure mode",
+  "endState": "the chain from cause to effect, declared, never inferred",
+  "gates": [
+    "node"
+  ],
+  "steps": "read the ledgers, declare the edges, file the fault",
+  "carriedBy": [
+    "RFR2 (intelligence/rfr2)",
+    "PC28 the pipeline observes itself",
+    "Cortex failure modes"
+  ],
+  "madeBy": "shipped",
+  "his": "James Brooks, 2026-12-03: \"like pipelines are for running things through. like each pipeline should be a type. like build pipeline, reasoning pipeline, mapping pipepine, exploration or expirament pipeline, causal pipeline, agnostic pipelines. gates can be fields\" · \"yes but agnostic. expanding gates. each gate kind is a seperate file? same with node kinds.\" · \"create the pipeline types\"",
+  "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file"
+}
