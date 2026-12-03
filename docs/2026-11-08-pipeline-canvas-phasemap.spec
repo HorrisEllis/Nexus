@@ -2648,3 +2648,6 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # node (Idearium's intent flow: the context, the DAG, the gaps of a request); each pipeline names the intent it serves (its .pipeline envelope's
 # intent, today only its description) beside its domain and kind; the intent chooses its steps from what exists and reuses them: procedures and
 # .frameworks as steps (PC2, framework.eg), macros and workflows (the engine's step kinds), each reused by id, never written again (§8.6).
+# His, the same day: "yes then we can expirament with them also." The experiment domain (cos/pipeline/domains/experiment.domain) runs one intent
+# several ways (its procedures, frameworks, macros or workflows swapped), each measured, the prediction written before the result, the better way
+# kept on the intent.
