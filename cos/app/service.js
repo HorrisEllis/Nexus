@@ -86,7 +86,7 @@ function hostConfig({ node, entry, dir, logDir, statusPort = 7799 } = {}) {
     node, entry, args: [`--status-port=${statusPort}`], dir, logDir,
     env: { COS_SERVICE: '1', AUTOPILOT_STATUS_PORT: String(statusPort) },
     rotateBytes: ROTATE_BYTES, restartDelayMs: 2000, maxDelayMs: 30000,
-    healthUrl: `http://127.0.0.1:${statusPort}/api/cos/health`, healthGraceMs: 120000, healthEveryMs: 30000, healthFails: 3,
+    healthUrl: `http://127.0.0.1:${statusPort}/api/cos/health`, healthGraceMs: 120000, healthEveryMs: 30000, healthFails: 10,   // 2026-12-02: 3 killed a busy COS every ~11 min (his "just get it stable")
   };
 }
 function hostInstallCommands({ host, configFile } = {}) {
