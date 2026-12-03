@@ -7,11 +7,11 @@ intent: null
 summary: CA10_cos_updates_itself (?) — 8 file(s)
 system: idearium
 tags: []
-exported_at: 1794660349409
+exported_at: 1796285882134
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794660349409
-lastSeenAt: 1794660349409
+firstSeenAt: 1796285882134
+lastSeenAt: 1796285882134
 fingerprint: null
 payload:
   id: CA10_cos_updates_itself
@@ -32,4 +32,4 @@ payload:
     - CA9_cos_own_service_host
   blocks: []
   spec: cos/spec/cos-console.spec
-  graph: bd3885025863bb3a
+  graph: 2b7d2bd5dbfbc0e1

@@ -251,6 +251,13 @@ phases_addendum_2026_11_13:
       when the host is missing. The exe ships inside COS (scripts/build-cos-app.js FILES). The switch's words no longer ask for nssm.exe.
     proof: "SV-08 the config and the commands exactly; SV-09 apply prefers the host, writes its config, removes through it, falls back to nssm, says when neither; SV-10 the exe matches its SHA256 and is in the exe's file list; SV-11 (Windows) the built exe starts a process with its env and arguments, logs it, restarts it at 200, 400, 800 ms, ends it on stop, and says a missing service"
     not_built: "the first-run wizard and where Nexus installs (his, the same day): its own phase, to write"
+    expanded_2026_12_03: >-
+      His words, 2026-12-03: "the service should be called cos not nexus cos. its own cos, and what connects through cos." The Windows service
+      is named COS (display name COS), not NexusCOS: COS is its own system, and Nexus is one of what connects through it. cos-svc.exe install
+      creates COS; an existing NexusCOS is moved over (stopped, its config carried, removed) by his yes, since a restart stops what COS
+      supervises. Every place that names NexusCOS (cos-svc.cs, controller.js, desktop/main.js, service.js and the rest the census finds) reads
+      the name from one setting, not a literal.
+    files_expanded: [cos/app/service-host/cos-svc.cs, cos/app/controller.js, cos/app/desktop/main.js, cos/app/service.js]
 
   CA10_cos_updates_itself:
     status: OPEN

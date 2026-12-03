@@ -7,11 +7,11 @@ intent: null
 summary: CA9_cos_own_service_host (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1794618060970
+exported_at: 1796285882131
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794618060970
-lastSeenAt: 1794618060970
+firstSeenAt: 1796285882131
+lastSeenAt: 1796285882131
 fingerprint: null
 payload:
   id: CA9_cos_own_service_host
@@ -33,4 +33,4 @@ payload:
     - CA4_the_supervisor_as_a_windows_service
   blocks: []
   spec: cos/spec/cos-console.spec
-  graph: 10a9d4531e5761f1
+  graph: da58473475af5518

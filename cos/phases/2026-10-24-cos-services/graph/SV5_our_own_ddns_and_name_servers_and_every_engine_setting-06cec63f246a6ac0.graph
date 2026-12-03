@@ -1,0 +1,96 @@
+envelope: 1
+uuid: nexus-export-graph-phase:SV5_our_own_ddns_and_name_servers_and_every_engine_setting:06cec63f246a6ac0
+type: graph
+id: phase:SV5_our_own_ddns_and_name_servers_and_every_engine_setting:06cec63f246a6ac0
+context: dependency graph of phase SV5_our_own_ddns_and_name_servers_and_every_engine_setting
+intent: null
+summary: 9 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796285888458
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796285888458
+lastSeenAt: 1796285888458
+fingerprint: null
+payload:
+  for: SV5_our_own_ddns_and_name_servers_and_every_engine_setting
+  kind: phase
+  repo: null
+  hash: 06cec63f246a6ac0
+  nodes:
+    - path: cos/manager/system-config.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/services/anonymous/engines/autodns.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/services/anonymous/engines/ddns.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/services/anonymous/engines/dns.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/services/anonymous/engines/registrar.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/services/settings.js
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/manager/server.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/services/anonymous/engines/_engine.js
+      role: uses
+      exists: true
+      system: cos
+    - path: lib/versionium-record.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: cos/services/anonymous/engines/ddns.js
+      to: cos/services/anonymous/engines/_engine.js
+      kind: requires
+    - from: cos/manager/system-config.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/system-config.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 4
+    deps:
+      - docs/2026-10-24-cos-services-phasemap.spec::SV1_a_stack_per_root
+      - docs/2026-10-24-cos-services-phasemap.spec::SV4_the_doors
+    dependents: []
+    upstream:
+      - docs/2026-10-24-cos-services-phasemap.spec::SV0_the_engines_in_cos
+      - docs/2026-10-24-cos-services-phasemap.spec::SV1_a_stack_per_root
+      - docs/2026-10-24-cos-services-phasemap.spec::SV2_into_a_compartment
+      - docs/2026-10-24-cos-services-phasemap.spec::SV4_the_doors
+    downstream: []
+    blockedBy:
+      - docs/2026-10-24-cos-services-phasemap.spec::SV1_a_stack_per_root
+      - docs/2026-10-24-cos-services-phasemap.spec::SV4_the_doors
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 4 · blocked by SV1_a_stack_per_root, SV4_the_doors
+      - 'depends on (2): SV1_a_stack_per_root, SV4_the_doors · all upstream 4'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-10-24-cos-services-phasemap.spec::SV1_a_stack_per_root
+        kind: declared
+      - from: docs/2026-10-24-cos-services-phasemap.spec::SV4_the_doors
+        kind: declared

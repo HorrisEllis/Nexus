@@ -66,6 +66,22 @@ phases:
     blocks: [MOD-SV-DOORS]
     does: "Routes, the `cos services` commands, and the COS screen's Services list (his order: backend, route, command, UI)."
     proof: "in Clear Glass, the Services list shows a stack's engines and ports and Down stops it"
+  SV5_our_own_ddns_and_name_servers_and_every_engine_setting:
+    status: OPEN
+    james: '"I want to make sure there a extensive settings for the backend. like i want our own ddns. i want to use our own name servers." (2026-12-03, with his anonymousservers-nexus-4-12.zip, the engines SV0 brought in)'
+    depends_on: [SV1_a_stack_per_root, SV4_the_doors]
+    files: [cos/services/anonymous/engines/ddns.js, cos/services/anonymous/engines/dns.js, cos/services/anonymous/engines/autodns.js, cos/services/anonymous/engines/registrar.js, cos/services/settings.js, cos/manager/system-config.js]
+    does: >-
+      Every engine's settings in COS's settings, as each system's are (system-config.js: label, value, where it came from, whether it is
+      enforced): each engine's conf (cos/services/anonymous/defaults, conf/*.conf) read, shown and set. Our own DDNS: ddns.js keeps the
+      domain's records at the machine's public address, in place of a third party's dynamic DNS. Our own name servers: dns.js answers for the
+      domain on 53, and the registrar's NS records point at ours (glue at the registrar is his to set: an outward change).
+    reuse: "his 4.12 engines unchanged (ddns.js, dns.js, autodns.js, registrar.js; SV0, hashes in UPSTREAM.sha256); COS's settings screen and its how/state/why"
+    open: >-
+      Not read yet: ddns.js and dns.js themselves, for what they already do. To confirm with him: whether Cloudflare stays in front (proxy
+      and the tunnel) with our name servers behind, or our name servers replace Cloudflare's for the domain; port 53 open to the internet is
+      a security cost (an open resolver is refused by default).
+    proof: "a record set in COS's settings is answered by our name server; the public address changes and ddns.js updates the record; both shown in COS"
 
 
 ## ADDENDUM 2026-10-24 (0.60.235) — SV0 built

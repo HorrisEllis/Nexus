@@ -7,11 +7,11 @@ intent: null
 summary: CA8_first_time_setup (?) — 8 file(s)
 system: idearium
 tags: []
-exported_at: 1794613330853
+exported_at: 1796285882124
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794613330853
-lastSeenAt: 1794613330853
+firstSeenAt: 1796285882124
+lastSeenAt: 1796285882124
 fingerprint: null
 payload:
   id: CA8_first_time_setup
@@ -34,4 +34,4 @@ payload:
     - CA7_each_compartment_its_own_location
   blocks: []
   spec: null
-  graph: c2f48802a5338ba6
+  graph: 3f565e29e1b45791
