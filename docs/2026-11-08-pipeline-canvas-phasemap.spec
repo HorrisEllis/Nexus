@@ -2665,3 +2665,6 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # frameworks (cos/pipeline/domains/*.domain frameworks:): reasoning → innovation-toolkit; mapping, build, experiment, causal, semantic have none yet
 # (gaps, each to be written as a .framework). A pipeline may name any framework. When every way of its framework fails (the gate's ways past a
 # gap, EMB8), the next way is another framework: the method changes (EMB16 change method), never the same method twice.
+# ADDENDUM 2026-12-03 (0.60.678) — the Runs list by domain, then kind (his: "need to update the canvas" · "remove them and organize them correcly")
+# The flat list is gone: the Runs tab groups pipelines by domain, then kind; a missing one is "not given" (a gap). COS's view feed carries domain,
+# kind and intent. Open: set domain, kind, intent and framework from New pipeline and Rename.
