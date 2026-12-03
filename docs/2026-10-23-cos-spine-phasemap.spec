@@ -670,3 +670,9 @@ handoff_2026_11_29:
 # full VM (COS has cos/compartment/qemu-runtime.js): the strongest isolation, at 1-2 GB more and a guest OS.
 # Same day, his answer: "thats true, need to optimize for sovereinty and memory usage." · "not vm, that can come later". Chosen: the UI as its own
 # walled compartment process, speaking only through the drawbridge; a VM later.
+
+# ADDENDUM 2026-12-03 — COS in its own repository (his)
+# James: "es we needa seperate repo for cos i feel lie". With CS_D15 (COS is the service; Nexus one project it runs): COS already has its own
+# version (cos/app/version.js, 0.11.0 the same day), its own build (.github/workflows/cos-app.yml, scripts/build-cos-app.js) and its own releases
+# (cos-v<version>). Its own repository holds the shell, the supervisor and the service host; Nexus links it as the service that runs it. To
+# confirm with him: what moves (cos/app only, or cos/manager and cos/ui too), and the repository's name.
