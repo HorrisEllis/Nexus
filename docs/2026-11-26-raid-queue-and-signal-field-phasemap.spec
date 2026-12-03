@@ -160,7 +160,7 @@ phases:
       ranked high that changed the result raises its dimensions; one that did not lowers them. Each move is said with its evidence.
     proof: "after a run, the weights that moved name the gates that moved them; his edit outranks the learned value as RQ_D2 says"
 
-order: "RQ1 → RQ2 (the request and its ledger: the frame) · RQ3 → RQ4 → RQ5 → RQ6 → RQ7 (the field), after RQ_D1 and RQ_D2 are his."
+order: "RQ1, RQ2 (the request and its ledger: the frame; independent since 2026-11-29, RQ2 depends_on [], its lineage needs nothing of the queue) · RQ3 → RQ4 → RQ5 → RQ6 → RQ7 (the field), after RQ_D1 and RQ_D2 are his."
 
 ## ADDENDUM 2026-11-29 — a request deploys what it needs
 # James, 2026-11-29: "Routing through raid. Also imagine with cos. Deploying servers, applications, systems, anything needed to get a request
