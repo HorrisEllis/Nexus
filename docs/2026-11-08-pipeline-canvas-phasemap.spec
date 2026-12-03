@@ -2628,3 +2628,17 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # James: "it needs to open the menu when i click on any node. unless it is sufck on one node, needs to create a new node". Built: a left click on a
 # step or a gate opens the same node menu the right click does (a piece already opens its own screen). The run side: a node stuck on one red
 # grows a new node rather than retrying it (deps.eg for open dependencies, 8ac8afd71; the ways past a gap, EMB8).
+
+# ADDENDUM 2026-12-03 — every pipeline has a type; gates can be fields (his)
+# James: "like pipelines are for running things through. like each pipeline should be a type. like build pipeline, reasoning pipeline, mapping
+# pipepine, exploration or expirament pipeline, causal pipeline, agnostic pipelines. gates can be fields".
+# A pipeline's type is data on its .pipeline (kind:), what runs through it decides its steps and gates; the canvas draws it by type. Each type
+# to what already carries it (the coder's map, to check):
+#   build      — a phase built (plan.eg planPhase, the builder, the build-* gate types; RQ2 building RQ1 on its own, 2026-12-03)
+#   mapping    — words or a spec into phases (UD4's question table, Idearium's intent and phases/add; PC13 "His request")
+#   reasoning  — a question worked through (RAID's reasoning half, his framework's steps as ways, Section 0, PC40)
+#   experiment — exploration and trials (OS8 experiments and trials, framework-trial.pipeline)
+#   causal     — cause and effect of what ran (RFR2, the event ledgers, PC28 the pipeline observes itself, the failure modes)
+#   agnostic   — any step kind, no type's own gates (the engine as it is)
+# Gates as fields: a gate decides over a field of the entries it sees (the constraint field, WARP 2), not only one step's output (PC5, the
+# remake of 2026-12-02).
