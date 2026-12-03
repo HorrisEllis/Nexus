@@ -2599,3 +2599,20 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # course, the BDA "UNGROUNDED" at 15% confidence on three points (said as such, not trusted).
 # Open: the live COS was down (:7799), so its own ledgers start at its next start; the tab not yet seen in Clear Glass; Co-pilot's "keep me
 # updated" listens for automation.pipeline.ledger (not built); the alignment is word overlap, a first measure his WARP 2 layer may replace.
+
+# ADDENDUM 2026-12-02 — the pipeline remade from the end state, no build script; every zoom a table; the gates as fields (his)
+# James: "should we purge the pipeline? and remake it. no build.js it uses a contract or phase, or map, or typed end state, no code file.. why not
+# use syntax, autcorrect, or everything emerge can, cie-eg, emerge already defines boundaries, like the smallest primitive per table entry. even
+# primitives into one entry each, broken down until it can't be anymore. nexus learns how to define edges over time. each table has each increment
+# of zoom. of each end-state. analyzed and broken down into each incremement of zoom.each fractal a new table. then each node is a table entry
+# each? synthesis and analysis, pattern recognition. rfr2, to map the relationship between things, the gates can be fields also. ledger records
+# the code in order as its generated. checked for asymetry, compiler errors, syntax error, etc." · "gates need to be extended massively ... every
+# menu tht is needs to be per node, with more captured, and controls for it." · "i feel like it needs to break it down more for the models. yes
+# and synthesis"
+# Seen on his screen that day: lineage blocked after 2,129 tries with 53 helpers (29 met); find_in_list answered "for e in" (8 chars); the model
+# server's "Context size has been exceeded" written into the body (main.eg:403 "found exceeded"; guarded in emerge-build.js the same day).
+# The remake, mapped to what carries it: the pipeline's input is a contract, phase, map or typed end state, never a script (PC43, UD24 backward.eg);
+# the end state broken down by zoom, each zoom a table and each node one entry, down to the smallest primitive Emerge defines (CIE-EG's
+# boundaries, its syntax, the autocorrect, UD15); synthesis back up (UD6); the relations between entries by RFR2 (causal, declared); the gates as
+# fields over the entries (PC5, the constraint field); the code ledger: each line as it is generated, in order, checked for asymmetry, compile and
+# syntax errors (EMB3's autocorrect, EMB8's gates); every menu per node, more captured, with its controls (PC42, PC43).
