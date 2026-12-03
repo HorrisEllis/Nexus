@@ -332,6 +332,16 @@ phases:
         kept for the routing to optimize and for the bridge (OL10's training ledger: the verified attempts; §15.3 learning is cumulative, §14.5
         the ledger is the learning system). Non-linear and adaptive in what each gate chooses, linear in how the build proceeds: one gate after
         another, each met before the next.
+      settled_2026_12_02: >-
+        James, 2026-12-02, asked whether "a model per node" means a session record per node or a model loaded per node, answered "Yes" to the
+        recommended reading (a session per node: each node's record, keyed by its uuid and node id, holds its context window, its persistent
+        memory, the analysis pieces that landed in it, its tasks and its work surface; any model takes the node up by reading it, none holds it),
+        with the architecture he agrees with: the context compiler (deduplication, conflict detection, token budgeting, context assembly) between
+        the memory and the model, progressive retrieval ("start with a small amount of relevant information, let the model identify what else it
+        needs, retrieve that information and continue"), and memory write-back (new observations, decisions, results, provenance, state changes).
+        The design question he keeps: "Can the system preserve the full structure of a task across arbitrarily many interactions while only
+        exposing the portion necessary for each inference?" Built so far toward it: the budget (cos/build/context.eg) and the gate's tools fitted
+        to it (2026-12-02). Next: the tool loop run by the gate so each answer is written back to the node, not the prompt.
     axioms: "THE_CONTRACT_JOINS_THEM, BEHAVIOR_IS_THE_COMPONENT (genesis 1.6.0, his); §8.6 reuse; deterministic first; persistence (his 2026-11-14)"
   EMB9_break_down_before_climbing:
     status: OPEN

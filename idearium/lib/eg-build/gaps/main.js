@@ -17,6 +17,8 @@ module.exports = function load($) {
   $.fn("may_name", 1, v_may_name);
   $.fn("link", 3, v_link);
   $.fn("guard", 4, v_guard);
+  $.fn("base_of", 1, v_base_of);
+  $.fn("adds_meaning", 4, v_adds_meaning);
   $.fn("lesson", 2, v_lesson);
   function v_order(v_gaps) {
     v_gaps = $.ty(v_gaps, "list", false, "parameter gaps of order");
@@ -423,85 +425,123 @@ module.exports = function load($) {
     return $.ty($.map(["ok", true, "why", $.add($.add($.add($.str(["a gap in between: depth "]), $.call($.b["str"], [$.add(v_depth, 1)])), $.str([" of "])), $.call($.b["str"], [v_max_depth]))]), "map", false, "return value of guard");
     return $.ty(null, "map", false, "return value of guard");
   }
+  function v_base_of(v_n) {
+    v_n = $.ty(v_n, "string", false, "parameter n of base_of");
+    $.at(249, F);
+    let v_b = v_n;
+    $.at(250, F);
+    for (;;) {
+      $.at(250, F);
+      if (!$.truth($.and($.cmp(">", $.call($.b["len"], [v_b]), 7), () => $.eq($.call($.b["slice"], [v_b, $.sub($.call($.b["len"], [v_b]), 7), $.call($.b["len"], [v_b])]), $.str(["_helper"]))), "while")) break;
+      {
+        $.at(250, F);
+        v_b = $.call($.b["slice"], [v_b, 0, $.sub($.call($.b["len"], [v_b]), 7)]);
+      }
+    }
+    $.at(251, F);
+    return $.ty(v_b, "string", false, "return value of base_of");
+    return $.ty(null, "string", false, "return value of base_of");
+  }
+  function v_adds_meaning(v_parent, v_name, v_does, v_parent_does) {
+    v_parent = $.ty(v_parent, "string", false, "parameter parent of adds_meaning");
+    v_name = $.ty(v_name, "string", false, "parameter name of adds_meaning");
+    v_does = $.ty(v_does, "string", false, "parameter does of adds_meaning");
+    v_parent_does = $.ty(v_parent_does, "string", false, "parameter parent_does of adds_meaning");
+    $.at(255, F);
+    if ($.truth($.eq($.call(v_base_of, [v_name]), $.call(v_base_of, [v_parent])), "if")) {
+      $.at(255, F);
+      return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.add(v_name, $.str([" only renames "])), v_parent), $.str([" ("])), $.call(v_base_of, [v_parent])), $.str([" with _helper added): no smaller piece, it loses its meaning"]))]), "map", false, "return value of adds_meaning");
+    }
+    $.at(256, F);
+    let v_d = $.call($.b["lower"], [$.call($.b["trim"], [v_does])]);
+    $.at(257, F);
+    if ($.truth($.and($.neq(v_d, $.str([""])), () => $.eq(v_d, $.call($.b["lower"], [$.call($.b["trim"], [v_parent_does])]))), "if")) {
+      $.at(257, F);
+      return $.ty($.map(["ok", false, "why", $.add($.add($.add(v_name, $.str([" repeats "])), v_parent), $.str(["'s job word for word: no smaller piece"]))]), "map", false, "return value of adds_meaning");
+    }
+    $.at(258, F);
+    return $.ty($.map(["ok", true, "why", $.add($.add(v_name, $.str([" names a smaller piece than "])), v_parent)]), "map", false, "return value of adds_meaning");
+    return $.ty(null, "map", false, "return value of adds_meaning");
+  }
   function v_lesson(v_attempts, v_keep) {
     v_attempts = $.ty(v_attempts, "list", false, "parameter attempts of lesson");
     v_keep = $.ty(v_keep, "num", false, "parameter keep of lesson");
-    $.at(249, F);
+    $.at(266, F);
     let v_refused = $.list([]);
-    $.at(250, F);
+    $.at(267, F);
     for (const v_a of $.iter(v_attempts, false)) {
-      $.at(251, F);
+      $.at(268, F);
       if ($.truth($.not($.call($.b["get"], [v_a, $.str(["ok"]), false])), "if")) {
-        $.at(251, F);
+        $.at(268, F);
         v_refused = $.call($.b["push"], [v_refused, v_a]);
       }
     }
-    $.at(253, F);
+    $.at(270, F);
     let v_n = $.call($.b["len"], [v_refused]);
-    $.at(254, F);
+    $.at(271, F);
     if ($.truth($.eq(v_n, 0), "if")) {
-      $.at(254, F);
+      $.at(271, F);
       return $.ty($.str([""]), "string", false, "return value of lesson");
     }
-    $.at(257, F);
+    $.at(274, F);
     let v_seen = $.list([]);
-    $.at(258, F);
+    $.at(275, F);
     let v_times = $.map([]);
-    $.at(259, F);
+    $.at(276, F);
     for (const v_a of $.iter(v_refused, false)) {
-      $.at(260, F);
+      $.at(277, F);
       let v_b = $.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["body"]), $.str(["(no body)"])])]);
-      $.at(261, F);
+      $.at(278, F);
       if ($.truth($.isIn(v_b, v_seen), "if")) {
-        $.at(262, F);
+        $.at(279, F);
         $.setIndex(v_times, v_b, $.add($.index(v_times, v_b), 1));
       } else {
-        $.at(264, F);
+        $.at(281, F);
         v_seen = $.call($.b["push"], [v_seen, v_b]);
-        $.at(265, F);
+        $.at(282, F);
         $.setIndex(v_times, v_b, 1);
       }
     }
-    $.at(268, F);
+    $.at(285, F);
     let v_out = $.add($.add($.str(["This gap was tried "]), $.call($.b["str"], [v_n])), $.str([" time(s) before and refused. Do NOT write the same body again. Read what refused each try and its fix, then write a different body.\n"]));
-    $.at(269, F);
+    $.at(286, F);
     let v_i = 0;
-    $.at(270, F);
+    $.at(287, F);
     if ($.truth($.cmp(">", $.call($.b["len"], [v_seen]), v_keep), "if")) {
-      $.at(270, F);
+      $.at(287, F);
       v_i = $.sub($.call($.b["len"], [v_seen]), v_keep);
     }
-    $.at(271, F);
+    $.at(288, F);
     for (;;) {
-      $.at(271, F);
+      $.at(288, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_seen])), "while")) break;
       {
-        $.at(272, F);
+        $.at(289, F);
         let v_b = $.index(v_seen, v_i);
-        $.at(273, F);
+        $.at(290, F);
         let v_last = $.map([]);
-        $.at(274, F);
+        $.at(291, F);
         for (const v_a of $.iter(v_refused, false)) {
-          $.at(275, F);
+          $.at(292, F);
           if ($.truth($.eq($.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["body"]), $.str(["(no body)"])])]), v_b), "if")) {
-            $.at(275, F);
+            $.at(292, F);
             v_last = v_a;
           }
         }
-        $.at(277, F);
+        $.at(294, F);
         let v_f = $.call($.b["str"], [$.call($.b["get"], [v_last, $.str(["fix"]), $.str([""])])]);
-        $.at(278, F);
+        $.at(295, F);
         if ($.truth($.neq(v_f, $.str([""])), "if")) {
-          $.at(278, F);
+          $.at(295, F);
           v_out = $.add($.add(v_out, $.str(["\nThe fix: "])), v_f);
         }
-        $.at(281, F);
+        $.at(298, F);
         v_out = $.add($.add($.add($.add($.add(v_out, $.str(["\nRefused ("])), $.call($.b["str"], [$.index(v_times, v_b)])), $.str([" time(s)): "])), $.call($.b["str"], [$.call($.b["get"], [v_last, $.str(["said"]), $.str([""])])])), $.str(["\n"]));
-        $.at(282, F);
+        $.at(299, F);
         v_i = $.add(v_i, 1);
       }
     }
-    $.at(284, F);
+    $.at(301, F);
     return $.ty(v_out, "string", false, "return value of lesson");
     return $.ty(null, "string", false, "return value of lesson");
   }
@@ -524,9 +564,11 @@ module.exports = function load($) {
     "may_name": v_may_name,
     "link": v_link,
     "guard": v_guard,
+    "base_of": v_base_of,
+    "adds_meaning": v_adds_meaning,
     "lesson": v_lesson,
   });
 };
 if (require.main === module) {
-  process.exitCode = require("./_emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
+  process.exitCode = require("D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
 }

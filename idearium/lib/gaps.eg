@@ -241,6 +241,23 @@ fn guard(depth: num, gaps: num, max_depth: num, max_gaps: num): map {
   return { ok: true, why: "a gap in between: depth " + str(depth + 1) + " of " + str(max_depth) }
 }
 
+// adds_meaning(parent, name, does, parent_does) → { ok, why } — 2026-12-02. James, 2026-11-24: "i dont see any reason why breaking it down
+// would hit a limit" (no count stops it) · EMB9: break down "before it loses its meaning". RQ2's build, 2026-12-02, linked in
+// get_lineage_helper_helper_helper_helper_helper: a helper that only renames its parent (its name with "_helper" added) or repeats its parent's
+// job word for word is no smaller piece; it is refused here, so the gap climbs the next way instead of nesting forever. Not a count: a meaning check.
+fn base_of(n: string): string {
+  var b = n
+  while len(b) > 7 and slice(b, len(b) - 7, len(b)) == "_helper" { b = slice(b, 0, len(b) - 7) }
+  return b
+}
+
+fn adds_meaning(parent: string, name: string, does: string, parent_does: string): map {
+  if base_of(name) == base_of(parent) { return { ok: false, why: name + " only renames " + parent + " (" + base_of(parent) + " with _helper added): no smaller piece, it loses its meaning" } }
+  let d = lower(trim(does))
+  if d != "" and d == lower(trim(parent_does)) { return { ok: false, why: name + " repeats " + parent + "'s job word for word: no smaller piece" } }
+  return { ok: true, why: name + " names a smaller piece than " + parent }
+}
+
 // lesson(attempts, keep) → what a fresh chat is told before it tries a gap again: the last `keep` attempts at this gap (from its .gap file,
 // across runs), each body that was refused, what refused it, and its fix. "" when the gap has never been tried.
 // James, 2026-11-19: "gates need to inject the lesson, and failure mode from the previous attempt, and try again, like it needs to understand

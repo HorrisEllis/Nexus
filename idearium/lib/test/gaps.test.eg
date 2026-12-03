@@ -127,3 +127,10 @@ test "contains written as a call or a function name gets its own fix" {
   expect G.hint("main.eg:36:4: error: expected \"(\" to open the parameter list, found \"contains\"") contains "word between two values"
   expect G.hint("main.eg:29:10: error: expected an expression, found \"contains\"") contains "models contains file"
 }
+
+test "adds_meaning: a helper that only renames its parent, or repeats its job, is no smaller piece (2026-12-02, RQ2)" {
+  expect G.adds_meaning("get_lineage_helper", "get_lineage_helper_helper", "", "").ok == false
+  expect G.adds_meaning("lineage", "lineage_helper", "", "").ok == false
+  expect G.adds_meaning("lineage", "find_parent", "the parent row of an id", "the chain from an id up to its root").ok == true
+  expect G.adds_meaning("lineage", "walk_up", "The chain from an id up to its root ", "the chain from an id up to its root").ok == false
+}

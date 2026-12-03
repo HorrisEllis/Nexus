@@ -632,6 +632,10 @@ function createRung({ root = path.resolve(__dirname, '..', '..'), ask, expect, m
         const g = G.guard(depth[name] || 0, Object.keys(depth).filter((k) => depth[k] > 0).length, maxDepth, maxGaps);
         let helper = g.ok ? await blockerFor({ name, rec, st, skel, filled, index, who, method: diagnoseMethod }) : null;
         if (helper && skel.fns.some((x) => x.name === helper.name)) helper = null;
+        // 2026-12-02 (RQ2's run: get_lineage_helper_helper_helper_helper_helper): a helper that only renames its parent or repeats its job is no
+        // smaller piece (gaps.eg adds_meaning, EMB9 "before it loses its meaning"); refused, so the gap takes the next way instead of nesting
+        if (helper) { let m = null; try { m = _gapsEg().adds_meaning(name, String(helper.name), String(helper.does || ''), String(((skel.fns.find((x) => x.name === name) || {}).does) || '')); } catch (_) { m = null; }
+          if (m && m.ok === false) { tries.push({ n: 0, stage: 'meaning', why: String(m.why) }); console.log('[emerge-rung] ' + f + ': ' + String(m.why)); helper = null; } }
         if (!helper) {
           if (r + 1 < L.length) {   // nothing smaller to link in: the next model up the ladder takes the gap, told every earlier try
             rungOf[name] = r + 1; rec.status = 'escalated'; if (store) store.write(name, rec);

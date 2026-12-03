@@ -46,6 +46,17 @@ decisions:
       COS hooks it into the service through it (CA4's session hook, CIE13). The deciding parts built so far are Emerge already (gate.eg,
       steps.eg, ways.eg, run-ledger.eg) and move with RAID; their JavaScript doors (COS's manager routes, Cortex's failure-mode route) are what
       emerge.exe replaces. Still his to confirm: the memory types.
+    memory_types_2026_12_02: >-
+      James, 2026-12-02, answering the memory types (his reply quoted the architecture he agrees with): "Yes. You're describing externalizing
+      context into a database so a model can work beyond the limits of its native context window" · three layers: working context (in the window),
+      persistent context (outside the model), retrieval and assembly · "Different databases serve different kinds of memory": relational
+      (canonical records, requirements, task status, decisions, contracts, results), graph (relationships, dependencies, causal links), vector
+      (semantic recall), document (original conversations, source, artifacts), event log (what happened, when, what changed and why: chronology
+      and provenance) · "storage capacity is not reasoning capacity".
+      Each type to what Nexus has (the coder's map, to check): relational, Cortex's JAA tables (cortex/memory/jaa-db.js) and RQ2's ledger by id;
+      graph, RFR2's causal kernel (intelligence/rfr2) and Cortex's causal lookup; vector, Cortex's semantic search (nomic-embed through Ollama,
+      SNR-gated); document, the node files and the repos; event log, each system's event ledger (SW3, TL3, PC28) and the run ledgers. Settles
+      the memory types that were his to confirm above.
   RQ_D1_which_metrics:
     status: PENDING — his
     question: "Which measures make an input's signal-to-noise? (the field's dimensions)"
