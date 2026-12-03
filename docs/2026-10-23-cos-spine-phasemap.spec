@@ -682,3 +682,9 @@ handoff_2026_11_29:
 # github.com/HorrisEllis/Compartment-OS. Found, to plan before the move: COS reaches into Nexus's lib/ and emerge/ by require (lib/node-export,
 # lib/nexus-update, lib/bda, emerge/emerge/lang/runtime); each becomes a route of its owner or a copy COS owns. Then (his): each Nexus system,
 # behind its drawbridge, isolated and anywhere, run as emerge.exe in place of its server.js, hooked into COS's supervisor through the drawbridge.
+
+# ADDENDUM 2026-12-03 — all of COS is in its own repo (his)
+# James: "https://github.com/HorrisEllis/Compartment-OS / all of cos." Pushed: Nexus's cos/ with its history (git subtree split, 627 commits)
+# merged beside his README.md as commit 76ea309. Nexus's cos/ stays until the cutover. The cutover is open: COS still reaches into Nexus
+# (lib/versionium-record.js, lib/raid-port.js, the emerge runtime, lib/node-export.js, lib/nexus-update.js, lib/zip.js, lib/bda and others);
+# each becomes a route through the drawbridge or a COS-owned copy (§5.9) before Nexus drops cos/. Until then, refresh with a new subtree split.
