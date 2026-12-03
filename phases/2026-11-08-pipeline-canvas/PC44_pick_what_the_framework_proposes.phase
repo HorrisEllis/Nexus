@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+context: >-
+  pipeline phase PC44_pick_what_the_framework_proposes of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC44_pick_what_the_framework_proposes (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796263067692
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796263067692
+lastSeenAt: 1796263067692
+fingerprint: null
+payload:
+  id: PC44_pick_what_the_framework_proposes
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/ui/automation/index.html
+    - cos/build/build-phase.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: c6f92046cc38f343

@@ -1,0 +1,84 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC47_branches_as_alternative_timelines:89629e031e190953
+type: graph
+id: phase:PC47_branches_as_alternative_timelines:89629e031e190953
+context: dependency graph of phase PC47_branches_as_alternative_timelines
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796263067714
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796263067714
+lastSeenAt: 1796263067714
+fingerprint: null
+payload:
+  for: PC47_branches_as_alternative_timelines
+  kind: phase
+  repo: null
+  hash: 89629e031e190953
+  nodes:
+    - path: cos/build/build-phase.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/automation/index.html
+      role: changes
+      exists: true
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+    dependents: []
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+    downstream: []
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
+        files:
+          - cos/ui/automation/index.html
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
+        files:
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        files:
+          - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+        files:
+          - cos/ui/automation/index.html
+          - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC42_where_it_is_light_and_in_pages
+        files:
+          - cos/ui/automation/index.html
+    dangling: []
+    lines:
+      - layer 1 · blocked by PC44_pick_what_the_framework_proposes
+      - 'depends on (1): PC44_pick_what_the_framework_proposes'
+      - 'needed by (0): —'
+      - >-
+        same files as PC45_methods_and_tools_shown with no order between them:
+        cos/ui/automation/index.html, cos/build/build-phase.js
+      - >-
+        same files as PC46_find_and_map_the_gaps_second with no order between them:
+        cos/build/build-phase.js
+      - >-
+        same files as PC26_lineage_is_the_canvas with no order between them:
+        cos/ui/automation/index.html
+      - >-
+        same files as PC43_every_step_a_node with no order between them:
+        cos/ui/automation/index.html, cos/build/build-phase.js
+      - >-
+        same files as PC42_where_it_is_light_and_in_pages with no order between them:
+        cos/ui/automation/index.html
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+        kind: declared

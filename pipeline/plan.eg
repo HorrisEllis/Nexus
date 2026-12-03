@@ -42,7 +42,9 @@ fn phase_pipeline(ph: map, opts: map): map {
     step: api("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/dag?phase=" + id, "GET", null), gate: ok_gate() })
   var built = []
   if get(opts, "chunks", false) and len(get(ph, "files", [])) > 0 {
-    // one chunk at a time: a build step per planned file, in order
+    // a build step per planned file. PC7 slice a (his, 2026-12-02: "each node that hsa branches needs to branch"): every file's build waits only
+    // on the DAG, so they branch from it and run side by side (pipeline.js runs the ready steps together); evidence joins them. Was a chain.
+    // opts.chain keeps the old one-after-another order for a phase whose files must be built in turn.
     var prev = "dag"
     var i = 0
     for f in ph.files {
@@ -51,17 +53,19 @@ fn phase_pipeline(ph: map, opts: map): map {
       tasks = push(tasks, { id: tid, label: "Build " + f, depends_on: [prev], takes: ["context"],
         step: api("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/build", "POST", { phase: id, map: ph.map, files: [f] }), gate: ok_gate() })
       built = push(built, tid)
-      prev = tid
+      if get(opts, "chain", false) { prev = tid }
     }
   } else {
     tasks = push(tasks, { id: "build", label: "Build it", depends_on: ["dag"], takes: ["context"],
       step: api("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/build", "POST", { phase: id, map: ph.map }), gate: ok_gate() })
     built = ["build"]
   }
-  tasks = push(tasks, { id: "evidence", label: "Closed on evidence", depends_on: [built[len(built) - 1]],
+  var ev_after = built
+  if get(opts, "chain", false) { ev_after = [built[len(built) - 1]] }
+  tasks = push(tasks, { id: "evidence", label: "Closed on evidence", depends_on: ev_after,
     step: api("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/evidence", "POST", { phase: id, map: ph.map }), gate: ok_gate() })
   tasks = push(tasks, { id: "ledger", label: "In the phase ledger", depends_on: ["evidence"],
     step: api("nexus://idearium/api/phases/ledger/log", "POST", { phase: id, map: ph.map, event: "built", why: "built by its own planned pipeline (COS)", by: "pipeline" }), gate: ok_gate() })
   return { name: "build: " + id, description: "planned from " + ph.map + "::" + id + ", end state first (cos/pipeline/plan.eg)",
-    endState: { says: end, from: ph.map + "::" + id }, vars: { repo: plan_repo(opts), phase: id }, tasks: tasks }
+    endState: { says: end, from: ph.map + "::" + id, by: ["ledger"] }, vars: { repo: plan_repo(opts), phase: id }, tasks: tasks }
 }

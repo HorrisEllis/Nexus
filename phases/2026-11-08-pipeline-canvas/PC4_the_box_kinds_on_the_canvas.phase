@@ -7,11 +7,11 @@ intent: null
 summary: PC4_the_box_kinds_on_the_canvas (ui) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1795571379142
+exported_at: 1796263067658
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795571379142
-lastSeenAt: 1795571379142
+firstSeenAt: 1796263067658
+lastSeenAt: 1796263067658
 fingerprint: null
 payload:
   id: PC4_the_box_kinds_on_the_canvas
@@ -32,4 +32,4 @@ payload:
   blocks:
     - MOD-PC-CANVAS
   spec: cos/spec/pipeline-canvas.spec
-  graph: 389591d3043981d6
+  graph: 37bf26e4cc6d67d5

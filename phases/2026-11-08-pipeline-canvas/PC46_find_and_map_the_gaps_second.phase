@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
+context: pipeline phase PC46_find_and_map_the_gaps_second of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC46_find_and_map_the_gaps_second (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796263067706
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796263067706
+lastSeenAt: 1796263067706
+fingerprint: null
+payload:
+  id: PC46_find_and_map_the_gaps_second
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/build/build-phase.js
+    - cos/build/backplan.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: feed04849806edf9

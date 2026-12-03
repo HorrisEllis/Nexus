@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795996041930
+exported_at: 1796263068738
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795996041930
-lastSeenAt: 1795996041930
+firstSeenAt: 1796263068738
+lastSeenAt: 1796263068738
 fingerprint: null
 payload:
   for: PC26_lineage_is_the_canvas
@@ -106,6 +106,15 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC36_the_pipeline_writes_specs_never_md_any_plan_read
     conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+        files:
+          - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
+        files:
+          - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+        files:
+          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
         files:
           - cos/ui/automation/index.html
@@ -125,6 +134,15 @@ payload:
         finishing it unlocks PC27_each_output_measured_by_his_equations,
         PC29_copilot_orchestrates_nexus, PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te,
         PC36_the_pipeline_writes_specs_never_md_any_plan_read
+      - >-
+        same files as PC44_pick_what_the_framework_proposes with no order between them:
+        cos/ui/automation/index.html
+      - >-
+        same files as PC45_methods_and_tools_shown with no order between them:
+        cos/ui/automation/index.html
+      - >-
+        same files as PC47_branches_as_alternative_timelines with no order between them:
+        cos/ui/automation/index.html
       - >-
         same files as PC43_every_step_a_node with no order between them:
         cos/ui/automation/index.html
