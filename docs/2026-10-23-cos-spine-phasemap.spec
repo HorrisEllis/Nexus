@@ -688,3 +688,7 @@ handoff_2026_11_29:
 # merged beside his README.md as commit 76ea309. Nexus's cos/ stays until the cutover. The cutover is open: COS still reaches into Nexus
 # (lib/versionium-record.js, lib/raid-port.js, the emerge runtime, lib/node-export.js, lib/nexus-update.js, lib/zip.js, lib/bda and others);
 # each becomes a route through the drawbridge or a COS-owned copy (§5.9) before Nexus drops cos/. Until then, refresh with a new subtree split.
+# ADDENDUM 2026-12-03 — COS is released from its own repo (his: "you need to release cos")
+# Compartment-OS .github/workflows/release.yml (commit e01a46e): when app/version.js changes, it publishes cos-v<version> there, republishing
+# the exe Nexus's cos-app workflow built, its SHA256SUMS checked. Released: https://github.com/HorrisEllis/Compartment-OS/releases/tag/cos-v0.11.0.
+# Open (the cutover): COS builds its own exe in its repo once scripts/build-cos-app.js, lib/zip.js and lib/release-version.js are COS's.
