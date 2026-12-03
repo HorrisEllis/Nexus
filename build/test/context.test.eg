@@ -27,3 +27,11 @@ test "a tool counted by its measured size" {
   expect r.take == ["brief", "read_file"]
   expect r.kept[0].why == "over the budget"
 }
+
+test "digest: the newest distinct facts that fit; the rest stays on the surface" {
+  let es = [{ tool: "read_file", said: "old fact\nmore" }, { tool: "search_files", said: "lineage used in 3 files" }, { tool: "search_files", said: "lineage used in 3 files" }]
+  let d = X.digest(es, 100)
+  expect d.facts == 2 and d.of == 3
+  expect d.text == "search_files: lineage used in 3 files\nread_file: old fact"
+  expect X.digest(es, 3).facts == 0
+}

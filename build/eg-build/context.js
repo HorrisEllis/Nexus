@@ -7,6 +7,7 @@ module.exports = function load($) {
   $.fn("words_of", 1, v_words_of);
   $.fn("relevance", 2, v_relevance);
   $.fn("fit", 4, v_fit);
+  $.fn("digest", 2, v_digest);
   function v_tokens_of(v_text) {
     v_text = $.ty(v_text, "any", false, "parameter text of tokens_of");
     $.at(8, F);
@@ -120,12 +121,54 @@ module.exports = function load($) {
     return $.ty($.map(["take", v_take, "kept", v_kept, "used", v_used, "budget", v_budget, "fits", $.cmp("<=", v_used, v_budget)]), "map", false, "return value of fit");
     return $.ty(null, "map", false, "return value of fit");
   }
+  function v_digest(v_entries, v_budget) {
+    v_entries = $.ty(v_entries, "list", false, "parameter entries of digest");
+    v_budget = $.ty(v_budget, "num", false, "parameter budget of digest");
+    $.at(58, F);
+    let v_lines = $.list([]);
+    $.at(59, F);
+    let v_used = 0;
+    $.at(60, F);
+    let v_seen = $.list([]);
+    $.at(61, F);
+    for (const v_e of $.iter($.call($.b["reverse"], [v_entries]), false)) {
+      $.at(62, F);
+      let v_parts = $.call($.b["split"], [$.call($.b["str"], [$.call($.b["get"], [v_e, $.str(["said"]), $.str([""])])]), $.str(["\n"])]);
+      $.at(63, F);
+      let v_first = $.str([""]);
+      $.at(64, F);
+      if ($.truth($.cmp(">", $.call($.b["len"], [v_parts]), 0), "if")) {
+        $.at(64, F);
+        v_first = $.call($.b["trim"], [$.index(v_parts, 0)]);
+      }
+      $.at(65, F);
+      let v_line = $.add($.add($.call($.b["str"], [$.call($.b["get"], [v_e, $.str(["tool"]), $.str(["?"])])]), $.str([": "])), $.call($.b["slice"], [v_first, 0, 200]));
+      $.at(66, F);
+      if ($.truth($.and($.neq(v_first, $.str([""])), () => $.not($.contains(v_seen, v_line))), "if")) {
+        $.at(67, F);
+        let v_n = $.call(v_tokens_of, [v_line]);
+        $.at(68, F);
+        if ($.truth($.cmp("<=", $.add(v_used, v_n), v_budget), "if")) {
+          $.at(69, F);
+          v_lines = $.call($.b["push"], [v_lines, v_line]);
+          $.at(70, F);
+          v_seen = $.call($.b["push"], [v_seen, v_line]);
+          $.at(71, F);
+          v_used = $.add(v_used, v_n);
+        }
+      }
+    }
+    $.at(75, F);
+    return $.ty($.map(["text", $.call($.b["join"], [v_lines, $.str(["\n"])]), "used", v_used, "facts", $.call($.b["len"], [v_lines]), "of", $.call($.b["len"], [v_entries])]), "map", false, "return value of digest");
+    return $.ty(null, "map", false, "return value of digest");
+  }
   return Object.assign(Object.create(null), {
     "tokens_of": v_tokens_of,
     "size_of": v_size_of,
     "words_of": v_words_of,
     "relevance": v_relevance,
     "fit": v_fit,
+    "digest": v_digest,
   });
 };
 if (require.main === module) {
