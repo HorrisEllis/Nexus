@@ -216,7 +216,7 @@ class Pipelines {
   _legacy(id) { return path.join(this.dir, `${String(id).replace(/[^\w-]/g, '_')}.json`); }
   _writePipe(p) {
     const NX = require('../../lib/node-export.js');
-    const env = NX.wrap('pipeline', p.id, p, { context: 'Clear Glass → Settings → Pipelines', intent: p.description || null,
+    const env = NX.wrap('pipeline', p.id, p, { context: 'Clear Glass → Settings → Pipelines', intent: p.intent || p.description || null,
       summary: `${(p.tasks || []).length} task(s)${p.site ? ` for ${p.site}${p.onLoad ? ' (runs when a page opens)' : ''}` : ''}`, system: 'clear-glass',
       tags: ['pipeline', ...(p.site ? [`site:${p.site}`] : []), ...(p.archived ? ['archived'] : [])], source: 'lib/automation/pipeline.js' });
     this._write(this._file(p.id), null, NX.toYaml(env));
@@ -252,6 +252,8 @@ class Pipelines {
     return { name: String(p.name || '').trim(), description: String(p.description || ''), vars: p.vars && typeof p.vars === 'object' ? p.vars : {},
       ...(p.endState && typeof p.endState === 'object' && p.endState.says ? { endState: { says: String(p.endState.says), ...(p.endState.from ? { from: String(p.endState.from) } : {}), ...(Array.isArray(p.endState.by) ? { by: p.endState.by.map(String) } : {}) } } : {}),   // 2026-11-09 end state first: what done is, kept with the pipeline (his "It's end state first reasoning")
       settings: { parallel: 1, ...(p.settings || {}) },
+      // 2026-12-03 — James: "rebuild the pipelines by type": its domain (cos/pipeline/domains/*.domain), its kind (cos/pipeline/kinds/*.kind), its intent
+      ...(p.domain ? { domain: String(p.domain).replace(/[^\w-]/g, '') } : {}), ...(p.kind ? { kind: String(p.kind).replace(/[^\w-]/g, '') } : {}), ...(p.intent ? { intent: String(p.intent).slice(0, 500) } : {}),
       ...(p.site ? { site: String(p.site).trim() } : {}), ...(p.site && p.onLoad ? { onLoad: true } : {}),   // 2026-10-30 PL10
       tasks: (p.tasks || []).map(t => ({ id: t.id, label: t.label || t.id, depends_on: t.depends_on || [], step: t.step, ...(t.gate ? { gate: t.gate } : {}),
         // 2026-11-09 — the node types a step takes from the steps it waits on, and gives (.chunk, .contract, .context …, lib/node-schemas): the wires carry them
