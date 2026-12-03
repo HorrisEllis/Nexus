@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794349253347
+exported_at: 1796265247698
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794349253347
-lastSeenAt: 1794349253347
+firstSeenAt: 1796265247698
+lastSeenAt: 1796265247698
 fingerprint: null
 payload:
   for: CIE8_spec_compiler_in_emerge
@@ -66,9 +66,10 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D7_the_spec_compiler_moves_to_idearium
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
-      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE9_tests_in_emerge
       - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
       - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
@@ -85,7 +86,7 @@ payload:
         depends on (2): CIE6_native_check, CIE_D7_the_spec_compiler_moves_to_idearium · all upstream
         18
       - >-
-        needed by (2): CIE9_tests_in_emerge, CIE10_the_door_in_emerge · all downstream 7 · finishing
+        needed by (2): CIE9_tests_in_emerge, CIE10_the_door_in_emerge · all downstream 8 · finishing
         it unlocks CIE9_tests_in_emerge, CIE10_the_door_in_emerge
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check

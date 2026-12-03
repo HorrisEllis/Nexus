@@ -7,11 +7,11 @@ intent: null
 summary: 14 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794023236624
+exported_at: 1796265247707
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794023236624
-lastSeenAt: 1794023236624
+firstSeenAt: 1796265247707
+lastSeenAt: 1796265247707
 fingerprint: null
 payload:
   for: CIE14_the_gaps_found_while_coding
@@ -107,7 +107,8 @@ payload:
     deps:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE4_native_components
-    dependents: []
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
     upstream:
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1_the_skeleton_in_emerge
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1a_the_boundary_reads_code_not_text
@@ -124,9 +125,11 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE4_native_components
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
-    downstream: []
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
     blockedBy: []
-    unlocks: []
+    unlocks:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
         files:
@@ -135,24 +138,17 @@ payload:
         files:
           - emerge/emerge/lang/native/rt.eg
           - emerge/emerge/lang/native/codegen.eg
-      - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
-        files:
-          - emerge/emerge/lang/native/codegen.eg
-          - emerge/emerge/lang/native/rt.eg
     dangling: []
     lines:
       - layer 6 · ready
       - 'depends on (2): CIE_D1_remove_the_javascript_now, CIE4_native_components · all upstream 15'
-      - 'needed by (0): —'
+      - 'needed by (1): CIE12_windows · finishing it unlocks CIE12_windows'
       - >-
         same files as CIE10_the_door_in_emerge with no order between them:
         emerge/emerge/lang/native/rt.eg
       - >-
         same files as CIE13_native_system_primitives with no order between them:
         emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg
-      - >-
-        same files as CIE12_windows with no order between them:
-        emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt.eg
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
         kind: declared

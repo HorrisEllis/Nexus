@@ -7,11 +7,11 @@ intent: null
 summary: 16 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794074382597
+exported_at: 1796265247686
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794074382597
-lastSeenAt: 1794074382597
+firstSeenAt: 1796265247686
+lastSeenAt: 1796265247686
 fingerprint: null
 payload:
   for: CIE3_native_ledger
@@ -128,6 +128,8 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
@@ -153,7 +155,7 @@ payload:
       - layer 2
       - 'depends on (1): CIE2_native_sha256 · all upstream 3'
       - >-
-        needed by (2): CIE4_native_components, CIE7_native_observe · all downstream 15 · finishing
+        needed by (2): CIE4_native_components, CIE7_native_observe · all downstream 17 · finishing
         it unlocks CIE4_native_components, CIE7_native_observe
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE2_native_sha256

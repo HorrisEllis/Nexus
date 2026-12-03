@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794074382604
+exported_at: 1796265247696
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794074382604
-lastSeenAt: 1794074382604
+firstSeenAt: 1796265247696
+lastSeenAt: 1796265247696
 fingerprint: null
 payload:
   for: CIE7_native_observe
@@ -127,8 +127,9 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
-      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
       - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
       - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
     blockedBy: []
@@ -138,7 +139,7 @@ payload:
     lines:
       - layer 3
       - 'depends on (1): CIE3_native_ledger · all upstream 4'
-      - 'needed by (1): CIE11_retire_the_interpreter · all downstream 4'
+      - 'needed by (1): CIE11_retire_the_interpreter · all downstream 5'
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE3_native_ledger
         kind: declared

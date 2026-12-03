@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794349253349
+exported_at: 1796265247700
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794349253349
-lastSeenAt: 1794349253349
+firstSeenAt: 1796265247700
+lastSeenAt: 1796265247700
 fingerprint: null
 payload:
   for: CIE9_tests_in_emerge
@@ -54,8 +54,9 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D7_the_spec_compiler_moves_to_idearium
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
-      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
       - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
       - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
     blockedBy: []
@@ -68,7 +69,7 @@ payload:
     lines:
       - layer 9 · ready
       - 'depends on (2): CIE5_native_test, CIE8_spec_compiler_in_emerge · all upstream 19'
-      - 'needed by (1): CIE11_retire_the_interpreter · all downstream 4'
+      - 'needed by (1): CIE11_retire_the_interpreter · all downstream 5'
       - >-
         same files as CIE13_native_system_primitives with no order between them:
         emerge/emerge/spec/cie-eg.spec

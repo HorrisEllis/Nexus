@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
 context: pipeline phase CIE12_windows of docs/2026-11-06-cie-eg-build-phasemap.spec
 intent: null
-summary: CIE12_windows (?) — 3 file(s)
+summary: CIE12_windows (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1794023236625
+exported_at: 1796265247709
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794023236625
-lastSeenAt: 1794023236625
+firstSeenAt: 1796265247709
+lastSeenAt: 1796265247709
 fingerprint: null
 payload:
   id: CIE12_windows
@@ -23,9 +23,11 @@ payload:
     - emerge/emerge/lang/native/pe.eg
     - emerge/emerge/lang/native/rt.eg
     - emerge/emerge/lang/native/codegen.eg
-  depends_on:
-    - CIE11_retire_the_interpreter
+    - emerge/emerge/lang/native/rt_win.eg
+    - emerge/emerge/lang/native/rt_win_text.eg
+    - emerge/emerge/lang/native/emerge.eg
+  depends_on: []
   blocks:
     - MOD-NATIVE-WINDOWS
   spec: emerge/emerge/spec/cie-eg.spec
-  graph: d22c13d31c33ea24
+  graph: 8f69de6fd3a61b36

@@ -7,11 +7,11 @@ intent: null
 summary: 7 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794074382602
+exported_at: 1796265247694
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794074382602
-lastSeenAt: 1794074382602
+firstSeenAt: 1796265247694
+lastSeenAt: 1796265247694
 fingerprint: null
 payload:
   for: CIE6_native_check
@@ -69,6 +69,7 @@ payload:
     dependents:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE8_spec_compiler_in_emerge
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
     upstream:
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1_the_skeleton_in_emerge
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1a_the_boundary_reads_code_not_text
@@ -87,6 +88,8 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
@@ -104,8 +107,8 @@ payload:
       - layer 7
       - 'depends on (1): CIE5_native_test · all upstream 16'
       - >-
-        needed by (2): CIE8_spec_compiler_in_emerge, CIE11_retire_the_interpreter · all downstream 8
-        · finishing it unlocks CIE8_spec_compiler_in_emerge
+        needed by (3): CIE8_spec_compiler_in_emerge, CIE11_retire_the_interpreter, CIE12_windows ·
+        all downstream 10 · finishing it unlocks CIE8_spec_compiler_in_emerge
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE5_native_test
         kind: declared

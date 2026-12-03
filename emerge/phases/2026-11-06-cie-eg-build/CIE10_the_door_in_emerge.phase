@@ -7,18 +7,20 @@ intent: null
 summary: CIE10_the_door_in_emerge (?) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1794349253350
+exported_at: 1796265247702
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794349253350
-lastSeenAt: 1794349253350
+firstSeenAt: 1796265247702
+lastSeenAt: 1796265247702
 fingerprint: null
 payload:
   id: CIE10_the_door_in_emerge
   map: docs/2026-11-06-cie-eg-build-phasemap.spec
   repo: null
   layer: null
-  status: OPEN
+  status: >-
+    OPEN   # slice a BUILT 0.60.674 (door.eg: health, status, nodes, routes matched; commands still
+    JS answer 501 naming their file)
   files:
     - emerge/emerge/server.js
     - emerge/emerge/door.eg
@@ -31,4 +33,4 @@ payload:
   blocks:
     - MOD-NATIVE-TOOLS
   spec: emerge/emerge/spec/cie-eg.spec
-  graph: 43483d7caea79781
+  graph: 35082258f511ee02
