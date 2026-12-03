@@ -9,11 +9,11 @@ intent: null
 summary: CA6_install_asks_where_and_npm_in_program_files (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1793940673622
+exported_at: 1796285882118
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793940673622
-lastSeenAt: 1793940673622
+firstSeenAt: 1796285882118
+lastSeenAt: 1796285882118
 fingerprint: null
 payload:
   id: CA6_install_asks_where_and_npm_in_program_files
@@ -34,4 +34,4 @@ payload:
     - CA5_cos_installs_nexus_from_github
   blocks: []
   spec: null
-  graph: e618f06f03eaf782
+  graph: 7a882cd181beb879
