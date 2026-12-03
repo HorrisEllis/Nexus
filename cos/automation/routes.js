@@ -108,6 +108,9 @@ async function handle(A, { method, url, body = {}, headers = {}, rawBody = '' },
     if (path === '/automation/pipeline-trail' && method === 'GET') { const f = q('file'); return f ? ok({ ok: true, file: f, trail: P.trail(f) }) : ok({ ok: false, error: 'file is required: ?file=<path>' }, 400); }
     // PC8 slice d (2026-12-01, his "the pipeline needs a ledger for each run, for each pipeline"): each pipeline's ledger, one entry per run
     // (work, models, learned, constraints, solved, trajectory with its drift from the intent and end state); ?q= words for Co-pilot's questions
+    // 2026-12-03 — James: "pipelines by domain, then kinds" · "pipeline can use different frameworks": the domains and kinds, each read from its own file (frameworks: GET /api/cos/frameworks)
+    if (path === '/automation/pipeline-types' && method === 'GET') { const fs2 = require('fs'), pa = require('path'), root = pa.join(__dirname, '..', '..'), rd = (d, ext) => { try { return fs2.readdirSync(d).filter((f) => f.endsWith(ext)).map((f) => { let j = {}; try { j = JSON.parse(fs2.readFileSync(pa.join(d, f), 'utf8')); } catch (_) {} return { id: f.slice(0, -ext.length), about: j.about || '', frameworks: j.frameworks || undefined }; }); } catch (_) { return []; } };
+      return ok({ ok: true, domains: rd(pa.join(__dirname, '..', 'pipeline', 'domains'), '.domain'), kinds: rd(pa.join(__dirname, '..', 'pipeline', 'kinds'), '.kind') }); }
     if (path === '/automation/pipeline-ledger' && method === 'GET') return ok(P.ledger(q('pipelineId') || null, { limit: parseInt(q('limit'), 10) || 20, run: q('run') || null, q: q('q') || null }));
     if (path === '/automation/pipeline-runs' && method === 'GET') return ok({ ok: true, runs: P.runs(q('pipelineId') || null, parseInt(q('limit'), 10) || 20) });
     if (p[2] === 'pipeline-runs' && p[3]) {

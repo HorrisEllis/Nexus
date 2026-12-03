@@ -2668,3 +2668,5 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # ADDENDUM 2026-12-03 (0.60.678) — the Runs list by domain, then kind (his: "need to update the canvas" · "remove them and organize them correcly")
 # The flat list is gone: the Runs tab groups pipelines by domain, then kind; a missing one is "not given" (a gap). COS's view feed carries domain,
 # kind and intent. Open: set domain, kind, intent and framework from New pipeline and Rename.
+# ADDENDUM 2026-12-03 (0.60.679) — New pipeline and Rename set domain, kind, framework, intent (his: "continue. yes")
+# One form on the card; choices from COS (GET automation/pipeline-types for domains and kinds, GET frameworks for frameworks). Empty = "not given".

@@ -36,7 +36,7 @@ async function handle(q, r) {
     });
     const rr = ((runs && runs.runs) || []).map((x) => ({ id: x.id, pipelineId: x.pipelineId, name: x.pipelineName, status: x.status, at: x.startedAt, startedAt: x.startedAt, vars: x.vars || null, by: x.by || null, end: x.finishedAt,
       error: x.error ? head(x.error, 300) : null, tasks: x.tasks || {} }));
-    const pipes = ((pl && pl.pipelines) || []).filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name, description: p.description || '', domain: p.domain || null, kind: p.kind || null, intent: p.intent || null, vars: p.vars || {}, settings: p.settings || {},
+    const pipes = ((pl && pl.pipelines) || []).filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name, description: p.description || '', domain: p.domain || null, kind: p.kind || null, intent: p.intent || null, framework: p.framework || null, vars: p.vars || {}, settings: p.settings || {},
       updatedAt: p.updatedAt, tasks: (p.tasks || []).map((t) => ({ id: t.id, label: t.label || t.id, depends_on: t.depends_on || t.dependsOn || [], step: t.step || null, gate: t.gate || null,
         retries: t.retries, onFail: t.onFail, when: t.when || null, method: t.method || null })), createdAt: p.createdAt || null }));
     for (const s of rr) for (const k of Object.keys(s.tasks)) { const v = s.tasks[k] || {}; s.tasks[k] = { status: v.status, ms: v.ms, ...(v.grownFrom ? { grownFrom: v.grownFrom, dependsOn: v.dependsOn || null, label: v.label || null, why: v.why || null, recovered: !!v.recovered } : {}), error: v.error ? head(v.error, 300) : null, out: v.output ? head(typeof v.output === 'string' ? v.output : JSON.stringify(v.output), 1500) : null }; }
