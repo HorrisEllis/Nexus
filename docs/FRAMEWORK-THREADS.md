@@ -780,3 +780,27 @@ time since the last event of the same type, the gap a spike):
 - **T4-P2: open, and a warning.** 1,388 of 9,297 measured events flagged (about 15%) is likely too many: the pulse is bursty (its own trough
   100 ms, crest 5,265 ms), median tension 1.2 swings. Whether those are late pulses or noise needs known-good runs to judge; not judged here.
 - Bias: built and replayed by the coder; the counts are mechanical, the reading of P2 is not yet done.
+
+## T21 — "use my framework for all problem solving": the copilot drives the pipeline, fluid not stiff (M2), registered 2026-12-02
+His words, 2026-12-02: "copilot i want to give a ed state and have it use the pipeline. use my framework for all problem solving." · "i want fluid
+though not stiff or direct" · "did you actually use my .framework" (he caught that the coder had not: the first plan was end-state-backward from
+habit, not from docs/innovation-toolkit.framework) · "before you run out of tokens i want to see the reasoning my framework pointed you that way".
+- **Executed, the framework read and walked (sections 2, 3, 4, 5, 6, 10):**
+  - §2 end state: he talks; Nexus builds what he meant. Invariants (his): everything through RAID; unknown is a gap; memory on disk; an agent
+    proposes, a person or a rule runs.
+  - §3 start from what's true: every chat turn already goes to RAID's input (copilot/chat/server.js), which reads intent and gaps (the front door,
+    WARP 2) and books a contract; plan.eg plans a .pipeline from a phase; COS runs one for a person (POST /api/cos/pipeline/requests). The gap
+    is the joins, not a new path: an act was never said back, and a build began only on a fixed phrase or /build (the stiffness he named).
+  - §4 "would doing less be higher leverage?": yes, join, build nothing. "What must stay connected?": RAID.
+  - §5 horizontal contamination, a waiter: say the order back, ask only what is missing, a yes in any words goes to the kitchen.
+  - §6 leverage: the front door built that day for this (his: "i want copilot to be able to recognize the structure or identify the intent").
+  - §10 hostile: every turn as a contract would flood RAID (only an act is offered); Cortex down must be said, not silent; starting a run without
+    his yes breaks his rule (the say-back stays). Open: words to a phase (Idearium's map/phase step; its route not yet confirmed, not guessed).
+- **Built, step 1:** an act is said back in the model's own words with its first open question, and the offer kept on disk (STATE.offer) for
+  his next turn. Offline check: "build a run view for the pipeline in looking glass" → act, a gap question; "what is the pipeline doing" →
+  explain.
+- **Found by the check (data):** the front door's gap question can quote raw map text ("Do you mean browserFn, enqueueFn/…"), not readable to
+  him; the question needs the matched item's title, not its body (W4/W5's to fix).
+- **Predictions, before any result:** P1 a natural yes after a say-back reaches a COS run with no fixed phrase (open, step 2). P2 he reads the
+  say-back as fluid, his judgement only (open). P3 no chat turn that is not an act books a run (open; measured from RAID's inputs).
+- Bias: walked and judged by the coder; P2 is his to judge.

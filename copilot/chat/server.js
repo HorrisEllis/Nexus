@@ -78,6 +78,17 @@ async function reply(agent, text, inputId) {
       if (fd.intent === 'recall' && fd.signal.length) return { text: 'What you said, newest first:\n' + fd.signal.map((x) => `• ${new Date(x.at).toLocaleString()} — ${String(x.text).slice(0, 200)}`).join('\n'), by };
       const g = (fd.gaps || [])[0];
       if (g && (g.kind === 'ambiguous' || (g.kind === 'unknown' && (fd.intent === 'explain' || fd.intent === 'ask')))) return { text: g.question, by };
+      // 2026-12-02 — James: "i want fluid though not stiff or direct" (M2, docs/2026-12-02-milestones.spec; thread T21). When RAID reads a request
+      // to act, the reply says back what was understood, in the model's own words: the end state, what Nexus already has, the first open question
+      // (a gap, never guessed), and whether to build it. No fixed phrase starts a build; the offer is kept on disk for his next turn (step 2).
+      if (fd.intent === 'act') {
+        const open = (fd.gaps || []).map((x) => x.question).filter(Boolean);
+        const st = readJson(STATE, {}); st.offer = { text, inputId, at: Date.now(), gaps: open, keywords: fd.keywords || [] }; writeJson(STATE, st);
+        text = `${text}
+
+RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') || 'none'}). Answer as a person would, not a form: say back in a sentence or two what you understood he wants to end up with; ` +
+          (open.length ? `then ask him only this, plainly: "${open[0]}"` : 'then ask whether he wants Nexus to build it now') + '. Do not claim anything has started.';
+      }
       if (fd.signal.length) text = `${text}\n\nWhat Nexus already has on this (answer from it; if it does not cover the question, say so plainly):\n` +
         fd.signal.filter((x) => x.kind !== 'turn').slice(0, 5).map((x) => `- ${x.kind} ${x.title} (${x.id}): ${String(x.text).slice(0, 300)}`).join('\n');
     }
