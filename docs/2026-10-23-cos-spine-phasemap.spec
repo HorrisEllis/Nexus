@@ -635,8 +635,11 @@ handoff_2026_11_29:
 # synchronous git fetch/status (up to 13.9 s, the update check inside COS's loop) and the model server's planning (spawnSync eg run); about 100
 # are not measured (the rule says a stall happened, never what ran).
 # Direction, for Nexus's own pipeline (each step a node, its red filed as a fault with its cause):
-#   1. measure: on a stall over 5 s COS's manager takes a CPU profile of the blocked loop (node's inspector) and files it with Cortex as a
-#      failure mode (fault class event-loop-stall, the top functions as its cause); Diagnostic and Intelligence read it.
+#   1. measure with what Nexus has (his: "isn't that what warp field is? sigma deviation? rfr2? and the event ledgers? patterns?"): each COS
+#      operation writes started and ended to its event ledger; the operation open across a stall is its cause, a declared RFR2 edge
+#      (operation → stall → restart → run cut); sigma flags an operation whose time deviates from its baseline before it stalls; the same
+#      cause three times is an invariant, one failure mode. Limit: a blocked loop writes nothing, so only an operation that writes its start
+#      and end can be named; a CPU profile is the fallback for the rest. Diagnostic and Intelligence read them.
 #   2. the update check and the model server's planning leave COS's loop (a child process each); a synchronous child call in COS is a red gate.
 #   3. a run cut off by a restart is a fault with its cause (the stall), not only "interrupted".
 #   4. a map whose order contradicts a phase's depends_on is a contradiction gap, raised by a gate before the build (found 2026-12-02 on RQ2).
