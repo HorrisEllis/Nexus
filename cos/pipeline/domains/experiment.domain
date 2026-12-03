@@ -1,0 +1,18 @@
+{
+  "id": "experiment",
+  "about": "exploration and trials: the same question run several ways, measured, the better way kept, a prediction written before the result.",
+  "input": "a hypothesis, the ways to try",
+  "endState": "each way measured, the result against its prediction",
+  "gates": [
+    "verify"
+  ],
+  "steps": "trials, blind judging, a score",
+  "carriedBy": [
+    "OS8 experiments and trials",
+    "cos/pipeline/pipelines/framework-trial.pipeline"
+  ],
+  "madeBy": "shipped",
+  "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file",
+  "layer": "domain: what runs through it",
+  "his2": "James Brooks, 2026-12-03: \"semantic pipeline? then zoomed out one layer, linear pipelines then we could have, non-linear pipeline. and associative pipelines then zoomed out we can have memory systems, each pipeline kind is a node\" · \"maybe domain, then kinds? what about reasoning as the scaoffold of thought... you realize im building a brain right?\""
+}
