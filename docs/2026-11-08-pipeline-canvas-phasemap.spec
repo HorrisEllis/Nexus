@@ -2651,3 +2651,10 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # His, the same day: "yes then we can expirament with them also." The experiment domain (cos/pipeline/domains/experiment.domain) runs one intent
 # several ways (its procedures, frameworks, macros or workflows swapped), each measured, the prediction written before the result, the better way
 # kept on the intent.
+
+# ADDENDUM 2026-12-03 — domain and kind are fields, not constraints; deterministic or blind toward the end state (his)
+# James: "agnostic" · "fields not constraints? like they can be deterministic or work towards the end state blind if its never been done".
+# A pipeline's domain and kind describe it and group it; neither limits what steps or gates it may run (agnostic). How it runs is a field too:
+#   deterministic — the way is known (done before): the path that worked is replayed (the gates' solutions, the pieces already built, reuse §8.6);
+#   blind         — never done: it works backwards from the end state (UD24 backward.eg), each node asked what must be true first, until met.
+# A blind run that meets its end state keeps its path, so the next run of the same intent is deterministic (the experiential memory, Cortex).
