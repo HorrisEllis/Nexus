@@ -8,8 +8,8 @@
     "OL10 the training ledger",
     "the work surfaces (cos/data/build/surface)"
   ],
-  "layer": "memory system: zoomed out from domains and kinds; each pipeline kind a node in it",
-  "cells": "nodes are its cells (each holds its own state and history); gates are the synapses between them",
+  "layer": "memory system, kept by Cortex (the book keeper); zoomed out from domains and kinds",
   "madeBy": "shipped",
-  "his": "James Brooks, 2026-12-03: \"then zoomed out we can have memory systems, each pipeline kind is a node\" · \"you realize im building a brain right?\" · \"referential. expierential. episosidic. yes and nodes are like brain cells\""
+  "his": "James Brooks, 2026-12-03: \"then zoomed out we can have memory systems, each pipeline kind is a node\" · \"you realize im building a brain right?\" · \"referential. expierential. episosidic. yes and nodes are like brain cells\"",
+  "home": "cortex"
 }
