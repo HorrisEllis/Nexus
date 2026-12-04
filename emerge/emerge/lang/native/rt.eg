@@ -2097,6 +2097,23 @@ fn rt_b_write_bytes(path, b) {
   if rt_kind(b) != K_BYTES { rt_fail2("write_bytes needs bytes, got ", rt_type_name(b)) }
   return rt_write_path(path, b + 16, mem_get(b + 8))
 }
+// 0.60.698 — append: the ledger file grows by its new record only, never rewritten (CIE-EG 4.8 MOD-LEDGER-FILE; ledger_file.eg said "native
+// Emerge has no append yet"). open(path, O_WRONLY|O_CREAT|O_APPEND = 1089, 0644); Windows maps it to FILE_APPEND_DATA (rt_win.eg win_open).
+fn rt_append_path(path, p, n) {
+  let fd = sys6(2, rt_cpath(path), 1089, 420, 0, 0)
+  if fd < 0 { rt_fail2("cannot append to ", rt_tostr(path)) }
+  rt_write(fd, p, n)
+  sys6(3, fd, 0, 0, 0, 0)
+  return NULL
+}
+fn rt_b_append_file(path, text) {
+  let s = rt_tostr(text)
+  return rt_append_path(path, s + 24, mem_get(s + 8))
+}
+fn rt_b_append_bytes(path, b) {
+  if rt_kind(b) != K_BYTES { rt_fail2("append_bytes needs bytes, got ", rt_type_name(b)) }
+  return rt_append_path(path, b + 16, mem_get(b + 8))
+}
 // CIE13 slice a (2026-11-13): the clock and a file check, from the kernel directly. James, 2026-11-13: "Maybe you can work on finishing
 // emerge. So we can stop using JavaScript". now_ms(): clock_gettime(CLOCK_REALTIME) as whole milliseconds since 1970. sleep_ms(n):
 // nanosleep. path_exists(p): access(p, F_OK). The interpreter has the same three (lang/runtime.js), so a program runs the same both ways.

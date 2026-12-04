@@ -1733,3 +1733,7 @@ spec:
 # genesis spec." Read with s00 (the runtime that hosts every system) and P1 (systems reached only through the registry and the gate): the
 # door of every system in genesis (idearium/spec-engine/templates/genesis.spec, REGISTRY_IS_THE_DRAWBRIDGE) is CIE-EG at system scale. CIE10
 # (the door in Emerge) is the first: Emerge's own door, on CIE-EG. Readings to confirm: genesis.spec addendum 2026-11-07.
+
+# ADDENDUM 2026-12-04 (0.60.698) — native append; MOD-LEDGER-FILE appends in place
+# James: "lets continue phases". append_file and append_bytes in the native runtime (O_APPEND; Windows FILE_APPEND_DATA). lang/cie/ledger_file.eg
+# write_entry appends one record instead of rewriting the file. emerge.exe rebuilt, stage 3 = 4. The interpreter has no append (no new JS).

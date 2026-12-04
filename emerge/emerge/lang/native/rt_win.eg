@@ -101,6 +101,9 @@ fn win_open(path, flags) {
     h = win_call("CreateFileA", path, 2147483648, 3, 0, 3, 128, 0)
   } else if flags == 577 {
     h = win_call("CreateFileA", path, 1073741824, 1, 0, 2, 128, 0)
+  } else if flags == 1089 {
+    // O_WRONLY|O_CREAT|O_APPEND: FILE_APPEND_DATA, made if missing (OPEN_ALWAYS); every write lands at the end (the ledger's append, 0.60.698)
+    h = win_call("CreateFileA", path, 4, 1, 0, 4, 128, 0)
   } else {
     let sb = rt_sb_new()
     rt_sb_str(sb, "windows: open with flags ")

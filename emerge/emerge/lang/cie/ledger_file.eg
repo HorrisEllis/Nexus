@@ -9,7 +9,7 @@
 //   write_entry(path, entry)  → true (appends one record)
 //   open_ledger(path)         → { count, head: { seq, hash }, recovered }   a torn tail is cut off and said (recovered: true)
 // Not yet, said: entries are read back as text and the head is found in it (the keys are sorted, so "hash" and "seq" are the last two of
-// the entry); a full reader waits for a parser of ECF in Emerge. Appending rewrites the file (native Emerge has no append yet).
+// the entry); a full reader waits for a parser of ECF in Emerge. Appending is in place (append_bytes, 0.60.698).
 use "./ledger.eg" as L
 
 fn encode_record(entry) {
@@ -54,12 +54,8 @@ fn _head_of(text) {
 }
 
 fn write_entry(path, entry) {
-  let rec = encode_record(entry)
-  if path_exists(path) {
-    write_bytes(path, bytes([read_bytes(path), rec]))
-  } else {
-    write_bytes(path, rec)
-  }
+  // 0.60.698: appended in place (native append_bytes), never the whole file rewritten
+  append_bytes(path, encode_record(entry))
   return true
 }
 
