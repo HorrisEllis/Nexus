@@ -51,7 +51,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.v.outputs.version }}
         run: |
-          NOTES="CHANGELOG-$V.md"
+          # the changelog lives in versionium/changelogs (his 2026-12-04, the release showed only "Nexus 0.60.697": "okay its missing the changelog")
+          NOTES="versionium/changelogs/CHANGELOG-$V.md"; [ -f "$NOTES" ] || NOTES="CHANGELOG-$V.md"
           if [ -f "$NOTES" ]; then N=(--notes-file "$NOTES"); else N=(--notes "Nexus $V"); fi
           # SHA256SUMS beside the zip (0.60.93): Clear Glass checks the download against it, and COS shows the version as verified
           (cd dist && sha256sum "nexus-$V.zip" > SHA256SUMS && cat SHA256SUMS)
