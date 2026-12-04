@@ -212,3 +212,8 @@ addendum_2026_11_29:
 #                                        branches if/whatif, so it is edited, judged per box and built like any .eg.
 #   - steps as macros, human behavior → Clear Glass macros (recorded steps), its render and TV UI layers; remote desktop already phased (his
 #                                        "this is phased out"); EmergentGraphics to build and use those layers.
+
+# ADDENDUM 2026-12-04 (late) — Looking Glass is the framework for Emerge applications (his)
+# James: "no looking glass is the framework for emerge application" (correcting the coder, who had called it the render surface). Looking Glass
+# (EmergentGraphics) is what an Emerge application is built with: its framework, as Emerge is its language. Its render and TV UI layers, snapshots and
+# file-change ledger (ADDENDUM 2026-12-04 after 0.60.695) are parts of that framework.
