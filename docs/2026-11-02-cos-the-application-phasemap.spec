@@ -418,3 +418,13 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #   - health by polling is removed (no probe); health returns as the beat (PR4);
 #   - kinds probe, log, job and sequence are archived (emerge/kinds/_archive/), not deleted (§0.3);
 #   - the test is an Emerge test box; the JavaScript test is retired.
+
+# ── ADDENDUM 2026-12-04 (0.60.700) — CA9 c built: COS's service as one box file; NexusCOS removed and replaced by his double-click ──────────
+# James, 2026-12-04, asked the pulse layer or the service first: "yes the service. thats what runs the system." · "no  it needs to be COS not nexus
+# cos." · "i told you rebuild. like it needs to be removed and replaced". Supersedes slice c's "cos-svc.cs stays as the fallback until it has run a
+# week" (kept, §0.3): NexusCOS is removed and COS installed in its place; cos-svc.exe stays on disk only as the way back.
+# Built: cos/app/service-host/cos.service.eg (service COS: process node + autopilot with env, ledger cos/data/service, unwind_sequence asking
+# /api/cos/shutdown, 60 s); "Switch to COS - double-click me.cmd" and "Switch back to NexusCOS - double-click me.cmd" (his, administrator);
+# env_set natively (Windows) and the process kind's env. Proof: service test 10/10 (SV-10 env reaches the program); the box file opens.
+# Not built (JavaScript, his word first): cos/app/service.js and its test, the COS app's switch, still name cos-svc. Not proven: COS run by the
+# new service, until his switch. Architect showing its layers (the slice's proof) is not checked.

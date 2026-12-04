@@ -606,6 +606,16 @@ fn rt_b_net_read(hv) {
 //   socket) · packet_read(h, ms) → the next packet's text, waiting at most ms (0: not at all); null when none came · packet_close(h)
 // WS2_32: socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP); sockaddr_in at scratch +1536; fd_set at +1600; timeval {sec, usec} at +1664 (as net_poll).
 var p_out = 0
+
+// ── a setting for what this program starts (CA9 c, 2026-12-04; his "yes the service. thats what runs the system.") ──
+//   env_set(name, value) → true · every child started after it inherits it (CreateProcessA is given no environment of its own, so the
+//   child takes this program's). COS is started with COS_SERVICE=1 and AUTOPILOT_STATUS_PORT (cos-svc.cs's env, carried over).
+fn rt_b_env_set(nv, vv) {
+  if rt_kind(nv) != K_STR or mem_get(nv + 8) == 0 { rt_fail("env_set: the name must be a string") }
+  if rt_kind(vv) != K_STR { rt_fail2("env_set: the value must be a string, got ", rt_type_name(vv)) }
+  if win_dw(win_call("SetEnvironmentVariableA", rt_cpath(nv), rt_cpath(vv), 0, 0, 0, 0, 0)) == 0 { rt_fail2("env_set: Windows refused ", rt_tostr(nv)) }
+  return TRUE
+}
 fn rt_w_packet_addr(port) {
   let a = w_scr + 1536
   mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1

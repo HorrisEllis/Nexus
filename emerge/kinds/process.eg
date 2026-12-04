@@ -8,7 +8,8 @@ box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25"
   body = "fields"
   runs = false
   does = "what a service runs: one program, started with its output held, restarted when it ends, until a stop is asked"
-  carries = "exe, args, dir, restart_min_ms, restart_max_ms, reset_after_s, out_max_mb"
+  carries = "exe, args, dir, env, restart_min_ms, restart_max_ms, reset_after_s, out_max_mb"
+  // env (CA9 c, 2026-12-04): a list of "NAME=value", set before each start and inherited by the program (COS needs COS_SERVICE=1)
 
   box code : code id "kind.process.code" uuid "08802c70-a272-4624-a7d0-e7e8e9e09257" {
     // emerge/kinds/process.eg — the process kind's code. Every start and end is a ledger entry; the stop is the unwind_sequence's.
@@ -58,6 +59,10 @@ box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25"
           if started - t < 60000 { recent = push(recent, t) }
         }
         starts = push(recent, started)
+        for kv in get(p, "env", []) {
+          let at = find_text(kv, "=")
+          if at > 0 { env_set(slice(kv, 0, at), slice(kv, at + 1, len(kv))) }
+        }
         let child = proc_start_io(p.exe, get(p, "args", []), get(p, "dir", ""), out)
         ledger.entry(rec, "started", { pid: proc_pid(child), starts_last_minute: len(starts), at: started })
         var code = null

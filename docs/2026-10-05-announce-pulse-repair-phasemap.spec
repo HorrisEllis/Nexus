@@ -253,3 +253,8 @@ spec:
 # Proof: emerge/emerge/lang/native/tests/packet.eg 11/11 (a packet from another program heard; the sender ends at once; nothing kept open).
 # Not proven: the Linux side runs (no Linux here); the interpreter has none (native only, no new JS).
 # Next: slice b, the supervisor's tiny ledger and its hearing; where it runs is his (asked 2026-12-04).
+
+## ADDENDUM 2026-12-04 (after 0.60.699) — his name for the hearing layer: pulse
+# Asked: the layer kind that hears beats and keeps the tiny ledger, "heartbeat" or "pulse"? James, 2026-12-04, verbatim: "pulse. dude why are we
+# on the superviser. service manager and servuce". Decided (his): the kind is pulse (emerge/kinds/pulse.eg when built). Settled already (his,
+# COS map, 2026-12-04): the supervisor is the service manager, so slice b lands in the service manager as the pulse layer, not a separate thing.

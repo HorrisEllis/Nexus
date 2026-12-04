@@ -129,6 +129,12 @@ box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a
   proc_wait(proc_start_io("tasklist.exe", ["/FI", "PID eq " + g, "/NH"], "", tl))
   if check("SV-07", "asked, it does not stop in time: it and its own child are ended", len(of_kind(se, "did not stop in time")) == 1 and len(of_kind(se, "ended everything it started")) == 1 and find_text(read_file(tl), "No tasks") >= 0, read_file(tl)) { passed = passed + 1 } else { failed = failed + 1 }
 
+  // its settings reach the program (CA9 c: COS is started with COS_SERVICE=1)
+  let envs = box_file("SvcEnv", "  box run : process id \"t.env.run\" uuid \"00000000-0000-4000-8000-000000000308\" \{\n    exe = \"cmd.exe\"\n    args = [\"/c\", \"echo seen COS_SERVICE=%COS_SERVICE% PORT=%AUTOPILOT_STATUS_PORT%\"]\n    env = [\"COS_SERVICE=1\", \"AUTOPILOT_STATUS_PORT=7799\"]\n    restart_min_ms = 200\n  \}\n")
+  run_for("SvcEnv", envs, 1500)
+  let eo = read_file(DIR + "/SvcEnv/SvcEnv.out")
+  if check("SV-10", "env: each NAME=value reaches the program it starts", find_text(eo, "seen COS_SERVICE=1 PORT=7799") >= 0, eo) { passed = passed + 1 } else { failed = failed + 1 }
+
   // the verbs
   let sv = proc_wait(proc_start(EMERGE, [dies, "--do", "serve"]))
   if check("SV-08", "--do serve from a console is refused (only Windows starts a service)", sv == 2, "exit " + str(sv)) { passed = passed + 1 } else { failed = failed + 1 }

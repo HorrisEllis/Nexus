@@ -773,7 +773,9 @@ let BUILTINS = {
   proc_start_io: ["rt_b_proc_start_io", 4, 4], proc_pid: ["rt_b_proc_pid", 1, 1],
   // PR4 slice a (2026-12-04, his "a single packet of data like a stun and turn server"): one datagram to this machine; rt.eg (Linux), rt_win.eg
   packet_listen: ["rt_b_packet_listen", 1, 1], packet_send: ["rt_b_packet_send", 2, 2], packet_read: ["rt_b_packet_read", 2, 2],
-  packet_close: ["rt_b_packet_close", 1, 1]
+  packet_close: ["rt_b_packet_close", 1, 1],
+  // CA9 c (2026-12-04): a setting the children inherit (rt_win.eg SetEnvironmentVariableA); Windows only so far
+  env_set: ["rt_b_env_set", 2, 2]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
 let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
@@ -790,6 +792,7 @@ fn surface_gate(name) {
   if name starts_with "net_" and TARGET != "windows" { refuse("{name} (localhost sockets are answered on Windows so far; --target windows)") }
   if name == "proc_pid" and TARGET != "windows" { refuse("proc_pid (Windows only so far; --target windows)") }
   if name == "proc_start_io" and TARGET != "windows" { refuse("proc_start_io (Windows only so far; --target windows)") }
+  if name == "env_set" and TARGET != "windows" { refuse("env_set (Windows only so far; --target windows)") }
   if name starts_with "service_" and TARGET != "windows" { refuse("{name} (a Windows service, AD12; --target windows)") }
   return null
 }
