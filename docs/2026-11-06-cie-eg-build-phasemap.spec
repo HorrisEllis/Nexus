@@ -768,3 +768,10 @@ James, 2026-11-13, told process control was next: "Next."
 # the invariants engine; the knowledge-graph builder; emit-emerge.js already writes .eg skeletons, checked by the JS checker. The workshop
 # (idearium/lib/workshop.js, ui/workshop.html) still makes a spec in a different shape from the quick spec's template blocks (found 2026-10-05).
 # Not mapped as phases yet: his order puts it third (CLAUDE.md, "The order, 2026-12-04").
+
+# ADDENDUM 2026-12-04 (end of day) — the spec compiler entirely in Emerge, moved to Emerge (his request); Emerge and Idearium merged (his "maybe")
+# James: "i want to make the spec compiler in idearium conmpletely emerge. and move it to emerge. maybe migrate and consolidate emerge with idearium"
+# Measured: idearium/spec-engine/spec-compiler is about 9,990 lines of JS (compiler/, chunk/, lib/, build-spec.js, events-compiler.js, verify.js),
+# no .eg yet. Request: rewrite it in Emerge, its home emerge/ (it is item 3 of his 2026-12-04 order: the spec compiler on the new primitives,
+# speccing Emerge code). Open, his call: consolidating Emerge and Idearium into one system (AXIOMS 5.9 sovereignty: one system, one folder, one
+# registry), or Emerge owning the compiler while Idearium keeps its maps and UI and reaches the compiler through Emerge's routes.
