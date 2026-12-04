@@ -1,0 +1,59 @@
+// cos/pipeline/test/workarea.test.eg — all the context first, then each gate holds what it needs, by id (PC31 slice a).
+// eg test cos/pipeline/test/workarea.test.eg
+use "../workarea.eg" as W
+
+let found = { results: [
+  { file: "cortex/core/raid/ledger.js", text: "ledger rows by id with parent lineage" },
+  { file: "cos/pipeline/runs.eg", text: "pipeline run folder steps gates nodes" },
+  { file: "docs/unrelated.md", text: "fiverr gig autofill premium" }
+] }
+
+let gates = [
+  { id: "dag", label: "Its DAG is whole", depends_on: ["context"], rows: [
+    { id: "dag/1", need: "pipeline run steps gates", from: "context" } ] },
+  { id: "build", label: "Build it", depends_on: ["dag"], rows: [
+    { id: "build/1", need: "ledger rows by id lineage", from: "context" },
+    { id: "build/2", need: "the DAG is whole", from: "gate:dag" },
+    { id: "build/3", need: "quantum teleport", from: "context" } ] },
+  { id: "ledger", label: "In the phase ledger", depends_on: ["build"], rows: [
+    { id: "ledger/1", need: "optional background", from: "context", required: false } ] }
+]
+
+test "index: every piece of context gets its own id, under the request" {
+  let a = W.index("RQ2", found)
+  expect a.count == 3
+  expect a.ctx[0].id == "RQ2/ctx/1"
+  expect a.ctx[0].source == "cortex/core/raid/ledger.js"
+  expect W.index("R", [{ text: "a" }, "plain"]).count == 2
+  expect W.index("R", null).count == 0
+}
+
+test "distribute: each gate holds only the context its rows name" {
+  let d = W.distribute(W.index("RQ2", found), gates, 0.5)
+  expect d.gates["dag"].ctx == ["RQ2/ctx/2"]
+  expect d.gates["build"].ctx == ["RQ2/ctx/1"]
+  expect len(d.gates["build"].items) == 1
+  expect d.gates["build"].rows[1].status == "waits"
+  expect d.unplaced == ["RQ2/ctx/3"]
+}
+
+test "a row nothing answers is a gap, asked; an optional one is not" {
+  let d = W.distribute(W.index("RQ2", found), gates, 0.5)
+  expect d.gaps == ["build/3"]
+  expect d.gates["ledger"].rows[0].status == "none"
+}
+
+test "check: a gate passes its checklist only when no row is a gap" {
+  let p = W.prepare("RQ2", found, gates, 0.5)
+  expect p.checks["dag"].ok == true
+  expect p.checks["build"].ok == false
+  expect p.checks["build"].open[0].id == "build/3"
+  expect p.checks["build"].held == 1 and p.checks["build"].rows == 3
+  expect p.checks["ledger"].ok == true
+}
+
+test "a row for him is a question, never guessed" {
+  let p = W.prepare("R", [], [{ id: "g", rows: [{ id: "g/1", need: "which domain", from: "him" }] }], 0.5)
+  expect p.checks["g"].ok == false
+  expect p.gaps == ["g/1"]
+}

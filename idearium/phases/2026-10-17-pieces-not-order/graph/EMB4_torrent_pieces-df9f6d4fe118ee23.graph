@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795974519401
+exported_at: 1796323358090
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795974519401
-lastSeenAt: 1795974519401
+firstSeenAt: 1796323358090
+lastSeenAt: 1796323358090
 fingerprint: null
 payload:
   for: EMB4_torrent_pieces
@@ -167,6 +167,12 @@ payload:
       - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB14_the_regression_gate
         files:
           - idearium/lib/emerge-rung.cjs
+      - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB15_a_passed_piece_crystallises_into_pillar
+        files:
+          - idearium/lib/emerge-rung.cjs
+      - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
+        files:
+          - idearium/lib/emerge-rung.cjs
     dangling: []
     lines:
       - layer 6 · blocked by EMB6_the_end_state_first
@@ -188,7 +194,7 @@ payload:
       - >-
         same files as EMB12_the_adversary_gate with no order between them:
         idearium/lib/emerge-rung.cjs, idearium/lib/gaps.eg, idearium/lib/test/gaps.test.eg
-      - … and 1 more phases sharing its files without an order
+      - … and 3 more phases sharing its files without an order
     edges:
       - from: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB3_the_autocorrect
         kind: declared

@@ -55,9 +55,10 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
     assert.ok(routes > 300 && new RegExp(`the routes · \\d+`).test(atlas), `${routes} route tuples`);
   });
 
-  await test('RG-02', 'README.md is the atlas, and stays under 512 KiB', () => {
+  await test('RG-02', 'README.md is rendered with the atlas, and stays under 512 KiB', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-    assert.strictEqual(readme, AG.README_HEAD + atlas, 'README.md = the atlas (scripts/generate-atlases.js)');
+    // 0.60.688: README.md is rendered from docs/atlases/nexus.atlas.eg with the atlas, its links on, the inventory left to the atlas
+    assert.ok(readme.startsWith('<!-- Rendered from docs/atlases/nexus.atlas.eg') && atlas.startsWith('<!-- Rendered from docs/atlases/nexus.atlas.eg'), 'README.md and the atlas rendered together from nexus.atlas.eg (0.60.688)');
     const bytes = Buffer.byteLength(readme);
     assert.ok(bytes < 512 * 1024, `${bytes} bytes`);
     assert.strictEqual((atlas.match(/^<details>$/gm) || []).length, (atlas.match(/^<\/details>$/gm) || []).length, 'every fold closed');

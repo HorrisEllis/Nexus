@@ -52,6 +52,12 @@ function _frameworks() {
 }
 let _runLedgerMod = null;   // PC8 slice d: each run's entry in its pipeline's ledger, in Emerge
 function _runLedgerEg() { if (!_runLedgerMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _runLedgerMod = require('./eg-build/run-ledger.js')(RT.createRuntime({ file: require('path').join(__dirname, 'run-ledger.eg') })); } return _runLedgerMod; }
+// PC32 (2026-12-03): the retry policy is decided in Emerge (cos/pipeline/gate.eg retry_policy, next_try); a gate type is read from COS's own
+// types folder (the same system: cos/pipeline/types/<id>.gatetype)
+let _gateMod = null;
+function _gateEg() { if (!_gateMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _gateMod = require('./eg-build/gate.js')(RT.createRuntime({ file: require('path').join(__dirname, '..', 'pipeline', 'gate.eg') })); } return _gateMod; }
+function _gateTypeOf(id) { if (!/^[\w-]{1,60}$/.test(String(id || ''))) return null; try { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'pipeline', 'types', id + '.gatetype'), 'utf8')); } catch (_) { return null; } }
+const _plainEg = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
 function _ladderEg() { if (!_ladderMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _ladderMod = require('./eg-build/ladder.js')(RT.createRuntime({ file: require('path').join(__dirname, 'ladder.eg') })); } return _ladderMod; }
 let _depsMod = null;   // 2026-12-03: a DEPS_OPEN refusal grows its dependencies' builds (cos/automation/deps.eg)
 function _depsEg() { if (!_depsMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _depsMod = require('./eg-build/deps.js')(RT.createRuntime({ file: require('path').join(__dirname, 'deps.eg') })); } return _depsMod; }
@@ -538,6 +544,13 @@ class Pipelines {
         if (d.reuse) { const node = this.steps(prev.run)[prev.task || t.id]; const out = node && node.output !== undefined ? node.output : undefined;
           if (out !== undefined) { outputs[t.id] = out; full.set(t.id, out); set(t.id, { status: 'done', reused: { from: prev.run, at: prev.at, ...(prev.pipeline && prev.pipeline !== p.id ? { pipeline: prev.pipeline, task: prev.task } : {}) }, note: `reused — ${d.why}`, ms: 0, finishedAt: Date.now(), error: null, output: _preview(out) }); return true; } } }
       const ladder = Array.isArray(t.agents) ? t.agents : []; let tries = 1 + (t.retries || 0); try { tries = Math.max(tries, _ladderEg().tries({ agents: ladder, retries: t.retries || 0 })); } catch (_) {}
+      // PC32 (2026-12-03) — James: "retry logic for each gate. each request or contract has its own retry logic gate tpyes have their own". A typed
+      // gate's retry policy comes from its gate type, then the request (the run's input retry, or the task's own retries), then the contract
+      // (its failure.retry_limit), the most specific winning key by key (gate.eg retry_policy, Emerge); it sets the tries and the wait between them
+      let policy = null;
+      if (t.gate && t.gate.type) { try { const reqRetry = (vars && vars.retry) || (t.retries ? { max: t.retries } : null);
+        policy = _plainEg(_gateEg().retry_policy(_gateTypeOf(t.gate.type) || {}, reqRetry ? { retry: reqRetry } : {}, (vars && vars.contract) || run.contract || {}));
+        tries = Math.max(1 + (Number(policy.max) || 0), ladder.length ? tries : 1); set(t.id, { retry: { max: policy.max, from: policy.from } }); } catch (e) { policy = null; } }
       // 0.60.614 — the task's method (his "you can set the method or framework per gate or step ... the pipeline and gates are agnostic"):
       // resolved by Emerge (method.eg) from COS's frameworks; the step reads {{vars.method}} (JSON), a typed gate with.method. A method naming
       // what does not exist fails the task and says so (§1.2), never runs it without.
@@ -588,6 +601,10 @@ class Pipelines {
           const wait = Math.min(2000 * 2 ** (a - 1), 30000);
           set(t.id, { note: `${last.error} — the system did not answer; trying again in ${Math.round(wait / 1000)} s (attempt ${a + 1} of ${tries})` });
           await new Promise(res => setTimeout(res, this._retryWaitMs != null ? Math.min(wait, this._retryWaitMs) : wait));
+        } else if (a < tries && last && policy && !run.cancelled) {   // PC32: the gate's policy says how long to wait and what the next try changes
+          let nx = null; try { nx = _plainEg(_gateEg().next_try(policy, a)); } catch (_) { nx = null; }
+          if (nx && nx.go) { set(t.id, { note: `${last.error} — ${nx.why} (attempt ${a + 1} of ${tries})`, change: nx.change || null });
+            await new Promise(res => setTimeout(res, this._retryWaitMs != null ? Math.min(nx.wait_ms, this._retryWaitMs) : nx.wait_ms)); }
         }
       }
       // 0.60.496 PC8 — James, 2026-10-26: "the gate doesn't wait for me to accept it or not before it fails." · 2026-11-11: "Do it". A step with

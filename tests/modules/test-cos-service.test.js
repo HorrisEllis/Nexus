@@ -156,7 +156,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     assert.strictEqual(SV.findHost({ env: {}, exists: () => false, here: 'C:\\a', appDir: 'C:\\COS' }), null);
     const c = SV.hostConfig({ node: NODE, entry: ENTRY, dir: DIR, logDir: LOGS });
     assert.deepStrictEqual([c.name, c.node, c.entry, c.args, c.dir, c.logDir, c.env, c.rotateBytes, c.restartDelayMs, c.maxDelayMs, c.healthUrl, c.healthFails],
-      ['NexusCOS', NODE, ENTRY, ['--status-port=7799'], DIR, LOGS, { COS_SERVICE: '1', AUTOPILOT_STATUS_PORT: '7799' }, 10485760, 2000, 30000, 'http://127.0.0.1:7799/api/cos/health', 3]);
+      ['NexusCOS', NODE, ENTRY, ['--status-port=7799'], DIR, LOGS, { COS_SERVICE: '1', AUTOPILOT_STATUS_PORT: '7799' }, 10485760, 2000, 30000, 'http://127.0.0.1:7799/api/cos/health', 10]);   // 10 since 0.60.677 (his "it needs to not stop"); 3 killed a busy COS
     assert.throws(() => SV.hostConfig({ node: NODE }), /needs entry/);
     const cfg = path.join(LOGS, 'service.json');
     assert.deepStrictEqual(SV.hostInstallCommands({ host: H, configFile: cfg }).map(([cmd, a]) => { assert.strictEqual(cmd, H); return a.join(' '); }),

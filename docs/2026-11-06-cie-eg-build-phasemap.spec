@@ -283,6 +283,27 @@ phases:
     does: "the door on :4900 (POST /compiler/*, /lang/*, the CLI) served by emerge.exe; COS runs emerge.exe in place of node server.js"
     proof: "lang-door and test-emerge-in-nexus green against the .eg door; Nexus's callers unchanged"
 
+    expanded_2026_12_03_why_emerge_exe_for_every_system:
+      james: >-
+        "emerge.exe to replace each node.exe instance. each server.js. emerge.exe using a database for storage. drawbridge for the door way in.
+        interaction contract. event bus. database for the event ledgers, file modifications nd history, node tables, indexes, all of the backed
+        management on a database. access ledger." · "also database per system. tables per data type. schemas per table." · (on the coder's
+        "This saves only Node's own baseline, roughly 30–50 MB per process") "thats well over 500 mb...." · "emerge would be completely built
+        for nexus, so no redunancy, and architectural consistency so less frictino" (2026-12-03)
+      context: >-
+        Asked what costs the RAM. Measured that day: 17 node processes held ~3.3 GB (Versionium 1.5 GB and its health not answering, the
+        orchestrator 457 MB, Cortex 310 MB, Idearium 244 MB); a 3b model's engine 2.3 GB; Electron and COS's windows ~1.5 GB. The coder ranked
+        the database first (tables queried, not loaded whole into memory: each system's node store today is <system>/data/node-index, one JSON
+        table per node type, read into memory) and undersold the runtime; his correction stands: 17 baselines are 500–850 MB, and an Emerge
+        built only for Nexus carries no runtime it does not use.
+      does: >-
+        The reason this phase exists, in his words: every system's server.js an Emerge program served by emerge.exe, its door the drawbridge
+        (the interaction contract and the event bus as one), its storage a database of its own (a table per data type, a schema per table:
+        the event ledgers, file changes and history, node tables, indexes, the access ledger). Measured before and after on one system first
+        (the coder's proposal: Versionium) so the saving is a number, not a claim.
+      to_confirm_his: >-
+        "mental models for anything that doesn't need ram. use it like a swap file, then use the context window for the most important" —
+        asked the same day whether that is RAID's mental-models compartment (L1) or a new paging tier; open.
   CIE11_retire_the_interpreter:
     status: OPEN
     depends_on: [CIE6_native_check, CIE7_native_observe, CIE9_tests_in_emerge, CIE10_the_door_in_emerge]

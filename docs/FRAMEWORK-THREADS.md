@@ -804,3 +804,68 @@ habit, not from docs/innovation-toolkit.framework) · "before you run out of tok
 - **Predictions, before any result:** P1 a natural yes after a say-back reaches a COS run with no fixed phrase (open, step 2). P2 he reads the
   say-back as fluid, his judgement only (open). P3 no chat turn that is not an act books a run (open; measured from RAID's inputs).
 - Bias: walked and judged by the coder; P2 is his to judge.
+
+## T22 — "assess … use my framework and leverage formaula": what gets the pipeline building end to end, registered 2026-12-03 before any fix
+His words, 2026-12-03: "then assess all the pipeline, automation engine, agent or model, emerge.exe or any phase that gets us closer to the end
+state. use my framework and leverage formaula" · the end state, his, the same day: "we need the pipeline building consistencly, or end to end at
+all … end state firsy" · "we need to work on keeping the memory down … gates hold the context".
+- **Executed, §2 → §3 → §4 → §6 → §10 of docs/innovation-toolkit.framework, on the evidence of the last 60 builds (cos/data/build, 04:03–17:50Z):**
+  - §2 end state: the pipeline lands a phase on the 3b ladder without the coder, every time, at low memory; then builds its own phases.
+  - §3 start from what's true (the measured tension): **0 of 60 runs landed** (41 held, 14 ended mid-ask, 4 gate-refused, 1 waking Ollama).
+    822 asks, 450 answers. 181 tool runs fell back: 159 of them because the model server's context (4,096 tokens, the build-pieces gate's
+    `context.size`) was exceeded by the tool loop. 186 more had the brief alone over budget (briefs: median 4,484 chars, p90 17,550, max 18,358).
+    82 of 88 "emerge-held" are two helpers, is_even (46) and find_in_list (36), named by a failing try of fix_outside with no parameters and no
+    examples (signature `is_even()`), then never fillable; one "passed" with its parent's body. 13 Ollama wakes and 7 lost jobs (idle-stop).
+  - §4 "would doing less be higher leverage?": yes. A bigger window costs RAM, against his "keeping the memory down"; holding the tool results in
+    the gate (the work surface surfaceAdd already writes) and giving the model a digest is less, and is his EMB8 words of 2026-11-24 ("gates only
+    hold what is absolutely needed, and then can use the agent and repo tools to reference …"). §6's redirect: the overflow's energy goes into the gate.
+  - §6 Leverage = Tension × Weight × f(Slope); f(s) = 1 + s up to the threshold, then 1 + t − (s − t), never below 0 (PC41's reading). **The threshold
+    is his; 1 is used here as PC41's placeholder.** Tension 0–3 (measured gap above), Weight 1–3 (stakes for the end state), Slope 0–2 (how much it
+    unlocks against how far it shakes; past 1 is past the ridable wave). The coder's scores, to be argued:
+    | rank | phase (expanded, not written) | T | W | S | f | L |
+    |---|---|---|---|---|---|---|
+    | 1 | EMB8: the gate holds the context; tool results to the work surface, a digest to the model, the brief under the window | 3 | 3 | 0.9 | 1.9 | 17.1 |
+    | 2 | EMB8/EMB9: a helper is a gap only with a signature and an example (a name from a failing try re-asks the parent instead) | 3 | 3 | 0.7 | 1.7 | 15.3 |
+    | 3 | PC7/PC43: each step a node, the loop to the end state (the pipeline can see and resume its own build) | 2 | 2 | 0.8 | 1.8 | 7.2 |
+    | 3 | CIE10 whole: emerge.exe and a database for every system at once | 3 | 2 | 1.8 | 1.2 | 7.2 |
+    | 5 | OL10: the training ledger toward a base model (needs OL8, OL9 first) | 3 | 1.5 | 1.5 | 1.5 | 6.75 |
+    | 6 | PC41: his leverage in Emerge (the pipeline ranks its own next move; a 3b target once 1 and 2 land) | 2 | 2 | 0.6 | 1.6 | 6.4 |
+    | 6 | CIE10 slice 1: Versionium on a database first (36 GB data, 1.5 GB RSS today) | 2 | 2 | 0.6 | 1.6 | 6.4 |
+    | 8 | SR5: COS never freezes (/api/cos/systems took over 20 s today) | 2 | 2 | 0.5 | 1.5 | 6.0 |
+    | 9 | PC8: the bridge kept up mid-build (keepAwake live; _busyByHealth waits on the COS restart, proposal p-mx7u8lln0) | 1.5 | 3 | 0.3 | 1.3 | 5.85 |
+    CIE10 shows the inversion: whole, its slope is past the threshold and it scores the same as a slice one third its size.
+  - §10 hostile: the scores are the coder's; the tensions are counts anyone can rerun (the scratchpad tally over cos/data/build); EMB3's run
+    bb76557b is still going, so its rows are in the count while unfinished.
+- **Predictions, before any fix:** P1 with rank 1 built, "Context size has been exceeded" falls from 159 of 181 fallbacks to under 10% of tool runs.
+  P2 with rank 2 built, no gap is held for a helper with no parameters. P3 with 1 and 2, EMB3 lands within 3 rounds on the 3b ladder. All open.
+- Bias: chosen, scored and judged by the coder; the threshold and the weights are his to set.
+- **Data against rank 1, the same evening (kept, TRUTH_OVER_COHERENCE):** EMB3's run bb76557b finished held after 2 rounds: 6 of 13 planned
+  functions built, 7 not (fix_equal and fix_outside held, fix_bang and fix_code **reopened by the new re-gate**, the rest blocked). It had **no**
+  context overflow: all 157 overflows in the tally came from earlier runs (EMB3 and RQ2, the last at 22:31 local). Its 21 fallbacks were the
+  tool-call format the model server expects (11), tool-call timeouts (6) and ECONNRESET (4); plus 6 Ollama wakes, 2 lost jobs, 2 system-down.
+  Rank 1's tension is lower than scored until a run shows overflow again; for the latest run the larger pull is rank 2 (fix_equal held with no
+  gap in between) and the bridge (rank 9, its restart pending). Not re-scored by the coder: the change of weights is his.
+- **Rank 2 built, 2026-12-03** (his: "Build #2 now"): EMB9 a_helper_needs_a_contract. gaps.eg may_open (24/24), the rung asks a try's
+  invented name back as a question with an example, refuses one without (stage contract), reopens kept helpers without one; test-cos-rung 14/14.
+  P2 stays open until a live EMB3 run.
+
+
+## T23 — "a continious data stream upstream from the outputs … it propogates downward": the stream up, registered 2026-12-03 before any build uses it
+
+His words, 2026-12-03: "why not create a continious data stream upstream from the outputs. that way it propogates downward. that should fix two
+of those also" · "im saying it will have better downstream effects. good idea?" · "what about feedback loops into both streams for iterate
+improement". Executed (built, EMB11; not yet run on a real build: COS was found stopped). His framework's part: the three-gap rule decides what
+goes up (one is an anomaly, two a coincidence, three an invariant).
+
+**What the count from disk already showed (before any prediction, so not a prediction):** 700 .gap files hold 1,464 refused-then-compiled pairs.
+Read only as "one line changed", 8 repairs. Read line by line, 668 and 38 "invariants", nearly all renames (out → lineage 21) or one piece counted
+157 times. Kept only when it adds or removes no name, counted per piece, and named by the compiler's own words: 34 repairs, 5 rules, 1 promoted
+(let → var, 5 pieces, each after "is a let"). ";" was removed 33 times and never once what the compiler refused. The filters are the coder's,
+each with the count that made it; the rule that promotes is his.
+
+**Predictions (registered before the next EMB3 build with the stream):**
+- P1: refusals naming "is a let" fall to at most half of daa09a89's count for the same pieces (the rule applied before the compiler).
+- P2: no promoted rule is demoted on its first build (let → var never breaks a body that compiled).
+- P3: the stream promotes at least one new rule from that build alone, and it is syntax (no name), named by the compiler.
+- P4: the mid-answer stop fires at least once and the body it continues compiles more often than the bodies that were not stopped.
+Failure is kept: if P1 does not hold, the rule is right and the cost is elsewhere (the models' refusals are mostly not habits a rewrite fixes).

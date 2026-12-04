@@ -1,0 +1,44 @@
+// cos/cli.eg — COS's drawbridge for its Emerge components (as inference/cli.eg is the model server's): eg run cos/cli.eg registry | <in hook> <query JSON>
+// Served by COS's own route, GET /api/cos/systems/cos/hooks and POST /api/cos/systems/cos/hook/<name>, RAID asked on each call. What a caller
+// (Idearium, a gate, an agent) may ask is read from Emerge's component registry, components(), never known ahead. PC33 slice 1, 2026-12-03.
+// James: "migrate into cos. hook into drawbridge and point idearium towards cos' drawbridge'".
+use "./build/core.eg" as core
+
+wire core.BuildCore.answer -> "cos.answer"
+var last = null
+on "cos.answer" (a) { last = a }
+
+fn own_records(): list {
+  var out = []
+  for c in components().components { if c.namespace == "cos" { out = push(out, c) } }
+  return out
+}
+
+fn hooks(): list {
+  var out = []
+  for r in own_records() {
+    for h in components().hooks { if h.component_id == r.id { out = push(out, { name: h.name, direction: h.direction, component: r.id }) } }
+  }
+  return out
+}
+
+let a = args()
+var cmd = "registry"
+if len(a) > 0 { cmd = a[0] }
+var q = {}
+if len(a) > 1 { q = parse_json(a[1]) }
+
+if cmd == "registry" { print(json({ ok: true, hook: "registry", value: { records: own_records(), hooks: hooks() }, why: null })) }
+else if cmd == "autocorrect" { send core.BuildCore.autocorrect { body: q.body } }
+else if cmd == "hints" { send core.BuildCore.hints { does: q.does, siblings: q.siblings, expected: q.expected } }
+else if cmd == "regress" { send core.BuildCore.regress { best: q.best, cand: q.cand } }
+else if cmd == "plateau" { send core.BuildCore.plateau { scores: q.scores, n: q.n } }
+else if cmd == "order" { send core.BuildCore.order { gaps: q.gaps } }
+else if cmd == "needs" { send core.BuildCore.needs { names: q.names, does: q.does } }
+else if cmd == "struggle" { send core.BuildCore.struggle { attempts: q.attempts } }
+else if cmd == "lesson" { send core.BuildCore.lesson { attempts: q.attempts, keep: q.keep } }
+else if cmd == "guard" { send core.BuildCore.guard { depth: q.depth, gaps: q.gaps, max_depth: q.max_depth, max_gaps: q.max_gaps } }
+else if cmd == "fix_for" { send core.BuildCore.fix_for { said: q.said, body: q.body } }
+else { print(json({ ok: false, hook: cmd, value: null, why: "no in hook " + cmd + "; ask registry for the hooks" })) }
+
+if last != null { print(json(last)) }

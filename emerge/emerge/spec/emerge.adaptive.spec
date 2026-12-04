@@ -166,6 +166,19 @@ spec:
         comparing. Markdown's headings become boxes and its sections their contents. Builds on what Idearium already does: `repo convert`
         (a project's Markdown into specs, sections kept) is the JavaScript version of the Markdown half.
       proof: "a system's .spec maps and .md documents converted, converted back, and identical in meaning; Nexus's phase graph reads the converted maps with the same phases and statuses"
+      expanded_2026_12_03_no_json_at_all:
+        james: '"shouldn''t be using json. at all. look at emerge.adaptive." (2026-12-03, after "database per system. tables per data type. schemas per table." the same day)'
+        does: >-
+          JSON joins YAML and Markdown: every JSON file Nexus writes (settings such as cos/data/manager/network.json, the node stores'
+          tables <system>/data/node-index/nodes_<type>.json and their ledgers, the build records cos/data/build/*.jsonl, the session and phase
+          ledgers) moves to his box format, read and written by emerge/kinds/box.eg, one system at a time, converted there and back and compared.
+          A system's database (CIE10 expanded 2026-12-03: a database per system, a table per data type, a schema per table) holds boxes, each
+          table's schema a box kind. JSON stays only at an outside edge that requires it (an HTTP client that speaks only JSON), said where it is.
+        found_the_same_day: >-
+          The coder's own work that day still wrote JSON: COS's drawbridge (cos/cli.eg) answers a line of JSON as every Emerge drawbridge does
+          (inference/cli.eg), the brick route POST /api/cos/build/brick speaks JSON, and Idearium's 678 gap files were indexed into COS's
+          JSON node tables. Each is a place this phase reaches.
+        files: [emerge/kinds/convert/json.eg]
     AD8_any_media_as_a_node:
       status: "LATER (waits on A_D8_any_media, his)"
       depends_on: [AD3_more_kinds, A_D8_any_media]
@@ -181,3 +194,74 @@ spec:
       files: [emerge/emerge/lang/native/emerge.eg, emerge/kinds/open.eg]
       does: "emerge.exe itself opens a box file by its kind (emerge file.eg [--as kind]); one program, not a separate opener."
       proof: "emerge.exe app.eg runs the program box; emerge.exe app.eg --as node gives its data; a plain .eg with no box compiles as before"
+
+    AD10_kinds_are_bundles:
+      status: "BUILT 2026-12-04 (0.60.686): handler.eg, program.kind.eg, test.kind.eg; open.eg names no kind but node; test-emerge-adaptive 25/25 (ADK-01 a kind dropped in, ADK-02 no handler refused)"
+      expands: AD0_a_file_runs_by_its_kind
+      depends_on: [AD0_a_file_runs_by_its_kind, A_D2_kinds_are_registered_not_hardcoded, A_D10_one_folder_flat]
+      files: [emerge/kinds/kinds.eg, emerge/kinds/open.eg, emerge/kinds/handler.eg, emerge/kinds/program.kind.eg, emerge/kinds/test.kind.eg, tests/modules/test-emerge-adaptive.test.js]
+      does: >-
+        Each kind box in the registry names its handler (handler = "emerge/kinds/<kind>.kind.eg", flat, A_D10). open.eg hands the box to that
+        handler as a program of its own (built once through the AD1 cache, given the box as node data), and has no kind written into it:
+        a new kind is a new box in kinds.eg and its handler file, nothing else. node stays open.eg's own (reading never runs anything).
+      proof: "a kind added by dropping in its handler and one registry box opens with open.eg unchanged; program and test pass ADN-01..08 as before"
+    AD11_adapts_by_the_field:
+      status: OPEN
+      depends_on: [AD2_boxes, A_D9_cfr_cie_for_adaptive_files]
+      files: [emerge/kinds/open.eg, emerge/kinds/kinds.eg, emerge/emerge/lang/cie/observe.eg]
+      does: >-
+        A box declares how it adapts by the field: under which regime (stable, resonant, turbulent, chaotic) or which reading (friction over,
+        coherence under) it takes which of its declared variants. Every act of the box is a CIE-EG ledger entry; the observer (observe.eg,
+        CIE7) reads the field from it, and the box's handler is handed the reading, never a guess. Adapting is itself a ledger entry, with its
+        why (the reading that caused it).
+      proof: "one box under a steady ledger keeps its variant; the same box fed a run of stress entries reads turbulent and takes its declared turbulent variant; the ledger names the reading that did it"
+    AD12_windows_service_handshake:
+      status: OPEN
+      depends_on: [AD9_emerge_exe_opens_by_kind]
+      files: [emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt_win.eg]
+      does: >-
+        Native Emerge answers Windows' Service Control Manager (advapi32: StartServiceCtrlDispatcherA, RegisterServiceCtrlHandlerExA,
+        SetServiceStatus). The coder's reading: Windows calls a service's main on a thread of its own, and Emerge's runtime has one; so the
+        two entry points are raw code the generator writes (as win_wndproc_thunk is), which report state to Windows and raise an event,
+        and nothing of Emerge's heap runs off its own thread. The program waits on that event as it would on a process.
+      proof: "an Emerge exe installed as a service starts, reports running, is stopped from the Services app and reports stopped; no second thread touches the runtime"
+
+    AD13_the_atlas_kind:
+      status: "BUILT 2026-12-04 (0.60.688): docs/atlases/nexus.atlas.eg, emerge/kinds/atlas.kind.eg; kinds atlas, section, systems, system, ledger registered; test-emerge-adaptive 29/29 (ADA-01..04); README.md 134 KB, 882 releases in its changelog ledger"
+      depends_on: [AD10_kinds_are_bundles]
+      files: [docs/atlases/nexus.atlas.eg, emerge/kinds/atlas.kind.eg, emerge/kinds/kinds.eg, README.md, docs/atlases/nexus-atlas.md, scripts/generate-atlases.js, lib/atlas-generate.js, emerge/emerge/lang/native/rt_win.eg, tests/modules/test-emerge-adaptive.test.js, tests/modules/test-readme-atlas.test.js, tests/modules/test-readme-generate.test.js]
+      does: >-
+        The atlas of Nexus is one file in his box format: a section box per part, a systems box with a system box each (port, folder, atlas,
+        spec, what it is, what it is becoming), a ledger box drawn from versionium/changelogs. Opened as atlas, its handler renders the README
+        (a link for every reference that is a file or folder of the repo, the systems linked to their atlas, spec and folder, every release
+        newest first, under the 512 KiB GitHub shows) and docs/atlases/nexus-atlas.md (code style, which Idearium's page resolves, with the
+        inventory generated from the tree carried over). The JS copy into README.md (syncReadme) is removed.
+      proof: "ADA-01..04: links only to what exists; the systems table; the ledger newest first by version; the Markdown carried over and a second render the same"
+      not_yet: "each system's atlas as its own .eg (his 'if you seperate it at all it should be per system'); the generated inventory written by Emerge (lib/readme-generate.js is JS); quotes and proof as boxes of their own, not links"
+
+# ── ADDENDUM 2026-12-04 — adaptive to the bottom: Emerge first, then a service manager, then COS's service (his) ──────────────────────────
+# James, 2026-12-04, on rebuilding the Windows service: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This
+# is the kind of thing I want to be able to open in architect and look at the layers. And edit the pieces using emerge." · "We should build
+# that into cie-eg including the field. Crf-cie-eg" · "i want it adaptive, like do we need to update emeger" · "can we do that? then the
+# service manager, then the service. i want it adaptive. nexus is meant to be an adaptive system."
+# Found the same day: AD0's handlers are written into open.eg (a new kind needs open.eg edited: A_D2 half met); AD2 and AD9 are marked
+# pinned though A_D0 lifted the pin on 2026-12-02; CA_D9 (cos-the-application map) chose C# because Emerge had no Windows target, and native
+# Emerge now builds PE exes, calls any DLL (win_call) and takes one Windows callback (win_wndproc_thunk). The coder's readings are named.
+  addendum_2026_12_04:
+    A_D9_status: >-
+      Taken up by his "including the field" (2026-12-04): what happens between boxes, and how a box adapts while it runs, is read from the
+      CIE-EG field (cie-eg.spec s13: coherence, friction, resonance, entropy; the regimes; sigma; liminal velocity_field). Built as AD11.
+      The name cfr-cie.eg is his; the file it becomes is to confirm with him when AD11 is built.
+    pin_lifted_for: [AD2_boxes, AD9_emerge_exe_opens_by_kind]
+    phases_written: [AD10_kinds_are_bundles, AD11_adapts_by_the_field, AD12_windows_service_handshake]
+# ── ADDENDUM 2026-12-04 (0.60.688) — AD13: the atlas is an adaptive .eg file; README rendered from it (his) ──────────────────────────────
+# James, 2026-12-04: "one full atlas. if you seperate it at all it should be per system. and a ledger of changelogs. this need to be a readme for
+# the project. which is why it has links for each reference to make it easy to browse the repo. also. like look in idearium we have an atlas tool
+# also. then push and commit. eventually all of nexus could be .eg files since it is adaptive." · "also not a md. needs to be an adaptive .eg file.
+# i mean look at my quotes, proof. a ton of things this needs to be." · "just do it. fuck the file. this is what the atlas is supposed to be for,
+# maps of navigating nexys"
+# Found: the atlas tool is scripts/generate-atlases.js (lib/atlas-generate.js, lib/readme-generate.js): it writes each system atlas's generated
+# half and copied the Nexus atlas into README.md (syncReadme, 0.59.12), code style and all, 1.16 MB, past the 512 KiB GitHub shows.
+# Gap found in Emerge and closed: on Windows, proc_start could not start a program named by a relative path with "/" (rt_win.eg rt_w_cmdline).
+  addendum_2026_12_04_atlas:
+    phase: AD13_the_atlas_kind (in phases:, above)

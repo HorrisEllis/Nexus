@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795994905608
+exported_at: 1796326375066
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795994905608
-lastSeenAt: 1795994905608
+firstSeenAt: 1796326375066
+lastSeenAt: 1796326375066
 fingerprint: null
 payload:
   for: PC27_each_output_measured_by_his_equations
@@ -88,12 +88,18 @@ payload:
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
     unlocks: []
-    conflicts: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+        files:
+          - cos/ui/run-console-preview/server.js
     dangling: []
     lines:
       - layer 17 · blocked by PC26_lineage_is_the_canvas
       - 'depends on (1): PC26_lineage_is_the_canvas · all upstream 44'
       - 'needed by (0): —'
+      - >-
+        same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
+        them: cos/ui/run-console-preview/server.js
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         kind: declared

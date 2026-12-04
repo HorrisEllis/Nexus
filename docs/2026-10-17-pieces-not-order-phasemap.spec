@@ -172,6 +172,21 @@ phases:
       Slice a (now): reuse, repair, split on repeat. Slice b: a phase split from its end state into a DAG of pieces by Nexus, each with its own examples, his framework per gate, so no hand split is needed.
     proof: "a second run of a passed phase asks no model; a refused !x is repaired before the compiler; a repeated body links a smaller piece; slice b: a phase not split by hand builds on the 3b"
     axioms: "§0.3 nothing lost, persistence (his 2026-11-14), §8.6 reuse, §14.4 bounded"
+    expanded_2026_12_03_a_kept_piece_passes_todays_gates:
+      james: '"Yes. Then get the pipeline buildin" (2026-12-03, after the rung moved into COS, PC33 slice 2)'
+      found: >-
+        EMB3 in COS's build held at 74 of 92 pieces, 1,198 tries on fix_outside. Not the model: pieces kept from runs before today's gates were
+        taken from disk as passed, "never asked again": helpers named join and push that call themselves (every join(...) overflowed the stack:
+        "main.eg:200: stack overflow"), helpers that only rename their parent (fix_outside_helper, fix_code_helper), fix_code carrying its own
+        example's texts (return replace_all(t, "x = y; x = z;", "x = y; x = z")). And 232 tries had the agent tools' own error ("[agent-tools]
+        exceeded maxIterations without a final answer") taken as the body; 280 were empty.
+      does: >-
+        A piece taken from disk passes today's deterministic gates first (gaps.eg may_name, adds_meaning for helpers, copies_examples, the new
+        hardcodes, self_defeating); one that does not is reopened, the reason written on its gap file (kept, every attempt with it), and made
+        again (cos/build/rung.cjs _reopen). The tool loop's error is no answer, never a body. hardcodes (cos/build/gaps.eg) also gates every new
+        try before it compiles. "Never asked again" now means: never asked again while it still passes the gates.
+      files: [cos/build/rung.cjs, cos/build/gaps.eg, cos/build/eg-build/rung/gaps, cos/build/test/gaps.test.eg]
+      proof: "gaps.test.eg 23/23 (hardcodes, may_name on join/push); test-cos-rung 14/14; EMB3 rebuilt in COS after the change (the run's rows)"
   EMB5_trials_start_at_raid:
     status: OPEN
     depends_on: [EMB4_torrent_pieces, AC13_intent_routes_to_ids]
@@ -369,6 +384,16 @@ phases:
       ask; a 3b failure is a fault of the system to fix, not a reason to climb.
     proof: "a function that failed on the 3b and climbed to the 16b in run cbuild-mwv6i9p5 (fix_equal) is broken down on the 3b first, each break shown in its .gap record, before any other model is asked"
     axioms: "§14.4 bounded (the bound kept, counted on what is added); deterministic and cheapest first (RL_D3, his economy); persistence (each break a node on disk)"
+    expanded_2026_12_03_a_helper_needs_a_contract: >-
+      His 2026-12-03: "Build #2 now" (rank 2 of thread T22, Leverage 15.3: "a helper is a gap only with a signature and an example (a name
+      from a failing try re-asks the parent instead)"). Found in the last 60 builds: 82 of 88 holds were two helpers, is_even (46) and
+      find_in_list (36), named by a failing try of fix_outside with no parameters and no examples (signature is_even()); is_even then "passed"
+      on compile alone with its parent's body. The rule, in Emerge (cos/build/gaps.eg may_open): a helper becomes a gap only with a parameter,
+      a sentence of three words or more, and an example that calls it (name(args) == value). A name a failing try called is no longer linked
+      by itself: it goes to the namer's question as the name the try wanted, and the answer must carry its example; one without is refused
+      (stage 'contract') and the gap takes the next way. The example becomes the helper's contract, so it is run, not only compiled. A helper
+      kept on disk from before with no example is reopened (_reopen).
+    files_2026_12_03: [cos/build/gaps.eg, cos/build/test/gaps.test.eg, cos/build/rung.cjs, cos/build/eg-build/rung/gaps/]
   EMB3_the_autocorrect:
     expanded_2026_11_29_aware_of_emerge: >-
       His 2026-11-29: "Could use the autocorrect. Like the system could be aware of the emerge. Like the traversal of each primitive to the
@@ -440,6 +465,48 @@ phases:
       - 'sse_text(": ping") == { text: "", done: false }'
     axioms: "§17.13 (in Emerge, through the rung; his 2026-11-24 'no js'), deterministic first (the examples are the test, no model), §8.6 (EMB3's rung and pipeline reused)"
   EMB11_autocorrect_learns_method_words:
+    expanded_2026_12_03_the_stream_upstream:
+      james: >-
+        "why not create a continious data stream upstream from the outputs. that way it propogates downward. that should fix two of those
+        also" · "im saying it will have better downstream effects. good idea?" (2026-12-03, after the coder named the build's constraints: the
+        3b's same few syntax mistakes on every piece, pieces planned with no sentence, helpers named with a hollow one). Asked which stream: "Both"
+        (outputs up to the rules and the plan, and a live gate mid-answer); which description: "Both" (this spec, and the missing sentences).
+      found: >-
+        Every piece pays for the same mistakes alone. EMB10/EMB11's census (2026-11-25): 162 of 281 refused tries were not Emerge, about 90 with one
+        mechanical fix. EMB3's run daa09a89 (2026-12-03): fix_bang 25 asks, its refusals a brace read as a map (7), a single quote (6), "&" (2);
+        replace_with_with_condition 17 asks, "then" for "{"; replace_with_map "for [a, b] in". Nothing a piece learns reaches the next piece.
+        The 2026-11-23 test of the mid-answer form (a comment written into the answer) did not change what the 3b wrote next.
+      does: >-
+        (a) The stream up. Every output of a build is a line on one stream, as it happens (cos/data/build/upstream.stream, append-only, one
+        record a line, kept across builds and phases: the mistakes are the model's, not the phase's): a refusal (the piece, the compiler's
+        words, the line it named), a repair (a refused body and the later body of the same piece that compiled: the one line that changed, before
+        and after), a pass (the piece, its signature, its sentence, its examples held). (b) Only the verified goes up (his three-gap rule: one is
+        an anomaly, two a coincidence, three an invariant): a repair becomes a rule at the top when the same before-to-after change made three
+        refused bodies compile, each counted; a rule that later breaks a body that compiled is demoted, said. The rules live with the autocorrect
+        (cos/data/build/rewrites.stream, read by cos/build/stream.eg). (c) Down. Before the compiler sees a body, the autocorrect applies the
+        promoted rules (stream.eg apply); each brief carries the build's top mistakes as "write X, never Y" (at most 5, by count) and the
+        sentences of the pieces that passed beside it, within the gate's room (EMB8). (d) Mid-answer (his "Both"): the engine's answer is read as
+        it streams; the first line that matches a promoted rule's "before" stops it, and the answer is asked again with everything up to that
+        line, the line corrected, given as the start of the answer (a prefix the model continues), not as a comment. Said each time it fires.
+        (e) Feedback into both streams (his 2026-12-03: "what about feedback loops into both streams for iterate improement"): every use of a
+        rule, before the compiler or mid-answer, is itself an output on the stream with what came of it (the body compiled or not, its examples
+        held or not), and that result is the rule's count: made rises when it helped, broke when it hurt, so a rule is promoted, kept or demoted
+        by its own results, never once and for all. Each build also writes, per refusal kind, how many tries it cost against the build before;
+        a kind that does not fall after its rule is promoted is said, and its rule is reviewed. The two streams feed each other: a mid-answer stop
+        that ended in code that compiled counts for its rule the same as a repair.
+      files_2026_12_03: [cos/build/stream.eg, cos/build/test/stream.test.eg, cos/build/emerge-build.js, cos/build/rung.cjs, cos/data/build/upstream.stream, cos/data/build/rewrites.stream]
+      examples_2026_12_03:
+        - 'learn_line("x = a && b", "x = a and b") == { before: "&&", after: "and" }'
+        - 'learn_line("let s = ''a''", "let s = \"a\"") == { before: "''", after: "\"" }'
+        - 'learn_line("same", "same") == null'
+        - 'promoted([{ before: "&&", after: "and", made: 3, broke: 0 }]) has 1 rule; with made: 2 it has none; with broke: 1 it has none'
+        - 'apply_rules("if a && b \{ x \}", [{ before: "&&", after: "and" }]) == "if a and b \{ x \}"'
+        - 'apply_rules("say \"a && b\"", rules) leaves text inside double quotes as it is'
+      proof: >-
+        On the next EMB3 build: the repeated refusal kinds of daa09a89 (brace as a map, single quote, &, then) fall (counted against daa09a89
+        from the same rows); each promoted rule shows the three bodies it made compile; a mid-answer stop is said on the run with the line it
+        corrected. Predictions in docs/FRAMEWORK-THREADS.md T23 before the run.
+      axioms: "§17.13 (the rules in Emerge), §0.1 (a rule only from counted evidence), his three-gap rule, §1.2 (every stop and demotion said), §8.6 (EMB3's autocorrect extended, EMB8's gate room, EMB14's regression gate: nothing up that breaks what held)"
     status: OPEN
     depends_on: [EMB3_the_autocorrect]   # it extends the module the 3b built first; the feedback loop (his 2026-11-25)
     james: '"you know why I love this idea? Because it''s a feedback loop." · "Compiler is supposed to debug its own code." (2026-11-25)'

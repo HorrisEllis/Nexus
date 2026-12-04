@@ -663,6 +663,13 @@ fn rt_w_cmdline(cmd, args) {
   }
   let buf = rt_alloc(total + 1)
   var at = rt_w_quote(buf, 0, cmd)
+  // the program's own path with Windows' separator: CreateProcessA does not start "dir/prog.exe" named relative to the working folder
+  // (found 2026-12-04: open.eg could not start emerge/emerge/lang/native/bin/emerge.exe from kinds.eg's settings). Arguments are left as given.
+  var c = 0
+  while c < at {
+    if mem_get8(buf + c) == 47 { mem_set8(buf + c, 92) }
+    c = c + 1
+  }
   i = 0
   while i < n {
     mem_set8(buf + at, 32)

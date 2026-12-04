@@ -1,0 +1,583 @@
+// docs/atlases/nexus.atlas.eg — THE atlas of Nexus: one file, in his box format, adaptive (emerge.adaptive.spec). The README and
+// docs/atlases/nexus-atlas.md are rendered from it by its kind's handler (emerge/kinds/atlas.kind.eg): open it as atlas to render, as node
+// to read it as data. Edit this file, not the Markdown.
+// James Brooks, 2026-12-04: "one full atlas. if you seperate it at all it should be per system. and a ledger of changelogs. this need to be a
+// readme for the project. which is why it has links for each reference to make it easy to browse the repo." · "also not a md. needs to be an
+// adaptive .eg file. i mean look at my quotes, proof. a ton of things this needs to be." · "this is what the atlas is supposed to be for, maps
+// of navigating nexys" · "eventually all of nexus could be .eg files since it is adaptive."
+
+box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" adapts [node] {
+  readme = "README.md"
+  markdown = "docs/atlases/nexus-atlas.md"
+  generated_from = "## The modules"
+  title = "NEXUS — Sovereign Multi-System Kernel"
+
+  box front : section id "atlas.front" uuid "01b87274-dca1-4e27-8d13-6c4b57cee9d4" {
+    > **status: narrative rewritten 2026-12-04 (0.60.687): what Nexus is, can do, cannot do yet, and is going to do; the generated listings below are from the tree · full map (0.60.153)** · 15 systems (12 kernels + components + cos + core; cos since 0.39.341, ERAVOS deleted 0.60.83 at his call), every top-level directory placed, every system with an atlas of its own, and below the narrative every module and every file, every phase, the data structure, all of Idearium's routes and commands, and every release in his words, generated from the tree · each system is a module of NEXUS, and each module is its own modular system with components: the same shape, one zoom level further out.
+
+    **Author:** James Brooks (Erosmancer) · rheon.world · [The work, and the proof that it is his](../JAMES-BROOKS.md)
+  }
+
+  box how-to-read-this-atlas : section id "atlas.how-to-read-this-atlas" uuid "3b5f9017-77fb-4a8f-873c-ce21f7f38c98" {
+    ## How to read this atlas
+
+    This page is the Home of the `nexus` repo in Idearium. Everything written in code style here, every file-tree line, every port like :9000 and every name ending in -atlas.md is a live link, resolved against the immutable snapshot by [the resolver](idearium/repo/nexus-self.js) the page calls:
+
+    - a **system** name such as `guardian` or `ollama-bridge` opens that system's repo, nested under `nexus`, and its Home starts with the system's own atlas;
+    - a **file** such as `lib/nexus-self/systems.js` opens in its system repo's editor, on that file;
+    - a **directory** such as `cos/testenv/` opens its repo's Files tab, filtered to it;
+    - a **document**, any Markdown file, renders right here with its own references live, so `guardian-atlas.md` opens the nested atlas in place and the breadcrumb brings you back.
+
+    Under each system heading below, the page adds that system's live numbers from the last sync (files, versions, phases, symbols, import resolution) and two links: into its nested atlas, and into its repo. A reference the snapshot does not hold is struck through and says so; it is never guessed. [The page itself](idearium/ui/js/nexus-atlas.js) renders this Markdown, and [a test](tests/modules/test-nexus-atlas-refs.test.js) renders it the same way and resolves every reference against the real tree, so a dead link here fails the build rather than waiting for someone to click it.
+  }
+
+  box read-this-first : section id "atlas.read-this-first" uuid "9862db7b-27ad-49c6-b531-3666ba3a34da" {
+    ## Read this first: what Nexus is for, the whole system, in his words
+
+    *Written 2026-11-17 at his ask: "somewhere the entire system is explained. im tired of having to repeat myself." This section is the one
+    place. Every other document details a part of it. When his words change it, it is updated here, with the date, and the old wording kept.*
+
+    ### The dream
+
+    > "like i had a dream of using ai to speed up innovation and human advancement. nexus is that system. my framework is a piece. me and nexus are
+    > meant to improve each other. improving my cognition improves nexus and vise versa. thats the dream." (James Brooks, 2026-11-17)
+
+    Nexus is the system that turns that into practice. Two parts improve each other:
+
+    - **His framework**, written down. The axioms (`docs/AXIOMS-v3.1.md`), the innovation toolkit (`docs/innovation-toolkit*.md`), and his
+      way of building: map first, bottom up, sovereign systems, gates, contracts. Each use of it is tracked in `docs/FRAMEWORK-THREADS.md`,
+      with the prediction written before the result.
+    - **Nexus**, the system built from that framework. What it learns (patterns, failures, crystals, benchmarks) goes back to him, and what he
+      decides is recorded where the work lives and shapes the next run.
+
+    ### The goal now
+
+    > "i need nexus coding asap. like basically dynamic end state. the pipeline is everything." · "nexus is built to replace you." (2026-11-17)
+
+    Nexus builds Nexus, with its own pipeline and local models. A paid model is needed only when a failure's root cause is beyond a local one.
+    The graph from today to that end state, tier by tier: `docs/2026-11-17-nexus-codes-itself-phasemap.spec` (NX1, NX2).
+
+    ### How a request moves through Nexus
+
+    > "input into nexus goes to raid. creates a input node for the whats been reqeuested. then creates a dependancy graph of whats needed to
+    > fullfill the request creating a contract as setting is as the end state of the compartment. the dag is conditions needed in order to
+    > complete the request. basically no or i dont know isn't a anwser." · "each requests need a dag. the system needs to map before executing.
+    > that way it doesn't drift." (2026-11-17)
+
+    1. **Input → RAID.** Every input, from any surface (the CLI, cos.exe, Clear Glass, copilot), reaches RAID first. RAID lives in Cortex.
+       RAID keeps the input as a `.input` node before it decides anything.
+    2. **A compartment and an open loop.** The request gets its own compartment: a work surface for the data, context and contracts it needs.
+       The loop stays open until the contract is met or the DAG is complete.
+    3. **Map before executing.** RAID writes four things before any step runs, as files:
+       - the DAG of what is needed (the conditions);
+       - the contract (the end state it builds towards);
+       - the stopping conditions (each gate's `pass_when`);
+       - a test file that shapes what is expected.
+
+       A step that answers to no DAG node is refused, so the run cannot drift.
+    4. **Nexus first, then outward.** Each thing the DAG needs is answered from Nexus first: the component store before anything is built,
+       then Cortex's memory and vector memory, the associative lattice, each system's nodes, registry and routes, chat logs and the atlases.
+       Then outward (an agent, the web). Then him, as a follow-up question. "No" and "I don't know" are not answers. A missing capability is
+       built by Idearium.
+    5. **RAID decides and delivers.** RAID is the bridge. Copilot is a hat any agent can wear (his, 2026-11-17: "copilot is meant to be a hat that any agent casn wear"), not the router. It picks who does each step and reaches them through the one door that knows each
+       agent's kind: Ollama first, Guardian's browser agents if needed (his, 2026-11-13). His preferences and fallbacks are RAID's settings
+       (`raid tunables`).
+    6. **The pipeline runs it.** COS runs the request as a pipeline. Each step is an executable node file (`.pipeline`, `.framework`,
+       `.process_step`), editable in Nexus and on the canvas. The pipeline makes the request programmable, observable, diagnosable and
+       debuggable, and measures its bottlenecks. Emerge runs through it per word and per primitive, so a model of any size can do a step.
+    7. **Gates, nodes, versions, books.**
+       - Gates hold context and persistence: what passed is kept, and a run resumes from its last passed gate.
+       - Nodes keep the data through restarts. Nothing lives only in memory until the contract is met.
+       - Versionium versions and snapshots each system, and the rewind engine restores a snapshot.
+       - The fill index records what filled each need: context, system, agent or him, with the timestamp.
+       - Failure modes, faults and gaps are written on the contract.
+       - Each system keeps its own data, its own failure reports included (`<system>/data/failures/`, his 2026-11-17: "every system is meant to do that"). Cortex keeps the books, for query.
+
+    Stage by stage, with what is built and what is still a gap: `docs/2026-11-17-raid-request-lifecycle-phasemap.spec` (L0–L14,
+    RL_D1–RL_D8). The pipeline itself, formally: `cos/spec/pipeline.spec` (PL-001..PL-012).
+
+    ### What holds it together
+
+    - **Sovereign systems** (§5.9–§5.16). Each system owns its data, modules, commands and its own component registry, inside its own folder.
+      Systems reach each other only by routes and the CLI server, so any one can be swapped. COS manages each system's `server.js`.
+    - **Emerge and CIE-EG**, his language. "emerge is built to code from structure, which is cie-eg … same archicture as each system, reducing
+      the friction since its compatable from the bottom up." New code is Emerge (§17.13).
+    - **Nexus makes agents more capable** (his, 2026-11-17: "nexus is built to make agents more capabable by offloading onto nexus"). What an agent would
+      have to hold (the map, the context, the steps, the checks) is held by Nexus, so the agent only does one small step.
+    - **Structure carries the complexity.** The Intelligence system and the agent tools do the complex reasoning. Idearium's chunker cuts the
+      work into pieces one model can do. So the model doing the work can be small and local.
+    - **Persistence, provenance, proof.** Every change and version goes to Versionium. Every decision is quoted and dated where the work lives.
+      Proof needs evidence that a stranger can run (`docs/PROOF-OF-COMPETENCY.md`).
+
+    ### What Nexus is becoming (added 2026-12-04, his words)
+
+    *Added at his ask, 2026-12-04: "can you update all of the intention of nexus to the atlas for the system so i don lose sight of what im
+    building towards." The sections above stand; this adds what he said on 2026-12-04, quoted as he said it. Each line names where the work lives.*
+
+    **Adaptive.**
+    > "i want it adaptive. nexus is meant to be an adaptive system." (2026-12-04)
+
+    A file runs by its kind and a box adapts: when a caller asks for another kind (built, emerge.adaptive A_D7), and by what the field reads
+    (open, A_D9, his cfr-cie.eg, not yet a file). Map: `emerge/emerge/spec/emerge.adaptive.spec`.
+
+    **Emergence: the conditions, not the steps.**
+    > "That's why the pipeline needs to understand what's needed from the systems. Or raid does. Like I said. A dag. Which is system wide.
+    > … Economy. Tokenizer. What model at what gate. This is emergence. Understanding the conditions to create an outcome." (2026-12-04)
+
+    Only what a run needs is loaded: "Only the model running should be loaded." Guardian and Clear Glass are needed only when a provider is
+    (CS4, `docs/2026-10-23-cos-spine-phasemap.spec`).
+
+    **Model and Emerge only.**
+    > "This should be model and emerge only since I believe it's possible. That is nexus. Imagine we have each systems process, events,
+    > runtime, state ran through the pipeline or automation" · "Copilot should be a hat not a whole system." (2026-12-04)
+
+    > "Moving from providers to models. That's the point of emerge. … each system will eventually use emerge.exe and route per component or
+    > capability. Each component is broken up into files. … That way we only use what's needed." · "Pillar is for reusable components and cross
+    > architecture primitives or principles. I'm using the structure to build nexus. Not the code. That's you." (2026-12-04)
+
+    Where: PC25 (`docs/2026-11-08-pipeline-canvas-phasemap.spec`), DB1 (`docs/2026-11-20-pipeline-components-to-pillar-phasemap.spec`).
+
+    **Separation without limitation.**
+    > "Everything needs a clear line of seperation but not limitation. Described but not defined." (2026-12-04)
+
+    **Systems run on their own; the supervisor watches.**
+    > "The supervisor is supposed to supervise, not control. Right? It's not supposed to take everything down with it. They need to be able
+    > to run independently, which is the point of replacing the server.js with an emerge.exe." (2026-12-04)
+
+    A stop is a shutdown sequence: each system wraps up its work, and the rewind engine saves the state (SR5,
+    `docs/2026-11-26-cos-service-and-resources-phasemap.spec`; CP5).
+
+    **It all starts upstream: structural, never patched.**
+    > "Pipeline needs to work. Anything in the way. Needs to be solved. Not I don't know. Not a cheap patch job that the total sum of duct
+    > tape. Structural and systemic" · "Let's fix the service. It all starts upstream." (2026-12-04)
+
+    **The service, rebuilt bottom up in Emerge, and seen in Architect.**
+    > "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This is the kind of thing I want to be able to open
+    > in architect and look at the layers. And edit the pieces using emerge." · "No it's shouldn't run as a limited account. This is an
+    > autonomous system." · "We should build that into cie-eg including the field." · "can we do that? then the service manager, then the
+    > service." (2026-12-04)
+
+    The order: Emerge first (adaptive boxes, the field deciding), then a service manager in Emerge, then COS's service on it. Each box is a
+    CIE-EG component with hooks; health is a field reading. CA9 (`docs/2026-11-02-cos-the-application-phasemap.spec`).
+
+    **Architect is a tab in Idearium; its canvas becomes the pipeline canvas.**
+    > "Tab in idearium" · "architect is a way of it's a visual canvas which I want to move to the canvas UI for modifying the architecture of
+    > the system." (2026-12-04)
+
+    **Hats and lenses (pinned).** Agents are agnostic and wear hats that change their intention and job; he also wants lenses. TN6
+    (`docs/2026-11-26-talk-to-nexus-phasemap.spec`).
+
+    **Why it matters, and the pace.**
+    > "Yeah this is my only way to financial independence we're not doing that much work right until nexus can do it itself" · "the pipeline
+    > is everything right now. And getting COS to stop crashing." (2026-12-04)
+
+    The big migrations wait until Nexus can do them itself. Until then: the pipeline working, and COS not crashing.
+  }
+
+  box what-nexus-is : section id "atlas.what-nexus-is" uuid "ef795492-3e8c-436a-b1e0-9295f77d0c84" {
+    ## What Nexus is (rewritten 2026-12-04)
+
+    *Rewritten 2026-12-04 at his ask: "like everything it is going to do. what it is. what it can do. what it can't do. needs to be fully updated."
+    The narrative it replaces (written at 0.60.153, October 2026: "a personal AI operating system built as one Node.js monorepo" that "drives real
+    provider chats in browser tabs") is kept whole in [the archive](_archive/nexus-atlas.narrative.before-2026-12-04.md) (§0.3). Every "can" below
+    names its evidence (the release, the test, the run); every "cannot" names the phase that owns it. What was not checked says so.*
+
+    Nexus is James Brooks's adaptive system ("nexus is meant to be an adaptive system", 2026-12-04): a set of sovereign systems, run and
+    supervised by COS, that is meant to build itself with local models and his language, Emerge, until it needs no provider and no other
+    language ("This should be model and emerge only since I believe it's possible. That is nexus.", 2026-12-04). It is built from his framework
+    (the axioms, the innovation toolkit, map first, bottom up, gates and contracts) and is meant to improve with him (the dream, above).
+
+    Three things carry everything else:
+
+    - **COS**, the Compartment OS. Its manager (port 7799) is the supervisor: it starts, watches and wakes every system, and on his machine
+      it runs as the Windows service NexusCOS. It holds the pipeline and the automation engine. It is meant to become an operating system.
+    - **Emerge and CIE-EG**, his language and its contract model: components with private state, hooks, roads checked by a gate, a
+      hash-chained ledger, and the ledger read as a field. New code is Emerge (§17.13). Native Emerge builds Windows programs (emerge.exe).
+    - **The pipeline**, in COS: every request a run with its DAG, its contract (the end state) and its gates, each step a node file, run and
+      watched on the canvas. "the pipeline is everything right now." (2026-12-04)
+  }
+
+  box the-systems-today : section id "atlas.the-systems-today" uuid "e210a978-2086-4730-b085-87428282649c" {
+    ## The systems today
+
+    Read live from COS's manager (its systems route, /api/cos/systems), 2026-12-04, with the code census taken the same day (JavaScript and Emerge lines per
+    folder). "on demand" means COS starts it when a step or a caller names it, not at boot (his CS4, 0.60.683). What each is becoming is his
+    call, quoted in "What Nexus is becoming" above.
+  }
+
+  box systems : systems id "atlas.systems" uuid "8d6acac7-ba96-49f3-a701-4f51d93c259b" {
+    columns = ["system", "port", "at the census", "what it is", "what it is becoming (his)"]
+
+    box cos : system id "system.cos" uuid "2d4e1a9e-7ed8-4387-8e03-eeace9958412" {
+      name = "`cos`"
+      port = "7799"
+      census = "up (the supervisor) · 80,174 JS / 5,962 .eg"
+      is = "the supervisor, the pipeline, automation, the service host, remote access"
+      becoming = "an operating system; its service rebuilt in Emerge (CA9)"
+      folder = "cos"
+      atlas = "docs/atlases/cos-atlas.md"
+      spec = "cos/spec"
+    }
+    box cortex : system id "system.cortex" uuid "eeb7719a-5614-481f-958c-eb23fc920f94" {
+      name = "`cortex`"
+      port = "3748"
+      census = "up · 14,779 JS"
+      is = "memory, the books, RAID (routing and decisions)"
+      becoming = "stays; RAID decides what every request needs"
+      folder = "cortex"
+      atlas = "docs/atlases/cortex-atlas.md"
+      spec = "cortex/spec"
+    }
+    box emerge : system id "system.emerge" uuid "abe5e37a-df9a-4223-b5c6-2759ecd87a46" {
+      name = "`emerge`"
+      port = "4900"
+      census = "up, on demand · 32,488 JS / 17,785 .eg"
+      is = "the language, its compiler, emerge.exe, the field"
+      becoming = "every system on emerge.exe, routed per component (DB1)"
+      folder = "emerge"
+      atlas = "docs/atlases/emerge-atlas.md"
+      spec = "emerge/emerge/spec"
+    }
+    box idearium : system id "system.idearium" uuid "da9b3de7-24d1-45c8-a427-dd31831622bd" {
+      name = "`idearium`"
+      port = "4800"
+      census = "up, on demand · 61,422 JS / 807 .eg"
+      is = "ideas, specs, repos, phases, this atlas"
+      becoming = "his own workspace; its pipeline code moves to COS (PC33)"
+      folder = "idearium"
+      atlas = "docs/atlases/idearium-atlas.md"
+      spec = "idearium/spec"
+    }
+    box model-engines : system id "system.model-engines" uuid "39c08fcb-cbc7-499c-bd3a-09fc3d95ad2e" {
+      name = "model engines"
+      port = "9942–10809"
+      census = "declared, on demand"
+      is = "the model server's engines (llama-server): the 3b and 7b coders, smallthinker, llama3.2 3b, DeepSeek Coder v2 lite"
+      becoming = "the only models loaded are the ones a run needs"
+      folder = "inference"
+      atlas = "docs/atlases/model-engines-atlas.md"
+      spec = "inference/spec"
+    }
+    box versionium : system id "system.versionium" uuid "02ea9153-80d3-417b-9f45-afc5dba70151" {
+      name = "`versionium`"
+      port = "3754"
+      census = "degraded · 3,197 JS"
+      is = "every change and version recorded"
+      becoming = "stays"
+      folder = "versionium"
+      atlas = "docs/atlases/versionium-atlas.md"
+      spec = "versionium/spec"
+    }
+    box intelligence : system id "system.intelligence" uuid "92400906-185a-47c0-8ecd-c29a5d7d75c1" {
+      name = "`intelligence`"
+      port = "3753"
+      census = "declared, on demand · 18,068 JS"
+      is = "CFR, sigma, RFR2, the causal field"
+      becoming = "its field already ported to Emerge (RF1, CF1, EM2)"
+      folder = "intelligence"
+      atlas = "docs/atlases/intelligence-atlas.md"
+      spec = "intelligence/spec"
+    }
+    box diagnostic : system id "system.diagnostic" uuid "2942e0b9-76d6-47b1-938c-db477fba6997" {
+      name = "`diagnostic`"
+      port = "7825"
+      census = "declared, on demand · 4,001 JS"
+      is = "ledgers, gaps, heal loop"
+      becoming = ""
+      folder = "diagnostic"
+      atlas = "docs/atlases/diagnostic-atlas.md"
+      spec = "diagnostic/spec"
+    }
+    box guardian : system id "system.guardian" uuid "5f3d791f-80f5-41dd-8247-7deb6058d051" {
+      name = "`guardian`"
+      port = "7820"
+      census = "declared, on demand · 30,740 JS"
+      is = "provider tabs and jobs"
+      becoming = "only when a provider is needed (CS4); into the model server as an engine (PC25)"
+      folder = "guardian"
+      atlas = "docs/atlases/guardian-atlas.md"
+      spec = "guardian/spec"
+    }
+    box clear-glass : system id "system.clear-glass" uuid "0ff677eb-144f-4006-bca1-39a4341717b7" {
+      name = "`clear-glass`"
+      port = "7704"
+      census = "declared, on demand · 65,836 JS"
+      is = "his browser; UI tests drive it"
+      becoming = "only when a provider is needed (CS4)"
+      folder = "clear-glass"
+      atlas = "docs/atlases/clear-glass-atlas.md"
+      spec = "clear-glass/spec"
+    }
+    box copilot : system id "system.copilot" uuid "c4cdd5ce-02eb-43ad-b4cb-73950b7f177b" {
+      name = "`copilot`"
+      port = "3750"
+      census = "declared, on demand · 13,628 JS"
+      is = "intent, context, the tool loop"
+      becoming = "\"a hat not a whole system\" (2026-12-04)"
+      folder = "copilot"
+      atlas = "docs/atlases/copilot-atlas.md"
+      spec = "copilot/spec"
+    }
+    box ollama-bridge : system id "system.ollama-bridge" uuid "57b3bcec-04ea-4886-b64f-8fc15ce4a717" {
+      name = "`ollama-bridge`"
+      port = "3749"
+      census = "declared, on demand · 2,645 JS"
+      is = "the old door to Ollama"
+      becoming = "replaced by the model server (PC25)"
+      folder = "ollama"
+      atlas = "docs/atlases/ollama-atlas.md"
+      spec = "ollama/spec"
+    }
+    box orchestrator : system id "system.orchestrator" uuid "91c2e72c-2643-4731-9009-8e4e21d46101" {
+      name = "`orchestrator`"
+      port = "9000"
+      census = "declared, not running · 10,382 JS"
+      is = "the old engine and UI server"
+      becoming = "its automation engine moved to COS"
+      folder = "orchestrator"
+      atlas = "docs/atlases/orchestrator-atlas.md"
+      spec = "orchestrator/spec"
+    }
+    box architect : system id "system.architect" uuid "eb9371d0-c7a7-4660-8e91-3741090366ce" {
+      name = "`architect`"
+      port = "3747"
+      census = "declared, on demand · 1,830 JS"
+      is = "hooks, blueprints, the block canvas"
+      becoming = "\"Tab in idearium\" (2026-12-04); its canvas becomes the pipeline canvas"
+      folder = "architect"
+      atlas = "docs/atlases/architect-atlas.md"
+      spec = "architect/spec"
+    }
+    box loom : system id "system.loom" uuid "f2de7dca-3880-41b9-84d6-ec8eb3f5c899" {
+      name = "`loom`"
+      port = "3752"
+      census = "declared, on demand · 10,046 JS"
+      is = "the old combined registry"
+      becoming = "\"Loom is going to be removed\" (2026-11-03); each system's registry is its own"
+      folder = "loom"
+      atlas = "docs/atlases/loom-atlas.md"
+      spec = "loom/spec"
+    }
+    box core : system id "system.core" uuid "32a20482-a333-4395-8d25-acd913a6858d" {
+      name = "`core` (`lib/`)"
+      port = "none"
+      census = "131,813 JS"
+      is = "shared libraries"
+      becoming = "\"lib is not a directory for anything that a system uses\" (2026-11-03): each piece moves to its owner"
+      folder = "lib"
+      atlas = "docs/atlases/core-atlas.md"
+      spec = "lib/spec"
+    }
+  }
+
+  box the-systems-today-after : section id "atlas.the-systems-today-after" uuid "81447176-2f43-44df-9ce5-240254e0e735" {
+    In all: about 490,000 lines of JavaScript and 26,000 lines of Emerge (census, 2026-12-04).
+  }
+
+  box what-it-can-do-now : section id "atlas.what-it-can-do-now" uuid "f6d17f42-6637-4b60-8981-2f7450ffda12" {
+    ## What it can do now
+
+    Each line is a built phase in the phase ledger, with its release or test. Since 2026-11-15, 94 phases were logged built.
+
+    **Run and supervise itself.**
+    - COS starts, watches and adopts every system; systems run outside COS's tree and outlive a COS restart (MG15, test-cos-outlive 6/6; MG21).
+    - A busy system is not killed as dead (MG15c); a slow COS is left alone by the service (SR5, 0.60.685).
+    - Only what is needed starts: nearly every system is on demand; a pipeline step that names a system wakes it (CS4, 0.60.683).
+    - The model server runs its own engines on demand, adopts running ones, ends strays, idles them out (PC18, PC20, 0.60.649–0.60.656).
+    - A stop asks COS to shut down its systems before anything is ended (SR5, 0.60.685; takes effect at the service's next start).
+    - Each system's lines stay in its own log; the service's pipe no longer carries them (SR5, 0.60.684).
+
+    **Take a request through the pipeline.**
+    - RAID routes every interaction and decides fit (PC16, OL4a); a request is translated into the field at RAID's door (W4, W5).
+    - A pipeline is a contract: the request first, the end state last, gates between (PC31); the DAG is planned backwards from the end state, in
+      Emerge (UD24, cos/pipeline/backward.eg, cos/build/backplan.eg 5/5).
+    - Runs resume from their finished steps; a failed step's branches are its recovery; lineage grows on the canvas (PC8, PC26).
+    - The canvas opens fast and redraws only what changed (PC8 124 ms, PC42); progress is a tab on it (PC7).
+    - Copilot starts a pipeline that builds a named phase through COS's door (PC29).
+
+    **Code with small local models.**
+    - The rung: a phase cut into pieces a 3b model can write, each through gates (gaps, autocorrect, hints, the regression gate, the adversary
+      gate, the contract at every level), now in COS (PC33 slices 1 and 2; EMB8, EMB9, EMB12, EMB14).
+    - A model is offered only the tools a piece needs, within its budget (EMB8); the 3b used tools through the model server and corrected itself
+      (TN4, proven).
+    - A pipeline landed Emerge code into Nexus by itself (PC37, cos/pipeline/chain.eg).
+
+    **Emerge.**
+    - emerge.exe compiles itself on Windows to a fixed point (CIE12: stage 1 by the interpreter 54 s, stage 2 by emerge.exe 3 s).
+    - Native Windows programs, windows and callbacks; the COS session hook in native Emerge (CA4).
+    - Adaptive files: a file runs by its kind, boxes in his own format with ids and uuids, a build kept by its hash, a box adapts to a kind on
+      request, and kinds are dropped-in bundles (AD0, AD1, AD10; test-emerge-adaptive 25/25).
+    - WARP 2, the causal layer and the relational field in Emerge (EM2, CF1, RF1, W2); SISO replaced in Idearium's spec compiler (EM2).
+
+    **Elsewhere.**
+    - Remote access through the tunnel, with writes only for a verified Cloudflare Access token (SC22; session of 2026-12-03).
+    - Clear Glass: profiles as the source of truth, an account per login per site, the Firefox import (AC10, AC11, BS1).
+  }
+
+  box what-it-cannot-do-yet : section id "atlas.what-it-cannot-do-yet" uuid "60a4d0a8-037a-41c6-94e3-0f0d87aa80a8" {
+    ## What it cannot do yet
+
+    Each with the phase or record that owns it. These are what stands between today and what he is building towards.
+
+    **COS is not yet stable.**
+    - COS froze 745 minutes between 2026-11-30 and 2026-12-03. Free memory was under 20% before every long freeze, and the first hour after a start
+      freezes most. Two causes are fixed (0.60.684, 0.60.685); memory pressure from model engines and about 20 Node processes is not (SR5).
+    - The service is still C# (cos-svc.exe), not Emerge; nothing groups what it starts (no job object); a stop does not yet ask each system to
+      wrap up, and the rewind engine does not save the state (CA9 b and c, SR5, CP5).
+    - Versionium reads degraded (1.5 GB, its health not answering since 2026-12-03); records wait in the buffer. The orchestrator is not running.
+
+    **The pipeline does not yet build without help.**
+    - EMB3's build landed 6 of its 13 pieces; one is held on a wrong example a model made (session of 2026-12-04, morning). T23's predictions wait
+      on the next build.
+    - Idearium's pipeline and agent features are partly in COS (PC33 slices 1 and 2 of more).
+    - The canvas cannot yet change the architecture; Architect's canvas has not moved (PC8).
+
+    **Emerge is not yet the whole of Nexus.**
+    - About 490,000 lines of JavaScript against 26,000 of Emerge (census 2026-12-04).
+    - A file's boxes are not yet each run by their own handler (AD2); emerge.exe does not yet open a file by its kind (AD9); a box does not yet
+      adapt by what the field reads (AD11); native Emerge cannot yet answer Windows' service manager (AD12).
+    - On Windows the interpreter cannot wait on a process it starts (proc_wait reads Linux's /proc).
+    - No base model for Emerge yet: the training ledger is still to build (OL10).
+
+    **Its own bookkeeping has gaps.**
+    - Loom still runs, and lib/component-registry.js is still one central store: both are violations of his per-system registries to undo (§5.16).
+    - The phase ledger reads only `docs/*-phasemap.spec`, so a system's own spec (Emerge's included) cannot log a phase as built.
+    - test-nexus-atlas-refs, which checks every link on this page, crashes on Windows before it reads it.
+    - Agents wearing hats and lenses are pinned, not built (TN6).
+    - Nothing since the session of 2026-12-03 is committed.
+  }
+
+  box what-it-is-going-to-do : section id "atlas.what-it-is-going-to-do" uuid "b8e46602-0a77-4dee-8698-22d2541e93aa" {
+    ## What it is going to do
+
+    His order, in his words, with what it means here. The detail and the dates are in "What Nexus is becoming" above.
+
+    1. **The pipeline working, and COS not crashing.** "the pipeline is everything right now. And getting COS to stop crashing." Structural, never
+       patched ("Not a cheap patch job that the total sum of duct tape. Structural and systemic"), starting upstream with the service.
+    2. **The service rebuilt in Emerge, from the bottom up, adaptive.** "then the service manager, then the service." Emerge first (AD2, AD9, AD11,
+       AD12), then a service manager in Emerge for anything (CA9 b), then COS's service as one file of boxes on it (CA9 c), opened in Architect as
+       layers, each box a CIE-EG component with hooks, its health read from the field. LocalSystem stays: "This is an autonomous system."
+    3. **Model and Emerge only.** Each system's process, events, runtime and state run through the pipeline; each system on emerge.exe, routed per
+       component or capability; providers only when needed; Copilot a hat; only the model a run needs loaded.
+    4. **Adaptive everywhere.** A file runs by its kind, a box adapts on request and by the field; RAID and the DAG decide what each request needs
+       ("This is emergence. Understanding the conditions to create an outcome.").
+    5. **Local models until a base model.** "need to focus on the coding with local models until we can train a base model." (2026-11-20). Then
+       genesis as the end goal.
+    6. **Nexus does the big migrations itself.** "we're not doing that much work right until nexus can do it itself" (2026-12-04): described, not
+       defined, until Nexus can carry them out.
+  }
+
+  box how-a-request-moves-today : section id "atlas.how-a-request-moves-today" uuid "d673996f-b7d2-492a-a10a-b484685e46bd" {
+    ## How a request moves today
+
+    The request lifecycle in his words is in "Read this first" above. What runs today, briefly:
+
+    - **In.** A prompt arrives from a screen (COS's console, Idearium, Clear Glass) or an agent's command. RAID (in Cortex) routes it and decides
+      fit; the field's front door reads its intent (W4, W5).
+    - **Planned.** COS writes the run: the request node, the DAG backwards from the end state, the gates, the contract, each a node file.
+    - **Run.** Each step goes to the agent or model RAID names: the model server's local engines first, Guardian's provider tabs only when a step
+      needs a provider. Code is written by the rung, piece by piece, each piece through its gates.
+    - **Kept.** Gates keep what passed, so a run resumes from its last passed gate; each system keeps its own data and failures; Versionium records
+      every change; Cortex keeps the books.
+
+    The October picture of this (Copilot as the router, Guardian first, Loom as the registry) is in the archive.
+  }
+
+  box how-nexus-knows-itself : section id "atlas.how-nexus-knows-itself" uuid "f9dee987-4a7e-4dd7-9497-b33b1b9a485a" {
+    ## How Nexus knows itself
+
+    - **Each system's own component registry**, served by that system: "The drawbridge is the the component registry, which is also the event bus,
+      and interaction contract and bridge into the compartment." (2026-11-03). The system registry connects them; COS uses it to orchestrate.
+    - **The maps.** The specs and phasemaps (`docs/*-phasemap.spec`, each system's `<system>/spec/`), the phase ledger
+      (`idearium/phases/LEDGER.jsonl`), the session ledger (`docs/SESSION-LEDGER.jsonl`), and these atlases.
+    - **The field.** CIE-EG's ledger read as a field (coherence, friction, resonance, entropy; why, at, blame) is how a run, and soon the service,
+      says what state it is in and why.
+  }
+
+  box governing-law : section id "atlas.governing-law" uuid "7c9804b3-c73a-4003-9a2e-4327f2f7c9bb" {
+    ## Governing law
+
+    The axioms are law (`docs/AXIOMS-v3.1.md`). The working contract is the root `CLAUDE.md` (distilled) and `docs/CLAUDE.md` (whole). The rules
+    that bite most: map before build, reuse before build, phases expand and are logged, every system sovereign, no new code that is not Emerge,
+    nothing lives only in memory, and his words quoted with their dates wherever the work lives.
+  }
+
+  box file-structure : section id "atlas.file-structure" uuid "a40ba68c-b6fe-40b9-844b-a63557d636ef" {
+    ## File structure
+
+    *As written at 0.60.153 (October 2026), kept here because its links still resolve. Some lines are history (retired, moved); the live list of
+    systems is the table above.*
+    Every top-level directory of the tree, with the system that owns it. Directories that are runtime state (any data folder, node_modules, .git, _archive) are never part of the snapshot and are not listed.
+
+    ```
+    nexus/
+      orchestrator/          orchestrator — root coordinator :9000
+      cortex/                cortex — memory core, organs, RAID :3748
+      guardian/              guardian — AI engine, provider tabs, jobs :7820
+      idearium/              idearium — ideas, specs, repos, this page :4800
+      architect/             architect — hooks, blueprints, block canvas :3747
+      diagnostic/            diagnostic — ledgers, gaps, heal loop :7825
+      intelligence/          intelligence — CFR, sigma, RFR2, causal :3753
+      ollama/                ollama-bridge — local models :3749
+      versionium/            versionium — causal version control :3754
+      copilot/               copilot — intent, context, tool loop :3750
+      loom/                  loom — component/hook/wire registry :3752
+      clear-glass/           clear-glass — the sovereign browser :7704
+      lib/                   core — shared libraries (about 525 files)
+      cos/                   cos — Compartment OS: compartments, branches, runtimes, test VM
+      lib/cli/               core — the nexus command line
+      lib/nexus/             core — autopilot, the bus, query and connect layers
+      lib/warp/              core — the five-primitive event spine
+      lib/siso/              core — single input, single output: Event, Gate, Stream
+      (retired) jaa           retired 2026-10-24 — the JAA table schema
+      lib/contracts/         core — the NEXUS interaction contract and contract nodes
+      lib/hooks/             core — per-system hook declarations
+      (retired) seams  retired 2026-10-24 — seam contracts and the port table
+      orchestrator/auth/     orchestrator — sovereign authentication
+      cos/security/          cos — the encrypted remote-session channel and kill switch
+      lib/meta/              core — domain-agnostic measurement (confidence, lattice)
+      guardian/mesh/         guardian — networking daemons ported from BrainOS
+      cos/remote-desktop/    cos — remote desktop host, viewer and bridge-os-core (COS front end)
+      lib/emerge/            core — the .eg DSL runtime and spec compiler
+      lib/emergence/         core — James's Emergence: observation that feeds back into observation, on WARP
+      clear-glass/erosmancer/  clear-glass — ErosmancerOS, CDP browser automation
+      lib/cockpit/           core — the forge IDE spec and its core
+      idearium/architecture-spec/  idearium — the scaffold every new system is built on
+      products/              core — what Nexus is made into: Flight Recorder
+      (service split)        split 2026-10-24 — guardian/guardian-service.js, cortex/cortex-service.js, idearium/idearium-service.js
+      lib/sentinel/          core — the sentinel's interaction contract
+      scripts/               core — verification and release scripts
+      skills/                core — session skills (changelog, persona)
+      cos/tablet/            cos — the tablet homepage and 3D map (COS front end)
+      lib/ui/                core — UI shells: home, tv-shell, brainos
+      docs/                  core — axioms, specs, phasemaps, handoffs, atlases
+      tests/                 core — every suite and its runners
+    ```
+
+    > **2026-10-24 (0.60.236, RF2).** James: "need the systems soveriegn" · "remote desktop, tablet was meant to tbe the front end for cos" · "security goes with remote desktop". The folders that were not one of the 15 systems moved into the system that uses them (lib/architecture-apply.js; git kept each file's history): auth → orchestrator, mesh → guardian, idearium/architecture-spec → idearium, erosmancer → clear-glass, remote-desktop, security and tablet → cos, service/ split into guardian, cortex and idearium; jaa and seams retired to _archive/2026-10-24-retired-systems/. The rest (cockpit, contracts, hooks, meta, sentinel, siso, ui, emerge, emergence, warp, nexus, cli) are next, into lib/.
+
+
+    Each directory is described in its own section: the twelve kernels under **The modules**, and every `core` directory under **core, directory by directory**.
+  }
+
+  box his-work : section id "atlas.his-work" uuid "f0e5c08b-5526-40fd-91b1-636735a3e064" {
+    ## His words, his work, and the proof
+
+    *Added 2026-12-04, his: "i mean look at my quotes, proof. a ton of things this needs to be." The atlas is the way in to all of it.*
+
+    - **Who he is and what is his, checkable:** `docs/JAMES-BROOKS.md`.
+    - **Proof of competency** (his words, the call against an alternative, something a stranger can run): `docs/PROOF-OF-COMPETENCY.md`.
+    - **Every use of his framework, executed or conceptual, predictions before results:** `docs/FRAMEWORK-THREADS.md`.
+    - **Every measured run** (Emerge, Nexus, his framework): `docs/BENCHMARKS.md`.
+    - **His law:** `docs/AXIOMS-v3.1.md`. **His framework:** `docs/innovation-toolkit-main.md`.
+    - **The working contract** (his rules, each with his words and date): `CLAUDE.md`, whole in `docs/CLAUDE.md`.
+    - **What happened, session by session:** `docs/SESSION-LEDGER.jsonl`. **Every phase written, expanded, built or closed:** `idearium/phases/LEDGER.jsonl`.
+    - **Every release in his words:** the changelog ledger below, and `lib/version.js`.
+  }
+
+  box changelogs : ledger id "atlas.changelogs" uuid "03cfaf64-3883-4313-bfea-a8ad98189748" {
+    title = "The changelog ledger"
+    from = "versionium/changelogs"
+    about = "Every release, newest first: its version, its date and its title, each linked to its changelog (Versionium's, §17.12). Generated from the folder each time the atlas is rendered."
+  }
+}

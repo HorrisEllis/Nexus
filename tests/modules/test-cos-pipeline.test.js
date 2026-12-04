@@ -98,7 +98,15 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
   const TEST = { type: 'test', with: { owner: 'tester', route: 'POST /api/tests/run', expect: 'passed' } };
   try {
     await T('CP-00', 'Emerge\'s own tests: the box shape (with its dag hook) and the gate', () => {
-      for (const [f, n] of [['cos/pipeline/test/box.test.eg', 14], ['cos/pipeline/test/gate.test.eg', 8], ['cos/pipeline/test/runs.test.eg', 7], ['cos/pipeline/test/framework.test.eg', 8], ['cos/sovereign/test/card.test.eg', 3]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
+      for (const [f, n] of [['cos/pipeline/test/box.test.eg', 14], ['cos/pipeline/test/gate.test.eg', 13], ['cos/pipeline/test/runs.test.eg', 7], ['cos/pipeline/test/framework.test.eg', 8], ['cos/sovereign/test/card.test.eg', 3]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
+    });
+
+    await T('CP-21', 'PC33 slice 1: the coding core in COS (gaps, autocorrect, hints, regress), its tests green, served on COS\'s drawbridge (cos/cli.eg)', () => {
+      for (const [f, n] of [['cos/build/test/gaps.test.eg', 24], ['cos/build/test/core.test.eg', 9]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
+      const reg = JSON.parse(String(eg('run', 'cos/cli.eg', 'registry').stdout).trim().split('\n').pop());
+      for (const h of ['autocorrect', 'hints', 'regress', 'plateau', 'order', 'needs', 'struggle', 'lesson', 'guard', 'fix_for']) assert.ok(reg.value.hooks.some((x) => x.name === h && x.direction === 'in'), h);
+      const ac = JSON.parse(String(eg('run', 'cos/cli.eg', 'autocorrect', JSON.stringify({ body: 'a && !b;' })).stdout).trim().split('\n').pop());
+      assert.strictEqual(ac.value.body, 'a and not b');
     });
 
     await T('CP-01', 'one folder with its registry; the shipped .gatetype files listed; a try decides and does nothing', async () => {
@@ -157,7 +165,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
     await T('CP-04', 'not the same every time: three requests, one reason: closed, closed, gap (held) — learned through the step files', async () => {
       const pid = await make('learns', [{ id: 'a', step: SET('{{vars.v}}'), gate: { type: 'check', with: { contains: 'ok' } } }]);
       const outs = [];
-      for (let i = 0; i < 3; i++) { const r = await ask(pid, { v: 'nope' }); const x = await ended(r.request); const s = x.steps.find(s => s.payload.task === 'a').payload; outs.push(s.verdicts.slice(-1)[0].outcome + (x.run.payload.phase === 'held' ? '+held' : '')); }
+      for (let i = 0; i < 3; i++) { const r = await ask(pid, { v: 'nope', retry: { max: 0 } }); /* PC32 2026-12-03: each request one try (its own retry), so it learns across requests */ const x = await ended(r.request); const s = x.steps.find(s => s.payload.task === 'a').payload; outs.push(s.verdicts.slice(-1)[0].outcome + (x.run.payload.phase === 'held' ? '+held' : '')); }
       assert.deepStrictEqual(outs, ['closed', 'closed', 'gap+held']);
       const r = await ask(pid, { v: 'ok now' }); const y = await ended(r.request); assert.strictEqual(y.where, 'done');
       assert.strictEqual(J(path.join(RUNS, 'done', r.request, 'steps/a.step')).payload.gateContext.streak, 0, 'a pass resets what it learned');
@@ -189,7 +197,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
           gate: { type: 'node', with: { type: 'contract' } } },
         { id: 'cut', depends_on: ['plan'], step: { type: 'set', config: { assign: { uuid: 'k-1', specUuid: 's-1' } } }, takes: ['contract'], gives: ['chunk'],
           gate: { type: 'node', with: { type: 'chunk' } } }]);
-      const r = await ask(pid, { items: 'the atlas' }); const x = await ended(r.request);
+      const r = await ask(pid, { items: 'the atlas', retry: { max: 0 } }); /* PC32: the request's own retry, one try */ const x = await ended(r.request);
       const dir = path.join(RUNS, 'active', r.request);
       const dag = J(path.join(dir, 'dag.dag')).payload;
       assert.deepStrictEqual(dag.wires.map(w => [w.from, w.to, w.carries]).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])), [['ask.out', 'plan.in', ['context']], ['plan.out', 'plan-gate.in', ['contract']], ['plan-gate.out', 'cut.in', ['contract']], ['cut.out', 'cut-gate.in', ['chunk']]].sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])));

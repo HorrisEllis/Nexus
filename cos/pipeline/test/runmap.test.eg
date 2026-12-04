@@ -41,7 +41,10 @@ test "a phase planned by file branches from its DAG step, evidence joins, and th
   let p = PL.phase_pipeline({ id: "X1", map: "m.spec", does: "x", files: ["a.eg", "b.eg", "c.eg"] }, { chunks: true })
   let m = M.map_of(p)
   expect m.ok and m.ends == ["ledger"] and m.steps.dag.branch
-  expect m.waves[2] == ["build-1", "build-2", "build-3"] and m.steps.evidence.joins
+  // PC31 slice a (2026-12-03): all the context first, then the work area, then the gates, each waiting on the work area for its slice
+  expect m.waves[0] == ["context"] and m.waves[1] == ["workarea"]
+  expect m.waves[3] == ["build-1", "build-2", "build-3"] and m.steps.evidence.joins
+  expect all(filter(p.tasks, fn(x) = x.id != "context" and x.id != "workarea"), fn(x) = x.depends_on contains "workarea")
   expect m.steps["build-2"].path == ["build-2", "evidence", "ledger"]
   let c = PL.phase_pipeline({ id: "X1", map: "m.spec", does: "x", files: ["a.eg", "b.eg"] }, { chunks: true, chain: true })
   expect M.map_of(c).ok and not M.map_of(c).steps.dag.branch

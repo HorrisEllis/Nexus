@@ -674,6 +674,11 @@ built_2026_11_09_plan:
     # the pipeline's, not Idearium's loop beside it); a contract met becomes a .macro of its steps, replayable to rebuild or reconstruct what it
     # built (the snapshots of "every step snapshotted, any run replayed", cos/spec/pipeline-canvas.spec).
   PC8_operate_a_pipeline:
+    expanded_2026_12_03_no_answer_is_busy: >-
+      His 2026-12-03 "How are jobs getting lost?" then "yes. get the pipeline working". Found: COS stopped the bridge as idle at 18:11:50 one second
+      after the build sent it a job; its health did not answer in 3 s (it was busy) and no answer read as idle. cos/manager/supervisor.js
+      _busyByHealth: no answer in time is busy, not idle (test-cos-supervisor 12/12). The build waits for the same job through a wake instead of
+      asking twice; a job is lost only when the bridge is up and has no record of it.
     expanded_2026_11_17_stuck: >-
       James, 2026-11-17: "like ollama needs to use the contract as a map. like each step can  be broken down into smaller steps, like the bricks in
       idearium. each word, building from the last in emerge. like ollama needs to figure it out when it gets stuck, not just get stuck". After
@@ -1858,6 +1863,12 @@ phases_addendum_2026_11_24_model_server:
       state; replay runs a recorded request again without the model. Timelines are kept by day.
     proof: "a request run, rewound to its second gate, replayed from the tape to the same bar"
   PC25_the_bridge_moves_into_the_model_server:
+    expanded_2026_12_03_decoupled_not_moved: >-
+      His 2026-12-03, while the coder was fixing the bridge's lost jobs: "dont need the bridge decouple otr" (read as "decouple it"; to confirm).
+      The build asks each model's own engine (COS system model-<slug>, llama-server, its port from COS's system registry, woken by COS's touch;
+      /v1/chat/completions) instead of the bridge's /api/jobs (cos/build/emerge-build.js askEngine, wakeEngine; --via bridge keeps the old path,
+      §0.3). Measured: the 3b engine woke in 9 s and answered in 1.2 s; it has 8,192 tokens a request (its /props), where the bridge's gate assumed
+      4,096. Not moved: the bridge's tool loop (agent tools), its tape, and other callers (Idearium's brick route, Copilot) still use it.
     status: OPEN
     layer: backend
     james: '"migrate the bridge into the model server/" (2026-11-24, after "Yes move to the model" for hats, and with the coder''s split asked of him)'
@@ -1891,6 +1902,15 @@ phases_addendum_2026_11_24_model_server:
       as one service (the Start at boot setting then applies to inference, not to each). Order to keep every caller working: the bridge (a, b),
       then Co-pilot, then Guardian. Not yet read: Guardian's own map and atlas, for what an engine of inference must keep of its routes.
     files_expanded: [copilot/server.js, copilot/chat/server.js, guardian/, inference/compartment.json, inference/plugins.eg]
+    expanded_2026_12_03_agent_tools_census: >-
+      His words, 2026-12-03: "idearium pipeline features need to copy to automation engine, agent tools and features to inference". Read the same
+      day: slice a has not started (ollama/ is still at ollama/, no inference/bridge/; inference/ holds inference.eg, models.eg, server.eg,
+      settings.eg and their tests). The agent tools are lib/agent-tools (the catalog, tool-catalog.js and index.js, 829 lines; 25 tool groups,
+      the largest query 18, clear-glass 17, execution 11, governance 10, coordination 10, sandbox 9, diagnostic 7) and idearium/agent-suite. Copied
+      into inference as its tool door: the catalog first (what each tool is, its schema, its owner system), served by inference's drawbridge; each
+      tool still runs in the system that owns it and is reached by its route (§5.16), so inference lists and lends tools, never holds another
+      system's code. A gate asks inference for only the tools its piece needs (EMB8: the tool list cut to the piece). Order unchanged: the bridge
+      (a, b) first, because the build cannot ask any model without it; then the tool catalog; then Co-pilot; then Guardian.
   PC26_lineage_is_the_canvas:
     status: OPEN
     expanded_2026_11_29_the_canvas_builds_with_him: >-
@@ -2263,8 +2283,40 @@ phases_addendum_2026_11_24_model_server:
       snapshots, in order, are the run's timeline (PC38: snapshot_at, changes) and the learning model's examples: what a node had, what it did,
       what came of it. One surface, sliced per gate, recorded per step. Why not only per gate: the contract, the DAG and the end state belong to
       the request, not to one step; why not only one surface: a node that sees everything cannot be replayed or learned from on its own.
+    expanded_2026_12_03_context_first_each_gate_a_checklist:
+      james: >-
+        "see this. not at all what it should be doing. all the context first. then each gate holds it. each node and gate have a corosponding id
+        for the context to distribute to the relevant gate. can you get that working? like each gate is a check list. like have it break each node
+        and gate down as much as possible. each gate has what it needs. everything is mapped first, specced, phased, chunked per gate in relation
+        to the dag," (2026-12-03, shown the RQ2 build stopped at its Build gate) · then: "do the highest leverage steps possible to get the
+        pipeline coding, problem solving."
+      found: >-
+        The context step's answer never reached Build: the engine hands a step only the outputs of the steps it waits on
+        (cos/automation/pipeline.js scope), Build waited on the DAG step alone, and its takes: [context] was a label.
+      slice_a_built: >-
+        cos/pipeline/workarea.eg (index: every piece of context an id <request>/ctx/<n>; distribute: each gate's checklist rows answered by the ids
+        that hold them, a row nothing answers a gap, what no gate takes said as unplaced; check; prepare), its test 5/5. cos/pipeline/plan.eg: every
+        gate mapped before the run as a checklist of rows ({ id, need, from: context | gate:<id> | him, required }); one context step first for
+        everything (what the phase does, its proof, its files); a work area step (POST nexus://cos/api/cos/pipeline/workarea, cli.eg workarea,
+        index.js workarea) that answers 409 naming the required rows nothing answers; every later step waits on it and carries its own slice to
+        its system as "gate". nexus://cos resolves to COS itself (server.js). runmap.test.eg 7/7 (the waves: context, workarea, dag, builds); the
+        planned pipeline passes the engine's validate; its bodies render to valid JSON through the engine's template.js.
+      open: >-
+        (1) COS must restart to serve the route (his). (2) Idearium's build does not read "gate" yet: it still finds its own context; making the
+        build take the gate's slice (and the 3b's prompt take only it, cos/build/context.eg fit) is the next lever. (3) Relevance is word overlap
+        (context.eg); the gap field or RAID's SNR replaces it (his to choose). (4) Each row as a row of the request's DAG table in its compartment
+        (the lifecycle map L2 expanded_2026_12_03) is the table this checklist becomes.
 
   PC32_axioms_conditions_triggers_schedule_and_retries_:
+    expanded_2026_12_03_retry_per_gate_type_request_contract: >-
+      His 2026-12-03: "get the pipeline working. gates hold the context. each contract to an agent needs to be fullfulled. retry logic for each
+      gate. each request or contract has its own retry logic gate tpyes have their own." Built (slice a): cos/pipeline/gate.eg retry_policy and
+      next_try (Emerge, gate.test.eg 13/13): a policy { max, wait_ms, factor, cap_ms, change } from the gate type, then the request (the run's input
+      retry, or the task's own retries), then the contract (its failure.retry_limit), key by key, each key saying where it came from. Each gate type
+      carries its own (build-pieces, build-plan, emerge, check, verify, node). The automation engine (cos/automation/pipeline.js) sets a typed
+      gate's tries and the wait between them from it, the next try's change said on the step; the build (cos/build/emerge-build.js) gives each piece
+      1 + max tries from build-pieces, a request's --retry over it; build-phase's rounds take a request's retry.rounds. CP-04 and CP-08 now set
+      their requests' own retry (max 0): typed gates used to get one try per request whatever their type said.
     status: pending
     depends_on: [PC30]
     does: >
@@ -2283,6 +2335,62 @@ phases_addendum_2026_11_24_model_server:
     does: >
       His 2026-11-26: "can we have it work on moving the idearium pipeline features and agent components and stuff to automation engine and the pipeline" (DB1; UD13: Idearium hands its tools to COS and calls COS). A pipeline whose nodes are the migration: a census node lists each Idearium pipeline feature and agent component; each becomes a node that moves one, proven by its own tests before the old one is retired. Said plainly: the pipeline cannot yet move JavaScript or UI by itself (it builds Emerge pieces); the nodes it cannot do are filed as needed-the-coder, each the next capability to give.
     expanded_2026_11_29: 'His 2026-11-29: "we need to migrate the pipeline tools to the automation engine i feel like. like each pipeline could have its own hat also" (the hat is TN6; the talking line TN1).'
+    expanded_2026_12_03_the_census:
+      james: >-
+        "this kkeps bothering me but the pipeline is more important. but if idearium has any pipeline or code tools the automatino engine or
+        pipeline could use or need, grab them. or spec out emerge alternatives. but first the remote accesd" · "idearium pipeline features need to
+        copy to automation engine, agent tools and features to inference" (2026-12-03)
+      found: >-
+        COS's build already depends on Idearium's files, not its routes (§5.9 crossings): cos/build/emerge-build.js requires
+        idearium/lib/emerge-rung.cjs (lines 594, 608, 628) and writes the gap files into idearium/data/tasks; cos/build/backplan.eg and names.eg
+        follow rules whose code lives in idearium/lib (gaps.eg needs, autocorrect.eg). The pipeline's coding core is Idearium's today.
+      census: >-
+        Each Idearium piece the pipeline needs, where it goes in COS, and its Emerge form (§17.13). Copied, the original left serving Idearium
+        until its callers move (his "copy"; §0.3 nothing lost). Order: what the build already crosses for first, then decomposition, then mapping.
+        (1) the coding core, crossed today: idearium/lib/gaps.eg (302, the gap chain: order, struggle, link, guard, lesson), autocorrect.eg (263),
+        hints.eg (66), regress.eg (72, EMB14) → cos/build/, already Emerge, copied with their tests; emerge-rung.cjs (762, the rung: skeleton, one
+        gap per function, the ladder, agreed examples) → cos/build/rung: its decisions to .eg beside gaps.eg, its model calls a thin door to
+        inference until Emerge has sockets (CIE10), the gap files kept in COS's data (cos/data/build/tasks) not Idearium's.
+        (2) decomposition (UD13): spec-engine/chunk-dispatch.js (354, retry ladder and verifier) → a COS step kind on cos/automation/ladder.eg,
+        which already exists; compiler-t0.js (321, structure emission) and blocks.yaml/templates.js (322) → a decompose step kind in .eg;
+        lib/chunk-nodes.js (331, a .chunk node per chunk) → the pipeline's node writer (nodes.js) by schema.
+        (3) mapping (RL_D7, IF_D1): spec-engine/phase-specs.cjs (295, each phase specced with its DAG and files) and phase-ledger.cjs (137) →
+        COS step kinds in .eg (read_file, parse); lib/autobuild.js (104, build the next phase when the last closed) → COS's build-next, which
+        exists (POST /api/cos/pipeline/build-next): retire, do not copy; lib/primitive-tests.cjs (124, a project's tests one by one) → an
+        evidence step kind; lib/step-defaults.js (48, what a skip fills) → the work area's row defaults (workarea.eg).
+        (4) pipelines: idearium/pipelines/idearium-build.pipeline and his-request.pipeline are already imported by COS's sync (from-idearium);
+        they move to COS's own nodes when their steps stop calling Idearium.
+        Not moved (Idearium's own): workshop.js, spec-container.cjs, the spec compiler index.js (2,218), which serve Idearium's screens.
+      first_slice: >-
+        (1): copy gaps.eg, autocorrect.eg, hints.eg, regress.eg and their tests into cos/build/, point cos/build at them, tests green in both
+        places; then the rung's decisions into .eg. Graph and phase ledger first (§3.3, DG2).
+      slice_1_built_2026_12_03: >-
+        His: "no back to idearium migration." · earlier "migrate into cos. hook into drawbridge and point idearium towards cos' drawbridge'".
+        gaps.eg, autocorrect.eg, hints.eg, regress.eg copied into cos/build/ (Idearium's copies kept: its rung still loads them); tests
+        cos/build/test/gaps.test.eg 21/21 and core.test.eg 9/9 (autocorrect.test.js's cases carried into Emerge). cos/build/core.eg is COS's
+        component cos.build.core with 10 in hooks (autocorrect, hints, regress, plateau, order, needs, struggle, lesson, guard, fix_for);
+        cos/cli.eg is COS's drawbridge for its Emerge components, served live by the existing route POST /api/cos/systems/cos/hook/<name>
+        (RAID asked on each call, ~0.33 s a call). CP-21 in test-cos-pipeline. Not done, said: Idearium's rung (emerge-rung.cjs) calls the
+        core synchronously inside its brief and try loops; pointing those at COS means rewriting the rung, which this census already moves
+        to COS (slice 2). So the pointing lands with slice 2: Idearium's _emergeBrick asks COS's rung, and Idearium's copies retire.
+      slice_2_built_2026_12_03: >-
+        His: "Yes. Then get the pipeline buildin". The rung is COS's: cos/build/rung.cjs (from idearium/lib/emerge-rung.cjs; its core loaded
+        from cos/build/*.eg built standalone into cos/build/eg-build/rung/, never emerge/emerge, ER-05), its gaps in cos/data/build/tasks (Idearium's
+        678 gap files copied and indexed in COS's node store, the originals kept) and its index in COS's store. COS's build (emerge-build.js,
+        build-phase.js) and COS's two preview screens read COS's own. POST /api/cos/build/brick builds one brick with COS's rung: the models
+        through the Ollama system's job door, the caller's expectation run with the repo's files it sends. Idearium's ▶ build asks it for an
+        Ollama build (ladder or ollama backend) and, when COS cannot take it (unreachable, or a COS not yet restarted onto the route), builds
+        with its own rung, said in its run's rows. tests/modules/test-cos-rung.test.js 14/14 (registered). Left, said: Idearium's own agents
+        (not Ollama) still use Idearium's rung; its copy retires when that path has a COS door too. The route loads on COS's next restart.
+      ui_2026_12_03: >-
+        His: "i want the resective ui elements from idearium in relation to whats been migrated". Census of Idearium's screens for what moved:
+        Idearium has no screen of the rung's own (its gap files, tries, lessons per piece); its Code tab, Plan panel, Files and background tasks
+        (code-surface.js, code-tab-panels.js, plan-panel.js, file-manage.js, repo-tasks.js) show the ▶ build's run rows (/phases/runs), which stay
+        Idearium's while its ▶ build is Idearium's (each now says "asked COS" when COS builds the brick). The rung's story is already COS's UI:
+        the automation screen (cos/ui/automation/index.html, node screen and side panel, PC26/PC7) and the run console preview, both reading
+        /api/cos/view/gap and /progress (cos/ui/run-console-preview/server.js, gap-tries.eg), now over COS's own gaps (cos/data/build/tasks). Added:
+        a reopened piece's reason (gap-tries.eg reopened, 2 tests; both panels). Idearium's repo lessons (RL4) and its Emerge tab (emerge.*) are
+        Idearium's and Emerge's, not moved.
 
   PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te:
     status: pending

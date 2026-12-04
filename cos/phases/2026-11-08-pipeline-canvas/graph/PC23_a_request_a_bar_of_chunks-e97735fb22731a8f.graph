@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795583463321
+exported_at: 1796326375017
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463321
-lastSeenAt: 1795583463321
+firstSeenAt: 1796326375017
+lastSeenAt: 1796326375017
 fingerprint: null
 payload:
   for: PC23_a_request_a_bar_of_chunks
@@ -67,6 +67,9 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
         files:
           - cos/ui/automation/engine.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
+        files:
+          - cos/pipeline/gate.eg
     dangling: []
     lines:
       - layer 7 · blocked by PC22_each_request_to_the_smallest_model_that_can
@@ -79,6 +82,9 @@ payload:
       - >-
         same files as PC10_our_own_remote_control with no order between them:
         cos/ui/automation/engine.js
+      - >-
+        same files as PC32_axioms_conditions_triggers_schedule_and_retries_ with no order between
+        them: cos/pipeline/gate.eg
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
         kind: declared

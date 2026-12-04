@@ -392,6 +392,14 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     // passed on as an empty answer. An answer that cannot be read is said (§1.2), never taken as empty.
     if (unread && a.status < 400) return { ok: false, why: `Idearium's answer could not be read (${a.length || (a.body || '').length} characters${a.cut ? ', cut short' : ''}): ${unread}` };
     return a.status < 400 ? { ok: true, ...j } : { ok: false, why: `Idearium answered ${a.status}${j.error ? `: ${j.error}` : ''}` }; };
+  // PC31 slice a (his, 2026-12-03: "all the context first. then each gate holds it"): the planned pipeline's work area step. Emerge indexes the
+  // context found (each piece an id) and gives each gate the ids its checklist needs (cos/pipeline/workarea.eg); a required row nothing answers
+  // comes back ok: false, named, so the run waits at the work area instead of building blind.
+  async function workarea({ request = 'request', found = null, gates = [], floor = 0.3 } = {}) {
+    if (!Array.isArray(gates)) return { ok: false, code: 400, error: 'gates is a list of { id, rows }' };
+    const out = await eg('workarea', { request: String(request), found, gates, floor: Number(floor) || 0.3 });
+    return out && typeof out === 'object' ? out : { ok: false, code: 500, error: 'Emerge did not answer (workarea)' };
+  }
   async function planPhase({ key, repo = '', chunks = false, framework = null, run = false, by } = {}) {
     if (!by) return { ok: false, code: 400, error: 'say who asks: { "by": "person" }' };
     const ph = await ideariumRoute('GET', `/api/phases/one?key=${encodeURIComponent(String(key || ''))}`);
@@ -450,7 +458,7 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     return { ...out, pipeline: id, latestRun: latest ? { id: latest.id, status: latest.status, decisions: latest.decisions || [] } : null };
   }
 
-  return { boxes, gates, runs, frameworks, frameworkStep, decideGate, decideOutside, onEvent, request, resume, retry, ready, sovereign, graphCensus, locations, storageRead, storageRepair, storageSizes, planPhase, buildNext, sync, sources, fromErv, baseline };
+  return { boxes, gates, runs, frameworks, frameworkStep, decideGate, decideOutside, onEvent, request, resume, retry, ready, sovereign, graphCensus, locations, storageRead, storageRepair, storageSizes, planPhase, workarea, buildNext, sync, sources, fromErv, baseline };
 }
 
 module.exports = { createPipeline, MODULE_ID: 'cos.pipeline', VERSION: '1.0.0' };

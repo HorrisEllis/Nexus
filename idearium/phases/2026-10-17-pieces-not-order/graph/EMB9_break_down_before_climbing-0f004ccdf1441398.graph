@@ -7,11 +7,11 @@ intent: null
 summary: 27 node(s), 2 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795974519418
+exported_at: 1796323358109
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795974519418
-lastSeenAt: 1795974519418
+firstSeenAt: 1796323358109
+lastSeenAt: 1796323358109
 fingerprint: null
 payload:
   for: EMB9_break_down_before_climbing
@@ -256,6 +256,12 @@ payload:
       - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB14_the_regression_gate
         files:
           - idearium/lib/emerge-rung.cjs
+      - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB15_a_passed_piece_crystallises_into_pillar
+        files:
+          - idearium/lib/emerge-rung.cjs
+      - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB16_the_method_ladder
+        files:
+          - idearium/lib/emerge-rung.cjs
     dangling: []
     lines:
       - layer 7 · blocked by EMB8_the_contract_at_every_level
@@ -274,6 +280,7 @@ payload:
       - >-
         same files as EMB14_the_regression_gate with no order between them:
         idearium/lib/emerge-rung.cjs
+      - … and 2 more phases sharing its files without an order
     edges:
       - from: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB8_the_contract_at_every_level
         kind: declared

@@ -67,6 +67,28 @@ phases:
       timer and file read), so the cause is the record's, not a guess; then nothing synchronous runs on the loop (the whole-ledger read becomes a
       tail read).
     proof: "a day with no stall over 1 s in COS's ledger"
+    expanded_2026_12_04_what_freezes_cos: >-
+      His words, 2026-12-04: "We just need to figure out why cos is crashing." · "I got kind of a hunch that the service is fucked up" · "the
+      pipeline is everything right now. And getting COS to stop crashing. So let's get it." · "Each system remains in its respective
+      compartment. All the data gets tunneled through the executable, through the drawbridge." Measured from COS's own stall and slow-sync rows
+      (11-30 to 12-03): 745 min frozen, blocking calls 2% of it, free memory under 20% before every long freeze. Measured by test: on Windows a
+      Node process whose stdout pipe is not read blocks whole (2,953 ms for a 3 s pause). COS's manager inherits cos-svc.exe's pipe and copied
+      every system's log lines into it; cos-svc.cs writes each line by opening and closing its log file.
+    files_expanded: [cos/manager/supervisor.js, cos/app/service-host/cos-svc.cs, cos/app/bin/cos-svc.exe]
+    slices:
+      a_system_lines_stay_in_their_files: >-
+        BUILT 0.60.684: a system with its own log file (MG15) keeps its lines there; COS's manager no longer copies them into its output (the
+        service's pipe). The screen still gets them (bus 'line', GET /api/cos/systems/:name/logs); walls still reach the ledger.
+      b_the_host_keeps_its_log_open: >-
+        cos-svc.cs writes through one open stream, flushed, not an open-write-close per line; rebuilt with build.cmd; the installed copy
+        (D:\COS\resources\app\cos\app\bin) replaced while the service is stopped.
+      c_restart_only_when_dead: >-
+        the host restarts COS when its process is gone or its port is closed, not when it is slow (a kill frees no memory: the systems outlive it).
+      d_the_shutdown_sequence: >-
+        his, 2026-12-04: "Probably need like a shutdown sequence ... they all wrap up their work ... this is what the fucking rewind engine is
+        for ... The supervisor is supposed to supervise, not control." A stop asks COS (more time asked of Windows), each system wraps up and
+        saves, the rewind engine saves the state (CP5), systems stop in reverse start order, a job object ends only what is left. A restart or a
+        crash hands over (MG15).
   SR6_the_window_floats_and_stays:
     status: OPEN
     depends_on: [SR1_the_supervisor_is_the_service]

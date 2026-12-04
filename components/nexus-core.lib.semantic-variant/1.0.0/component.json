@@ -1,0 +1,33 @@
+{
+  "id": "nexus-core.lib.semantic-variant",
+  "namespace": "nexus-core",
+  "name": "lib.semantic-variant",
+  "version": "1.0.0",
+  "path": "lib/semantic-variant.js",
+  "file": "semantic-variant.js",
+  "sha256": "e51f5de201aa08eb4db7731b2b2b08b5a8cd9047c48708753b179f02735f4eb6",
+  "bytes": 10803,
+  "lang": "js",
+  "purpose": null,
+  "dependencies": {},
+  "unresolved": [
+    {
+      "spec": "./test-sandbox.js",
+      "path": "lib/test-sandbox.js"
+    }
+  ],
+  "npm": [],
+  "assets": [],
+  "remote": [],
+  "builtBy": {
+    "repoUuid": "nexus-id-repo-28b347e7",
+    "phase": "N1",
+    "agent": null,
+    "source": "contract-build"
+  },
+  "contracts": [
+    "710683d6033a4d3463b5ff64f0a5e8b3"
+  ],
+  "prompts": [],
+  "createdAt": "2026-11-18T02:06:13.201Z"
+}

@@ -6,7 +6,7 @@
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const inp = (() => { try { return JSON.parse(process.env.NEXUS_STEP_INPUT || '{}'); } catch (_) { return {}; } })();
-const MAP = inp.map || 'docs/2026-10-17-pieces-not-order-phasemap.spec', PHASE = inp.phase || 'EMB3_the_autocorrect', ROUNDS = Number(inp.rounds) || 6;
+const MAP = inp.map || 'docs/2026-10-17-pieces-not-order-phasemap.spec', PHASE = inp.phase || 'EMB3_the_autocorrect', ROUNDS = Number(inp.rounds) || (inp.retry && Number(inp.retry.max) >= 0 ? 1 + Number(inp.retry.rounds != null ? inp.retry.rounds : inp.retry.max) : 6);   // PC32 2026-12-03: a request's own retry
 const BUILD = path.join(ROOT, 'cos', 'data', 'build');
 // James, 2026-11-24: "3b needs to do it's pices": the 3b alone; what it cannot do is broken down and asked of Nexus, not of a bigger model
 // James, 2026-11-24: "a bigger model, only if we hit an actual wall." The rung climbs only when a piece cannot be broken down any further (no new
@@ -126,7 +126,7 @@ const backToRequest = (why, extra = {}) => {
   process.exit(1);
 };
 const readersArg = inp.readers ? ['--readers', String(inp.readers)] : [];
-if (inp.fresh) for (const f of [`${PHASE}.examples.json`, `${PHASE}.signatures.json`]) { try { fs.unlinkSync(path.join(ROOT, 'idearium', 'data', 'tasks', f)); } catch (_) {} }
+if (inp.fresh) for (const f of [`${PHASE}.examples.json`, `${PHASE}.signatures.json`]) { try { fs.unlinkSync(path.join(ROOT, 'cos', 'data', 'build', 'tasks', f)); } catch (_) {} }
 // 2026-11-26 — the queue (his: "What ever gets the pipeline building all of this the quickest. Once that happens, nexus can build in my sleep" ·
 // "what if we build per node. then we could have all of the phase nodes build one by one. bottom up?"). Idearium's own queue of ready phases
 // (GET /api/phases/next: dependencies closed, files named, no open decision; sorted by what each unlocks) is read by route; the phases the
@@ -135,12 +135,31 @@ if (inp.fresh) for (const f of [`${PHASE}.examples.json`, `${PHASE}.signatures.j
 // its failure and grows its climb, and the next phase still runs.
 // 2026-11-29 — James: "Memory first". Seven builds ran at once (the room rule below held only the scheduled queue), COS stalled up to 97 s
 // with 2 GB free. Every build waits, never fails, while two others run or free memory is under 2.5 GB, and says so; it checks again each minute.
+// the memory held by engines COS already runs for this build's own ladder (model-<name>, as inference.eg's process_of names them), in GB; 0 when
+// it cannot be read (said once). Windows: tasklist; elsewhere /proc.
+function ladderHeldGB(sp) {
+  const proc = (m) => 'model-' + String(m).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const want = new Set(String(LADDER).split(',').map((m) => m.trim()).filter(Boolean).map(proc));
+  const ask = "require('http').get({host:'127.0.0.1',port:7799,path:'/api/cos/systems',timeout:60000},r=>{let t='';r.on('data',c=>t+=c);r.on('end',()=>{try{process.stdout.write(JSON.stringify((JSON.parse(t).systems||[]).filter(x=>x.state==='up'&&x.pid).map(x=>[x.name,x.pid])))}catch(e){process.stdout.write('[]')}})}).on('error',()=>process.stdout.write('[]'))";
+  let held = 0;
+  try {
+    const ups = JSON.parse(String((sp(process.execPath, ['-e', ask], { encoding: 'utf8', timeout: 70000 }) || {}).stdout || '[]') || '[]');
+    for (const [name, pid] of ups) {
+      if (!want.has(name)) continue;
+      if (process.platform === 'win32') { const o = String((sp('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { encoding: 'utf8', timeout: 15000 }) || {}).stdout || ''); const kb = Number(((o.split('","')[4] || '').replace(/[^0-9]/g, '')) || 0); held += kb / 1048576; }
+      else { try { const kb = Number((/VmRSS:\s+(\d+)/.exec(require('fs').readFileSync(`/proc/${pid}/status`, 'utf8')) || [])[1] || 0); held += kb / 1048576; } catch (_) {} }
+    }
+  } catch (e) { if (!ladderHeldGB.said) { console.error('[build-phase] the ladder\'s loaded engines could not be read (' + e.message + '): counted as taken'); ladderHeldGB.said = true; } }
+  return held;
+}
 function roomToBuildSync() {   // the single-phase path below runs synchronously, so the wait is synchronous too (a child asks COS; Atomics sleeps)
   const os = require('os'), { spawnSync: sp } = require('child_process'), t0 = Date.now(), nap = new Int32Array(new SharedArrayBuffer(4));
   const ask = "require('http').get({host:'127.0.0.1',port:7799,path:'/api/cos/automation/pipeline-runs?limit=40',timeout:20000},r=>{let t='';r.on('data',c=>t+=c);r.on('end',()=>{try{const j=JSON.parse(t);process.stdout.write(String(j.runs.filter(x=>(x.status==='running'||x.status==='paused')&&/build/i.test(String(x.pipelineName||''))).length))}catch(_){process.stdout.write('0')}})}).on('error',()=>process.stdout.write('0'))";
   for (let said = ''; Date.now() - t0 < 6 * 3600e3;) {
     const n = Number(String((sp(process.execPath, ['-e', ask], { encoding: 'utf8', timeout: 30000 }) || {}).stdout || '0').trim()) || 0;
-    const freeGB = os.freemem() / 1073741824, others = Math.max(0, n - 1);
+    // 2026-12-03 (his "Then get the pipeline buildin"): EMB3 waited here with 2.1 GB free while the 2.3 GB held was its own first model
+    // (qwen2.5-coder 3b's engine, up and idle): memory the build needs anyway is room it has, not room taken
+    const freeGB = os.freemem() / 1073741824 + ladderHeldGB(sp), others = Math.max(0, n - 1);
     if (others < 2 && freeGB >= 2.5) return;
     const why = `waits for room: ${others} other builds running, ${freeGB.toFixed(1)} GB free (a build starts with fewer than 2 others and 2.5 GB free)`;
     if (why !== said) { console.error('[build-phase] ' + PHASE + ' ' + why); said = why; }
@@ -206,7 +225,7 @@ if (inp.steps) {
     .map((x) => ({ f: x.f, rs: rowsOf(x.f) })).filter((b) => (b.rs[0] || {}).phase === PHASE);
   const pieceStep = (name, why, deps) => ({ id: `${PHASE}:${SID(name)}`, label: `build ${name}`, why, ...(deps ? { depends_on: deps } : {}),
     step: { type: 'script', config: { script: 'build-phase.js', input: { ...inp, piece: name }, timeoutMs: 2700000 } } });
-  const run1 = (piece) => spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(piece ? ['--only', piece] : []), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
+  const run1 = (piece) => spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(inp.retry ? ['--retry', JSON.stringify(inp.retry)] : []), ...(piece ? ['--only', piece] : []), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
   if (!inp.piece) {
     let b = inp.fresh ? null : builds()[0]; if (!b || !b.rs.some((r) => r.state === 'planned')) { run1(null); b = builds()[0]; }
     const rs = (b && b.rs) || [];
@@ -281,7 +300,7 @@ if (inp.steps) {
   rounds.push({ round: 1, run: null, last: me.status || 'held', passed: 0, of: 1, note: String(me.last || '').slice(0, 300) });
 } else {
 for (let i = 1; i <= ROUNDS; i++) {
-  spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
+  spawnSync(process.execPath, [path.join(ROOT, 'cos', 'build', 'emerge-build.js'), '--map', MAP, '--phase', PHASE, '--ladder', LADDER, ...wayArgs(), ...(inp.retry ? ['--retry', JSON.stringify(inp.retry)] : []), ...(inp.adversaries ? ['--adversaries', String(inp.adversaries)] : []), ...readersArg], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
   const run = lastRun(), rs = run ? rowsOf(run.f) : [], end = rs[rs.length - 1] || {}, pcs = ([...rs].reverse().find((r) => r.state === 'pieces') || {}).pieces || [];
   const planned = new Set((((rs.find((r) => r.state === 'planned') || {}).exports) || []).map((x) => x.name)),
     // 2026-11-25: progress is the planned functions that hold, not every piece: helpers the model invents (six parse_json helpers for EMB10's

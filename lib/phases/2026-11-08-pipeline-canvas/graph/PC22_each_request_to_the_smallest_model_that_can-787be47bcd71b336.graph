@@ -7,11 +7,11 @@ intent: null
 summary: 10 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796067017822
+exported_at: 1796326375008
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796067017822
-lastSeenAt: 1796067017822
+firstSeenAt: 1796326375008
+lastSeenAt: 1796326375008
 fingerprint: null
 payload:
   for: PC22_each_request_to_the_smallest_model_that_can
@@ -105,7 +105,10 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
     unlocks:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
-    conflicts: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+        files:
+          - cos/automation/ladder.eg
     dangling: []
     lines:
       - layer 6 · blocked by PC21_hats_and_agent_tools_on_the_model_server
@@ -113,6 +116,9 @@ payload:
       - >-
         needed by (2): PC23_a_request_a_bar_of_chunks, RQ10_the_chat_that_remembers · all downstream
         3 · finishing it unlocks PC23_a_request_a_bar_of_chunks
+      - >-
+        same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
+        them: cos/automation/ladder.eg
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
         kind: declared

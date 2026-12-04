@@ -1,6 +1,16 @@
 {
   "id": "build-plan",
   "about": "the plan holds every function the examples call and every one the phase requires (missing: how many it lacks).",
+  "retry": {
+    "max": 2,
+    "wait_ms": 2000,
+    "factor": 2,
+    "cap_ms": 30000,
+    "change": [
+      "temperature",
+      "model"
+    ]
+  },
   "madeBy": "shipped",
   "checks": [
     {

@@ -1,0 +1,4 @@
+fn pathAnswer(): string {
+  let path = "default_path";
+  return path;
+}

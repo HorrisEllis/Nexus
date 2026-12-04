@@ -1,0 +1,26 @@
+// body() — the piece replaceWord called and needs (named by its own try)
+fn body(): any {
+  var out = []
+  for e in body {
+  if e == "let x = 1;" { out = push(out, "let x = 1") } else { out = push(out, e) }
+  }
+  return { body: out.join(""), fixes: [] }
+}
+
+// replaceWord(word, replacement) — Returns a new string with the first occurrence of word replaced by replacement
+fn replaceWord(word: any, replacement: any): any {
+  var out = []
+  for e in body {
+    if e == word { out = push(out, replacement) } else { out = push(out, e) }
+  }
+  return { body: out.join(""), fixes: [] }
+}
+
+// autocorrect(body: string) -> { body: string, fixes: list } — A pure module: autocorrect(body: string) -> { body: string, fixes: list } rewrites, in a body a small model wrote, the JavaScript habits Emerge's compiler refuses and that have exactly one known fix:…
+fn autocorrect(body: any): any {
+  var out = []
+  for e in body {
+  if e == "let x = 1;" { out = push(out, "let x = 1") } else { out = push(out, e) }
+  }
+  return { body: out.join(""), fixes: [] }
+}

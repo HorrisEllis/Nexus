@@ -1,6 +1,17 @@
 {
   "id": "build-pieces",
   "about": "every planned function has a piece that passed; a skeleton body is never built (missing: how many are red). Closed: the fault goes to Cortex and the builder heals the first red piece; the same red twice is a gap. Past a gap, the build is asked again the next way not yet tried (ways, his to reorder): his framework's steps first, then the models.",
+  "retry": {
+    "max": 2,
+    "wait_ms": 2000,
+    "factor": 2,
+    "cap_ms": 30000,
+    "change": [
+      "temperature",
+      "model",
+      "method"
+    ]
+  },
   "madeBy": "shipped",
   "checks": [
     {

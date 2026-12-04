@@ -2106,7 +2106,19 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       const contractId = `${target.uuid}/${_safeId(map.split('/').pop().replace(/\.spec$/, ''))}.${_safeId(phase)}`;
       // 0.60.627: the rung cannot hang the build — no result within repos.emerge_minutes (default 45) and the brick is held with that reason
       const _egMs = Math.max(5, Number(_cfg('repos.emerge_minutes', 45)) || 45) * 60000; let _egTimer = null;
-      let res; try { res = await Promise.race([rung0.build({ file: f, exports: pf.exports || [], expectation, context: ctxNote, contract: contractId }),
+      // PC33 slice 2 (2026-12-03) — James: "point idearium towards cos' drawbridge'". With Ollama's models (the ladder, or an ollama backend) the
+      // brick is built by COS's rung (POST /api/cos/build/brick: COS asks the models through the Ollama system and runs this file's expectation
+      // with the repo's other files sent along); Idearium's own agents stay on its own rung here, said in the row's provider.
+      const _viaCos = !!ladder || dp.backend === 'ollama';
+      const _others = {}; for (const x of (plan && plan.order) || []) if (x !== f) { const c = codeOf(x); if (c) _others[x] = c; }
+      const _cosBrick = () => _nexusClient.post('cos', '/api/cos/build/brick', { file: f, exports: pf.exports || [], expectation, context: ctxNote, contract: contractId,
+        root, plan, overlays: _others, model: dp.model || null, ladder: policy.emergeLadder || [], method, repoUuid: target.uuid, phase, by: 'system:idearium' }, { timeout: _egMs })
+        .then((x) => (x && x.result) || (x && x.data && x.data.result) || Promise.reject(new Error(`COS gave no result: ${JSON.stringify(x).slice(0, 200)}`)))
+        // COS out of reach, or a COS not yet restarted onto the route: Idearium's own rung builds it, and the row says so (§1.2)
+        .catch((e) => { appendRow('idearium_phase_runs', { uuid: `${runId}-${ck.brick}-eg-local-${Date.now().toString(36)}`, ...base, ...ck, state: 'emerge-gap', step: 'COS could not take the brick', provider: 'idearium.emerge-rung', note: `COS's rung did not answer (${String(e && e.message || e).slice(0, 200)}): Idearium's own rung builds it`, ts: Date.now() });
+          return rung0.build({ file: f, exports: pf.exports || [], expectation, context: ctxNote, contract: contractId }); });
+      if (_viaCos) appendRow('idearium_phase_runs', { uuid: `${runId}-${ck.brick}-eg-cos-${Date.now().toString(36)}`, ...base, ...ck, state: 'emerge-gap', step: 'asked COS', provider: 'cos.build.rung', ts: Date.now() });
+      let res; try { res = await Promise.race([_viaCos ? _cosBrick() : rung0.build({ file: f, exports: pf.exports || [], expectation, context: ctxNote, contract: contractId }),
         new Promise(r => { _egTimer = setTimeout(() => r({ ok: false, timedOut: true, why: `the Emerge rung gave no result in ${Math.round(_egMs / 60000)} min: held, not hung (his "It can't get stuck like that")`, tries: [] }), _egMs); })]); }
       catch (e) { res = { ok: false, why: e.message, tries: [] }; } finally { if (_egTimer) clearTimeout(_egTimer); }
       appendRow('idearium_phase_runs', { uuid: `${runId}-${ck.brick}-ew-${Date.now().toString(36)}`, ...base, ...ck, state: res.ok ? 'emerge-passed' : 'emerge-fell-back', provider: `emerge:${rung && rung.provider || 'agent'}`, snapshot: commitId,

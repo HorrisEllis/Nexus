@@ -7,11 +7,11 @@ intent: null
 summary: PC28_the_pipeline_observes_itself (backend) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796263068754
+exported_at: 1796326375074
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796263068754
-lastSeenAt: 1796263068754
+firstSeenAt: 1796326375074
+lastSeenAt: 1796326375074
 fingerprint: null
 payload:
   id: PC28_the_pipeline_observes_itself
@@ -27,4 +27,4 @@ payload:
     - PC8_operate_a_pipeline
   blocks: []
   spec: null
-  graph: 1c83aebec0b0c69b
+  graph: 9bb051f3e598d9ca

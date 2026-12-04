@@ -162,144 +162,171 @@ module.exports = function load($) {
     $.at(73, F);
     let v_status = $.str(["open"]);
     $.at(74, F);
-    let v_i = 0;
+    let v_reopened = $.str([""]);
     $.at(75, F);
+    let v_in_reopened = false;
+    $.at(76, F);
+    let v_i = 0;
+    $.at(77, F);
     for (;;) {
-      $.at(75, F);
+      $.at(77, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_lines])), "while")) break;
       {
-        $.at(76, F);
-        let v_line = $.index(v_lines, v_i);
-        $.at(77, F);
-        let v_t = $.call($.b["trim"], [v_line]);
         $.at(78, F);
+        let v_line = $.index(v_lines, v_i);
+        $.at(79, F);
+        let v_t = $.call($.b["trim"], [v_line]);
+        $.at(80, F);
         if ($.truth($.startsWith(v_t, $.str(["- 'n':"])), "if")) {
-          $.at(79, F);
+          $.at(81, F);
           if ($.truth($.neq(v_cur, null), "if")) {
-            $.at(79, F);
+            $.at(81, F);
             v_out = $.call($.b["push"], [v_out, v_cur]);
           }
-          $.at(80, F);
+          $.at(82, F);
           v_cur = $.map(["n", $.call($.b["trim"], [$.call($.b["slice"], [v_t, 6, $.call($.b["len"], [v_t])])]), "at", $.str([""]), "model", $.str([""]), "body", $.str([""]), "said", $.str([""]), "fix", $.str([""]), "ms", $.str([""])]);
-          $.at(81, F);
+          $.at(83, F);
           v_i = $.add(v_i, 1);
         } else {
-          $.at(83, F);
+          $.at(85, F);
           if ($.truth($.and($.and($.neq(v_cur, null), () => $.eq($.call(v_indent, [v_line]), 6)), () => $.contains(v_t, $.str([":"]))), "if")) {
-            $.at(84, F);
-            let v_k = $.index($.call($.b["split"], [v_t, $.str([":"])]), 0);
-            $.at(85, F);
-            let v_rest = $.call($.b["slice"], [v_t, $.add($.call($.b["len"], [v_k]), 1), $.call($.b["len"], [v_t])]);
             $.at(86, F);
-            let v_v = $.call(v_value_at, [v_lines, v_i, v_rest]);
+            let v_k = $.index($.call($.b["split"], [v_t, $.str([":"])]), 0);
             $.at(87, F);
+            let v_rest = $.call($.b["slice"], [v_t, $.add($.call($.b["len"], [v_k]), 1), $.call($.b["len"], [v_t])]);
+            $.at(88, F);
+            let v_v = $.call(v_value_at, [v_lines, v_i, v_rest]);
+            $.at(89, F);
             if ($.truth($.eq(v_k, $.str(["at"])), "if")) {
-              $.at(87, F);
+              $.at(89, F);
               $.setMember(v_cur, "at", $.get(v_v, "text"));
             }
-            $.at(88, F);
+            $.at(90, F);
             if ($.truth($.eq(v_k, $.str(["model"])), "if")) {
-              $.at(88, F);
+              $.at(90, F);
               $.setMember(v_cur, "model", $.get(v_v, "text"));
             }
-            $.at(89, F);
+            $.at(91, F);
             if ($.truth($.eq(v_k, $.str(["body"])), "if")) {
-              $.at(89, F);
+              $.at(91, F);
               $.setMember(v_cur, "body", $.get(v_v, "text"));
             }
-            $.at(90, F);
+            $.at(92, F);
             if ($.truth($.eq(v_k, $.str(["said"])), "if")) {
-              $.at(90, F);
+              $.at(92, F);
               $.setMember(v_cur, "said", $.get(v_v, "text"));
             }
-            $.at(91, F);
+            $.at(93, F);
             if ($.truth($.eq(v_k, $.str(["fix"])), "if")) {
-              $.at(91, F);
+              $.at(93, F);
               $.setMember(v_cur, "fix", $.get(v_v, "text"));
             }
-            $.at(92, F);
+            $.at(94, F);
             if ($.truth($.eq(v_k, $.str(["ms"])), "if")) {
-              $.at(92, F);
+              $.at(94, F);
               $.setMember(v_cur, "ms", $.get(v_v, "text"));
             }
-            $.at(93, F);
+            $.at(95, F);
             v_i = $.get(v_v, "next");
           } else {
-            $.at(95, F);
+            $.at(97, F);
             if ($.truth($.and($.and($.cmp("<", $.call(v_indent, [v_line]), 6), () => $.neq(v_cur, null)), () => $.not($.startsWith(v_t, $.str(["- "])))), "if")) {
-              $.at(95, F);
+              $.at(97, F);
               v_out = $.call($.b["push"], [v_out, v_cur]);
-              $.at(95, F);
+              $.at(97, F);
               v_cur = null;
             }
-            $.at(96, F);
+            $.at(98, F);
             if ($.truth($.and($.eq($.call(v_indent, [v_line]), 2), () => $.startsWith(v_t, $.str(["status:"]))), "if")) {
-              $.at(96, F);
+              $.at(98, F);
               v_status = $.call(v_unquote, [$.call($.b["slice"], [v_t, 7, $.call($.b["len"], [v_t])])]);
             }
-            $.at(97, F);
+            $.at(100, F);
+            if ($.truth($.eq($.call(v_indent, [v_line]), 2), "if")) {
+              $.at(100, F);
+              v_in_reopened = $.startsWith(v_t, $.str(["reopened:"]));
+            }
+            $.at(101, F);
+            if ($.truth($.and($.and(v_in_reopened, () => $.eq($.call(v_indent, [v_line]), 4)), () => $.startsWith(v_t, $.str(["why:"]))), "if")) {
+              $.at(101, F);
+              v_reopened = $.get($.call(v_value_at, [v_lines, v_i, $.call($.b["slice"], [v_t, 4, $.call($.b["len"], [v_t])])]), "text");
+            }
+            $.at(102, F);
             v_i = $.add(v_i, 1);
           }
         }
       }
     }
-    $.at(101, F);
+    $.at(106, F);
     if ($.truth($.neq(v_cur, null), "if")) {
-      $.at(101, F);
+      $.at(106, F);
       v_out = $.call($.b["push"], [v_out, v_cur]);
     }
-    $.at(102, F);
+    $.at(107, F);
     let v_models = $.map([]);
-    $.at(103, F);
+    $.at(108, F);
     let v_done = $.list([]);
-    $.at(104, F);
+    $.at(109, F);
     for (const v_x of $.iter(v_out, false)) {
-      $.at(105, F);
+      $.at(110, F);
       let v_y = v_x;
-      $.at(106, F);
+      $.at(111, F);
       $.setMember(v_y, "kind", $.call(v_verdict_kind, [$.get(v_x, "said")]));
-      $.at(107, F);
+      $.at(112, F);
       if ($.truth($.eq($.index(v_models, $.get(v_x, "model")), null), "if")) {
-        $.at(107, F);
+        $.at(112, F);
         $.setIndex(v_models, $.get(v_x, "model"), 0);
       }
-      $.at(108, F);
+      $.at(113, F);
       $.setIndex(v_models, $.get(v_x, "model"), $.add($.index(v_models, $.get(v_x, "model")), 1));
-      $.at(109, F);
+      $.at(114, F);
       v_done = $.call($.b["push"], [v_done, v_y]);
     }
-    $.at(111, F);
-    return $.ty($.map(["status", v_status, "tries", v_done, "struggles", $.call(v_list_under, [v_lines, $.str(["kinds"])]), "helpers", $.call(v_list_under, [v_lines, $.str(["blockedBy"])]), "models", v_models]), "any", false, "return value of tries");
+    $.at(116, F);
+    return $.ty($.map(["status", v_status, "reopened", v_reopened, "tries", v_done, "struggles", $.call(v_list_under, [v_lines, $.str(["kinds"])]), "helpers", $.call(v_list_under, [v_lines, $.str(["blockedBy"])]), "models", v_models]), "any", false, "return value of tries");
     return $.ty(null, "any", false, "return value of tries");
   }
-  $.at(114, F);
-  $.test("a piece's tries, read from its gap", 114, function () {
-    $.at(115, F);
+  $.at(119, F);
+  $.test("a piece's tries, read from its gap", 119, function () {
+    $.at(120, F);
     let v_g = $.call($.b["join"], [$.list([$.str(["payload:"]), $.str(["  id: lineage"]), $.str(["  status: blocked"]), $.str(["  attempts:"]), $.str(["    - 'n': 1"]), $.str(["      at: '2026-11-29T10:18:12.011Z'"]), $.str(["      model: qwen:3b"]), $.str(["      body: |2-"]), $.str(["          var out = []"]), $.str(["          return out"]), $.str(["      said: >-"]), $.str(["        compiles, but breaks its contract: gave [],"]), $.str(["        its contract says [\"x\"]"]), $.str(["      fix: 'write the rule they share'"]), $.str(["      ms: 5807"]), $.str(["    - 'n': 2"]), $.str(["      model: qwen:7b"]), $.str(["      said: 'main.eg:66:17: error: \"id\" is not defined'"]), $.str(["  struggle:"]), $.str(["    kinds:"]), $.str(["      - ;"]), $.str(["      - is not defined"]), $.str(["  blockedBy:"]), $.str(["    - find_ancestors"]), $.str(["  file: x.eg"])]), $.str(["\n"])]);
-    $.at(142, F);
-    let v_r = $.call(v_tries, [v_g]);
-    $.at(143, F);
-    $.expect($.eq($.get(v_r, "status"), $.str(["blocked"])), null);
-    $.at(144, F);
-    $.expect($.eq($.call($.b["len"], [$.get(v_r, "tries")]), 2), null);
-    $.at(145, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "model"), $.str(["qwen:3b"])), null);
-    $.at(146, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "body"), $.str(["  var out = []\n  return out"])), null);
     $.at(147, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "said"), $.str(["compiles, but breaks its contract: gave [], its contract says [\"x\"]"])), null);
+    let v_r = $.call(v_tries, [v_g]);
     $.at(148, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "kind"), $.str(["contract"])), null);
+    $.expect($.eq($.get(v_r, "status"), $.str(["blocked"])), null);
     $.at(149, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "fix"), $.str(["write the rule they share"])), null);
+    $.expect($.eq($.get(v_r, "reopened"), $.str([""])), null);
     $.at(150, F);
-    $.expect($.eq($.get($.index($.get(v_r, "tries"), 1), "kind"), $.str(["compile"])), null);
+    $.expect($.eq($.call($.b["len"], [$.get(v_r, "tries")]), 2), null);
     $.at(151, F);
-    $.expect($.eq($.get(v_r, "struggles"), $.list([$.str([";"]), $.str(["is not defined"])])), null);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "model"), $.str(["qwen:3b"])), null);
     $.at(152, F);
-    $.expect($.eq($.get(v_r, "helpers"), $.list([$.str(["find_ancestors"])])), null);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "body"), $.str(["  var out = []\n  return out"])), null);
     $.at(153, F);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "said"), $.str(["compiles, but breaks its contract: gave [], its contract says [\"x\"]"])), null);
+    $.at(154, F);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "kind"), $.str(["contract"])), null);
+    $.at(155, F);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 0), "fix"), $.str(["write the rule they share"])), null);
+    $.at(156, F);
+    $.expect($.eq($.get($.index($.get(v_r, "tries"), 1), "kind"), $.str(["compile"])), null);
+    $.at(157, F);
+    $.expect($.eq($.get(v_r, "struggles"), $.list([$.str([";"]), $.str(["is not defined"])])), null);
+    $.at(158, F);
+    $.expect($.eq($.get(v_r, "helpers"), $.list([$.str(["find_ancestors"])])), null);
+    $.at(159, F);
     $.expect($.eq($.index($.get(v_r, "models"), $.str(["qwen:7b"])), 1), null);
+  });
+  $.at(162, F);
+  $.test("a reopened piece says why (2026-12-03)", 162, function () {
+    $.at(163, F);
+    let v_g = $.call($.b["join"], [$.list([$.str(["payload:"]), $.str(["  id: join"]), $.str(["  status: reopened"]), $.str(["  reopened:"]), $.str(["    at: '2026-12-03T17:10:00.000Z'"]), $.str(["    why: join is an Emerge word or builtin"]), $.str(["  file: x.eg"])]), $.str(["\n"])]);
+    $.at(164, F);
+    let v_r = $.call(v_tries, [v_g]);
+    $.at(165, F);
+    $.expect($.eq($.get(v_r, "status"), $.str(["reopened"])), null);
+    $.at(166, F);
+    $.expect($.eq($.get(v_r, "reopened"), $.str(["join is an Emerge word or builtin"])), null);
   });
   return Object.assign(Object.create(null), {
     "indent": v_indent,
@@ -311,5 +338,5 @@ module.exports = function load($) {
   });
 };
 if (require.main === module) {
-  process.exitCode = require("../../../emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
+  process.exitCode = require("D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
 }

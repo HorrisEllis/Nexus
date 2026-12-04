@@ -82,6 +82,17 @@ phases:
       and the tunnel) with our name servers behind, or our name servers replace Cloudflare's for the domain; port 53 open to the internet is
       a security cost (an open resolver is refused by default).
     proof: "a record set in COS's settings is answered by our name server; the public address changes and ddns.js updates the record; both shown in COS"
+    expanded_2026_12_03_the_option_for_our_own:
+      james: '"i  want the option for our own but it can wait. also so would any apache server or nginx. or litterally any self hosted application. were self hosting each system. especially the compiler for emerge." (2026-12-03)'
+      context: >-
+        Asked whether Nexus is reached (a) fully on our own engines (direct, our DNS, our sign-in) or (b) with our engines behind the Cloudflare
+        tunnel that works today. The coder had named exposing the home address, forwarding 80/443/53, and our auth replacing Cloudflare Access
+        as the cost of (a). His answer: that cost is the cost of any self-hosted server (Apache, nginx, any application), and every system is
+        self-hosted, the Emerge compiler most of all.
+      decided: "The option for our own stays in this phase: a setting in COS, (a) beside (b), not a replacement. Not now: it waits behind the pipeline (his order). The tunnel stays as it is until then."
+      to_confirm_his: >-
+        Reading 1 (the coder's): each system, the Emerge compiler first, is served through our own stack (proxy vhost per system, tls, auth),
+        the way his proxy already gives each engine <engine>.<domain>. Reading 2: only that the cost named is not a reason against (a).
 
 
 ## ADDENDUM 2026-10-24 (0.60.235) — SV0 built

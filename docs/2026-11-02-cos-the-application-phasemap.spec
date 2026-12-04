@@ -298,3 +298,37 @@ phases_addendum_2026_11_13:
 #  - Clear Glass: `quit` as its own CLI command (the tray's Quit made a command), so COS can quit or restart it in his session by name.
 #  - COS's UI floats over its CLI: the console is the ground layer, every page a panel above it, as Idearium's spec workshop lays its UI over
 #    its command surface (idearium/ui/workshop.html). A preview first, against the workshop, before any build (his "Never build without a preview").
+# ── ADDENDUM 2026-12-04 — CA9 expanded: the service manager and COS's service, rebuilt in Emerge, adaptive, in layers (his) ───────────────
+# James, 2026-12-04: "what about rebuilding it in emerge. It all starts upstream." · "No it's shouldn't run as a limited account. This is an
+# autonomous system." · "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This is the kind of thing I want to be
+# able to open in architect and look at the layers. And edit the pieces using emerge." · "Yes, and then I could hook into the exe, right?" ·
+# "We should build that into cie-eg including the field. Crf-cie-eg" · "can we do that? then the service manager, then the service."
+# Supersedes CA_D9's "the host is C#" once slice c runs on his machine (CA_D9 kept, §0.3): its reason, no Windows target, is gone.
+expanded_2026_12_04_CA9:
+  decisions:
+    CA_D10_localsystem_stays: '"No it''s shouldn''t run as a limited account. This is an autonomous system." (his, 2026-12-04). Every hook into it is a CIE-EG road the gate checks (cie-eg.spec s6), since a caller reaches LocalSystem.'
+    CA_D11_one_file_of_boxes: >-
+      The service is one .eg file of boxes (emerge.adaptive A_D5), each a layer with its kind, id and uuid: identity (settings), handshake
+      (scm), run (process), health (probe), logs (log), children (job), stop (sequence). Each box is a CIE-EG component with in and out hooks;
+      hooking in is a road (his "hook into the exe"); health is a field reading (AD11), not a count of timeouts. Architect shows the boxes as
+      layers by reading them as node (A_D7). His "Yes" (2026-12-04) to these layers and to the stop box only asking COS (the supervisor
+      supervises, not controls).
+  slices:
+    a_emerge_first: "AD10, AD2, AD9, AD11, AD12 of emerge/emerge/spec/emerge.adaptive.spec (his order: Emerge, then the service manager, then the service)"
+    b_the_service_manager:
+      depends_on: [AD12_windows_service_handshake, AD11_adapts_by_the_field, AD10_kinds_are_bundles]
+      files: [emerge/kinds/service.kind.eg, emerge/kinds/process.kind.eg, emerge/kinds/probe.kind.eg, emerge/kinds/log.kind.eg, emerge/kinds/job.kind.eg, emerge/kinds/sequence.kind.eg, emerge/kinds/kinds.eg]
+      does: >-
+        His NSSM rebuilt in Emerge, for anything, not only COS: the service kind and its layer kinds as bundles. Install, start, stop, remove and
+        status as the service kind's hooks; the run loop, the restart spacing, the log held open and rotated, the port-alive rule and the
+        ask-then-wait stop carried over from cos-svc.cs 0.60.685 (tested there), each behind its own gate; restarts spaced by the field's
+        velocity reading; everything it starts in one Windows job object. His NSM v2's ideas named in CA9's 2026-11-14 expansion (start order
+        by after:, a metrics stream, drain in reverse order) are the sequence kind's.
+      proof: "a stand-in program run under the Emerge service manager: restarted when it dies, left alone when slow, stopped by asking, its children ended with the job; every act a ledger entry; the field reading turbulent under a restart storm"
+    c_cos_service_on_it:
+      depends_on: [b_the_service_manager]
+      files: [cos/app/service-host/cos.service.eg, cos/app/service.js, tests/modules/test-cos-service.test.js]
+      does: >-
+        COS's service as one box file run by the service manager, named COS (CA9 expanded 2026-12-03). It replaces cos-svc.exe on his yes; the
+        switch is his, in the Services app. cos-svc.cs stays as the fallback until it has run a week.
+      proof: "COS runs under the Emerge service; a stop asks COS; Architect opens cos.service.eg and shows its seven layers"

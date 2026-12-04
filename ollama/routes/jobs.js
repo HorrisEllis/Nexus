@@ -94,7 +94,8 @@ async function handle(req, res, { method, url, pathname }) {
 
   if (method === 'GET' && pathname.startsWith('/api/jobs/')) {
     const id = pathname.split('/')[3];
-    const job = state.running.get(id) || state.complete.find(j => j.uuid === id);
+    // 2026-12-03 (OL5b): a waiting job is found too (it read as 404 while queued, and the caller took it for lost), and a finished one after a restart
+    const job = require('../lib/dispatch.js').findJob(id);
     if (!job) { json(res, 404, { ok: false, error: 'not found' }); return true; }
     json(res, 200, { ok: true, job });
     return true;

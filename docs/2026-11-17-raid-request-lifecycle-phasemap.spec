@@ -69,6 +69,27 @@ stages:
       per input, and the .input node is not placed in one.
     owner_phase: RQ13_the_work_surface_and_provenance (docs/2026-10-12-request-spine-phasemap.spec), SHELVED, revived here
     gap: "an input that becomes a request gets its compartment (the work surface) with the .input node in it, and an open-loop record that stays open until the contract is met or the DAG is complete (his 2026-11-14 persistence rule)"
+    expanded_2026_12_03_copied_not_routed:
+      his: >-
+        "all context for each node, contract, pipeline, etc. needs to be copied to the raid compartment to use as a work area. not routes.
+        Everything syntheiszes and gets stored in the raid compartment. also the mental models for the models. like we can fallback to copying
+        files, context, or whats needed from other systems in read only." (2026-12-03)
+      does: >-
+        The work area holds the content itself, not pointers to it. Every piece of context a DAG row needs (L2 below), each node's, the
+        contract's and the pipeline's, is copied into the compartment when it is gathered, read-only, with its source (system, route or file)
+        and its hash, so the work survives the source system going down or changing (§5.15 rule 3, his 2026-11-14 persistence rule). What is
+        synthesized from it (L4a) and the models' mental models (EMB8 expanded_2026_12_02_the_gate_is_the_context, the three-layer memory) are
+        stored there too. The source is never written: a copy is RAID's, the original stays its owner's (§5.9).
+      supersedes_in_part: >-
+        Three earlier readings said "by reference": RQ13 ("It stores nothing of its own (a projection)"), RL_D10 expanded_2026_11_24_context_by_id
+        ("the rest by reference"), EMB8 ("only what the piece needs, the rest by reference"). Kept (§0.3). The coder's reading, to confirm: the
+        index by id (RL_D10) still holds, its ids now name copies in the work area instead of routes; a gate still hands its model only its own ids.
+      exists: "cortex/core/raid/contract-intake.js already makes one compartment per contract (lib/compartment-engine.js spawn, JAA-backed queue); nothing is copied into it; lib/context-prereqs.js (SB38/SB39) finds and asks but keeps no copy"
+      to_confirm_his:
+        - "'the raid compartment': one compartment per request or contract, made by RAID (L1, L16; contract-intake does this today), or RAID's own system compartment holding every work area"
+        - "'not routes' and 'fallback to copying': always copy (routes only to fetch the copy), or routes first and a read-only copy only when a system has no route or is down"
+        - "a read-only copy taken from another system's folder, not through its route: allowed for RAID's work area, or only what a route serves (§5.9 sovereignty, his 2026-11-03)"
+        - "'the mental models for the models': per request (what each gate understood of this request's context) or per model (how each model learns, his 2026-12-02 'i meant the modeszl'), which outlives the request"
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
@@ -77,6 +98,24 @@ stages:
       request bundle writes dag.dag with the node types each wire carries. Nothing builds the DAG from the input yet: it is handed in.
     owner_phase: RQ7_the_context_obligations (request spine), SHELVED, revived here; RD9 slice b (the dag field)
     gap: "RAID drafts the DAG itself from the input: what context is needed to understand it, what capability does it, what each step needs first"
+    expanded_2026_12_03_the_dag_is_a_table:
+      his: >-
+        "dag could be a database table for a checklist of everything needed, to understand the request (pre-requesits) whats needed from the
+        other systems, tools and context, from the user, any gaps of uncertainty or ambiguity. the conditions, dependancies, files, and the
+        relationship, the chunks, each piece working backwards. all context for each node, contract, pipeline, etc." (2026-12-03)
+      does: >-
+        The DAG is kept as a table in the request's work area, one row per thing needed, read as a checklist (SB38's prerequisites, UD4's
+        question table, his 2026-12-02 "database tables to reduce tasks to line by line requests"), built backwards from the end state (L3,
+        cos/pipeline/backward.eg): each row's parent is the row it serves, so the walk from the contract back to the first prerequisite is the
+        table's own order. No model holds it (his 2026-12-02: "anything that can't survive switching models needs to be in the database").
+      row_draft: >-
+        The coder's draft, to confirm: { id, request, parent (the row it serves, toward the end state), kind: prerequisite | condition |
+        dependency | file | relationship | chunk | gap, need (what, in words), from: context | system | tool | agent | user, source (system and
+        route or file), status: open | asked | found | copied | built | answered | closed, copy (its path in the work area and hash, read-only;
+        L1 expanded_2026_12_03), question and answers (when it went to him; UD4), filled_by, at }. A gap row is uncertainty or ambiguity; it
+        ends answered, built or asked, never "unknown" (RL_D2). Every row a node (his 2026-12-02 "each entry is a node also").
+      reuses: "lib/context-prereqs.js (SB38/SB39: the checklist, found or missing, asked not guessed), UD4 first_slice (cos/pipeline/questions.eg, not built), cos/pipeline/backward.eg (built), contract-template.js (each DAG node a gate), L7 (the fill index is this table's filled_by, source and at columns)"
+      to_confirm_his: "where the table is kept: Cortex's JAA database (as contract-intake's queue is), or a node file in the compartment that Cortex books (L13)"
   L3_the_contract_is_the_end_state:
     his: '"creating a contract as setting is as the end state of the compartment"'
     status: BUILT (slice b, 0.60.529)

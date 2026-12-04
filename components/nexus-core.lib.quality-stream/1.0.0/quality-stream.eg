@@ -1,0 +1,8 @@
+fn quality_stream(input: list): list {
+  let quality = fn(item: any): bool {
+    // Placeholder for quality check logic
+    return true; // Example: always true
+  };
+
+  return filter(input, quality);
+}

@@ -45,7 +45,9 @@
         ],
         "about": "guardian's wall, declared by guardian (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('guardian'); audit: 19 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
       },
-      "maxOldSpaceMB": 512
+      "maxOldSpaceMB": 512,
+      "onDemand": true,
+      "onDemandWhy": "CS4 slice a, 2026-12-04, James: \"Guardian is only needed when providers are which needs clearglass. So neither are needed for the pipeline.\" · \"Only the model running should be loaded.\" Not started at boot; COS opens it when a pipeline step or a caller names it (the automation resolver and POST /api/cos/systems/guardian/touch). Measured: COS froze 745 min from 11-30 to 12-03, free memory under 20% before every long freeze (SR5)."
     }
   },
   "data": {

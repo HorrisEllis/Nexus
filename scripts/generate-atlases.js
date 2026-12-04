@@ -21,5 +21,7 @@ console.log(`[generate-atlases] ${r.filter(x => x.changed).length}/${r.length} a
 // files … all the phases … the data structure … all the idearium work … use all the changelogs". The README's generated half.
 const RG = require('../lib/readme-generate.js').generate({ phasemaps: require('../loom/scanners/phasemap-map.js').loadAll() });
 console.log(`  ✎ docs/atlases/nexus-atlas.md  inventory: ${RG.files} files, ${RG.releases} release notes, ${RG.chars} chars`);
-const readme = G.syncReadme();
-console.log(`  ${readme.changed ? '✎' : '·'} README.md ← docs/atlases/nexus-atlas.md`);
+// 0.60.688 — James, 2026-12-04: "also not a md. needs to be an adaptive .eg file." README.md is no longer copied from the Markdown: it is
+// rendered with a link for every reference from docs/atlases/nexus.atlas.eg, by its kind's handler (emerge/kinds/atlas.kind.eg), which also
+// renders docs/atlases/nexus-atlas.md and carries over the inventory written above.
+console.log('  · README.md: rendered from docs/atlases/nexus.atlas.eg (open it as atlas: emerge/kinds/open.eg docs/atlases/nexus.atlas.eg)');

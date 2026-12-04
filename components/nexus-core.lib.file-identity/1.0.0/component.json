@@ -1,0 +1,37 @@
+{
+  "id": "nexus-core.lib.file-identity",
+  "namespace": "nexus-core",
+  "name": "lib.file-identity",
+  "version": "1.0.0",
+  "path": "lib/file-identity.eg",
+  "file": "file-identity.eg",
+  "sha256": "290f5f57b396870de68ed5479b99a55f16e3611af789935fbddb61fe4628a33d",
+  "bytes": 72,
+  "lang": "eg",
+  "purpose": null,
+  "dependencies": {},
+  "unresolved": [],
+  "npm": [],
+  "assets": [],
+  "remote": [],
+  "builtBy": {
+    "via": "emerge-rung",
+    "run": "phrun-mwnnp5lf-a1pp"
+  },
+  "contracts": [],
+  "prompts": [],
+  "createdAt": "2026-11-19T17:06:12.729Z",
+  "tested": {
+    "state": "verified",
+    "tests": [
+      {
+        "test": "tests/nm1-one-name-per-file.test.js",
+        "ok": true,
+        "why": "its expectation passed (1 checks)",
+        "ms": 422005
+      }
+    ],
+    "at": "2026-11-19T17:06:12.886Z",
+    "by": "emerge-rung"
+  }
+}

@@ -48,6 +48,13 @@ decisions:
     chosen: "a system is opened and closed by COS only after it is sovereign (its own data, no other system loading its code: DB6), on its own registry with its event bus and interaction contract (DB16, DB4, DB5), in its own compartment (DB11); the lowest-friction systems first"
     by: "his, 2026-10-23: \"Dont they need to be sovereign first? Then hooked into their own component registry for the event bus, and interaction contract\" — the same precondition DB11 states"
   CS_D8_raid_home:
+    superseded_2026_12_03: >-
+      His, 2026-12-03, asked whether RAID should have been its own system or consolidated into COS with the orchestrator, supervisor, pipeline
+      and automation engine: "i want all of raid in cos. i see no benifit of half of it in cortex." The split below (always-on half in COS,
+      reasoning half opened from Cortex) is superseded: all of RAID leaves Cortex. Read with his 2026-11-14 "yes compartment" (CS11): RAID is
+      one compartment in COS, its own drawbridge, registry, routes, data, supervised and started first by COS, every system's wires ending at
+      it; nothing of RAID stays in cortex/core/raid (archived, §0.3). Cortex keeps the books by route (his 2026-11-09). The reading that "in cos"
+      means a compartment COS runs, not code merged into the supervisor, is the coder's, to confirm.
     chosen: "RAID's always-on half (queue, contracts, gates, revert, routing) lives in the COS exe, moved last when its callers are on its route; its reasoning half (RQ27) is opened on demand; RAID's routing becomes the load balancer"
     by: "his, 2026-10-23 (\"Then what if we moved RAID to the primary application ... the actual exe ... a load balancer as well\"; \"Yes do it\" to the order). Answers request-spine decision_raid_home (2026-10-12, open) with a fifth choice"
   CS_D4_caps_by_the_os:
@@ -170,6 +177,23 @@ phases:
       derived cache), its dependsOn opened first, health from its healthUrl, watched; closed when idle by his rule. A system already running is
       adopted by its port. Route /api/cos/systems, command `cos systems`.
     proof: COS boots with no system running; asking Idearium for work opens Idearium and what it depends on, and nothing else
+    picked_up_2026_12_04: >-
+      Status read as OPEN from 2026-12-04 (his): "Guardian is only needed when providers are which needs clearglass. So neither are needed for the
+      pipeline. Okay. Only the model running should be loaded. That's why the pipeline needs to understand what's needed from the systems. Or
+      raid does. Like I said. A dag. Which is system wide. Idearium has all of this. I told you that. Economy. Tokenizer. What model at what gate.
+      This is emergence. Understanding the conditions to create an outcome." · "Yes" (to starting with step 1). Found first (SR5 note): COS
+      froze 745 min from 11-30 to 12-03, free memory under 20% before every long freeze, the hour after a start the worst (every system loaded).
+    files_expanded: [guardian/compartment.json, clear-glass/compartment.json]
+    slices:
+      a_not_at_boot: >-
+        BUILT 0.60.683: Guardian and Clear Glass onDemand (their compartment.json); COS's supervisor already skips onDemand systems at boot and
+        opens one when touched or named by a pipeline step (the automation resolver). Copilot stays always on (his 2026-11-17).
+      b_each_node_names_its_needs: >-
+        Each DAG node says the systems and the model it needs and how much context, worked out by Idearium (the economy EC0-EC11, the tokenizer,
+        the ladder PC22/PC17/EMB2), so nothing is loaded that no node needs.
+      c_raid_opens_before_the_gate: >-
+        RAID opens what a gate needs before it runs (CS7, CS11: RAID's routing is the load balancer) and refuses a model that does not fit,
+        taking the next rung; idle stop closes it after.
 
   CS4a_cos_boots_alone:
     layer: foundation
@@ -274,6 +298,19 @@ phases:
       routes; the reasoning half (RQ27) is opened on demand. RAID weighs live compartment load, so it is the load balancer (CS7 rides on it).
       cortex/core/raid archived (§0.3).
     proof: with Cortex closed a routing decision is still made from COS; of two fit agents the less loaded is chosen and said
+    expanded_2026_12_03_all_of_raid: >-
+      His, 2026-12-03: "i want all of raid in cos. i see no benifit of half of it in cortex." (CS_D8 superseded_2026_12_03). Why it matters,
+      measured 2026-12-02: RQ2's pipeline could not run while Cortex was down ("RAID unreachable ... ECONNREFUSED"), so RAID inside Cortex
+      makes every routed request depend on Cortex (§5.15 rule 3). Read 2026-12-03: cortex/core/raid is 25 files, about 6,200 lines, its tests;
+      89 files outside it reach it (lib 33, cos 18, guardian 9, loom 6, idearium 5, cortex 4, copilot 4, clear-glass 3, orchestrator 3,
+      intelligence 2, diagnostic 1, architect 1), some by route (/api/raid/*), some by require; 57 tests. The order, every caller working at
+      each step: (a) raid/ as its own compartment: compartment.json, server.js serving the same /api/raid/* routes, its drawbridge (registry
+      read from its contract), declared to COS and started first; (b) cortex/core/raid moved to raid/core by git mv (history kept), Cortex's
+      /api/raid/* forwarding to RAID while callers move, said on every forward; (c) callers by route re-pointed through COS's resolver
+      (nexus://raid), callers by require moved to the route (DB6) or, inside RAID, to the moved path; (d) RAID's tables (JAA raid_* in
+      cortex/memory, data/raid) moved into raid/data (IM6); Cortex books RAID's records by route; (e) Cortex's forward and cortex/core/raid
+      removed, archived. Pipeline, supervisor and automation engine are COS's already (cos/pipeline, cos/manager, cos/automation); the
+      orchestrator's remains are read and retired into COS as their own step.
 
   CS8_the_cos_screen:
     layer: ui

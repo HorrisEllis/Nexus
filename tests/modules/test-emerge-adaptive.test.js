@@ -27,7 +27,8 @@ fs.writeFileSync(sample, [
 const reg = path.join(dir, 'kinds.eg');
 fs.writeFileSync(reg, fs.readFileSync(path.join(KINDS, 'kinds.eg'), 'utf8')
   .replace(/^  compiler = .*$/m, `  compiler = ${JSON.stringify(fwd(EMERGE))}`)
-  .replace(/^  cache = .*$/m, `  cache = ${JSON.stringify(fwd(path.join(dir, 'cache', 'deep')))}`));
+  .replace(/^  cache = .*$/m, `  cache = ${JSON.stringify(fwd(path.join(dir, 'cache', 'deep')))}`)
+  .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(KINDS))}`));
 const bad = (name, text) => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; };
 
 let p = 0, f = 0;
@@ -75,6 +76,46 @@ if (process.platform === 'win32') {
   t('ADN-00', 'open.eg compiles natively with emerge.exe', () => assert.ok(fs.existsSync(exe), c.stderr || c.stdout));
   console.log('  native');
   if (fs.existsSync(exe)) cases('ADN', (...a) => spawnSync(exe, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 }));
+  // AD10 (2026-12-04, his "i want it adaptive"): a kind is a bundle. A new kind works with its registry box and its handler file dropped in,
+  // and open.eg (the same open.exe as above) unchanged.
+  if (fs.existsSync(exe)) {
+    const kd = path.join(dir, 'kinds-dropin'); fs.mkdirSync(kd, { recursive: true });
+    for (const n of ['box.eg', 'handler.eg']) fs.copyFileSync(path.join(KINDS, n), path.join(kd, n));
+    fs.writeFileSync(path.join(kd, 'greet.kind.eg'), ['use "./handler.eg" as h', 'let o = h.opened("greet")',
+      'print("greet: " + o.box.fields.who + " (" + o.box.id + ", asked as " + o.as_kind + ")")', ''].join('\n'));
+    const reg2 = path.join(dir, 'kinds2.eg');
+    fs.writeFileSync(reg2, fs.readFileSync(reg, 'utf8')
+      .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(kd))}`)
+      .replace('  box node : kind', '  box greet : kind id "kind.greet" uuid "00000000-0000-4000-8000-0000000000a1" {\n    body = "fields"\n    runs = true\n    handler = "greet.kind.eg"\n  }\n  box node : kind'));
+    const g = bad('greet.eg', 'box hello : greet id "t.greet" uuid "00000000-0000-4000-8000-0000000000a2" {\n  who = "James"\n}\n');
+    const r = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADK-01', 'a new kind, dropped in (its registry box and its handler file), opens with open.eg unchanged', () => { assert.strictEqual(r.status, 0, r.stderr); assert.match(r.stdout, /greet: James \(t\.greet, asked as greet\)/); });
+    const nh = bad('nohandler.eg', 'box x : node id "t.nh" uuid "00000000-0000-4000-8000-0000000000a3" adapts [greet2] {\n}\n');
+    fs.writeFileSync(reg2, fs.readFileSync(reg2, 'utf8').replace('  box node : kind', '  box greet2 : kind id "kind.greet2" uuid "00000000-0000-4000-8000-0000000000a4" {\n    body = "fields"\n  }\n  box node : kind'));
+    const r2 = spawnSync(exe, [nh, '--as', 'greet2', '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADK-02', 'a kind registered with no handler is refused, saying where its handler is named', () => { assert.strictEqual(r2.status, 2); assert.match(r2.stderr, /names no handler \(handler = "greet2\.kind\.eg"/); });
+    // the atlas kind (2026-12-04, his "this need to be a readme for the project. which is why it has links for each reference" · "a ledger of
+    // changelogs"): an atlas box renders its README (a link for every reference that exists) and its Markdown (references kept in code style),
+    // its systems as a table, its ledger from its folder, and what follows generated_from in the Markdown carried over.
+    const ad = path.join(dir, 'atlas-repo'); fs.mkdirSync(path.join(ad, 'docs', 'cl'), { recursive: true }); fs.mkdirSync(path.join(ad, 'cos', 'spec'), { recursive: true });
+    fs.writeFileSync(path.join(ad, 'docs', 'cl', 'CHANGELOG-0.9.2.md'), '# 0.9.2 — 2026-12-04 — the second\n');
+    fs.writeFileSync(path.join(ad, 'docs', 'cl', 'CHANGELOG-0.10.0.md'), '# 0.10.0 — 2026-12-05 — the third\n');
+    fs.writeFileSync(path.join(ad, 'docs', 'cl', 'CHANGELOG-0.9.10.md'), '# 0.9.10 — 2026-12-04 — between\n');
+    fs.writeFileSync(path.join(ad, 'docs', 'atlas.md'), 'old narrative\n## The modules\n- `cos/spec` and `nowhere/x.js`\n\n\n');
+    fs.writeFileSync(path.join(ad, 'atlas.eg'), ['box t : atlas id "t.atlas" uuid "00000000-0000-4000-8000-0000000000b1" {', '  readme = "README.md"', '  markdown = "docs/atlas.md"',
+      '  generated_from = "## The modules"', '  title = "T"', '  box intro : section id "t.intro" uuid "00000000-0000-4000-8000-0000000000b2" {', '    ## Intro', '    See `cos/spec` and `not/here.js`.', '  }',
+      '  box systems : systems id "t.systems" uuid "00000000-0000-4000-8000-0000000000b3" {', '    columns = ["system", "port", "census", "is", "becoming"]',
+      '    box cos : system id "t.cos" uuid "00000000-0000-4000-8000-0000000000b4" {', '      name = "`cos`"', '      port = "7799"', '      census = "up"', '      is = "the supervisor"', '      becoming = "an OS"',
+      '      folder = "cos"', '      atlas = "docs/cos-atlas.md"', '      spec = "cos/spec"', '    }', '  }',
+      '  box cl : ledger id "t.cl" uuid "00000000-0000-4000-8000-0000000000b5" {', '    title = "Changelogs"', '    from = "docs/cl"', '    about = "every release"', '  }', '}', ''].join('\n'));
+    const ra = spawnSync(exe, ['atlas.eg', '--kinds', reg], { cwd: ad, encoding: 'utf8', timeout: 600000 });
+    const readme = fs.existsSync(path.join(ad, 'README.md')) ? fs.readFileSync(path.join(ad, 'README.md'), 'utf8') : '';
+    const mdOut = fs.readFileSync(path.join(ad, 'docs', 'atlas.md'), 'utf8');
+    t('ADA-01', 'an atlas renders its README: a link for each reference that exists, none for one that does not', () => { assert.strictEqual(ra.status, 0, ra.stderr); assert.match(readme, /\[`cos\/spec`\]\(cos\/spec\)/); assert.match(readme, /`not\/here\.js`/); assert.doesNotMatch(readme, /\]\(not\/here\.js\)/); });
+    t('ADA-02', 'its systems as a table, each linked to what exists (spec, folder; no atlas file, no atlas link)', () => { assert.match(readme, /\| \[`cos`\]\(cos\) \| 7799 \| up \| the supervisor \| an OS \| \[spec\]\(cos\/spec\) · \[folder\]\(cos\) \|/); });
+    t('ADA-03', 'its changelog ledger from the folder, newest version first (0.10.0 before 0.9.10 before 0.9.2)', () => { const i = readme.indexOf('[0.10.0]'), j = readme.indexOf('[0.9.10]'), k = readme.indexOf('[0.9.2]'); assert.ok(i > 0 && i < j && j < k, readme); assert.match(readme, /releases/); assert.match(readme, /\| \[0\.9\.10\]\(docs\/cl\/CHANGELOG-0\.9\.10\.md\) \| 2026-12-04 — between \|/); });
+    t('ADA-04', 'its Markdown keeps code style; the generated half is carried over, and a second render is the same', () => { assert.match(mdOut, /See `cos\/spec`/); assert.match(mdOut, /## The modules\n- `cos\/spec` and `nowhere\/x\.js`\n$/); spawnSync(exe, ['atlas.eg', '--kinds', reg], { cwd: ad }); assert.strictEqual(fs.readFileSync(path.join(ad, 'README.md'), 'utf8'), readme); });
+  }
 }
 // the round trip: parse → write → parse gives the same boxes (line numbers aside)
 const rt = path.join(dir, 'rt.eg');

@@ -1,0 +1,111 @@
+// emerge/kinds/handler.eg — what every kind's handler stands on, and the build cache (emerge.adaptive.spec AD10, AD1).
+// James Brooks, 2026-12-04: "i want it adaptive, like do we need to update emeger" · "can we do that? then the service manager, then the
+// service. i want it adaptive. nexus is meant to be an adaptive system." Earlier, 2026-12-02: "no hardcoded kinds unless they earn there place".
+// A handler is a program of its own, emerge/kinds/<kind>.kind.eg, named by its kind's box in kinds.eg. open.eg builds it once (the cache
+// below) and runs it with: <file> --id <box id> --kinds <registry> --as <kind>. The handler reads the file again itself, through opened().
+use "./box.eg" as bx
+
+fn hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn refuse(who, why) {
+  eprint(who + ": " + why)
+  exit(2)
+}
+
+fn is_in(xs, x) {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+/** the registry file read: { kinds: { name: fields }, text_kinds, settings } (refuses with the reason when it cannot be read) */
+fn registry(who, kinds_path) {
+  if not path_exists(kinds_path) { refuse(who, "no kind registry at " + kinds_path) }
+  let reg = bx.parse(read_file(kinds_path), [])
+  if not reg.ok { refuse(who, kinds_path + ": " + reg.why) }
+  let kinds_box = bx.find(reg.boxes, "emerge.kinds")
+  let settings = bx.find(reg.boxes, "emerge.open.settings")
+  if kinds_box == null or settings == null { refuse(who, kinds_path + " needs the boxes emerge.kinds and emerge.open.settings") }
+  var kinds = {}
+  var text_kinds = []
+  for k in kinds_box.boxes {
+    kinds[k.name] = k.fields
+    if k.fields.body == "text" { text_kinds = push(text_kinds, k.name) }
+  }
+  return { kinds: kinds, text_kinds: text_kinds, settings: settings.fields }
+}
+
+/** a handler's arguments, its registry and its box: { file, box, as_kind, kinds_path, reg } */
+fn opened(who) {
+  let a = args()
+  var file = null
+  var want = null
+  var want_id = null
+  var kinds_path = "emerge/kinds/kinds.eg"
+  var i = 0
+  while i < len(a) {
+    if a[i] == "--as" and i + 1 < len(a) {
+      want = a[i + 1]
+      i = i + 2
+    } else if a[i] == "--id" and i + 1 < len(a) {
+      want_id = a[i + 1]
+      i = i + 2
+    } else if a[i] == "--kinds" and i + 1 < len(a) {
+      kinds_path = a[i + 1]
+      i = i + 2
+    } else {
+      if file == null { file = a[i] }
+      i = i + 1
+    }
+  }
+  if file == null { refuse(who, "usage: " + who + " <file> [--as <kind>] [--id <box id>] [--kinds <registry file>]") }
+  let reg = registry(who, kinds_path)
+  if not path_exists(file) { refuse(who, "no file at " + file) }
+  let parsed = bx.parse(read_file(file), reg.text_kinds)
+  if not parsed.ok { refuse(who, file + ": " + parsed.why) }
+  if len(parsed.boxes) == 0 { refuse(who, file + " holds no box") }
+  var b = parsed.boxes[0]
+  if want_id != null {
+    b = bx.find(parsed.boxes, want_id)
+    if b == null { refuse(who, file + " has no box with id \"" + want_id + "\"") }
+  }
+  var as_kind = b.kind
+  if want != null { as_kind = want }
+  return { file: file, box: b, as_kind: as_kind, kinds_path: kinds_path, reg: reg }
+}
+
+/** compile src (a file) once into the cache, named by key; { exe, compiled } (refuses when it does not compile) */
+fn compiled(who, src, key, settings) {
+  let compiler = settings.compiler
+  let cache = settings.cache
+  if not path_exists(compiler) { refuse(who, "no compiler at " + compiler + " (emerge.open.settings)") }
+  if not path_exists(cache) { make_dir(cache) }
+  let exe = cache + "/" + key + ".exe"
+  if path_exists(exe) { return { exe: exe, compiled: false } }
+  let code = proc_wait(proc_start(compiler, [src, "-o", exe, "--target", settings.target]))
+  if code != 0 or not path_exists(exe) { refuse(who, src + " did not compile (the compiler said why, above)") }
+  return { exe: exe, compiled: true }
+}
+
+/** the key of a build: the hash of what it is built from and of the compiler, so one changed byte of either builds again (AD1) */
+fn key_of(text, settings) = slice(hex(sha256(text + "\n" + hex(sha256(read_bytes(settings.compiler))))), 0, 24)
+
+/** a box's code built once and kept: { exe, compiled, key } */
+fn build_box(who, b, settings) {
+  if b.text == null { refuse(who, "box " + b.id + " holds no code (a " + b.kind + " box holds fields)") }
+  let key = key_of(b.text, settings)
+  if not path_exists(settings.cache) { make_dir(settings.cache) }
+  let src = settings.cache + "/" + key + ".eg"
+  if not path_exists(src) { write_file(src, b.text + "\n") }
+  let r = compiled(who, src, key, settings)
+  return { exe: r.exe, compiled: r.compiled, key: key }
+}

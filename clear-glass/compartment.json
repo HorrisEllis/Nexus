@@ -43,6 +43,8 @@
       "healthUrl": "http://127.0.0.1:7704/health",
       "minRestartDelay": 3000,
       "haltPctOverride": 0.15,
+      "onDemand": true,
+      "onDemandWhy": "CS4 slice a, 2026-12-04, James: \"Guardian is only needed when providers are which needs clearglass. So neither are needed for the pipeline.\" Not started at boot; opened when Guardian, a pipeline step or a caller asks for it through COS.",
       "cmdCandidates": [
         "{{root}}/clear-glass/node_modules/.bin/electron",
         "{{root}}/node_modules/.bin/electron"

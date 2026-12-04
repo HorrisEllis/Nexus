@@ -9,11 +9,11 @@ intent: null
 summary: OL5c_his_clients_through_the_line (library) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1795011405735
+exported_at: 1796326380120
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795011405735
-lastSeenAt: 1795011405735
+firstSeenAt: 1796326380120
+lastSeenAt: 1796326380120
 fingerprint: null
 payload:
   id: OL5c_his_clients_through_the_line
@@ -29,4 +29,4 @@ payload:
     - OL5b_one_line_for_every_ollama_call
   blocks: []
   spec: null
-  graph: 345cb2ad5a7c4eeb
+  graph: 6bb0d0f370f8efd9

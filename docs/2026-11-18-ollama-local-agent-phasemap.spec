@@ -496,6 +496,11 @@ phases:
     proof: "after a build, its proposals are listed with their chunks; the same suggestion from three chunks is counted 3; nothing is built from one unasked"
 
   OL5b_one_line_for_every_ollama_call:
+    expanded_2026_12_03_a_job_is_a_contract: >-
+      His 2026-12-03: "each contract to an agent needs to be fullfulled". The bridge's running jobs are kept with its queue (ollama/data/queue.json),
+      asked again first after a restart under the same id (resumed); each finished job is kept as its own file (ollama/data/jobs/<id>.job, 2 days);
+      GET /api/jobs/:id finds a waiting job (it read 404 while queued) and a finished one after a restart (dispatch.js findJob). Files stay JSON
+      for now as the queue already was; boxes are AD7's (his "shouldn't be using json. at all").
     layer: library
     status: OPEN
     depends_on: [OL5a_one_load_per_model_per_request]

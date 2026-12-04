@@ -159,6 +159,7 @@ function _remember(job, model) {
 
 function finishJob(job) {
   state.running.delete(job.uuid);
+  keepFinished(job);
   state.complete.unshift(job);
   if (state.complete.length > 100) state.complete.pop();
   pump();
@@ -169,8 +170,24 @@ function finishJob(job) {
 // the bridge asks COS (RAID, with what it measured) to start the model the next job needs, at most once a minute per model; the health check
 // pumps again the moment the host answers.
 const _qfile = require('path').join(__dirname, '..', 'data', 'queue.json'), _woke = {};
-function saveQueue() { try { require('fs').mkdirSync(require('path').dirname(_qfile), { recursive: true }); require('fs').writeFileSync(_qfile, JSON.stringify(state.queue.map((j) => ({ ...j, _timer: undefined })))); } catch (_) {} }
-function loadQueue() { try { const q = JSON.parse(require('fs').readFileSync(_qfile, 'utf8')); if (Array.isArray(q)) for (const j of q) if (j && j.uuid && !state.queue.some((x) => x.uuid === j.uuid)) { j.status = 'queued'; state.queue.push(j); } } catch (_) {} }
+// 2026-12-03 (OL5b; his "each contract to an agent needs to be fullfulled"): a job in flight is a contract with its caller. The running jobs are
+// kept with the queue (a stop or a restart asks them again, first, said as resumed), and a finished job is kept as its own file (data/jobs/), so
+// its caller finds its answer after a restart. Before: 7 builds' jobs were lost on 2026-12-03 when COS stopped the bridge mid-job.
+const _jdir = require('path').join(__dirname, '..', 'data', 'jobs'), _JOB_DAYS = 2;
+const _plain = (j) => ({ ...j, _timer: undefined });
+function saveQueue() { try { require('fs').mkdirSync(require('path').dirname(_qfile), { recursive: true }); const tmp = _qfile + '.tmp';
+  require('fs').writeFileSync(tmp, JSON.stringify([...[...state.running.values()].map((j) => ({ ..._plain(j), wasRunning: true })), ...state.queue.map(_plain)])); require('fs').renameSync(tmp, _qfile); } catch (_) {} }
+function loadQueue() { try { const q = JSON.parse(require('fs').readFileSync(_qfile, 'utf8')); if (Array.isArray(q)) for (const j of q) if (j && j.uuid && !state.queue.some((x) => x.uuid === j.uuid)) {
+  if (j.wasRunning) { j.resumed = (j.resumed || 0) + 1; delete j.wasRunning; delete j.startedAt; } j.status = 'queued'; state.queue.push(j); } } catch (_) {}
+  try { const fs = require('fs'); for (const f of fs.readdirSync(_jdir)) { const p = require('path').join(_jdir, f); if (Date.now() - fs.statSync(p).mtimeMs > _JOB_DAYS * 86400000) fs.unlinkSync(p); } } catch (_) {} }
+function keepFinished(job) { try { require('fs').mkdirSync(_jdir, { recursive: true }); const f = require('path').join(_jdir, String(job.uuid).replace(/[^\w-]/g, '_') + '.job'), tmp = f + '.tmp';
+  require('fs').writeFileSync(tmp, JSON.stringify(_plain(job))); require('fs').renameSync(tmp, f); } catch (e) { console.warn(`[ollama] job ${String(job.uuid).slice(0, 8)} not kept on disk: ${e.message}`); } }
+/** a job by id wherever it is: waiting, running, finished in memory, or finished on disk (after a restart) */
+function findJob(id) {
+  const q = state.queue.find((j) => j.uuid === id); if (q) return { ...q, position: state.queue.indexOf(q) + 1 };
+  const j = state.running.get(id) || state.complete.find((x) => x.uuid === id); if (j) return j;
+  try { return JSON.parse(require('fs').readFileSync(require('path').join(_jdir, String(id).replace(/[^\w-]/g, '_') + '.job'), 'utf8')); } catch (_) { return null; }
+}
 function wakeFor(model) {
   const sys = 'model-' + String(model || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); if (!model || Date.now() - (_woke[sys] || 0) < 60000) return; _woke[sys] = Date.now();
   const proof = { kind: 'measured', decidedBy: 'ollama/lib/dispatch.js', health: 'the model host did not answer the bridge', waiting: state.queue.length + ' job(s) queued', model, at: Date.now() };
@@ -219,4 +236,4 @@ function writeToCortex(job) {
   } catch (_) {}
 }
 
-module.exports = { dispatchJob, pump, loadQueue, writeToCortex, _remember, _grow };
+module.exports = { dispatchJob, pump, loadQueue, findJob, writeToCortex, _remember, _grow };

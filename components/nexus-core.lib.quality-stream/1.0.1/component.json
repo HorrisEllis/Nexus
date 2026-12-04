@@ -1,0 +1,37 @@
+{
+  "id": "nexus-core.lib.quality-stream",
+  "namespace": "nexus-core",
+  "name": "lib.quality-stream",
+  "version": "1.0.1",
+  "path": "lib/quality-stream.js",
+  "file": "quality-stream.js",
+  "sha256": "b1bccfe2a93366ad0ddaec75df33e2acaf217f54add154c644da4a683f273651",
+  "bytes": 323,
+  "lang": "js",
+  "purpose": "// built by Emerge from quality-stream.eg (EMB1) — edit the .eg, not this file",
+  "dependencies": {},
+  "unresolved": [
+    {
+      "spec": "../_emerge/lang/runtime.js",
+      "path": "_emerge/lang/runtime.js"
+    },
+    {
+      "spec": "./quality-stream.eg.js",
+      "path": "lib/quality-stream.eg.js"
+    }
+  ],
+  "npm": [],
+  "assets": [],
+  "remote": [],
+  "builtBy": {
+    "repoUuid": "nexus-id-repo-28b347e7",
+    "phase": "GQ1_quality_stream",
+    "agent": null,
+    "source": "contract-build"
+  },
+  "contracts": [
+    "94ab5828385b0ed06473dc37dd3f8c08"
+  ],
+  "prompts": [],
+  "createdAt": "2026-11-18T03:01:20.265Z"
+}

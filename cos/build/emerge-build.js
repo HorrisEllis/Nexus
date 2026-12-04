@@ -9,7 +9,7 @@
  * Nothing here is new behaviour: each step is Nexus's own module, called the way Idearium's _phaseBuild calls it.
  *   plan       lib/phase-plan.js derivePlan        the phase's own words give the file and its signatures; no model
  *   test       lib/test-first.js fromExamples      the phase's examples become its test; no model
- *   code       idearium/lib/emerge-rung.cjs         skeleton, one gap per function, the ladder smallest first (Ollama's job route)
+ *   code       cos/build/rung.cjs (PC33 slice 2) skeleton, one gap per function, the ladder smallest first (Ollama's job route)
  *   expect     lib/expectation-tests.js run         the rung's check: the module's exports, as planned
  *   proof      the examples test, run against what the rung built, in a scratch folder (nothing written into Nexus unless --land)
  * Every step is a row in cos/data/build/<run>.jsonl (persistence: the run resumes from its rows and the gap files, never from memory).
@@ -26,7 +26,7 @@ const MAP = arg('map'), PHASE = arg('phase'), REPO = arg('repo', 'nexus-id-repo-
 const LADDER = String(arg('ladder', 'huihui_ai/qwen2.5-coder-abliterate:3b,huihui_ai/llama3.2-abliterate:3b,huihui_ai/smallthinker-abliterated:3b')).split(',').map((s) => s.trim()).filter(Boolean);
 // James, 2026-11-23: "each step builds upon the last". --pieces <file.json>: the phase's small pieces, each [{ name, sig, ret, does, body }], already written and passed: no model is asked again
 const PIECES = arg('pieces') ? JSON.parse(fs.readFileSync(arg('pieces'), 'utf8')) : null, pieceBody = (gap) => { const p = (PIECES || []).find((x) => x.name === gap); if (!p) throw new Error('no piece ' + gap); return p.body; };
-const OLLAMA = Number(arg('ollama-port', 3749)), TASKS = arg('tasks', path.join(ROOT, 'idearium', 'data', 'tasks'));
+const OLLAMA = Number(arg('ollama-port', 3749)), TASKS = arg('tasks', path.join(ROOT, 'cos', 'data', 'build', 'tasks'));
 const ADVERSARIES = String(arg('adversaries', '')).split(',').map((x) => x.trim()).filter(Boolean);
 if (!MAP || !PHASE) { console.error('usage: --map <docs/….spec> --phase <PHASE_ID> [--ladder a,b,c] [--land]'); process.exit(2); }
 
@@ -130,8 +130,15 @@ const call = (method, p, body, ms = 30000) => new Promise((res, rej) => { const 
 // builder waited out its 15 minutes. So the system is woken through COS before each question, and a job that disappears is asked again.
 const COS_PORT = Number(arg('cos-port', 7799));
 const cosCall = (method, p, body) => new Promise((res) => { const b = body ? JSON.stringify(body) : null; const q = http.request({ host: '127.0.0.1', port: COS_PORT, path: p, method, timeout: 60000, headers: b ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } : {} }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { res(JSON.parse(t)); } catch (_) { res(null); } }); }); q.on('error', () => res(null)); q.on('timeout', () => { q.destroy(); res(null); }); if (b) q.write(b); q.end(); });
+// 2026-12-03 — James: "we need the pipeline building consistencly, or end to end at all ... end state firsy". EMB3's build (cbuild-bb76557b) lost
+// the bridge twice mid-run ("ollama-woken", "job-lost"): COS stops an on-demand system after 10 min with no activity, and activity is counted only
+// when COS is asked (start, touch), never when the build talks to :3749 itself. Each ask now tells COS the bridge and the asked model's engine are
+// in use (a touch, at most once a minute each), so a build in progress is never idle.
+let AWAKE_MODEL = null; const _touchedAt = {};
+const keepAwake = () => { const now = Date.now(), names = (VIA === 'bridge' ? ['ollama-bridge'] : []).concat(AWAKE_MODEL ? ['model-' + String(AWAKE_MODEL).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')] : []);
+  for (const n of names) { if (_touchedAt[n] && now - _touchedAt[n] < 60000) continue; _touchedAt[n] = now; cosCall('POST', '/api/cos/systems/' + n + '/touch', { by: 'rule:emerge-build' }).catch(() => null); } };
 async function wakeOllama() {
-  if (await call('GET', '/health', null, 3000).catch(() => null)) return true;
+  if (await call('GET', '/health', null, 3000).catch(() => null)) { keepAwake(); return true; }
   // through RAID, with its evidence (his, 2026-11-25: "everything should be routing through raid"): the start a rule asks for is RAID's to
   // approve, and a start with no proof was refused, which left the bridge down mid-run (EMB10 run e1968c61); the proof is what was measured
   const proof = { kind: 'measured', decidedBy: 'cos/build/emerge-build.js', health: 'no answer from the bridge on :3749/health within 3 s', waiting: 'a model call of this build', map: MAP, phase: PHASE, runId: RUN, why: 'the build needs the model bridge to ask its next model; it is down', at: Date.now() };
@@ -157,7 +164,102 @@ const SHORT = /(^|:)(signatures|examples)$/;
 const TOOLS_ON = String(arg('tools', 'on')) !== 'off';
 // text that is the model server's own error, never a model's answer (2026-12-02: it reached a body and broke the compile)
 const SERVER_ERR = /context size has been exceeded|exceeds the available context size|model produced output that does not match/i;
+// 2026-12-03 — James: "dont need the bridge decouple otr" (read as "decouple it"; said while the coder was fixing the bridge's lost jobs). Each
+// model already runs as its own engine under COS (system model-<slug>, a llama-server on its own port, SR2/PC20); the bridge only relayed to it.
+// So the build asks the engine itself: COS wakes it (touch, the system registry's door) and names its port; the ask goes to the engine's own
+// route (/v1/chat/completions). Nothing in between to stop, lose a job or eat RAM. --via bridge keeps the old path (§0.3, nothing lost).
+const VIA = String(arg('via', process.env.NEXUS_BUILD_VIA || 'engine'));
+const engineOf = (model) => 'model-' + String(model || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const _enginePort = {};
+const httpJson = (port, method, p, body, ms) => new Promise((res, rej) => { const b = body ? JSON.stringify(body) : null;
+  const q = http.request({ host: '127.0.0.1', port, path: p, method, timeout: ms, headers: b ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } : {} }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { let j = null; try { j = JSON.parse(t); } catch (_) {} res({ status: r.statusCode, json: j, text: t }); }); });
+  q.on('timeout', () => { q.destroy(); rej(new Error('the engine did not answer in ' + ms + ' ms')); }); q.on('error', rej); if (b) q.write(b); q.end(); });
+/** the model's engine up, through COS: its port from the system registry, woken by a touch, waited for on its own /health */
+async function wakeEngine(model) {
+  const name = engineOf(model);
+  // 2026-12-03 (run daa09a89): COS answered slowly once and the qwen coder's engine was taken for unknown, so the ladder's first model was skipped.
+  // The lookup is asked up to three times, then from COS's whole list, before an engine is said unknown
+  for (let k = 0; k < 3 && !_enginePort[name]; k++) {
+    const v = await cosCall('GET', '/api/cos/systems/' + encodeURIComponent(name)).catch(() => null); const s = v && (v.system || v); if (s && s.port) { _enginePort[name] = Number(s.port); break; }
+    const all = await cosCall('GET', '/api/cos/systems').catch(() => null); const hit = all && (all.systems || []).find((x) => x && x.name === name); if (hit && hit.port) { _enginePort[name] = Number(hit.port); break; }
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  const port = _enginePort[name]; if (!port) { CAUSE = { system: name, kind: 'unknown', why: `COS knows no engine ${name} for ${model}` }; row('system-down', { note: CAUSE.why, cause: CAUSE }); return null; }
+  const up = async () => { try { const h = await httpJson(port, 'GET', '/health', null, 3000); return h.status === 200; } catch (_) { return false; } };
+  if (await up()) { keepAwake(); return port; }
+  await cosCall('POST', '/api/cos/systems/' + encodeURIComponent(name) + '/touch', { by: 'rule:emerge-build' }).catch(() => null); _touchedAt[name] = Date.now();
+  for (let i = 0; i < 90; i++) { await new Promise((r) => setTimeout(r, 2000)); if (await up()) { row('engine-woken', { model, note: `${name} was asleep; woken through COS (:${port})` }); return port; } }
+  CAUSE = { system: name, kind: 'down', why: `no answer on :${port}/health after a touch through COS and 3 minutes` }; row('system-down', { note: `the engine ${name} is down: ${CAUSE.why}`, cause: CAUSE });
+  return null;
+}
+const _ctx = {};
+async function engineCtx(model) { const name = engineOf(model); if (_ctx[name]) return _ctx[name]; const port = await wakeEngine(model); if (!port) return 0;
+  try { const r = await httpJson(port, 'GET', '/props', null, 5000); const n = Number((((r.json || {}).default_generation_settings) || {}).n_ctx) || 0; if (n) _ctx[name] = n; return n; } catch (_) { return 0; } }
+// EMB11 d (his "Both", 2026-12-03: the stream mid-answer too). The engine's answer is read as it streams; the first finished line that a promoted
+// rule (cos/build/stream.eg first_hit) would rewrite stops it, and the engine continues from everything before it with that line corrected,
+// given as the start of its own answer (an assistant prefix it carries on), not as a comment (2026-11-23: a comment changed nothing). Said each
+// time; at most two stops an answer. Resolves { text, hit } or { text } when it ran to the end.
+function streamUntilHit(port, body, rules, S, ms) {
+  return new Promise((res, rej) => { const b = JSON.stringify({ ...body, stream: true }); let text = '', buf = '', done = false, lineAt = 0, pre = (() => { const m = (body.messages || []).slice(-1)[0] || {}; return m.role === 'assistant' ? String(m.content || '') : ''; })(), fence = (pre.match(/^\s*```/gm) || []).length % 2 === 1, seenFence = /^\s*```/m.test(pre);
+    const q = http.request({ host: '127.0.0.1', port, path: '/v1/chat/completions', method: 'POST', timeout: ms, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, (r) => {
+      if (r.statusCode >= 400) { let t = ''; r.on('data', (c) => t += c); r.on('end', () => rej(new Error('the model server answered with an error, not code: ' + t.slice(0, 200)))); return; }
+      r.on('data', (c) => { if (done) return; buf += c; let k;
+        while ((k = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!ln.startsWith('data:')) continue; const d = ln.slice(5).trim(); if (d === '[DONE]') continue;
+          let j = null; try { j = JSON.parse(d); } catch (_) { continue; } text += String(((((j.choices || [])[0]) || {}).delta || {}).content || '');
+          let nl; while ((nl = text.indexOf('\n', lineAt)) >= 0) { const line = text.slice(lineAt, nl);
+            // only code is read: inside a fence, or (no fence yet) an indented or keyword line; prose ("Here's the body") never spends a stop
+            if (/^\s*```/.test(line)) { fence = !fence; seenFence = true; lineAt = nl + 1; continue; }
+            const code = fence || (!seenFence && /^(\s+\S|(var|let|if|for|while|return|fn)\b)/.test(line));
+            const hit = code ? S.first_hit(line, rules) : null;
+            if (hit) { done = true; q.destroy(); return res({ text: text.slice(0, lineAt), line, fixed: String(S.apply_rules(line, rules)), hit: { before: String(hit.before), after: String(hit.after) } }); }
+            lineAt = nl + 1; } } });
+      r.on('end', () => { if (!done) { done = true; res({ text }); } }); });
+    q.on('timeout', () => { q.destroy(); if (!done) rej(new Error('the engine did not answer in ' + ms + ' ms')); }); q.on('error', (e) => { if (!done) rej(e); }); q.write(b); q.end(); });
+}
+/** the contract with the engine: one question, one answer; a dropped call is asked again (twice), and a server error is never taken for code */
+async function askEngine(prompt, model, gap, tryNo, again = 0) {
+  const port = await wakeEngine(model); if (!port) throw new Error('the engine for ' + model + ' is not up and COS could not wake it');
+  const t0 = Date.now(), short = SHORT.test(String(gap || ''));
+  const body = { model, messages: [{ role: 'user', content: prompt }], temperature: Math.min(0.9, 0.1 + 0.4 * Math.max(0, (Number(tryNo) || 1) - 1)), max_tokens: short ? 600 : 1500, ...(short ? { repeat_penalty: 1.15 } : {}) };
+  // EMB11 d: a piece's body, with rules promoted, is read as it streams (not signatures, examples or diagnoses: those are not Emerge)
+  const SN = (() => { try { return process.env.EMERGE_RUNG_STREAM === '0' || short || /^diagnose:/.test(String(gap || '')) ? null : require('./rung.cjs').streamNow(); } catch (_) { return null; } })();
+  if (SN && SN.S && SN.rules.length) {
+    let prefix = '';
+    try {
+      for (let stop = 0; ; stop++) {
+        const msgs = prefix ? [{ role: 'user', content: prompt }, { role: 'assistant', content: prefix }] : body.messages;
+        const s = await streamUntilHit(port, { ...body, messages: msgs }, stop < 2 ? SN.rules : [], SN.S, 15 * 60000);
+        if (!s.hit) { const text = prefix + s.text; if (SERVER_ERR.test(text)) throw new Error('the model server answered with an error, not code: ' + text.slice(0, 200));
+          row('gap-answered', { gap, model, ms: Date.now() - t0, chars: text.length, via: 'engine', stops: stop }); return text; }
+        prefix = prefix + s.text + s.fixed + '\n';
+        row('stream-stopped', { gap, model, note: `stopped mid-answer at "${s.line.trim().slice(0, 80)}" (${s.hit.before} → ${s.hit.after}); asked to go on from it corrected` });
+        SN.up({ kind: 'stopped', piece: String(gap || ''), model, before: s.hit.before, after: s.hit.after });
+      }
+    } catch (e) { if (/an error, not code/.test(e.message)) throw e; row('engine-retried', { gap, model, note: `the streamed answer failed (${e.message}); asked whole` }); }
+  }
+  let r; try { r = await httpJson(port, 'POST', '/v1/chat/completions', body, 15 * 60000); } catch (e) {
+    if (again < 2) { row('engine-retried', { gap, model, note: `the call was dropped (${e.message}); asked again` }); return askEngine(prompt, model, gap, tryNo, again + 1); } throw e; }
+  const err = r.json && r.json.error ? String(r.json.error.message || r.json.error) : (r.status >= 400 ? r.text.slice(0, 200) : '');
+  if (err || r.status >= 400) throw new Error('the model server answered with an error, not code: ' + err.slice(0, 200));
+  const text = String((((r.json || {}).choices || [])[0] || {}).message ? r.json.choices[0].message.content : '');
+  if (SERVER_ERR.test(text)) throw new Error('the model server answered with an error, not code: ' + text.slice(0, 200));
+  row('gap-answered', { gap, model, ms: Date.now() - t0, chars: text.length, via: 'engine' });
+  return text;
+}
 async function ask(prompt, model, gap, tryNo = 1, again = 0) {
+  AWAKE_MODEL = model || AWAKE_MODEL;
+  if (VIA !== 'bridge') {
+    // the gate holds the context (EMB8, his 2026-12-03 "gates hold the context"): what this gap's gate already knows rides with the ask, in the room left
+    const surf = surfaceOf(gap), dg = surf.entries.length ? plainOf(CONTEXT_EG.x.digest(surf.entries, 600)) : null;
+    let asked = dg && dg.text ? `What this gate already knows (its work surface, ${dg.facts} of ${dg.of} facts):\n${dg.text}\n\n${prompt}` : prompt;
+    // the engine's own window (its /props n_ctx), never an assumed number (the bridge's gate assumed 4,096; the 3b's engine has 8,192): an ask
+    // that would not fit with its answer's room drops the digest first, said; the brief itself is never cut blind, and one too big is said
+    const room = (await engineCtx(model)) - (SHORT.test(String(gap || '')) ? 600 : 1500), tok = (s) => Math.ceil(s.length / 3.5);
+    if (room > 0 && tok(asked) > room && asked !== prompt) { row('context-trimmed', { gap, model, note: `the digest left out: ${tok(asked)} tokens against the engine's room of ${room}` }); asked = prompt; }
+    if (room > 0 && tok(asked) > room) row('context-over', { gap, model, note: `the brief alone is about ${tok(asked)} tokens; the engine has room for ${room}` });
+    row('gap-asked', { gap, model, promptChars: asked.length, via: 'engine' });
+    return askEngine(asked, model, gap, tryNo);
+  }
   // EMB8 (2026-12-02) — James: "when it requests data should be injected into the gate not the model ... use dynamic context allocation per
   // gate". The gate (build-pieces.gatetype: tools, context) chooses which tools the model is offered, by relevance to the piece, within the
   // model's context (cos/build/context.eg fit): the brief first, then each tool while it fits, each tool call's answer reserved. Found on RQ2's
@@ -191,8 +293,15 @@ async function ask(prompt, model, gap, tryNo = 1, again = 0) {
   for (const until = Date.now() + 15 * 60000; Date.now() < until;) {
     await new Promise((r) => setTimeout(r, 3000));
     const g = await call('GET', '/api/jobs/' + encodeURIComponent(id), null, 10000).catch(() => null), j = g && (g.job || (g.data && g.data.job));
-    if (!j) { if (++missing >= 5 && again < 2) { row('job-lost', { gap, note: 'the job is gone (the Ollama system restarted?); asked again' }); return ask(prompt, model, gap, tryNo, again + 1); } continue; }
-    missing = 0;
+    // 2026-12-03 (OL5b; his "each contract to an agent needs to be fullfulled"): the bridge keeps its jobs on disk now (a running one is asked
+    // again after a restart, under the same id; a waiting one is found while queued). So a job that does not answer is waited for through a
+    // wake, never asked twice: it is lost only when the bridge is up and has no record of it at all (an answered 404, five times)
+    if (!j) {
+      const up = await wakeOllama().catch(() => false), known404 = g && g.ok === false && /not found/.test(String(g.error || ''));
+      if (up && known404 && ++missing >= 5 && again < 2) { row('job-lost', { gap, note: 'the bridge is up and has no record of the job; asked again' }); return ask(prompt, model, gap, tryNo, again + 1); }
+      continue;
+    }
+    missing = 0; keepAwake();   // a long job keeps the bridge and its model in use (at most a touch a minute each)
     if (j.status === 'complete' && SERVER_ERR.test(String(j.result || ''))) throw new Error('the model server answered with an error, not code: ' + String(j.result).slice(0, 200));   // 2026-12-02: "Context size has been exceeded" was written into lineage's body
     if (j.status === 'complete') { row('gap-answered', { gap, model, ms: j.durationMs || null, chars: String(j.result || '').length }); return String(j.result || ''); }
     if (j.status === 'failed' || j.status === 'cancelled') throw new Error('the Ollama job ' + j.status + ': ' + (j.error || ''));
@@ -591,7 +700,7 @@ async function endState({ ph, plan, src, mapText }) {
     const agreed = [];
     for (const e of (src.exports || []).filter((x) => /\(/.test(x.signature || ''))) {
       const does = (String(e.does || ph.does || '').slice(0, 600) + (specText ? ' — its spec: ' + specText : '')).slice(0, 1400);   // the spec's contracts, his, before any model's guess
-      let r = await require(path.join(ROOT, 'idearium', 'lib', 'emerge-rung.cjs')).agreedExamples({ name: e.name, signature: e.signature, does, readers: readersOf(three) });
+      let r = await require('./rung.cjs').agreedExamples({ name: e.name, signature: e.signature, does, readers: readersOf(three) });
       row('examples-agreed', { gap: e.name, note: r.why, examples: r.examples, tension: r.tension.slice(0, 6) });
       // 2026-11-26 — James: "why is it asking the deepseek model if the 3b is capable?" The climb went straight from the 3b readers to DeepSeek
       // (6.6 GB on his 16 GB: memory fell to 0.3 GB and the run was interrupted), on "no readable case was written": an unread answer, not a
@@ -605,7 +714,7 @@ async function endState({ ph, plan, src, mapText }) {
         if (r.examples.length || rung.ms.length < 3) break;
         row('climbed', { gap: e.name, rung: rung.id, note: `no case agreed for ${e.name} (${String(r.why || '').slice(0, 120)}); next rung ${rung.id}: ${rung.ms.join(', ')}` });
         const rd = rung.id === 'small-again' ? rung.ms.map((m) => ({ name: m, ask: (message, { gap } = {}) => ask(message, m, (gap || '') + ':examples', 2) })) : readersOf(rung.ms);
-        r = await require(path.join(ROOT, 'idearium', 'lib', 'emerge-rung.cjs')).agreedExamples({ name: e.name, signature: e.signature, does, readers: rd });
+        r = await require('./rung.cjs').agreedExamples({ name: e.name, signature: e.signature, does, readers: rd });
         row('examples-agreed', { gap: e.name, note: r.why + ` (rung ${rung.id})`, examples: r.examples, tension: r.tension.slice(0, 6), climbed: rung.id });
       }
       agreed.push(...r.examples);
@@ -625,10 +734,18 @@ async function endState({ ph, plan, src, mapText }) {
   if (!testText) { row('refused', { note: 'no test from the examples: ' + JSON.stringify(tf).slice(0, 300) }); process.exit(1); }
   row('test-written', { note: `${testPath} from ${examples.length} examples (no model)`, testPath, examples: examples.length });
   // 4. the code: the Emerge rung, its ladder smallest first, each call through the Ollama system
-  const ER = require(path.join(ROOT, 'idearium', 'lib', 'emerge-rung.cjs')), EXT = require(path.join(ROOT, 'lib', 'expectation-tests.js'));
+  const ER = require('./rung.cjs'), EXT = require(path.join(ROOT, 'lib', 'expectation-tests.js'));
   const contract = `${REPO}/${MAP.split('/').pop().replace(/\.spec$/, '').replace(/[^A-Za-z0-9._-]/g, '_')}.${PHASE}`;
   // EMB12: the adversary gate's readers, three different models (--adversaries a,b,c); none given, the building model reads
-  const rung = ER.createRung({ root: ROOT, maxTries: 3, tasksDir: TASKS, model: LADDER[0], method: null,
+  // PC32 (2026-12-03) — James: "retry logic for each gate. each request or contract has its own retry logic gate tpyes have their own": the tries
+  // a piece gets come from the build-pieces gate type's retry policy, then the request's (--retry, from the step's input), then the contract's
+  // (the phase's own retry:, when it names one); the most specific wins (cos/pipeline/gate.eg retry_policy, Emerge). Said on the run's first row.
+  const RETRY = (() => { try { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
+    const G = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'gate.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'pipeline', 'gate.eg') }));
+    const req = (() => { try { const r = arg('retry', null); return r ? { retry: JSON.parse(String(r)) } : {}; } catch (_) { return {}; } })();
+    return JSON.parse(JSON.stringify(G.retry_policy(gateType('build-pieces') || {}, req, {}), (k, x) => (x instanceof Map ? Object.fromEntries(x) : x))); } catch (e) { return { max: 2, from: { max: 'default (the policy could not be read: ' + e.message + ')' } }; } })();
+  row('retry-policy', { note: `a piece gets ${1 + (Number(RETRY.max) || 0)} tries (max from the ${(RETRY.from || {}).max || 'default'})`, policy: RETRY });
+  const rung = ER.createRung({ root: ROOT, maxTries: 1 + (Number(RETRY.max) || 0), tasksDir: TASKS, model: LADDER[0], method: null,
     adversaries: PIECES ? null : ADVERSARIES.map((m) => ({ name: m, ask: (message, { gap, tryNo } = {}) => ask(message, m, (gap || '') + ':adversary', tryNo) })),
     ladder: LADDER.map((m) => ({ name: PIECES ? 'the passed pieces' : m, ask: (message, { gap, tryNo } = {}) => (PIECES ? Promise.resolve(pieceBody(gap)) : ask(message, m, gap, tryNo)) })), ask: (message, { gap } = {}) => (PIECES ? Promise.resolve(pieceBody(gap)) : ask(message, LADDER[0], gap)),
     expect: async ({ file: f0, files: fs2 }) => {
