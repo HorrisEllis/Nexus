@@ -5,7 +5,7 @@
 
 box open : settings id "emerge.open.settings" uuid "31ef9eca-a78d-4fc9-a08a-b9442416a2e9" {
   compiler = "emerge/emerge/lang/native/bin/emerge.exe"
-  cache = "data/emerge/kinds-cache"
+  cache = "emerge/data/kinds-cache"
   kinds_dir = "emerge/kinds"
   target = "windows"
 }

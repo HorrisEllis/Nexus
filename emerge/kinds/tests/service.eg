@@ -7,7 +7,7 @@
 
 box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a-c9c4cdfc6435" {
   let EMERGE = "emerge/emerge/lang/native/bin/emerge.exe"
-  let DIR = "data/emerge/tests/service"
+  let DIR = "emerge/data/tests/service"
   var passed = 0
   var failed = 0
 

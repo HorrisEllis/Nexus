@@ -87,7 +87,7 @@ fn registry(who, kinds_path) {
 }
 
 /** a kind's handler code with its uses pointed at the kinds folder: it is built from the cache, and a use is read from the file's own folder.
-    A relative kinds_dir is reached from the cache by going up out of it (cache data/emerge/kinds-cache, kinds emerge/kinds: ../../../emerge/kinds). */
+    A relative kinds_dir is reached from the cache by going up out of it (cache emerge/data/kinds-cache, kinds emerge/kinds: ../../../emerge/kinds). */
 fn handler_source(dir, cache, text) {
   var to = dir
   let absolute = slice(dir, 0, 1) == "/" or find_text(dir, ":") >= 0

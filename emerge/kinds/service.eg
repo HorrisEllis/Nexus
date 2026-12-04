@@ -15,7 +15,8 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
   box handler : code id "kind.service.handler" uuid "53eb59b5-c6a2-4731-ac37-504a0c8664df" {
     // emerge/kinds/service.eg — the service kind's handler: identity, the handshake with Windows, and the verbs. The layers' work is in
     // their own kinds' code. Under Windows this exe is the one Windows starts (only that process can answer Windows, AD12); install copies
-    // it to data/emerge/services/<name>.exe.
+    // it to emerge/data/services/<name>.exe. Emerge's data is in Emerge's own folder (AXIOMS §5.9; his 2026-12-04: "why in the data folder?
+    // each system is in charge of its own data.").
     use "./core/handler.eg" as h
     use "./process.eg" as process
     use "./ledger.eg" as ledger
@@ -61,9 +62,15 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
       let exe = h.flag(o, "--exe")
       if exe == null { h.refuse("service", "install needs the handler's own exe (--exe, given by open)") }
       let root = cwd(o.reg.settings.cache)
-      let dir = root + "/data/emerge/services"
+      let dir = root + "/emerge/data/services"
       if not path_exists(dir) { make_dir(dir) }
       let me = dir + "/" + name + ".exe"
+      // already installed: its exe is held by Windows; said, never a failed write (his proof run, 2026-12-04: "cannot write ... EmergeStandIn.exe")
+      if sc(["query", name]) == 0 {
+        ledger.entry(rec, "already installed", { at: now_ms() })
+        eprint("service " + name + ": already installed; remove it first (--do remove), then install")
+        return 2
+      }
       write_bytes(me, read_bytes(exe))
       let st = o.reg.settings
       let settings = dir + "/" + name + ".settings.eg"
@@ -87,7 +94,7 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
     if verb == null { verb = "run" }
     let root = h.flag(o, "--root")
     let name = get(b.fields, "name", b.name)
-    var dir = "data/emerge/services/" + name
+    var dir = "emerge/data/services/" + name
     let lf = layer(b, "ledger")
     if lf != null and has(lf, "dir") { dir = lf.dir }
     dir = at(root, dir)
