@@ -2240,6 +2240,61 @@ fn rt_b_proc_signal(v, sig) {
   if sys6(62, pid, sig >> 3, 0, 0, 0) == 0 { return TRUE }
   return FALSE
 }
+// ── one packet (PR4 slice a, 2026-12-04; rt_win.eg has the Windows side and the reason in his words) ──
+//   packet_listen(port) → handle | null · packet_send(port, text) → bytes sent (0 when refused) · packet_read(h, ms) → text | null · packet_close(h)
+// UDP to 127.0.0.1, from the kernel: socket 41 (AF_INET, SOCK_DGRAM, 0), bind 49, connect 42 then write 1 (one packet: sys6 carries five
+// arguments, sendto needs six), poll 7 (pollfd {fd, POLLIN}), read 0, close 3.
+fn rt_packet_addr(port) {
+  let a = rt_alloc(16)
+  mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
+  mem_set(a + 8, 0)
+  return a
+}
+fn rt_packet_port(pv, who) {
+  if not rt_is_num(pv) or (pv >> 3) < 1 or (pv >> 3) > 65535 { rt_fail2(who, ": a port from 1 to 65535") }
+  return pv >> 3
+}
+fn rt_b_packet_listen(pv) {
+  let port = rt_packet_port(pv, "packet_listen")
+  let fd = sys6(41, 2, 2, 0, 0, 0)
+  if fd < 0 { rt_fail("packet_listen: the kernel refused a socket") }
+  if sys6(49, fd, rt_packet_addr(port), 16, 0, 0) != 0 {
+    sys6(3, fd, 0, 0, 0, 0)
+    return NULL                                            // the port is taken
+  }
+  return rt_mknum(fd)
+}
+fn rt_b_packet_send(pv, t) {
+  let port = rt_packet_port(pv, "packet_send")
+  if rt_kind(t) != K_STR { rt_fail2("packet_send: the text must be a string, got ", rt_type_name(t)) }
+  let n = mem_get(t + 8)
+  if n > 65507 { return rt_mknum(0) }
+  let fd = sys6(41, 2, 2, 0, 0, 0)
+  if fd < 0 { return rt_mknum(0) }
+  var r = 0
+  if sys6(42, fd, rt_packet_addr(port), 16, 0, 0) == 0 { r = sys6(1, fd, t + 24, n, 0, 0) }
+  sys6(3, fd, 0, 0, 0, 0)
+  if r < 0 { return rt_mknum(0) }
+  return rt_mknum(r)
+}
+fn rt_b_packet_read(hv, mv) {
+  if not rt_is_num(hv) { rt_fail("packet_read: the handle must be a whole num") }
+  if not rt_is_num(mv) or (mv >> 3) < 0 { rt_fail("packet_read: the milliseconds, 0 or more") }
+  let fd = hv >> 3
+  let p = rt_alloc(8)
+  mem_set(p, (fd & 4294967295) + (1 << 32))                // pollfd: fd, events POLLIN, revents 0
+  if sys6(7, p, 1, mv >> 3, 0, 0) <= 0 { return NULL }
+  let sb = rt_sb_new()
+  rt_sb_room(sb, 65536)
+  let r = sys6(0, fd, mem_get(sb), 65536, 0, 0)
+  if r < 0 { return NULL }
+  return rt_str_from(mem_get(sb), r)
+}
+fn rt_b_packet_close(hv) {
+  if not rt_is_num(hv) { rt_fail("packet_close: the handle must be a whole num") }
+  sys6(3, hv >> 3, 0, 0, 0, 0)
+  return NULL
+}
 fn rt_b_proc_run(cmd, args) {
   let argv = rt_proc_argv(cmd, args)
   let fds = rt_alloc(8)

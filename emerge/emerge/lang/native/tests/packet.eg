@@ -1,0 +1,75 @@
+// emerge/emerge/lang/native/tests/packet.eg — one packet, natively (PR4 slice a; docs/2026-10-05-announce-pulse-repair-phasemap.spec).
+// James, 2026-12-04: "maybe uses a single packet of data like a stun and turn server in a way. like creates a beat and sends it to the superviser.
+// that way we don't need a watcher." · "i want coding in emerge to be as simple as possible. something i could do by hand if needed."
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/native/tests/packet.eg   (a test box: exit 0 passes). Windows so far; the
+// Linux side (rt.eg) is built and compiles, not yet run (no Linux on this machine).
+
+box packet : test id "test.native.packet" uuid "5d0b7e1c-3f8a-4c62-9e15-7a4b2c9d6e01" {
+  let EMERGE = "emerge/emerge/lang/native/bin/emerge.exe"
+  let DIR = "emerge/data/tests/packet"
+  let PORT = 7821
+  var r = []
+
+  fn check(id, what, ok, why) {
+    if ok {
+      print("  ✓ " + id + " " + what)
+    } else {
+      print("  ✗ " + id + " " + what + " — " + why)
+    }
+    return ok
+  }
+
+
+  if not path_exists("emerge/data/tests") { make_dir("emerge/data/tests") }
+  if path_exists(DIR) { remove_path(DIR) }
+  make_dir(DIR)
+
+  let h = packet_listen(PORT)
+  r = push(r, check("PK-01", "a hearer listens on its port", h != null, "packet_listen gave null"))
+  if h == null { exit(1) }
+  r = push(r, check("PK-02", "a second hearer on the same port is refused (null)", packet_listen(PORT) == null, "it was given a handle"))
+
+  let t0 = now_ms()
+  let none = packet_read(h, 150)
+  let waited = now_ms() - t0
+  r = push(r, check("PK-03", "nothing sent: the read waits its time, then null", none == null and waited >= 100 and waited < 2000, "got " + str(none) + " after " + str(waited) + " ms"))
+  r = push(r, check("PK-04", "a read of 0 ms does not wait", packet_read(h, 0) == null, "it gave something"))
+
+  let sent = packet_send(PORT, "beat")
+  let got = packet_read(h, 1000)
+  r = push(r, check("PK-05", "one packet sent is one packet heard, whole", sent == 4 and got == "beat", "sent " + str(sent) + ", heard " + str(got)))
+
+  packet_send(PORT, "a")
+  packet_send(PORT, "bb")
+  packet_send(PORT, "ccc")
+  let three = [packet_read(h, 1000), packet_read(h, 1000), packet_read(h, 1000)]
+  r = push(r, check("PK-06", "three packets stay three, in order (never run together)", three[0] == "a" and three[1] == "bb" and three[2] == "ccc", json(three)))
+
+  // from another program: the sender knows only the port; nothing kept open, no answer awaited
+  let src = DIR + "/sender.eg"
+  write_file(src, "let a = args()\nexit(packet_send(num(a[0]), a[1]))\n")
+  let made = proc_wait(proc_start(EMERGE, [src, "-o", DIR + "/sender.exe", "--target", "windows"]))
+  r = push(r, check("PK-07", "a sender compiles (Emerge, native)", made == 0, "the compiler said " + str(made)))
+  let beat = "\{\"name\":\"stand-in\",\"bpm\":6\}"
+  let code = proc_wait(proc_start(DIR + "/sender.exe", [str(PORT), beat]))
+  let heard = packet_read(h, 2000)
+  r = push(r, check("PK-08", "a packet from another program is heard; the sender ends at once (its exit, the bytes sent)", code == len(beat) and heard == beat, "exit " + str(code) + ", heard " + str(heard)))
+
+  var big = "x"
+  while len(big) < 70000 { big = big + big }
+  r = push(r, check("PK-09", "past 65507 bytes it is refused (0 sent), not split", packet_send(PORT, big) == 0 and packet_read(h, 100) == null, "it was sent"))
+  r = push(r, check("PK-10", "sent where nobody hears: no error, the count (fire and forget)", packet_send(7822, "beat") == 4, "it failed"))
+
+  packet_close(h)
+  let again = packet_listen(PORT)
+  r = push(r, check("PK-11", "closed, the port is free again", again != null, "still taken"))
+  if again != null { packet_close(again) }
+
+  var passed = 0
+  for ok in r {
+    if ok { passed = passed + 1 }
+  }
+  print("  " + str(passed) + " passed, " + str(len(r) - passed) + " failed")
+  if passed < len(r) { exit(1) }
+  exit(0)
+}

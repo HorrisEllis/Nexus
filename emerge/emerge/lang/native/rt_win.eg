@@ -598,6 +598,69 @@ fn rt_b_net_read(hv) {
   return rt_str_from(mem_get(sb), r)
 }
 
+// ── one packet (PR4 slice a, 2026-12-04; docs/2026-10-05-announce-pulse-repair-phasemap.spec) ──
+// James, 2026-12-04: "maybe uses a single packet of data like a stun and turn server in a way. like creates a beat and sends it to the superviser.
+// that way we don't need a watcher." A beat is one datagram (UDP) to this machine (127.0.0.1): no connection, no answer awaited, nothing kept open
+// by the sender. Lost is allowed: one missed beat is not "down" (PR3, misses in a row).
+//   packet_listen(port) → handle | null (the port is taken) · packet_send(port, text) → bytes sent (0 when refused: past 65507 bytes, or no
+//   socket) · packet_read(h, ms) → the next packet's text, waiting at most ms (0: not at all); null when none came · packet_close(h)
+// WS2_32: socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP); sockaddr_in at scratch +1536; fd_set at +1600; timeval {sec, usec} at +1664 (as net_poll).
+var p_out = 0
+fn rt_w_packet_addr(port) {
+  let a = w_scr + 1536
+  mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
+  mem_set(a + 8, 0)
+  return a
+}
+fn rt_w_packet_listen(pv) {
+  let port = win_need_num(pv, "packet_listen: the port")
+  if port < 1 or port > 65535 { rt_fail("packet_listen: a port from 1 to 65535") }
+  rt_net_up()
+  let s = win_call("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
+  if s == -1 or win_dw(s) == 4294967295 { rt_fail("packet_listen: Windows refused a socket") }
+  if win_dw(win_call("WS2_32.dll:bind", s, rt_w_packet_addr(port), 16, 0, 0, 0, 0)) != 0 {
+    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+    return NULL                                            // the port is taken (another hearer is on it)
+  }
+  return rt_mknum(s)
+}
+fn rt_w_packet_send(pv, t) {
+  let port = win_need_num(pv, "packet_send: the port")
+  if port < 1 or port > 65535 { rt_fail("packet_send: a port from 1 to 65535") }
+  if rt_kind(t) != K_STR { rt_fail2("packet_send: the text must be a string, got ", rt_type_name(t)) }
+  let n = mem_get(t + 8)
+  if n > 65507 { return rt_mknum(0) }                      // one packet only: a beat that big is refused, not split
+  rt_net_up()
+  if p_out == 0 {
+    let s = win_call("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
+    if s == -1 or win_dw(s) == 4294967295 { return rt_mknum(0) }
+    p_out = s
+  }
+  let r = win_i32v(win_dw(win_call("WS2_32.dll:sendto", p_out, t + 24, n, 0, rt_w_packet_addr(port), 16, 0)))
+  if r < 0 { return rt_mknum(0) }
+  return rt_mknum(r)
+}
+fn rt_w_packet_read(hv, mv) {
+  let s = win_need_num(hv, "packet_read: the handle")
+  let ms = win_need_num(mv, "packet_read: the milliseconds")
+  if ms < 0 { rt_fail("packet_read: the milliseconds, 0 or more") }
+  mem_set(w_scr + 1600, 1)
+  mem_set(w_scr + 1608, s)
+  mem_set(w_scr + 1664, (ms / 1000) + (((ms % 1000) * 1000) << 32))
+  let ready = win_i32v(win_dw(win_call("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
+  if ready <= 0 { return NULL }
+  let sb = rt_sb_new()
+  rt_sb_room(sb, 65536)
+  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  if r < 0 { return NULL }
+  return rt_str_from(mem_get(sb), r)
+}
+fn rt_w_packet_close(hv) {
+  let s = win_need_num(hv, "packet_close: the handle")
+  win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  return NULL
+}
+
 // ── processes on Windows (2026-12-02) ──
 // James, 2026-12-02, asked whether to build emerge.exe's first consumer (the session hook that starts and restarts Clear Glass in his session,
 // docs/2026-11-02-cos-the-application-phasemap.spec expanded_2026_11_30_the_session_hook_in_emerge): "yes". The Linux target's processes are

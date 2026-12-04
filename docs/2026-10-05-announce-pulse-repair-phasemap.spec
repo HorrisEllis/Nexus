@@ -244,3 +244,12 @@ spec:
 #   d. the rate: quickens on deviation to its bound and back as it settles; too many beats is itself a deviation, said.
 #   e. proof: a stand-in system's metric pushed off its baseline quickens its beat and is recorded; settled, it slows; a flood is named; a
 #      system deleted goes quiet and is gone by negative space with no code touched.
+
+## ADDENDUM 2026-12-04 (0.60.699) — PR4 slice a built: one packet, natively
+# James, 2026-12-04: "next phase". Slice a above, as mapped: a beat is one datagram (UDP) to this machine, sent and heard in native Emerge.
+#   packet_listen(port) → handle | null · packet_send(port, text) → bytes sent (0 past 65507 bytes: one packet, never split) · packet_read(h, ms)
+#   → text | null · packet_close(h). Windows: WS2_32 (rt_win.eg). Linux: the kernel (rt.eg): socket, bind, connect and write, poll, read, close.
+# The names use his word "packet"; the verbs follow the net_ builtins; his to rename (§16.8).
+# Proof: emerge/emerge/lang/native/tests/packet.eg 11/11 (a packet from another program heard; the sender ends at once; nothing kept open).
+# Not proven: the Linux side runs (no Linux here); the interpreter has none (native only, no new JS).
+# Next: slice b, the supervisor's tiny ledger and its hearing; where it runs is his (asked 2026-12-04).

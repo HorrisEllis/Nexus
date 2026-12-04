@@ -624,23 +624,38 @@ payload:
       bench/tasks/top_word/tests.js: 124bc44ec79e9957926f6e064e85a67fd074aec056172211541634d28acbe4dc
       bench/tasks/top_word/tests.py: 9a25549dbcdffffb28e5181cc92504a369d41e90d26f37116d7c9aa9151ac246
       data/ca9b/Prove CA9 b - double-click me.cmd: 7414070d539f9594bb031c8a8003cc5898c3dd0bb2eab47db13bc52cb8e75f07
-      data/ca9b/result.txt: a7db0d381c5a728c228932e5b2d8e6361c1be16f091981c5435ca81350f88438
+      data/ca9b/ledger/EmergeStandIn.ledger: 41b76315e56dad8f2f1ac9f8f8aef8d58ae4e61652c2d5b72b5470ffcd31e95f
+      data/ca9b/ledger/EmergeStandIn.out: 86183a2b4a8224c6659902bbbd2ef01eb84d8127a5726d2237fc55475320b236
+      data/ca9b/result.txt: abf0976f08dfe284ce57d7f1d6095ea4ce5ce8eb537da094488f6e5188a497a6
       data/ca9b/stand.eg: 5ab53969c9f57aaa6a52631ccf2273f21f1ab93d1fa446e520a34f7261c16e87
       data/ca9b/stand.exe: 942d571319b1fd27c4683f7b427eedab0a45ebd8e01f55b690638a69aa64c7da
       data/ca9b/standin.eg: 48e14064d216ffc770d789ddf1f203a97d0a67b685a2bb60ceaa84787435f06e
+      data/kinds-cache/2cece89311b0dc251e4b9657.eg: 8650fe249a09c21f7be6b795b79929b8d1fbbd6ec96fa48ecc9cb8b612793fc3
+      data/kinds-cache/2cece89311b0dc251e4b9657.exe: caed09f786c9f14682f8c74b43d6906cfa04e93fcadee8637fcb61c1ae5aec89
       data/kinds-cache/c2302b697467357d882a0ace.eg: 8650fe249a09c21f7be6b795b79929b8d1fbbd6ec96fa48ecc9cb8b612793fc3
       data/kinds-cache/c2302b697467357d882a0ace.exe: 992f7a1c54ee5c146ab9daca7cf6b1fc950295873789abfd0e5c3a68c1b997c8
+      data/kinds-cache/cwd.txt: ef80bd6ef4c58bb5e077e600ef2be58817ee9332c5d168f1d761e11911442888
+      data/kinds-cache/ffda183488fe7c2f12ed0939.eg: 12ed9cf9f42bf391ee26f1a6b1beeb05431c8788e35e226c12cab7a9120c690b
+      data/kinds-cache/ffda183488fe7c2f12ed0939.exe: e0598a55d4b06ba28d5e09edf562f61af51443203f9f3870632d06ec22b06ae4
       data/kinds-cache/kind-code-ledger-167d39481db0a316baac0a32.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
+      data/kinds-cache/kind-code-ledger-d23a93c18df58e35c2ce58a7.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-process-2acc16d63e202dc511d8ee1d.eg: 8a180396e8270ac5576ea06472b672561a8374781b455c5962d62de5cf7b60fe
+      data/kinds-cache/kind-code-process-8f4374543f65898e7f45a3bb.eg: 334a57fc260fce70a4d8c1b5c211e7746fed9b3eae65d814e6c55061d27ed2a0
       data/kinds-cache/kind-code-unwind_sequence-1bb56fb2d8867cec5f5741b3.eg: 969c56ec60ed9a185664d205b51544a5693ffe5f0e0db4a5d2f8bd47c3f0e010
+      data/kinds-cache/kind-code-unwind_sequence-c45d40006ead756149b2dd08.eg: d69432141eab3377a67eb630555dd1d94ba835781f80a5c464f884e3acc8eac7
       data/kinds-cache/kind-service-242167085c7105c48f92c65b.eg: 47e2b1dbd054a776c9c64f58d72f5ab3b55b5182e3cbdaaa3b33f7f4883a6157
       data/kinds-cache/kind-service-242167085c7105c48f92c65b.exe: aae9b644073a232c893e7584c4acac3538797a75d1d8cef06c73b7af2bb7a9af
+      data/kinds-cache/kind-service-a679bd7b01f89962fb979808.eg: 1818a14cca81c8d47093abd44ff27dcf1a99355f228cef6ce6ae704887e6c683
+      data/kinds-cache/kind-service-a679bd7b01f89962fb979808.exe: 94bbd7b02c9bff9708c7e265ffa66d05372a88c6d4122729d2b64b415a9d19a7
       data/kinds-cache/kind-test-6bd5972cb438753e6d3dc20f.eg: 73cf213db678daea8809304e1e35942f14ee83a2976811641b2573b7f75701a4
       data/kinds-cache/kind-test-6bd5972cb438753e6d3dc20f.exe: a3d57725039b92fe6a3f320724cae967c1d0c444e0ca0008c8ac04a8637a0e84
+      data/kinds-cache/kind-test-cb49afcc120061fc8e91e5a7.eg: 73cf213db678daea8809304e1e35942f14ee83a2976811641b2573b7f75701a4
+      data/kinds-cache/kind-test-cb49afcc120061fc8e91e5a7.exe: 7c37bfd4161ae2e033d6a9627e35fea7bda4611b8092c5ca841eac0796d90959
+      data/kinds-cache/open-49f7abaca0d4cab3fc04e3e5.exe: 973f87552ead20eec3824b7f3db64035e3b1a031c23f65c335fe2c1acaa0ad8c
       data/kinds-cache/open-948d012d9ccd8de710775a17.exe: d608ffe4325c4bc05549f58c1df45369321fbaafcdb8e7f72ca4a020924b00c9
       data/open.exe: 2fcc2e2f4f309a8a1d841b726f351309e2d90eb62841c50983e994cbe3fa8082
-      data/services/EmergeStandIn.exe: d4fbad3801d125dd32cc57c3aa3bfa6cc835b40e6cfbed16539a7ef07d440e72
-      data/services/EmergeStandIn.settings.eg: 4c4a80d585d9ea99bba20ebb914e3bd9db5cb7f4af930f4844ea66d3c0546f25
+      data/services/EmergeStandIn.exe: aae9b644073a232c893e7584c4acac3538797a75d1d8cef06c73b7af2bb7a9af
+      data/services/EmergeStandIn.settings.eg: 806a07fa2070bc2a61435898f40b82e9f4ce622d1896ed5048dc163ac5fd5a5c
       data/services/EmergeStandIn/EmergeStandIn.ledger: 98c74af1859f9ed58d21d8f0810acdbf00deb2ddb91b48d712e2bf0472fb866f
       data/services/EmergeStandIn/EmergeStandIn.out: 9922b241f952377e2d61a5584d5ce5c40a673ca984fab4fb1da6635e501b32db
       data/svc-test/Prove AD12 - double-click me.cmd: 3ee7d4d6bbc6bd7e742778961e131a12a5715c9c8b3ca2bd12070eebaf6aa951
@@ -648,19 +663,21 @@ payload:
       data/svc-test/service.log: 0432e13886c17723629589dd8ed93d5c69eb04aeb364acf982eecf04cd32983b
       data/svc-test/svc-test.eg: 40f0912e090e08b825d006640819d6fb9d6a45dc627f7cf0aec08615f0016e67
       data/svc-test/svc-test.exe: 496a2d87146100198f550ec0928d439dd6f19487de2acca4936aa31491ec894c
+      data/tests/packet/sender.eg: bb17d283b1bcc3b4da12c1edafd2f5c735d00c3b6fe03291efa4e54908c65886
+      data/tests/packet/sender.exe: a38789c55e72f4443669c33e332ce726c53dbdb83cc6134e1a5738e4954f7c18
       data/tests/service/SvcDies.eg: 06f4ae21ac239bfe6c458be6a83ea49539f4f6aa51a6b1b34902bf3f0650c255
-      data/tests/service/SvcDies/SvcDies.ledger: da76081cbcab14c9f8f6f8e710895577e6a580d02eb96b941d345425761cb132
+      data/tests/service/SvcDies/SvcDies.ledger: 41a1ea8afaa77741b46b382d9a1bdd84176ee52f6246573a6c5fb7ff3a1028f9
       data/tests/service/SvcDies/SvcDies.out: dc2a7afa575f15a87f465ca63e48a04236d587f170f1ed430368990d11512fad
       data/tests/service/SvcDies/SvcDies.out.1: dc2a7afa575f15a87f465ca63e48a04236d587f170f1ed430368990d11512fad
       data/tests/service/SvcOk.eg: bf1a01df8224fb25bfca60d4ae36392781b5b8c9d3b89d227fcdd2d4feb8ffb8
-      data/tests/service/SvcOk/SvcOk.ledger: 5655d4db9c7c072332bb24bce1dd9021d5e1d0f9e88098dc8d2ac257761957e8
+      data/tests/service/SvcOk/SvcOk.ledger: 7a9f6acc86a3cc7e868e72908ccd64e60bffcc6115dc529063aa0ed510f44037
       data/tests/service/SvcOk/SvcOk.out: a140af3f8b1eb4be316349c2242b2e290b2c4a662a119ea8b0248a2735d7cd0a
       data/tests/service/SvcSlow.eg: 04131171d2af8910878c9bc0878ea623c43ec0a386683d5db810d80f7eceaa70
-      data/tests/service/SvcSlow/SvcSlow.ledger: 60f2a737ec0062ea1411649282701938e06a90f9495be4e2e2f77239f96bac77
+      data/tests/service/SvcSlow/SvcSlow.ledger: 0f4a1df5a9385daf1b82d3b6d1a7d5d9450829a8ac5da207f5ef3085a5cbab79
       data/tests/service/SvcSlow/SvcSlow.out: 7c6f6a0b8d8f462811c9af07e35d8e5b3de89de9a436042f3d2f77ac1bc8b78e
-      data/tests/service/grandchild.pid: 479904cc2d928ec415b03c0c66f914e9e8e630042f82eb5066d59dd7dc7a0f48
+      data/tests/service/grandchild.pid: fcbeb3c77935d42eb8b259b980345df8ab6c4184172d388f1e9de869d97b490f
       data/tests/service/stand.eg: 575c0fd8495de7e652a58a25e9c8fc6fce7dac2e26ec378d5642aad063a14202
-      data/tests/service/stand.exe: b8ea46faddef17ad511efff418fdb65750de516ad19b33d37afedb5828ccb6ba
+      data/tests/service/stand.exe: 926701c1dd59c311a0755d0cb58d6e050e9a81a6f6921b0341918e8c738563bb
       data/tests/service/tasklist.txt: 943b315e065238b7073b033f534ef954b6b6461fb3f03a3f5b8555b11bc4c0a2
       docs/README.md: eb84747a164a2fb865a98f77c788bfbcfd6182593901dbdccd82dba6f4b5dd37
       docs/learn/0-the-idea.md: 599f05c807832ba10c757dbacc5f040c2263f38655ea28721b0164da9e7c8dcc
@@ -815,12 +832,12 @@ payload:
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
       emerge/lang/native/bin/emerge: e19a36c29bcbf667e9d6e66c2f57bcfde12a9fcb078ce30b8ea85970ab3179a7
-      emerge/lang/native/bin/emerge.exe: a73e9855e53254fc15fb115f761aca7f4162fde29c2293f6216ea9e0e2d1928f
-      emerge/lang/native/bin/emerge.exe.sha256: 6443ca671abdca49bc559b3b98edca617f8bd72dd57b520dc505e7b0d8a82a18
+      emerge/lang/native/bin/emerge.exe: dbfdf7bddb8ded974281fd1f1eb57db63944bb858ae09ed282904afd77552df5
+      emerge/lang/native/bin/emerge.exe.sha256: 0d65e8e68f55d70c47778cc2c22ea97a63e111626b88e53d669a4c53e11ea05e
       emerge/lang/native/bin/emerge.sha256: b53c1dfaa3fac05b4322c8518d5d7f3e0d021cb8b3d00abe94254c76a781f290
       emerge/lang/native/box_text.eg: aafa06c4b40cda32cfcbb23e6c9cd56b990b5836a238f4f9a823741983c662c0
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
-      emerge/lang/native/codegen.eg: 469adacbb6933eadb8446bd826febb73a4e8246a677ea885c32802e15f10ee53
+      emerge/lang/native/codegen.eg: 94167a0207e831e92f7a1a9c01344ffb3c2ba6f440c6a21b06ae649c1b450593
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
       emerge/lang/native/debug_text.eg: ef120bd428b0e4450f07beb7e0c7bc4bf3e96d19261dd066ea2fe813470c1b98
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
@@ -840,10 +857,11 @@ payload:
       emerge/lang/native/prelude_text.eg: f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0
       emerge/lang/native/primitives_text.eg: 205e254a31030398b052e077a0ea7afe9da42f377379a90dad0e6b31c89a8d81
       emerge/lang/native/regex_text.eg: 15f52c11a77a2368525c2f7fbae0a38aeb783966e5e3e3c2dde241e3c3e53ff5
-      emerge/lang/native/rt.eg: 9ee0c681d803720474d1d71ebeb2c4bdbd093e9adeedbd283884c7a520d39584
-      emerge/lang/native/rt_text.eg: 05d2accb81d70f4c64c25195bbfc060759bd6659d65522858909a329bc96afb1
-      emerge/lang/native/rt_win.eg: c8b7ab77535d2dcd34b3b389f442adf384805179211fcaa04e682fc5009ab47f
-      emerge/lang/native/rt_win_text.eg: d3d9175924d034c183a82c648ec362fbb773fc0a5d518f1348c646a426a93570
+      emerge/lang/native/rt.eg: 5a21d86654cbdde088410f7cb4729aa40f0a696eeb71462ef107c9714dc32bc4
+      emerge/lang/native/rt_text.eg: 4f75e926ce3c01cbdba85e48f48152ea0e92240c075d620546c31dcdf3b26706
+      emerge/lang/native/rt_win.eg: e854f55ed34effaee2ef89a8dc8d229c77793d413b00563c3b7deb66f99865e7
+      emerge/lang/native/rt_win_text.eg: 684a5bc456d27a74ed423e9ea7fbeba4d104a50e7b909b91280e2bb0cd911b92
+      emerge/lang/native/tests/packet.eg: 27e83fa803168533f55e7da364aef86f6e5b5085d729fc9b1f64248be546776a
       emerge/lang/native/window-screen.json: 23005057be5e5cbc52cec82106d9550d6ec2d7678fde3e6aad1b65a2a8cbeeca
       emerge/lang/native/window.eg: 5793ede2dca2b91cab47de7658dd8305805763d856cb7a1dcc0b519a851af849
       emerge/lang/native/window.exe: 30ee0157b84df39dc89341a44918dd406ce901c8c281649cb46a06ee5808ee32

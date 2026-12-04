@@ -770,12 +770,16 @@ let BUILTINS = {
   service_start: ["rt_b_service_start", 1, 1], service_stopping: ["rt_b_service_stopping", 0, 0], service_wait: ["rt_b_service_wait", 1, 1],
   service_stopped: ["rt_b_service_stopped", 1, 1],
   // CA9 b (2026-12-04): a child started in its own folder, its output and errors appended to a log (rt_win.eg); Windows only so far
-  proc_start_io: ["rt_b_proc_start_io", 4, 4], proc_pid: ["rt_b_proc_pid", 1, 1]
+  proc_start_io: ["rt_b_proc_start_io", 4, 4], proc_pid: ["rt_b_proc_pid", 1, 1],
+  // PR4 slice a (2026-12-04, his "a single packet of data like a stun and turn server"): one datagram to this machine; rt.eg (Linux), rt_win.eg
+  packet_listen: ["rt_b_packet_listen", 1, 1], packet_send: ["rt_b_packet_send", 2, 2], packet_read: ["rt_b_packet_read", 2, 2],
+  packet_close: ["rt_b_packet_close", 1, 1]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
 let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
   list_dir: "rt_w_list_dir",   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
-  remove_path: "rt_w_remove_path", move_path: "rt_w_move_path" }   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
+  remove_path: "rt_w_remove_path", move_path: "rt_w_move_path",   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
+  packet_listen: "rt_w_packet_listen", packet_send: "rt_w_packet_send", packet_read: "rt_w_packet_read", packet_close: "rt_w_packet_close" }   // PR4 a: WS2_32 UDP   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
 fn rt_name_of(name, b) {
   if TARGET == "windows" and has(WIN_PROC, name) { return WIN_PROC[name] }
   if TARGET == "windows" and name == "proc_run" { refuse("proc_run on the Windows target (not yet: proc_start and proc_wait are)") }
