@@ -1,0 +1,20 @@
+// emerge/kinds/program.eg — the program kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
+// else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
+
+box program : kind id "kind.program" uuid "d2383637-bad7-4557-b827-fa815a6ba63a" {
+  body = "text"
+  runs = true
+  does = "compiled by emerge.exe once (cached by the hash of the code and the compiler), then run like an exe"
+
+  box handler : code id "kind.program.handler" uuid "774cfc86-574d-4b8b-9f61-5088035b9b09" {
+    // emerge/kinds/program.eg — the program kind's handler (emerge.adaptive.spec AD10; A_D3, AD1): the box's code compiled by emerge.exe
+    // once, kept in the cache by the hash of its code and of the compiler, then run like an exe. Its exit code is the program's.
+    // James Brooks, 2026-12-02: "like if its a program it will run like an exe?" · 2026-12-04: "i want it adaptive".
+    use "./core/handler.eg" as h
+
+    let o = h.opened("program")
+    let r = h.build_box("program", o.box, o.reg.settings)
+    if r.compiled { eprint("open: " + o.box.id + " compiled (" + r.key + ")") }
+    exit(proc_wait(proc_start(r.exe, [])))
+  }
+}

@@ -1,4 +1,4 @@
-<!-- Rendered from docs/atlases/nexus.atlas.eg by emerge/kinds/atlas.kind.eg (open it as atlas). Edit the .eg, not this file. -->
+<!-- Rendered from docs/atlases/nexus.atlas.eg by emerge/kinds/atlas.eg (open it as atlas). Edit the .eg, not this file. -->
 # NEXUS — Sovereign Multi-System Kernel
 
 > **status: narrative rewritten 2026-12-04 (0.60.687): what Nexus is, can do, cannot do yet, and is going to do; the generated listings below are from the tree · full map (0.60.153)** · 15 systems (12 kernels + components + cos + core; cos since 0.39.341, ERAVOS deleted 0.60.83 at his call), every top-level directory placed, every system with an atlas of its own, and below the narrative every module and every file, every phase, the data structure, all of Idearium's routes and commands, and every release in his words, generated from the tree · each system is a module of NEXUS, and each module is its own modular system with components: the same shape, one zoom level further out.
@@ -425,10 +425,16 @@ Each directory is described in its own section: the twelve kernels under **The m
 Every release, newest first: its version, its date and its title, each linked to its changelog (Versionium's, §17.12). Generated from the folder each time the atlas is rendered.
 
 <details>
-<summary>883 releases</summary>
+<summary>889 releases</summary>
 
 | release | what it was (its changelog's first line) |
 |---|---|
+| `versionium/changelogs/CHANGELOG-0.60.694.md` | 2026-12-04 — native Emerge answers Windows' Service Control Manager (AD12, first slice) |
+| `versionium/changelogs/CHANGELOG-0.60.693.md` | 2026-12-04 — a file of boxes: each box opens by its own kind, built on its own; the gate is the file |
+| `versionium/changelogs/CHANGELOG-0.60.692.md` | 2026-12-04 — emerge.exe opens a box file by its kind: Emerge itself is adaptive |
+| `versionium/changelogs/CHANGELOG-0.60.691.md` | 2026-12-04 — COS measured: 141 stalls in a day; each stall now says whether it is COS or the machine |
+| `versionium/changelogs/CHANGELOG-0.60.690.md` | 2026-12-04 — kinds as plain .eg files, the core in its own folder, and no two files can declare one kind |
+| `versionium/changelogs/CHANGELOG-0.60.689.md` | 2026-12-04 — kinds are modular and disposable: one file each, a schema they are checked against, a template; delete one and nothing breaks |
 | `versionium/changelogs/CHANGELOG-0.60.688.md` | 2026-12-04 — the atlas is an adaptive .eg file: the README rendered from it, a link for every reference, a ledger of every release |
 | `versionium/changelogs/CHANGELOG-0.60.687.md` | 2026-12-04 — the Nexus atlas: what it is, what it can do, what it cannot, what it is going to do |
 | `versionium/changelogs/CHANGELOG-0.60.686.md` | 2026-12-04 — Emerge adaptive to the bottom: kinds are bundles; the service rebuilt in Emerge, phased |

@@ -1,0 +1,11 @@
+// emerge/kinds/probe.eg — the probe kind, whole in one file (emerge.adaptive.spec AD14; cos-the-application CA9 b, layer: health).
+// James Brooks, 2026-12-04: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This is the kind of thing I want to be
+// able to open in architect and look at the layers. And edit the pieces using emerge." A layer of a service (CA9 b, CA_D11): read by the service
+// kind's handler, which holds it; not opened on its own. Delete this file and boxes of this kind are kept as they are, read but not run (AD14).
+
+box probe : kind id "kind.probe" uuid "40b43c2a-d3cb-429d-a93c-e7112041f54f" {
+  body = "fields"
+  runs = false
+  does = "how a service is known to be alive: its port asked every every_s after grace_s; fails in a row before a restart; slow is not dead (a port that still accepts is left alone)"
+  carries = "port, path (an HTTP GET), every_s, grace_s, fails, answer_ms"
+}

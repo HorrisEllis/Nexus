@@ -1,0 +1,120 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES3_the_gap_field_and_invariants_as_primitives:c26d34243803cdc1
+type: graph
+id: phase:ES3_the_gap_field_and_invariants_as_primitives:c26d34243803cdc1
+context: dependency graph of phase ES3_the_gap_field_and_invariants_as_primitives
+intent: null
+summary: 12 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796397649291
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649291
+lastSeenAt: 1796397649291
+fingerprint: null
+payload:
+  for: ES3_the_gap_field_and_invariants_as_primitives
+  kind: phase
+  repo: null
+  hash: c26d34243803cdc1
+  nodes:
+    - path: emerge/emerge/field/field.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: pillar/contracts/contracts.eg
+      role: changes
+      exists: true
+      system: pillar
+    - path: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/test/gap-field.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/invariants.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/reply-engine.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/version.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/warp/index.js
+      role: uses
+      exists: true
+      system: idearium
+  edges:
+    - from: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      to: idearium/spec-engine/spec-compiler/warp/index.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      to: idearium/spec-engine/spec-compiler/version.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      to: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/gap-field.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/reply-engine.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/invariants.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by ES1_the_spec_shape
+      - 'depends on (1): ES1_the_spec_shape'
+      - 'needed by (2): ES4_a_chunk_per_primitive, ES6_the_javascript_retired'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+        kind: declared

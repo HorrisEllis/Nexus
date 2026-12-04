@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+context: pipeline phase ES1_the_spec_shape of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES1_the_spec_shape (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796397649287
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649287
+lastSeenAt: 1796397649287
+fingerprint: null
+payload:
+  id: ES1_the_spec_shape
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - emerge/kinds/spec.eg
+    - emerge/kinds/schema.eg
+    - pillar/contracts/contracts.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 00420f35b8640e9e

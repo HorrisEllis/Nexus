@@ -1177,3 +1177,38 @@ catalog GENESIS_FILE_TREE {
 //   - multiplexing: one name, many surfaces and transports; a system can move port, pipe or host and only its own declaration changes.
 // NOT YET (mapped): the .spec meta fields and COS writing them at add/import (SC4 builder); RAID reading them; retiring the hardcoded port
 // tables (cos/automation/engine.js SYSTEM_PORTS, lib/nexus-client ports, orchestrator.config.json ports).
+
+// ── ADDENDUM 2026-12-04 — the day's laws and decisions, his (AXIOMS §3.5, §5.17, §5.18, §7.8, §8.8, §11.5, §16.8, added the same day) ──
+// James, 2026-12-04: "like can you take everything from today and update the genasis and architecture specs and the axioms in the docs and maybe
+// clean it up a bit." What his words of the day change here, each with where it is mapped. The quotes are his; the wording is the coder's.
+//   - The smallest unit first (§3.5). "like a constaint field is also the smallest representable unit of something. first principles and
+//     builds the core file. then each addition is a new file that builds from that. each one a new module and file." · "every component is
+//     broken down as much as possible." A system starts as its core file (deterministic, immutable); every addition is its own module in its
+//     own file built on the core. SMALLEST_UNIT (one component = one file = one intent) holds, and now orders the build.
+//   - The gate is the file (§5.18). "the "gate" in this context would be a litteral seperation each component thats why per file." · "any edge
+//     between where something ends and something new begins is a contraint field. what defines something. each file." A component's boundary
+//     is its file, judged once at build; replace a component and what holds it adapts.
+//   - Kinds (emerge.adaptive.spec AD9, AD14, AD2; 0.60.690-0.60.693). A box file's first box declares its kind, and emerge.exe opens it by
+//     that kind. A kind is one plain file, emerge/kinds/<kind>.eg, whose name is the kind's name; the core is emerge/kinds/core/. Delete a
+//     kind and nothing breaks. "i want kinds to modular and disposable. thats optimimal for every layer."
+//   - Systems announce themselves (§5.17; PR3, PR4, PR6). "heartbeat and pulse dude... each system uses that to anounce itself." · "i want
+//     to make systems can be deleted or moved without needing to be coded to account for it". The beat goes to the supervisor, as one packet
+//     or through the CLI (the pulse), a method per system; it carries the metrics the system's settings name and quickens on deviation. The
+//     supervisor keeps a tiny ledger, one line per system; bpm is the stability; a system's last emission is its baseline. Supersedes the
+//     pulse to the Orchestrator and the diagnostic as the hearer (kept, §0.3).
+//   - The supervisor is the service manager (his "yes like the superviser would be the service manager right?"), and the supervisor becomes
+//     the orchestrator: "its what manages each system. new systems added to cos like vmware." Direction: "i want this to turn into an
+//     operating system at some point." (CA9 b, docs/2026-11-02-cos-the-application-phasemap.spec.)
+//   - Ledgers, not logs (§7.8). "each exe would have the event ledger like cie-eg." · "logs: ledger.eg why logs over ledgers?" One format,
+//     CIE-EG's; each executable carries its own and only what it needs ("each emerge.exe would only have to use what is needed").
+//   - Every measure against its own baseline (§11.5; emerge/emerge/field/wave.eg). "the center of the interaction points of oscillation":
+//     sigma is deviation from it, delta the gap past its band, learned over time.
+//   - A spec of every part: identity (kind and file name), context (history and relationships), intent (what it does and serves); design and
+//     build axioms editable; human endpoints as simple and powerful as possible (docs/2026-11-14-idea-hub-phasemap.spec, 2026-12-04).
+//   - The pipeline (step 2 of his order): branches as if/then and what-if, counterfactuals for experiments, cause-and-effect chains and
+//     feedback loops; RAID as the agnostic engine that runs any pipeline for any system at any level; steps that can be macros. Readings to
+//     confirm (docs/2026-11-08-pipeline-canvas-phasemap.spec, 2026-12-04).
+//   - Names come from him (§16.8): "i hate when you name the primitives this is supposed to maintain architectural consistency from my mind."
+//     New requests are measured against what was built before (§8.8): "i don't always want what was built."
+// Not yet built, said: the beat as one packet (native Emerge has no datagram yet), the supervisor's tiny ledger, a ledger in every executable,
+// the service layers each carrying their own code. Tidied here: nothing removed; the earlier pulse wording stands, superseded by this addendum.

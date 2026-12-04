@@ -764,8 +764,14 @@ if (require.main === module) {
     for (const fn of ['execSync', 'execFileSync', 'spawnSync']) { const orig = cp[fn];
       cp[fn] = function (...a) { const t0 = Date.now(); try { return orig.apply(this, a); } finally { const ms = Date.now() - t0;
         if (ms > SLOW) { const what = (Array.isArray(a[1]) ? [a[0], ...a[1]] : [a[0]]).join(' ').slice(0, 200); try { sup.record && sup.record('slow-sync', null, `${fn} took ${Math.round(ms / 100) / 10} s, blocking COS: ${what}`); } catch (_) {} console.log(`[cos] slow-sync ${ms} ms: ${fn} ${what}`); } } }; }
-    let last = Date.now(); const lag = setInterval(() => { const now = Date.now(), d = now - last - 1000; last = now;
-      if (d > 5000) { try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()})`); } catch (_) {} console.log(`[cos] stall ${d} ms`); } }, 1000);
+    // 0.60.691 (2026-12-04, his "thats what it all depends on is cos being stable and optimized"): 141 stalls in 24 h, 1.7 h in all, up to 293 s,
+    // and only 17 of them slow child processes. A wall-clock gap cannot tell COS's own work from the machine's (sleep, paging while models load,
+    // starvation), so each stall now says how much CPU COS itself used in it: near the stall's length is COS's own work; near zero is the machine.
+    let last = Date.now(), cpu0 = process.cpuUsage(); const lag = setInterval(() => { const now = Date.now(), d = now - last - 1000; last = now;
+      const used = process.cpuUsage(cpu0); cpu0 = process.cpuUsage(); const cpuS = (used.user + used.system) / 1e6;
+      if (d > 5000) { const own = cpuS >= (d / 1000) * 0.5 ? 'COS\'s own work' : 'the machine, not COS (sleep, paging or starvation)';
+        const os = require('os'); const free = Math.round(os.freemem() / 1048576);
+        try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()}); COS used ${Math.round(cpuS * 10) / 10} s of CPU in it: ${own}; ${free} MB free`); } catch (_) {} console.log(`[cos] stall ${d} ms, cpu ${cpuS} s`); } }, 1000);
     if (lag.unref) lag.unref(); })();
   let srvRef = null, uiRef = null, duties = null;
   // CE2b — COS restarts itself, after his yes: answer first, stop its systems, then come back — autopilot starts it again (exit 75), else relaunch.js

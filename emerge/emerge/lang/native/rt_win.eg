@@ -707,6 +707,44 @@ fn rt_w_proc_start(cmd, args) {
   win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   return rt_mknum(mem_get(pi))
 }
+// CA9 b (2026-12-04, the service manager in Emerge): proc_start_io(cmd, args, dir, log) → id, as proc_start, but the child runs in dir and
+// its output and errors are appended to the file log (both kept, as a service has no console to show them), with no window of its own.
+// The log is opened shared for reading, writing and deleting, so it can be read, and rotated between runs, while the child writes it.
+fn rt_b_proc_start_io(cmd, args, dirv, logv) {
+  let line = rt_w_cmdline(cmd, args)
+  let sa = rt_alloc(24)
+  mem_set(sa, 24)
+  mem_set(sa + 8, 0)
+  mem_set(sa + 16, 1)                                       // bInheritHandle: the child gets the log as its output
+  let f = win_call("CreateFileA", rt_cpath(logv), 4, 7, sa, 4, 128, 0)   // FILE_APPEND_DATA · share all · OPEN_ALWAYS
+  if f == -1 { rt_fail2("proc_start_io: cannot open the log ", rt_tostr(logv)) }
+  let si = rt_alloc(104)
+  var k = 0
+  while k < 104 {
+    mem_set(si + k, 0)
+    k = k + 8
+  }
+  mem_set(si, 104)
+  mem_set(si + 56, 256 << 32)                               // dwFlags STARTF_USESTDHANDLES (at 60)
+  mem_set(si + 88, f)                                       // hStdOutput
+  mem_set(si + 96, f)                                       // hStdError
+  let pi = rt_alloc(24)
+  mem_set(pi, 0)
+  mem_set(pi + 8, 0)
+  mem_set(pi + 16, 0)
+  var dir = 0
+  if rt_kind(dirv) == K_STR and mem_get(dirv + 8) > 0 { dir = rt_cpath(dirv) }
+  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 1, 134217728, 0, dir, si, pi, 0, 0))   // inherit handles · CREATE_NO_WINDOW
+  win_call("CloseHandle", f, 0, 0, 0, 0, 0, 0)
+  if ok == 0 { rt_fail2("proc_start_io: cannot start ", rt_tostr(cmd)) }
+  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  return rt_mknum(mem_get(pi))
+}
+// proc_pid(id) → the process's Windows PID (the id proc_start gives is its handle); what taskkill /PID and Task Manager name it by
+fn rt_b_proc_pid(v) {
+  let h = rt_w_handle(v, "proc_pid")
+  return rt_mknum(win_dw(win_call("GetProcessId", h, 0, 0, 0, 0, 0, 0)))
+}
 fn rt_w_proc_wait(v) {
   let h = rt_w_handle(v, "proc_wait")
   win_call("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
@@ -732,5 +770,125 @@ fn rt_w_proc_signal(v, sig) {
   return TRUE
 }
 
+// ── AD12: a Windows service, Windows' Service Control Manager answered by native Emerge (emerge.adaptive.spec) ─────────────────────────────
+// James, 2026-12-04: "We need to rebuild nssm in emerge and from the bottom up." · "then the service manager, then the service. i want it
+// adaptive." Windows calls a service's entry on a thread of its own, and this runtime has one thread. So Windows' side is raw code the code
+// generator writes (codegen.eg win_svc_thunks): the dispatcher's thread (StartServiceCtrlDispatcherA), the service's entry (registers the
+// control handler, reports running, raises the start event) and the control handler (on stop or shutdown: reports stopping, raises the
+// stop event). None of it touches this runtime's heap. The program stays on its own thread and waits on those events.
+//   service_start(name) → true when Windows started this program as the service <name> (now reported running); false when it was not
+//                         started by Windows (run from a console: the dispatcher refuses, error 1063), so the program can run as it is
+//   service_stopping()  → true once Windows asked it to stop (Stop in the Services app, or shutdown)
+//   service_wait(ms)    → waits up to ms for that ask; true if it came
+//   service_stopped(code) → reports stopped to Windows, with code as its exit code (0: no error)
+var svc_mem = 0         // a page of its own: [0] SERVICE_TABLE_ENTRY {name, entry} and its null end · [32] SERVICE_STATUS · [64] the status
+                        // handle · [72] the start event · [80] the stop event · [96] the name · [512] two handles to wait on
+var svc_on = 0
+
+fn rt_b_service_start(namev) {
+  if svc_mem != 0 { rt_fail("service_start: this program has started its service already") }
+  if rt_kind(namev) != K_STR { rt_fail2("service_start: the service's name must be a string, got ", rt_type_name(namev)) }
+  let n = mem_get(namev + 8)
+  if n < 1 or n > 255 { rt_fail("service_start: a service's name is 1 to 255 bytes") }
+  svc_mem = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
+  if svc_mem == 0 { rt_fail("service_start: no page for the service's table") }
+  mem_copy(svc_mem + 96, namev + 24, n)
+  mem_set8(svc_mem + 96 + n, 0)
+  mem_set(svc_mem, svc_mem + 96)
+  mem_set(svc_mem + 8, win_code_addr("win_svc_main"))
+  mem_set(svc_mem + 16, 0)
+  mem_set(svc_mem + 24, 0)
+  mem_set(svc_mem + 32, 16 + (4 << 32))        // dwServiceType SERVICE_WIN32_OWN_PROCESS · dwCurrentState SERVICE_RUNNING
+  mem_set(svc_mem + 40, 5)                     // dwControlsAccepted STOP | SHUTDOWN · dwWin32ExitCode 0
+  mem_set(svc_mem + 48, 0)                     // dwServiceSpecificExitCode 0 · dwCheckPoint 0
+  mem_set(svc_mem + 56, 0)                     // dwWaitHint 0
+  mem_set(svc_mem + 72, win_call("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
+  mem_set(svc_mem + 80, win_call("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
+  let th = win_call("CreateThread", 0, 0, win_code_addr("win_svc_dispatch"), svc_mem, 0, 0, 0)
+  if th == 0 { rt_fail("service_start: the dispatcher's thread did not start") }
+  mem_set(svc_mem + 512, mem_get(svc_mem + 72))
+  mem_set(svc_mem + 520, th)
+  // started by Windows (the start event), or not a service (the dispatcher's thread ends at once); 30 s is Windows' own limit
+  let r = win_dw(win_call("WaitForMultipleObjects", 2, svc_mem + 512, 0, 30000, 0, 0, 0))
+  if r == 0 {
+    svc_on = 1
+    return TRUE
+  }
+  return FALSE
+}
+
+fn rt_b_service_stopping() {
+  if svc_on == 0 { return FALSE }
+  return rt_bool(win_dw(win_call("WaitForSingleObject", mem_get(svc_mem + 80), 0, 0, 0, 0, 0, 0)) == 0)
+}
+
+fn rt_b_service_wait(msv) {
+  let ms = win_need_num(msv, "service_wait: the time")
+  if svc_on == 0 { rt_fail("service_wait: this program is not running as a service (service_start said false)") }
+  return rt_bool(win_dw(win_call("WaitForSingleObject", mem_get(svc_mem + 80), ms, 0, 0, 0, 0, 0)) == 0)
+}
+
+fn rt_b_service_stopped(codev) {
+  let code = win_need_num(codev, "service_stopped: the exit code")
+  if svc_on == 0 { return FALSE }
+  mem_set(svc_mem + 32, 16 + (1 << 32))        // SERVICE_STOPPED
+  if code == 0 {
+    mem_set(svc_mem + 40, 0)
+    mem_set(svc_mem + 48, 0)
+  } else {
+    mem_set(svc_mem + 40, 1066 << 32)          // ERROR_SERVICE_SPECIFIC_ERROR, with the program's own code
+    mem_set(svc_mem + 48, win_dw(code))
+  }
+  win_call("ADVAPI32.dll:SetServiceStatus", mem_get(svc_mem + 64), svc_mem + 32, 0, 0, 0, 0, 0)
+  svc_on = 0
+  return TRUE
+}
+
 fn win_call12(name, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0
 fn win_wndproc_addr() = 0
+fn win_code_addr(name) = 0
+
+// ── remove_path and move_path on Windows (CA9 b, 2026-12-04: found by the service kind, "system call 87 is not in the Windows runtime yet") ──
+// remove_path: a file by DeleteFileA; a folder by what is in it first (rt_w_list_dir), then RemoveDirectoryA; a path not there is no error (as rt.eg).
+fn rt_w_rm(path) {
+  let cp = rt_cpath(path)
+  let at = win_dw(win_call("GetFileAttributesA", cp, 0, 0, 0, 0, 0, 0))
+  if at == 4294967295 { return 1 }
+  if (at & 16) == 0 {
+    if (at & 1) != 0 { win_call("SetFileAttributesA", cp, 128, 0, 0, 0, 0, 0) }   // read-only: made normal first, as rm -f does
+    return win_dw(win_call("DeleteFileA", cp, 0, 0, 0, 0, 0, 0))
+  }
+  let names = rt_w_list_dir(path)
+  let n = mem_get(names + 8)
+  var i = 0
+  while i < n {
+    let sb = rt_sb_new()
+    rt_sb_str(sb, path)
+    rt_sb_str(sb, "/")
+    rt_sb_str(sb, mem_get(mem_get(names + 24) + i * 8))
+    if rt_w_rm(rt_sb_done(sb)) == 0 { return 0 }
+    i = i + 1
+  }
+  return win_dw(win_call("RemoveDirectoryA", rt_cpath(path), 0, 0, 0, 0, 0, 0))
+}
+fn rt_w_remove_path(path) {
+  if rt_kind(path) != K_STR { rt_fail2("remove_path needs a path, got ", rt_type_name(path)) }
+  if rt_w_rm(path) == 0 { rt_fail2("remove_path: cannot remove ", rt_tostr(path)) }
+  return NULL
+}
+// move_path: MoveFileExA, replacing what is there and copying across drives (MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED); the new
+// place's folder made first, as rt.eg does
+fn rt_w_move_path(from, to) {
+  let a = rt_cpath(from)
+  let b = rt_cpath(to)
+  var cut = mem_get(to + 8) - 1
+  while cut > 0 and mem_get8(b + cut) != 47 and mem_get8(b + cut) != 92 { cut = cut - 1 }
+  if cut > 0 {
+    let keep = mem_get8(b + cut)
+    mem_set8(b + cut, 0)
+    rt_mkdir_p_c(b, cut)
+    mem_set8(b + cut, keep)
+  }
+  if win_dw(win_call("MoveFileExA", a, b, 3, 0, 0, 0, 0)) == 0 { rt_fail3("move_path: cannot move ", rt_tostr(from), " to its new place") }
+  return NULL
+}

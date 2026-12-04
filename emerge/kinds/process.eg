@@ -1,0 +1,85 @@
+// emerge/kinds/process.eg — the process kind, whole in one file (emerge.adaptive.spec AD14; cos-the-application CA9 b, layer: process).
+// James Brooks, 2026-11-03: "the server.js is the process for each system. It's what cos manages." · 2026-12-04: "We need to rebuild nssm in emerge
+// and from the bottom up." · "i want coding in emerge to be as simple as possible. something i could do by hand if needed." What a service keeps
+// running: one program, its output held in a file beside its ledger, started again when it ends (cos-svc.cs 0.60.685's spacing: 2 s doubling
+// to 30 s, back to 2 s after 60 s up). Delete this file and nothing else breaks.
+
+box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25" {
+  body = "fields"
+  runs = false
+  does = "what a service runs: one program, started with its output held, restarted when it ends, until a stop is asked"
+  carries = "exe, args, dir, restart_min_ms, restart_max_ms, reset_after_s, out_max_mb"
+
+  box code : code id "kind.process.code" uuid "08802c70-a272-4624-a7d0-e7e8e9e09257" {
+    // emerge/kinds/process.eg — the process kind's code. Every start and end is a ledger entry; the stop is the unwind_sequence's.
+    //   run(p, u, rec, out, a) → the last exit code   p: the process box's fields (paths already whole); u: the unwind_sequence's
+    //                            fields or null; rec: the ledger file; out: the program's output file; a: how a stop is asked
+    use "./ledger.eg" as ledger
+    use "./unwind_sequence.eg" as unwind
+
+    fn least(x, y) {
+      if x < y { return x }
+      return y
+    }
+
+    /** the program's output file set aside past max bytes, between runs */
+    fn set_aside(out, max_bytes, rec) {
+      if path_exists(out) and byte_len(read_bytes(out)) > max_bytes {
+        if path_exists(out + ".1") { remove_path(out + ".1") }
+        move_path(out, out + ".1")
+        ledger.entry(rec, "set its output aside", { out: out, at: now_ms() })
+      }
+    }
+
+    /** wait ms in small steps; false at once when a stop is asked */
+    fn rest(a, ms) {
+      let until = now_ms() + ms
+      while now_ms() < until {
+        if unwind.asked(a) { return false }
+        sleep_ms(least(200, until - now_ms() + 1))
+      }
+      return true
+    }
+
+    fn run(p, u, rec, out, a) {
+      let min_ms = get(p, "restart_min_ms", 2000)
+      let max_ms = get(p, "restart_max_ms", 30000)
+      let reset_ms = get(p, "reset_after_s", 60) * 1000
+      let max_bytes = get(p, "out_max_mb", 10) * 1048576
+      var wait = min_ms
+      var starts = []
+      var last = 0
+      var going = true
+      while going {
+        set_aside(out, max_bytes, rec)
+        let started = now_ms()
+        var recent = []
+        for t in starts {
+          if started - t < 60000 { recent = push(recent, t) }
+        }
+        starts = push(recent, started)
+        let child = proc_start_io(p.exe, get(p, "args", []), get(p, "dir", ""), out)
+        ledger.entry(rec, "started", { pid: proc_pid(child), starts_last_minute: len(starts), at: started })
+        var code = null
+        while code == null {
+          code = proc_wait_ms(child, 500)
+          if code == null and unwind.asked(a) {
+            code = unwind.unwind(u, child, rec, "asked")
+            going = false
+          }
+        }
+        last = code
+        let up_ms = now_ms() - started
+        if going {
+          if up_ms >= reset_ms { wait = min_ms }
+          ledger.entry(rec, "ended, starting again", { code: code, up_s: floor(up_ms / 1000), in_ms: wait, at: now_ms() })
+          going = rest(a, wait)
+          wait = least(wait * 2, max_ms)
+        } else {
+          ledger.entry(rec, "ended", { code: code, up_s: floor(up_ms / 1000), at: now_ms() })
+        }
+      }
+      return last
+    }
+  }
+}

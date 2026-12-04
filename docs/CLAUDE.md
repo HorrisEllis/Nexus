@@ -664,3 +664,18 @@ memory) to the models: no state only in a model's context.
   asked and answered one at a time (UD4 2026-12-02), never taken as known.
 - Where it is mapped: UD4 (the question table), RQ2 (the ledger by id, with provenance), EMB8 (the gate is the model's external context), PC43
   (each node holds its history).
+
+## ADDENDUM 2026-12-04 — his day's rules, now axioms (§3.5, §5.17, §5.18, §7.8, §8.8, §11.5, §16.8)
+James, 2026-12-04, each said the same day and first written into the root CLAUDE.md, then made law in docs/AXIOMS-v3.1.md on his "like can you
+take everything from today and update the genasis and architecture specs and the axioms in the docs and maybe clean it up a bit":
+- **The smallest unit first; every addition a new file (§3.5).** "like a constaint field is also the smallest representable unit of something.
+  first principles and builds the core file. then each addition is a new file that builds from that. each one a new module and file. add that
+  to claude.md" · "yes and every component is broken down as much as possible." Said after the service kind put every layer's behaviour into
+  one 316-line handler.
+- **Never name a primitive; his names only (§16.8).** "also i hate when you name the primitives this is supposed to maintain architectural
+  consistency from my mind." Said after 0.60.695 named the service layers probe, log, job and sequence.
+- **Measure each new request against the previous (§8.8).** "okay keep in mind changes will happen. i don't always want what was built. i have
+  been learning as i go and have learned a lot. so new requests should be measured against the previous."
+- **Systems announce themselves (§5.17), the gate is the file (§5.18), ledgers not logs (§7.8), every measure against its own baseline (§11.5)**:
+  his words are with each law.
+The root CLAUDE.md keeps one line pointing at them; the axioms hold the full text.

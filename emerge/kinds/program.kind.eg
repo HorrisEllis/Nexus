@@ -1,9 +1,0 @@
-// emerge/kinds/program.kind.eg — the program kind's handler (emerge.adaptive.spec AD10; A_D3, AD1): the box's code compiled by emerge.exe
-// once, kept in the cache by the hash of its code and of the compiler, then run like an exe. Its exit code is the program's.
-// James Brooks, 2026-12-02: "like if its a program it will run like an exe?" · 2026-12-04: "i want it adaptive".
-use "./handler.eg" as h
-
-let o = h.opened("program")
-let r = h.build_box("program", o.box, o.reg.settings)
-if r.compiled { eprint("open: " + o.box.id + " compiled (" + r.key + ")") }
-exit(proc_wait(proc_start(r.exe, [])))

@@ -15,6 +15,19 @@ relational field" · "This will be huge. It’s all heading towards something ma
 **Refined 2026-11-10 (his):** "so pipeline working needs to happen. then cos optimized." Within item 1: the pipeline in COS operable (execute, see,
 change, manage, diagnose, export, test; PC8, PC_D13), then COS optimised (heartbeat not polling PR6, deltas PR4, load balancing CP6).
 Money matters now ("I need to be paid, at all."). The Fiverr autofill is built (clear-glass/userscripts/); its first live run is his.
+**The order, 2026-12-04 (his; it reverses 2026-11-10's "pipeline working … then cos optimized", kept above):** "lets get back to that emerge
+and the service manager and stuff. thats what it all depends on is cos being stable and optimized, then the pipeline working with emerge. then we
+need to upgrade the spec compiler to use the new primitives, to spec emerge code instead. that way we can map first then each primitive be chunked
+like emerge does automatically." · "like i dont want things to get burried." So: (1) Emerge → the service manager → COS's service (CA9 a, b, c;
+AD2, AD9, AD11, AD12), COS stable and optimised; (2) the pipeline working with Emerge (RAID's process itself a .pipeline he edits: the gap in
+docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (idearium/spec-engine/spec-compiler) upgraded to
+the new primitives, speccing Emerge code: map first, then each primitive chunked automatically. His ideas of 2026-12-04 (a spec of every part:
+identity, context, intent; editable design and build axioms; human endpoints simple and powerful) are in docs/2026-11-14-idea-hub-phasemap.spec.
+Also his, the same day: "yes we need to also continue looking glass and update it after we finish emerge." Looking Glass,
+renamed EmergentGraphics (EGX) 2026-12-02 (his: "emergentgraphics (formally looking glass)", 2026-12-04; its repository
+D:/Projects/1-Active/EmergentGraphics; an older copy sits at D:\Backups\Downloads\nexus-0.60.356\Looking-Glass), is continued and brought up
+to the new Emerge once the Emerge steps above are done. Its scope, his 2026-12-04: system snapshots and a ledger of file changes, and the
+Clear Glass render and TV UI layers (docs/2026-11-14-idea-hub-phasemap.spec, ADDENDUM 2026-12-04 after 0.60.695).
 **The focus, 2026-11-20 (his):** "this is making me hopeful. need to focus on the coding with local models until we can train a base model."
 Coding with local models comes first: the Emerge rung (EMB2: gap files per contract, lessons, the gap chain, the model ladder smallest first,
 a method per step or gate), measured by the flight recorder (lib/flight-data.js) and the Ollama tape (ollama/lib/tape.js), until the verified
@@ -36,6 +49,10 @@ coding the better" · "maybe genesis can be a end goal". The coder's order for i
   maps nowhere, or the reading is unsure, ask him, with the readings side by side. Never build what exists; never write a script for what
   Idearium's steps (map, phase, build) do. Cite the axioms each choice rests on before making it. (The mistake this stops, 2026-11-29: a
   JS decoupling script and 18 moves applied in one go, when the refactor tool RF0–RF2 was mapped and built for exactly that.)
+- **His laws of 2026-12-04, now axioms (read them there, with his words):** the smallest unit first, every addition its own module and file
+  (§3.5, "every component is broken down as much as possible"); never name a primitive, his names only (§16.8, "i hate when you name the
+  primitives"); measure each new request against the previous, the newer wins (§8.8, "i don't always want what was built"); systems announce
+  themselves (§5.17); the gate is the file (§5.18); ledgers, not logs (§7.8); every measure against its own baseline (§11.5).
 - **The axioms are law, for every decision:** `docs/AXIOMS-v3.1.md`. Read Part IV (one line per law) every session, and Group 5C (sovereignty)
   in full. Cite the axioms a decision rests on in the owning map's `decisions:`. A question goes to him only when the axioms do not settle it,
   they conflict, or it is his: what he meant, or the direction.

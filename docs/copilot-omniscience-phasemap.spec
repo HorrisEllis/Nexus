@@ -151,3 +151,13 @@ spec:
 # runToolLoop opts: maxToolErrors (failed calls in a row end the run: failed + toolErrors) and onToolCall (each call as it
 # starts and ends). copilot /api/prompt body.tools.maxToolErrors and body.tools.progressUrl (tool-runtime toolEventSink:
 # loopback only, fire and forget) carry them; a stopped loop answers 502 with toolErrors:true.
+
+# ── ADDENDUM 2026-12-04 — his: Copilot's sources of proof, checked like AD12 was: each source of a source, each link verified ──
+# James, 2026-12-04, after AD12 was proven by Windows itself: "i would love to be able to do that with copilots sources of proof. like also like
+# checking each source of source and building the mental model. like montas podus isn;t fact. like each dot connecting to each dot has be
+# verified. confidence score and the adversarial system."
+# The coder's reading, to confirm: a claim Copilot makes is a chain of links (source → source → claim), each link verified on its own (an
+# inference, modus ponens, is not a fact until its premises are checked); each link carries a confidence score; Copilot's adversarial faculty
+# (copilot/adversarial.js, wrapped as run_adversarial above) attacks each link; the mental model is the graph of verified links, kept in the
+# relational field (RF1) with WARP 2's rule that nothing exists without its cause. Proof as at AD12: the answer comes from the thing itself
+# (the source read), not from the claim about it. Recorded, not mapped as phases; his order (CLAUDE.md, 2026-12-04) puts Emerge and COS first.

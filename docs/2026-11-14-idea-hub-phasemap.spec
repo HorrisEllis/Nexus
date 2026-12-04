@@ -148,3 +148,67 @@ addendum_2026_11_29:
     - "Whether Open Loops and the Toolbox stay his sovereign project that COS runs, or fold into Nexus (still open from IH's first list)."
     - "The Toolbox and the Open Loops kernel are JS. Run as received (they are his, and replace nothing), or ported to Emerge first? His rule is no new JS; this is not new."
     - "Which kinds count as sensitive beyond health, history and family."
+
+# ── ADDENDUM 2026-12-04 — his ideas this session, kept here until the hub is built (IH_D1: said once) ──────────────────────────────────
+# James, 2026-12-04, verbatim: "everything new component, module, system, what ever needs to be specced/mapped first, each part of the system.
+# we need to update the spec compiler with all of this and remove the old noise." · "like the system has a full spec of everything.
+# identity(kind and file name) context (history and relationship if applicable) intent(what its functions, capabilites, and purpose serve.)
+# like the gap field primitives. as clean and ledgable as possible." · "i think im mapping the conditions for desgn and build axioms. like they
+# need to be editable. design philosophy. quaility checks. like how i tell you enterprise grade. like we need a way to define what that means
+# and how to enforce it." · "like unless specified, the human end points should be as simple and powerful as possible." · "need to map
+# everything needed for any type of system while remaining agnostic." · "why not use node files? or should we just consider eg nodes? like i
+# want to route to components also, primitives if it makes it run faster or less coupling." · "i also need a system to log all these ideas.
+# somewhere like the open loops project to keep track. i dont have random ideas that arent of use."
+# Earlier the same day: "editable axioms you mean? warp 2, constrained relational field? like the relationship between everything is the
+# relational field. where the gates would be between all nodes." · "i want merge adaptive. thats the point of warp 2 and the contrained
+# relational field"
+# Where each maps today (the coder's reading; the calls are his):
+#   - specced/mapped first             → law already (§3.3 map before build, §8.6 reuse); CLAUDE.md "Phased only".
+#   - the spec compiler                → idearium/spec-engine/spec-compiler (SPEC_COMPILER.spec, ~10,000 lines of JS); "old noise" not yet named.
+#   - identity / context / intent      → the shape of Pillar's primitive contracts (pillar/contracts/contracts.eg: id, meaning, gives, fails,
+#                                        from, version), e.g. pillar:gap. No spec schema of that shape exists for systems or components yet.
+#   - editable design and build axioms → CRF1_the_axioms_as_constraints (warp/spec/warp-2.spec, emerge/emerge/field/axioms.eg), HELD since
+#                                        2026-11-06 on his "I'm not confident about the axioms. They were an example." Today's words reopen
+#                                        it with a new aim: design philosophy, quality checks, "enterprise grade" defined and enforced.
+#   - gates between all nodes          → RF1 (emerge/emerge/field/field.eg, judge on every transition and relation; core built 0.60.601).
+#   - Emerge adaptive by the field     → AD11_adapts_by_the_field (emerge.adaptive.spec), mapped.
+#   - human endpoints simple, powerful → no axiom says it yet; nearest, his 2026-11-17 "i dont do cli".
+#   - node files or .eg nodes; routing → node files are the persistence law (.pipeline, .dag, .contract); native Emerge refuses .node today
+#                                        (emerge.eg load_as). Routing to components: each system's component registry, the drawbridge (§5.16).
+#   - a log for these ideas            → this map (IH), MAPPED, nothing built; OPEN-LOOPS.spec (docs/open-loops/) is his contract for it.
+# Open, his: node files or .eg boxes as the one format; what "the old noise" in the spec compiler is; whether the contract or the axioms are
+# the field's top layer (open since 2026-11-19); whether the hub (IH) is built before or after the axioms.
+# His answer the same day, on the idea log: "they live with you or in my head. phasemaps or specs. ideaos in idearium. i have ideas like theyre
+# my second language. thats a whole other project. mapping my ideas to nexus and sorted them using models. like the model server will have a
+# fuck ton of use. when we get nexus coding stable code." Read: his ideas go into phasemaps and specs now, and into Idearium; mapping and sorting
+# them with models is its own project, after Nexus codes stable code with the model server. Not started here.
+
+# ── ADDENDUM 2026-12-04 (after 0.60.695) — his ideas: talk through Copilot; emerge.exe only what is needed; his own OS; snapshots and a file
+# ledger in EmergentGraphics; what-ifs, if-thens, counterfactuals, cause and effect, feedback loops; the pipeline as Emerge; steps as macros ──
+# James, 2026-12-04, verbatim: "i want to talk to you through copilot so it would log our conversation." · "each emerge.exe would only have to
+# use what is needed. keep in mind we will be making our own operating system." · "we could also hook in system snapshotting and a ledger to
+# monitor file changes. thats what emergentgraphics is for (formally looking glass)(" · "like the scope of emerge.exe is enourmous" · "also what
+# ifs can be useful in emerge for tons of things. also if thens. like counterfactuls. if x then y. or what if x was y. if x is y then: could have
+# it loop or run another script or a toast. like expiraments, timing, branching in the pipeline. holy shit that is it." · "could also be a chain
+# for cause and effect. or feedback loop. that could also be what the pipeline needs. should the pipeline be emerge? like the pipeline is way
+# bigger than i though it would be." · "like steps can also be like a macro. like to replicate human behavior to automate beyond just thinking
+# and typing like mouse movement, and like the remote desktop, this is phased out. the layers of clearglass render and tv ui. like those are the
+# kinds of layers that emergentgraphics could build and leverage it. like with emergentgraphics. we have full control of an" (his message ends
+# there; the rest is his to finish).
+# Where each already lives (read 2026-12-04, recorded only, nothing built):
+#   - talk through Copilot, logged    → Copilot writes chat_log to Cortex on every exchange (copilot/spec/copilot.spec); this coder's sessions
+#                                        are not in it. How it is to be logged is his to say (asked 2026-12-04).
+#   - emerge.exe only what is needed  → the pattern exists: a ledger is linked only when a program uses world features (lower.eg uses_world;
+#                                        emerge.adaptive A_D11). His own OS: recorded as direction, no map yet.
+#   - snapshots and a file ledger     → EmergentGraphics (EGX, renamed from Looking Glass 2026-12-02, D:/Projects/1-Active/EmergentGraphics);
+#                                        after Emerge, in his order of 2026-12-04.
+#   - what-if, if-then, counterfactual → Emerge has whatif (a preview that leaves no trace, lang/core/selftest.eg); say.spec maps "what if" to a
+#                                        whatif preview and "if / then / else" to a conditional step; his 2026-11-19 counterfactuals for
+#                                        experiments (docs/2026-10-02-emerge-field-memory-build-phasemap.spec, ADDENDUM 2026-11-19 later still).
+#                                        New today: a condition that triggers an act (loop, run a script, a toast), timing, cause-and-effect
+#                                        chains, feedback loops, as the pipeline's branching.
+#   - the pipeline as Emerge          → his order's step 2 (the pipeline working with Emerge; RAID's process a .pipeline he edits). The coder's
+#                                        reading, to confirm: a pipeline becomes a box file of a pipeline kind (AD14), its steps boxes, its
+#                                        branches if/whatif, so it is edited, judged per box and built like any .eg.
+#   - steps as macros, human behavior → Clear Glass macros (recorded steps), its render and TV UI layers; remote desktop already phased (his
+#                                        "this is phased out"); EmergentGraphics to build and use those layers.

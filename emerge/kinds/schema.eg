@@ -1,0 +1,13 @@
+// emerge/kinds/schema.eg — what every kind declares: the deterministic part every kind is built from and checked against (AD14). It is the
+// core's one hardcoded thing about kinds, and it is data: change it here, not in the code that reads it.
+// James Brooks, 2026-12-04: "schemas would be the deterministic aspects that everything builds from." · "resusable deterministic schemas,
+// components, primitives in emerge, specs, macros." · "like deterministic is thre hardcoded. thats what ther constraint field also is"
+
+box kind-schema : schema id "emerge.kind.schema" uuid "ca2ce56e-5f7e-4440-9018-59131584fc48" {
+  about = "a kind declares body (text or fields), runs (whether opening it runs something) and does (what it is for); a kind that is opened carries its handler as a code box"
+  required = ["body", "runs", "does"]
+  body_values = ["text", "fields"]
+  code_kind = "code"
+  file = "<kind>.eg, one per kind, in kinds_dir; the kind box's name is the file's name (two files cannot declare one kind)"
+  template = "core/template.eg"
+}

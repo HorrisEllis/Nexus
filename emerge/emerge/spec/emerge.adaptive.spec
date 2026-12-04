@@ -81,13 +81,29 @@ spec:
         animated image, video, anything". The readings: .eg for everything (the kind inside says what it is), or a new extension of his for
         nodes. Media kinds join his pinned file-format work (EmergentGraphics ADDENDUM 2026-12-02, pin 1). AD8.
     A_D9_cfr_cie_for_adaptive_files:
-      status: "OPEN (his to confirm the reading)"
+      status: "CONFIRMED 2026-12-04 by his words: \"We should build that into cie-eg including the field. Crf-cie-eg\" · \"the relationship between everything is the relational field. where the gates would be between all nodes.\" · \"i want emerge adaptive. thats the point of warp 2 and the contrained relational field\""
       text: >-
         His, 2026-12-02: "cfr-cie.eg. for the dyanamic or adaptive .eg files." The coder's reading: what decides a box's kind on request, and what
         happens between boxes, is CFR-CIE-EG's (the constraint relational field over CIE-EG's gates), named cfr-cie.eg. To confirm.
     A_D10_one_folder_flat:
-      status: DECIDED
+      status: "DECIDED 2026-12-02; SUPERSEDED in part 2026-12-04 by his choice of the Looking Glass layout (AD14 expanded, 0.60.690): the kinds stay flat at emerge/kinds/, the core sits apart in emerge/kinds/core/"
+      was: DECIDED
       text: '"emerge/emerge/kinds/ why? nexus/emerge/kinds/ no nested files." (his, 2026-12-02). The kinds live at emerge/kinds/, flat. Moved.'
+    A_D11_gates_per_layer_a_ledger_in_every_exe:
+      status: "DECIDED 2026-12-04 (his); the reading of the layers is the coder's, to confirm"
+      james: '"thats why the gates would be per layer. each exe would have the event ledger like cie-eg. warp 2s field in cie-eg." (2026-12-04, answering the cost of a gate on every edge); earlier, his EAS_D5: "One primitive per gate. Compounds, each layer."'
+      text: >-
+        A gate stands at each layer's boundary, not on every call: crossing inside a layer is free, crossing into the next is judged once and
+        recorded. The layers, as the coder reads them: file, box, kind, handler, component. Every exe Emerge builds carries CIE-EG's event
+        ledger (lang/cie/world.eg), and WARP 2's field (RF1, field.eg) is judged inside CIE-EG's gate, not beside it (A_D9).
+      refined_2026_12_04: >-
+        His, correcting the coder's reading the same day: "builds gate per box right but wouldn't need to run that way, thats why they would be a
+        different eg file. the \"gate\" in this context would be a litteral seperation each component thats why per file." So the gate is the
+        file: each component its own .eg file, a literal separation. It is judged when built (its kind, its schema, its edges, by the field),
+        once, keyed by its hash as the build cache is (AD1); at run time nothing is checked again, so it costs nothing to run. A changed file
+        is judged and built again; the others are not.
+      found: "Today a native exe links the ledger only when the program declares a compartment, component, contract, on, emit, send or wire, or runs its tests (lower.eg, uses_world); a plain program has none. Every exe carrying one is the gap this decision opens."
+      by_the_axioms: "§11.1–§11.4 causal physics (nothing without its cause, recorded), §0.3 nothing lost, his EAS_D5"
     A_D0_lift_the_pin:
       status: "DECIDED 2026-12-02 by James: \"okay. lets get it built.\""
       text: Until he lifts the pin, no phase here is built. AD0 and AD4, the first ones, wait on this decision, so the build queue holds all.
@@ -116,9 +132,12 @@ spec:
       does: A program's build kept by the hash of the file and the compiler, reused until either changes (A_D3).
       proof: "the second run of an unchanged program starts without compiling; one changed byte compiles again"
     AD2_boxes:
-      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      status: "BUILT slice a 2026-12-04 (0.60.693): a file of boxes with none picked opens each top box by its own kind, each judged at its boundary and built on its own (its code its own .eg file in the cache, keyed by its hash); a refused box is said and the rest still open; --id or --as opens one box as before. test-emerge-adaptive 40/40 (ADB-01..03). Not yet: boxes inside boxes opened by their own kinds; a memory region per box; the ledger in every exe (A_D11)."
+      was: "OPEN (the pin was lifted 2026-12-02, A_D0; next after AD9)"
+      refined_by: A_D11_gates_per_layer_a_ledger_in_every_exe
       depends_on: [AD0_a_file_runs_by_its_kind, A_D5_the_box_syntax]
-      files: [emerge/emerge/lang/native/front.eg, emerge/kinds/registry.eg]
+      files: [emerge/kinds/core/open.eg, emerge/kinds/core/handler.eg, tests/modules/test-emerge-adaptive.test.js]
+      files_before: [emerge/emerge/lang/native/front.eg, emerge/kinds/registry.eg]
       does: >-
         A file as a tree of boxes (A_D5): each box declares its kind, is handed to its own handler behind its own gate, and may hold further
         boxes. Each box's pass is its own memory region (regions per gate, Nexus 0.60.673).
@@ -189,9 +208,10 @@ spec:
         gives its data; opened as its media kind, it is shown (EmergentGraphics). The formats themselves are his pinned file-format work.
       proof: "an image box opens as an image and reads as a node with its size and its uuid"
     AD9_emerge_exe_opens_by_kind:
-      status: "OPEN (his: \"yes emerge.exe\", 2026-12-02)"
+      status: "BUILT 2026-12-04 (0.60.692): emerge.exe opens a file whose first line of code is box by its kind, through emerge/kinds/core/open.eg built once into the cache (keyed by the opener, the core and the compiler), so the opener and kinds stay editable files; a plain .eg compiles as before; emerge.exe rebuilt to a fixed point (stage 1 = 2 = 3). test-emerge-adaptive 37/37 (ADE-01..04). His 2026-12-04: \"i want emerge adaptive like i said ealier. that way everything downstream uses it.\""
+      was: "OPEN (his: \"yes emerge.exe\", 2026-12-02)"
       depends_on: [AD0_a_file_runs_by_its_kind]
-      files: [emerge/emerge/lang/native/emerge.eg, emerge/kinds/open.eg]
+      files: [emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/box_text.eg, emerge/kinds/core/open.eg, tests/modules/test-emerge-adaptive.test.js]
       does: "emerge.exe itself opens a box file by its kind (emerge file.eg [--as kind]); one program, not a separate opener."
       proof: "emerge.exe app.eg runs the program box; emerge.exe app.eg --as node gives its data; a plain .eg with no box compiles as before"
 
@@ -216,9 +236,10 @@ spec:
         why (the reading that caused it).
       proof: "one box under a steady ledger keeps its variant; the same box fed a run of stress entries reads turbulent and takes its declared turbulent variant; the ledger names the reading that did it"
     AD12_windows_service_handshake:
-      status: OPEN
+      status: "BUILT slice a 2026-12-04 (0.60.694): service_start, service_stopping, service_wait, service_stopped (rt_win.eg); Windows' side as raw code the generator writes (win_svc_dispatch, win_svc_main, win_svc_ctrl in codegen.eg), touching only the service's own page, never the heap; the program waits on two events on its own thread. Proven from a console: Windows refuses the dispatcher and service_start says false in 0.13 s (test-native-windows-proc NWP-05). emerge.exe rebuilt, stage 2 = 3. PROVEN 2026-12-04 07:36 by Windows itself (his \"Prove it now\"; he ran the test as administrator): EmergeTest installed, START_PENDING then RUNNING (STOPPABLE, ACCEPTS_SHUTDOWN), Stop gave STOP_PENDING then STOPPED with exit code 0, deleted; the Emerge program logged service_start: true, stop asked by Windows after about 2 s, service_stopped: true. The test: data/emerge/svc-test/ (svc-test.eg, result.txt)."
+      was: OPEN
       depends_on: [AD9_emerge_exe_opens_by_kind]
-      files: [emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt_win.eg]
+      files: [emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt_win.eg, emerge/emerge/lang/native/rt_win_text.eg, tests/modules/test-native-windows-proc.test.js]
       does: >-
         Native Emerge answers Windows' Service Control Manager (advapi32: StartServiceCtrlDispatcherA, RegisterServiceCtrlHandlerExA,
         SetServiceStatus). The coder's reading: Windows calls a service's main on a thread of its own, and Emerge's runtime has one; so the
@@ -238,6 +259,24 @@ spec:
         inventory generated from the tree carried over). The JS copy into README.md (syncReadme) is removed.
       proof: "ADA-01..04: links only to what exists; the systems table; the ledger newest first by version; the Markdown carried over and a second render the same"
       not_yet: "each system's atlas as its own .eg (his 'if you seperate it at all it should be per system'); the generated inventory written by Emerge (lib/readme-generate.js is JS); quotes and proof as boxes of their own, not links"
+
+    AD14_kinds_are_disposable:
+      status: "BUILT 2026-12-04 (0.60.689): a kind is one file, <kind>.kind.eg (its kind box and its handler as a code box), found by listing the kinds folder; kind.schema.eg is what every kind declares; kind.template.eg starts a new one; kinds.eg holds only the settings; node is the core's own. test-emerge-adaptive 32/32 (ADK-01..02, ADD-01..03)"
+      expands: AD10_kinds_are_bundles
+      james: '"i want kinds to modular and disposable. thats optimimal for every layer. like the core and the components. just like eravos canvas" · "just the core is the foundation. its the component that holds up the rest. basically eravos has a canvas application that expands when drag tools into it using a dag." · "like i want each component isolated from its core. like kinds in emerge can be added or removed. schemas and templates for adding new ones. like schemas would be the deterministic aspects that everything builds from." · "resusable deterministic schemas, components, primitives in emerge, specs, macros." · "like if we delete a kind i dont want emerge to break or anything. thats what hard coded has to earn its place. like deterministic is thre hardcoded. thats what ther constraint field also is" (2026-12-04)'
+      depends_on: [AD10_kinds_are_bundles, A_D2_kinds_are_registered_not_hardcoded]
+      files: [emerge/kinds/core/handler.eg, emerge/kinds/core/open.eg, emerge/kinds/core/box.eg, emerge/kinds/core/settings.eg, emerge/kinds/core/template.eg, emerge/kinds/schema.eg, emerge/kinds/program.eg, emerge/kinds/test.eg, emerge/kinds/atlas.eg, emerge/kinds/section.eg, emerge/kinds/systems.eg, emerge/kinds/system.eg, emerge/kinds/ledger.eg, emerge/emerge/lang/native/emerge.eg, tests/modules/test-emerge-adaptive.test.js]
+      expanded_0_60_690: >-
+        his 2026-12-04, choosing plain .eg like Looking Glass: "i want the second. i worry about overlap though but i like clean and well organized. like if two file names overlap. could they exist without resolution? … im just thinking about downstream." The core moved to emerge/kinds/core/ (settings.eg was kinds.eg, template.eg was kind.template.eg); each kind is emerge/kinds/<kind>.eg; schema.eg was kind.schema.eg. Overlap: a kind's name is its file's name; a file declaring another kind is skipped and said (ADD-04), so no kind is silently replaced. Across folders a box is known by id and uuid. test-emerge-adaptive 33/33. (The 0.60.689 file names above in status and proof are as they were then.)
+      does: >-
+        The core is the foundation that holds up the rest: box.eg (his format), handler.eg, open.eg, and kind.schema.eg, the deterministic part
+        every kind is checked against (hardcoded that earned its place: the schema is data, read by the core). Every kind is a component
+        isolated from the core, one file: dropped in, it exists; deleted, it is gone and nothing else breaks: its boxes are kept verbatim, read
+        as node, never run, and opening one is refused naming the kind files there are. A kind file that breaks the schema is skipped and said.
+        Without the schema nothing is guessed: refused.
+      proof: "ADK-01 a kind from the template opens with open.eg unchanged; ADD-01 program.kind.eg deleted: its boxes refused by name, the other kinds open, the file still reads as node; ADD-02 a kind missing does is skipped and said; ADD-03 no schema, refused"
+      found_in_emerge: "a use of an absolute Windows path (D:/...) was joined to the source's folder: emerge.eg resolve_path now keeps it (emerge.exe rebuilt to a fixed point)"
+      next_his_words: "the same for every layer (his 'thats optimimal for every layer'): Pillar's components and primitives, specs, macros, each a disposable file against its schema; mapped to PIL (Pillar) and DB1, not built here"
 
 # ── ADDENDUM 2026-12-04 — adaptive to the bottom: Emerge first, then a service manager, then COS's service (his) ──────────────────────────
 # James, 2026-12-04, on rebuilding the Windows service: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This
@@ -265,3 +304,27 @@ spec:
 # Gap found in Emerge and closed: on Windows, proc_start could not start a program named by a relative path with "/" (rt_win.eg rt_w_cmdline).
   addendum_2026_12_04_atlas:
     phase: AD13_the_atlas_kind (in phases:, above)
+
+# ── ADDENDUM 2026-12-04 (late) — his: every edge is a constraint field; the drawbridge as the map, the bus and the field, in Emerge ──
+# James, 2026-12-04: "any edge between where something ends and something new begins is a contraint field. what defines something. each file.
+# like the core is the static parts that make up the foundation. the deterministic parts that make up the systems primitives. that is what we
+# make the schemas, specs, templates etc for. to maintian consistency and need less code. that also gives the models a map to follow so it
+# reduces complexity. same with the component registry in the drawbridge is where the map of the systems relationships live, and the event bus,
+# the relationfield. so then the components are mapped and connected, watched and routed in the same place, the drawbridge the eventual
+# emerge.exe? but it needs to be editable and adaptive. like if we replace a component or anything the exe will adapt. a constraint field."
+# Where it maps: the drawbridge is AXIOMS §5.16 (the component registry = the event bus = the interaction contract = the bridge into the
+# compartment); in Emerge it is CIE-EG's world (lang/cie/world.eg: components, hooks, roads checked by the gate, the hash-chained ledger),
+# carried inside every program emerge.exe builds. The edge as a constraint field is RF1 (field.eg judge) and A_D9 (cfr-cie, confirmed today);
+# "the exe will adapt" is AD9 (built 0.60.692: kinds and opener read as files, rebuilt only where the hash changed) and AD11 (by the field).
+# Coder's reading, to confirm: emerge.exe does not become the drawbridge itself; it carries the drawbridge (world.eg) into everything it builds,
+# and reads the map (registries, schemas, axioms) as editable files at load, so a replaced component changes data, not the exe.
+
+# ── ADDENDUM 2026-12-04 (late) — his brainstorm, recorded not built: the ledger a kind, the exe light, a store as a lattice of nodes ──
+# James, 2026-12-04 (saying yes to AD2): "can also have the ledger be a kind also. like name.ledger.eg. like the exe isn't meant to hold
+# everything. use a database to keep it organized and adaptive also. like the component registry. i can't think of any other way besides an
+# associative lattice of interconnected nodes. ideas brainstorming right now"
+# Where each maps (the coder's reading): the lattice is RF1's relational field (nodes and typed relations, in main's node store lib/nexstore,
+# "no new database"); the component registry would be one view of it (AXIOMS §5.16). The exe carries the gate and the ledger; the map lives in
+# the store and in the files it reads. A clash to settle with him: a kind named ledger exists already (the atlas's changelog ledger,
+# emerge/kinds/ledger.eg), so CIE-EG's event ledger as a kind needs its own name (events?), and "name.ledger.eg" is a double extension where
+# he chose plain .eg on 2026-12-04 (AD14 expanded). Not built.

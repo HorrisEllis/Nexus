@@ -1,0 +1,11 @@
+// emerge/kinds/sequence.eg — the sequence kind, whole in one file (emerge.adaptive.spec AD14; cos-the-application CA9 b, layer: stop).
+// James Brooks, 2026-12-04: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This is the kind of thing I want to be
+// able to open in architect and look at the layers. And edit the pieces using emerge." A layer of a service (CA9 b, CA_D11): read by the service
+// kind's handler, which holds it; not opened on its own. Delete this file and boxes of this kind are kept as they are, read but not run (AD14).
+
+box sequence : kind id "kind.sequence" uuid "6b5fa328-5aaa-4fcc-839f-04b730e2eb2a" {
+  body = "fields"
+  runs = false
+  does = "how a service stops: it asks first (an HTTP POST), waits, then ends the tree; the supervisor supervises, not controls (his Yes, 2026-12-04, CA_D11). His NSM v2 start order (after:) and drain in reverse order are this kind's, later"
+  carries = "ask_path, ask_body, wait_s, wait_shutdown_s"
+}

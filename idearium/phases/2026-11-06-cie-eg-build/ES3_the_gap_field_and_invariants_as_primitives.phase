@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+context: >-
+  pipeline phase ES3_the_gap_field_and_invariants_as_primitives of
+  docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES3_the_gap_field_and_invariants_as_primitives (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796397649291
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649291
+lastSeenAt: 1796397649291
+fingerprint: null
+payload:
+  id: ES3_the_gap_field_and_invariants_as_primitives
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+    - idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+    - emerge/emerge/field/field.eg
+    - pillar/contracts/contracts.eg
+  depends_on:
+    - ES1_the_spec_shape
+  blocks: []
+  spec: null
+  graph: c26d34243803cdc1

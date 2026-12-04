@@ -1,0 +1,196 @@
+// emerge/kinds/atlas.eg — the atlas kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
+// else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
+
+box atlas : kind id "kind.atlas" uuid "75f7485b-dca6-4005-88b1-d66998edd394" {
+  body = "fields"
+  runs = true
+  does = "a map of a system: its sections, its systems, its ledgers; opened, it renders its README and its Markdown with a link for every reference"
+
+  box handler : code id "kind.atlas.handler" uuid "f1fa9b0e-3acf-4738-b1a7-aa79fea3eebd" {
+    // emerge/kinds/atlas.eg — the atlas kind's handler (emerge.adaptive.spec AD10): an atlas box rendered into its README, with a link for
+    // every reference that is a file or folder of the repo, and into its Markdown (references kept in code style, which Idearium's atlas page
+    // resolves live). Sections are kept verbatim; the systems box is drawn as a table, each system linked to its atlas, spec and folder; a
+    // ledger box is drawn from its folder each time (the changelog ledger: every release, newest first). What follows the atlas's
+    // generated_from heading in its Markdown (the inventory generated from the tree) is carried over as it is.
+    // James Brooks, 2026-12-04: "one full atlas. if you seperate it at all it should be per system. and a ledger of changelogs. this need to be a
+    // readme for the project. which is why it has links for each reference to make it easy to browse the repo." · "also not a md. needs to be an
+    // adaptive .eg file." · "just do it. fuck the file. this is what the atlas is supposed to be for, maps of navigating nexys"
+    use "./core/handler.eg" as h
+
+    let o = h.opened("atlas")
+    let a = o.box
+    let f = a.fields
+
+    fn starts(s, p) = len(s) >= len(p) and slice(s, 0, len(p)) == p
+    fn ends(s, p) = len(s) >= len(p) and slice(s, len(s) - len(p), len(s)) == p
+    fn chomp(s) {
+      if ends(s, "\r") { return slice(s, 0, len(s) - 1) }
+      return s
+    }
+
+    /** a reference is linked when it names a file or folder of the repo (nothing is guessed: it must exist) */
+    fn is_path(ref) {
+      if len(ref) == 0 or len(ref) > 200 { return false }
+      if find_text(ref, " ") >= 0 or find_text(ref, "<") >= 0 or find_text(ref, "*") >= 0 or starts(ref, "-") or starts(ref, ":") { return false }
+      if find_text(ref, "/") < 0 and find_text(ref, ".") < 0 { return path_exists(ref) and is_dir(ref) }
+      var p = ref
+      if ends(p, "/") { p = slice(p, 0, len(p) - 1) }
+      return path_exists(p)
+    }
+
+    /** one line with every `reference` that names a repo path made a link to it */
+    fn linked(line) {
+      if find_text(line, "`") < 0 { return line }
+      var out = []
+      var rest = line
+      while true {
+        let i = find_text(rest, "`")
+        if i < 0 { break }
+        let after = slice(rest, i + 1, len(rest))
+        let j = find_text(after, "`")
+        if j < 0 { break }
+        let ref = slice(after, 0, j)
+        let before = slice(rest, 0, i)
+        out = push(out, before)
+        let token = "`" + ref + "`"
+        if is_path(ref) and not ends(before, "[") { out = push(out, "[" + token + "](" + replace(ref, " ", "%20") + ")") } else { out = push(out, token) }
+        rest = slice(after, j + 1, len(after))
+      }
+      out = push(out, rest)
+      return join(out, "")
+    }
+
+    /** the Markdown's own links were written from docs/atlases/; the README sits at the root, so they are moved there */
+    fn rebased(l) {
+      if find_text(l, "](") < 0 { return l }
+      return replace(replace(l, "](../", "](docs/"), "](_archive/", "](docs/atlases/_archive/")
+    }
+
+    /** lines rendered in chunks (a list grows by copying, so a long text is built from short lists), code fences left alone */
+    fn render_lines(lines, links) {
+      var chunks = []
+      var cur = []
+      var fence = false
+      for l0 in lines {
+        let l = chomp(l0)
+        if starts(trim(l), "```") { fence = not fence }
+        if links and not fence { cur = push(cur, linked(rebased(l))) } else { cur = push(cur, l) }
+        if len(cur) >= 200 {
+          chunks = push(chunks, join(cur, "\n"))
+          cur = []
+        }
+      }
+      chunks = push(chunks, join(cur, "\n"))
+      return join(chunks, "\n")
+    }
+
+    fn cell(s) = replace(str(s), "|", "\\|")
+
+    fn link_or_code(p, label, links) {
+      if not is_path(p) { return "" }
+      if links { return "[" + label + "](" + p + ")" }
+      return "`" + p + "`"
+    }
+
+    fn systems_table(b, links) {
+      var rows = []
+      rows = push(rows, "| " + join(b.fields.columns, " | ") + " | where |")
+      var dashes = []
+      for c in b.fields.columns { dashes = push(dashes, "---") }
+      rows = push(rows, "|" + join(dashes, "|") + "|---|")
+      for s in b.boxes {
+        let x = s.fields
+        var where = []
+        for pair in [[x.atlas, "atlas"], [x.spec, "spec"], [x.folder, "folder"]] {
+          let w = link_or_code(pair[0], pair[1], links)
+          if len(w) > 0 { where = push(where, w) }
+        }
+        var name = x.name
+        if links { name = linked(x.name) }
+        rows = push(rows, "| " + name + " | " + cell(x.port) + " | " + cell(x.census) + " | " + cell(x.is) + " | " + cell(x.becoming) + " | " + join(where, " · ") + " |")
+      }
+      return join(rows, "\n")
+    }
+
+    fn version_key(v) {
+      var parts = []
+      for p in split(v, ".") { parts = push(parts, slice("00000" + p, len(p), len(p) + 5)) }
+      return join(parts, ".")
+    }
+
+    fn ledger_table(b, links) {
+      let dir = b.fields.from
+      var names = []
+      for n in list_dir(dir) {
+        if starts(n, "CHANGELOG-") and ends(n, ".md") { names = push(names, n) }
+      }
+      let sorted = reverse(sort_by(names, fn(n) = version_key(slice(n, 10, len(n) - 3))))
+      var rows = ["| release | what it was (its changelog's first line) |", "|---|---|"]
+      var chunks = []
+      for n in sorted {
+        let v = slice(n, 10, len(n) - 3)
+        let text = read_file(dir + "/" + n)
+        var first = text
+        let nl = find_text(text, "\n")
+        if nl >= 0 { first = slice(text, 0, nl) }
+        first = trim(chomp(first))
+        while starts(first, "#") { first = trim(slice(first, 1, len(first))) }
+        if starts(first, v) { first = trim(slice(first, len(v), len(first))) }
+        while starts(first, "—") or starts(first, "-") or starts(first, ":") { first = trim(slice(first, 1, len(first))) }
+        var label = "`" + dir + "/" + n + "`"
+        if links { label = "[" + v + "](" + dir + "/" + n + ")" }
+        rows = push(rows, "| " + label + " | " + cell(first) + " |")
+        if len(rows) >= 200 {
+          chunks = push(chunks, join(rows, "\n"))
+          rows = []
+        }
+      }
+      chunks = push(chunks, join(rows, "\n"))
+      return "## " + b.fields.title + "\n\n" + b.fields.about + "\n\n<details>\n<summary>" + str(len(sorted)) + " releases</summary>\n\n" + join(chunks, "\n") + "\n\n</details>"
+    }
+
+    /** the inventory after generated_from in the atlas's Markdown, as it is today (read before anything is written) */
+    fn generated_half(md_path, marker) {
+      if not path_exists(md_path) { return [] }
+      let lines = split(read_file(md_path), "\n")
+      var at = -1
+      var i = 0
+      for l in lines {
+        if at < 0 and trim(chomp(l)) == marker { at = i }
+        i = i + 1
+      }
+      if at < 0 { return [] }
+      var last = len(lines)
+      while last > at and len(trim(chomp(lines[last - 1]))) == 0 { last = last - 1 }
+      return slice(lines, at, last)
+    }
+
+    fn render(links, kept) {
+      var parts = []
+      parts = push(parts, "<!-- Rendered from docs/atlases/nexus.atlas.eg by emerge/kinds/atlas.eg (open it as atlas). Edit the .eg, not this file. -->")
+      parts = push(parts, "# " + f.title + "\n")
+      for c in a.boxes {
+        if c.kind == "section" {
+          parts = push(parts, render_lines(split(c.text, "\n"), links) + "\n\n---\n")
+        } else if c.kind == "systems" {
+          parts = push(parts, systems_table(c, links) + "\n\n---\n")
+        } else if c.kind == "ledger" {
+          parts = push(parts, ledger_table(c, links) + "\n\n---\n")
+        }
+      }
+      // the README stays under the 512 KiB GitHub shows: the inventory generated from the tree (every module and every file) stays in the Markdown
+      if links {
+        parts = push(parts, "## Every module and every file\n\nThe inventory generated from the tree (every system's modules and files, every phase, the data structure, Idearium's routes and commands, every release) is in [the whole atlas](" + f.markdown + "). Each system's own atlas is linked from the table of systems above.")
+        return join(parts, "\n")
+      }
+      parts = push(parts, render_lines(kept, links))
+      return join(parts, "\n")
+    }
+
+    let kept = generated_half(f.markdown, f.generated_from)
+    if len(kept) == 0 { h.refuse("atlas", "the heading " + f.generated_from + " was not found in " + f.markdown + ": nothing written (the inventory would be lost)") }
+    write_file(f.markdown, render(false, kept) + "\n")
+    write_file(f.readme, render(true, kept) + "\n")
+    print("atlas " + a.id + ": " + f.readme + " and " + f.markdown + " rendered")
+  }
+}

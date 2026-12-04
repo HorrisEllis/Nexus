@@ -1,0 +1,66 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES1_the_spec_shape:00420f35b8640e9e
+type: graph
+id: phase:ES1_the_spec_shape:00420f35b8640e9e
+context: dependency graph of phase ES1_the_spec_shape
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796397649287
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649287
+lastSeenAt: 1796397649287
+fingerprint: null
+payload:
+  for: ES1_the_spec_shape
+  kind: phase
+  repo: null
+  hash: 00420f35b8640e9e
+  nodes:
+    - path: emerge/kinds/schema.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/spec.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: pillar/contracts/contracts.eg
+      role: changes
+      exists: true
+      system: pillar
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES5_one_workshop_shape
+    upstream: []
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES5_one_workshop_shape
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES5_one_workshop_shape
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (3): ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives, ES5_one_workshop_shape · all downstream 5 ·
+        finishing it unlocks ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives, ES5_one_workshop_shape
+    edges: []

@@ -190,3 +190,57 @@ spec:
 # disk (its own map, SW1, and its nodes) without being started; mapped in SW1 slice b, not built here.
 # BUILT 0.60.504 as mapped above. Proof: tests/modules/test-cos-heartbeat.test.js HB-01..07 7/7. Not proven in Clear Glass (its host exits under
 # this machine's memory). Not live until COS and the systems restart.
+
+## ADDENDUM 2026-12-04 — PR4 expanded: the pulse carries each system's configured metrics; one packet to the supervisor (his)
+# James, 2026-12-04, verbatim: "the pulse could be configured per system for health, perfomance, all metrics for monitoring. like for network or
+# system. like all perfomance and stability data could be the heartbeat pulse. can be configured. good idea? i just dont want coupling or too
+# many pulse emmisions but if one system is doing that it would be tracable immedietly". With his answer the same day (docs/2026-11-02-cos-the-
+# application-phasemap.spec): the beat is one packet to the supervisor, or the pulse through the CLI; systems deleted or moved without code.
+# The coder's reading, his to confirm, not built:
+#   - one beat carries what that system's settings name (health, performance, network, stability), each a name and a value, so a new metric
+#     needs no code in the supervisor;
+#   - the rate stays low while nothing moves; a deviation raises it (this phase, his 2026-10-05 "deviation ... raise the bpm"); a beat sends what
+#     changed against the baseline (his PR6 "maybe deltas to establish a baseline"), which keeps it to one small packet;
+#   - no coupling: the sender knows only where the supervisor is; the supervisor knows no system until it beats;
+#   - too many beats is itself a deviation the supervisor sees at once: beats per minute, per system;
+#   - one lost packet is not "down": negative space needs misses in a row (PR3).
+# James, 2026-12-04, the same exchange, verbatim: "yes and the superviser could have a tiny ledger with the smallest amount of info for each
+# system. like bpm could be the stability. then the system can use that ledger to know the last emission."
+# The coder's reading, his to confirm, not built:
+#   - the supervisor keeps one tiny ledger, one line per system, the least that is needed: who it is, where, its last beat (when, and what it
+#     carried), its bpm. The bpm is the stability reading (the Orchestrator's registry already scores bpm from regularity, steadiness, latency
+#     and missed beats, found 2026-10-05);
+#   - a system's baseline for its deltas is its last emission as the supervisor recorded it, so a restarted system resumes from the ledger and
+#     not from memory (the persistence law, 2026-11-14);
+#   - a system reads its line through the supervisor's door (its route or the CLI), never the file (§5.10), and only when it starts; while
+#     running it knows what it last sent.
+# James, 2026-12-04, the same exchange, verbatim: "like the sigma and deltas. baseline deviation system to monitor performance. and anything
+# else's from an established baseline, especially overtime. like the average or the center of the interaction points of oscillation"
+# Where it lives: emerge/emerge/field/wave.eg (CF1 part c, thread T4), his of 2026-11-07, built in Emerge: each signal learns its own crests and
+# troughs; its baseline is where the two poles meet, mid = (crest + trough) / 2 (his "the baseline is the sum of both peaks"), its swing the
+# amplitude; sigma is how far a value departs from mid in swings; delta is how far it goes past its own band, the gap. The pulse's metrics are
+# measured by it, not by a new instrument: the supervisor's tiny ledger keeps, per system and metric, the mid and the swing (the baseline over
+# time), and each beat's sigma and delta against them; bpm is the stability read the same way. Recorded, not built.
+
+## ADDENDUM 2026-12-04 (later) — PR4 measured against what came before (his new rule), and what is left (his "continue to pr4. whats left?")
+# James, 2026-12-04: "okay keep in mind changes will happen. i don't always want what was built. i have been learning as i go and have learned a
+# lot. so new requests should be measured against the previous. im being specific and direct. continue to pr4. whats left?"
+# Before → now (the newer wins; the older kept, §0.3):
+#   - who hears the deviation: the diagnostic (2026-10-05) → the supervisor (2026-12-04 "yes the superviser"), which keeps a tiny ledger.
+#   - how a beat travels: an HTTP POST every 10 s to COS (lib/pulse.js, PR6 slice a, built 0.60.504) → one packet, or the CLI (the pulse); a
+#     method per system.
+#   - what a beat carries: uptime and counts → the metrics each system's settings name (health, performance, network, stability).
+#   - the baseline: a z-score of the gaps between beats against a rolling mean (2026-11-10, CIE7's observer) → wave.eg's (2026-11-07): the mid
+#     of both peaks, the swing, sigma in swings, delta past the band, per metric, kept over time in the supervisor's ledger.
+#   - where the code is: orchestrator/lib/pulse.js (JS) → Emerge (§17.13); lib/pulse.js changes only to replace its HTTP beat.
+#   - unchanged: deviation raises the rate, bounded (10 s down to 2 s), and it slows as the deviation settles; misses need several in a row (PR3).
+# Built today: systems beat every 10 s by HTTP to COS; the supervisor marks a system up at its first beat and says a missed one (PR6 a).
+# Left, in order (each slice mapped here; the files named are where it lands):
+#   a. one packet, natively: send and receive a single datagram in native Emerge, Windows and Linux (rt_win.eg, rt.eg, codegen.eg).
+#   b. the supervisor's tiny ledger and its hearing: one line per system (who, where, last beat and what it carried, bpm, each metric's mid and
+#      swing); each beat measured by wave.eg; a missed beat and a deviation each one ledger entry. Where it runs is his (asked 2026-12-04).
+#   c. the sender: a system's pulse sends one packet of its configured metrics, the changes against its last emission (read from the
+#      supervisor's ledger when it starts); lib/pulse.js for the JS systems, an Emerge pulse for Emerge programs; the CLI as the second method.
+#   d. the rate: quickens on deviation to its bound and back as it settles; too many beats is itself a deviation, said.
+#   e. proof: a stand-in system's metric pushed off its baseline quickens its beat and is recorded; settled, it slows; a flood is named; a
+#      system deleted goes quiet and is gone by negative space with no code touched.

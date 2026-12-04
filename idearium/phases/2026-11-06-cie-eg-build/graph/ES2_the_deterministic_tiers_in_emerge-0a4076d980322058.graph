@@ -1,0 +1,186 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES2_the_deterministic_tiers_in_emerge:0a4076d980322058
+type: graph
+id: phase:ES2_the_deterministic_tiers_in_emerge:0a4076d980322058
+context: dependency graph of phase ES2_the_deterministic_tiers_in_emerge
+intent: null
+summary: 21 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796397649289
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649289
+lastSeenAt: 1796397649289
+fingerprint: null
+payload:
+  for: ES2_the_deterministic_tiers_in_emerge
+  kind: phase
+  repo: null
+  hash: 0a4076d980322058
+  nodes:
+    - path: emerge/kinds/spec.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/build-spec.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/emit.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/t2-gate.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/lib/compiler.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/test/gap-field.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/kg.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/target.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/tier-contract.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/compiler/emerge-check.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/emit.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/host.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/kg-builder.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/target.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      role: uses
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/warp/index.js
+      role: uses
+      exists: true
+      system: idearium
+  edges:
+    - from: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      to: idearium/spec-engine/spec-compiler/compiler/target.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      to: idearium/spec-engine/spec-compiler/compiler/emerge-check.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/warp/index.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/host.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/emit.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/kg-builder.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/emit.js
+      to: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/t2-gate.js
+      to: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/target.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/build-spec.js
+      to: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/lib/compiler.js
+      to: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/gap-field.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/kg.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/tier-contract.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by ES1_the_spec_shape
+      - 'depends on (1): ES1_the_spec_shape'
+      - 'needed by (2): ES4_a_chunk_per_primitive, ES6_the_javascript_retired'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+        kind: declared

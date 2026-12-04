@@ -2789,3 +2789,21 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # to open" · "the drop menu needs to be updated with a contraint field and radial being added. like the canvas could be used to design memory
 # architecture, reasoning, frameworks, etc." The Type menu is the kind (six); the request and end state open the contract screen; domains memory and
 # framework added. Open: the engine's own run order for radial and field; the contract form seen working after a COS restart.
+
+# ── ADDENDUM 2026-12-04 — his: everything flows through a pipeline; RAID's own process editable by hand, no new code ──────────────────────
+# James, 2026-12-04: "im talking ideas for copilot, raid and the pipeline. that why i want to be able to change the methods, frameworks,
+# pipelines, in the pipeline. like everything flow through a pipeline. like raids process, so i can edit it manually without writing new code."
+# What exists (the coder's reading): pipelines are node files (.pipeline, lib/node-schemas/schema.pipeline; idearium/pipelines/his-request.pipeline,
+# idearium-build.pipeline, cos/pipeline/pipelines/framework-trial.pipeline); a .framework runs as a procedure step (PC_D2, PC2); a method or
+# framework is set per step or gate (PC2 expanded 2026-11-20); gate types are programmable (PC5); each run is mapped before it runs (PC7 slice a).
+# The gap: RAID's own lifecycle (docs/2026-11-17-raid-request-lifecycle-phasemap.spec, L0–L14) is code across cortex, not a .pipeline he can
+# open and edit. PC_D13 already says RAID's decisions are recorded as steps; no phase yet makes RAID's process itself a pipeline. Mapped here,
+# not built; to be written as an expansion of PC_D13 / L9, on his word.
+
+# ── ADDENDUM 2026-12-04 (later still) — his: the pipeline's edge cases; RAID as the agnostic engine on every level ──
+# James, 2026-12-04, verbatim: "its just the pipeline is an unbelievable amount of edge cases. like i was thinking of raid. since it can be used
+# by each system, on every level, agents for any process, or framework. its agnostic and can make anything visual, and potentially an immense
+# amount programmable/customizable, you know what i mean?" Earlier the same day: "should the pipeline be emerge? like the pipeline is way bigger
+# than i though it would be." Recorded, not built; with RAID's process as a .pipeline he edits (ADDENDUM 2026-12-04 above), step 2 of his order.
+# The coder's reading, to confirm: the edge cases are not coded one by one; they are branches (if/then, what-if) in an Emerge pipeline file,
+# and RAID is what runs any pipeline for any system at any level, with the agent, method or framework set per step.

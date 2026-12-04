@@ -765,11 +765,17 @@ let BUILTINS = {
   net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1],
   net_poll: ["rt_b_net_poll", 1, 1],
   // the door's side (CIE10, 2026-12-02 his "Replace node with emerge"): listen, accept, read what arrived
-  net_listen: ["rt_b_net_listen", 1, 1], net_accept: ["rt_b_net_accept", 1, 1], net_read: ["rt_b_net_read", 1, 1]
+  net_listen: ["rt_b_net_listen", 1, 1], net_accept: ["rt_b_net_accept", 1, 1], net_read: ["rt_b_net_read", 1, 1],
+  // AD12 (2026-12-04): a Windows service answered natively (rt_win.eg rt_b_service_*); Windows only, like the surface door
+  service_start: ["rt_b_service_start", 1, 1], service_stopping: ["rt_b_service_stopping", 0, 0], service_wait: ["rt_b_service_wait", 1, 1],
+  service_stopped: ["rt_b_service_stopped", 1, 1],
+  // CA9 b (2026-12-04): a child started in its own folder, its output and errors appended to a log (rt_win.eg); Windows only so far
+  proc_start_io: ["rt_b_proc_start_io", 4, 4], proc_pid: ["rt_b_proc_pid", 1, 1]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
 let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
-  list_dir: "rt_w_list_dir" }   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
+  list_dir: "rt_w_list_dir",   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
+  remove_path: "rt_w_remove_path", move_path: "rt_w_move_path" }   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
 fn rt_name_of(name, b) {
   if TARGET == "windows" and has(WIN_PROC, name) { return WIN_PROC[name] }
   if TARGET == "windows" and name == "proc_run" { refuse("proc_run on the Windows target (not yet: proc_start and proc_wait are)") }
@@ -778,13 +784,16 @@ fn rt_name_of(name, b) {
 fn surface_gate(name) {
   if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
   if name starts_with "net_" and TARGET != "windows" { refuse("{name} (localhost sockets are answered on Windows so far; --target windows)") }
+  if name == "proc_pid" and TARGET != "windows" { refuse("proc_pid (Windows only so far; --target windows)") }
+  if name == "proc_start_io" and TARGET != "windows" { refuse("proc_start_io (Windows only so far; --target windows)") }
+  if name starts_with "service_" and TARGET != "windows" { refuse("{name} (a Windows service, AD12; --target windows)") }
   return null
 }
 // builtins that take any number of arguments: the arguments go to the runtime as one list
 let VARIADIC = { print: "rt_print", eprint: "rt_eprint", min: "rt_b_min", max: "rt_b_max" }
 let INTRINSICS = { mem_get: 1, mem_set: 2, mem_get8: 1, mem_set8: 2, mem_copy: 3, sys6: 6, add_ovf: 2, sub_ovf: 2,
   mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1,
-  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8, win_call12: 13, win_wndproc_addr: 0 }
+  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8, win_call12: 13, win_wndproc_addr: 0, win_code_addr: 1 }
 // IEEE double operations on 64-bit patterns (SSE2): rax = first operand, rcx = second → xmm0, xmm1
 let MOVQ_X0_RAX = [0x66, 0x48, 0x0F, 0x6E, 0xC0]
 let MOVQ_X1_RCX = [0x66, 0x48, 0x0F, 0x6E, 0xC9]
@@ -1024,6 +1033,16 @@ fn gen_intrinsic(name, args) {
     return null
   }
   // the address of the window procedure's entry (win_wndproc_thunk below), for RegisterClassExA
+  // AD12: the address of one of the service's raw entries (win_svc_thunks below), named by a plain string
+  if name == "win_code_addr" {
+    if TARGET != "windows" { refuse("win_code_addr outside the Windows target") }
+    let nm = args[0]
+    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: win_code_addr takes the entry's name as a plain string") }
+    if nm.parts[0] != "win_svc_main" and nm.parts[0] != "win_svc_dispatch" { raise("native: win_code_addr knows win_svc_main and win_svc_dispatch, not {nm.parts[0]}") }
+    e(x.lea_rip(x.RAX))
+    e({ rel32: nm.parts[0] })
+    return null
+  }
   if name == "win_wndproc_addr" {
     if TARGET != "windows" { refuse("win_wndproc_addr outside the Windows target") }
     e(x.lea_rip(x.RAX))
@@ -1613,6 +1632,7 @@ fn compile_bundle(bundle) {
   if TARGET == "windows" {
     win_veh()
     win_wndproc_thunk()
+    win_svc_thunks()
   }
   for m in bundle.modules {
     mod = mods[m.id]
@@ -1683,6 +1703,80 @@ fn win_wndproc_thunk() {
   e({ rel32: rt_label("win_wndproc") })
   e(x.add_rsp(32))
   e([0x5F, 0x5E, 0x5B, 0x5D, 0xC3])         // pop rdi, rsi, rbx, rbp; ret
+  return null
+}
+
+// AD12 (emerge.adaptive.spec; 2026-12-04, his "rebuild nssm in emerge and from the bottom up"): Windows' side of a service, raw code that
+// runs on Windows' threads and touches nothing of the runtime's heap, only the page rt_win.eg's service_start filled (svc_mem):
+// [0] the service table · [32] SERVICE_STATUS · [64] the status handle · [72] the start event · [80] the stop event.
+//   win_svc_dispatch(svc_mem in rcx)  a thread: StartServiceCtrlDispatcherA(table); returns when the service has stopped, or at once
+//                                     when the program was not started by Windows (1063)
+//   win_svc_main(argc, argv)          Windows' call into the service: RegisterServiceCtrlHandlerExA(name, win_svc_ctrl, svc_mem), the
+//                                     status RUNNING reported, the start event raised
+//   win_svc_ctrl(ctrl, type, data, svc_mem)  on STOP (1) or SHUTDOWN (5): STOP_PENDING reported, the stop event raised; NO_ERROR always
+fn win_svc_thunks() {
+  for f in ["StartServiceCtrlDispatcherA", "RegisterServiceCtrlHandlerExA", "SetServiceStatus"] {
+    if not has(WIN_IMPORTS, "ADVAPI32.dll") { WIN_IMPORTS["ADVAPI32.dll"] = {} }
+    WIN_IMPORTS["ADVAPI32.dll"][f] = true
+  }
+  if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
+  WIN_IMPORTS["KERNEL32.dll"]["SetEvent"] = true
+  // the dispatcher's thread; at entry rsp is 8 mod 16
+  e({ label: "win_svc_dispatch" })
+  e([0x53])                                 // push rbx                     rsp 0 mod 16
+  e(x.sub_rsp(32))
+  e(x.call_rip())                           // rcx is svc_mem, and the table is its first 32 bytes
+  e({ rel32: "StartServiceCtrlDispatcherA" })
+  e(x.add_rsp(32))
+  e([0x5B, 0xC3])                           // pop rbx; ret                 the thread's exit code is the dispatcher's answer
+  // the service's entry
+  e({ label: "win_svc_main" })
+  e([0x55, 0x53, 0x56, 0x57])               // push rbp, rbx, rsi, rdi      rsp 8 mod 16
+  e(x.sub_rsp(40))                          //                              rsp 0 mod 16
+  e(x.load_rip(x.RBX))
+  e({ rel32: global_label("rt", "svc_mem") })
+  e([0x48, 0x8B, 0x0B])                     // mov rcx, [rbx]               the name
+  e([0x48, 0x8D, 0x15])                     // lea rdx, [rip+win_svc_ctrl]
+  e({ rel32: "win_svc_ctrl" })
+  e([0x49, 0x89, 0xD8])                     // mov r8, rbx                  the handler's context: svc_mem
+  e(x.call_rip())
+  e({ rel32: "RegisterServiceCtrlHandlerExA" })
+  e([0x48, 0x89, 0x43, 0x40])               // mov [rbx+64], rax            the status handle
+  e([0x48, 0x89, 0xC1])                     // mov rcx, rax
+  e([0x48, 0x8D, 0x53, 0x20])               // lea rdx, [rbx+32]            SERVICE_STATUS: RUNNING
+  e(x.call_rip())
+  e({ rel32: "SetServiceStatus" })
+  e([0x48, 0x8B, 0x4B, 0x48])               // mov rcx, [rbx+72]            the start event
+  e(x.call_rip())
+  e({ rel32: "SetEvent" })
+  e(x.add_rsp(40))
+  e([0x5F, 0x5E, 0x5B, 0x5D, 0xC3])         // pop rdi, rsi, rbx, rbp; ret
+  // the control handler
+  e({ label: "win_svc_ctrl" })
+  e([0x53])                                 // push rbx                     rsp 0 mod 16
+  e(x.sub_rsp(32))
+  e([0x4C, 0x89, 0xCB])                     // mov rbx, r9                  svc_mem
+  e([0x83, 0xF9, 0x01])                     // cmp ecx, 1                   SERVICE_CONTROL_STOP
+  e([0x0F, 0x84])                           // je
+  e({ rel32: "win_svc_stop" })
+  e([0x83, 0xF9, 0x05])                     // cmp ecx, 5                   SERVICE_CONTROL_SHUTDOWN
+  e([0x0F, 0x84])                           // je
+  e({ rel32: "win_svc_stop" })
+  e([0xE9])                                 // jmp
+  e({ rel32: "win_svc_ctrl_out" })
+  e({ label: "win_svc_stop" })
+  e([0xC7, 0x43, 0x24, 0x03, 0x00, 0x00, 0x00])   // mov dword [rbx+36], 3  SERVICE_STOP_PENDING
+  e([0x48, 0x8B, 0x4B, 0x40])               // mov rcx, [rbx+64]
+  e([0x48, 0x8D, 0x53, 0x20])               // lea rdx, [rbx+32]
+  e(x.call_rip())
+  e({ rel32: "SetServiceStatus" })
+  e([0x48, 0x8B, 0x4B, 0x50])               // mov rcx, [rbx+80]            the stop event
+  e(x.call_rip())
+  e({ rel32: "SetEvent" })
+  e({ label: "win_svc_ctrl_out" })
+  e([0x31, 0xC0])                           // xor eax, eax                 NO_ERROR
+  e(x.add_rsp(32))
+  e([0x5B, 0xC3])                           // pop rbx; ret
   return null
 }
 

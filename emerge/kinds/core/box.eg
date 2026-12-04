@@ -1,4 +1,4 @@
-// emerge/kinds/box.eg — his own format: boxes with defined boundaries, ids and uuids (emerge.adaptive.spec A_D5, replacing YAML).
+// emerge/kinds/core/box.eg — his own format: boxes with defined boundaries, ids and uuids (emerge.adaptive.spec A_D5, replacing YAML).
 // James Brooks, 2026-12-02: "boxes, with defined boundaries with ids and uuids. to make them machine readable." · "i want to replace yaml?"
 // A box:   box <name> : <kind> id "<id>" uuid "<uuid>" adapts [<kind>, …] {
 //            <field> = <value>          explicit values only: "quoted strings", numbers, true, false, null, [lists], {maps}

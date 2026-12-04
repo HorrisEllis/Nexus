@@ -1,0 +1,137 @@
+// emerge/kinds/service.eg — the service kind, whole in one file (emerge.adaptive.spec AD14; cos-the-application CA9 b, the service manager).
+// James Brooks, 2026-12-04: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This is the kind of thing I want to be
+// able to open in architect and look at the layers. And edit the pieces using emerge." · "yes like the superviser would be the service manager
+// right? like i want this to turn into an operating system at some point." · "i want coding in emerge to be as simple as possible. something i
+// could do by hand if needed." Delete this file and the kind is gone; nothing else breaks.
+// A service box is its identity (name, display, about) and holds its layers as boxes, each its own kind with its own code (AXIOMS §3.5):
+// process (what runs), ledger (the record), unwind_sequence (the stop). Health is the heartbeat and pulse (PR4, to come): nothing is polled.
+
+box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4" {
+  body = "fields"
+  runs = true
+  does = "a process kept running for anything, not only COS: restarted when it ends, stopped by asking, every act in its ledger; as a Windows service or in a console"
+  verbs = "--do run (a console: the default; a stop file ends it) · serve (only as Windows starts it) · install, remove (as administrator) · status"
+
+  box handler : code id "kind.service.handler" uuid "53eb59b5-c6a2-4731-ac37-504a0c8664df" {
+    // emerge/kinds/service.eg — the service kind's handler: identity, the handshake with Windows, and the verbs. The layers' work is in
+    // their own kinds' code. Under Windows this exe is the one Windows starts (only that process can answer Windows, AD12); install copies
+    // it to data/emerge/services/<name>.exe.
+    use "./core/handler.eg" as h
+    use "./process.eg" as process
+    use "./ledger.eg" as ledger
+
+    fn layer(b, kind) {
+      for c in b.boxes {
+        if c.kind == kind { return c.fields }
+      }
+      return null
+    }
+
+    fn absolute(p) = slice(p, 0, 1) == "/" or slice(p, 0, 1) == "\\" or find_text(p, ":") >= 0
+
+    /** a path from the root the service was installed from (Windows runs a service in System32) */
+    fn at(root, p) {
+      if root == null or p == null or len(p) == 0 or absolute(p) { return p }
+      return root + "/" + p
+    }
+
+    fn trim(s) {
+      var a = 0
+      var b = len(s)
+      while a < b and find_text(" \r\n", slice(s, a, a + 1)) >= 0 { a = a + 1 }
+      while b > a and find_text(" \r\n", slice(s, b - 1, b)) >= 0 { b = b - 1 }
+      return slice(s, a, b)
+    }
+
+    /** the folder this was opened from */
+    fn cwd(cache) {
+      if not path_exists(cache) { make_dir(cache) }
+      let f = cache + "/cwd.txt"
+      if path_exists(f) { remove_path(f) }
+      proc_wait(proc_start_io("cmd.exe", ["/c", "cd"], "", f))
+      return replace(trim(read_file(f)), "\\", "/")
+    }
+
+    fn win(p) = replace(p, "/", "\\")
+
+    fn sc(argv) = proc_wait(proc_start("sc.exe", argv))
+
+    /** install: this exe copied beside an absolute copy of the settings, then registered with Windows (as administrator) */
+    fn install(o, name, rec) {
+      let exe = h.flag(o, "--exe")
+      if exe == null { h.refuse("service", "install needs the handler's own exe (--exe, given by open)") }
+      let root = cwd(o.reg.settings.cache)
+      let dir = root + "/data/emerge/services"
+      if not path_exists(dir) { make_dir(dir) }
+      let me = dir + "/" + name + ".exe"
+      write_bytes(me, read_bytes(exe))
+      let st = o.reg.settings
+      let settings = dir + "/" + name + ".settings.eg"
+      write_file(settings, "// written by the service kind's install for " + name + ": the settings with whole paths (Windows runs a service in System32)\n\nbox open : settings id \"emerge.open.settings\" uuid \"c9b73512-befd-4f7a-95a4-cd5e2db6f10a\" \{\n  compiler = \"" + at(root, st.compiler) + "\"\n  cache = \"" + at(root, st.cache) + "\"\n  kinds_dir = \"" + at(root, st.kinds_dir) + "\"\n  target = \"" + st.target + "\"\n\}\n")
+      let line = "\"" + win(me) + "\" \"" + win(at(root, o.file)) + "\" --id " + o.box.id + " --kinds \"" + win(settings) + "\" --as service --do serve --root \"" + win(root) + "\""
+      let code = sc(["create", name, "binPath=", line, "start=", "auto", "DisplayName=", get(o.box.fields, "display", name)])
+      if code != 0 {
+        ledger.entry(rec, "Windows refused the install", { code: code, at: now_ms() })
+        eprint("service " + name + ": Windows refused the install (sc said why, above; it needs administrator)")
+        return 2
+      }
+      sc(["description", name, get(o.box.fields, "about", "an Emerge service: " + o.box.id)])
+      sc(["failure", name, "reset=", "86400", "actions=", "restart/5000/restart/10000/restart/30000"])
+      ledger.entry(rec, "installed", { exe: me, at: now_ms() })
+      return 0
+    }
+
+    let o = h.opened("service")
+    let b = o.box
+    var verb = h.flag(o, "--do")
+    if verb == null { verb = "run" }
+    let root = h.flag(o, "--root")
+    let name = get(b.fields, "name", b.name)
+    var dir = "data/emerge/services/" + name
+    let lf = layer(b, "ledger")
+    if lf != null and has(lf, "dir") { dir = lf.dir }
+    dir = at(root, dir)
+    if not path_exists(dir) {
+      var made = ""
+      for part in split(dir, "/") {
+        if made == "" { made = part } else { made = made + "/" + part }
+        if find_text(part, ":") < 0 and not path_exists(made) { make_dir(made) }
+      }
+    }
+    let rec = dir + "/" + name + ".ledger"
+    let a = { scm: false, stop_file: dir + "/" + name + ".stop" }
+    var p = layer(b, "process")
+    if verb == "run" or verb == "serve" {
+      if p == null or not has(p, "exe") { h.refuse("service", b.id + " has no process layer (a process box with exe)") }
+      p.exe = at(root, p.exe)
+      if has(p, "dir") { p.dir = at(root, p.dir) }
+    }
+    if verb == "serve" {
+      if not service_start(name) { h.refuse("service", "serve is for Windows to start (as the service " + name + "); from a console use --do run") }
+      ledger.entry(rec, "up, as a Windows service", { exe: p.exe, at: now_ms() })
+      let code = process.run(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", { scm: true, stop_file: a.stop_file })
+      ledger.entry(rec, "down", { code: code, at: now_ms() })
+      service_stopped(0)
+      exit(0)
+    } else if verb == "run" {
+      if path_exists(a.stop_file) { remove_path(a.stop_file) }
+      eprint("service " + name + ": running in this console; to stop it, create " + a.stop_file)
+      ledger.entry(rec, "up, in a console", { exe: p.exe, at: now_ms() })
+      let code = process.run(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a)
+      ledger.entry(rec, "down", { code: code, at: now_ms() })
+      exit(code)
+    } else if verb == "install" {
+      exit(install(o, name, rec))
+    } else if verb == "remove" {
+      sc(["stop", name])
+      exit(sc(["delete", name]))
+    } else if verb == "status" {
+      sc(["query", name])
+      print("last entries (" + rec + "):")
+      for e in ledger.last(rec, 10) { print("  " + e) }
+      exit(0)
+    } else {
+      h.refuse("service", "no verb " + verb + " (run, serve, install, remove, status)")
+    }
+  }
+}

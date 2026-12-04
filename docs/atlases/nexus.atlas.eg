@@ -1,5 +1,5 @@
 // docs/atlases/nexus.atlas.eg — THE atlas of Nexus: one file, in his box format, adaptive (emerge.adaptive.spec). The README and
-// docs/atlases/nexus-atlas.md are rendered from it by its kind's handler (emerge/kinds/atlas.kind.eg): open it as atlas to render, as node
+// docs/atlases/nexus-atlas.md are rendered from it by its kind's handler (emerge/kinds/atlas.eg): open it as atlas to render, as node
 // to read it as data. Edit this file, not the Markdown.
 // James Brooks, 2026-12-04: "one full atlas. if you seperate it at all it should be per system. and a ledger of changelogs. this need to be a
 // readme for the project. which is why it has links for each reference to make it easy to browse the repo." · "also not a md. needs to be an

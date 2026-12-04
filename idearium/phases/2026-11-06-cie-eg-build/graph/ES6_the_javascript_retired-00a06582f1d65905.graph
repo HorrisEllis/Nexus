@@ -1,0 +1,59 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES6_the_javascript_retired:00a06582f1d65905
+type: graph
+id: phase:ES6_the_javascript_retired:00a06582f1d65905
+context: dependency graph of phase ES6_the_javascript_retired
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1796397649295
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649295
+lastSeenAt: 1796397649295
+fingerprint: null
+payload:
+  for: ES6_the_javascript_retired
+  kind: phase
+  repo: null
+  hash: 00a06582f1d65905
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+    dependents: []
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+    downstream: []
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 3 · blocked by ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives, ES4_a_chunk_per_primitive
+      - >-
+        depends on (3): ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives, ES4_a_chunk_per_primitive · all upstream 4
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+        kind: declared
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+        kind: declared
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+        kind: declared

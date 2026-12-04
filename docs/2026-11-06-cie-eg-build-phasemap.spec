@@ -391,6 +391,62 @@ phases:
     does: "kernel32 imports and the PE import table; SHA-256 from the OS library as the second source (CIE_D3); emerge.exe rebuilds itself on Windows byte for byte"
     proof: "on his machine: emerge.exe stage 1 == stage 2; every suite green under emerge.exe"
 
+  # ── Emerge's own specs (ES), 2026-12-04: the ground-up replacement his CIE_D7 waited for. A branch off today's main line (his: "this is why i
+  # wanted branching in the pipeline for that kind of thing. like when we diverge towards something else."); his order puts it third. ──
+  ES1_the_spec_shape:
+    status: MAPPED 2026-12-04
+    james: '"like the system has a full spec of everything. identity(kind and file name) context (history and relationship if applicable) intent(what its functions, capabilites, and purpose serve.) like the gap field primitives. as clean and ledgable as possible." · "need to map everything needed for any type of system while remaining agnostic." (2026-12-04)'
+    depends_on: []
+    files: [emerge/kinds/spec.eg, emerge/kinds/schema.eg, pillar/contracts/contracts.eg]
+    does: >-
+      A spec is a .eg box file of kind spec: identity (its kind and file name), context (its history and its relations), intent (its functions,
+      capabilities and purpose), in the shape of Pillar's primitive contracts (id, meaning, gives, fails, from, version; pillar:gap the model).
+      Agnostic: one shape for a primitive, a component, a module or a system. New parts are specced in it from now on; an old .spec is converted
+      when next touched, there and back, compared (AD3's rule).
+    proof: "a component, a module and a system each specced as one box file, read back as node data, and refused when identity, context or intent is missing"
+  ES2_the_deterministic_tiers_in_emerge:
+    status: MAPPED 2026-12-04
+    depends_on: [ES1_the_spec_shape]
+    files: [emerge/kinds/spec.eg, idearium/spec-engine/spec-compiler/compiler/emit-emerge.js, idearium/spec-engine/spec-compiler/compiler/pipeline.js]
+    does: >-
+      The compiler's T0 and T1 (the files and the scaffold, zero tokens) rewritten in Emerge as the spec kind's handler, reading ES1 specs, the
+      build host asked first, checked by Emerge's own checker (lang/cie/check.eg), not the JavaScript one. Kept because they earned it (CC-001 to
+      CC-005 of SPEC_COMPILER.spec).
+    proof: "for every spec converted both ways, the Emerge tiers write the same files as the JavaScript ones"
+  ES3_the_gap_field_and_invariants_as_primitives:
+    status: MAPPED 2026-12-04
+    depends_on: [ES1_the_spec_shape]
+    files: [idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js, idearium/spec-engine/spec-compiler/compiler/invariants-engine.js, emerge/emerge/field/field.eg, pillar/contracts/contracts.eg]
+    does: >-
+      The gap field (four axes per node) and the invariants (hard checks after every build) rebuilt in Emerge on Pillar's primitives (pillar:gap,
+      pillar:constraint) and judged by the field (RF1 field.eg), so a spec's gaps and violations are field readings, not a separate engine.
+    proof: "the fixtures of gap-field.test.js and invariants.test.js give the same gaps and violations from the Emerge version"
+  ES4_a_chunk_per_primitive:
+    status: MAPPED 2026-12-04
+    james: '"that way we can map first then each primitive be chunked like emerge does automatically." (2026-12-04)'
+    depends_on: [ES2_the_deterministic_tiers_in_emerge, ES3_the_gap_field_and_invariants_as_primitives]
+    files: [idearium/spec-engine/spec-compiler/chunk/index.js, idearium/spec-engine/spec-compiler/compiler/tier-contract.js]
+    does: >-
+      T2 and T3: each primitive of a mapped spec becomes one chunk with only what it needs (CC-004) and its token budget (CC-003), handed to the
+      local model ladder smallest first (EMB2), compiled and tested before it lands; a failed chunk is split smaller before it escalates (his
+      2026-11-19 rule).
+    proof: "a mapped component is built chunk by chunk by a local model, each chunk compiled and tested, with the ledger of every attempt"
+  ES5_one_workshop_shape:
+    status: MAPPED 2026-12-04
+    depends_on: [ES1_the_spec_shape]
+    expands: [WK1_the_workshop_is_blocks_from_the_templates, BC3_templates_to_start_from, BC7_the_workshop_moves_into_cos]
+    files: [idearium/lib/workshop.js, idearium/ui/workshop.html]
+    does: >-
+      The workshop makes and edits ES1 specs and their templates (kind templates, editable, saved, removed) and nothing else, so the workshop
+      and the quick spec stop making two shapes (found 2026-10-05). Where it lives follows BC7 (into COS).
+    proof: "a spec made in the workshop and one made by the quick spec are the same shape, both opened by the spec kind"
+  ES6_the_javascript_retired:
+    status: MAPPED 2026-12-04
+    depends_on: [ES2_the_deterministic_tiers_in_emerge, ES3_the_gap_field_and_invariants_as_primitives, ES4_a_chunk_per_primitive]
+    files: [idearium/spec-engine/spec-compiler/]
+    does: "When ES2 to ES4 match the JavaScript on every registered spec, the JavaScript spec compiler (~10,000 lines) is archived with git mv (§0.3)."
+    proof: "the registered specs compile the same with the JavaScript gone"
+
 order: "CIE1 built. Then, his CIE_D1: CIE2 → CIE3 → CIE4 → CIE5 → (CIE6, CIE7) → CIE8 → CIE9, CIE10 → CIE11 → CIE12. MOD-STORE's schema (PIL2's other prerequisite) waits."
 
 # ADDENDUM 2026-11-06 — CIE13 added: processes, time and files, native; CIE10 carries Pillar's Port
@@ -700,3 +756,15 @@ James, 2026-11-13, told process control was next: "Next."
 # writes window.exe (1,536 bytes, GUI subsystem, KERNEL32 + USER32 + GDI32): on his machine it opened "Looking Glass" with the rectangle,
 # stayed up, and exited 0 when its window was closed. Open: the window is Windows' STATIC class (no callback yet: it shows its title text
 # inside); a window procedure of its own, then CIE12's PE import table for emerge.exe itself.
+
+# ── ADDENDUM 2026-12-04 — his: the ground-up replacement CIE_D7 waited for: Idearium's spec compiler and spec workshop, rebuilt for Emerge's specs ──
+# James, 2026-12-04: "im saying like look at ideariums spec compiler and spec workshop. thats what needs to be rebuilt for emerges specs." Earlier
+# the same day: "then we need to upgrade the spec compiler to use the new primitives, to spec emerge code instead. that way we can map first then
+# each primitive be chunked like emerge does automatically." · "like the system has a full spec of everything. identity(kind and file name)
+# context (history and relationship if applicable) intent(what its functions, capabilites, and purpose serve.) like the gap field primitives."
+# His CIE_D7 (2026-11-07): "yeah move it, until we have something to slot in the gap it will leave. then we could even invent something ground
+# up". Read 2026-12-04 (the coder): idearium/spec-engine/spec-compiler, ~10,000 lines of JS over YAML specs: T0 and T1 deterministic (zero
+# tokens), T2 and T3 one chunk per node with token budgets (800, 2000); the build host asked first; the gap field engine (four axes per node);
+# the invariants engine; the knowledge-graph builder; emit-emerge.js already writes .eg skeletons, checked by the JS checker. The workshop
+# (idearium/lib/workshop.js, ui/workshop.html) still makes a spec in a different shape from the quick spec's template blocks (found 2026-10-05).
+# Not mapped as phases yet: his order puts it third (CLAUDE.md, "The order, 2026-12-04").

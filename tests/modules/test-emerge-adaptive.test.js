@@ -3,7 +3,7 @@
 // James Brooks, 2026-12-02: "boxes, with defined boundaries with ids and uuids. to make them machine readable." · "what if adapt to its usage.
 // like if it was run though emerge but requested something like through cli or through its meta layer, could dynamically change the kind
 // and adapt..." · "okay. lets get it built. it needs to stay soverein though."
-// The parser (kinds/box.eg) and the opener (kinds/open.eg) are Emerge; open.eg runs interpreted and, on Windows, compiled by emerge.exe.
+// The parser (kinds/core/box.eg) and the opener (kinds/core/open.eg) are Emerge; open.eg runs interpreted and, on Windows, compiled by emerge.exe.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'), LANG = path.join(ROOT, 'emerge', 'emerge', 'lang'), KINDS = path.join(ROOT, 'emerge', 'kinds');
 const EMERGE = path.join(LANG, 'native', 'bin', process.platform === 'win32' ? 'emerge.exe' : 'emerge');
@@ -25,7 +25,7 @@ fs.writeFileSync(sample, [
   '  box ui : scene id "t.ui" uuid "00000000-0000-4000-8000-000000000003" { size = [480, 320]; title = "x" }',
   '}', ''].join('\n'));
 const reg = path.join(dir, 'kinds.eg');
-fs.writeFileSync(reg, fs.readFileSync(path.join(KINDS, 'kinds.eg'), 'utf8')
+fs.writeFileSync(reg, fs.readFileSync(path.join(KINDS, 'core', 'settings.eg'), 'utf8')
   .replace(/^  compiler = .*$/m, `  compiler = ${JSON.stringify(fwd(EMERGE))}`)
   .replace(/^  cache = .*$/m, `  cache = ${JSON.stringify(fwd(path.join(dir, 'cache', 'deep')))}`)
   .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(KINDS))}`));
@@ -33,7 +33,7 @@ const bad = (name, text) => { const f = path.join(dir, name); fs.writeFileSync(f
 
 let p = 0, f = 0;
 const t = (id, d, fn) => { try { fn(); console.log(`  ✓ ${id} ${d}`); p++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.message}`); f++; } };
-const interp = (...a) => spawnSync(process.execPath, [path.join(LANG, 'eg.js'), 'run', path.join(KINDS, 'open.eg'), ...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 });
+const interp = (...a) => spawnSync(process.execPath, [path.join(LANG, 'eg.js'), 'run', path.join(KINDS, 'core', 'open.eg'), ...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 });
 
 // runs: whether this way of opening can run a program box. The interpreter's proc_wait reads Linux's /proc (lang/runtime.js), so on Windows
 // the interpreter cannot wait for the program it starts; that gap predates the adaptive files. Native Windows runs them (the cases ADN-*).
@@ -72,28 +72,73 @@ console.log('  interpreted');
 cases('ADI', (...a) => interp(...a), process.platform !== 'win32');
 if (process.platform === 'win32') {
   const exe = path.join(dir, 'open.exe');
-  const c = spawnSync(EMERGE, ['open.eg', '-o', exe, '--target', 'windows'], { cwd: KINDS, encoding: 'utf8', timeout: 600000 });
+  const c = spawnSync(EMERGE, ['core/open.eg', '-o', exe, '--target', 'windows'], { cwd: KINDS, encoding: 'utf8', timeout: 600000 });
   t('ADN-00', 'open.eg compiles natively with emerge.exe', () => assert.ok(fs.existsSync(exe), c.stderr || c.stdout));
   console.log('  native');
   if (fs.existsSync(exe)) cases('ADN', (...a) => spawnSync(exe, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 }));
-  // AD10 (2026-12-04, his "i want it adaptive"): a kind is a bundle. A new kind works with its registry box and its handler file dropped in,
-  // and open.eg (the same open.exe as above) unchanged.
+  // AD9 (0.60.692; his "yes emerge.exe", 2026-12-02 · "i want emerge adaptive like i said ealier. that way everything downstream uses it",
+  // 2026-12-04): emerge.exe itself opens a box file by its kind, through the same opener; a plain .eg still compiles (ADN-00 above).
+  const ee = (...a) => spawnSync(EMERGE, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 });
+  const e1 = ee(sample);
+  t('ADE-01', 'emerge.exe opens a box file by its kind: the program box runs', () => { assert.strictEqual(e1.status, 0, e1.stderr); assert.match(e1.stdout, /hello from a box, x = 2/); });
+  const e2 = ee(sample, '--as', 'node');
+  t('ADE-02', 'emerge.exe <box file> --as node gives its data, without running', () => { assert.strictEqual(e2.status, 0, e2.stderr); assert.strictEqual(JSON.parse(e2.stdout.trim()).id, 't.app'); });
+  const e3 = ee(sample, '--as', 'scene');
+  t('ADE-03', 'emerge.exe refuses a kind the box does not adapt to, as the opener does', () => { assert.strictEqual(e3.status, 2); assert.match(e3.stderr, /adapts to program, test, node, not scene/); });
+  const e4 = spawnSync(EMERGE, [sample, '--kinds', path.join(dir, 'no-such-settings.eg')], { encoding: 'utf8', timeout: 600000 });
+  t('ADE-04', 'no kind settings: refused, saying where it looked', () => { assert.strictEqual(e4.status, 2); assert.match(e4.stderr, /is a box file, opened by its kind; no kind settings at /); });
+  // AD2 (0.60.693; his 2026-12-04: "the \"gate\" in this context would be a litteral seperation each component thats why per file"): a file of
+  // boxes, none picked, opens each by its own kind, each built on its own; a box refused at its boundary leaves the others opening.
+  const many = bad('many.eg', ['box p : program id "t2.p" uuid "00000000-0000-4000-8000-0000000000c2" {', '  print("p ran")', '}', '',
+    'box n : node id "t2.n" uuid "00000000-0000-4000-8000-0000000000c3" {', '  v = 1', '}', '',
+    'box s : scene id "t2.s" uuid "00000000-0000-4000-8000-0000000000c4" {', '  size = [1, 1]', '}', '',
+    'box q : program id "t2.q" uuid "00000000-0000-4000-8000-0000000000c5" {', '  print("q ran")', '}', ''].join('\n'));
+  const m = ee(many);
+  t('ADB-01', 'a file of boxes: each opens by its own kind (two programs run, the node gives its data)', () => { assert.match(m.stdout, /p ran/); assert.match(m.stdout, /q ran/); assert.match(m.stdout, /"id":"t2\.n"/); });
+  t('ADB-02', 'a box refused at its boundary (no kind scene) is said, and the boxes after it still open', () => { assert.strictEqual(m.status, 2); assert.match(m.stderr, /no kind "scene"/); assert.match(m.stderr, /1 of 4 boxes in .*many\.eg were refused or failed; the others opened/); assert.ok(m.stdout.indexOf('q ran') > 0); });
+  const m1 = ee(many, '--id', 't2.q');
+  t('ADB-03', 'one box asked for by --id: only that box opens', () => { assert.strictEqual(m1.status, 0, m1.stderr); assert.match(m1.stdout, /q ran/); assert.doesNotMatch(m1.stdout, /p ran/); });
+  // AD10, AD14 (2026-12-04, his "i want kinds to modular and disposable" · "if we delete a kind i dont want emerge to break or anything"): a
+  // kind is one file, <kind>.eg (its kind box and its handler as a code box), found by listing the kinds folder. open.eg (the same
+  // open.exe as above) is never changed: a kind is added by dropping its file in, removed by deleting it.
   if (fs.existsSync(exe)) {
     const kd = path.join(dir, 'kinds-dropin'); fs.mkdirSync(kd, { recursive: true });
-    for (const n of ['box.eg', 'handler.eg']) fs.copyFileSync(path.join(KINDS, n), path.join(kd, n));
-    fs.writeFileSync(path.join(kd, 'greet.kind.eg'), ['use "./handler.eg" as h', 'let o = h.opened("greet")',
-      'print("greet: " + o.box.fields.who + " (" + o.box.id + ", asked as " + o.as_kind + ")")', ''].join('\n'));
+    fs.cpSync(KINDS, kd, { recursive: true }); // the kinds and core/, as laid out (0.60.690)
     const reg2 = path.join(dir, 'kinds2.eg');
-    fs.writeFileSync(reg2, fs.readFileSync(reg, 'utf8')
-      .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(kd))}`)
-      .replace('  box node : kind', '  box greet : kind id "kind.greet" uuid "00000000-0000-4000-8000-0000000000a1" {\n    body = "fields"\n    runs = true\n    handler = "greet.kind.eg"\n  }\n  box node : kind'));
+    fs.writeFileSync(reg2, fs.readFileSync(reg, 'utf8').replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(kd))}`));
+    // a new kind from the template: copied, renamed, its handler filled in
+    fs.writeFileSync(path.join(kd, 'greet.eg'), fs.readFileSync(path.join(kd, 'core/template.eg'), 'utf8')
+      .replace('box example : kind id "kind.example"', 'box greet : kind id "kind.greet"').replace('kind.example.handler', 'kind.greet.handler')
+      .replace('h.opened("example")', 'h.opened("greet")')
+      .replace('print("example: " + o.box.id + " opened as " + o.as_kind)', 'print("greet: " + o.box.fields.who + " (" + o.box.id + ", asked as " + o.as_kind + ")")'));
     const g = bad('greet.eg', 'box hello : greet id "t.greet" uuid "00000000-0000-4000-8000-0000000000a2" {\n  who = "James"\n}\n');
     const r = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
-    t('ADK-01', 'a new kind, dropped in (its registry box and its handler file), opens with open.eg unchanged', () => { assert.strictEqual(r.status, 0, r.stderr); assert.match(r.stdout, /greet: James \(t\.greet, asked as greet\)/); });
+    t('ADK-01', 'a new kind, made from the template and dropped in as one file, opens with open.eg unchanged', () => { assert.strictEqual(r.status, 0, r.stderr); assert.match(r.stdout, /greet: James \(t\.greet, asked as greet\)/); });
+    fs.writeFileSync(path.join(kd, 'greet2.eg'), 'box greet2 : kind id "kind.greet2" uuid "00000000-0000-4000-8000-0000000000a4" {\n  body = "fields"\n  runs = false\n  does = "read by what holds it"\n}\n');
     const nh = bad('nohandler.eg', 'box x : node id "t.nh" uuid "00000000-0000-4000-8000-0000000000a3" adapts [greet2] {\n}\n');
-    fs.writeFileSync(reg2, fs.readFileSync(reg2, 'utf8').replace('  box node : kind', '  box greet2 : kind id "kind.greet2" uuid "00000000-0000-4000-8000-0000000000a4" {\n    body = "fields"\n  }\n  box node : kind'));
     const r2 = spawnSync(exe, [nh, '--as', 'greet2', '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
-    t('ADK-02', 'a kind registered with no handler is refused, saying where its handler is named', () => { assert.strictEqual(r2.status, 2); assert.match(r2.stderr, /names no handler \(handler = "greet2\.kind\.eg"/); });
+    t('ADK-02', 'a kind with no handler box is refused when opened, saying it is read by what holds it', () => { assert.strictEqual(r2.status, 2); assert.match(r2.stderr, /declares no handler: it is read by what holds it/); });
+    // AD14: deleting a kind breaks nothing else
+    fs.rmSync(path.join(kd, 'program.eg'));
+    const gone = spawnSync(exe, [sample, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    const still = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    const read = spawnSync(exe, [sample, '--as', 'node', '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADD-01', 'a deleted kind: its boxes are refused, naming the kinds there are; every other kind still opens; reading as node still works', () => {
+      assert.strictEqual(gone.status, 2); assert.match(gone.stderr, /no kind "program" in .* \(a kind is a file, program\.eg; found: /); assert.doesNotMatch(gone.stderr, /found: .*\bprogram\b/);
+      assert.strictEqual(still.status, 0, still.stderr); assert.match(still.stdout, /greet: James/);
+      assert.strictEqual(read.status, 0, read.stderr); assert.strictEqual(JSON.parse(read.stdout.trim()).id, 't.app'); });
+    fs.writeFileSync(path.join(kd, 'broken.eg'), 'box broken : kind id "kind.broken" uuid "00000000-0000-4000-8000-0000000000a5" {\n  body = "fields"\n  runs = true\n}\n');
+    const br = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADD-02', 'a kind file that breaks the schema is skipped and said; the others still open', () => { assert.strictEqual(br.status, 0, br.stderr); assert.match(br.stderr, /kind skipped, broken\.eg: kind broken does not declare does/); assert.match(br.stdout, /greet: James/); });
+    // 0.60.690, his 2026-12-04: "i worry about overlap though … could they exist without resolution?" A kind's name is its file's name, so two
+    // files can never declare one kind: hello.eg declaring greet is skipped and said, and greet.eg still answers.
+    fs.writeFileSync(path.join(kd, 'hello.eg'), fs.readFileSync(path.join(kd, 'greet.eg'), 'utf8').replace('greet: ', 'impostor: '));
+    const ov = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADD-04', 'two files declaring one kind: the one whose name is not the kind is skipped and said; the kind is never silently replaced', () => { assert.strictEqual(ov.status, 0, ov.stderr); assert.match(ov.stderr, /kind skipped, hello\.eg: it declares kind greet, but a kind's name is its file's name \(greet\.eg\)/); assert.match(ov.stdout, /greet: James/); assert.doesNotMatch(ov.stdout, /impostor/); });
+    fs.rmSync(path.join(kd, 'hello.eg'));
+    fs.rmSync(path.join(kd, 'schema.eg'));
+    const ns = spawnSync(exe, [g, '--kinds', reg2], { encoding: 'utf8', timeout: 600000 });
+    t('ADD-03', 'without the schema (the core\'s one deterministic part about kinds) nothing is guessed: refused, saying so', () => { assert.strictEqual(ns.status, 2); assert.match(ns.stderr, /no kind schema at .*schema\.eg/); });
     // the atlas kind (2026-12-04, his "this need to be a readme for the project. which is why it has links for each reference" · "a ledger of
     // changelogs"): an atlas box renders its README (a link for every reference that exists) and its Markdown (references kept in code style),
     // its systems as a table, its ledger from its folder, and what follows generated_from in the Markdown carried over.
@@ -120,7 +165,7 @@ if (process.platform === 'win32') {
 // the round trip: parse → write → parse gives the same boxes (line numbers aside)
 const rt = path.join(dir, 'rt.eg');
 fs.writeFileSync(rt, [
-  `use ${JSON.stringify(fwd(path.join(KINDS, 'box.eg')))} as bx`,
+  `use ${JSON.stringify(fwd(path.join(KINDS, 'core', 'box.eg')))} as bx`,
   'fn plain(bs) {',
   '  var out = []',
   '  for b in bs { out = push(out, { name: b.name, kind: b.kind, id: b.id, uuid: b.uuid, adapts: b.adapts, fields: b.fields, order: b.order, text: b.text, boxes: plain(b.boxes) }) }',

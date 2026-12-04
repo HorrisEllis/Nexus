@@ -4,7 +4,7 @@
  * the GitHub." README.md is the NEXUS atlas.
  * 0.60.688 — James, 2026-12-04: "one full atlas. … this need to be a readme for the project. which is why it has links for each reference to
  * make it easy to browse the repo." · "also not a md. needs to be an adaptive .eg file." README.md and docs/atlases/nexus-atlas.md are both
- * rendered from docs/atlases/nexus.atlas.eg by its kind's handler (emerge/kinds/atlas.kind.eg); the README carries a link for every reference
+ * rendered from docs/atlases/nexus.atlas.eg by its kind's handler (emerge/kinds/atlas.eg); the README carries a link for every reference
  * and leaves the generated inventory to the Markdown, so it stays under the 512 KiB GitHub shows.
  */
 const assert = require('assert');
@@ -13,7 +13,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
 const atlas = fs.readFileSync(path.join(ROOT, 'docs/atlases/nexus-atlas.md'), 'utf8');
-const HEAD = '<!-- Rendered from docs/atlases/nexus.atlas.eg by emerge/kinds/atlas.kind.eg (open it as atlas). Edit the .eg, not this file. -->';
+const HEAD = '<!-- Rendered from docs/atlases/nexus.atlas.eg by emerge/kinds/atlas.eg (open it as atlas). Edit the .eg, not this file. -->';
 try {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs/atlases/nexus.atlas.eg')), 'the atlas source, docs/atlases/nexus.atlas.eg');
   assert.ok(readme.startsWith(HEAD) && atlas.startsWith(HEAD), 'README.md and the atlas are rendered from nexus.atlas.eg: open it as atlas');

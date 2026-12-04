@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+context: pipeline phase ES2_the_deterministic_tiers_in_emerge of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES2_the_deterministic_tiers_in_emerge (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796397649289
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649289
+lastSeenAt: 1796397649289
+fingerprint: null
+payload:
+  id: ES2_the_deterministic_tiers_in_emerge
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - emerge/kinds/spec.eg
+    - idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+    - idearium/spec-engine/spec-compiler/compiler/pipeline.js
+  depends_on:
+    - ES1_the_spec_shape
+  blocks: []
+  spec: null
+  graph: 0a4076d980322058

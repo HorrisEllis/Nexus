@@ -1,0 +1,11 @@
+// emerge/kinds/core/settings.eg — the settings of the kinds (emerge.adaptive.spec AD14). The kinds themselves are not listed here: each kind is its own
+// file, <kind>.eg, in kinds_dir, found by listing the folder, and checked against schema.eg. James Brooks, 2026-12-04: "like if we
+// delete a kind i dont want emerge to break or anything. thats what hard coded has to earn its place." Earlier, 2026-12-02: "no hardcoded kinds
+// unless they earn there place".
+
+box open : settings id "emerge.open.settings" uuid "31ef9eca-a78d-4fc9-a08a-b9442416a2e9" {
+  compiler = "emerge/emerge/lang/native/bin/emerge.exe"
+  cache = "data/emerge/kinds-cache"
+  kinds_dir = "emerge/kinds"
+  target = "windows"
+}

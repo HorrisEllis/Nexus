@@ -56,6 +56,13 @@ historical record, not edited further.*
 > done" meant now or once Emerge's own JavaScript is gone is his to confirm (docs/2026-11-06-emerge-is-the-replacement-phasemap.spec EQ_D0).
 > Nothing else in this file changed.
 
+> **§ADDENDUM 2026-12-04** — James: "like can you take everything from today and update the genasis and architecture specs and the axioms in the
+> docs and maybe clean it up a bit." Seven laws added from his words of the day, each with its quote: §3.5 (the smallest unit first, every
+> addition its own file), §5.17 (systems announce themselves; added, moved or deleted without code), §5.18 (the gate is the file; every edge a
+> constraint field), §7.8 (ledgers, not logs; each executable carries its ledger), §8.8 (each request measured against the previous), §11.5
+> (every measure against its own baseline), §16.8 (names come from the architect). The wording is the coder's; the laws and the quotes are
+> his, to correct. Seven quick-reference lines added, one per law. Nothing else in this file changed.
+
 
 ---
 
@@ -153,6 +160,13 @@ Every build begins with a map of current state vs. spec — a written artifact, 
 Capability is built from the inside outward: raw code → library → API → CLI → automation → UI. If functionality cannot be exercised from raw code, it is not ready for an API. If it cannot be exercised from the API, it is not ready for a CLI. If it cannot be exercised from the CLI, it is not ready for a UI.
 *↳ §3.1 says foundation before features at the file/schema/module level. §3.4 is the same discipline applied to the interface stack sitting above the foundation — each layer is a consumer that proves the layer below already works, not a substitute for proving it.*
 
+
+**§3.5 The Smallest Representable Unit First; Every Addition Its Own Module and File** *(2026-12-04, his words)*
+Anything built starts from its smallest representable unit, from first principles: the core file, deterministic and immutable. Each addition is
+a new module in a new file that builds on that core, never grown into the core or into another addition. Every component is broken down as
+far as it goes. This is the constraint field's own rule (WARP 2): the core is the deterministic part, what builds on it is everything else.
+*↳ James, 2026-12-04: "like a constaint field is also the smallest representable unit of something. first principles and builds the core file. then each addition is a new file that builds from that. each one a new module and file." · "yes and every component is broken down as much as possible." · 2026-10-02: "deterministic variables as the immutable core then every probabalisitc builds from there. everything should be this." Said after a handler grew to 316 lines holding seven layers' behaviour. Genesis's SMALLEST_UNIT ("one component = one file = one intent, nothing bundled") is the same law at the component; §3.5 makes it the build order.*
+
 ---
 
 ### § Group 4 — Quality
@@ -190,6 +204,15 @@ One version number. The same string appears in every file, every comment, every 
 External runtime dependencies are a liability. If something does not exist and it is needed, it is built — not imported from an unmaintained package.
 *↳ Dev tools, test utilities, and build tools are exempt. Runtime dependencies are not.*
 
+
+**§5.17 Systems Announce Themselves; Nothing Is Polled; a System Is Added, Moved or Deleted Without Code** *(2026-12-04, his words)*
+A system announces itself by its heartbeat and pulse to the supervisor; no one asks it whether it is alive. The beat carries who it is and
+where, so a system is known from its first beat, found again wherever it moves, and gone by the negative space of its silence: nothing is
+coded to add, move or remove it. The pulse carries what the system's own settings name (health, performance, network, stability), as small
+as one packet, and quickens only when it deviates. The supervisor keeps one small ledger, a line per system; a system's last emission is
+its baseline. Too many beats is itself a deviation, seen at once.
+*↳ James, 2026-10-05: "remove the polling then. need the systems to anounce themselves. that way i can add new systems automatically. also optimizes performance." · 2026-12-04: "heartbeat and pulse dude... each system uses that to anounce itself." · "i want to make systems can be deleted or moved without needing to be coded to account for it" · "the pulse could be configured per system for health, perfomance, all metrics for monitoring" · "the superviser could have a tiny ledger with the smallest amount of info for each system. like bpm could be the stability." Phases: PR3, PR4, PR6 (docs/2026-10-05-announce-pulse-repair-phasemap.spec).*
+
 ---
 
 ### § Group 5B — Architecture Geometry
@@ -202,6 +225,13 @@ Each module must encapsulate a single responsibility. All inter-module communica
 
 **§5.8 Composability Over Configuration**
 System behaviour must emerge from the composition of simple modules rather than from the configuration of complex ones.
+
+
+**§5.18 The Gate Is the File; Every Edge Is a Constraint Field** *(2026-12-04, his words)*
+A component's boundary is its file: a literal separation, judged once at build, not checked again at run. Wherever one thing ends and another
+begins is a constraint field: what defines a thing is its file, and the static, deterministic parts make the core (the schemas, specs and
+templates keep it consistent and give a model a map to follow). Replace a component and what holds it adapts; nothing downstream is recoded.
+*↳ James, 2026-12-04: "builds gate per box right but wouldn't need to run that way, thats why they would be a different eg file. the "gate" in this context would be a litteral seperation each component thats why per file." · "any edge between where something ends and something new begins is a contraint field. what defines something. each file." · "like if we replace a component or anything the exe will adapt. a constraint field." Phases: AD2, AD14, A_D11 (emerge/emerge/spec/emerge.adaptive.spec).*
 
 ---
 
@@ -285,6 +315,12 @@ The codebase is a materialised view of the Upgrade Ledger. The log is the truth.
 **§7.7 Bottleneck Detection via Ledger Flow**
 The sigma engine measures idea-to-upgrade conversion rate, gate latency, branch entropy, and idea density per component.
 
+
+**§7.8 Ledgers, Not Logs; Every Executable Carries Its Ledger** *(2026-12-04, his words)*
+What a program does is recorded as ledger entries in the one fixed format (CIE-EG's event ledger), never as free text in a log file. Every
+executable carries its own ledger and only what it needs: a program that uses nothing of the world links nothing of it.
+*↳ James, 2026-12-04: "each exe would have the event ledger like cie-eg." · "logs: ledger.eg why logs over ledgers?" · "each emerge.exe would only have to use what is needed." Said after the service manager wrote its acts as JSON lines in a "logs" layer.*
+
 ---
 
 ### § Group 8 — Process
@@ -311,6 +347,12 @@ Before building anything new, read the codebase recursively and make effective u
 **§8.7 Full Context Before Any Change — Named, Not Vague** *(new, 2026-08-22)*
 §8.4 says "don't go in blind"; this names exactly what "not blind" means in this codebase, using the tools NEXUS already has rather than an unstructured look-around. Before changing any component: read loom's real component/hook/wire map for it (what it connects to, what depends on it), its spec (what it's supposed to be — spec-map), its phasemap history (`phasemap-map.js`'s `historyFor` — every real, git-hash-stamped transition it's been through), and its tool_index entry if it's a registered tool (real usage, real edge cases already hit). Then build bottom-up: foundation first, one component at a time, verified before the next — enterprise-grade, using WARP (§17.10, §17.11) as the build framework, not a shortcut around it. The point of reading all of this first is not ceremony — it's so that if a change causes real harm, there is a full, real record of what the prior state was and why it was that way, and the system can be reverted to it, not just diagnosed after the fact.
 *↳ Sharpens §8.4 and §8.6 into the concrete checklist this project's own tools make possible; extends §17.3 (every decision recorded, alternatives and rejections) backward to cover the PRE-change state too, so reverting is a real option, not a reconstruction.*
+
+
+**§8.8 Each New Request Is Measured Against the Previous; What Was Built Is Not the Default** *(2026-12-04, his words)*
+The architect learns as he builds. Before acting on a request, find what was built or mapped for it before and say the difference: what the
+new words keep, change or replace. The newer request wins; the older is superseded and kept (§0.3), never defended because it exists.
+*↳ James, 2026-12-04: "okay keep in mind changes will happen. i don't always want what was built. i have been learning as i go and have learned a lot. so new requests should be measured against the previous."*
 
 ---
 
@@ -369,6 +411,13 @@ Compound analysis triggers only on genuine sigma anomalies (score ≥ 0.70). The
 
 **§11.4 The CFR Ledger Is a Causal Simulation Substrate**
 Bugs are waveforms. Failures are resonance patterns. System drift is field distortion. Layer 1: structural causality. Layer 2: residual causality (sigma). Layer 3: propagation dynamics (compound engine).
+
+
+**§11.5 Every Measure Is Against Its Own Established Baseline** *(2026-12-04, his words)*
+A value means nothing alone; it is read against the baseline its own signal established over time: the center of its oscillation, where its
+two poles meet. Sigma is how far it departs from that center (deviation); delta is how far it goes past its own band (the gap). No fixed
+scale and no domain knowledge: every signal learns its own (emerge/emerge/field/wave.eg).
+*↳ James, 2026-12-04: "like the sigma and deltas. baseline deviation system to monitor performance. and anything else's from an established baseline, especially overtime. like the average or the center of the interaction points of oscillation" · 2026-11-07: "Deltas measure gaps and sigmas measure deviation" · "Basically the baseline is the sum of both peaks."*
 
 ---
 
@@ -481,6 +530,13 @@ A local decision that disagrees with a global invariant is wrong, regardless of 
 **§16.7 Every New Abstraction Must Remove More Complexity Than It Introduces**
 Abstractions are investments, not decorations. If removing the abstraction would make the system easier to understand without losing capability, the abstraction should not exist.
 *↳ §16.4 gates *when* to generalize (after repetition, not before). §16.7 gates *whether the resulting abstraction earns its keep* — the test applies even to an abstraction built after real repetition; repetition justifies attempting it, this law judges whether the attempt paid off. §5.8 says behaviour should emerge from composing simple modules — §16.7 is the check that a given "simple module" actually is one.*
+
+
+**§16.8 Names Come From the Architect; a Primitive Is Never Named by the Builder** *(2026-12-04, his words)*
+Every kind, layer and primitive takes its name from the architect's own words in his maps (heartbeat, pulse, ledger, gate, field, process,
+pipeline, compartment, drawbridge). A part he has not named is asked about, never named by the builder: names carry the architecture, and a
+builder's name for a primitive is drift.
+*↳ James, 2026-12-04: "also i hate when you name the primitives this is supposed to maintain architectural consistency from my mind." Said after the service layers were named probe, log, job and sequence.*
 
 ---
 
@@ -610,6 +666,7 @@ reach for another language.
 §3.2   Logical time (eventTs) is the ordering axis.
 §3.3   Map before build. The map is a written artifact, not memory.
 §3.4   Raw execution before interfaces. Raw code → library → API → CLI → automation → UI.
+§3.5   The smallest representable unit first; every addition its own module and file.
 §4.1   A system that cannot be tested cannot be trusted.
 §4.2   Fix bugs pre-emptively.
 §4.3   Enterprise grade. Military grade security. Cybersecurity grade privacy.
@@ -629,6 +686,8 @@ reach for another language.
 §5.14  Every layer is replaceable.
 §5.15  Sovereignty is kept, not just declared: one owner per kind of data, placement is ownership, one system's outage breaks no other.
 §5.16  Every system's component registry is its own: per system, sovereign, inside its compartment; no central registry; Loom is not it.
+§5.17  Systems announce themselves (heartbeat, pulse); nothing is polled; added, moved or deleted without code.
+§5.18  The gate is the file; every edge is a constraint field.
 §6.1   Documentation is generated from proof, not written as aspiration.
 §6.2   Always read before building.
 §6.3   Every spec is living and tracked in the registry.
@@ -640,6 +699,7 @@ reach for another language.
 §7.5   Classify idea failure: unresolved / rejected / abandoned.
 §7.6   Codebase is a materialised view of the Upgrade Ledger.
 §7.7   Bottleneck detection via ledger flow.
+§7.8   Ledgers, not logs; every executable carries its ledger and only what it needs.
 §8.1   Begin every session with context.
 §8.2   Nothing passes the idea gate without surviving hostile review.
 §8.3   WARP and Jaa are load-order prerequisites.
@@ -647,6 +707,7 @@ reach for another language.
 §8.5   Always use component-based architecture — foundation/kernel first, then components (with id/parent/child) wired through the hook and event-bus registry, one module at a time, UI last via the interaction contract.
 §8.6   Reuse before build. Read the codebase recursively; build outward from what exists.
 §8.7   Full context before any change: loom map, spec, phasemap history, tool index — named, not vague. Enables real revert, not just diagnosis.
+§8.8   Each new request is measured against the previous; the newer wins, the older is kept.
 §9.1   RAID is the only write authority for requests.
 §9.2   Ledger write before dispatch. Always.
 §9.3   Held requests never leave the queue.
@@ -661,6 +722,7 @@ reach for another language.
 §11.2  Compounding effects are documented and named.
 §11.3  Compound analysis is async, gated, and selective.
 §11.4  The CFR ledger is a causal simulation substrate.
+§11.5  Every measure is against its own established baseline: sigma deviation, delta gap, the center of its oscillation.
 §12.1  Every runtime file has a brutal, recursive test suite.
 §12.2  Tests are verification, not coverage.
 §12.3  Expectation vs reality is always documented.
@@ -687,6 +749,7 @@ reach for another language.
 §16.5  Delete before you add. Every line is maintenance debt.
 §16.6  The architecture decides. Convenience never outranks consistency.
 §16.7  Every new abstraction must remove more complexity than it introduces.
+§16.8  Names come from the architect; a primitive is never named by the builder.
 §17.1  Every artifact has an owner.
 §17.2  Every artifact has a lifecycle.
 §17.3  Every decision is recorded — including alternatives and rejections.

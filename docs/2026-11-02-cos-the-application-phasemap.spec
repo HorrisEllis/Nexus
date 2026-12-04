@@ -332,3 +332,89 @@ expanded_2026_12_04_CA9:
         COS's service as one box file run by the service manager, named COS (CA9 expanded 2026-12-03). It replaces cos-svc.exe on his yes; the
         switch is his, in the Services app. cos-svc.cs stays as the fallback until it has run a week.
       proof: "COS runs under the Emerge service; a stop asks COS; Architect opens cos.service.eg and shows its seven layers"
+
+# ── ADDENDUM 2026-12-04 (later) — his order: COS stable and optimised first; then the pipeline with Emerge; then the spec compiler ──
+# James, 2026-12-04: "lets get back to that emerge and the service manager and stuff. thats what it all depends on is cos being stable and
+# optimized, then the pipeline working with emerge. then we need to upgrade the spec compiler to use the new primitives, to spec emerge code
+# instead. that way we can map first then each primitive be chunked like emerge does automatically." · "like i dont want things to get burried."
+# It reverses 2026-11-10 ("pipeline working … then cos optimized"). Carried in CLAUDE.md, "The order, 2026-12-04". CA9 (a Emerge, b the service
+# manager, c COS's service) is first; COS's optimisation phases (PR6 heartbeat not polling, PR4 deltas, CP6 load balancing) follow it.
+
+# ── ADDENDUM 2026-12-04 (0.60.695) — CA9 b slice a BUILT: the service manager in Emerge (his "continue to ca9 b") ──────────────────────────
+# The files are plain <kind>.eg since 0.60.690 (AD14: a kind's name is its file's name; no central kinds.eg). The proof ran with a stand-in in a
+# console (test-emerge-service 12/12); the real Windows install is his, as administrator (data/emerge/ca9b/Prove CA9 b - double-click me.cmd).
+expanded_2026_12_04_CA9_b_built_0_60_695:
+  files_now: [emerge/kinds/service.eg, emerge/kinds/process.eg, emerge/kinds/probe.eg, emerge/kinds/log.eg, emerge/kinds/job.eg, emerge/kinds/sequence.eg, emerge/kinds/core/handler.eg, emerge/kinds/core/open.eg, emerge/emerge/lang/native/rt_win.eg, emerge/emerge/lang/native/codegen.eg, tests/modules/test-emerge-service.test.js]
+  built: >-
+    The service kind (its handler is the service: under Windows its exe is the one Windows starts) and its five layer kinds. cos-svc.cs
+    0.60.685's rules carried over: restarts 2 s doubling to 30 s, reset after 60 s up; health after a grace, fails in a row, slow is not dead;
+    stop asks, waits, then ends the tree; logs held and rotated; every act a JSON line. Verbs run, serve, install, remove, status. Emerge
+    expanded: proc_start_io, proc_pid, remove_path and move_path on Windows.
+  proven: "restarted when it dies (200, 400, 800, 800 ms), left alone when slow, stopped by asking ({\"by\":\"service\"}), its tree and its own child ended, two refusals in a row restart it: test-emerge-service 12/12"
+  not_yet: >-
+    The field reading under a restart storm (AD11 not built; each start carries starts_last_minute for it). A Windows job object (taskkill /T
+    today). The acts file stands in for A_D11's ledger. A real install and stop by Windows: his double-click.
+
+# ── ADDENDUM 2026-12-04 (after 0.60.695) — his correction to CA9 b: heartbeat and pulse, not a probe; a ledger, not logs; his names, not the coder's ──
+# James, 2026-12-04, verbatim: "heartbeat and pulse dude... each system uses that to anounce itself. logs: ledger.eg  why logs over ledgers? also
+# i hate when you name the primitives this is supposed to maintain architectural consistency from my mind."
+# What the coder did wrong, said: 0.60.695 carried cos-svc.cs's health check over as a "probe" that asks the port, when his architecture since
+# 2026-10-05 is that systems announce themselves ("remove the polling then. need the systems to anounce themselves", docs/2026-10-05-announce-
+# pulse-repair-phasemap.spec; PR6 "cos needs to replace polling completely with the heartbeat from each system", built 0.60.504: up at the first
+# beat, a missed beat is the only down, PR3's negative space). It wrote what happens to JSON lines in "logs" when CIE-EG already fixes the ledger
+# (emerge/emerge/spec/cie-eg.spec: "recorded on the ledger"; P2 "every refusal, mismatch, or failure becomes a typed gap entry in the ledger"), and
+# the ledger kind exists (emerge/kinds/ledger.eg). There was no reason for logs over a ledger: the coder copied cos-svc.cs's file names. And it
+# named the layer kinds itself (probe, log, job, sequence), which CA_D11 had written as the coder's words; his "Yes" was to the layers, not to
+# names he did not give.
+# CA9 b is EXPANDED, not rebuilt (built 0.60.695 stands until replaced):
+#   - health: the program's heartbeat and pulse, heard, never asked for (PR6's rule: up at the first beat; a missed beat is down, by negative
+#     space). The probe kind is retired when this lands. Where the beat goes is his to say (asked 2026-12-04).
+#   - the record: CIE-EG's ledger (its fixed format), the ledger kind expanded to hold it (one kind, AD14: a kind's name is its file's name). The
+#     log kind is retired when this lands. The program's own output: kept, as what it said; its place under the ledger is to confirm.
+#   - names: every kind and primitive is named from his words in his maps; a part he has not named is asked, never named by the coder.
+#     process is his ("the server.js is the process for each system. It's what cos manages", 2026-11-03). job and sequence are the coder's: asked.
+
+# ── ADDENDUM 2026-12-04 (later) — his answer: the beat goes to the supervisor; one packet, or the CLI; systems deleted or moved without code ──
+# James, 2026-12-04, verbatim: "yes the superviser. that will eventually be the orchastator. like its what manages each system. new systems
+# added to cos like vmware. maybe uses a single packet of data like a stun and turn server in a way. like creates a beat and sends it to the
+# superviser. that way we don't need a watcher. or it could also send it through digitally through the cli interface. like the pulse. i am
+# trying to figure out what it would be maybe we have different methods. trying to keep it as optimized as possible. like i want to make
+# systems can be deleted or moved without needing to be coded to account for it"
+# Where it lives: the supervisor is cos/manager/supervisor.js (PR6 slice a: beats to COS, up at the first beat); the Orchestrator moving into
+# it is SW_D1 (his 2026-11-13 "orchastrator needs to migrate to the superviser"). Adding systems without code is PR's origin (2026-10-05 "need
+# the systems to anounce themselves. that way i can add new systems automatically").
+# The coder's readings, his to confirm, not built:
+#   - a beat is one datagram (UDP, one packet, no connection, nothing held open) a program sends the supervisor; it carries who it is (kind,
+#     id, uuid) and where it is, so the supervisor learns a system from its first beat. Moved: its next beat says where. Deleted: its beats
+#     stop, and the supervisor's negative space (PR3) says gone; no code names it either way.
+#   - methods, chosen per system as a setting (his "maybe we have different methods"; his 2026-11-20 method per step or gate): the packet,
+#     or the CLI interface (the pulse as today, lib/pulse.js). The packet first: it is the cheapest.
+#   - native Emerge has no datagram yet (net_* are TCP only): a gap, built into Emerge (§17.13) before the beat.
+#   - the Emerge service manager (CA9 b) is the supervisor's first piece in Emerge: it hears COS's beat the same way COS hears the systems'.
+
+# ── ADDENDUM 2026-12-04 (later still) — his: the supervisor is the service manager; an operating system later; no more JS; nothing clumped ──
+# James, 2026-12-04, verbatim: "also emerge.adaptive.test.js ? your not adding more js right? why? nothing is getting clumped together right?
+# yes like the superviser would be the service manager right? like i want this to turn into an operating system at some point. what is it for
+# right now? what is a service in relation to the manager and emerge.exe. like is the relationship?"
+# Decided (his): the supervisor is the service manager (CA9 b); PR4's hearing lands there. Direction (his): an operating system at some point.
+# Found against his rules, said: (1) 0.60.695 added JavaScript, tests/modules/test-emerge-service.test.js (161 lines), as did the adaptive test
+# (180 lines). The reason given was that Node runs the test suite and starts the processes; it no longer holds: native Emerge starts and
+# waits on processes on Windows, and the test kind (emerge/kinds/test.eg) runs a box as a test. (2) The service kind's behaviour is clumped:
+# its layers are separate boxes but carry only fields; all of it (the run loop, the stop, the health, the record, install) is one 316-line
+# handler. By his "the gate is the file" (2026-12-04) each layer kind is to carry its own code, the service composing them.
+# Open, to fix on his word: the tests as Emerge test boxes, the JavaScript ones retired; each layer kind its own code.
+
+# ── ADDENDUM 2026-12-04 (latest) — his names for the stop; Emerge as simple as hand-writing; CA9 b reworked by the day's laws ──────────────
+# James, 2026-12-04, verbatim, on the two layers the coder had named job and sequence: "task? or ask? but sequence could be boot also so maybe
+# shutdown_sequence? or unwind_sequence?" · then, to A (layer 6 folded into 7 as unwind_sequence; boot_sequence later): "yes if they are good
+# ideas. i want coding in emerge to be as simple as possible. something i could do by hand if needed. continue"
+# Decided: the stop is one layer, unwind_sequence (ask, wait, then end everything the process started, in reverse); boot_sequence is its
+# counterpart when start order (his NSM v2 after:) is built. "task" is not used: it already means the gap files per contract.
+# The rework (AXIOMS §3.5 smallest unit first, §5.17 announce never poll, §7.8 ledgers, §16.8 his names; his "as simple as possible ... by hand"):
+#   - each layer kind carries its own code, used by the service through its file (use "./process.eg"): process (run, restart spacing),
+#     ledger (the record), unwind_sequence (the stop); the service keeps identity and the handshake;
+#   - the record is CIE-EG's ledger on disk, MOD-LEDGER-FILE (emerge/emerge/spec/cie-eg.spec: u32 length || canonical entry, hash-chained),
+#     built now as emerge/emerge/lang/cie/ledger_file.eg;
+#   - health by polling is removed (no probe); health returns as the beat (PR4);
+#   - kinds probe, log, job and sequence are archived (emerge/kinds/_archive/), not deleted (§0.3);
+#   - the test is an Emerge test box; the JavaScript test is retired.

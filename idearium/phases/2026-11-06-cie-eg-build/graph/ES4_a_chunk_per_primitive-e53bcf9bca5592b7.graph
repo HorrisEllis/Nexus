@@ -1,0 +1,141 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES4_a_chunk_per_primitive:e53bcf9bca5592b7
+type: graph
+id: phase:ES4_a_chunk_per_primitive:e53bcf9bca5592b7
+context: dependency graph of phase ES4_a_chunk_per_primitive
+intent: null
+summary: 13 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796397649292
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796397649292
+lastSeenAt: 1796397649292
+fingerprint: null
+payload:
+  for: ES4_a_chunk_per_primitive
+  kind: phase
+  repo: null
+  hash: e53bcf9bca5592b7
+  nodes:
+    - path: idearium/spec-engine/spec-compiler/chunk/index.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      role: changes
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/emit.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/kg-builder.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/test/kg.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/reply-engine.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/target.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/test/tier-contract.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: idearium/spec-engine/spec-compiler/verify.js
+      role: used-by
+      exists: true
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/target.js
+      role: uses
+      exists: true
+      system: idearium
+  edges:
+    - from: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      to: idearium/spec-engine/spec-compiler/compiler/target.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/kg-builder.js
+      to: idearium/spec-engine/spec-compiler/chunk/index.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/kg.test.js
+      to: idearium/spec-engine/spec-compiler/chunk/index.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/verify.js
+      to: idearium/spec-engine/spec-compiler/chunk/index.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/emit.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/compiler/reply-engine.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/reply-engine.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/target.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+    - from: idearium/spec-engine/spec-compiler/test/tier-contract.test.js
+      to: idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 2 · blocked by ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives
+      - >-
+        depends on (2): ES2_the_deterministic_tiers_in_emerge,
+        ES3_the_gap_field_and_invariants_as_primitives · all upstream 3
+      - 'needed by (1): ES6_the_javascript_retired'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES2_the_deterministic_tiers_in_emerge
+        kind: declared
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES3_the_gap_field_and_invariants_as_primitives
+        kind: declared
