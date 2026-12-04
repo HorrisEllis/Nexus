@@ -258,3 +258,31 @@ spec:
 # Asked: the layer kind that hears beats and keeps the tiny ledger, "heartbeat" or "pulse"? James, 2026-12-04, verbatim: "pulse. dude why are we
 # on the superviser. service manager and servuce". Decided (his): the kind is pulse (emerge/kinds/pulse.eg when built). Settled already (his,
 # COS map, 2026-12-04): the supervisor is the service manager, so slice b lands in the service manager as the pulse layer, not a separate thing.
+
+## ADDENDUM 2026-12-04 (0.60.701) — PR4 slice b built: the pulse layer in the service; his RFR2, ring buffer and pattern question
+# James, 2026-12-04: "just continue. we need the pipeline working." Built: emerge/kinds/pulse.eg (his name), a layer of the service's field.
+#   - it hears one packet per beat (port; "name=<system> <metric>=<number> …", writable by hand); a system is known from its first beat
+#     ("announced itself"), silence past expect_ms × misses is said once ("missed its beats", PR3) and its next beat says "back";
+#   - each metric is measured by field/wave.eg against its own baseline, kept in a ring of its last values (window): past its band by at_swings
+#     is said once ("past its band": x, sigma, delta, why), and again when it returns ("inside its band again");
+#   - the tiny ledger (his): <name>.pulse beside the service's ledger, one line per system: name, last_at, bpm, each metric's mid and swing.
+#   - no coupling: process and pulse do not know each other; the service steps both (process.begin/step; native Emerge passes no functions).
+# Proof: emerge/kinds/tests/service.eg 14/14 twice (SV-11..SV-14). Not yet: COS sending its beat as a packet (its sender is lib/pulse.js,
+# JavaScript: his word first), so cos.service.eg has no pulse box yet; slices c, d (the rate), e.
+# James, the same message, verbatim: "like look at rfr2, and a ring buffer. the pattern engine and pattern storage. like these needs to stay
+# agnostic. but would it help to add those the service?" Found: RFR2 is intelligence/rfr2 (observer, delta, sigma, clip, compress, context, time,
+# causality, kernel, …; JavaScript); the pattern engine is Intelligence's pattern recognition (intelligence/index.js → bep_patterns table: its
+# pattern storage); ring buffers exist only inside single files (copilot, cortex, COS), none shared. The coder's reading, his to confirm, by his
+# "b" (2026-12-04: the shared math moved down into Emerge's primitives): each stays agnostic as an Emerge primitive the service uses and any
+# system can — the ring is the first (pulse.eg's window keeps memory fixed however long it runs); a pattern primitive (a deviation that repeats,
+# e.g. a restart storm at the same hour, kept as a pattern) is what AD11 (restarts by the field) needs; RFR2's sigma, delta and observer already
+# have Emerge forms (wave.eg, lang/cie/observe.eg), its other parts moved down when a primitive needs them.
+# James, 2026-12-04, naming them (correcting "RFR2 ... causal toolkit" above, which is what intelligence/rfr2/index.js calls itself), verbatim:
+# "Rfr2 is relational field reader. Cfr is constraint field runtime." So: RFR2 reads the relational field; CFR runs the constraint field. Under
+# his "b", the reader and the runtime are what move down into Emerge as primitives (field.eg is the constraint field's; wave.eg its measure).
+
+## ADDENDUM 2026-12-04 (0.60.702) — PR4 slice c built: the senders (his "Yes you can change it. Or rebuilt it in emerge")
+# lib/pulse.js sends each beat as one packet (name, lag, mem, up) when PULSE_PACKET_PORT is set; COS's manager beats as cos (packet only, its lag
+# the event loop's: a freeze is lag past its band, or silence); cos.service.eg hears on 7798 and sets the port for all COS starts. Not rebuilt in
+# Emerge: a sender outside a Node process would have to ask it (polling); Emerge programs send with packet_send. Proof: emerge/emerge/lang/native/
+# tests/beat.eg 2/2. Live when he reinstalls COS (cos/app/service-host/Reinstall COS - double-click me.cmd).

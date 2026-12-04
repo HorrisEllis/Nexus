@@ -94,6 +94,7 @@ box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a
 
   // it ends: started again, the wait doubling to its most; its output held and set aside; every act a hash-chained entry
   let dies = box_file("SvcDies", "  box run : process id \"t.dies.run\" uuid \"00000000-0000-4000-8000-000000000303\" \{\n    exe = \"" + exe + "\"\n    args = [\"die\", \"300\", \"3\"]\n    restart_min_ms = 200\n    restart_max_ms = 800\n    out_max_mb = 0.00002\n  \}\n")
+  proc_wait(proc_start(EMERGE, [dies, "--do", "dance"]))   // warm: a changed kind's handler is built here, not inside the timed run below
   let dc = run_for("SvcDies", dies, 5000)
   let de = entries(DIR + "/SvcDies/SvcDies.ledger")
   var waits = []
@@ -134,6 +135,36 @@ box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a
   run_for("SvcEnv", envs, 1500)
   let eo = read_file(DIR + "/SvcEnv/SvcEnv.out")
   if check("SV-10", "env: each NAME=value reaches the program it starts", find_text(eo, "seen COS_SERVICE=1 PORT=7799") >= 0, eo) { passed = passed + 1 } else { failed = failed + 1 }
+
+  // the pulse (PR4 b, his name): a system known from its first beat; a metric past its own band said, and its return; silence said, and its return
+  let pl = box_file("SvcPulse", "  box run : process id \"t.pulse.run\" uuid \"00000000-0000-4000-8000-000000000309\" \{\n    exe = \"" + exe + "\"\n    args = [\"serve\", \"7813\"]\n  \}\n  box hear : pulse id \"t.pulse.hear\" uuid \"00000000-0000-4000-8000-000000000310\" \{\n    port = 7832\n    expect_ms = 300\n    misses = 3\n    window = 16\n    learn = 8\n  \}\n")
+  if not path_exists(DIR + "/SvcPulse") { make_dir(DIR + "/SvcPulse") }
+  let pc = proc_start(EMERGE, [pl])
+  var waited = 0
+  while len(of_kind(entries(DIR + "/SvcPulse/SvcPulse.ledger"), "hearing")) == 0 and waited < 20000 {
+    sleep_ms(100)
+    waited = waited + 100
+  }
+  for v in [10, 12, 11, 13, 10, 12, 11, 13, 10, 12] {
+    packet_send(7832, "name=Steady cpu=" + str(v) + " note=calm")
+    sleep_ms(60)
+  }
+  packet_send(7832, "name=Steady cpu=60")
+  sleep_ms(400)
+  packet_send(7832, "name=Steady cpu=11")
+  sleep_ms(1600)
+  packet_send(7832, "name=Steady cpu=12")
+  sleep_ms(500)
+  write_file(DIR + "/SvcPulse/SvcPulse.stop", "")
+  proc_wait(pc)
+  let pe = entries(DIR + "/SvcPulse/SvcPulse.ledger")
+  let past = of_kind(pe, "past its band")
+  if check("SV-11", "the pulse hears: a system is known from its first beat (announced itself, once)", len(of_kind(pe, "hearing")) == 1 and len(of_kind(pe, "announced itself")) == 1 and text_after(of_kind(pe, "announced itself")[0], "name") == "Steady", str(len(pe)) + " entries, waited " + str(waited) + " ms") { passed = passed + 1 } else { failed = failed + 1 }
+  if check("SV-12", "a metric past its own band is said once (sigma, delta), and said again when it is back inside", len(past) == 1 and text_after(past[0], "metric") == "cpu" and num_after(past[0], "x") == 60 and len(of_kind(pe, "inside its band again")) == 1, json(past)) { passed = passed + 1 } else { failed = failed + 1 }
+  if check("SV-13", "silence past its misses is said once; its next beat says it is back", len(of_kind(pe, "missed its beats")) == 1 and len(of_kind(pe, "back")) == 1, str(len(of_kind(pe, "missed its beats"))) + " missed, " + str(len(of_kind(pe, "back"))) + " back") { passed = passed + 1 } else { failed = failed + 1 }
+  var tiny = ""
+  if path_exists(DIR + "/SvcPulse/SvcPulse.pulse") { tiny = read_file(DIR + "/SvcPulse/SvcPulse.pulse") }
+  if check("SV-14", "the tiny ledger: one line for the system, its bpm and its metric's baseline (a word is not a metric)", find_text(tiny, "name=Steady ") == 0 and find_text(tiny, " bpm=") > 0 and find_text(tiny, " cpu.mid=") > 0 and find_text(tiny, "note") < 0 and len(split(trim(tiny), "\n")) == 1, tiny) { passed = passed + 1 } else { failed = failed + 1 }
 
   // the verbs
   let sv = proc_wait(proc_start(EMERGE, [dies, "--do", "serve"]))

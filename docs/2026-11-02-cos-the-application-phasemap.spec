@@ -428,3 +428,28 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # env_set natively (Windows) and the process kind's env. Proof: service test 10/10 (SV-10 env reaches the program); the box file opens.
 # Not built (JavaScript, his word first): cos/app/service.js and its test, the COS app's switch, still name cos-svc. Not proven: COS run by the
 # new service, until his switch. Architect showing its layers (the slice's proof) is not checked.
+
+# ── ADDENDUM 2026-12-04 (after 0.60.700) — CA9 c proven on his machine: NexusCOS removed, COS run by the Emerge service manager ────────────
+# His run of "Switch to COS - double-click me.cmd", 2026-12-04 10:07: NexusCOS STOP_PENDING → STOPPED (code 0) → DeleteService SUCCESS; COS
+# CreateService SUCCESS, RUNNING (pid 14952), still RUNNING after 20 s; its ledger chained from seq 0 (installed, up as a Windows service, started
+# pid 20820); COS's manager up on 127.0.0.1:7799, 18 systems declared, autopilot booted cortex. Said in the same output, not caused by the switch
+# as far as read: COS's post-boot vitals check (tests/verify-ncp-agents.js) reported 2 of 9 regressed (Guardian-first dispatch; the provider
+# toggle), with no output captured. The .cmd's tail of COS.out showed UTF-8 as mojibake (Windows PowerShell's default encoding): display only.
+# James, the same message: "im just mean that we have more access and control over it. you know boxes are meant to hook into compartments right?"
+# (CA_D11: each box a CIE-EG component with in and out hooks, hooking in a road; the compartment's drawbridge is its component registry, §5.16.)
+
+# ── ADDENDUM 2026-12-04 (later) — his ideas for the service: sigma deviation, load balancer, resource manager, the diagnostic hooked in; no
+# coupling; not staying Windows (recorded, his "just ideas"; nothing built) ──────────────────────────────────────────────────────────────
+# James, 2026-12-04, verbatim: "from top down? what about the sigma deviation system inside the service, same with the load balancer and resource
+# manager. like i want the system to be able to get itself online, like the diagnostic system needs to be hooked in i feel like right? just
+# ideas. i don;t want coupling. espcially since this isn;t going to stay windows"
+# Where each already lives (found):
+#   - sigma deviation: wave.eg (mid, swing, sigma, delta), mapped into PR4 slice b's pulse layer (his name) in the service.
+#   - load balancer: CP6 (load balancing), in his COS order after PR6 and PR4.
+#   - resource manager: the watchdog's resource sampling (CPU, memory; PR6: "it reads the OS, not a system").
+#   - get itself online, the diagnostic hooked in: PR5 (repair for real: a missed beat's gap repaired, proven only by the next beat), and
+#     boot_sequence (start order).
+# The coder's reading, his to confirm: each is its own primitive in the service's field (one file each, §3.5), none calling another; they meet
+# only in the service's ledger (each reading and act an entry) and by announcing (§5.17), so any one deleted breaks none.
+# Found against "this isn't going to stay windows", said: two kinds call Windows programs directly — unwind_sequence (taskkill.exe) and service
+# (sc.exe). Windows belongs only in the runtime (rt_win.eg; rt.eg for Linux); those two move behind builtins so every kind is the same on any OS.

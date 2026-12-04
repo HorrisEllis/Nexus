@@ -799,14 +799,17 @@ if (require.main === module) {
       try { sup.shutdown({ by: `shutdown:${by}` }); } catch (_) {}
       // asked by the service's own stop: the service is already stopping and waits for this process, so it ends as soon as its systems are stopped
       if (by === 'service') { try { if (srvRef) srvRef.close(); if (uiRef) uiRef.close(); } catch (_) {} setTimeout(() => process.exit(0), 1500); }
-      else if (svc) { try { require('child_process').spawn('sc.exe', ['stop', 'NexusCOS'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (_) {}
+      else if (svc) { try { require('child_process').spawn('sc.exe', ['stop', 'COS'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (_) {}
         setTimeout(() => process.exit(0), 20000); }
       else { try { if (srvRef) srvRef.close(); if (uiRef) uiRef.close(); } catch (_) {} setTimeout(() => process.exit(0), 1500); }
     }, 400).unref();
-    return { ok: true, how: svc ? 'every system stops, then the Windows service NexusCOS stops' : 'every system stops, then COS ends' };
+    return { ok: true, how: svc ? 'every system stops, then the Windows service COS stops' : 'every system stops, then COS ends' };
   };
   listen(sup, undefined, { root, restartCos, shutdownCos }).then(async (srv) => { srvRef = srv;
     console.log(`[cos] manager on 127.0.0.1:${srv.address().port} — ${sup.list().length} systems declared`);
+    // PR4 slice c (2026-12-04), his "Yes you can change it": COS announces itself to its own service's pulse layer, one packet a beat, its lag
+    // the event loop's (a freeze shows as lag past its band, or as silence). Packet only: COS is the HTTP beats' receiver.
+    if (process.env.PULSE_PACKET_PORT) { try { require('../../lib/pulse.js').createPulse({ systemId: 'cos', port: srv.address().port, http: false, log: () => {} }); } catch (_) {} }
     // AE6 slice b (2026-11-08) — James: "basically i want it to be the main subrate for all automation". The engine starts with COS, so a
     // scheduled or triggered workflow fires without waiting for a first request (in the orchestrator it woke only on one). --no-automation leaves it off.
     if (!process.argv.includes('--no-automation')) {

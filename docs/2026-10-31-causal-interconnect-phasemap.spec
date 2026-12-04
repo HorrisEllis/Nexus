@@ -92,3 +92,19 @@ phases:
     superseded: "0.60.352 — James, 2026-11-01: \"not tension, thats noise. cos ui needs a channel.\" The TENSION channel is hidden from the rail (kept: the channel editor shows it, the route and the `tension` command stay). What he meant by 72% was the COS UI (MG34)."
 
 order: "CI6 depends on the decision only and goes first, by his word. CI1 → (CI2, CI3) → CI5; CI4 after ML3 (the batched learning loop) is built."
+
+# ── ADDENDUM 2026-12-04 — CI7 expanded: Intelligence and Diagnostic stay two systems; the shared math moves down into Emerge's primitives (his "b") ──
+# Asked whether to consolidate the intelligence and the diagnostic system, James, 2026-12-04: "also what about consolidating the intelligence and the
+# diagnostic system?" · offered (a) merge into one, (b) keep two, the shared math moved down into Emerge's primitives, (c) both become primitives in
+# the service — the coder recommending b now, growing into c: "b." Said the same day: "i don;t want coupling. espcially since this isn;t going to
+# stay windows". Measured against CI7 (2026-11-01, his "migrating looms friction and tension system to the intelligence system": the formula's home
+# in Intelligence, Diagnostic only measures): the newer wins (§8.8) — the formula's home becomes Emerge, used by both; CI7 kept (§0.3).
+# Found 2026-12-04, Diagnostic reaching into another system's files (§5.9; the census of 2026-09-28 counted 8):
+#   diagnostic/nexus-diagnostic.js → intelligence/cfr/contract-verifier (createContractVerifier, loadContracts) · intelligence/cfr/field
+#   (createCFRField, computeRegime) · intelligence/telemetry-codec · intelligence/gap/predicate (three places) · lib/baseline (createBaseline,
+#   sigma, mean); diagnostic/healer/api/index.js → lib/system-registry.js.
+# Emerge's primitives that already hold this math: field/field.eg (field, judge, propose), field/wave.eg (mid, swing, sigma, delta),
+# lang/cie/contract.eg (contracts), lang/cie/world.eg (gaps). Not yet found in Emerge: the regime (computeRegime) and the telemetry codec.
+# The coder's reading, his to confirm where it is open: Diagnostic and Intelligence each reach the math through Emerge's door (its route or CLI),
+# never each other's files; each can be deleted without the other. The Diagnostic side is JavaScript: replacing its reach-ins is a JS edit, his word
+# first (his no-JS rule).

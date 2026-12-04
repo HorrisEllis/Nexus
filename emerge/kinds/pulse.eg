@@ -1,0 +1,151 @@
+// emerge/kinds/pulse.eg — the pulse kind, whole in one file (PR4 slice b, docs/2026-10-05-announce-pulse-repair-phasemap.spec). His name.
+// James, 2026-12-04: "heartbeat and pulse dude... each system uses that to anounce itself." · "the superviser could have a tiny ledger with the
+// smallest amount of info for each system. like bpm could be the stability. then the system can use that ledger to know the last emission." ·
+// "like the sigma and deltas. baseline deviation system to monitor performance." · asked heartbeat or pulse: "pulse." · "i don;t want coupling.
+// espcially since this isn;t going to stay windows". Delete this file and nothing else breaks.
+// What a service hears: one packet per beat (packet_listen, 0.60.699), never asked for. A system is known from its first beat and gone by its
+// silence (misses in a row, PR3). Each metric is measured against its own baseline (field/wave.eg: mid, swing, sigma, delta), kept in a ring of
+// its last values (window), so memory stays fixed however long it runs.
+
+box pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
+  body = "fields"
+  runs = false
+  does = "what a service hears: each system's beat, one packet, its metrics measured against their own baselines; a tiny ledger, one line per system"
+  carries = "port, expect_ms, misses, window, learn, at_swings"
+  beat = "one packet of text: name=<system> then any <metric>=<number>, space between, e.g. name=COS cpu=12 mem=310 (written by hand if needed)"
+
+  box code : code id "kind.pulse.code" uuid "c4e81b0a-5d27-4f9c-a3b6-71e0d2c95a48" {
+    // emerge/kinds/pulse.eg — the pulse kind's code. Every arrival, silence and deviation is a ledger entry; the tiny ledger is a file of its own.
+    //   open(pu, rec, tiny) → the hearing (pu: the pulse box's fields; rec: the service's ledger; tiny: the one-line-per-system file), or null
+    //   step(st)            → hears what has arrived (never waits), then says who has gone silent
+    use "./ledger.eg" as ledger
+    use "./../emerge/field/wave.eg" as W
+
+    fn open(pu, rec, tiny) {
+      let port = get(pu, "port", 0)
+      let h = packet_listen(port)
+      if h == null {
+        ledger.entry(rec, "could not hear, the port is taken", { port: port, at: now_ms() })
+        return null
+      }
+      ledger.entry(rec, "hearing", { port: port, at: now_ms() })
+      return { h: h, rec: rec, tiny: tiny, expect_ms: get(pu, "expect_ms", 10000), misses: get(pu, "misses", 3), window: get(pu, "window", 64),
+               learn: get(pu, "learn", 8), at_swings: get(pu, "at_swings", 1), systems: {} }
+    }
+
+    fn is_number(t) {
+      if len(t) == 0 { return false }
+      var i = 0
+      var digits = 0
+      while i < len(t) {
+        let c = slice(t, i, i + 1)
+        if find_text("0123456789", c) >= 0 { digits = digits + 1 }
+        else if not ((c == "-" and i == 0) or c == ".") { return false }
+        i = i + 1
+      }
+      return digits > 0
+    }
+
+    /** name=COS cpu=12 mem=310 → { name, metrics } (a value that is not a number is not a metric) */
+    fn parse(text) {
+      var name = null
+      var metrics = {}
+      for t in split(text, " ") {
+        let at = find_text(t, "=")
+        if at > 0 {
+          let k = slice(t, 0, at)
+          let v = slice(t, at + 1, len(t))
+          if k == "name" { name = v } else if is_number(v) { metrics[k] = num(v) }
+        }
+      }
+      return { name: name, metrics: metrics }
+    }
+
+    /** the last n values, oldest dropped */
+    fn ring(xs, x, n) {
+      var out = push(xs, x)
+      if len(out) > n { out = slice(out, len(out) - n, len(out)) }
+      return out
+    }
+
+    fn heard(st, text, now) {
+      var s = st
+      let b = parse(text)
+      if b.name == null { return null }
+      if not has(s.systems, b.name) {
+        s.systems[b.name] = { last_at: now, gaps: [], metrics: {}, outside: {}, missed: false, beats: 0 }
+        ledger.entry(s.rec, "announced itself", { name: b.name, at: now })
+      }
+      var y = s.systems[b.name]
+      if y.missed {
+        ledger.entry(s.rec, "back", { name: b.name, silent_ms: now - y.last_at, at: now })
+        y.missed = false
+      }
+      if y.beats > 0 { y.gaps = ring(y.gaps, now - y.last_at, s.window) }
+      y.last_at = now
+      y.beats = y.beats + 1
+      for k in keys(b.metrics) {
+        let x = b.metrics[k]
+        var r = get(y.metrics, k, [])
+        if len(r) >= s.learn {
+          let m = W.measure(r, x, "both")
+          let out = m.gap and m.tension >= s.at_swings
+          if out and not get(y.outside, k, false) {
+            ledger.entry(s.rec, "past its band", { name: b.name, metric: k, x: x, sigma: m.sigma, delta: m.delta, why: m.why, at: now })
+          } else if not out and get(y.outside, k, false) {
+            ledger.entry(s.rec, "inside its band again", { name: b.name, metric: k, x: x, at: now })
+          }
+          y.outside[k] = out
+        }
+        y.metrics[k] = ring(r, x, s.window)
+      }
+      return b.name
+    }
+
+    /** bpm: beats a minute from the gaps between its last beats (0 until it has beaten twice) */
+    fn bpm(y) {
+      if len(y.gaps) == 0 { return 0 }
+      let g = W.mean_of(y.gaps)
+      if g <= 0 { return 0 }
+      return floor(60000 / g)
+    }
+
+    /** the tiny ledger: one line per system, the least that is needed: who, its last beat, its bpm, each metric's baseline */
+    fn write_tiny(st) {
+      var t = ""
+      for name in keys(st.systems) {
+        let y = st.systems[name]
+        var line = "name=" + name + " last_at=" + str(y.last_at) + " bpm=" + str(bpm(y))
+        if y.missed { line = line + " silent=true" }
+        for k in keys(y.metrics) {
+          let b = W.baseline(y.metrics[k])
+          line = line + " " + k + ".mid=" + str(b.mid) + " " + k + ".swing=" + str(b.swing)
+        }
+        t = t + line + "\n"
+      }
+      write_file(st.tiny, t)
+    }
+
+    fn step(st) {
+      if st == null { return null }
+      var s = st
+      let now = now_ms()
+      var any = false
+      var p = packet_read(s.h, 0)
+      while p != null {
+        if heard(s, p, now) != null { any = true }
+        p = packet_read(s.h, 0)
+      }
+      for name in keys(s.systems) {
+        var y = s.systems[name]
+        if not y.missed and now - y.last_at > s.expect_ms * s.misses {
+          y.missed = true
+          any = true
+          ledger.entry(s.rec, "missed its beats", { name: name, last_at: y.last_at, misses: s.misses, at: now })
+        }
+      }
+      if any { write_tiny(s) }
+      return null
+    }
+  }
+}

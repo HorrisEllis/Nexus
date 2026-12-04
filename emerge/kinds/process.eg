@@ -15,6 +15,8 @@ box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25"
     // emerge/kinds/process.eg — the process kind's code. Every start and end is a ledger entry; the stop is the unwind_sequence's.
     //   run(p, u, rec, out, a) → the last exit code   p: the process box's fields (paths already whole); u: the unwind_sequence's
     //                            fields or null; rec: the ledger file; out: the program's output file; a: how a stop is asked
+    //   begin(…same…) → its state · step(state, ms) → false once down: for a service that steps other layers beside it (the pulse),
+    //                            none of them knowing another (0.60.701; native Emerge passes no functions, so the service composes)
     use "./ledger.eg" as ledger
     use "./unwind_sequence.eg" as unwind
 
@@ -32,59 +34,81 @@ box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25"
       }
     }
 
-    /** wait ms in small steps; false at once when a stop is asked */
-    fn rest(a, ms) {
-      let until = now_ms() + ms
-      while now_ms() < until {
-        if unwind.asked(a) { return false }
-        sleep_ms(least(200, until - now_ms() + 1))
+    /** the program started once more: its output set aside if past its size, its settings set, one ledger entry */
+    fn start(ps) {
+      var s = ps
+      set_aside(s.out, s.max_bytes, s.rec)
+      let started = now_ms()
+      var recent = []
+      for t in s.starts {
+        if started - t < 60000 { recent = push(recent, t) }
       }
+      s.starts = push(recent, started)
+      for kv in get(s.p, "env", []) {
+        let at = find_text(kv, "=")
+        if at > 0 { env_set(slice(kv, 0, at), slice(kv, at + 1, len(kv))) }
+      }
+      s.child = proc_start_io(s.p.exe, get(s.p, "args", []), get(s.p, "dir", ""), s.out)
+      s.started = started
+      s.phase = "up"
+      ledger.entry(s.rec, "started", { pid: proc_pid(s.child), starts_last_minute: len(s.starts), at: started })
+      return null
+    }
+
+    /** the process, started: what step() carries from one call to the next */
+    fn begin(p, u, rec, out, a) {
+      var s = { p: p, u: u, rec: rec, out: out, a: a, min_ms: get(p, "restart_min_ms", 2000), max_ms: get(p, "restart_max_ms", 30000),
+                reset_ms: get(p, "reset_after_s", 60) * 1000, max_bytes: get(p, "out_max_mb", 10) * 1048576, wait: 0, starts: [], last: 0,
+                child: null, started: 0, phase: "up", until: 0, going: true }
+      s.wait = s.min_ms
+      start(s)
+      return s
+    }
+
+    /** one turn, waiting at most ms: ended → spaced, then started again; a stop asked → the unwind_sequence. false once it is down */
+    fn step(ps, ms) {
+      var s = ps
+      if not s.going { return false }
+      if s.phase == "up" {
+        var code = proc_wait_ms(s.child, ms)
+        var asked = false
+        if code == null and unwind.asked(s.a) {
+          code = unwind.unwind(s.u, s.child, s.rec, "asked")
+          asked = true
+        }
+        if code == null { return true }
+        s.last = code
+        let up_ms = now_ms() - s.started
+        if asked {
+          ledger.entry(s.rec, "ended", { code: code, up_s: floor(up_ms / 1000), at: now_ms() })
+          s.going = false
+          return false
+        }
+        if up_ms >= s.reset_ms { s.wait = s.min_ms }
+        ledger.entry(s.rec, "ended, starting again", { code: code, up_s: floor(up_ms / 1000), in_ms: s.wait, at: now_ms() })
+        s.phase = "resting"
+        s.until = now_ms() + s.wait
+        s.wait = least(s.wait * 2, s.max_ms)
+        return true
+      }
+      if unwind.asked(s.a) {
+        s.going = false
+        return false
+      }
+      let left = s.until - now_ms()
+      if left > 0 {
+        sleep_ms(least(ms, left))
+        return true
+      }
+      start(s)
       return true
     }
 
+    /** a process alone: begin, then step until it is down; the last exit code */
     fn run(p, u, rec, out, a) {
-      let min_ms = get(p, "restart_min_ms", 2000)
-      let max_ms = get(p, "restart_max_ms", 30000)
-      let reset_ms = get(p, "reset_after_s", 60) * 1000
-      let max_bytes = get(p, "out_max_mb", 10) * 1048576
-      var wait = min_ms
-      var starts = []
-      var last = 0
-      var going = true
-      while going {
-        set_aside(out, max_bytes, rec)
-        let started = now_ms()
-        var recent = []
-        for t in starts {
-          if started - t < 60000 { recent = push(recent, t) }
-        }
-        starts = push(recent, started)
-        for kv in get(p, "env", []) {
-          let at = find_text(kv, "=")
-          if at > 0 { env_set(slice(kv, 0, at), slice(kv, at + 1, len(kv))) }
-        }
-        let child = proc_start_io(p.exe, get(p, "args", []), get(p, "dir", ""), out)
-        ledger.entry(rec, "started", { pid: proc_pid(child), starts_last_minute: len(starts), at: started })
-        var code = null
-        while code == null {
-          code = proc_wait_ms(child, 500)
-          if code == null and unwind.asked(a) {
-            code = unwind.unwind(u, child, rec, "asked")
-            going = false
-          }
-        }
-        last = code
-        let up_ms = now_ms() - started
-        if going {
-          if up_ms >= reset_ms { wait = min_ms }
-          ledger.entry(rec, "ended, starting again", { code: code, up_s: floor(up_ms / 1000), in_ms: wait, at: now_ms() })
-          going = rest(a, wait)
-          wait = least(wait * 2, max_ms)
-        } else {
-          ledger.entry(rec, "ended", { code: code, up_s: floor(up_ms / 1000), at: now_ms() })
-        }
-      }
-      return last
+      let s = begin(p, u, rec, out, a)
+      while step(s, 500) {}
+      return s.last
     }
   }
 }
