@@ -63,7 +63,7 @@ async function handle(q, r) {
         build = { run: f.x.replace(/\.jsonl$/, ''), phase: (rs[0] || {}).phase, at: f.t, last: (rs[rs.length - 1] || {}).state, gaps: Object.values(g), rows: rs.slice(-40).map((x) => ({ t: x.ts, state: x.state, gap: x.gap || null, note: head(x.note || '', 240) })) };
         // the canvas grows from the gates (James, 2026-11-24: "not deterministic, only rigid static boxes"): every gap file of this phase is a
         // gate, its parent the gap it blocks (a piece broken down hangs under the one it unblocks), its state and tries its own record's
-        try { const T = path.join(ROOT, 'idearium', 'data', 'tasks'), ph = build.phase; let dir = null;
+        try { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), ph = build.phase; let dir = null;
           for (const r of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (d) { dir = path.join(T, r, d); break; } }
           if (dir) build.gates = fs.readdirSync(dir).filter((x) => x.endsWith('.gap')).map((x) => { const t = fs.readFileSync(path.join(dir, x), 'utf8');
             return { name: x.replace(/^.*#/, '').replace(/\.gap$/, ''), status: ((/^\s*status:\s*([\w-]+)/m.exec(t) || [])[1]) || 'open', blocks: ((/^\s*blocks:\s*([\w$]+)/m.exec(t) || [])[1]) || null, tries: (t.match(/^\s*said:/gm) || []).length, at: fs.statSync(path.join(dir, x)).mtimeMs, said: tail(t, 1500) }; }); } catch (_) {} } } catch (_) {}
@@ -108,7 +108,7 @@ async function progressOf(u, C) {
     const NT = new Map(); const nodeOf = async (id) => { if (NT.has(id)) return NT.get(id); const f = NODES.get(id); let t = ''; try { t = f ? LF(await FP.readFile(f, 'utf8')) : ''; } catch (_) {} NT.set(id, t); return t; };
     const listOf = (t, k) => { const m = new RegExp('^  ' + k + ':(.*)$', 'm').exec(t); if (!m) return []; const inl = m[1].trim(); if (inl.startsWith('[')) return inl.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean);
       const out = []; const lines = t.slice(m.index + m[0].length).split('\n'); for (const l of lines.slice(1)) { const mm = /^    - (.*)$/.exec(l); if (!mm) break; out.push(mm[1].trim()); } return out; };
-    const T = path.join(ROOT, 'idearium', 'data', 'tasks'), dirOf = async (id) => { for (const r of await FP.readdir(T)) { let es = []; try { es = await FP.readdir(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(T, r, d); } return null; };
+    const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), dirOf = async (id) => { for (const r of await FP.readdir(T)) { let es = []; try { es = await FP.readdir(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(T, r, d); } return null; };
     const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
     const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
     const PG = fresh('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
@@ -134,7 +134,7 @@ async function handle2(q, r, u) {
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
     if (!/^[\w.-]+$/.test(ph) || !/^[\w$]+$/.test(nm)) return json(r, { error: 'phase and name are required' });
-    try { const T = path.join(ROOT, 'idearium', 'data', 'tasks');
+    try { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks');
       for (const repo of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, repo)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
         const f = fs.readdirSync(path.join(T, repo, d)).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
         const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));

@@ -8,7 +8,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47150);
 const get = (port, p, ms = 20000) => new Promise((ok) => { const q = http.get({ host: '127.0.0.1', port, path: p, timeout: ms }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { ok(JSON.parse(t)); } catch (_) { ok(null); } }); }); q.on('error', () => ok(null)); q.on('timeout', () => { q.destroy(); ok(null); }); });
 function gatesOf(phase) {
-  const T = path.join(ROOT, 'idearium', 'data', 'tasks'); let dir = null;
+  const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'); let dir = null;
   try { for (const r of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + phase)); if (d) { dir = path.join(T, r, d); break; } } } catch (_) {}
   if (!dir) return [];
   return fs.readdirSync(dir).filter((x) => x.endsWith('.gap')).map((x) => { const t = fs.readFileSync(path.join(dir, x), 'utf8');

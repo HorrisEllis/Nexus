@@ -163,7 +163,11 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   const _alive = (pid) => { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
   function lineIn(s, name, text, stream) {
     if (/EADDRINUSE/.test(text)) s.sawAddrInUse = true;
-    for (const l of text.split('\n')) if (l.trim()) { log(`[${name}] ${l}`); if (/^\[cos-boundary\] /.test(l)) write('wall', name, l.replace(/^\[cos-boundary\] /, '')); s.out.push({ ts: Date.now(), stream, line: l.slice(0, 2000) }); bus.emit('line', { system: name, ...s.out[s.out.length - 1] }); if (s.out.length > LOG_KEEP) s.out.shift(); }
+    // SR5 slice a (0.60.684) — James, 2026-12-04: "Each system remains in its respective compartment." A system with a log file of its own (MG15)
+    // keeps its lines there; they are no longer copied into this manager's output, which is the service host's pipe: on Windows a Node process
+    // whose pipe is not read blocks whole (measured: reader paused 3 s, writer blocked 2,953 ms), so every system's chatter froze COS whenever
+    // cos-svc.exe fell behind. The lines still reach the screen (bus 'line', s.out for GET .../logs) and the walls the ledger.
+    for (const l of text.split('\n')) if (l.trim()) { if (/^\[cos-boundary\] /.test(l)) write('wall', name, l.replace(/^\[cos-boundary\] /, '')); s.out.push({ ts: Date.now(), stream, line: l.slice(0, 2000) }); bus.emit('line', { system: name, ...s.out[s.out.length - 1] }); if (s.out.length > LOG_KEEP) s.out.shift(); }
   }
   function _openLogs(name) {
     fs.mkdirSync(LOGS, { recursive: true });
@@ -553,16 +557,32 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     return { started, skipped };
   }
 
+  // what a system's own health says of its work in hand, in words ("2 running, 3 queued"), or null: no health, no answer, or nothing in hand
+  function _busyByHealth(s) {
+    const url = s.decl && s.decl.healthUrl; if (!url) return Promise.resolve(null);
+    return new Promise((res) => { let done = false; const end = (v) => { if (!done) { done = true; res(v); } };
+      try { const q = require('http').get(url, { timeout: 3000 }, (r) => { let t = ''; r.on('data', (c) => { t += c; }); r.on('end', () => {
+        try { const j = JSON.parse(t), n = (k) => Number(j[k] || (j.data && j.data[k]) || 0), said = [];
+          if (n('running') > 0) said.push(n('running') + ' running'); if (n('queue_depth') > 0) said.push(n('queue_depth') + ' queued'); if (n('inFlight') > 0) said.push(n('inFlight') + ' in flight');
+          if (j.busy === true) said.push('busy'); end(said.length ? said.join(', ') : null); } catch (_) { end(null); } }); });
+        // 2026-12-03 (PC8; his "get the pipeline working"): a system that does not answer its health in time is busy, not idle. At 18:11:50
+        // the bridge, mid-job and missing its beats (408 missed in the ledger), was stopped as idle and the build's job was lost with it
+        q.on('timeout', () => { q.destroy(); end('no answer to its health in 3 s (busy)'); }); q.on('error', () => end(null)); } catch (_) { end(null); } });
+  }
   const reaper = setInterval(() => {   // on-demand systems idle past idleMs stop
     for (const [n, s] of S) { if (s.proc && s.proc.adopted && !_alive(s.proc.pid)) onExit(n, s.proc, null, null); for (const x of (s.tails || [])) x.read(); }   // MG15
     for (const s of S.values()) if (s.decl.onDemand && running(s) && s.state !== 'paused' && !s.raidAsking && s.lastActivity && Date.now() - s.lastActivity > P.idleMs && !(s.idleRefusedAt && Date.now() - s.idleRefusedAt < P.idleMs)) {
       // PG5: an idle stop ends something, so RAID decides, with what was measured; refused, it stays up and is asked again after a full idle period
       const idle = Date.now() - s.lastActivity; s.raidAsking = true;
+      // 2026-12-03 — James: "we need the pipeline building consistencly ... end state firsy". EMB3's build lost the Ollama bridge twice mid-run:
+      // a caller talking to a system's own port is not seen here, so the bridge with jobs queued was "idle". First its health is asked; one that
+      // says it has work (running, queue_depth, inFlight, busy) is in use: its activity is now, said in the ledger, and no stop is asked.
+      _busyByHealth(s).then((busy) => { if (busy) { s.raidAsking = false; s.lastActivity = Date.now(); write('idle-kept', s.decl.name, `not idle: its health says ${busy}`, { by: 'rule:idle' }); return; }
       askRaid('idle-stop', s.decl.name, 'rule:idle', { idleMs: idle, lineMs: P.idleMs, why: `unused ${Math.round(idle / 60000)} min, past the ${Math.round(P.idleMs / 60000)} min line` }).then((r) => {
         s.raidAsking = false;
         if (!r.approved) { s.idleRefusedAt = Date.now(); write('raid-refused', s.decl.name, `RAID did not approve the idle stop: ${r.reason}`, { by: 'rule:idle' }); return; }
         if (running(s) && s.state !== 'paused' && Date.now() - s.lastActivity > P.idleMs) { s.state = 'idling'; try { s.proc.kill('SIGTERM'); } catch (_) {} }
-      }); }
+      }); }); }
     if (OUT) _sweep();   // 2026-11-25: orphans adopted, strays ended (not in tests' own spawn)
   }, P.idleCheckMs); if (reaper.unref) reaper.unref();
 

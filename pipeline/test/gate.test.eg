@@ -145,3 +145,24 @@ test "a debug gate decides as always, keeps its verdict, and lets the run throug
   let fine = decide(CHECK, { contains: "ok", debug: true }, "all ok", {}, {}).value
   expect fine.outcome == "open" and fine.would == null, json(fine)
 }
+
+test "retry: the gate type has its own, a request and a contract their own; the most specific wins, key by key (PC32, 2026-12-03)" {
+  let ty = { id: "build-pieces", retry: { max: 3, wait_ms: 1000, change: ["temperature", "model"] } }
+  let p0 = gate.retry_policy(ty, {}, {})
+  expect p0.max == 3 and p0.wait_ms == 1000 and p0.from.max == "gate type" and p0.from.cap_ms == "default"
+  let p1 = gate.retry_policy(ty, { retry: { max: 5 } }, {})
+  expect p1.max == 5 and p1.from.max == "request" and p1.wait_ms == 1000
+  let p2 = gate.retry_policy(ty, { retry: { max: 5 } }, { failure: { retry_limit: 1 } })
+  expect p2.max == 1 and p2.from.max == "contract"
+  expect gate.retry_policy({}, {}, {}).max == 2
+}
+
+test "next_try: waits grow by the factor to the cap, each try changes what the policy says, and the last is said" {
+  let p = gate.retry_policy({ retry: { max: 3, wait_ms: 1000, factor: 2, cap_ms: 3000, change: ["temperature", "model"] } }, {}, {})
+  let a = gate.next_try(p, 1)
+  expect a.go and a.attempt == 2 and a.wait_ms == 1000 and a.change == "temperature"
+  let b = gate.next_try(p, 2)
+  expect b.go and b.wait_ms == 2000 and b.change == "model"
+  expect gate.next_try(p, 3).wait_ms == 3000 and gate.next_try(p, 3).change == "model"
+  expect gate.next_try(p, 4).go == false
+}

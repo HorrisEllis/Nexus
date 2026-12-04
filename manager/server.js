@@ -122,7 +122,10 @@ function createServer(sup, opts = {}) {
     if (_cache[name]) return _cache[name];   // RAID away: its last answer
     const d = declaredAddress(name); if (d && !_saidFallback.has(name)) { _saidFallback.add(name); console.log(`[cos] ${name}: RAID did not resolve it (${(r && r.body && r.body.why) || 'RAID did not answer'}); its own declaration used`); }
     return d; };
-  automation.setResolver(async (name0) => { const name = String(name0).split('.')[0]; const d = sup.declarations().find(x => x.name === name || x.system === name);
+  automation.setResolver(async (name0) => { const name = String(name0).split('.')[0];
+    // PC31 slice a (2026-12-03): nexus://cos is COS itself (the work area step); COS is not one of the systems it supervises, so nothing else names it
+    if (name === 'cos') return `http://127.0.0.1:${Number(process.env.COS_MANAGER_PORT) || 7799}`;
+    const d =sup.declarations().find(x => x.name === name || x.system === name);
     if (d) { try { sup.touch(d.name); const v = sup.get(d.name);
       if (!v.pid && !['paused', 'starting', 'restarting'].includes(v.state) && !(v.circuit && v.circuit.open)) sup.start(d.name, { by: 'pipeline' }); } catch (_) {} }
     return addressOf(name0); });
@@ -534,6 +537,43 @@ function createServer(sup, opts = {}) {
           return send(res, r.ok === false ? (r.code || 409) : 200, r);
         } }
       // PC8 slice a (2026-11-10): a delta and a baseline per step, and the decisions of the latest run (cos/pipeline/baseline.eg)
+      // PC31 slice a (his, 2026-12-03): a planned pipeline's work area step: each gate's slice of the context, by id (cos/pipeline/workarea.eg)
+      // PC33 slice 2 (2026-12-03) — James: "migrate into cos. hook into drawbridge and point idearium towards cos' drawbridge'" · "Yes. Then get the
+      // pipeline buildin". One brick built by COS's Emerge rung (cos/build/rung.cjs), for Idearium's ▶ build or any caller: the models asked through
+      // the Ollama system's job door (as Idearium asked them), the expectation run by lib/expectation-tests.js over the caller's repo with the
+      // files it sends. The gaps are COS's (cos/data/build/tasks). Idearium's agents (not Ollama) are not reached from here: that path stays
+      // Idearium's, said in its row.
+      if (m === 'POST' && p === '/api/cos/build/brick') {
+        const q = body || {}, f = String(q.file || '');
+        if (!f) return send(res, 400, { ok: false, error: 'file is required' });
+        const names = [].concat(q.ladder || []).map(String).filter(Boolean), first = q.model ? String(q.model) : (names[0] || null);
+        if (!first) return send(res, 400, { ok: false, error: 'model or ladder is required: COS asks the models through the Ollama system' });
+        const NC = require('../../lib/nexus-client.js');
+        const askModel = async (message, model, gap) => {
+          const j = await NC.post('ollama', '/api/jobs', { prompt: message, model: model || undefined, intent: 'build', repoUuid: q.repoUuid || null, meta: { source: 'cos.build.rung', gap: gap || null, phase: q.phase || null, by: q.by || null }, options: { temperature: 0.1 } }, { timeout: 30000 });
+          const id = j && (j.jobId || (j.data && j.data.jobId)); if (!id) throw new Error(`the Ollama system did not take the job: ${JSON.stringify(j).slice(0, 200)}`);
+          for (const until = Date.now() + 15 * 60000; Date.now() < until;) {
+            await new Promise((r) => setTimeout(r, 3000));
+            const g = await NC.get('ollama', `/api/jobs/${encodeURIComponent(id)}`, { timeout: 10000 }).catch(() => null), x = g && (g.job || (g.data && g.data.job));
+            if (!x) continue; if (x.status === 'complete') return String(x.result || '');
+            if (x.status === 'failed' || x.status === 'cancelled') throw new Error(`the Ollama job ${x.status}: ${x.error || ''}`);
+          }
+          throw new Error('the Ollama job did not finish in 15 minutes');
+        };
+        const EXT = require('../../lib/expectation-tests.js'), plan = q.plan || null, repoRoot = q.root ? String(q.root) : root;
+        const rung = require('../build/rung.cjs').createRung({ root, maxTries: Number(q.maxTries) || 3, model: first, method: q.method || null,
+          ...(names.length ? { ladder: names.map((n) => ({ name: n, ask: (message, { gap } = {}) => askModel(message, n, gap) })) } : {}),
+          ask: (message, { gap } = {}) => askModel(message, first, gap),
+          expect: async ({ files }) => {
+            if (!plan || !EXT.forFile(plan, f)) return { ok: true, why: 'no expectation test for this file: compiled, built and its exports defined' };
+            const r = await EXT.run({ root: repoRoot, plan, path: f, overlays: { ...(q.overlays || {}), ...files } });
+            return r.ok ? { ok: true, why: `its expectation passed (${r.checks || 0} checks)` } : { ok: false, why: EXT.feedback(r, f) };
+          } });
+        let r; try { r = await rung.build({ file: f, exports: q.exports || [], expectation: q.expectation || null, context: q.context || '', contract: q.contract || null }); }
+        catch (e) { r = { ok: false, why: e.message, tries: [] }; }
+        return send(res, 200, { ok: true, built_by: 'cos.build.rung', result: r });
+      }
+      if (m === 'POST' && p === '/api/cos/pipeline/workarea') { const r = await pipeline.workarea(body || {}); return send(res, r.ok === false ? (r.code || 409) : 200, r); }
       if (m === 'GET' && p === '/api/cos/pipeline/baseline') { const r = await pipeline.baseline({ pipeline: u.searchParams.get('pipeline'), limit: u.searchParams.get('limit') }); return send(res, r.ok === false ? (r.code || 500) : 200, r); }
       // 2026-11-09 — James: "They build upon request, dynamically" · "It's end state first reasoning." A phase planned into its own .pipeline (end state
       // first), kept in the engine; with run, a request through it. build-next: the next phase Nexus can build, planned and run.
@@ -685,9 +725,11 @@ function createServer(sup, opts = {}) {
       // CE2b — his yes to an update's ask: { by: person, what: cos | <system> }; refused while the update is still writing, and never an agent's
       // 2026-11-30 — James: "need a nice quit button underneath the planned" · "have a nice prompt asking if i want to exit cos, or shut it down." ·
       // "Yes, build it". Shut down: every system stopped, then COS itself (the Windows service's own stop, so it is not started again). His act only.
-      if (m === 'POST' && p === '/api/cos/shutdown') { if (String(body.by || '') !== 'person') return send(res, 403, { ok: false, error: 'shutting COS down is a person\'s act: { "by": "person" } (an agent or a rule proposes)' });
+      // SR5 slice d (0.60.685) — James, 2026-12-04: "Probably need like a shutdown sequence". The Windows service's own stop (a person in the
+      // Services app, or Windows shutting down) asks here with { by: "service" } before it ends anything; it waits for COS to end by itself.
+      if (m === 'POST' && p === '/api/cos/shutdown') { const who = String(body.by || ''); if (who !== 'person' && who !== 'service') return send(res, 403, { ok: false, error: 'shutting COS down is a person\'s act: { "by": "person" } (an agent or a rule proposes), or the Windows service\'s own stop: { "by": "service" }' });
         if (typeof opts.shutdownCos !== 'function') return send(res, 409, { ok: false, error: 'this manager was not started to shut itself down' });
-        return send(res, 200, opts.shutdownCos({ by: 'person' })); }
+        return send(res, 200, opts.shutdownCos({ by: who })); }
       if (m === 'POST' && p === '/api/cos/update/restart') { if (!body.by) return send(res, 400, { ok: false, error: 'say who acts: { "by": "person" }' }); if (/^agent:/.test(String(body.by))) return send(res, 403, { ok: false, error: 'an agent proposes; restarting after an update is a person\'s' }); const r = await updates.restart({ what: body.what, by: body.by }); return send(res, r.ok ? 200 : r.code || 409, r); }
       if (m === 'POST' && p === '/api/cos/update/apply') { if (!needBy()) return; const r = await updates.apply({ mode: body.mode || 'update', by: body.by, resolve: body.resolve === 'fix' ? 'fix' : null, backupWith: body.backupWith === 'git' ? 'git' : null }); return send(res, r.ok ? 200 : 409, r); }   // CE2: mode update | keep-local; then each changed system restarted · UP14: his answer to a conflict (resolve: fix) or to no backup (backupWith: git)
       if (m === 'POST' && p === '/api/cos/boot') { if (!needBy()) return; return send(res, 200, { ok: true, ...(await sup.boot({ set: body.set, by: body.by })) }); }
@@ -749,7 +791,9 @@ if (require.main === module) {
     setTimeout(() => {
       try { duties && duties.stop(); } catch (_) {}
       try { sup.shutdown({ by: `shutdown:${by}` }); } catch (_) {}
-      if (svc) { try { require('child_process').spawn('sc.exe', ['stop', 'NexusCOS'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (_) {}
+      // asked by the service's own stop: the service is already stopping and waits for this process, so it ends as soon as its systems are stopped
+      if (by === 'service') { try { if (srvRef) srvRef.close(); if (uiRef) uiRef.close(); } catch (_) {} setTimeout(() => process.exit(0), 1500); }
+      else if (svc) { try { require('child_process').spawn('sc.exe', ['stop', 'NexusCOS'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch (_) {}
         setTimeout(() => process.exit(0), 20000); }
       else { try { if (srvRef) srvRef.close(); if (uiRef) uiRef.close(); } catch (_) {} setTimeout(() => process.exit(0), 1500); }
     }, 400).unref();

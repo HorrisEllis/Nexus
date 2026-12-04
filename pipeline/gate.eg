@@ -301,6 +301,58 @@ fn save_type(shipped: string, mine: string, t: any, by: any): map {
   return { ok: true, type: type_of_id(shipped, mine, t.id) }
 }
 
+// PC32 (2026-12-03) — James: "retry logic for each gate. each request or contract has its own retry logic gate tpyes have their own" · earlier
+// (2026-11-29): "the gates should hold all of the intelligence. Retry logic. Type of gate." A retry policy is data: { max, wait_ms, factor,
+// cap_ms, change }. The gate type gives its own; a request may set its own; the contract its own; the most specific wins, key by key
+// (contract over request over gate type over the default). A contract's failure.retry_limit (RAID's .contract v2) is its max.
+// change: what a try changes from the last, in order ("temperature", "model", "method"): the same ask again is not a new try.
+let RETRY_DEFAULT = { max: 2, wait_ms: 2000, factor: 2, cap_ms: 60000, change: ["temperature"] }
+let RETRY_KEYS = ["max", "wait_ms", "factor", "cap_ms", "change"]
+fn retry_of(x: any): map {
+  if type_of(x) != "map" { return {} }
+  var r = get(x, "retry", {})
+  if type_of(r) != "map" { r = {} }
+  let f = get(x, "failure", null)
+  if type_of(f) == "map" and get(f, "retry_limit", null) != null and get(r, "max", null) == null { r.max = f.retry_limit }
+  return r
+}
+fn retry_policy(gatetype: any, request: any, contract: any): map {
+  var p = { max: RETRY_DEFAULT.max, wait_ms: RETRY_DEFAULT.wait_ms, factor: RETRY_DEFAULT.factor, cap_ms: RETRY_DEFAULT.cap_ms, change: RETRY_DEFAULT.change }
+  var from = { max: "default", wait_ms: "default", factor: "default", cap_ms: "default", change: "default" }
+  for layer in [["gate type", retry_of(gatetype)], ["request", retry_of(request)], ["contract", retry_of(contract)]] {
+    for k in RETRY_KEYS {
+      if get(layer[1], k, null) != null {
+        p[k] = get(layer[1], k, null)
+        from[k] = layer[0]
+      }
+    }
+  }
+  p.from = from
+  return p
+}
+// next_try(policy, failed) → { go, attempt, wait_ms, change, why }: after `failed` tries have failed, is there another, how long to wait, and what it changes
+fn next_try(policy: map, failed: num): map {
+  let max = get(policy, "max", 0)
+  if failed > max { return { go: false, attempt: failed, wait_ms: 0, change: "", why: str(failed) + " tries failed; the policy allows " + str(max) + " retries (" + str(get(get(policy, "from", {}), "max", "default")) + ")" } }
+  var w = get(policy, "wait_ms", 0)
+  var i = 1
+  while i < failed {
+    w = w * get(policy, "factor", 1)
+    i = i + 1
+  }
+  if w > get(policy, "cap_ms", w) { w = get(policy, "cap_ms", w) }
+  let ch = get(policy, "change", [])
+  var c = ""
+  if len(ch) > 0 {
+    var k = failed
+    if k > len(ch) { k = len(ch) }
+    c = ch[k - 1]
+  }
+  var changing = ""
+  if c != "" { changing = ", changing its " + c }
+  return { go: true, attempt: failed + 1, wait_ms: w, change: c, why: "retry " + str(failed) + " of " + str(max) + ", after " + str(w) + " ms" + changing }
+}
+
 component GateRunner {
   id = "cos.gate.runner"
   namespace = "cos"
@@ -317,6 +369,11 @@ component GateRunner {
 
   in plan(q: { type: map, with: map, output: any, pipeline: any, task: any }) {
     emit out answer { hook: "plan", ok: true, value: plan(q), why: null }
+  }
+
+  in retry(q: { type: any, request: any, contract: any, failed: num }) {
+    let p = retry_policy(q.type, q.request, q.contract)
+    emit out answer { hook: "retry", ok: true, value: { policy: p, next: next_try(p, q.failed) }, why: null }
   }
 
   in validate(q: { type: map }) {

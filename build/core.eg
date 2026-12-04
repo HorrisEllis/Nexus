@@ -1,0 +1,48 @@
+// cos/build/core.eg — the coding core as COS's component, reached only through its in hooks (the drawbridge, AXIOMS §5.16), as
+// inference/inference.eg is the model server's. PC33 slice 1 (2026-12-03). James: "migrate into cos. hook into drawbridge and point idearium
+// towards cos' drawbridge'" · "idearium pipeline features need to copy to automation engine". What it offers is its hooks; every answer
+// leaves by the one out hook, answer. Pure: no model, no file; the rung asks, the core decides.
+use "./gaps.eg" as G
+use "./autocorrect.eg" as A
+use "./hints.eg" as H
+use "./regress.eg" as R
+
+component BuildCore {
+  id = "cos.build.core"
+  namespace = "cos"
+  version = "0.1.0"
+  intent = "the coding core: the gap chain, the autocorrect, the plain hints and the regression gate; deterministic, before any model is asked"
+
+  in autocorrect(q: { body: string }) {
+    emit out answer { hook: "autocorrect", ok: true, value: A.autocorrect(q.body), why: null }
+  }
+  in hints(q: { does: any, siblings: any, expected: any }) {
+    emit out answer { hook: "hints", ok: true, value: H.hints(q.does, q.siblings, q.expected), why: null }
+  }
+  in regress(q: { best: map, cand: map }) {
+    emit out answer { hook: "regress", ok: true, value: { keep: R.keep(q.best, q.cand), dropped: R.dropped(q.best, q.cand) }, why: null }
+  }
+  in plateau(q: { scores: list, n: num }) {
+    emit out answer { hook: "plateau", ok: true, value: R.plateau(q.scores, q.n), why: null }
+  }
+  in order(q: { gaps: list }) {
+    emit out answer { hook: "order", ok: true, value: G.order(q.gaps), why: null }
+  }
+  in needs(q: { names: list, does: map }) {
+    emit out answer { hook: "needs", ok: true, value: G.needs(q.names, q.does), why: null }
+  }
+  in struggle(q: { attempts: list }) {
+    emit out answer { hook: "struggle", ok: true, value: G.struggle(q.attempts), why: null }
+  }
+  in lesson(q: { attempts: list, keep: num }) {
+    emit out answer { hook: "lesson", ok: true, value: G.lesson(q.attempts, q.keep), why: null }
+  }
+  in guard(q: { depth: num, gaps: num, max_depth: num, max_gaps: num }) {
+    emit out answer { hook: "guard", ok: true, value: G.guard(q.depth, q.gaps, q.max_depth, q.max_gaps), why: null }
+  }
+  in fix_for(q: { said: string, body: string }) {
+    emit out answer { hook: "fix_for", ok: true, value: G.fix_for(q.said, q.body), why: null }
+  }
+
+  out answer
+}

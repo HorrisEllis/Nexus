@@ -7,11 +7,11 @@ intent: null
 summary: 29 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795506179045
+exported_at: 1796323358094
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795506179045
-lastSeenAt: 1795506179045
+firstSeenAt: 1796323358094
+lastSeenAt: 1796323358094
 fingerprint: null
 payload:
   for: EMB5_trials_start_at_raid
@@ -243,7 +243,11 @@ payload:
     conflicts:
       - with: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB8_the_contract_at_every_level
         files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
           - cos/build/emerge-build.js
+          - cortex/boot.js
+          - idearium/cli/route-commands.js
     dangling: []
     lines:
       - layer 7 · blocked by EMB4_torrent_pieces, AC13_intent_routes_to_ids
@@ -251,7 +255,8 @@ payload:
       - 'needed by (0): —'
       - >-
         same files as EMB8_the_contract_at_every_level with no order between them:
-        cos/build/emerge-build.js
+        cos/manager/server.js, cos/manager/contract.json, cos/build/emerge-build.js, cortex/boot.js,
+        idearium/cli/route-commands.js
     edges:
       - from: docs/2026-10-17-pieces-not-order-phasemap.spec::EMB4_torrent_pieces
         kind: declared

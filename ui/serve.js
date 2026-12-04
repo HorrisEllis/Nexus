@@ -17,8 +17,47 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const crypto = require('crypto');
+const https = require('https');
+
 const UI = __dirname;
 const CONTRACT = path.join(UI, '..', 'manager', 'contract.json');
+const NETWORK = path.join(UI, '..', 'data', 'manager', 'network.json');
+
+// 2026-12-03 — James: "first the remote accesd" (cos.anonymousservers.info, Cloudflare Access put in front of it by him the same day). A write
+// through the tunnel is let in only when Cloudflare Access signed the person in: the request carries Cf-Access-Jwt-Assertion, an RS256 token
+// that is checked here against the team's published keys, its audience (the Access application's AUD tag), its issuer and its expiry, and the
+// write's Origin is the same public hostname it arrived on. Settings: network.json outbound.tunnel.access { team, aud: [..], hostnames: [..] }
+// (Network settings, CA3). Nothing set = loopback only, as before. Node's own crypto; JavaScript because this door is JavaScript (§17.13: Emerge
+// has no RSA verify yet, a gap said here).
+function accessSettings(file = NETWORK) {
+  try { const a = ((JSON.parse(fs.readFileSync(file, 'utf8')).outbound || {}).tunnel || {}).access || null;
+    if (!a || !a.team || !Array.isArray(a.aud) || !a.aud.length || !Array.isArray(a.hostnames) || !a.hostnames.length) return null;
+    return { team: String(a.team).replace(/^https?:\/\//, '').replace(/\/+$/, ''), aud: a.aud.map(String), hostnames: a.hostnames.map((h) => String(h).toLowerCase()) };
+  } catch (_) { return null; }
+}
+const _certs = new Map();   // team → { at, keys }
+function teamKeys(team, fetchJson) {
+  const c = _certs.get(team); if (c && Date.now() - c.at < 3600e3) return Promise.resolve(c.keys);
+  return fetchJson(`https://${team}/cdn-cgi/access/certs`).then((j) => { const keys = (j && j.keys) || []; _certs.set(team, { at: Date.now(), keys }); return keys; });
+}
+const getJson = (url) => new Promise((resolve, reject) => { https.get(url, { timeout: 8000 }, (r) => { let s = ''; r.on('data', (d) => (s += d)); r.on('end', () => { try { resolve(JSON.parse(s)); } catch (e) { reject(e); } }); }).on('error', reject).on('timeout', function () { this.destroy(new Error('timeout')); }); });
+const b64u = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+/** verifyAccess(token, settings) → { ok, email?, why? }: signature by the team's key named by kid, aud, iss, exp, nbf */
+async function verifyAccess(token, a, { fetchJson = getJson, now = Date.now() } = {}) {
+  const parts = String(token || '').split('.'); if (parts.length !== 3) return { ok: false, why: 'no Access token' };
+  let head, body; try { head = JSON.parse(b64u(parts[0])); body = JSON.parse(b64u(parts[1])); } catch (_) { return { ok: false, why: 'the Access token is unreadable' }; }
+  if (head.alg !== 'RS256') return { ok: false, why: `the Access token is ${head.alg}, not RS256` };
+  let keys; try { keys = await teamKeys(a.team, fetchJson); } catch (e) { return { ok: false, why: `the team's keys could not be read: ${e.message}` }; }
+  const jwk = keys.find((k) => k.kid === head.kid); if (!jwk) return { ok: false, why: 'the Access token names a key the team does not publish' };
+  let good = false; try { good = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), crypto.createPublicKey({ key: jwk, format: 'jwk' }), b64u(parts[2])); } catch (_) { good = false; }
+  if (!good) return { ok: false, why: 'the Access token signature does not verify' };
+  const aud = Array.isArray(body.aud) ? body.aud : [body.aud];
+  if (!aud.some((x) => a.aud.includes(String(x)))) return { ok: false, why: 'the Access token is for another application' };
+  if (body.iss !== `https://${a.team}`) return { ok: false, why: 'the Access token is from another team' };
+  const t = Math.floor(now / 1000); if (!(body.exp > t)) return { ok: false, why: 'the Access sign-in has expired' }; if (body.nbf && body.nbf > t + 60) return { ok: false, why: 'the Access token is not valid yet' };
+  return { ok: true, email: body.email || null };
+}
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon' };
 
@@ -31,7 +70,7 @@ function allowlist(contract) {
   };
 }
 
-function createServer({ port = 7797, manager = 'http://127.0.0.1:7799', contractFile = CONTRACT } = {}) {
+function createServer({ port = 7797, manager = 'http://127.0.0.1:7799', contractFile = CONTRACT, networkFile = NETWORK, fetchJson = getJson } = {}) {
   const target = new URL(manager);
   const loadAllow = () => allowlist(JSON.parse(fs.readFileSync(contractFile, 'utf8')));
   const send = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -63,12 +102,21 @@ function createServer({ port = 7797, manager = 'http://127.0.0.1:7799', contract
     });
   }
 
-  const srv = http.createServer((req, res) => {
+  const srv = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'); const p = u.pathname; const m = req.method;
-    if (m !== 'GET' && m !== 'HEAD') {   // GATE-MGSV-002: a write only from this page, on this machine
+    if (m !== 'GET' && m !== 'HEAD') {   // GATE-MGSV-002: a write only from this page, on this machine — or through the tunnel, signed in by Access
       const origin = req.headers.origin;
-      if (!loopback(req.headers.host)) return send(res, 403, { ok: false, error: `host ${req.headers.host} is not loopback` });
-      if (!origin || !loopback(new URL(origin).host) || new URL(origin).port !== String((srv.address() && srv.address().port) || port)) /* SC5 0.60.380: the port it listens on (port 0 picks one) */ return send(res, 403, { ok: false, error: `a write from ${origin || 'no origin'} is refused: only the cockpit's own pages may act` });
+      const host = String(req.headers.host || '').toLowerCase();
+      const a = req.headers['cf-access-jwt-assertion'] ? accessSettings(networkFile) : null;
+      if (a && a.hostnames.includes(host)) {
+        let oh = null; try { oh = origin ? new URL(origin) : null; } catch (_) {}
+        if (!oh || oh.protocol !== 'https:' || oh.host.toLowerCase() !== host) return send(res, 403, { ok: false, error: `a write from ${origin || 'no origin'} is refused: only the cockpit's own pages at https://${host} may act` });
+        const v = await verifyAccess(req.headers['cf-access-jwt-assertion'], a, { fetchJson });
+        if (!v.ok) return send(res, 403, { ok: false, error: `a write through the tunnel is refused: ${v.why}` });
+      } else {
+        if (!loopback(req.headers.host)) return send(res, 403, { ok: false, error: `host ${req.headers.host} is not loopback` });
+        if (!origin || !loopback(new URL(origin).host) || new URL(origin).port !== String((srv.address() && srv.address().port) || port)) /* SC5 0.60.380: the port it listens on (port 0 picks one) */ return send(res, 403, { ok: false, error: `a write from ${origin || 'no origin'} is refused: only the cockpit's own pages may act` });
+      }
     }
     let allow; try { allow = loadAllow(); } catch (e) { return send(res, 500, { ok: false, error: `the manager's contract is unreadable: ${e.message}` }); }
     if (p.startsWith('/api/cos/')) {
@@ -108,4 +156,4 @@ if (require.main === module) {
   createServer({ port, manager }).listen(port, '127.0.0.1', () => console.log(`[cos-ui] the cockpit on http://127.0.0.1:${port}/ → COS's manager ${manager}`));
 }
 
-module.exports = { createServer, allowlist };
+module.exports = { createServer, allowlist, verifyAccess, accessSettings };

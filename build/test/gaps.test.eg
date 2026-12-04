@@ -1,0 +1,159 @@
+// cos/build/test/gaps.test.eg (copied from idearium/lib/test/gaps.test.eg, PC33 slice 1) — the skeleton's gaps, in dependency order. eg test cos/build/test/gaps.test.eg
+// James, 2026-11-19: "yes we could have the skeleton gaps, it needs to fill. using the dependancy graph."
+use "../gaps.eg" as G
+
+test "dependencies first, whatever order they are listed in" {
+  let o = G.order([{ id: "c", depends_on: ["b"] }, { id: "a" }, { id: "b", depends_on: ["a"] }])
+  expect join(o.order, ",") == "a,b,c", o.why
+}
+
+test "a missing dependency or a cycle is said" {
+  let o = G.order([{ id: "a", depends_on: ["zz"] }, { id: "b" }])
+  expect join(o.order, ",") == "b" and find_text(o.why, "stuck") == 0, o.why
+}
+
+test "retry on the rung, then escalate, then hold" {
+  expect G.step({ tries: 1, per_rung: 2, rung: 1, rungs: 2 }).action == "retry"
+  expect G.step({ tries: 2, per_rung: 2, rung: 1, rungs: 2 }).action == "escalate"
+  expect G.step({ tries: 2, per_rung: 2, rung: 2, rungs: 2 }).action == "hold"
+}
+
+test "a gap is a pillar:gap: what is missing and the constraint it blocks, or refused as the contract says" {
+  let g = G.as_gap({ id: "rename", missingVariable: "the body of rename", affectedConstraint: "the module compiles and its expectation passes" })
+  expect g.severity == "blocking" and g.source == "emerge-rung", json(g)
+  expect find_text(G.as_gap({ id: "x", affectedConstraint: "c" }).refused, "missingVariable") >= 0
+}
+
+test "the dependency graph from the plan's own words" {
+  let d = G.needs(["rename", "idOf", "pathOf"], { rename: "uses idOf to find the entry", idOf: "finds a path", pathOf: "the path of an id" })
+  expect join(d.rename, ",") == "idOf" and len(d.idOf) == 0, json(d)
+}
+
+test "a fresh chat gets the lesson: every earlier body, what refused it, its fix; the last few only" {
+  expect G.lesson([], 3) == ""
+  let a = [{ body: "  a", said: "s1", fix: "" }, { body: "  b", said: "s2", fix: "f2" }, { body: "  c", said: "s3", fix: "" }, { body: "  d", said: "s4", fix: "" }]
+  let l = G.lesson(a, 3)
+  expect find_text(l, "tried 4 time") >= 0 and find_text(l, "s1") < 0 and find_text(l, "s2") >= 0, l
+  expect find_text(l, "The fix: f2") >= 0 and find_text(l, "s4") >= 0, l
+  expect find_text(l, "  b") < 0 and find_text(l, "  d") < 0, "2026-11-24: a refused body is never shown (the 3b copies what it is shown)"
+  let same = [{ body: "  var id = 1", said: "already declared", fix: "rename it" }, { body: "  var id = 1", said: "already declared", fix: "rename it" }]
+  let ls = G.lesson(same, 3)
+  expect find_text(ls, "(2 time(s))") >= 0 and find_text(ls, "Do NOT write") >= 0, ls
+  expect find_text(ls, "var id = 1") < 0 and find_text(ls, "rename it") >= 0, "the fix is shown, the body is not"
+  expect find_text(G.hint("main.eg:13:3: error: \"id\" is already declared in this scope (line 12)"), "new name") >= 0
+  expect G.lesson([{ body: "  ok", said: "filled; compiles", ok: true }], 3) == "", "a body that was accepted is no lesson"
+}
+
+test "what got in the way: the refusal kinds met, and the names its tries called that do not exist" {
+  let st = G.struggle([{ said: "main.eg:2:17: error: \"moved\" is not defined", body: "  return moved(x)" }, { said: "main.eg:17:3: error: \"registry\" is a parameter", body: "" }, { said: "filled", ok: true }])
+  expect join(st.missing, ",") == "moved" and "is a parameter" in st.kinds and "is not defined" in st.kinds, json(st)
+}
+
+test "each problem filling a gap becomes the next gap, in the link: just before the gap it unblocks" {
+  expect join(G.link(["a", "b", "c"], "c", "c1"), ",") == "a,b,c1,c"
+  expect join(G.link(["a", "c1", "c"], "c", "c1"), ",") == "a,c1,c", "linked once"
+}
+
+test "the chain stays bounded (§14.4)" {
+  expect G.guard(0, 2, 2, 8).ok and not G.guard(2, 2, 2, 8).ok and not G.guard(0, 8, 2, 8).ok
+}
+
+test "a refusal met before brings its fix; one never met brings nothing" {
+  expect find_text(G.hint("main.eg:3:7: error: expected a loop variable, found ("), "for e in xs") >= 0
+  expect G.hint("main.eg:1:1: error: something new") == ""
+}
+
+// EMB3 run 15 (2026-11-21): the three faults met in one run, each now a check
+test "a name inside a string's braces gets the brace fix, not the generic one" {
+  let b = "  return \"if !x {{ y }}\""
+  expect G.in_string("return \"a {{{{ y }}}}\"", "y") == true, "y is inside a string's braces"
+  expect G.in_string("return y + 1", "y") == false, "y is plain code"
+  let f = G.fix_for("main.eg:5:78: error: \"y\" is not defined", "  return \"if !x {{ y }}\"")
+  expect find_text(f, "twice") >= 0, f
+}
+
+test "only a CALLED name becomes a missing piece" {
+  let s = G.struggle([{ ok: false, said: "main.eg:2:3: error: \"body\" is not defined", body: "  return len(body)" }, { ok: false, said: "main.eg:2:3: error: \"split_words\" is not defined", body: "  return split_words(t)" }])
+  expect join(s.missing, ",") == "split_words", join(s.missing, ",")
+}
+
+test "a body that answers the examples is caught" {
+  let c = G.copies_examples("  if e == \"let x = 1\" {{ out = push(out, 1) }} else if e == \"a != b\" {{ out = push(out, 2) }}")
+  expect c.copies == true, c.why
+  expect G.copies_examples("  if len(t) == 0 {{ return t }}").copies == false, "one comparison with no literal text is fine"
+}
+
+test "a loop that takes a parameter's name, or a name compared with itself, is caught (EMB10, 2026-11-25)" {
+  expect G.self_defeating("  for key in obj {{\n    if key == key {{ found = true }}\n  }}", ["obj", "key"]).found == true, "the loop hides the parameter"
+  expect G.self_defeating("  if item == item {{ return 1 }}", ["array"]).found == true, "always true"
+  expect G.self_defeating("  for k in obj {{\n    if k == key {{ return true }}\n  }}\n  return false", ["obj", "key"]).found == false, "the right form passes"
+}
+
+test "a rewriter comparing single tokens is not copying the examples" {
+  expect G.copies_examples("  if c == \"!\" {{ return 1 }} else if c == \"&&\" {{ return 2 }} else if c == \";\" {{ return 3 }}").copies == false, "tokens are how a rewriter is written"
+}
+
+test "a body already refused is a repeat, however it is indented; one that passed or is new is not" {
+  let tried = [{ body: "  return 1", said: "refused" }, { body: "  return 2", ok: true }, { body: null, said: "no body" }]
+  expect G.repeats(tried, "return 1"), "the same refused body"
+  expect not G.repeats(tried, "return 2"), "a body that passed"
+  expect not G.repeats(tried, "return 3"), "a new body"
+  expect not G.repeats([], "return 1"), "no tries yet"
+}
+
+test "JavaScript's replace and regex literals get their own fix, not the ! lesson" {
+  let f = G.fix_for("main.eg:74:28: error: unexpected character \"!\"", "  var b = body.replace(/!([^ ]+)/g, \"not $1\")")
+  expect find_text(f, "no .replace") >= 0, f
+}
+
+// 2026-11-25, EMB10 on the 3b alone: helpers named after Emerge's own words were held on every rung; contains was written as a call
+test "a helper named after one of Emerge's own words is never linked in" {
+  expect G.link(["served_by"], "served_by", "contains") == ["served_by"]
+  expect G.link(["served_by"], "served_by", "is_member") == ["is_member", "served_by"]
+  expect G.link(["fix_methods"], "fix_methods", "push") == ["fix_methods"]
+  expect G.link(["fix_methods"], "fix_methods", "t") == ["fix_methods"]
+  expect G.may_name("is_member") and not G.may_name("join") and not G.may_name("contains") and not G.may_name("t")
+}
+
+test "an adversary's case: refuse a piece the adversaries agree against, flag the spec when they disagree, keep what holds" {
+  expect G.adversary_verdict(true, false, true) == "refuse"
+  expect G.adversary_verdict(false, false, true) == "ambiguous"
+  expect G.adversary_verdict(false, true, true) == "ambiguous"
+  expect G.adversary_verdict(true, true, true) == "keep"
+  expect G.adversary_verdict(true, false, false) == "unread"
+}
+
+test "contains written as a call or a function name gets its own fix" {
+  expect G.hint("main.eg:36:4: error: expected \"(\" to open the parameter list, found \"contains\"") contains "word between two values"
+  expect G.hint("main.eg:29:10: error: expected an expression, found \"contains\"") contains "models contains file"
+}
+
+test "adds_meaning: a helper that only renames its parent, or repeats its job, is no smaller piece (2026-12-02, RQ2)" {
+  expect G.adds_meaning("get_lineage_helper", "get_lineage_helper_helper", "", "").ok == false
+  expect G.adds_meaning("lineage", "lineage_helper", "", "").ok == false
+  expect G.adds_meaning("lineage", "find_parent", "the parent row of an id", "the chain from an id up to its root").ok == true
+  expect G.adds_meaning("lineage", "walk_up", "The chain from an id up to its root ", "the chain from an id up to its root").ok == false
+}
+
+test "hardcodes: a body carrying its own examples' texts is refused; a rule is not (2026-12-03, EMB3's fix_code)" {
+  let ex = ["fix_code(\"x = y; x = z;\") == \"x = y; x = z\""]
+  expect G.hardcodes("return replace_all(t, \"x = y; x = z;\", \"x = y; x = z\")", ex).copies == true
+  expect G.hardcodes("return fix_semi(fix_bang(fix_logic(fix_equal(t))))", ex).copies == false
+  expect G.hardcodes("return replace_all(t, \"&&\", \"and\")", ex).copies == false
+}
+
+test "may_name: never a helper named after a builtin (EMB3's join and push called themselves)" {
+  expect G.may_name("join") == false
+  expect G.may_name("push") == false
+  expect G.may_name("fix_part") == true
+}
+
+test "may_open: a helper is a gap only with a parameter, a sentence and an example that calls it (2026-12-03, EMB3's is_even)" {
+  expect G.may_open("is_even", [], "the piece fix_outside called and needs", []).ok == false
+  expect G.may_open("is_even", ["n"], "true when n is even", []).ok == false
+  expect G.may_open("is_even", ["n"], "even", ["is_even(4) == true"]).ok == false
+  expect G.may_open("is_even", ["n"], "true when n is even", ["other(4) == true"]).ok == false
+  expect G.may_open("is_even", ["n"], "true when n is even", ["is_even(4) == true"]).ok == true
+  expect G.may_open("fix_bang_context", ["t", "i"], "what fix_bang needs", ["fix_bang_context(\"!x\", 0) == true"]).ok == false
+  expect G.may_open("fix_bang_context", ["t", "i"], "true when t[i] is a bang", ["fix_bang_context(<values>) == <value>"]).ok == false
+}

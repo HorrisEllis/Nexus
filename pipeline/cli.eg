@@ -17,6 +17,7 @@ use "../sovereign/location.eg" as location
 use "../sovereign/storage.eg" as storage
 use "./stall.eg" as stall
 use "./profile.eg" as profile
+use "./workarea.eg" as workarea
 
 wire box.BoxShape.answer -> "box.answer"
 var last = null
@@ -149,6 +150,16 @@ else if cmd == "framework" {
 else if cmd == "framework-tree" {
   let q = input()
   print(json(framework.compile_tree(q.dir, q.id)))
+}
+else if cmd == "workarea" {   // PC31 slice a (his, 2026-12-03): { request, found, gates, floor } → each gate's slice by id; a required gap stops it, named
+  let q = input()
+  let r = workarea.prepare(str(get(q, "request", "request")), get(q, "found", null), get(q, "gates", []), num(get(q, "floor", 0.3)))
+  var out = r
+  if len(r.gaps) > 0 {
+    out.ok = false
+    out.error = "the gates' checklists have rows nothing in Nexus answers: " + join(r.gaps, ", ")
+  }
+  print(json(out))
 }
 else if cmd == "plan-phase" {
   let q = input()

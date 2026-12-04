@@ -99,28 +99,45 @@ namespace CosSvc
     }
 
     /// One log file, appended a line at a time; past the limit it becomes <name>.1.log (the one before is dropped) and a new one starts.
+    /// SR5 slice b (2026-12-04): the file is held open, one stream, each line flushed, never opened and closed per line. The reader of COS's
+    /// pipe must never fall behind: a Node process whose pipe is not read stops whole (measured 2,953 ms for a 3 s pause), and opening and closing
+    /// a file per line (with the virus scanner checking each close) was this host's slowest step.
     sealed class RotLog
     {
         readonly string file; readonly long limit; readonly object gate = new object();
+        static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+        FileStream fs; long size;
         public RotLog(string file, long limit) { this.file = file; this.limit = limit; Directory.CreateDirectory(Path.GetDirectoryName(file)); }
+        void Open()
+        {
+            fs = new FileStream(file, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 65536);
+            size = fs.Length;
+        }
+        void Close() { try { if (fs != null) fs.Dispose(); } catch { } fs = null; }
         public void Line(string s)
         {
             lock (gate)
             {
                 try
                 {
-                    var fi = new FileInfo(file);
-                    if (fi.Exists && fi.Length >= limit)
+                    if (fs == null) Open();
+                    if (size >= limit)
                     {
-                        string old = Path.Combine(fi.DirectoryName, Path.GetFileNameWithoutExtension(file) + ".1" + Path.GetExtension(file));
+                        Close();
+                        string dir = Path.GetDirectoryName(file);
+                        string old = Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + ".1" + Path.GetExtension(file));
                         if (System.IO.File.Exists(old)) System.IO.File.Delete(old);
                         System.IO.File.Move(file, old);
+                        Open();
                     }
-                    System.IO.File.AppendAllText(file, s + "\r\n", new UTF8Encoding(false));
+                    byte[] b = Utf8.GetBytes(s + "\r\n");
+                    fs.Write(b, 0, b.Length); fs.Flush();
+                    size += b.Length;
                 }
-                catch { /* a log that cannot be written must not stop the service */ }
+                catch { Close(); /* a log that cannot be written must not stop the service; the next line opens it again */ }
             }
         }
+        public void Dispose() { lock (gate) Close(); }
     }
 
     sealed class Runner
@@ -209,21 +226,64 @@ namespace CosSvc
         }
 
         /// From his NSM v2: a process that is up but does not answer is started again. Quiet for the grace period after each start.
+        /// SR5 slice c (2026-12-04), James: "The supervisor is supposed to supervise, not control." A COS that is slow is not dead: when the
+        /// health URL does not answer but COS's port still takes a connection, COS is alive and busy (memory short, a long step), and it is
+        /// left alone, said once per slow spell. Only a port that refuses (nothing listening) counts toward a restart. Measured 11-30 to 12-03:
+        /// killing a slow COS freed no memory (its systems outlive it) and added a whole boot, the hour that froze most.
         void Watch()
         {
-            int fails = 0; int seenPid = 0; DateTime since = DateTime.UtcNow;
+            int fails = 0; int seenPid = 0; DateTime since = DateTime.UtcNow; bool saidSlow = false;
             while (!stopping)
             {
                 if (wake.WaitOne(c.HealthEveryMs)) break;
                 int pid; lock (gate) pid = child == null ? 0 : child.Id;
                 if (pid == 0) { fails = 0; continue; }
-                if (pid != seenPid) { seenPid = pid; since = DateTime.UtcNow; fails = 0; }
+                if (pid != seenPid) { seenPid = pid; since = DateTime.UtcNow; fails = 0; saidSlow = false; }
                 if ((DateTime.UtcNow - since).TotalMilliseconds < c.HealthGraceMs) continue;
-                if (Healthy()) { fails = 0; continue; }
+                if (Healthy()) { if (saidSlow) Say("COS answers its health URL again"); fails = 0; saidSlow = false; continue; }
+                if (Listening())
+                {
+                    fails = 0;
+                    if (!saidSlow) { saidSlow = true; Say("COS is slow (its port takes a connection, its health URL did not answer in 5 s): alive and busy, left alone"); }
+                    continue;
+                }
                 fails++;
-                Say("the health URL did not answer (" + fails + " of " + c.HealthFails + "): " + c.HealthUrl);
+                Say("nothing listens on COS's port (" + fails + " of " + c.HealthFails + "): " + c.HealthUrl);
                 if (fails >= c.HealthFails) { fails = 0; unhealthy = true; KillTree(pid); }
             }
+        }
+
+        /// The health URL's port takes a TCP connection: a process is listening there, however busy.
+        bool Listening()
+        {
+            try
+            {
+                var u = new Uri(c.HealthUrl);
+                using (var t = new System.Net.Sockets.TcpClient())
+                {
+                    var ar = t.BeginConnect(u.Host, u.Port, null, null);
+                    if (!ar.AsyncWaitHandle.WaitOne(3000)) return false;
+                    t.EndConnect(ar); return true;
+                }
+            }
+            catch { return false; }
+        }
+
+        /// SR5 slice d (2026-12-04), James: "Probably need like a shutdown sequence, right? So that way they all shut down the way they're supposed
+        /// to, all wrap up their work." COS already has one (its Quit › Shut down, 2026-11-30: every system stopped, then COS); the service's stop
+        /// never asked for it and went straight to taskkill /F. Now a stop asks COS first and waits; only what is still running after that is ended.
+        bool AskShutdown()
+        {
+            try
+            {
+                var u = new Uri(c.HealthUrl);
+                var url = u.Scheme + "://" + u.Host + ":" + u.Port + "/api/cos/shutdown";
+                var rq = (HttpWebRequest)WebRequest.Create(url); rq.Method = "POST"; rq.ContentType = "application/json"; rq.Timeout = 10000; rq.Proxy = null;
+                byte[] b = Encoding.UTF8.GetBytes("{\"by\":\"service\"}"); rq.ContentLength = b.Length;
+                using (var s = rq.GetRequestStream()) s.Write(b, 0, b.Length);
+                using (var rs = (HttpWebResponse)rq.GetResponse()) return (int)rs.StatusCode >= 200 && (int)rs.StatusCode < 300;
+            }
+            catch (Exception e) { Say("COS did not take the shutdown (" + e.Message + ")"); return false; }
         }
 
         bool Healthy()
@@ -248,13 +308,27 @@ namespace CosSvc
             try { Process p; lock (gate) p = child; if (p != null && !p.HasExited) p.Kill(); } catch { }
         }
 
-        public void Stop()
+        /// graceMs: how long COS gets to stop its systems and itself before what is left is ended (the service asks Windows for that time).
+        public void Stop(int graceMs)
         {
             stopping = true; wake.Set();
-            int pid; lock (gate) pid = child == null ? 0 : child.Id;
-            if (pid != 0) { Say("stopping: ending pid " + pid + " and every process it started"); KillTree(pid); }
+            Process p; lock (gate) p = child;
+            int pid = p == null ? 0 : p.Id;
+            if (pid != 0)
+            {
+                bool asked = !string.IsNullOrEmpty(c.HealthUrl) && AskShutdown();
+                if (asked)
+                {
+                    Say("stopping: COS asked to shut down (every system stopped, then COS); waiting up to " + (graceMs / 1000) + " s");
+                    bool ended = false; try { ended = p.WaitForExit(graceMs); } catch { ended = true; }
+                    if (ended) Say("COS shut down by itself");
+                    else { Say("COS did not end within " + (graceMs / 1000) + " s: ending pid " + pid + " and every process it started"); KillTree(pid); }
+                }
+                else { Say("stopping: ending pid " + pid + " and every process it started"); KillTree(pid); }
+            }
             if (loop != null) loop.Join(20000);
             Say("stopped");
+            outLog.Dispose(); errLog.Dispose(); host.Dispose();
         }
     }
 
@@ -263,8 +337,10 @@ namespace CosSvc
         readonly Runner r;
         public Svc(Config c) { ServiceName = c.Name; CanStop = true; CanShutdown = true; AutoLog = true; r = new Runner(c, false); }
         protected override void OnStart(string[] args) { r.Start(); }
-        protected override void OnStop() { r.Stop(); }
-        protected override void OnShutdown() { r.Stop(); }
+        // a stop from the Services app: 60 s for COS to stop its systems, Windows asked for that and more; Windows shutting down gives a service
+        // little time, so 15 s there
+        protected override void OnStop() { RequestAdditionalTime(90000); r.Stop(60000); }
+        protected override void OnShutdown() { r.Stop(15000); }
     }
 
     static class Scm
@@ -371,7 +447,7 @@ namespace CosSvc
                         r.Start();
                         int ms = a.Length > 2 ? int.Parse(a[2]) : Timeout.Infinite;   // console <config> <ms>: stop by itself after ms (for a test)
                         done.WaitOne(ms);
-                        r.Stop();
+                        r.Stop(60000);
                         return 0;
                     }
                     case "install":

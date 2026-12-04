@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796263067699
+exported_at: 1796326374798
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796263067699
-lastSeenAt: 1796263067699
+firstSeenAt: 1796326374798
+lastSeenAt: 1796326374798
 fingerprint: null
 payload:
   for: PC45_methods_and_tools_shown
@@ -52,6 +52,9 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         files:
           - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+        files:
+          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
         files:
           - cos/ui/automation/index.html
@@ -72,6 +75,9 @@ payload:
       - >-
         same files as PC26_lineage_is_the_canvas with no order between them:
         cos/ui/automation/index.html
+      - >-
+        same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
+        them: cos/ui/automation/index.html
       - >-
         same files as PC43_every_step_a_node with no order between them:
         cos/ui/automation/index.html, cos/build/build-phase.js

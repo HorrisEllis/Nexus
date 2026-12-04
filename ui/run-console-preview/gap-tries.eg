@@ -71,6 +71,8 @@ fn tries(gap_text: any): any {
   var out = []
   var cur = null
   var status = "open"
+  var reopened = ""
+  var in_reopened = false
   var i = 0
   while i < len(lines) {
     let line = lines[i]
@@ -94,6 +96,9 @@ fn tries(gap_text: any): any {
       } else {
         if indent(line) < 6 and cur != null and not (t starts_with "- ") { out = push(out, cur); cur = null }
         if indent(line) == 2 and t starts_with "status:" { status = unquote(slice(t, 7, len(t))) }
+        // 2026-12-03: a piece the rung reopened on resume (it no longer passed today's gates) says why (cos/build/rung.cjs _reopen)
+        if indent(line) == 2 { in_reopened = t starts_with "reopened:" }
+        if in_reopened and indent(line) == 4 and t starts_with "why:" { reopened = value_at(lines, i, slice(t, 4, len(t))).text }
         i += 1
       }
     }
@@ -108,7 +113,7 @@ fn tries(gap_text: any): any {
     models[x.model] = models[x.model] + 1
     done = push(done, y)
   }
-  return { status: status, tries: done, struggles: list_under(lines, "kinds"), helpers: list_under(lines, "blockedBy"), models: models }
+  return { status: status, reopened: reopened, tries: done, struggles: list_under(lines, "kinds"), helpers: list_under(lines, "blockedBy"), models: models }
 }
 
 test "a piece's tries, read from its gap" {
@@ -141,6 +146,7 @@ test "a piece's tries, read from its gap" {
   ], "\n")
   let r = tries(g)
   expect r.status == "blocked"
+  expect r.reopened == ""
   expect len(r.tries) == 2
   expect r.tries[0].model == "qwen:3b"
   expect r.tries[0].body == "  var out = []\n  return out"
@@ -151,4 +157,11 @@ test "a piece's tries, read from its gap" {
   expect r.struggles == [";", "is not defined"]
   expect r.helpers == ["find_ancestors"]
   expect r.models["qwen:7b"] == 1
+}
+
+test "a reopened piece says why (2026-12-03)" {
+  let g = join(["payload:", "  id: join", "  status: reopened", "  reopened:", "    at: '2026-12-03T17:10:00.000Z'", "    why: join is an Emerge word or builtin", "  file: x.eg"], "\n")
+  let r = tries(g)
+  expect r.status == "reopened"
+  expect r.reopened == "join is an Emerge word or builtin"
 }
