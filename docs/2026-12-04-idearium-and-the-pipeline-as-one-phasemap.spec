@@ -226,3 +226,14 @@ spec:
   # So IP1 says what RQ13, L1, L2, L16, PC7 and PC41 already say. Phases expand, they are not written again: IP1 is a duplicate; the work is
   # theirs, and with RAID the one system (his, today) they are all RAID's: the compartment (RQ13, L1, L16) holds the copies, the DAG (L2) is
   # what is needed worked backwards, the pipeline (PC7) and its gates (PC41) read only that.
+
+  # ── ADDENDUM 2026-12-04 (late) — RAID the hub; it announces itself; the moves (his) ───────────────────────────────────────────────
+  # James, 2026-12-04: "it was mnigrated right. get it all moved. raid. idearium all of it." · "move it now. not the pipeline. you" ·
+  # "consolidating right? all three?" · "raid is basically the brain right? also cos should be using the heartbeat and pulse system. cos
+  # finding it is not what it is supposed to do. systems announce themselves." · "its the hub. copilot above it as the mind right next to me."
+  # · "do that first. thats the move right?" · "the heartbeat and pulse"
+  # Done (0.60.710): cortex/core/raid → raid/reasoning, cos/automation → raid/automation, cos/pipeline → raid/pipeline (the refactor tool, RAID2).
+  # Next, his order: RAID announces itself by the heartbeat and pulse (§5.17; emerge/kinds/pulse.eg, lib/pulse.js), not found by COS from its
+  # folder; then Idearium → raid/idearium (RAID3 planned: 377 edits, 3788 lines left, 152 path joins outside it), RAID answering on 4800.
+  # Then, his: "i want egx.exe its own compartment so then we can use as a pipeline from emerge to egx. like steps. like idea into copilot or
+  # idearium, then into specces, then phases, e" (cut off; the rest to ask).
