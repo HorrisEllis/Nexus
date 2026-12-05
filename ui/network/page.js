@@ -100,7 +100,7 @@
   }
   const mark = (path, v) => { dirty[path] = v; $('nw-save').disabled = false; if (st) paintTunnel(); };
 
-  // ── the Cloudflare tunnel: state, Start / Stop, the address, and the QR popup (MOD-NET-TUNNEL, MOD-NET-QR) ───────────────────────────────
+  // ── the Cloudflare tunnel: state, the on/off switch (kept across restarts), the address, and the QR popup (MOD-NET-TUNNEL, MOD-NET-QR) ───────────────────────────────
   const TUN = '/api/cos/network/tunnel';
   const LABEL = { off: 'Off', starting: 'Starting…', up: 'Up', partial: 'Partly up', failed: 'Failed' };
   let T = null, st = null, tick = null, busy = false, actionMsg = ''; const seen = new Set();
@@ -109,11 +109,14 @@
     const body = $('nw-tunnel-body');
     T = { state: el('span', { class: 'nw-tstate', 'data-tunnel-state': '', text: 'Off' }), mode: el('div', { class: 'nw-tline' }), gate: el('div', { class: 'nw-tline', 'data-tunnel-gate': '' }), bin: el('div', { class: 'nw-tline' }),
       prog: el('progress', { max: '100', value: '0', hidden: 'hidden' }), msg: el('div', { class: 'nw-tmsg', role: 'status' }), list: el('div', { class: 'nw-tlist' }),
-      start: el('button', { id: 'nw-tunnel-start', class: 'primary', type: 'button', text: 'Start tunnel', disabled: 'disabled' }), stop: el('button', { id: 'nw-tunnel-stop', type: 'button', text: 'Stop', disabled: 'disabled' }),
+      // 0.60.719, his 2026-12-05: "when i enable the cloudflare tunnel, needs to be peristent, so make it toggle": one switch, kept on disk
+      // (outbound.tunnel.on); left on, COS starts it again whenever COS starts
+      toggle: el('button', { id: 'nw-tunnel-toggle', class: 'nw-switch', type: 'button', role: 'switch', 'aria-checked': 'false', disabled: 'disabled' }, [el('span', { class: 'nw-knob' }), el('span', { class: 'nw-switch-label', text: 'Tunnel off' })]),
+      kept: el('div', { class: 'nw-tline', 'data-tunnel-kept': '' }),
       inst: el('button', { id: 'nw-tunnel-install', type: 'button', text: 'Download cloudflared', hidden: 'hidden' }), qr: el('button', { type: 'button', 'data-qr': '', text: 'Show QR code', hidden: 'hidden' }), why: el('span', { class: 'nw-twhy' }) };
-    T.start.onclick = tunnelStart; T.stop.onclick = () => tunnelAct('stop'); T.inst.onclick = tunnelInstall; T.qr.onclick = () => showQR();
+    T.toggle.onclick = () => (st && st.on ? tunnelAct('stop') : tunnelStart()); T.inst.onclick = tunnelInstall; T.qr.onclick = () => showQR();
     body.replaceChildren(el('div', { class: 'nw-thead' }, [el('span', { text: 'Status' }), T.state]), T.mode, T.gate, T.bin, T.prog,
-      el('div', { class: 'nw-tbtns' }, [T.start, T.stop, T.inst, T.qr, T.why]), T.msg, T.list);
+      el('div', { class: 'nw-tbtns' }, [T.toggle, T.inst, T.qr, T.why]), T.kept, T.msg, T.list);
   }
   const post = async (path, b) => { const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, by: 'person' }) }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
   function paintTunnel() {
@@ -130,8 +133,11 @@
     T.inst.title = s.gate.ok ? 'Downloads from github.com/cloudflare/cloudflared, checks its SHA-256 against the one Cloudflare publishes, and runs it once.' : 'Opening the outbound switches comes first: this reaches github.com.';
     T.prog.hidden = !i.running; T.prog.value = i.pct || 0;
     T.msg.textContent = actionMsg || (i.running || i.phase === 'failed' ? i.message : '');
-    const why = !s.gate.ok ? 'open the gate first' : s.provider !== 'cloudflare' ? 'choose cloudflare' : !s.binary.found ? 'download cloudflared first' : dirtyNow ? 'save your changes first' : active ? 'already running' : '';
-    T.start.disabled = busy || !!why; T.stop.disabled = busy || !(s.tunnels || []).length || s.state === 'off'; T.why.textContent = T.start.disabled && why ? why : '';
+    const on = !!s.on || active;
+    const why = on ? '' : !s.gate.ok ? 'open the gate first' : s.provider !== 'cloudflare' ? 'choose cloudflare' : !s.binary.found ? 'download cloudflared first' : dirtyNow ? 'save your changes first' : '';
+    T.toggle.disabled = busy || !!why; T.toggle.setAttribute('aria-checked', on ? 'true' : 'false'); T.toggle.classList.toggle('on', on);
+    T.toggle.querySelector('.nw-switch-label').textContent = on ? 'Tunnel on' : 'Tunnel off'; T.why.textContent = T.toggle.disabled && why ? why : '';
+    T.kept.textContent = s.on ? (s.mode === 'named' ? 'Kept on: it starts again whenever COS starts, at the same address.' : 'Kept on: it starts again whenever COS starts. A quick tunnel gets a new address each time; a token and hostname keep one.') : '';
     T.list.replaceChildren(...(s.tunnels || []).map(t => el('div', { class: 'nw-trow ' + t.state }, [
       el('span', { class: 'nw-tname', text: t.system || 'named tunnel' }), el('span', { class: 'nw-tst', text: t.state }),
       t.url ? el('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer', text: t.url }) : el('span', { class: 'nw-terr', text: t.error || (t.state === 'starting' ? 'waiting for cloudflared to say its address…' : '') }),
@@ -149,7 +155,7 @@
     tick = setTimeout(refreshTunnel, st.state === 'starting' || (st.install && st.install.running) ? 800 : 4000);
   }
   async function tunnelAct(action) {
-    busy = true; T.start.disabled = T.stop.disabled = true; actionMsg = action === 'start' ? 'Starting cloudflared…' : 'Stopping…'; T.msg.textContent = actionMsg;
+    busy = true; T.toggle.disabled = true; actionMsg = action === 'start' ? 'Starting cloudflared…' : 'Stopping…'; T.msg.textContent = actionMsg;
     try { const r = await post(TUN, { action }); if (r.status !== 200 || r.body.ok === false) actionMsg = r.body.error || `refused (${r.status})`; else { actionMsg = ''; st = r.body.status; if (action === 'stop') closeQR(); } }
     catch (e) { actionMsg = e.message; }
     busy = false; if (st) paintTunnel(); refreshTunnel();

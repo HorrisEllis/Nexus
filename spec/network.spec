@@ -224,3 +224,10 @@ spec:
     - "tests/modules/test-substrate-spec.test.js — compiles"
     - "tests/modules/test-cos-network.test.js — each module's acceptance"
     - "tests/modules/test-cos-tunnel.test.js — CF-01..CF-13: MOD-NET-TUNNEL, MOD-NET-CFD-BIN, MOD-NET-QR, MOD-NET-TUNNEL-PAGE, the CLI rows"
+
+# ADDENDUM 2026-12-05 (0.60.719) — MOD-NET-TUNNEL, MOD-NET-TUNNEL-PAGE: the tunnel kept on, one switch
+# James, 2026-12-05: "when i enable the cloudflare tunnel, needs to be peristent, so make it toggle". The Network page's Start and Stop are one
+# switch. A person's start writes outbound.tunnel.on = true, a person's stop false (network settings on disk; a rule's start leaves it as it
+# is). COS calls tunnel.resume() five seconds after it starts (a duty): left on and the gate open, the tunnel starts again by
+# rule:tunnel-kept-on; when it cannot, the ledger says why. A quick tunnel's address is new each start; a named tunnel keeps its hostname.
+# Test: tests/modules/test-cos-tunnel.test.js CF-14 (and CF-11 through the switch): 14 passed.
