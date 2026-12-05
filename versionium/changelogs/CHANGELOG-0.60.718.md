@@ -20,8 +20,12 @@ runnning in the same eg… dead simple ui editing." · "do it".
 - Not run on Windows here.
 
 ## How he uses it
-Open `scenes/counter.eg` the way any scene opens (double-click once AD5 is in, or Copilot's open). The number changes with − and +, done by the
+Open `scenes/counter.eg` the way any scene opens (double-click once AD5 is in; not yet). The number changes with − and +, done by the
 code inside the same file.
 
 ## The coder's part
 The act hook, the reading of the code boxes and the build key are the coder's; the idea of one .eg for screen and code is his.
+
+## Correction, 2026-12-05 (his: "you said in copilot")
+This changelog said a scene opens through "Copilot's open". Copilot has no such verb: it cannot open a scene, and it cannot reach
+EmergentGraphics at all. Said as if built when it was not. Today a scene's own code runs only when Nexus's scene kind opens it from a command.
