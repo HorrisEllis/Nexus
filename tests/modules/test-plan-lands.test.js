@@ -48,7 +48,7 @@ const SPEC = [
 (async () => {
   console.log('\ntest-plan-lands\n');
   try {
-    const SP = await import(path.join(ROOT, 'idearium/repo/spec-plan.js'));
+    const SP = await import(path.join(ROOT, 'raid/idearium/repo/spec-plan.js'));
 
     // ── PL-0x ──
     const secs = SP.sectionsOf(SPEC);
@@ -83,14 +83,14 @@ const SPEC = [
       && SP.planFromReply('I will plan it now.') === null && SP.planFromReply('```yaml\nspec:\n  phases:\n    K1_x:\n      layer: nowhere\n      proof: t\n```') === null);
 
     // ── PL-1x — specPlan with the agent answering badly ──
-    const BS = await import(path.join(ROOT, 'idearium/api/build-surface.js'));
+    const BS = await import(path.join(ROOT, 'raid/idearium/api/build-surface.js'));
     const files = new Map([['source/specs/kernel.spec', SPEC]]);
     const rows = [], events = [];
     let reply = { ok: true, text: 'I read the spec. It is about a kernel.' };
     const layer = { get: () => ({ uuid: 'r1', name: 'kernel' }), readTextFile: (u, p) => files.has(p) ? { content: files.get(p) } : { error: 'nope' }, writeTextFile: (u, p, t) => { files.set(p, t); return { ok: true }; } };
     const deps = { getRepoLayer: () => layer, repoDir: () => '/tmp/nowhere', appendRow: (t, r) => rows.push(r), emit: (e, x) => events.push([e, x]),
       snapshot: async () => ({ ok: true, data: { commitId: 'c1' } }),
-      require: (p) => /repo-agent/.test(p) ? { dispatch: async () => reply } : /shadow/.test(p) ? { declare: () => ({}), settle: () => {}, drop: () => {} } : require(path.join(ROOT, 'idearium/api', p)) };
+      require: (p) => /repo-agent/.test(p) ? { dispatch: async () => reply } : /shadow/.test(p) ? { declare: () => ({}), settle: () => {}, drop: () => {} } : require(path.join(ROOT, 'raid/idearium/api', p)) };
     const wait = async (state) => { for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 20)); const x = rows.find(r => r.phase === 'PLAN' && r.state === state && r !== rows[0]); if (x) return x; } return null; };
     let r = await BS.specPlan(deps, 'r1', { path: 'source/specs/kernel.spec' });
     const last1 = await wait('replied');
@@ -111,7 +111,7 @@ const SPEC = [
 
     // ── PL-2x — the real router ──
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -135,12 +135,12 @@ const SPEC = [
     const specFile = path.join(process.env.NEXUS_TEST_SANDBOX || require('os').tmpdir(), `kernel-${Date.now()}.spec`);
     fs.writeFileSync(specFile, SPEC);
     let out = '';
-    try { out = execFileSync(process.execPath, [path.join(ROOT, 'idearium/cli/index.js'), 'repo', 'plan', '--dry', '--file', specFile], { encoding: 'utf8', env: process.env, timeout: 60000 }); }
+    try { out = execFileSync(process.execPath, [path.join(ROOT, 'raid/idearium/cli/index.js'), 'repo', 'plan', '--dry', '--file', specFile], { encoding: 'utf8', env: process.env, timeout: 60000 }); }
     catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
     out = out.replace(/\x1b\[[0-9;]*m/g, '');
     const beside = fs.readdirSync(path.dirname(specFile)).filter(f => /kernel-\d+-phasemap/.test(f));
     check('PL-31 idearium repo plan --dry --file <spec> prints the derived phases in build order, writes nothing', beside.length === 0 && /derived from 8 section\(s\), not written/.test(out) && /foundation\s+\S*primitives/.test(out) && /ui\s+\S*ui_canvas/.test(out), out.slice(0, 400));
-    const help = execFileSync(process.execPath, [path.join(ROOT, 'idearium/cli/index.js'), 'help'], { encoding: 'utf8', env: process.env, timeout: 60000 });
+    const help = execFileSync(process.execPath, [path.join(ROOT, 'raid/idearium/cli/index.js'), 'help'], { encoding: 'utf8', env: process.env, timeout: 60000 });
     check('PL-32 idearium help names plan, phases and build', /plan <repo> <spec>/.test(help) && /phases <repo> <spec>/.test(help) && /build <repo> <spec>/.test(help));
   } catch (e) { fail++; console.log(`  ✗ crashed: ${e.stack}`); }
   console.log(`\n  ${pass} passed, ${fail} failed\n`);

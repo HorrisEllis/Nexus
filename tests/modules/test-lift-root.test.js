@@ -24,7 +24,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
 (async () => {
   console.log('\n⬡  a wrapped repo lifts to its root\n');
-  const LR = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/lift-root.js')).href);
+  const LR = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/lift-root.js')).href);
   const W = 'looking-glass-bundle-v0_4';
 
   await test('LR-01', 'his shape: the bundle folder is the project; the agent\'s root copies are collisions, archived', () => {
@@ -43,7 +43,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.match(LR.planLift(['a.js']).why, /already at the repo's root/);
   });
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const layer = api.getRepoLayer();
 

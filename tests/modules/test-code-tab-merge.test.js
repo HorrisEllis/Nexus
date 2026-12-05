@@ -27,7 +27,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {

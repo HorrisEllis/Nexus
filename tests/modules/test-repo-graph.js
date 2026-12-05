@@ -62,8 +62,8 @@ for (const [rel, content] of Object.entries(FILES)) {
 const repo = { uuid: 'repo-graph-test-0001', files: Object.keys(FILES).map(p => ({ path: p })) };
 
 (async () => {
-  const pipeline = await import('../../idearium/repo/import-pipeline.js');
-  const G = await import('../../idearium/repo/graph.js');
+  const pipeline = await import('../../raid/idearium/repo/import-pipeline.js');
+  const G = await import('../../raid/idearium/repo/graph.js');
 
   console.log('\n── real pipeline run ──────────────────────────────────────');
   const result = pipeline.runImportPipeline(repo, repoDir);

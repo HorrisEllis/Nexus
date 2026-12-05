@@ -1,7 +1,7 @@
 // idearium-reuse — Phase 6: intelligence in the loop. "Query previous builds to
 // reduce tokens and redundancy." Two levers: spec dedup + cross-spec chunk reuse.
 import assert from 'assert';
-const m = await import('../../idearium/spec-engine/index.js');
+const m = await import('../../raid/idearium/spec-engine/index.js');
 
 let passed = 0, failed = 0;
 const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} ${name}`); } else { failed++; console.log(`  ✗ ${id} ${name}`); } };

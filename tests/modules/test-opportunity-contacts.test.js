@@ -77,7 +77,7 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
   });
 
   await test('OC-04', 'the door: Copilot\'s routes, the command rows, the agent tool', async () => {
-    const R = require(path.join(ROOT, 'copilot/routes/opportunity.js'));
+    const R = require(path.join(ROOT, 'inference/copilot/routes/opportunity.js'));
     const hit = async (method, p, body) => {
       let out = null; const url = new URL('http://x' + p);
       await R.handle({}, {}, { method, url, pathname: url.pathname, json: (res, code, d) => { out = { code, d }; }, readBody: async () => body || {} });
@@ -91,7 +91,7 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
     assert.strictEqual((await hit('POST', `/api/opportunity/contacts/${id}/archive`, {})).d.contact.archived, true);
     assert.strictEqual((await hit('PUT', '/api/opportunity/contacts/nope', { role: 'x' })).code, 404);
     assert.strictEqual((await hit('GET', '/api/opportunity/contacts?archived=1&q=gamma')).d.contacts.length, 1);
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const rows = Object.fromEntries(SPEC.filter(r => r.key.startsWith('opp.')).map(r => [r.key, r]));
     assert.deepStrictEqual(rows['opp.contacts'].req({ args: [], flags: { q: 'acme' } }), { system: 'copilot', method: 'GET', path: '/api/opportunity/contacts?q=acme' });
     assert.deepStrictEqual(rows['opp.contact'].req({ args: ['add'], flags: { email: 'a@b.co', opp: 'j1' } }), { system: 'copilot', method: 'POST', path: '/api/opportunity/contacts', body: { email: 'a@b.co', oppId: 'j1' } });

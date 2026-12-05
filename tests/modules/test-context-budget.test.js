@@ -53,7 +53,7 @@ test('CB-05', 'the budget has a floor: a learned budget smaller than the brief s
 
 // Wiring, read from source (no fixture drives a whole-phase brick on an Ollama rung yet; said in CHANGELOG-0.60.76)
 test('CB-06', 'wired: a brick\'s dependency code goes through contextNote with the agent\'s learned budget; a local model gets the whole-phase brick lean', () => {
-  const api = require('fs').readFileSync(path.join(__dirname, '../..', 'idearium/api/index.js'), 'utf8');
+  const api = require('fs').readFileSync(path.join(__dirname, '../..', 'raid/idearium/api/index.js'), 'utf8');
   assert.ok(api.includes("Boundaries.budget(hops[0] && hops[0].provider, gate.kind || gate.type)"), 'the learned budget of the first agent on the ladder');
   assert.ok(api.includes('PP.contextNote({ needs: assessment.context.needs'), 'the ranked, budgeted projection');
   assert.ok(!/String\(codeOf\(x\.file\)\)\.split\('\\n'\)\.slice\(0, 120\)/.test(api), 'the uncapped 120-lines-per-dependency note is gone');

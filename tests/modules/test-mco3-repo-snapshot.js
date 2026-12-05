@@ -47,10 +47,10 @@ function writeFiles(repoDir, files) {
 }
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'idearium/repo/import-pipeline.js'));
-  const verifyLazy = await import(path.join(ROOT, 'idearium/repo/verify-lazy.js'));
-  const graphMod = await import(path.join(ROOT, 'idearium/repo/graph.js'));
-  const snap = await import(path.join(ROOT, 'idearium/repo/snapshot.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const verifyLazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
+  const graphMod = await import(path.join(ROOT, 'raid/idearium/repo/graph.js'));
+  const snap = await import(path.join(ROOT, 'raid/idearium/repo/snapshot.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const engine = require(path.join(ROOT, 'versionium/lib/engine.js'));
   const { jaaDB } = require(path.join(ROOT, 'versionium/lib/store.js'));
@@ -61,7 +61,7 @@ function writeFiles(repoDir, files) {
   // (repo-node.js has no directory override). Track and remove exactly the
   // files this suite created so running it never leaves residue in the
   // real data directory.
-  const NODE_DIR = path.join(ROOT, 'idearium/data/nodes/repository');
+  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository');
   const createdUuids = [];
   function prepareRepo(uuid, files, { dirName = uuid, extra = {} } = {}) {
     const repoDir = path.join(tmpRoot, dirName);
@@ -123,7 +123,7 @@ function writeFiles(repoDir, files) {
     assert.deepStrictEqual([mr.versionCommit.source, mr.versionCommit.branch], ['versionium', 'repo-mco3-main']);
     assert.strictEqual(mr.versionCommit.parentKnown, false, 'no file layer was asked, so the parent is stated as not asked');
     assert.strictEqual(mr.gitCommit, undefined);
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/repo/snapshot.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/snapshot.js'), 'utf8');
     assert.ok(!/child_process|execFileSync|'git'/.test(src), 'snapshot.js runs no git');
   });
 
@@ -361,7 +361,7 @@ function writeFiles(repoDir, files) {
   // verification.lazy.json and the CI files. Derived here from a REAL run,
   // not a hardcoded list, so the next artifact a phase adds fails this test.
   {
-    const repoIndexSrc = fs.readFileSync(path.join(ROOT, 'idearium/repo/index.js'), 'utf8');
+    const repoIndexSrc = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/index.js'), 'utf8');
     const m = /const PRESERVE = new Set\(\[([^\]]*)\]\)/.exec(repoIndexSrc);
     const preserved = new Set(m ? [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]) : []);
     const sourceTop = new Set(Object.keys(FILES).map(f => f.split('/')[0]));
@@ -380,7 +380,7 @@ function writeFiles(repoDir, files) {
   }
 
   console.log('\n── IdeaOS wiring (structural — the class needs a live versionium) ──');
-  const ideaSrc = fs.readFileSync(path.join(ROOT, 'idearium/index.js'), 'utf8');
+  const ideaSrc = fs.readFileSync(path.join(ROOT, 'raid/idearium/index.js'), 'utf8');
   await t('restoreSnapshot refuses a repo-snapshot state BEFORE the pre-restore stash commit', () => {
     const fn = ideaSrc.slice(ideaSrc.indexOf('async restoreSnapshot('));
     const guard = fn.indexOf('REPO_SNAPSHOT_KIND');

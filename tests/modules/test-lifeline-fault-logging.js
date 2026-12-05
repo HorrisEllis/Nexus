@@ -9,8 +9,8 @@ const gapField = require(path.join(__dirname, '../..', 'lib/gap-field'));
 
 function freshLifeline(env) {
   Object.assign(process.env, env);
-  delete require.cache[require.resolve(path.join(__dirname, '../..', 'copilot/lifeline.js'))];
-  return require(path.join(__dirname, '../..', 'copilot/lifeline.js'));
+  delete require.cache[require.resolve(path.join(__dirname, '../..', 'inference/copilot/lifeline.js'))];
+  return require(path.join(__dirname, '../..', 'inference/copilot/lifeline.js'));
 }
 
 (async () => {

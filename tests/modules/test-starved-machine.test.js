@@ -49,7 +49,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
   });
 
   await test('SM-02', '_phaseBuild reads the pin when there is no ladder, through present and the fit check, said on the route', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const at = src.indexOf('PRt.pinnedLadder(');
     assert.ok(at > 0, 'the build calls pinnedLadder');
     const block = src.slice(src.lastIndexOf('if (!rungs.length && !backend && !agent && !provider)', at), at + 900);
@@ -58,7 +58,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
     assert.ok(src.indexOf('PRt.pinnedLadder(') < src.indexOf('const bf = PRt.byFit(rungs'), 'before the fit check, so a model that will not load is left off');
   });
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   const repoUuid = await quiet(async () => {

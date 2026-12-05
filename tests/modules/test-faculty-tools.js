@@ -41,7 +41,7 @@ const at = require(path.join(ROOT, 'lib/agent-tools'));
   await test('T-004', 'the faculties were WRAPPED, not moved — they still live in copilot/', () => {
     const fs = require('fs');
     for (const f of ['module-builder', 'adversarial', 'axiom-manager', 'analysis']) {
-      assert.ok(fs.existsSync(path.join(ROOT, 'copilot', `${f}.js`)), `copilot/${f}.js must still exist (§16.5)`);
+      assert.ok(fs.existsSync(path.join(ROOT, 'inference', 'copilot', `${f}.js`)), `copilot/${f}.js must still exist (§16.5)`);
     }
     // and the adapter file is separate, in agent-tools
     assert.ok(fs.existsSync(path.join(ROOT, 'lib/agent-tools/tools/faculty/faculty-tools.js')), 'adapters live in agent-tools');

@@ -39,7 +39,7 @@ const listen = (h) => new Promise(r => { const s = http.createServer(h); s.liste
   const guardian = await listen((req, res) => { guardianHits++; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: true, providers: { ollama: 'null' } })); });
   process.env.OLLAMA_URL   = `http://127.0.0.1:${bridge.address().port}`;
   process.env.GUARDIAN_URL = `http://127.0.0.1:${guardian.address().port}`;
-  const lifeline = require('../../copilot/lifeline.js');
+  const lifeline = require('../../inference/copilot/lifeline.js');
 
   await test('LO1', 'dispatchToNcpAgent(provider:ollama) is answered by the bridge, not refused by guardian\'s tab check', async () => {
     const r = await lifeline.dispatchToNcpAgent('synthesize', { provider: 'ollama' });
@@ -56,8 +56,8 @@ const listen = (h) => new Promise(r => { const s = http.createServer(h); s.liste
   await test('LO3', 'a dead bridge is an honest failure with a reason, not null', async () => {
     bridge.close();
     process.env.OLLAMA_URL = 'http://127.0.0.1:1';
-    delete require.cache[require.resolve('../../copilot/lifeline.js')];
-    const r = await require('../../copilot/lifeline.js').dispatchToNcpAgent('x', { provider: 'ollama' });
+    delete require.cache[require.resolve('../../inference/copilot/lifeline.js')];
+    const r = await require('../../inference/copilot/lifeline.js').dispatchToNcpAgent('x', { provider: 'ollama' });
     assert.ok(r && r.ok === false && /ollama-bridge/.test(r.error), JSON.stringify(r));
   });
 

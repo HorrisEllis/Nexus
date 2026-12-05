@@ -39,7 +39,7 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
   await t('V1 versionium history: ?n= returns the newest n, ?branch= filters; repo lists ask for their own branch', () => {
     const v = read('versionium/routes/versionium.js');
     assert.ok(/nParam\s*\n?\s*\? jaaDB\.query\('versionium_commits', match, 1e6\)\.sort\(\(a, b\) => \(b\.wall/.test(v));
-    const api = read('idearium/api/index.js');
+    const api = read('raid/idearium/api/index.js');
     assert.ok((api.match(/&branch=\$\{encodeURIComponent\(snapshotBranch\(/g) || []).length >= 2, 'repo.snapshot.list + nexus-self.versions');
     assert.ok(/branch=\$\{encodeURIComponent\('repo-' \+ repoUuid\)\}&n=1000/.test(api), 'the import baseline check too');
     const orch = read('orchestrator/orchestrator.js');
@@ -49,7 +49,7 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
   // §0.39.284 W4 — superseded: James, 2026-09-30, "the create and build tabs should be removed from the repos and moved
   // back to the main navbar". N1's rule is kept here, inverted, so the move is on record (§0.3).
   await t('N1 (0.39.284 W4) Create/Build are on the main bar again, not in the repo tab row; Build opens with "Build this repo"', () => {
-    const html = read('idearium/ui/index.html');
+    const html = read('raid/idearium/ui/index.html');
     const bar = html.slice(html.indexOf('<nav class="tabbar"'), html.indexOf('</nav>', html.indexOf('<nav class="tabbar"')));
     assert.ok(/data-group="create"/.test(bar) && /data-group="build"/.test(bar));
     assert.ok(/onclick="openBuildFlow\(\)"/.test(bar), 'Build ▾ starts with the repo\'s build flow');
@@ -75,8 +75,8 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
     assert.ok(lf >= 40, `list-form phases found: ${lf}`);
   });
 
-  const { setPhaseStatus } = await import(path.join(ROOT, 'idearium/repo/roadmap.js'));
-  const PH = await import(path.join(ROOT, 'idearium/repo/phases.js'));
+  const { setPhaseStatus } = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+  const PH = await import(path.join(ROOT, 'raid/idearium/repo/phases.js'));
   await t('P2 a list-form phase status edit round-trips through loom and leaves the other phases alone', () => {
     const txt = `spec:\n  phases:\n    - id: A1\n      name: first\n      status: pending\n    - id: A2\n      name: second\n      status: pending\n      depends_on: [A1]\n`;
     const r = setPhaseStatus({ text: txt, mapName: 'm', phaseId: 'A1', status: 'complete', date: '2026-09-27' });
@@ -98,13 +98,13 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
     assert.ok(/Build phase W1_widget/.test(req.message) && /M1 no widget/.test(req.message) && /never lose data/.test(req.message));
   });
   await t('P3 a phase build takes the Versionium snapshot before anything is sent, and refuses without one', () => {
-    const api = read('idearium/api/index.js');
+    const api = read('raid/idearium/api/index.js');
     const b = api.slice(api.indexOf('async function _phaseBuild('), api.indexOf('// §0.39.271 — one repo snapshot'));
     assert.ok(b.indexOf('_commitRepoSnapshotFor(') > 0 && b.indexOf('_commitRepoSnapshotFor(') < b.indexOf('RA.dispatch('));
     assert.ok(/code: 'NO_SNAPSHOT'/.test(b));
   });
 
-  const LS = await import(path.join(ROOT, 'idearium/repo/living-spec.js'));
+  const LS = await import(path.join(ROOT, 'raid/idearium/repo/living-spec.js'));
   await t('S1 the living spec: the spec folder is listed (phasemaps left out) and one spec parsed into its living parts', async () => {
     const dir = tmp('lspec-');
     write(dir, 'spec/demo.spec', `spec:\n  meta:\n    name: demo\n    version: 1.2.0\n  gaps:\n    G1: no cache\n  version_history:\n    - version: 1.2.0\n      date: 2026-09-27\n      summary: cache\n# ── ADDENDUM 2026-09-27 — drift found\n# the cache moved\n`);
@@ -156,14 +156,14 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
   });
 
   await t('C1 copilot declares what it serves, serves introspect + capability, marks calibrate not served; contract port 3750', () => {
-    const reg = require(path.join(ROOT, 'copilot/registry-components.js'));
+    const reg = require(path.join(ROOT, 'inference/copilot/registry-components.js'));
     const ids = reg.components.map(c => c.id);
     assert.strictEqual(new Set(ids).size, ids.length, 'no duplicate ids');
     for (const id of ['copilot.activity', 'copilot.prompt.resolve', 'copilot.agent.switch', 'copilot.person_model.correct']) assert.ok(ids.includes(id), id);
     assert.strictEqual(reg.components.find(c => c.id === 'copilot.agent.calibrate').served, false);
-    const srv = read('copilot/server.js');
+    const srv = read('inference/copilot/server.js');
     for (const p of ["p === '/api/introspect'", "p === '/api/introspect/retry'", "p === '/api/introspect/health'", "p === '/api/agents/capability'"]) assert.ok(srv.includes(p), p);
-    assert.strictEqual(JSON.parse(read('copilot/interaction-contract.json')).ports.http, 3750);
+    assert.strictEqual(JSON.parse(read('inference/copilot/interaction-contract.json')).ports.http, 3750);
   });
 
   const SN = require(path.join(ROOT, 'lib/system-nodes.js'));

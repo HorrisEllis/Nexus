@@ -103,7 +103,7 @@ test('SEAM-11 guardian server imports from lib/seam (not its own lib/)', () => {
 test('SEAM-12 ollama server has SEAM Detector integration', () => {
   // §0.39.282 — ollama's dispatch moved from server.js into ollama/lib/dispatch.js; the detector went with it.
   const src = require('fs').readFileSync(
-    require('path').join(__dirname, '..', '..', 'ollama/lib/dispatch.js'), 'utf8');
+    require('path').join(__dirname, '..', '..', 'inference/ollama/lib/dispatch.js'), 'utf8');
   assert.ok(src.includes("require('../../lib/seam/detector.js')"),
     'ollama must require SEAM detector from lib/seam/');
   assert.ok(src.includes('seamScore'), 'ollama must write seamScore on jobs');

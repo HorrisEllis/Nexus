@@ -94,15 +94,15 @@ const later = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
   });
 
   await test('CS-05', 'the wiring: the gate carries the note; routes, command rows, the agent\'s /find', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const a = api.indexOf('const makeAttempt = ('), b = api.indexOf('const makeOnOutcome = (');
     const body = api.slice(a, b);
     assert.ok(/context-stream\.js'\);[\s\S]*CSx\.find\(\{ text: `\$\{phase\}/.test(body), 'the stream is asked once per gate');
     assert.ok(/\+ \(streamNote \? `\\n\\n\$\{streamNote\}` : ''\)/.test(body), 'its note goes in the message');
     for (const r of ["['POST',   ['api','context',  'find'],", "['POST',   ['api','repos',    ':uuid','context','find'],", "['GET',    ['api','context',  'sources'],"]) assert.ok(api.includes(r), r);
-    const rc = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const rc = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(rc.includes("key: 'context.find'") && rc.includes("key: 'context.sources'"), 'command rows');
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     assert.ok(/case 'find': \{[\s\S]{0,400}\/context\/find/.test(ui), "the agent's /find");
   });
 

@@ -72,12 +72,12 @@ t('CW-04', 'the window controls act on the SENDER\'s window: minimize, maximize 
 
 t('CW-10', 'both pages carry the compartment title bar and are NEXUS-dark whatever the OS scheme', () => {
   for (const [f, kind] of [['settings.html', 'settings'], ['desktop.html', 'desktop']]) {
-    const s = fs.readFileSync(path.join(ROOT, 'idearium/ui', f), 'utf8');
+    const s = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui', f), 'utf8');
     assert.ok(s.includes(`<script src="js/window-chrome.js" data-kind="${kind}"`), f);
     assert.ok(!/prefers-color-scheme: light/.test(s), `${f} has no light theme`);
     assert.match(s, /var\(--chrome-h/);
   }
-  const c = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/window-chrome.js'), 'utf8');
+  const c = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/window-chrome.js'), 'utf8');
   assert.match(c, /-webkit-app-region:drag/);
   assert.match(c, /window\.nexusWindow/);
 });
@@ -88,7 +88,7 @@ t('CW-11', 'every pop-out page with its own title bar opens frameless — the wo
     assert.strictEqual(CW.isCompartmentPage(`http://127.0.0.1:9000/${file}`), kind, file);
     const o = CW.windowOptions(kind, '', '/p.js');
     assert.strictEqual(o.frame, false); assert.strictEqual(o.title, CW.TITLES[kind]);
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/ui', file === 'architect.html' ? '_archive/architect-0.60.18.html' : file), 'utf8');   // 0.60.18 archived
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui', file === 'architect.html' ? '_archive/architect-0.60.18.html' : file), 'utf8');   // 0.60.18 archived
     assert.ok(src.includes(`js/window-chrome.js" data-kind="${kind}"`), `${file} draws its own title bar`);
   }
 });

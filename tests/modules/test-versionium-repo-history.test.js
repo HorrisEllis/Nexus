@@ -30,8 +30,8 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 async function main() {
   const engine = require('../../versionium/lib/engine.js');
   const files = require('../../versionium/lib/files.js');
-  const pipeline = await import('../../idearium/repo/import-pipeline.js');
-  const snap = await import('../../idearium/repo/snapshot.js');
+  const pipeline = await import('../../raid/idearium/repo/import-pipeline.js');
+  const snap = await import('../../raid/idearium/repo/snapshot.js');
 
   // ── VH-0xx versionium ───────────────────────────────────────────────────
   await test('VH-001', 'staged content is recorded without being sent again; a staged blob is verified by its own hash', () => {
@@ -95,9 +95,9 @@ async function main() {
   w('guardian/server.js', 'module.exports = 1;\n');
   w('cortex/boot.js', 'module.exports = 2;\n');
   w('lib/util.js', 'module.exports = 3;\n');
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const rl = new RepoLayer({ specEngine: se });
   const calls = [];
   const commitVersion = async ({ repo, system }) => { calls.push(system); return { ok: true, commitId: `vtm-${system}-${calls.length}` }; };
@@ -134,7 +134,7 @@ async function main() {
 
   // ── VH-3xx no git ──────────────────────────────────────────────────────
   await test('VH-301', 'the history path runs no git: loom\'s phasemap scanner, idearium snapshots, versionium', () => {
-    for (const f of ['loom/scanners/phasemap-map.js', 'idearium/repo/snapshot.js', 'idearium/repo/nexus-self.js', 'versionium/lib/files.js']) {
+    for (const f of ['loom/scanners/phasemap-map.js', 'raid/idearium/repo/snapshot.js', 'raid/idearium/repo/nexus-self.js', 'versionium/lib/files.js']) {
       const src = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^\s*(\*|\/\/).*$/gm, '');
       assert.ok(!/(execFileSync|execSync|spawnSync|spawn|exec)\(\s*['"`]git\b/.test(src), `${f} runs git`);
     }

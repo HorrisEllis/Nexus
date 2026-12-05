@@ -142,7 +142,7 @@ const FORM = `<!doctype html><html><head><meta charset="utf-8"><style>body{font:
     assert.strictEqual(o.getSiteGates()['https://jobs.example.com'].length, 1);
     assert.ok(o.removeSiteGate('https://jobs.example.com', a.gate.id).ok);
     assert.deepStrictEqual(o.getSiteGates(), {});
-    const { SPEC } = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = SPEC.find(x => x.key === 'glass.gates');
     assert.deepStrictEqual(row.req({ args: ['add', 'https://jobs.example.com'], flags: { selector: '#email', matches: '/@/' } }).body, { url: 'https://jobs.example.com', gate: { selector: '#email', matches: '/@/' } });
     assert.strictEqual(row.req({ args: ['check'], flags: {} }).path, '/cli/site-gates/check');

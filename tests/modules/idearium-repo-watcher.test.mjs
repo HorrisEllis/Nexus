@@ -11,7 +11,7 @@
 // extension Node recognizes, ESM included. Registered in run-all.js's
 // SUITES.
 
-import { RepoWatcher } from '../../idearium/repo/watcher.js';
+import { RepoWatcher } from '../../raid/idearium/repo/watcher.js';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';

@@ -75,7 +75,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
   });
 
   { const l = console.log; console.log = (...a) => { if (!/^\[[\w./-]+\]/.test(String(a[0]))) l(...a); }; }
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   await test('RD-04', 'the real API: the list lowest friction first; one draft says written and not accepted; the command rows', async () => {
     const l = await quiet(() => api._route('GET', '/api/system/registry-drafts'));
     assert.strictEqual(l.status, 200, JSON.stringify(l.json).slice(0, 200));
@@ -86,7 +86,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
     assert.strictEqual((await quiet(() => api._route('GET', '/api/system/registry/nope/draft'))).status, 404);
     const g = (await quiet(() => api._route('GET', '/api/system/registry'))).json;
     assert.ok(g.systems && g.systems[0].declared && Array.isArray(g.edges), 'GET /api/system/registry is still the dependency graph (0.60.229 made it fall through into the drafts)');
-    const C = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     const r = rows.find(x => x.key === 'system.drafts');
     assert.deepStrictEqual(r.req({ args: [], flags: {} }), { method: 'GET', path: '/api/system/registry-drafts' });

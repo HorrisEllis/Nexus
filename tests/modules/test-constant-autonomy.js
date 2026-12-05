@@ -35,7 +35,7 @@ const toolIndex = require(path.join(__dirname, '../..', 'lib/tool-index'));
 
   await test('T-004', 'a denied proposal (RAID gate) halts before autonomous-loop runs', async () => {
     scheduler._resetForTest(); ca._resetForTest();
-    const sm = require(path.join(__dirname, '../..', 'copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     let executed = false;

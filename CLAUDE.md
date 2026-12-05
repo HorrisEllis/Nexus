@@ -20,7 +20,7 @@ and the service manager and stuff. thats what it all depends on is cos being sta
 need to upgrade the spec compiler to use the new primitives, to spec emerge code instead. that way we can map first then each primitive be chunked
 like emerge does automatically." · "like i dont want things to get burried." So: (1) Emerge → the service manager → COS's service (CA9 a, b, c;
 AD2, AD9, AD11, AD12), COS stable and optimised; (2) the pipeline working with Emerge (RAID's process itself a .pipeline he edits: the gap in
-docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (idearium/spec-engine/spec-compiler) upgraded to
+docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (raid/idearium/spec-engine/spec-compiler) upgraded to
 the new primitives, speccing Emerge code: map first, then each primitive chunked automatically. His ideas of 2026-12-04 (a spec of every part:
 identity, context, intent; editable design and build axioms; human endpoints simple and powerful) are in docs/2026-11-14-idea-hub-phasemap.spec.
 Also his, the same day: "yes we need to also continue looking glass and update it after we finish emerge." Looking Glass,
@@ -73,13 +73,13 @@ coding the better" · "maybe genesis can be a end goal". The coder's order for i
 
 ## How work is done
 - **Phased only.** Map before build (§3.3) and reuse before build (§8.6). Every phase has `depends_on:` (`[]` when none), `files:` and its
-  graph before code: `node idearium/spec-engine/phase-specs.cjs <map>`.
+  graph before code: `node raid/idearium/spec-engine/phase-specs.cjs <map>`.
 - **Phases expand, they are not written again.** Run `phase-ledger.cjs covers <files…> --does "…"` first.
-- **Always log in the ledger,** in the same commit: `node idearium/spec-engine/phase-ledger.cjs log <phase> <written|expanded|built|closed|note>
+- **Always log in the ledger,** in the same commit: `node raid/idearium/spec-engine/phase-ledger.cjs log <phase> <written|expanded|built|closed|note>
   "<why>" --version <x.y.z>`.
 - **No non-Emerge code** unless the contract or the project names it (§17.13); a missing capability is built into Emerge. No new JS unless it
   replaces JS (his, 2026-11-07): new checks are written in Emerge.
-- **Order of delivery:** backend → API route → command row (`idearium/cli/route-commands.js`) → UI.
+- **Order of delivery:** backend → API route → command row (`raid/idearium/cli/route-commands.js`) → UI.
 - **UI is tested in Clear Glass** (`clear-glass/src/driver/glass.js`), never Playwright.
 - **Every release:** a version line in `lib/version.js` (with VERSION and package.json) that opens with his words; a changelog in
   `versionium/changelogs/`; an `## ADDENDUM` in the spec or map that owns the change; a row in docs/BENCHMARKS.md for Emerge work (wall time,

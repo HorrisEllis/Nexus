@@ -565,7 +565,7 @@ function createDispatcher(deps) {
     let _dsLocal = null;
     if (job.provider === 'deepseek' && !ncp.isConnected('deepseek')) {
       try {
-        const inv = await require('../../ollama/lib/model-inventory.js').inventory();
+        const inv = await require('../../inference/ollama/lib/model-inventory.js').inventory();
         _dsLocal = inv.ok ? require('./provider-routing.js').deepseekLocal(inv.models.map(m => m.name), process.env.DEEPSEEK_MODEL || '') : null;
       } catch (_) { _dsLocal = null; }
       if (!_dsLocal) console.log('[guardian] deepseek job: no NCP tab and no deepseek model in Ollama → opening the deepseek tab');

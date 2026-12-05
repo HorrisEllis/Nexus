@@ -4,10 +4,10 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const ar = require(path.join(__dirname, '../..', 'copilot/lib/autonomy-router'));
-const learning = require(path.join(__dirname, '../..', 'copilot/lib/intent-learning'));
+const ar = require(path.join(__dirname, '../..', 'inference/copilot/lib/autonomy-router'));
+const learning = require(path.join(__dirname, '../..', 'inference/copilot/lib/intent-learning'));
 const scheduler = require(path.join(__dirname, '../..', 'lib/scheduler'));
-const um = require(path.join(__dirname, '../..', 'copilot/lib/user-model'));
+const um = require(path.join(__dirname, '../..', 'inference/copilot/lib/user-model'));
 
 let sid = 0;
 function newSession() { return `test-session-${Date.now()}-${sid++}`; }
@@ -111,7 +111,7 @@ function newSession() { return `test-session-${Date.now()}-${sid++}`; }
   });
 
   await test('T-011', 'a denied setting change (RAID gate) surfaces honestly on confirm, not a fake success', async () => {
-    const sm = require(path.join(__dirname, '../..', 'copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
     const s = newSession();
     await ar.route('set retry-limit to 5 for autonomy-raid-deny-sys', { sessionId: s });
     const orig = sm.governAction;

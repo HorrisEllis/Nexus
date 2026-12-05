@@ -40,9 +40,9 @@ async function main() {
   w('lib/a.js', 'module.exports = 1;\n');
   w('lib/b.js', 'module.exports = 2;\n');
   w('docs/readme.md', '# core\n');
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const rl = new RepoLayer({ specEngine: se });
   const only = ['core'];
   const core = () => rl.list({ includeArchived: true }).find(r => r.nexusSelf && r.nexusSelf.system === 'core');
@@ -97,7 +97,7 @@ async function main() {
     const out = await NS.sync(rl, se, { only, liveRoot: live });
     assert.deepStrictEqual(out.stats0.changed, ['docs/readme.md']);
     assert.strictEqual(out.stats0.changedCount, 1);
-    const api = fs.readFileSync(path.join(__dirname, '../../idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(__dirname, '../../raid/idearium/api/index.js'), 'utf8');
     assert.match(api, /changed: \$\{r\.stats0\.changed\.join/, 'the sync log prints them');
   });
 
@@ -109,7 +109,7 @@ async function main() {
     const st = fs.statSync(path.join(dir, 'manifest.json'));
     assert.deepStrictEqual(sc.of, { size: st.size, mtimeMs: st.mtimeMs });
     assert.ok(sc.meta.chunks.every(c => !('content' in c)), 'no chunk content in the sidecar');
-    const url = pathToFileURL(path.join(__dirname, '../../idearium/spec-engine/index.js')).href;
+    const url = pathToFileURL(path.join(__dirname, '../../raid/idearium/spec-engine/index.js')).href;
     const cold = (tag) => execFileSync(process.execPath, ['--input-type=module', '-e',
       `import(${JSON.stringify(url)}).then(m => { const x = m.loadSpecMeta(${JSON.stringify(uuid)}); console.log(JSON.stringify({ name: x.name, tag: x.__ni || null })); })`],
       { encoding: 'utf8', env: process.env }).trim().split('\n').pop();
@@ -129,7 +129,7 @@ async function main() {
   // §PF2 2026-11-17 — James: "it needs to build in order, bottom up. i am drowning. help me get this working". His log: a 5,396-file
   // re-ingest wrote every .chunk node in one synchronous loop (07:57:17→07:57:31) and the watchdog took Idearium OFFLINE.
   await test('NI-007', 'a large async ingest writes every chunk node and gives the event loop its turns while it does', async () => {
-    const cn = await import('../../idearium/lib/chunk-nodes.js');
+    const cn = await import('../../raid/idearium/lib/chunk-nodes.js');
     const N = 600;
     const files = Array.from({ length: N }, (_, i) => ({ path: `big/f${i}.js`, content: `module.exports = ${i};\n` }));
     let turns = 0; const tick = setInterval(() => turns++, 1);
@@ -149,7 +149,7 @@ async function main() {
   // PF2 2026-11-17 — James: "get the pipeline working, then it will be able to do all of this itself instead of you in theory." Measured on a
   // 5,400-file core: purgeSpecsOf held the loop 1.8–2.9 s in one block here (26–34 s silences on his machine); the yielding purge removes the same.
   await test('NI-008', 'the yielding purge removes the spec folder and its chunk nodes, as the blocking one does', async () => {
-    const cn = await import('../../idearium/lib/chunk-nodes.js');
+    const cn = await import('../../raid/idearium/lib/chunk-nodes.js');
     const files = Array.from({ length: 120 }, (_, i) => ({ path: `p/f${i}.js`, content: `x=${i}\n` }));
     const a = await se.ingestFilesAsSpecAsync({ name: 'ni-purge-a', files });
     const b = await se.ingestFilesAsSpecAsync({ name: 'ni-purge-b', files });

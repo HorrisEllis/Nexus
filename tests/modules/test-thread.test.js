@@ -42,8 +42,8 @@ const SPEC = [
 ].join('\n');
 
 (async () => {
-  const SP = await import(path.join(ROOT, 'idearium/repo/spec-plan.js'));
-  const TH = await import(path.join(ROOT, 'idearium/repo/thread.js'));
+  const SP = await import(path.join(ROOT, 'raid/idearium/repo/spec-plan.js'));
+  const TH = await import(path.join(ROOT, 'raid/idearium/repo/thread.js'));
   const plan = SP.derivePlan({ specPath: 'spec/shop.spec', specText: SPEC, prefix: 'SH' });
 
   await test('TH-01', 'derivePlan writes blocks: and each block\'s hash; the parser reads them back', () => {
@@ -122,7 +122,7 @@ const SPEC = [
 
   await test('TH-04', 'GET …/thread through the real router: specs listed; plan, edit one block, only its phases stale', async () => {
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {

@@ -38,15 +38,15 @@ async function main() {
   w('guardian/server.js', 'module.exports = 1;\n');
   w('lib/util.js', 'module.exports = 3;\n');
 
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const { jaaDB } = require('../../cortex/memory/jaa-db.js');
   const ideas = [];
   const ideaOS = { db: { ideas }, createIdea: ({ text, phase, source }) => { const i = { uuid: `idea-${ideas.length + 1}`, text, phase, source }; ideas.push(i); return i; } };
   const rl = new RepoLayer({ ideaOS, specEngine: se });
   const only = ['guardian', 'core'];
-  const onDisk = (id) => fs.existsSync(path.join(se.SPECS_ROOT || path.join(require('../../idearium/lib/data-dir.cjs').ideariumDataDir(), 'specs'), id));
+  const onDisk = (id) => fs.existsSync(path.join(se.SPECS_ROOT || path.join(require('../../raid/idearium/lib/data-dir.cjs').ideariumDataDir(), 'specs'), id));
   const nexus = () => rl.list({ includeArchived: true }).filter(r => r.nexusSelf);
 
   await NS.sync(rl, se, { only, liveRoot: live });
@@ -69,7 +69,7 @@ async function main() {
     assert.notStrictEqual(now.specUuid, first, 'a new version was made');
     assert.strictEqual(onDisk(first), false, 'the replaced version is gone from disk');
     assert.strictEqual(onDisk(now.specUuid), true);
-    const nodesDir = require('../../idearium/lib/data-dir.cjs').resolveIdeariumPath('data/nodes/chunk');
+    const nodesDir = require('../../raid/idearium/lib/data-dir.cjs').resolveIdeariumPath('data/nodes/chunk');
     const left = fs.existsSync(nodesDir) ? fs.readdirSync(nodesDir).filter(f => firstChunks.some(u => f.endsWith(`.${u}.chunk`))) : [];
     assert.deepStrictEqual(left, [], 'its .chunk nodes are gone too');
   });
@@ -127,7 +127,7 @@ async function main() {
   });
 
   await test('SC-008', 'purgeSpec is on the default export idearium/api uses', async () => {
-    const m = await import('../../idearium/spec-engine/index.js');
+    const m = await import('../../raid/idearium/spec-engine/index.js');
     const apiView = m.default || m;
     assert.strictEqual(typeof apiView.purgeSpec, 'function');
   });

@@ -101,7 +101,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
 
   await test('GC-05', 'the wiring: the note, reuse before dispatch, handled after, the run row says reused', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const a = src.indexOf('const makeAttempt = ('), b = src.indexOf('const makeOnOutcome = (');
     const body = src.slice(a, b);
     assert.ok(/gateNote = GCx\.note\(await GCx\.context\(target\.uuid, gateKey\)\)/.test(body), 'the note from the gate\'s context');
@@ -119,12 +119,12 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
   await test('GC-06', 'the Plan\'s run history says a reply was reused, and that the gate\'s context went with it', async () => {
     const { pathToFileURL } = require('url');
-    const BP = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/build-plan.js')).href);
+    const BP = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/build-plan.js')).href);
     const h = BP.historyOf([{ runId: 'phrun-x', state: 'replied', ts: 2, provider: 'chatgpt', reused: { jobId: 'b-1', waitedMs: 4000 }, gateContext: 812 }]);
     const l = h.runs[0].log[0];
     assert.strictEqual(l.reused, true);
     assert.match(l.note, /^reused job b-1's reply \(waited 4 s for it\) — not asked again · carried this gate's context \(812ch\)/);
-    const pp = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(/l\.reused \? ' <b data-reused>↺ reused<\/b>'/.test(pp), 'the row is marked on the Plan');
   });
 

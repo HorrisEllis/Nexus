@@ -6,7 +6,7 @@
 // imported (it named an export chunk-dispatch.js never made). Every chunk paid
 // full tokens, every time, forever. These tests fail if that regresses.
 import assert from 'assert';
-import { createWarpChunkDispatch } from '../../idearium/spec-engine/warp-build-dispatch.js';
+import { createWarpChunkDispatch } from '../../raid/idearium/spec-engine/warp-build-dispatch.js';
 
 let passed = 0, failed = 0;
 const test = (id, name, fn) => { try { fn(); passed++; console.log(`  ✓ ${id} ${name}`); } catch (e) { failed++; console.log(`  ✗ ${id} ${name}\n    ${e.message}`); } };

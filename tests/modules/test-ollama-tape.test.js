@@ -33,9 +33,9 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   process.env.OLLAMA_HOST = `127.0.0.1:${srv.address().port}`;
-  const OC = require(path.join(ROOT, 'ollama/lib/ollama-client.js'));
-  const RT = require(path.join(ROOT, 'ollama/ollama-runtime.js'));
-  const Tape = require(path.join(ROOT, 'ollama/lib/tape.js'));
+  const OC = require(path.join(ROOT, 'inference/ollama/lib/ollama-client.js'));
+  const RT = require(path.join(ROOT, 'inference/ollama/ollama-runtime.js'));
+  const Tape = require(path.join(ROOT, 'inference/ollama/lib/tape.js'));
   const RAct = require(path.join(ROOT, 'lib/repo-activity.js'));
   const stream = (o) => new Promise((res, rej) => { let t = ''; RT.streamGenerate(o, (x) => { t += x; }, () => res(t), rej); });
 
@@ -86,9 +86,9 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
   await test('OR-05', 'the one door: no module outside the client calls /api/generate except the standalone fallbacks (said in place)', async () => {
     const hits = [];
-    for (const f of ['idearium/agent-suite/index.js', 'loom/agent-suite/index.js']) {
+    for (const f of ['raid/idearium/agent-suite/index.js', 'loom/agent-suite/index.js']) {
       const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      const iDoor = src.indexOf('ollama/lib/ollama-client.js'), iDirect = src.indexOf("path: '/api/generate'");
+      const iDoor = src.indexOf('inference/ollama/lib/ollama-client.js'), iDirect = src.indexOf("path: '/api/generate'");
       if (iDirect >= 0 && !(iDoor >= 0 && iDoor < iDirect)) hits.push(f);
     }
     assert.deepStrictEqual(hits, []);

@@ -34,17 +34,17 @@ async function t(name, fn) {
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'idearium/repo/import-pipeline.js'));
-  const verifyLazy = await import(path.join(ROOT, 'idearium/repo/verify-lazy.js'));
-  const snap = await import(path.join(ROOT, 'idearium/repo/snapshot.js'));
-  const sf = await import(path.join(ROOT, 'idearium/repo/snapshot-files.js'));
-  const restore = await import(path.join(ROOT, 'idearium/repo/snapshot-restore.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const verifyLazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
+  const snap = await import(path.join(ROOT, 'raid/idearium/repo/snapshot.js'));
+  const sf = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const restore = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-restore.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const engine = require(path.join(ROOT, 'versionium/lib/engine.js'));
   const files = require(path.join(ROOT, 'versionium/lib/files.js'));
   const { jaaDB } = require(path.join(ROOT, 'versionium/lib/store.js'));
 
-  const NODE_DIR = path.join(ROOT, 'idearium/data/nodes/repository');
+  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository');
   const uuids = [];
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mcob-repo-'));
 

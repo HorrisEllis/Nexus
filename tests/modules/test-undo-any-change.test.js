@@ -105,9 +105,9 @@ const V0 = 'a\nb\nc\nd\ne\n', V1 = 'a\nB1\nc\nd\ne\n', V2 = 'a\nB1\nc\nD2\ne\n',
     assert.match(RI.revert(c, { layer, merge: true }).errors[0], /deleted after this change/);
   });
 
-  const api = await import('../../idearium/api/index.js');
+  const api = await import('../../raid/idearium/api/index.js');
   await test('UN-05', 'the real route merges by default (merge:false keeps the old refusal); the repo undo command', async () => {
-    await import('../../idearium/spec-engine/index.js');
+    await import('../../raid/idearium/spec-engine/index.js');
     let made = null;
     for (let i = 0; i < 40; i++) { made = await api._route('POST', '/api/repos', { name: 'un-fixture', bare: true, source: 'create' }); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
     const uuid = made.json.repo.uuid;
@@ -125,7 +125,7 @@ const V0 = 'a\nb\nc\nd\ne\n', V1 = 'a\nB1\nc\nd\ne\n', V2 = 'a\nB1\nc\nD2\ne\n',
     const r = await quiet(() => api._route('POST', `/api/repos/${uuid}/injects/${mid}/revert`, {}));
     assert.strictEqual(r.status, 200, JSON.stringify(r.json).slice(0, 300));
     assert.strictEqual((r.json.data || r.json).merged, true);
-    const rc = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const rc = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (rc.SPEC || rc.ROWS || rc).find(x => x.key === 'repo.undo');
     assert.deepStrictEqual(row.req({ repo: { uuid: 'u' }, args: ['i1'], flags: {} }), { method: 'POST', path: '/api/repos/u/injects/i1/revert', body: {} });
     assert.deepStrictEqual(row.req({ repo: { uuid: 'u' }, args: ['i1'], flags: { 'no-merge': true } }).body, { merge: false });
@@ -149,7 +149,7 @@ const V0 = 'a\nb\nc\nd\ne\n', V1 = 'a\nB1\nc\nd\ne\n', V2 = 'a\nB1\nc\nD2\ne\n',
     if (p === '/api/repos/r1/changes/i-2') return { change: { id: 'i-2' }, lines: ['i-2 write lib/x.txt — ' + STATUS] };
     if (p === '/api/repos/r1/injects/i-2/revert') { STATUS = 'reverted'; return { ok: true, merged: true, inject: { path: 'lib/x.txt' } }; }
     throw new Error('unexpected ' + p); }
-</script><script src="${pathToFileURL(path.join(ROOT, 'idearium/ui/js/code-tab-panels.js')).href}"></script>
+</script><script src="${pathToFileURL(path.join(ROOT, 'raid/idearium/ui/js/code-tab-panels.js')).href}"></script>
 <script>CX.panel = 'changes'; function _cxPaintPanel() { document.getElementById('panel').innerHTML = _cxChanges(); }</script></body></html>`);
       try {
         const page = await browser.newPage();

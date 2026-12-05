@@ -130,7 +130,7 @@ const GIG = { title: 'I will build a node.js scraper', tags: ['scraping'], descr
     for (const s of ['exportAll:', 'importAll:', 'importUndo:']) assert.ok(pre.includes(s), s);
     const ui = read('clear-glass/renderer/settings/sections/autofill.js');
     for (const s of ["btn('Export autofill data'", "btn('Import a file…'", "btn('Undo the last import'", "btn('Download Fiverr gig template'", 'cg.autofill.exportAll()', 'cg.autofill.importAll(text)', 'cg.autofill.importUndo()', 'transferPane(rerender),']) assert.ok(ui.includes(s), s);
-    const C = await import(require('url').pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const C = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const ex = C.SPEC.find(r => r.key === 'autofill.export'), im = C.SPEC.find(r => r.key === 'autofill.import');
     assert.deepStrictEqual(ex.req({ args: [], flags: {} }), { system: 'clear-glass', method: 'GET', path: '/cli/autofill/export' });
     assert.deepStrictEqual(im.req({ args: ['undo'], flags: {} }).path, '/cli/autofill/import/undo');

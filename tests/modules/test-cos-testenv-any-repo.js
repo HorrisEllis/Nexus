@@ -201,11 +201,11 @@ async function main() {
   check('setup job: only known options reach provision.js (no injected extras; 0.39.293 DK1 desktop is one of them)', s2.log.some(e => /args --json --install-qemu --with go,desktop --node 22$/.test(e.msg)), JSON.stringify(s2.log[0]));
 
   // ── Idearium API wiring ──
-  const API = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
   check('Idearium: GET /api/cos/testenv and POST /api/cos/testenv/setup are routed to the setup job', /\['api','cos','testenv'\]/.test(API) && /case 'cos\.testenv\.setup'[\s\S]{0,200}setup-job\.js/.test(API));
-  const REG = fs.readFileSync(path.join(ROOT, 'idearium', 'registry-components.js'), 'utf8');
+  const REG = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'registry-components.js'), 'utf8');
   check('Idearium registry: the new routes are registered components', /'cos\.testenv\.status'/.test(REG) && /'cos\.testenv\.setup'/.test(REG));
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   check('Idearium UI: the run menu offers "Set up the test VM" when the VM is unavailable', /Set up the test VM/.test(APP) && /\/api\/cos\/testenv\/setup/.test(APP));
   // §0.39.265 — Run asks first, then a numbered walk-through ticked off from what the backend finds
   const host = SJ.status().host;

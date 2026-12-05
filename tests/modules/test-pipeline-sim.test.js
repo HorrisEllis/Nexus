@@ -59,7 +59,7 @@ const BEHAVIOURS = {
 
 (async () => {
   // ── the real pipeline, as test-contract-phase-build sets it up ──
-  const { treeHashOf } = await import(path.join(ROOT, 'idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) return { body: { commit: { commitId: `vsim-${Date.now()}`, branch: body.branch || 'x', wall: Date.now() } } };
     if (q.url.startsWith('/api/versionium/files/limits')) return { body: { maxRequestBytes: 50e6, maxFileBytes: 20e6, maxFiles: 100000 } };
@@ -68,11 +68,11 @@ const BEHAVIOURS = {
     if (q.url.startsWith('/api/versionium/history')) return { body: { commits: [] } };
     return { status: 404, body: { error: 'stub' } };
   }, require(path.join(ROOT, 'lib/nexus-client.js')).resolve('versionium').port);
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
-  const db = await import(path.join(ROOT, 'idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId || String(r.runId || '').startsWith(`${runId}-`));
   const END = (rs) => rs.some(r => /^contract-(complete|incomplete)$/.test(r.state)) || rs.some(r => ['failed', 'plan-failed', 'stopped', 'held'].includes(r.state) && !r.chunk);
   const settle = async (runId, ms = 45000) => { const t = Date.now(); while (Date.now() - t < ms) { const rs = runRows(runId); if (END(rs)) { await wait(300); return runRows(runId); } await wait(150); } return runRows(runId); };
@@ -287,7 +287,7 @@ decisions_needed:
   });
 
   await test('SIM-U01', 'the Plan panel shows why a brick did not pass (the audit\'s failure), and the run row lists the strays it undid', async () => {
-    const pp = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(/b\.failure \? `  · \$\{b\.failure\}`/.test(pp));
     const CA = require(path.join(ROOT, 'raid/reasoning/contract-adapters.js'));
     assert.ok(/failure: _failureOf\(evd, g\.id\)/.test(fs.readFileSync(path.join(ROOT, 'raid/reasoning/contract-adapters.js'), 'utf8')) && typeof CA.audit === 'function');

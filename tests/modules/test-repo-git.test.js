@@ -131,7 +131,7 @@ const git = (args, cwd) => G.run(args, { cwd, env: { GIT_AUTHOR_NAME: 't', GIT_A
   });
 
   await test('the API: routes, credentials resolved from the compartment, token never in a response, pulled files brought into the repo', () => {
-    const API = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+    const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
     for (const [m, seg, a] of [['GET', "':uuid','git'],", 'repo.git.status'], ['POST', "'git','push'],", 'repo.git.push'], ['POST', "'git','pull'],", 'repo.git.pull'], ['POST', "'git','keygen'],", 'repo.git.keygen'], ['POST', "['api','git','clone'],", 'git.clone']]) {
       assert.ok(API.includes(seg) && API.includes(`'${a}'`), a); void m;
     }
@@ -152,8 +152,8 @@ const git = (args, cwd) => G.run(args, { cwd, env: { GIT_AUTHOR_NAME: 't', GIT_A
   });
 
   await test('the Git & CI tab and "Clone from git"', () => {
-    const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
-    const HTML = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'index.html'), 'utf8');
+    const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+    const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
     assert.ok(/data-subtab="git"/.test(HTML) && /id="repo-subtab-git"/.test(HTML) && /openGitCloneModal\(\)/.test(HTML));
     assert.ok(/CURRENT_REPO_SUBTAB === 'git'\) renderRepoGit/.test(APP));
     for (const f of ['gitSetRemote', 'gitCommit', 'gitPush', 'gitPull', 'gitKeygen', 'gitSetToken', 'ciStarter', 'ciSave', 'ciRun', 'ciShowRun', 'gitClone']) assert.ok(APP.includes(`function ${f}(`), f);

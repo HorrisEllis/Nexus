@@ -86,7 +86,7 @@ put('lib/unrelated.js', 'module.exports = 2;\n');
     assert.ok('js-yaml' in p.npm);
   });
 
-  const api = await import('../../idearium/api/index.js');
+  const api = await import('../../raid/idearium/api/index.js');
   await test('CV-05', 'POST /api/repos/carve dryRun: the plan, nothing created; a bad preset or a path outside Nexus is a 400', async () => {
     const before = (await api._route('GET', '/api/repos')).json;
     const r = await api._route('POST', '/api/repos/carve', { preset: 'flight_recorder', dryRun: true });
@@ -102,7 +102,7 @@ put('lib/unrelated.js', 'module.exports = 2;\n');
   });
 
   await test('CV-06', 'a real carve: a new repo holding the files, package.json, CARVED.json and README, with his words as a note', async () => {
-    await import('../../idearium/spec-engine/index.js');
+    await import('../../raid/idearium/spec-engine/index.js');
     let r = null;
     for (let i = 0; i < 40; i++) { r = await api._route('POST', '/api/repos/carve', { name: 'carve-fixture', seeds: ['lib/zip.js'] }); if (r.status === 200) break; await new Promise(res => setTimeout(res, 100)); }
     assert.strictEqual(r.status, 200, JSON.stringify(r.json).slice(0, 300));
@@ -225,7 +225,7 @@ put('lib/unrelated.js', 'module.exports = 2;\n');
   });
 
   await test('CV-07', 'the command: repo carve, with --preset and --dry-run', async () => {
-    const rc = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const rc = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (rc.SPEC || rc.ROWS || rc).find ? (rc.SPEC || rc.ROWS || rc).find(x => x.key === 'repo.carve') : null;
     assert.ok(row, 'the row exists');
     const q = row.req({ args: [], flags: { preset: 'flight_recorder', 'dry-run': true } });
@@ -260,7 +260,7 @@ put('lib/unrelated.js', 'module.exports = 2;\n');
       verified: { ok: true, loaded: 57, of: 57, failed: [], skipped: [{ path: 'versionium/server.js' }] }, ...(body.dryRun ? {} : { repo: { uuid: 'new-uuid' } }) };
     throw new Error('unexpected ' + p);
   }
-</script><script src="${pathToFileURL(path.join(ROOT, 'idearium/ui/js/projects.js')).href}"></script></body></html>`);
+</script><script src="${pathToFileURL(path.join(ROOT, 'raid/idearium/ui/js/projects.js')).href}"></script></body></html>`);
       try {
         const page = await browser.newPage();
         const errors = []; page.on('pageerror', e => errors.push(e.message));

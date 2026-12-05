@@ -104,7 +104,7 @@ test('PB-04', 'the shape and the deciding are Emerge; the module\'s only JavaScr
     assert.strictEqual((await req(mp, 'GET', '/api/cos/boxes?pipeline=nope')).status, 404);
     assert.strictEqual((await req(mp, 'GET', '/api/cos/boxes')).status, 400);
     assert.strictEqual((await req(cp, 'GET', `/api/cos/boxes?procedure=tidy`)).status, 200, 'the cockpit forwards it (in the contract)');
-    const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href)).SPEC;
+    const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
     assert.deepStrictEqual(b.body.kinds, ['gate', 'system', 'agent', 'macro', 'pipeline', 'procedure', 'tool', 'build'], 'the kinds come from the box shape');
     for (const k of ['cos.boxes', 'cos.erv', 'cos.pipelines', 'cos.procedures']) { const row = SPEC.find(r => r.key === k); assert.ok(row && !row.personOnly, `${k}: a row agents and copilot reach`); }
     assert.strictEqual(SPEC.find(r => r.key === 'cos.boxes').req({ args: [], flags: { procedure: 'tidy' } }).path, '/api/cos/boxes?procedure=tidy');
@@ -132,7 +132,7 @@ test('PB-04', 'the shape and the deciding are Emerge; the module\'s only JavaScr
   await T('PB-06', 'Idearium\'s own pipeline: served by Idearium\'s real route, imported by COS\'s command, on the canvas as compartment, gate, compartment, gate', async () => {
     const { pathToFileURL } = require('url');
     const quiet = async (fn) => { const o = [console.log, console.warn, console.error]; console.log = console.warn = console.error = () => {}; try { return await fn(); } finally { [console.log, console.warn, console.error] = o; } };
-    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
     const real = await new Promise((res) => { const sv = http.createServer(async (q, r) => { const o = await quiet(() => api._route(q.method, q.url, {})); r.statusCode = o.status || 200; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o.json || {})); }); sv.listen(0, '127.0.0.1', () => res(sv)); });
     try {
       const list = await req(real.address().port, 'GET', '/api/pipelines'); assert.strictEqual(list.status, 200, JSON.stringify(list.body));

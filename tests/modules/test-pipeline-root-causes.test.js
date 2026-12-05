@@ -72,8 +72,8 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
 
   await test('RC-02', 'no long-running kernel file uses a bare fs.watch', async () => {
     const files = ['orchestrator/orchestrator.js', 'guardian/lib/node-registry.js', 'lib/node-registry.js', 'lib/node-index-watcher.js',
-      'lib/queue.js', 'orchestrator/auth/index.js', 'idearium/architecture-spec/registry/watcher.js', 'cos/foundation/file-browser.js',
-      'diagnostic/nexus-diagnostic.js', 'idearium/repo/watcher.js'];
+      'lib/queue.js', 'orchestrator/auth/index.js', 'raid/idearium/architecture-spec/registry/watcher.js', 'cos/foundation/file-browser.js',
+      'diagnostic/nexus-diagnostic.js', 'raid/idearium/repo/watcher.js'];
     // EAS4g 2026-11-05: lib/emerge/emerge-kernel.js is archived. Emerge's own kernel (emerge/emerge/emerge-kernel.js) watches with its own
     // guard since 2026-10-28 (his "don't couple to nexus": not lib/safe-watch.js), so it is checked for that guard below, not for safe-watch.
     { const k = fs.readFileSync(path.join(ROOT, 'emerge/emerge/emerge-kernel.js'), 'utf8');
@@ -117,7 +117,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
     const fp = PN.writeNode(g, path.join(dir, 'graph'));
     assert.ok(!/:/.test(path.basename(fp)), path.basename(fp));
     assert.strictEqual(NX.importFromFile(fp).id, g.id, 'the envelope keeps its real id');
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/PN\.writeNode\(PN\.graphNode[^\n]*path\.join\(ndir, 'graph'\)/.test(src) && /path\.join\(ndir, 'phase'\)\);/.test(src), 'the build writes into nodes/graph and nodes/phase');
   });
 
@@ -168,9 +168,9 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-09', 'RC6: the bridge refuses an ownerless job and names the owner in its log; diagnose is background', async () => {
-    const { state } = require(path.join(ROOT, 'ollama/lib/state.js')); state.ollamaOnline = true;
-    const D = require(path.join(ROOT, 'ollama/lib/dispatch.js')); const pump = D.pump; D.pump = () => {};
-    const { handle } = require(path.join(ROOT, 'ollama/routes/jobs.js'));
+    const { state } = require(path.join(ROOT, 'inference/ollama/lib/state.js')); state.ollamaOnline = true;
+    const D = require(path.join(ROOT, 'inference/ollama/lib/dispatch.js')); const pump = D.pump; D.pump = () => {};
+    const { handle } = require(path.join(ROOT, 'inference/ollama/routes/jobs.js'));
     const { Readable } = require('stream');
     const call = async (body) => { const req = Readable.from([JSON.stringify(body)]); let code = 0, out = ''; const res = { writeHead: (c) => { code = c; }, setHeader() {}, end: (b) => { out = b; }, statusCode: 0 };
       await handle(req, res, { method: 'POST', url: '/api/jobs', pathname: '/api/jobs' }); return { code: code || res.statusCode, body: JSON.parse(out || '{}') }; };
@@ -182,7 +182,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
     assert.strictEqual(state.queue.length, before + 1); assert.strictEqual(job.owner, 'diagnostic.escalation');
     assert.strictEqual((await call({ prompt: 'p', meta: { source: 'guardian-mistral' } })).body.ok !== false, true, 'meta.source names an owner');
     state.queue.length = before; D.pump = pump;
-    const dsrc = fs.readFileSync(path.join(ROOT, 'ollama/lib/dispatch.js'), 'utf8');
+    const dsrc = fs.readFileSync(path.join(ROOT, 'inference/ollama/lib/dispatch.js'), 'utf8');
     assert.ok(/job\.owner \? ` for \$\{job\.owner\}`/.test(dsrc) && /BACKGROUND_INTENTS = new Set\(\['adversarial-probe', 'diagnose'\]\)/.test(dsrc));
   });
 
@@ -198,7 +198,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-11', 'RC7: every run names its starter; an agent or a listener is recorded as itself, unknown stays unknown', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const fn = api.match(/function _starter\(req, body\) \{[\s\S]*?\n\}/)[0];
     const _starter = new Function(`${fn}; return _starter;`)();
     assert.deepStrictEqual(_starter({ access: { who: { hat: 'copilot' } } }, { startedBy: 'person:ui' }), { who: 'copilot', whence: 'access' }, 'the gate\'s caller beats a declaration');
@@ -207,7 +207,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
     assert.ok(/startedBy: startedBy \|\| \{ who: 'unknown', whence: 'unknown' \}/.test(api), 'on every row of a run');
     assert.ok(/retryKind: kind, startedBy: \{ who: `watchdog:\$\{kind\}`, whence: 'system' \}/.test(api) && /phase: info\.phase, note, startedBy: \{ who: `watchdog:/.test(api), 'the watchdog names itself');
     assert.ok(/_phaseBuild\(repo, dir, \{ startedBy: _starter\(req, body\)/.test(api) && /BS\.specBuild\(d, u, \{ \.\.\.\(body \|\| \{\}\), startedBy: _starter\(req, body\) \}\)/.test(api), 'both build routes');
-    for (const [f, rx] of [['idearium/ui/js/plan-panel.js', /startedBy: 'person:ui', \.\.\.b/], ['idearium/ui/js/repo-tasks.js', /startedBy: 'person:ui:retry'/], ['idearium/ui/js/living-spec.js', /startedBy: 'person:ui'/], ['idearium/ui/js/workshop.js', /startedBy: 'person:ui:workshop'/], ['idearium/cli/index.js', /startedBy: 'person:cli', path: specPath/], ['idearium/repo/build-plan.js', /startedBy: starter/]])
+    for (const [f, rx] of [['raid/idearium/ui/js/plan-panel.js', /startedBy: 'person:ui', \.\.\.b/], ['raid/idearium/ui/js/repo-tasks.js', /startedBy: 'person:ui:retry'/], ['raid/idearium/ui/js/living-spec.js', /startedBy: 'person:ui'/], ['raid/idearium/ui/js/workshop.js', /startedBy: 'person:ui:workshop'/], ['raid/idearium/cli/index.js', /startedBy: 'person:cli', path: specPath/], ['raid/idearium/repo/build-plan.js', /startedBy: starter/]])
       assert.ok(rx.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} declares its door`);
     // the real agent tool and the real listener, with only the HTTP call stubbed
     const C = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/code.js'));
@@ -227,7 +227,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-12', 'every phase build repairs the tree after its snapshot, resumed plans too; a label folder is archived, never deleted', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const snapAt = api.indexOf('// (1) snapshot first — never write without one');
     const repairAt = api.indexOf("const rep = _require('../../lib/path-guard.js').repairTree(_repoDiskDir(target.uuid));");
     const tfAt = api.indexOf("if (policy.testFirst !== 'off' && !plan.testFirst)");
@@ -261,7 +261,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-14', 'a bundle\'s file under its own folder is the file its map names; a bare file name never is', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const U = new Function(`${api.match(/function _underMapRoot\(mapPath, expected, delivered\) \{[\s\S]*?\n\}\n/)[0]}; return _underMapRoot;`)();
     assert.deepStrictEqual(U('spec/SPEC.spec', ['lib/title.js'], ['looking-glass-bundle-v0_4/lib/title.js']), ['lib/title.js'], 'his SP5');
     assert.deepStrictEqual(U('looking-glass-bundle-v0_4/SPEC.spec', ['title.js'], ['looking-glass-bundle-v0_4/title.js']), ['title.js'], 'under the map\'s own root');
@@ -274,7 +274,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-15', 'the Code tab credits a change to the agent whose reply brought it, not the next rung', async () => {
-    const WS = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/work-surface.js')).href);
+    const WS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/work-surface.js')).href);
     const t = Date.now();
     const rows = [
       { runId: 'x8d', state: 'building', ts: t },
@@ -287,13 +287,13 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-16', 'a build of a repo with files and no index runs the import pipeline, says so on the run, then snapshots', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const at = api.indexOf('if (_noRegistry(snap)) {');
     assert.ok(at > api.indexOf('// (1) snapshot first — never write without one') && at < api.indexOf("state: 'refused', error: `no snapshot: ${snap.error}`"), 'before the refusal');
     assert.ok(/state: 'indexed', error: why, pipeline: state/.test(api), 'the run says it indexed');
     // the mechanism, for real: his case — files on disk, no atlas.json
-    const SNAP = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/snapshot.js')).href);
-    const { runImportPipeline } = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/import-pipeline.js')).href);
+    const SNAP = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/snapshot.js')).href);
+    const { runImportPipeline } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js')).href);
     const dir = tmp('rc16');
     fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'lib/title.js'), "'use strict';\nfunction title(s) { return String(s).trim(); }\nmodule.exports = { title };\n");
@@ -315,7 +315,7 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-17', 'the upload dialog waits 120s, and an import that outran the wait is found by its compartment and opened', () => {
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     const fin = app.slice(app.indexOf('async function submitUploadProjectImport'), app.indexOf('async function chunkRepoWithProgress'));
     assert.ok(/deferChunking: true \}\),\n    \}, 120000\);/.test(fin), '120s, not 30s');
     assert.ok(/r\.compartmentId === UP_COMPARTMENT_ID/.test(fin) && /UP_COMPARTMENT_ID = res\.compartmentId/.test(app), 'found by the compartment the start opened');
@@ -324,17 +324,17 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
   });
 
   await test('RC-18', 'a phase build stands on the registry (spine, event bus, contract, components), not atlas.json', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const gate = api.slice(api.indexOf('const _noRegistry = (s) =>'), api.indexOf("state: 'refused', error: `no snapshot: ${snap.error}`"));
     assert.ok(/registryVersion\.available/.test(gate) && !/atlas\.json'\)/.test(gate), 'the gate reads registryVersion');
     assert.ok(/code: 'NO_REGISTRY'/.test(gate) && /state: 'refused', snapshot: snap\.data\.commitId, error: `no registry:/.test(gate), 'still none after indexing: refused, said on the run');
     assert.ok(gate.indexOf('runImportPipeline(') < gate.indexOf("code: 'NO_REGISTRY'"), 'indexes once before refusing');
-    const SNAP = fs.readFileSync(path.join(ROOT, 'idearium/repo/snapshot.js'), 'utf8');
+    const SNAP = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/snapshot.js'), 'utf8');
     assert.ok(/'registryVersion',/.test(SNAP), 'a must-record key');
   });
 
   await test('RC-19', 'a wait that runs out says which call, how long, and why it may be busy — never "signal is aborted"; the upload start waits 60 s', async () => {
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     const ft = app.match(/async function fetchTimeout\(url, opts=\{\}, ms=5000\) \{[\s\S]*?\n\}\n/)[0];
     const ap = app.match(/async function api\(path, opts=\{\}, timeoutMs=6000\) \{[\s\S]*?\n\}\n/)[0];
     // a fetch that never answers until its signal aborts, as a busy Idearium does

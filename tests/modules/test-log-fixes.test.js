@@ -35,13 +35,13 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     const GB = 1073741824;
     require.cache[ncPath].exports = { ...real, get: async () => ({ models: ['qwen2.5-coder:7b'], active: 'qwen2.5-coder:7b', sizes: { 'qwen2.5-coder:7b': 64 * GB }, loaded: [] }) };
     try {
-      delete require.cache[require.resolve(path.join(ROOT, 'copilot/adversarial.js'))];
-      const A = require(path.join(ROOT, 'copilot/adversarial.js'));
+      delete require.cache[require.resolve(path.join(ROOT, 'inference/copilot/adversarial.js'))];
+      const A = require(path.join(ROOT, 'inference/copilot/adversarial.js'));
       const f = await A._probeModelFits();
       assert.ok(f.fits === false && /qwen2\.5-coder:7b needs/.test(f.why), JSON.stringify(f));   // 64 GB never fits the test machine
       require.cache[ncPath].exports = { ...real, get: async () => null };
       assert.strictEqual((await A._probeModelFits()).fits, true, 'Ollama not answering: not checked, the level check still holds');
-      const src = fs.readFileSync(path.join(ROOT, 'copilot/adversarial.js'), 'utf8');
+      const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/adversarial.js'), 'utf8');
       assert.ok(src.indexOf('await _probeModelFits()') < src.indexOf('_running = true;'), 'asked before the probe loads anything');
     } finally { require.cache[ncPath].exports = real; }
   });
@@ -65,7 +65,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
 
   await test('LF-04', 'L4 a proof run gives the store the report and latest.json only; the per-run history goes to the disk', async () => {
-    const PR = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/proof-run.js')).href);
+    const PR = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/proof-run.js')).href);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lf04-'));
     fs.writeFileSync(path.join(dir, 'a.txt'), 'hi\n');
     const stored = [];
@@ -77,7 +77,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.ok(fs.existsSync(path.join(dir, PR.REPORT_FILE)) && fs.existsSync(path.join(dir, r2.run.files.run)), 'no writer: all three on disk, as before');
   });
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   const repoUuid = await quiet(async () => {
@@ -137,12 +137,12 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
 
   await test('LF-06', 'L6 the sync reads memory before each system and leaves the rest for the next round', async () => {
-    const NS = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/nexus-self.js')).href);
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/repo/nexus-self.js'), 'utf8');
+    const NS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/nexus-self.js')).href);
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/nexus-self.js'), 'utf8');
     const loop = src.slice(src.indexOf('const deferred = [];'), src.indexOf("lap('systems');"));
     assert.ok(/shouldPause\(\)/.test(loop) && /break;/.test(loop) && loop.indexOf('shouldPause') < loop.indexOf('syncSystem('), 'asked before each system');
     assert.ok(typeof NS.sync === 'function');
-    const api2 = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api2 = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/_nexusSelfSync\(\{ shouldPause: \(\) =>/.test(api2) && /only, force, shouldPause, log:/.test(api2), 'the scheduled sync passes it through');
   });
 

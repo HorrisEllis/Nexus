@@ -45,7 +45,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const REL = require(path.join(ROOT, 'versionium/lib/releases.js'));
   const { jaaDB: vdb } = require(path.join(ROOT, 'versionium/lib/store.js'));
 
-  const api = await import(path.join(ROOT, 'idearium/api/index.js'));
+  const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   let made = null;
   for (let i = 0; i < 20; i++) { made = await R('POST', '/api/spec-engine/specs', { name: `qa2-${Date.now()}`, type: 'system', description: 'a QA2 probe system' }); if (made.status !== 503) break; await wait(250); }
@@ -80,7 +80,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const injects = await RI.fromReply({ layer: a.layer, repo: a.repo, hat: null, text, repoDir: a.repoDir });
     return { ok: true, text, injects, provider: 'ollama', providerUsed: 'ollama', elapsedMs: 5 };
   };
-  const db = await import(path.join(ROOT, 'idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId);
   const settle = async (runId) => { for (let i = 0; i < 240; i++) { const rs = runRows(runId); if (rs.some(r => /^contract-(complete|incomplete|blocked)$/.test(r.state))) return rs; await wait(150); } return runRows(runId); };
 

@@ -124,7 +124,7 @@ function fakeWc(url, title) {
     assert.match(main, /dom\.erosInput = driver\.erosInput/);
     assert.match(ts, /const PACE: Record<string, number> = \{ precise: 1, cautious: 1\.6, exploratory: 1\.25, turbo: 0\.4 \}/);
     assert.match(ts, /setTimeout\(r, ms \* k\)/);
-    const SPEC = require('../../idearium/cli/route-commands.js').SPEC; const by = Object.fromEntries(SPEC.map(r => [r.key, r]));
+    const SPEC = require('../../raid/idearium/cli/route-commands.js').SPEC; const by = Object.fromEntries(SPEC.map(r => [r.key, r]));
     const q = by['eros.open'].req({ args: ['micro1.ai/apply'], flags: { account: 'a1' } });
     assert.deepStrictEqual([q.path, q.body], ['/cli/eros/open', { url: 'https://micro1.ai/apply', via: 'account', accountId: 'a1' }]);
     assert.strictEqual(by['eros.open'].req({ args: ['https://x.com'], flags: { snowflake: true } }).body.via, 'snowflake');

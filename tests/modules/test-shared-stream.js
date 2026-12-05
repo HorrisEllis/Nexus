@@ -22,7 +22,7 @@ test('T-001', 'lib/stream-digest.js is the shared home (normalizeEvent, normaliz
 
 test('T-002', 'copilot/stream-digest re-exports lib — ONE source, not a copy', () => {
   const lib = require(path.join(ROOT, 'lib/stream-digest'));
-  const cp = require(path.join(ROOT, 'copilot/stream-digest'));
+  const cp = require(path.join(ROOT, 'inference/copilot/stream-digest'));
   assert.strictEqual(cp.normalizeStream, lib.normalizeStream, 'copilot must re-export the SAME function object, not a duplicate');
   assert.strictEqual(cp.StreamDigest, lib.StreamDigest);
 });
@@ -37,7 +37,7 @@ test('T-003', 'the shared normalizer produces readable text from real events (an
 });
 
 test('T-004', 'the copilot re-export is a thin shim (no duplicated normalizer logic)', () => {
-  const src = require('fs').readFileSync(path.join(ROOT, 'copilot/stream-digest.js'), 'utf8');
+  const src = require('fs').readFileSync(path.join(ROOT, 'inference/copilot/stream-digest.js'), 'utf8');
   assert.ok(/require\('\.\.\/lib\/stream-digest'\)/.test(src), 'copilot must require the lib version');
   assert.ok(!/function normalizeEvent/.test(src), 'copilot must NOT redefine the normalizer (no copy)');
 });

@@ -255,7 +255,7 @@ async function _synthesizeCore(prompt, opts = {}) {
     return { ok: false, reason: 'the_officiator hat is not seeded — run lib/hat-seed.js\'s seedHats() first' };
   }
   // 2026-11-29 (CS12, Cortex first): Co-pilot is asked at its drawbridge, POST /api/prompt { backend: 'guardian' }, through lib/nexus-client;
-  // its code is no longer loaded here (was require('../../copilot/lifeline.js').dispatchToNcpAgent). §5.9, §5.10.
+  // its code is no longer loaded here (was require('../../inference/copilot/lifeline.js').dispatchToNcpAgent). §5.9, §5.10.
   const dispatchToNcpAgent = async (p, o = {}) => {
     try { const r = await require('../../lib/nexus-client.js').post('copilot', '/api/prompt', { prompt: p, backend: 'guardian', agent: o.provider && o.provider !== 'auto' ? o.provider : undefined }, { timeout: 300000 });
       return r && r.ok ? { ok: true, text: r.text, provider: r.provider_used, jobId: r.jobId || null } : { ok: false, error: (r && r.error) || 'Co-pilot gave no answer' }; }

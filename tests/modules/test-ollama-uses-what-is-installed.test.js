@@ -33,7 +33,7 @@ async function t(id, name, fn) { try { await fn(); passed++; console.log(`  ✓ 
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   process.env.OLLAMA_HOST = `127.0.0.1:${srv.address().port}`;
   for (const k of Object.keys(require.cache)) if (k.includes('/ollama/')) delete require.cache[k];
-  const OC = require('../../ollama/lib/ollama-client.js');
+  const OC = require('../../inference/ollama/lib/ollama-client.js');
   await t('OI-03', 'pickInstalled: the wanted when installed (name ≡ name:latest); else a coder; else the first; null when none', () => {
     assert.strictEqual(OC.pickInstalled('llama3.2', ['llama3.2:latest', 'qwen2.5-coder:3b']), 'llama3.2:latest');
     assert.strictEqual(OC.pickInstalled('qwen2.5-coder:7b', ['llama3.2:latest', 'qwen2.5-coder:3b']), 'qwen2.5-coder:3b');

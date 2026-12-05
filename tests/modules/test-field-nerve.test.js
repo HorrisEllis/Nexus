@@ -23,7 +23,7 @@ const json = (rs, o, st = 200) => { rs.writeHead(st, { 'Content-Type': 'applicat
 const plain = new Proxy({}, { get: () => (s) => String(s) });
 
 async function main() {
-  const { SPEC, makeRouteCommands } = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+  const { SPEC, makeRouteCommands } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
   const row = (k) => SPEC.find(r => r.key === k);
   const a = (args = [], flags = {}) => ({ args, flags });
 

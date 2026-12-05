@@ -19,7 +19,7 @@ const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -42,19 +42,19 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
   process.env.OLLAMA_HOST = `http://127.0.0.1:${ol.address().port}`;
 
   await test('LS-01', 'the bridge: each streamed token reaches onDelta; a job keeps what is written so far', async () => {
-    const OC = require(path.join(ROOT, 'ollama/lib/ollama-client.js'));
+    const OC = require(path.join(ROOT, 'inference/ollama/lib/ollama-client.js'));
     const seen = [];
     const text = await quiet(() => OC.callOllamaRaw('m:3b', 'write a', 100, 5000, 'test', { onDelta: (d, k) => seen.push([d, k]) }));
     assert.strictEqual(text, 'function a() {}');
     assert.deepStrictEqual(seen, [['func', 'text'], ['tion a', 'text'], ['() {}', 'text']], 'token by token, as they came');
-    const D = await quiet(() => require(path.join(ROOT, 'ollama/lib/dispatch.js')));
+    const D = await quiet(() => require(path.join(ROOT, 'inference/ollama/lib/dispatch.js')));
     const job = { uuid: 'j1' };
     D._grow(job, 'func', 'text'); assert.strictEqual(job.partial, 'func');
     D._grow(job, 'tion', 'text'); D._grow(job, 'hmm', 'thinking');
     assert.strictEqual(job.partial, 'function'); assert.strictEqual(job.partialThinking, 'hmm'); assert.ok(job.partialAt);
     const big = { uuid: 'j2' }; D._grow(big, 'x'.repeat(200005), 'text');
     assert.strictEqual(big.partial.length, 200000); assert.strictEqual(big.partialDropped, 5, 'capped, what was dropped counted');
-    const src = fs.readFileSync(path.join(ROOT, 'ollama/lib/dispatch.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/ollama/lib/dispatch.js'), 'utf8');
     assert.match(src, /\{ onDelta: \(d, kind\) => _grow\(job, d, kind\) \}/, 'the bridge job is wired');
     assert.match(src, /job\.partial = ''; job\.partialThinking = '';/);
   });
@@ -62,7 +62,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
 
   // ── LS-02 copilot ──
   await test('LS-02', 'copilot: each new part of job.partial goes to the sink in order, then the end; loopback only; the repo agent sends streamUrl', async () => {
-    const S = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+    const S = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     const a = S.indexOf('// §0.39.356 LS2 — opts.onPartial'), b = S.indexOf('async function _streamOllamaJob(');
     assert.ok(a > 0 && b > a, 'the poll and the streaming poll, verbatim');
     const parts = ['def', 'def foo', 'def foo():', 'def foo():'];   // the third poll sees nothing new
@@ -78,7 +78,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
     assert.strictEqual(got.filter(e => e.event === 'chunk').map(e => e.text).join(''), 'def foo():', 'the deltas make the text, nothing twice');
     assert.deepStrictEqual(got.filter(e => e.event === 'chunk').map(e => e.fullLen), [3, 7, 10]);
     assert.strictEqual(got[4].generating, false); assert.strictEqual(got[4].model, 'q:7b'); assert.strictEqual(got[4].chars, 10);
-    const TR = require(path.join(ROOT, 'copilot/tool-runtime.js'));
+    const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
     assert.strictEqual(TR.streamSink('http://example.com/x'), null, 'not loopback: refused');
     assert.strictEqual(TR.streamSink('https://127.0.0.1/x'), null);
     const posted = [];
@@ -93,8 +93,8 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
   // ── LS-03 idearium ──
   process.env.COPILOT_URL = 'http://127.0.0.1:9';
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
-  const { getIdeaOS } = await import(path.join(ROOT, 'idearium/core/index.js'));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const { getIdeaOS } = await import(path.join(ROOT, 'raid/idearium/core/index.js'));
   await test('LS-03', 'POST …/agent/stream goes out as idearium.repo.agent.feed in the guardian shape, SSE only', async () => {
     const L = api.getRepoLayer();
     let made = null;
@@ -116,7 +116,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
     assert.strictEqual((await api._route('POST', `/api/repos/${u}/agent/stream`, { event: 'nope', jobId: 'j' })).status, 400);
     assert.strictEqual((await api._route('POST', `/api/repos/${u}/agent/stream`, { event: 'chunk' })).status, 400, 'a job is required');
     assert.strictEqual((await api._route('POST', '/api/repos/nope-ls/agent/stream', { event: 'chunk', jobId: 'j' })).status, 404);
-    const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'idearium/interaction-contract.json'), 'utf8'));
+    const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'raid/idearium/interaction-contract.json'), 'utf8'));
     assert.ok(JSON.stringify(C).includes('"/api/repos/:uuid/agent/stream"'), 'in the contract');
   });
 

@@ -1,7 +1,7 @@
 // spec-import — "import a .spec to build a repo." Parses a .spec's blocks into a
 // manifest with authored sections pre-filled (zero tokens), promotable to a repo.
 import assert from 'assert';
-const m = await import('../../idearium/spec-engine/index.js');
+const m = await import('../../raid/idearium/spec-engine/index.js');
 let passed = 0, failed = 0;
 const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} ${name}`); } else { failed++; console.log(`  ✗ ${id} ${name}`); } };
 

@@ -32,9 +32,9 @@ const mkFiles = (n) => Array.from({ length: n }, (_, i) => ({
 }));
 
 async function main() {
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { jaaDB } = await import('../../idearium/lib/db.js');
-  const { _startBuildQueuePoller, _buildingSpecs, _reconcileSpecRepos } = await import('../../idearium/api/index.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { jaaDB } = await import('../../raid/idearium/lib/db.js');
+  const { _startBuildQueuePoller, _buildingSpecs, _reconcileSpecRepos } = await import('../../raid/idearium/api/index.js');
 
   let big;
   await test('T-001', 'a 369-file ingest completes, clears `ingesting`, and stays small in memory', async () => {

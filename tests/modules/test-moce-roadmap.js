@@ -43,8 +43,8 @@ function docsDir(files) {
 }
 
 (async () => {
-  const rm = await import(path.join(ROOT, 'idearium/repo/roadmap.js'));
-  const schemas = await import(path.join(ROOT, 'idearium/schemas/index.js'));
+  const rm = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+  const schemas = await import(path.join(ROOT, 'raid/idearium/schemas/index.js'));
   const loom = require(path.join(ROOT, 'loom/scanners/phasemap-map.js'));
   // The real file changes every session (MCO-E and MCO4 were "planned" when this was
   // written and are DONE now). The tests need a known starting point, so those two
@@ -284,7 +284,7 @@ function docsDir(files) {
   });
 
   console.log('\n── collecting phasemaps from a repo directory ───────────');
-  const sf = await import(path.join(ROOT, 'idearium/repo/source-files.js'));
+  const sf = await import(path.join(ROOT, 'raid/idearium/repo/source-files.js'));
   await t('finds phasemap files by loom\'s filename rule, anywhere in the tree, ignores everything else', () => {
     const dir = path.join(TMP, 'repo1');
     for (const [p, c] of Object.entries({ 'docs/a-phasemap.spec': mk('  P1_a:\n    status: "DONE"\n'), 'deep/er/b.phasemap.spec': mk('  P1_b:\n    status: "NOT STARTED"\n'), 'README.md': '# x', 'src/phasemap.js': '1;', 'notes.spec': 'x' })) {
@@ -358,7 +358,7 @@ function docsDir(files) {
   });
 
   console.log('\n── wiring (structural — the routes are exercised over HTTP) ──');
-  const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
   await t('both routes are registered and the edit route reads the file back after writing', () => {
     assert.ok(/\['GET',\s*\['api','repos',\s*':uuid','roadmap'\],\s*'repo\.roadmap\.get'\]/.test(api));
     assert.ok(/\['POST',\s*\['api','repos',\s*':uuid','roadmap','phase'\],\s*'repo\.roadmap\.phase\.update'\]/.test(api));

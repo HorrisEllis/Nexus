@@ -51,7 +51,7 @@ const PATTERNS = [
     assert.deepStrictEqual(mine[0].axioms, ['no network']); assert.strictEqual(mine[0].endState, 'a parser that passes');
   });
   await test('EC-03', 'the command rows call the orchestrator', async () => {
-    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const row = (k) => SPEC.find(r => r.key === k);
     assert.deepStrictEqual(row('emergence.patterns').req({ args: [], flags: {} }), { system: 'orchestrator', method: 'GET', path: '/api/emergence/patterns' });
     assert.strictEqual(row('emergence.liminal').req({ args: [], flags: { focal: 'L1/L2' } }).path, '/api/emergence/liminal?focalPoint=L1%2FL2');

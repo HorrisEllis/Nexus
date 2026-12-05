@@ -23,7 +23,7 @@ const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 const OC = require(path.join(ROOT, 'lib/ollama-check.js'));
 
 let passed = 0, failed = 0, skipped = 0;
@@ -112,8 +112,8 @@ function harness() {
   const bridge = await listen(jsonServer((url) => (url === '/api/models' ? { body: { ok: true, models: ['small:3b', 'big:7b'], active: 'big:7b' } } : { status: 404, body: {} })), 3749);
   process.env.COPILOT_URL = `http://127.0.0.1:${copilot.address().port}`;
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
-  const { setConfig } = await import(path.join(ROOT, 'idearium/lib/config.js'));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const { setConfig } = await import(path.join(ROOT, 'raid/idearium/lib/config.js'));
   await quiet(async () => { setConfig('routing.mode', 'learned'); setConfig('routing.chain', 'ollama,gemini'); setConfig('routing.ollama_models', 'small:3b,big:7b,gone:1b'); setConfig('repos.default_provider', 'ollama'); });
 
   if (!bridge) { console.log('  - OC-03 SKIPPED: port 3749 is in use (a real ollama bridge?) — not asserting against it'); skipped++; }

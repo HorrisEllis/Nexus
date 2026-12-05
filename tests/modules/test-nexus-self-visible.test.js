@@ -35,9 +35,9 @@ async function main() {
   const w = (rel, text) => { fs.mkdirSync(path.dirname(path.join(live, rel)), { recursive: true }); fs.writeFileSync(path.join(live, rel), text); };
   w('guardian/server.js', 'module.exports = 1;\n');
   w('lib/util.js', 'module.exports = 3;\n');
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const rl = new RepoLayer({ specEngine: se });
   const only = ['guardian', 'core'];
   await NS.sync(rl, se, { only, liveRoot: live });
@@ -74,11 +74,11 @@ async function main() {
   });
 
   await test('NV-004', 'the UI reloads the repo list on nexus-self.* events', () => {
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     const fn = app.slice(app.indexOf('function refreshOnEvent('), app.indexOf("if (t.startsWith('queue.'))"));
     assert.match(fn, /t\.startsWith\('nexus-self\.'\)[^\n]*loadApiRepos/);
     // 0.39.330 (VP7) — the repo's Settings renderer moved from app.js to repo-settings.js; the guard moved with it
-    const rs = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/repo-settings.js'), 'utf8');
+    const rs = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-settings.js'), 'utf8');
     assert.match(rs, /repo\.immutable \? '<div[^']*'[^:]*: '<div class="rs-danger-row">[\s\S]*?<button class="action-btn danger" onclick="openDeleteRepoModal\(\)"/, 'no Delete button on an immutable repo');
   });
 

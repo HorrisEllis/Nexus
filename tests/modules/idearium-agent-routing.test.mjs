@@ -44,7 +44,7 @@ const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} $
 
 async function main() {
   const { server, received } = await mockGuardian(PORT);
-  const { buildChunkWithAgent } = await import('../../idearium/agent-suite/index.js');
+  const { buildChunkWithAgent } = await import('../../raid/idearium/agent-suite/index.js');
 
   console.log('\n[1] every real guardian provider is dispatched to itself, not substituted');
 

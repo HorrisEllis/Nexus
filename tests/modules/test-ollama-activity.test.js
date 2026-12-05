@@ -44,7 +44,7 @@ async function main() {
   process.env.OLLAMA_HOST = `http://127.0.0.1:${fake.address().port}`;
   // the bridge reads its host from config at require time
   const OA = require('../../lib/ollama-activity.js');
-  const client = require('../../ollama/lib/ollama-client.js');
+  const client = require('../../inference/ollama/lib/ollama-client.js');
 
   await test('OA-001', 'num_ctx is sized to the prompt, floored and capped', () => {
     assert.strictEqual(OA.numCtxFor(100, 256).numCtx, OA.MIN, 'a short prompt gets the floor');
@@ -56,7 +56,7 @@ async function main() {
     assert.strictEqual(OA.withNumCtx({ num_ctx: 999 }, 200000).options.num_ctx, 999, 'a caller\'s own num_ctx is kept');
   });
 
-  const host = require('../../ollama/config.js').OLLAMA_HOST;
+  const host = require('../../inference/ollama/config.js').OLLAMA_HOST;
   await test('OA-002', 'the bridge\'s generate sends num_ctx and records the call', async () => {
     assert.ok(String(host).includes(String(fake.address().port)), `bridge config points at the fake (${host})`);
     const out = await client.callOllamaRaw('qwen-test', 'x'.repeat(20000), 512, 5000, 'test caller');
@@ -77,7 +77,7 @@ async function main() {
   });
 
   await test('OA-004', 'GET /api/activity returns the log', async () => {
-    const sys = require('../../ollama/routes/system.js');
+    const sys = require('../../inference/ollama/routes/system.js');
     let status = null, body = null;
     const res = { writeHead: (s) => { status = s; }, setHeader() {}, end: (b) => { body = JSON.parse(b); } };
     const handled = await sys.handle({ url: '/api/activity?n=5', method: 'GET' }, res, { method: 'GET', pathname: '/api/activity' });
@@ -86,8 +86,8 @@ async function main() {
   });
 
   await test('OA-005', 'a channel\'s context lines are capped; other turns kept', async () => {
-    const stream = require('../../ollama/routes/stream.js');
-    const { state } = require('../../ollama/lib/state.js');
+    const stream = require('../../inference/ollama/routes/stream.js');
+    const { state } = require('../../inference/ollama/lib/state.js');
     state.channels.set('nexus-live', { history: [{ role: 'user', content: 'keep me', ts: 1 }], lastActivity: Date.now() });
     for (let i = 0; i < 12; i++) {
       const req = new (require('events'))(); req.method = 'PUT'; req.url = '/api/stream/nexus-live/context';

@@ -70,7 +70,7 @@ const exists = (p) => tree.has(p), dirExists = (p) => dirs.has(p);
       && a2.added === 1 && /depends_on: \[N1_store\]/.test(a2.text) && !/depends_on: \[N2_list\]/.test(a2.text) && /one line/.test(a3.error), JSON.stringify({ a1: a1.added, a2: a2.added, a3 }));
 
     // the job, with a stand-in agent
-    const PMx = await import(path.join(ROOT, 'idearium/repo/phase-mapping.js'));
+    const PMx = await import(path.join(ROOT, 'raid/idearium/repo/phase-mapping.js'));
     const stateFile = path.join(tmp, 'state.json');
     let asks = 0, mode = 'good';
     const ask = async (prompt) => {
@@ -99,7 +99,7 @@ const exists = (p) => tree.has(p), dirExists = (p) => dirs.has(p);
 
   // the real route on a real project repo, the model stood in
   try {
-    const api = await import(path.join(ROOT, 'idearium/api/index.js'));
+    const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
     const R = (m, p, b) => quiet(() => api._route(m, p, b));
     let made = null;
     for (let i = 0; i < 20; i++) { made = await R('POST', '/api/spec-engine/specs', { name: `map-probe-${Date.now()}`, type: 'system', description: 'a probe' }); if (made.status !== 503) break; await new Promise(r => setTimeout(r, 250)); }
@@ -119,7 +119,7 @@ const exists = (p) => tree.has(p), dirExists = (p) => dirs.has(p);
     const txt = (layer.readTextFile(repoUuid, 'docs/notes-phasemap.spec') || {}).content || '';
     check('PMR-01 the route on a real project: started, ran in the background, scored, and wrote files: and depends_on into the repo\'s phasemap',
       st.status === 200 && !d.running && d.report && d.report.trusted && d.report.applied.files === 2 && /N2_list:\n\s+files: \[lib\/notes\.js\]/.test(txt) && /depends_on: \[N1_store\]/.test(txt), JSON.stringify({ st: st.status, d: d.report && d.report.line, err: d.error, txt: txt.slice(0, 500) }));
-    const CMD = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8'), UI = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8');
+    const CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8'), UI = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
     check('PMR-02 every agent has it (repo map-phases) and the Phases tab has the button and its progress line', CMD.includes("key: 'repo.map-phases'") && /phasesMapRun\(\)/.test(UI) && /phasesMapLoad/.test(UI));
     api._setAgentAsk(null);
   } catch (e) { fail++; console.log(`  ✗ route threw: ${e.stack}`); }

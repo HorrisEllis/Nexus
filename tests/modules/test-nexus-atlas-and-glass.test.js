@@ -36,7 +36,7 @@ function fakeTree() {
   w('guardian/spec/guardian.spec', 'spec:\n  meta:\n    name: guardian\n');
   w('loom/spec/loom.spec', 'spec: loom\n');
   w('docs/loom.spec', 'spec: an older copy\n');
-  w('ollama/server.js', 'module.exports = 3;\n');
+  w('inference/ollama/server.js', 'module.exports = 3;\n');
   w('lib/warp/index.js', 'module.exports = 4;\n');
   w('docs/atlases/nexus-atlas.md', '# NEXUS\n\n### guardian\n\n**own atlas:** `guardian-atlas.md` · `guardian/lib/node-registry.js` · port `:7820`\n');
   w('docs/atlases/guardian-atlas.md', '# guardian — atlas\n');
@@ -49,9 +49,9 @@ async function main() {
   const store = require('../../lib/nexus-self/store.js');
   const live = fakeTree();
   store.snapshot({ liveRoot: live });
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const rl = new RepoLayer({ specEngine: se });
 
   // ── AT-0xx ─────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ async function main() {
   });
 
   await test('AT-004', 'the idearium API routes the atlas, resolve and file actions before :system', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const at = (a) => src.indexOf(`'${a}'],`) >= 0 ? src.indexOf(`'${a}']`) : src.indexOf(`'${a}'`);
     for (const a of ['nexus-self.atlas', 'nexus-self.resolve', 'nexus-self.file']) {
       assert.ok(src.includes(`case '${a}':`), `${a} is handled`);
@@ -104,7 +104,7 @@ async function main() {
   });
 
   // ── UI-0xx ─────────────────────────────────────────────────────────────
-  const uiSrc = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/nexus-atlas.js'), 'utf8');
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/nexus-atlas.js'), 'utf8');
   const ctx = { escapeHtml: (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
   vm.createContext(ctx);
   vm.runInContext(uiSrc, ctx);
@@ -124,15 +124,15 @@ async function main() {
   // §0.39.265 — James: "nexus and nexus/core should be the main repo": the library
   // shows nexus AND nexus/core; every other system still opens from inside nexus.
   await test('UI-002', 'the library shows nexus and nexus/core as the main repo; other systems open from inside it; back from a system goes to nexus', () => {
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     // §0.39.265 — nexus and nexus/core are ONE repo: the library lists only the main entry
     assert.ok(/if \(r\.nexusSelf && !_nxIsMain\(r\) && \(r\.nexusSelf\.role === 'parent' \|\| \(!q && !\(REPO_DETAIL_OPEN && r\.uuid === inSystem\)\)\)\) continue;/.test(app));
     assert.ok(/repo\.nexusSelf\.role === 'parent' \|\| repo\.nexusSelf\.system === 'core'\) return renderNexusAtlasHome/.test(app), 'core\'s Home is the atlas');
-    const atlas = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/nexus-atlas.js'), 'utf8');
+    const atlas = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/nexus-atlas.js'), 'utf8');
     assert.ok(/function _nxMain\(\) \{ return _nxRepoFor\('core'\) \|\| _nxParent\(\); \}/.test(atlas));
     assert.ok(/if \(repo\.nexusSelf\.role === 'parent' \|\| repo\.nexusSelf\.system === 'core'\) return renderNexusAtlasHome\(repo, el\);/.test(app));
     assert.ok(/role === 'system' && CURRENT_API_REPO\.nexusSelf\.system !== 'core' && typeof nexusAtlasHome === 'function' && _nxParent\(\)\) return nexusAtlasHome\(\);/.test(app));
-    const html = fs.readFileSync(path.join(ROOT, 'idearium/ui/index.html'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
     assert.ok(html.indexOf('<script src="js/nexus-atlas.js">') > html.indexOf('<script src="js/app.js">'), 'loaded after app.js');
   });
 
@@ -153,14 +153,14 @@ async function main() {
         }
       }
     };
-    for (const d of ['ui', 'idearium/ui', 'clear-glass/renderer', 'guardian', 'cockpit']) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
+    for (const d of ['ui', 'raid/idearium/ui', 'clear-glass/renderer', 'guardian', 'cockpit']) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
     assert.deepStrictEqual(offenders, []);
     const tv = fs.readFileSync(path.join(ROOT, 'lib', 'ui', 'tv-shell', 'index.html'), 'utf8');
     assert.ok(tv.includes("f.src='../idearium/'"), 'tv-shell loads /ui/idearium/');
-    assert.ok(!fs.readFileSync(path.join(ROOT, 'idearium/ui/index.html'), 'utf8').includes('eravos-frame'), '0.60.82 — the Eravos canvas is gone (James: "Delete it outright.")');
+    assert.ok(!fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8').includes('eravos-frame'), '0.60.82 — the Eravos canvas is gone (James: "Delete it outright.")');
     // §0.39.299 AR4 — the Build tab's Architect is idearium's own page (one canvas for both Architects); arch-builder stays architect/'s own
     // 0.60.18 — James: "can you delete this architecture afrom idearium?" — the page is archived; nothing loads it
-    assert.ok(!fs.readFileSync(path.join(ROOT, 'idearium/ui/index.html'), 'utf8').includes('data-src="architect.html"') && fs.existsSync(path.join(ROOT, 'idearium/ui/_archive/architect-0.60.18.html')), 'the Architect page is archived, not loaded');
+    assert.ok(!fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8').includes('data-src="architect.html"') && fs.existsSync(path.join(ROOT, 'raid/idearium/ui/_archive/architect-0.60.18.html')), 'the Architect page is archived, not loaded');
     assert.ok(/SYSTEM_UI_DIRS = \{ idearium: .*architect: \{ dir: \['architect', 'src', 'ui'\]/.test(fs.readFileSync(path.join(ROOT, 'orchestrator/orchestrator.js'), 'utf8')), 'the orchestrator serves /ui/architect/ from architect/src/ui/');
   });
 

@@ -26,7 +26,7 @@ async function atest(id, desc, fn) {
 }
 
 async function run() {
-  const src = fs.readFileSync(path.join(__dirname, '../../copilot/module-builder.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../../inference/copilot/module-builder.js'), 'utf8');
 
   test('EM-001', 'the contract-queue require is genuinely gone from module-builder.js', () => {
     assert.ok(!/require\(['"]\.\.\/lib\/contract-queue['"]\)/.test(src));
@@ -65,7 +65,7 @@ async function run() {
   // 2026-11-07 CIE8 (his CIE_D7, "yeah move it"): the compiler he said to keep lives on in Idearium; Emerge's copy is archived.
   // Was: "emerge/compiler/ itself is untouched" (kept, §0.3).
   test('EM-006', 'the spec compiler is kept, in Idearium (moved from emerge/compiler, his CIE_D7), and Emerge\'s copy is archived', () => {
-    assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'idearium', 'spec-engine', 'spec-compiler', 'compiler', 'pipeline.js')));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'raid', 'idearium', 'spec-engine', 'spec-compiler', 'compiler', 'pipeline.js')));
     assert.ok(fs.existsSync(path.join(__dirname, '..', '..', '_archive', '2026-11-07-emerge-spec-compiler-moved', 'compiler', 'pipeline.js')));
   });
 

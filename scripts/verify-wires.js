@@ -31,10 +31,10 @@ const SURFACE_FILES = {
   guardian:     ['guardian/server.js'],
   cortex:       ['cortex/boot.js'],
   orchestrator: ['orchestrator/orchestrator.js'],
-  idearium:     ['idearium/api/index.js'],
-  copilot:      ['copilot/server.js'],
+  idearium:     ['raid/idearium/api/index.js'],
+  copilot:      ['inference/copilot/server.js'],
   architect:    ['architect/service.js'],
-  ollama:       ['ollama/server.js'],
+  ollama:       ['inference/ollama/server.js'],
   // §RETIRED 2026-09-06 — bridge entry removed, files archived.
   emerge:       ['emerge-kernel.js', 'emerge-codegen-v2.js', 'emerge-ide.js'],
 };

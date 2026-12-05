@@ -13,7 +13,7 @@
 import { createRequire as __sandboxRequire } from 'module';
 __sandboxRequire(import.meta.url)('../../lib/test-sandbox.js').ensure();
 import assert from 'assert';
-const { IdeaOS } = await import('../../idearium/index.js');
+const { IdeaOS } = await import('../../raid/idearium/index.js');
 const { classify, freeze } = await import('../../lib/intent-classifier.js');
 const { spawn } = await import('../../lib/compartment-engine.js');
 

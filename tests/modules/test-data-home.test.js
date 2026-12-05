@@ -107,7 +107,7 @@ test('DH-04', 'a boot with the same release and the same waiting paths reads no 
   // DH-05 — the route and the commands (backend → route → command, his order)
   const { pathToFileURL } = require('url');
   const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   try {
     const l = await R('GET', '/api/data/home');
@@ -120,7 +120,7 @@ test('DH-04', 'a boot with the same release and the same waiting paths reads no 
     const b = await R('POST', '/api/data/home/guardian', {});
     assert.ok(b.status === 200 && b.json.moved === 0 && /test process/.test(b.json.said), 'a test never moves the real tree');
     assert.strictEqual((await R('POST', '/api/data/rollback', { manifest: '../etc/passwd' })).status, 400);
-    const rows = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const rows = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const all = Array.isArray(rows) ? rows : (rows.SPEC || []);
     assert.ok(all.some(r => r.key === 'data.home') && all.some(r => r.key === 'data.rollback'), 'the commands are rows in the one table');
     console.log('  ✓ DH-05 the route lists every system, plans one, refuses an unknown one and a bad manifest; the commands are rows'); passed++;
@@ -130,7 +130,7 @@ test('DH-04', 'a boot with the same release and the same waiting paths reads no 
   if (!glass.engine()) console.log('  - DH-06 SKIPPED: Clear Glass has no engine here (no Electron binary, no Chromium)');
   else {
     const http = require('http');
-    const UI = path.join(ROOT, 'idearium/ui');
+    const UI = path.join(ROOT, 'raid/idearium/ui');
     const srv = http.createServer(async (req, res) => {
       const u = new URL(req.url, 'http://x');
       if (u.pathname.startsWith('/api/')) {

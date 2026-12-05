@@ -19,7 +19,7 @@ process.env.EMERGE_RUNG_REPAIR = '0';   // EMB4: these tests use "!x" as a body 
 process.env.EMERGE_RUNG_TEMPLATES = '0';   // EMB7: these tests' models answer bodies; the template path has its own test (ER-13), which turns it on
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const R = require(path.join(ROOT, 'idearium/lib/emerge-rung.cjs'));
+const R = require(path.join(ROOT, 'raid/idearium/lib/emerge-rung.cjs'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }
 const block = (code) => '```eg\n' + code + '\n```';
@@ -82,13 +82,13 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   });
 
   await test('ER-05', 'wired into ▶ build: new JS files only, not when off, before the ladder; proposed and stored verified; Emerge only by its command line', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const hook = src.indexOf("if (!gate.parent && policy.emergeFirst !== 'off' && /\\.[cm]?js$/.test(f) && vfr && vfr.verdict === 'missing' && order.length)");
     const ladder = src.indexOf('const out = await PRt.climb({ rungs: order, policy,', hook);
     assert.ok(hook > 0 && ladder > hook, 'the Emerge rung runs before the JavaScript ladder');
     assert.ok(/if \(ew\) return ew;/.test(src.slice(hook, ladder)), 'a pass returns the brick; a fall back goes on to the ladder');
     for (const w of ["_require('../lib/emerge-rung.cjs')", "RIp.propose({", "role: 'emerge-rung'", "CSx.markTested({", "state: 'verified'", "state: res.ok ? 'emerge-passed' : 'emerge-fell-back'", 'EXT.run({ root, plan, path: f, overlays:']) assert.ok(src.includes(w), w);
-    const rung = fs.readFileSync(path.join(ROOT, 'idearium/lib/emerge-rung.cjs'), 'utf8');
+    const rung = fs.readFileSync(path.join(ROOT, 'raid/idearium/lib/emerge-rung.cjs'), 'utf8');
     assert.ok(!/require\([^)]*['"\/]emerge\/emerge\//.test(rung) && !/require\(path\.join\([^)]*'emerge'/.test(rung), 'never requires Emerge\'s files (its system folder, emerge/emerge)');
     // 2026-11-25: a long module goes by --source-file (Windows' command-line limit); Emerge is still reached only by its command line
     assert.match(rung, /\[CLI, cmd, \.\.\.\(tmp \? \['--source-file', tmp\] : \['--source', source\]\)/);
@@ -97,10 +97,10 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   await test('ER-06', 'the setting: policy, config, screen, command', () => {
     const P = require(path.join(ROOT, 'lib/pipeline-routing.js'));
     assert.strictEqual(P.DEFAULTS.emergeFirst, 'prefer'); assert.strictEqual(P.policyFrom({ emerge_first: 'off' }).emergeFirst, 'off'); assert.strictEqual(P.policyFrom({}).emergeFirst, 'prefer');
-    assert.match(fs.readFileSync(path.join(ROOT, 'idearium/lib/config-core.cjs'), 'utf8'), /emerge_first:\s+\{ default: 'prefer', enum: \['prefer', 'off'\]/);
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'), 'utf8'), /emerge_first:\s+\{ default: 'prefer', enum: \['prefer', 'off'\]/);
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
     assert.match(ui, /routing\.emerge_first/); assert.match(ui, /rtSet\('emerge_first', b\.dataset\.rtEw\)/);
-    const row = require(path.join(ROOT, 'idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'system.routing');
+    const row = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'system.routing');
     assert.deepStrictEqual(row.req({ args: ['emerge_first', 'off'], flags: {} }).body, { key: 'routing.emerge_first', value: 'off', actor: 'command' });
   });
 
@@ -214,8 +214,8 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   await test('ER-11', 'a plan without a model names a new file\'s exports from the phase\'s own words (0.60.617, his "Everything chunked, decomposed"): the skeleton the rung fills', () => {
     const P = require(path.join(ROOT, 'lib', 'phase-plan.js'));
     const does = 'A pure module: autocorrect(body: string) -> { body: string, fixes: list } rewrites what a small model wrote';
-    const r = P.derivePlan({ phaseKey: 'EMB3', does, files: ['idearium/lib/autocorrect.js', 'idearium/lib/test/autocorrect.test.js'], codeOf: () => null });
-    const src = r.plan.files.find(f => f.path === 'idearium/lib/autocorrect.js'), t = r.plan.files.find(f => f.path.endsWith('.test.js'));
+    const r = P.derivePlan({ phaseKey: 'EMB3', does, files: ['raid/idearium/lib/autocorrect.js', 'raid/idearium/lib/test/autocorrect.test.js'], codeOf: () => null });
+    const src = r.plan.files.find(f => f.path === 'raid/idearium/lib/autocorrect.js'), t = r.plan.files.find(f => f.path.endsWith('.test.js'));
     assert.deepStrictEqual(src.exports.map(e => e.signature), ['autocorrect(body: string) -> { body: string, fixes: list }']);
     assert.ok(R.skeletonOf(src.exports), 'the rung can write its skeleton from it');
     assert.strictEqual(t.exports.length, 0, 'the test file is not given the module\'s exports');
@@ -241,7 +241,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     for (const [k, v] of Object.entries(r2.files)) { fs.mkdirSync(path.dirname(path.join(dir, k)), { recursive: true }); fs.writeFileSync(path.join(dir, k), v); }
     const m2 = await import(pathToFileURL(path.join(dir, 'lib', 'wrapit.js')).href);
     assert.deepStrictEqual(m2.wrapit('a'), { body: 'a', fixes: [] }, 'a returned map is a plain object');
-    assert.strictEqual(R.moduleTypeOf(ROOT, 'idearium/lib/autocorrect.js'), 'module');
+    assert.strictEqual(R.moduleTypeOf(ROOT, 'raid/idearium/lib/autocorrect.js'), 'module');
     assert.strictEqual(R.moduleTypeOf(ROOT, 'lib/x.js'), 'commonjs');
   });
 

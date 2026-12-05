@@ -28,7 +28,7 @@ check('RW-02 a draft review ends on its own last step (the BL30 review that read
 const info = RW.runForInject(rows, { path: 'lib/a.js', repoUuid: 'T' });
 check('RW-03 a rejected file leads back to the run, map and phase that made it', info && info.runId === 'r1' && info.phase === 'BL30' && info.map === 'docs/x-phasemap.spec' && info.repoUuid === 'R');
 check('RW-04 automatic retries are counted per phase, so they are capped', RW.retriesFor([...rows, row('auto-1', 'auto-retry', 5 * m), row('auto-2', 'auto-retry', 25 * 3600 * 1000)], { phase: 'BL30', now }) === 1);
-const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
 const act = fs.readFileSync(path.join(ROOT, 'lib/repo-activity.js'), 'utf8');
 check('RW-05 wired: the watchdog runs every minute, closes a stall, reports a gap diagnostic sees, retries once; a reject retries its phase; the task panel ends a finished review',
   /setInterval\(\(\) => \{ _watchRuns\(\)/.test(api) && /type: 'phase\.run\.stalled'/.test(api) && /_autoRetry\(s, 'stall'/.test(api) && /(_autoRetry\(info, 'reject'|\(deps\.autoRetry \|\| _autoRetry\)\(run, 'reject')/.test(api)   /* 0.60.105 RL2: the reject retry runs after the lesson, in _learnFromRejection */

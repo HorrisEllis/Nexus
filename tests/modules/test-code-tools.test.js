@@ -40,8 +40,8 @@ const APP = "const { add } = " + RQ + "('./math');\n\n/** Sums a list. */\nfunct
 
 async function main() {
   console.log('\ntest-code-tools\n');
-  const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
-  const { handleCode } = await import(path.join(ROOT, 'idearium', 'repo', 'code-api.js'));
+  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+  const { handleCode } = await import(path.join(ROOT, 'raid', 'idearium', 'repo', 'code-api.js'));
   const layer = api.getRepoLayer();
   const RI = require(path.join(ROOT, 'lib', 'repo-inject.js'));
   let rec = null;

@@ -20,7 +20,7 @@ const I = (rel) => idFor(rel);
 // [file, id, requires (ids)] — each edge names why it is real
 const FILES = [
   ['lib/agent-providers.js', I('lib/agent-providers.js'), [
-    I('copilot/server.js'),                                   // HTTP: resolveCopilot() → GET :3750/api/prompt/resolve
+    I('inference/copilot/server.js'),                                   // HTTP: resolveCopilot() → GET :3750/api/prompt/resolve
   ]],
   ['lib/agent-memory.js', I('lib/agent-memory.js'), [
     I('clear-glass/src/downloads/artifact-chat-index.js'),    // record → recordResponse; recall → queryItems/readItem
@@ -30,9 +30,9 @@ const FILES = [
     I('lib/vector-memory.js'),                                // recall → search() over chat_log, when it runs
     I('lib/agent-providers.js'),                              // record → which providers guardian records itself
   ]],
-  ['copilot/lib/activity-recall.js', I('copilot/lib/activity-recall.js'), [
+  ['inference/copilot/lib/activity-recall.js', I('inference/copilot/lib/activity-recall.js'), [
     I('lib/ollama-activity.js'),                              // tail() — every Ollama call
-    I('copilot/adversarial.js'),                              // lastResults(), INTERVAL_MS — the self-test
+    I('inference/copilot/adversarial.js'),                              // lastResults(), INTERVAL_MS — the self-test
     I('lib/scheduler.js'),                                    // list() — scheduled tasks
     I('lib/triggers.js'),                                     // list() — armed triggers
     'nexus.cortex.jaa-db',                                    // chat_log, repo_agent_log (the id every map uses for jaa-db)
@@ -45,7 +45,7 @@ const BOUNDARY_EXPORTS = ['nexus.lib.extract-code'];
 // real require() in that file, added in 0.39.267–269: [consumer id, dependency id, where].
 const CONSUMERS = [
   ['nexus.copilot.lifeline',       I('lib/agent-memory.js'),            'copilot/lifeline.js _tryOllama → recall()'],
-  ['nexus.copilot.server',         I('copilot/lib/activity-recall.js'), 'copilot/server.js GET /api/activity'],
+  ['nexus.copilot.server',         I('inference/copilot/lib/activity-recall.js'), 'copilot/server.js GET /api/activity'],
   ['nexus.ollama.lib.dispatch',    I('lib/agent-memory.js'),            'ollama/lib/dispatch.js _remember → record()'],
   ['nexus.idearium.api',           I('lib/agent-providers.js'),         'idearium/api/index.js GET /api/agent-providers, _buildIdentity'],
   ['nexus.idearium.api',           I('lib/agent-memory.js'),            'idearium/api/index.js _buildIdentity + speceng.build recall()'],

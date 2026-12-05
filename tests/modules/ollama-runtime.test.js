@@ -53,7 +53,7 @@ const _ready = new Promise(resolve => {
   fakeServer.listen(0, '127.0.0.1', () => {
     const port = fakeServer.address().port;
     process.env.OLLAMA_HOST = `http://127.0.0.1:${port}`;
-    runtime = require('../../ollama/ollama-runtime.js');
+    runtime = require('../../inference/ollama/ollama-runtime.js');
     resolve();
   });
 });
@@ -164,8 +164,8 @@ test('E1', 'connection refused still calls onError with a clear message (this pa
   // Point at a port nothing is listening on.
   const _origHost = process.env.OLLAMA_HOST;
   process.env.OLLAMA_HOST = 'http://127.0.0.1:1'; // privileged/unused port, ECONNREFUSED
-  delete require.cache[require.resolve('../../ollama/ollama-runtime.js')];
-  const freshRuntime = require('../../ollama/ollama-runtime.js');
+  delete require.cache[require.resolve('../../inference/ollama/ollama-runtime.js')];
+  const freshRuntime = require('../../inference/ollama/ollama-runtime.js');
 
   let errorFired = null;
   await withTimeout(new Promise(resolve => {
@@ -182,8 +182,8 @@ test('E1', 'connection refused still calls onError with a clear message (this pa
 
   // Restore real endpoint + module for any tests after this one.
   process.env.OLLAMA_HOST = _origHost;
-  delete require.cache[require.resolve('../../ollama/ollama-runtime.js')];
-  runtime = require('../../ollama/ollama-runtime.js');
+  delete require.cache[require.resolve('../../inference/ollama/ollama-runtime.js')];
+  runtime = require('../../inference/ollama/ollama-runtime.js');
 });
 
 // ── §F: timeout — server accepts but never responds ──────────────────────────
@@ -229,7 +229,7 @@ test('G2', 'streamGenerate returns an abort function', async () => {
 // OA1 (0.60.533) — found on James's PC, 2026-11-14: OLLAMA_HOST=0.0.0.0:11434 (where Ollama's server listens) was dialled as it stood,
 // and copilot answered "ollama unavailable" with Ollama running
 test('H1', 'OLLAMA_HOST that says "listen everywhere" (0.0.0.0, [::]) is dialled on loopback; any other address is used as given', () => {
-  const { clientAddress } = require('../../ollama/config.js');
+  const { clientAddress } = require('../../inference/ollama/config.js');
   for (const [given, want] of [['0.0.0.0:11434', 'http://127.0.0.1:11434'], ['http://0.0.0.0:11434/', 'http://127.0.0.1:11434'], ['[::]:11434', 'http://127.0.0.1:11434'],
     ['', 'http://127.0.0.1:11434'], [undefined, 'http://127.0.0.1:11434'], ['127.0.0.1:11434', 'http://127.0.0.1:11434'], ['192.168.1.5:11434', 'http://192.168.1.5:11434'],
     ['https://box.lan:8443/ollama/', 'https://box.lan:8443/ollama']]) assert.strictEqual(clientAddress(given), want, JSON.stringify(given));

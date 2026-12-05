@@ -29,7 +29,7 @@ function test(id, desc, fn) {
 }
 
 async function main() {
-  const se = await import('../../idearium/spec-engine/index.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
 
   test('T-001', 'a chunk with a real dependsOn is genuinely blocked from being the next pending chunk until its dependency completes', () => {
     const m = se.createSpec({ name: 'dep-test-1', type: 'component', dependsOn: { purpose: ['meta'] } });

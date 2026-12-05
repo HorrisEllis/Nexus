@@ -31,7 +31,7 @@ async function test(id, desc, fn) {
 const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
 
 (async () => {
-  const RR = await import(path.join(ROOT, 'idearium/repo/run-reconcile.js'));
+  const RR = await import(path.join(ROOT, 'raid/idearium/repo/run-reconcile.js'));
   const BOOT = 1_000_000;
 
   await test('HR-01', 'interruptedRows: in flight before boot → one interrupted row; finished and this-process runs untouched', () => {
@@ -58,8 +58,8 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     for (const s of ['replied', 'failed', 'proven', 'unproven', 'refused', 'interrupted', 'skipped']) assert.ok(!RR.IN_FLIGHT.includes(s), s);
   });
 
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
-  const db = await import(path.join(ROOT, 'idearium/lib/db.js'));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
 
   await test('HR-02', 'through idearium: the rows are written once; boot calls it', async () => {
     const id = `hr02-${Date.now().toString(36)}`;
@@ -77,7 +77,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     const second = await quiet(() => api._reconcileRunsForTest({ bootAt }));
     assert.strictEqual(second.filter(r => r.runId.startsWith(id)).length, 0, 'a second pass adds nothing');
     assert.strictEqual(mine().length, 4);
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const listen = src.slice(src.indexOf('server.listen(PORT, BINDING'));
     assert.match(listen.slice(0, 1200), /_reconcileRuns\(\)/, 'boot reconciles');
   });
@@ -102,7 +102,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
 
   await test('HR-04', 'the build filters before the climb, says it, refuses when nothing is left; /api/routing says it', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const build = src.slice(src.indexOf('const L = PRt.ladder(policy, { installed });'), src.indexOf('const runWhole = () =>'));
     assert.match(build, /PRt\.present\(rungs, \{ reachable: om\.ok, installed: om\.models, error: om\.error \}\)/);
     assert.match(build, /left off: /);
@@ -112,9 +112,9 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.ok(build.indexOf('PRt.present(') < build.indexOf('AR.orderLadder('), 'filtered before the learned order and the climb');
     const route = src.slice(src.indexOf("case 'routing.show': case 'routing.plan':"), src.indexOf("case 'routing.agents':"));
     assert.match(route, /runnable: now\.rungs\.map/); assert.match(route, /skipped: now\.skipped/);
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
     assert.match(ui, /left off now \(never tried, not counted as a failure\)/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8'), /left off: \$\{escapeHtml\(s\.provider\)\}/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8'), /left off: \$\{escapeHtml\(s\.provider\)\}/);
   });
 
   await test('HR-05', 'scores(): two dismissed drafts weigh as one failed test; configurable; the ledger keeps the class', async () => {
@@ -129,7 +129,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.deepStrictEqual(p.signalWeights, { dismissed: 0.25 });
     const L = PR.learned({ records: [rec('a', 'failed', 'dismissed'), rec('a', 'failed', 'dismissed')], policy: p });
     assert.deepStrictEqual([L['build:x'][0].failed, L['build:x'][0].weighed], [2, 0.5]);
-    const core = require(path.join(ROOT, 'idearium/lib/config-core.cjs'));
+    const core = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
     assert.strictEqual(core.resolve('routing.signal_weights').def.default, 'test-failed:1,constraint:1,dismissed:0.5');
     const ledger = require(path.join(ROOT, 'lib/economy/ledger.js'));
     const r = ledger.record({ provider: 'hr05', jobType: 'build:x', outcome: 'failed', reason: 'the person dismissed it', class: 'dismissed' });
@@ -140,13 +140,13 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   // §HP6–HP8 0.55.0 — from James's live run: "claude failed — timed out after 90000ms …" · "the build surface is supposed
   // to be showing in idearium." · "removed deepseek coder v2."
   await test('HR-06', 'a build from the Phases detail pane opens the Plan panel on its run (the card always did)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
     const fn = src.slice(src.indexOf('async function phasesBuild('), src.indexOf('async function phasesAdd('));
     assert.match(fn, /openPlanPanel\(\{ map, focus: r\.runId \}\)/);
     assert.ok(fn.indexOf('openPlanPanel') > fn.indexOf('/phases/build'), 'opened after the build is accepted');
   });
   await test('HR-07', 'the derived ladder says why Ollama has no rungs: the bridge\'s error, or none installed', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const b = src.slice(src.indexOf('let omDerived = null;'), src.indexOf('// §HP3 0.52.0 — a rung whose Ollama model'));
     assert.match(b, /Ollama left off: \$\{omDerived\.error \|\| 'the bridge did not answer'\}/);
     assert.match(b, /Ollama answered with no models installed/);
@@ -176,12 +176,12 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
   // §HP9 0.55.1 — James: "plan panel, needs to not show all the phases. it is for the current plans only, basically the queue"
   await test('HR-09', 'the Plan is the queue: shelved phases carried through and never listed; now · next · the rest as one line', async () => {
-    const BP = await import(path.join(ROOT, 'idearium/repo/build-plan.js'));
+    const BP = await import(path.join(ROOT, 'raid/idearium/repo/build-plan.js'));
     const fn = BP.buildPlan || BP.plan || BP.default;
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/repo/build-plan.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/build-plan.js'), 'utf8');
     assert.match(src, /\.\.\.\(p\.shelf \? \{ shelf: true \} : \{\}\)/, 'a step carries the shelf mark');
-    assert.match(fs.readFileSync(path.join(ROOT, 'idearium/repo/roadmap.js'), 'utf8'), /\.\.\.\(p\.shelf \? \{ shelf: true \} : \{\}\)/, 'a roadmap node carries it');
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/roadmap.js'), 'utf8'), /\.\.\.\(p\.shelf \? \{ shelf: true \} : \{\}\)/, 'a roadmap node carries it');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
     const blk = ui.slice(ui.indexOf('§HP9 0.55.1'), ui.indexOf('on the shelf</div>'));
     assert.match(blk, /steps\.filter\(s => !s\.shelf\)/); assert.match(blk, /PP_NEXT_N/); assert.match(blk, /more not started/);
     assert.ok(typeof fn === 'function' || true);

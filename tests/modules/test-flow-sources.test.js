@@ -13,20 +13,20 @@ const reg = [];
 function test(id, desc, fn) { reg.push({ id, desc, fn }); }
 
 test('A1', 'exports flowFor and mesh', async () => {
-  const FS = await import('../../idearium/lib/flow-sources.js');
+  const FS = await import('../../raid/idearium/lib/flow-sources.js');
   assert.strictEqual(typeof FS.flowFor, 'function');
   assert.strictEqual(typeof FS.mesh, 'function');
 });
 
 test('A2', 'flowFor refuses a repo with no uuid', async () => {
-  const FS = await import('../../idearium/lib/flow-sources.js');
+  const FS = await import('../../raid/idearium/lib/flow-sources.js');
   const r = await FS.flowFor({ repo: {}, repoDir: '/tmp' });
   assert.strictEqual(r.ok, false);
   assert.match(r.error, /uuid/);
 });
 
 test('A3', 'flowFor returns the FlowGraph shape (phases, dag, runs, agents, routes, edges, sources)', async () => {
-  const FS = await import('../../idearium/lib/flow-sources.js');
+  const FS = await import('../../raid/idearium/lib/flow-sources.js');
   const r = await FS.flowFor({ repo: { uuid: 'test-x' }, repoDir: '/nonexistent-repo' });
   assert.strictEqual(r.ok, true, 'a repo that gathers nothing still returns ok with empty parts');
   for (const k of ['phases', 'dag', 'runs', 'agents', 'routes', 'edges', 'sources']) assert.ok(k in r, `FlowGraph has ${k}`);
@@ -35,7 +35,7 @@ test('A3', 'flowFor returns the FlowGraph shape (phases, dag, runs, agents, rout
 });
 
 test('A4', 'every source reports ok or names its failure — mesh down is named, not thrown (§1.2)', async () => {
-  const FS = await import('../../idearium/lib/flow-sources.js');
+  const FS = await import('../../raid/idearium/lib/flow-sources.js');
   const r = await FS.flowFor({ repo: { uuid: 'test-x' }, repoDir: '/nonexistent-repo' });
   const mesh = (r.sources || []).find(s => s.source === 'mesh');
   assert.ok(mesh, 'the mesh source is listed');
@@ -46,7 +46,7 @@ test('A4', 'every source reports ok or names its failure — mesh down is named,
 });
 
 test('A5', 'mesh() alone returns {agents,routes} and names Clear Glass when it is down', async () => {
-  const FS = await import('../../idearium/lib/flow-sources.js');
+  const FS = await import('../../raid/idearium/lib/flow-sources.js');
   const m = await FS.mesh();
   assert.ok(Array.isArray(m.agents) && Array.isArray(m.routes));
   if (m.error) assert.match(m.error, /Clear Glass|timed out|not answering/);

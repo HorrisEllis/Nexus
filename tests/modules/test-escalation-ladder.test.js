@@ -46,7 +46,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
     const w = PR.ladder(PR.policyFrom({ escalation: 'ollama:a:7b > claude > ollama:b:1b', ollama_models: 'x:3b' }));
     assert.deepStrictEqual(w.rungs.map(r => r.provider), ['ollama:a:7b', 'claude', 'ollama:b:1b']); assert.strictEqual(w.from, 'routing.escalation');
     assert.deepStrictEqual(w.rungs[0], { provider: 'ollama:a:7b', base: 'ollama', model: 'a:7b' });
-    const core = require(path.join(ROOT, 'idearium/lib/config-core.cjs'));
+    const core = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
     assert.strictEqual(core.resolve('routing.escalate').def.default, true);
     assert.strictEqual(core.resolve('routing.escalate_on').def.default, 'failed,blocked,incomplete,tool-errors');
     assert.strictEqual(core.resolve('routing.max_tool_errors').def.default, 3);
@@ -99,7 +99,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-04', 'copilot\'s sink posts to loopback only', () => {
-    const T = require(path.join(ROOT, 'copilot/tool-runtime.js'));
+    const T = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
     assert.strictEqual(T.toolEventSink('http://example.com/x'), null);
     assert.strictEqual(T.toolEventSink('https://127.0.0.1/x'), null);
     assert.strictEqual(T.toolEventSink('not a url'), null);
@@ -120,7 +120,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
   process.env.COPILOT_URL = `http://127.0.0.1:${copilot.address().port}`;
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   delete require.cache[require.resolve(path.join(ROOT, 'lib/repo-agent.js'))];
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const L = api.getRepoLayer();
@@ -173,7 +173,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-08', 'the phase build climbs through climb(), records each attempt and climb, and passes the cap', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const pb = src.slice(src.indexOf('async function _phaseBuild('), src.indexOf('async function _provePhase('));
     assert.ok(/PRt\.climb\(\{ rungs, policy, attempt: makeAttempt\(\{ msg: message, files: expectFiles \}\), onOutcome: makeOnOutcome\(\) \}\)/.test(pb) && /PRt\.climb\(\{ rungs, policy, attempt: makeAttempt\(\{ msg, files: \[file\], ck \}\), onOutcome: makeOnOutcome\(ck\) \}\)/.test(pb), 'climb() walks the ladder — for the whole phase, or each chunk (§0.39.361 SB51)');
     assert.ok(/PRt\.ladder\(policy, \{ installed \}\)/.test(pb) && /if \(!backend && !agent && !provider && policy\.escalate\)/.test(pb), 'the ladder only when the call names no agent');
@@ -183,7 +183,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-09', 'GET /api/routing gives the ladder; Settings has the Escalation ladder card for every key', async () => {
-    const { setConfig } = await import(path.join(ROOT, 'idearium/lib/config.js'));
+    const { setConfig } = await import(path.join(ROOT, 'raid/idearium/lib/config.js'));
     await quiet(async () => { setConfig('routing.ollama_models', 'deepseek-coder-v2:16b,qwen2.5-coder:3b,qwen2.5-coder:7b'); setConfig('routing.chain', 'ollama,claude'); setConfig('routing.escalation', ''); });
     const r = await quiet(() => api._route('GET', '/api/routing'));
     assert.strictEqual(r.status, 200, JSON.stringify(r.json).slice(0, 200));
@@ -191,7 +191,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
     assert.deepStrictEqual(r.json.escalateOn, ['failed', 'blocked', 'incomplete', 'tool-errors']);
     await quiet(async () => setConfig('routing.escalation', 'claude > ollama:qwen2.5-coder:7b'));
     assert.deepStrictEqual((await quiet(() => api._route('GET', '/api/routing'))).json.ladder.rungs, ['claude', 'ollama:qwen2.5-coder:7b'], 'a written ladder, exactly');
-    const st = fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8');
+    const st = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
     assert.ok(/Escalation ladder/.test(st) && /data-rt="escalate"/.test(st) && /data-rt="escalation"/.test(st) && /data-rt-esc=/.test(st) && /num\('retries_per_rung'/.test(st) && /num\('max_tool_errors'/.test(st));
     assert.ok(/rtSet\('escalate_on', \[\.\.\.on\]\.join\(','\)\)/.test(st));
   });

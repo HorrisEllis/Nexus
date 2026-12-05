@@ -30,7 +30,7 @@ const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 process.env.REPO_PROCEDURES_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-proc-'));
 
 let passed = 0, failed = 0, skipped = 0;
@@ -102,7 +102,7 @@ function harness() {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   process.env.COPILOT_URL = `http://127.0.0.1:${srv.address().port}`;
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   const L = api.getRepoLayer();
   let made = null;
   for (let i = 0; i < 20; i++) {

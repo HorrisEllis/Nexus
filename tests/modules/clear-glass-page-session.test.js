@@ -80,7 +80,7 @@ const win = (html) => { const dom = new JSDOM(html, { url: 'https://shop.example
     const T = require(path.join(ROOT, 'clear-glass/src/copilot/tools.js'));
     const names = (T.TOOLS || T.tools || []).map(t => t.name);
     for (const a of ['pageMap', 'pageFind', 'pageChunks', 'pageScrape', 'pageOutcome']) assert.ok(names.includes(a), `${a} not a co-pilot tool`);
-    const RC = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const RC = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (k) => (RC.SPEC || RC).find(r => r.key === k);
     assert.deepStrictEqual(row('page.find').req({ args: ['type', 'my', 'email'], flags: { on: 'w2' } }).body, { agentId: 'w2', action: 'pageFind', intent: 'type my email', fresh: false });
     assert.strictEqual(row('page.outcome').req({ args: ['click', 'apply', 'b1', 'fail'], flags: {} }).body.ok, false);

@@ -21,7 +21,7 @@ const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -30,10 +30,10 @@ async function test(id, desc, fn) {
 }
 const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
 function done() { console.log(`\n  template-picker: ${passed} passed, ${failed} failed${skipped ? `, ${skipped} skipped` : ''}`); process.exit(failed ? 1 : 0); }
-const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => ({ id: b.id, title: b.title }));
+const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => ({ id: b.id, title: b.title }));
 
 (async () => {
-  const WS = await import(pathToFileURL(path.join(ROOT, 'idearium/lib/workshop.js')).href);
+  const WS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/workshop.js')).href);
 
   await test('TP-01', 'the lib: seeds, the MINIMUM laid out, never over the source; CUSTOM is nothing; COS files; saved versions', () => {
     const t = { id: 'event-system', label: 'Event System' };
@@ -71,7 +71,7 @@ const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium
   // ── the real router ──
   process.env.COPILOT_URL = 'http://127.0.0.1:9';
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   for (let i = 0; i < 40; i++) { const r = await quiet(() => api._route('GET', '/api/workshop/templates')); if (r.status === 200) break; await new Promise(x => setTimeout(x, 250)); }
   const R = (m, u, b) => quiet(() => api._route(m, u, b));
 
@@ -82,7 +82,7 @@ const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium
     assert.strictEqual(L[0].id, 'custom'); assert.strictEqual(L[0].mode, 'manual');
     const docs = L.filter(x => x.group === 'document');
     assert.strictEqual(docs[0].id, 'genesis'); assert.strictEqual(docs[0].default, true);
-    const SE = await import(pathToFileURL(path.join(ROOT, 'idearium/spec-engine/templates.js')).href);
+    const SE = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/templates.js')).href);
     assert.deepStrictEqual(docs.map(x => x.id).sort(), SE.listTemplates().map(x => x.id).filter(x => x !== 'custom').sort(), 'every spec-document template (spec-engine\'s custom is the + card)');
     const FTP = require(path.join(ROOT, 'lib/file-tree-plan.js'));
     assert.deepStrictEqual(L.filter(x => /^cos-/.test(x.group)).map(x => x.id), FTP.listCosTemplates().map(x => x.id), 'every COS archetype and blueprint — the quick spec\'s options');
@@ -114,10 +114,10 @@ const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium
     assert.strictEqual((await R('POST', '/api/workshop/templates/genesis/remove')).status, 400, 'a built-in template is a file in the codebase');
     assert.strictEqual((await R('POST', '/api/workshop/templates/saved:harbour-events/remove')).json.kept, true);
     assert.ok(!(await R('GET', '/api/workshop/templates')).json.templates.some(x => x.group === 'saved'), 'no longer offered');
-    const { loadTable } = await import(pathToFileURL(path.join(ROOT, 'idearium/lib/db.js')).href);
+    const { loadTable } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/db.js')).href);
     assert.strictEqual(loadTable(WS.TEMPLATE_TABLE).filter(r => r.slug === 'harbour-events' && !r.archived).length, 2, 'both versions kept (§0.3)');
     assert.strictEqual((await R('POST', '/api/workshop/templates/saved:harbour-events/remove')).status, 404);
-    const C = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'idearium/interaction-contract.json'), 'utf8')));
+    const C = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'raid/idearium/interaction-contract.json'), 'utf8')));
     for (const p of ['"/api/workshop/templates"', '"/api/workshop/templates/:tid/remove"']) assert.ok(C.includes(p), `${p} in the contract`);
   });
 

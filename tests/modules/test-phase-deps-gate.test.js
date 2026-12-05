@@ -73,7 +73,7 @@ phases:
   });
 
   await test('DG-02', 'the real router: 409 DEPS_OPEN with the question, no run; anyway passes the gate', async () => {
-    const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -95,13 +95,13 @@ phases:
   });
 
   await test('DG-03', 'one door for every ▶ build, and the command\'s --anyway', async () => {
-    const pp = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
-    const ph = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
+    const ph = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
     assert.ok(/async function phaseBuildPost[\s\S]{0,400}DEPS_OPEN[\s\S]{0,700}confirm\([\s\S]{0,400}anyway: true/.test(pp));
     assert.strictEqual((ph.match(/phaseBuildPost\(/g) || []).length, 2, 'the Phases tab\'s card and detail pane');
     assert.ok(!/api\(`\/api\/repos\/\$\{uuid\}\/phases\/build`/.test(ph), 'no build bypasses the door');
     const { pathToFileURL } = require('url');
-    const RC = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'repo.phase');
     const req = row.req({ repo: { uuid: 'u' }, args: ['S2_top', 'build'], flags: { anyway: true } });
     assert.strictEqual(req.body.anyway, true);

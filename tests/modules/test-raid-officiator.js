@@ -32,8 +32,8 @@ async function test(id, desc, fn) {
 
 let _mockResponse = null;
 let _lastProvider = null;
-require.cache[require.resolve(path.join(ROOT, 'copilot/lifeline.js'))] = {
-  id: 'copilot/lifeline.js', filename: 'copilot/lifeline.js', loaded: true,
+require.cache[require.resolve(path.join(ROOT, 'inference/copilot/lifeline.js'))] = {
+  id: 'inference/copilot/lifeline.js', filename: 'inference/copilot/lifeline.js', loaded: true,
   exports: {
     dispatchToNcpAgent: async (_p, o) => { _lastProvider = (o && o.provider) || null; return _mockResponse; },
     route: async () => ({ ok: false }),
@@ -312,7 +312,7 @@ await test('OFF-RT1b', 'RAID\'s ranked candidates are walked: silence skips to t
     decideForContract: () => ({ agent: 'ollama', cluster: 'synth', candidates: [{ name: 'ollama' }, { name: 'gemini' }, { name: 'chatgpt' }] }),
     recordOutcome: (agent, cluster, ok) => learned.push(`${agent}:${ok}`) } };
   const byProvider = { ollama: { ok: false }, gemini: { ok: true, text: 'prose, no contract' }, chatgpt: GOOD() };
-  const lifePath = require.resolve(path.join(ROOT, 'copilot/lifeline.js'));
+  const lifePath = require.resolve(path.join(ROOT, 'inference/copilot/lifeline.js'));
   const lifeWas = require.cache[lifePath].exports.dispatchToNcpAgent;
   const asked = [];
   require.cache[lifePath].exports.dispatchToNcpAgent = async (_p, o) => { asked.push(o.provider); return byProvider[o.provider]; };

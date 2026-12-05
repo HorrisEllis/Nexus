@@ -246,7 +246,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
       becoming = "his own workspace; its pipeline code moves to COS (PC33)"
       folder = "idearium"
       atlas = "docs/atlases/idearium-atlas.md"
-      spec = "idearium/spec"
+      spec = "raid/idearium/spec"
     }
     box model-engines : system id "system.model-engines" uuid "39c08fcb-cbc7-499c-bd3a-09fc3d95ad2e" {
       name = "model engines"
@@ -316,7 +316,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
       becoming = "\"a hat not a whole system\" (2026-12-04)"
       folder = "copilot"
       atlas = "docs/atlases/copilot-atlas.md"
-      spec = "copilot/spec"
+      spec = "inference/copilot/spec"
     }
     box ollama-bridge : system id "system.ollama-bridge" uuid "57b3bcec-04ea-4886-b64f-8fc15ce4a717" {
       name = "`ollama-bridge`"
@@ -326,7 +326,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
       becoming = "replaced by the model server (PC25)"
       folder = "ollama"
       atlas = "docs/atlases/ollama-atlas.md"
-      spec = "ollama/spec"
+      spec = "inference/ollama/spec"
     }
     box orchestrator : system id "system.orchestrator" uuid "91c2e72c-2643-4731-9009-8e4e21d46101" {
       name = "`orchestrator`"
@@ -489,7 +489,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
     - **Each system's own component registry**, served by that system: "The drawbridge is the the component registry, which is also the event bus,
       and interaction contract and bridge into the compartment." (2026-11-03). The system registry connects them; COS uses it to orchestrate.
     - **The maps.** The specs and phasemaps (`docs/*-phasemap.spec`, each system's `<system>/spec/`), the phase ledger
-      (`idearium/phases/LEDGER.jsonl`), the session ledger (`docs/SESSION-LEDGER.jsonl`), and these atlases.
+      (`raid/idearium/phases/LEDGER.jsonl`), the session ledger (`docs/SESSION-LEDGER.jsonl`), and these atlases.
     - **The field.** CIE-EG's ledger read as a field (coherence, friction, resonance, entropy; why, at, blame) is how a run, and soon the service,
       says what state it is in and why.
   }
@@ -571,7 +571,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
     - **Every measured run** (Emerge, Nexus, his framework): `docs/BENCHMARKS.md`.
     - **His law:** `docs/AXIOMS-v3.1.md`. **His framework:** `docs/innovation-toolkit-main.md`.
     - **The working contract** (his rules, each with his words and date): `CLAUDE.md`, whole in `docs/CLAUDE.md`.
-    - **What happened, session by session:** `docs/SESSION-LEDGER.jsonl`. **Every phase written, expanded, built or closed:** `idearium/phases/LEDGER.jsonl`.
+    - **What happened, session by session:** `docs/SESSION-LEDGER.jsonl`. **Every phase written, expanded, built or closed:** `raid/idearium/phases/LEDGER.jsonl`.
     - **Every release in his words:** the changelog ledger below, and `lib/version.js`.
   }
 

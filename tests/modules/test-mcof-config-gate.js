@@ -29,8 +29,8 @@ async function t(name, fn) {
 }
 
 (async () => {
-  const cfg = await import(path.join(ROOT, 'idearium/lib/config.js'));
-  const se = await import(path.join(ROOT, 'idearium/spec-engine/index.js'));
+  const cfg = await import(path.join(ROOT, 'raid/idearium/lib/config.js'));
+  const se = await import(path.join(ROOT, 'raid/idearium/spec-engine/index.js'));
   const files = (n) => Array.from({ length: n }, (_, i) => ({ path: `src/f${i}.js`, content: `module.exports = ${i};\n` }));
 
   console.log('\n── GATE part 1: chunk_cap changes the real cap, live ────');
@@ -126,7 +126,7 @@ async function t(name, fn) {
   });
 
   console.log('\n── the phasemap\'s named capabilities exist as routes ────');
-  const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
   await t('config.get and config.set are routed (GET/POST /api/config)', () => {
     assert.ok(/\['GET',\s*\['api','config'\],\s*'config\.get'\]/.test(api));
     assert.ok(/\['POST',\s*\['api','config'\],\s*'config\.set'\]/.test(api));

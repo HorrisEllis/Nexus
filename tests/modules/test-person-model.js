@@ -11,8 +11,8 @@ const assert = require('assert');
 const path   = require('path');
 const ROOT   = path.join(__dirname, '..', '..');
 
-const sm  = require(path.join(ROOT, 'copilot', 'lib', 'person-model'));
-const lat = require(path.join(ROOT, 'copilot', 'lib', 'person-model', 'lattice'));
+const sm  = require(path.join(ROOT, 'inference', 'copilot', 'lib', 'person-model'));
+const lat = require(path.join(ROOT, 'inference', 'copilot', 'lib', 'person-model', 'lattice'));
 
 let passed = 0, failed = 0;
 function test(id, name, fn) {

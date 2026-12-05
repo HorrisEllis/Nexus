@@ -8,7 +8,7 @@ const assert = require('assert');
 const path = require('path');
 // 0.60.26 — the Ollama inventory is stubbed: the fallback now goes only to an installed deepseek model
 let _installed = [];
-require.cache[require.resolve(path.join(__dirname, '../../ollama/lib/model-inventory.js'))] = {
+require.cache[require.resolve(path.join(__dirname, '../../inference/ollama/lib/model-inventory.js'))] = {
   id: 'model-inventory', filename: 'model-inventory', loaded: true,
   exports: { inventory: async () => ({ ok: true, models: _installed.map(name => ({ name, size: 1 })), loaded: [] }) },
 };

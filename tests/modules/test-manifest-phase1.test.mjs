@@ -8,16 +8,16 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { parseCatalog } from '../../idearium/spec-engine/manifest/parse-catalog.js';
-import { fromSource } from '../../idearium/spec-engine/manifest/file-list.js';
-import { wireCheck } from '../../idearium/spec-engine/manifest/wire-check.js';
-import { generate, chunkContext } from '../../idearium/spec-engine/manifest/index.js';
+import { parseCatalog } from '../../raid/idearium/spec-engine/manifest/parse-catalog.js';
+import { fromSource } from '../../raid/idearium/spec-engine/manifest/file-list.js';
+import { wireCheck } from '../../raid/idearium/spec-engine/manifest/wire-check.js';
+import { generate, chunkContext } from '../../raid/idearium/spec-engine/manifest/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const GENESIS_NOW = path.join(ROOT, 'idearium/spec-engine/templates/genesis.spec');
+const GENESIS_NOW = path.join(ROOT, 'raid/idearium/spec-engine/templates/genesis.spec');
 // §0.39.359 SB28 — genesis 1.4.0's catalog is the nexus-system skeleton; the tooling tests below keep using 1.3.0's
 // catalog, archived whole, as their fixture (its ids and layers are what they were written against).
-const GENESIS = path.join(ROOT, 'idearium/spec-engine/templates/_archive/genesis-1.3.0.spec');
+const GENESIS = path.join(ROOT, 'raid/idearium/spec-engine/templates/_archive/genesis-1.3.0.spec');
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log(`  ✓ ${name}`); } catch (e) { fail++; console.log(`  ✗ ${name}\n      ${e.message}`); } };
 const codes = r => r.violations.map(v => v.code);
@@ -125,7 +125,7 @@ t('MP-14 chunk context (I5) = own entry + direct depends only, never dependents 
 });
 
 t('MP-15 pure CLI: context prints parseable JSON; check exits 1 on a cycle', () => {
-  const cli = path.join(ROOT, 'idearium/spec-engine/manifest/cli.js');
+  const cli = path.join(ROOT, 'raid/idearium/spec-engine/manifest/cli.js');
   const out = execFileSync('node', [cli, 'context', GENESIS, 'ge2000'], { encoding: 'utf8' });
   assert.equal(JSON.parse(out).self.file, 'spine/warp-bridge.js');
   const tmp = path.join(fs.mkdtempSync('/tmp/mp-'), 'cyc.spec');
@@ -135,7 +135,7 @@ t('MP-15 pure CLI: context prints parseable JSON; check exits 1 on a cycle', () 
 
 t('MP-16 generate writes manifest.json + component-registry.json', () => {
   const dir = fs.mkdtempSync('/tmp/mp-gen-');
-  execFileSync('node', [path.join(ROOT, 'idearium/spec-engine/manifest/cli.js'), 'generate', GENESIS, '--out', dir]);
+  execFileSync('node', [path.join(ROOT, 'raid/idearium/spec-engine/manifest/cli.js'), 'generate', GENESIS, '--out', dir]);
   const reg = JSON.parse(fs.readFileSync(path.join(dir, 'component-registry.json'), 'utf8'));
   assert.equal(reg.count, 42); assert.equal(reg.components.ge1000.file, 'kernel/boot.js');
   assert.equal(reg.components.ge5005.file, 'registry/node-registry.js'); assert.equal(reg.components.ge2003.file, 'spine/route-policy.js');

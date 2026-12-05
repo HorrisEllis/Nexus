@@ -15,7 +15,7 @@ process.env.JAA_DATA_DIR = _jaa;
 process.on('exit', () => { for (const d of [_data, _jaa]) try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) {} });
 const assert = require('assert');
 const ROOT = path.join(__dirname, '../..');
-const PJ = require(path.join(ROOT, 'idearium/lib/projects.cjs'));
+const PJ = require(path.join(ROOT, 'raid/idearium/lib/projects.cjs'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {
@@ -68,8 +68,8 @@ async function test(id, desc, fn) {
   });
 
   await test('PJ-05', 'GET /api/my-projects through the real router: a real repo with a question note', async () => {
-    await import('../../idearium/spec-engine/index.js');   // the repo layer stores content through it
-    const api = await import('../../idearium/api/index.js');
+    await import('../../raid/idearium/spec-engine/index.js');   // the repo layer stores content through it
+    const api = await import('../../raid/idearium/api/index.js');
     // the spec engine loads asynchronously on first use (idearium/api getSpecEngine); wait for it as the server's boot does
     let made = null;
     for (let i = 0; i < 40; i++) { made = await api._route('POST', '/api/repos', { name: 'pj-fixture', bare: true, source: 'create' }); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
@@ -88,7 +88,7 @@ async function test(id, desc, fn) {
   // Found while building this: GET /api/projects already existed (the uploaded-zip shelf, project.list), and the router
   // takes the first match without a word, so the new route was silently shadowed. A collision is a hard error (SISO law 1).
   await test('PJ-06', 'no two Idearium API routes share a method and path (a later one would be silently shadowed)', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const re = /\[\s*'(GET|POST|PUT|PATCH|DELETE)'\s*,\s*\[([^\]]*)\]\s*,\s*'([\w.-]+)'\s*\]/g;
     const seen = new Map(); const dup = []; let m;
     while ((m = re.exec(src))) {
@@ -102,12 +102,12 @@ async function test(id, desc, fn) {
 
   // §RT1 0.60.78 — the My projects panel reads what RAID's officiator holds back from cortex; cortex down is said, not an empty list
   await test('PJ-07', 'GET /api/raid/held: cortex not answering is a 502 that says so; the panel and the command rows are wired', async () => {
-    const api = await import('../../idearium/api/index.js');
+    const api = await import('../../raid/idearium/api/index.js');
     const r = await api._route('GET', '/api/raid/held');
     assert.ok(r.status === 502 && /cortex did not answer/.test(JSON.stringify(r.json)) || r.status === 200, JSON.stringify(r));
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/projects.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/projects.js'), 'utf8');
     assert.ok(ui.includes("api('/api/raid/held')") && ui.includes('/api/raid/held/unpark'));
-    const rc = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const rc = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(rc.includes("key: 'raid.parked'") && rc.includes("key: 'raid.unpark'"));
     const boot = fs.readFileSync(path.join(ROOT, 'cortex/boot.js'), 'utf8');
     assert.ok(boot.includes("p === '/api/raid/officiator'") && boot.includes("p === '/api/raid/officiator/unpark' && method === 'POST'"));

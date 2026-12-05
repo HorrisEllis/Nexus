@@ -121,7 +121,7 @@ async function main() {
   });
 
   await test('CS-008', 'the build path asks the store first and stores what it builds', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
     const build = api.slice(api.indexOf("case 'speceng.build':"), api.indexOf("case 'speceng.chunk.fail':"));
     const at = (s) => build.indexOf(s);
     assert.ok(at('_storedFor(chunk)') > 0 && at('_storedFor(chunk)') < at('se.findPriorSection('), 'contract reuse before prior-section reuse');

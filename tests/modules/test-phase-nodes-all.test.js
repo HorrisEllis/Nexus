@@ -19,7 +19,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const P = require(path.join(ROOT, 'idearium', 'spec-engine', 'phase-specs.cjs'))   // EAS_D10 2026-11-05: Idearium's (was lib/emerge/compiler/phase-specs.js);
+const P = require(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'phase-specs.cjs'))   // EAS_D10 2026-11-05: Idearium's (was lib/emerge/compiler/phase-specs.js);
 const NE = require(path.join(ROOT, 'lib/node-export.js'));
 
 let passed = 0, failed = 0;
@@ -121,7 +121,7 @@ test('PN-04', "Nexus's tree: every phase of every map has its .phase; drift (a g
     const l = console.log, w = console.warn, er = console.error; console.log = () => {}; console.warn = () => {}; console.error = () => {};
     let api, made;
     try {
-      api = await import(path.join(ROOT, 'idearium/api/index.js'));
+      api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
       for (let i = 0; i < 20; i++) { made = await api.getRepoLayer().ingest({ name: `pn-${Date.now()}`, source: 'test', compartmentId: 'c-pn', files: [{ path: 'docs/t-phasemap.spec', content: MAP }, { path: 'lib/base.js', content: 'module.exports = 1;\n' }] }); if (!(made && made.error && /no spec-engine/.test(made.error))) break; await new Promise(x => setTimeout(x, 250)); }
     } finally { console.log = l; console.warn = w; console.error = er; }
     const r = await api._route('GET', `/api/repos/${made.repo.uuid}/phases/nodes`);
@@ -129,9 +129,9 @@ test('PN-04', "Nexus's tree: every phase of every map has its .phase; drift (a g
     assert.strictEqual(r.status, 200, JSON.stringify(r.json).slice(0, 300));
     assert.deepStrictEqual([d.phases, d.nodes, d.missingCount], [4, 0, 4]); assert.ok(/phase-specs\.c?js --all/.test(d.remedy));
     const { pathToFileURL } = require('url');
-    const RC = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     assert.strictEqual(RC.SPEC.find(x => x.key === 'repo.nodes').req({ repo: { uuid: 'u' }, args: [], flags: {} }).path, '/api/repos/u/phases/nodes');
-    assert.ok(/function phNodes[\s\S]{0,300}phases\/nodes/.test(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8')));
+    assert.ok(/function phNodes[\s\S]{0,300}phases\/nodes/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8')));
     console.log('  ✓ PN-05 the route reads what is written (no emerge require): nodes, phases without one, the remedy; the command row and the rail'); passed++;
   } catch (e) { console.error(`  ✗ PN-05 the route, the command and the rail\n    ${e.stack ? e.stack.split('\n').slice(0, 5).join('\n    ') : e.message}`); failed++; }
   console.log(`\n  ${passed} passed, ${failed} failed`);

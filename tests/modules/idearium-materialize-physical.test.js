@@ -26,9 +26,9 @@ function test(id, desc, fn) {
 }
 
 async function main() {
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const { getIdeaOS } = await import('../../idearium/core/index.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const { getIdeaOS } = await import('../../raid/idearium/core/index.js');
   const repoLayer = new RepoLayer({ ideaOS: getIdeaOS(), specEngine: se });
 
   test('T-001', 'the real, physical /projects/<repoUuid>/ directory exists the moment the repo is created, even with 0 built chunks', () => {

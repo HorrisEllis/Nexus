@@ -51,6 +51,7 @@ fn base(home: string): map {
 // stopped when idle, restarted on a crash, stopped with COS), declared by the model server itself in its own declaration file, from its settings.
 // The file holds this PC's paths, so it is written here on each PC and never committed.
 let DECL = "inference/inference.cos"
+let MEMBERS = ["inference/copilot/compartment.json", "inference/ollama/compartment.json"]
 
 /** the process name COS knows a model's engine by */
 fn process_of(model: string): string {
@@ -70,7 +71,15 @@ fn declare(b: map, s: map): list {
       ps = push(ps, { name: process_of(m.name), model: m.name, cmd: b.engine, args: V.args_for(m.file, ms), healthUrl: "http://127.0.0.1:" + str(ms.port) + "/health", onDemand: true, optional: true, critical: false, phase: 5 })
     }
   }
-  write_file(DECL, json({ type: "cos", about: "written by inference/inference.eg from its settings (PC20); this PC's paths: never committed", payload: { name: "inference", runtime: { processes: ps } } }))
+  // his, 2026-12-04: "copilot, ollama need to migrate into inference": each member keeps its own declaration (its compartment.json); its
+  // process is carried here, under its own name, so COS starts it from inference/ and no caller breaks
+  for f in MEMBERS {
+    if path_exists(f) {
+      let c = parse_json(read_file(f))
+      if c != null and has(c, "runtime") and has(c.runtime, "process") { ps = push(ps, c.runtime.process) }
+    }
+  }
+  write_file(DECL, json({ type: "cos", about: "written by inference/inference.eg from its settings (PC20) and its members' own declarations; this PC's paths: never committed", payload: { name: "inference", runtime: { processes: ps } } }))
   return ps
 }
 

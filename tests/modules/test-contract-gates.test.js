@@ -163,7 +163,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     const se = C.evaluate(sc2, { root: tmp });
     check('CC-19 the scheduler runs every READY brick — independent ones at the same time — records each output as evidence, checks each gate, and finishes when the evaluator says; a brick with no executor for its kind is reported blocked/unsupported (0.60.18: not waiting, never retried, never FAILED)',
       overlap && se.gates.filter(g => g.id !== 'browser').every(g => g.status === 'PASSED') && sc2.state.evidence['build.output'] && res.complete === true && res.blocked.some(w => w.id === 'browser' && /no executor/.test(w.why)) && !res.waiting.some(w => w.id === 'browser') && sc2.state.gates.browser.status !== 'FAILED' && !sc2.state.gates.browser.attempts, JSON.stringify({ spans, why: res.why, waiting: res.waiting, blocked: res.blocked }));
-    const CMD = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     check('CC-10 every agent has it: contract new · gates · packet · check · evidence · status', ['contract.new', 'contract.gates', 'contract.packet', 'contract.check', 'contract.evidence', 'contract.status', 'contract.split', 'contract.budget', 'contract.run'].every(k => CMD.includes(`key: '${k}'`)));
   } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
   finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} }

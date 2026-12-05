@@ -91,12 +91,12 @@ console.log('\ntest-repo-activity\n');
   // wired where it acts
   const ra = fs.readFileSync(path.join(ROOT, 'lib/repo-agent.js'), 'utf8');
   check('RA-19 every repo-agent dispatch is a task (the one door)', /async function dispatch\(opts = \{\}\) \{[\s\S]{0,900}RAct\.run\(\{ repoUuid: o\.repo\.uuid, hat,/.test(ra) && /async function _dispatch\(\{ repo, repoDir, message/.test(ra));
-  const idx = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+  const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
   check('RA-20 idearium: phase rows, the guardian feed, the Ollama stream and tool calls feed the tasks; changes broadcast', /_repoActivity\(\)\.phaseRow\(row\)/.test(idx) && /_repoActivity\(\)\.feed\(fp\)/.test(idx)
     && /_repoActivity\(\)\.feed\(\{ repoUuid: params\.uuid, event: body\.event/.test(idx) && /_repoActivity\(\)\.tool\(params\.uuid, ev\)/.test(idx) && /broadcast\('idearium\.repo\.task'/.test(idx));
   check('RA-21 GET /api/repos/:uuid/tasks', /\['api','repos',    ':uuid','tasks'\],  'repo\.tasks'\]/.test(idx) && /case 'repo\.tasks': \{/.test(idx) && /'repo\.tasks': CAPS\.READ_IDEAS/.test(idx));
-  const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
-  const html = fs.readFileSync(path.join(ROOT, 'idearium/ui/index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
   check('RA-22 the page: the panel loaded, SSE idearium.repo.task to it, opening a repo tells it', /js\/repo-tasks\.js/.test(html) && /css\/repo-tasks\.css/.test(html) && /ev\.type === 'idearium\.repo\.task'.*rtIn/.test(app) && /rtRepoShown\(repo\)/.test(app));
 
   console.log(`\n  ${pass} passed, ${fail} failed\n`);

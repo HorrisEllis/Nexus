@@ -85,7 +85,7 @@ async function until(fn, ms = 4000) { const t0 = Date.now(); while (Date.now() -
   });
 
   await test('SC-05', "Idearium's system panel reaches the supervisor and logs the person's act", () => {
-    const idx = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/\['api','repos',    ':uuid','system'\],  'repo\.system'\]/.test(idx) && /\['api','repos',    ':uuid','system',':op'\],  'repo\.system\.control'\]/.test(idx));
     assert.ok(/case 'repo\.system\.control':/.test(idx) && /\/control\/\$\{encodeURIComponent\(kernel\)\}\/\$\{op\}/.test(idx));
     assert.ok(/kind: `system\.\$\{op\}`/.test(idx), "the person's act is a row of the repo's log");
@@ -118,7 +118,7 @@ async function until(fn, ms = 4000) { const t0 = Date.now(); while (Date.now() -
     assert.deepStrictEqual(ch.axioms, ['nothing silently fails', 'least code']);
     assert.match(CH.requestText(ch), /must stay true \(from nexus\): every system answers \/health/);
     assert.strictEqual(CH.proofConditions(ch)[0].says, '[from nexus] every system answers /health');
-    const idx = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/function _charterOf\(repoUuid\)/.test(idx) && (idx.match(/_charterOf\(/g) || []).length >= 5, 'the build request, the proof, the work-surface proof and the charter view read it');
     assert.ok(/cos-bridge\.js'\)\.setIntent\(repo\.compartmentId/.test(idx), 'saving the charter sets the compartment\'s intent');
   });

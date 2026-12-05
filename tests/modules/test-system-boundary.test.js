@@ -55,11 +55,11 @@ test('SB-06 Nexus itself: no crossing between systems beyond contracts/drawbridg
   assert.ok(r.ok, `new crossings outside the drawbridge:\n${r.added.map(x => '  ' + x.edge).join('\n')}`);
 });
 test('SB-07 the route, its access, and the command row are all there', () => {
-  const api = fs.readFileSync(path.join(REPO, 'idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(REPO, 'raid/idearium/api/index.js'), 'utf8');
   assert.ok(/\['api','system','drawbridge'\], 'system\.drawbridge'/.test(api));
   assert.ok(/'system\.drawbridge': CAPS\.READ_IDEAS/.test(api));
   assert.ok(/case 'system\.drawbridge':/.test(api));
-  const rc = require('../../idearium/cli/route-commands.js');
+  const rc = require('../../raid/idearium/cli/route-commands.js');
   const rows = rc.SPEC || rc.ROWS || rc;
   const row = (Array.isArray(rows) ? rows : []).find(r => r.key === 'system.drawbridge');
   assert.ok(row, 'command row');
@@ -83,7 +83,7 @@ test('SB-10 homes: a lib/ file used only by one system belongs to it; hooks/<sys
 test('SB-08 the route is served: GET /api/system/drawbridge answers with the census and the ratchet', async () => {
   const keep = { log: console.log, warn: console.warn, info: console.info, error: console.error };
   console.log = console.warn = console.info = console.error = () => {};
-  let g; try { const api = await import(path.join(REPO, 'idearium/api/index.js')); g = await api._route('GET', '/api/system/drawbridge'); var hm = await api._route('GET', '/api/system/homes?system=idearium'); } finally { Object.assign(console, keep); }
+  let g; try { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); g = await api._route('GET', '/api/system/drawbridge'); var hm = await api._route('GET', '/api/system/homes?system=idearium'); } finally { Object.assign(console, keep); }
   const d = g.json.data || g.json;
   assert.strictEqual(g.status, 200, JSON.stringify(g.json).slice(0, 300));
   assert.ok(d.census.total > 0 && d.census.byKind.system > 0, JSON.stringify(d.census).slice(0, 200));

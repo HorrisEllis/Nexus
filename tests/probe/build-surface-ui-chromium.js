@@ -11,7 +11,7 @@ const P = start();
 const ROOT = P.ROOT;
 const U = 'r1';
 const posts = [];
-const css = P.read('idearium/ui/css/nexus-theme.css') + '\n' + (P.read('idearium/ui/index.html').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+const css = P.read('raid/idearium/ui/css/nexus-theme.css') + '\n' + (P.read('raid/idearium/ui/index.html').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
 <div id="file-tree"></div><div id="ide-tabs"></div><div id="ide-code"></div><textarea id="ide-editor"></textarea>
 <div id="repo-living-spec"></div><div id="repo-subtab-git"><div class="ds"><input id="gi"><select id="gs"><option>x</option></select><textarea id="gt"></textarea><pre id="gp">log</pre></div></div><input id="ref" class="field-input"><div id="repo-build-start"></div><div id="repo-env-section"></div>
@@ -22,7 +22,7 @@ let ACTIVE_API_FILE = 'src/a.js', CURRENT_REPO_SUBTAB = 'spec', CS = { uuid: '${
 window.__toasts = [];
 function toast(m, t) { window.__toasts.push([m, t]); }
 async function api(p, o = {}) { const r = await fetch(p, { headers: { 'Content-Type': 'application/json' }, ...o }); const d = await r.json(); if (!r.ok || d.ok === false) throw new Error(d.error || 'failed'); return d; }
-${P.read('idearium/ui/js/app.js').match(/function escapeHtml\(s\)\{[^\n]*\}/)[0]}
+${P.read('raid/idearium/ui/js/app.js').match(/function escapeHtml\(s\)\{[^\n]*\}/)[0]}
 function renderApiRepoPanel(repo) {   // the tree rows app.js draws, with the same hooks
   const all = [...repo.files, ...pendingOnlyFiles(repo)];
   document.getElementById('file-tree').innerHTML = all.map(f => { const m = fileStateMark(f.path); return '<div class="tree-node file' + m.cls + '" data-p="' + f.path + '">' + f.path + m.mark + '</div>'; }).join('') + '<div id="sum">' + fileStatesSummary() + '</div>';
@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', c => b += c);
   const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
   const u = q.url;
   if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page); }
-  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'idearium/ui', u))); }
+  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui', u))); }
   if (q.method === 'POST') posts.push([u, b ? JSON.parse(b) : {}]);
   if (u === `/api/repos/${U}/files/state`) return j({ ok: true, states: { 'src/a.js': { state: 'modified', pending: ['i1'] }, 'src/b.js': { state: 'committed' }, 'src/new.js': { state: 'pending', pending: ['i2'] } }, counts: { modified: 1, pending: 1, committed: 1, withProposals: 2 }, versionNote: null });
   if (u.startsWith(`/api/repos/${U}/spec/plan?`)) return j({ ok: true, ...plan });

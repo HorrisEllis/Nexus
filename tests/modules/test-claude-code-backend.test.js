@@ -121,7 +121,7 @@ function fixtureRepo() {
 
   // ── through Idearium, the real repo layer ───────────────────────────────────────────────────────────────────────
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await imp('idearium/api/index.js');
+  const api = await imp('raid/idearium/api/index.js');
   const R = (m, p, b) => api._route(m, p, b);
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const w = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Orbit Garden' })).json.workshop;
@@ -206,7 +206,7 @@ function fixtureRepo() {
   });
 
   await test('CC-05', "wired: the Agent tab's switch, loom", async () => {
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     assert.ok(app.includes("btn('claude-code',") && app.includes("backend === 'claude-code' ? { provider: 'claude-code' }"), 'a fourth position in the backend switch');
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'loom/data/registry.json'), 'utf8'));
     assert.ok(reg.component['nexus.lib.claude-code-backend'], 'a loom component');

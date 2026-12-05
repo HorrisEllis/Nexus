@@ -132,10 +132,10 @@ const V = (c, id, map) => c.phases.find(p => p.id === id && (!map || p.map.inclu
     assert.ok(r.total > 300, `${r.total} phases`);
     assert.strictEqual(Object.values(r.counts).reduce((a, b) => a + b, 0), r.total);
     assert.ok(r.shallow === false || r.shallow === true || r.gitError, 'the history is said to be shallow or not, never assumed');
-    const rows = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const rows = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (rows.SPEC || rows.ROWS || rows).find ? (rows.SPEC || rows.ROWS || rows).find(x => x.key === 'phases.census') : null;
     assert.ok(row && row.req({ flags: {}, args: [] }).path === '/api/phases/census?system=idearium', 'the command row');
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/\['GET', +\['api','phases','census'\], +'phases\.census'\]/.test(api) && /case 'phases\.census':/.test(api) && /'phases\.census': CAPS\.READ_IDEAS/.test(api), 'the route, its case and its capability');
   });
 

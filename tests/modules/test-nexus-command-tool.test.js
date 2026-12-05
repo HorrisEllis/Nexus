@@ -23,7 +23,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 (async () => {
   console.log('\n⬡  NEXUS.COMMAND — every command, for copilot and every agent\n');
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => api._route(m, p, b);
   const repoUuid = await quiet(async () => {
     const w = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Tool Orchard' })).json.workshop;
@@ -42,7 +42,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
   await test('NC-01', 'registered for every caller; "list" answers every command with its usage — the CLI\'s own table', async () => {
     assert.ok(AT.TOOLS.has('nexus.command.tool'));
-    const SPEC = (await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href)).SPEC;
+    const SPEC = (await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
     const l = await run({ action: 'list' }, asCopilot);
     assert.strictEqual(l.commands.length, SPEC.length);
     assert.ok(l.commands.some(c => c.command === 'repo desktop' && /rewind <tag>/.test(c.usage)));

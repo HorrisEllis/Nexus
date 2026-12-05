@@ -30,7 +30,7 @@ const KERNEL = ['lib/agent-memory.js', 'lib/chunk-glyph.js', 'lib/component-stor
 
 async function main() {
   const _log = console.log; console.log = (...a) => { if (/^\[(jaa|idearium|spec-engine)/i.test(String(a[0] || ''))) return; _log(...a); };
-  const se = await import(pathToFileURL(path.join(ROOT, 'idearium/spec-engine/index.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
   const files = [{ path: 'src/engine/recall-build.js', layer: 'engine', purpose: 'recall memory and glyph context for a build using agent-memory and chunk-glyph' }];
   for (const p of KERNEL) files.push({ path: p, layer: 'kernel', purpose: path.basename(p, '.js') });
   const m = se.createFileTreeSpec({ name: 'bench-file-prompt', description: 'benchmark', plan: { planSource: 'bench', files } });

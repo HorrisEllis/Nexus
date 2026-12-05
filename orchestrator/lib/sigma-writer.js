@@ -79,7 +79,7 @@ function _getLedger() {
   // every record/checkAnomaly/scanInvariants call through this accessor
   // has been a silent no-op for as long as this existed. Fixed by renaming
   // to event-ledger.cjs, not by rewriting it to ESM — it never needed to be.
-  try { _ledger = require('../../idearium/lib/event-ledger.cjs'); } catch (_) {}
+  try { _ledger = require('../../raid/idearium/lib/event-ledger.cjs'); } catch (_) {}
   return _ledger;
 }
 function _getCFR() {

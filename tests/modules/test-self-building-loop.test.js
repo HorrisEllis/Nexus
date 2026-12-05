@@ -54,8 +54,8 @@ decisions:
 
 (async () => {
   console.log('\n  test-self-building-loop — SL4 the loop, SL5 his rule\n');
-  const AB = await import(pathToFileURL(path.join(ROOT, 'idearium/lib/autobuild.js')).href);
-  const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/roadmap.js')).href);
+  const AB = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/autobuild.js')).href);
+  const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/roadmap.js')).href);
 
   await test('LP-01', 'his rule: default B with his words; A asks; B lands a project change, asks in Nexus and on a regression; C keeps; no words refused', () => {
     const d = T.get('any'); assert.deepStrictEqual([d.rule, d.words, d.by], ['B', 'yes do it.', 'james']); assert.match(d.context, /to confirm/);
@@ -124,7 +124,7 @@ decisions:
   });
 
   { const l = console.log; console.log = (...a) => { if (!/^\[[\w./-]+\]/.test(String(a[0]))) l(...a); }; }
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   await test('LP-04', 'the real API: start with nothing buildable stops at once, said; the trust route reads B, refuses no words; every door', async () => {
     const uuid = await quiet(async () => {
@@ -140,20 +140,20 @@ decisions:
     assert.deepStrictEqual([g.loop.state, g.loop.budget.phases], ['stopped', 2]);
     assert.strictEqual((await R('GET', '/api/trust-rule')).json.rule.words, 'yes do it.');
     assert.strictEqual((await R('POST', '/api/trust-rule', { rule: 'C' })).status, 400);
-    const C = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     const a = { args: ['start'], flags: { phases: '3' }, repo: { uuid: 'u1' } };
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.loop').req(a), { method: 'POST', path: '/api/repos/u1/loop/start', body: { budget: { phases: 3, minutes: undefined } } });
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.loop').req({ ...a, args: [] }), { method: 'GET', path: '/api/repos/u1/loop' });
     assert.deepStrictEqual(rows.find(r => r.key === 'trust').req({ args: [], flags: { set: 'b', words: 'ok' } }), { method: 'POST', path: '/api/trust-rule', body: { rule: 'B', words: 'ok', repo: '*', kept: [] } });
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/_loopTick\(\)/.test(src) && /_landByRule\(base\.runId\)\.then/.test(src) && /'repos\.stall_minutes', 20/.test(src));
   });
 
   await test('LP-05', 'in Clear Glass: the rail shows the loop and his rule; start asks first', async () => {
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here — the browser check did not run'); return; }
-    const UI = path.join(ROOT, 'idearium/ui');
+    const UI = path.join(ROOT, 'raid/idearium/ui');
     const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-ui-'));
     const M = 'docs/l-phasemap.spec';
     const DATA = { scope: { label: 'l', source: 'repo' }, editVia: 'repo-layer', warnings: [], maps: [{ path: M, meta: { name: 'l' }, summary: { total: 1 } }],

@@ -18,7 +18,7 @@ async function test(id, desc, fn) {
 }
 
 async function main() {
-  const snap = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/snapshot.js')).href);
+  const snap = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/snapshot.js')).href);
 
   await test('SO-01', 'SD0 — a dropped versionium connection is tried again while it comes back, and said', async () => {
     let n = 0; const retries = [];
@@ -66,7 +66,7 @@ async function main() {
   });
 
   await test('SO-05', 'SD2 — both copilot prompt handlers turn an empty answer into ok:false with lifeline\'s reason', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/function _noAnswer\(/.test(src));
     assert.strictEqual((src.match(/if \(!String\(text \|\| ''\)\.trim\(\)\) \{ json\(res, 200, _noAnswer\(/g) || []).length, 2, 'both /api/prompt handlers');
     assert.strictEqual((src.match(/lifeError = (life|lifeResult) && !(life|lifeResult)\.ok \? /g) || []).length, 2, 'both keep lifeline\'s error');
@@ -113,7 +113,7 @@ async function main() {
   });
 
   await test('SO-08', '0.58.0 — the plan needs no spec path when the repo has exactly one spec; with several, the error lists them', async () => {
-    const BS = await import(pathToFileURL(path.join(ROOT, 'idearium/api/build-surface.js')).href);
+    const BS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/build-surface.js')).href);
     const os = require('os');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-')); fs.mkdirSync(path.join(dir, 'spec'));
     fs.writeFileSync(path.join(dir, 'spec', 'a.spec'), 'x'); fs.writeFileSync(path.join(dir, 'spec', 'b.spec'), 'y');

@@ -65,7 +65,7 @@ const portFree = (p) => new Promise(r => { const s = net.createServer(); s.once(
       } finally { srv.close(); }
     });
     await test('EN-04', 'the command rows build Emerge\'s calls', () => {
-      const RC = require(path.join(ROOT, 'idearium/cli/route-commands.js')); const rows = (RC.SPEC || RC.ROWS || []);
+      const RC = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const rows = (RC.SPEC || RC.ROWS || []);
       const row = (k) => rows.find(r => r.key === k); assert.ok(row('emerge.status') && row('emerge.lang') && row('emerge.modules'));
       const run = row('emerge.lang').req({ args: ['run', path.join(ROOT, 'emerge/emerge/lang/examples/hello.eg')], flags: {} });
       assert.strictEqual(run.path, '/api/emerge-system/lang/run'); assert.match(run.body.source, /hello from \{name\}/);
@@ -73,9 +73,9 @@ const portFree = (p) => new Promise(r => { const s = net.createServer(); s.once(
     });
     await test('EN-05', 'imported into Idearium: nested repo, the same compartment COS runs, the repo\'s tree, kept across a reload', async () => {
       const { pathToFileURL } = require('url'); const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
-      const se = await import(pathToFileURL(path.join(ROOT, 'idearium/spec-engine/index.js')).href);
-      const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/index.js')).href);
-      const NS = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/nexus-self.js')).href);
+      const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+      const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/index.js')).href);
+      const NS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/nexus-self.js')).href);
       const rl = new RepoLayer({ specEngine: se }); const comps = NS.ensureCompartments();
       const c = comps.children.emerge; assert.ok(c && c.name === 'nexus-self-emerge' && c.parentId === comps.parent.id, JSON.stringify(comps.errors));
       assert.strictEqual(c.name, readDeclarations(ROOT).find(x => x.name === 'emerge').compartment, 'the compartment COS runs Emerge in');

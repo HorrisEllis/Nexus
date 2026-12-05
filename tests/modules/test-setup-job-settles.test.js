@@ -62,7 +62,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   await test('SJ-04', 'the Environment page reads the log line\'s text', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/repo-environment.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-environment.js'), 'utf8');
     assert.ok(/e\.msg \|\| e\.text/.test(src), 'a log entry is { msg }, not { text }');
   });
 

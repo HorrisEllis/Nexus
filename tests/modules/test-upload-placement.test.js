@@ -95,8 +95,8 @@ const F = (p, text) => ({ path: p, text });
   });
 
   // ── UP-03: the real router (Versionium stubbed — the harness of test-plan-conflict) ──
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
-  const { treeHashOf } = await import(path.join(ROOT, 'idearium/repo/snapshot-files.js'));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
   const vers = await new Promise((res, rej) => {
     const s = http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => { const body = b ? JSON.parse(b) : {}; r.setHeader('content-type', 'application/json');
       const out = q.url.startsWith('/api/versionium/commit') ? { commit: { commitId: `vup-${Date.now()}`, branch: body.branch || 'x', wall: Date.now() } }
@@ -144,7 +144,7 @@ const F = (p, text) => ({ path: p, text });
     const g2 = c2.plan.rows.find(r => /greet/.test(r.from));
     assert.ok(g2.to === 'src/greet.js' && (g2.why === 'learned' || g2.why === 'exists'), JSON.stringify(g2));
     assert.ok(c2.plan.rows.some(r => r.why === 'learned') || g2.action === 'identical', 'his rule is read first');
-    const RC = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const RC = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const rows = (RC.SPEC || RC).filter(r => /^repo\.upload/.test(r.key)).map(r => r.key);
     assert.deepStrictEqual(rows, ['repo.upload', 'repo.uploads', 'repo.upload-answer']);
   });
@@ -159,7 +159,7 @@ const F = (p, text) => ({ path: p, text });
   else { try { browser = await glass.chromium.launch(); } catch (e) { console.log(`  - UP-04 SKIPPED: Clear Glass's engine (${eng.kind}) could not start (${e.message.split('\n')[0]})`); skipped++; } }
   if (browser) {
     const os = require('os'); const { pathToFileURL } = require('url');
-    const UI = path.join(ROOT, 'idearium', 'ui');
+    const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'up-ui-'));
     const plan = UPL.plan({ intent: 'a page reader for clear glass', tree: tree(), files: [F('w/lib/ledger.js', "const b = require('./bus.js');\n"), F('w/blocks.js', 'x'), F('w/lib/bus.js', TREE['lib/bus.js'])] });
     const one = { uuid: 'upload-1', name: 'w.zip', intent: 'a page reader for clear glass', state: 'needs-you', plan };

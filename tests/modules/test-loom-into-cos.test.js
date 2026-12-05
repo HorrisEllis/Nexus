@@ -47,12 +47,12 @@ async function test(id, name, fn) { try { await fn(); pass++; console.log(`  ✓
   });
 
   await test('LI-02', 'the bridge\'s POST /api/generate', async () => {
-    const st = require(path.join(ROOT, 'ollama/lib/state.js')).state;
-    const OC = require(path.join(ROOT, 'ollama/lib/ollama-client.js'));
+    const st = require(path.join(ROOT, 'inference/ollama/lib/state.js')).state;
+    const OC = require(path.join(ROOT, 'inference/ollama/lib/ollama-client.js'));
     const real = OC.callOllamaRaw, online = st.ollamaOnline;
     OC.callOllamaRaw = async (model, prompt, mt, to, caller, opts) => `${model}|${prompt}|${caller}|${opts.system}`;
-    delete require.cache[require.resolve(path.join(ROOT, 'ollama/routes/generate.js'))];
-    const G = require(path.join(ROOT, 'ollama/routes/generate.js'));
+    delete require.cache[require.resolve(path.join(ROOT, 'inference/ollama/routes/generate.js'))];
+    const G = require(path.join(ROOT, 'inference/ollama/routes/generate.js'));
     st.ollamaOnline = true;
     const srv = http.createServer((req, res) => G.handle(req, res, { method: req.method, pathname: req.url }));
     await new Promise(r => srv.listen(0, '127.0.0.1', r));

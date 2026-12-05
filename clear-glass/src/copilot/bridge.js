@@ -188,7 +188,7 @@ class CoPilotBridge {
     // copilotNexusAsk: false turns it off.
     if (this.settings.get().copilotNexusAsk !== false) {
       let said = null;
-      try { said = await (this._nexusAsk || require('../../../copilot/lib/nexus-ask.js')).answer(message, { by: 'copilot' }); }
+      try { said = await (this._nexusAsk || require('../../../inference/copilot/lib/nexus-ask.js')).answer(message, { by: 'copilot' }); }
       catch (e) { console.warn(`[CoPilot] nexus-ask unavailable: ${e.message}`); }
       if (said) {
         this.postEvent('copilot.nexus.command', { line: said.command, ok: said.ok, refused: said.refused });
@@ -759,7 +759,7 @@ ${toolsPrompt}${domSection}`;
   // Ollama directly — the shared runtime every NEXUS system uses (ollama/ollama-runtime.js), model from the
   // Clear Glass setting copilotOllamaModel or ollama/config.js's DEFAULT_MODEL.
   _callOllamaDirect({ system, message, timeoutMs = 60000, model: picked = null }) {
-    const rt = require('../../../ollama/ollama-runtime.js');
+    const rt = require('../../../inference/ollama/ollama-runtime.js');
     const model = picked || this.settings.get().copilotOllamaModel || rt.DEFAULT_MODEL;   // §0.60.231 CL3 — the model he picked first
     return new Promise((resolve, reject) => {
       let text = '', done = false;
@@ -858,7 +858,7 @@ ${toolsPrompt}${domSection}`;
   // ── Ollama — direct, not routed through Bridge (retired) ─────────────
   // §0.39.274 — was a POST to :3749/api/generate, a route the NEXUS ollama service does not serve (it 404'd).
   async ollamaGenerate({ model, prompt, system }) {
-    const rt = require('../../../ollama/ollama-runtime.js');
+    const rt = require('../../../inference/ollama/ollama-runtime.js');
     const m = model || this.settings.get().copilotOllamaModel || rt.DEFAULT_MODEL;
     return new Promise((resolve, reject) => {
       let text = '';

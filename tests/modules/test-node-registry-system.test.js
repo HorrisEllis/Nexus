@@ -69,19 +69,19 @@ test('NR-07 the store is the kernel\'s: lib/jaa-store.js, and guardian/jaa-store
   assert.ok(/moved to lib\/jaa-store\.js/.test(fs.readFileSync(path.join(REPO, 'guardian/jaa-store.js'), 'utf8')));
 });
 test('NR-08 the route and command: GET /api/system/nodes/:system answers per type; an unknown system is 404', async () => {
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'idearium/api/index.js')); return [await api._route('GET', '/api/system/nodes/no-such-system'), await api._route('GET', '/api/system/nodes/cortex')]; });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return [await api._route('GET', '/api/system/nodes/no-such-system'), await api._route('GET', '/api/system/nodes/cortex')]; });
   assert.strictEqual(g[0].status, 404);
   const d = g[1].json.data || g[1].json;
   assert.strictEqual(g[1].status, 200); assert.ok(d.types && d.types.capability && d.types.capability.files > 0, JSON.stringify(d).slice(0, 200));
   if (!d.store) assert.ok(!fs.existsSync(path.join(REPO, 'cortex/data/node-index')), 'a read creates no database');
-  const { SPEC } = require('../../idearium/cli/route-commands.js');
+  const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
   const row = SPEC.find(r => r.key === 'system.nodes');
   assert.strictEqual(row.req({ args: ['cortex', 'capability', 'cortex.health'], flags: {} }).path, '/api/system/nodes/cortex?type=capability&id=cortex.health');
 });
 test('NR-09 P33b: every system with its own process starts its own listener at boot, with its bus where it has one', () => {
-  const wired = { 'orchestrator/orchestrator.js': 'orchestrator', 'cortex/boot.js': 'cortex', 'guardian/server.js': 'guardian', 'idearium/api/index.js': 'idearium',
-    'architect/service.js': 'architect', 'diagnostic/nexus-diagnostic.js': 'diagnostic', 'intelligence/server.js': 'intelligence', 'ollama/server.js': 'ollama',
-    'versionium/server.js': 'versionium', 'copilot/server.js': 'copilot', 'loom/server.js': 'loom', 'clear-glass/src/main/index.js': 'clear-glass' };
+  const wired = { 'orchestrator/orchestrator.js': 'orchestrator', 'cortex/boot.js': 'cortex', 'guardian/server.js': 'guardian', 'raid/idearium/api/index.js': 'idearium',
+    'architect/service.js': 'architect', 'diagnostic/nexus-diagnostic.js': 'diagnostic', 'intelligence/server.js': 'intelligence', 'inference/ollama/server.js': 'ollama',
+    'versionium/server.js': 'versionium', 'inference/copilot/server.js': 'copilot', 'loom/server.js': 'loom', 'clear-glass/src/main/index.js': 'clear-glass' };
   for (const [f, sys] of Object.entries(wired)) assert.ok(fs.readFileSync(path.join(REPO, f), 'utf8').includes(`startForSystem('${sys}'`), `${f} starts ${sys}'s node registry`);
   assert.ok(!/require\('\.\/lib\/node-registry\.js'\)\.start\(/.test(fs.readFileSync(path.join(REPO, 'guardian/server.js'), 'utf8')), 'guardian no longer starts its old registry');
 });

@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c);
   const b = d ? JSON.parse(d) : {};
   const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
   if (q.url === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page); }
-  if (q.url.startsWith('/ui/')) { const f = path.join(ROOT, 'idearium', q.url); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
+  if (q.url.startsWith('/ui/')) { const f = path.join(ROOT, 'raid', 'idearium', q.url); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
   if (q.url === `/api/repos/${U}/agent/blocks` && q.method === 'GET') return j({ ok: true, blocks: PB.getBlocks(U), placeholders: PB.PLACEHOLDERS });
   if (q.url === `/api/repos/${U}/agent/blocks` && q.method === 'POST') { posts.push(b); const x = b.reset ? PB.resetBlocks(U, Array.isArray(b.reset) ? b.reset : null) : PB.setBlocks(U, b.blocks); return j(x.ok ? { ok: true, blocks: x.blocks } : { ok: false, error: x.errors.join('; ') }, x.ok ? 200 : 400); }
   if (q.url === `/api/repos/${U}/agent/blocks/preview`) { const text = RA.compose({ hat: { personaPrompt: 'PERSONA-GEN' }, message: b.message || 'hello', context: { kind: null, block: '' }, repoUuid: U, backend: 'guardian' }); return j({ ok: true, text, chars: text.length, backend: 'guardian', context: 'none', toolsFilled: false }); }

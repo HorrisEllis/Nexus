@@ -139,9 +139,9 @@ function test(id, name, fn) {
 
   // ── Wiring ────────────────────────────────────────────────────────────────
   await test('IS-014', 'the correction regex is ONE constant \u2014 detector and retry cannot drift', () => {
-    const srv = require('fs').readFileSync(path.join(ROOT, 'copilot', 'server.js'), 'utf8');
+    const srv = require('fs').readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8');
     // §0.39.282 — the constant moved into copilot/config.js (settings out of server.js); server.js reads it from there.
-    const cfg = require('fs').readFileSync(path.join(ROOT, 'copilot', 'config.js'), 'utf8');
+    const cfg = require('fs').readFileSync(path.join(ROOT, 'inference', 'copilot', 'config.js'), 'utf8');
     assert.ok(/const CORRECTION_RE = config\.CORRECTION_RE/.test(srv) && /CORRECTION_RE:/.test(cfg), 'the pattern must be a single named constant');
     const inlineCopies = (srv.match(/that'\?s wrong/g) || []).length + (cfg.match(/that'\?s wrong/g) || []).length;
     assert.strictEqual(inlineCopies, 1,
@@ -149,13 +149,13 @@ function test(id, name, fn) {
   });
 
   await test('IS-015', 'the session records the ANSWER, not just the prompt', () => {
-    const srv = require('fs').readFileSync(path.join(ROOT, 'copilot', 'server.js'), 'utf8');
+    const srv = require('fs').readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8');
     assert.ok(/lastResponse: null/.test(srv), 'the field must be DECLARED, not read off a record that never had it');
     assert.ok(/function _recordResponse/.test(srv), 'and something must actually write it');
   });
 
   await test('IS-016', 'introspection failing can never break the response path (\u00a71.2)', () => {
-    const srv = require('fs').readFileSync(path.join(ROOT, 'copilot', 'server.js'), 'utf8');
+    const srv = require('fs').readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8');
     const fn = srv.slice(srv.indexOf('async function _introspectRetry'), srv.indexOf('function _injectUserModel'));
     assert.ok(/catch \(_\)/.test(fn), '_introspectRetry must swallow its own failures');
     assert.ok(/return null/.test(fn), 'and fall through to the normal path');

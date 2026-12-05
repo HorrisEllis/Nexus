@@ -138,7 +138,7 @@ function _getConstitutionalAI() {
 }
 function _getUserModel() {
   if (_userModel) return _userModel;
-  try { _userModel = require('../../copilot/lib/user-model'); } catch(_) {}
+  try { _userModel = require('../../inference/copilot/lib/user-model'); } catch(_) {}
   return _userModel;
 }
 

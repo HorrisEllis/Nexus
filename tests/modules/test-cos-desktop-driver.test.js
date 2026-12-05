@@ -120,7 +120,7 @@ const standIn = {
   await T('DD-08', 'SendKeys text and combos escaped for Windows; the command row builds each verb', async () => {
     assert.strictEqual(D.sendKeysText("a+b (c) {d} ~ it's"), "a{+}b {(}c{)} {{}d{}} {~} it''s");
     assert.strictEqual(D.sendKeysCombo('ctrl+shift+s'), '^+s'); assert.strictEqual(D.sendKeysCombo('alt+f4'), '%{F4}'); assert.strictEqual(D.sendKeysCombo('enter'), '{ENTER}');
-    const R = require(path.join(ROOT, 'idearium/cli/route-commands.js')); const rows = R.SPEC;
+    const R = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const rows = R.SPEC;
     const row = rows.find(x => x && x.key === 'cos.desktop'); assert.ok(row, 'the row cos.desktop');
     assert.deepStrictEqual(row.req({ args: [], flags: {} }), { system: 'cos', method: 'GET', path: '/api/cos/desktop/state' });
     assert.deepStrictEqual(row.req({ args: ['arm', '15'], flags: { view: true } }).body, { by: 'person', why: '', minutes: 15, mode: 'view' });

@@ -15,7 +15,7 @@ function fakeRes() { const r = { code: 0, body: null, writeHead(c) { r.code = c;
 
 (async () => {
   console.log('\n⬡  CM3 — commands first\n');
-  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
   const row = (k) => SPEC.find(r => r.key === k);
 
   await test('CM3-01', 'the rows exist: repo phasemap, repo phase (runs | build), repo versions, store, ollama tape — and their requests', async () => {
@@ -36,11 +36,11 @@ function fakeRes() { const r = { code: 0, body: null, writeHead(c) { r.code = c;
   });
 
   await test('CM3-03', 'GET /api/tape lists the runs; GET /api/tape/:run is its macro; an unknown run is a 404 that says how to list them', async () => {
-    const Tape = require(path.join(ROOT, 'ollama/lib/tape.js'));
+    const Tape = require(path.join(ROOT, 'inference/ollama/lib/tape.js'));
     process.env.NEXUS_OLLAMA_RUN = 'run-cm3';
     Tape.record({ caller: 'test', op: 'generate', model: 'm', req: { prompt: 'p1' }, options: { seed: 7 }, res: { text: 'a1' }, ms: 10 });
     Tape.record({ caller: 'test', op: 'generate', model: 'm', req: { prompt: 'p2' }, options: { seed: 8 }, res: { text: 'a2' }, ms: 20, ok: false, error: 'boom' });
-    const T = require(path.join(ROOT, 'ollama/routes/tape.js'));
+    const T = require(path.join(ROOT, 'inference/ollama/routes/tape.js'));
     const go = async (p) => { const res = fakeRes(); const url = new URL(`http://x${p}`); const h = await T.handle({}, res, { method: 'GET', url, pathname: url.pathname }); return { h, res }; };
     let { h, res } = await go('/api/tape');
     assert.ok(h); assert.strictEqual(res.body.runs[0].run, 'run-cm3'); assert.strictEqual(res.body.runs[0].calls, 2); assert.strictEqual(res.body.runs[0].failed, 1);
@@ -48,7 +48,7 @@ function fakeRes() { const r = { code: 0, body: null, writeHead(c) { r.code = c;
     assert.deepStrictEqual(res.body.steps.map(s => [s.prompt, s.answer]), [['p1', 'a1'], ['p2', 'a2']]);
     ({ res } = await go('/api/tape/nope')); assert.strictEqual(res.code, 404);
     assert.strictEqual((await T.handle({}, fakeRes(), { method: 'GET', url: new URL('http://x/api/jobs'), pathname: '/api/jobs' })), false);
-    assert.ok(fs.readFileSync(path.join(ROOT, 'ollama/server.js'), 'utf8').includes("require('./routes/tape.js')"));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'inference/ollama/server.js'), 'utf8').includes("require('./routes/tape.js')"));
   });
 
   await test('CM3-04', 'GET /api/store (cortex): each table by its files — base, segments, cap, archive — no row parsed', async () => {

@@ -96,7 +96,7 @@ async function main() {
   });
 
   await test('M-004', 'the ollama bridge records real jobs — not the self-test, not tool-loop rounds, not record:false', async () => {
-    const D = require('../../ollama/lib/dispatch.js');
+    const D = require('../../inference/ollama/lib/dispatch.js');
     const n0 = IDX.queryItems(_root, { agentId: 'copilot' }).length;
     D._remember({ uuid: 'b1', agentId: 'copilot', prompt: 'what is sigma', result: 'Sigma is drift.', intent: 'ask' }, 'm:3b');
     D._remember({ uuid: 'b2', agentId: 'copilot', prompt: 'p', result: 'probe', intent: 'adversarial-probe' }, 'm');
@@ -161,8 +161,8 @@ async function main() {
       return res.end(JSON.stringify({ job: { status: 'complete', result: 'Snapshots trigger on drift, as decided.' } }));
     });
     process.env.OLLAMA_URL = `http://127.0.0.1:${bridge.address().port}`;
-    delete require.cache[require.resolve('../../copilot/lifeline.js')];
-    const L = require('../../copilot/lifeline.js');
+    delete require.cache[require.resolve('../../inference/copilot/lifeline.js')];
+    const L = require('../../inference/copilot/lifeline.js');
     const r = await L.dispatchToOllama('remind me about snapshots', { memory: true, agentId: 'copilot' });
     await close(bridge);
     assert.ok(r && r.ok, JSON.stringify(r));
@@ -177,7 +177,7 @@ async function main() {
     const { idFor } = require(path.join(ROOT, 'loom/scanners/source-map'));
     const { mapAgentMemory, FILES, CONSUMERS } = require(path.join(ROOT, 'loom/maps/agent-memory-map.js'));
     const byPath = { 'lib/agent-memory.js': ['clear-glass/src/downloads/artifact-chat-index.js', 'guardian/lib/response-sink.js', 'lib/chat-logger.js', 'lib/extract-code.js', 'lib/vector-memory.js', 'lib/agent-providers.js'],
-                     'copilot/lib/activity-recall.js': ['lib/ollama-activity.js', 'copilot/adversarial.js', 'lib/scheduler.js', 'lib/triggers.js'] };
+                     'inference/copilot/lib/activity-recall.js': ['lib/ollama-activity.js', 'inference/copilot/adversarial.js', 'lib/scheduler.js', 'lib/triggers.js'] };
     for (const [file, id, req] of FILES) {
       const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
       for (const dep of byPath[file] || []) {

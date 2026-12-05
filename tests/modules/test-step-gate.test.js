@@ -61,7 +61,7 @@ async function run() {
   check('SG-08c repeats bump the one open gap instead of piling up', bumped.length === 1 && (bumped[0].occurrences || 1) >= 2 && again.gapId === g.gapId, JSON.stringify(bumped).slice(0, 200));
 
   // ── SG-1x end to end through the real repo layer ──
-  const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   const RI = require(path.join(ROOT, 'lib', 'repo-inject.js'));
   let rec = null;
@@ -86,9 +86,9 @@ async function run() {
   }
 
   // ── SG-2x wiring ──
-  const BS = fs.readFileSync(path.join(ROOT, 'idearium/api/build-surface.js'), 'utf8');
+  const BS = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/build-surface.js'), 'utf8');
   check('SG-20 plan and manage jobs read blocked when the reply was blocked (both sites)', (BS.match(/res\.injects && res\.injects\.blocked \? 'blocked' : 'replied'/g) || []).length === 2);
-  check('SG-21 the plan panel labels blocked', /blocked: 'blocked'/.test(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8')));
+  check('SG-21 the plan panel labels blocked', /blocked: 'blocked'/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')));
   check('SG-22 a code-less refusal is gated in repo-agent too', /gate\('reply\.accept', \{ text \}/.test(fs.readFileSync(path.join(ROOT, 'lib/repo-agent.js'), 'utf8')));
 
   console.log(`\n  ${pass} passed, ${fail} failed\n`);

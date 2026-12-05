@@ -1021,7 +1021,7 @@ async function processNext(executor) {
  * reason — matched, not invented.
  */
 async function submitIdeariumChunk(manifest, chunk) {
-  const se = await import('../../idearium/spec-engine/index.js');
+  const se = await import('../idearium/spec-engine/index.js');
   const specEngine = se.default || se;
   const content = specEngine.buildChunkPrompt(manifest, chunk);
   return submitContract({
@@ -1255,7 +1255,7 @@ function synthesizeContract(req = {}) {
 // (retry/fallbackAgent/halt) takes over exactly as designed.
 async function _realAgentExecutor(queueRow) {
   // 2026-11-29 (CS12, Cortex first; his: "The drawbridge is how each system interacts"): RAID no longer loads Co-pilot's code
-  // (require('../../copilot/lifeline.js').dispatchToNcpAgent). The same dispatch is asked of Co-pilot at its drawbridge, POST /api/prompt
+  // (require('../../inference/copilot/lifeline.js').dispatchToNcpAgent). The same dispatch is asked of Co-pilot at its drawbridge, POST /api/prompt
   // { backend: 'guardian' }, through lib/nexus-client (a system and a path, never a file; COS wakes Co-pilot if it sleeps). Co-pilot down is
   // a said refusal ({ ok: false, error }), which the retry/fallback below already handles. §5.9, §5.10, §8.6.
   const dispatchToNcpAgent = async (prompt, o = {}) => {

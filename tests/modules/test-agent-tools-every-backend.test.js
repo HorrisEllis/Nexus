@@ -72,8 +72,8 @@ async function main() {
   });
 
   // a repo with its sources on disk and no index — the server indexes it when a tool first reads it
-  const se = await import(pathToFileURL(path.join(ROOT, 'idearium/spec-engine/index.js')).href);
-  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/index.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/index.js')).href);
   const rl = new RepoLayer({ specEngine: se });
   const made = rl.ingest({ name: 'at-fixture', files: Object.entries(FILES).map(([p, content]) => ({ path: p, content })), source: 'test', noIdea: true });
   assert.ok(made.repo, JSON.stringify(made));
@@ -81,11 +81,11 @@ async function main() {
   const mat = rl.materialize(repoUuid); assert.ok(!mat.error, mat.error);
   assert.strictEqual(require(path.join(ROOT, 'cortex/memory/jaa-db.js')).jaaDB.flush(), true);
 
-  const child = spawn(process.execPath, ['idearium/api/index.js'], { cwd: ROOT, env: { ...process.env, IDEARIUM_PORT: String(PORT), NEXUS_SELF_AUTOSYNC: '0' } });
+  const child = spawn(process.execPath, ['raid/idearium/api/index.js'], { cwd: ROOT, env: { ...process.env, IDEARIUM_PORT: String(PORT), NEXUS_SELF_AUTOSYNC: '0' } });
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   try {
     await waitReady(child);
-    const TR = require(path.join(ROOT, 'copilot/tool-runtime.js'));
+    const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
     const prompt = RA.fillListedTools(PB.render({ persona: 'P', blocks: PB.DEFAULT_BLOCKS, message: 'where do we retry when the network drops', backend: 'ollama' }).text, repoUuid);
     const context = { repoDir: mat.dir, repoUuid, agentId: 'at-agent' };
     const resultTemplate = PB.toolResultTemplate(PB.DEFAULT_BLOCKS);

@@ -19,7 +19,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const um = require('../../copilot/lib/user-model');
+const um = require('../../inference/copilot/lib/user-model');
 
 function node(topic, confidence, links = {}, nodeType = 'topic') {
   return { uuid: topic + '-uuid', topic, nodeType, confidence, links, firstSeen: 1, lastSeen: 1 };

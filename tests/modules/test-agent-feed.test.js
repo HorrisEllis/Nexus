@@ -38,7 +38,7 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     });
   });
   process.env.GUARDIAN_URL = `http://127.0.0.1:${gd.address().port}`;
-  const lifeline = require(path.join(ROOT, 'copilot/lifeline.js'));
+  const lifeline = require(path.join(ROOT, 'inference/copilot/lifeline.js'));
 
   console.log('\n⬡  THE INSTANT FAILURE\n');
   await test('AF-01', 'a repo job (agentId) is NOT refused because the shared tab is down — it reaches guardian', async () => {
@@ -58,7 +58,7 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     assert.strictEqual(r.ok, false); assert.strictEqual(r.jobId, 'job-2'); assert.ok(/own tab is not coming/.test(r.error), r.error);
   });
   await test('AF-04', 'copilot’s 502 carries the jobId (so idearium knows a job exists and a late reply can come)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/json\(res, 502, \{ ok: false, error: result\?\.error \|\| `\$\{body\.backend\} unavailable or returned no real response`, jobId: result\?\.jobId \|\| null, requestId \}\)/.test(src));
   });
   await test('AF-05', 'guardian askSync: an agentId job is created even when the shared provider is not connected', async () => {
@@ -110,8 +110,8 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
   let sseRes = null;
   const ev = await listen((req, res) => { if (req.url === '/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); sseRes = res; } else { res.end('{"jobs":[]}'); } });
   process.env.GUARDIAN_PORT = String(ev.address().port);
-  delete require.cache[require.resolve(path.join(ROOT, 'idearium/lib/guardian-stream.cjs'))];
-  const GS = require(path.join(ROOT, 'idearium/lib/guardian-stream.cjs'));
+  delete require.cache[require.resolve(path.join(ROOT, 'raid/idearium/lib/guardian-stream.cjs'))];
+  const GS = require(path.join(ROOT, 'raid/idearium/lib/guardian-stream.cjs'));
   const fed = [];
   GS.connectGuardianStream({ listSpecs: () => [], getSpec: () => null }, { onFeed: (e) => fed.push(e) });
   await until(() => sseRes);
@@ -126,18 +126,18 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     assert.deepStrictEqual(fed.map(e => e.seq), [1, 4]);
   });
   await test('AF-11', 'idearium wires onFeed to os.broadcast (SSE only, not the ledger) as idearium.repo.agent.feed', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     // §0.39.366 — onFeed also hands the frame to the repo's background tasks (lib/repo-activity.js) before broadcasting it
     // 0.60.143/0.60.144 — the frame is also kept in the journal, and goes out with its gate when its task has one
     assert.ok(/connectGuardianStream\(se, \{ onFeed: \(ev\) => \{[\s\S]{0,700}?os\.broadcast\('idearium\.repo\.agent\.feed', [^\n]*\bfp\b/.test(api));
-    const core = fs.readFileSync(path.join(ROOT, 'idearium/index.js'), 'utf8');
+    const core = fs.readFileSync(path.join(ROOT, 'raid/idearium/index.js'), 'utf8');
     const b = core.slice(core.indexOf('  broadcast(type, payload = {}) {'), core.indexOf('  addSSEClient(res) {'));
     assert.ok(/this\._broadcast\(ev\)/.test(b) && !/_evLedger|this\.stream\.emit/.test(b));
   });
   ev.close(); try { sseRes.destroy(); } catch (_) {}
 
   // The Agent tab: its feed code, extracted verbatim from app.js.
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
   const ua = APP.indexOf('const AGENT_FEED = new Map();'), ub = APP.indexOf('function _agentTranscript(uuid) {');
   let painted = 0;
   const uctx = { CURRENT_API_REPO: { uuid: 'abc' }, escapeHtml: (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),

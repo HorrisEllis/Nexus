@@ -56,7 +56,7 @@ if (!isolated) {
 
 const hf    = require(path.join(ROOT, 'lib/hat-forge.js'));
 const seed  = require(path.join(ROOT, 'lib/hat-seed.js'));
-const sm    = require(path.join(ROOT, 'copilot/lib/self-model.js'));
+const sm    = require(path.join(ROOT, 'inference/copilot/lib/self-model.js'));
 const router= require(path.join(ROOT, 'lib/intent-hat-router.js'));
 const sched = require(path.join(ROOT, 'lib/scheduler.js'));
 

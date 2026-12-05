@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const RM = require(path.join(ROOT, 'lib', 'resource-monitor.js'));
 const PR = require(path.join(ROOT, 'lib', 'pipeline-routing.js'));
 const PF = require(path.join(ROOT, 'lib', 'phase-faults.js'));
-const MI = require(path.join(ROOT, 'ollama', 'lib', 'model-inventory.js'));
+const MI = require(path.join(ROOT, 'inference', 'ollama', 'lib', 'model-inventory.js'));
 
 let pass = 0, fail = 0;
 function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } else { fail++; console.log(`  ✗ ${n}${d ? ` — ${d}` : ''}`); } }
@@ -89,14 +89,14 @@ check('RA-16 an unknown size is tried, said so', (() => { const r = RM.fitsModel
   check('RA-23 an exact name is unchanged; an unknown one too', MI.pick(names[1], names) === names[1] && MI.pick('nope', names) === 'nope');
 
   // ── wired where it acts ──
-  const idx = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+  const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
   check('RA-24 the phase build checks fitsModel before an Ollama rung and records the skip', /fitsModel\(\{ model: rg\.model, bytes: om\.sizes/.test(idx) && /state: 'skipped', memorySkip: true/.test(idx) && /trigger: 'no-memory'/.test(idx));
-  const disp = fs.readFileSync(path.join(ROOT, 'ollama/lib/dispatch.js'), 'utf8');
+  const disp = fs.readFileSync(path.join(ROOT, 'inference/ollama/lib/dispatch.js'), 'utf8');
   check('RA-25 the bridge resolves the model and defers background intents while foreground work runs', /MI\.resolve\(model\)/.test(disp) && /BACKGROUND_INTENTS\.has\(job\.intent\)/.test(disp));
-  check('RA-26 the adversarial probe asks the monitor before it runs', /shared\('copilot'\)/.test(fs.readFileSync(path.join(ROOT, 'copilot/adversarial.js'), 'utf8')));
-  const oc = fs.readFileSync(path.join(ROOT, 'ollama/lib/ollama-client.js'), 'utf8');
-  check('RA-27 the first token gets RAW_FIRST_TOKEN_MS (load + prompt), later tokens the idle timeout', /config\.RAW_FIRST_TOKEN_MS/.test(oc) && /first = false;/.test(oc) && require(path.join(ROOT, 'ollama/config.js')).RAW_FIRST_TOKEN_MS >= 45000);
-  check('RA-28 /api/models reports sizes and what is loaded', /sizes, loaded: inv\.loaded/.test(fs.readFileSync(path.join(ROOT, 'ollama/routes/models.js'), 'utf8')));
+  check('RA-26 the adversarial probe asks the monitor before it runs', /shared\('copilot'\)/.test(fs.readFileSync(path.join(ROOT, 'inference/copilot/adversarial.js'), 'utf8')));
+  const oc = fs.readFileSync(path.join(ROOT, 'inference/ollama/lib/ollama-client.js'), 'utf8');
+  check('RA-27 the first token gets RAW_FIRST_TOKEN_MS (load + prompt), later tokens the idle timeout', /config\.RAW_FIRST_TOKEN_MS/.test(oc) && /first = false;/.test(oc) && require(path.join(ROOT, 'inference/ollama/config.js')).RAW_FIRST_TOKEN_MS >= 45000);
+  check('RA-28 /api/models reports sizes and what is loaded', /sizes, loaded: inv\.loaded/.test(fs.readFileSync(path.join(ROOT, 'inference/ollama/routes/models.js'), 'utf8')));
 
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exitCode = fail ? 1 : 0;

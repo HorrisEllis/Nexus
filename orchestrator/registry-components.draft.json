@@ -221,12 +221,12 @@
         },
         {
           "from": "orchestrator/lib/autonomous-loop.js",
-          "to": "ollama/ollama-runtime.js",
+          "to": "inference/ollama/ollama-runtime.js",
           "system": "ollama"
         },
         {
           "from": "orchestrator/lib/request-handler.js",
-          "to": "copilot/lib/user-model.js",
+          "to": "inference/copilot/lib/user-model.js",
           "system": "copilot"
         },
         {
@@ -256,7 +256,7 @@
         },
         {
           "from": "orchestrator/lib/sigma-writer.js",
-          "to": "idearium/lib/event-ledger.cjs",
+          "to": "raid/idearium/lib/event-ledger.cjs",
           "system": "idearium"
         },
         {
@@ -281,7 +281,7 @@
         },
         {
           "from": "orchestrator/orchestrator.js",
-          "to": "copilot/lib/user-model.js",
+          "to": "inference/copilot/lib/user-model.js",
           "system": "copilot"
         },
         {

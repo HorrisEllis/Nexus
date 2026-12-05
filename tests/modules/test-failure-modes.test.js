@@ -119,8 +119,8 @@ const req = (port, method, p, body) => new Promise((res) => {
   });
 
   await test('FM-06', "his IM1 run ending contract-incomplete reaches cortex as one failure under 'timeout', with its flight", async () => {
-    const api = await quiet(() => import('../../idearium/api/index.js'));
-    const DB = await import('../../idearium/lib/db.js');
+    const api = await quiet(() => import('../../raid/idearium/api/index.js'));
+    const DB = await import('../../raid/idearium/lib/db.js');
     const T0 = Date.parse('2026-10-17T21:41:17Z'), at = (m) => T0 + Math.round(m * 60000);
     const b = { runId: 'phrun-im1-fm', repoUuid: 'r-im1', map: 'docs/2026-10-17-infrastructure-migration-phasemap.spec', phase: 'IM1_the_shape_census_as_a_command' };
     const rows = [
@@ -147,13 +147,13 @@ const req = (port, method, p, body) => new Promise((res) => {
     const B = require(path.join(ROOT, 'lib/system-boundary.js'));
     const c = B.check({ root: ROOT });
     assert.deepStrictEqual(c.added, [], JSON.stringify(c.added));
-    const R = require(path.join(ROOT, 'idearium/cli/route-commands.js')); const spec = Array.isArray(R) ? R : (R.SPEC || []);
+    const R = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const spec = Array.isArray(R) ? R : (R.SPEC || []);
     for (const k of ['failure.list', 'failure.show', 'system.causality']) assert.ok(spec.find(x => x.key === k), k);
     assert.deepStrictEqual(spec.find(x => x.key === 'failure.show').req({ args: ['abc'], flags: {} }), { system: 'cortex', method: 'GET', path: '/api/failure-modes/abc/report' });
   });
 
   await test('FM-09', "Idearium's repo routes ask cortex by route: an unknown repo is 404; cortex unreachable is 503 and says so (never an empty list)", async () => {
-    const api = await quiet(() => import('../../idearium/api/index.js'));
+    const api = await quiet(() => import('../../raid/idearium/api/index.js'));
     assert.strictEqual((await quiet(() => api._route('GET', '/api/repos/nope/failure-modes'))).status, 404);
     let made = null;
     for (let i = 0; i < 40; i++) { made = await quiet(() => api._route('POST', '/api/repos', { name: 'fm-fixture', bare: true, source: 'create' })); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
@@ -175,7 +175,7 @@ const req = (port, method, p, body) => new Promise((res) => {
     if (browser) {
       const im1 = (await req(port, 'GET', '/api/failure-modes?class=timeout')).json.failureModes.find(f => /IM1/.test(f.where || ''));
       const rep = (await req(port, 'GET', `/api/failure-modes/${im1.uuid}/report`)).json;
-      const UI = path.join(ROOT, 'idearium', 'ui');
+      const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fm-ui-'));
       fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="debug"></div><script>
   const CALLS = [];

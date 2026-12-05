@@ -24,7 +24,7 @@ const vars = (body) => Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]
 (async () => {
   console.log('\ntest-idearium-theme\n');
   try {
-    const theme = read('idearium/ui/css/nexus-theme.css');
+    const theme = read('raid/idearium/ui/css/nexus-theme.css');
     const main = vars(block(read('lib/ui/themes/nexus-dark.css'), ':root'));
     const nx = vars(block(theme, ':root, :root[data-theme="nexus"]'));
     const pairs = ['void', 'ink', 'plate', 'panel', 'edge', 'rim', 'muted', 'dim', 'text', 'bright', 'ok', 'err', 'warn'];
@@ -37,18 +37,18 @@ const vars = (body) => Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]
     check('TH-04 the accent is the main UI\'s cyan (hue 192) and can cycle 192→240 as the main UI does; reduced motion stops it', /--ac-h: 192/.test(theme) && /@keyframes nx-accent-cycle \{ 0% \{ --ac-h: 192; \}.*50% \{ --ac-h: 240; \}/.test(theme)
       && /:root\[data-accent="cycle"\] \{ animation: nx-accent-cycle/.test(theme) && /:root\[data-motion="reduced"\] \{ animation: none !important; \}/.test(theme));
 
-    const idx = read('idearium/ui/index.html');
+    const idx = read('raid/idearium/ui/index.html');
     const idv = vars(block(idx, ':root {\n  --bg:'));
     check('TH-11 idearium\'s tokens are taken from the theme — none of its own values left', ['bg', 'bg1', 'bg2', 'bg3', 'panel', 'b0', 'b1', 'b2', 'sky', 'sky2', 'mint', 'amber', 'coral', 'violet', 'text', 'text2', 'text3'].every(k => /^var\(--(nx-|ac)/.test(idv[k] || '')), JSON.stringify(idv));
     check('TH-12 the theme loads before idearium\'s own styles (no flash of the old palette)', idx.indexOf('css/nexus-theme.css') < idx.indexOf('<style>') && idx.indexOf('js/theme.js') < idx.indexOf('<style>'));
-    check('TH-13 the Plan panel and the work surface use the theme, not fixed greys', !/#141518|#1c1d21/.test(idx) && !/#0d1117|#161b22/.test(read('idearium/ui/css/work-surface.css')));
-    const st = read('idearium/ui/settings.html');
+    check('TH-13 the Plan panel and the work surface use the theme, not fixed greys', !/#141518|#1c1d21/.test(idx) && !/#0d1117|#161b22/.test(read('raid/idearium/ui/css/work-surface.css')));
+    const st = read('raid/idearium/ui/settings.html');
     check('TH-14 the settings console takes its tokens from the theme (its own #7c9cff palette is gone) and has Appearance', /--accent:var\(--ac\)/.test(st) && !/--accent:#7c9cff/.test(st)
       && /function renderAppearance\(\)/.test(st) && /data-appearance="1"/.test(st) && /css\/nexus-theme\.css/.test(st));
     check('TH-15 the top-bar settings button is no longer a white browser button', /\.tb-conn\{background:none;/.test(idx));
 
     // ── TH-2x the config ──
-    const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
     const g = await api._route('GET', '/api/config');
     const ui = (g.json.data || g.json).config.ui;
     check('TH-21 GET /api/config has ui: nexus · cycle · full by default', ui && ui.theme === 'nexus' && ui.accent === 'cycle' && ui.motion === 'full', JSON.stringify(ui));
@@ -63,7 +63,7 @@ const vars = (body) => Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]
     const store = {}; const html = { dataset: {} };
     const ctx = { window: {}, document: { documentElement: html }, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, CustomEvent: function () {}, fetch: async () => ({ json: async () => ({ ok: true, config: { ui: { theme: 'midnight', accent: 'amber', motion: 'reduced' } } }) }) };
     ctx.window.addEventListener = () => {}; ctx.window.dispatchEvent = () => {};
-    vm.runInNewContext(read('idearium/ui/js/theme.js'), ctx);
+    vm.runInNewContext(read('raid/idearium/ui/js/theme.js'), ctx);
     check('TH-31 on load: the defaults (nexus · cycle · full) until the config answers', html.dataset.theme === 'nexus' && html.dataset.accent === 'cycle' && html.dataset.motion === 'full');
     await ctx.window.IdeariumTheme.load('');
     check('TH-32 the config\'s choice is applied and remembered for the next page (no flash)', html.dataset.theme === 'midnight' && html.dataset.accent === 'amber' && html.dataset.motion === 'reduced' && /midnight/.test(store['idearium.theme']));

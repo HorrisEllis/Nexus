@@ -58,7 +58,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.ok(/gutted: 124 → 34 lines/.test(lesson.text) && /Your own diagnosis when told: I sent back only/.test(lesson.text) && /Send the WHOLE file/.test(lesson.text), lesson.text);
   });
 
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   await test('RL-04', 'reject runs in order: tell (modes named) → diagnosis → lesson logged → retry carrying both; no answer does not hold the retry', async () => {
     const order = []; let toldModes = null, note = null;
     const deps = {
@@ -115,7 +115,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     assert.strictEqual(r.status, 200, JSON.stringify(r.json));
     assert.ok(r.json.faults.length >= 1 && r.json.faults.every(f => f.meta.repoUuid === u) && /WHAT WENT WRONG/.test(r.json.precedent), JSON.stringify(r.json).slice(0, 400));
     assert.strictEqual((await quiet(() => api._route('GET', '/api/repos/nope/lessons'))).status, 404);
-    const RC = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const RC = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (RC.SPEC || RC.ROWS || RC.rows || []).find(x => x.key === 'repo.lessons');
     assert.ok(row, 'the command row exists');
     assert.strictEqual(row.req({ repo: { uuid: u }, flags: { phase: PHASE }, args: [] }).path, `/api/repos/${u}/lessons?phase=${PHASE}`);

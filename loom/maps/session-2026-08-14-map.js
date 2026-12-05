@@ -84,7 +84,7 @@ const FILES = [
   // model map's own CONSUMER_EDGES reference, also found genuinely
   // missing by checking directly, not assumed.
   ['autopilot.js',               'nexus.autopilot',               '.',      []],
-  ['copilot/server.js',          'nexus.copilot.server',          'copilot', []],
+  ['inference/copilot/server.js',          'nexus.copilot.server',          'copilot', []],
   ['service/nexus-diagnostic.js','nexus.service.nexus-diagnostic','service', []],
   ['cos/kernel.js',              'nexus.cos.kernel',              'cos',     []],
 
@@ -102,12 +102,12 @@ const FILES = [
   // flush-lock infinite-retry bug in this file. Zero real internal
   // dependencies of its own (only fs/path).
   ['guardian/jaa-store.js', 'nexus.guardian.jaa-store', 'guardian', []],
-  ['idearium/config.js', 'nexus.idearium.config', 'idearium', []],
+  ['raid/idearium/config.js', 'nexus.idearium.config', 'idearium', []],
   ['architect/config.js', 'nexus.architect.config', 'architect', []],
   ['architect/service.js', 'nexus.architect.service', 'architect', ['nexus.architect.config']],
   ['lib/emerge/config.js', 'nexus.emerge.config', 'emerge', []],
   ['lib/emerge/emerge-ide.js', 'nexus.emerge.emerge-ide', 'emerge', ['nexus.emerge.config']],
-  ['idearium/api/index.js', 'nexus.idearium.api', 'idearium/api', ['nexus.idearium.config']],
+  ['raid/idearium/api/index.js', 'nexus.idearium.api', 'raid/idearium/api', ['nexus.idearium.config']],
   ['guardian/server.js', 'nexus.guardian.server', 'guardian', ['nexus.guardian.config']],
   ['guardian/api-dispatch.js', 'nexus.guardian.api-dispatch', 'guardian', ['nexus.intelligence.liminal']],
   ['cortex/config.js', 'nexus.cortex.config', 'cortex', []],
@@ -170,10 +170,10 @@ const FILES = [
   // merge. Worth a real look, not fixed here.
   ['lib/intent-classifier.js',       'nexus.lib.intent-classifier',       'lib',           []],
   ['raid/reasoning/index.js',      'nexus.cortex.core.raid',            'raid/reasoning', []],
-  ['copilot/lib/self-model.js',      'nexus.copilot.lib.self-model',      'copilot/lib',   []],
-  ['copilot/lib/grammar-router.js',  'nexus.copilot.lib.grammar-router',  'copilot/lib',   []],
-  ['copilot/lifeline.js',            'nexus.copilot.lifeline',            'copilot',       []],
-  ['ollama/server.js',               'nexus.ollama.server',               'ollama',        [
+  ['inference/copilot/lib/self-model.js',      'nexus.copilot.lib.self-model',      'inference/copilot/lib',   []],
+  ['inference/copilot/lib/grammar-router.js',  'nexus.copilot.lib.grammar-router',  'inference/copilot/lib',   []],
+  ['inference/copilot/lifeline.js',            'nexus.copilot.lifeline',            'copilot',       []],
+  ['inference/ollama/server.js',               'nexus.ollama.server',               'ollama',        [
     'nexus.ollama.routes.system', 'nexus.ollama.routes.uploads', 'nexus.ollama.routes.stream',
     'nexus.ollama.routes.jobs', 'nexus.ollama.routes.queue', 'nexus.ollama.routes.models',
     'nexus.ollama.lib.state', 'nexus.ollama.lib.ollama-client', 'nexus.ollama.lib.dispatch', 'nexus.ollama.lib.http-utils',
@@ -189,12 +189,12 @@ const FILES = [
   // making every route file look dependency-free when none of them
   // actually are), caught by re-running with the correct pattern before
   // committing anything inaccurate into the real component map.
-  ['ollama/routes/system.js',        'nexus.ollama.routes.system',        'ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
-  ['ollama/routes/uploads.js',       'nexus.ollama.routes.uploads',       'ollama/routes', ['nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
-  ['ollama/routes/stream.js',        'nexus.ollama.routes.stream',        'ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
-  ['ollama/routes/jobs.js',          'nexus.ollama.routes.jobs',          'ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.dispatch', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.ollama-client', 'nexus.ollama.lib.state']],
-  ['ollama/routes/queue.js',         'nexus.ollama.routes.queue',         'ollama/routes', ['nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
-  ['ollama/routes/models.js',        'nexus.ollama.routes.models',        'ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/system.js',        'nexus.ollama.routes.system',        'inference/ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/uploads.js',       'nexus.ollama.routes.uploads',       'inference/ollama/routes', ['nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/stream.js',        'nexus.ollama.routes.stream',        'inference/ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/jobs.js',          'nexus.ollama.routes.jobs',          'inference/ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.dispatch', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.ollama-client', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/queue.js',         'nexus.ollama.routes.queue',         'inference/ollama/routes', ['nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
+  ['inference/ollama/routes/models.js',        'nexus.ollama.routes.models',        'inference/ollama/routes', ['nexus.ollama.config', 'nexus.ollama.lib.http-utils', 'nexus.ollama.lib.state']],
   // §REAL, notable cross-system edges found while verifying — lib/
   // dispatch.js is not ollama-internal-only, it reaches into
   // lib/seam/detector.js and 5 real warp/ files (Axiom, dispatch/
@@ -203,16 +203,16 @@ const FILES = [
   // Both real, both confirmed by the actual require() calls, not
   // hypothetical — ollama's "sovereign system" framing (this file's own
   // header) doesn't mean isolated; it means not blocking Guardian.
-  ['ollama/lib/dispatch.js',         'nexus.ollama.lib.dispatch',         'ollama/lib',    ['nexus.ollama.config', 'nexus.ollama.lib.ollama-client', 'nexus.ollama.lib.state', 'nexus.lib.seam.detector', 'nexus.warp.core.axiom', 'nexus.warp.dispatch.cascade', 'nexus.warp.dispatch.index', 'nexus.warp.dispatch.population', 'nexus.warp.plugins.crystallizer-flatfile']],
-  ['ollama/lib/ollama-client.js',    'nexus.ollama.lib.ollama-client',    'ollama/lib',    ['nexus.ollama.config', 'nexus.ollama.lib.state', 'nexus.lib.agent-tools']],
-  ['ollama/lib/state.js',            'nexus.ollama.lib.state',            'ollama/lib',    ['nexus.ollama.config']],
-  ['ollama/lib/http-utils.js',       'nexus.ollama.lib.http-utils',       'ollama/lib',    []],
+  ['inference/ollama/lib/dispatch.js',         'nexus.ollama.lib.dispatch',         'inference/ollama/lib',    ['nexus.ollama.config', 'nexus.ollama.lib.ollama-client', 'nexus.ollama.lib.state', 'nexus.lib.seam.detector', 'nexus.warp.core.axiom', 'nexus.warp.dispatch.cascade', 'nexus.warp.dispatch.index', 'nexus.warp.dispatch.population', 'nexus.warp.plugins.crystallizer-flatfile']],
+  ['inference/ollama/lib/ollama-client.js',    'nexus.ollama.lib.ollama-client',    'inference/ollama/lib',    ['nexus.ollama.config', 'nexus.ollama.lib.state', 'nexus.lib.agent-tools']],
+  ['inference/ollama/lib/state.js',            'nexus.ollama.lib.state',            'inference/ollama/lib',    ['nexus.ollama.config']],
+  ['inference/ollama/lib/http-utils.js',       'nexus.ollama.lib.http-utils',       'inference/ollama/lib',    []],
   // §2026-08-23 — real, centralized config (see ollama/config.js's own
   // header for the full real reason) and the hardware-fitted abliterated
   // model catalog it's paired with. No real dependencies of their own —
   // pure value/data files.
-  ['ollama/config.js',               'nexus.ollama.config',               'ollama',        []],
-  ['ollama/abliterated-catalog.js',  'nexus.ollama.abliterated-catalog',  'ollama',        []],
+  ['inference/ollama/config.js',               'nexus.ollama.config',               'ollama',        []],
+  ['inference/ollama/abliterated-catalog.js',  'nexus.ollama.abliterated-catalog',  'ollama',        []],
 
   // §ADDED 2026-08-18l (agent-ids branch) — a real, significant,
   // pre-existing gap: this file was genuinely unregistered under any id
@@ -257,7 +257,7 @@ const FILES = [
   // (component-ledger.js, among others) are all lazy/dynamic requires
   // inside functions, not static top-level ones, so no edge is asserted
   // rather than guessed at which of several dynamic paths is "the" one.
-  ['copilot/registry-components.js', 'nexus.copilot.registry-components', 'copilot', []],
+  ['inference/copilot/registry-components.js', 'nexus.copilot.registry-components', 'copilot', []],
   ['guardian/userscript-chatgpt.js', 'nexus.guardian.userscript.chatgpt', 'guardian', []],
   ['guardian/userscript-claude.js', 'nexus.guardian.userscript.claude', 'guardian', []],
   ['guardian/nexus-hey-claude.user.js', 'nexus.guardian.nexus-hey-claude', 'guardian', ['nexus.guardian.userscript.claude']],
@@ -398,7 +398,7 @@ const FILES = [
   // §COMMAND-INDEX 2026-09-03 — docs/command-index-per-system.spec's
   // real build_order, phases 2-4 (phase 1 idearium, phase 5 clear-glass
   // were already DONE before this session touched them).
-  ['ollama/lib/command-index.js', 'nexus.ollama.command-index', 'ollama/lib', []],
+  ['inference/ollama/lib/command-index.js', 'nexus.ollama.command-index', 'inference/ollama/lib', []],
   ['guardian/lib/command-index-extract.js', 'nexus.guardian.command-index', 'guardian/lib', []],
   ['bridge/lib/command-index-extract.js', 'nexus.bridge.command-index', 'bridge/lib', []],
 

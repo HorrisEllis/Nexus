@@ -123,7 +123,7 @@ const A = `spec:
   });
 
   await test('GR-06', 'the real router: a dry run, then apply through the map writer; the command row and the rail', async () => {
-    const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -145,10 +145,10 @@ const A = `spec:
     const ad = again.json.data || again.json;
     assert.ok(!ad.proposals.some(x => x.phase === 'A2_words' && x.files), 'written: the map now says it');
     const { pathToFileURL } = require('url');
-    const RC = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'repo.groom');
     assert.ok(row && row.req({ repo: { uuid: 'u' }, args: [], flags: { apply: true } }).body.apply === true);
-    assert.ok(/function phGroom[\s\S]{0,600}phases\/groom/.test(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8')));
+    assert.ok(/function phGroom[\s\S]{0,600}phases\/groom/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8')));
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

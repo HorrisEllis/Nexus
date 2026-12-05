@@ -5,7 +5,7 @@
 const assert = require('assert'), path = require('path');
 const REPO = path.resolve(__dirname, '..', '..');
 const SYS = require('../../lib/system-registry.js');
-const { SPEC } = require('../../idearium/cli/route-commands.js');
+const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
 let passed = 0, failed = 0; const tests = [];
 const test = (n, f) => tests.push([n, f]);
 const quiet = async (fn) => { const k = { log: console.log, warn: console.warn, info: console.info, error: console.error }; console.log = console.warn = console.info = console.error = () => {}; try { return await fn(); } finally { Object.assign(console, k); } };
@@ -22,7 +22,7 @@ test('ST-02 a system\'s folder: its own name, or its first word when that is not
 });
 test('ST-03 the tunnel: where it runs, the routes its registry declares, and the commands that reach them', () => {
   const t = SYS.tunnel('idearium', { commands: SPEC });
-  assert.ok(t.ok && t.runtime.port && t.registry.file === 'idearium/registry-components.js');
+  assert.ok(t.ok && t.runtime.port && t.registry.file === 'raid/idearium/registry-components.js');
   assert.ok(t.routes.length > 0 && t.commands.length > 0);
   for (const c of t.commands) assert.ok(t.routes.some(r => `${r.method} ${r.path}` === c.route), c.route);
 });
@@ -51,7 +51,7 @@ test('ST-06 heartbeat over the health route: up, degraded (bad answer or slow), 
   assert.deepStrictEqual([none.status, none.why], ['unknown', 'not in the registry']);
 });
 test('ST-07 the routes are served and the command rows reach them', async () => {
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'idearium/api/index.js')); return [await api._route('GET', '/api/system/tunnel'), await api._route('GET', '/api/system/tunnel/cortex'), await api._route('GET', '/api/system/heartbeat'), await api._route('GET', '/api/system/tunnel/nope')]; });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return [await api._route('GET', '/api/system/tunnel'), await api._route('GET', '/api/system/tunnel/cortex'), await api._route('GET', '/api/system/heartbeat'), await api._route('GET', '/api/system/tunnel/nope')]; });
   const [all, one, hb, miss] = g.map(x => ({ s: x.status, d: x.json.data || x.json }));
   assert.strictEqual(all.s, 200); assert.ok(all.d.systems.length >= 10 && all.d.commands.total > 0);
   assert.strictEqual(one.s, 200); assert.strictEqual(one.d.name, 'cortex'); assert.ok(['up', 'degraded', 'down', 'unknown'].includes(one.d.heartbeat.status));

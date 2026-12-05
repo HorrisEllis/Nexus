@@ -37,8 +37,8 @@ const FILES = {
 const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
 
 async function main() {
-  const pipeline = await import(path.join(ROOT, 'idearium/repo/import-pipeline.js'));
-  const lazy = await import(path.join(ROOT, 'idearium/repo/verify-lazy.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const lazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prereqs-'));
   for (const [f, t] of Object.entries(FILES)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); }
   const repo = { uuid: `pq-${Date.now()}`, name: 'fixture', compartmentId: 'c-pq', files: Object.keys(FILES).map(p => ({ path: p })) };

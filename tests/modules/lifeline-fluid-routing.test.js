@@ -53,7 +53,7 @@ const fakeHttp = {
 
 require.cache[require.resolve('http')] = { id: 'http', filename: 'http', loaded: true, exports: fakeHttp };
 
-const lifeline = require('../../copilot/lifeline.js');
+const lifeline = require('../../inference/copilot/lifeline.js');
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

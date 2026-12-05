@@ -45,7 +45,7 @@ function renderer() {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ctx = { escapeHtml: esc, console, API_REPOS: [], document: {}, window: {} };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'nexus-atlas.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'nexus-atlas.js'), 'utf8'), ctx);
   return ctx;
 }
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -54,7 +54,7 @@ const pathLike = (r, el) => /\/|\.\w{1,6}$/.test(r);
 
 async function main() {
   console.log('\ntest-nexus-atlas-refs\n');
-  const NS = await import(path.join(ROOT, 'idearium', 'repo', 'nexus-self.js'));
+  const NS = await import(path.join(ROOT, 'raid', 'idearium', 'repo', 'nexus-self.js'));
   const systems = require(path.join(ROOT, 'lib', 'nexus-self', 'systems.js'));
   const idx = realIndex(NS, systems);
   const R = renderer();
@@ -102,7 +102,7 @@ async function main() {
   check('every system atlas is reachable from the Nexus atlas as a nested doc', systems.SYSTEMS.every(s => docTargets.includes(`docs/atlases/${s.name === 'ollama-bridge' ? 'ollama' : s.name}-atlas.md`)));
 
   // ── the page: nested and file, both ──
-  const PAGE = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'nexus-atlas.js'), 'utf8');
+  const PAGE = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'nexus-atlas.js'), 'utf8');
   check('a system heading carries a link into its nested atlas', /nx-nested/.test(PAGE) && /nexusOpenDoc\(\$\{JSON\.stringify\(s\.atlasDoc\)\}\)|nexusOpenDoc\(' \+|data-doc=/.test(PAGE));
   check('the atlas has a contents list that jumps to each section', /nx-toc/.test(PAGE));
 

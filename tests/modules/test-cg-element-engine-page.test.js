@@ -110,7 +110,7 @@ function fakeSvc(custom = '') {
   });
 
   await test('EG-06', 'the command row builds each route; changing his things is his', () => {
-    const RC = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const RC = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = (RC.SPEC || RC.default || []).find(r => r.key === 'element-engine'); assert.ok(row, 'the element-engine row');
     const a = (args) => ({ args, flags: {} });
     const P = (args) => { const r = row.build(a(args)); return `${r.method} ${r.path}`; };

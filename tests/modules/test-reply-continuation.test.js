@@ -71,7 +71,7 @@ async function main() {
   });
 
   // the bridge reads OLLAMA_HOST at require time
-  const env = (port) => { process.env.OLLAMA_HOST = `127.0.0.1:${port}`; delete require.cache[require.resolve('../../ollama/config.js')]; delete require.cache[require.resolve('../../ollama/lib/ollama-client.js')]; return require('../../ollama/lib/ollama-client.js'); };
+  const env = (port) => { process.env.OLLAMA_HOST = `127.0.0.1:${port}`; delete require.cache[require.resolve('../../inference/ollama/config.js')]; delete require.cache[require.resolve('../../inference/ollama/lib/ollama-client.js')]; return require('../../inference/ollama/lib/ollama-client.js'); };
 
   await test('RC-04', 'the bridge continues a reply stopped at num_predict and stitches it', async () => {
     const f = await fakeOllama((body, n) => n === 1
@@ -110,7 +110,7 @@ async function main() {
   });
 
   await test('RC-07', 'chunk dispatch: a cut reply is finished by the same agent before the detector judges it', async () => {
-    const CD = await import(pathToFileURL(path.join(__dirname, '../../idearium/spec-engine/chunk-dispatch.js')).href);
+    const CD = await import(pathToFileURL(path.join(__dirname, '../../raid/idearium/spec-engine/chunk-dispatch.js')).href);
     const body = 'export function total(items) {\n  let sum = 0;\n  for (const it of items) sum += it.price * it.qty;\n';
     const prompts = [];
     const dispatchFn = async (p) => {

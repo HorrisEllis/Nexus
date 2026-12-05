@@ -31,9 +31,9 @@ function test(id, desc, fn) {
 }
 
 async function main() {
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const { getIdeaOS } = await import('../../idearium/core/index.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const { getIdeaOS } = await import('../../raid/idearium/core/index.js');
 
   test('T-001', 'a repo can be created immediately for a fresh spec whose chunks are all still pending, using the exact real code path speceng.create now calls', () => {
     const manifest = se.createSpec({ name: 'auto-repo-test-1', type: 'component' });

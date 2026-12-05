@@ -29,7 +29,7 @@ async function ingest(layer, args) {
   console.log('\ntest-code-repo-wears-original-hat\n');
   const RH = require(path.join(ROOT, 'lib', 'repo-hat.js'));
   const RA = require(path.join(ROOT, 'lib', 'repo-agent.js'));
-  const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   const tag = Date.now();
 

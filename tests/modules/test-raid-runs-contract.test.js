@@ -112,7 +112,7 @@ const heals = []; bus.on('HEAL_REQUESTED', (e) => heals.push(e && (e.payload || 
     assert.ok(yes.ok, JSON.stringify(yes));
     const bogus = CI.gateBefore({ source: 'idearium', hat: 'no-such-hat-rd1', title: 'a chunk' });
     assert.ok(!bogus.ok && bogus.blocked.gate === 'intent-contract' && /not a live hat/.test(bogus.blocked.reason), JSON.stringify(bogus));
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(!/CG\.schedule\(/.test(api), 'idearium no longer runs the scheduler itself');
     assert.ok(api.includes("CI.runContract({ ...L, file }, { source: 'idearium'"), 'the phase build runs through RAID');
     // CS11 step 1 (0.60.523): the gate is asked by RAID's route, so RAID can move into COS; still both paths, still gated

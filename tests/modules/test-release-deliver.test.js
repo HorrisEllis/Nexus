@@ -67,7 +67,7 @@ async function gh(over = {}) {
     const scan = Store.scanInbox(root, {}); assert.ok(scan[0].ok && scan[0].verified, JSON.stringify(scan)); const again = await Svc.fetchLatest({ root, repo: 'o/r', apiBase: g.base }); assert.strictEqual(again.action, 'none'); assert.match(again.reason, /already installed/); g.close();
   });
   await test('RD-12 the command row: nexus-release exists, status is open to agents, fetch is a person\'s act', async () => {
-    const { SPEC } = await import('../../idearium/cli/route-commands.js'); const row = SPEC.find(r => r.key === 'nexus-release'); assert.ok(row);
+    const { SPEC } = await import('../../raid/idearium/cli/route-commands.js'); const row = SPEC.find(r => r.key === 'nexus-release'); assert.ok(row);
     assert.strictEqual(row.personOnly({ args: ['status'] }), null); assert.match(row.personOnly({ args: ['fetch'] }), /his call/);
     assert.deepStrictEqual(row.req({ args: ['fetch'], flags: {} }).path, '/cli/releases/fetch'); assert.strictEqual(row.req({ args: [], flags: {} }).method, 'GET');
   });

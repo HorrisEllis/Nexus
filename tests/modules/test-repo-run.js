@@ -51,8 +51,8 @@ async function main() {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-run-empty-'));
   check('a repo with nothing to run is refused, not guessed', /no entry/.test((await R.run({ repo, repoDir: empty, compartment: comp })).errors[0]));
 
-  const HTML = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'index.html'), 'utf8');
-  const API = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+  const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
   check('the Run button is wired (not .tb-unwired)', /id="repo-tb-run"(?![^>]*tb-unwired)/.test(HTML) && /tb-btn" id="repo-tb-run"/.test(HTML));
   // §0.39.261 — the route now runs the COS run menu (lib/cos-run.js), which forks
   // into the same COS compartment branch; lib/repo-run.js remains a library

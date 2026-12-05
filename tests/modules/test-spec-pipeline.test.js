@@ -75,7 +75,7 @@ const BAD = 'spec:\n  meta:\n    name: ledger\n  modules:\n    - id: ledger-stor
   });
 
   // ── the listener, end to end: an agent's reply landing in a real repo ──
-  const api = await quiet(() => import(path.join(ROOT, 'idearium', 'api', 'index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js')));
   const layer = api.getRepoLayer();
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   let repo = null;

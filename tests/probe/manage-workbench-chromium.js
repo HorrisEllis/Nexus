@@ -12,7 +12,7 @@ const P = start();
 const ROOT = P.ROOT;
 const U = 'r1';
 const posts = [];
-const css = P.read('idearium/ui/css/nexus-theme.css') + '\n' + ((P.read('idearium/ui/index.html').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '') + '\n' + P.read('idearium/ui/css/file-manage.css');
+const css = P.read('raid/idearium/ui/css/nexus-theme.css') + '\n' + ((P.read('raid/idearium/ui/index.html').match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '') + '\n' + P.read('raid/idearium/ui/css/file-manage.css');
 const code = Array.from({ length: 40 }, (_, i) => i === 11 ? 'export function acquire(key, ttlMs) {' : i === 12 ? '  return store.set(key, Date.now() + ttlMs);' : i === 13 ? '}' : `// line ${i + 1} of the lock service`).join('\n') + '\n';
 const page = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body style="background:var(--bg);margin:0;height:100vh">
 <textarea id="ide-editor" style="position:absolute;left:-9999px;top:0;width:10px;height:10px"></textarea>
@@ -22,7 +22,7 @@ let ACTIVE_API_FILE = 'src/lock.js', CS = { uuid: '${U}', q: 'lock ttl', hits: [
 window.__toasts = [];
 function toast(m, t) { window.__toasts.push([m, t]); }
 async function api(p, o = {}) { const r = await fetch(p, { headers: { 'Content-Type': 'application/json' }, ...o }); const d = await r.json(); if (!r.ok || d.ok === false) throw new Error(d.error || 'failed'); return d; }
-${P.read('idearium/ui/js/app.js').match(/function escapeHtml\(s\)\{[^\n]*\}/)[0]}
+${P.read('raid/idearium/ui/js/app.js').match(/function escapeHtml\(s\)\{[^\n]*\}/)[0]}
 function renderApiRepoPanel() {}
 window.__plan = null; function openPlanPanel(o) { window.__plan = o; }
 </script>
@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', c => b += c);
   const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
   const u = q.url;
   if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page); }
-  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'idearium/ui', u))); }
+  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui', u))); }
   if (q.method === 'POST') posts.push([u, b ? JSON.parse(b) : {}]);
   if (u === `/api/repos/${U}/files/state`) return j({ ok: true, states: { 'src/lock.js': { state: 'modified', pending: ['i1'] } }, counts: { modified: 1 } });
   if (u === `/api/repos/${U}/agent/settings`) return j({ ok: true, provider: 'ollama', providers: ['auto', 'ollama', 'chatgpt', 'gemini'] });

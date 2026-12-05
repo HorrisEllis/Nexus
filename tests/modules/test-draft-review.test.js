@@ -61,24 +61,24 @@ async function run() {
   srv.close();
 
   // ── DR-2x wiring ──
-  const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
   const pb = api.slice(api.indexOf('async function _phaseBuild('), api.indexOf('async function _reviewDraft('));
   const rv = api.slice(api.indexOf('async function _reviewDraft('), api.indexOf('// §0.39.271 — one repo snapshot'));
   check('DR-20 a phase build asks in a fresh chat (session = its runId) and hands its result to the review', /const session = ri <= 0 && tryNo === 1 \? `\$\{runId\}\$\{tag\}` : `\$\{runId\}\$\{tag\}-r\$\{ri \+ 1\}t\$\{tryNo\}`/.test(pb)   /* §0.39.361 SB51 — tag is '' for a whole phase, -c<i> for a chunk */ && /RA\.dispatch\(\{[^}]*session,/.test(pb)   /* §CT6 — the first attempt's chat is the runId; each later rung or retry its own fresh chat */ && /_reviewDraft\(\{ r, state, absent,/.test(pb));
   check('DR-21 the review runs only when enabled, only for a local draft that came back, by a guardian agent, in its own chat, with its own shadow',
     /repos\.draft_then_review'\) === false\) return null/.test(rv) && /DR\.wasDraftedLocally\(r\)/.test(rv) && /DR\.reviewerFor\(v\('repos\.review_provider'\)/.test(rv)
     && /session: reviewRunId/.test(rv) && /step: 'phase\.review'/.test(rv) && /draftRunId: base\.runId/.test(rv));
-  const core = require(path.join(ROOT, 'idearium/lib/config-core.cjs'));
+  const core = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
   check('DR-22 draft_then_review (on) and review_provider (empty = guardian\'s first) are settings, not literals',
     core.resolve('repos.draft_then_review').def.default === true && core.resolve('repos.review_provider').def.type === 'string');
-  check('DR-23 the plan panel labels reviewing / reviewed / skipped', /reviewing: 'reviewing', reviewed: 'reviewed', skipped: 'skipped'/.test(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8')));
+  check('DR-23 the plan panel labels reviewing / reviewed / skipped', /reviewing: 'reviewing', reviewed: 'reviewed', skipped: 'skipped'/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')));
 
   // manage runs hand a draft to review too (idearium build-surface → deps.reviewDraft, the same _reviewDraft)
-  const BS = await import(path.join(ROOT, 'idearium', 'api', 'build-surface.js'));
+  const BS = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'build-surface.js'));
   const reviews = [];
   const mk = (res) => ({ getRepoLayer: () => ({ get: () => ({ uuid: 'r-dr', name: 'dr' }), readTextFile: () => ({ content: 'x\n' }) }), repoDir: () => '/tmp/none',
     snapshot: async () => ({ ok: true, data: { commitId: 'c1' } }), appendRow: () => {}, emit: () => {},
-    require: (p) => p.endsWith('repo-agent.js') ? { dispatch: async () => res } : require(path.join(ROOT, 'idearium', 'api', p)),
+    require: (p) => p.endsWith('repo-agent.js') ? { dispatch: async () => res } : require(path.join(ROOT, 'raid', 'idearium', 'api', p)),
     reviewDraft: async (a) => { reviews.push(a); return null; } });
   await BS.manage(mk({ ok: true, providerUsed: 'ollama', injects: { injects: [{ path: 'src/a.js', uuid: 'i1' }], refused: [], unresolved: [] } }), 'r-dr', { path: 'src/a.js', action: 'rebuild', note: 'keep it' });
   await BS.manage(mk({ ok: true, text: 'prose' }), 'r-dr', { path: 'src/a.js', action: 'explain' });

@@ -119,7 +119,7 @@ const SYSTEMS = {
   // §LEDGER-FIX: paths now match flat JSONL written by ledger-writer + jaaDB
   guardian:    { port: 7820, dataDir: 'guardian/data',    healthPath: '/health',   label: 'Guardian' },   // 0.60.208 DL3: guardian's own folder
   cortex:      { port: 3748, dataDir: 'cortex/data',      healthPath: '/health', label: 'Cortex' },
-  idearium:    { port: 4800, dataDir: 'idearium/data',    healthPath: '/health', label: 'Idearium' },   // DL3 2026-12-01: idearium's own folder
+  idearium:    { port: 4800, dataDir: 'raid/idearium/data',    healthPath: '/health', label: 'Idearium' },   // DL3 2026-12-01: idearium's own folder
   orchestrator:{ port: 9000, dataDir: 'orchestrator/data',healthPath: '/health',   label: 'Orchestrator' },
   // §RETIRED 2026-09-06 — emerge is no longer a standalone process
   // (see PULSE_ALL_2026-09-06 in the phasemap): copilot/module-
@@ -189,8 +189,8 @@ const SYSTEMS = {
   // started one doesn't trip a false alarm the same way clear-glass's
   // own optional:true already prevents above.
   intelligence:{ port: 3753, dataDir: 'intelligence/data', healthPath: '/health', label: 'Intelligence' },
-  'ollama-bridge':{ port: 3749, dataDir: 'ollama/data',    healthPath: '/health', label: 'Ollama Bridge', optional: true },
-  copilot:     { port: 3750, dataDir: 'copilot/data',      healthPath: '/health', label: 'Co-pilot', optional: true },
+  'ollama-bridge':{ port: 3749, dataDir: 'inference/ollama/data',    healthPath: '/health', label: 'Ollama Bridge', optional: true },
+  copilot:     { port: 3750, dataDir: 'inference/copilot/data',      healthPath: '/health', label: 'Co-pilot', optional: true },
   loom:        { port: 3752, dataDir: 'loom/data',         healthPath: '/health', label: 'Loom', optional: true },
   // §HONEST LIMIT — intelligence-consumer (autopilot.js: { name:
   // 'intelligence-consumer', cmd: 'node', args: ['intelligence/
@@ -1583,7 +1583,7 @@ function startService() {
     const REQUIRED_FILES = {
       guardian:  ['guardian/server.js','guardian/userscript-claude.js','guardian/userscript-chatgpt.js'],
       cortex:    ['cortex/boot.js','raid/reasoning/index.js','cortex/memory/jaa-db.js'],
-      idearium:  ['idearium/api/index.js'],
+      idearium:  ['raid/idearium/api/index.js'],
       lib:       ['lib/ess.js','lib/ico.js','lib/baseline.js','lib/queue.js','lib/ncp.js'],
     };
     for (const [group, files] of Object.entries(REQUIRED_FILES)) {
@@ -2573,9 +2573,9 @@ const _REGISTRY_PATHS = {
   guardian:     path.join(ROOT, 'guardian/registry-components.js'),
   architect:    path.join(ROOT, 'architect/registry-components.js'),
   emerge:       path.join(ROOT, 'emerge', 'emerge', 'ide-registry.js'),
-  copilot:      path.join(ROOT, 'copilot/registry-components.js'),
-  idearium:     path.join(ROOT, 'idearium/registry-components.js'),
-  ollama:       path.join(ROOT, 'ollama/registry-components.js'),
+  copilot:      path.join(ROOT, 'inference/copilot/registry-components.js'),
+  idearium:     path.join(ROOT, 'raid/idearium/registry-components.js'),
+  ollama:       path.join(ROOT, 'inference/ollama/registry-components.js'),
   'clear-glass':path.join(ROOT, 'clear-glass/registry-components.js'),
 };
 

@@ -8,7 +8,7 @@ let passed = 0, failed = 0;
 function t(id, name, fn) { try { fn(); passed++; console.log(`  ✓ ${id} ${name}`); } catch (e) { failed++; console.log(`  ✗ ${id} ${name}: ${e.message}`); } }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jaa-durable-'));
 const env = { ...process.env, JAA_DATA_DIR: dir };
-const db = 'file://' + path.join(ROOT, 'idearium/lib/db.js').replace(/\\/g, '/');
+const db = 'file://' + path.join(ROOT, 'raid/idearium/lib/db.js').replace(/\\/g, '/');
 const kill = (table) => spawnSync(process.execPath, ['--input-type=module', '-e',
   `import { appendRow } from '${db}'; appendRow('${table}', { uuid: 'b-1-started', repoUuid: 'r', phase: 'CS12', state: 'building', ts: Date.now() }); process.kill(process.pid, 'SIGKILL');`], { env, encoding: 'utf8' });
 const read = (table) => spawnSync(process.execPath, ['--input-type=module', '-e',

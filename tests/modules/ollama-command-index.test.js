@@ -55,7 +55,7 @@ async function main() {
   let expectedCount = 0;
   const perModule = {};
   for (const f of REAL_ROUTE_FILES) {
-    const mod = require(path.join(REPO_ROOT, 'ollama', 'routes', f));
+    const mod = require(path.join(REPO_ROOT, 'inference', 'ollama', 'routes', f));
     const n = Array.isArray(mod.commands) ? mod.commands.length : 0;
     perModule[f] = n;
     expectedCount += n;
@@ -63,7 +63,7 @@ async function main() {
   }
 
   console.log('\n[2] the real, live server\'s GET /commands matches that independent count exactly');
-  const child = spawn('node', ['ollama/server.js'], {
+  const child = spawn('node', ['inference/ollama/server.js'], {
     cwd: REPO_ROOT,
     env: { ...process.env, OLLAMA_BRIDGE_PORT: String(PORT) },
   });

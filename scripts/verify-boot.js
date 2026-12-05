@@ -47,10 +47,10 @@ const PROBE_MS = 2000;
 const SERVICES = [
   { name: 'orchestrator', entry: 'orchestrator/orchestrator.js',      port: 9000 },
   { name: 'cortex',       entry: 'cortex/boot.js',       port: 3748 },
-  { name: 'copilot',      entry: 'copilot/server.js',    port: 3750 },
+  { name: 'copilot',      entry: 'inference/copilot/server.js',    port: 3750 },
   { name: 'guardian',     entry: 'guardian/server.js',   port: 7820 },
   { name: 'architect',    entry: 'architect/service.js', port: 3747 },
-  { name: 'ollama',       entry: 'ollama/server.js',     port: 3749 },
+  { name: 'ollama',       entry: 'inference/ollama/server.js',     port: 3749 },
 ];
 
 const TIERS = ['NONE', 'PARSES', 'BOOTS', 'SERVING', 'HEALTHY', 'CONTRACT'];

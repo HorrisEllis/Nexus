@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('assert');
-const { _estimateConfidence } = require('../../copilot/lifeline.js');
+const { _estimateConfidence } = require('../../inference/copilot/lifeline.js');
 let passed=0,failed=0;
 function test(id,d,fn){try{fn();console.log(`  ✓ ${id} ${d}`);passed++;}catch(e){console.error(`  ✗ ${id} ${d}\n    ${e.message}`);failed++;}}
 

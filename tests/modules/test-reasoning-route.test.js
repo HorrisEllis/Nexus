@@ -28,8 +28,8 @@ try {
   const RA = src('lib/repo-agent.js');
   check('WR-01 the repo agent asks the door with the routed kind and the reasoning agent, and reports the outcome under that kind',
     /reasoning-route\.js'\)\.route\(message/.test(RA) && /_doorRoute\(reasoning \? reasoning\.kind : jobKind, reasoning \? reasoning\.preferAgent : null\)/.test(RA) && /kind: \(viaCopilot && viaCopilot\.reasoning && viaCopilot\.reasoning\.kind\) \|\| jobKind/.test(RA));
-  check('WR-02 route assess: the API route and the command every agent has', /\['api','route','assess'\]/.test(src('idearium/api/index.js')) && /key: 'route\.assess'/.test(src('idearium/cli/route-commands.js')));
-  check('WR-03 the reply says when a reasoning agent was chosen (the Code surface and the agent panel)', /reasoning: complex/.test(src('idearium/ui/js/code-surface.js')) && /reasoning: complex/.test(src('idearium/ui/js/app.js')));
+  check('WR-02 route assess: the API route and the command every agent has', /\['api','route','assess'\]/.test(src('raid/idearium/api/index.js')) && /key: 'route\.assess'/.test(src('raid/idearium/cli/route-commands.js')));
+  check('WR-03 the reply says when a reasoning agent was chosen (the Code surface and the agent panel)', /reasoning: complex/.test(src('raid/idearium/ui/js/code-surface.js')) && /reasoning: complex/.test(src('raid/idearium/ui/js/app.js')));
   // 0.60.8 — the one door every caller uses (chat, the pages, chunk builds)
   const D = require(path.join(ROOT, 'lib/model-door.js'));
   const res = (b) => (b === 'ollama' ? { backend: 'ollama' } : { backend: 'guardian', agent: b });
@@ -47,9 +47,9 @@ try {
     && !R.forDoor({ kind: 'build:file.md', policy: { reason_kinds: '!build:file.md' } }).reason && !R.forDoor({ kind: 'page:deliver', policy: {} }).reason);
   const P = require(path.join(ROOT, 'lib/pipeline-routing.js')).policyFrom({ reason_route: 'off', reasoner: 'Gemini', reason_kinds: 'page:deliver' });
   check('DR-05 the settings reach the door: policyFrom carries reason_route, reasoner, reason_kinds; Settings → routing shows all three',
-    P.reason_route === 'off' && P.reasoner === 'gemini' && P.reason_kinds === 'page:deliver' && /data-rt-rr/.test(src('idearium/ui/settings.html')) && /data-rt="reasoner"/.test(src('idearium/ui/settings.html')) && /data-rt="reason_kinds"/.test(src('idearium/ui/settings.html')));
+    P.reason_route === 'off' && P.reasoner === 'gemini' && P.reason_kinds === 'page:deliver' && /data-rt-rr/.test(src('raid/idearium/ui/settings.html')) && /data-rt="reasoner"/.test(src('raid/idearium/ui/settings.html')) && /data-rt="reason_kinds"/.test(src('raid/idearium/ui/settings.html')));
   check('WR-04 tiny amounts of code: repo lines (a range, numbered) and repo lines copy (to the work surface, a proposal)',
-    /\['api','repos',\s+':uuid','lines'\]/.test(src('idearium/api/index.js')) && /'repo\.lines\.copy'\]/.test(src('idearium/api/index.js')) && /RI\.propose\(/.test(src('idearium/api/index.js')) && /key: 'repo\.lines'/.test(src('idearium/cli/route-commands.js')) && /key: 'repo\.lines\.copy'/.test(src('idearium/cli/route-commands.js')));
+    /\['api','repos',\s+':uuid','lines'\]/.test(src('raid/idearium/api/index.js')) && /'repo\.lines\.copy'\]/.test(src('raid/idearium/api/index.js')) && /RI\.propose\(/.test(src('raid/idearium/api/index.js')) && /key: 'repo\.lines'/.test(src('raid/idearium/cli/route-commands.js')) && /key: 'repo\.lines\.copy'/.test(src('raid/idearium/cli/route-commands.js')));
 } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

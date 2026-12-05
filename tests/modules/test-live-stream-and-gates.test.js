@@ -141,7 +141,7 @@ test('GS-09', 'the real ncp-handler passes a streamed chunk\'s reset/source/gene
 
 // The Agent tab's feed, as written in app.js.
 function agentFeed() {
-  const src = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
   const grab = (name) => { const m = src.match(new RegExp(`^function ${name}\\([\\s\\S]*?\\n\\}\\n`, 'm')); if (!m) throw new Error(`no ${name}`); return m[0]; };
   const consts = src.match(/^const AGENT_FEED = new Map\(\);.*\n^const AGENT_FEED_MAX = \d+;/m)[0];
   return new Function(`const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); let CURRENT_API_REPO = null; function _agentFeedPaint() {} async function _agentFeedRestore() {}   /* §0.60.143 — the page reads a repo's newest job back from disk (test-work-journal WJ-03); this test is about live frames */

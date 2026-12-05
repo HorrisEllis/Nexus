@@ -30,7 +30,7 @@ const freePort = () => new Promise((resolve) => { const s = net.createServer(); 
     IDEARIUM_DATA_DIR: path.join(SB, 'idearium'), JAA_DATA_DIR: path.join(SB, 'jaa'), COS_DATA_ROOT: path.join(SB, 'cos'),
     NEXUS_INJECT_DIR: path.join(SB, 'inject'), NEXUS_DATA_ROOT: path.join(SB, 'data'), COPILOT_INJECTION_DIR: path.join(SB, 'cinj') };
   delete env.NEXUS_TEST_SANDBOX;
-  const id = spawn(process.execPath, [path.join(P.ROOT, 'idearium/api/index.js')], { env, stdio: 'ignore' });
+  const id = spawn(process.execPath, [path.join(P.ROOT, 'raid/idearium/api/index.js')], { env, stdio: 'ignore' });
   const base = `http://127.0.0.1:${port}`;
   let b;
   try {

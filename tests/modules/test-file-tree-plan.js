@@ -87,7 +87,7 @@ async function run() {
   check('two COS templates writing the same path are refused with both named', clash.ok === false && /index\.js is provided by both/.test(clash.errors[0]));
 
   // ── the spec: chunks ARE the files ──
-  const se = await import(path.join(ROOT, 'idearium', 'spec-engine', 'index.js'));
+  const se = await import(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'index.js'));
   const m = se.createFileTreeSpec({ name: 'drumpad', description: 'a DAW', plan: pl });
   check('the spec is a file tree, not document sections', m.type === 'filetree' && !m.chunks.some(c => c.sectionId === 'axioms'));
   check('every planned file is a chunk with its real path', pl.files.every(f => m.chunks.some(c => c.realPath === f.path)));
@@ -133,11 +133,11 @@ async function run() {
   const r = await d({ seam_uuid: `t:${Date.now()}`, seam_id: 't', description: 't', preferredProvider: 'claude', contract: { exports: [] } }, [{ id: 'x', severity: 'hard', check: () => true }]);
   check('a failed cascade still reports its attempt count (existing callers unchanged)', r.ok === false && r.attempts === 3);
   check('…and now carries each attempt\'s provider and error', Array.isArray(r.attemptLog) && r.attemptLog.length === 3 && r.attemptLog[0].provider === 'claude' && /tab not connected/.test(r.attemptLog[0].error));
-  const WBD = fs.readFileSync(path.join(ROOT, 'idearium', 'spec-engine', 'warp-build-dispatch.js'), 'utf8');
+  const WBD = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'warp-build-dispatch.js'), 'utf8');
   check('the chunk failure message includes the per-attempt reasons', /attemptLog[\s\S]{0,400}a\.provider[\s\S]{0,200}a\.error/.test(WBD));
 
   // ── routes + stall reporting (structural: they live inside the running server) ──
-  const API = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
   // §BUILT 2026-09-21 — the route merged eravos mods too, until 0.60.83 (ERAVOS deleted).
   check('the templates route merges COS templates into the picker list (no eravos mods)', /\[\.\.\.se\.listTemplates\(\), \.\.\.cos\]/.test(API) && !/listEravosMods/.test(API));
   check('spec creation sends a file-tree template id down the file-tree path, not the document-section path', /isFileTreeTemplate\(id\)/.test(API));
@@ -154,8 +154,8 @@ async function run() {
   check('a stalled spec is skipped until a chunk changes state or the retry window elapses', /prior\.sig === fullSig && \(Date\.now\(\) - prior\.ts\) < STALL_RETRY_MS\) continue/.test(API));
 
   // ── UI ──
-  const HTML = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'index.html'), 'utf8');
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   check('the picker has a file-tree-first switch, on by default', /id="ns-file-tree" checked/.test(HTML));
   check('the picker groups COS archetypes, COS blueprints and document templates', APP.includes("'cos-archetype'") && APP.includes("'cos-blueprint'") && APP.includes('spec-document templates'));
   // §0.39.282 — James, 0.39.267: "the eravos options need to be removed from this prompt." 0.60.83: ERAVOS deleted.
@@ -167,7 +167,7 @@ async function run() {
   // four unrelated suites. Every schema must parse.
   const yaml = require('js-yaml');
   const badSchemas = [];
-  for (const d of ['lib/node-schemas', 'guardian/schemas', 'ollama/schemas']) {
+  for (const d of ['lib/node-schemas', 'guardian/schemas', 'inference/ollama/schemas']) {
     const dir = path.join(ROOT, d); if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) if (f.startsWith('schema.')) { try { yaml.load(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { badSchemas.push(`${d}/${f}`); } }
   }

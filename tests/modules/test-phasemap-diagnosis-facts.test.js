@@ -69,7 +69,7 @@ function main() {
     })());
 
   check('copilot/lib/inject-config.js is real and still has zero UI callers — IJ1\'s whole premise',
-    fs.existsSync(path.join(ROOT, 'copilot', 'lib', 'inject-config.js')) &&
+    fs.existsSync(path.join(ROOT, 'inference', 'copilot', 'lib', 'inject-config.js')) &&
     (() => {
       const uiFiles = [];
       const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -81,7 +81,7 @@ function main() {
     })());
 
   check('the real .injection node type still exists and is distinct from inject_rule — both named correctly in the phasemap, not conflated',
-    fs.existsSync(path.join(ROOT, 'copilot', 'data', 'nodes', 'inject_rule')) || /inject_rule/.test(fs.readFileSync(path.join(ROOT, 'copilot', 'lib', 'inject-config.js'), 'utf8')));
+    fs.existsSync(path.join(ROOT, 'inference', 'copilot', 'data', 'nodes', 'inject_rule')) || /inject_rule/.test(fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'lib', 'inject-config.js'), 'utf8')));
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
   process.exitCode = failed === 0 ? 0 : 1;

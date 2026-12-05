@@ -22,9 +22,9 @@ try {
   check('LM-03 off again', LM.read().on === false);
   const ap = fs.readFileSync(path.join(ROOT, 'lib', 'nexus', 'autopilot.retired-0.60.330.js'), 'utf8');
   check('LM-04 npm run start:all honours it: held services are never spawned at boot, and stay startable', /lean-mode\.js'\)\)\.read/.test(ap) && /_phasePlan\(KERNELS\.filter\(k => !held\.has\(k\.name\)\)\)/.test(ap) && /status = 'held'/.test(ap));
-  const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
-  const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8');
-  const cmd = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+  const cmd = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
   check('LM-05 one switch: the route stops/starts them through the supervisor, Settings shows it, every agent has the command',
     /\['api','system','lean'\]/.test(api) && /\/control\/\$\{encodeURIComponent\(n\)\}\/\$\{on \? 'stop' : 'start'\}/.test(api) && /id="lean-card"/.test(ui) && /data-lean=/.test(ui) && cmd.includes("key: 'system.lean'"));
   check('LM-06 a phase build is never reworded first', /!\/\^phrun-\/\.test\(String\(session \|\| ''\)\)/.test(fs.readFileSync(path.join(ROOT, 'lib/repo-agent.js'), 'utf8')));

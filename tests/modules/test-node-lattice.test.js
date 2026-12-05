@@ -59,7 +59,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, i = conso
     assert.ok(n.neighbours.every(x => x.kind && x.key && typeof x.score === 'number'), 'every answer carries its kind');
   });
 
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   const route = async (u) => { const r = await quiet(() => api._route('GET', u)); assert.strictEqual(r.status, 200, `${u}: ${JSON.stringify(r.json).slice(0, 200)}`); return r.json.data || r.json; };
 
   let lattice = null;
@@ -92,13 +92,13 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, i = conso
     assert.ok(rt.includes("'/api/intelligence/lattice/neighbours', '/api/intelligence/lattice/nodes'") && /require\('\.\/lattice\/node-lattice\.js'\)\.get/.test(rt), 'served');
     const reg = require(path.join(ROOT, 'intelligence/registry-components.js'));
     assert.ok(reg.some(c => c.route.path === '/api/intelligence/lattice/neighbours') && reg.some(c => c.route.path === '/api/intelligence/lattice/nodes'), 'declared');
-    const ia = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const ia = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(ia.includes("['POST',   ['api','lattice',  'neighbours'],") && /post\('intelligence', '\/api\/intelligence\/lattice\/neighbours'/.test(ia), "Idearium's door, by route");
-    const { SPEC } = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'lattice.neighbours');
     assert.deepStrictEqual([row.req({ args: ['gap-0001'], flags: {} }).system, row.req({ args: ['gap-0001'], flags: {} }).body.node], ['intelligence', 'gap-0001']);
     assert.ok(SPEC.find(r => r.key === 'lattice.nodes'), 'lattice nodes');
-    assert.ok(/case 'lattice': \{[\s\S]{0,300}\/api\/lattice\/neighbours/.test(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8')), "the agent's /lattice");
+    assert.ok(/case 'lattice': \{[\s\S]{0,300}\/api\/lattice\/neighbours/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8')), "the agent's /lattice");
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

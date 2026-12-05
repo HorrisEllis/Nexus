@@ -66,13 +66,13 @@ const get = (port, p) => new Promise((res, rej) => http.get({ host: '127.0.0.1',
     const r = B.check({ root: ROOT, baseline: JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/contracts/drawbridge-baseline.json'), 'utf8')) });
     assert.ok(r.ok && r.added.length === 0, JSON.stringify(r.added));
     const stale = [];
-    for (const f of ['idearium/api/index.js', 'lib/nexus-update.js', 'lib/phase-census.js', 'lib/spec-census.js', 'scripts/release-zip.js', 'cos/app/store.js', 'lib/checks/ck-253-versions.js'])
+    for (const f of ['raid/idearium/api/index.js', 'lib/nexus-update.js', 'lib/phase-census.js', 'lib/spec-census.js', 'scripts/release-zip.js', 'cos/app/store.js', 'lib/checks/ck-253-versions.js'])
       if (/require\([^)]*lib\/(changelogs|nexus-releases|release-notes)\.js/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) && !/versionium\/lib\//.test(f)) stale.push(f);
     assert.deepStrictEqual(stale.filter(f => !/scripts\//.test(f)), []);
   });
 
   await test('VO-04', 'an outage is said, not spread: Idearium\'s release routes say "Versionium is down"; its version route falls back', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const block = (name) => api.slice(api.indexOf(`case '${name}'`), api.indexOf(`case '${name}'`) + 1400);
     for (const n of ['releases.changelog', 'releases.changes']) {
       assert.ok(/_versionium\('GET', `\/api\/versionium\/nexus\//.test(block(n)), `${n} asks Versionium`);

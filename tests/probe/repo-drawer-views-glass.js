@@ -18,8 +18,8 @@ const Tape = require(ROOT + '/ollama/lib/tape.js');
   fs.writeFileSync(path.join(STORE, 'event_log.json'), JSON.stringify(Array.from({ length: 2000 }, (_, i) => ({ id: `e${i}`, ts: i }))));
   fs.writeFileSync(path.join(STORE, 'event_log.4242.jsonl'), '{"t":1,"s":1,"id":"x","r":{"id":"x"}}\n');
   process.env.NEXUS_OLLAMA_RUN = 'task-bl15';
-  Tape.record({ caller: 'idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write lib/notes.js' }, options: { seed: 41 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 40, eval_duration: 2e9, load_duration: 9e8 }, ms: 3100 });
-  Tape.record({ caller: 'idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write its test' }, options: { seed: 42 }, res: { text: '' }, ms: 45000, ok: false, error: 'ollama sent nothing for 45000 ms' });
+  Tape.record({ caller: 'raid/idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write lib/notes.js' }, options: { seed: 41 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 40, eval_duration: 2e9, load_duration: 9e8 }, ms: 3100 });
+  Tape.record({ caller: 'raid/idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write its test' }, options: { seed: 42 }, res: { text: '' }, ms: 45000, ok: false, error: 'ollama sent nothing for 45000 ms' });
   const P = {
     builds: [],
     phases: { summary: { total: 3, complete: 1, ready: 1 }, maps: [{ path: 'docs/notes-phasemap.spec' }], phases: [
@@ -39,7 +39,7 @@ ${fs.readFileSync(ROOT + '/idearium/ui/js/app.js', 'utf8').match(/function escap
     const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
     const u = new URL(q.url, 'http://x');
     if (u.pathname === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page); }
-    if (u.pathname.startsWith('/ui/')) { const f = path.join(ROOT, 'idearium', u.pathname); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
+    if (u.pathname.startsWith('/ui/')) { const f = path.join(ROOT, 'raid', 'idearium', u.pathname); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
     if (u.pathname === `/api/repos/${U}/tasks`) return j({ ok: true, tasks: [], running: 0 });
     if (u.pathname === `/api/repos/${U}/phases`) return j({ ok: true, ...P.phases });
     if (u.pathname === `/api/repos/${U}/phases/runs`) return j({ ok: true, runs: [{ phase: 'NT2', map: 'docs/notes-phasemap.spec', state: 'building', ts: Date.now() - 9e5, provider: 'claude' }, { phase: 'NT2', map: 'docs/notes-phasemap.spec', state: 'failed', ts: Date.now() - 6e5, provider: 'claude', error: 'no Claude tab connected' }] });

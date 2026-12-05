@@ -80,7 +80,7 @@ const UPDATE_LIKE = { id: 'up', name: 'Update', steps: [cmd('update'), { confirm
     fs.writeFileSync(path.join(dir, 'broken.procedure'), NX.toYaml(NX.wrap('procedure', 'broken', { id: 'broken', steps: [{ check: { of: 9, contains: 'x' } }] }, {})));
     const l = RP.library({ dir });
     assert.deepStrictEqual(l.map(x => x.id), ['up']); assert.strictEqual(l.bad[0].file, 'broken.procedure');
-    const shipped = RP.library({ dir: path.join(ROOT, 'idearium/procedures') });
+    const shipped = RP.library({ dir: path.join(ROOT, 'raid/idearium/procedures') });
     const up = shipped.find(x => x.id === 'update-nexus');
     assert.ok(up && !shipped.bad.length, JSON.stringify(shipped.bad));
     assert.ok(up.steps.findIndex(s => s.confirm != null) < up.steps.findIndex(s => s.args && s.args.command === 'update apply'), 'his yes comes before the update');
@@ -92,14 +92,14 @@ const UPDATE_LIKE = { id: 'up', name: 'Update', steps: [cmd('update'), { confirm
   fs.writeFileSync(path.join(dir, 'look.procedure'), NX.toYaml(NX.wrap('procedure', 'look', { id: 'look', name: 'Look', steps: [cmd('system version'), { confirm: 'Go on' }, cmd('system version'), { check: { of: 3, matches: 'Nexus \\d+' } }] }, {})));
   process.env.NEXUS_PROCEDURES_DIR = dir;
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const srv = await new Promise((res) => { const sv = http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', async () => {
     let body = {}; try { body = b ? JSON.parse(b) : {}; } catch (_) {}
     const o = await quiet(() => api._route(q.method, q.url, body)); r.statusCode = o.status || 200; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o.json || {})); }); });
     sv.listen(0, '127.0.0.1', () => res(sv)); });
   const port = String(srv.address().port);
   process.env.IDEARIUM_PORT = port;
-  const cli = (args) => new Promise((res) => execFile(process.execPath, [path.join(ROOT, 'idearium/cli/index.js'), ...args], { env: { ...process.env, IDEARIUM_PORT: port }, timeout: 120000 },
+  const cli = (args) => new Promise((res) => execFile(process.execPath, [path.join(ROOT, 'raid/idearium/cli/index.js'), ...args], { env: { ...process.env, IDEARIUM_PORT: port }, timeout: 120000 },
     (err, stdout, stderr) => res({ code: err ? (err.code ?? 1) : 0, out: strip(stdout), err: strip(stderr) })));
 
   await test('PD-07', '`procedure list` and `procedure show` from a terminal, through the real API', async () => {

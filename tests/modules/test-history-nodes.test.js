@@ -91,9 +91,9 @@ const REPLY = [
     assert.deepStrictEqual([py.length, py[0].codeBlocks.map(c => c.lang)], [1, ['python']]);
     assert.strictEqual(HN.read({ repoUuid: 'repo-a', root, provider: 'chatgpt' }).length, 0);
     assert.strictEqual(HN.read({ repoUuid: 'repo-a', root, provider: 'claude' })[0].toolCalls.length, 2);
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/\['GET',\s+\['api','repos',\s+':uuid','history-nodes'\],\s+'repo\.history-nodes'\]/.test(api) && /case 'repo\.history-nodes': case 'repo\.history-nodes\.backfill':/.test(api));
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const r = SPEC.find(x => x.key === 'repo.history-nodes');
     assert.deepStrictEqual(r.req({ repo: { uuid: 'u1' }, args: [], flags: { lang: 'python' } }), { method: 'GET', path: '/api/repos/u1/history-nodes?lang=python' });
     assert.strictEqual(r.req({ repo: { uuid: 'u1' }, args: [], flags: { backfill: true } }).path, '/api/repos/u1/history-nodes/backfill');

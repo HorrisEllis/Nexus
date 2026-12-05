@@ -4,7 +4,7 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 function test(id, desc, fn) { try { fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const cap = require(path.join(__dirname, '../..', 'copilot/lib/capabilities'));
+const cap = require(path.join(__dirname, '../..', 'inference/copilot/lib/capabilities'));
 
 test('T-001', 'whatCanIDo returns real capabilities grouped by system', () => {
   const r = cap.whatCanIDo();

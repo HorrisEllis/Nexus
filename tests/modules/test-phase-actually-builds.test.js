@@ -44,11 +44,11 @@ function tmp(files) {
     assert.strictEqual(PR.ladder(PR.policyFrom({ min_build_b: 7 }), { installed: HIS }).rungs[0].model, 'huihui_ai/qwen2.5-coder-abliterate:7b');
     assert.strictEqual(PR.ladder(PR.policyFrom({}), { installed: ['llama3.2:latest'] }).rungs[0].model, 'llama3.2:latest', 'an unsized model stays');
     assert.strictEqual(PR.ladder(PR.policyFrom({ escalation: 'ollama:q:0.6b > claude' })).rungs[0].model, 'q:0.6b', 'written exactly as written');
-    const C = require(path.join(ROOT, 'idearium/lib/config-core.cjs'));
+    const C = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
     const schema = C.SCHEMA || C.schema || C.CONFIG_SCHEMA || null;
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/lib/config-core.cjs'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'), 'utf8');
     assert.match(src, /min_build_b:\s*\{ default: 3, min: 0, max: 1000, copilot_writable: true, type: 'number' \}/, schema ? 'declared' : 'declared in the schema source');
-    assert.match(fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8'), /row\('min_build_b'/, 'in Settings → Routing');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8'), /row\('min_build_b'/, 'in Settings → Routing');
   });
 
   await test('PB-02', 'a reply that changed no file did not build; fenced code or a write tool that succeeded did', () => {
@@ -117,12 +117,12 @@ function tmp(files) {
   });
 
   await test('PB-06', 'wired: a no-change reply is incomplete; the prove loop takes a baseline for a Nexus repo and shows the debt', () => {
-    const A = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const A = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.match(A, /if \(state === 'replied' && !PRt\.changedAnything\(r\)\) \{ state = 'incomplete'; unchanged = true; \}/);
     assert.match(A, /debt: debt \|\| \(repo\.nexusSelf \? 'baseline' : 'repair'\)/);
     assert.match(A, /const v = BV\.against\(await _verifyRepo\(repo\), baseline, \{ built: \[\.\.\.builtFiles\] \}\);/);
     assert.match(A, /if \(run\.debt === 'baseline'\) \{\s*try \{ const b0 = await _verifyRepo/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8'), /known debt: \$\{rr\.known\} older failure\(s\)/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8'), /known debt: \$\{rr\.known\} older failure\(s\)/);
   });
 
   console.log(`\nphase-actually-builds: ${passed} passed, ${failed} failed`);

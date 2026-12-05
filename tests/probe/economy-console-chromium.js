@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { start } = require('./_glass-probe.js');
 const P = start();
 process.env.NEXUS_DATA_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'econ-probe-'));
-const PAGE = P.read('idearium/ui/settings.html');
+const PAGE = P.read('raid/idearium/ui/settings.html');
 const E = (m) => require(path.join(P.ROOT, 'lib/economy', m));
 const Pol = E('policy.js'), L = E('ledger.js'), T = E('tokens.js'), R = E('router.js'), G = E('gate.js');
 const providers = ['ollama', 'chatgpt', 'claude'];
@@ -31,7 +31,7 @@ const API = {
   await pg.route('http://idearium.test/**', r => {
     const q = r.request(), u = new URL(q.url());
     if (u.pathname === '/settings.html') return r.fulfill({ status: 200, contentType: 'text/html', body: PAGE });
-    if (u.pathname.startsWith('/js/')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(path.join(P.ROOT, 'idearium/ui', u.pathname)) });
+    if (u.pathname.startsWith('/js/')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(path.join(P.ROOT, 'raid/idearium/ui', u.pathname)) });
     if (q.method() === 'POST') { posts.push({ path: u.pathname, body: JSON.parse(q.postData() || '{}') }); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); }
     if (API[u.pathname]) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(API[u.pathname]) });
     return r.fulfill({ status: 404, contentType: 'application/json', body: '{"ok":false,"error":"no"}' });

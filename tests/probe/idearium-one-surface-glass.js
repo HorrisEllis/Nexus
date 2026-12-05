@@ -26,7 +26,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
   // cortex /api/store and ollama /api/tape: their real handlers
   const TC = require(path.join(ROOT, 'cortex/memory/table-compactor.js'));
   await serve(ports.cortex, (req, rs) => { rs.writeHead(200, { 'Content-Type': 'application/json' }); rs.end(JSON.stringify({ ok: true, ...TC.storeReport(process.env.JAA_DATA_DIR) })); });
-  const TapeRoutes = require(path.join(ROOT, 'ollama/routes/tape.js'));
+  const TapeRoutes = require(path.join(ROOT, 'inference/ollama/routes/tape.js'));
   await serve(ports.ollama, async (req, rs) => { const url = new URL(req.url, 'http://x'); if (!(await TapeRoutes.handle(req, rs, { method: req.method, url, pathname: url.pathname }))) { rs.writeHead(404); rs.end('{}'); } });
 
   // §OP2 0.57.0 — guardian's port answers /api/options with guardian's REAL options (guardian/options.js on lib/options.js), its
@@ -41,7 +41,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
   });
 
   process.env.IDEARIUM_PORT = String(await freePort());
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   // a repo made the way James makes one: an idea in the workshop, saved — with one part left blank
   const w0 = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Orchard Ledger' })).json.workshop;
@@ -57,8 +57,8 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
   await R('POST', `/api/repos/${U}/file`, { path: 'src/trees.js', content: 'module.exports = { trees: [], add(t) { this.trees.push(t); } };\n' });
   await quiet(() => RV.flush(U));
   await R('POST', `/api/repos/${U}/injects`, { path: 'src/rows.js', content: 'module.exports = { rows: 12 };\n' });   // a proposal waiting
-  const Tape = require(path.join(ROOT, 'ollama/lib/tape.js'));
-  Tape.record({ caller: 'idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write src/trees.js' }, options: { seed: 7 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 30, eval_duration: 1e9 }, ms: 1200 });
+  const Tape = require(path.join(ROOT, 'inference/ollama/lib/tape.js'));
+  Tape.record({ caller: 'raid/idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write src/trees.js' }, options: { seed: 7 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 30, eval_duration: 1e9 }, ms: 1200 });
 
   await quiet(() => api.startAPI());
   await new Promise(r => setTimeout(r, 600));

@@ -198,7 +198,7 @@ function fakeSites() {
   });
 
   await test('ABK-11', 'surface: the adblock row; rules person-only; the agent tool refuses rules', async () => {
-    const { SPEC } = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'adblock');
     const b = (...args) => row.build({ args, flags: {} });
     assert.deepStrictEqual([b().path, b('off').body, b('list', 'ublock', 'on').body, b('update').body, b('allow', 'x.com').body], ['/cli/adblock/status', { on: false }, { id: 'ublock', on: true }, { id: 'all' }, { site: 'x.com', on: true }]);
@@ -252,7 +252,7 @@ function fakeSites() {
     assert.ok(item.on && item.remove, 'its own switch and ×');
     const gone = P.settings({ op: 'set', key: 'lists', value: { id: item.id, remove: true }, page: {} }).data;
     assert.strictEqual(gone.note, 'List removed'); assert.ok(!gone.view.fields.find(f => f.key === 'lists').items.some(i => i.label === 'tor-ads.txt'));
-    const { SPEC } = require(path.join(ROOT, 'idearium/cli/route-commands.js')); const row = SPEC.find(x => x.key === 'adblock');
+    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const row = SPEC.find(x => x.key === 'adblock');
     assert.deepStrictEqual(row.build({ args: ['import', 'https://x.org/l.txt'], flags: {} }).body, { url: 'https://x.org/l.txt', title: undefined });
     assert.deepStrictEqual(row.build({ args: ['import', '/tmp/lists'], flags: {} }).body, { paths: ['/tmp/lists'] });
     const mf = JSON.parse(fs.readFileSync(CG('plugins/adblocker/manifest.json'), 'utf8')); assert.strictEqual(mf.permissions.hostFs, true, 'it reads files he chooses: said in its permissions');

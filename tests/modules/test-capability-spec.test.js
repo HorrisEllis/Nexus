@@ -49,7 +49,7 @@ test('CS-02', 'measured from the code; comments are not surface; a /* in a strin
   assert.deepStrictEqual(m.exports, ['add', 'handle', 'list']);
   assert.deepStrictEqual(m.events, ['notes.added'], 'the commented emits are not counted');
   assert.deepStrictEqual(m.routes, ['/api/notes']);
-  assert.ok(C.measure(['idearium/api/index.js']).routes.length > 250, "Idearium's route table is read whole");
+  assert.ok(C.measure(['raid/idearium/api/index.js']).routes.length > 250, "Idearium's route table is read whole");
 });
 test('CS-03', 'grew and unkept are named; * is unconstrained, said', () => {
   const grew = C.check(spec('[add, handle]'), { root: tmp });

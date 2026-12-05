@@ -25,7 +25,7 @@ async function test(desc, fn) {
 
 (async () => {
   console.log('\n  idearium — spec metadata cache');
-  const se = await import(path.join(ROOT, 'idearium', 'spec-engine', 'index.js'));
+  const se = await import(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'index.js'));
   const big = se.ingestFilesAsSpec({ name: 'big', files: Array.from({ length: 400 }, (_, i) => ({ path: `src/f${i}.js`, content: `// file ${i}\n` + 'x'.repeat(20000) })) });
 
   await test('metadata has every chunk and no chunk content', () => {
@@ -62,7 +62,7 @@ async function test(desc, fn) {
   });
 
   await test('the repo list reads metadata, not whole manifests', () => {
-    const repo = fs.readFileSync(path.join(ROOT, 'idearium', 'repo', 'index.js'), 'utf8');
+    const repo = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'repo', 'index.js'), 'utf8');
     const i = repo.indexOf('  _enrich(r) {');
     assert.ok(/this\.se\.loadSpecMeta\(r\.specUuid\)/.test(repo.slice(i, i + 900)));
   });

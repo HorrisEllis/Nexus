@@ -14,7 +14,7 @@ function test(id, desc, fn) {
 }
 const ROOT = path.join(__dirname, '../..');
 const HTML = fs.readFileSync(path.join(ROOT, 'cos', 'tablet', 'homepage.html'), 'utf8');
-const SERVER = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+const SERVER = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
 
 test('T-001', 'OB5: a box per system (all 7)', () => {
   // systems resolve from autopilot; the fallback + META still name all 7

@@ -15,7 +15,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 process.env.IDEARIUM_ACCESS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ia-'));
-const A = require(path.join(ROOT, 'idearium/lib/access.cjs'));
+const A = require(path.join(ROOT, 'raid/idearium/lib/access.cjs'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {
@@ -105,11 +105,11 @@ async function main() {
 
   await test('IA-07', 'live Idearium: evil origin 403 with no CORS; loopback page 200 with its origin; make a scoped password, sign in, held to its repo', async () => {
     const port = 4890 + Math.floor(Math.random() * 60);
-    const p = spawn(process.execPath, [path.join(ROOT, 'idearium/api/index.js')], { env: { ...process.env, IDEARIUM_PORT: String(port) }, stdio: 'ignore' });
+    const p = spawn(process.execPath, [path.join(ROOT, 'raid/idearium/api/index.js')], { env: { ...process.env, IDEARIUM_PORT: String(port) }, stdio: 'ignore' });
     try {
       let h = null;
       for (let i = 0; i < 120 && !(h && h.status === 200); i++) { await new Promise(r => setTimeout(r, 250)); h = await req(port, 'GET', '/health'); }
-      if (!h || h.status !== 200) { console.log(`    (Idearium did not come up on :${port} here — the gate is proven by IA-01…06; the wiring checked in source)`); const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8'); assert.ok(/_gate\(route \? route\.action/.test(src)); return; }
+      if (!h || h.status !== 200) { console.log(`    (Idearium did not come up on :${port} here — the gate is proven by IA-01…06; the wiring checked in source)`); const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8'); assert.ok(/_gate\(route \? route\.action/.test(src)); return; }
       const evil = await req(port, 'POST', '/api/workshop', { from: { kind: 'blank' } }, { Origin: 'https://evil.example' });
       assert.strictEqual(evil.status, 403); assert.ok(!evil.headers['access-control-allow-origin'], 'no CORS for a website');
       assert.strictEqual(evil.json.detail.signIn, '/login.html');
@@ -140,7 +140,7 @@ async function main() {
   });
 
   await test('IA-08', 'the command: idearium access / keys / new / revoke are rows in the route-command SPEC', async () => {
-    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const row = (k) => SPEC.find(r => r.key === k);
     assert.strictEqual(row('access').req({ args: [], flags: {} }).path, '/api/access/me');
     assert.strictEqual(row('access.keys').req({ args: [], flags: {} }).path, '/api/access/keys');

@@ -88,11 +88,11 @@ const moves = []; bus.on('RAID_GATE_MOVED', (e) => moves.push(e && (e.payload ||
   }));
 
   await test('GT2-04', 'wired: Idearium hands RAID the tag and the compartment; the Plan draws a move', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes("tag: ({ name, commitId: c }) => _vcall('POST', '/api/versionium/tags', { repository: target.uuid"), 'tags go to Versionium on the repo');
     assert.ok(/depth: policy\.contractDepth, compartment: target\.uuid/.test(api), 'the compartment is the repo');
     assert.ok(api.includes("state: st, brick: e.gate, file: e.file || null, commit: e.commit || null"), 'each settled move is a row on the Plan\'s ledger');
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(ui.includes('if (l.brick && l.progress)'), 'the Plan draws it');
   });
 

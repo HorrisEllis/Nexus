@@ -28,13 +28,13 @@ const assert = require('assert');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
   try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; }
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.stack}`); failed++; }
 }
-const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => ({ id: b.id, title: b.title }));
+const BLOCKS = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => ({ id: b.id, title: b.title }));
 
 // ── a server that answers like idearium, the real workshop lib behind it ───────────────────────────────────────────
 function server(WS) {
@@ -103,7 +103,7 @@ function server(WS) {
 }
 
 async function main() {
-  const WS = await import(pathToFileURL(path.join(ROOT, 'idearium/lib/workshop.js')).href);
+  const WS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/workshop.js')).href);
 
   await test('WF-01', 'the lib: parts in tiers from the real blocks, a part kept, sections move, modes said in the prompt', () => {
     assert.strictEqual(BLOCKS.length, 11, 'the spec engine has 11 blocks');
@@ -127,13 +127,13 @@ async function main() {
   });
 
   await test('WF-02', 'the API hands the page its parts and modes, and takes a mode', () => {
-    const A = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const A = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.match(A, /async function _workshopParts\(WS, w\)[\s\S]{0,200}WS\.partsOf\(w, se\.SPEC_SECTIONS/);
     assert.match(A, /case 'workshop\.show':[\s\S]{0,400}parts: await _workshopParts\(WS, w\), modes: WS\.MODES/);
     assert.match(A, /case 'workshop\.update':[\s\S]{0,900}WS\.setMode\(w, body\.mode\)[\s\S]{0,700}return ok\(res, \{ workshop: w, parts: await _workshopParts\(WS, w\) \}\)/);
     assert.match(A, /return ok\(res, \{ added: r\.added, meta: r\.meta, workshop: w, parts: await _workshopParts\(WS, w\) \}\)/);
     assert.match(A, /return ok\(res, \{ proposal: r\.proposal, section: r\.section \|\| null, workshop: w, parts: await _workshopParts\(WS, w\) \}\)/);
-    const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
     assert.match(app, /d\.subtab === 'phases'\) && typeof setRepoSubtab === 'function'\) setRepoSubtab\(d\.subtab\)/, 'idearium opens the repo on its Phases');
   });
 

@@ -91,7 +91,7 @@ async function run() {
     && RK.classify(OFF_TASK) === 'off-task' && RK.classify('The drift is in X.') === 'prose' && RK.classify('  ') === 'empty');
 
   // ── RS-3x copilot's tool loop ──
-  const TR = require(path.join(ROOT, 'copilot', 'tool-runtime.js'));
+  const TR = require(path.join(ROOT, 'inference', 'copilot', 'tool-runtime.js'));
   const sent = [];
   const replies = [CALL('idearium.code_read.tool', { path: 'a.js' }), OFF_TASK, CALL('idearium.code_read.tool', { path: 'b.js' })];
   const dispatchToAgent = async (prompt) => { sent.push(prompt); return { ok: true, text: replies.shift() }; };
@@ -156,7 +156,7 @@ async function run() {
     const plain1 = RSb.begin({ repoUuid: 'repo-b', session: 's-x', goal: 'one task' });
     const plain2 = RSb.begin({ repoUuid: 'repo-b', session: 's-y', goal: 'one task' });
     check('RS-54 without a brick, runs stay keyed by session as before', plain1.runId !== plain2.runId && plain2.attempt === 1);
-    const ra = fs.readFileSync(path.join(ROOT, 'lib', 'repo-agent.js'), 'utf8'), api = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+    const ra = fs.readFileSync(path.join(ROOT, 'lib', 'repo-agent.js'), 'utf8'), api = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
     check('RS-55 wired: the build passes the brick, the repo agent keys the run by it (the door fallback too), Ollama gets the baton header',
       // §0.60.158 — since 0.60.146 a build with no brick names its gate instead ({ gate: gateKey }); the brick is passed as before
       api.includes("...(brickKey ? { brick: brickKey } : { gate: gateKey })") && ra.includes("goal: message, provider: providerOf({ backend, agent: agent || chosen }), brick })")

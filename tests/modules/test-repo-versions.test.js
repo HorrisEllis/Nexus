@@ -35,7 +35,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const stopV = () => new Promise(r => { up.close(() => r()); up = null; });
   await startV().catch(e => { console.error(`  ✗ versionium's port ${port} is taken (${e.code}) — cannot run`); process.exit(1); });
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RV = require(path.join(ROOT, 'lib/repo-versions.js'));
   const RAct = require(path.join(ROOT, 'lib/repo-activity.js'));
@@ -115,7 +115,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const r = await quiet(() => RV.flush(repoUuid));
     const row = vrows().find(x => x.ref === r.commitId);
     assert.ok(row && row.detail.files.some(f => f.path === 'notes.md' && f.op === 'delete'), JSON.stringify(row));
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/repo/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/index.js'), 'utf8');
     assert.strictEqual((src.match(/_touched\(repoUuid/g) || []).length, 3);
   });
 

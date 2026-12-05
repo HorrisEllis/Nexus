@@ -97,7 +97,7 @@ function makeRepo() {
     assert.deepStrictEqual([f.failed, f.error, f.jobId], [true, 'stopped at gate 7/8 "reply appears"', 'j-9']);
   });
 
-  const TRt = require(path.join(ROOT, 'copilot/tool-runtime.js'));
+  const TRt = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
   await test('AT-04', 'runViaAgent: the repo hat is the identity (not "the NEXUS co-pilot"); a round whose job stopped at a gate fails with guardian\'s reason and its jobId', async () => {
     const sent = [];
     const ok = await TRt.runViaAgent('chatgpt', async (p) => { sent.push(p); return { ok: true, text: 'the kernel boots the factory' }; }, 'what boots?',
@@ -141,7 +141,7 @@ function makeRepo() {
 
   // ── C. repo-agent through idearium's real repo layer ─────────────────────
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
-  const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   let repoRec = null;
   for (let i = 0; i < 20; i++) {
@@ -225,7 +225,7 @@ function makeRepo() {
   }
 
   // ── D. the Agent tab and copilot wiring ──────────────────────────────────
-  const app = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/app.js'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
   const grab = (re, what) => { const m = app.match(re); if (!m) throw new Error(`no ${what} in app.js`); return m[0]; };
   const ui = new Function(`${grab(/^const AGENT_CLI_HELP = \[[\s\S]*?\]\.join\('\\n'\);$/m, 'AGENT_CLI_HELP')}
     ${grab(/^const AGENT_CLI_ALIASES = .*$/m, 'ALIASES')}
@@ -247,7 +247,7 @@ function makeRepo() {
     assert.ok(!/toolScope is not enforced on this path/.test(app), 'the old "not enforced" footer is gone');
   });
   await test('AT-13', 'copilot/server.js: /api/prompt runs the tool loop when body.tools is sent (scope enforced, identity, repoDir), and serves /api/tools/list and /api/tools/run', () => {
-    const s = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+    const s = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/if \(body\.tools && typeof body\.tools === 'object'\)/.test(s));
     // 0.39.258 — composed callers get no identity; composed + resultTemplate travel to the loop
     assert.ok(/toolRuntime\.runViaAgent\(agent, dispatchToAgent, prompt, \{ toolScope: scope, identity: composed \? null : identity, context, maxIterations, composed, resultTemplate(, maxToolErrors, onToolCall)? \}\)/.test(s));   // §CT6/CT8 0.39.352 — the cap and the live reporter ride along

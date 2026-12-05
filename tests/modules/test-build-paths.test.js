@@ -68,7 +68,7 @@ async function test(id, desc, fn) {
   // the catalogue stopped loading). An addendum in a YAML spec is a # comment.
   await test('BP-05', 'the specs this pipeline addends still parse as YAML (an addendum is a # comment there)', async () => {
     const yaml = require('js-yaml');
-    for (const f of ['cos/spec/check-catalogue.spec', 'docs/spec-compiler.spec', 'docs/warp.spec', 'idearium/spec/idearium.spec', 'idearium/spec/idearium.repo-roadmap.spec', 'idearium/spec/nexus-repository-system.spec', 'docs/2026-10-15-gate-held-work-phasemap.spec', 'docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec']) {
+    for (const f of ['cos/spec/check-catalogue.spec', 'docs/spec-compiler.spec', 'docs/warp.spec', 'raid/idearium/spec/idearium.spec', 'raid/idearium/spec/idearium.repo-roadmap.spec', 'raid/idearium/spec/nexus-repository-system.spec', 'docs/2026-10-15-gate-held-work-phasemap.spec', 'docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec']) {
       try { yaml.load(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch (e) { throw new Error(`${f} no longer parses: ${e.message.split('\n')[0]}`); }
     }
   });

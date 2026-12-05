@@ -87,8 +87,8 @@ const job = (id, status, extra = {}) => ({ id, provider: 'claude', agentId: 'a1'
       /url\.pathname===?'\/jobs\/ledger'/.test(srv.replace(/\s+/g, '')) && /job-ledger\.js'\)\.list\(\{/.test(srv));
   }
   {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
-    const cli = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     check('JL-08', 'Idearium routes GET /api/jobs/ledger to it, by route (never Guardian\'s files); the CLI reaches it through the one command table',
       /jobs','ledger'\], 'jobs\.ledger'/.test(api) && /_nexusClient\.get\('guardian', `\/jobs\/ledger/.test(api)
       && /key: 'jobs\.ledger'/.test(cli) && /path: [`']\/api\/jobs\/ledger/.test(cli));

@@ -95,7 +95,7 @@ const run = (request, extra = {}) => WF.funnel({ request, root: tree, maps, spec
   });
 
   await test('WF-08', 'the route and the command: POST /api/repos/:uuid/funnel answers through the real router (a request is required)', async () => {
-    const api = await import('../../idearium/api/index.js');
+    const api = await import('../../raid/idearium/api/index.js');
     let made = null;
     for (let i = 0; i < 40; i++) { made = await api._route('POST', '/api/repos', { name: 'funnel-fixture', bare: true, source: 'create' }); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
     const uuid = made.json.repo.uuid;
@@ -105,7 +105,7 @@ const run = (request, extra = {}) => WF.funnel({ request, root: tree, maps, spec
     assert.strictEqual(r.status, 200, JSON.stringify(r.json));
     const d = r.json.data || r.json;
     assert.strictEqual(d.stoppedAt, 'dependencies'); assert.ok(Array.isArray(d.lines) && d.lines.length);
-    const rc = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const rc = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(rc.includes("key: 'repo.funnel'"));
   });
 

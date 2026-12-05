@@ -23,7 +23,7 @@ const assert = require('assert');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
   try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; }
@@ -58,13 +58,13 @@ function harness() {
 
 async function main() {
   await test('DS-01', 'the repo\'s setup route passes the desktop account to the setup job', async () => {
-    const BS = await import(pathToFileURL(path.join(ROOT, 'idearium', 'api', 'build-surface.js')).href);
+    const BS = await import(pathToFileURL(path.join(ROOT, 'raid', 'idearium', 'api', 'build-surface.js')).href);
     let got = null;
     const deps = {
       getRepoLayer: () => ({ get: () => ({ uuid: 'r1', files: [], environment: { options: { desktop: true } } }) }),
       repoDir: () => os.tmpdir(), emit: () => {},
       config: (k) => ({ 'desktop.user': 'james', 'desktop.password': 's3cret' })[k],
-      require: (m) => /setup-job/.test(m) ? { start: (o) => { got = o; return { state: 'running', startedAt: 1 }; } } : require(path.join(ROOT, 'idearium', 'api', m)),
+      require: (m) => /setup-job/.test(m) ? { start: (o) => { got = o; return { state: 'running', startedAt: 1 }; } } : require(path.join(ROOT, 'raid', 'idearium', 'api', m)),
     };
     const r = await BS.environmentSetup(deps, 'r1');
     assert.ok(got, JSON.stringify(r));
@@ -73,7 +73,7 @@ async function main() {
   });
 
   await test('DS-08', 'the real config: the popup\'s writes (actor user) are accepted; any other actor is refused the login', async () => {
-    const C = await import(pathToFileURL(path.join(ROOT, 'idearium', 'lib', 'config.js')).href);
+    const C = await import(pathToFileURL(path.join(ROOT, 'raid', 'idearium', 'lib', 'config.js')).href);
     C.setConfig('desktop.password', 'p4ss', { actor: 'user' });
     C.setConfig('desktop.ram_mb', 6144, { actor: 'user' });
     assert.strictEqual(C.getValue('desktop.password'), 'p4ss');

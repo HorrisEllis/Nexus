@@ -135,7 +135,7 @@ async function main() {
     assert.strictEqual(providersFor({ preferredProvider: 'mistral' })[0], 'ollama');
     const calls = [];
     const fakeAs = { buildChunkWithAgent: async (prompt, o) => { calls.push(o); return { ok: true, text: 'content for ' + prompt.slice(0, 10) }; } };
-    const { createWarpChunkDispatch } = await import('../../idearium/spec-engine/warp-build-dispatch.js');
+    const { createWarpChunkDispatch } = await import('../../raid/idearium/spec-engine/warp-build-dispatch.js');
     const dispatch = createWarpChunkDispatch(fakeAs, {});
     const r = await dispatch('unique prompt ' + Date.now(), { preferAgent: 'copilot', hat: HAT, model: 'm:3b', chunkTitle: 't' });
     assert.strictEqual(r.ok, true, r.error);
@@ -164,7 +164,7 @@ async function main() {
   });
 
   await test('H-009', 'per-chunk agent: a hand pick is pinned and normalised, "" un-pins, unknown names are refused', async () => {
-    const se = await import('../../idearium/spec-engine/index.js');
+    const se = await import('../../raid/idearium/spec-engine/index.js');
     const m = se.createSpec({ name: 'hat-pin-demo', description: 'd' });
     const c = m.chunks[0];
     const a = se.setChunkAgent(m.uuid, c.uuid, 'Mistral');
@@ -177,7 +177,7 @@ async function main() {
   });
 
   await test('H-010', 'a spec with no repo is built wearing the_builder; the provider is left to the chunk', async () => {
-    const api = await import('../../idearium/api/index.js');
+    const api = await import('../../raid/idearium/api/index.js');
     const who = api._buildIdentity('not-a-repo-spec');
     assert.strictEqual(who.repoUuid, null);
     assert.strictEqual(who.hatSource, 'builder');
@@ -191,7 +191,7 @@ async function main() {
     const before = OA.tail(1000).length;
     for (let i = 0; i < 3; i++) OA.record({ caller: `bridge job ${'abcdef0' + i} (adversarial-probe)`, op: 'generate', model: 'm:3b', promptChars: 1200, ms: 2000, ok: true });
     OA.record({ caller: 'tool ollama_generate', op: 'generate', model: 'm:3b', promptChars: 50, ms: 500, ok: false, error: 'timeout' });
-    const intuition = require('../../copilot/intuition.js');
+    const intuition = require('../../inference/copilot/intuition.js');
     const r = await intuition.answer('hey, what have you been up to?', {}, [{ type: 'a.b' }]);
     assert.strictEqual(r.intent, 'activity');
     assert.strictEqual(r.modelUsed, 'data-only');
@@ -205,11 +205,11 @@ async function main() {
   });
 
   await test('H-012', 'the self-test makes one Ollama call per run and defaults to every 10 minutes', async () => {
-    const analysis = require('../../copilot/analysis.js');
+    const analysis = require('../../inference/copilot/analysis.js');
     let n = 0; const orig = analysis.answer;
     analysis.answer = async () => { n++; return { text: 'all systems online' }; };
-    delete require.cache[require.resolve('../../copilot/adversarial.js')];
-    const adv = require('../../copilot/adversarial.js');
+    delete require.cache[require.resolve('../../inference/copilot/adversarial.js')];
+    const adv = require('../../inference/copilot/adversarial.js');
     const r = await adv.run([]);
     analysis.answer = orig;
     assert.strictEqual(n, 1);

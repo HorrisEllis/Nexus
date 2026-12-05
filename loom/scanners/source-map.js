@@ -81,7 +81,7 @@ const CODE_EXT = new Set(['.js', '.cjs', '.mjs']);
 // directory called 'repos' elsewhere is legitimate code). Env overrides are
 // honored so a relocated repo store is still excluded.
 // 0.39.266 (C3) — components/ is the store of what WARP BUILT (lib/component-store.js), not Nexus source (CI3).
-const SKIP_PATHS = new Set(['idearium/repo/repos', 'idearium/data', 'components'].concat(
+const SKIP_PATHS = new Set(['idearium/repo/repos', 'raid/idearium/data', 'components'].concat(
   [process.env.NEXUS_PROJECT_IMPORT_REPO_DIR, process.env.IDEARIUM_DATA_DIR, process.env.NEXUS_COMPONENTS_DIR]
     .filter(Boolean)
     .map(p => path.relative(ROOT, path.resolve(p)).replace(/\\/g, '/'))

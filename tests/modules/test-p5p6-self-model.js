@@ -5,7 +5,7 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const sm = require(path.join(__dirname, '../..', 'copilot/lib/self-model'));
+const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
 
 (async () => {
   await test('T-001', 'whoAmI answers from real evidence, never fabricates', () => {

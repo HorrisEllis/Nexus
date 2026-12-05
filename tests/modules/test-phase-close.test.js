@@ -47,7 +47,7 @@ const inj = (status, p = 'lib/x.js', runId = 'phrun-a') => ({ uuid: `i-${status}
 
 (async () => {
   console.log('\n  test-phase-close — SL1 a proven phase closes itself\n');
-  const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/roadmap.js')).href);
+  const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/roadmap.js')).href);
   const store = { text: MAP };
   const writer = async (repo, { map, phase, status, note }) => { try { store.text = setPhaseStatus({ text: store.text, mapName: 'x-phasemap', phaseId: phase, status, note }).text; return { ok: true, data: { change: { via: 'test', before: 'planned' } } }; } catch (e) { return { ok: false, error: e.message }; } };
   const run = { runId: 'phrun-a', map: 'docs/x-phasemap.spec', phase: 'X1_first', proven: true, snapshot: 'abcdef1234567890' };
@@ -88,7 +88,7 @@ const inj = (status, p = 'lib/x.js', runId = 'phrun-a') => ({ uuid: `i-${status}
   });
 
   { const l = console.log; console.log = (...a) => { if (!/^\[[\w./-]+\]/.test(String(a[0]))) l(...a); }; }   // the API's own background logs ([idearium.spec-engine] …) would miscount the runner
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   await test('PC-04', 'the real path: proposed → nothing closes; applied → the hook closes it; the closes route lists it; reverted → reopened', async () => {
     const uuid = await quiet(async () => {
@@ -99,7 +99,7 @@ const inj = (status, p = 'lib/x.js', runId = 'phrun-a') => ({ uuid: `i-${status}
     assert.ok(uuid, 'a repo');
     const MP = 'docs/x-phasemap.spec';
     assert.ok(!(await R('POST', `/api/repos/${uuid}/file`, { path: MP, content: MAP })).json.error);
-    const { appendRow } = await import(pathToFileURL(path.join(ROOT, 'idearium/lib/db.js')).href);
+    const { appendRow } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/db.js')).href);
     const runId = `phrun-pc-${Date.now().toString(36)}`;
     appendRow('idearium_phase_runs', { uuid: `${runId}-start`, runId, repoUuid: uuid, map: MP, phase: 'X1_first', state: 'started', ts: Date.now() - 2000 });
     appendRow('idearium_phase_runs', { uuid: `${runId}-proven`, runId: `${runId}-proof`, buildRunId: runId, repoUuid: uuid, map: MP, phase: 'X1_first', state: 'proven', snapshot: 'snap0123456789', ts: Date.now() - 1000 });
@@ -129,20 +129,20 @@ const inj = (status, p = 'lib/x.js', runId = 'phrun-a') => ({ uuid: `i-${status}
   });
 
   await test('PC-05', 'every door: two routes, two command rows, the phase panel', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(/'phases','closes'\],\s*'repo\.phases\.closes'/.test(src) && /'phases','close'\],\s*'repo\.phases\.close'/.test(src));
     assert.ok(/setOnSettled\(/.test(src) && /_closeRun\(base\.runId, \{ trigger: 'proven' \}\)/.test(src), 'both triggers wired');
-    const C = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     const a = { args: ['phrun-1'], flags: {}, repo: { uuid: 'u1' } };
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.close').req(a), { method: 'POST', path: '/api/repos/u1/phases/close', body: { runId: 'phrun-1' } });
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.closes').req(a), { method: 'GET', path: '/api/repos/u1/phases/closes' });
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/phases.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
     assert.ok(/\/phases\/closes`/.test(ui) && /function _phCloseRow/.test(ui) && /closed by/.test(ui));
   });
 
   await test('PC-07', "his looking-glass SP5 (2026-10-19): READY on one file check that promised a test — not closed, said; the report says files only", async () => {
-    const PR = await import(pathToFileURL(path.join(ROOT, 'idearium/repo/proof-run.js')).href);
+    const PR = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/proof-run.js')).href);
     // the condition exactly as his bundle's .nexus/proof-runs/latest.json kept it
     const results = [{ id: 'a-test', says: 'A test that proves title as the spec states it, against the real code (no mock): §1.1, §12.1.', check: { kind: 'file', path: 'lib/title.js' }, met: true, evidence: 'lib/title.js is there' }];
     const st = PR.proofStrength(results);
@@ -162,7 +162,7 @@ const inj = (status, p = 'lib/x.js', runId = 'phrun-a') => ({ uuid: `i-${status}
     const os = require('os');
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here — the browser check did not run'); return; }
-    const UI = path.join(ROOT, 'idearium/ui');
+    const UI = path.join(ROOT, 'raid/idearium/ui');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-ui-'));
     const M = 'docs/x-phasemap.spec';
     const ph = (o) => ({ map: M, line: 2, order: 0, layer: 0, depends_on: [], blocked_by: [], ready: false, runs: 0, lastRun: null, closes: [], files: [], systems: [], blocks: [], mine: true, ...o });

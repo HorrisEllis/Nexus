@@ -12,7 +12,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { extendCapability, shouldExtend } = require(path.join(ROOT, 'copilot/capability-extend'));
+const { extendCapability, shouldExtend } = require(path.join(ROOT, 'inference/copilot/capability-extend'));
 
 (async () => {
   await test('T-001', 'shouldExtend is FALSE when a tool succeeded (tool fulfilled it)', () => {

@@ -688,11 +688,11 @@ function renderMapGraph(systems, edgeSet) {
 // diagnostic/ directory; cortex's real entry is boot.js, not server.js).
 // Confirmed directly for every real system, not assumed.
 const SYSTEM_PATHS = {
-  guardian: 'guardian/server.js', ollama: 'ollama/server.js',
+  guardian: 'guardian/server.js', ollama: 'inference/ollama/server.js',
   intelligence: 'intelligence/server.js',
-  copilot: 'copilot/server.js', bridge: 'bridge/server.js',
+  copilot: 'inference/copilot/server.js', bridge: 'bridge/server.js',
   loom: 'loom/server.js', cortex: 'cortex/boot.js',
-  orchestrator: 'orchestrator/orchestrator.js', idearium: 'idearium/api/index.js',
+  orchestrator: 'orchestrator/orchestrator.js', idearium: 'raid/idearium/api/index.js',
   architect: 'architect/service.js', emerge: 'lib/emerge/emerge-ide.js',
   diagnostic: 'service/nexus-diagnostic.js',
 };

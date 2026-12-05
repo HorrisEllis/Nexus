@@ -30,7 +30,7 @@ function extractFn(src, name) {
 
 async function run() {
   console.log('\ntest-repo-inject\n');
-  const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   const RI = require(path.join(ROOT, 'lib', 'repo-inject.js'));
   const RA = require(path.join(ROOT, 'lib', 'repo-agent.js'));
@@ -229,8 +229,8 @@ async function run() {
   }
 
   // ── UI ──
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
-  const HTML = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'index.html'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
   for (const id of ['inject-editor-modal', 'inj-ed-content', 'inj-ed-current', 'inj-ed-save', 'inj-ed-apply', 'inj-ed-reject', 'inj-ed-revert'])
     check(`editor element #${id} exists`, HTML.includes(`id="${id}"`));
   const cmdSrc = extractFn(APP, 'agentCommand');

@@ -139,7 +139,7 @@ t('LG-032 no consumer holds a hand-written language map any more', () => {
   const R = path.join(__dirname, '../..');
   // A literal `'.xx': 'lang'` map is the shape every one of the four
   // drifting tables had. If one reappears in a consumer, this fails.
-  for (const rel of ['lib/extract-code.js', 'guardian/lib/code-artifact.js', 'idearium/repo/import-pipeline.js']) {
+  for (const rel of ['lib/extract-code.js', 'guardian/lib/code-artifact.js', 'raid/idearium/repo/import-pipeline.js']) {
     const src = fs.readFileSync(path.join(R, rel), 'utf8');
     assert.ok(src.includes('languages.js'), `${rel} no longer references the shared table`);
     const literalMap = /'\.(js|py|rs|go)':\s*'[a-z]+'/.test(src);

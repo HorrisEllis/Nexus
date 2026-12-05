@@ -28,8 +28,8 @@ const ROOT = path.join(__dirname, '..');
 const SURFACES = {
   guardian: { file: 'guardian/server.js', hooks: 'guardian.hooks.js', arr: 'const GUARDIAN_HOOKS = [', port: 7820 },
   cortex:   { file: 'cortex/boot.js',     hooks: 'cortex.hooks.js',   arr: 'const CORTEX_HOOKS = [',  port: 3748 },
-  copilot:  { file: 'copilot/server.js',  hooks: 'copilot.hooks.js',  arr: 'const HOOKS = [',         port: 3750 },
-  ollama:   { file: 'ollama/server.js',   hooks: 'ollama.hooks.js',   arr: 'const HOOKS = [',         port: 3749 },
+  copilot:  { file: 'inference/copilot/server.js',  hooks: 'copilot.hooks.js',  arr: 'const HOOKS = [',         port: 3750 },
+  ollama:   { file: 'inference/ollama/server.js',   hooks: 'ollama.hooks.js',   arr: 'const HOOKS = [',         port: 3749 },
 };
 
 // Real matching styles, each capturing (method?, path). Methods are read

@@ -44,17 +44,17 @@ async function t(name, fn) {
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'idearium/repo/import-pipeline.js'));
-  const verifyLazy = await import(path.join(ROOT, 'idearium/repo/verify-lazy.js'));
-  const snap = await import(path.join(ROOT, 'idearium/repo/snapshot.js'));
-  const restoreMod = await import(path.join(ROOT, 'idearium/repo/snapshot-restore.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const verifyLazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
+  const snap = await import(path.join(ROOT, 'raid/idearium/repo/snapshot.js'));
+  const restoreMod = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-restore.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const engine = require(path.join(ROOT, 'versionium/lib/engine.js'));
   const filesLib = require(path.join(ROOT, 'versionium/lib/files.js'));
   const { jaaDB } = require(path.join(ROOT, 'versionium/lib/store.js'));
 
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mco3ui-'));
-  const NODE_DIR = path.join(ROOT, 'idearium/data/nodes/repository');
+  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository');
   const createdUuids = [];
 
   // ── a real indexed repo, plus a never-indexed one ──────────────────────
@@ -135,7 +135,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   };
 
   // ── the real UI, evaluated in jsdom ─────────────────────────────────────
-  const UI = path.join(ROOT, 'idearium/ui');
+  const UI = path.join(ROOT, 'raid/idearium/ui');
   const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost:4800/ui/index.html' });
   const { window } = dom;

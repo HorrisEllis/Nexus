@@ -171,7 +171,7 @@ const SERVER = (envVar, def) => `const http=require('http');const PORT=parseInt(
     assert.match(page, /'data-map': ph\.map \|\| ''/, 'each phase in the list carries its map');
     assert.match(page, /needs\.filter\(n => !\(n === 'map' && needs\.includes\('phase'\)\)\)/, 'no box to type the map');
     assert.match(page, /if \(po && po\.dataset && po\.dataset\.map\) v\.map = po\.dataset\.map;/, 'the run sends the chosen phase\'s map');
-    const bp = fs.readFileSync(path.join(ROOT, 'idearium/pipelines/idearium-build.pipeline'), 'utf8');
+    const bp = fs.readFileSync(path.join(ROOT, 'raid/idearium/pipelines/idearium-build.pipeline'), 'utf8');
     for (const step of ['dag?phase={{vars.phase}}&map={{vars.map}}', 'graph?phase={{vars.phase}}&map={{vars.map}}', '"phase":"{{vars.phase}}","map":"{{vars.map}}"', 'landed?phase={{vars.phase}}&map={{vars.map}}'])
       assert.ok(bp.includes(step), `the build pipeline passes the map: ${step}`);
   });
@@ -206,7 +206,7 @@ const SERVER = (envVar, def) => `const http=require('http');const PORT=parseInt(
     assert.ok(c.events['cos.notice']); const shell = c.pages.find(p => p.id === 'shell'), cockpit = c.pages.find(p => p.id === 'cockpit');
     assert.ok(shell.emits.includes('cos.notice') && shell.routes.includes('POST /api/cos/cli') && cockpit.routes.includes('PATCH /api/cos/systems/:name/config'));
     assert.match(fs.readFileSync(path.join(ROOT, 'cos/ui/cockpit/page.js'), 'utf8'), /\['config', 'Configuration', 'gear'\]/);
-    const rows = require(path.join(ROOT, 'idearium/cli/route-commands.js')); const keys = JSON.stringify(rows, (k, v) => (typeof v === 'function' ? undefined : v));
+    const rows = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const keys = JSON.stringify(rows, (k, v) => (typeof v === 'function' ? undefined : v));
     for (const k of ['cos.config', 'cos.notices', 'cos.cli']) assert.ok(keys.includes(`"${k}"`), k);
   });
 

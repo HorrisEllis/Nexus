@@ -40,7 +40,7 @@ let GRAPHS = [
     node_kinds: ["pattern"], edge_kinds: ["neighbour"], evidence: "observed", tokens: ["lattice_nodes"] },
   { id: "person-model", what: "what is known of him: stated, observed, inferred", store: { kind: "table", table: "person_model_edges", dirs: ["cortex/memory", "copilot"] },
     node_kinds: ["person_model_nodes"], edge_kinds: ["person_model_edges"], evidence: "stated by him, observed, or inferred (each edge says which)", tokens: ["person_model_edges", "person_model_nodes"] },
-  { id: "repo-graph", what: "each Idearium repo's graph of its files", store: { kind: "files", dir: "idearium/data", suffix: "graph.json", under: "" },
+  { id: "repo-graph", what: "each Idearium repo's graph of its files", store: { kind: "files", dir: "raid/idearium/data", suffix: "graph.json", under: "" },
     node_kinds: ["file", "symbol"], edge_kinds: ["imports", "defines"], evidence: "discovered: lib/repo-context.js reads the repo", tokens: ["graph.json"] },
   { id: "blueprint-index", what: "the blueprints and what each one names", store: { kind: "file", path: "blueprint-index.json", count: "per key" },
     node_kinds: ["blueprint"], edge_kinds: ["names"], evidence: "declared: written by lib/blueprint-index.js from the blueprints", tokens: ["blueprint-index.json"] },

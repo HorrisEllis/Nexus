@@ -39,8 +39,8 @@ const FILES = {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   process.env.IDEARIUM_PORT = String(server.address().port);
 
-  const pipeline = await import(path.join(ROOT, 'idearium/repo/import-pipeline.js'));
-  const lazy = await import(path.join(ROOT, 'idearium/repo/verify-lazy.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const lazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-always-'));
   for (const [f, t] of Object.entries(FILES)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); }

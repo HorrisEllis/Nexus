@@ -29,8 +29,8 @@ for (const [v, m] of [['0.39.100', 3], ['0.39.200', 6], ['0.39.150', 4]]) {
 const srv = http.createServer((q, r) => {
   const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
   const u = q.url;
-  if (u === '/' || u === '/archive-import.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(fs.readFileSync(path.join(ROOT, 'idearium/ui/archive-import.html'))); }
-  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'idearium/ui', u))); }
+  if (u === '/' || u === '/archive-import.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/archive-import.html'))); }
+  if (u.startsWith('/js/')) { r.writeHead(200, { 'Content-Type': 'application/javascript' }); return r.end(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui', u))); }
   if (u.startsWith('/fixture/')) { r.writeHead(200, { 'Content-Type': 'application/zip' }); return r.end(zips[decodeURIComponent(u.slice(9))]); }
   if (u.startsWith('/api/history/import/upload') && q.method === 'PUT') { const name = new URL(u, 'http://x').searchParams.get('name'); return HJ.saveUpload(name, q).then(x => j(x.ok ? { ok: true, data: x } : { ok: false, error: x.error }, x.ok ? 200 : 400)); }
   if (u === '/api/history/import' && q.method === 'GET') return j({ ok: true, data: HJ.status() });

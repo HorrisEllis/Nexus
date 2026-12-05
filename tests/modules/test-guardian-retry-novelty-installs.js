@@ -189,7 +189,7 @@ async function main() {
   check('novelty: a genuinely different wording is', nov.check('agent-1', 'How does the dispatcher decide to try a job again after it fails?').novel);
 
   // ── copilot's reword: model first (validated), JS fallback, novelty recorded ──
-  const RW = require(path.join(ROOT, 'copilot', 'lib', 'reword.js'));
+  const RW = require(path.join(ROOT, 'inference', 'copilot', 'lib', 'reword.js'));
   const store2 = new SV.NoveltyStore({ dir: path.join(TMP, 'novelty2') });
   // markers are numbered in protect()'s pass order, so the stand-in model looks each one up
   const M = (tok) => `⟦${P.tokens.indexOf(tok)}⟧`;
@@ -207,7 +207,7 @@ async function main() {
   check('force novelty: the same model wording a second time loses to a new one', r2.text !== r1.text && r2.novel, JSON.stringify({ src: r2.source, novel: r2.novel }));
   const r3 = await RW.reword({ text: q, key: 'repo-b', store: store2, callModel: async () => null });
   check('model down → the built-in rewriter, still valid', r3.source === 'js' && SV.validate(q, r3.text).ok);
-  const COP = fs.readFileSync(path.join(ROOT, 'copilot', 'server.js'), 'utf8');
+  const COP = fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8');
   check('copilot serves POST /api/reword', /p === '\/api\/reword'/.test(COP) && /reword\.js/.test(COP));
 
   // ── editable voice + reword blocks ──
@@ -238,9 +238,9 @@ async function main() {
   check('the menu asks for what THIS repo needs: QEMU (VM) and Python (2 files), not Ruby (installed)', needs.map(n => n.tool).join() === 'qemu,python3' && needs[1].count === 2);
   const refreshed = (() => { const before = process.env.PATH; const r = I.refreshPath({ _reg: (k) => (/HKCU/.test(k) ? '/opt/newtool/bin' : '') }); const ok = r.changed && process.env.PATH.includes('/opt/newtool/bin'); process.env.PATH = before; return ok; })();
   check('refreshPath picks up a PATH the installer changed, without restarting Nexus', refreshed);
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   check('Run menu: "NOT INSTALLED ON THIS COMPUTER — INSTALL NOW?" with Install / Not now', /INSTALL NOW\?/.test(APP) && /_installStart\(/.test(APP) && /Not now/.test(APP));
-  const API = fs.readFileSync(path.join(ROOT, 'idearium', 'api', 'index.js'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
   check('Idearium routes POST /api/cos/install to the installer, and the menu carries installs[]', /case 'cos\.install'/.test(API) && /installs: opts\.installs/.test(API));
 
   // ── guardian's Eros typist (wire contract) ──

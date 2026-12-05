@@ -89,12 +89,12 @@ else {
   });
 
   test('CP-06', 'the route answers a pack as a change pack, checked first, applied on the press, only on a Nexus repo; the tab draws it', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     const i = api.indexOf("CP.isPack(zips[0].buffer)");
     assert.ok(i > 0 && api.indexOf('RH.importHistory(_vcall, repo.uuid', i) > i, 'a pack is recognised before the history import');
     assert.match(api.slice(i, i + 1400), /if \(!repo\.nexusSelf\) return err\(res, 409/);
     assert.match(api.slice(i, i + 1400), /if \(!body\.applyPack\) return ok\(res, \{ changePack: true, manifest, check: CP\.check\(pack\) \}\)/);
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/repo-versions.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-versions.js'), 'utf8');
     assert.ok(/if \(d\.changePack\) return showChangePack\(d, out\)/.test(ui) && /applyPack: true/.test(ui) && /nexus-self\/applies\/\$\{encodeURIComponent\(id\)\}\/rollback/.test(ui));
   });
   for (const d of [live, store]) try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) {}

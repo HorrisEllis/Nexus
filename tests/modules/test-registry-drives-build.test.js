@@ -61,7 +61,7 @@ const REGISTRY = [
 
 async function main() {
   const RP = require(path.join(ROOT, 'lib/registry-plan.js'));
-  const se = (await imp('idearium/spec-engine/index.js')).default;
+  const se = (await imp('raid/idearium/spec-engine/index.js')).default;
 
   await test('RD-01', 'parseRegistry: the components, and every problem said', () => {
     const ok = RP.parseRegistry(REGISTRY);
@@ -121,7 +121,7 @@ async function main() {
   });
 
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await imp('idearium/api/index.js');
+  const api = await imp('raid/idearium/api/index.js');
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
 
   await test('RD-05', 'the router: codegen builds from the registry; verify checks the promise', async () => {

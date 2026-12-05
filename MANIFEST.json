@@ -71,7 +71,7 @@
     "idearium": {
       "port": 4800,
       "uuid": "idearium-api-v1-0000",
-      "file": "idearium/api/index.js"
+      "file": "raid/idearium/api/index.js"
     },
     "emerge": {
       "port": 4242,

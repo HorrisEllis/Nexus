@@ -142,11 +142,11 @@ const cond = (c) => CG.checkCondition(c, { root: ROOT, state: { evidence: {}, ga
   });
 
   await test('QA-07', 'wired: API, commands, Settings → Checks, run-all', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes("['GET',    ['api','checks'],") && api.includes("['api','checks',':id','run']") && api.includes("case 'checks.run'"));
-    const CMD = fs.readFileSync(path.join(ROOT, 'idearium/cli/route-commands.js'), 'utf8');
+    const CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(CMD.includes("key: 'checks.list'") && CMD.includes("key: 'checks.run'"));
-    const ui = fs.readFileSync(path.join(ROOT, 'idearium/ui/settings.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
     assert.ok(ui.includes('function renderChecks') && ui.includes("data-checks=\"1\""));
     assert.ok(fs.readFileSync(path.join(ROOT, 'tests/modules/run-all.js'), 'utf8').includes("'test-check-catalogue.test.js'"));
   });

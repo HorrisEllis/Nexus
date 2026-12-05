@@ -39,9 +39,9 @@ async function main() {
   w('lib/util.js', 'module.exports = 3;\n');
   w('lib/other.js', 'module.exports = 4;\n');
 
-  const se = await import('../../idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../idearium/repo/index.js');
-  const NS = await import('../../idearium/repo/nexus-self.js');
+  const se = await import('../../raid/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const NS = await import('../../raid/idearium/repo/nexus-self.js');
   const RI = require('../../lib/repo-inject.js');
   const rl = new RepoLayer({ specEngine: se });
   await NS.sync(rl, se, { only: ['guardian', 'core'], liveRoot: live });

@@ -551,7 +551,7 @@ class AgentMesh {
       }
 
       if (!erosUsed) {
-        const { dispatchToNcpAgent } = require('../../../copilot/lifeline.js');
+        const { dispatchToNcpAgent } = require('../../../inference/copilot/lifeline.js');
         const result = await dispatchToNcpAgent(prompt, { provider: state.key });
         if (!result || !result.ok) {
           throw new Error(`no real agent response (provider=${state.key}) — guardian unreachable, no connected provider, or an empty response`);

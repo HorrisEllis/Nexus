@@ -18,9 +18,9 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const SERVER = fs.readFileSync(path.join(ROOT, 'copilot/server.js'), 'utf8');
+const SERVER = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
 const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
-const um = require(path.join(ROOT, 'copilot/lib/user-model'));
+const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
 um.init(jaaDB);
 
 test('T-001', 'a _captureUserSignals helper exists and is wired into all 3 prompt paths', () => {

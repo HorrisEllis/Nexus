@@ -61,7 +61,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
     assert.deepStrictEqual(E.acceptance('acceptance (each):\n  - one\n  - two\nnext:'), ['one', 'two']);
   });
 
-  const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
   const cb = require(path.join(ROOT, 'lib/cos-bridge.js'));
   let canvas = null;
 
@@ -110,8 +110,8 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
   });
 
   await test('CC-05', 'the spec-workshop templates: listed, seeded, every SECTION a real block', async () => {
-    const T = await import(pathToFileURL(path.join(ROOT, 'idearium/spec-engine/templates.js')).href);
-    const blocks = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => b.id);
+    const T = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/templates.js')).href);
+    const blocks = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/blocks.yaml'), 'utf8')).blocks.map(b => b.id);
     for (const id of ['eravos-canvas', 'eravos-tool']) {
       assert.ok(T.listTemplates().some(t => t.id === id && t.hasSeed), id);
       const secs = [...T.readSeed(id).matchAll(/^## SECTION: (\w+)/gm)].map(m => m[1]);
@@ -122,7 +122,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
   });
 
   await test('CC-06', 'the commands: canvas list · new · show · add-tool', async () => {
-    const RC = await import(pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
     const row = (k) => RC.SPEC.find(x => x.key === k);
     assert.deepStrictEqual(row('canvas.new').req({ args: ['Beat', 'Lab'], flags: {} }).body, { name: 'Beat Lab' });
     const add = row('canvas.add-tool').req({ args: ['c1', 'music', 'effects', 'fx-x', 'Fx', 'X'], flags: { sound: true } });

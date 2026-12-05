@@ -73,7 +73,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, i = conso
     assert.deepStrictEqual(r.items.map(i => i.runId), ['r1'], 'only the run that stopped half-way, past its timeout');
     assert.strictEqual(R.run({}, { rows: rows.slice(1), now }).ok, true);
     assert.strictEqual(CC.run('CK-231', {}).verifiable, false, 'no rows: unverifiable, never a pass');
-    const api = await quiet(() => import(path.join(ROOT, 'idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
     const via = await quiet(() => api._route('POST', '/api/checks/CK-231/run', {}));
     const d = via.json.data || via.json;
     assert.strictEqual(via.status, 200);

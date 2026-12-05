@@ -155,13 +155,13 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     assert.ok(/fs\.appendFileSync\(f, JSON\.stringify[\s\S]{0,200}_toVersionium\(root, row\);/.test(upd) && /kind: `nexus\.update\.\$\{row\.kind \|\| 'update'\}`/.test(upd), 'every update row');
     // 0.60.285: every release's commits still, but the all-history read runs in a child process (it froze Versionium for 1113 s in-process)
     assert.ok(/if \(b\.all\) \{ json\(res, 200, await NR\.syncInWorker\(_self\)\); return true; \}/.test(rd('versionium/routes/nexus-releases.js')) && /NR\.syncInWorker\(_self\)\.catch/.test(rd('versionium/routes/nexus-releases.js')), 'every release\'s commits, off Versionium\'s process');
-    const api = rd('idearium/api/index.js');
+    const api = rd('raid/idearium/api/index.js');
     assert.ok(/ · Nexus \$\{nexusVersion\}/.test(api), 'tree snapshots name the version');
     assert.ok(!/if \(!on\) return \{ ok: true, commitId: null, skipped/.test(api) && /every change is recorded \(§17\.12\)/.test(api), 'versions.every_change no longer skips');
     assert.ok(/\['GET',\s+\['api','versionium','pending'\],\s+'versionium\.pending'\]/.test(api) && /case 'versionium\.pending'/.test(api));
-    const { SPEC } = require(path.join(ROOT, 'idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
     assert.strictEqual(SPEC.find(r => r.key === 'versionium.pending').req({ args: [], flags: {} }).path, '/api/versionium/pending');
-    assert.ok(/waiting for Versionium/.test(rd('idearium/ui/js/repo-releases.js')) && /\/api\/versionium\/pending/.test(rd('idearium/ui/js/repo-releases.js')));
+    assert.ok(/waiting for Versionium/.test(rd('raid/idearium/ui/js/repo-releases.js')) && /\/api\/versionium\/pending/.test(rd('raid/idearium/ui/js/repo-releases.js')));
     assert.ok(/\*\*§17\.12 Every Change and Every Version Is Recorded in Versionium, in Full\*\*/.test(rd('docs/AXIOMS-v3.1.md')) && /^§17\.12 /m.test(rd('docs/AXIOMS-v3.1.md')));
     assert.ok(/§17\.12/.test(rd('CLAUDE.md')) && /lib\/versionium-record\.js/.test(rd('docs/CLAUDE.md')));
   });

@@ -330,7 +330,7 @@ async function run() {
 
   // ── HTTP: copilot's route table ───────────────────────────────────────────────────────────────────────
   await t('OP-701', 'copilot /api/opportunity: status, list, approve is by:user, unknown id is 404, agent tool cannot reach approve', async () => {
-    const routes = require('../../copilot/routes/opportunity.js');
+    const routes = require('../../inference/copilot/routes/opportunity.js');
     const srv = http.createServer(async (req, res) => {
       const url = new URL(req.url, 'http://x');
       const json = (r, code, body) => { r.writeHead(code, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(body)); };

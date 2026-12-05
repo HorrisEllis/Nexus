@@ -74,13 +74,13 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
     let threw = null; try { PD.bundle('no.such.component'); } catch (e) { threw = e; }
     check('PD-10 a bundle of something not stored is a 404 with why', threw && threw.status === 404);
 
-    const API = src('idearium/api/index.js'), CMD = src('idearium/cli/route-commands.js'), UI = src('idearium/ui/index.html');
+    const API = src('raid/idearium/api/index.js'), CMD = src('raid/idearium/cli/route-commands.js'), UI = src('raid/idearium/ui/index.html');
     check('WR-01 the routes: decompose (zip or folder) and bundle (download, or ?save=1 for agents)',
       /'components\.decompose'\]/.test(API) && /'components\.bundle'\]/.test(API) && /PD\.fromZip\(buf/.test(API) && /query\.save === '1'/.test(API));
     check('WR-02 every agent has them: components, components.decompose, components.bundle command rows',
       /key: 'components',/.test(CMD) && /key: 'components\.decompose'/.test(CMD) && /key: 'components\.bundle'/.test(CMD));
     check('WR-03 Bring in → Decompose into components: a drop zone that takes several zips, the store searchable, a bundle per component',
-      /openComponentsModal\(\)/.test(UI) && /id="cmp-drop"/.test(UI) && /accept="\.zip" multiple/.test(UI) && /js\/components-panel\.js/.test(UI) && /\/bundle"/.test(src('idearium/ui/js/components-panel.js')));
+      /openComponentsModal\(\)/.test(UI) && /id="cmp-drop"/.test(UI) && /accept="\.zip" multiple/.test(UI) && /js\/components-panel\.js/.test(UI) && /\/bundle"/.test(src('raid/idearium/ui/js/components-panel.js')));
     const B = src('clear-glass/renderer/browser.html');
     check('WR-04 Clear Glass wears the COMPARTMENT OS window: the theme after browser.css, the glyph and kind in the title bar, the window buttons as COS draws them',
       B.indexOf('href="cos-theme.css"') > B.indexOf('href="browser.css"') && /chrome-group cos-ctl/.test(B)

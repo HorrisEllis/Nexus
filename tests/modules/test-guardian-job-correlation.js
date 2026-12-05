@@ -159,7 +159,7 @@ async function main() {
     /\[guardian\] job complete[\s\S]{0,200}chat=/.test(GS));
 
   // The agent config moved to Settings → Agents.
-  const APP = fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   check('Settings has a per-repo Agents section', APP.includes('repo-agents-section') && APP.includes('renderRepoAgentSettings'));
   check('renderRepoSettings renders it for the current repo', /renderRepoAgentSettings\(repo\)/.test(APP));
   const agentTab = extractFn(APP, 'renderRepoAgent');
@@ -178,8 +178,8 @@ async function main() {
   // §0.39.282 — was "only on the guardian backend". Since 0.39.269 agent memory works on any backend: lifeline.js
   // recalls memory by opts.agentId whichever backend answers, so copilot forwards agentId on every backend (0.39.277).
   check('copilot forwards agentId on every backend (agent memory is per agent, not per backend)',
-    /dispatchFn\(prompt, \{[^\n]*agentId: body\.agentId \|\| undefined/.test(fs.readFileSync(path.join(ROOT, 'copilot', 'server.js'), 'utf8'))
-    && /recall\(\{ agentId: opts\.memoryAgent \|\| opts\.agentId/.test(fs.readFileSync(path.join(ROOT, 'copilot', 'lifeline.js'), 'utf8')));
+    /dispatchFn\(prompt, \{[^\n]*agentId: body\.agentId \|\| undefined/.test(fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8'))
+    && /recall\(\{ agentId: opts\.memoryAgent \|\| opts\.agentId/.test(fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'), 'utf8')));
   // §ONE-TAB 0.39.247 — replaces the 0.39.237/TR1 per-repo tab checks: every
   // job, repo or not, goes to the provider's one active tab.
   check('the dispatcher sends every job, agentId or not, to the provider\'s one active tab',

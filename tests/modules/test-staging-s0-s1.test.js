@@ -126,7 +126,7 @@ async function t(id, name, fn) {
   });
 
   await t('S1-20', 'the code API (real router): stage:true refused and nothing written when versionium cannot record it; staged / promote exist', async () => {
-    const api = await import(path.join(ROOT, 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
