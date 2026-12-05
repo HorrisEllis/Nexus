@@ -1,0 +1,43 @@
+// CHANGELOG-0.60.724, written as section boxes (the form of CHANGELOG-0.60.723.eg). Edit this file; there is no .md.
+
+box s-0-60-724-2026-12-05-a-listener-from-a-click : section id "changelog.0.60.724.s-0-60-724-2026-12-05-a-listener-from-a-click" uuid "b3f1c2d4-6e7a-4b8c-9d0e-1f2a3b4c5d6e" {
+  # 0.60.724 — 2026-12-05 — a listener from a click; Overview, the side panel and Resources merged
+  James, 2026-12-05: "LIKE I SHOULD BE ABLE TO CLICK ON A UI ELEMENT AND SETUP A LISTENER. can you get that setup. with the element picker." ·
+  "orchastrator should be removed. the three of these need to be merged. the systems list in the overview. the side panel. resources tab." ·
+  "also need to be able to move nexus. any decoupled systems i want to be able to move it anywhere and have the system track it though the
+  emerge.exe. like i want each system to be managed, tracked, imported, moved, verified, snapshotted etc through the superviser."
+}
+
+box clear-glass-the-picker-sets-up-a-listener : section id "changelog.0.60.724.clear-glass-the-picker-sets-up-a-listener" uuid "c4e2d3f5-7a8b-4c9d-8e1f-2a3b4c5d6e7f" {
+  ### Clear Glass: the picker sets up a listener (TX16)
+  - Settings › Agent suite › Page listeners has "Pick an element": the browser window comes forward with the picker in listener mode; the
+    element clicked opens the listener's form. Alt+Shift+L does the same from any page (Settings › Keyboard shortcuts, "Listen to an element").
+  - Fixed: a listener picked on a page with no origin of its own (file:, data:, about:) was saved as "null/*", matching nothing (his Settings
+    showed one). It now keeps that page's own address.
+  - Files: renderer/browser.js (cg.listen), src/shortcuts/registry.js, src/main/index.js (listeners:pick), src/preload/index.js,
+    renderer/settings/sections/suite.js, src/ipc/bridge.js. Syntax checked; not yet run in his Clear Glass (it needs restarting to load).
+}
+
+box clear-glass-nexus-registered-right : section id "changelog.0.60.724.clear-glass-nexus-registered-right" uuid "d5f3e4a6-8b9c-4d0e-9f2a-3b4c5d6e7f80" {
+  ### Clear Glass: nexus:// registered with its folder (AC14)
+  - His "Error launching app · Unable to find Electron app at …\clear-glass\nexus:\cos": the scheme was registered as electron.exe "%1"
+    (read from HKCU\Software\Classes\nexus), so Windows gave Electron the link as the app's folder. Now registered with Clear Glass's folder
+    before the link; the wrong registration is replaced at Clear Glass's next start.
+  - Still open: a system name (nexus://cos) has no route in lib/nexus-uri.js, and typing nexus:// in the address bar is JavaScript. His
+    "emerge only … or raid": RAID's resolver is already Emerge (raid/reasoning/resolve.eg). Asked.
+}
+
+box cos-overview-side-panel-resources-merged : section id "changelog.0.60.724.cos-overview-side-panel-resources-merged" uuid "e6a4f5b7-9c0d-4e1f-8a3b-4c5d6e7f8091" {
+  ### COS: Overview, the side panel and Resources merged (MG18)
+  - Each Overview card carries what the Resources page had: priority, memory limit, restart above, start at boot, each applied and read back.
+  - Balancing is under the cards. The cards are grouped by system as the side panel counts them (inference, raid: one heading each).
+  - Resources leaves the side panel; #/resources opens Overview (contract: "mergedInto"). Overview's contract lists Resources' calls.
+  - Checked live in COS: 13 cards, 13 with their controls, Balancing read, no call refused; #/resources lands on Overview.
+  - The coder's reading of "merged", to confirm: one systems page, with the side panel as its index.
+}
+
+box recorded-not-started : section id "changelog.0.60.724.recorded-not-started" uuid "f7b5a6c8-0d1e-4f2a-9b4c-5d6e7f809102" {
+  ### Recorded, not started
+  - MG38: the orchestrator retires into COS. Its census comes first: every route of orchestrator.js, every caller of :9000.
+  - CA7 expanded: every system moved, tracked, imported, verified and snapshotted by the supervisor, a moved system found by its own emerge.exe.
+}

@@ -463,3 +463,12 @@ phases_addendum_2026_11_22:
 # counted as stranded; test in profiles.test.eg. Done in his Clear Glass before the fix: his autofill restored (one profile, James Brooks,
 # from 2026-10-26; the two test profiles removed); "Claude — Account 2"'s account entry deleted at his word; the profile itself is removed
 # once 0.60.646 runs (the old rule still counts the stale id).
+
+# ── ADDENDUM 2026-12-05 (0.60.724) — AC14: the Windows registration fixed; the address bar waits on his reading ──
+# Found from his screenshot "Error launching app · Unable to find Electron app at …\clear-glass\nexus:\cos": Clear Glass runs as
+# electron.exe <its folder>, and registered nexus:// as electron.exe "%1" (read from HKCU\Software\Classes\nexus), so Windows gave Electron the
+# link as the app's folder. Now registered with the folder before the link (clear-glass/src/main/index.js); the wrong registration is replaced at
+# Clear Glass's next start. A nexus://<system> link then reaches lib/nexus-uri.js, which has no route for a system name yet.
+# His, the same day, on how a name is resolved: "emerge only. each systems emerge.exe? or raid i think". RAID's resolver is already Emerge
+# (raid/reasoning/resolve.eg, 0.60.592); native Emerge has localhost sockets (net_open) and starts processes. Typing nexus:// in the address bar
+# needs Clear Glass's own JavaScript (renderer/browser.js) until Clear Glass runs on Emerge (AD19, EGX): his call, asked.

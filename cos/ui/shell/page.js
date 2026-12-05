@@ -80,6 +80,9 @@
     const parts = (hash || '#/overview').replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
     if (!parts.length) return resolve('#/overview');
     if (parts[0] === 'c') return { page: S.contract.pages.find(p => p.id === 'cockpit'), system: parts[1], tab: parts[2] || 'overview', key: `cockpit:${parts[1]}` };
+    // 2026-12-05 — a page merged into another (his "the three of these need to be merged": Resources into Overview) opens where it went
+    const page0 = S.contract.pages.find(p => p.route === `#/${parts[0]}`);
+    if (page0 && page0.mergedInto) return resolve(`#/${page0.mergedInto}`);
     const page = S.contract.pages.find(p => p.route === `#/${parts[0]}` && p.built);
     return page ? { page, key: page.id } : { missing: parts.join('/') };
   }

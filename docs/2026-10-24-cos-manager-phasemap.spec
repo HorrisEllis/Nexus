@@ -1064,3 +1064,13 @@ phases_addendum_2026_11_14_cbw:
 # intelligence/data/lattice-sweep.json written (705 KB of offsets), so the next boot does not read 603 MB again. Two stalls remain, said: 44.3 s
 # at 20:54:27 (10.1 s CPU, labelled "the machine") and 14.1 s at 20:55:05 (9 s CPU, COS's own), 7–8 minutes after boot; their cause is not yet
 # found (not the sweep: its timer fires at 10 minutes). Versionium answered "busy" at 21:02 and was stopped idle at 21:13 (rule:idle).
+
+# ── ADDENDUM 2026-12-05 (0.60.724) — MG18: Overview, the side panel and Resources merged; MG38: his word again ──
+# James, 2026-12-05: "orchastrator should be removed. the three of these need to be merged. the systems list in the overview. the side panel.
+# resources tab."
+# MG18, built: each Overview card carries what the Resources page had (priority, memory limit, restart above, start at boot; CP6a) and Balancing
+# is under the cards (CP6f); the cards are grouped by system as the side panel counts them (inference, raid: one heading over their processes).
+# The Resources page leaves the side panel; #/resources opens Overview (contract: "mergedInto": "overview"). Checked live: 13 cards, 13 with
+# their controls, Balancing read, no call refused. The coder's reading of "merged", to confirm: one systems page, the side panel its index.
+# MG38 (the orchestrator retires into COS), his word repeated: still OPEN; its census comes first (every route of orchestrator.js, every caller of
+# :9000), then the slices. Not started in this release.

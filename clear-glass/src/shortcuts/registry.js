@@ -49,6 +49,7 @@ const ACTIONS = [
   { id: 'cg.copilot',       group: 'Clear Glass', label: 'Show or hide co-pilot',  keys: 'Alt+Shift+C' },
   { id: 'cg.rewind',        group: 'Clear Glass', label: 'Rewind this page',       keys: 'Alt+Shift+Z' },
   { id: 'cg.picker',        group: 'Clear Glass', label: 'Element picker',         keys: 'Alt+Shift+E' },
+  { id: 'cg.listen',        group: 'Clear Glass', label: 'Listen to an element',   keys: 'Alt+Shift+L' },   // 2026-12-05, his: "click on a ui element and setup a listener"
   { id: 'cg.autofill',      group: 'Clear Glass', label: 'Autofill this page',     keys: 'Alt+Shift+A' },
   { id: 'cg.macroRecord',   group: 'Clear Glass', label: 'Start or stop recording a macro', keys: 'Alt+Shift+R' },
 ];

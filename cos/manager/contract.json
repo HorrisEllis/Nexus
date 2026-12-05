@@ -912,7 +912,14 @@
         "POST /api/cos/systems/:name/:op",
         "POST /api/cos/boot",
         "GET /api/cos/proposals",
-        "GET /api/cos/walls"
+        "GET /api/cos/walls",
+        "GET /api/cos/resources",
+        "GET /api/cos/systems/:name/caps",
+        "PATCH /api/cos/systems/:name/caps",
+        "GET /api/cos/systems/:name/config",
+        "PATCH /api/cos/systems/:name/config",
+        "GET /api/cos/policy",
+        "PATCH /api/cos/policy"
       ],
       "listens": [
         "cos.system.state",
@@ -1093,8 +1100,10 @@
       "title": "Resources",
       "path": "resources/",
       "route": "#/resources",
-      "nav": "main",
+      "nav": "none",
       "built": true,
+      "mergedInto": "overview",
+      "merged": "2026-12-05, his: \"the three of these need to be merged. the systems list in the overview. the side panel. resources tab.\" Each Overview card carries what this page had; Balancing is under the cards.",
       "phase": "CP6a_caps_priority_accounting (expanded 2026-11-05: every system on one page; balancing by RAID is CS7, after)",
       "routes": [
         "GET /api/cos/resources",

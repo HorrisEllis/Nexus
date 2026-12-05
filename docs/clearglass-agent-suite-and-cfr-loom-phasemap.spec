@@ -485,3 +485,12 @@ spec:
         The real, structural upgrade from 'a listener on this page,
         right now' to 'a durable, callable capability the whole system
         can reference' — the connecting piece James named directly.
+
+# ── ADDENDUM 2026-12-05 (0.60.724) — TX16: a listener from a click, through the element picker ──
+# James, 2026-12-05: "LIKE I SHOULD BE ABLE TO CLICK ON A UI ELEMENT AND SETUP A LISTENER. can you get that setup. with the element picker."
+# Found: the picker already had it (◎ → click → LISTEN → the listener's form; guardian-picker.js startListen), but nothing opened the picker in
+# that mode, and Settings › Agent suite › Page listeners had no button, only "Capture new ones with the Guardian picker (◎) on the page itself".
+# Built: "Pick an element" on Page listeners (listeners:pick → the browser window forward, the shortcut action cg.listen) and the key
+# Alt+Shift+L (Settings › Keyboard shortcuts, "Listen to an element"): the picker opens in listener mode; the element clicked opens the form.
+# Found and fixed: his listener "null/*". A page with no origin (file:, data:, about:) gave the origin "null"; such a listener now keeps that
+# page's own address. Not yet: the picker reaches pages in the browser's webview only, not Clear Glass's own windows (Settings, Library).

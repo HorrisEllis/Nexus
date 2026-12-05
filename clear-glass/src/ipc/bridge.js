@@ -2113,7 +2113,10 @@ class IpcBridge {
           // semantics findListenersForUrl already uses.
           try {
             const pageUrl = e.sender?.getURL?.();
-            const urlPattern = pageUrl ? new URL(pageUrl).origin + '/*' : null;
+            // 2026-12-05 — found in his Settings: "null/*". A page with no origin of its own (file:, data:, about:) gives the origin "null";
+            // such a listener now keeps that page's own address (without its #) instead of a pattern that matches nothing.
+            const u = pageUrl ? new URL(pageUrl) : null;
+            const urlPattern = !u ? null : u.origin && u.origin !== 'null' ? u.origin + '/*' : u.href.split('#')[0];
             if (urlPattern && this.options) {
               this.options.registerListener({
                 urlPattern,

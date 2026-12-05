@@ -393,8 +393,12 @@ acquireSingleInstanceLockOrExit().then(acquired => {
     // is an explicit env var rather than silent default-on registration.
     if (process.env.NEXUS_URI_SCHEME_DISABLED === '1') {
       console.log('[nexus-uri] scheme registration skipped — NEXUS_URI_SCHEME_DISABLED=1');
-    } else if (!app.isDefaultProtocolClient('nexus')) {
-      app.setAsDefaultProtocolClient('nexus');
+    } else {
+      // 2026-12-05 — found from his "Error launching app · Unable to find Electron app at …\clear-glass\nexus:\cos": run as electron.exe <folder>
+      // (process.defaultApp), the scheme was registered as electron.exe "%1", so Windows gave Electron the link as the app's folder. Registered
+      // now with the folder before the link; the check uses the same arguments, so the wrong registration left on his machine is replaced.
+      const regArgs = process.defaultApp ? [process.execPath, [app.getAppPath()]] : [];
+      if (!app.isDefaultProtocolClient('nexus', ...regArgs)) app.setAsDefaultProtocolClient('nexus', ...regArgs);
     }
     // First launch via a nexus:// link on Windows/Linux — process.argv
     // carries it directly rather than through second-instance.
@@ -2851,6 +2855,14 @@ function listBackgroundTabs() {
 //    re-created, with a real close path the renderer can call ────────────
 let settingsWin = null;
 
+// 2026-12-05 — James: "I SHOULD BE ABLE TO CLICK ON A UI ELEMENT AND SETUP A LISTENER … with the element picker." Settings › Agent suite ›
+// Page listeners' "Pick an element": the browser window comes forward with the picker in listener mode (the shortcut action cg.listen).
+ipcMain.handle('listeners:pick', () => {
+  const w = windows.get('default') || [...windows.values()].find(x => !x.isDestroyed());
+  if (!w || w.isDestroyed()) return { ok: false, error: 'no browser window is open' };
+  w.show(); w.focus(); w.webContents.send('shortcut:action', { action: 'cg.listen' });
+  return { ok: true };
+});
 function openSettingsWindow(area) {
   // BS3 (0.60.179) — a menu item can open Settings at its section (Import, Network, Plugins…): settings.html#<area>
   const hash = /^[\w-]{1,40}$/.test(String(area || '')) ? String(area) : null;

@@ -485,3 +485,11 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # learning; ~35 s not late for a system that takes ~35 s; 3 min late; a far start a gap; each system its own); service.eg 14/14 unchanged.
 # Not yet live: COS's supervisor is JavaScript and cannot call a kind; it keeps 2026-12-04's 5 s watch until it runs in Emerge (CA9 b, next).
 # The rings live in memory, as the pulse's metrics already did; kept across restarts only as mid and swing in the tiny ledger: a gap, said.
+
+# ── ADDENDUM 2026-12-05 — CA7 expanded: every system moved, tracked, imported, verified, snapshotted by the supervisor, through its emerge.exe ──
+# James, 2026-12-05: "also need to be able to move nexus. any decoupled systems i want to be able to move it anywhere and have the system track it
+# though the emerge.exe. like i want each system to be managed, tracked, imported, moved, verified, snapshotted etc through the superviser."
+# What stands: import from anywhere and release (0.60.717, SC4); Move Nexus held in Settings › Storage (SC19 held_a: the exe has no door yet);
+# CA7 slice a/b mapped (location per system, the move copied, checked, repointed). Each system's emerge.exe is AD11 (emerge.adaptive.spec).
+# Expanded: the move (slice b) and the tracking are the supervisor's, and a moved system is found by its own emerge.exe announcing itself (§5.17)
+# from wherever it is; verify and snapshot are the cockpit's existing Snapshot and Settings › Integrity, per system. Not started in this release.

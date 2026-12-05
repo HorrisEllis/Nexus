@@ -77,7 +77,12 @@
         pane({ title: 'Custom agents', sub: pickerHint, flush: true, body: guard(custom, list => list.length ? list.map(a => row(a.agentName, `${a.origin} \u00B7 in ${a.input.selector} \u00B7 out ${a.output.selector}`, chip(a.enabled ? 'enabled' : 'off', a.enabled ? 'ok' : 'plain')))
           : empty('No custom agents. Pick an input box and a response area on any chat site to add one.')) }),
 
-        pane({ title: 'Page listeners', sub: `${pickerHint} ${decayText(decay)}`, tools: decay ? btn('Decay settings', () => window.CGS.goto('guardian'), 'sm') : null,
+        // 2026-12-05 — his "CLICK ON A UI ELEMENT AND SETUP A LISTENER … with the element picker": Pick an element brings the browser window
+        // forward with the picker in listener mode (Alt+Shift+L does the same from any page)
+        pane({ title: 'Page listeners', sub: `Pick an element (or Alt+Shift+L on the page): the element you click opens the listener's form. ${decayText(decay)}`,
+          tools: h('span', { style: { display: 'flex', gap: '8px' } },
+            btn('Pick an element', () => call(() => cg.listeners.pick(), 'pick an element'), 'sm'),
+            decay ? btn('Decay settings', () => window.CGS.goto('guardian'), 'sm') : null),
           flush: true, body: guard(listeners, list => list.length ? list.map(l => listenerRow(l, rerender))
           : empty('No page listeners.')) }),
 

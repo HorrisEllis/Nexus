@@ -2142,6 +2142,13 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
     'cg.copilot':     () => copilotToggle && copilotToggle.click(),
     'cg.rewind':      () => document.getElementById('btn-rewind')?.click(),
     'cg.picker':      () => pickerBtn.click(),
+    // 2026-12-05 — James: "I SHOULD BE ABLE TO CLICK ON A UI ELEMENT AND SETUP A LISTENER. can you get that setup. with the element picker."
+    // The picker opens straight in its listener mode: the element clicked opens the listener's form (guardian-picker.js startListen).
+    'cg.listen':      async () => {
+      if (!pickerActive) { pickerBtn.click(); for (let i = 0; i < 20 && !(await wv.executeJavaScript('!!window.__gPickerActive').catch(() => false)); i++) await new Promise(r => setTimeout(r, 100)); }
+      const ok = await wv.executeJavaScript('window.__gPickerActive ? (window.__gPickerActive.startListen(), true) : false').catch(() => false);
+      if (!ok) addMsg('assistant', 'The element picker could not start on this page.');
+    },
     'cg.autofill':    () => _shortcutAutofill(),
     'cg.macroRecord': async () => {
       // 0.60.58 — James: "have a optional toast for macro recording when you press the hotkey". Settings > Macros > "Toast when the record hotkey is used".
