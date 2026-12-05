@@ -79,7 +79,7 @@ const plainOf = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map 
 const methodsOf = (models) => plainOf(WAYS_EG.w.methods_of(WAY || (METHOD ? { kind: 'framework', ref: METHOD } : null), [...TOOLS_USED], [...SYSTEMS_USED], models || []));
 // EMB8 (2026-12-02): the gate's tools and context (build-pieces.gatetype, his own copy in COS's data first) and the budget (cos/build/context.eg)
 const CONTEXT_EG = { _x: null, get x() { if (!this._x) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._x = require('./eg-build/context.js')(RT.createRuntime({ file: path.join(__dirname, 'context.eg') })); } return this._x; } };
-function gateType(id) { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', id + '.gatetype'), path.join(ROOT, 'cos', 'pipeline', 'types', id + '.gatetype')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {} } return null; }
+function gateType(id) { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', id + '.gatetype'), path.join(ROOT, 'raid', 'pipeline', 'types', id + '.gatetype')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) {} } return null; }
 // the gate's work surface: one node file per gap (cos/data/build/surface/<phase>/<gap>.surface): what the tools found, and each ask's size
 const SURF_DIR = path.join(ROOT, 'cos', 'data', 'build', 'surface', String(PHASE || 'phase').replace(/[^\w.-]/g, '_'));
 const surfFile = (gap) => path.join(SURF_DIR, String(gap || 'gap').replace(/[^\w.:-]/g, '_').replace(/:/g, '~') + '.surface');
@@ -101,7 +101,7 @@ function toolPlan(prompt) {
 }
 const STEPS = { _g: null, _c: null, _k: null,
   get gates() { if (!this._g) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._g = require('./eg-build/steps.js')(RT.createRuntime({ file: path.join(__dirname, 'steps.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) })); } return this._g; },   // its use of gate.eg loads gate.js beside it
-  get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'automation', 'constraints.eg') })); } return this._c; },
+  get check() { if (!this._c) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._c = require(path.join(ROOT, 'raid', 'automation', 'eg-build', 'constraints.js'))(RT.createRuntime({ file: path.join(ROOT, 'raid', 'automation', 'constraints.eg') })); } return this._c; },
   known() { if (!this._k) { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')); this._k = Object.keys(RT.createRuntime({ file: path.join(__dirname, 'steps.eg') }).b || {}); } return this._k; } };
 async function stepGate(step, g, extra = {}) {
   const type = GATE_TYPES[step];
@@ -560,7 +560,7 @@ async function endState({ ph, plan, src, mapText }) {
   const mapText = fs.readFileSync(path.join(ROOT, MAP), 'utf8'), ph = readPhase(mapText);
   setPhaseGates(ph);   // EMB8: the phase's own gates: map, when it sets one
   if (WAY) row('way', { note: `asked again the way ${WAY.id} (${WAY.kind}${WAY.ref ? ' ' + WAY.ref : ''})`, way: WAY });
-  if (METHOD) { let r; try { r = require(path.join(ROOT, 'cos', 'automation', 'pipeline.js')).resolveMethod(METHOD); } catch (e) { r = { ok: false, problems: [e.message] }; }
+  if (METHOD) { let r; try { r = require(path.join(ROOT, 'raid', 'automation', 'pipeline.js')).resolveMethod(METHOD); } catch (e) { r = { ok: false, problems: [e.message] }; }
     if (!r.ok) { row('refused', { note: `the method ${METHOD} is not one COS has: ${(r.problems || []).join('; ')}` }); process.exit(1); }
     METHOD_TEXT = String(r.method || '').slice(0, 1500); row('method', { note: `${METHOD}: ${METHOD_TEXT.slice(0, 300)}`, method: METHOD }); }
   if (!ph) { row('refused', { note: `no phase ${PHASE} in ${MAP}` }); process.exit(1); }
@@ -741,7 +741,7 @@ async function endState({ ph, plan, src, mapText }) {
   // a piece gets come from the build-pieces gate type's retry policy, then the request's (--retry, from the step's input), then the contract's
   // (the phase's own retry:, when it names one); the most specific wins (cos/pipeline/gate.eg retry_policy, Emerge). Said on the run's first row.
   const RETRY = (() => { try { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
-    const G = require(path.join(ROOT, 'cos', 'automation', 'eg-build', 'gate.js'))(RT.createRuntime({ file: path.join(ROOT, 'cos', 'pipeline', 'gate.eg') }));
+    const G = require(path.join(ROOT, 'raid', 'automation', 'eg-build', 'gate.js'))(RT.createRuntime({ file: path.join(ROOT, 'raid', 'pipeline', 'gate.eg') }));
     const req = (() => { try { const r = arg('retry', null); return r ? { retry: JSON.parse(String(r)) } : {}; } catch (_) { return {}; } })();
     return JSON.parse(JSON.stringify(G.retry_policy(gateType('build-pieces') || {}, req, {}), (k, x) => (x instanceof Map ? Object.fromEntries(x) : x))); } catch (e) { return { max: 2, from: { max: 'default (the policy could not be read: ' + e.message + ')' } }; } })();
   row('retry-policy', { note: `a piece gets ${1 + (Number(RETRY.max) || 0)} tries (max from the ${(RETRY.from || {}).max || 'default'})`, policy: RETRY });

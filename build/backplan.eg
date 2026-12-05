@@ -10,7 +10,7 @@
 //     exports: [{ name, does }]   passed: [names]
 //     pieces: the functions to build, leaves first; needs: { name: [names it waits on] }; waves: the order, each wave all ready together;
 //     refused: a need that would close a cycle, said (the piece then waits on nothing it cannot have); dag: RAID's contract DAG (as_contract_dag)
-use "../pipeline/backward.eg" as B
+use "../../raid/pipeline/backward.eg" as B
 
 // a description shared with another function is the phase's, not this function's own words: it says nothing about what this one needs
 // (found 2026-12-02 on RQ1's real plan: every export carried the phase's whole text, so each seemed to need all the others)

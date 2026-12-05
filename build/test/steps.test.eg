@@ -1,7 +1,7 @@
 // cos/build/test/steps.test.eg — a gate after each build step (EMB8, 2026-12-01). eg test cos/build/test/steps.test.eg
 // James, 2026-12-01: "like it shouldn't contintinue without solving soft, constraints and hard ones when applicable. iterative action only"
 use "../steps.eg" as S
-use "../../automation/constraints.eg" as C
+use "../../../raid/automation/constraints.eg" as C
 
 let MAP = join([
   "phases:",

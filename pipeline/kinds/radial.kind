@@ -1,8 +1,0 @@
-{
-  "id": "radial",
-  "about": "starts at the centre and spreads outward: each ring runs once the ring inside it has passed",
-  "layer": "kind: how it flows",
-  "madeBy": "shipped",
-  "his": "James Brooks, 2026-12-03: \"the drop menu needs to be updated with a contraint field and radial being added. like the canvas could be used to design memory architecture, reasoning, frameworks, etc.\"",
-  "draws": "radial"
-}

@@ -29,7 +29,7 @@
 const http = require('http');
 // §0.60.256 AE1 — one engine instance, its store its own namespace, set before the engine loads (AE6: the same namespace, now run by COS).
 process.env.NEXUS_AUTOMATION_NS = process.env.NEXUS_AUTOMATION_NS || 'orchestrator-automation';
-const { AutomationEngine } = require('../automation/engine.js');
+const { AutomationEngine } = require('../../raid/automation/engine.js');
 
 const CG_PORT = parseInt(process.env.WIRE_PORT || '7704', 10);         // Clear Glass's wire server (browser driver + mesh)
 const GUARDIAN_PORT = parseInt(process.env.GUARDIAN_PORT || '7820', 10); // Guardian — the agent runner
@@ -127,7 +127,7 @@ function engine() {
 /** resume() — 0.60.538, his "persistence is non negiatiable until the contract has been fullfilled, or dag is complete": at COS's boot, every run
  *  the engine left "running" (COS restarted under it) resumes from its last finished step, its step nodes read from disk. Returns what it did. */
 async function resume() {
-  const e = engine(); const P = e.pipelines || (e.pipelines = new (require('../automation/pipeline.js').Pipelines)(e));
+  const e = engine(); const P = e.pipelines || (e.pipelines = new (require('../../raid/automation/pipeline.js').Pipelines)(e));
   const out = await P.resumeInterrupted();
   for (const x of out) console.log(`[cos/automation] run ${String(x.was).slice(0, 8)} was cut off by a restart: resumed as ${String(x.now || '?').slice(0, 8)} (${x.met.length} step(s) already met: ${x.met.join(', ') || 'none'})`);
   return out;
@@ -135,7 +135,7 @@ async function resume() {
 
 /** handle(req) — the /automation/* door, served by COS's manager at /api/cos/automation/*. Delegates to the engine's routes.js. */
 async function handle({ method, url, body = {}, headers = {}, rawBody = '' } = {}) {
-  return require('../automation/routes.js').handle(engine(), { method, url, body, headers, rawBody }, {});
+  return require('../../raid/automation/routes.js').handle(engine(), { method, url, body, headers, rawBody }, {});
 }
 
 module.exports = { resume, engine, handle, buildHooks, setBus, setResolver, setGate, setFramework, _dispatchAgent, _cg, _guardian, _raidDecide, CG_PORT, GUARDIAN_PORT };

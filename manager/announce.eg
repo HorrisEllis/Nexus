@@ -1,0 +1,82 @@
+// cos/manager/announce.eg — nothing runs inside COS without its entry in the ledger (SR5 expanded, 2026-12-04).
+// James Brooks, 2026-12-04: "everything like earlier needs to have an event for the ledger. no mistery scripts or anything running with no
+// anouncement" · then "Yes, build SR5". Found the same day: two freezes of COS (44.3 s at 20:54, 14.1 s at 20:55 UTC) could not be traced,
+// because the duties and timers COS runs on its own (vitals, updates, the loom refresh, the snapshot, the sweep …) left only console lines,
+// which COS's service does not keep.
+// Pure. The host (cos/manager/server.js, sup.duty) gives what runs, why and by what; it writes what this returns, one line each (§7.8), and asks
+// which duties ran inside a stall. A duty with no what, why or by is refused: it does not run unnamed.
+
+/** what a duty must say before it runs; the names missing, [] when none */
+fn missing(what: string, why: string, by: string): list {
+  var m = []
+  if len(what) == 0 { m = push(m, "what") }
+  if len(why) == 0 { m = push(m, "why") }
+  if len(by) == 0 { m = push(m, "by") }
+  return m
+}
+
+/** the entry a duty writes when it starts: { ok, entry } or { ok: false, missing } */
+fn begin(id: string, what: string, why: string, by: string, at: num): map {
+  let m = missing(what, why, by)
+  if len(m) > 0 { return { ok: false, missing: m } }
+  return { ok: true, entry: { id: id, phase: "start", what: what, why: why, by: by, at: at } }
+}
+
+/** the entry it writes when it ends: how long, COS's CPU while it ran, ok or the error */
+fn finish(started: map, at: num, cpu_ms: num, ok: bool, error: string): map {
+  let took = at - started.at
+  if ok { return { id: started.id, phase: "end", what: started.what, by: started.by, at: at, took_ms: took, cpu_ms: cpu_ms, ok: true } }
+  return { id: started.id, phase: "end", what: started.what, by: started.by, at: at, took_ms: took, cpu_ms: cpu_ms, ok: false, error: error }
+}
+
+/** the duties whose time overlaps a stall [from, to]: each { what, by, took_ms } — running ones (no end yet) count to now */
+fn inside(spans: list, from: num, to: num): list {
+  var out = []
+  for s in spans {
+    let start = s.at
+    let stop = get(s, "end", null) ?? to
+    if start <= to and stop >= from {
+      out = push(out, { what: s.what, by: s.by, took_ms: stop - start })
+    }
+  }
+  return out
+}
+
+/** the stall's words: what ran in it, longest first; "nothing announced ran in it" when none did */
+fn named(found: list): string {
+  if len(found) == 0 { return "nothing announced ran in it" }
+  let sorted = sort_by(found, fn(a) { return 0 - a.took_ms })
+  var parts = []
+  for f in sorted {
+    parts = push(parts, f.what + " (" + f.by + ", " + str(round(f.took_ms / 100) / 10) + " s)")
+  }
+  return "ran in it: " + join(parts, ", ")
+}
+
+test "a duty must say what it is, why it runs and what started it" {
+  expect begin("d1", "", "every 10 min", "timer", 1).ok == false
+  expect begin("d1", "", "", "", 1).missing == ["what", "why", "by"]
+  let b = begin("d1", "notice check", "a new version waiting", "timer:10min", 1000)
+  expect b.ok and b.entry.phase == "start" and b.entry.what == "notice check"
+}
+
+test "its end says how long, the CPU, and the error when there is one" {
+  let s = begin("d2", "snapshot", "memory per system", "timer:1min", 1000).entry
+  let good = finish(s, 1500, 40, true, "")
+  expect good.took_ms == 500 and good.ok and good.cpu_ms == 40
+  let bad = finish(s, 9000, 7000, false, "EBUSY")
+  expect bad.ok == false and bad.error == "EBUSY" and bad.took_ms == 8000
+}
+
+test "a stall names the duties that ran inside it, a running one too" {
+  let spans = [
+    { what: "loom refresh", by: "boot+60s", at: 100, end: 300 },
+    { what: "snapshot", by: "timer:1min", at: 1000, end: 1900 },
+    { what: "vitals", by: "boot", at: 1500 }
+  ]
+  let f = inside(spans, 1200, 2000)
+  expect len(f) == 2
+  expect named(f) == "ran in it: snapshot (timer:1min, 0.9 s), vitals (boot, 0.5 s)"
+  expect named(inside(spans, 5000, 6000)) == "ran in it: vitals (boot, 4.5 s)"
+  expect named([]) == "nothing announced ran in it"
+}

@@ -1,9 +1,0 @@
-{
-  "id": "associative",
-  "about": "steps joined by relation, not order: an entry pulls in what it relates to (semantic, causal links)",
-  "layer": "kind: how it flows",
-  "madeBy": "shipped",
-  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
-  "next": "zoomed out: memory systems, each pipeline kind a node",
-  "draws": "field"
-}

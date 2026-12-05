@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796326375182
+exported_at: 1796420450304
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796326375182
-lastSeenAt: 1796326375182
+firstSeenAt: 1796420450304
+lastSeenAt: 1796420450304
 fingerprint: null
 payload:
   for: PC43_every_step_a_node
@@ -64,6 +64,9 @@ payload:
         files:
           - cos/ui/automation/index.html
           - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+        files:
+          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
         files:
           - cos/build/emerge-build.js
@@ -96,10 +99,8 @@ payload:
       - >-
         same files as PC47_branches_as_alternative_timelines with no order between them:
         cos/ui/automation/index.html, cos/build/build-phase.js
-      - >-
-        same files as PC25_the_bridge_moves_into_the_model_server with no order between them:
-        cos/build/emerge-build.js
-      - … and 3 more phases sharing its files without an order
+      - 'same files as PC48_the_page_step with no order between them: cos/ui/automation/index.html'
+      - … and 4 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC40a_branch_fix_and_return
         kind: declared

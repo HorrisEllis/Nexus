@@ -1,9 +1,0 @@
-{
-  "id": "nonlinear",
-  "about": "branching: a step grows branches from its gates, a red step grows its recovery, any step whose needs are met is ready (the canvas default, branching)",
-  "layer": "kind: how it flows",
-  "madeBy": "shipped",
-  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
-  "next": "zoomed out: memory systems, each pipeline kind a node",
-  "draws": "branching"
-}

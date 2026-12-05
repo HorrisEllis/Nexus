@@ -1,0 +1,54 @@
+// cos/manager/code-moved.eg — what COS does when the code it runs changes on disk (rule:code-moved, CE2b expanded 2026-12-04).
+// James Brooks, 2026-12-04: "what if only the primitives of cos restart" · "the one you said fixes the pipeline. Your way, only the changed
+// primitive restarts, and runs never get cut off." Found the same day: COS restarted itself whole for any changed file, and ten runs of
+// "build: RQ2_one_ledger_by_id" were cut off by it.
+// Pure. The host (cos/manager/server.js) gives the files that changed, the parts it can load again in place (each with its files), and how many
+// pipeline runs are going; it does what this says. A part loaded again in place is not a restart: what runs keeps running.
+
+/** the part a changed file belongs to, among those that load again in place: its name, or null */
+fn part_of(f: string, parts: list): any {
+  for p in parts {
+    if get(p, "files", []) contains f { return p.name }
+  }
+  return null
+}
+
+/** what to do: { reload: [part names], rest: [files only a restart loads], restart: bool, hold: bool, why } */
+fn decide(changed: list, parts: list, running: num): map {
+  var reload = []
+  var rest = []
+  for f in changed {
+    let n = part_of(f, parts)
+    if n == null {
+      rest = push(rest, f)
+    } else {
+      if not (reload contains n) { reload = push(reload, n) }
+    }
+  }
+  if len(rest) == 0 {
+    return { reload: reload, rest: rest, restart: false, hold: false, why: str(len(reload)) + " part(s) loaded again in place; COS keeps running" }
+  }
+  if running > 0 {
+    return { reload: reload, rest: rest, restart: false, hold: true, why: str(len(rest)) + " file(s) load only at a restart; held: " + str(running) + " run(s) going, COS restarts when none is" }
+  }
+  return { reload: reload, rest: rest, restart: true, hold: false, why: str(len(rest)) + " file(s) load only at a restart; no run is going" }
+}
+
+test "a changed part loads again in place; COS does not restart" {
+  let parts = [{ name: "deps", files: ["raid/automation/deps.eg", "raid/automation/eg-build/deps.js"] }, { name: "gate", files: ["raid/pipeline/gate.eg", "raid/automation/eg-build/gate.js"] }]
+  let d = decide(["raid/automation/deps.eg", "raid/automation/eg-build/deps.js"], parts, 2)
+  expect d.reload == ["deps"] and d.restart == false and d.hold == false and len(d.rest) == 0
+}
+
+test "a file only a restart loads waits while a run is going, then restarts" {
+  let parts = [{ name: "deps", files: ["raid/automation/deps.eg"] }]
+  let held = decide(["raid/automation/deps.eg", "raid/automation/pipeline.js"], parts, 1)
+  expect held.reload == ["deps"] and held.rest == ["raid/automation/pipeline.js"] and held.hold and held.restart == false
+  let now = decide(["raid/automation/pipeline.js"], parts, 0)
+  expect now.restart and now.hold == false
+}
+
+test "nothing changed: nothing to do" {
+  let d = decide([], [], 0)
+  expect d.restart == false and d.hold == false and len(d.reload) == 0
+}

@@ -1,9 +1,0 @@
-{
-  "id": "linear",
-  "about": "one step after the other, each gate met before the next (his: builds linearly)",
-  "layer": "kind: how it flows",
-  "madeBy": "shipped",
-  "his2": "James Brooks, 2026-12-03: pipelines by domain, then kind; the memory systems kept by Cortex (his words: docs/2026-12-03-the-brain-phase-of-nexus.md)",
-  "next": "zoomed out: memory systems, each pipeline kind a node",
-  "draws": "linear"
-}

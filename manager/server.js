@@ -72,9 +72,11 @@ function createServer(sup, opts = {}) {
   process.once('exit', () => tunnel.dispose());
   const cli = require('./cli.js').createCli({ restartCos: (x) => (typeof opts.restartCos === 'function' ? opts.restartCos(x) : { ok: false, error: 'this manager was not started to restart itself' }), sup, resources, config, notices, proposals, addSystem, usage, disks, vdisks, pipelineSync: (o) => syncPipelines(o), graphCensus: (o) => pipeline.graphCensus(o), locationOf: (name) => _locationOf(name), network: NET, tunnel });
   sup.on('ledger', (entry) => { try { notices.fromLedger(entry); } catch (_) {} });
-  const checkNotice = () => { try { notices.fromNotice(require('../../lib/nexus-update.js').notice({ root })); } catch (_) {} };
-  const noticeTick = setInterval(checkNotice, 10 * 60 * 1000); if (noticeTick.unref) noticeTick.unref(); setTimeout(checkNotice, 2000).unref();
-  const cpuTick = setInterval(() => { config.watchCpu().catch(() => {}); }, 30000); if (cpuTick.unref) cpuTick.unref();
+  // SR5 (2026-12-04, his "no mistery scripts or anything running with no anouncement"): every timer here runs as a duty, its start and end in the ledger
+  const duty_ = (what, why, by, fn) => (sup.duty ? sup.duty(what, why, by, fn) : fn());
+  const checkNotice = (by) => duty_('update notice check', 'says when a newer Nexus is waiting', by, () => { try { notices.fromNotice(require('../../lib/nexus-update.js').notice({ root })); } catch (_) {} });
+  const noticeTick = setInterval(() => checkNotice('timer:10min'), 10 * 60 * 1000); if (noticeTick.unref) noticeTick.unref(); setTimeout(() => checkNotice('boot+2s'), 2000).unref();
+  const cpuTick = setInterval(() => { Promise.resolve(duty_('cpu watch', 'COS\'s CPU per system, for the resource rules', 'timer:30s', () => config.watchCpu())).catch(() => {}); }, 30000); if (cpuTick.unref) cpuTick.unref();
   // MG18 (MG_D16): the one event stream the UI floats on. Every ledger line as it is written; a system's state when it changes (read each
   // second from the supervisor's own view, so a state reached without a ledger line, 'up' after health, is heard too).
   const streams = new Set(); let last = new Map();
@@ -85,7 +87,7 @@ function createServer(sup, opts = {}) {
   automation.setBus((type, data) => { if (data && (data.value !== undefined || data.vars !== undefined)) { const { value, vars, ...rest } = data; broadcast(type, rest); } else broadcast(type, data); if (pipeline && /^automation\.pipeline\./.test(type)) pipeline.onEvent(type, data); });   // the whole value goes to the request's files, the stream keeps the preview   // 2026-11-09: a request's files follow its run (cos/pipeline/runs.js)
   // 0.60.538 — James, 2026-11-14: "persistence is non negiatiable until the contract has been fullfilled, or dag is complete". Once COS is up, a run
   // left "running" by a restart resumes from its last finished step (its step nodes on disk); said in the log, never silent.
-  setTimeout(() => { automation.resume().catch(e => console.warn(`[cos/automation] resuming interrupted runs failed: ${e.message}`)); }, 8000).unref();
+  setTimeout(() => { Promise.resolve(duty_("resume interrupted runs", "a run a restart cut off goes on from its last finished step", "boot+8s", () => automation.resume())).catch(e => console.warn(`[cos/automation] resuming interrupted runs failed: ${e.message}`)); }, 8000).unref();
   let pipeline = null;
   // the api step's nexus://<system>: the address of a system COS declares, from its health URL (never a fixed port)
   // 0.60.543 — his run, 2026-11-14, with 3 of 13 systems up and Idearium down: a pipeline step that needs a system starts it. Resolving
@@ -113,7 +115,7 @@ function createServer(sup, opts = {}) {
     const surfaces = {}; for (const [k, v] of Object.entries(d.addresses || {})) if (k !== 'about' && typeof v === 'string') surfaces[k] = v; t[d.name] = { main, surfaces }; } return t; };
   let _pushed = null;
   const pushAddresses = async () => { const t = addressTable(), sig = JSON.stringify(t); if (sig === _pushed) return; const r = await _raid('POST', '/api/raid/addresses', { table: t, by: 'cos' }); if (r && r.status === 200) _pushed = sig; };
-  setTimeout(() => { pushAddresses().catch(() => {}); }, 5000).unref(); setInterval(() => { pushAddresses().catch(() => {}); }, 5 * 60 * 1000).unref();
+  setTimeout(() => { Promise.resolve(duty_("address push to RAID", "RAID resolves nexus://<system> from COS's table", "boot+5s", () => pushAddresses())).catch(() => {}); }, 5000).unref(); setInterval(() => { Promise.resolve(duty_("address push to RAID", "RAID resolves nexus://<system> from COS's table", "timer:5min", () => pushAddresses())).catch(() => {}); }, 5 * 60 * 1000).unref();
   const _saidFallback = new Set();
   const addressOf = async (name) => {
     const r = await _raid('GET', `/api/raid/resolve?name=${encodeURIComponent(name)}`);
@@ -158,7 +160,7 @@ function createServer(sup, opts = {}) {
     if (!port) return resolve({ ok: false, error: 'COS is not listening yet' });
     http.get(`http://127.0.0.1:${port}/api/cos/${name ? `systems/${encodeURIComponent(name)}/location` : 'locations'}`, { timeout: 30000 }, (r) => { let t = ''; r.on('data', c => t += c); r.on('end', () => { try { resolve(JSON.parse(t)); } catch (_) { resolve({ ok: false, error: 'not JSON' }); } }); }).on('error', (e) => resolve({ ok: false, error: e.message })); });   // 0.60.524: the one wait while Intelligence is woken for the Emergence page
   // 2026-11-09 — James: "This needs to be a module." COS's pipeline module (cos/pipeline/): the box shape, the gates, requests kept as files
-  pipeline = require('../pipeline/index.js').createPipeline({ automation, idearium: _ideariumGet, call: _systemCall,
+  pipeline = require('../../raid/pipeline/index.js').createPipeline({ automation, idearium: _ideariumGet, call: _systemCall,
     dataDir: process.env.COS_MANAGER_DATA || path.join(root, 'cos', 'data', 'manager') });
   const { boxes, gates } = pipeline;
   automation.setGate((q) => pipeline.decideGate(q));
@@ -168,7 +170,7 @@ function createServer(sup, opts = {}) {
   // Clear Glass answered, and never again: the tab stayed at 0. Now it runs again whenever a system it reads pipelines from comes up (its spawn,
   // resume or first beat in the ledger: heard, not polled, PR6), when a person asks (the tab's Sync, `pipeline-sync`), and says what it did.
   let lastSync = null, syncing = null;
-  const syncSources = (() => { try { return (JSON.parse(require('fs').readFileSync(path.join(root, 'cos', 'pipeline', 'registry.json'), 'utf8')).pipelineSources.systems || []).map(x => x.system); } catch (_) { return ['idearium', 'clear-glass']; } })();
+  const syncSources = (() => { try { return (JSON.parse(require('fs').readFileSync(path.join(root, 'raid', 'pipeline', 'registry.json'), 'utf8')).pipelineSources.systems || []).map(x => x.system); } catch (_) { return ['idearium', 'clear-glass']; } })();
   function syncPipelines({ why = 'start' } = {}) {
     if (syncing) return syncing;
     syncing = pipeline.sync().then((r) => { lastSync = { at: Date.now(), why, ...r }; broadcast('cos.pipeline.synced', { at: lastSync.at, why, imported: r.imported, updated: r.updated, failed: (r.failed || []).length, systems: r.systems }); return lastSync; })
@@ -178,8 +180,8 @@ function createServer(sup, opts = {}) {
   }
   const syncLater = {};
   sup.on('ledger', (e) => { if (!e || !syncSources.includes(e.system) || !/^(spawn|resumed|pulse|pulse-recovered)$/.test(String(e.kind))) return;
-    clearTimeout(syncLater[e.system]); const t = setTimeout(() => { syncPipelines({ why: `${e.system} ${e.kind}` }).catch(() => {}); }, e.kind === 'spawn' ? 20000 : 3000); if (t.unref) t.unref(); syncLater[e.system] = t; });
-  if (!opts.noPipelineSync) { const t = setTimeout(() => { syncPipelines({ why: 'start' }).catch(() => {}); }, 1500); if (t.unref) t.unref(); }
+    clearTimeout(syncLater[e.system]); const t = setTimeout(() => { Promise.resolve(duty_("pipeline sync", "import each system's own pipelines by route", `ledger:${e.system} ${e.kind}`, () => syncPipelines({ why: `${e.system} ${e.kind}` }))).catch(() => {}); }, e.kind === 'spawn' ? 20000 : 3000); if (t.unref) t.unref(); syncLater[e.system] = t; });
+  if (!opts.noPipelineSync) { const t = setTimeout(() => { Promise.resolve(duty_('pipeline sync', "import each system's own pipelines by route", 'boot+1.5s', () => syncPipelines({ why: 'start' }))).catch(() => {}); }, 1500); if (t.unref) t.unref(); }
   sup.on('ledger', (entry) => {
     broadcast('cos.ledger', { entry });
     // 2026-11-09 — James: "Also conditions, triggers, events, etc. migrate BrainOS' features to the engine." What COS records is an event the
@@ -197,6 +199,9 @@ function createServer(sup, opts = {}) {
     for (const v of sup.list()) { now.set(v.name, `${v.state}|${v.pid}`); if (last.get(v.name) !== `${v.state}|${v.pid}`) broadcast('cos.system.state', { name: v.name, state: v.state, pid: v.pid }); }
     last = now; }, 1000); if (watch.unref) watch.unref();
   const beat = setInterval(() => { for (const r of streams) { try { r.write(': beat\n\n'); } catch (_) {} } }, 15000); if (beat.unref) beat.unref();
+  // the three above only serve the screens that are open (each tick an in-memory compare or a write to an open stream, no disk, no child): announced
+  // once here, not per tick, which would be 86,400 lines a day for the 1 s watch
+  duty_('screen streams', 'every 1 s a changed system state, every 15 s a keep-alive, console lines in 200 ms batches: only while a screen is open', 'boot', () => {});
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/\/+$/, ''), m = req.method;
     let body = {}, rawBody = '';
@@ -578,13 +583,13 @@ function createServer(sup, opts = {}) {
       // 2026-11-09 — James: "They build upon request, dynamically" · "It's end state first reasoning." A phase planned into its own .pipeline (end state
       // first), kept in the engine; with run, a request through it. build-next: the next phase Nexus can build, planned and run.
       if (m === 'POST' && (p === '/api/cos/pipeline/plan' || p === '/api/cos/pipeline/build-next')) {
-        if (/^agent:/.test(String(body.by || '')) && (body.run || p.endsWith('build-next'))) return send(res, 403, { ok: false, error: 'an agent proposes; running a build is a person\'s or a rule\'s' });
+        // 2026-12-04, his: "no running a build is not a person act. this is an automous system" — an agent may run a build; who asked stays on the request (by)
         const opts = { key: body.key, repo: body.repo || '', chunks: !!body.chunks, framework: body.framework || null, run: !!body.run, by: body.by };
         const r = p.endsWith('build-next') ? await pipeline.buildNext(opts) : await pipeline.planPhase(opts);
         return send(res, r.ok ? 200 : (r.code || 400), r);
       }
       // 2026-11-09 — a request through a pipeline, kept as files until its contract is met (cos/pipeline/runs.js): ask, list, read, resume
-      if (m === 'POST' && p === '/api/cos/pipeline/requests') { if (/^agent:/.test(String(body.by || ''))) return send(res, 403, { ok: false, error: 'an agent proposes a request; running one is a person\'s or a rule\'s' }); const r = await pipeline.request({ pipeline: body.pipeline, vars: body.vars || {}, by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); }
+      if (m === 'POST' && p === '/api/cos/pipeline/requests') { const r = await pipeline.request({ pipeline: body.pipeline, vars: body.vars || {}, by: body.by }); return send(res, r.ok ? 200 : (r.code || 400), r); }
       // the lab view, 2026-11-23 — James: "I have no way to look at any of this" · "i need to see pipeline" · "just need this building. not losing the meaning".
       // One read of what COS holds: RAID's requests, the builds and each piece's outcome (cos/data/build), the issues graded in the proof, the systems.
       if (m === 'GET' && p === '/api/cos/lab') {
@@ -756,6 +761,30 @@ if (require.main === module) {
   const root = arg('root') ? path.resolve(arg('root')) : path.resolve(__dirname, '..', '..');
   const only = arg('only') ? arg('only').split(',').map(s => s.trim()).filter(Boolean) : null;
   const sup = createSupervisor({ root });
+  // SR5 (2026-12-04) — James: "everything like earlier needs to have an event for the ledger. no mistery scripts or anything running with no
+  // anouncement" · "Yes, build SR5". Two freezes (20:54, 20:55 UTC) had no cause on record: the duties and timers COS runs on its own left only
+  // console lines, which the service does not keep. Now each goes through sup.duty: its start and its end are lines in COS's duties ledger
+  // (cos/data/manager/duties/<day>.jsonl, its own ledger beside COS's, one line each, §7.8, so ledger.jsonl stays small), a duty that does not
+  // say what, why and by what is refused, and a stall names what ran in it. What each line says is decided in Emerge (cos/manager/announce.eg).
+  (() => { const fs = require('fs'); let _an = null;
+    const AN = () => { if (!_an) { const RT = require('../../emerge/emerge/lang/runtime.js'); _an = require('./eg-build/announce.js')(RT.createRuntime({ file: path.join(__dirname, 'announce.eg') })); } return _an; };
+    const plain = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v)));
+    const dir = path.join(path.dirname(sup.ledgerFile), 'duties'); const spans = []; let n = 0;
+    const line = (e) => { try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(path.join(dir, `${new Date(e.at).toISOString().slice(0, 10)}.jsonl`), JSON.stringify(e) + '\n'); } catch (_) { /* the next line tries again */ } };
+    sup.duty = (what, why, by, fn) => {
+      const b = plain(AN().begin(`d${Date.now().toString(36)}${(n++).toString(36)}`, String(what || ''), String(why || ''), String(by || ''), Date.now()));
+      if (!b.ok) { try { sup.record && sup.record('duty-refused', null, `a duty did not run: it does not say its ${b.missing.join(', ')} (${what || 'unnamed'})`); } catch (_) {} return undefined; }
+      const s = b.entry; line(s); const span = { what: s.what, by: s.by, at: s.at }; spans.push(span); if (spans.length > 300) spans.shift();
+      const c0 = process.cpuUsage();
+      const done = (ok, err) => { const u = process.cpuUsage(c0); const e = plain(AN().finish(s, Date.now(), Math.round((u.user + u.system) / 1000), ok, err ? String(err.message || err).slice(0, 300) : '')); span.end = e.at; line(e); };
+      // a duty that fails says so in its end line (§1.2) and goes no further: COS has no handler for an unhandled rejection, so a thrown duty
+      // inside a timer would end COS itself
+      let r; try { r = fn(); } catch (e) { done(false, e); return undefined; }
+      if (r && typeof r.then === 'function') return r.then((v) => { done(true); return v; }, (e) => { done(false, e); return undefined; });
+      done(true); return r;
+    };
+    sup.dutiesIn = (from, to) => { try { return plain(AN().named(AN().inside(spans, from, to))); } catch (e) { return `the duties could not be read (${e.message})`; } };
+  })();
   // MG20 (2026-11-18) — James: "im getting sick of nexus being so unstalbe". Found: the Windows service killed this manager 8 times today for not
   // answering /api/cos/health (its event loop blocked 50 s+, measured 15:10), taking the systems it started with it (Idearium's builds lost).
   // The block's cause is not found by reading, so the manager says it: every synchronous child process over 2 s is a ledger line with its
@@ -771,8 +800,8 @@ if (require.main === module) {
       const used = process.cpuUsage(cpu0); cpu0 = process.cpuUsage(); const cpuS = (used.user + used.system) / 1e6;
       if (d > 5000) { const own = cpuS >= (d / 1000) * 0.5 ? 'COS\'s own work' : 'the machine, not COS (sleep, paging or starvation)';
         const os = require('os'); const free = Math.round(os.freemem() / 1048576);
-        try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()}); COS used ${Math.round(cpuS * 10) / 10} s of CPU in it: ${own}; ${free} MB free`); } catch (_) {} console.log(`[cos] stall ${d} ms, cpu ${cpuS} s`); } }, 1000);
-    if (lag.unref) lag.unref(); })();
+        try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()}); COS used ${Math.round(cpuS * 10) / 10} s of CPU in it: ${own}; ${free} MB free; ${sup.dutiesIn ? sup.dutiesIn(now - d - 1000, now) : 'duties not recorded'}`); } catch (_) {} console.log(`[cos] stall ${d} ms, cpu ${cpuS} s`); } }, 1000);
+    if (lag.unref) lag.unref(); sup.duty("stall detector", "measures COS's event loop each second; a stall over 5 s is a ledger line naming the duties that ran in it", "boot", () => {}); })();
   let srvRef = null, uiRef = null, duties = null;
   // CE2b — COS restarts itself, after his yes: answer first, stop its systems, then come back — autopilot starts it again (exit 75), else relaunch.js
   const restartCos = ({ by = 'person' } = {}) => {
@@ -822,7 +851,7 @@ if (require.main === module) {
     // here now, on the supervisor itself, and the ledger is heard as it is written. --no-duties leaves them off (a test, a second manager).
     if (!process.argv.includes('--no-duties')) {
       try { const D = require('./duties.js');
-        duties = D.start({ cos: D.inProcess(sup, `http://127.0.0.1:${srv.address().port}`), onLedger: (fn) => { sup.on('ledger', fn); return () => sup.off('ledger', fn); }, log: (t) => console.log(`[cos] ${t}`) });
+        duties = D.start({ duty: sup.duty, cos: D.inProcess(sup, `http://127.0.0.1:${srv.address().port}`), onLedger: (fn) => { sup.on('ledger', fn); return () => sup.off('ledger', fn); }, log: (t) => console.log(`[cos] ${t}`) });
         sup.note('duties', 'autopilot\'s duties run inside COS\'s manager: the wire, vitals, updates, the loom refresh, the snapshot, the ledger followed (SW5a)', { by: 'boot' }); }
       catch (e) { sup.note('duties', `autopilot's duties did not start: ${e.message} — COS still supervises; vitals, updates and snapshots do not run`, { by: 'boot' }); }
     }
@@ -831,22 +860,35 @@ if (require.main === module) {
     // COS asks RAID, with the files as its proof, and restarts itself (rule:code-moved). Interrupted runs resume from their files. Refused,
     // it waits ten minutes. --no-reload leaves it off.
     if (!process.argv.includes('--no-reload')) {
-      const fs = require('fs'), START = Date.now(), DIRS = ['cos/manager', 'cos/automation', 'cos/pipeline', 'lib'];   /* the view reloads itself (no restart) */
+      const fs = require('fs'), START = Date.now(), DIRS = ['cos/manager', 'cos/manager/eg-build', 'raid/automation', 'raid/automation/eg-build', 'raid/pipeline', 'lib'];   /* the view reloads itself (no restart) */
+      // 2026-12-04 — James: "what if only the primitives of cos restart" · "Your way, only the changed primitive restarts, and runs never get cut
+      // off." A file already loaded again in place is remembered at its time (handled), so it is not seen again until it changes again.
+      const handled = new Map();
       const moved = () => { const out = []; for (const d of DIRS) { let fsx = []; try { fsx = fs.readdirSync(path.join(root, d)); } catch (_) { continue; }
-        for (const f of fsx) { if (!/\.(js|cjs|eg|json)$/.test(f)) continue; try { const st = fs.statSync(path.join(root, d, f)); if (st.isFile() && st.mtimeMs > START) out.push({ f: `${d}/${f}`, t: st.mtimeMs }); } catch (_) {} } }
+        for (const f of fsx) { if (!/\.(js|cjs|eg|json)$/.test(f)) continue; try { const st = fs.statSync(path.join(root, d, f)); const k = `${d}/${f}`; if (st.isFile() && st.mtimeMs > START && !(handled.get(k) >= st.mtimeMs)) out.push({ f: k, t: st.mtimeMs }); } catch (_) {} } }
         return out; };
-      let waitUntil = 0, asking = false;
-      const reload = setInterval(async () => {
+      let _cmMod = null; const codeMovedEg = () => { if (!_cmMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _cmMod = require('./eg-build/code-moved.js')(RT.createRuntime({ file: path.join(__dirname, 'code-moved.eg') })); } return _cmMod; };
+      let waitUntil = 0, asking = false, heldSaid = '';
+      const reload = setInterval(() => sup.duty("code-moved check (COS)", "load again in place, or restart COS, when the code it runs changed", "timer:60s", async () => {
         if (asking || Date.now() < waitUntil) return;
-        const m = moved(); if (!m.length) return;
+        let m = moved(); if (!m.length) return;
         const newest = Math.max(...m.map((x) => x.t)); if (Date.now() - newest < 120000) return;   // settled: a release lands in several writes
+        // what loads again in place, what waits for no run, what restarts: decided in Emerge (cos/manager/code-moved.eg)
+        let D = null; try { const P = require('../../raid/automation/pipeline.js'); let running = 0; try { const E = require('./automation-door.js').engine(); running = (E.pipelines && E.pipelines._active) ? E.pipelines._active.size : 0; } catch (_) {}
+          D = JSON.parse(JSON.stringify(codeMovedEg().decide(m.map((x) => x.f), P.PARTS || [], running), (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
+          for (const name of D.reload || []) { if (P.reloadPart(name)) { const part = (P.PARTS || []).find((p) => p.name === name); for (const x of m) if (part && part.files.includes(x.f)) handled.set(x.f, x.t); } }
+          if ((D.reload || []).length) sup.note('reload', `${D.reload.join(', ')} loaded again in place; ${D.why}`, { by: 'rule:code-moved' });
+        } catch (e) { D = null; sup.note('reload', `the in-place reload could not be decided (${e.message}); COS restarts whole, as before`, { by: 'rule:code-moved' }); }
+        if (D) { if (!(D.rest || []).length) return;
+          if (D.hold) { const k = D.rest.join(','); if (heldSaid !== k) { heldSaid = k; sup.note('restart-held', D.why, { by: 'rule:code-moved' }); } waitUntil = Date.now() + 60000; return; }
+          m = m.filter((x) => D.rest.includes(x.f)); }
         asking = true;
-        const proof = { kind: 'measured', decidedBy: 'cos/manager/server.js', changed: m.map((x) => x.f).slice(0, 25), count: m.length, since: new Date(START).toISOString(), why: 'the code COS runs changed on disk since it started; it loads only at a restart; interrupted runs resume from their files', at: Date.now() };
+        const proof = { kind: 'measured', decidedBy: 'cos/manager/server.js', changed: m.map((x) => x.f).slice(0, 25), count: m.length, since: new Date(START).toISOString(), why: 'the code COS runs changed on disk since it started; it loads only at a restart; no pipeline run is going (cos/manager/code-moved.eg); interrupted runs resume from their files', at: Date.now() };
         let ok = null; try { ok = await require('../../lib/raid-port.js').approveTool('cos', 'cos.restart self', { action: 'restart', intent: { action: 'restart', target: 'cos' }, causedBy: 'rule:code-moved', proof }); } catch (e) { ok = { approved: false, reason: `RAID unreachable: ${e.message}` }; }
         if (!ok || !ok.approved) { sup.note('raid-refused', `RAID did not approve COS restarting itself for ${m.length} changed file(s): ${(ok && ok.reason) || 'no answer'}; asked again in 10 min`, { by: 'rule:code-moved' }); waitUntil = Date.now() + 600000; asking = false; return; }
         sup.note('restart', `${m.length} file(s) COS runs changed (${proof.changed.slice(0, 4).join(', ')}${m.length > 4 ? ' …' : ''}); RAID approved; COS restarts itself`, { by: 'rule:code-moved' });
         restartCos({ by: 'rule:code-moved' });
-      }, 60000); if (reload.unref) reload.unref();
+      }), 60000); if (reload.unref) reload.unref();
       // PC36 (2026-11-26) — the same rule for each system COS runs: its own folder's code (two levels, not data/, tests or node_modules) changed
       // after it started and settled two minutes → RAID asked with the files as proof → that system restarted (rule:code-moved). One at a time.
       const sysWait = new Map(); let sysAsking = false;
@@ -854,7 +896,7 @@ if (require.main === module) {
           for (const e of es) { if (e.isDirectory()) { if (depth < 2 && !/^(data|node_modules|tests?|\.git|\.nex|backups?)$/i.test(e.name)) walk(`${rel}/${e.name}`, depth + 1); continue; }
             if (!/\.(js|cjs|mjs|eg)$/.test(e.name)) continue; try { const t = fs.statSync(path.join(root, rel, e.name)).mtimeMs; if (t > since) out.push({ f: `${rel}/${e.name}`, t }); } catch (_) {} } };
         walk(name, 0); return out; };
-      const sysReload = setInterval(async () => {
+      const sysReload = setInterval(() => sup.duty("code-moved check (each system)", "restart a system whose own code changed, with RAID's yes", "timer:60s", async () => {
         if (sysAsking) return;
         for (const v of sup.list()) {
           if (v.state !== 'up' || !v.startedAt || Date.now() < (sysWait.get(v.name) || 0)) continue;
@@ -871,7 +913,7 @@ if (require.main === module) {
           try { sup.restart(v.name, { by: 'rule:code-moved' }); } catch (e) { sup.note('restart', `${v.name} did not restart: ${e.message}`, { by: 'rule:code-moved' }); }
           sysWait.set(v.name, Date.now() + 300000); sysAsking = false; return;
         }
-      }, 60000); if (sysReload.unref) sysReload.unref();
+      }), 60000); if (sysReload.unref) sysReload.unref();
     }
     // 2026-11-01 MG33 — James: "where is cos ui?". Nothing started the cockpit (cos/ui/serve.js) or linked to it: a screen with no way in. The
     // manager now starts it beside itself (COS_UI_PORT, default 7797; --no-ui to leave it off). Its port held → said once, the manager runs on.
