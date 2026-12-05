@@ -12,7 +12,15 @@
   const S = { sys: null, mounted: new Map(), subs: { state: new Set(), ledger: new Set() } };
   try { await COS.page('cockpit'); } catch (e) { return e.down ? COS.down($('sections'), e.message) : COS.say($('sections'), { glyph: 'x', title: 'This page could not start', text: esc(e.message) }); }
 
-  async function load() { try { S.sys = (await COS.call('GET', `/api/cos/systems/${encodeURIComponent(name)}`)).system; hero(); } catch (e) { e.down ? COS.down($('sections'), e.message) : COS.say($('sections'), { glyph: 'layers', title: `No system "${esc(name)}"`, text: esc(e.message) }); } }
+  // 2026-12-05 (his: "inference i cant even manage. i cant use copilot at all" · "fix inference first so i can manage it"): a system made of
+  // several processes (inference: Co-pilot, the model bridge, each model's engine) has no process of its own name, so asking COS for it found
+  // nothing and the page had no acts. Its cockpit is now its processes, each with its own Start / Stop / Restart and its own cockpit.
+  async function load() {
+    let all = []; try { all = (await COS.call('GET', '/api/cos/systems')).systems || []; } catch (_) { /* the one-system read below says why */ }
+    const ms = all.filter(x => x.system === name && x.name !== name);
+    if (ms.length && !all.some(x => x.name === name)) { S.group = ms; group(); return; }
+    S.group = null; $('tabs').hidden = false;
+    try { S.sys = (await COS.call('GET', `/api/cos/systems/${encodeURIComponent(name)}`)).system; hero(); } catch (e) { e.down ? COS.down($('sections'), e.message) : COS.say($('sections'), { glyph: 'layers', title: `No system "${esc(name)}"`, text: esc(e.message) }); } }
   const ACT = { start: ['Start', false], stop: ['Stop', true], restart: ['Restart', false], 'reset-circuit': ['Reset the circuit', false] };
   async function act(op) {
     const [t, danger] = ACT[op];
@@ -25,6 +33,40 @@
     if (!await COS.confirm({ title: `Release ${s.system || name}?`, body: `COS stops holding it. Its folder, ${esc(s.importedFrom)}, and every file in it are left as they are; Add system brings it back.`, act: 'Release', danger: false })) return;
     try { await COS.call('POST', `/api/cos/systems/${encodeURIComponent(s.system || name)}/release`, { by: 'person' }); COS.notice('ok', `Released: ${s.system || name}`); COS.navigate('#/overview'); }
     catch (e) { if (!e.refused) COS.notice('err', `Release was refused: ${e.message}`); }
+  }
+  async function gact(op, who) {
+    const t = ACT[op][0], names = who ? [who] : S.group.filter(x => (op === 'start') === !x.pid).map(x => x.name);
+    if (!names.length) return COS.notice('ok', `Nothing to ${t.toLowerCase()}: ${op === 'start' ? 'every process is running' : 'none is running'}`);
+    if (!await COS.confirm({ title: `${t} ${who || 'all of ' + name}?`, body: `${names.join(', ')} — through COS's supervisor, now. Written to the ledger as your act.`, act: t, danger: op === 'stop' })) return;
+    for (const n of names) {
+      try { const r = await COS.call('POST', `/api/cos/systems/${encodeURIComponent(n)}/${op}`, { by: 'person' }); COS.notice('ok', `${t}: ${n} — ${r.system.said || COS.stateLabel(r.system.state)}`); }
+      catch (e) { if (!e.refused) COS.notice('err', `${t} ${n} was refused: ${e.message}`); }
+    }
+    load();
+  }
+  function group() {
+    const ms = S.group, up = ms.filter(x => x.state === 'up').length; document.title = `${name} · COS`;
+    $('hero').dataset.s = up === ms.length ? 'up' : up ? 'degraded' : 'stopped';
+    $('hero').replaceChildren(
+      h('div', {}, h('span', { class: 'eyebrow' }, 'system · its processes'),
+        h('div', { class: 'name', style: 'margin-top:12px' }, h('span', { class: 'dot', 'data-s': $('hero').dataset.s }), h('h1', {}, name)),
+        h('div', { class: 'sub' }, h('span', { html: `<b>${up}</b> of <b>${ms.length}</b> up` }))),
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn primary', onclick: () => gact('start'), html: `${icon('play')}<span>Start all</span>` }),
+        h('button', { class: 'btn danger', onclick: () => gact('stop'), html: `${icon('stop')}<span>Stop all</span>` })));
+    $('tabs').replaceChildren(); $('tabs').hidden = true;
+    const row = (x) => h('div', { class: 'grow', 'data-proc': x.name },
+      h('div', { class: 'gname' }, h('span', { class: 'dot', 'data-s': x.state }), h('a', { href: `#/c/${encodeURIComponent(x.name)}` }, x.name),
+        x.onDemand ? h('span', { class: 'tag' }, 'on demand') : null, x.critical ? h('span', { class: 'tag ac' }, 'critical') : null),
+      h('div', { class: 'gsub' }, h('span', {}, COS.stateLabel(x.state)), x.port ? h('span', {}, `:${x.port}`) : null, x.pid ? h('span', {}, `pid ${x.pid}`) : null,
+        x.pid && x.startedAt ? h('span', {}, `up ${COS.dur(Date.now() - x.startedAt)}`) : null, x.said ? h('span', { class: 'gsaid' }, x.said) : null),
+      h('div', { class: 'gacts' },
+        x.pid ? h('button', { class: 'btn sm danger', onclick: () => gact('stop', x.name), html: `${icon('stop')}<span>Stop</span>` })
+          : x.circuit && x.circuit.open ? h('button', { class: 'btn sm', onclick: () => gact('reset-circuit', x.name), html: `${icon('reset')}<span>Reset circuit</span>` })
+          : h('button', { class: 'btn sm primary', onclick: () => gact('start', x.name), html: `${icon('play')}<span>Start</span>` }),
+        x.pid ? h('button', { class: 'btn sm', onclick: () => gact('restart', x.name), html: `${icon('restart')}<span>Restart</span>` }) : null,
+        h('button', { class: 'btn sm quiet', onclick: () => COS.navigate(`#/c/${encodeURIComponent(x.name)}`), html: `<span>Open</span>${icon('arrow')}` })));
+    $('sections').replaceChildren(h('div', { class: 'glist panel on' }, ...ms.map(row)));
   }
   function hero() {
     const s = S.sys; if (!s) return; document.title = `${s.name} · COS`;
@@ -57,8 +99,8 @@
     try { entry.api = await COS.mount(el, `sections/${tab === 'data' ? 'files' : tab}`, { name, ...(tab === 'data' ? { treeIn: 'data' } : {}), get sys() { return S.sys; }, onState: (fn) => S.subs.state.add(fn), onLedger: (fn) => S.subs.ledger.add(fn), reload: load }); }
     catch (e) { COS.say(el, { glyph: 'x', title: `The ${tab} tab could not load`, text: esc(e.message) }); }
   }
-  COS.on('cos.system.state', (d) => { if (d.name === name) load(); });
+  COS.on('cos.system.state', (d) => { if (d.name === name || (S.group && S.group.some(x => x.name === d.name))) load(); });
   COS.on('cos.ledger', ({ entry }) => { if (entry.system === name) { for (const fn of S.subs.ledger) fn(entry); } });
   COS.on('cos.ui.tab', ({ tab: t }) => { if (t !== tab) show(t); });
-  await load(); show(tab);
+  await load(); if (!S.group) show(tab);
 })();
