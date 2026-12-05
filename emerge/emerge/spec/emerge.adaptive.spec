@@ -75,7 +75,7 @@ spec:
         names the kind it wants (`--as node`). The box is handed to that kind's handler. Asked for a kind it does not adapt to, it is refused with
         the kinds it does. The coder's addition: every box can be read as node, its data, because reading never runs anything.
     A_D8_any_media:
-      status: "OPEN (his): the extension for node files of any kind"
+      status: "ANSWERED (his, 2026-12-05): .eg for everything; the kind inside says what it is (ADDENDUM 2026-12-05, later)"
       text: >-
         His, 2026-12-02: "than we can use them for nodes also. my own node based file extension. than it can be anything. media file, image,
         animated image, video, anything". The readings: .eg for everything (the kind inside says what it is), or a new extension of his for
@@ -383,4 +383,12 @@ spec:
 # §1.2 (each refusal named); §16.8 (scene, field, player: his words, or the files' own: player is EGX's name, apps/play.eg).
 # Tests: test-emerge-adaptive ADI-S1..S4 on Linux, 17/17 (the test now builds handlers for the machine it runs on; it was 10/3 on Linux).
 # ADN-S1..S4 are written for his machine.
+
+# ADDENDUM 2026-12-05 (later) — A_D8 answered: .eg for every kind of file, adaptive mid-stream (his)
+# James, 2026-12-05: "eg can be database files. node files. music files. image. video. they could potentially adapt mid way through a video or
+# song. like adaptive and fluid". This answers A_D8 with its first reading: one extension, .eg, for every kind (a database, a node, music, an
+# image, a video), the kind inside the box saying what it is; no second extension. AD8 expands with it: a media box is a field like any other,
+# so what it plays can change while it plays (a song or a video whose next part is chosen by the state around it: adaptive and fluid, as
+# EmergentGraphics' layouts are). The formats themselves stay his pinned work (EmergentGraphics ADDENDUM-2026-12-02, pin 1); the database
+# kind joins AD8 as a kind like the others. Nothing built yet: AD8 waits on AD3's kinds, now unblocked by his answer.
 
