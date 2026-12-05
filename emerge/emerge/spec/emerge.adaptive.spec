@@ -392,3 +392,10 @@ spec:
 # EmergentGraphics' layouts are). The formats themselves stay his pinned work (EmergentGraphics ADDENDUM-2026-12-02, pin 1); the database
 # kind joins AD8 as a kind like the others. Nothing built yet: AD8 waits on AD3's kinds, now unblocked by his answer.
 
+
+# ADDENDUM 2026-12-05 (0.60.706) — AD3: opening a scene plays it; the player is built from EGX's source
+# His words: "dont talk to me again until you give me the demo i asked for with a .eg do not give me one more file that isn't an .eg".
+# The scene kind (emerge/kinds/scene.eg) has a source setting, EGX's folder. Opening a scene builds the player there in EGX's own order
+# (compose, then apps/play.eg) and keeps it in the kinds cache by the hash of every .eg it is built from and of the compiler (AD1), the same
+# rule as the program kind. Without the source, the player setting is used. Axioms: reuse before build (§8.6, the program kind's cache and
+# compiled()); systems announce themselves (§5.17, it says when it builds); sovereignty (§5.9, EGX's own compose and player, run, not copied).
