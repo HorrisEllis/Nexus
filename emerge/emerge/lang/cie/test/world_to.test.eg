@@ -1,0 +1,60 @@
+// lang/cie/test/world_to.test.eg — AD17 a: a program's components keep their CRF-CIE-EG ledger on disk (emerge.adaptive.spec).
+// James Brooks, 2026-12-04: "Each component builds with the crf-cie-eg. Then emerge.exe uses it."
+// Run from the repository's folder, natively: emerge.exe emerge/emerge/lang/cie/test/world_to.test.eg -o <exe> --test, then the exe.
+use "<cie>/ledger_file.eg" as LF
+use "<cie>/ledger.eg" as L
+
+let DIR = "emerge/data/tests/world_to"
+make_dir("emerge/data/tests")
+make_dir(DIR)
+let PATH = DIR + "/pump.ledger"
+if path_exists(PATH) { remove_path(PATH) }
+
+component Pump {
+  id = "test.pump"
+  namespace = "test"
+  version = "1.0.0"
+  state { level: 0 }
+
+  boundary not_over { state.level <= 2 }
+
+  in fill(f: { n: num }) { state.level += f.n }
+}
+
+LF.world_to(PATH)
+send Pump.fill { n: 1 }
+send Pump.fill { n: 5 }
+
+fn on_disk() {
+  var out = []
+  for r in LF.decode_records(read_bytes(PATH)).records { out = push(out, parse_json(r)) }
+  return out
+}
+
+test "every entry the world writes is on disk, in order, and the chain verifies" {
+  let d = on_disk()
+  expect len(d) == len(ledger()), str(len(d)) + " on disk, " + str(len(ledger())) + " in memory"
+  expect d[0].kind == "genesis" and d[0].seq == 1
+  expect L.verify(d).ok
+}
+
+test "an admitted crossing is a transition on disk, a refused one is rejected, naming the boundary" {
+  var kinds = []
+  for e in on_disk() { kinds = push(kinds, e.kind) }
+  expect kinds contains "transition", json(kinds)
+  var named = false
+  for e in on_disk() { if e.kind == "rejected" and e.body.constraint == "not_over" { named = true } }
+  expect named, json(kinds)
+  expect Pump.state.level == 1
+}
+
+test "the field is read from the file the program left" {
+  let r = observe()
+  expect r.ok and r.head.seq == len(on_disk())
+}
+
+test "a second run is given its own file: one already there is refused" {
+  var refused = false
+  try { LF.world_to(PATH) } else e { refused = find_text(e.message, "already at") >= 0 }
+  expect refused
+}

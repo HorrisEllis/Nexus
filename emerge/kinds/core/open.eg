@@ -58,7 +58,13 @@ fn open_box(o, b, as_kind) {
   }
   let dir = settings.kinds_dir
   let text = h.with_kind_code(dir, settings.cache, k.handler_text, kinds, settings, [as_kind])
-  let key = "kind-" + as_kind + "-" + h.key_of(text + read_file(dir + "/core/handler.eg") + read_file(dir + "/core/box.eg") + read_file(dir + "/core/adapt.eg") + read_file(dir + "/../emerge/lang/cie/crf.eg"), settings)
+  // what the handler is built from joins its key, so a change to any of it builds again (AD1): the core, and CRF-CIE-EG where the kinds
+  // folder sits in Emerge (a copy of the kinds elsewhere has no lang beside it: there the core alone keys it)
+  var deps = read_file(dir + "/core/handler.eg") + read_file(dir + "/core/box.eg")
+  for p in [dir + "/core/adapt.eg", dir + "/../emerge/lang/cie/crf.eg"] {
+    if path_exists(p) { deps = deps + read_file(p) }
+  }
+  let key = "kind-" + as_kind + "-" + h.key_of(text + deps, settings)
   if not path_exists(settings.cache) { make_dir(settings.cache) }
   let src = settings.cache + "/" + key + ".eg"
   write_file(src, text + "\n")

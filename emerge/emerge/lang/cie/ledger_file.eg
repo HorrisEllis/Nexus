@@ -8,9 +8,11 @@
 //   decode_records(b)         → { records: [the entry text of each whole record], torn_at: the offset of an incomplete tail, or null }
 //   write_entry(path, entry)  → true (appends one record)
 //   open_ledger(path)         → { count, head: { seq, hash }, recovered }   a torn tail is cut off and said (recovered: true)
+//   world_to(path)            → path: the program's own world ledger (its components' crossings, CRF-CIE-EG) kept on disk as it is written
 // Not yet, said: entries are read back as text and the head is found in it (the keys are sorted, so "hash" and "seq" are the last two of
 // the entry); a full reader waits for a parser of ECF in Emerge. Appending is in place (append_bytes, 0.60.698).
 use "./ledger.eg" as L
+use "./world.eg" as W
 
 fn encode_record(entry) {
   let b = bytes(L.ecf(entry))
@@ -72,4 +74,14 @@ fn open_ledger(path) {
   }
   if len(d.records) == 0 { return { count: 0, head: { seq: 0, hash: L.ZERO }, recovered: recovered } }
   return { count: len(d.records), head: _head_of(d.records[len(d.records) - 1]), recovered: recovered }
+}
+
+// AD17 a (2026-12-04, his: "Each component builds with the crf-cie-eg. Then emerge.exe uses it." · earlier: "persistence is non negiatiable"):
+// the world's ledger, every crossing of the program's components (transition, rejected, gap), written to path entry by entry as the world
+// writes it, so the program's exe has its ledger on disk for the field to be read from. A world begins at its genesis, so a file already
+// there is refused: each run is given its own. The name world_to is the coder's, his to rename.
+fn world_to(path) {
+  if path_exists(path) and len(read_bytes(path)) > 0 { raise("ledger_file: a ledger is already at {path}; a world starts at its genesis, so each run is given its own file") }
+  W.ledger_to(fn(e) = write_entry(path, e))
+  return path
 }

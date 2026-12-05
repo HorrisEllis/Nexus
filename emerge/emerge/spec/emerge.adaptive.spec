@@ -311,7 +311,7 @@ spec:
       does: "A variant AD11 would take is a crossing of the box's CRF-CIE-EG gate: its constraints judge it before it applies; a refused variant leaves the box as it was, said in its ledger."
       proof: "a variant breaking the box's own constraint is refused and written; one that holds is taken"
     AD17_each_component_builds_with_it:
-      status: "FOUND MOSTLY BUILT 2026-12-04: the compiler already lowers every component onto lang/cie/world.eg (lower.eg), whose _run_handler runs each in hook on a working copy, judges every constraint over the next state, and writes rejected, gap or transition to the hash-chained ledger before it applies; observe() reads the field from it. Open: (a) the world's ledger is in memory, not on disk, so a system's exe has no ledger to adapt from; (b) world.eg and crf.eg judge in two places (one judge, field.eg's, to be reached by both, §8.6); (c) the name: his, CRF-CIE-EG"
+      status: "(a) BUILT 2026-12-04 (0.60.715): the world's ledger on disk as it is written (world.eg ledger_to, ledger_file.eg world_to; world_to.test.eg 4/4; interpreted and native ledgers equal). (b) one judge: OPEN, his call (two contracts). Found 2026-12-04: the compiler already lowers every component onto lang/cie/world.eg (lower.eg), whose _run_handler runs each in hook on a working copy, judges every constraint over the next state, and writes rejected, gap or transition to the hash-chained ledger before it applies; observe() reads the field from it. Open: (a) the world's ledger is in memory, not on disk, so a system's exe has no ledger to adapt from; (b) world.eg and crf.eg judge in two places (one judge, field.eg's, to be reached by both, §8.6); (c) the name: his, CRF-CIE-EG"
       depends_on: [AD15_crf_cie_eg_the_gate]
       files: [emerge/emerge/lang/native/lower.eg, emerge/emerge/lang/cie/contract.eg]
       does: >-
@@ -538,3 +538,18 @@ spec:
 # so a kind adapts by using adapt.eg itself. Field names variants and ledger_file are the coder's, his to rename (§16.8).
 # Axioms: the smallest unit first, its own file (§3.5); reuse before build (§8.6, the observer and primitives, not new numbers); every measure
 # against its own baseline (§11.5, the box's own ledger); ledgers, not logs (§7.8).
+
+# ADDENDUM 2026-12-04 (0.60.715) — AD17 a: every component's CRF-CIE-EG ledger on disk
+# James, 2026-12-04: "Commit then countinue" (after "Each component builds with the crf-cie-eg. Then emerge.exe uses it."). world.eg (the
+# judge every component is compiled onto) hands each entry, as it writes it, to a sink when one is set (ledger_to); it holds no file code of
+# its own, so it still runs interpreted, and its entries and hashes are unchanged (the counter and components world programs print the same
+# interpreted and native; one pump program's ledger head is the same hash both ways). ledger_file.eg's world_to(path) sets the sink to append
+# to a file: a program's exe keeps its components' crossings (transition, rejected, gap) on disk, and observe() and adapt.eg read the field from
+# it. A file already there is refused: a world begins at genesis, each run its own. Both modules embedded again; emerge.exe at its fixed point.
+# No new builtin: the checker's builtins are generated from lang/runtime.js (JS), so world_to is a module function, not a keyword.
+# Fixed on the way (shipped broken in 0.60.714): open.eg's build key read crf.eg beside the kinds folder; a copy of the kinds elsewhere (the
+# adaptive tests) has none, and 6 kinds stopped opening. The key now reads only what is there.
+# AD17 b, one judge, is his call. world.eg's judge is CIE-EG's (hard, soft with cost, boundary, a null read is a gap; equal to lang/runtime.js,
+# hash for hash); field.eg's is RF1's (hard, and "?why" a gap; no cost). Readings: (1) CIE-EG's judge is the one, and field.eg's propose
+# calls it (RF1 gains soft and cost); (2) field.eg's is the one, and world.eg calls it (the runtime parity, lang/runtime.js, must move with it:
+# JS); (3) keep both, crf.eg for boxes and data constraints, world.eg for code, with one shared check of a data constraint.

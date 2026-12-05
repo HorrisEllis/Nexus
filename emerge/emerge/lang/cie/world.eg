@@ -45,6 +45,10 @@ var _unrouted = []
 var _last_ckpt = 0
 var _gap_entries = 0
 var _in_ckpt = false
+// AD17 a (2026-12-04, his: "Each component builds with the crf-cie-eg. Then emerge.exe uses it."): where each entry goes as it is written, besides
+// memory; null keeps the ledger in memory only, as before. ledger_file.eg's world_to(path) sets it, so the world holds no file code of its own
+// and still runs interpreted. Entries and hashes are unchanged.
+var _sink = null
 
 fn _refuse(what) { raise("world: {what}") }
 /** a string as JSON writes it (a signal end in a wire entry), through the ledger's ECF: the same minimal escapes */
@@ -57,10 +61,17 @@ fn _append(kind, body) {
   let core = { seq: len(_entries) + 1, kind: kind, body: body, prev: prev }
   let entry = { seq: core.seq, kind: kind, body: body, prev: prev, hash: L.hash_entry(core) }
   _entries = push(_entries, entry)
+  if _sink != null { _sink(entry) }
   if kind == "gap" { _gap_entries += 1 }
   if kind == "checkpoint" { _last_ckpt = entry.seq }
   else if not _in_ckpt and len(_entries) - _last_ckpt >= CHECKPOINT_EVERY { _checkpoint() }
   return entry
+}
+
+/** every entry from now on handed to sink as it is written; the ones already written handed first, in order */
+fn ledger_to(sink) {
+  _sink = sink
+  for e in _entries { sink(e) }
 }
 
 fn _digest(v) = hex(sha256(bytes(L.ecf(v))))
