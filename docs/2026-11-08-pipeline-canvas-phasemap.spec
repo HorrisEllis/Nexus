@@ -3179,3 +3179,9 @@ phases_addendum_2026_12_05_one_door:
     james: '"i want full control over it in the settings of cos settings and the raid system settings" (2026-12-05)'
     does: "COS Settings → Model server shows the engines and which is used; RAID's system settings show the chat's model, keep it loaded (Ollama-free: llama-server's own keep), Co-pilot always on"
     proof: "each setting changed from its screen, read back, and the next ask uses it"
+    expanded_2026_12_05_into_inference: >-
+      His words, 2026-12-05, later the same day: "okay and the model server setting in the cos ui settings need to migrage to inference".
+      Measured against "in the settings of cos settings" above (§8.8, the newer wins; the earlier kept, §0.3): COS Settings › Model server
+      (Engines, Models, Intent routing, Modes, Memory, Queue, Ladder and walls, Recorder and rewind, Gates; cos/ui/models/page.js, reading
+      inference/settings.eg) moves to inference's own page in COS (its cockpit, 0.60.720), the system that owns it (§5.9). COS's Settings keeps
+      no Model server tab. RAID's system settings (the chat's model, kept loaded, Co-pilot always on) stand. Not built.
