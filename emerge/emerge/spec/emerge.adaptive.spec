@@ -75,7 +75,7 @@ spec:
         names the kind it wants (`--as node`). The box is handed to that kind's handler. Asked for a kind it does not adapt to, it is refused with
         the kinds it does. The coder's addition: every box can be read as node, its data, because reading never runs anything.
     A_D8_any_media:
-      status: "OPEN (his): the extension for node files of any kind"
+      status: "ANSWERED (his, 2026-12-05): .eg for everything; the kind inside says what it is (ADDENDUM 2026-12-05, later)"
       text: >-
         His, 2026-12-02: "than we can use them for nodes also. my own node based file extension. than it can be anything. media file, image,
         animated image, video, anything". The readings: .eg for everything (the kind inside says what it is), or a new extension of his for
@@ -143,7 +143,7 @@ spec:
         boxes. Each box's pass is its own memory region (regions per gate, Nexus 0.60.673).
       proof: "one file with a program box, a scene box, a node box and a test box: each runs by its kind; a box refused at its gate leaves the others running"
     AD3_more_kinds:
-      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      status: "IN PROGRESS: scene BUILT 2026-12-05 (0.60.703, emerge/kinds/scene.eg); schema and spec not started. (Was \"LATER (pinned: waits on A_D0_lift_the_pin, his)\"; stale, the pin was lifted 2026-12-02.)"
       depends_on: [AD2_boxes]
       files: [emerge/kinds/scene/handler.eg, emerge/kinds/schema/handler.eg, emerge/kinds/spec/handler.eg]
       does: >-
@@ -175,7 +175,16 @@ spec:
         the compartment its archetype gives, with no file association. Mapped here; specced in COS's own spec when COS becomes the OS.
       proof: "a file opened on COS runs in the compartment its kind names"
     AD7_yaml_and_markdown_into_his_format:
-      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      status: "IN PROGRESS 2026-12-05 (0.60.707): the Markdown half built (emerge/kinds/convert/markdown.eg) and applied to EmergentGraphics, his first pick; YAML and JSON halves and Nexus's own documents still LATER"
+      unpinned_2026_12_05:
+        james: '"okay replace the md files. no md files." · asked which, he picked EmergentGraphics only: "first one. also the .spec for the spec file" (2026-12-05)'
+        does: >-
+          The Markdown half, in Emerge: each heading starts a section box (the kind his atlas uses), holding the heading and its text
+          verbatim; a spec document goes to a .spec (meta, then one literal block per section, |2+, so any YAML reader gives the text back).
+          Nothing is written unless it converts back byte for byte. EmergentGraphics' 12 documents converted: SPEC.md to egx.spec, the
+          other 11 to .eg, the .md files deleted and every reference renamed. Checked: each read back the same by the converter, and egx.spec
+          by a YAML reader too. Not yet: headings nested by level (sections are flat, in order), Nexus's own .md files (they wait on his word,
+          one system at a time), and the rules that ask for .md (README, changelogs, addenda) in Nexus.
       depends_on: [AD2_boxes, A_D5_the_box_syntax]
       files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg]
       james: '"i want to replace yaml?" · "yes, and we can add conveting .md files to that list." (2026-12-02)'
@@ -423,3 +432,32 @@ spec:
 # emerge/emerge/lang/native/tests/beat.eg) · 7 flatline.eg (silence, and the beat that brings it back) · 8 reflex.eg (how long it takes to
 # answer after starting) · 9 steth.eg (the hearing). Kinds are one flat folder today (A_D10): the bundle folder needs the kinds' registry to
 # read it, part of the split.
+# ── ADDENDUM 2026-12-05 — scene is a kind (AD3, its scene part, 0.60.703) ─────────────────────────────────────────────────────────────────
+# James, 2026-12-05, verbatim: "okay lets continue looking glass. enterprise grade code. looks axioms in docs." · on the rename of scenes to
+# fields (EmergentGraphics ADDENDUM-2026-12-04, F1): "eg files are adaptive so we can use scene as a kind right? eg files are fields." · "continue"
+# Measured against the earlier reading (§8.8): F1 had been to rename scenes/ to fields/. His newer word replaces it. Every .eg file is a field
+# (box = field, ADDENDUM 2026-12-04 above), and a scene is a field of kind scene, so nothing is renamed. The kind is AD3's scene part.
+# Built: emerge/kinds/scene.eg. It has body fields and runs true. Its player value is where EGX's player is: the path his launchers use,
+# D:/Projects/1-Active/EmergentGraphics/build/egx.exe. The handler hands the file to the player and passes through what was asked of it
+# (--build, --shot …). A scene inside another box is refused and named, and stays readable as node. No player is refused, naming the path and
+# the file that sets it.
+# Axioms: §5.9 / §5.10 (EGX owns drawing; Emerge reaches it through its command line, the player's contract); AD14 (one file, disposable);
+# §1.2 (each refusal named); §16.8 (scene, field, player: his words, or the files' own: player is EGX's name, apps/play.eg).
+# Tests: test-emerge-adaptive ADI-S1..S4 on Linux, 17/17 (the test now builds handlers for the machine it runs on; it was 10/3 on Linux).
+# ADN-S1..S4 are written for his machine.
+
+# ADDENDUM 2026-12-05 (later) — A_D8 answered: .eg for every kind of file, adaptive mid-stream (his)
+# James, 2026-12-05: "eg can be database files. node files. music files. image. video. they could potentially adapt mid way through a video or
+# song. like adaptive and fluid". This answers A_D8 with its first reading: one extension, .eg, for every kind (a database, a node, music, an
+# image, a video), the kind inside the box saying what it is; no second extension. AD8 expands with it: a media box is a field like any other,
+# so what it plays can change while it plays (a song or a video whose next part is chosen by the state around it: adaptive and fluid, as
+# EmergentGraphics' layouts are). The formats themselves stay his pinned work (EmergentGraphics ADDENDUM-2026-12-02, pin 1); the database
+# kind joins AD8 as a kind like the others. Nothing built yet: AD8 waits on AD3's kinds, now unblocked by his answer.
+
+
+# ADDENDUM 2026-12-05 (0.60.706) — AD3: opening a scene plays it; the player is built from EGX's source
+# His words: "dont talk to me again until you give me the demo i asked for with a .eg do not give me one more file that isn't an .eg".
+# The scene kind (emerge/kinds/scene.eg) has a source setting, EGX's folder. Opening a scene builds the player there in EGX's own order
+# (compose, then apps/play.eg) and keeps it in the kinds cache by the hash of every .eg it is built from and of the compiler (AD1), the same
+# rule as the program kind. Without the source, the player setting is used. Axioms: reuse before build (§8.6, the program kind's cache and
+# compiled()); systems announce themselves (§5.17, it says when it builds); sovereignty (§5.9, EGX's own compose and player, run, not copied).

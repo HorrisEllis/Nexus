@@ -757,11 +757,13 @@ let BUILTINS = {
   region_begin: ["rt_b_region_begin", 0, 0], region_end: ["rt_b_region_end", 2, 2],
   // pixels written in place (2026-12-02, his "its laggy"; rt.eg rt_b_pix*): a frame as BGRX bytes, no per-frame conversion
   pixels: ["rt_b_pixels", 3, 3], pixel_row: ["rt_b_pixel_row", 4, 4], pixel_get: ["rt_b_pixel_get", 2, 2], pixel_set: ["rt_b_pixel_set", 3, 3],
+  pixel_blend_row: ["rt_b_pixel_blend_row", 5, 5],              // 2026-12-05: a row blended toward one colour (EGX see-through fills)
   // the surface door (Looking Glass's plumbing layer; rt_win.eg): answered on the Windows target only so far, refused by name elsewhere
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0],
   // EGX-M1 input and localhost sockets (2026-12-02, the demo: cos-ui.exe, COS without Electron); Windows only so far, like the surface door
   surface_x: ["rt_b_surface_x", 0, 0], surface_y: ["rt_b_surface_y", 0, 0], surface_key: ["rt_b_surface_key", 0, 0],
+  surface_rate: ["rt_b_surface_rate", 1, 1],                   // the tick's rate (2026-12-05, EGX motion); Windows only, like the surface door
   net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1],
   net_poll: ["rt_b_net_poll", 1, 1],
   // the door's side (CIE10, 2026-12-02 his "Replace node with emerge"): listen, accept, read what arrived
@@ -1609,6 +1611,23 @@ fn compile_bundle(bundle) {
   thunks = {}
   for m in bundle.modules { declare_module(m) }
   if not has(mods, "rt") { raise("native: the bundle has no runtime module (rt)") }
+  // 2026-12-05, his "can you make sure that is implimented and enfourced in emerge in nexus?": every module variable's slot, listed for
+  // region_end, which copies out whatever they reach that a region made (rt.eg, rt_roots): a value kept in a module is never freed under it
+  var root_slots = []
+  for m in bundle.modules {
+    if not m.raw {
+      for it in m.ast.items {
+        if it.type == "Let" {
+          root_slots = push(root_slots, global_label(m.id, it.name))
+          root_slots = push(root_slots, export_label(m.id, it.name))
+        }
+      }
+    }
+  }
+  d({ align: 8 })
+  d({ label: "rt_roots_table" })
+  d(le64i(int(len(root_slots))))
+  for l in root_slots { d({ abs64: l }) }
   d({ align: 8 })
   d({ label: "entry_sp" })
   d(le64i(0i))
@@ -1623,6 +1642,8 @@ fn compile_bundle(bundle) {
     if m.id == "rt" {
       e(x.call())
       e({ rel32: rt_label("rt_init") })
+      lea_label("rt_roots_table")
+      store_global(rt_global("rt_roots"))
     }
   }
   if TARGET == "windows" {

@@ -69,7 +69,8 @@ fn rt_init() {
   // mmap(0, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE, -1, 0)
   rt_hp = sys6(9, 0, size, 3, 16418, -1)
   if rt_hp < 0 and rt_hp > -4096 { rt_die_lit("cannot reserve memory") }
-  rt_he = rt_hp + size
+  rt_he = rt_hp + size - rt_seen_cap * 16                      // the walk's table and its list of used slots
+  rt_seen_base = rt_he                                         // the walk's table (2026-12-05): fresh memory, zero, never allocated from
   return 0
 }
 fn rt_alloc(n) {
@@ -91,11 +92,128 @@ fn rt_alloc(n) {
 // The copy is Cheney's, in place of a collector: each object copied leaves its new address behind (kind 255), so shared parts and cycles stay
 // shared. Copied once to fresh memory above the region, then down to the mark; when the kept part would not fit below its old place, the
 // region is kept whole that once (said by nothing, never wrong). What is freed is zeroed, because the runtime relies on fresh memory being zero.
+// 2026-12-05, his "can you make sure that is implimented and enfourced in emerge in nexus?" (after EmergentGraphics' window died on his first
+// Windows run reading a layer kept in a module variable and freed with its frame, "a fn has no fields"): a value made in the pass is never
+// freed while it is still reachable. The roots are what is handed on AND every module variable (the table codegen writes, rt_roots); a value
+// made before the mark and changed in the pass (a map that got a new entry, a module's cache) is walked, and what it reaches from the pass is
+// copied out with the kept part. So "must be handed on" above is no longer a rule a program can break: nothing dangles, whatever it does.
+// Old values are walked once each per copy (rt_seen, a table of 262144 addresses at the top of the heap, and the list of the slots it used, so
+// clearing it costs what was walked); more than three quarters of it
+// full is a named failure, never a silent one (CIE-EG P2).
 // A loop takes the mark ONCE, for its gate, and ends every pass at it: then the last pass's kept copy is freed too. A mark per pass leaves each
 // pass's kept copy below the next mark, out of reach (Looking Glass lg1, 2026-12-02: ~1.9 KB per event, until the mark moved to the gate).
 let K_FWD = 255
+var rt_roots = 0         // [count][address of each module variable's slot], written by codegen at the start (2026-12-05)
+var rt_seen_base = 0     // where the walk's table lives: the top of the heap, kept out of the allocator's reach
+var rt_seen = 0          // the walk's table of old values already walked: rt_seen_cap slots of 8 bytes, zero between walks
+var rt_seen_cap = 262144
+var rt_seen_n = 0
+var rt_seen_top = 0      // the end of the copy's span: a value at or above it was not made in the pass (the kept copy above, the table)
+/** whether old value v was walked already in this copy (and it is marked walked when not) */
+fn rt_seen_add(v) {
+  var i = ((v >> 3) * 2654435761) & (rt_seen_cap - 1)
+  while 1 {
+    let at = rt_seen + i * 8
+    let w = mem_get(at)
+    if w == v { return 1 }
+    if w == 0 {
+      mem_set(rt_seen + rt_seen_cap * 8 + rt_seen_n * 8, at)     // the slots used, listed after the table, so clearing touches only them
+      rt_seen_n = rt_seen_n + 1
+      if rt_seen_n * 4 > rt_seen_cap * 3 { rt_fail("region_end: more than 196608 values made before the region are reachable from what is kept and from module variables (the walk's table is full)") }
+      mem_set(at, v)
+      return 0
+    }
+    i = (i + 1) & (rt_seen_cap - 1)
+  }
+  return 0
+}
+fn rt_seen_clear() {
+  let log = rt_seen + rt_seen_cap * 8
+  var i = 0
+  while i < rt_seen_n {
+    mem_set(mem_get(log + i * 8), 0)
+    mem_set(log + i * 8, 0)
+    i = i + 1
+  }
+  rt_seen_n = 0
+  return 0
+}
+/** a value made before the mark: what it holds that was made in the pass is copied out, in place (once per copy) */
+fn rt_fix_old(v, mark) {
+  if rt_seen_add(v) == 1 { return 0 }
+  let k = mem_get(v) & 255
+  if k == K_LIST {
+    let n = mem_get(v + 8)
+    var items = mem_get(v + 24)
+    if items >= mark and items < rt_seen_top {
+      // a list made before the mark that grew inside the pass has its items in the pass: copied out
+      let cap = mem_get(v + 16)
+      let ni = rt_alloc(cap * 8)
+      mem_copy(ni, items, cap * 8)
+      mem_set(v + 24, ni)
+      items = ni
+    }
+    var i = 0
+    while i < n {
+      mem_set(items + i * 8, rt_rcopy(mem_get(items + i * 8), mark))
+      i = i + 1
+    }
+  } else if k == K_MAP {
+    let n = mem_get(v + 8)
+    let cap = mem_get(v + 16)
+    var ks = mem_get(v + 24)
+    var vs = mem_get(v + 32)
+    var ix = mem_get(v + 40)
+    let ixcap = mem_get(v + 48)
+    // a map made before the mark that grew inside the pass has its arrays in the pass: they are copied out too
+    if ks >= mark and ks < rt_seen_top {
+      let nks = rt_alloc(cap * 8)
+      mem_copy(nks, ks, cap * 8)
+      mem_set(v + 24, nks)
+      ks = nks
+    }
+    if vs >= mark and vs < rt_seen_top {
+      let nvs = rt_alloc(cap * 8)
+      mem_copy(nvs, vs, cap * 8)
+      mem_set(v + 32, nvs)
+      vs = nvs
+    }
+    if ix >= mark and ix < rt_seen_top {
+      let nix = rt_alloc(ixcap * 8)
+      mem_copy(nix, ix, ixcap * 8)
+      mem_set(v + 40, nix)
+    }
+    var i = 0
+    while i < n {
+      mem_set(ks + i * 8, rt_rcopy(mem_get(ks + i * 8), mark))
+      mem_set(vs + i * 8, rt_rcopy(mem_get(vs + i * 8), mark))
+      i = i + 1
+    }
+  } else if k == K_FN {
+    mem_set(v + 24, rt_rcopy(mem_get(v + 24), mark))
+    mem_set(v + 32, rt_rcopy(mem_get(v + 32), mark))
+  }
+  return 0
+}
+/** every module variable's value through rt_rcopy, in place (the roots codegen lists) */
+fn rt_roots_copy(mark) {
+  if rt_roots == 0 { return 0 }
+  let n = mem_get(rt_roots)
+  var i = 0
+  while i < n {
+    let slot = mem_get(rt_roots + 8 + i * 8)
+    mem_set(slot, rt_rcopy(mem_get(slot), mark))
+    i = i + 1
+  }
+  return 0
+}
 fn rt_rcopy(v, mark) {
-  if not rt_is_ptr(v) or v < mark { return v }
+  if not rt_is_ptr(v) { return v }
+  if v < mark {
+    if rt_seen != 0 { rt_fix_old(v, mark) }
+    return v
+  }
+  if v >= rt_seen_top and rt_seen_top != 0 { return v }
   let w = mem_get(v)
   let k = w & 255
   if k == K_FWD { return mem_get(v + 8) }
@@ -214,6 +332,32 @@ fn rt_b_pixel_row(b, iv, nv, cv) {
   rt_pix_run(b + 16 + i * 4, n, rt_pix_num(cv, "pixel_row: the colour") & 16777215)
   return NULL
 }
+// 2026-12-05 — n pixels from the first blended toward one colour at alpha a (0..255), each channel d*(255-a)+s*a+127 over 255, whole numbers:
+// the same as EmergentGraphics' col.blend, so its frames are unchanged; one call a row instead of one a pixel (EGX's see-through fills,
+// found filming his "show me the fluidity": a soft light of eight discs cost 900 ms a frame blended pixel by pixel)
+fn rt_b_pixel_blend_row(b, iv, nv, cv, av) {
+  let total = rt_pix_buf(b, "pixel_blend_row")
+  let i = rt_pix_num(iv, "pixel_blend_row: the first pixel")
+  let n = rt_pix_num(nv, "pixel_blend_row: the count")
+  if i < 0 or n < 0 or i + n > total { rt_fail("pixel_blend_row: outside the pixels") }
+  let c = rt_pix_num(cv, "pixel_blend_row: the colour")
+  let a = rt_pix_num(av, "pixel_blend_row: the alpha")
+  if a < 0 or a > 255 { rt_fail("pixel_blend_row: the alpha is 0 to 255") }
+  let ia = 255 - a
+  let sb = (c & 255) * a + 127
+  let sg = ((c >> 8) & 255) * a + 127
+  let sr = ((c >> 16) & 255) * a + 127
+  var p = b + 16 + i * 4
+  var k = 0
+  while k < n {
+    mem_set8(p, (mem_get8(p) * ia + sb) / 255)
+    mem_set8(p + 1, (mem_get8(p + 1) * ia + sg) / 255)
+    mem_set8(p + 2, (mem_get8(p + 2) * ia + sr) / 255)
+    p = p + 4
+    k = k + 1
+  }
+  return NULL
+}
 fn rt_b_pixel_get(b, iv) {
   let total = rt_pix_buf(b, "pixel_get")
   let i = rt_pix_num(iv, "pixel_get: the pixel")
@@ -239,12 +383,26 @@ fn rt_b_region_end(mv, kept) {
   let mark = mv >> 3
   if mark < 0 or mark > rt_hp { rt_fail("region_end: that mark is not this program's (or its region already ended)") }
   let top = rt_hp
-  let up = rt_rcopy(kept, mark)                                // 1. what is handed on, copied above the region
+  // 1. what is handed on, and everything a module variable reaches, copied above the region (values made before the mark walked, 2026-12-05)
+  rt_seen = rt_seen_base
+  rt_seen_top = top
+  let up = rt_rcopy(kept, mark)
+  rt_roots_copy(mark)
+  rt_seen_clear()
   let size = rt_hp - top
-  if mark + size > top { return up }                           // would not fit below its old place: the region is kept whole this once
+  if mark + size > top {                                       // would not fit below its old place: the region is kept whole this once
+    rt_seen = 0
+    rt_seen_top = 0
+    return up
+  }
   let high = rt_hp                                             // the highest byte the pass and the copy touched
   rt_hp = mark
+  rt_seen_top = high
   let kept_now = rt_rcopy(up, mark)                            // 2. down to the mark; everything else made in the pass is gone
+  rt_roots_copy(mark)
+  rt_seen_clear()
+  rt_seen = 0
+  rt_seen_top = 0
   // 3. the runtime's own rule kept true: memory above the allocator is zero (it never zeroes a new allocation, because a bump allocator only
   // ever handed out fresh pages, which the OS gives zeroed; a map's empty index is that zero). Found 2026-12-02: without this, the third
   // back-to-back pass built a map on the last pass's bytes and its index was garbage.
