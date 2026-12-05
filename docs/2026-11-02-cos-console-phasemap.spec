@@ -643,3 +643,15 @@ phases_addendum_2026_11_22_storage:
 # the Linux build, so it is skipped on Windows, said. test-cos-tunnel 10 passed, 1 skipped, CF-11 (the page in Clear Glass's test engine) not
 # run: that engine does not start on this machine. Checked by hand: the Network page renders on a throwaway COS, no console errors; cloudflared
 # found on his machine. Not checked: Start (it would open a public address) and the QR popup live. Off until he turns outbound reach on.
+
+# ADDENDUM 2026-12-04 — SC4 expanded: Add System imports a project from outside Nexus, by the button or by Copilot (his)
+# James, 2026-12-04, on "EGX isn't a compartment yet": "this needs to be an automated process using copilot or the add system button in cos."
+# Earlier the same day: "cos needs to have the ability to import and pull into a compartment especially with copilot" · "have copilot do it ...
+# if he can't have him ask for the needed data". What is there: Add System (SC4, cos/manager/add-system.js) takes one top-level folder of Nexus
+# and writes its declaration; the supervisor reads declarations only from Nexus's top-level folders (§5.17 now: and from a heartbeat);
+# CP9 expanded 2026-11-05 carries the import form's choice of an Idearium compartment; POST /api/cos/compartments makes a compartment by name.
+# What is missing, the coder's reading, his to confirm: (a) Add System takes a project folder anywhere (EGX: D:/Projects/1-Active/EmergentGraphics),
+# its declaration written in the project's own folder (its own file, §5.15) and the folder kept in COS's list of imports (a plain line file in
+# COS's data, no JSON), which readDeclarations reads besides Nexus's top-level folders; (b) the same as a Copilot verb, which asks for what the
+# folder does not say (what it runs, its port) instead of guessing; (c) the compartment and, by CP9's choice, its Idearium repo made with it.
+# Not settled, his: what EGX runs as a system (its player egx.exe, a server of its own, or none: a compartment that only builds).

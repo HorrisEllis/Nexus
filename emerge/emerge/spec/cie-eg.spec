@@ -1765,3 +1765,9 @@ spec:
 # Found building AD11 (emerge.adaptive.spec): open_ledger gave an empty ledger the head seq -1, so the first entry was 0 and verify() (4.2,
 # "seq starts at 1") refused the chain. The head is now seq 0. ledger_file_text.eg embedded again; the compiler reaches its fixed point at
 # stage 2 (stages 1, 2, 3 byte-identical).
+
+# ADDENDUM 2026-12-04 — its name is CRF-CIE-EG (his)
+# James, 2026-12-04: "Call the drawbridge crf-cie-eg." · "CIE-EG. should no longer be CIE-EG. crf-cie-eg is what i should be hearing". What
+# this spec describes is called CRF-CIE-EG from here on (AXIOMS §16.8, his names only): the constraint relational field joined to the
+# component registry, interaction contract and event bus with its ledger (lang/cie/crf.eg; every component's ledger on disk, 0.60.715). The
+# file and folder names (cie-eg.spec, lang/cie/) are kept until he asks for them renamed.
