@@ -568,3 +568,19 @@ spec:
 # answering EGX's hooks; its act hook gives a button's action to that code). kinds/component.eg: body text, runs false, read by what holds it.
 # open (AD2) no longer opens a box of a kind that does not run on its own: what holds it reads it. The scene kind passes the scene to EGX's
 # compose and keys the player by its code (AD1): one player per distinct code. EGX: L-084, scenes/counter.eg, tests/own_code.eg.
+
+# ADDENDUM 2026-12-05 (0.60.721) — the drawbridge layer kind: a system's way in, as boxes, on CRF-CIE-EG
+# James, 2026-12-05: "no json. emerge.exe that contains both emerges crf-cie-eg and the systems drawbridge version ingrated into one." The second
+# step of ADDENDUM 2026-12-04 (later). kinds/drawbridge.eg is a layer of a system's service box, and its hooks are boxes (kinds/hook.eg: does,
+# needs, answers). An ask is a box file (the gate is the file, §5.18). It crosses CRF-CIE-EG (lang/cie/crf.eg: the hook declared, the ask
+# carrying what the hook needs), and the verdict is in the ledger before anything runs (§7.8). Admitted, the system's own program answers with
+# a box. The service kind gains --do hooks and --do ask, so emerge.exe <system>.eg is the service and the drawbridge as one.
+# proc_start_io was Windows-only; it is now in rt.eg for Linux too, so the layer is tested on both. Compiler fixed point: stage 2 = stage 3.
+# The proof system is EmergentGraphics (its repository: egx.eg, apps/hooks.eg, bin/egx-hooks.exe): scenes, check, shot and field were
+# answered as boxes through the gate, a missing need and an unknown hook were refused there, and the ledger verifies and reads resonant.
+# Open, next: COS reads <system>.eg (AD6). Its drawbridge route asks through emerge.exe --do ask, where today it runs <sys>/cli.eg in the
+# interpreter and parses JSON. Then the rest of the systems, one at a time. Tests: kinds/tests/drawbridge.eg 9/9; adapt 9/9; pulse 5/5;
+# crf.test 6/6; selfhost 16/16; native 116/117. The one failure, check_env_text drifted from lang/runtime.js, was already there: neither
+# file was touched.
+# Axioms: reuse before build (§8.6: crf.eg, box.eg, the ledger kind); the smallest unit first, each its own file (§3.5: drawbridge.eg,
+# hook.eg); the gate is the file (§5.18); ledgers, not logs (§7.8); sovereignty (§5.9, §5.16: EGX's box and its hooks are in its own folder).

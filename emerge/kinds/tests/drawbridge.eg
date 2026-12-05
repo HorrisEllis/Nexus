@@ -1,0 +1,78 @@
+// emerge/kinds/tests/drawbridge.eg — the drawbridge layer (kinds/drawbridge.eg), tested in Emerge.
+// James Brooks, 2026-12-05: "no json. emerge.exe that contains both emerges crf-cie-eg and the systems drawbridge version ingrated into one."
+// Run from the repository's folder: emerge.exe emerge/kinds/tests/drawbridge.eg   (a test box: exit 0 passes). A stand-in system's program
+// (Emerge, built here) answers its hooks with boxes; every ask crosses CRF-CIE-EG first; nothing on the way is JSON.
+
+box drawbridge-layer : test id "test.kinds.drawbridge" uuid "7a04fd6e-e218-4a42-a249-c007acd61fdb" {
+  use "./drawbridge.eg" as D
+  use "./core/box.eg" as bx
+  use "./../emerge/lang/cie/crf.eg" as crf
+  let DIR = "emerge/data/tests/drawbridge"
+  // the compiler of the machine it runs on (Windows: emerge.exe; elsewhere the Linux build beside it)
+  let WIN = path_exists("C:/Windows/System32")
+  var EMERGE = "emerge/emerge/lang/native/bin/emerge"
+  var TARGET = "linux"
+  var EXE = DIR + "/system"
+  if WIN {
+    EMERGE = "emerge/emerge/lang/native/bin/emerge.exe"
+    TARGET = "windows"
+    EXE = DIR + "/system.exe"
+  }
+  var passed = 0
+  var failed = 0
+
+  fn check(id, what, ok, why) {
+    if ok { print("  ✓ " + id + " " + what) } else { print("  ✗ " + id + " " + what + " — " + why) }
+    return ok
+  }
+  fn count(ok) {
+    if ok { passed = passed + 1 } else { failed = failed + 1 }
+  }
+
+  make_dir("emerge/data/tests")
+  make_dir(DIR)
+  let rec = DIR + "/system.ledger"
+  if path_exists(rec) { remove_path(rec) }
+
+  // the stand-in system (tests/drawbridge_system.eg): answers echo with the ask, and broken with what is not a box
+  let built = proc_wait(proc_start(EMERGE, ["emerge/kinds/tests/drawbridge_system.eg", "-o", EXE, "--target", TARGET]))
+  count(check("DB-00", "the stand-in system builds", built == 0 and path_exists(EXE), "the compiler said why, above"))
+
+  let db = bx.parse("box way-in : drawbridge id \"sys.drawbridge\" uuid \"a1ff84a0-e892-4349-9b53-2e8add924387\" \{\n  system = \"sys\"\n  exe = \"" + EXE + "\"\n  box echo : hook id \"sys.hook.echo\" uuid \"942e3947-b8d2-42f1-ba01-ddd998066e66\" \{\n    does = \"says the ask back\"\n    needs = [\"word\"]\n  \}\n  box broken : hook id \"sys.hook.broken\" uuid \"b0c1a2d3-0000-4000-8000-000000000002\" \{\n    does = \"answers with what is not a box\"\n  \}\n\}\n", []).boxes[0]
+
+  let reg = bx.parse(D.registry(db), [])
+  count(check("DB-01", "the registry is boxes: one per hook", reg.ok and len(reg.boxes) == 2 and reg.boxes[0].name == "echo", str(reg.why)))
+
+  write_file(DIR + "/good.eg", "box ask : ask id \"ask.1\" uuid \"00000000-0000-0000-0000-0000000000a1\" \{\n  hook = \"echo\"\n  word = \"hello\"\n\}\n")
+  let good = D.ask(db, rec, null, null, DIR + "/good.eg")
+  let gb = bx.parse(good.text, [])
+  count(check("DB-02", "an admitted ask is answered by the system, as a box", good.ok and gb.ok and gb.boxes[0].kind == "answer" and find_text(gb.boxes[0].fields.said, "hello") >= 0, good.text))
+
+  write_file(DIR + "/lacking.eg", "box ask : ask id \"ask.2\" uuid \"00000000-0000-0000-0000-0000000000a2\" \{\n  hook = \"echo\"\n\}\n")
+  let lacking = D.ask(db, rec, null, null, DIR + "/lacking.eg")
+  let lb = bx.parse(lacking.text, [])
+  count(check("DB-03", "an ask missing what its hook needs is refused at the gate, as a box", not lacking.ok and lb.ok and lb.boxes[0].fields.ok == false and find_text(lb.boxes[0].fields.why, "ask.word") >= 0, lacking.text))
+
+  let none = D.ask(db, rec, null, "launch", null)
+  let nb = bx.parse(none.text, [])
+  count(check("DB-04", "a hook the registry does not declare is refused, naming the hooks there are", not none.ok and nb.ok and find_text(nb.boxes[0].fields.why, "echo, broken") >= 0, none.text))
+
+  let broken = D.ask(db, rec, null, "broken", null)
+  count(check("DB-05", "an answer that is not a box is a gap, never passed on", not broken.ok and find_text(broken.text, "not an answer box") >= 0, broken.text))
+
+  write_file(DIR + "/json.eg", "\{ \"hook\": \"echo\", \"word\": \"hi\" \}\n")
+  let js = D.ask(db, rec, null, null, DIR + "/json.eg")
+  count(check("DB-06", "an ask that is not a box (JSON) is refused before the gate", not js.ok and find_text(js.text, "not a box") >= 0, js.text))
+
+  // every crossing is in the ledger, verdict first: transition + answered, rejected, rejected, transition + gap, rejected
+  var kinds = []
+  for e in crf.entries_of(rec) { kinds = push(kinds, e.kind) }
+  let want = ["transition", "answered", "rejected", "rejected", "transition", "gap", "rejected"]
+  count(check("DB-07", "every crossing is a ledger entry, the verdict before the answer", join(kinds, ",") == join(want, ","), join(kinds, ",")))
+  let r = crf.reading(rec)
+  count(check("DB-08", "the ledger verifies and the field reads from it (CRF-CIE-EG)", r != null and r.ok, str(r)))
+
+  print(str(passed) + " passed, " + str(failed) + " failed")
+  if failed > 0 { exit(1) }
+  exit(0)
+}
