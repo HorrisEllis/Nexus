@@ -860,13 +860,13 @@ payload:
       emerge/lang/ledger.js: 258c7a45d0af50be69449d8a2c8c6eb5c762065cb382a7297c24b6a603711e7b
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
-      emerge/lang/native/bin/emerge: 060ee6b4138fba61f79d97fe0560f2497e6051fa76dbab9ed0866c3784e3aa21
-      emerge/lang/native/bin/emerge.exe: a76384148b7237e06cf934ab58d34775849fafa7a9e37820aaf3407735bafc67
+      emerge/lang/native/bin/emerge: 61a56d8a817af1b5b93429cf60e1729dc3e16a686fd67cba74173f55a57d6297
+      emerge/lang/native/bin/emerge.exe: 213cd8bbf90ca681d52da3528d612dd98e94e406cd14befa495f037f433b13d9
       emerge/lang/native/bin/emerge.exe.sha256: 0b7378fa842fab407aaf027a13026fbb1662f81bdb3bc6e7d633dd57ccd97ffc
       emerge/lang/native/bin/emerge.sha256: b53c1dfaa3fac05b4322c8518d5d7f3e0d021cb8b3d00abe94254c76a781f290
       emerge/lang/native/box_text.eg: aafa06c4b40cda32cfcbb23e6c9cd56b990b5836a238f4f9a823741983c662c0
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
-      emerge/lang/native/codegen.eg: bc818150addee2e647cdc389ec3097c75ca60088e360cf48ef87a27143c42204
+      emerge/lang/native/codegen.eg: e797dcccd15226cd6880b9eefd7c803a5019fd6b81a1d1c46427a729669a0521
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
       emerge/lang/native/debug_text.eg: ef120bd428b0e4450f07beb7e0c7bc4bf3e96d19261dd066ea2fe813470c1b98
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
@@ -887,12 +887,13 @@ payload:
       emerge/lang/native/prelude_text.eg: f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0
       emerge/lang/native/primitives_text.eg: 205e254a31030398b052e077a0ea7afe9da42f377379a90dad0e6b31c89a8d81
       emerge/lang/native/regex_text.eg: 15f52c11a77a2368525c2f7fbae0a38aeb783966e5e3e3c2dde241e3c3e53ff5
-      emerge/lang/native/rt.eg: 751bd8de87d80e90c13c156f20393a8dfe3fce113ec363f3b3056b593d025e0d
-      emerge/lang/native/rt_text.eg: 13e21d1071749d8af9df84319282cff0c27625b688f97407a8ec083d0d759c64
+      emerge/lang/native/rt.eg: 60a511a65a3d115c49e2620b34ac148158eb36331640b90afa3ba5f7bada5bf8
+      emerge/lang/native/rt_text.eg: 786ee49be3d89469d834ae9e49c6cda69c47c95b875fc71447f6fbf1da479969
       emerge/lang/native/rt_win.eg: 39838d0a163d04fee31d6c99a3acb515a87aec93eaa88aeb11c8275cac0d7869
       emerge/lang/native/rt_win_text.eg: 7501e27733ffbe39326d66d2c9c01705a11899f28855da234ea7c324b9752ac2
       emerge/lang/native/tests/beat.eg: 390e2fb92b784aafb99bb4afd2a0fc53dffe0e229d4ef852bbaa8e3d62d95611
       emerge/lang/native/tests/packet.eg: 27e83fa803168533f55e7da364aef86f6e5b5085d729fc9b1f64248be546776a
+      emerge/lang/native/tests/region.eg: 4c33b0930ffa73ff50031ed3740cfc784eb4f8d31d69b1ada34398d44aa2499d
       emerge/lang/native/window-screen.json: 23005057be5e5cbc52cec82106d9550d6ec2d7678fde3e6aad1b65a2a8cbeeca
       emerge/lang/native/window.eg: 5793ede2dca2b91cab47de7658dd8305805763d856cb7a1dcc0b519a851af849
       emerge/lang/native/window.exe: 30ee0157b84df39dc89341a44918dd406ce901c8c281649cb46a06ee5808ee32
@@ -980,7 +981,7 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/cie-eg.spec: 68044be3abc1670fba7d4180a5daf730e034791a2a89a98a4e75ff188d8ae47a
+      emerge/spec/cie-eg.spec: 80be41b0ca0fa87a9c012baf93e5afa3155e87d3d7d7f78e9b4dff428045b448
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
       emerge/spec/emerge.adaptive.spec: ab71061a575c23bddda41a02eab0e21976658c49b3ffdcdc4b763bc67aa0c4ba
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e

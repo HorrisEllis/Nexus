@@ -1748,3 +1748,15 @@ spec:
 # a soft light of see-through discs cost seconds a frame, blended pixel by pixel in Emerge. pixel_blend_row(px, first, n, colour, alpha)
 # (rt.eg, every target) blends with EGX's own rounding (d*(255-a)+s*a+127 over 255), so its frames are byte-equal. The compiler reaches its
 # fixed point at stage 3 (a new runtime builtin: stage 2 differs from stage 1, stage 3 equals stage 2).
+
+  # ADDENDUM 2026-12-05 (0.60.709) — regions never free what is still reachable
+  # His words: "can you make sure that is implimented and enfourced in emerge in nexus?" (after EmergentGraphics' player died on his Windows
+  # run reading a layer kept in a module variable, made in a frame's region and freed at its end: "a fn has no fields"; before it the same
+  # day, "cie-eg is meant for all of this.")
+  # The runtime's regions (rt.eg, region_begin / region_end; 2026-12-02) freed everything a pass made except what it handed on. A value made
+  # in the pass and kept anywhere else (a module variable, or a value made before the mark and changed in the pass) was freed under it and read
+  # back as garbage. The rule "hand it on, or rebuild it" was a comment a program could break without being told. Now region_end's roots are
+  # what is handed on AND every module variable (codegen lists their slots, rt_roots); values made before the mark are walked once each and
+  # what they reach from the pass is copied out with the kept part. Nothing reachable dangles, whatever a program does; a walk too large for
+  # its table is a named failure (P2), never a silent one. Test: emerge/emerge/lang/native/tests/region.eg (6 checks; the compiler before
+  # this one fails its first). Cost measured: about 0.14 ms a pass with a small module state.
