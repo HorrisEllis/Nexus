@@ -995,6 +995,7 @@
       "built": true,
       "phase": "MG29_the_cockpit",
       "routes": [
+        "GET /api/cos/systems",
         "GET /api/cos/systems/:name",
         "GET /api/cos/systems/:name/logs",
         "GET /api/cos/usage",

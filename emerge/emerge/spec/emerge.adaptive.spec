@@ -186,13 +186,13 @@ spec:
           by a YAML reader too. Not yet: headings nested by level (sections are flat, in order), Nexus's own .md files (they wait on his word,
           one system at a time), and the rules that ask for .md (README, changelogs, addenda) in Nexus.
       expanded_2026_12_05_json_half:
-        james: '"no json!! emerge only. no md no json." · "no fucking remake the old json into emerge code. as a adaptive eg file" · "compartments in cos would be miniworlds" · "emerge onl" (2026-12-05, 0.60.718)'
+        james: '"no json!! emerge only. no md no json." · "no fucking remake the old json into emerge code. as a adaptive eg file" · "compartments in cos would be miniworlds" · "emerge onl" (2026-12-05, 0.60.721)'
         does: >-
           The JSON half, in Emerge (emerge/kinds/convert/json.eg): a JSON declaration as one compartment box (emerge/kinds/compartment.eg),
           each map a box inside named and kinded by its key, a list of maps a box per item; nothing written unless it reads back equal, value
           for value (tests/convert-json.eg 6/6). 15 declarations remade as compartment.eg beside their JSON. Not yet: COS reading them (its
           reader is JS, his "emerge onl"), the JSON archived once it does, a compartment box opened as its miniworld (lang/cie/world.eg).
-          His "no md" taken as the word the changelog rule waited on: 0.60.718's changelog is .eg (markdown.eg); Versionium's reader of .md
+          His "no md" taken as the word the changelog rule waited on: 0.60.721's changelog is .eg (markdown.eg); Versionium's reader of .md
           does not list it yet.
       depends_on: [AD2_boxes, A_D5_the_box_syntax]
       files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg, emerge/kinds/convert/json.eg, emerge/kinds/compartment.eg, emerge/kinds/tests/convert-json.eg]
@@ -570,3 +570,10 @@ spec:
 # a cost and a null read as a gap; world.eg judges every component's crossing through it, its ledger hash for hash with lang/runtime.js.
 # After it, SISO (lib/siso/, his mentor's Event → Gate → Stream, which he built on; 26 files require it) is replaced by CRF-CIE-EG one
 # caller at a time (PIL5's census) — his "eventually": not started.
+
+# ADDENDUM 2026-12-05 (0.60.718) — AD3: a scene .eg carries its own code; the component kind
+# James, 2026-12-05: "think of having the same .eg for everything, could have a ui file showing graphics while being the backend file runnning
+# in the same eg… dead simple ui editing" · "do it". A scene file's first box is its scene; after it stand only component boxes (EGX's code,
+# answering EGX's hooks; its act hook gives a button's action to that code). kinds/component.eg: body text, runs false, read by what holds it.
+# open (AD2) no longer opens a box of a kind that does not run on its own: what holds it reads it. The scene kind passes the scene to EGX's
+# compose and keys the player by its code (AD1): one player per distinct code. EGX: L-084, scenes/counter.eg, tests/own_code.eg.

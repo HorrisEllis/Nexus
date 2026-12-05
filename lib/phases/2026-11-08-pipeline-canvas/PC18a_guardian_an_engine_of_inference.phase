@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+context: >-
+  pipeline phase PC18a_guardian_an_engine_of_inference of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC18a_guardian_an_engine_of_inference (backend) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796460788110
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796460788110
+lastSeenAt: 1796460788110
+fingerprint: null
+payload:
+  id: PC18a_guardian_an_engine_of_inference
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: backend
+  status: OPEN
+  files:
+    - inference/settings.eg
+    - inference/inference.eg
+    - inference/engines/guardian.eg
+    - inference/test/settings.test.eg
+    - cos/ui/models/page.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 678a1d109c57b1bd

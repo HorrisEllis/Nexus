@@ -134,6 +134,18 @@ const mk = (o = {}) => TUN.createTunnel({ sup: sup0, settings: N, cfd: CFD, ...o
     t.dispose();
   });
 
+  await test('CF-14', 'kept on (0.60.719, his "needs to be peristent, so make it toggle"): a person\'s start keeps it on disk, a new COS resumes it, a person\'s stop keeps it off', async () => {
+    resetRuns(); setMode('split'); open({ systems: ['orchestrator'] }); N.patch({ outbound: { tunnel: { on: false } } }, { by: 'person' });
+    const t = mk(); assert.strictEqual(t.status().on, false);
+    assert.ok(t.start({ by: 'person' }).ok); assert.strictEqual(N.load().outbound.tunnel.on, true, 'on, written to the network settings');
+    assert.ok(await until(() => t.status().state === 'up'), 'up'); t.dispose();
+    const t2 = mk(); assert.strictEqual(t2.status().state, 'off', 'a new COS starts with nothing running');
+    const r = t2.resume(); assert.ok(r.ok && r.resumed, JSON.stringify(r)); assert.ok(await until(() => t2.status().state === 'up'), 'resumed: up again');
+    assert.ok(t2.stop({ by: 'person' }).ok); assert.strictEqual(N.load().outbound.tunnel.on, false, 'off, written');
+    const t3 = mk(); const r3 = t3.resume(); assert.strictEqual(r3.resumed, false); assert.strictEqual(t3.status().state, 'off', 'left off, it stays off');
+    assert.ok(t2.start({ by: 'rule:test' }).ok); assert.strictEqual(N.load().outbound.tunnel.on, false, 'a rule\'s start does not change his toggle'); t2.dispose();
+  });
+
   await test('CF-06', 'a tunnel that dies is restarted with its new address; past the hour\'s allowance it says it gave up', async () => {
     resetRuns(); setMode('die'); open({ systems: ['orchestrator'] });
     const t = mk({ policy: { maxRestartsPerHour: 2 } }); assert.ok(t.start({ by: 'person' }).ok);
@@ -240,11 +252,11 @@ const mk = (o = {}) => TUN.createTunnel({ sup: sup0, settings: N, cfd: CFD, ...o
       await page.goto(`http://127.0.0.1:${cp0}/network/index.html`);
       await until(() => page.evaluate(() => !!document.querySelector('[data-tunnel-state]')), 8000);
       assert.strictEqual(await page.evaluate(() => document.querySelector('[data-tunnel-state]').textContent), 'Off');
-      assert.ok(await page.evaluate(() => document.getElementById('nw-tunnel-start').disabled), 'Start waits for the gate'); assert.ok(await page.evaluate(() => /Network settings/.test((document.querySelector('[data-tunnel-gate]') || {}).textContent || '')), 'the closed gate is said');
+      assert.ok(await page.evaluate(() => document.getElementById('nw-tunnel-toggle').disabled), 'the switch waits for the gate'); assert.ok(await page.evaluate(() => /Network settings/.test((document.querySelector('[data-tunnel-gate]') || {}).textContent || '')), 'the closed gate is said');
       await page.evaluate(() => { for (const p of ['outbound.enabled', 'outbound.tunnel.enabled']) { const i = document.querySelector(`[data-path="${p}"]`); i.checked = true; i.dispatchEvent(new Event('change')); } document.getElementById('nw-save').click(); });
-      assert.ok(await until(() => page.evaluate(() => !document.getElementById('nw-tunnel-start').disabled), 8000), `Start opens once the gate does — ${await page.evaluate(() => document.getElementById('nw-tunnel-body').innerText)}`);
+      assert.ok(await until(() => page.evaluate(() => !document.getElementById('nw-tunnel-toggle').disabled), 8000), `the switch opens once the gate does — ${await page.evaluate(() => document.getElementById('nw-tunnel-body').innerText)}`);
       assert.strictEqual(await page.evaluate(() => !!document.getElementById('nw-qr')), false, 'no popup before Start');
-      await page.evaluate(() => document.getElementById('nw-tunnel-start').click());
+      await page.evaluate(() => document.getElementById('nw-tunnel-toggle').click());
       assert.ok(await until(() => page.evaluate(() => !!document.querySelector('#nw-qr svg')), 10000), `the popup — the page says: ${await page.evaluate(() => document.getElementById('nw-tunnel-body').innerText)}`);
       const pop = await page.evaluate(() => { const box = document.querySelector('#nw-qr .nw-qr-card'); const kids = [...box.children].map(c => c.className); const svg = box.querySelector('svg'), a = box.querySelector('a');
         return { kids, link: a.textContent, href: a.href, svgBefore: !!(svg.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), path: svg.querySelector('path').getAttribute('d'), box: [svg.getBoundingClientRect().height, a.getBoundingClientRect().top - svg.getBoundingClientRect().bottom] }; });
@@ -253,7 +265,7 @@ const mk = (o = {}) => TUN.createTunnel({ sup: sup0, settings: N, cfd: CFD, ...o
       if (process.env.NW_SHOTS) await page.screenshot({ path: path.join(process.env.NW_SHOTS, 'cos-tunnel-qr.png') });
       await page.keyboard.press('Escape'); assert.strictEqual(await page.evaluate(() => !!document.getElementById('nw-qr')), false, 'Escape closes it');
       assert.ok(await page.evaluate(() => /quiet-river-demo-1/.test(document.querySelector('[data-tunnel]').textContent)), 'the address stays in the panel'); assert.ok(await page.evaluate(() => !!document.querySelector('[data-qr]')), 'Show QR brings it back');
-      await page.evaluate(() => document.getElementById('nw-tunnel-stop').click()); assert.ok(await until(() => page.evaluate(() => document.querySelector('[data-tunnel-state]').textContent === 'Off'), 6000), 'Stop');
+      await page.evaluate(() => document.getElementById('nw-tunnel-toggle').click()); assert.ok(await until(() => page.evaluate(() => document.querySelector('[data-tunnel-state]').textContent === 'Off'), 6000), 'Stop');
       await page.close();
     });
     await test('CF-12', 'compartments: each declared system listed; a switch and a limit saved from the page and shown again after a reload', async () => {

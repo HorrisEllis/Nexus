@@ -31,26 +31,38 @@ box scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
       return out
     }
 
-    /** EGX's player built from its source (compose, then apps/play.eg), once per change: the exe's path */
-    fn built(src, settings) {
-      let key = "egx-" + h.key_of(texts(src + "/egx") + read_file(src + "/apps/play.eg"), settings)
+    /** EGX's player built from its source (compose, then apps/play.eg), once per change: the exe's path. own is the scene's own code (the
+        component boxes beside it, their text) and file the scene's path: a scene with code gets a player with that code built in (0.60.718,
+        his 2026-12-05: "same .eg for everything … the backend file runnning in the same eg") */
+    fn built(src, settings, file, own) {
+      let key = "egx-" + h.key_of(texts(src + "/egx") + read_file(src + "/apps/play.eg") + own, settings)
       if path_exists(settings.cache + "/" + key + ".exe") { return settings.cache + "/" + key + ".exe" }
       eprint("open: building EmergentGraphics' player from " + src + " (" + key + ")")
       let c = h.compiled("scene", src + "/egx/shell/compose.eg", key + "-compose", settings)
-      let code = proc_wait(proc_start(c.exe, [src + "/egx/components", src + "/build", src + "/egx/hooks"]))
+      var ca = [src + "/egx/components", src + "/build", src + "/egx/hooks"]
+      if own != "" { ca = push(ca, file) }
+      let code = proc_wait(proc_start(c.exe, ca))
       if code != 0 { h.refuse("scene", "EGX's compose stopped (" + str(code) + "); it said why, above") }
       return h.compiled("scene", src + "/apps/play.eg", key, settings).exe
     }
 
     let o = h.opened("scene")
     let k = o.reg.kinds["scene"]
-    // EGX plays a file that holds one box of kind scene (EmergentGraphics egx/host/scenefile.eg); a scene inside another box is read, not played
-    if len(o.boxes) != 1 or o.boxes[0].id != o.box.id {
+    // EGX plays a file whose first box is its scene, and beside it only component boxes, its own code (EmergentGraphics
+    // egx/host/scenefile.eg); a scene inside another box is read, not played
+    var own = ""
+    var others = []
+    for t in o.boxes {
+      if t.id != o.box.id {
+        if t.kind == "component" { own = own + t.id + "\n" + str(t.text) + "\n" } else { others = push(others, t.id + " (" + t.kind + ")") }
+      }
+    }
+    if o.boxes[0].id != o.box.id or len(others) > 0 {
       var where = "inside another box"
       for t in o.boxes {
-        if t.id == o.box.id { where = "one of " + str(len(o.boxes)) + " top boxes" }
+        if t.id == o.box.id { where = "one of " + str(len(o.boxes)) + " top boxes, beside " + join(others, ", ") }
       }
-      h.refuse("scene", "box " + o.box.id + " is " + where + " in " + o.file + "; EGX plays a file that holds one scene box (read this one with --as node)")
+      h.refuse("scene", "box " + o.box.id + " is " + where + " in " + o.file + "; EGX plays a file whose first box is its scene, with only its code (component boxes) beside it (read this one with --as node)")
     }
     // 0.60.706, his 2026-12-05: "give me the demo i asked for with a .eg". The player is built from EGX's source when it is there, and kept
     // in the cache by the hash of every .eg it is built from and of the compiler (AD1): a changed byte builds again, and a stale egx.exe is
@@ -58,7 +70,7 @@ box scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
     var player = get(k, "player", "")
     let src = get(k, "source", "")
     if src != "" and path_exists(src + "/apps/play.eg") and path_exists(src + "/egx/shell/compose.eg") {
-      player = built(src, o.reg.settings)
+      player = built(src, o.reg.settings, o.file, own)
     }
     if player == "" or not path_exists(player) {
       h.refuse("scene", "no EmergentGraphics player at " + str(get(k, "player", "(none set)")) + " and no EGX source at " + src + " (player, source, in " + k.file + ")")

@@ -82,11 +82,17 @@ let o = h.opened("open")
 if o.picked or len(o.boxes) == 1 { exit(open_box(o, o.box, o.as_kind)) }
 // AD2: a file of boxes, each opened by its own kind, each on its own; a refusal does not stop the rest
 var failed = 0
+var opened_n = 0
 for b in o.boxes {
-  if open_box(o, b, b.kind) != 0 { failed = failed + 1 }
+  // a box of a kind that does not run (runs = false: read by what holds it, as a scene's own code beside it) is not opened on its own
+  let held = has(o.reg.kinds, b.kind) and get(o.reg.kinds[b.kind], "runs", true) == false
+  if not held {
+    opened_n = opened_n + 1
+    if open_box(o, b, b.kind) != 0 { failed = failed + 1 }
+  }
 }
 if failed > 0 {
-  eprint("open: " + str(failed) + " of " + str(len(o.boxes)) + " boxes in " + o.file + " were refused or failed; the others opened")
+  eprint("open: " + str(failed) + " of " + str(opened_n) + " boxes in " + o.file + " were refused or failed; the others opened")
   exit(2)
 }
 exit(0)

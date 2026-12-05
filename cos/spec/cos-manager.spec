@@ -1509,3 +1509,9 @@ spec:
 # attached, its pid), the cockpit opens; alive but silent → "running (pid N) but not answering: press Restart Nexus" (controller.restart: stop, start),
 # never "stop it first". The starting page shows Restart Nexus; its bridge gains one call (restart). Acceptance: test-cos-app-link CL-02, CL-05.
 
+
+# ADDENDUM 2026-12-05 (0.60.720) — MOD-MG-UI-COCKPIT: a system of several processes
+# James, 2026-12-05: "inference i cant even manage. i cant use copilot at all" · "fix inference first so i can manage it". A system whose
+# processes carry other names (inference: copilot, ollama-bridge, model-*) has no process of its own name; its cockpit lists its processes,
+# each with its acts, and Start all / Stop all (each act a person's, through the supervisor, in the ledger). The cockpit page's contract
+# gains GET /api/cos/systems. Test: tests/modules/test-cos-cockpit-group.test.js (Clear Glass), 4 passed.
