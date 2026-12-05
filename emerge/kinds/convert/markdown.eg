@@ -1,0 +1,201 @@
+// emerge/kinds/convert/markdown.eg — AD7, the Markdown half (emerge.adaptive.spec): a .md document into his format and back, checked by
+// converting there and back and comparing, byte for byte. Each heading starts a section box (the kind his atlas already uses,
+// docs/atlases/nexus.atlas.eg), holding the heading and its text verbatim; what comes before the first heading is the top section.
+// A spec document goes to a .spec instead (meta, then one block per section, as cie-eg.spec carries its .md).
+// James Brooks, 2026-12-02: "i want to replace yaml?" · "yes, and we can add conveting .md files to that list." · 2026-12-05: "okay replace
+// the md files. no md files." · "first one. also the .spec for the spec file" (EmergentGraphics first).
+// Usage, from any folder:
+//   markdown eg   <in.md> <out.eg>   <id prefix>   the document as section boxes; refused, nothing written, unless it reads back the same
+//   markdown spec <in.md> <out.spec> <name>        the document as a .spec; refused the same way
+//   markdown md   <in.eg|in.spec> <out.md>         back to Markdown
+// Native subset: yes.
+use "../core/box.eg" as box
+
+fn starts(s, p) = len(s) >= len(p) and slice(s, 0, len(p)) == p
+fn ends(s, p) = len(s) >= len(p) and slice(s, len(s) - len(p), len(s)) == p
+
+fn hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+/** a uuid from a seed, the same each time (a converted file converts the same way again) */
+fn uuid_of(seed) {
+  let x = hex(sha256(seed))
+  return slice(x, 0, 8) + "-" + slice(x, 8, 12) + "-4" + slice(x, 13, 16) + "-8" + slice(x, 17, 20) + "-" + slice(x, 20, 32)
+}
+
+/** a heading's words as a box name: lower case, a-z 0-9 and -, at most 40 (ASCII only: lower() outside it is not native yet) */
+fn slug(s) {
+  var out = ""
+  var dash = false
+  let up = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  let low = "abcdefghijklmnopqrstuvwxyz"
+  for i in 0..len(s) {
+    var c = slice(s, i, i + 1)
+    let u = find_text(up, c)
+    if len(c) == 1 and u >= 0 { c = slice(low, u, u + 1) }
+    if (c >= "a" and c <= "z") or (c >= "0" and c <= "9") {
+      out = out + c
+      dash = false
+    } else if not dash and len(out) > 0 {
+      out = out + "-"
+      dash = true
+    }
+  }
+  if ends(out, "-") { out = slice(out, 0, len(out) - 1) }
+  if len(out) > 40 { out = slice(out, 0, 40) }
+  if ends(out, "-") { out = slice(out, 0, len(out) - 1) }
+  if len(out) == 0 { out = "section" }
+  if out[0] >= "0" and out[0] <= "9" { out = "s-" + out }
+  return out
+}
+
+fn is_heading(l) {
+  if not starts(l, "#") { return false }
+  var i = 0
+  while i < len(l) and l[i] == "#" { i += 1 }
+  return i <= 6 and i < len(l) and l[i] == " "
+}
+
+/** the document's sections: [{ title, lines }] (a ``` fence hides headings) */
+fn sections(text) {
+  var ls = split(text, "\n")
+  var out = []
+  var cur = { title: "", lines: [] }
+  var fence = false
+  for l in ls {
+    if starts(l, "```") { fence = not fence }
+    if not fence and is_heading(l) and (len(cur.lines) > 0 or cur.title != "") {
+      out = push(out, cur)
+      cur = { title: l, lines: [] }
+    } else if not fence and is_heading(l) {
+      cur = { title: l, lines: [] }
+    }
+    cur.lines = push(cur.lines, l)
+  }
+  out = push(out, cur)
+  return out
+}
+
+fn as_boxes(text, prefix) {
+  var bs = []
+  var seen = {}
+  for s in sections(text) {
+    var name = "top"
+    if s.title != "" { name = slug(replace(s.title, "#", "")) }
+    var k = 2
+    let base = name
+    while has(seen, name) {
+      name = base + "-" + str(k)
+      k += 1
+    }
+    seen[name] = true
+    bs = push(bs, { name: name, kind: "section", id: prefix + "." + name, uuid: uuid_of(prefix + "." + name), adapts: [], text: join(s.lines, "\n"), order: [], fields: {}, boxes: [] })
+  }
+  return bs
+}
+
+/** the Markdown of section boxes */
+fn md_of_boxes(bs) {
+  var parts = []
+  for b in bs { parts = push(parts, b.text) }
+  return join(parts, "\n")
+}
+
+/** a .eg text: why it came from, then the boxes */
+fn eg_text(bs, from) = "// " + from + ": converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.\n" +
+  "// Edit this file; there is no .md.\n\n" + box.write(bs)
+
+/** a .spec text: meta, then each section a literal block, |2+: its indent said (a first line may start with spaces) and its trailing empty
+    lines kept, so any YAML reader gives the same text back (the sections joined) */
+fn spec_text(bs, name, from) {
+  var ls = ["spec:", "", "  # " + from + ": converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): one block per section, in its order, its text verbatim.",
+    "  # Edit this file; there is no .md.", "", "  meta:", "    name: " + name, "    format: sections", "", "  sections:"]
+  for b in bs {
+    ls = push(ls, "    - id: " + b.name)
+    ls = push(ls, "      text: |2+")
+    for l in split(b.text, "\n") {
+      if len(l) == 0 { ls = push(ls, "") } else { ls = push(ls, "        " + l) }
+    }
+  }
+  return join(ls, "\n") + "\n"
+}
+
+/** the Markdown of a .spec this file wrote: each block's lines, its 8 spaces taken off */
+fn md_of_spec(text) {
+  var parts = []
+  var cur = null
+  for l in split(text, "\n") {
+    if starts(l, "    - id: ") {
+      if cur != null { parts = push(parts, join(cur, "\n")) }
+      cur = []
+    } else if cur != null and l != "      text: |2+" {
+      if len(l) == 0 { cur = push(cur, "") } else if starts(l, "        ") { cur = push(cur, slice(l, 8, len(l))) }
+    }
+  }
+  if cur != null {
+    while len(cur) > 0 and cur[len(cur) - 1] == "" { cur = slice(cur, 0, len(cur) - 1) }
+    parts = push(parts, join(cur, "\n"))
+  }
+  return join(parts, "\n")
+}
+
+fn md_of(path) {
+  let t = read_file(path)
+  if ends(path, ".spec") { return md_of_spec(t) }
+  let p = box.parse(t, ["section"])
+  if not p.ok { raise(path + ": " + p.why) }
+  return md_of_boxes(p.boxes)
+}
+
+/** the first line where a and b differ, said */
+fn first_diff(a, b) {
+  let x = split(a, "\n")
+  let y = split(b, "\n")
+  var i = 0
+  while i < len(x) and i < len(y) {
+    if x[i] != y[i] { return "line " + str(i + 1) + ": " + repr(x[i]) + " came back as " + repr(y[i]) }
+    i += 1
+  }
+  return "the lengths differ: " + str(len(x)) + " lines, " + str(len(y)) + " back"
+}
+
+let a = args()
+if len(a) < 3 {
+  eprint("usage: markdown eg <in.md> <out.eg> <id prefix> | markdown spec <in.md> <out.spec> <name> | markdown md <in.eg|in.spec> <out.md>")
+  exit(2)
+}
+if a[0] == "md" {
+  write_file(a[2], md_of(a[1]) + "\n")
+  print("markdown: " + a[2])
+  exit(0)
+}
+if len(a) < 4 or (a[0] != "eg" and a[0] != "spec") {
+  eprint("markdown: eg or spec takes <in.md> <out> <id prefix or name>")
+  exit(2)
+}
+var md = read_file(a[1])
+if ends(md, "\n") { md = slice(md, 0, len(md) - 1) }
+let bs = as_boxes(md, a[3])
+var out = ""
+if a[0] == "eg" { out = eg_text(bs, a[1]) } else { out = spec_text(bs, a[3], a[1]) }
+// the check AD7 asks for: there and back, the same bytes; otherwise nothing is written
+var back = ""
+if a[0] == "eg" {
+  let p = box.parse(out, ["section"])
+  if not p.ok { back = "(it does not parse: " + p.why + ")" } else { back = md_of_boxes(p.boxes) }
+} else {
+  back = md_of_spec(out)
+}
+if back != md {
+  eprint("markdown: " + a[1] + " does not come back the same, so nothing is written. " + first_diff(md, back))
+  exit(1)
+}
+write_file(a[2], out)
+print("markdown: " + a[1] + " → " + a[2] + " (" + str(len(bs)) + " sections; read back the same)")

@@ -175,7 +175,16 @@ spec:
         the compartment its archetype gives, with no file association. Mapped here; specced in COS's own spec when COS becomes the OS.
       proof: "a file opened on COS runs in the compartment its kind names"
     AD7_yaml_and_markdown_into_his_format:
-      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      status: "IN PROGRESS 2026-12-05 (0.60.707): the Markdown half built (emerge/kinds/convert/markdown.eg) and applied to EmergentGraphics, his first pick; YAML and JSON halves and Nexus's own documents still LATER"
+      unpinned_2026_12_05:
+        james: '"okay replace the md files. no md files." · asked which, he picked EmergentGraphics only: "first one. also the .spec for the spec file" (2026-12-05)'
+        does: >-
+          The Markdown half, in Emerge: each heading starts a section box (the kind his atlas uses), holding the heading and its text
+          verbatim; a spec document goes to a .spec (meta, then one literal block per section, |2+, so any YAML reader gives the text back).
+          Nothing is written unless it converts back byte for byte. EmergentGraphics' 12 documents converted: SPEC.md to egx.spec, the
+          other 11 to .eg, the .md files deleted and every reference renamed. Checked: each read back the same by the converter, and egx.spec
+          by a YAML reader too. Not yet: headings nested by level (sections are flat, in order), Nexus's own .md files (they wait on his word,
+          one system at a time), and the rules that ask for .md (README, changelogs, addenda) in Nexus.
       depends_on: [AD2_boxes, A_D5_the_box_syntax]
       files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg]
       james: '"i want to replace yaml?" · "yes, and we can add conveting .md files to that list." (2026-12-02)'

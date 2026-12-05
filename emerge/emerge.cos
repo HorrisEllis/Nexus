@@ -981,7 +981,7 @@ payload:
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
       emerge/spec/cie-eg.spec: 68044be3abc1670fba7d4180a5daf730e034791a2a89a98a4e75ff188d8ae47a
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
-      emerge/spec/emerge.adaptive.spec: 9f1d42beb3f7f304f2e0cd9988a933a21285708a14153eaed64e35eeedfe4477
+      emerge/spec/emerge.adaptive.spec: ab71061a575c23bddda41a02eab0e21976658c49b3ffdcdc4b763bc67aa0c4ba
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
       emerge/spec/emerge.node-taxonomy.md: 2e832b0ed0f51b9e6620b4d4a5f57b366c188d2ec9f7a6eddcc300dff6acb621
       emerge/spec/emerge.node-taxonomy.spec: 7b9334ef66b7f42f69390de813ffd2191e102a968d147b267f4cb72725c4420c
@@ -1001,6 +1001,7 @@ payload:
       kinds/_archive/probe.eg: 0892f056c455ce8c8d013f0c6dc67ddbdf96e40d8c3be07ab31e75ee8e6177c5
       kinds/_archive/sequence.eg: c787997fa8a6d367544798aa4b5eb2abec89d8982889e64cee832d031d12af75
       kinds/atlas.eg: f748457e76c4dd7757b55dc8906822bd2848c63b8490a994b33706e16162aa9a
+      kinds/convert/markdown.eg: 1ec06d0c82ea936c5e2c377398105ea890c32ceef618d040d6026dd6bd81ba22
       kinds/core/box.eg: 9acdf2cb25daf38eba86bc361b9d99f5e62d573d74c4a193ceb9035560548d6d
       kinds/core/handler.eg: d57e1ae5aef968205880c8061e5d8fbff7635f030f4013a5b1a81eeab6f602db
       kinds/core/open.eg: 392a3b307201de1fdda6ce9782d64e5da625d5be1dfda7785723fb66e00a0373
