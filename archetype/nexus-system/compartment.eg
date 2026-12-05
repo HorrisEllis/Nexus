@@ -1,0 +1,13 @@
+// cos/archetype/nexus-system/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box nexus-system : compartment id "compartment.nexus-system" uuid "0e2fcda7-f9ea-4631-833f-531e44021df5" {
+  name = "{{slug}}"
+  archetype = "nexus-system"
+  runtimeId = "node"
+  entry = "server.js"
+  box healthCheck : healthCheck id "compartment.nexus-system.healthCheck" uuid "afb67b8b-9cb0-4858-85a8-1db16a50b4f1" {
+    path = "/health"
+    expectedStatus = 200
+  }
+}
