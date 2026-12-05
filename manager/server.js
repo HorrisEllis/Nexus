@@ -202,7 +202,15 @@ function createServer(sup, opts = {}) {
   const beat = setInterval(() => { for (const r of streams) { try { r.write(': beat\n\n'); } catch (_) {} } }, 15000); if (beat.unref) beat.unref();
   // the three above only serve the screens that are open (each tick an in-memory compare or a write to an open stream, no disk, no child): announced
   // once here, not per tick, which would be 86,400 lines a day for the 1 s watch
-  duty_('screen streams', 'every 1 s a changed system state, every 15 s a keep-alive, console lines in 200 ms batches: only while a screen is open', 'boot', () => {});
+  // 2026-12-04 (his: "the ui is not supposed to be static" · "also the systems are still 14 out of 14 dude": his window still ran the page it
+  // loaded before the count was fixed). The cockpit's own files announce a change: watched, never polled; an open window is told once
+  // (cos.ui.changed, after 400 ms of quiet) and reloads itself where it was.
+  try {
+    let _uiT = null; const uiDir = path.join(__dirname, '..', 'ui', 'shell');
+    const w = require('fs').watch(uiDir, (ev, file) => { if (_uiT) clearTimeout(_uiT); _uiT = setTimeout(() => { _uiT = null; broadcast('cos.ui.changed', { file: file || null, at: Date.now() }); }, 400); });
+    if (w.unref) w.unref();
+  } catch (e) { console.log(`[cos] the cockpit's files are not watched (${e.message}): a changed page needs its window reloaded by hand`); }
+  duty_('screen streams','every 1 s a changed system state, every 15 s a keep-alive, console lines in 200 ms batches: only while a screen is open', 'boot', () => {});
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/\/+$/, ''), m = req.method;
     let body = {}, rawBody = '';

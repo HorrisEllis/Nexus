@@ -139,6 +139,8 @@
       BUS.pulse(entry.system, `${entry.kind}${/^person|^agent/.test(entry.by || '') ? ' by-person' : ''}`); relay('cos.ledger', { entry });
       if (/^proposal-/.test(entry.kind)) refreshProposals(); });
     es.addEventListener('cos.system.state', (m) => onState(JSON.parse(m.data)));
+    // 2026-12-04 (his: "the ui is not supposed to be static"): the cockpit's own code changed on disk: this window reloads where it was
+    es.addEventListener('cos.ui.changed', () => location.reload());
     es.addEventListener('cos.usage', (m) => { try { const d = JSON.parse(m.data); drawTop(d.usage); relay('cos.usage', d); } catch (_) {} });   // PR6 slice a: no timer
     es.addEventListener('cos.console', (m) => { try { relay('cos.console', JSON.parse(m.data)); } catch (_) {} });   // SC11: the Console tab
     es.addEventListener('cos.notice', (m) => { try { dispatchEvent(new CustomEvent('cos-notice', { detail: JSON.parse(m.data) })); } catch (_) {} });   // SC5: the bell (console.js)
