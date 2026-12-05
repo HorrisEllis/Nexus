@@ -66,7 +66,22 @@
           : h('button', { class: 'btn sm primary', onclick: () => gact('start', x.name), html: `${icon('play')}<span>Start</span>` }),
         x.pid ? h('button', { class: 'btn sm', onclick: () => gact('restart', x.name), html: `${icon('restart')}<span>Restart</span>` }) : null,
         h('button', { class: 'btn sm quiet', onclick: () => COS.navigate(`#/c/${encodeURIComponent(x.name)}`), html: `<span>Open</span>${icon('arrow')}` })));
-    $('sections').replaceChildren(h('div', { class: 'glist panel on' }, ...ms.map(row)));
+    $('sections').replaceChildren(h('div', { class: 'glist panel on' }, ...ms.map(row)), ...ownPages());
+  }
+  // 2026-12-05 (his: "okay and the model server setting in the cos ui settings need to migrage to inference", PC18d): a page the manager's
+  // contract says a system owns ("system": <name>) is shown on that system's own page, each in its frame as Settings shows its tabs
+  const framed = new Map();
+  function ownPages() {
+    return (COS.contract.pages || []).filter(p => p.built && p.system === name).map(p => {
+      if (framed.has(p.id)) return framed.get(p.id);
+      const f = h('iframe', { class: 'ownpage', src: `../${p.path}index.html`, title: p.tabTitle || p.title, 'data-page': p.id });
+      f.addEventListener('load', () => {
+        f.contentWindow.postMessage({ type: 'cos.theme', theme: document.documentElement.dataset.theme }, location.origin);
+        try { const d = f.contentDocument, fit = () => { f.style.height = `${Math.max(520, d.documentElement.scrollHeight)}px`; }; new ResizeObserver(fit).observe(d.body); fit(); } catch (_) {}
+      });
+      const box = h('div', { class: 'ownpages panel on' }, h('h2', { class: 'ownhead' }, p.tabTitle || p.title), f);
+      framed.set(p.id, box); return box;
+    });
   }
   function hero() {
     const s = S.sys; if (!s) return; document.title = `${s.name} · COS`;
