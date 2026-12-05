@@ -757,6 +757,7 @@ let BUILTINS = {
   region_begin: ["rt_b_region_begin", 0, 0], region_end: ["rt_b_region_end", 2, 2],
   // pixels written in place (2026-12-02, his "its laggy"; rt.eg rt_b_pix*): a frame as BGRX bytes, no per-frame conversion
   pixels: ["rt_b_pixels", 3, 3], pixel_row: ["rt_b_pixel_row", 4, 4], pixel_get: ["rt_b_pixel_get", 2, 2], pixel_set: ["rt_b_pixel_set", 3, 3],
+  pixel_blend_row: ["rt_b_pixel_blend_row", 5, 5],              // 2026-12-05: a row blended toward one colour (EGX see-through fills)
   // the surface door (Looking Glass's plumbing layer; rt_win.eg): answered on the Windows target only so far, refused by name elsewhere
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0],

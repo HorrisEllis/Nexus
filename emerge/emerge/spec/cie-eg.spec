@@ -1742,3 +1742,9 @@ spec:
 # James: "fluid. get it fluid nothing less. adding layers to the ui. also the ability to edit it in realtime." surface_rate(ms) (rt_win.eg):
 # the surface's one tick, 10 to 10000 ms (it was fixed at 250 since 2026-12-02). EGX asks for 16 ms only while a layout glides and returns
 # to 250 when still (EGX SPEC §2.6, the motion budget). Windows only, like the rest of the door. The compiler rebuilds itself byte-identically.
+
+# ADDENDUM 2026-12-05 (0.60.705) — pixel_blend_row: a row of pixels blended toward one colour, natively
+# James: "show me the fluidity, i want to see it transform from one kind to another in a transition". Filming EmergentGraphics' morph found
+# a soft light of see-through discs cost seconds a frame, blended pixel by pixel in Emerge. pixel_blend_row(px, first, n, colour, alpha)
+# (rt.eg, every target) blends with EGX's own rounding (d*(255-a)+s*a+127 over 255), so its frames are byte-equal. The compiler reaches its
+# fixed point at stage 3 (a new runtime builtin: stage 2 differs from stage 1, stage 3 equals stage 2).

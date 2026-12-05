@@ -866,7 +866,7 @@ payload:
       emerge/lang/native/bin/emerge.sha256: b53c1dfaa3fac05b4322c8518d5d7f3e0d021cb8b3d00abe94254c76a781f290
       emerge/lang/native/box_text.eg: aafa06c4b40cda32cfcbb23e6c9cd56b990b5836a238f4f9a823741983c662c0
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
-      emerge/lang/native/codegen.eg: 14b64469c3b1846d0b8d16e4bc13af9bc8b03290f9df0fb85d34b353cbb84163
+      emerge/lang/native/codegen.eg: bc818150addee2e647cdc389ec3097c75ca60088e360cf48ef87a27143c42204
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
       emerge/lang/native/debug_text.eg: ef120bd428b0e4450f07beb7e0c7bc4bf3e96d19261dd066ea2fe813470c1b98
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
@@ -886,8 +886,8 @@ payload:
       emerge/lang/native/prelude_text.eg: f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0
       emerge/lang/native/primitives_text.eg: 205e254a31030398b052e077a0ea7afe9da42f377379a90dad0e6b31c89a8d81
       emerge/lang/native/regex_text.eg: 15f52c11a77a2368525c2f7fbae0a38aeb783966e5e3e3c2dde241e3c3e53ff5
-      emerge/lang/native/rt.eg: 5a21d86654cbdde088410f7cb4729aa40f0a696eeb71462ef107c9714dc32bc4
-      emerge/lang/native/rt_text.eg: 4f75e926ce3c01cbdba85e48f48152ea0e92240c075d620546c31dcdf3b26706
+      emerge/lang/native/rt.eg: 751bd8de87d80e90c13c156f20393a8dfe3fce113ec363f3b3056b593d025e0d
+      emerge/lang/native/rt_text.eg: 13e21d1071749d8af9df84319282cff0c27625b688f97407a8ec083d0d759c64
       emerge/lang/native/rt_win.eg: 39838d0a163d04fee31d6c99a3acb515a87aec93eaa88aeb11c8275cac0d7869
       emerge/lang/native/rt_win_text.eg: 7501e27733ffbe39326d66d2c9c01705a11899f28855da234ea7c324b9752ac2
       emerge/lang/native/tests/beat.eg: 390e2fb92b784aafb99bb4afd2a0fc53dffe0e229d4ef852bbaa8e3d62d95611
@@ -979,7 +979,7 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/cie-eg.spec: a6502ba955120d15076161c949e00fefd455612cbba9804f04de1d2563c7c472
+      emerge/spec/cie-eg.spec: 68044be3abc1670fba7d4180a5daf730e034791a2a89a98a4e75ff188d8ae47a
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
       emerge/spec/emerge.adaptive.spec: 2eeeb7cc7b40042e7177c7fc58852785915b48e33c68755c23086932d8eabbb7
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e

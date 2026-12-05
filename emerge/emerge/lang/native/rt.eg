@@ -214,6 +214,32 @@ fn rt_b_pixel_row(b, iv, nv, cv) {
   rt_pix_run(b + 16 + i * 4, n, rt_pix_num(cv, "pixel_row: the colour") & 16777215)
   return NULL
 }
+// 2026-12-05 — n pixels from the first blended toward one colour at alpha a (0..255), each channel d*(255-a)+s*a+127 over 255, whole numbers:
+// the same as EmergentGraphics' col.blend, so its frames are unchanged; one call a row instead of one a pixel (EGX's see-through fills,
+// found filming his "show me the fluidity": a soft light of eight discs cost 900 ms a frame blended pixel by pixel)
+fn rt_b_pixel_blend_row(b, iv, nv, cv, av) {
+  let total = rt_pix_buf(b, "pixel_blend_row")
+  let i = rt_pix_num(iv, "pixel_blend_row: the first pixel")
+  let n = rt_pix_num(nv, "pixel_blend_row: the count")
+  if i < 0 or n < 0 or i + n > total { rt_fail("pixel_blend_row: outside the pixels") }
+  let c = rt_pix_num(cv, "pixel_blend_row: the colour")
+  let a = rt_pix_num(av, "pixel_blend_row: the alpha")
+  if a < 0 or a > 255 { rt_fail("pixel_blend_row: the alpha is 0 to 255") }
+  let ia = 255 - a
+  let sb = (c & 255) * a + 127
+  let sg = ((c >> 8) & 255) * a + 127
+  let sr = ((c >> 16) & 255) * a + 127
+  var p = b + 16 + i * 4
+  var k = 0
+  while k < n {
+    mem_set8(p, (mem_get8(p) * ia + sb) / 255)
+    mem_set8(p + 1, (mem_get8(p + 1) * ia + sg) / 255)
+    mem_set8(p + 2, (mem_get8(p + 2) * ia + sr) / 255)
+    p = p + 4
+    k = k + 1
+  }
+  return NULL
+}
 fn rt_b_pixel_get(b, iv) {
   let total = rt_pix_buf(b, "pixel_get")
   let i = rt_pix_num(iv, "pixel_get: the pixel")
