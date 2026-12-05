@@ -1,0 +1,39 @@
+// CHANGELOG-0.60.722 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-722-2026-12-05-inference-is-a-syste : section id "changelog.0.60.722.s-0-60-722-2026-12-05-inference-is-a-syste" uuid "edea623e-d6ae-4639-8c3f-0f00430028b6" {
+  # 0.60.722 — 2026-12-05 — inference is a system you can use: its processes and its Model server on its own page
+  James, 2026-12-05: "okay get inference a real fucking system so i can use it. last time that should have to be asked. look at main and
+  newest branch" · "okay and the model server setting in the cos ui settings need to migrage to inference" · "Yes, move them"
+
+}
+
+box merged-first : section id "changelog.0.60.722.merged-first" uuid "4ddd491d-7378-430c-8af4-59b5d228fd35" {
+  ### Merged first
+  - The newest branch (claude/zealous-volta-45k6gd: 0.60.718 to 0.60.720) into main; this session's JSON release renumbered 0.60.721.
+
+}
+
+box inference-opens-cos-ui-shell-page-js-a04 : section id "changelog.0.60.722.inference-opens-cos-ui-shell-page-js-a04" uuid "0d8f6ba5-6459-4c36-8246-87b023928b03" {
+  ### Inference opens (cos/ui/shell/page.js, a04dc542b)
+  - The shell turned "inference" away before 0.60.720's cockpit could list its processes: no process carries that name. It now knows a
+    system by its processes' system too. Checked live: inference lists copilot and ollama-bridge with Start; Copilot started from it,
+    :3750/health 200.
+
+}
+
+box the-model-server-moved-to-inference-cos : section id "changelog.0.60.722.the-model-server-moved-to-inference-cos" uuid "becffcdd-18a4-4658-8f34-56a2306d0313" {
+  ### The Model server moved to inference (cos/manager/contract.json, cos/ui/cockpit/page.js, page.css)
+  - The models page is no longer a Settings tab: the contract says it is inference's ("system": "inference", nav none).
+  - A system's page shows every page the contract says it owns, in a frame, as Settings shows its tabs. Nothing names inference in the code.
+  - Checked live: inference's page has the Model server under its processes (Engines, Models, Intent routing, Modes, Memory, Queue, Ladder
+    and walls, Recorder and rewind, Gates, Save); COS Settings has no Model server tab.
+
+}
+
+box not-done-said : section id "changelog.0.60.722.not-done-said" uuid "3d3d74e1-c5b9-4a37-8b57-4241e5aa570a" {
+  ### Not done, said
+  - The tunnel (copilot.anonymousservers.info) is ready (named, your token, gate open, copilot) but off: its switch is his to flip in
+    COS Settings › Network; the coder's call to start it as "person" was refused, rightly.
+  - A system of one process shows no owned pages yet (only the several-process view does).
+}

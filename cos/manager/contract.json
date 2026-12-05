@@ -1333,7 +1333,9 @@
       "title": "Model server",
       "path": "models/",
       "route": "#/models",
-      "nav": "settings",
+      "nav": "none",
+      "system": "inference",
+      "moved": "2026-12-05, from COS Settings to inference's own page (its cockpit) — James: \"okay and the model server setting in the cos ui settings need to migrage to inference\" (PC18d)",
       "built": true,
       "phase": "PC18_cos_runs_the_model_server",
       "routes": [
