@@ -3,6 +3,8 @@ data/cortex/memory/
 data/guardian/memory/
 data/intake/
 data/raid/input/
+# RAID owns its data (his, 2026-12-04: "each system is in charge of it's own data"): routing, inputs, contracts, ledgers
+raid/data/
 data/raid/output/
 data/raid/ledger/
 data/loom/loom_events.buffer.jsonl

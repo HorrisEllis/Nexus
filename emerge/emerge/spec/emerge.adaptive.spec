@@ -235,7 +235,7 @@ spec:
         a new kind is a new box in kinds.eg and its handler file, nothing else. node stays open.eg's own (reading never runs anything).
       proof: "a kind added by dropping in its handler and one registry box opens with open.eg unchanged; program and test pass ADN-01..08 as before"
     AD11_adapts_by_the_field:
-      status: OPEN
+      status: "BUILT slice a 2026-12-04 (0.60.713): emerge/kinds/core/adapt.eg; the service adapts at its start from its own ledger; tests/adapt.eg 8/8, service 14/14. Not yet: variants by one reading (friction over), the other kinds"
       depends_on: [AD2_boxes, A_D9_cfr_cie_for_adaptive_files]
       files: [emerge/kinds/open.eg, emerge/kinds/kinds.eg, emerge/emerge/lang/cie/observe.eg]
       does: >-
@@ -286,6 +286,54 @@ spec:
       proof: "ADK-01 a kind from the template opens with open.eg unchanged; ADD-01 program.kind.eg deleted: its boxes refused by name, the other kinds open, the file still reads as node; ADD-02 a kind missing does is skipped and said; ADD-03 no schema, refused"
       found_in_emerge: "a use of an absolute Windows path (D:/...) was joined to the source's folder: emerge.eg resolve_path now keeps it (emerge.exe rebuilt to a fixed point)"
       next_his_words: "the same for every layer (his 'thats optimimal for every layer'): Pillar's components and primitives, specs, macros, each a disposable file against its schema; mapped to PIL (Pillar) and DB1, not built here"
+
+    # ── 2026-12-04, his: "Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it. Then they can hook in. Each component
+    # builds with the crf-cie-eg. Then emerge.exe uses it. The drawbridge from the system gets integrated into also as one whole adaptive and
+    # fluid system". The drawbridge's name is CRF-CIE-EG (his, AXIOMS §16.8: his names only): the constraint relational field (field/field.eg,
+    # RF1) joined to CIE-EG's ledger and its observer, so every crossing is proposed, judged by every constraint, written before it applies,
+    # and read back as the field. Phases in his order. ──
+    AD15_crf_cie_eg_the_gate:
+      status: "BUILT 2026-12-04 (0.60.714): emerge/emerge/lang/cie/crf.eg on field/field.eg (propose reused), ledger_file.eg and observe.eg; crf.test.eg 6/6 natively"
+      james: '"Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it."'
+      depends_on: [AD11_adapts_by_the_field, A_D9_cfr_cie_for_adaptive_files]
+      files: [emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/cie/test/crf.test.eg]
+      does: >-
+        CRF-CIE-EG in Emerge, one module: a gate holds a state, its constraints and its ledger. A crossing (a transition proposed into it) is
+        judged by field.eg's propose over every constraint; the verdict is written to the CIE-EG ledger before anything applies (admitted:
+        transition; refused: rejected; cannot tell: gap); the state changes only when admitted. The field is read from the same ledger by
+        observe.eg, so the reading and the judging are one record. Constraints may be functions (in code) or data (in a box file: field,
+        min, max, one_of, required), so a box declares its own.
+      proof: "a crossing every constraint admits is written then applied; a refused one is written as rejected and the state is unchanged; an unknown one is a gap; the ledger verifies; the reading moves with them"
+    AD16_adapting_crosses_the_gate:
+      status: "BUILT 2026-12-04 (0.60.714): adapt.eg crosses the box's gate; its constraints refuse a variant (AD16-01); tests/adapt.eg 9/9, service 14/14"
+      depends_on: [AD15_crf_cie_eg_the_gate]
+      files: [emerge/kinds/core/adapt.eg, emerge/kinds/tests/adapt.eg]
+      does: "A variant AD11 would take is a crossing of the box's CRF-CIE-EG gate: its constraints judge it before it applies; a refused variant leaves the box as it was, said in its ledger."
+      proof: "a variant breaking the box's own constraint is refused and written; one that holds is taken"
+    AD17_each_component_builds_with_it:
+      status: "FOUND MOSTLY BUILT 2026-12-04: the compiler already lowers every component onto lang/cie/world.eg (lower.eg), whose _run_handler runs each in hook on a working copy, judges every constraint over the next state, and writes rejected, gap or transition to the hash-chained ledger before it applies; observe() reads the field from it. Open: (a) the world's ledger is in memory, not on disk, so a system's exe has no ledger to adapt from; (b) world.eg and crf.eg judge in two places (one judge, field.eg's, to be reached by both, §8.6); (c) the name: his, CRF-CIE-EG"
+      depends_on: [AD15_crf_cie_eg_the_gate]
+      files: [emerge/emerge/lang/native/lower.eg, emerge/emerge/lang/cie/contract.eg]
+      does: >-
+        Enforced: a CIE-EG component (component X { in ... out ... }) is built with its CRF-CIE-EG gate; every in hook is a crossing, judged
+        and written before its body runs; there is no way in that skips it (his "Then they can hook in"). To read first: what the native
+        runtime already records for compartments (constraint, rejected) and components (contract.eg), so nothing is built twice (§8.6).
+      proof: "a component's in hook called with a value its constraint refuses does not run, and the refusal is a ledger entry; the compiler reaches its fixed point"
+    AD18_emerge_exe_opens_through_it:
+      status: OPEN
+      depends_on: [AD17_each_component_builds_with_it, AD16_adapting_crosses_the_gate]
+      files: [emerge/kinds/core/open.eg, emerge/kinds/core/handler.eg]
+      does: "emerge.exe opening a box is a crossing of that box's gate (its kind, what it adapts to, its constraints), written to its ledger. Waits on the interpreter's append_bytes (new JS: his word) or on open running only natively."
+      proof: "a box opened as a kind its constraints refuse is refused by the gate, with the ledger entry"
+    AD19_each_systems_drawbridge_into_it:
+      status: OPEN
+      depends_on: [AD17_each_component_builds_with_it]
+      files: [lib/drawbridge-registry.js, "<system>/registry-components.js", "<system>/<system>.eg"]
+      does: >-
+        Each system's drawbridge (its component registry, JS today in ten systems) integrated into CRF-CIE-EG: its hooks are the gate's
+        crossings, one whole adaptive and fluid system (his). One system first as the proof (§3.5), in its own Emerge exe (the service kind,
+        CA9 c generalised); the rest one at a time.
+      proof: "one system's hooks reached only through its CRF-CIE-EG gate; a refused call is a ledger entry; its field read from that ledger"
 
 # ── ADDENDUM 2026-12-04 — adaptive to the bottom: Emerge first, then a service manager, then COS's service (his) ──────────────────────────
 # James, 2026-12-04, on rebuilding the Windows service: "We need to rebuild nssm in emerge and from the bottom up. I want to design this. This
@@ -461,3 +509,32 @@ spec:
 # (compose, then apps/play.eg) and keeps it in the kinds cache by the hash of every .eg it is built from and of the compiler (AD1), the same
 # rule as the program kind. Without the source, the player setting is used. Axioms: reuse before build (§8.6, the program kind's cache and
 # compiled()); systems announce themselves (§5.17, it says when it builds); sovereignty (§5.9, EGX's own compose and player, run, not copied).
+
+# ADDENDUM 2026-12-04 (later) — every system an adaptive exe from Emerge, its drawbridge on CIE-EG, adapting by CRF-CIE-EG (his)
+# James, 2026-12-04: "i want each system to have an adaptive exe from emerge with the drawbridge, hooked into the cie-e, maybe upgrade to
+# crf-cie-eg" (said on AXIOMS §5.16: each system's component registry is its event bus and the way into its compartment).
+# Mapped, not new (reuse before build, §8.6): the service kind (emerge/kinds/service.eg, CA9 b) already keeps any program running with its
+# layers as boxes (process, ledger, unwind_sequence, pulse); CA_D11 makes a service one .eg of boxes, each a CIE-EG component with in and out
+# hooks, hooking in a road the gate checks; A_D9 (CONFIRMED) names CRF-CIE-EG as what decides a box's variant and what happens between boxes;
+# AD11 (OPEN) is that adapting; AD6 (pinned) is the kind as what COS loads; CIE10 is the door in Emerge, genesis REGISTRY_IS_THE_DRAWBRIDGE.
+# The expansion, the coder's reading: CA9 c generalised from COS to every system. Each system gets its own <system>/<system>.eg service box
+# (sovereign, §5.9) built to its own exe by emerge.exe; its layers are the service kind's plus one more, drawbridge: the system's component
+# registry as a CIE-EG door (its hooks are the only way in, §5.16), every act a CIE-EG ledger entry. It adapts by AD11 over CRF-CIE-EG (the
+# field read from its own ledger, against its own baseline, §11.5) and announces itself by its pulse (§5.17), so COS adds it with no code.
+# Order (his, 2026-12-04: Emerge, then the service manager, then the service): AD11 first (its depends_on, AD2 and A_D9, are met); then the
+# drawbridge layer kind; then one system as the proof (the smallest unit first, §3.5); then the rest, one at a time. Nothing built yet.
+
+# ADDENDUM 2026-12-04 (0.60.713) — AD11 slice a built: a box adapts by the field
+# James, 2026-12-04: "yes that makes this completely adaptive and fluid. simple to build". emerge/kinds/core/adapt.eg: a box declares
+# variants = { <regime>: { field: value, <layer kind>: { field: value } } }; the field is read from its ledger by CIE-EG's own observer
+# (lang/cie/observe.eg with lang/core/primitives.eg's tunables; nothing of its own); the variant for the regime read is laid over a copy of the
+# box, a key naming a layer reaching into that layer's fields; adapting is a ledger entry ("adapted") naming the reading. The service kind
+# adapts at its start from its own ledger (emerge/data/services/<name>/<name>.ledger), so restart spacing can follow the field.
+# Found and fixed on the way: lang/cie/ledger_file.eg began a new ledger at seq 0, but CIE-EG 4.2 starts at 1 and verify() refuses 0, so every
+# ledger the ledger kind wrote failed its own verification. The head of an empty ledger is now seq 0 (first entry 1); embedded again
+# (ledger_file_text.eg), the compiler rebuilt to its fixed point (stages 1, 2, 3 byte-identical), Linux binary too. Ledgers already on disk
+# that start at 0 stay unverifiable (test and stand-in data only). SV-04 now counts from 1.
+# Not in handler.eg: open.eg also loads it and runs in the interpreter, which has no append_bytes (the 0.60.698 gap: new JS needs his word);
+# so a kind adapts by using adapt.eg itself. Field names variants and ledger_file are the coder's, his to rename (§16.8).
+# Axioms: the smallest unit first, its own file (§3.5); reuse before build (§8.6, the observer and primitives, not new numbers); every measure
+# against its own baseline (§11.5, the box's own ledger); ledgers, not logs (§7.8).

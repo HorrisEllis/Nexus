@@ -1122,7 +1122,7 @@ const server = http.createServer(async (req, res) => {
   // POST /api/raid/inputs/<id>/answer { prompt, model, sessionId }: RAID puts the .input on the inference queue; GET …/response reads the
   // .response beside it, completing it from the model server's job when that is done (core/raid/answer.js). Each system by its route.
   { const am = /^\/api\/raid\/inputs\/([^/]+)\/(answer|response)$/.exec(p);
-    if (am) { const RA = require('../raid/reasoning/answer.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    if (am) { const RA = require('../raid/reasoning/answer.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, '..', 'raid', 'data', 'inputs');
       const NX = require('../lib/nexus-client.js'), id = decodeURIComponent(am[1]);
       let r;
       if (am[2] === 'answer' && req.method === 'POST') { let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
@@ -1136,7 +1136,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/raid/field/translate' && req.method === 'POST') {
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     if (!b || !String(b.text || '').trim()) { json(res, 400, { ok: false, error: 'the words to understand: { "text": "…", "items"?: [{ id, kind, title, text, at }] }' }); return; }
-    try { const FD = require('../raid/reasoning/front-door.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    try { const FD = require('../raid/reasoning/front-door.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, '..', 'raid', 'data', 'inputs');
       json(res, 200, { ok: true, ...FD.understand(String(b.text), { items: Array.isArray(b.items) ? b.items.slice(0, 2000) : null, inputsDir: dir }) }); }
     catch (e) { json(res, 500, { ok: false, error: 'the front door: ' + e.message }); }
     return;
@@ -1159,7 +1159,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (p === '/api/raid/input' || p === '/api/raid/inputs') {
-    const RI = require('../raid/reasoning/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    const RI = require('../raid/reasoning/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, '..', 'raid', 'data', 'inputs');
     if (req.method !== 'POST') { json(res, 200, { ok: true, inputs: RI.list({ dir, limit: Number(url.searchParams.get('limit')) || 50 }) }); return; }
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     // RD9 slice b (2026-11-14): booked as RAID's v2 contract through its own door, in this process (the same system)
@@ -1219,7 +1219,7 @@ const server = http.createServer(async (req, res) => {
   // resolves nexus://<system>[.<surface>][/path] by cortex/core/raid/resolve.eg (compiled: eg build → eg-build/resolve.js, in this process).
   if (p === '/api/raid/addresses' || p === '/api/raid/resolve') {
     const fs = require('fs'), path = require('path');
-    const dir = process.env.RAID_ROUTING_DIR || path.join(__dirname, 'data', 'raid'), file = path.join(dir, 'addresses.node');
+    const dir = process.env.RAID_ROUTING_DIR || path.join(__dirname, '..', 'raid', 'data'), file = path.join(dir, 'addresses.node');
     const read = () => { try { const n = JSON.parse(fs.readFileSync(file, 'utf8')); return (n && n.payload && n.payload.table) || {}; } catch (_) { return {}; } };
     try {
       if (p === '/api/raid/addresses' && req.method === 'POST') {

@@ -1,0 +1,65 @@
+// lang/cie/test/crf.test.eg — CRF-CIE-EG, the drawbridge (emerge.adaptive.spec AD15), tested natively.
+// James Brooks, 2026-12-04: "Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it."
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/cie/test/crf.test.eg -o <exe> --test, then the exe (natively: the ledger
+// appends in place, which the interpreter cannot do).
+use "../crf.eg" as C
+use "../ledger.eg" as L
+
+let DIR = "emerge/data/tests/crf"
+make_dir("emerge/data/tests")
+make_dir(DIR)
+let LED = DIR + "/gate.ledger"
+if path_exists(LED) { remove_path(LED) }
+
+// one constraint as code, one as data (as a box file declares it), one that can only be a gap until the value is known
+fn no_land_unpassed(s) {
+  if get(s, "step", "") == "landed" and get(s, "gate", "") != "passed" { return "a step lands only through its gate" }
+  return null
+}
+let CS = [{ id: "gate-before-land", hard: true, check: no_land_unpassed },
+          { id: "restart-floor", field: "process.restart_min_ms", min: 1000 },
+          { id: "mode-known", field: "mode", one_of: ["console", "service"] }]
+let G0 = C.gate("svc", LED, { step: "planned", gate: "open", mode: "console", process: { restart_min_ms: 2000 } }, CS)
+
+test "a crossing every constraint admits is written as a transition, then applied" {
+  let r = C.cross(G0, { id: "t1", set: { process: { restart_min_ms: 10000 } }, cause: "the field read turbulent" })
+  expect r.verdict.admitted, r.verdict.why
+  expect C.state_of(r.gate).process.restart_min_ms == 10000
+  let es = C.entries_of(LED)
+  expect es[len(es) - 1].kind == "transition" and es[len(es) - 1].seq == r.seq
+}
+
+test "a data constraint refuses: written as rejected, naming the constraint; the state is unchanged" {
+  let r = C.cross(G0, { id: "t2", set: { process: { restart_min_ms: 200 } }, cause: "too close" })
+  expect not r.verdict.admitted, r.verdict.why
+  expect C.state_of(r.gate).process.restart_min_ms == 2000
+  let es = C.entries_of(LED)
+  expect es[len(es) - 1].kind == "rejected" and es[len(es) - 1].body.constraint == "restart-floor"
+}
+
+test "a code constraint refuses the same way" {
+  let r = C.cross(G0, { id: "t3", set: { step: "landed" }, cause: "skip the gate" })
+  expect not r.verdict.admitted and C.state_of(r.gate).step == "planned"
+}
+
+test "a value that cannot be told is a gap, not a guess" {
+  let r = C.cross(G0, { id: "t4", set: { mode: null }, cause: "mode forgotten" })
+  expect not r.verdict.admitted and len(r.verdict.gaps) == 1
+  let es = C.entries_of(LED)
+  expect es[len(es) - 1].kind == "gap"
+}
+
+test "the ledger the gate writes verifies, and the field is read from it" {
+  let es = C.entries_of(LED)
+  expect L.verify(es).ok
+  let rd = C.reading(LED)
+  expect rd != null and rd.ok and rd.seq == len(es)
+}
+
+test "refusals in a run move the field away from where admitted crossings leave it" {
+  let calm = C.reading(LED)
+  var g = G0
+  for i in 0..10 { g = C.cross(g, { id: "r" + str(i), set: { process: { restart_min_ms: 1 } }, cause: "storm" }).gate }
+  let hot = C.reading(LED)
+  expect hot.friction > calm.friction, "friction " + str(calm.friction) + " → " + str(hot.friction)
+}

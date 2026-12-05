@@ -110,9 +110,13 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   // needed they dont need to be polled." A system whose declaration names its `heartbeat` (the id lib/pulse.js beats as) is up at its first
   // beat, with no /health request; each beat expects the next within its interval × 1.5 + 5 s; a beat that does not come is said once
   // (pulse-missed), a later beat clears it. A system COS stopped (idle, or asked) is asleep: its silence is not a miss.
+  const _unheard = new Map();   // id → when its declaration was last looked for
   const beatName = (id) => { for (const s of S.values()) { const h = eff(s.decl).heartbeat; if (h && (Array.isArray(h) ? h.includes(id) : h === id)) return s.decl.name; } return null; };
   function beat(b = {}) {
-    const id = String(b.systemId || ''); const name = id && beatName(id);
+    const id = String(b.systemId || ''); let name = id && beatName(id);
+    // 2026-12-04 (his: "those need to be automatically detected. when adding or removing a system"; §5.17 systems announce themselves): a beat
+    // from an id COS does not hold is a system added since COS started; its declaration is read then, once a minute at most per id, never polled
+    if (id && !name && Date.now() - (_unheard.get(id) || 0) > 60000) { _unheard.set(id, Date.now()); api.rescan({ by: 'pulse' }); name = beatName(id); if (name) _unheard.delete(id); }
     if (!name) return { known: false, name: null };
     const s = S.get(name), now = Date.now(), every = Math.max(1000, Number(b.intervalMs) || 10000);
     s.lastBeat = { at: now, seq: b.seq || null, every, memMB: b.meta && b.meta.memMB || null };
@@ -648,13 +652,20 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     // its new declaration; a running one is never touched. Nothing starts here.
     rescan: ({ by = 'person' } = {}) => {
       if (declarations) return { added: [], updated: [], said: 'this supervisor was given its declarations: nothing to read' };
-      const added = [], updated = [];
-      for (const d of readDeclarations(root)) {
+      const added = [], updated = [], removed = [], read = readDeclarations(root), names = new Set(read.map(d => d.name));
+      for (const d of read) {
         const s = S.get(d.name);
         if (!s) { decls.push(d); add(d); write('declared', d.name, `declared by ${d.system || '?'} while COS runs: ${d.cmd || 'node'}`, { by }); added.push(d.name); continue; }
         if (!running(s) && JSON.stringify(s.decl) !== JSON.stringify(d)) { const i = decls.indexOf(s.decl); if (i >= 0) decls[i] = d; s.decl = d; updated.push(d.name); }
       }
-      return { added, updated };
+      // 2026-12-04 (his: "when adding or removing a system"): a system whose declaration is gone from disk is forgotten, unless it still runs
+      for (const s of [...S.values()]) {
+        if (names.has(s.decl.name) || running(s)) continue;
+        const i = decls.indexOf(s.decl); if (i >= 0) decls.splice(i, 1);
+        if (s.beatTimer) clearTimeout(s.beatTimer);
+        S.delete(s.decl.name); write('undeclared', s.decl.name, 'its declaration is gone from disk: forgotten', { by }); removed.push(s.decl.name);
+      }
+      return { added, updated, removed };
     },
     effective: (n) => eff(must(n).decl), commandOf: (n) => commandOf(must(n).decl), root };
   return api;

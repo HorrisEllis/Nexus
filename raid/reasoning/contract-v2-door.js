@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path');
 const CG = require('./contract-gates.js');
 
 const PREFIX = '/api/raid/contracts/v2';
-const defaultDir = () => process.env.CORTEX_CONTRACTS_DIR || path.join(__dirname, '..', '..', 'cortex', 'data', 'contracts', 'v2');
+const defaultDir = () => process.env.CORTEX_CONTRACTS_DIR || path.join(__dirname, '..', 'data', 'contracts', 'v2');
 
 async function handle(method, p, body = {}, { dir = defaultDir() } = {}) {
   if (!p.startsWith(PREFIX)) return null;

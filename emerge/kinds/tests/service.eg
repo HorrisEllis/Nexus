@@ -107,10 +107,10 @@ box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a
   var chained = len(de) > 1
   var i = 1
   while i < len(de) {
-    if text_after(de[i], "prev") != text_after(de[i - 1], "hash") or num_after(de[i], "seq") != i { chained = false }
+    if text_after(de[i], "prev") != text_after(de[i - 1], "hash") or num_after(de[i], "seq") != i + 1 { chained = false }
     i = i + 1
   }
-  if check("SV-04", "the ledger is one chain: each entry's prev is the last one's hash, seq counts from 0", chained, str(len(de)) + " entries") { passed = passed + 1 } else { failed = failed + 1 }
+  if check("SV-04", "the ledger is one chain: each entry's prev is the last one's hash, seq counts from 1 (CIE-EG 4.2)", chained, str(len(de)) + " entries") { passed = passed + 1 } else { failed = failed + 1 }
 
   // stopped by asking: the supervisor supervises, not controls
   let ok = box_file("SvcOk", "  box run : process id \"t.ok.run\" uuid \"00000000-0000-4000-8000-000000000304\" \{\n    exe = \"" + exe + "\"\n    args = [\"serve\", \"7811\"]\n  \}\n  box stop : unwind_sequence id \"t.ok.stop\" uuid \"00000000-0000-4000-8000-000000000305\" \{\n    ask_port = 7811\n    ask_path = \"/stop\"\n    ask_body = \"\{\\\"by\\\":\\\"service\\\"\}\"\n    wait_s = 5\n  \}\n")

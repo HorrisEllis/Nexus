@@ -45,7 +45,7 @@ const path = require('path');
 // IDEARIUM_DATA_DIR/JAA_DATA_DIR isolation convention this session
 // already established, so a real test never writes into the real
 // input/ folder a live system would actually watch.
-const RAID_INPUT_DIR = process.env.RAID_INPUT_DIR || path.join(__dirname, '../../data/raid/input');
+const RAID_INPUT_DIR = process.env.RAID_INPUT_DIR || path.join(__dirname, '..', 'data', 'input');
 
 // §MCO3a 2026-09-13 — resolves a real per-system input/ dir for a contract's
 // destination system, checked against the actual filesystem (fs.existsSync),
@@ -220,7 +220,7 @@ async function writeContractRepoFile(repoUuid, relPath, content) {
 // (cortex, guardian, idearium, ollama, intelligence, eravos, emerge,
 // architect, copilot) — MCO3a wired the read side of this convention;
 // nothing had ever created the write side until now.
-const RAID_OUTPUT_DIR = process.env.RAID_OUTPUT_DIR || path.join(__dirname, '../../data/raid/output');
+const RAID_OUTPUT_DIR = process.env.RAID_OUTPUT_DIR || path.join(__dirname, '..', 'data', 'output');
 function _resolveOutputDir(system) {
   if (!system) return null;
   const fs = require('fs');
@@ -252,7 +252,7 @@ const TABLE = 'raid_contract_queue';
 // call (checked directly in intelligence/cfr/ledger.js), so no explicit
 // open() needed here.
 const _raidLedger = createCFRLedger({
-  ledgerDir: require('path').join(process.env.NEXUS_DATA_ROOT || require('path').join(__dirname, '..', '..', 'data'), 'raid', 'ledger', 'cfr'),
+  ledgerDir: process.env.NEXUS_DATA_ROOT ? require('path').join(process.env.NEXUS_DATA_ROOT, 'raid', 'ledger', 'cfr') : require('path').join(__dirname, '..', 'data', 'ledger', 'cfr'),   // RAID's own data (2026-12-04)
   systemId:  'raid',
 });
 

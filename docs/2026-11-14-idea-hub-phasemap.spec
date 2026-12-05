@@ -217,3 +217,12 @@ addendum_2026_11_29:
 # James: "no looking glass is the framework for emerge application" (correcting the coder, who had called it the render surface). Looking Glass
 # (EmergentGraphics) is what an Emerge application is built with: its framework, as Emerge is its language. Its render and TV UI layers, snapshots and
 # file-change ledger (ADDENDUM 2026-12-04 after 0.60.695) are parts of that framework.
+
+# ADDENDUM 2026-12-04 (later) — the UI and the component are one file (his)
+# James: "think of the ability to be able to click on any element in the ui and change its shape, like its component aware. like they can be show
+# as the ui in the forground but..... wait they could be the same file." Earlier the same day: "this is a ui, i should be able to do this my self.
+# thats one thing egx is for eventually".
+# Mapped, not new: EmergentGraphics PHASEMAP-EMERGE.md LG11 (the self-hosted editor: built from the same elements, editing the live scene, Emerge
+# generated from the UI data with no AI in the path) and LG-I1 (an Electron/HTML surface read into UI data). His "the same file": the scene file
+# is both what is shown and the component's declaration, so clicking an element edits the component itself. The coder's reading; LG-E0 (does
+# the editor come earlier?) stays his question. Nothing built.

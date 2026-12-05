@@ -7,7 +7,7 @@
  * routes through RAID", RL_D1 "wouldn't raid be the bridge?", RL_D1b "copilot is meant to be a hat that any agent casn wear".
  *
  * The routing policy (what Idearium kept as routing.*: mode, chain, the ladder, the breakers, the planner and reasoner, the intent map,
- * the Ollama models) is RAID's: one file in Cortex's own data (cortex/data/raid/routing.json), every change one line in
+ * the Ollama models) is RAID's: one file in RAID's own data (raid/data/routing.json), every change one line in
  * routing.ledger.jsonl (who, when, prior → value; §0.3). Every system reads it by Cortex's route and keeps the last copy it read on disk, so a
  * Cortex restart never takes routing down (the lesson of 2026-11-17: copilot idle-stopped took the route to Ollama with it, §5.15.3).
  *
@@ -24,7 +24,7 @@ const path = require('path');
 
 const MODULE_ID = 'cortex.raid.routing';
 const KEY = /^[a-z][a-z0-9_]*$/;
-const dir = () => process.env.RAID_ROUTING_DIR || path.join(__dirname, '..', '..', 'cortex', 'data', 'raid');
+const dir = () => process.env.RAID_ROUTING_DIR || path.join(__dirname, '..', 'data');
 const FILE = 'routing.json', LEDGER = 'routing.ledger.jsonl';
 
 function _read() {

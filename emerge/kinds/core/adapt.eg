@@ -1,0 +1,90 @@
+// emerge/kinds/core/adapt.eg — a box adapts by the field (emerge.adaptive.spec AD11; A_D9 CRF-CIE-EG).
+// James Brooks, 2026-12-04: "i want emerge adaptive. thats the point of warp 2 and the contrained relational field" · "We should build that into
+// cie-eg including the field. Crf-cie-eg" · "i want each system to have an adaptive exe from emerge with the drawbridge, hooked into the cie-e,
+// maybe upgrade to crf-cie-eg" · "yes that makes this completely adaptive and fluid. simple to build".
+// A box declares its variants, one per regime the field can read (stable, resonant, turbulent, chaotic), and the ledger it is read from:
+//   variants    = { turbulent: { restart_min_ms: 10000 }, chaotic: { restart_min_ms: 30000 } }
+//   ledger_file = "emerge/data/services/cos.ledger"
+// When it is opened, the field is read from that ledger by CIE-EG's own observer (lang/cie/observe.eg, the CFR fold, with the tunables of
+// lang/core/primitives.eg: nothing here of its own), and the variant for the regime it reads is laid over the box's fields. The handler is
+// handed the reading, never a guess. Adapting is itself a ledger entry (a CRF-CIE-EG crossing, below), with the reading that caused it. A box with no
+// variants, an empty ledger, or no variant for the regime read keeps its own fields, and says which. A ledger that does not verify is said,
+// not read. The two field names are the coder's, his to rename (AXIOMS §16.8). Not yet: variants by one reading (friction over, coherence
+// under), only by regime. A kind adapts its box by using this file (the service does, at its start); delete it with that use and boxes open as before.
+// 2026-12-04 (AD16, his: "Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it."): the variant is a crossing of the
+// box's CRF-CIE-EG gate (lang/cie/crf.eg). The box's own constraints (constraints = [{ id, field, min, max, one_of }]) judge it before it
+// applies; it is written to the box's ledger as a transition (taken) or rejected (refused, the box as it was) or gap, with the reading in
+// its cause. The reading is CRF-CIE-EG's too: one module reads and judges.
+use "./../../emerge/lang/cie/crf.eg" as C
+
+fn entries_of(path) = C.entries_of(path)
+fn reading(path) = C.reading(path)
+
+/** the box as the gate's state: its own fields (not variants, constraints, ledger_file) and each layer's fields under its kind */
+fn view(b) {
+  var s = {}
+  for k, v in b.fields {
+    if not (["variants", "constraints", "ledger_file"] contains k) { s[k] = v }
+  }
+  for c in b.boxes { s[c.kind] = c.fields }
+  return s
+}
+
+/** a copy of b with a variant laid over it: a key naming one of its layers (a box inside it, by kind) with a map is laid over that layer's
+    fields (variants = { turbulent: { process: { restart_min_ms: 10000 } } }); any other key over b's own fields. b itself is not changed. */
+fn laid(b, variant) {
+  var layers = {}
+  for c in b.boxes { layers[c.kind] = true }
+  var f = {}
+  for k, v in b.fields { f[k] = v }
+  for k, v in variant {
+    if not (has(layers, k) and type_of(v) == "map") { f[k] = v }
+  }
+  var kids = []
+  for c in b.boxes {
+    var nc = c
+    if has(variant, c.kind) and type_of(variant[c.kind]) == "map" {
+      var cf = {}
+      for k, v in c.fields { cf[k] = v }
+      for k, v in variant[c.kind] { cf[k] = v }
+      nc = {}
+      for k, v in c { nc[k] = v }
+      nc.fields = cf
+    }
+    kids = push(kids, nc)
+  }
+  var nb = {}
+  for k, v in b { nb[k] = v }
+  nb.fields = f
+  nb.boxes = kids
+  return nb
+}
+
+fn kept(b, rd, why) = { box: b, reading: rd, variant: null, why: why }
+
+/** b adapted by the field read from its ledger_file: { box, reading, variant, why }; box is b itself when nothing is taken */
+fn adapt(b) = adapt_at(b, get(b.fields, "ledger_file", null))
+
+/** b adapted by the field read from the ledger at path (a kind that keeps its own ledger, as the service does, passes it) */
+fn adapt_at(b, path) {
+  if not has(b.fields, "variants") { return kept(b, null, "declares no variants") }
+  if path == null { return kept(b, null, "declares variants but no ledger_file to read the field from: its own fields") }
+  let rd = reading(path)
+  if rd == null { return kept(b, null, "its ledger holds nothing yet: its own fields") }
+  if not rd.ok { return kept(b, rd, rd.why + ": its own fields") }
+  let vs = b.fields.variants
+  if not has(vs, rd.regime) { return kept(b, rd, "the field reads " + rd.regime + "; it declares no variant for it: its own fields") }
+  let nb = laid(b, vs[rd.regime])
+  let why = "the field reads " + rd.regime + " (coherence " + str(rd.coherence) + ", friction " + str(rd.friction) + ", resonance " + str(rd.resonance) + ", entropy " + str(rd.entropy) + " at entry " + str(rd.seq) + "): its " + rd.regime + " variant"
+  // the variant crosses the box's CRF-CIE-EG gate: what it changes is set; the box's own constraints judge the whole next state
+  let before = view(b)
+  let after = view(nb)
+  var set = {}
+  for k, v in after {
+    if not has(before, k) or json(before[k]) != json(v) { set[k] = v }
+  }
+  let g = C.gate(b.id, path, before, get(b.fields, "constraints", []))
+  let r = C.cross(g, { id: "adapt-" + rd.regime, set: set, cause: why })
+  if not r.verdict.admitted { return kept(b, rd, why + ", not taken: " + r.verdict.why) }
+  return { box: nb, reading: rd, variant: rd.regime, why: why }
+}

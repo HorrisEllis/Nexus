@@ -1,0 +1,107 @@
+// lang/cie/crf.eg — CRF-CIE-EG, the drawbridge (emerge.adaptive.spec AD15; A_D9). His name for it.
+// James Brooks, 2026-12-04: "Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it. Then they can hook in. Each component
+// builds with the crf-cie-eg. Then emerge.exe uses it. The drawbridge from the system gets integrated into also as one whole adaptive and fluid
+// system" · earlier the same day: "We should build that into cie-eg including the field. Crf-cie-eg" · "the relationship between everything is
+// the relational field. where the gates would be between all nodes."
+// The constraint relational field (field/field.eg, RF1) joined to CIE-EG's ledger (ledger.eg, ledger_file.eg) and its observer (observe.eg):
+// a gate holds a state, its constraints and its ledger. A crossing, a transition proposed into it, is judged by every constraint (field.eg's
+// propose, reused, not rewritten); the verdict is written to the ledger before anything applies (admitted: transition; refused: rejected;
+// cannot tell: gap); the state changes only when admitted. The field is read back from that same ledger, so the judging and the reading are
+// one record. Nothing here holds numbers of its own: the observer's tunables are lang/core/primitives.eg's.
+//   gate(name, ledger, seed, constraints) → a gate (seed: its state before any crossing)
+//   cross(g, t)        → { gate, verdict: { admitted, refused, gaps, why }, seq }    t: { id, set: { <key>: value }, cause }
+//   state_of(g)        → the state
+//   reading(path)      → null (an empty ledger) · { ok: false, why } · { ok, regime, coherence, friction, resonance, entropy, seq, hold }
+//   entries_of(path)   → the ledger's entries, parsed
+// A constraint is code, { id, hard, check: fn(state) → null | "why" | "?why" (a gap) }, or data, as a box file declares it:
+//   { id, field: "process.restart_min_ms", min, max, one_of: [...], required: true, hard: true }   (field is a dotted path into the state)
+use "../../field/field.eg" as F
+use "./ledger_file.eg" as LF
+use "./ledger.eg" as L
+use "./observe.eg" as OB
+use "../core/primitives.eg" as PR
+
+/** the value at a dotted path of a map, or null */
+fn at_path(m, p) {
+  var v = m
+  for part in split(p, ".") {
+    if v == null or type_of(v) != "map" or not has(v, part) { return null }
+    v = v[part]
+  }
+  return v
+}
+
+/** a data constraint judged over a state: null when it holds, "why" when it does not, "?why" when the value is not known */
+fn data_why(c, s) {
+  let p = str(get(c, "field", ""))
+  let v = at_path(s, p)
+  if v == null {
+    if get(c, "required", false) == true { return p + " is required and missing" }
+    if has(c, "min") or has(c, "max") or has(c, "one_of") { return "?" + p + " is not known" }
+    return null
+  }
+  if has(c, "min") and v < c.min { return p + " " + str(v) + " is under " + str(c.min) }
+  if has(c, "max") and v > c.max { return p + " " + str(v) + " is over " + str(c.max) }
+  if has(c, "one_of") and not (c.one_of contains v) { return p + " " + str(v) + " is not one of " + json(c.one_of) }
+  return null
+}
+
+/** a constraint as field.eg judges it: code as it is; data made into its check */
+fn as_check(c) {
+  if has(c, "check") { return c }
+  return { id: get(c, "id", str(get(c, "field", "?"))), hard: get(c, "hard", true), check: fn(s) = data_why(c, s) }
+}
+
+fn gate(name, ledger, seed, constraints) {
+  var cs = []
+  for c in constraints { cs = push(cs, as_check(c)) }
+  return { name: name, ledger: ledger, field: F.field(seed, cs) }
+}
+
+fn state_of(g) = F.state_of(g.field)
+
+/** one entry appended to the ledger at path; its seq */
+fn write(path, kind, body) {
+  let o = LF.open_ledger(path)
+  var e = { seq: o.head.seq + 1, kind: kind, prev: o.head.hash, body: body }
+  e.hash = L.hash_entry(e)
+  LF.write_entry(path, e)
+  return e.seq
+}
+
+/** a crossing: judged by every constraint, written to the ledger, then (only if admitted) applied */
+fn cross(g, t) {
+  let r = F.propose(g.field, t)
+  let v = r.verdict
+  var kind = "transition"
+  if len(v.refused) > 0 { kind = "rejected" } else if len(v.gaps) > 0 { kind = "gap" }
+  var body = { name: g.name, id: get(t, "id", null), cause: get(t, "cause", null), set: get(t, "set", {}), message: v.why }
+  if kind == "rejected" { body.constraint = v.refused[0].id }
+  if kind == "gap" { body.constraint = v.gaps[0].id }
+  let seq = write(g.ledger, kind, body)
+  var ng = {}
+  for k, x in g { ng[k] = x }
+  ng.field = r.field
+  return { gate: ng, verdict: v, seq: seq }
+}
+
+/** the entries of a ledger file, each record parsed; [] when there is no file */
+fn entries_of(path) {
+  if path == null or not path_exists(path) { return [] }
+  var out = []
+  for rec in LF.decode_records(read_bytes(path)).records {
+    let e = parse_json(rec)
+    if e != null { out = push(out, e) }
+  }
+  return out
+}
+
+/** the field read from a ledger by CIE-EG's observer */
+fn reading(path) {
+  let es = entries_of(path)
+  if len(es) == 0 { return null }
+  let r = OB.observe(es, { observe: PR.observe, gaps: PR.gaps, signals: PR.signals })
+  if not r.ok { return { ok: false, why: "its ledger does not verify at entry " + str(r.verify.seq) + ": " + str(r.verify.reason) } }
+  let n = r.field.now
+  return { ok: true, regime: n.regime, coherence: n.coherence, friction: n.friction, resonance: n.resonance, entropy: n.entropy, seq: r.head.seq, hold: r.field.hold }
+}

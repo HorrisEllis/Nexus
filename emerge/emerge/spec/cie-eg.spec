@@ -1760,3 +1760,8 @@ spec:
   # what they reach from the pass is copied out with the kept part. Nothing reachable dangles, whatever a program does; a walk too large for
   # its table is a named failure (P2), never a silent one. Test: emerge/emerge/lang/native/tests/region.eg (6 checks; the compiler before
   # this one fails its first). Cost measured: about 0.14 ms a pass with a small module state.
+
+# ADDENDUM 2026-12-04 (0.60.713) — a new ledger's first entry is seq 1
+# Found building AD11 (emerge.adaptive.spec): open_ledger gave an empty ledger the head seq -1, so the first entry was 0 and verify() (4.2,
+# "seq starts at 1") refused the chain. The head is now seq 0. ledger_file_text.eg embedded again; the compiler reaches its fixed point at
+# stage 2 (stages 1, 2, 3 byte-identical).

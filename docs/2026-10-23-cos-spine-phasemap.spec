@@ -737,3 +737,9 @@ handoff_2026_11_29:
 # (component registry, event bus, interaction contract) on two edges: to COS's supervisor (start, stop, health, resume state), and to RAID
 # (the reasoning: requests in, contracts, the data it reaches into when a system is down, with Cortex as the book keeper and fallback).
 # Nothing in the repos moves for this; the Compartment-OS repo is the OS, and each system enters it as a compartment when its drawbridge is done.
+
+# ADDENDUM 2026-12-04 (0.60.713) — CS11 (d): RAID's data in raid/data (his)
+# James, 2026-12-04: "yes each system is in charge of it's own data." cortex/data/raid (routing, addresses.node, inputs), cortex/data/contracts/v2
+# and data/raid (input, output, the CFR ledger) moved into raid/data, never committed. raid/reasoning (routing.js, contract-v2-door.js,
+# contract-intake.js), cortex/boot.js and scripts/mco5-one-real-job.js read it there. JAA's raid_* tables in cortex/memory are not moved yet.
+# Axioms: sovereignty (§5.9, each system owns its data in its own folder).

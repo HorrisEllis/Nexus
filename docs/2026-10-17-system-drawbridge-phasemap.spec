@@ -690,3 +690,13 @@ stays the ratchet; the wall is the proof.
 # James, 2026-11-07: "The wiring harness" · "spec it." His "one registry schema every level" is the harness's HarnessEntry and Harness schemas
 # (idearium/spec-engine/templates/wiring-harness.spec). Built as a template in .eg, copied into each system as its own (PIC_D3), not in lib/ or
 # loom/ (§5.16, his "Not loom"). Taken off the shelf it was put on that morning (PIC0).
+
+# ADDENDUM 2026-12-04 — the drawbridge is called CRF-CIE-EG (his)
+# James, 2026-12-04: "Call the drawbridge crf-cie-eg. Upgrade crf-cie-eg in emerge and enforce it. Then they can hook in. Each component builds
+# with the crf-cie-eg. Then emerge.exe uses it. The drawbridge from the system gets integrated into also as one whole adaptive and fluid system".
+# His name (AXIOMS §16.8). What it is: the constraint relational field joined to CIE-EG's ledger and observer, so every crossing into a system is
+# proposed, judged by every constraint, written before it applies, and read back as the field. Its phases are AD15–AD19 of
+# emerge/emerge/spec/emerge.adaptive.spec: AD15 the gate (lang/cie/crf.eg) and AD16 adapting through it are built (0.60.714); AD17 found
+# mostly built in the compiler (every component's in hook already judged and written by lang/cie/world.eg; its ledger is in memory);
+# AD18 emerge.exe opening through it; AD19 each system's drawbridge here (lib/drawbridge-registry.js, <system>/registry-components.js) moved
+# into it, one system first. AXIOMS §5.16 still says "drawbridge": the axiom's wording is his to change.

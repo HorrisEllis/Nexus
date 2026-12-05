@@ -60,7 +60,9 @@ fn write_entry(path, entry) {
 }
 
 fn open_ledger(path) {
-  if not path_exists(path) { return { count: 0, head: { seq: -1, hash: L.ZERO }, recovered: false } }
+  // an empty ledger's head is seq 0, so the first entry is seq 1 (CIE-EG 4.2: "seq starts at 1"; verify() refuses a chain from 0). Fixed
+  // 2026-12-04 (AD11): it was -1, and every ledger the ledger kind wrote began at 0 and failed its own verification
+  if not path_exists(path) { return { count: 0, head: { seq: 0, hash: L.ZERO }, recovered: false } }
   let b = read_bytes(path)
   let d = decode_records(b)
   var recovered = false
@@ -68,6 +70,6 @@ fn open_ledger(path) {
     write_bytes(path, slice(b, 0, d.torn_at))
     recovered = true
   }
-  if len(d.records) == 0 { return { count: 0, head: { seq: -1, hash: L.ZERO }, recovered: recovered } }
+  if len(d.records) == 0 { return { count: 0, head: { seq: 0, hash: L.ZERO }, recovered: recovered } }
   return { count: len(d.records), head: _head_of(d.records[len(d.records) - 1]), recovered: recovered }
 }

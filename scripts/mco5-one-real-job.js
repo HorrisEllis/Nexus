@@ -84,7 +84,7 @@ async function main() {
   // correctly (verified separately via `grep` after process exit).
   await new Promise((r) => setTimeout(r, 250));
 
-  const ledgerPath = require('path').join(__dirname, '..', 'data', 'raid', 'ledger', 'cfr', 'event_log.jsonl');
+  const ledgerPath = require('path').join(__dirname, '..', 'raid', 'data', 'ledger', 'cfr', 'event_log.jsonl');
   const thisRunEvents = fs.readFileSync(ledgerPath, 'utf8')
     .trim().split('\n')
     .map(l => { try { return JSON.parse(l); } catch (_) { return null; } })

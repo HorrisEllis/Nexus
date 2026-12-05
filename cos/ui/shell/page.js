@@ -39,13 +39,18 @@
   }
   function renderSystems() {
     // the models count as one system, the model server (his, 2026-11-26: "these are not systems. inference/model server is")
-    { const own = S.systems.filter(s => !/^model-/.test(s.name)), ms = S.systems.filter(s => /^model-/.test(s.name)), n = own.length + (ms.length ? 1 : 0), up = own.filter(s => s.state === 'up').length + (ms.some(s => s.state === 'up') ? 1 : 0);
+    // 2026-12-04 (his: "12 systems but says 14..."): counted by system, as the rows are: a system's processes (inference's Copilot, ollama-bridge
+    // and models; RAID's idearium) count once, up when any of them is
+    { const sysOf = (s) => s.system || s.name, names = [...new Set(S.systems.map(sysOf))], n = names.length,
+        up = names.filter((nm) => S.systems.some((s) => sysOf(s) === nm && s.state === 'up')).length;
       $('sys-count').textContent = n ? `${up}/${n}` : ''; }
     const row = (s, label, cls) => h('a', { href: `#/c/${encodeURIComponent(s.name)}`, 'data-sys': s.name, class: cls || '', title: `${s.name} — ${COS.stateLabel(s.state)}` },
       h('span', { class: 'dot', 'data-s': s.state }), h('span', {}, label || s.name), s.port ? h('span', { class: 'port' }, `:${s.port}`) : null);
     // 2026-11-25 (his: "the three models ... need to be under one system. the model server."): processes a system declares beyond its own name
     // (the model server's engines, system "inference") are one row, opened to show them; every other system is a row of its own, as before
-    const GROUP = { inference: 'model server' }, groups = new Map(), out = [];
+    // 2026-12-04 (his: "inference is the name." · "this is a ui, i should be able to do this my self"): a row is named by its system, never by a
+    // name written here (was GROUP { inference: 'model server' })
+    const groups = new Map(), out = [];
     const per = {}; for (const s of S.systems) if (s.system && s.system !== s.name) per[s.system] = (per[s.system] || 0) + 1;   // one process alone stays a row (ollama-bridge)
     for (const s of S.systems) { const g = s.system && s.system !== s.name && per[s.system] > 1 ? s.system : null; if (g) { if (!groups.has(g)) { groups.set(g, []); out.push({ group: g }); } groups.get(g).push(s); } else out.push(s); }
     let open = {}; try { open = JSON.parse(localStorage.getItem('cos.navGroups') || '{}'); } catch (_) {}
@@ -55,9 +60,9 @@
     // the model server needs to be compartmentalized"): a system's own processes are inside its compartment, never rows of their own: one row,
     // its state the best of them, opening the system itself
     $('nav-systems').replaceChildren(...out.map(x => {
-      if (!x.group) return row(x);
-      const xs = groups.get(x.group), label = GROUP[x.group] || x.group;
-      return h('a', { href: `#/c/${encodeURIComponent(x.group)}`, 'data-sys': x.group, title: `${label} — ${xs.filter(s => s.state === 'up').length} of ${xs.length} engine(s) up, inside its compartment` },
+      if (!x.group) return row(x, x.system && x.system !== x.name ? x.system : null);   // RAID's one process (idearium) shows as raid
+      const xs = groups.get(x.group), label = x.group;
+      return h('a', { href: `#/c/${encodeURIComponent(x.group)}`, 'data-sys': x.group, title: `${label} — ${xs.filter(s => s.state === 'up').length} of ${xs.length} process(es) up, inside its compartment` },
         h('span', { class: 'dot', 'data-s': best(xs) }), h('span', {}, label), h('span', { class: 'port' }, `${xs.filter(s => s.state === 'up').length}/${xs.length}`));
     }));
     markCurrent();
@@ -107,8 +112,18 @@
   function relay(event, data) {
     for (const [win, listens] of S.listens) { if (!win || win.closed) { S.listens.delete(win); continue; } if (listens.has(event)) win.postMessage({ type: 'cos.event', event, data }, location.origin); }
   }
+  // the list as COS holds it now: a system added appears, one removed goes (asked when the stream names a stranger, or reconnects)
+  let _refreshing = null;
+  function refreshSystems() {
+    if (_refreshing) return _refreshing;
+    _refreshing = get('/api/cos/systems').then((j) => { S.systems = j.systems; BUS.lanes(S.systems.map(s => s.name)); renderSystems(); })
+      .catch(() => {}).finally(() => { _refreshing = null; });
+    return _refreshing;
+  }
   function onState({ name, state, pid }) {
-    const s = S.systems.find(x => x.name === name); if (!s) return;
+    // 2026-12-04 (his: "those need to be automatically detected. when adding or removing a system"): a name the shell does not hold is a system
+    // added since it loaded; it reads the list again, once, instead of dropping the news
+    const s = S.systems.find(x => x.name === name); if (!s || state === 'gone') { refreshSystems(); return; }
     if (s.state !== state) BUS.flash(name, state);
     Object.assign(s, { state, pid }); renderSystems(); relay('cos.system.state', { name, state, pid });
   }
@@ -119,7 +134,7 @@
   function connect() {
     if (S.es) S.es.close();
     const es = new EventSource('/api/cos/events'); S.es = es;
-    es.addEventListener('cos.hello', (m) => { stopPoll(); busState('up', 'live'); const d = JSON.parse(m.data); for (const s of d.systems) onState(s); });
+    es.addEventListener('cos.hello', (m) => { stopPoll(); busState('up', 'live'); const d = JSON.parse(m.data); refreshSystems().then(() => { for (const s of d.systems) onState(s); }); });
     es.addEventListener('cos.ledger', (m) => { const { entry } = JSON.parse(m.data); S.events++; busState('up', 'live');
       BUS.pulse(entry.system, `${entry.kind}${/^person|^agent/.test(entry.by || '') ? ' by-person' : ''}`); relay('cos.ledger', { entry });
       if (/^proposal-/.test(entry.kind)) refreshProposals(); });

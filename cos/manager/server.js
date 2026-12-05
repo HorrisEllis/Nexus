@@ -197,6 +197,7 @@ function createServer(sup, opts = {}) {
   });
   const watch = setInterval(() => { if (!streams.size) return; const now = new Map();
     for (const v of sup.list()) { now.set(v.name, `${v.state}|${v.pid}`); if (last.get(v.name) !== `${v.state}|${v.pid}`) broadcast('cos.system.state', { name: v.name, state: v.state, pid: v.pid }); }
+    for (const n of last.keys()) if (!now.has(n)) broadcast('cos.system.state', { name: n, state: 'gone', pid: null });   // removed: said once
     last = now; }, 1000); if (watch.unref) watch.unref();
   const beat = setInterval(() => { for (const r of streams) { try { r.write(': beat\n\n'); } catch (_) {} } }, 15000); if (beat.unref) beat.unref();
   // the three above only serve the screens that are open (each tick an in-memory compare or a write to an open stream, no disk, no child): announced
