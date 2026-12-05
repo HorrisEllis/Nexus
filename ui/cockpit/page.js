@@ -20,6 +20,12 @@
     try { const r = await COS.call('POST', `/api/cos/systems/${encodeURIComponent(name)}/${op}`, { by: 'person' }); COS.notice('ok', `${t}: ${name} — ${r.system.said || COS.stateLabel(r.system.state)}`); load(); }
     catch (e) { if (!e.refused) COS.notice('err', `${t} was refused: ${e.message}`); }
   }
+  async function release() {
+    const s = S.sys;
+    if (!await COS.confirm({ title: `Release ${s.system || name}?`, body: `COS stops holding it. Its folder, ${esc(s.importedFrom)}, and every file in it are left as they are; Add system brings it back.`, act: 'Release', danger: false })) return;
+    try { await COS.call('POST', `/api/cos/systems/${encodeURIComponent(s.system || name)}/release`, { by: 'person' }); COS.notice('ok', `Released: ${s.system || name}`); COS.navigate('#/overview'); }
+    catch (e) { if (!e.refused) COS.notice('err', `Release was refused: ${e.message}`); }
+  }
   function hero() {
     const s = S.sys; if (!s) return; document.title = `${s.name} · COS`;
     $('hero').dataset.s = s.state;
@@ -33,7 +39,9 @@
         s.pid ? h('button', { class: 'btn danger', onclick: () => act('stop'), html: `${icon('stop')}<span>Stop</span>` })
           : s.circuit.open ? h('button', { class: 'btn', onclick: () => act('reset-circuit'), html: `${icon('reset')}<span>Reset circuit</span>` })
           : h('button', { class: 'btn primary', onclick: () => act('start'), html: `${icon('play')}<span>Start</span>` }),
-        s.pid ? h('button', { class: 'btn', onclick: () => act('restart'), html: `${icon('restart')}<span>Restart</span>` }) : null));
+        s.pid ? h('button', { class: 'btn', onclick: () => act('restart'), html: `${icon('restart')}<span>Restart</span>` }) : null,
+        // 2026-12-04 (his: "importing projects. pull and pushing them into a compartment"): an imported project is released out of COS; its files stay
+        s.importedFrom && !s.pid ? h('button', { class: 'btn', onclick: release, title: s.importedFrom, html: `${icon('x')}<span>Release</span>` }) : null));
     for (const fn of S.subs.state) fn(s);
   }
   function tabs() {

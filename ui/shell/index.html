@@ -70,9 +70,10 @@
   <div class="scrim" id="add-sys" hidden>
     <form class="dialog panel add-form" id="add-form" role="dialog" aria-modal="true" aria-labelledby="add-title">
       <h2 id="add-title">Add a system</h2>
-      <p class="faint">A folder of Nexus with something to run. COS writes its declaration (&lt;folder&gt;/compartment.json) as your act and lists it; nothing starts until you start it.</p>
+      <p class="faint">A folder of Nexus, or any project on this machine. COS writes its declaration as your act (a project that already declares itself is taken as it says) and gives it a compartment; nothing starts until you start it. Its files stay where they are.</p>
+      <label>Project folder, anywhere<input class="input" name="from" placeholder="D:/Projects/1-Active/EmergentGraphics  (empty: a folder of Nexus)"></label>
       <label>Name<input class="input" name="name" required pattern="[a-z][a-z0-9-]{1,30}" placeholder="my-service"></label>
-      <label>Folder<input class="input" name="dir" required placeholder="my-service"></label>
+      <label>Folder of Nexus<input class="input" name="dir" placeholder="my-service"></label>
       <div class="two"><label>Command<input class="input" name="cmd" value="node"></label><label>Runs<input class="input" name="args" value="server.js"></label></div>
       <div class="two"><label>Port<input class="input" name="port" type="number" min="1" max="65535" placeholder="optional"></label><label>Health path<input class="input" name="health" value="/health"></label></div>
       <p class="add-err" id="add-err" hidden></p>
