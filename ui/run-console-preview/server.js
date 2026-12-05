@@ -222,7 +222,7 @@ async function handle2(q, r, u) {
       out = s.list().map((x) => { let holes = []; try { holes = (s.frame(x.type).holes || []).map((h) => ({ path: h.path, about: h.about })); } catch (_) {} return { type: x.type, status: x.status, holes }; }); } catch (e) { return json(r, { templates: [], error: e.message }); }
     return json(r, { templates: out }); }
   if (u.pathname === '/baseline') return json(r, await get(7799, '/api/cos/pipeline/baseline?pipeline=' + encodeURIComponent(u.searchParams.get('pipeline') || ''), 30000));
-  if (u.pathname === '/theme.css') { r.setHeader('Content-Type', 'text/css'); r.end(fs.readFileSync(path.join(ROOT, 'idearium', 'ui', 'css', 'nexus-theme.css'))); return; }
+  if (u.pathname === '/theme.css') { r.setHeader('Content-Type', 'text/css'); r.end(fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'css', 'nexus-theme.css'))); return; }
   r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.end(fs.readFileSync(path.join(__dirname, 'index.html')));
 }
 module.exports = { handle };

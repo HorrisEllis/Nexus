@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const NS = require('./nexus-system.js');
-const GENESIS = path.join(__dirname, '..', '..', 'idearium', 'spec-engine', 'templates', 'genesis.spec');
+const GENESIS = path.join(__dirname, '..', '..', 'raid', 'idearium', 'spec-engine', 'templates', 'genesis.spec');
 
 const INTENT = {
   'package.json': ['declare_the_system_package', 'Name, version, scripts: start (server.js), cli (cli.js), test (tests/skeleton.test.js). No dependencies — the system stands alone.'],

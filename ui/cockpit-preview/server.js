@@ -34,7 +34,7 @@ http.createServer(async (q, r) => {
     const pipelines = ((pl && pl.pipelines) || []).map((p) => ({ id: p.id, name: p.name, steps: (p.tasks || []).map((t) => ({ id: t.id, label: t.label, sys: (/^nexus:\/\/([a-z0-9-]+)/i.exec(String((t.step && t.step.config && t.step.config.url) || '')) || [])[1] || null })) }));
     const rr = ((runs && runs.runs) || []).map((x) => ({ id: x.id, pipelineId: x.pipelineId, name: x.pipelineName, status: x.status, at: x.startedAt, end: x.finishedAt, error: x.error ? String(x.error).slice(0, 200) : null,
       tasks: Object.fromEntries(Object.entries(x.tasks || {}).map(([k, v]) => [k, { status: v.status, ms: v.ms }])) }));
-    const turns = []; try { const d = path.join(ROOT, 'ollama', 'data', 'metrics'); for (const f of fs.readdirSync(d).filter((f) => /^turns-/.test(f)).sort().slice(-2)) for (const l of fs.readFileSync(path.join(d, f), 'utf8').split('\n')) { try { turns.push(JSON.parse(l).payload); } catch (_) {} } } catch (_) {}
+    const turns = []; try { const d = path.join(ROOT, 'inference', 'ollama', 'data', 'metrics'); for (const f of fs.readdirSync(d).filter((f) => /^turns-/.test(f)).sort().slice(-2)) for (const l of fs.readFileSync(path.join(d, f), 'utf8').split('\n')) { try { turns.push(JSON.parse(l).payload); } catch (_) {} } } catch (_) {}
     r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ at: Date.now(), host: use && use.usage ? use.usage.host : null, systems, events: ledger(), pipelines, runs: rr, turns: turns.slice(-200) })); return;
   }
   r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.end(fs.readFileSync(path.join(__dirname, 'index.html')));
