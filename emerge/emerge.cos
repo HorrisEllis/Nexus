@@ -1080,18 +1080,19 @@ payload:
       kinds/_archive/probe.eg: 0892f056c455ce8c8d013f0c6dc67ddbdf96e40d8c3be07ab31e75ee8e6177c5
       kinds/_archive/sequence.eg: c787997fa8a6d367544798aa4b5eb2abec89d8982889e64cee832d031d12af75
       kinds/atlas.eg: f748457e76c4dd7757b55dc8906822bd2848c63b8490a994b33706e16162aa9a
+      kinds/component.eg: 2986df7acd92f41dcb6b7ff033b924464bf29eb8e58fc09701621dd4d6a896ab
       kinds/convert/markdown.eg: 1ec06d0c82ea936c5e2c377398105ea890c32ceef618d040d6026dd6bd81ba22
       kinds/core/adapt.eg: 71a3bdc572974139d161d00393bd34bc745aa95f3221529829b0ad069d7d6112
       kinds/core/box.eg: 9acdf2cb25daf38eba86bc361b9d99f5e62d573d74c4a193ceb9035560548d6d
       kinds/core/handler.eg: d57e1ae5aef968205880c8061e5d8fbff7635f030f4013a5b1a81eeab6f602db
-      kinds/core/open.eg: acc0f58bff7069d773ef995d9fdbe6a2a766993526b193f4cec0d29c983db74c
+      kinds/core/open.eg: 7734196420112f9e9dd412b51c2a2b2f1e1e846d0696a5ae9e0da06853663976
       kinds/core/settings.eg: 6d719e22e0dfdb04725ec9287b07d8d1f9c1f937210e742a4cd61ba402c19c87
       kinds/core/template.eg: 466c38ec4e9a0e4ddf359057fca06a87345f24526143c60a9d71ba3244e317c6
       kinds/ledger.eg: 728cb54517321baf7360068b685bc6087792485a0fa6d4cfba7282f4e26f3f5f
       kinds/process.eg: 9c69dc1d1c6d53088dccc5daa1ba7c7345e0449f492074b1a5ea863594fe1c31
       kinds/program.eg: 627b2b8cb2fb3051de8d0418417ca3424a5cc692856ecbc4ffec37cbda0d99e8
       kinds/pulse.eg: 46af8530a9a52fcfe60d45d7cd36b02ec00dc34b1dde857584dd6c21be626a41
-      kinds/scene.eg: e07e69d6c5d7a8d8d7c07ffd92884de450fe0bfc054e5333c173b678cceee391
+      kinds/scene.eg: dad186ba111eab33afcb9b60c5999515b2e9e715024813e13746a399ab7a999a
       kinds/schema.eg: 770b4c11c92779f8e70eeac069da21bf5f75891a5eb30877d55e6d435699b98f
       kinds/section.eg: 141c8565dd005f7d8f02a6f228f81063be39fe3e28b0fa0cc3e7de8bb84d91d4
       kinds/service.eg: f353869bc71937f1b14ce15adfb19cf3c399d45c68bff10e0e12f8e4d59f8510

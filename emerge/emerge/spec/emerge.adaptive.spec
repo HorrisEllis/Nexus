@@ -561,3 +561,10 @@ spec:
 # a cost and a null read as a gap; world.eg judges every component's crossing through it, its ledger hash for hash with lang/runtime.js.
 # After it, SISO (lib/siso/, his mentor's Event → Gate → Stream, which he built on; 26 files require it) is replaced by CRF-CIE-EG one
 # caller at a time (PIL5's census) — his "eventually": not started.
+
+# ADDENDUM 2026-12-05 (0.60.718) — AD3: a scene .eg carries its own code; the component kind
+# James, 2026-12-05: "think of having the same .eg for everything, could have a ui file showing graphics while being the backend file runnning
+# in the same eg… dead simple ui editing" · "do it". A scene file's first box is its scene; after it stand only component boxes (EGX's code,
+# answering EGX's hooks; its act hook gives a button's action to that code). kinds/component.eg: body text, runs false, read by what holds it.
+# open (AD2) no longer opens a box of a kind that does not run on its own: what holds it reads it. The scene kind passes the scene to EGX's
+# compose and keys the player by its code (AD1): one player per distinct code. EGX: L-084, scenes/counter.eg, tests/own_code.eg.
