@@ -5,16 +5,16 @@ id: guardian.job.build
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456581
+exported_at: 1796217607784
 source: guardian/registry-components.js:guardian.job.build
 occurrences: 1
 firstSeenAt: 1789250730139
-lastSeenAt: 1790698456581
-fingerprint: 2d02b66071166622e82640ba
+lastSeenAt: 1796217607784
+fingerprint: e6e4f0566c38dd94a577ecbe
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: guardian.job.build
   namespace: guardian
   name: job.build
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: POST
     path: /build

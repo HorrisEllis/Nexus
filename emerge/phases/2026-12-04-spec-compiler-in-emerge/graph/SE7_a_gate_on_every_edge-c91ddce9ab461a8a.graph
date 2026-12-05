@@ -1,0 +1,66 @@
+envelope: 1
+uuid: nexus-export-graph-phase:SE7_a_gate_on_every_edge:c91ddce9ab461a8a
+type: graph
+id: phase:SE7_a_gate_on_every_edge:c91ddce9ab461a8a
+context: dependency graph of phase SE7_a_gate_on_every_edge
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796417913760
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796417913760
+lastSeenAt: 1796417913760
+fingerprint: null
+payload:
+  for: SE7_a_gate_on_every_edge
+  kind: phase
+  repo: null
+  hash: c91ddce9ab461a8a
+  nodes:
+    - path: emerge/kinds/spec/gates.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/spec/tests/gates.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 5
+    deps:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+    dependents:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+    upstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE0_the_census_and_the_old_noise
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE2_identity_context_intent
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE3_contract_and_end_state
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+    downstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE11_it_compiles_itself
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+    blockedBy:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+    unlocks:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 5 · blocked by SE6_the_dag_and_prerequisites
+      - 'depends on (1): SE6_the_dag_and_prerequisites · all upstream 6'
+      - >-
+        needed by (2): SE8_the_axioms_as_gates, SE9_emit_what_is_determined · all downstream 4 ·
+        finishing it unlocks SE8_the_axioms_as_gates
+    edges:
+      - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+        kind: declared

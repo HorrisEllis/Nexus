@@ -1,0 +1,135 @@
+// cos/automation/deps.eg — a step refused because its dependencies are open grows branches: build each open one first, then itself again
+// (2026-12-03). James Brooks: "it needs to not stop. it needs to figure it out. figure it out" · earlier: "It should be branching off to fix
+// anything red before moving on." Found: RQ2's planned pipeline stopped at its build step, Idearium refusing it with DEPS_OPEN (RQ1 open).
+// Pure. pipeline.js hands it the failed step's output and the step; the engine's own recovery runs the branches (a failed step's branches
+// are its recovery; a refused dependency grows its own, so the chain goes as deep as it needs, never the same branch twice).
+
+fn as_map(v: any): any {
+  if type_of(v) == "map" { return v }
+  if type_of(v) == "string" {
+    let t = trim(v)
+    if len(t) > 0 and slice(t, 0, 1) == "\{" { return parse_json(t) }
+  }
+  return null
+}
+
+fn safe(s: string): string {
+  var t = s
+  for ch in [" ", "/", "\\", "#", "?", "&", "=", "\""] { t = replace(t, ch, "_") }
+  return t
+}
+
+/** the open dependencies a refusal names: [{ id, map }] (a key may be "map::id" or the id alone) */
+fn open_deps(output: any): list {
+  let o = as_map(output)
+  if o == null { return [] }
+  let body = as_map(get(o, "body", o))
+  if body == null { return [] }
+  let d = as_map(get(body, "detail", null))
+  if d == null or str(get(d, "code", "")) != "DEPS_OPEN" { return [] }
+  var out = []
+  for x in get(d, "open", []) {
+    let key = str(get(x, "key", x))
+    let parts = split(key, "::")
+    var map = null
+    if len(parts) > 1 { map = parts[0] }
+    out = push(out, { id: parts[len(parts) - 1], map: map })
+  }
+  return out
+}
+
+/** the branches: each open dependency built first by the same step with its phase, then this step again after them all */
+fn branches_for(output: any, task_id: string, step: map, tried: list): list {
+  let deps = filter(open_deps(output), fn(d) { return not (tried contains d.id) })
+  if len(deps) == 0 { return [] }
+  let cfg = get(step, "config", {})
+  var body = as_map(get(cfg, "body", {}))
+  if body == null { body = {} }
+  var out = []
+  var ids = []
+  for d in deps {
+    var b = clone(body)
+    b.phase = d.id
+    if d.map != null { b.map = d.map }
+    var c = clone(cfg)
+    c.body = b
+    let id = safe(task_id + ".dep." + d.id)
+    ids = push(ids, id)
+    out = push(out, { id: id, label: "build " + d.id + " first (an open dependency)", why: task_id + " was refused: " + d.id + " is open", step: { type: get(step, "type", "api"), config: c }, retries: 1, onFail: "continue", recovers: false })
+  }
+  out = push(out, { id: safe(task_id + ".again"), label: task_id + " again, its dependencies built", why: "its open dependencies were built first", depends_on: ids, step: step, retries: 1 })
+  return out
+}
+
+/** a system the refusal names as not answering ("[nexus-client] versionium GET ... (after 2 attempts)"): its name, or null */
+fn down_system(output: any): any {
+  let o = as_map(output)
+  if o == null { return null }
+  let body = as_map(get(o, "body", o))
+  let text = str(get(body ?? {}, "error", ""))
+  let at = find_text(text, "[nexus-client] ")
+  if at < 0 { return null }
+  let rest = slice(text, at + 15, len(text))
+  let name = split(rest, " ")[0]
+  if name == "" { return null }
+  return name
+}
+
+/** a step that called a system itself (nexus://<system>/…) and got no answer at all ("fetch failed", refused, timed out): that system.
+ *  2026-12-04, found: RQ2's build step called nexus://idearium while Idearium slept; nothing answered, so nothing named it, and the run
+ *  failed four times without waking it. James Brooks, the same day: "we need to get the pipeline working" · "yes." */
+fn silent_system(output: any, step: map): any {
+  let o = as_map(output)
+  if o == null { return null }
+  let err = str(get(o, "error", ""))
+  if find_text(err, "fetch failed") < 0 and find_text(err, "ECONNREFUSED") < 0 and find_text(err, "timed out") < 0 { return null }
+  let url = str(get(get(step, "config", {}), "url", ""))
+  if find_text(url, "nexus://") != 0 { return null }
+  let name = split(slice(url, 8, len(url)), "/")[0]
+  if name == "" { return null }
+  return name
+}
+
+/** a refusal because a system it needs is down grows: wake that system through COS, then the step again (never the same system twice) */
+fn wake_branches(output: any, task_id: string, step: map, woken: list): list {
+  let sys = down_system(output) ?? silent_system(output, step)
+  if sys == null or (woken contains sys) { return [] }
+  let id = safe(task_id + ".wake." + sys)
+  return [
+    { id: id, label: "wake " + sys + " (it did not answer)", why: task_id + " was refused: " + sys + " did not answer", step: { type: "api", config: { url: "http://127.0.0.1:7799/api/cos/systems/" + sys + "/touch", method: "POST", body: { by: "rule:pipeline" }, failOnHttpError: false } }, retries: 0, onFail: "continue", recovers: false },
+    // 2026-12-04: woken by COS's touch (an on-demand system's wake, what lib/nexus-client.js does for the same case); /start needs RAID's proof
+    // and was refused ("proof required, none supplied for 'start'", run 2aa24091). Five tries, waited 2, 4, 8, 16 s: Idearium boots in about 13 s.
+    { id: safe(task_id + ".again." + sys), label: task_id + " again, " + sys + " woken", why: sys + " was woken", depends_on: [id], step: step, retries: 5 }
+  ]
+}
+
+test "a refusal naming a down system wakes it, then the step again" {
+  let out = { status: 502, body: { ok: false, error: "not built: the Versionium snapshot before it failed — no snapshot was made: [nexus-client] versionium GET /api/versionium/files/li (after 2 attempts)" } }
+  let step = { type: "api", config: { url: "u", body: { phase: "RQ1" } } }
+  expect down_system(out) == "versionium"
+  let bs = wake_branches(out, "build.dep.RQ1", step, [])
+  expect len(bs) == 2 and bs[0].step.config.url == "http://127.0.0.1:7799/api/cos/systems/versionium/touch"
+  expect len(wake_branches(out, "build.dep.RQ1", step, ["versionium"])) == 0
+}
+
+test "a step that called a sleeping system itself wakes it, then the step again" {
+  let step = { type: "api", config: { url: "nexus://idearium/api/repos/nexus/phases/build", method: "POST", body: { phase: "RQ2" } } }
+  let out = { error: "POST http://127.0.0.1:4800/api/repos/nexus/phases/build: fetch failed" }
+  expect silent_system(out, step) == "idearium"
+  let bs = wake_branches(out, "build", step, [])
+  expect len(bs) == 2 and bs[0].step.config.url == "http://127.0.0.1:7799/api/cos/systems/idearium/touch" and bs[1].step == step
+  expect len(wake_branches(out, "build", step, ["idearium"])) == 0
+  expect silent_system({ error: "POST http://x: 500 refused" }, step) == null
+  expect silent_system(out, { type: "api", config: { url: "http://127.0.0.1:4800/x" } }) == null
+}
+
+test "a DEPS_OPEN refusal grows a branch per open dependency, then the step again after them" {
+  let out = { status: 409, ok: false, body: { ok: false, error: "not built: RQ2 waits on RQ1", detail: { code: "DEPS_OPEN", open: [{ key: "docs/m.spec::RQ1_queue" }] } } }
+  let step = { type: "api", config: { url: "nexus://idearium/api/repos/x/phases/build", method: "POST", body: { phase: "RQ2_ledger", map: "docs/m.spec" } } }
+  let bs = branches_for(out, "build", step, [])
+  expect len(bs) == 2
+  expect bs[0].step.config.body.phase == "RQ1_queue" and bs[0].step.config.body.map == "docs/m.spec"
+  expect bs[1].depends_on == ["build.dep.RQ1_queue"] and bs[1].step.config.body.phase == "RQ2_ledger"
+  expect len(branches_for(out, "build", step, ["RQ1_queue"])) == 0
+  expect len(branches_for({ status: 500, body: { ok: false } }, "build", step, [])) == 0
+}

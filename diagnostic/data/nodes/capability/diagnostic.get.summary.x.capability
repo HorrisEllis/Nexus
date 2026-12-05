@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.summary.x
 type: capability
 id: diagnostic.get.summary.x
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787106
-source: diagnostic/interaction-contract.json:diagnostic.get.summary.x
+exported_at: 1796217607048
+source: diagnostic/registry-components.js:diagnostic.get.summary.x
 occurrences: 1
 firstSeenAt: 1790684787106
-lastSeenAt: 1790684787106
-fingerprint: 118a4fb8e53d812cffe36c7f
+lastSeenAt: 1796217607048
+fingerprint: ef369a5b11b9e4b512008175
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.summary.x
   namespace: diagnostic
-  name: /summary/:x
-  version: 1.0.0
+  name: get.summary.x
+  version: 0.2.0
   route:
     method: GET
     path: /summary/:x
   description: Summarized diagnostic view
+  params: []
+  permissions:
+    - system

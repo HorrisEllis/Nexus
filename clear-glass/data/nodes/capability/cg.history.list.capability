@@ -5,16 +5,16 @@ id: cg.history.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717954
+exported_at: 1796217588554
 source: clear-glass/registry-components.js:cg.history.list
 occurrences: 1
 firstSeenAt: 1789250730168
-lastSeenAt: 1790936717954
-fingerprint: bfb0ca9de76c0068e415b735
+lastSeenAt: 1796217588554
+fingerprint: 00f901eec6673f93ec7df512
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.history.list
   namespace: cg
   name: history.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: history:list

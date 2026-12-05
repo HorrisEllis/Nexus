@@ -5,16 +5,16 @@ id: orchestrator
 context: orchestrator — the system record, regenerated from orchestrator/interaction-contract.json
 intent: null
 summary: null
-system: null
+system: orchestrator
 tags:
   - orchestrator
   - system
-exported_at: 1790684787516
+exported_at: 1796217626611
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1790684787516
-lastSeenAt: 1790684787516
-fingerprint: 60da187bdcd95f3722b4f96a
+lastSeenAt: 1796217626611
+fingerprint: b8226ce7c16a95b835d1cfe5
 payload:
   id: orchestrator
   kernel: orchestrator
@@ -34,3 +34,38 @@ payload:
     declared: orchestrator/interaction-contract.json
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 53
+    - system: cortex
+      kind: system
+      edges: 14
+    - system: intelligence
+      kind: system
+      edges: 4
+    - system: copilot
+      kind: system
+      edges: 2
+    - system: ollama
+      kind: system
+      edges: 1
+    - system: idearium
+      kind: system
+      edges: 1
+    - system: clear-glass
+      kind: system
+      edges: 1
+    - system: diagnostic
+      kind: system
+      edges: 1
+    - system: guardian
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 6
+    - system: copilot
+      kind: system
+      edges: 1

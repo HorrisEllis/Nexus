@@ -1,0 +1,54 @@
+{
+  "id": "clearup-2026-11-19T13-30-05-555Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795095005599,
+  "by": "system:clear-glass",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/clear-glass/baseline-events.ndjson",
+      "to": "clear-glass/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "clear-glass/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "clear-glass/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/clear-glass/ledger/cfr/cfr_state.json",
+      "to": "clear-glass/data/ledger/cfr/cfr_state.json",
+      "sha256": "76c36b2e5a08bc6c9e2b266b00027c4dca9259d2c0e2f122bf8e4925fc8037e1",
+      "bytes": 139,
+      "rule": "clear-glass/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "clear-glass/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/clear-glass/ledger/cfr/event_log.jsonl",
+      "to": "clear-glass/data/ledger/cfr/event_log.jsonl",
+      "sha256": "015a81a1d07f0afcf03ec73b27a84d1ccec2cdad2a4edfce209f229aea4f5836",
+      "bytes": 220544,
+      "rule": "clear-glass/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "clear-glass/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/clear-glass/ledger/cfr/event_stats.json",
+      "to": "clear-glass/data/ledger/cfr/event_stats.json",
+      "sha256": "1ee61a201780cf88ff8288b3fa55be5ef7817aabaea28bef32c647032544aaaa",
+      "bytes": 6423,
+      "rule": "clear-glass/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "clear-glass/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795095031394
+}

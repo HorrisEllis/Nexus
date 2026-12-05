@@ -5,16 +5,16 @@ id: cg.history.delete
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717955
+exported_at: 1796217588556
 source: clear-glass/registry-components.js:cg.history.delete
 occurrences: 1
 firstSeenAt: 1789250730169
-lastSeenAt: 1790936717955
-fingerprint: 474b7331ccf47d30500f75be
+lastSeenAt: 1796217588556
+fingerprint: fc90fcb3b78fb214e14f3397
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.history.delete
   namespace: cg
   name: history.delete
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: history:delete

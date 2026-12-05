@@ -5,16 +5,16 @@ id: cg.wire.hostile
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717936
+exported_at: 1796217582455
 source: clear-glass/registry-components.js:cg.wire.hostile
 occurrences: 1
 firstSeenAt: 1789250730165
-lastSeenAt: 1790936717936
-fingerprint: 13b321032bb967e5b7664d16
+lastSeenAt: 1796217582455
+fingerprint: e3ebc6f71f755913841a1cd5
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.wire.hostile
   namespace: cg
   name: wire.hostile
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /hook/hostile

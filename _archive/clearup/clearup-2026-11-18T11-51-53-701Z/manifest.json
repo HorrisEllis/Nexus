@@ -1,0 +1,54 @@
+{
+  "id": "clearup-2026-11-18T11-51-53-701Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795002713702,
+  "by": "system:orchestrator",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/orchestrator/baseline-events.ndjson",
+      "to": "orchestrator/data/baseline-events.ndjson",
+      "sha256": "61a736f29726135fadff93d647aa0934b2ef7fc2931a2888487416f040c51e17",
+      "bytes": 180,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/cfr_state.json",
+      "to": "orchestrator/data/ledger/cfr/cfr_state.json",
+      "sha256": "fdaea8859aaf8c941e7b4c239c0a73e3ec2621bbc0224557ac0aece79c841294",
+      "bytes": 139,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_log.jsonl",
+      "to": "orchestrator/data/ledger/cfr/event_log.jsonl",
+      "sha256": "5ca5fac773deff0c16d360a451064312828ffb88f8ac594158f044cd8ab61717",
+      "bytes": 131383165,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_stats.json",
+      "to": "orchestrator/data/ledger/cfr/event_stats.json",
+      "sha256": "6e84353bcd8bbaef761405f055ddbdb6a14ae91fbe4e58de52bd111804765dd1",
+      "bytes": 21372,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795002779300
+}

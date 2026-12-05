@@ -1,0 +1,74 @@
+{
+  "id": "clearup-2026-11-18T12-59-49-677Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795006789678,
+  "by": "system:versionium",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/versionium/baseline-events.ndjson",
+      "to": "versionium/data/baseline-events.ndjson",
+      "sha256": "856875eed564b191d4b815b21db12d1c35b1af0e00925df59feccc0bafbe508b",
+      "bytes": 1363780,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/versionium/baseline.json",
+      "to": "versionium/data/baseline.json",
+      "sha256": "512310d9221c79c6925e153e2d6964bd322253f43dd65f90d73a9754245f0b66",
+      "bytes": 215,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/baseline.json already holds a different file"
+    },
+    {
+      "from": "data/versionium/invariant/baseline.json",
+      "to": "versionium/data/invariant/baseline.json",
+      "sha256": "512310d9221c79c6925e153e2d6964bd322253f43dd65f90d73a9754245f0b66",
+      "bytes": 215,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/invariant/baseline.json already holds a different file"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/cfr_state.json",
+      "to": "versionium/data/ledger/cfr/cfr_state.json",
+      "sha256": "370686a6686146bb4c3d31066e8c469ed3d3b349fe95d93dd2aa6ac4db36bc66",
+      "bytes": 98,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/event_log.jsonl",
+      "to": "versionium/data/ledger/cfr/event_log.jsonl",
+      "sha256": "cd71aab0df3282cf3f99821fc4ccc23b2eb39b76055fb306f777b2f7e60fc694",
+      "bytes": 188421,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/event_stats.json",
+      "to": "versionium/data/ledger/cfr/event_stats.json",
+      "sha256": "48d57ca942f365f2b4e3b3a277691a00d311680ce7a3781e7fd402d96dff396a",
+      "bytes": 3926,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "versionium/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795006789712
+}

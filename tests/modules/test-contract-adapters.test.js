@@ -13,8 +13,8 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
   console.log('\ntest-contract-adapters\n');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-ca-'));
   try {
-    const C = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
-    const A = require(path.join(ROOT, 'cortex/core/raid/contract-adapters.js'));
+    const C = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
+    const A = require(path.join(ROOT, 'raid/reasoning/contract-adapters.js'));
     const write = (rel, t) => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), t); };
     const noBudget = { budget: () => null };
     write('docs/x-phasemap.spec', 'phases:\n  P1: { files: [lib/a.js, lib/b.js, lib/c.js] }\n');

@@ -19,8 +19,8 @@ let passed = 0, failed = 0;
 async function test(id, name, fn) { try { await fn(); passed++; console.log(`  ✓ ${id} ${name}`); } catch (e) { failed++; console.log(`  ✗ ${id} ${name}\n    ${e.stack.split('\n').slice(0, 3).join('\n    ')}`); } }
 
 (async () => {
-  const PL = require(path.join(ROOT, 'cos/automation/pipeline.js'));
-  const { AutomationEngine } = require(path.join(ROOT, 'cos/automation/engine.js'));
+  const PL = require(path.join(ROOT, 'raid/automation/pipeline.js'));
+  const { AutomationEngine } = require(path.join(ROOT, 'raid/automation/engine.js'));
   const asked = [];
   const A = new AutomationEngine({ askAgentFn: async ({ agentKey, prompt }) => { asked.push(prompt); return { text: 'ok' }; } });
   const P = new PL.Pipelines(A);

@@ -5,16 +5,16 @@ id: cg.autofill.gigDetect
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717989
+exported_at: 1796217589272
 source: clear-glass/registry-components.js:cg.autofill.gigDetect
 occurrences: 1
 firstSeenAt: 1790936559952
-lastSeenAt: 1790936717989
-fingerprint: 7ecf3ff301b616604859c783
+lastSeenAt: 1796217589272
+fingerprint: 79a035e348b2614ae5200cc7
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.autofill.gigDetect
   namespace: cg
   name: autofill.gigDetect
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:gig:detect

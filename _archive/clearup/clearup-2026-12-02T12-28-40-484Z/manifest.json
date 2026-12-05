@@ -1,0 +1,104 @@
+{
+  "id": "clearup-2026-12-02T12-28-40-484Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1796214520484,
+  "by": "system:idearium",
+  "moves": [
+    {
+      "from": "data/idearium/baseline-events.ndjson",
+      "to": "idearium/data/baseline-events.ndjson",
+      "sha256": "777e1caf7f5746ae38d7b6d0ccd85492da852a7760a8174fa1cd77cc64d56f64",
+      "bytes": 20626608,
+      "rule": "idearium/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/baseline.json",
+      "to": "idearium/data/baseline.json",
+      "sha256": "1420e64a22f262fa319b5e36b28e99df3fe88640aeb209632976985335e6c813",
+      "bytes": 240,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/cfr_state.json",
+      "to": "idearium/data/cfr_state.json",
+      "sha256": "81e78ab394737aaa42f9f9c2049559cba878cd0fa070189181425a6aad2b4927",
+      "bytes": 138,
+      "rule": "idearium/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/event_log.jsonl",
+      "to": "idearium/data/event_log.jsonl",
+      "sha256": "62bcd881295849cd2491bf8df9477da63c03354d9405078cdc0c4fad175eedef",
+      "bytes": 29809,
+      "rule": "idearium/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/event_stats.json",
+      "to": "idearium/data/event_stats.json",
+      "sha256": "3d89fa05cf570e82b82247c60dc151caba640811f36f917f3fee48b5f1bcb6b9",
+      "bytes": 21712,
+      "rule": "idearium/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/invariant/baseline.json",
+      "to": "idearium/data/invariant/baseline.json",
+      "sha256": "1420e64a22f262fa319b5e36b28e99df3fe88640aeb209632976985335e6c813",
+      "bytes": 240,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/ledger/cfr/cfr_state.json",
+      "to": "idearium/data/ledger/cfr/cfr_state.json",
+      "sha256": "bfb408a69ddd5b358d934f7b002555c168bfe04a18c4470a12655be7d54eafda",
+      "bytes": 88,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/ledger/cfr/event_log.jsonl",
+      "to": "idearium/data/ledger/cfr/event_log.jsonl",
+      "sha256": "78fb89fc6013409debdf566122fc7a13cacd3d0b32a3d8741e38a68a28fd4b24",
+      "bytes": 4946330,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "idearium writes it"
+    },
+    {
+      "from": "data/idearium/ledger/cfr/event_stats.json",
+      "to": "idearium/data/ledger/cfr/event_stats.json",
+      "sha256": "5d18d01776ad8bae11479be26745e93dd0a42e04edd4f8ef02a473b5797c5d73",
+      "bytes": 13586,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "idearium writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1796214521101
+}

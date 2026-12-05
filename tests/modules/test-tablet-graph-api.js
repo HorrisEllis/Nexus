@@ -132,7 +132,7 @@ const GET = (p) => new Promise((resolve) => {
     });
 
     await test('T4-010', 'router persists a real trail on EVERY stamp, advancing ONE row in place — including the non-terminal ROUTED state, so a stuck request is visible', async () => {
-      const src = fs.readFileSync(path.join(ROOT, 'cortex/core/raid/router.js'), 'utf8');
+      const src = fs.readFileSync(path.join(ROOT, 'raid/reasoning/router.js'), 'utf8');
       // 4 call sites: no_route, routed, fulfilled/failed (shared), and the def.
       assert.ok((src.match(/_persistTrail\(/g) || []).length >= 4, 'must persist at no_route, routed, and fulfil/fail');
       const fn = src.slice(src.indexOf('function _persistTrail'), src.indexOf('function _onRouteRequest'));

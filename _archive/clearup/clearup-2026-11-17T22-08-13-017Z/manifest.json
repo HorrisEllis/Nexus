@@ -1,0 +1,34 @@
+{
+  "id": "clearup-2026-11-17T22-08-13-017Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794953293018,
+  "by": "system:architect",
+  "moves": [
+    {
+      "from": "data/architect/ledger/cfr/cfr_state.json",
+      "to": "architect/data/ledger/cfr/cfr_state.json",
+      "sha256": "15a364eb1a66442cbb002c031335d99073d06c4bfc9dfacc07875840d0197355",
+      "bytes": 138,
+      "rule": "architect/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "architect writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/architect/baseline-events.ndjson",
+      "to": "architect/data/baseline-events.ndjson",
+      "sha256": "63d292a848f72fa892c6da31b666fae15efd40342c011e064266853b62d8d7be",
+      "bytes": 90,
+      "rule": "architect/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "architect/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": []
+}

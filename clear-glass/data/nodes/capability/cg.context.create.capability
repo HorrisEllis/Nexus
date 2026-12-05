@@ -5,16 +5,16 @@ id: cg.context.create
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717909
+exported_at: 1796217579190
 source: clear-glass/registry-components.js:cg.context.create
 occurrences: 1
 firstSeenAt: 1789250730158
-lastSeenAt: 1790936717909
-fingerprint: ca285906467ae87f9545f6ad
+lastSeenAt: 1796217579190
+fingerprint: 605ba17d1ef86ebdf6f86022
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.context.create
   namespace: cg
   name: context.create
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

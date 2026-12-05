@@ -184,3 +184,41 @@ decisions_addendum_2026_11_02:
 # resolve: fix keeps his on local/<date> (edits committed there) and takes GitHub's (git reset --keep). No backup is ask: no-backup; backupWith: git
 # backs up as a backup/<date> branch + a patch. Asked in COS's popup and Updates page, and in a terminal (npm run update). Coder's reading of
 # "fix it", to confirm: keep yours on a branch, take GitHub's — a merge of both is possible, his call. Proof: UP-15, CU-02.
+
+# ── ADDENDUM 2026-12-04 (0.60.703) — CE2b expanded: only the changed part loads again; a restart waits for no run (his) ──
+# James Brooks, 2026-12-04, verbatim: "what if only the primitives of cos restart" · "the one you said fixes the pipeline. Your way, only the
+# changed primitive restarts, and runs never get cut off." · then: "also think of the downstream effects of it. restarting only the primitive.
+# like it could be like lazy loading. should we have each primitive seperated in the eg file like blocks that make a file. each with a clear
+# line of seperation. then they can be reused. or eg could be a bundle of each primitive wired into one component? modular and adaptive
+# components. think we could even have alternative or fallback primitives."
+# This answers the reading left open above ("restarting a single module inside a running system (a hot reload) is not built: to confirm
+# whether he meant it"): he meant it. Found the same day: COS restarted whole for any changed file; ten runs of "build: RQ2_one_ledger_by_id"
+# were cut off by it.
+# Built (slice a):
+#   - cos/manager/code-moved.eg (Emerge, pure, 3 tests): given the files that changed, the parts that load again in place and how many runs are
+#     going, it says what to do: each changed part loaded again in place; files only a restart loads wait while a run is going (held, said
+#     once); COS restarts, RAID asked as before, only when no run is going.
+#   - cos/automation/pipeline.js: PARTS (its seven Emerge parts: reuse, method, run-ledger, ladder, deps, constraints, gate; each its .eg and
+#     its build) and reloadPart(name): the cached part is forgotten, its next use reads the new build (lazy, as he said).
+#   - cos/manager/server.js rule:code-moved asks code-moved.eg; a reloaded file is remembered at its time; eg-build folders are watched too.
+#     If the decision cannot be made, COS restarts whole as before, said.
+# Downstream effects (the coder's, to weigh; not built unless said):
+#   1. A run going may use the old part for its first steps and the new one after: one run, two versions. The run's ledger should record which
+#      build each step used (its file hash), so a result can be traced to the code that made it.
+#   2. A new build that is broken fails the next step that uses it, inside a run. His fallback: the last good build kept beside the new one and
+#      used when the new one fails to load or fails its own tests, said in the ledger (AD11, a box's declared variants, is where alternatives
+#      belong in Emerge).
+#   3. A restart held "until no run is going" can wait forever if runs never stop; a ceiling (or his word) is needed.
+#   4. A .eg changed but not built loads the old build again; harmless, but "loaded again" then means nothing new. The build should follow the
+#      edit (the gate is the file, §5.18).
+#   5. Only pure parts (no state of their own) load again safely. pipeline.js, which holds the runs, still needs a restart.
+# His design question, the coder's reading against his laws: §3.5 (his, the same day) already says each addition is its own module and file,
+# not a block inside one file; and AD10 (built 0.60.686) makes a kind a bundle registered at run time. So the reading that fits both: each part
+# in its own file (reusable alone), a component a bundle file that wires its parts (his second option), and each part may declare alternatives
+# (AD11 variants: his fallback primitives). To confirm with him.
+# His answer, the same hour, verbatim: "it makes it adaptive. continue the primitives bundles. and makes it easier to work on edit for the slms and
+# we can do that for looking glass. versionium will eat more ram no? ill start it"
+# Built (slice b): cos/automation/bundle.eg (Emerge, 2 tests) names the automation engine's seven parts, each its own file with its build and
+# its fallback ("last-good"); pipeline.js loads every part by name through one loader (seven loaders gone), and a build that does not load
+# falls back to the last one that did, said (bundle.eg choose). The fallback lives in memory: after COS restarts there is no last good until
+# a part loads once. Next (his): the same for Looking Glass (EmergentGraphics); a part's own tests as the gate before its new build is used.

@@ -24,7 +24,7 @@ const path = require('path');
 const _raidInputIsolated7 = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-input-retry-escalation-'));
 process.env.RAID_INPUT_DIR = _raidInputIsolated7;
 process.on('exit', () => { try { fs.rmSync(_raidInputIsolated7, { recursive: true, force: true }); } catch (_) {} });
-const intake = require('../../cortex/core/raid/contract-intake.js');
+const intake = require('../../raid/reasoning/contract-intake.js');
 
 let passed = 0, failed = 0;
 const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} ${name}`); } else { failed++; console.log(`  ✗ ${id} ${name}`); } };

@@ -18,7 +18,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const raid = require(path.join(ROOT, 'cortex/core/raid'));
+const raid = require(path.join(ROOT, 'raid/reasoning'));
 
 function trivialSpec() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p5-test-'));
@@ -64,7 +64,7 @@ function trivialSpec() {
     // the pipeline returns stage:'compare' on a regression; the RAID layer maps
     // that to contractBreach. Verify the derivation exists in source (the live
     // golden-regression path needs the real system; the mapping is unit-checked).
-    const src = fs.readFileSync(path.join(ROOT, 'cortex/core/raid/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/reasoning/index.js'), 'utf8');
     assert.ok(/result\?\.stage === 'compare'/.test(src), 'contractBreach must derive from the compare stage');
     assert.ok(/contract breach: output regressed/.test(src), 'a distinct contract-breach message must exist');
   });

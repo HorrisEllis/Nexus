@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.seam.health
 type: capability
 id: diagnostic.get.seam.health
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787109
-source: diagnostic/interaction-contract.json:diagnostic.get.seam.health
+exported_at: 1796217607273
+source: diagnostic/registry-components.js:diagnostic.get.seam.health
 occurrences: 1
 firstSeenAt: 1790684787109
-lastSeenAt: 1790684787109
-fingerprint: 9332275ea3705b8df2ee87ec
+lastSeenAt: 1796217607273
+fingerprint: 4ef5b98e6e690ff8f5de1b84
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.seam.health
   namespace: diagnostic
-  name: /seam/health
-  version: 1.0.0
+  name: get.seam.health
+  version: 0.2.0
   route:
     method: GET
     path: /seam/health
   description: SEAM delivery health
+  params: []
+  permissions:
+    - system

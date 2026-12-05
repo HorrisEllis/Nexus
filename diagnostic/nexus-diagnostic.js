@@ -1582,7 +1582,7 @@ function startService() {
     // 5. Required files per system
     const REQUIRED_FILES = {
       guardian:  ['guardian/server.js','guardian/userscript-claude.js','guardian/userscript-chatgpt.js'],
-      cortex:    ['cortex/boot.js','cortex/core/raid/index.js','cortex/memory/jaa-db.js'],
+      cortex:    ['cortex/boot.js','raid/reasoning/index.js','cortex/memory/jaa-db.js'],
       idearium:  ['idearium/api/index.js'],
       lib:       ['lib/ess.js','lib/ico.js','lib/baseline.js','lib/queue.js','lib/ncp.js'],
     };

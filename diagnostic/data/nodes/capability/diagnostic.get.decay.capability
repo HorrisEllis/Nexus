@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.decay
 type: capability
 id: diagnostic.get.decay
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787107
-source: diagnostic/interaction-contract.json:diagnostic.get.decay
+exported_at: 1796217607073
+source: diagnostic/registry-components.js:diagnostic.get.decay
 occurrences: 1
 firstSeenAt: 1790684787107
-lastSeenAt: 1790684787107
-fingerprint: 37b2f067b5df446ab267ff5e
+lastSeenAt: 1796217607073
+fingerprint: a0ea084b0b459c91c55b2f8a
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.decay
   namespace: diagnostic
-  name: /decay
-  version: 1.0.0
+  name: get.decay
+  version: 0.2.0
   route:
     method: GET
     path: /decay
   description: Node/data decay report
+  params: []
+  permissions:
+    - system

@@ -8,7 +8,7 @@
 const assert = require('assert');
 const path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const CT = require(path.join(ROOT, 'cortex/core/raid/contract-trace.js'));
+const CT = require(path.join(ROOT, 'raid/reasoning/contract-trace.js'));
 
 let passed = 0, failed = 0;
 function test(id, desc, fn) {

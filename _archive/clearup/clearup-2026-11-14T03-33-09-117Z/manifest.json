@@ -1,0 +1,84 @@
+{
+  "id": "clearup-2026-11-14T03-33-09-117Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794627189117,
+  "by": "system:ollama-bridge",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/ollama/activity.jsonl",
+      "to": "ollama/data/activity.jsonl",
+      "sha256": "1620bf1ee648fcf32358850bd24868fc40c9c48be88fc80f453c0e2d6274233a",
+      "bytes": 3862,
+      "rule": "ollama/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "ollama/data/activity.jsonl already holds a different file"
+    },
+    {
+      "from": "data/ollama/baseline-events.ndjson",
+      "to": "ollama/data/baseline-events.ndjson",
+      "sha256": "3149c6c4596f9932d4d8179639a625621827672e0c95f15863e57cbc01f2488c",
+      "bytes": 105326,
+      "rule": "ollama/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "ollama/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/ollama/baseline.json",
+      "to": "ollama/data/baseline.json",
+      "sha256": "3cff08e92f2b6c478e83c3383a7955499ebeba1c53a4de7a55131558c2213f77",
+      "bytes": 215,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/baseline.json already holds a different file"
+    },
+    {
+      "from": "data/ollama/invariant/baseline.json",
+      "to": "ollama/data/invariant/baseline.json",
+      "sha256": "3cff08e92f2b6c478e83c3383a7955499ebeba1c53a4de7a55131558c2213f77",
+      "bytes": 215,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/invariant/baseline.json already holds a different file"
+    },
+    {
+      "from": "data/ollama/ledger/cfr/cfr_state.json",
+      "to": "ollama/data/ledger/cfr/cfr_state.json",
+      "sha256": "180b3a87fd7c4ce5ffc841f43a6fb26c74c82a8c4defc03f215f1fef72468b4e",
+      "bytes": 88,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/ollama/ledger/cfr/event_log.jsonl",
+      "to": "ollama/data/ledger/cfr/event_log.jsonl",
+      "sha256": "95343c9d71cad4e9b3377d10223c09e07b086e12db6e2b26113c05fb81d0fe32",
+      "bytes": 21236,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/ollama/ledger/cfr/event_stats.json",
+      "to": "ollama/data/ledger/cfr/event_stats.json",
+      "sha256": "ea696f642951c09499e7cc227139e3997fd8f880a1fd1c8f21d618b233af2f34",
+      "bytes": 774,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794627189129
+}

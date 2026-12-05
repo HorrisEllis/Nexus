@@ -5,16 +5,16 @@ id: guardian.providers.list
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456572
+exported_at: 1796217607698
 source: guardian/registry-components.js:guardian.providers.list
 occurrences: 1
 firstSeenAt: 1789250730133
-lastSeenAt: 1790698456572
-fingerprint: 6b7630325e0f76bdf3faea45
+lastSeenAt: 1796217607698
+fingerprint: 8668d8048bc2b54c8872d5d8
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.providers.list
   namespace: guardian
   name: providers.list
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /providers

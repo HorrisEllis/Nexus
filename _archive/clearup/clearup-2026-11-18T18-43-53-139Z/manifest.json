@@ -1,0 +1,54 @@
+{
+  "id": "clearup-2026-11-18T18-43-53-139Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795027433139,
+  "by": "system:intelligence",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/intelligence/baseline-events.ndjson",
+      "to": "intelligence/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "intelligence/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "intelligence/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/intelligence/ledger/cfr/cfr_state.json",
+      "to": "intelligence/data/ledger/cfr/cfr_state.json",
+      "sha256": "bfb408a69ddd5b358d934f7b002555c168bfe04a18c4470a12655be7d54eafda",
+      "bytes": 88,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "intelligence/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/intelligence/ledger/cfr/event_log.jsonl",
+      "to": "intelligence/data/ledger/cfr/event_log.jsonl",
+      "sha256": "4966922211683619f21b1eec0367c29261c71ee617cad0b32cb7eb67e0121d36",
+      "bytes": 1970500,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "intelligence/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/intelligence/ledger/cfr/event_stats.json",
+      "to": "intelligence/data/ledger/cfr/event_stats.json",
+      "sha256": "706e6505ae47f357cbca760132211b9b0451b3d4c9dac1a38784c3ca5ca22c7a",
+      "bytes": 1995,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "intelligence/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795027449005
+}

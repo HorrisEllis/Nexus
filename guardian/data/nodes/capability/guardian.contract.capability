@@ -5,16 +5,16 @@ id: guardian.contract
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456568
+exported_at: 1796217607533
 source: guardian/registry-components.js:guardian.contract
 occurrences: 1
 firstSeenAt: 1789250730127
-lastSeenAt: 1790698456568
-fingerprint: 1eab862a69addcdb22ab02d3
+lastSeenAt: 1796217607533
+fingerprint: c918a20b7530f975a4fa3395
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.contract
   namespace: guardian
   name: contract
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /contract

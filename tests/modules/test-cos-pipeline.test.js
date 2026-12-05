@@ -64,7 +64,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
   let passing = true; const tested = [], handed = [];
   const tester = await stand((q, r, t) => { if (q.url === '/api/tests/run') { tested.push(t); r.end(passing && /good/.test(t) ? '{"result":"3 passed"}' : '{"result":"1 failed"}'); } else r.end('{"ok":true}'); });
   // Cortex: the real RAID contract door (cortex/core/raid/contract-v2-door.js) on a temporary folder — RAID's own logic, Cortex's route
-  const RAIDDIR = path.join(tmp, 'raid-contracts'); const DOOR = require(path.join(ROOT, 'cortex/core/raid/contract-v2-door.js'));
+  const RAIDDIR = path.join(tmp, 'raid-contracts'); const DOOR = require(path.join(ROOT, 'raid/reasoning/contract-v2-door.js'));
   let cortexUp = true;
   const cortex = await stand(async (q, r, t) => { if (!cortexUp) { r.statusCode = 503; return r.end('{"ok":false,"error":"down"}'); } let b = {}; try { b = JSON.parse(t || '{}'); } catch (_) {}
     const o = await DOOR.handle(q.method, q.url, b, { dir: RAIDDIR }); r.statusCode = o ? o.status : 404; r.end(JSON.stringify(o ? o.json : { ok: false })); });
@@ -98,7 +98,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
   const TEST = { type: 'test', with: { owner: 'tester', route: 'POST /api/tests/run', expect: 'passed' } };
   try {
     await T('CP-00', 'Emerge\'s own tests: the box shape (with its dag hook) and the gate', () => {
-      for (const [f, n] of [['cos/pipeline/test/box.test.eg', 14], ['cos/pipeline/test/gate.test.eg', 13], ['cos/pipeline/test/runs.test.eg', 7], ['cos/pipeline/test/framework.test.eg', 8], ['cos/sovereign/test/card.test.eg', 3]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
+      for (const [f, n] of [['raid/pipeline/test/box.test.eg', 14], ['raid/pipeline/test/gate.test.eg', 13], ['raid/pipeline/test/runs.test.eg', 7], ['raid/pipeline/test/framework.test.eg', 8], ['cos/sovereign/test/card.test.eg', 3]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
     });
 
     await T('CP-21', 'PC33 slice 1: the coding core in COS (gaps, autocorrect, hints, regress), its tests green, served on COS\'s drawbridge (cos/cli.eg)', () => {
@@ -110,9 +110,9 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
     });
 
     await T('CP-01', 'one folder with its registry; the shipped .gatetype files listed; a try decides and does nothing', async () => {
-      const reg = J(path.join(ROOT, 'cos/pipeline/registry.json'));
+      const reg = J(path.join(ROOT, 'raid/pipeline/registry.json'));
       assert.deepStrictEqual(reg.extensions.map(e => e.ext), ['.gatetype', '.run', '.dag', '.step', '.gate', '.contract']);
-      for (const c of reg.components) assert.ok(fs.existsSync(path.join(ROOT, 'cos/pipeline', c.file)), c.file);
+      for (const c of reg.components) assert.ok(fs.existsSync(path.join(ROOT, 'raid/pipeline', c.file)), c.file);
       const ts = (await req(M, 'GET', '/api/cos/gate-types')).body.types;
       assert.deepStrictEqual(ts.map(t => t.id).sort(), ['check', 'context', 'emerge', 'node', 'options', 'test', 'verify']);
       const d = (await req(M, 'POST', '/api/cos/gate-types/check/try', { output: 'failed', with: { contains: 'ok' } })).body.decision;
@@ -417,7 +417,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       assert.deepStrictEqual(P.needs(P.get(id), { phase: 'PC4' }), [], 'given, nothing is needed');
       const y = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'idearium/pipelines/idearium-build.pipeline'), 'utf8'));
       assert.strictEqual(y.payload.vars.repo, 'nexus', 'Idearium\'s build pipeline names Nexus\'s own repo');
-      assert.match(fs.readFileSync(path.join(ROOT, 'cos/pipeline/plan.eg'), 'utf8'), /if r == "" \{ return "nexus" \}/);
+      assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/plan.eg'), 'utf8'), /if r == "" \{ return "nexus" \}/);
       assert.match(fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8'), /m\.params\.uuid === 'nexus'/, 'Idearium reads "nexus" as its parent repo');
     });
 

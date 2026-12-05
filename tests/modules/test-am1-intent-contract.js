@@ -30,7 +30,7 @@ const { checkAgentIntentContract } = require(path.join(ROOT, 'lib/agent-intent-c
 const _raidInputIsolated3 = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-input-am1-'));
 process.env.RAID_INPUT_DIR = _raidInputIsolated3;
 process.on('exit', () => { try { fs.rmSync(_raidInputIsolated3, { recursive: true, force: true }); } catch (_) {} });
-const raidIntake = require(path.join(ROOT, 'cortex/core/raid/contract-intake.js'));
+const raidIntake = require(path.join(ROOT, 'raid/reasoning/contract-intake.js'));
 
 (async () => {
 

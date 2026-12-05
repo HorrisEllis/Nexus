@@ -1,0 +1,135 @@
+{
+  "id": "clearup-2026-11-17T23-20-47-595Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794957647596,
+  "by": "system:guardian",
+  "moves": [
+    {
+      "from": "data/guardian/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-0",
+      "to": "guardian/data/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-0",
+      "sha256": "570c6aefd6cc2a07c8f24c8160dec79335af4b07b3d6765b6ce5ff6c5490450e",
+      "bytes": 96,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-1",
+      "to": "guardian/data/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-1",
+      "sha256": "05401b0e61f837f3e6a3a067b48c01a0c249e78d77c592477dfff5c55cf42bf0",
+      "bytes": 282,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-2",
+      "to": "guardian/data/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-2",
+      "sha256": "485429be56876fb9df0910c65a0fb11fca49abcbaf4f04167a0163a3713fbc3e",
+      "bytes": 132,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-3",
+      "to": "guardian/data/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-3",
+      "sha256": "a93d39192728a30a95a7d649db7824417cab296cfc10910401a9281f093c91be",
+      "bytes": 13,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-4",
+      "to": "guardian/data/code-artifacts/1c1a8d9e-da45-4e27-b5c8-706bb42c8dd7/block-4",
+      "sha256": "55897e4d8da49920cb70cb2b012d4d03fa433ca6949546195635f95dbb275e40",
+      "bytes": 319,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/39fdf318-e04d-4e8d-8818-a2908dd0e737/block-0",
+      "to": "guardian/data/code-artifacts/39fdf318-e04d-4e8d-8818-a2908dd0e737/block-0",
+      "sha256": "8b138081f24c5af0c57e983db4e74eca4fd598b9681e1a42725ea62abe3bd3d2",
+      "bytes": 1171,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/7668d8c6-c384-4fb0-908e-58a2cc68ccf2/block-0",
+      "to": "guardian/data/code-artifacts/7668d8c6-c384-4fb0-908e-58a2cc68ccf2/block-0",
+      "sha256": "38bde54766bc7170e4ff5034c269eb0bb6f481ea019e1365c7edf0439c043933",
+      "bytes": 99,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/76fd96ce-17db-46e4-9fd2-0638e9cefe84/block-0",
+      "to": "guardian/data/code-artifacts/76fd96ce-17db-46e4-9fd2-0638e9cefe84/block-0",
+      "sha256": "13291f8ac35774e4d27dbf5197cf3826b4019c9be5226d0da665c6af77c70e8e",
+      "bytes": 384,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/8d56ae51-578d-483d-a5ba-ce70e33d223a/block-0",
+      "to": "guardian/data/code-artifacts/8d56ae51-578d-483d-a5ba-ce70e33d223a/block-0",
+      "sha256": "c77eb57c37d9bba1fe7a7d2b109cc1dd18e22fffb4ded9a14e9694734530ec7e",
+      "bytes": 78,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/guardian/ledger/cfr/cfr_state.json",
+      "to": "guardian/data/ledger/cfr/cfr_state.json",
+      "sha256": "4053ef23e99a63adeef333a44f9909737a23f647d93ad5c14019175a0c12ce2d",
+      "bytes": 139,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_log.jsonl",
+      "to": "guardian/data/ledger/cfr/event_log.jsonl",
+      "sha256": "727807d9c0ba3bfeb66e7724574ed680fe20c4fc920082ab32eb8a0c71f002b5",
+      "bytes": 16133206,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_stats.json",
+      "to": "guardian/data/ledger/cfr/event_stats.json",
+      "sha256": "ff30b695dc1f97d025a39e475bd1074dee7e57077a3bb5ad275040b86ca9b718",
+      "bytes": 47331,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794957648581
+}

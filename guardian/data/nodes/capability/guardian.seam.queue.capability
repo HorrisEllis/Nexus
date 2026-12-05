@@ -5,16 +5,16 @@ id: guardian.seam.queue
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456585
+exported_at: 1796217607825
 source: guardian/registry-components.js:guardian.seam.queue
 occurrences: 1
 firstSeenAt: 1789250730140
-lastSeenAt: 1790698456585
-fingerprint: 81594d96249141f8a5b9e253
+lastSeenAt: 1796217607825
+fingerprint: f6d0977680c9ba4581ce6c4f
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.seam.queue
   namespace: guardian
   name: seam.queue
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /seam/queues/:id

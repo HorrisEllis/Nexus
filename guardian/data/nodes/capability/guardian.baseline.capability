@@ -5,16 +5,16 @@ id: guardian.baseline
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456569
+exported_at: 1796217607609
 source: guardian/registry-components.js:guardian.baseline
 occurrences: 1
 firstSeenAt: 1789250730128
-lastSeenAt: 1790698456569
-fingerprint: fbcaa959e6438d51ff364354
+lastSeenAt: 1796217607609
+fingerprint: 6bca6db5b7d4103be06e66c4
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.baseline
   namespace: guardian
   name: baseline
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /baseline

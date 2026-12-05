@@ -1,0 +1,44 @@
+{
+  "id": "clearup-2026-11-06T14-59-42-865Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1793977182866,
+  "by": "system:guardian",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/guardian/ledger/cfr/cfr_state.json",
+      "to": "guardian/data/ledger/cfr/cfr_state.json",
+      "sha256": "ad3b39dd13100d7fc16450449901ef8363577007ed4a245b2ab6b841bc8def6e",
+      "bytes": 139,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_log.jsonl",
+      "to": "guardian/data/ledger/cfr/event_log.jsonl",
+      "sha256": "4c9186830e78112bf34b90cf42e91e49afb0f994e89d44dc9960d068144d3a0e",
+      "bytes": 14103,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_stats.json",
+      "to": "guardian/data/ledger/cfr/event_stats.json",
+      "sha256": "cb4120a7e77e18ad86e4d4e7cfd6716b679fef50fcf4c55bd628dac5297d2291",
+      "bytes": 883,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1793977182966
+}

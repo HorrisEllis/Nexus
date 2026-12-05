@@ -54,7 +54,7 @@ const S = (free) => ({ system: { freeMemPct: free, usedMemPct: 1 - free } });
 
   // the wiring: every heavy job asks first
   const AP = fs.readFileSync(path.join(ROOT, 'lib', 'nexus', 'autopilot.retired-0.60.330.js'), 'utf8'), CG = fs.readFileSync(path.join(ROOT, 'clear-glass/src/main/index.js'), 'utf8');
-  const ID = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8'), OF = fs.readFileSync(path.join(ROOT, 'cortex/core/raid/officiator.js'), 'utf8');
+  const ID = fs.readFileSync(path.join(ROOT, 'idearium/api/index.js'), 'utf8'), OF = fs.readFileSync(path.join(ROOT, 'raid/reasoning/officiator.js'), 'utf8');
   const ES = fs.readFileSync(path.join(ROOT, 'cortex/self-heal/escalation.js'), 'utf8'), OS = fs.readFileSync(path.join(ROOT, 'ollama/server.js'), 'utf8');
   check('PV-06 the heavy jobs ask before they start: the loom refresh (and skips a fresh registry), the self-sync, the officiator, Eros and the hidden pre-warm; Ollama unloads idle; FAILURE_MODE writes a prevention',
     /_refreshLoomRegistryWhenAllowed/.test(AP) && /LOOM_REFRESH_MAX_AGE_MS/.test(AP) && !/function start\(\) \{\n  _refreshLoomRegistry\(\);/.test(AP)

@@ -1,0 +1,55 @@
+{
+  "id": "clearup-2026-11-29T23-27-25-947Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795994845947,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/chat-logs/2026-11-29T22-01-42-d140534d.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T22-01-42-d140534d.jsonl",
+      "sha256": "8c93469b407c9e7a5a902f70faef6df1fd8b7ecc44f9a53e8d0ebf8e08ba84cf",
+      "bytes": 15891,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-29T22-02-10-1f9cc792.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T22-02-10-1f9cc792.jsonl",
+      "sha256": "25190a61cdfa98cc915736fb0d1f82d28feabffa7b4e06187e8e89d3319d2bca",
+      "bytes": 15891,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-29T22-05-55-afe6a380.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T22-05-55-afe6a380.jsonl",
+      "sha256": "1f6253c368c8760e33d55707c7a465443a837b0f968b24d5a70f2d381fefe6f6",
+      "bytes": 10931,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "c064021e9024f70fc1ae8dce1988cda0702f07b89d9ebe8e5d1bcd3be4569436",
+      "bytes": 526886,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795994846021
+}

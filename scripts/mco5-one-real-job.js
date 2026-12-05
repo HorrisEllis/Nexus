@@ -21,7 +21,7 @@
  */
 
 const fs = require('fs');
-const intake = require('../cortex/core/raid/contract-intake.js');
+const intake = require('../raid/reasoning/contract-intake.js');
 
 function line() { console.log('─'.repeat(72)); }
 

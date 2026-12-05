@@ -1,0 +1,85 @@
+{
+  "id": "clearup-2026-11-14T03-10-04-745Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794625804746,
+  "by": "system:ollama-bridge",
+  "moves": [
+    {
+      "from": "data/ollama/ledger/cfr/cfr_state.json",
+      "to": "ollama/data/ledger/cfr/cfr_state.json",
+      "sha256": "84f77accd2678728d02d355e6a030d2f97a82712480b146d895e3b002ca64010",
+      "bytes": 88,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "ollama writes it"
+    },
+    {
+      "from": "data/ollama/ledger/cfr/event_log.jsonl",
+      "to": "ollama/data/ledger/cfr/event_log.jsonl",
+      "sha256": "a9bbbc1c5e2a33af1082aae9467e6947d1b914ae866dba66507ce6844234a41a",
+      "bytes": 54186,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "ollama writes it"
+    },
+    {
+      "from": "data/ollama/ledger/cfr/event_stats.json",
+      "to": "ollama/data/ledger/cfr/event_stats.json",
+      "sha256": "5764049fab9e9ddfb9ceb3f7360ef69d85b93a82819983959e8d6874e52f33fd",
+      "bytes": 1554,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "ollama writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/ollama/activity.jsonl",
+      "to": "ollama/data/activity.jsonl",
+      "sha256": "d9bff31ee88a3e912ca767b0119bb506d88a5fece5a20ff0d425a3f8434b3c45",
+      "bytes": 3286,
+      "rule": "ollama/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "ollama/data/activity.jsonl already holds a different file"
+    },
+    {
+      "from": "data/ollama/baseline-events.ndjson",
+      "to": "ollama/data/baseline-events.ndjson",
+      "sha256": "4fbe3e5f968038171bfcef19db6530ff889a805a71d37f605440df0128f14e04",
+      "bytes": 97198,
+      "rule": "ollama/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "ollama/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/ollama/baseline.json",
+      "to": "ollama/data/baseline.json",
+      "sha256": "3cff08e92f2b6c478e83c3383a7955499ebeba1c53a4de7a55131558c2213f77",
+      "bytes": 215,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/baseline.json already holds a different file"
+    },
+    {
+      "from": "data/ollama/invariant/baseline.json",
+      "to": "ollama/data/invariant/baseline.json",
+      "sha256": "3cff08e92f2b6c478e83c3383a7955499ebeba1c53a4de7a55131558c2213f77",
+      "bytes": 215,
+      "rule": "ollama/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "ollama/data/invariant/baseline.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794625804800
+}

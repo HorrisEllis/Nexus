@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.cfr.state
 type: capability
 id: diagnostic.get.cfr.state
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787096
-source: diagnostic/interaction-contract.json:diagnostic.get.cfr.state
+exported_at: 1796217606458
+source: diagnostic/registry-components.js:diagnostic.get.cfr.state
 occurrences: 1
 firstSeenAt: 1790684787096
-lastSeenAt: 1790684787096
-fingerprint: 6ae62ad2c91fc6f201841bf1
+lastSeenAt: 1796217606458
+fingerprint: 30d43bedda489fe308c07f73
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.cfr.state
   namespace: diagnostic
-  name: /cfr/state
-  version: 1.0.0
+  name: get.cfr.state
+  version: 0.2.0
   route:
     method: GET
     path: /cfr/state
   description: CFR field state
+  params: []
+  permissions:
+    - system

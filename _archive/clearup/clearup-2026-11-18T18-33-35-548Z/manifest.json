@@ -1,0 +1,24 @@
+{
+  "id": "clearup-2026-11-18T18-33-35-548Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795026815549,
+  "by": "system:cortex",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "87f3a78ffdf990548099548311c25511ed27eb26254a9e5b1f7c95f5ac4fc40d",
+      "bytes": 41657477,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795026815616
+}

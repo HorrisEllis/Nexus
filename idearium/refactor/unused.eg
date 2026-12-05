@@ -1,0 +1,64 @@
+// idearium/refactor/unused.eg — what is built and never called: each top-level function a set of files declares that no file names again.
+// James Brooks, 2026-12-04, after a node screen was built and never reachable from its menu: "okay nexus should have fixed that though" ·
+// "yes both while breaking down the ui". Read only, no model: a name counted as a whole word across every file given.
+//   eg run idearium/refactor/unused.eg <file>[,<file>…]     exit 0 when nothing is unused; else each one, file:line name, and exit 1
+
+let WORD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$"
+
+fn is_word(c) = find_text(WORD, c) >= 0
+
+/** the name a line declares at the top level: `function x(`, `async function x(`, `const x = (` or `const x = async (` */
+fn declared(line) {
+  var t = line
+  if slice(t, 0, 6) == "async " { t = slice(t, 6, len(t)) }
+  var rest = null
+  if slice(t, 0, 9) == "function " { rest = slice(t, 9, len(t)) }
+  else if slice(t, 0, 6) == "const " and (find_text(t, "= (") > 0 or find_text(t, "= async (") > 0 or find_text(t, "=> ") > 0) { rest = slice(t, 6, len(t)) }
+  if rest == null { return null }
+  var i = 0
+  while i < len(rest) and is_word(slice(rest, i, i + 1)) { i = i + 1 }
+  if i == 0 { return null }
+  return slice(rest, 0, i)
+}
+
+/** how many times name stands as a whole word in text */
+fn uses(text, name) {
+  var n = 0
+  var parts = split(text, name)
+  var i = 1
+  while i < len(parts) {
+    let before = parts[i - 1]
+    let after = parts[i]
+    let b = len(before) == 0 or not is_word(slice(before, len(before) - 1, len(before)))
+    let a = len(after) == 0 or not is_word(slice(after, 0, 1))
+    if a and b { n = n + 1 }
+    i = i + 1
+  }
+  return n
+}
+
+fn unused(files) {
+  var texts = []
+  for f in files { texts = push(texts, read_file(f)) }
+  var all = join(texts, "\n")
+  var out = []
+  var k = 0
+  for f in files {
+    var n = 0
+    for line in split(texts[k], "\n") {
+      n = n + 1
+      let name = declared(line)
+      if name != null and uses(all, name) == 1 { out = push(out, f + ":" + str(n) + " " + name) }
+    }
+    k = k + 1
+  }
+  return out
+}
+
+let a = args()
+if len(a) >= 1 {
+  let out = unused(split(a[0], ","))
+  for x in out { print("never called: " + x) }
+  print(json({ ok: len(out) == 0, unused: len(out) }))
+  if len(out) > 0 { exit(1) }
+}

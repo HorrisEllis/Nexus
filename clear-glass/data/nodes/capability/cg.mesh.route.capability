@@ -5,16 +5,16 @@ id: cg.mesh.route
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717920
+exported_at: 1796217580899
 source: clear-glass/registry-components.js:cg.mesh.route
 occurrences: 1
 firstSeenAt: 1789250730160
-lastSeenAt: 1790936717920
-fingerprint: b9bb4de1697f80e976e506b3
+lastSeenAt: 1796217580899
+fingerprint: 72e02941504241a6bbfc56ef
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.mesh.route
   namespace: cg
   name: mesh.route
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

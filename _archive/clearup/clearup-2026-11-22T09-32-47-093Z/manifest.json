@@ -1,0 +1,185 @@
+{
+  "id": "clearup-2026-11-22T09-32-47-093Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795339967094,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/chat-logs/2026-11-19T14-44-21-73de6636.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T14-44-21-73de6636.jsonl",
+      "sha256": "c362783712b59fb5c014f7c37adb593a3f18fdf5e682b3df3503ee757327843d",
+      "bytes": 82244,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-19T15-04-30-ff4dc3f5.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T15-04-30-ff4dc3f5.jsonl",
+      "sha256": "a3142eeb55066a561a0224c6a57a68d667a5be6d698d6ff10ee4fbe816c49b16",
+      "bytes": 40152,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-19T21-04-16-e5128037.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T21-04-16-e5128037.jsonl",
+      "sha256": "6ce4c66e7a79c02859d6048498f8d4c307e994b73b30ae80ca368beed5dab381",
+      "bytes": 150704,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T00-24-57-1ec769c4.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T00-24-57-1ec769c4.jsonl",
+      "sha256": "a832d0cbf401609b43cd8008306564ea602571e7c327a6015f786c7a8ed63d84",
+      "bytes": 22440,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T01-10-22-5a667b8e.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T01-10-22-5a667b8e.jsonl",
+      "sha256": "7f2e3e5ffb915bbebc274fab096040e9d5881c6f855caeb5fb8aaa4c4fe23b8b",
+      "bytes": 53660,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T02-45-01-2f14aa6c.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T02-45-01-2f14aa6c.jsonl",
+      "sha256": "65b96cdff53f61a229c8deb759fd0554e5a57aa7afe2dd5d22f6bf46a14501f0",
+      "bytes": 21408,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T03-07-30-6ff5ea7c.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T03-07-30-6ff5ea7c.jsonl",
+      "sha256": "26e0fd02b3967e696425ac533466adaaeb58d43641c2ba5f7ebfe9bf25f7a2b0",
+      "bytes": 100386,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T12-48-11-f15394c1.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T12-48-11-f15394c1.jsonl",
+      "sha256": "6312d707e6ba1b389dd5a9912fe167a4f838eb98759137671fb2b726187032b0",
+      "bytes": 4909,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T15-41-58-5cd4c588.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T15-41-58-5cd4c588.jsonl",
+      "sha256": "53ca3fd2218b983c72409d8319ad0ea05efe5ef4c031a79eca1801018c30028e",
+      "bytes": 40756,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T18-31-14-89ad5693.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T18-31-14-89ad5693.jsonl",
+      "sha256": "d3c139a36f579cbc3aa2b918eb66152280d2193b5a1f694667790db4937d88c5",
+      "bytes": 34050,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T18-59-54-0f0ae54a.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T18-59-54-0f0ae54a.jsonl",
+      "sha256": "560936611dae6365fb3bc6d9b5950cb5c7cd5707e6c5f03e26c7022e58db2f4f",
+      "bytes": 16771,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-20T20-45-19-53d77b95.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-20T20-45-19-53d77b95.jsonl",
+      "sha256": "fa559afa387eb1dbe3a1938ac383a44285a14146a0b9531751328bf80d96fcb0",
+      "bytes": 3965,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-21T18-51-19-d4213742.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-21T18-51-19-d4213742.jsonl",
+      "sha256": "b36507dd881fd6beecf411e8217505822b8c3327aa211ec9f8a832af99aa33fa",
+      "bytes": 1997636,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-21T19-15-08-d95209bf.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-21T19-15-08-d95209bf.jsonl",
+      "sha256": "9f85ee067756e39bc87ec2e9bf7c8e518488fe812900103e5e2414ef19b87ef3",
+      "bytes": 72392,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-21T23-02-17-9e5e8c6f.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-21T23-02-17-9e5e8c6f.jsonl",
+      "sha256": "f4680c532ea480f95ba891a38e082569cc73ece2e78043550bcf1a604fc517de",
+      "bytes": 50655,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-22T08-14-48-8953d1b2.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-22T08-14-48-8953d1b2.jsonl",
+      "sha256": "834a75de962ebbcb11dca7fb079284f3118154015bf606c80cb98c214fc537a4",
+      "bytes": 14026,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "32902e3d3862bf8162f2f819ff9c7737981961bc7779fba6ba938fc3e6a35785",
+      "bytes": 352411,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795339967415
+}

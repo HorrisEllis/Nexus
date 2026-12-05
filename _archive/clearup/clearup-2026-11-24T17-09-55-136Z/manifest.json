@@ -1,0 +1,64 @@
+{
+  "id": "clearup-2026-11-24T17-09-55-136Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795540195137,
+  "by": "system:orchestrator",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/orchestrator/baseline-events.ndjson",
+      "to": "orchestrator/data/baseline-events.ndjson",
+      "sha256": "61a736f29726135fadff93d647aa0934b2ef7fc2931a2888487416f040c51e17",
+      "bytes": 180,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/cfr_state.json",
+      "to": "orchestrator/data/ledger/cfr/cfr_state.json",
+      "sha256": "8bcab1b54a38ea3aa85415395a73c1eba0316cb790743bbe59ae6f9b8d8b32b9",
+      "bytes": 106,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_log.jsonl",
+      "to": "orchestrator/data/ledger/cfr/event_log.jsonl",
+      "sha256": "7458757821caa3cedefa78b2ec1abcbe8fd790309be71264101c80bffb77539e",
+      "bytes": 297364110,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_stats.json",
+      "to": "orchestrator/data/ledger/cfr/event_stats.json",
+      "sha256": "c10f51f6d8f751fd0e02f11dbc23937a6ffe1bdff6afc7af5385dd7343d5b812",
+      "bytes": 24358,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/ledger/cfr/event_stats.json already holds a different file"
+    },
+    {
+      "from": "data/changelog-snapshot.json",
+      "to": "orchestrator/data/changelog-snapshot.json",
+      "sha256": "5ea4c9a6eb5d08597bc59724bfcf67c24cffa1ca191ec52b06dae0701154ec3d",
+      "bytes": 10740,
+      "rule": "changelog-snapshot.json",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/changelog-snapshot.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795540196627
+}

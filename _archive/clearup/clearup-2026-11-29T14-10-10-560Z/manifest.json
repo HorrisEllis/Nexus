@@ -1,0 +1,65 @@
+{
+  "id": "clearup-2026-11-29T14-10-10-560Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795961410561,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/chat-logs/2026-11-29T07-29-55-e3202d24.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T07-29-55-e3202d24.jsonl",
+      "sha256": "868a779cee610b3da96494af3e8e47e3c820d35dcd188edc806a7392c604b40b",
+      "bytes": 4809218,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-29T13-23-26-4a1dd781.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T13-23-26-4a1dd781.jsonl",
+      "sha256": "e7b77ff187e6dbb496c69937385ba67471604050c4d660e60681028211cbbefb",
+      "bytes": 116710,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-29T13-32-05-a319564d.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T13-32-05-a319564d.jsonl",
+      "sha256": "08c783b877823eeb0264b93e448a9ad972588d4f9a461f681f22bb690f785981",
+      "bytes": 61215,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-29T13-34-45-57dd63df.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-29T13-34-45-57dd63df.jsonl",
+      "sha256": "533d3eeb65fb5ab5bcd68803b26ef87a062ad9ca4da03becc452fc79899c164d",
+      "bytes": 692856,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "fed2adc19067c55ef7ca35d2aa84000bc1634edd222628a1ac4e557a52894a72",
+      "bytes": 504862,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795961410802
+}

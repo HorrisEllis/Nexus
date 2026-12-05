@@ -7,11 +7,11 @@ intent: null
 summary: 24 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796285882124
+exported_at: 1796436258973
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796285882124
-lastSeenAt: 1796285882124
+firstSeenAt: 1796436258973
+lastSeenAt: 1796436258973
 fingerprint: null
 payload:
   for: CA8_first_time_setup
@@ -206,6 +206,9 @@ payload:
       - with: docs/2026-11-02-cos-the-application-phasemap.spec::CA10_cos_updates_itself
         files:
           - cos/app/desktop/main.js
+      - with: docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge
+        files:
+          - cos/manager/server.js
     dangling: []
     lines:
       - layer 13 · blocked by CA7_each_compartment_its_own_location
@@ -215,6 +218,9 @@ payload:
         upstream 24
       - 'needed by (0): —'
       - 'same files as CA10_cos_updates_itself with no order between them: cos/app/desktop/main.js'
+      - >-
+        same files as CA11_the_supervisor_in_emerge with no order between them:
+        cos/manager/server.js
     edges:
       - from: docs/2026-11-02-cos-the-application-phasemap.spec::CA5_cos_installs_nexus_from_github
         kind: declared

@@ -5,16 +5,16 @@ id: cortex.memory.forget
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787083
+exported_at: 1796217595947
 source: cortex/registry-components.js:cortex.memory.forget
 occurrences: 1
 firstSeenAt: 1790684787083
-lastSeenAt: 1790684787083
-fingerprint: fbcd5024e2a21107bd44443c
+lastSeenAt: 1796217595947
+fingerprint: fc8272efe0988ace97e2bf4a
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.memory.forget
   namespace: cortex
   name: memory.forget
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/memory/forget

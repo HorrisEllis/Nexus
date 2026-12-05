@@ -5,16 +5,16 @@ id: cg.autofill.proposal
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717985
+exported_at: 1796217589172
 source: clear-glass/registry-components.js:cg.autofill.proposal
 occurrences: 1
 firstSeenAt: 1790936559949
-lastSeenAt: 1790936717985
-fingerprint: eac85820c8c6fc1653bdb9e4
+lastSeenAt: 1796217589172
+fingerprint: 0db3237373e50a8c1c5b9f94
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.autofill.proposal
   namespace: cg
   name: autofill.proposal
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:proposal

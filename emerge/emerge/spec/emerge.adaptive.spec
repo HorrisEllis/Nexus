@@ -369,3 +369,57 @@ spec:
 #     boundary: the line of separation is the relational field, the tension or friction point.
 #   - his question: what if the constraint field was adaptive too? Then a miniworld can be a field.
 #   - "once the system can build itself." (what it attaches to: asked)
+
+# ── ADDENDUM 2026-12-04 (0.60.703) — his: a component is a bundle of its parts, each its own file; parts may fall back ──
+# James Brooks, 2026-12-04: "should we have each primitive seperated in the eg file like blocks that make a file. each with a clear line of
+# seperation. then they can be reused. or eg could be a bundle of each primitive wired into one component? modular and adaptive components.
+# think we could even have alternative or fallback primitives." · then: "it makes it adaptive. continue the primitives bundles. and makes it
+# easier to work on edit for the slms and we can do that for looking glass."
+# Decided (his): the bundle. Each part its own file (§3.5), a component a bundle that wires them (as AD10's kinds are), alternatives and fallbacks
+# declared per part (AD11's variants). Why it helps the small models (his): a part is small enough to edit alone, with its own tests.
+# First use: COS's automation engine (cos/automation/bundle.eg, docs/2026-11-02-cos-enterprise-phasemap.spec, CE2b expanded). Looking Glass next.
+# ── ADDENDUM 2026-12-04 (late) — AD14 expanded: each primitive separate, each component its own file, by its seam; kinds as bundles (his) ──
+# James, 2026-12-04, after the answer watch went into emerge/kinds/pulse.eg (one file, 197 lines): "the best part about our own coding language is
+# we will know every line of seperation. remember to keep each primitive seperate in the eg file. then each component its own file. each one
+# building upon the last. Each component should be seperated by its seam. remember the field. smallest representable unit. for each component.
+# bundles. as broken up as possible"
+# Measured against AD14's "whole in one file" (his "i want kinds to modular and disposable", the same day), the newer wins (§8.8) and it
+# sharpens §3.5: a kind is a bundle, as broken up as possible; each component its own file, cut at its seam (where one thing ends and the next
+# begins: a constraint field, his "any edge … is a contraint field"); the core file first, each next file building on the last; inside a file
+# each primitive kept apart. "Delete the kind and nothing else breaks" holds for the bundle. The coder's reading, to confirm: a bundle is the
+# kind's folder (emerge/kinds/pulse/), the open question "bundle.eg or the folder as bundle" answered by the folder unless he says otherwise.
+# First to split: pulse.eg (its seams listed in the reply of 2026-12-04; their names are his, §16.8).
+# James, 2026-12-04, asked to name the nine seams of pulse.eg: "adaptive fields. eg files. eg files defined by kinds, the primitives of each
+# component are the edges. like each file is a field thats shape is defined by its primitives". It restates his earlier words of the day ("the
+# primitives define the shape of the field", above) for the bundle: each piece is an adaptive field, one .eg file; its kind defines what the
+# file is; its primitives are its edges, and they give it its shape. No names given for the nine; how a file is named under this: asked.
+# James, 2026-12-04, next: "or the variables define the shape?" Read against his field as built (emerge/emerge/field/field.eg, RF1): a field
+# is its seed (the nodes: its variables, its state) and its constraints (each a check every proposed change is judged by, hard or soft, a "?"
+# a gap). The coder's reading, his to settle: the constraints (primitives as checks) are the edges, the shape it may take; the variables are
+# what is inside and move; the shape it does take is learned from the variables' own history (a band, field/wave.eg: crest, trough, swing),
+# as the pulse learns each system's. Both, each a different shape: the allowed one and the lived one.
+# James, 2026-12-04, next: "okay so the eg file is a field the kind is the shape, the field the structure? like: a kernal, engine and a runtime.
+# can you show me the structure of these? what they do. combining them into kind called a core file which is the file each system builds from.
+# like the exe, cli, server end point, ui, like the main component that cab't be removed." The kind core: his name (§16.8). Shown to him from
+# the code first; not built.
+# James, the same exchange: "good idea?" · "its not built yet" · "im brainstorming." Recorded as his brainstorm, not a decision. Found for it:
+# kernel = Pillar, "the one kernel of primitives" (pillar/pillar.eg; EAS_D8 "One kernel, merged"; only contracts.eg and map.eg exist, so not
+# built, as he says) with lang/core/primitives.eg; engine = CIE-EG's world (lang/cie/world.eg 807: compartments, constraints, signals, the
+# ledger) with the field (field/field.eg: propose, judge); runtime = lang/native/rt.eg (3,189, Linux) and rt_win.eg (970, Windows), built into
+# an exe by codegen.eg. His earlier words it meets: 2026-11-03 "the server.js is the process for each system … Cli and api"; 2026-11-13 "The
+# core file being either the foundation or the pillars".
+# James, 2026-12-04, next: "okay yes core types, which can be more than one but only when needed then. should we build the kernal? then back
+# to it". Decided (his): core is a kind (types of core), more than one only when needed. Asked: whether to build the kernel (Pillar) now.
+# James, 2026-12-04, naming pulse's nine seams (his words beside each): 1 one beat read: "vitals.eg?" · 2 the last n values: "no idea what
+# that means" · 4 a beat measured against its band: "palpatate.eg? make sure that is spelled right?" · 5 beats a minute: "bpm.eg" · 6 the small
+# ledger file: "does what? beat.eg" · 9 the hearing: "steth.eg?" · then: "heartbeat ledger? what do you think?". 3, 7 and 8 unnamed. Not
+# applied: the coder's notes on clashes and spelling given in the reply (vitals is already the COS boot check's name; a beat.eg exists from
+# 0.60.702; his 2026-12-04 choice was "pulse." over heartbeat; palpitate vs palpate).
+# James, 2026-12-04, then: "just make the names in relation to the ones i picked or use my grammer map". His grammar map
+# (emerge/emerge/lang/his-grammar.yaml) holds Emerge's words (record, gap, kind, …), none for these; so named beside his picks (vitals, bpm,
+# steth, palpatate, heartbeat ledger), by the coder on his word, his to change: 1 vitals.eg (one beat read) · 2 rhythm.eg (the last n values)
+# · 3 admit.eg (a system's entry, made the first time it is heard or answers) · 4 palpitate.eg (a number past its own band; his spelling
+# asked) · 5 bpm.eg · 6 chart.eg (the one-line-per-system file: his "heartbeat ledger"; beat names one packet already, and
+# emerge/emerge/lang/native/tests/beat.eg) · 7 flatline.eg (silence, and the beat that brings it back) · 8 reflex.eg (how long it takes to
+# answer after starting) · 9 steth.eg (the hearing). Kinds are one flat folder today (A_D10): the bundle folder needs the kinds' registry to
+# read it, part of the split.

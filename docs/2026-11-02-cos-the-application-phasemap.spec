@@ -275,6 +275,20 @@ phases_addendum_2026_11_13:
     by_the_axioms: "§8.6 (checkApp's release list reused; git's own credential store reused, no second login), §1.2 (a mismatch, no sign-in, not Windows: each said), REVERSIBILITY (the previous installer kept), §5.15 (the app updates itself; the cockpit page asks through the window's door only)"
     proof: "a stub release: the checksum matches → the setup is run with /S and COS asks to close; a mismatch → nothing runs, the files are gone, said; not Windows → refused, said; a private release → the token from git credential fill is sent"
 
+  CA11_the_supervisor_in_emerge:
+    status: OPEN
+    origin: "James Brooks, 2026-12-04: \"can we rebuilt it in eg? so its adaptive/\" · \"Inside pulse\" · \"i want you to get the superviser rebuilt. give this to the pipeline\""
+    depends_on: [CA9_cos_own_service_host, MG15_the_supervisor_in_cos]
+    spec: cos/spec/cos-console.spec
+    files: [cos/manager/supervisor.js, emerge/kinds/pulse.eg, emerge/kinds/process.eg, emerge/kinds/service.eg, emerge/kinds/tests/pulse.eg, emerge/kinds/tests/service.eg, cos/manager/server.js]
+    does: >-
+      What COS's supervisor (cos/manager/supervisor.js, 663 lines of JavaScript, MG15) does for every system, rebuilt in Emerge, one piece per
+      file (§3.5, his names, §16.8): start a system as its declaration says; know it is up by its pulse or, with none, by its answer, learned
+      from its own starts (pulse's reflex, built 2026-12-04, PU-01..05); restart it when it ends, the wait doubling (process kind); open the
+      circuit after repeated crashes; adopt a pid already answering on its port; stop it when idle; every act a ledger entry. Read as files, so a
+      changed rule changes data (AD9, AD11). supervisor.js answers to the same tests, then hands each duty over one at a time.
+    proof: "test-cos-supervisor 12/12 against the Emerge supervisor; emerge/kinds/tests/pulse.eg and service.eg pass; a 3b that takes ~35 s comes up without degraded"
+
 # ── ADDENDUM 2026-11-13 (map only, merged 2026-11-14) — CA8 expanded: his second ask for the wizard, from his own PC, with what was found there ──
 # James, 2026-11-13 (a local session on his PC, after the ask CA8 quotes): "and can we that feature to the install for cos, like when downloading
 # it, asks where nexus should install to. my c drive is almost full.  cos have a full first time run wizard."
@@ -453,3 +467,21 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # only in the service's ledger (each reading and act an entry) and by announcing (§5.17), so any one deleted breaks none.
 # Found against "this isn't going to stay windows", said: two kinds call Windows programs directly — unwind_sequence (taskkill.exe) and service
 # (sc.exe). Windows belongs only in the runtime (rt_win.eg; rt.eg for Linux); those two move behind builtins so every kind is the same on any OS.
+# ── ADDENDUM 2026-12-04 — CA9 b expanded: COS's supervisor itself rebuilt in Emerge, adaptive (his) ───────────────────────────────────────
+# James, 2026-12-04, after the coder fixed the spawn's health watch in cos/manager/supervisor.js (a 3b loading in ~35 s stayed degraded past
+# the fixed 30 s gate): "can we rebuilt it in eg? so its adaptive/". Found: the service manager's kinds are already Emerge (emerge/kinds:
+# process 114, pulse 151, service 156, unwind_sequence 61 lines; CA9 b), but they host COS itself; what manages every system (start, its
+# health or its pulse, restart spacing, the circuit, adopting a running pid, idle stop, the walls) is still cos/manager/supervisor.js, 663 lines
+# of JavaScript (MG15). CA9 b grows: each of those rules becomes Emerge, one piece per file (§3.5), his names only (§16.8), read as files so a
+# changed rule changes data, not the program (AD9, AD11); adaptive by his pulse kind's baselines (field/wave.eg: mid, swing, sigma, delta):
+# how long each system takes to answer is learned from its own starts (§11.5), so a 3b that always takes ~35 s is not degraded at 35 s, and one
+# that takes 3 minutes when it took 35 s is said. Not built; the first piece and its name are his.
+# CA9 b, first piece BUILT 2026-12-04, on his "Inside pulse": emerge/kinds/pulse.eg gains answered(st, name, took_ms, now) and late(st, name,
+# waited_ms): how long a system without a beat of its own (a model's engine) takes to answer after it starts is its metric answer_ms, kept in
+# its ring and measured against its own band (field/wave.eg); late only past its own crest + at_swings × swing; before `learn` starts, the gate
+# (expect_ms × misses) as before; "slow to answer" and "answered" are ledger entries. system_of() made one place for a system's entry (heard()
+# uses it). Gap found in Emerge and closed: a test box could not use a kind's code (its uses were read from the cache); emerge/kinds/test.eg
+# now wires it as kinds do (core/handler.eg with_kind_code). Proof: emerge.exe emerge/kinds/tests/pulse.eg 5/5 (PU-01..05: gate before
+# learning; ~35 s not late for a system that takes ~35 s; 3 min late; a far start a gap; each system its own); service.eg 14/14 unchanged.
+# Not yet live: COS's supervisor is JavaScript and cannot call a kind; it keeps 2026-12-04's 5 s watch until it runs in Emerge (CA9 b, next).
+# The rings live in memory, as the pulse's metrics already did; kept across restarts only as mid and swing in the tiny ledger: a gap, said.

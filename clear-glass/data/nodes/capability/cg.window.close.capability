@@ -5,16 +5,16 @@ id: cg.window.close
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717931
+exported_at: 1796217582355
 source: clear-glass/registry-components.js:cg.window.close
 occurrences: 1
 firstSeenAt: 1789250730164
-lastSeenAt: 1790936717931
-fingerprint: 6db7eb66d038807d2ccee665
+lastSeenAt: 1796217582355
+fingerprint: e397bc90a5f9acf2a85c4e1c
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.window.close
   namespace: cg
   name: window.close
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

@@ -18,7 +18,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
   console.log('\ntest-contract-gates\n');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-cg-'));
   try {
-    const C = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+    const C = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
     const NE = require(path.join(ROOT, 'lib/node-export.js'));
 
     // CC-01 — every real legacy contract in the tree, read-only

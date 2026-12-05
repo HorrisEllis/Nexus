@@ -16,7 +16,7 @@ require('../../lib/test-sandbox.js').ensure();
  *          for a procedure read from Idearium by its route; the command rows; the Pipelines page in Clear Glass through the real cockpit
  */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
-const ROOT = path.join(__dirname, '..', '..'), EG = path.join(ROOT, 'emerge/emerge/lang/eg.js'), DIR = path.join(ROOT, 'cos/pipeline');   // 2026-11-09: one module (James: "Terrible folder structure. This needs to be a module.")
+const ROOT = path.join(__dirname, '..', '..'), EG = path.join(ROOT, 'emerge/emerge/lang/eg.js'), DIR = path.join(ROOT, 'raid/pipeline');   // 2026-11-09: one module (James: "Terrible folder structure. This needs to be a module.")
 const yaml = require('js-yaml');
 let passed = 0, failed = 0;
 function test(id, d, fn) { try { fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }

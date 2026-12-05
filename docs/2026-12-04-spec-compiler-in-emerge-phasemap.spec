@@ -1,0 +1,409 @@
+spec:
+
+  # docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec — the spec compiler rebuilt ground up in Emerge: deterministic as the foundation,
+  # the gaps filled by the build agents. MAPPED ONLY: nothing is generated until this map is whole and he has read it (his rule, below).
+  # James Brooks, 2026-12-04, verbatim: "I mean if we map it all first, each primitive needed, axiom, everything else needed. Use emerge as the
+  # reference for creating each spec. Dag and pre-req per gate including and in relation to the phases while breaking them down into all the
+  # gaps inbetween the contract and the end state. Like map it all out before generating anything." · asked what it covers: "Like the idearium
+  # spec compiler but rebuilt for emerge. Like as deterministic as possible as the foundation. The rest are gaps that need filled in by the build
+  # agents."
+  # His earlier words this builds on: 2026-11-07 (CIE_D7, docs/2026-11-06-cie-eg-build-phasemap.spec): "yeah move it, until we have something to
+  # slot in the gap it will leave. then we could even invent something ground up, thats another point of emerge. build towards a world a bit
+  # more me." · 2026-12-04 (his order, CLAUDE.md): "we need to upgrade the spec compiler to use the new primitives, to spec emerge code instead.
+  # that way we can map first then each primitive be chunked like emerge does automatically." · 2026-12-04 (docs/2026-11-14-idea-hub-phasemap.spec):
+  # "like the system has a full spec of everything. identity(kind and file name) context (history and relationship if applicable) intent(what its
+  # functions, capabilites, and purpose serve.) like the gap field primitives. as clean and ledgable as possible."
+  # The idea and the calls are his. The census, the readings and the order of phases are the coder's, named as such, for him to correct.
+
+  meta:
+    name:        spec-compiler-in-emerge
+    version:     0.0.1
+    author:      james-brooks
+    created_at:  2026-12-04T00:00:00Z
+    status:      mapped (nothing built; his "map it all out before generating anything")
+    language_stack: [emerge]
+    purpose: >
+      A spec, written as an Emerge file of kind spec, is compiled by Emerge itself: everything the spec fully states (identity, context,
+      intent, the contract, the end state, every part's takes and gives, every gate, the DAG and its prerequisites, the tests, the wiring)
+      is emitted deterministically, with no model; what it does not state is a named gap, each one between the contract and the end state,
+      handed alone to the build agents (reuse from Pillar first, the graphs' predictive table next, a small model last).
+    tagline: "Determined first. Only the gaps are guessed, one at a time, each behind its gate."
+
+  # ── What exists, read 2026-12-04 (the coder's census) ──────────────────────────────────────────────────────────────────────────────────
+  census:
+    the_old_compiler: >-
+      idearium/spec-engine/spec-compiler/ (moved from Emerge 2026-11-07, CIE_D7; about 10,000 lines of JavaScript with its tests). Its spec,
+      SPEC_COMPILER.spec: tiers T0 and T1 emit with zero model tokens (CC-002), T2 and T3 one chunk per node (CC-003, CC-004); the build host
+      asked before emitting (CC-001); every file recorded with its hash (CC-005). Engines: kg-builder (the knowledge graph), gap-field-engine,
+      invariants-engine, tier-contract, target, emit-emerge (Emerge output), emerge-check, t2-gate, reply-engine, ring-buffer, baseline-tracker.
+      Reads YAML specs. Its tests: idearium/spec-engine/spec-compiler/test/ (build-spec, gap-field, invariants, kg, propagation, reply-engine,
+      target, tier-contract). The behaviour to keep: what T0/T1 determine; what to drop is his "old noise" (not yet named, asked below).
+    the_place_in_emerge: >-
+      emerge/emerge/spec/emerge.adaptive.spec: a file runs by its kind; "spec (compiled into phases)" is a kind (AD3, files
+      emerge/kinds/spec/handler.eg; LATER, pinned on A_D0). Kinds are bundles (AD10, built 0.60.686: emerge/kinds/handler.eg, a kind = a box
+      in the registry + its handler file). Boxes (box = field, his 2026-12-04) hold boxes (AD2). So the compiler is the spec kind's handler.
+    the_primitives_to_use: >-
+      Pillar's contracts (pillar/contracts/contracts.eg), each with takes, gives, fails, from: pillar:constraint (reduces valid future
+      states), pillar:transition, pillar:observation, pillar:gap (missing information required to evaluate a constraint: missingVariable,
+      affectedConstraint), pillar:lens, pillar:seed, pillar:history, pillar:level (each node at a level with parent and children; its hash its
+      summary plus its children's), pillar:budget, pillar:field, pillar:identity (canonical form and hash), pillar:link (cause → effect),
+      pillar:expectation (declared before: this must cause that within N ticks), pillar:event, pillar:gate. No new primitive is named here
+      (§16.8: his names only); where one is missing it is said as a gap of this map, for him to name.
+    emerge_pieces_to_reuse: >-
+      emerge/kinds/open.eg and handler.eg (a box handed to its kind's handler); emerge/kinds/ledger.eg (each act an entry, §7.8);
+      emerge/kinds/schema.eg (a box checked against its declared shape); emerge/kinds/test.eg (a test box); emerge/emerge/field/field.eg (RF1:
+      a judge on every transition and relation, built 0.60.601); emerge/emerge/field/wave.eg (mid, swing, sigma, delta: each measure against
+      its own baseline, §11.5); emerge/emerge/lang/MAP.md (the grammar's words); the native compiler and its checker (types, the first
+      refusal with its line); idearium/spec-engine/phase-specs.cjs and phase-ledger.cjs (phases, their graphs and the phase ledger: reused,
+      not rewritten, until the spec kind replaces them, his call).
+    the_agents_side: >-
+      cos/automation (the pipeline that runs the build: steps, gates, branches grown on refusal, deps.eg, the ladder IF22, the run ledger);
+      cos/automation/reuse.eg (a passed step is not run again); GL1 (docs/2026-10-02-emerge-field-memory-build-phasemap.spec, expanded
+      2026-12-04: the graphs' predictive table, each word a gate, feedback loops, CPU); the small models through inference/ (PC18).
+
+  # ── What is determined, what is a gap (the coder's line, for him to move) ───────────────────────────────────────────────────────────
+  determined_vs_gaps:
+    determined_no_model:
+      - "identity: kind and file name; its hash (pillar:identity)"
+      - "context: history and relationships, read from the ledgers and the links already recorded (pillar:history, pillar:link)"
+      - "intent: the functions, capabilities and purpose the spec declares, as written"
+      - "the contract (what must hold) and the end state (what is true when done), as written"
+      - "every part's takes and gives, its fails, its level (pillar:level: parent and children)"
+      - "the gaps: every give the end state needs that no part, no Pillar entry and no existing file provides (pillar:gap, named with what is missing and which constraint it blocks)"
+      - "the DAG: each gap and each part ordered by what it takes; a cycle refused with the cycle named"
+      - "the gates: one per edge (§5.18), each a constraint (pillar:constraint) with its prerequisites; each gate built on the one before it"
+      - "the expectations declared before any run (pillar:expectation): what each step must cause, within what"
+      - "the tests a part's takes, gives and fails imply (the shape tests); the spec's own examples as tests"
+      - "the emitted Emerge: each part's file with its signature, its box, its tests and its wiring; bodies only where the spec states them"
+      - "reuse: a gap Pillar already fills (same takes, gives and tests) is closed with that entry, nothing generated"
+    gaps_for_the_build_agents:
+      - "a body the spec does not state: one gap, one brief (only its part, its takes, gives, tests and neighbours: CC-004), behind its gates"
+      - "a test the spec cannot imply (behaviour beyond the shape): proposed by an agent, accepted only by him or by a stated axiom"
+      - "a name the spec leaves open: never invented (§16.8); asked of him"
+
+  decisions:
+    SE_D1_map_before_generating:
+      status: "DECIDED 2026-12-04 (his)"
+      james: '"Like map it all out before generating anything."'
+      text: >-
+        For this work and for every spec it compiles: the whole map (each primitive needed, each axiom, each gate with its DAG and
+        prerequisites, every gap between the contract and the end state, tied to the phases) exists before anything is generated. A spec
+        whose map has an unnamed gap or an unordered gate emits nothing and says what is missing.
+    SE_D2_deterministic_foundation_gaps_to_agents:
+      status: "DECIDED 2026-12-04 (his)"
+      james: '"as deterministic as possible as the foundation. The rest are gaps that need filled in by the build agents."'
+      text: >-
+        The compiler never calls a model. Everything it can determine it emits; everything else leaves it as a named gap (pillar:gap), and the
+        build agents fill the gaps through the pipeline, one gap at a time, each filled body checked by the gates the compiler emitted.
+    SE_D3_emerge_is_the_reference:
+      status: "DECIDED 2026-12-04 (his)"
+      james: '"Use emerge as the reference for creating each spec."'
+      text: >-
+        A spec is an Emerge file of kind spec (boxes, AD2), checked by Emerge's own checker, using Pillar's primitives as its vocabulary; the
+        compiler is the spec kind's handler (AD3), not a separate program. YAML is not read.
+    SE_D4_the_old_compiler_stays_until_replaced:
+      status: "PROPOSED (the coder's reading of his CIE_D7; his to confirm)"
+      text: >-
+        idearium/spec-engine/spec-compiler keeps serving Idearium until the Emerge compiler gives the same determined output on the specs
+        that matter (SE10's proof); then it is archived (§0.3), not deleted.
+
+  open_for_him:
+    - "the old noise: which parts of the old compiler not to carry (asked 2026-12-04, not yet answered: docs/2026-11-14-idea-hub-phasemap.spec)"
+    - "the format: .eg boxes (kind spec) only, or node files too (asked 2026-12-04, open)"
+    - "the axioms as gates: CRF1 (warp/spec/warp-2.spec) is HELD since 2026-11-06 on his 'I'm not confident about the axioms'; today's words ('axiom, everything else needed') may lift it"
+    - "A_D0_lift_the_pin (emerge.adaptive.spec): the spec kind (AD3) waits on it"
+    - "GL1's LATER (declutter 2026-10-09): the predictive table the agents use first, waiting on his word"
+    - "which spec is the first one compiled (the coder proposes the spec compiler's own spec: the loop closes when it compiles itself)"
+
+  # ── The phases: smallest unit first (§3.5), each its own file; depends_on is the DAG; gates say what each must pass before the next ──
+  phases:
+    SE0_the_census_and_the_old_noise:
+      status: OPEN
+      depends_on: []
+      axioms: ["§8.6 reuse before build", "§3.3 map before build", "do not guess"]
+      files: [docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec]
+      does: >-
+        The old compiler read engine by engine against what this map determines: each engine marked keep (its behaviour becomes a phase
+        below), drop (his "old noise"), or gap (behaviour no phase yet covers). Nothing is ported line by line.
+      gate_out: "every engine of the old compiler has a mark, and every 'drop' is his"
+      proof: "the census table in this map, each engine with its mark and the phase that keeps it"
+
+    SE1_a_spec_is_an_emerge_file:
+      status: OPEN
+      depends_on: [SE0_the_census_and_the_old_noise]
+      axioms: ["§5.18 the gate is the file", "A_D1 the kind is declared", "§16.8 his names only"]
+      files: [emerge/kinds/spec/spec.kind.eg, emerge/kinds/spec/shape.eg, emerge/kinds/spec/tests/shape.eg, emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg, "idearium/spec-engine/blocks.yaml (config, read by route)", "idearium/spec-engine/templates/ (config, read by route)"]
+      does: >-
+        The shape of a spec as boxes: identity (kind, file name), context (history, relationships), intent (functions, capabilities, purpose),
+        contract, end state, parts (each with takes, gives, fails, level), axioms named. Read and checked by Emerge (schema kind), refused with
+        its line when a box is missing.
+      gate_in: "SE0's marks"
+      gate_out: "a spec with every box passes; one missing box is refused naming it"
+      proof: "shape tests: a whole spec passes; each box removed in turn is refused by name"
+      expanded_2026_12_04_templates_and_schemas_as_blocks: >-
+        James, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize."
+        The boundaries of a spec are not written by hand per spec: a template (which blocks a spec of this kind has) and a schema per block
+        (what a filled block must hold) define them. Each block is either filled (the person or the spec states it) or synthesized (the
+        compiler derives it from the others, or it becomes a gap). Reuse, not new (§8.6): Idearium's blocks.yaml (his 2026-09-03: "using a
+        yaml with block ids for each block. each block is a slot for the chunks."; meta, purpose, axioms, schema, api, events, integration,
+        failure_modes, build_order, tests), its templates (idearium/spec-engine/templates/: genesis.spec, architecture-spec, the system
+        templates) and Emerge's schema kind (emerge/kinds/schema.eg). They are read through Idearium's door, never copied (§5.9); Emerge
+        holds the block's kind and checks a block against its schema. Files added: emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg.
+
+    SE2_identity_context_intent:
+      status: OPEN
+      depends_on: [SE1_a_spec_is_an_emerge_file]
+      axioms: ["§7.8 ledgers, not logs", "§5.17 systems announce themselves"]
+      files: [emerge/kinds/spec/identity.eg, emerge/kinds/spec/context.eg, emerge/kinds/spec/intent.eg]
+      does: >-
+        Each determined: identity's canonical form and hash (pillar:identity); context from the ledgers and links already recorded
+        (pillar:history, pillar:link), never re-read whole (the 2026-12-04 forensic audit); intent as the spec declares it.
+      gate_out: "the same spec gives the same identity hash every time; context names its sources"
+      proof: "deterministic: compiled twice, byte-equal"
+
+    SE3_contract_and_end_state:
+      status: OPEN
+      depends_on: [SE1_a_spec_is_an_emerge_file]
+      axioms: ["§3.3 map before build", "EMB6 the end state first (docs/2026-10-17-pieces-not-order-phasemap.spec)"]
+      files: [emerge/kinds/spec/contract.eg, emerge/kinds/spec/end_state.eg]
+      does: >-
+        The contract (each thing that must hold, as pillar:constraint) and the end state (each thing true when done, as pillar:expectation),
+        read and checked: every end-state item names the gives it needs.
+      gate_out: "every end-state item is reachable in principle: it names at least one give"
+      proof: "a spec whose end state names a give no part could supply is reported, not refused (that is a gap, SE4)"
+      expanded_2026_12_04_bidirectional: >-
+        James, 2026-12-04: "each contract should plan birectionally from the end state to the contract." His method, already built once:
+        FA11_bidirectional_causal_chain (DONE 0.60.287, lib/intent-flow.js; docs/2026-10-29-finish-any-project-phasemap.spec), his
+        2026-10-29 "Yes the same way I reason. Bidirectional causal changing.": backward from the end state (what each end-state item needs),
+        forward from the contract (what each part gives); the meeting set is the DAG; a need with no giver, or a give nothing needs, is a gap
+        or a side effect. Every contract the compiler reads is planned this way before any gap is handed on; the chain is reused, carried into
+        Emerge (emerge/kinds/spec/chain.eg), not re-invented, and lib/intent-flow.js archived when it passes the same tests (IF-05 among them).
+
+    SE4_the_gaps:
+      status: OPEN
+      depends_on: [SE2_identity_context_intent, SE3_contract_and_end_state]
+      axioms: ["his 2026-12-04: all the gaps inbetween the contract and the end state", "§1.2 nothing silently fails"]
+      files: [emerge/kinds/spec/gaps.eg, emerge/kinds/spec/tests/gaps.eg]
+      does: >-
+        Between the contract and the end state: every give the end state needs that no part, no Pillar entry and no existing file provides is a
+        gap (pillar:gap: what is missing, which constraint it blocks, its source). Gaps at every level (pillar:level): a part's own missing body
+        is a gap inside its parent's.
+      gate_out: "every gap names missingVariable and affectedConstraint (pillar:gap's own fails)"
+      proof: "a fixture spec with three known holes yields exactly those three gaps, at their levels"
+      expanded_2026_12_04_shadow_space_and_tension: >-
+        James, 2026-12-04: "shadow space reasoning, by filling in gaps surrounding structure, look at intelligence system, immense gap tools
+        same with my framework. my brain hates gaps but tension is how i create." A gap is read by its surroundings, not only its own record:
+        the structure around it (its neighbours' takes and gives, its level's parent and children, the edges' constraint fields) bounds what
+        can fill it. The tools that exist for this, to be reached by their owners' routes, never copied:
+        his shadow and negative space reasoning (his 2026-09-29, 2026-10-01: "gates every step, with verification when needed, negative and
+        shadow space reasoning"; lib/shadow-space.js SH1, 0.39.322: a change acts in a shadow first, every absence a gap);
+        Intelligence's gap tools (intelligence/gap/: GapHunter v3's hunter, predicate, ledger; intelligence/liminal and liminal-space: the
+        boundaries between; intelligence/synthesis; intelligence/spatial: the lattice and sigma);
+        the gap field (idearium/spec-engine/spec-compiler/compiler/gap-field-engine, lib/gap-field);
+        his framework (docs/innovation-toolkit*.md).
+        Tension is kept as the signal, not cleared away: each gap carries its tension (how much structure presses on it), and the most
+        pressed gaps are worked first. Which of Intelligence's tools serve which part is a census still to do (SE0).
+
+    SE5_reuse_from_pillar_first:
+      status: OPEN
+      depends_on: [SE4_the_gaps]
+      axioms: ["§8.6 reuse before build", "his 2026-12-04: Also need to add Reuses from pillar first"]
+      files: [emerge/kinds/spec/reuse.eg, pillar/contracts/contracts.eg]
+      does: >-
+        Each gap looked up in Pillar by its takes, gives and tests: a match closes the gap with that entry (nothing generated), said in the
+        ledger. Every passed part is added to Pillar afterwards (his: functions and primitives in Pillar and Emerge), so reuse grows.
+      gate_out: "a gap closed by reuse names the Pillar entry and its version"
+      proof: "a fixture gap Pillar already fills is closed without a model; one it does not fill stays open"
+      expanded_2026_12_04_nexus_first: >-
+        James, 2026-12-04: "schemas or pillar, or checks the drawbridge also maybe like each component registy. from nexus first, then only
+        generate if needed." · "basically map from nexus, then determine unknowns." The lookup is not Pillar alone. In order, each by its
+        owner's route (§5.9, §5.16): the schemas (Emerge's schema kind, each system's own), Pillar's contracts and crystals, then each system's
+        component registry through its drawbridge (the routes, commands, events and components it already offers). Only a gap none of them fills
+        is generated, and it says which sources were asked (§1.2). The "maybe" in his words read by the coder as: the drawbridge is asked too,
+        after Pillar; to confirm.
+
+    SE6_the_dag_and_prerequisites:
+      status: OPEN
+      depends_on: [SE4_the_gaps]
+      axioms: ["his 2026-12-04: Dag and pre-req per gate including and in relation to the phases", "§3.3"]
+      files: [emerge/kinds/spec/dag.eg, emerge/kinds/spec/tests/dag.eg]
+      does: >-
+        Every part and every gap ordered by what it takes (a give before its taker); each node's prerequisites listed; tied to the phases
+        (each node names its phase, and a phase's depends_on agrees with its nodes'); a cycle refused with the cycle named.
+      gate_out: "a topological order exists, or the cycle is named; every phase's depends_on agrees with its nodes"
+      proof: "fixture: a cycle is named exactly; a phase whose depends_on contradicts its nodes is reported"
+      expanded_2026_12_04_decompose_anything_with_edges: >-
+        James, 2026-12-04: "like the decomposition can work on anything with defined edges, like using the contraint fielsd". The DAG and
+        its decomposition are not about code: any whole whose parts have defined edges (a spec, a system, a pipeline, a process, a document)
+        is broken down the same way, each edge a constraint field (§5.18; RF1, emerge/emerge/field/field.eg, a judge on every transition and
+        relation), recursively until each piece fits who does it. Already his and mapped: the fractal decomposition (his 2026-10-02, "even
+        chunking chunks recursively, or fractal decomposition recursively", docs/2026-10-02-fractal-graph-any-size-agent-phasemap.spec)
+        and the rung's "a step that fails becomes smaller steps" (PC8). This phase reads edges, never kinds of content, so one decomposer
+        serves all of them.
+
+    SE7_a_gate_on_every_edge:
+      status: OPEN
+      depends_on: [SE6_the_dag_and_prerequisites]
+      axioms: ["§5.18 the gate is the file; every edge a constraint field", "his 2026-12-04: each gate builds upon the last", "RF1 (field.eg)"]
+      files: [emerge/kinds/spec/gates.eg, emerge/kinds/spec/tests/gates.eg]
+      does: >-
+        One gate per edge of the DAG (pillar:gate over pillar:constraint): what the taker requires of the give (its type, its shape, its
+        tests, the axioms the spec names), each gate built on the gates before it (a later gate assumes what the earlier ones proved). The gates
+        are emitted as Emerge tests and as field judges (RF1), so the pipeline runs them.
+      gate_out: "every edge has a gate; no gate checks less than the one before it"
+      proof: "fixture: removing an edge's gate is reported; a body that breaks a gate is refused at that edge, not at the end"
+      expanded_2026_12_04_each_block_gated: >-
+        James, 2026-12-04: "like each block can be gated, also." Every block gets its gate too, not only the edges: a block passes when it
+        meets its schema (SE1) and the gates of the blocks it builds on; a filled block and a synthesized one pass the same gate. A block
+        that fails its gate stops only what takes from it, and says which block and which rule (§1.2).
+
+    SE8_the_axioms_as_gates:
+      status: "OPEN (waits on his word: CRF1 is HELD)"
+      depends_on: [SE7_a_gate_on_every_edge]
+      axioms: ["his 2026-12-04: axiom, everything else needed", "CRF1_the_axioms_as_constraints (warp/spec/warp-2.spec), HELD"]
+      files: [emerge/kinds/spec/axioms.eg, emerge/emerge/field/axioms.eg]
+      does: >-
+        The axioms a spec names become gates on the edges they govern (editable design and build axioms, his 2026-12-04: design philosophy,
+        quality checks, what enterprise grade means and how it is enforced). A spec naming an axiom with no check is a gap, said.
+      gate_out: "every axiom a spec names has a check or is a named gap"
+      proof: "fixture: an axiom with a check refuses a body that breaks it; one without is listed as a gap"
+
+    SE9_emit_what_is_determined:
+      status: OPEN
+      depends_on: [SE5_reuse_from_pillar_first, SE7_a_gate_on_every_edge]
+      axioms: ["CC-002 (the old compiler's): zero model tokens", "§3.5 each part its own file", "his bundles (emerge.adaptive.spec, 2026-12-04)"]
+      files: [emerge/kinds/spec/emit.eg, emerge/kinds/spec/tests/emit.eg]
+      does: >-
+        For each part: its own file with its signature, its box, its tests and its gates; bodies only where the spec states them; the bundle
+        file that wires a component's parts; the phase map's entries. Each file recorded with its hash (CC-005, through the ledger). Every
+        open gap left as a marked hole with its brief beside it.
+      gate_out: "everything emitted passes Emerge's checker; each hole names its gap"
+      proof: "the same spec emitted twice is byte-equal; the emitted tests run and the holes fail as expected"
+
+    SE10_the_gaps_to_the_agents:
+      status: OPEN
+      depends_on: [SE9_emit_what_is_determined]
+      axioms: ["his 2026-12-04: The rest are gaps that need filled in by the build agents", "CC-004 one node per chunk", "IF22 the ladder"]
+      files: [emerge/kinds/spec/briefs.eg, cos/automation/deps.eg]
+      does: >-
+        Each open gap becomes one step of a pipeline in COS (a .pipeline the compiler writes), its brief only its part, takes, gives, tests
+        and neighbours; the ladder per step: Pillar reuse, then the graphs' predictive table (GL1, word by word, each word a gate), then a small
+        model; each filled body passes the gates SE7 emitted before it is kept; refused, the step grows its branches (deps.eg).
+      gate_out: "every gap is a step; no step's brief carries more than its part"
+      proof: "a fixture spec with two holes compiles to a pipeline of two steps; filled and gated, the whole spec's tests pass"
+      expanded_2026_12_04_cos_automates_systems: >-
+        James, 2026-12-04: "the reason i chose cos as the pipeline, that way it can automate systems, also. not just code. like each system
+        could have its own pipeline." The compiled pipeline is not only a build: a spec of a system's work (a backup, an update, a migration,
+        a restart) compiles to that system's pipeline the same way, its steps the system's own commands by route, its gaps what nothing yet
+        does. Each system keeps its own pipelines in its own folder and serves them; COS imports them by route and runs them (already built:
+        cos/pipeline/index.js sync() with registry.json pipelineSources, Idearium and Clear Glass so far, docs/2026-10-25-automation-engine-
+        to-orchestrator-phasemap.spec). The compiler writes the .pipeline into the owning system's folder, never COS's (§5.9).
+
+    SE11_it_compiles_itself:
+      status: OPEN
+      depends_on: [SE10_the_gaps_to_the_agents]
+      axioms: ["SPEC_COMPILER.spec's own bootstrap: 'When the compiler can compile this file and produce correct output, the loop is closed.'"]
+      files: [emerge/kinds/spec/spec-compiler.spec.eg]
+      does: >-
+        This compiler's own spec, written as a kind spec file, compiled by it: the determined parts emitted equal to the hand-written ones, the
+        gaps exactly the bodies not yet stated. Then the old compiler's outputs compared on the specs that matter (SE_D4).
+      gate_out: "it compiles itself; its gaps are listed and nothing else differs"
+      proof: "byte-equal determined output; the gap list matches; the old compiler archived on his word"
+
+  # ── ADDENDUM 2026-12-04 (later the same day) — his correction: it is Idearium's, it speaks his grammar, it is for people who don't code ──
+  addendum_2026_12_04_his_grammar:
+    james: >-
+      "Or map agents. What do you think? Like trying to also make as stable and reliable as possible." · then: "I mean like the spec
+      compiler that uses my systems thinking grammer. Like where all the specs came from in idearium. This is also meant to be able to make it
+      easy for people who can't or don't know how to code and give an interface to use. Thad what idearium is."
+    context: >-
+      Said after the coder showed SE0–SE11, which placed the compiler in Emerge as the spec kind's handler (emerge/kinds/spec/) and read only
+      Emerge's own words. That reading is superseded by his words above (§8.8, the newer request wins); SE0–SE11 are kept (§0.3), their
+      files to move with his answer below.
+    where_it_already_lives_in_nexus:
+      - "the place: Idearium (docs/atlases/idearium-atlas.md: ideas → specs → repos). An idea grows in the workbench, becomes a spec in
+         Build → Spec Builder (the wizard: questions, then a spec; idearium/ui/js/app.js, idearium/spec-engine/templates.js), and is built
+         chunk by chunk, reuse first (the component store, prior sections), a model last."
+      - "the spec's sections: idearium/spec-engine/blocks.yaml (meta, purpose, axioms, schema, api, events, integration, failure_modes,
+         build_order, tests); the templates in idearium/spec-engine/templates/ (genesis.spec, architecture-spec.template.yaml)."
+      - "his systems-thinking grammar: skills/james-brooks/SKILL.md 'James's Coding Language (grammar map)' (end-state first, topological,
+         compartments, propagation, gate semantics, residue awareness, relational field, open loops as signal…) and 'Ground all spec documents
+         in systems thinking. Map meaningful variables.'; emerge/emerge/lang/his-grammar.yaml (his list to edit, 2026-11-17, PARKED: his
+         'this is not what i want to focus on'); GapHunter v3's gap taxonomy (same skill file)."
+    readings_to_confirm:
+      where:
+        a: "the compiler is Idearium's (its spec-engine, its wizard as the interface); Emerge gives it the spec kind and the checker, reached
+            through Emerge's own door (§5.9). SE1–SE11's files move from emerge/kinds/spec/ to idearium/spec-engine/."
+        b: "two parts: the interface and the grammar are Idearium's; the deterministic compiler is Emerge's spec kind (AD3), which Idearium calls."
+        coder_recommends: "a — sovereignty puts it with the system that owns specs and the person's screen (§5.9, §5.15); Emerge stays the reference and the checker"
+      map_agents:
+        a: "let agents do the mapping (read an idea, write the spec)"
+        b: "map the agents too: which agent fills which gap, on which rung, with what context"
+        coder_view: >-
+          On (a): not as the foundation. An agent's map is different each run and cannot be replayed, so it is not stable (§11.5 has no
+          baseline to measure it against). Agents fit at the two ends: at the front, helping a person who can't code answer the wizard in
+          their own words (each answer recorded as a box, shown back, accepted by the person); at the back, filling the gaps. The mapping in
+          the middle (grammar → spec → gaps → DAG → gates) stays deterministic. On (b): yes, and it belongs here, as part of SE10.
+    the_interface:
+      - "a person who cannot code meets the wizard's questions, written in his grammar's words, never Emerge's; each answer fills a box (identity,
+         context, intent, contract, end state); the screen shows the spec, its gaps and its DAG as it fills; a gap is a question back to them,
+         or a step for the build agents. To map as a phase: the Spec Builder upgraded (phase to write once (where) is answered)."
+
+  # ── ADDENDUM 2026-12-04 (his answer) — it moves from Idearium to Emerge; it was mapped; the merge asked ──────────────────────────────────
+  addendum_2026_12_04_it_moves_to_emerge:
+    james: >-
+      "no it needs to move from idearium to emerge, we had that mapped already." · "like look at all of idearium. like should emerge and
+      idearium just merge? also the pipeline canvas ui needs all the side tabs from whats been copied from idearium."
+    decided: >-
+      readings_to_confirm.where above is answered: neither a nor b. The compiler is Emerge's, as first written in SE1–SE11 (files under
+      emerge/kinds/spec/). The coder's "a" (Idearium's) is withdrawn, kept here (§0.3).
+    where_it_was_mapped (the coder missed it, said):
+      - "EAS_D7_the_spec_compiler_is_emerges (docs/2026-10-31-emerge-as-a-system-phasemap.spec), his 2026-11-05: 'A.' — the compiler is Emerge's heart; Idearium a user through Emerge's door"
+      - "CIE_D7 (docs/2026-11-06-cie-eg-build-phasemap.spec), his 2026-11-07: 'yeah move it, until we have something to slot in the gap it will leave. then we could even invent something ground up' — the JS went to Idearium for now (CIE8, BUILT 0.60.480)"
+      - "so SE0–SE11 are the ground-up thing CIE_D7 names, and CIE8 is expanded by this map (logged), not replaced; when SE11 passes, the JS in idearium/spec-engine/spec-compiler is archived and Idearium's callers (phase-specs, compiler-bridge, the routes /api/spec-compiler/*) ask Emerge's door"
+    his_grammar_and_the_interface: >-
+      Kept from the addendum above: the spec reads in his systems-thinking grammar (skills/james-brooks/SKILL.md grammar map,
+      emerge/emerge/lang/his-grammar.yaml) and serves people who cannot code. Where the person's screen lives follows his answer on the merge.
+    the_canvas_side_tabs (already mapped, pointed at, not written again):
+      - "PC8_operate_a_pipeline, expanded 2026-11-21 (docs/2026-11-08-pipeline-canvas-phasemap.spec): the side rail carries Idearium's repo tabs (Home, Idea, Spec, Phases, Code, Architect, Debug, Finish, Git, Intelligence, Notes, Versionium, Settings) as COS tabs, each moved by its own phase through the drawbridge (DB1–DB7), never stripped; additive tabs proposed: Gaps, the ladder, the tape, the flight record, the ledger"
+      - "PC33 ui_2026_12_03, his 'i want the resective ui elements from idearium in relation to whats been migrated': the census of what moved"
+      - "the canvas split (each side panel its own page: Inspector, Steps, Variables, Pipeline, Activity, Context, Build, Outputs, Terminal, Lineage, Changes, System)"
+    census_of_idearium_2026_12_04 (the coder's, lines of code without data, node_modules, _archive):
+      ui: "20,808 lines, 81 files: the screens (repo tabs, Spec Builder wizard, ideas, workbench, work surface)"
+      spec_engine: "14,350 lines, 79 files: the spec compiler (to Emerge, this map), phase-specs and phase-ledger, templates, blocks.yaml, chunk dispatch"
+      api: "12,756 lines, 2 files"
+      lib: "10,395 lines, 45 files: workbench, rung (copy; COS's is cos/build/rung.cjs), gaps.eg, events"
+      repo: "9,626 lines, 34 files: repos, import pipeline, roadmap, code tools"
+      cli_and_rest: "about 5,600 lines (cli, architecture-spec, agent-suite, copilot-adapter, refactor, schemas)"
+      already_moving_out: "the pipeline and build to COS (PC33, DB1–DB7, DB5); the compiler to Emerge (here)"
+    the_merge (OPEN, his: the direction):
+      question: "should Emerge and Idearium merge?"
+      evidence_for: "after the compiler goes to Emerge and the pipeline to COS, what is left of Idearium is the person's side: ideas, workbench, the spec wizard, repos, notes, the atlas; a spec written in Emerge would have its editor beside its language"
+      evidence_against: "EAS (2026-10-31, his axioms applied): Emerge is a sovereign system because Guardian, Copilot and Cortex use it; inside Idearium, Idearium going down would take them with it (§5.15 rule 3). Idearium's 73,000 lines of JS inside Emerge would also undo CIE's work (Emerge's JS removal) and §17.13"
+      coder_recommends: "no merge: Emerge the engine (language, spec kind, compiler), Idearium the interface he named ('Thad what idearium is'), each reaching the other through its door; the tabs move to COS by PC8/DB. His call."
+
+  # ── ADDENDUM 2026-12-04 — the merge answered; templates, schemas, blocks, gates, systems, edges (his) ──
+  addendum_2026_12_04_blocks_and_edges:
+    the_merge: 'DECIDED (his "yes" to "Should Emerge and Idearium stay separate, with Emerge as the engine and Idearium as the interface?"): no merge.'
+    james: >-
+      "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." · "the reason i chose cos
+      as the pipeline, that way it can automate systems, also. not just code. like each system could have its own pipeline." · "like each block
+      can be gated, also." · "like the decomposition can work on anything with defined edges, like using the contraint fielsd"
+    expanded: "SE1 (templates and schemas as blocks), SE6 (decompose anything with edges), SE7 (each block gated), SE10 (COS automates systems; each system's own pipeline)"
+    reading_to_confirm: >-
+      "but uses templates and schemas" read by the coder as: Emerge compiles, and the templates and block schemas Idearium already keeps
+      (blocks.yaml, templates/) are what bound a spec, read through Idearium's door. The other reading: the templates and schemas move into
+      Emerge with the compiler. Asked.
+
+  # ── ADDENDUM 2026-12-04 — templates belong to their system; Idearium's role; reliability (his) ──
+  addendum_2026_12_04_respective_system:
+    james: >-
+      asked whether the templates and block schemas stay in Idearium or move into Emerge: "the respective system." · then: "no maybe not.
+      maybe idearium is the idea tracking, speccing, planning and phasing tool." · "i want the pipeline to code reliably. mapping is the way to
+      do that. what else is needed"
+    decided: >-
+      Neither a nor b: each template and block schema lives in the system it bounds (a spec of COS's work is bounded by COS's templates, in
+      cos/; Emerge's by Emerge's), served by that system's route (§5.9, §5.16). SE1 reads them by route from the owning system; Idearium keeps
+      only its own and the generic ones. The coder's reading of "the respective system" as "the system the spec is about", to confirm.
+    idearium_s_role (his, "maybe"; recorded as his leaning, not a decision): "the idea tracking, speccing, planning and phasing tool"; Emerge
+      compiles; COS runs; Eravos draws.

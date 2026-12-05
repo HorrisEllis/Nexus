@@ -5,16 +5,16 @@ id: cg.accounts.resolve
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717998
+exported_at: 1796217589488
 source: clear-glass/registry-components.js:cg.accounts.resolve
 occurrences: 1
 firstSeenAt: 1790684786711
-lastSeenAt: 1790936717998
-fingerprint: 50f63fb3f8fefc841ed2996e
+lastSeenAt: 1796217589488
+fingerprint: a16f5c2de1f6329cb5687420
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.accounts.resolve
   namespace: cg
   name: accounts.resolve
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: accounts:resolve

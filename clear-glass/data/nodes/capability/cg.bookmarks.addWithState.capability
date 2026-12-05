@@ -5,16 +5,16 @@ id: cg.bookmarks.addWithState
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717963
+exported_at: 1796217588684
 source: clear-glass/registry-components.js:cg.bookmarks.addWithState
 occurrences: 1
 firstSeenAt: 1789250730171
-lastSeenAt: 1790936717963
-fingerprint: ab3ec564fe6a27d58956dbd5
+lastSeenAt: 1796217588684
+fingerprint: 2ac9a04d5f1e9210eb6083cb
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.bookmarks.addWithState
   namespace: cg
   name: bookmarks.addWithState
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: bookmarks:addWithState

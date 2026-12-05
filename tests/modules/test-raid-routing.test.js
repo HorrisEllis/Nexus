@@ -26,7 +26,7 @@ async function test(id, name, fn) {
 const quiet = async (fn) => { const l = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = l; } };
 
 async function main() {
-  const RR = require('../../cortex/core/raid/routing.js');
+  const RR = require('../../raid/reasoning/routing.js');
 
   await test('RR-01', 'RAID\'s routing: set, unset, import (once, unless forced), each a ledger line', async () => {
     assert.deepStrictEqual(RR.get().policy, {});

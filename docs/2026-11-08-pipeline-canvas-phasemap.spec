@@ -381,6 +381,47 @@ phases:
       end-state test; the one he keeps becomes the line, the others stay as branches (nothing deleted).
     proof: "two branches of one piece run; both kept; the canvas shows which passed the end-state test"
 
+  PC48_the_page_step:
+    status: "OPEN (mapped 2026-12-04, his \"Yes, map it\"; nothing built)"
+    depends_on: [PC13_his_request_built_by_the_pipeline, PC8_operate_a_pipeline]
+    james: >-
+      '"like i type an idea, then click a button, next step in the pipeline, loads the page for me, i type what ever and click button, next step
+      in the pipeline. thats what i mean by pipeline. that way it can be edited, debugged, removed or managed." · "like everything raid does could
+      to that, like each choice, each step etc" · asked whether to map the page step as its own phase: "Yes, map it" (2026-12-04)'
+    axioms: ["§5.18 the gate is the file", "§5.9 sovereignty: a system's page stays its own", "§3.5 smallest unit first, its own file",
+             "§17.13 Emerge only", "§7.8 ledgers, not logs", "his 2026-11-14 persistence: a held run survives a restart"]
+    files:
+      - "cos/automation/page.eg (new): the step kind's whole logic, pure: what a page step declares, what it waits for, whether what came back is enough"
+      - "cos/automation/tests/page.eg (new): its tests"
+      - "cos/automation/bundle.eg (one line: the part named)"
+      - "cos/automation/steps.js (config: one catalogue entry, so the canvas offers the step; no logic)"
+      - "cos/automation/pipeline.js (the host: the step pauses the run through the pause()/unpause(vars) it already has, PC8 b, PC13 0.60.526)"
+      - "cos/ui/automation/index.html (ui: the held step shows its page and the Continue button)"
+      - "idearium/pipelines/his-request.pipeline (config: its gap answer becomes a page step, the first user)"
+    requires: ["COS running with the code-moved rule (a new part loads in place)", "the owning system up, or woken by the step (deps.eg wake, 0.60.703)"]
+    prerequisites: ["the nexus://<system> resolver (built)", "pause and continue with values (built, PC13 0.60.526)", "a run's state on disk (built, 2026-11-14)"]
+    does: >-
+      One new step kind, "page": the step names a page of the system that owns it (nexus://<system>/<page>, the resolver finds its address) and
+      what it waits for (the fields he fills, each with its name; or only the click). When the run reaches it: the run holds, saying which step
+      and which page (an event and a ledger line, §7.8); the canvas and the console show the held step with the page opened in COS's frame and
+      a Continue button under it; he types on the system's own page and clicks Continue; what he filled goes into the run's vars (unpause with
+      values, as his gap answers do today) and the run goes on to the next step. Nothing is added to the system's page: COS's frame carries the
+      button, so every existing screen (Ideas, the workbench, Spec Builder, Phases, the Code tab) can be a step without changing it. The step's gate
+      checks what came back (each declared field present; else it stays held and says which is missing). Because it is a step like any other,
+      it is placed, reordered, removed, edited and debugged on the canvas, and every hold and continue is in the run's ledger.
+    gate_in: "PC13's pipeline runs today with its gap answered in a field"
+    gate_out: "a page step holds the run, shows the page, and continues on his click with his values; a restart while held keeps it held"
+    proof: >-
+      page.eg's tests (a step with fields; one without; values missing → still held, the missing named); a two-step pipeline run end to end in
+      Clear Glass (never Playwright): step 1 a page step on Idearium's Ideas, he types, clicks Continue, step 2 reads his words from vars; the
+      same run with COS restarted while held resumes held.
+    readings_to_confirm:
+      - "where the button lives: in COS's frame around the page (the coder's lean, nothing on the system's page changes), or on the page itself"
+      - "'step by step macro': recorded steps (Clear Glass's macro recorder) turned into the pipeline's steps; a later phase, not this one"
+    then: >-
+      His pipeline from idea to build as pages (ADDENDUM 2026-12-04 PC13 expanded below): idea, brainstorm with Copilot, template, spec, phases,
+      build; then RAID's choices as page steps where he wants to choose himself (L9 expanded, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+
 expands:
   # the phases that own the rest of the ask, each expanded in its own map with his words (2026-11-08), not rewritten here
   - "EO3_work_tools (docs/2026-11-01-eravos-orchestration-tools-phasemap.spec): the procedure, tool, system and build boxes beside macro, pipeline, workflow and agent"
@@ -2807,3 +2848,270 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # than i though it would be." Recorded, not built; with RAID's process as a .pipeline he edits (ADDENDUM 2026-12-04 above), step 2 of his order.
 # The coder's reading, to confirm: the edge cases are not coded one by one; they are branches (if/then, what-if) in an Emerge pipeline file,
 # and RAID is what runs any pipeline for any system at any level, with the agent, method or framework set per step.
+
+# ── ADDENDUM 2026-12-04 (0.60.703) — a step that called a sleeping system wakes it; his asks of the same hour, mapped ──
+# James, 2026-12-04, verbatim: "if that helps understand perfomance issues? we need to get the pipeline working" · asked whether a step that calls
+# a sleeping system should wake it (Emerge in deps.eg, one JavaScript line in pipeline.js): "yes. we can also use the pipeline to track
+# trajectory. and using the deviation system in the canvas. like the canvas can be fucking anything, each system at least." · "can you add the
+# counterfactuals to the framework also." · "i thought raid does that?" · "inference should be on the list of systems i feel like. it is a
+# system isn't ir?" · "like i want a place to edit all of this that the pipeline does. the methods." · "like can you run the loop yourself. as a
+# build agent. from within nexus and try it end to end"
+# Found (the pipeline ledger, 14 runs of "build: RQ2_one_ledger_by_id" today): 4 failed because a step called nexus://idearium while Idearium
+# slept ("fetch failed"); 10 were cut off by COS restarting itself (rule:code-moved, the day's edits) and resumed from their last finished step.
+# The wake (deps.eg wake_branches, 2026-12-03) only fired when another system's answer named the sleeping one; a step that called it directly
+# got no answer, so nothing named it.
+# Built (PC8, operate a pipeline): deps.eg silent_system — a step with no answer at all (fetch failed, refused, timed out) whose own address is
+# nexus://<system>/… names that system; wake_branches then wakes it through COS (POST /api/cos/systems/<system>/start) and runs the step
+# again, never the same system twice in a run. pipeline.js, one line (his "yes."): a step that left only its error has the error read too.
+# Proof: deps.eg 3/3 (the new test: idearium named from a step's own address; a plain refusal and an http:// address name nothing).
+# Pipeline tests run with and without the change: the same failures both ways, already there (CP-01, PL-03b, RC-14, RC-17, AF-06, the
+# gates test's Clear Glass host, BD-04), none from this change.
+# His asks, where each already lives (the coder's reading; nothing below is built in this version):
+#   - trajectory: built 2026-12-01 as slice d of PC8 (each pipeline's ledger: trajectory = the path + drift from intent and end state, the
+#     BDA's pendulum; cos/automation/run-ledger.eg). The deviation system in the canvas (sigma against each run's own baseline, §11.5) is
+#     not drawn yet: to expand PC28 (the pipeline observes itself), on his word.
+#   - "the canvas can be anything, each system at least": PC_D13 / the 2026-12-04 addenda above (RAID's process a .pipeline he edits).
+#   - counterfactuals: his framework (docs/innovation-toolkit.framework) has what-ifs (Sections 7 and 8) but no counterfactual step; his
+#     compartment map (docs/2026-11-01-the-compartment-phasemap.spec) says a counterfactual is a forked miniworld run beside its original;
+#     RAID's simulation engine (docs/raid-simulation-engine.spec: a sandbox compartment scored by sigma and delta before RAID commits) is
+#     status proposed, with no code in cortex/core/raid. Asked of him: which he meant.
+#   - inference on the systems list: inference/ is a system (its own Emerge files, settings and data); COS lists only its five model
+#     engines (inference/inference.cos). Its own routes and a compartment so COS supervises it as one system are PC18 slice c (OPEN), not built.
+#   - a place to edit the methods: methods are set per step or gate as data (cos/automation/method.eg, PC2 expanded 2026-11-20); one screen
+#     that lists and edits every method, framework and pipeline the pipeline uses is the 2026-12-04 gap above (RAID's process as a .pipeline).
+# Later the same hour, James, verbatim: "why is it waking idearium? also need the tests in each cos system. we need a diagnostic tab also. with
+# looking glass. the goal is one adaptive ui. you click on it and it rearranges into what ever you need. like clicking on diagnostic changes to
+# the diagnostic ui. what if only the primitives of cos restart"
+# Where each lives (the coder's reading, nothing built here):
+#   - why Idearium: RQ2's build step is POST nexus://idearium/api/repos/nexus/phases/build; the phase build still runs inside Idearium's process.
+#     DB5 (docs/2026-11-20-pipeline-components-to-pillar-phasemap.spec, OPEN) moves the build into COS's engine, Idearium keeping only its data
+#     behind its routes. Until DB5, a build wakes Idearium.
+#   - the tests in each COS system: decided 2026-10-17 (IM0c, D6 in docs/2026-10-17-infrastructure-migration-phasemap.spec: each system's tests
+#     with their system as it migrates); a Tests view per system in COS is not mapped yet.
+#   - a diagnostic tab, with Looking Glass (EmergentGraphics), one adaptive UI: expanded_2026_11_30_channels_and_isolated_elements (PC above):
+#     one shell, every system a channel, the page rearranges into what is clicked; Looking Glass does it natively later.
+#   - "only the primitives of cos restart": answers the reading left open in docs/2026-11-02-cos-enterprise-phasemap.spec (CE, readings_to_confirm:
+#     "restarting a single module inside a running system (a hot reload) is not built: to confirm whether he meant it"). Today COS's
+#     rule:code-moved restarts all of COS when any of its files changes (ten RQ2 runs cut off today); his: only the changed primitive restarts.
+
+# ── ADDENDUM 2026-12-04 — Idearium's Code tab on the canvas; Eravos the final canvas; one visual canvas for everything (his) ──
+# James, 2026-12-04: "i love the code tab in idearium, need that in the canvas. especially eravos is going to be the final canvas i feel like.
+# since l it can already break down tools into components on the canvas. we can eventually have a visual coding, debugging, pipeline and
+# everything canvas." Expands PC8 (the side rail carries Idearium's repo tabs, 2026-11-21; "the Code tab first", this map's 2026-11-26 entry)
+# and confirms OC_D2 (the canvas is ERAVOS). The Code tab (idearium/ui/js/code-surface.js, code-tab-panels.js, plan-panel.js, file-manage.js,
+# the work surface) is the first tab moved, by the drawbridge, never stripped. "eventually" read as: after the pipeline codes reliably (his
+# order of 2026-12-04), not now. The visual coding, debugging and pipeline canvas is the end state for ERAVOS's own map, to write when he starts it.
+
+# ── ADDENDUM 2026-12-04 — PC13 expanded: idea → spec → phases → build, each step a page he fills and a button (his) ──
+# James, 2026-12-04, verbatim: "like i want to tell copilot an idea. we brain storm. uses templates like genesis as the template for the
+# deterministic foundation to build from, or cos templates or creates new blueprint. like all of idearium was to make this as simple as possible.
+# idea to spec to phases to build. like each step can be add in the pipeline by step by step macro or something. like i type an idea, then click
+# a button, next step in the pipeline, loads the page for me, i type what ever and click button, next step in the pipeline. thats what i mean by
+# pipeline. that way it can be edited, debugged, removed or managed." · "like everything raid does could to that, like each choice, each step etc"
+# What he means by pipeline, in his words: a run of steps where a step can be a page that waits for him. The pipeline opens the page, he types,
+# he clicks, the run goes on to the next step. Because each step is a step, it can be edited, debugged, removed or managed like any other.
+# What exists (the coder's census, reused, not rebuilt):
+#   - his-request.pipeline (idearium/pipelines/, PC13): a gap holds the run with its question; his answer goes in vars.answers; Continue goes on.
+#     That is the wait, without the page: today he answers in a field, not on the step's own screen.
+#   - the steps' pages: Idearium's screens (Ideas and the workbench for the brainstorm with Copilot's assist; Build → Spec Builder; Phases;
+#     the Code tab), each already a route; the pipeline step names the page to open and what it waits for.
+#   - the templates he names: genesis (idearium/spec-engine/templates/genesis.spec, cos/archetype/genesis-catalog.js), COS's templates
+#     (cos/archetype/: nexus-system, components, eravos-*), and a new blueprint (Architect's blueprint forge,
+#     docs/2026-09-19-architect-blueprint-forge-idearium-phasemap.spec). Each template lives in its own system (his "the respective system").
+#   - the compiler the spec step hands to: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec (SE1 blocks from the template, SE10 the build).
+# The gap, named: a step kind that opens a page and waits for his click (the page, what it waits for, what it passes on), recorded in the run
+# ledger like any step. With it, the pipeline he describes is: (1) idea, page: Ideas; (2) brainstorm with Copilot, page: the workbench;
+# (3) template, page: a choice of genesis, a COS template, or a new blueprint; (4) spec, page: Spec Builder, its blocks filled or synthesized;
+# (5) phases, page: Phases; (6) build, page: the Code tab, the run console. Each step his to reorder, remove or replace on the canvas.
+# The coder's readings, to confirm: "step by step macro" read as recorded steps (Clear Glass's macros are the recorder he has) that become the
+# pipeline's steps; the page step is the one new step kind, everything else exists.
+
+# ── ADDENDUM 2026-12-04 — PC12 slice a was the coder's reading, not his; his correction (supersedes slice a's conversion, kept §0.3) ──
+# James, 2026-12-04, told that 1,326 RAID contracts are converted to pipelines on every sync, none ever run, and that it freezes COS: "i absolutely
+# didn't mean convert contracts. is that the only contexr" · "file should be copied to the respective systems input folder with a handoff contract."
+# The context on record (all of it): his 2026-11-13 "clearglass pipelines, raid pipelines, idearium, all of them in cos." (0.60.521's addendum
+# says "RAID has no .pipeline files or pipeline route; its readings asked"), then "both. each step of any pipeline. thats the point. i want all
+# pipelines managable, orchastratred, and programmable in cos. all of them." and "i want raid to be the hub that all systems run througj". The
+# coder built "RAID's contracts as pipelines" (0.60.522) from those words; which readings his "both" answered is not in the map, and converting
+# contracts was never confirmed with him. A reading built without his yes: the mistake his 2026-11-03 rule names.
+# His way, already mapped (reuse, not new): a file moves between systems by being copied into the receiving system's input folder with a handoff
+# contract (the drawbridge's file form, docs/2026-10-17-system-drawbridge-phasemap.spec: "the drawbridge moves a handoff's files into the
+# receiving system's input folder, which holds them as its queue"; genesis's lib/handoff.js input/ processing/ done/ failed/; F3_the_door,
+# docs/2026-10-30-foundation-up-phasemap.spec: "each system's server.js ingests its input folder one packet at a time"). So a system's pipeline
+# reaches COS as a file in COS's input folder with its handoff contract, sent by its owner (announced, §5.17), not fetched and converted by COS.
+# Done the same hour, his "doesn't matter. delete that pipeline.": the pipeline "RAID contract: (not given: a gap)" archived in COS (COS keeps no
+# delete for a pipeline: archive hides it, the file stays, §0.3); RAID's contracts moved out of the sync's sources into pipelineSources.retired
+# (cos/pipeline/registry.json, read fresh by every sync); the 1,326 converted files moved to <COS data>/pipeline/_archive/2026-12-04-raid-contracts-
+# converted/. The Automation tab lists 6 pipelines.
+
+# ── ADDENDUM 2026-12-04 — PC18 expanded: Copilot and the Ollama system move to the model server (his) ──
+# James, 2026-12-04: "copilot has been flashing. it and ollama need to migrate to the model server." The model server is inference/ (PC18, found
+# 2026-11-24: Emerge models.eg, settings.eg, server.eg, inference.eg; COS still says it declares no process). Today Copilot reaches models through
+# the Ollama system's door (copilot/lifeline.js _tryOllama → ollama/lib/ollama-client.js), and the ollama-bridge runs on with no Ollama app (his,
+# 2026-11-24: "i uninstalled ollama aplpicatino"). PC18 grows: Copilot's model calls and the ollama-bridge's callers go to the model server's
+# drawbridge (COS's /api/cos/systems/inference/hook/<hook>), the ollama-bridge retired once nothing calls it (§0.3, archived). Found the same hour
+# (COS's ledger and Copilot's own logs since 22:04 UTC): no Copilot restart loop in COS's ledger; Copilot's resource monitor went to critical
+# (7.7% memory free); its RAID self-registration timed out; its boundary wall logs 13 refusals at each boot (audit mode). What "flashing" is
+# (its window on screen, or its state in COS) is asked of him, not guessed.
+
+# ── ADDENDUM 2026-12-04 — his correction: it is Inference, a real system in COS; no Copilot server, no Ollama server (PC18 expanded) ──
+# James, 2026-12-04: "like no copilot server. no ollama server. inference is what its called, also needs to be a real system in cos and not 'model
+# server' like needs a compartment with all the settings" · "no model server... you mean inference?" Yes: every "model server" in this map since
+# 2026-11-24 means Inference (inference/); the name was the coder's paraphrase of his "Model server" (2026-11-24) and is superseded by his name
+# (§16.8, his names only). Kept as written above (§0.3); read "Inference" wherever it says "the model server".
+# Found (COS's /api/cos/systems, 23:20 UTC): Inference is not one system in COS. It shows as five processes, one per model ("model-huihui-ai-
+# qwen2-5-coder-abliterate-3b" and four more, system "inference"), from inference/inference.cos, which inference.eg writes from its settings; it
+# has no compartment of its own and no process of its own beside the models. Copilot (:3750) and ollama-bridge (:3749) run as their own systems.
+# PC18 grows: Inference is one system in COS, its own compartment carrying all its settings (models, engines, ports, intents, the recorder:
+# inference/settings.eg), its own process with its drawbridge, its models its children; Copilot's model calls and the Ollama system's callers go to
+# it; the Ollama system's server is retired (archived, §0.3). Whether "no copilot server" means Copilot's whole server ends (its chat, scheduler,
+# triggers and agents moving into Inference) or only that Copilot stops calling models itself: asked of him.
+# ── ADDENDUM 2026-12-04 — compartment.json goes; PC20 corrected (his) ──────────────────────────────────────────────────────────────
+# James, 2026-12-04, shown COS's "No system "inference" is declared … when its compartment.json declares a process (runtime.process)":
+# "also. compartment.json. please tell me thats a joke. compartment.eg." · then: "im saying that json file better be gone. never use json
+# again. so lazy bullshit that pretended to work. thats why it hasn't been getting optimized correctly i feel liuke"
+# Found, against his earlier law: his 2026-11-01 "no .json files. only nodes. use .cos" (docs/2026-11-02-cos-disk-phasemap.spec). COS's
+# supervisor still falls back to compartment.json; 12 systems carry one (architect, clear-glass, copilot, cortex, diagnostic, guardian,
+# idearium, intelligence, loom, ollama, orchestrator, versionium); cos/manager add-system.js, resources.js, supervisor.js, system-config.js,
+# walls.js and contract.json read or name it. PC20 above named inference/compartment.json in its files: that was the coder's, against his
+# 11-01 law; it is superseded here (kept, §0.3). PC20's file is inference/compartment.eg (his name, §16.8; the newer request wins over
+# 11-01's ".cos" and 11-13's ".spec", §8.8). Inference has no compartment file today, which is why COS shows its 5 processes and not one system.
+# The 3b today: llama-server.exe and llama-server-impl.dll in Ollama's install folder (a llama.cpp build, Nov 25), the model from
+# ~/.ollama/models/blobs, port 9942, because inference.eg base() falls back to those; Inference's own engine (inference/data/engines/
+# llama.cpp/b12716-cuda-12.4) is two zips never unpacked, its own models (inference/data/models, 3.9 GB) unused for it.
+# Open, his: the reach of "never use json again" (asked with the readings side by side, 2026-12-04).
+# His answer, 2026-12-04, asked "(a) compartments only, or (b) all JSON in Nexus?": "yes adaptive eg files". The coder's reading, to
+# confirm: (b), every JSON file Nexus owns becomes an adaptive .eg file (emerge.adaptive.spec), the compartments first; files a foreign tool
+# demands in JSON (package.json) named as the exception. Not mapped further until confirmed.
+# James, 2026-12-04, on why it has not been used well: "that would be why we haven't be able to utilize it well right?" · "im saying the
+# "model server". like it was meant to be inference. like orchastrated and manged". Found: COS's boot at 23:11 UTC adopted
+# "model-huihui-ai-qwen2-5-coder-abliterate-3b" as a system of its own beside copilot and ollama-bridge; Inference has no compartment, so COS
+# cannot start, stop, restart, route or tune it as one system, and the 3b runs from Ollama's folder, not Inference's engine. PC20 is the fix.
+# ── ADDENDUM 2026-12-04 — PC7 expanded: everything mapped when RAID creates the pipeline, not a route call per step (his) ──────────────
+# James, 2026-12-04, told no Automation run had ever finished (15 runs of "build: RQ2_one_ledger_by_id", Dec 3–4, each failed or cut off; the
+# build's Versionium snapshot waited on a Versionium that took 1,203 s to answer): "why? and also not api calls. garbage and ineffecient. all
+# context is gathered first, dag. all of what nexus has and whats needed mapped. not each step. when the pipeline is created by raid."
+# Measured against his 2026-12-02 words in PC7 above ("supposed to map before the pipeline even runs"), the newer request wins (§8.8) and
+# sharpens it. Found: cos/pipeline/plan.eg makes context, the DAG and each build an Idearium route the step calls while it runs, so every run
+# needs Idearium and Versionium awake at that moment, gathers its context mid-run, and a restart cuts it (the 15 runs above). PC7 grows: when
+# RAID creates the pipeline (OS2), all context is gathered first into the DAG: what Nexus has (its maps, registries, schemas, Pillar, crystals)
+# and what is needed, the gaps named; the steps then run from that map on disk, not by calling a route each. Not built; how a step that must
+# act on another system does so without a route (sovereignty §5.9 says routes) is the open question to put to him with the readings.
+# James, 2026-12-04, the same hour, on what the pipeline is (his words whole): "like it maps uncertainty or gaps, look at the phases dude. like
+# idearium had so much of this in the code tab. settings. like look at all of idearium. what about consolidating the pipeline, automation engine
+# and idearim into one? im sick of the idearium pipeline split." · "im sick of this. i have told you everything about the pipeline. end state
+# first reasoning. working backwards from the end state. not a pipeline of deterministic shape. each step is mapped bidirectionally, from the
+# end-state, each condition/file/dependancy/step needed in order to reach the end state. analyze it. the contract. each end state. and have it
+# figure out all of the gates and the steps, each dependancy. look at raid pipeline/" · and before: "this needs to stop being so dependant on
+# everthing." Analysis follows in the census below; nothing built.
+# Census, 2026-12-04 (read from the code, for his "analyze it … look at raid pipeline"). End-state-first planning exists in pieces, in three
+# places, and the pipeline that runs does not use them:
+#   - lib/intent-flow.js (FA11, 0.60.287, his "reverse end state reasoning" · "Bidirectional causal changing"): back from the end state through
+#     what each node uses, forward from the change; the meeting set is the causal path; a precondition nothing reaches is a gap; no meeting is
+#     said, never a contract. Called by Idearium's route only.
+#   - RAID (cortex/core/raid, 6,158 lines): the input becomes a node (L0 built); the contract is the end state (L3 built); contract-template.js
+#     makes each DAG node a gate; contract-gates.js gates each block. The DAG is handed in, RAID does not draft it (L2 gap, his "the dag is
+#     conditions needed in order to complete the request").
+#   - Idearium (repo 9,626 · spec-engine 4,879 · api 12,756 · lib 6,609 · ui 14,404 lines): gaps.eg (each gap a pillar:gap, filled from the
+#     DAG), the phase ledger and covers, the code tab (code-surface, code-tab-panels, code-tab-flight, phase-graph-view), repo settings, the
+#     autobuild loop (SL4), idearium/pipelines/idearium-build.pipeline (9 route steps, a gate after each).
+#   - COS (automation 5,150 · pipeline 3,010 lines): the engine runs any .pipeline; deps.eg grows branches for an open dependency; plan.eg
+#     plans a phase into a FIXED shape (endState, context, workarea, framework, dag, build, evidence, ledger), each a route call while it runs.
+#     That fixed shape is the "pipeline of deterministic shape" he rejects; it calls none of FA11, L2 or gaps.eg.
+# The gap, in his terms: the contract's end state analysed backward, each condition, file, dependency and step needed derived (FA11 over the
+# whole of Nexus, L2), each gate and step figured from that, the gaps named, all before the run; three systems each hold a part.
+# Measured 2026-12-04 (~23:40 UTC): Versionium woken through COS's touch (as a pipeline wakes it) did not answer its health in 809 s; its process
+# held 1,235 MB while loading data/cortex/memory (1.1 GB, Cortex's store, read by versionium/lib/migrate-legacy-data.js at every boot, flagged
+# by COS's wall: "nexus-self-versionium would refuse … cortex/memory/jaa-db.js"). Every build's snapshot waits on it.
+# James, 2026-12-04, answering (a) into COS or (b) into Idearium: "im saying idearium and the pipeline as one. is the automation engine the
+# pipeline". Recorded: Idearium and the pipeline become one (his). Read from the code for his question: three layers, not one.
+# cos/automation/engine.js is the automation engine (born clear-glass/src/mesh/automation-engine.js, moved to the Orchestrator, then COS
+# 2026-11-08): it runs ONE step of its catalogue (macro, workflow, agent, Nexus command, browser action, web request), on triggers and
+# schedules. cos/automation/pipeline.js (PL1, 0.60.284) is the pipeline: tasks in a DAG, each task one engine step, gated, kept as a checklist;
+# it runs nothing itself (PL_D1). cos/pipeline/ is the module around it: gates, each request kept as files, plan.eg, contract.eg, sync.
+# Whether the engine joins Idearium and the pipeline, or stays COS's: asked.
+# James, 2026-12-04, asked whether the automation engine joins: "thats what i mean. consolidate all of that" · "yes. merge." Decided (his):
+# Idearium, the pipeline (cos/automation/pipeline.js), the pipeline module (cos/pipeline/) and the automation engine (cos/automation/) become
+# one. Mapped in docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec before any move.
+# James, 2026-12-04, during the merge census: "with the orchastrator also? how much calls does the orchastrator have left?" · "i mean this is an
+# orchastration system with no orchastrator...". Found: orchestrator/ still holds 27 files, 10,355 lines (orchestrator.js 3,716; lib: pulse,
+# request-handler, mcp-server, contract-poller, hot-loader, sigma-writer, versionium-auto-commit, …); COS starts it on demand only, and it was
+# not running (Versionium: "orchestrator unreachable at 127.0.0.1:9000 — ECONNREFUSED"). Calls into it remain across the systems (counted in
+# the reply; most in lib/, then clear-glass, idearium, copilot, guardian, cos); the routes most called: /health, /api/register, /api/index,
+# /api/ledger, /api/prompt, /api/events, /api/heartbeat, /api/raid/queue and /decide, /cfr/field. His 2026-11-08 "orchastrator as the engine,
+# which need to be cos now": the engine moved, the rest did not. Whether the Orchestrator joins the merge: asked.
+# James, 2026-12-04: "loom needs to be retired. are those useful? it hasn't run in a while." Found: the Orchestrator last ran 2026-12-03 (pid
+# 19428, its last beat 20:13 UTC); its question was already answered by him, 2026-11-06 (docs/2026-11-03-registry-per-system-phasemap.spec,
+# AE_D3): "Cos I feel like. Have cos be the orchastrator complelelt." The coder asked it again today; that was the coder's miss. Each of its 23
+# files judged by who still uses it (the coder's reading, from each file's head and its users, not run):
+#   worth keeping, moved to its owner: mcp-stdio, mcp-server, mcp-tools-tokensave (the nexus MCP tools; .mcp.json starts
+#     orchestrator/lib/mcp-stdio.js directly); the /cfr/* routes (Intelligence's CFR ledger; Versionium's sigma auto-commit reads /cfr/field);
+#     spec-drift (5 users), sigma-writer (6 users).
+#   already done elsewhere: pulse (a 5-line stub, moved to lib/pulse.js), request-handler's RAID queue/decide (RAID is Cortex's), changelog
+#     (Versionium's), versionium-auto-commit (Versionium's engine has its own), hot-loader (COS's code-moved reload), autonomous-loop
+#     (Idearium's loop, the pipeline), contract-poller and contract-handshake (RAID's contracts), file-push (the drawbridge's handoff), quick-notes
+#     (lib/repo-notes.js).
+#   used by nothing outside: peer-relay, ui-registry, intent-map, grammar-misfire-tracker, mutation-contract.
+# Loom: his 2026-11-03 "Loom is going to be removed" is decided, no phase retires it; loom/ still holds 69 files and 33 files outside it require
+# it. Both retirements are to be mapped (archived, §0.3; each caller moved first).
+# James, 2026-12-04: "inference, ollama, and guardian into one." PC18 grows: Inference (the local engine and models, inference/), the Ollama
+# system (its bridge, ollama/) and Guardian (the web model providers through its userscripts, guardian/) become one system. Its name, and
+# whether the Ollama system's server is retired rather than merged (his earlier "no ollama server"), are his; asked.
+# James, 2026-12-04, answering the name and the shape: "its called inference. guardian becomes an engine. inference becomes our model server
+# with llama as an engine like it says in the spec.s" Decided (his): the system is Inference, Nexus's model server; its engines are llama
+# (llama.cpp's llama-server, as inference/settings.eg already lists: engines [{ id: "llama-server", use: "every model" }, …]) and Guardian
+# (the web model providers, through its userscripts), Guardian no longer a system of its own. Found: settings.eg also lists an "ollama" engine
+# (http://127.0.0.1:11434, "when plugin 1 cannot run the model"); with his "no ollama server", whether that engine stays: asked. The coder's
+# reading to confirm: "model server" here is his description of what Inference is, not a name (the COS screen's label stays "Inference").
+# James, 2026-12-04, asked whether the Ollama engine goes: "what does it have?" Found (ollama/, ~2,600 lines): a job queue and its dispatcher
+# (jobs, streams), the client to Ollama's daemon (514), model inventory, idle-unload (a model nobody uses frees memory, 0.60.123), model-turns
+# (one line per model call, OL5b), the tape (every call a frame, a run replayed without a model; named in his 2026-11-20 focus), the
+# abliterated catalog (Ollama model names that fit), the command index. Engine-agnostic and worth keeping in Inference (the coder's reading):
+# the queue, idle-unload, inventory, model-turns, the tape. Ollama-only: the daemon client, ollama-runtime, the abliterated catalog.
+# James, 2026-12-04, pasting back the five "keep" rows (the queue and dispatcher, idle-unload, the inventory, model-turns, the tape): taken as
+# his yes to moving them into Inference (the coder's reading of a paste with no other words). Then: "what models are we using then? like how
+# will we use the 3bs?" Found: Inference runs each model's GGUF file with llama-server itself; Ollama's daemon is not used. Five models, two
+# stores in its settings: C:/Users/horri/.ollama/models (qwen2.5-coder-abliterate 3b 1.9 GB, running on :9942; qwen2.5-coder-abliterate 7b
+# 4.7 GB; DeepSeek-Coder-V2-Lite Q4_K_M 10.4 GB) and inference/data/models (llama3.2-abliterate 3b, smallthinker-abliterated 3b, 4.2 GB).
+# "Ollama" is left only as that folder layout (manifests and blobs), which models.eg reads, and the llama-server.exe in Ollama's install folder.
+# James, 2026-12-04: "Yes, own engine only". Decided (his): Inference runs only its own engine (inference/data/engines/llama.cpp, the
+# b12716 CUDA 12.4 build it downloaded) and only its own store (inference/data/models); the three models in C:/Users/horri/.ollama/models
+# are copied into it (the originals left in place until he says, §0.3); Ollama's install folder and store are no longer candidates. PC19.
+# PC19, done 2026-12-04 on his "Yes, own engine only": inference/data/engines/llama.cpp/b12716-cuda-12.4 unpacked from its two zips (56 files;
+# llama-server.exe --version: build 12716, commit bb692efaa, the same build that sat in Ollama's install folder); inference/inference.eg base()
+# looks only in inference/data/engines/llama.cpp/<build>/ for the engine and inference/data/models for the store (Ollama's install folder and
+# ~/.ollama no longer candidates); inference tests 12/12 (models 4, server 3, settings 5). The three ~/.ollama models copied into
+# inference/data/models with robocopy (originals left, §0.3); his settings' stores then set to Inference's own store only, through its own
+# save command (inference/cli.eg save). The running 3b keeps its old paths until COS starts it again: that restart is his.
+# PC19, finished 2026-12-04 (~01:15 UTC Dec 5): the copy landed (inference/data/models: 5 models, 19.7 GB: DeepSeek-Coder-V2-Lite Q4_K_M,
+# llama3.2-abliterate 3b, qwen2.5-coder-abliterate 3b and 7b, smallthinker-abliterated 3b); his settings saved through inference/cli.eg save:
+# stores = [inference/data/models] only, engines = [llama-server at inference/data/engines/llama.cpp/b12716-cuda-12.4/llama-server.exe] only
+# (the "ollama" engine entry no longer in them; the file before: kept in the coder's scratch). `models` lists all five from the own store;
+# `settings` names the own engine. inference/inference.cos still names Ollama's llama-server.exe until the next launch rewrites it (declare());
+# that launch restarts the running 3b, so it is his.
+# James, 2026-12-04: "Yes, relaunch". Done: inference/cli.eg launch rewrote inference/inference.cos (cmd: Inference's own llama-server.exe);
+# COS restarted model-huihui-ai-qwen2-5-coder-abliterate-3b with his words as by; COS's ledger: spawn ".../inference/data/engines/llama.cpp/
+# b12716-cuda-12.4/llama-server.exe -m .../inference/data/models/blobs/sha256-938ca13d…"; /health 200 after ~35 s; a chat call answered "OK".
+# Found: COS marks it degraded ("no health within 30s of spawn", cos/manager/supervisor.js:398) and, for a spawned process with no pulse, never
+# moves it back to up when its health later passes (only a pulse, line 119, or an adopted process's wait, line 218, does). A JS fix (wait for
+# its health after the 30 s, as adopted ones do), his word first.
+# James, 2026-12-04: "Yes, fix it". Done: cos/manager/supervisor.js, the spawn's health watch: after "no health within 30s of spawn" a process is
+# watched on every 5 s and moved to up when it answers, said in the ledger ("answers after N s: up"), as an adopted one already was. node --check
+# ok; test-cos-supervisor 12/12, test-cos-heartbeat 7/7 (no test yet drives a spawn slower than the gate: to add). Takes effect when COS loads
+# its code again. Found in passing, said: COS's code-moved rule restarted the 3b at 01:14 UTC when inference/inference.eg was edited (before his
+# "Yes, relaunch"), on the old Ollama paths, because its declaration had not been rewritten yet; the relaunch at 01:22 UTC put it on its own.
+
+  # ── ADDENDUM 2026-12-04 — PC42 slice (4): the canvas page in pages (0.60.703) ──────────────────────────────────────────────────────
+  # James, 2026-12-04: "can you decompose the ui into pages?" · after the node menu had no Open and a flawed refactor plan showed green: "okay
+  # nexus should have fixed that though" · "also it was green. should not have been. yes both while breaking down the ui".
+  # cos/ui/automation/index.html (1,458 lines, ~210 KB) is now a 39-line shell; its styles are pages/shell.css and its script 18 page files
+  # in cos/ui/automation/pages/, each cut at its seam (PC42's 2026-12-01 census) and loaded in the order written, so behaviour is identical:
+  # state, menu, pickers, topbar, canvas-page, node-screen, canvas-draw, console-page, work-area, step-form, library-page, runs-page,
+  # list-page, panel-fields, chat-page, panels, dock, boot. Each under 30 KB (largest node-screen, 27 KB). The original is kept in
+  # data/refactor/UI1/before. Proof: each file parses; the page loads on the cockpit (7797) with no console error; right-click a step → Open
+  # opens its screen. Not yet (PC42's other parts): the pages still share one state (S) and globals, not isolated frames; no state moved
+  # behind COS's routes; the locate button and the lag work are open.
+  # The two checks he asked for, built with it: idearium/refactor/unused.eg (each top-level function no file names again; on the page as it
+  # was before today it finds exactly openStepScreen, the missing Open; on the 18 pages, none); and the refactor tool's verdict is its exit
+  # code: a plan is green only when it refuses nothing, has no stray edit (PL.stray: an edit the move does not need) and leaves no code line
+  # for a person (comments and /api/ routes do not count).

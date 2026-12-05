@@ -58,7 +58,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const intake = require('../../cortex/core/raid/contract-intake.js');
+const intake = require('../../raid/reasoning/contract-intake.js');
 const { importFromFile } = require('../../lib/node-export.js');
 
 (async () => {
@@ -91,8 +91,8 @@ await test('T-003', 'a real file-write failure never blocks the real, working qu
   resetStore();
   const badDir = '/nonexistent-parent-dir-that-cannot-be-created/deeply/nested/path';
   process.env.RAID_INPUT_DIR = badDir;
-  delete require.cache[require.resolve('../../cortex/core/raid/contract-intake.js')];
-  const intake2 = require('../../cortex/core/raid/contract-intake.js');
+  delete require.cache[require.resolve('../../raid/reasoning/contract-intake.js')];
+  const intake2 = require('../../raid/reasoning/contract-intake.js');
   let threw = false;
   let result;
   try { result = intake2.submitContract({ content: 'still queues even if the file write fails' }, { source: 'test' }); }
@@ -100,7 +100,7 @@ await test('T-003', 'a real file-write failure never blocks the real, working qu
   assert.strictEqual(threw, false, 'submitContract must never throw just because the tangible-file write failed');
   assert.ok(result && result.queueId, 'the real queue submission must still succeed');
   process.env.RAID_INPUT_DIR = _raidInputDir;
-  delete require.cache[require.resolve('../../cortex/core/raid/contract-intake.js')];
+  delete require.cache[require.resolve('../../raid/reasoning/contract-intake.js')];
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -308,7 +308,7 @@ function _raidFeedback(body) {
   if (agent && outcome === 'failure') _raidHealth[agent] = Math.max(0,   (_raidHealth[agent] || 50) - 20);
   // 'needs_user' (login wall, captcha) is not the agent's fault: recorded for visibility, never lowers health.
   if (agent && (outcome === 'success' || outcome === 'failure')) {
-    try { require('./core/raid').recordOutcome(agent, body.cluster || 'seam', outcome === 'success'); } catch (_) {}
+    try { require('../raid/reasoning').recordOutcome(agent, body.cluster || 'seam', outcome === 'success'); } catch (_) {}
   }
   if (agent && outcome) {                                    // per-transport learning: which way of reaching an agent works
     const k = `${agent}@${body.transport || 'ncp'}`;
@@ -586,7 +586,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/raid/contracts' && method === 'POST') {
     const b = await readBody(req);
     try {
-      const intake = require('./core/raid/contract-intake.js');
+      const intake = require('../raid/reasoning/contract-intake.js');
       const r = intake.submitContract(b.contract || {}, { source: b.source || 'cos', intention: b.intention || null, dependsOn: Array.isArray(b.dependsOn) ? b.dependsOn : [], onFail: b.onFail || null });
       json(res, 200, { ok: true, ...r });
     } catch (e) { json(res, 400, { ok: false, error: e.message }); }
@@ -598,14 +598,14 @@ const server = http.createServer(async (req, res) => {
   //   POST /api/raid/gate-before { source, intention, forAgent?, hat?, title?, queueId? }  — RAID's gates before a build runs
   if (p === '/api/raid/gate-before' && method === 'POST') {
     const b = await readBody(req);
-    try { const r = require('./core/raid/contract-intake.js').gateBefore(b || {}); json(res, 200, { ok: true, ...r, gateOk: r.ok !== false }); }
+    try { const r = require('../raid/reasoning/contract-intake.js').gateBefore(b || {}); json(res, 200, { ok: true, ...r, gateOk: r.ok !== false }); }
     catch (e) { json(res, 400, { ok: false, error: e.message }); }
     return;
   }
   { const om = /^\/api\/raid\/contracts\/([^/]+)\/outcome$/.exec(p);
     if (om && method === 'POST') {
       const b = await readBody(req);
-      try { const I = require('./core/raid/contract-intake.js'); const r = I.reportExternalOutcome(decodeURIComponent(om[1]), { status: b.status, verdict: b.verdict || null }); json(res, 200, { ok: true, result: r || null }); }
+      try { const I = require('../raid/reasoning/contract-intake.js'); const r = I.reportExternalOutcome(decodeURIComponent(om[1]), { status: b.status, verdict: b.verdict || null }); json(res, 200, { ok: true, result: r || null }); }
       catch (e) { json(res, 400, { ok: false, error: e.message }); }
       return;
     } }
@@ -622,7 +622,7 @@ const server = http.createServer(async (req, res) => {
   // it fails becomes a gap to fix to get the pipeline moving again." Cortex keeps the books.
   if (p.startsWith('/api/raid/contracts/v2')) {
     const body = method === 'GET' ? {} : await readBody(req);
-    const r = await require('./core/raid/contract-v2-door.js').handle(method, p, body || {});
+    const r = await require('../raid/reasoning/contract-v2-door.js').handle(method, p, body || {});
     if (r) return json(res, r.status, r.json);
   }
   if (p === '/api/raid/queue') {
@@ -1106,23 +1106,23 @@ const server = http.createServer(async (req, res) => {
   // §RT1 0.60.78 — what the officiator holds back, and why (the agents' wait, each drop's tries), and clearing it — the
   // command `idearium raid parked` / `raid unpark` and Idearium's My projects read these; no hand edit of the attempts file
   if (p === '/api/raid/officiator') {
-    json(res, 200, { ok: true, ...require('./core/raid/officiator.js').parked() });
+    json(res, 200, { ok: true, ...require('../raid/reasoning/officiator.js').parked() });
     return;
   }
   if (p === '/api/raid/officiator/unpark' && method === 'POST') {
     const body = await readBody(req);
-    json(res, 200, { ok: true, ...require('./core/raid/officiator.js').unpark(body && body.id ? String(body.id) : 'all') });
+    json(res, 200, { ok: true, ...require('../raid/reasoning/officiator.js').unpark(body && body.id ? String(body.id) : 'all') });
     return;
   }
 
   // RD9 slice a (2026-11-12), his: "inputs into raid, saved as a .input node, then raid decides what to do with using the routing."
   // RD9 slice b (2026-11-14): the contract template an input is filled into, its fields and what fills each
-  if (p === '/api/raid/contract-template' && req.method === 'GET') { const T = require('./core/raid/contract-template.js'); json(res, 200, { ok: true, fields: T.TEMPLATE, tags: String(T.TAG) }); return; }
+  if (p === '/api/raid/contract-template' && req.method === 'GET') { const T = require('../raid/reasoning/contract-template.js'); json(res, 200, { ok: true, fields: T.TEMPLATE, tags: String(T.TAG) }); return; }
   // 2026-11-30 — James: "yes. like input, and then gets a .output or .response in return to complete the request?" · "Yes, build it".
   // POST /api/raid/inputs/<id>/answer { prompt, model, sessionId }: RAID puts the .input on the inference queue; GET …/response reads the
   // .response beside it, completing it from the model server's job when that is done (core/raid/answer.js). Each system by its route.
   { const am = /^\/api\/raid\/inputs\/([^/]+)\/(answer|response)$/.exec(p);
-    if (am) { const RA = require('./core/raid/answer.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    if (am) { const RA = require('../raid/reasoning/answer.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
       const NX = require('../lib/nexus-client.js'), id = decodeURIComponent(am[1]);
       let r;
       if (am[2] === 'answer' && req.method === 'POST') { let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
@@ -1136,7 +1136,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/raid/field/translate' && req.method === 'POST') {
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     if (!b || !String(b.text || '').trim()) { json(res, 400, { ok: false, error: 'the words to understand: { "text": "…", "items"?: [{ id, kind, title, text, at }] }' }); return; }
-    try { const FD = require('./core/raid/front-door.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    try { const FD = require('../raid/reasoning/front-door.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
       json(res, 200, { ok: true, ...FD.understand(String(b.text), { items: Array.isArray(b.items) ? b.items.slice(0, 2000) : null, inputsDir: dir }) }); }
     catch (e) { json(res, 500, { ok: false, error: 'the front door: ' + e.message }); }
     return;
@@ -1159,15 +1159,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (p === '/api/raid/input' || p === '/api/raid/inputs') {
-    const RI = require('./core/raid/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
+    const RI = require('../raid/reasoning/input.js'); const dir = process.env.RAID_INPUTS_DIR || path.join(__dirname, 'data', 'raid', 'inputs');
     if (req.method !== 'POST') { json(res, 200, { ok: true, inputs: RI.list({ dir, limit: Number(url.searchParams.get('limit')) || 50 }) }); return; }
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     // RD9 slice b (2026-11-14): booked as RAID's v2 contract through its own door, in this process (the same system)
-    const book = async (id, payload) => { const o = await require('./core/raid/contract-v2-door.js').handle('POST', '/api/raid/contracts/v2', { id, payload, by: 'raid' }); return o ? o.json : { ok: false, error: 'the v2 door did not answer' }; };
+    const book = async (id, payload) => { const o = await require('../raid/reasoning/contract-v2-door.js').handle('POST', '/api/raid/contracts/v2', { id, payload, by: 'raid' }); return o ? o.json : { ok: false, error: 'the v2 door did not answer' }; };
     // Emerge reads a request whose work is Emerge code (its own route, POST /lang/say { json: true }); Cortex never runs Emerge's files
     const say = async (sentence) => { const o = await require('../lib/nexus-client.js').post('emerge', '/lang/say', { sentence, json: true });
       const line = String((o && o.stdout) || '').trim().split('\n').pop(); try { return JSON.parse(line); } catch (_) { return { error: (o && (o.error || o.stderr)) || 'Emerge gave no reading' }; } };
-    const FD = require('./core/raid/front-door.js');
+    const FD = require('../raid/reasoning/front-door.js');
     const understand = async (words, id) => FD.summary(FD.understand(words, { items: Array.isArray(b && b.items) ? b.items.slice(0, 2000) : null, inputsDir: dir, exclude: id }));
     const r = await RI.take(b || {}, { dir, book, say, understand, decide: async (intent) => _raidDecide(intent, { sigmaFloor: _field.entropy, regime: _field.regime }) });
     json(res, r.ok ? 200 : (r.code || 400), r); return;
@@ -1179,7 +1179,7 @@ const server = http.createServer(async (req, res) => {
   // PC16 slice a (2026-11-17) — James: "this is meant to be in raid. all of the routing." RAID owns the routing policy (routing.*):
   // GET it; POST { key, value | unset, by } changes one key; POST /import { policy, by, force } takes the first owner's values once.
   if (p === '/api/raid/routing' || p === '/api/raid/routing/import') {
-    const RR = require('./core/raid/routing.js');
+    const RR = require('../raid/reasoning/routing.js');
     if (req.method !== 'POST') { json(res, 200, { ok: true, ...RR.get() }); return; }
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     b = b || {};
@@ -1198,7 +1198,7 @@ const server = http.createServer(async (req, res) => {
     b = b || {};
     try {
       const RM = require('../lib/resource-monitor.js');
-      const pol = require('./core/raid/routing.js').get().policy || {};
+      const pol = require('../raid/reasoning/routing.js').get().policy || {};
       const rule = String(pol.fit_rule || pol.fitRule || 'strict').toLowerCase() === 'resident' ? 'resident' : 'strict';
       const smp = RM.sample();
       const decisions = (Array.isArray(b.models) ? b.models : []).map((m) => {
@@ -1235,7 +1235,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/raid/addresses' && req.method === 'GET') return json(res, 200, { ok: true, table: read() });
       if (p === '/api/raid/resolve') {
         const name = new URL(req.url, 'http://x').searchParams.get('name') || '';
-        if (!global.__raidResolve) { const RT = require('../emerge/emerge/lang/runtime.js'); global.__raidResolve = require('./core/raid/eg-build/resolve.js')(RT.createRuntime({ file: path.join(__dirname, 'core', 'raid', 'resolve.eg') })); }
+        if (!global.__raidResolve) { const RT = require('../emerge/emerge/lang/runtime.js'); global.__raidResolve = require('../raid/reasoning/eg-build/resolve.js')(RT.createRuntime({ file: path.join(__dirname, '..', 'raid', 'reasoning', 'resolve.eg') })); }
         const r = global.__raidResolve.resolve(read(), name);
         return json(res, r.ok ? 200 : 404, r);
       }
@@ -1243,7 +1243,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (p === '/api/raid/tunables') {
-    const TU = require('./core/raid/tunables.js');
+    const TU = require('../raid/reasoning/tunables.js');
     if (req.method !== 'POST') { json(res, 200, { ok: true, tunables: TU.all() }); return; }
     let b = await readBody(req); if (typeof b === 'string') { try { b = JSON.parse(b || '{}'); } catch (_) { b = {}; } }
     if (!b || !b.key) { json(res, 400, { ok: false, error: 'key is required: { key, value }' }); return; }
@@ -1263,7 +1263,7 @@ const server = http.createServer(async (req, res) => {
   // process, a second RAID beside this one (docs/2026-10-24-guardian-into-cos-phasemap.spec GD_D0); now there is one
   if (p === '/api/raid/approve-tool' && method === 'POST') {
     const body = await readBody(req);
-    let r; try { r = require('./core/raid')._approveTool(body && body.source, body && body.command, (body && body.opts) || {}); }
+    let r; try { r = require('../raid/reasoning')._approveTool(body && body.source, body && body.command, (body && body.opts) || {}); }
     catch (e) { r = { approved: false, reason: `RAID's approval gate threw: ${e.message}` }; }
     json(res, 200, { ok: true, ...r });
     return;
@@ -1280,7 +1280,7 @@ const server = http.createServer(async (req, res) => {
   // live engine: version, health, learned weights.
   if (p === '/api/raid/status') {
     try {
-      const raid = require('./core/raid');
+      const raid = require('../raid/reasoning');
       const plain = (m) => (m instanceof Map ? Object.fromEntries(m) : (m || {}));
       json(res, 200, { ok: true, version: raid.VERSION, health: plain(raid._health), weights: plain(raid._weights), regime: _field.regime });
     } catch (e) { json(res, 500, { ok: false, error: e.message }); }
@@ -1638,7 +1638,7 @@ function _pollOrchestrator() {
 require('../lib/gap-field.js').provideLocal(true);
 // 0.60.240 GD1 — RAID is Cortex's: in this process the port calls it directly; every other system reaches it over the routes above
 require('../lib/raid-port.js').provide({
-  approveTool: (source, command, opts) => require('./core/raid')._approveTool(source, command, opts || {}),
+  approveTool: (source, command, opts) => require('../raid/reasoning')._approveTool(source, command, opts || {}),
   decide:      (intent) => ({ ok: true, ..._raidDecide(intent, { sigmaFloor: _field.entropy, regime: _field.regime }) }),
   outcome:     (o) => ({ ok: true, ..._raidFeedback({ ...o, provider: o.agent }) }),
   listQueue:   ({ n = 50 } = {}) => jaaDB.tail('raid_contract_queue', n),
@@ -1661,7 +1661,7 @@ server.listen(port, '127.0.0.1', () => {
   // §Phase-97 fix 2026-06-29: this boot log has claimed "raid active" since
   // before cortex/core/raid/index.js existed. It does now — start its
   // health poll so _health stops sitting at boot-time defaults.
-  try { require('./core/raid').startHealthPoll(15000); } catch(e) {
+  try { require('../raid/reasoning').startHealthPoll(15000); } catch(e) {
     console.warn(`[cortex] RAID health poll failed to start: ${e.message}`);
   }
   // §BUILT 2026-07-12 — cortex.spec has declared MEMORY_TIERS since v3.2.0;
@@ -1732,7 +1732,7 @@ server.listen(port, '127.0.0.1', () => {
   bus.on('raid.contract.dispatched.clearglass.result', (payload) => {
     if (!payload || !payload.queueId) return;
     try {
-      const intake = require('./core/raid/contract-intake.js');
+      const intake = require('../raid/reasoning/contract-intake.js');
       const row = intake.listQueue().find(r => r.uuid === payload.queueId);
       if (row) intake._advanceToOutputFolder(row.uuid, row, { queueId: row.uuid, status: 'PASS', result: payload.result });
     } catch (e) { console.warn(`[cortex] clearglass result handling failed: ${e.message}`); }
@@ -1761,7 +1761,7 @@ server.listen(port, '127.0.0.1', () => {
     { name: 'self-heal',            path: './self-heal',            note: '5-level escalation ladder' },
     { name: 'gap-finder',           path: './gap-finder',           note: 'anomaly.detected + sigma.event.* → cortex.gap.found' },
     { name: 'orion',                path: './orion',                note: 'anomaly/sigma → cortex.orion.classified' },
-    { name: 'raid',                 path: './core/raid',            note: 'cortex.orion.classified → cortex.raid.decided (direct-call route unaffected)' },
+    { name: 'raid',                 path: '../raid/reasoning',            note: 'cortex.orion.classified → cortex.raid.decided (direct-call route unaffected)' },
   ];
   for (const organ of organs) {
     try {
@@ -1789,7 +1789,7 @@ server.listen(port, '127.0.0.1', () => {
   try {
     const capabilityRegistry = require('../lib/capability-registry');
     try { capabilityRegistry.init(require('../lib/component-registry')); } catch (_) {}
-    require('./core/raid/router').init({ bus, capabilityRegistry });
+    require('../raid/reasoning/router').init({ bus, capabilityRegistry });
     console.log('[cortex] raid/router active — universal entry point (any surface → raid.route.request → raid.route.decided)');
   } catch (e) {
     console.warn(`[cortex] raid/router failed to start: ${e.message}`);

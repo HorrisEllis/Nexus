@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP6_versionium_reads_only_its_own
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP6_versionium_reads_only_its_own
+context: >-
+  pipeline phase IP6_versionium_reads_only_its_own of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: IP6_versionium_reads_only_its_own (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796429615240
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615240
+lastSeenAt: 1796429615240
+fingerprint: null
+payload:
+  id: IP6_versionium_reads_only_its_own
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - versionium/server.js
+    - versionium/lib/migrate-legacy-data.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 8dd91fa00a578279

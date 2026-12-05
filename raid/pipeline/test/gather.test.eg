@@ -1,0 +1,28 @@
+// cos/pipeline/test/gather.test.eg — the compartment gathered from disk, no route (L1 / RQ13). eg test cos/pipeline/test/gather.test.eg
+// James Brooks, 2026-12-04: "all files, context and etc. collected before the pipeline forms. not api calls unless its using a capabiliy thats not stored in data."
+use "../phase.eg" as PH
+use "../gather.eg" as G
+
+test "a phase read from its map file: what it does, its files, what it waits on" {
+  let p = PH.of(".", "docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge")
+  expect p.ok and p.status == "OPEN" and len(p.files) == 7 and p.depends_on == ["CA9_cos_own_service_host", "MG15_the_supervisor_in_cos"] and find_text(p.does, "rebuilt in Emerge") > 0
+}
+
+test "a phase that is not there is said, never empty" {
+  expect not PH.of(".", "docs/2026-11-02-cos-the-application-phasemap.spec::NOPE_none").ok
+}
+
+test "a dependency in another map is found" {
+  expect PH.find(".", ["MG15_the_supervisor_in_cos"]).MG15_the_supervisor_in_cos == "docs/2026-10-24-cos-manager-phasemap.spec"
+}
+
+test "the compartment: each copy on disk with its source and sha256; each dependency met or not, with why" {
+  let p = PH.of(".", "docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge")
+  let g = G.gather(".", "data/tests/gather/CA11", p)
+  expect g.ok and len(g.found) >= 8 and path_exists("data/tests/gather/CA11/context/index") and read_file("data/tests/gather/CA11/context/2") == read_file("cos/manager/supervisor.js") and len(g.deps) == 2
+}
+
+test "a request gets its own compartment, from the phase its pipeline was planned from (his 2026-12-04: per request/contract)" {
+  let c = G.for_request(".", "data/tests/gather/request-1", { endState: { from: "docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge" } })
+  expect c.copies >= 8 and path_exists("data/tests/gather/request-1/context/index") and G.for_request(".", "data/tests/gather/request-2", { endState: {} }) == null
+}

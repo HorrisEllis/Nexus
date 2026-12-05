@@ -11,7 +11,7 @@
 require('../../lib/test-sandbox.js').ensure();
 const path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const C = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+const C = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
 const L = C.load(path.join(ROOT, 'docs/contracts/ct0-executable-contracts.contract'));
 const ev = C.evaluate(JSON.parse(JSON.stringify(L.payload)), { root: ROOT });
 console.log('\ntest-contract-ct0-self\n');

@@ -1,0 +1,44 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IP5_loom_retired:12c0da4a95326f4e
+type: graph
+id: phase:IP5_loom_retired:12c0da4a95326f4e
+context: dependency graph of phase IP5_loom_retired
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1796429615237
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615237
+lastSeenAt: 1796429615237
+fingerprint: null
+payload:
+  for: IP5_loom_retired
+  kind: phase
+  repo: null
+  hash: 12c0da4a95326f4e
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    dependents: []
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by IP0_the_census_of_owners
+      - 'depends on (1): IP0_the_census_of_owners'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+        kind: declared

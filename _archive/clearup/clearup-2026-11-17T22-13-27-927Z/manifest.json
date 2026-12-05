@@ -1,0 +1,54 @@
+{
+  "id": "clearup-2026-11-17T22-13-27-927Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794953607928,
+  "by": "system:copilot",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/copilot/baseline-events.ndjson",
+      "to": "copilot/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "copilot/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "copilot/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/copilot/ledger/cfr/cfr_state.json",
+      "to": "copilot/data/ledger/cfr/cfr_state.json",
+      "sha256": "3762cb2b5938da6968bf22b4f004a6c7494addd3a32011f1ac2a9f8c8e263fd3",
+      "bytes": 141,
+      "rule": "copilot/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "copilot/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/copilot/ledger/cfr/event_log.jsonl",
+      "to": "copilot/data/ledger/cfr/event_log.jsonl",
+      "sha256": "15064a706c4206ec6e6633ec645c0c8605183145a5dc1465551946f32aff90e2",
+      "bytes": 12998,
+      "rule": "copilot/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "copilot/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/copilot/ledger/cfr/event_stats.json",
+      "to": "copilot/data/ledger/cfr/event_stats.json",
+      "sha256": "63deee7f9efd13cd9827d1422d22327247331ce8fb26a68a554806977f14d5a1",
+      "bytes": 448,
+      "rule": "copilot/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "copilot/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794953607956
+}

@@ -35,7 +35,7 @@ require.cache[lifelinePath] = { id: lifelinePath, filename: lifelinePath, loaded
 const CONTRACT = JSON.stringify({ endState: 'x', conditions: [], intent: 'i', context: 'c', warpPrimitives: null, axioms: null, tools: null, compartmentUuid: null, fileDirectory: null, fileName: null });
 
 async function main() {
-  const TU = require('../../cortex/core/raid/tunables.js');
+  const TU = require('../../raid/reasoning/tunables.js');
   const { jaaDB } = require('../../cortex/memory/jaa-db');
 
   await test('OL-01', 'the officiator\'s options reach an existing table, are listed with defaults, and a value that does not fit is refused', async () => {
@@ -57,7 +57,7 @@ async function main() {
 
   require('../../lib/hat-seed.js').seedHats();
   const port = require('../../lib/ollama-port.js');
-  const OF = require('../../cortex/core/raid/officiator.js');
+  const OF = require('../../raid/reasoning/officiator.js');
 
   await test('OL-02', 'his list first: a local agent is asked through the ollama port, never through guardian\'s NCP', async () => {
     let asked = 0; port.provide({ generate: async () => { asked++; return CONTRACT; } });   // an in-process bridge returns the text (lib/ollama-port.js)

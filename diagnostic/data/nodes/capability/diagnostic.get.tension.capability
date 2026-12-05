@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.tension
 type: capability
 id: diagnostic.get.tension
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787107
-source: diagnostic/interaction-contract.json:diagnostic.get.tension
+exported_at: 1796217607175
+source: diagnostic/registry-components.js:diagnostic.get.tension
 occurrences: 1
 firstSeenAt: 1790684787107
-lastSeenAt: 1790684787107
-fingerprint: 601ece2ff3de0add7eddc340
+lastSeenAt: 1796217607175
+fingerprint: 9b94a0041aa9f84ff0737994
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.tension
   namespace: diagnostic
-  name: /tension
-  version: 1.0.0
+  name: get.tension
+  version: 0.2.0
   route:
     method: GET
     path: /tension
   description: System-wide tension reading
+  params: []
+  permissions:
+    - system

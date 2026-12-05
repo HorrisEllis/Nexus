@@ -5,16 +5,16 @@ id: cg.macros.delete
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718007
+exported_at: 1796217589805
 source: clear-glass/registry-components.js:cg.macros.delete
 occurrences: 1
 firstSeenAt: 1790684786728
-lastSeenAt: 1790936718007
-fingerprint: 709ccc147e25c943062aaf7d
+lastSeenAt: 1796217589805
+fingerprint: 1a598e6357037acd67fddc94
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.macros.delete
   namespace: cg
   name: macros.delete
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: macros:delete

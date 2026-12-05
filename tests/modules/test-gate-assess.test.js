@@ -19,8 +19,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const CG = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
-const CA = require(path.join(ROOT, 'cortex/core/raid/contract-adapters.js'));
+const CG = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
+const CA = require(path.join(ROOT, 'raid/reasoning/contract-adapters.js'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

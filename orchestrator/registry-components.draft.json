@@ -231,12 +231,12 @@
         },
         {
           "from": "orchestrator/lib/request-handler.js",
-          "to": "cortex/core/raid/index.js",
+          "to": "raid/reasoning/index.js",
           "system": "cortex"
         },
         {
           "from": "orchestrator/lib/request-handler.js",
-          "to": "cortex/core/raid/snr-filter.js",
+          "to": "raid/reasoning/snr-filter.js",
           "system": "cortex"
         },
         {
@@ -286,12 +286,12 @@
         },
         {
           "from": "orchestrator/orchestrator.js",
-          "to": "cortex/core/raid/officiator.js",
+          "to": "raid/reasoning/officiator.js",
           "system": "cortex"
         },
         {
           "from": "orchestrator/orchestrator.js",
-          "to": "cortex/core/raid/worker.js",
+          "to": "raid/reasoning/worker.js",
           "system": "cortex"
         },
         {

@@ -5,16 +5,16 @@ id: cortex.contract
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787079
+exported_at: 1796217595810
 source: cortex/registry-components.js:cortex.contract
 occurrences: 1
 firstSeenAt: 1790684787079
-lastSeenAt: 1790684787079
-fingerprint: 6add87d90ce9e298e181696d
+lastSeenAt: 1796217595810
+fingerprint: 16e73b584fe71b9cc019d061
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.contract
   namespace: cortex
   name: contract
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /contract

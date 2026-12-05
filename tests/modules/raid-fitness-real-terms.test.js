@@ -27,7 +27,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const raid = require('../../cortex/core/raid/index');
+const raid = require('../../raid/reasoning/index');
 const { CausalGraph } = require('../../lib/cfr/graph');
 
 // ── roleConfidence ────────────────────────────────────────────────────────────

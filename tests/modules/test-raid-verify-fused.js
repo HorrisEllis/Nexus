@@ -17,7 +17,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const raid = require(path.join(ROOT, 'cortex/core/raid'));
+const raid = require(path.join(ROOT, 'raid/reasoning'));
 
 function trivialSpec() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p7-test-'));

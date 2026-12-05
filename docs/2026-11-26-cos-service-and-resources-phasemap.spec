@@ -108,3 +108,64 @@ phases:
       8B only if the 4B fails at understanding people. Each new model is tried on real phases through the pipeline against the current ladder.
     proof: "Qwen3-4B pulled by the model server, served, and its first build's rows set beside the 3b's on the same phase"
 order: "SR5 and SR6 first (he is thrown off now); SR7 (the models he said yes to); SR1 → SR2 → SR3, SR4."
+
+# ── ADDENDUM 2026-12-04 — SR5 expanded: nothing runs inside COS without its event in the ledger (his) ──
+# James, 2026-12-04, after two freezes at 20:54 and 20:55 UTC (44.3 s and 14.1 s, 7–8 minutes after boot) that the coder could not trace:
+# "everything like earlier needs to have an event for the ledger. no mistery scripts or anything running with no anouncement". His laws already
+# say it (§5.17 systems announce themselves, §7.8 ledgers not logs, §1.2 nothing fails silently); this is where COS breaks them.
+# Found (the coder's census of cos/manager/duties.js and server.js, 2026-12-04): what runs inside COS on its own, and what it leaves.
+#   at boot: vitals (a child process), automatic updates, the pipeline sync (+1.5 s), the interrupted runs resumed (+8 s), the loom refresh (+60 s,
+#     again every 5 min while it waits), the address push (+5 s);
+#   on a timer: the instance snapshot (with a per-pid memory read), the notice check (10 min), the CPU watch (30 s), the address push (5 min),
+#     the lattice sweep (10 min, Intelligence's, wired in by duties), the code-moved check (60 s), the system reloads, the console's stream watch.
+#   What they leave: lines through log() / console, which COS's service does not keep (no file was written by COS since its boot but
+#   memory-baseline.json and the service's own COS.ledger / COS.pulse). So none of them is in cos/data/manager/ledger.jsonl, and a freeze
+#   while one runs cannot be traced to it. That is why 20:54 has no cause.
+# SR5 grows: every duty, timer, script and child process COS runs is its own entry in COS's ledger: one event when it starts (what, why, by which
+# timer or rule) and one when it ends (took how long, how much CPU, what it read or changed, ok or the error), §7.8 one entry at a time. A thing
+# with no start event does not run. The stall row then names what was running in it (SR5's first line), from the ledger, not a guess.
+# Order, by his order of 2026-12-04 (COS stable first): this before any other COS work. Files: cos/manager/duties.js, cos/manager/server.js (the
+# timers), and the announce rule written in Emerge (one part, cos/manager/announce.eg: what an entry must hold; a duty without one refused).
+# Proof: a boot and an hour, every timer's start and end in the ledger; a deliberate slow duty shows up by name inside the stall it caused.
+
+# ── ADDENDUM 2026-12-04 — SR5 slice a BUILT (his "Yes, build SR5"); not yet released (0.60.703 waits for his word) ──
+# Built:
+#   cos/manager/announce.eg (new, Emerge, 3/3 tests; built to cos/manager/eg-build/announce.js): what a duty must say (what, why, by; else
+#     refused), its start and end entries (took_ms, COS's CPU while it ran, ok or the error), which duties overlap a stall, and the stall's words.
+#   cos/manager/server.js: sup.duty(what, why, by, fn) and sup.dutiesIn(from, to). Each duty's start and end are lines in COS's duties ledger,
+#     cos/data/manager/duties/<day>.jsonl, one line each (§7.8; its own ledger, so ledger.jsonl, read whole by supervisor.ledger(), stays small:
+#     the coder's choice by §7.8 and his "the smaller we use the less ram"). A duty that fails says so in its end line and goes no further (COS has
+#     no unhandled-rejection handler, so a thrown duty in a timer would end COS). The stall row now ends with "ran in it: <duty> (<by>, <s>)…" or
+#     "nothing announced ran in it".
+#   Announced, each start and end: the update notice check (boot+2 s, 10 min), the CPU watch (30 s), resuming interrupted runs (boot+8 s), the
+#     address push to RAID (boot+5 s, 5 min), the pipeline sync (boot+1.5 s, and on a system's spawn or pulse), the code-moved checks for COS and
+#     for each system (60 s), the fan-in wiring (boot), the ledger follow, the instance snapshot, the vitals check (its verdict is now the duty's
+#     end, a failure its error; before, only a console line), automatic updates armed and each automatic update check (lib/nexus-update.js
+#     startAuto deps.around), the loom refresh (its end is the process's exit, about 4 min), and each 10 min lattice sweep
+#     (intelligence/lattice/fanin-listener.js startSweep opts.around).
+#   Announced once, not per tick: the screen streams (the 1 s state watch, 15 s keep-alive, 200 ms console batches; only while a screen is open,
+#     in memory: per tick would be 86,400 lines a day) and the stall detector itself (1 s).
+# Tests: announce.eg 3/3; node --check on the four files. Suites run, each failure checked against the committed code: test-autopilot-handover
+#   5/7 (AH-01b, AH-04 fail the same on HEAD's duties.js), test-cos-boot-and-deps 3/4 (BD-04, the Automation page's markup, a file not touched),
+#   test-nexus-update 8/14 (the same 6 fail on HEAD's nexus-update.js: git archive | tar under sh on Windows), associative-lattice 6/7 (L-006, an
+#   ENOENT in its sandbox; it passed 7/7 earlier today; it reads none of the changed files; cause not found, said), system-lattice 7/7,
+#   alk-lattice-live 10/10, test-cos-heartbeat 7/7, test-cos-pause 4/4.
+# Not yet covered, said: timers inside the systems COS starts (their own processes, their own ledgers), and lib/autopilot-intelligence's wiring
+#   (its own report says it no longer starts timers in COS's process; to verify on the live ledger). Live proof: after COS loads this code, a boot
+#   and an hour with every duty's start and end in cos/data/manager/duties/, and any stall naming what ran in it.
+
+# ── ADDENDUM 2026-12-04 23:10 UTC — SR5's first finding: the pipeline sync; his "sync using the pulse" ──
+# Evidence (SR5 slice a, live since COS restarted itself at 22:04 UTC): in the 4 stalls that were COS's own work (9–10 s of COS's CPU each),
+# the duties ledger names one duty every time: "pipeline sync" (PC12, cos/pipeline/index.js sync(), 0.60.517/0.60.522), which ran 47–321 s and
+# used 9.5–18.2 s of COS's CPU each run. It runs at boot and on every spawn, resume, pulse or pulse-recovered of Idearium, Clear Glass or Cortex,
+# and each time it reads every source whole: 1,326 RAID contracts fetched one by one from Cortex and each converted to a pipeline by COS's Emerge
+# (contract-pipeline) before its hash is compared. They collapse by name (sync matches on the pipeline's name): 787 are "Build one phase (you pick
+# it): request", 258 "Nexus builds itself (bottom up): request"; COS's engine lists 1 RAID contract pipeline. Of 31 pipeline runs on record, none
+# is of a converted contract. Also on record now: the vitals check fails at each boot, "2 of 9 fixes have REGRESSED" (before SR5, a console line).
+# James, 2026-12-04, told the above: "sync using the pulse. why is it converting the contracts. has it done any?"
+# Readings, to confirm with him (the coder's):
+#   "sync using the pulse": each system's beat (emerge/kinds/pulse.eg, PR4) carries a digest of its own pipelines (one short hash); COS syncs a
+#   system only when that digest changes, and only that system. No sync on a pulse-recovered or a spawn by itself; nothing polled (§5.17).
+#   Why the contracts are converted: PC12, his 2026-11-13 "clearglass pipelines, raid pipelines, idearium, all of them in cos." The coder's
+#   reading then was "every RAID contract, converted ahead"; none has been run. The alternative, his to choose: RAID's contracts listed in COS
+#   from RAID's own route, and one converted only when he opens or runs it.

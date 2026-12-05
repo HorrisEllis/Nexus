@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
+context: >-
+  pipeline phase IP3_idearium_features_to_their_owners of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: IP3_idearium_features_to_their_owners (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796429615232
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615232
+lastSeenAt: 1796429615232
+fingerprint: null
+payload:
+  id: IP3_idearium_features_to_their_owners
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/api/index.js
+  depends_on:
+    - IP0_the_census_of_owners
+  blocks: []
+  spec: null
+  graph: ef1423de2edce604

@@ -19,7 +19,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const CG = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+const CG = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
 const CC = require(path.join(ROOT, 'lib/check-catalogue.js'));
 const NE = require(path.join(ROOT, 'lib/node-export.js'));
 const saveP = (f, p) => CG.save(f, { doc: NE.wrap('contract', p.uuid, p, { context: 'test' }), payload: p });

@@ -5,16 +5,16 @@ id: guardian.queue.compartments
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456590
+exported_at: 1796217607862
 source: guardian/registry-components.js:guardian.queue.compartments
 occurrences: 1
 firstSeenAt: 1789250730142
-lastSeenAt: 1790698456590
-fingerprint: bf67f58a441cf249783cfcbb
+lastSeenAt: 1796217607862
+fingerprint: a5b5fd294e2475b756968c34
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.queue.compartments
   namespace: guardian
   name: queue.compartments
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /queue/compartments

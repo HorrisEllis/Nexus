@@ -2105,3 +2105,11 @@ spec:
 # 2.spec. identity is important. not field? why field? like nexus is agnostic." · "yes the spec should be in the relevant systems folder." The name
 # "field" was the coder's (marked to confirm, never confirmed); WARP 2 is the engine, a field is what it builds, one per layer. warp/ is the
 # system his CS_D11 made (2026-10-24: "make it as system"); its .eg code stays in emerge/emerge/field/ until that system is built.
+
+# ADDENDUM 2026-12-04 — registered: the spec compiler rebuilt in Emerge (mapped only). James, 2026-12-04: "Like map it all out before generating
+# anything." · "Like the idearium spec compiler but rebuilt for emerge. Like as deterministic as possible as the foundation. The rest are gaps
+# that need filled in by the build agents." Phases SE0–SE11, graphs in emerge/phases/2026-12-04-spec-compiler-in-emerge/.
+    | `docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec` | 0.0.1 mapped — the spec kind's handler (AD3): determined parts emitted with no model, every gap between contract and end state handed to the build agents |
+# 2026-12-04 — James: "yes. merge." · "yes idearium is a place for ideas to become repos … a project manager. a place to work on projects."
+# Phases IP0–IP6, graphs beside each owning system (…/phases/2026-12-04-idearium-and-the-pipeline-as-one/).
+    | `docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec` | 0.0.1 mapped — Idearium, the pipeline, its module and the automation engine as one; the pipeline planned backward from RAID's contract with all context gathered at creation; Idearium's other features to their owners; the Orchestrator and Loom retired; Versionium reads only its own |

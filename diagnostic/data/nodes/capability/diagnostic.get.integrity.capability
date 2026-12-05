@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.integrity
 type: capability
 id: diagnostic.get.integrity
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787109
-source: diagnostic/interaction-contract.json:diagnostic.get.integrity
+exported_at: 1796217607274
+source: diagnostic/registry-components.js:diagnostic.get.integrity
 occurrences: 1
 firstSeenAt: 1790684787109
-lastSeenAt: 1790684787109
-fingerprint: 13f0c1759e827dd5ae848396
+lastSeenAt: 1796217607274
+fingerprint: 54c34142edd33fd74f839035
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.integrity
   namespace: diagnostic
-  name: /integrity
-  version: 1.0.0
+  name: get.integrity
+  version: 0.2.0
   route:
     method: GET
     path: /integrity
   description: Data integrity report
+  params: []
+  permissions:
+    - system

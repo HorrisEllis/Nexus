@@ -5,16 +5,16 @@ id: guardian.copilot.prompt
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456594
+exported_at: 1796217607912
 source: guardian/registry-components.js:guardian.copilot.prompt
 occurrences: 1
 firstSeenAt: 1789250730146
-lastSeenAt: 1790698456594
-fingerprint: ab339a562ae2fe03ff9a1dab
+lastSeenAt: 1796217607912
+fingerprint: 1b19f005d3466a821eeeaaac
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: guardian.copilot.prompt
   namespace: guardian
   name: copilot.prompt
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: POST
     path: /api/copilot/prompt

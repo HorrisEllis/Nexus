@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+type: phase
+id: docs_2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+context: pipeline phase SE8_the_axioms_as_gates of docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
+intent: null
+summary: SE8_the_axioms_as_gates (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796417913762
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796417913762
+lastSeenAt: 1796417913762
+fingerprint: null
+payload:
+  id: SE8_the_axioms_as_gates
+  map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/spec/axioms.eg
+    - emerge/emerge/field/axioms.eg
+  depends_on:
+    - SE7_a_gate_on_every_edge
+  blocks: []
+  spec: null
+  graph: 8ad38254472aef45

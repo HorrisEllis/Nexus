@@ -560,3 +560,28 @@ spec:
 # remote-desktop, tablet → cos (his). The census's systems: 36 → 27. RF2's original plan (stage through lib/code-edit.js injects on
 # repo-<uuid>@staging) is for a repo inside Idearium; for Nexus's own tree git is the staging: one commit per move, `git revert` undoes it.
 # Remaining: cockpit, contracts, hooks, meta, sentinel, siso, ui, emerge, emergence, warp, nexus, cli → lib/.
+
+  # ── ADDENDUM 2026-12-04 — RF1 and RF2 built in Emerge: a move of folders, proposed, applied, proven, undone (0.60.703) ─────────────────
+  # James Brooks, 2026-12-04: "do the migration phase" · "like idearium and automation pipeline and.. remember." · asked whether to build
+  # the refactor tool's apply first or move by hand: "yes build it. all of it" · "refactor tool. since thats resuable". · "like as little
+  # tokens as possible. use nexus for anything that can save tokens."
+  # Built in Emerge, not the JS files the phases named (his no-new-JS rule; lib/code-edit.js and lib/architecture-migrate.js are kept, §0.3),
+  # in idearium/refactor/, one seam a file (§3.5): path.eg (paths: norm, dir_of, join_to, rel, inside), move.eg (where a path goes),
+  # refs.eg (the quoted text in a line that could be a path), rewrite.eg (one file's paths made right; reads the disk only to ask whether
+  # a path exists), walk.eg (the code files a move may edit: never data, _archive, node_modules), plan.eg (RF1: the moves, every edit, and
+  # each line it cannot make right itself, "left" for a person, e.g. path.join(__dirname, '..', 'automation')), apply.eg (RF2: the plan file
+  # is the gate, refused if planning now gives anything else; each edited file's text kept in idearium/data/refactor/<id>/before; the
+  # folders moved; the tests run; one failure undoes all of it; every act a line of idearium/data/refactor/<id>/ledger; undo by hand too).
+  #   eg run idearium/refactor/apply.eg plan  <id> <from>=<to>[,…] [dir,…]
+  #   eg run idearium/refactor/apply.eg apply <id> <from>=<to>[,…] [dir,…] [test;test…]
+  #   eg run idearium/refactor/apply.eg undo  <id>
+  # Proof: idearium/refactor/test/move.test.eg 10/10; a sandbox shaped like IP2 (cos/automation → idearium/automation): planned 3 edits and
+  # 1 line left; applied with a failing test → undone, the files byte for byte as before; applied with a passing test → kept; undone → as
+  # before. Not yet: staging on repo-<uuid>@staging through lib/code-edit.js (RF2's first reading) and the Versionium snapshot; the
+  # before-texts and the ledger stand in for both until IP6 makes Versionium answer quickly. The move is RF2's first kind; split, merge
+  # and the node files per component (RF1's list) are not built.
+  # ── 2026-12-04, later: James: "sure through the canvas. so its all explicit" · "i want that changed to emerge also at somepoint but yes.
+  # steps shouldn't be hardcoded anywaus". The canvas's script step runs Emerge programs (cos/automation/scripts.js: any .eg in Nexus, args from
+  # the step's `args`); no new step type. The record moved to data/refactor/<id> so a move of idearium/ never moves it mid-apply; tests may be
+  # named as files joined by ",". On the canvas: "RAID move 1: plan" and "RAID move 1: apply" (cortex/core/raid → raid/reasoning, RAID's 18
+  # passing tests). Open, his: the automation engine itself in Emerge; the step catalogue as data, not code.

@@ -5,16 +5,16 @@ id: cortex.gaps.list
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787083
+exported_at: 1796217596004
 source: cortex/registry-components.js:cortex.gaps.list
 occurrences: 1
 firstSeenAt: 1790684787083
-lastSeenAt: 1790684787083
-fingerprint: bd48111b85e10e630add4c9a
+lastSeenAt: 1796217596004
+fingerprint: eb3e9a2528f574bf59f3c2cf
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.gaps.list
   namespace: cortex
   name: gaps.list
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/gaps

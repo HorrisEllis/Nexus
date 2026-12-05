@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.gaps
 type: capability
 id: diagnostic.get.gaps
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787102
-source: diagnostic/interaction-contract.json:diagnostic.get.gaps
+exported_at: 1796217606707
+source: diagnostic/registry-components.js:diagnostic.get.gaps
 occurrences: 1
 firstSeenAt: 1790684787102
-lastSeenAt: 1790684787102
-fingerprint: 0ec3ff234188c71a030ddaa6
+lastSeenAt: 1796217606707
+fingerprint: 5c6445762fce07e04b838fed
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.gaps
   namespace: diagnostic
-  name: /gaps
-  version: 1.0.0
+  name: get.gaps
+  version: 0.2.0
   route:
     method: GET
     path: /gaps
   description: All open gaps across all systems
+  params: []
+  permissions:
+    - system

@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.post.gaps.id.fix
 type: capability
 id: diagnostic.post.gaps.id.fix
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787104
-source: diagnostic/interaction-contract.json:diagnostic.post.gaps.id.fix
+exported_at: 1796217606804
+source: diagnostic/registry-components.js:diagnostic.post.gaps.id.fix
 occurrences: 1
 firstSeenAt: 1790684787104
-lastSeenAt: 1790684787104
-fingerprint: a8527700f91446ef92142730
+lastSeenAt: 1796217606804
+fingerprint: 8c4c23683d54dabb39cdbd73
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.post.gaps.id.fix
   namespace: diagnostic
-  name: /gaps/:id/fix
-  version: 1.0.0
+  name: post.gaps.id.fix
+  version: 0.2.0
   route:
     method: POST
     path: /gaps/:id/fix
   description: Trigger a fix attempt for a gap
+  params: []
+  permissions:
+    - system

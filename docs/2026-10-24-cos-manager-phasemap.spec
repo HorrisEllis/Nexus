@@ -1017,3 +1017,50 @@ phases_addendum_2026_11_14_cbw:
 # ── ADDENDUM 2026-11-19 (0.60.591) — nexus:// names: addressOf, each system's addresses its own ──
 # James, 2026-11-19: "this is why we need to use nexus:// for each system instead of a port so we multiplex … so nothing is hardcoded. that way raid knows where to route, then have the naming convention saved to the genesis spec and my architecture spec."
 # nexus://<system>.<surface>, each system's addresses its own: Open UI reached Clear Glass on its health address (:7704, its nexus-wire module) while its commands are on :7702 (its bridge), and failed "not found". Now one resolver in COS (addressOf) serves the pipeline's nexus:// steps and COS's own acts: nexus://<system> is the main address as before, nexus://<system>.<surface> the address the system declares under that name (runtime.process.addresses); Clear Glass declares cmd; Open UI asks for nexus://clear-glass.cmd. Proven by hand on his machine: window.open to :7702 was emitted. The convention recorded in the genesis spec (idearium/spec-engine/templates/genesis.spec, proposed 1.6.0) and the architecture spec: named, never numbered; each system declares its addresses in its own data, its .spec meta the target; RAID reads the same metadata to route. Not yet: COS writing the .spec meta at add/import, RAID reading it, retiring the port tables. test-cos-console 11/12 (CC-09, driven in Clear Glass, failed before), test-cos-service 11/11.
+
+# ── ADDENDUM 2026-12-04 — MG20 expanded: the forensic audit of COS's freezes, from the ledgers (no new code) ──
+# James Brooks, 2026-12-04, verbatim: "is that one reason why its been running badly?" · "yes the forensic audit." · "no. you do a forensic
+# audit. this is the reason for the events per system and ledgers. cant you look for file changes, use the intelligence system, automation
+# engine, like what part of cos is using that"
+# Evidence (cos/data/manager/ledger.jsonl, 20,005 lines; cos/data/service/COS.out):
+#   - Today: 91 stalls, 27 COS boots, 67 restarts. Two kinds: 0 s of COS's CPU (35 to 135 s: COS not running at all, the machine) and a
+#     fixed 6 to 10 s of COS's own CPU however long the stall (COS's own work, slowed further when memory is short).
+#   - The fixed kind comes every 10.0 minutes on the dot (18:28:12, 18:38:13, 18:48:12; 19:07:01, 19:17:01, 19:27:01 UTC), each ~6.5 s with
+#     ~5.8 s of CPU. The ten-minute timer: intelligence/lattice/fanin-listener.js SWEEP_INTERVAL_MS (10 min), started inside COS's manager by
+#     cos/manager/duties.js wire() → lib/ledger-fanin/boot.js (the lattice). Each sweep (pollReconcile) reads every file under data/ledger with
+#     readFileSync and JSON.parses every line, only to skip rows older than its watermark: today 603 MB, 5,993 files, 1,620,252 lines. One
+#     sweep blocks COS for the whole read; when the files are not in memory (4 GB free), the read itself is the rest of the 40 to 76 s.
+#   - 85% of that is one ledger: data/ledger/copilot/copilot.stream/ (85 MB on 2026-11-15, 75 MB on 11-18, 61 MB on 11-21, ...): Copilot's
+#     stream written into its ledger.
+#   - Also heavy, not on a timer: cos/manager/supervisor.js ledger() reads and parses the whole 4.8 MB COS ledger on every call to return the
+#     last 100 (the cockpit's overview and ledger pages call it); cos/manager/walls.js report() does that once per system (18 times a call).
+#   - The detector's own label was wrong for these: "the machine, not COS" whenever COS's CPU was under half the stall, though the work was
+#     COS's (a synchronous read waiting on the disk uses little CPU).
+# Not changed (his call): the sweep reading only what is newer than its watermark (by file date), or running in Intelligence's own process
+# (§5.9: it is Intelligence's work, wired into COS's); Copilot's stream kept out of the ledger or rolled; the ledger read from its end.
+# His, the same hour, verbatim: "What is copilot even doing? I've barely used it. Also stop using the data folder goes against sovereignty. Are
+# at least default to their own data folder. Also break up the ledgers. Like one entry at a time. The smaller we use the less ram. Just need a
+# ledger to interconnect them or something."
+# Found (data/ledger/copilot/copilot.stream/, 225,550 entries on 2026-11-15 alone): Copilot is not doing work. Its streamIngest takes every
+# Nexus system's events (to keep him updated), rebroadcasts each as copilot.stream.event, and since every broadcast also became a ledger row
+# (copilot/server.js broadcast → lib/component-ledger.js) each lands in Copilot's ledger: 69% clear-glass.driver.result, 17%
+# clear-glass.rewind.snapshotted, then ledger.entry, orchestrator.pulse, Idearium's task feed. A second copy of everyone's events.
+# lib/component-ledger.js writes every system to the shared data/ledger/<system>/<component>/<day>.jsonl (NEXUS_DATA_ROOT or <repo>/data).
+# His, to map (the coder's reading, to confirm before building):
+#   a. each system's ledger in its own folder (<system>/data/ledger/...), the shared data/ no longer the default (§5.9 sovereignty);
+#   b. one entry at a time: each entry its own small record, never a day's file read whole; a linking ledger joins them (by id, time, the
+#      cause), so a reader takes only what it asks for and RAM stays small (§7.8 ledgers, not logs);
+#   c. Copilot stops copying other systems' events into its own ledger: it reads them through the linking ledger when it needs them.
+# Fixed (his "Yes.", 2026-12-04), intelligence/lattice/fanin-listener.js pollReconcile: it read every ledger file whole each 10 min, and its
+# watermark lived in memory only (0 at each boot, so the first sweep after each of the day's 27 boots applied every row again). Now each file's
+# byte offset and the watermark are kept in Intelligence's own data (intelligence/data/lattice-sweep.json, §5.9); a sweep reads only the bytes a
+# file gained since the last (fs.promises: never blocking COS), skips a file that has not grown, waits for a half-written line; with no saved
+# state it starts at each file's end (the live listener covers what follows; history is not replayed). Proof to come: COS's ledger with no
+# 10-minute stall once COS runs it. Still open (his calls): the sweep in Intelligence's own process; the ledgers per system and per entry.
+
+# ── ADDENDUM 2026-12-04 21:51 UTC — the sweep fix, live proof (MG20) ──
+# He started COS (Task Manager → Services; COS pid 20088, manager pid 940, booted 20:47:01 UTC). Read from cos/data/manager/ledger.jsonl over the
+# next 64 minutes: no stall at 20:57, 21:07, 21:17, 21:27, 21:37 or 21:47, where before the fix every 10.0 minutes brought 6–10 s of COS's own CPU.
+# intelligence/data/lattice-sweep.json written (705 KB of offsets), so the next boot does not read 603 MB again. Two stalls remain, said: 44.3 s
+# at 20:54:27 (10.1 s CPU, labelled "the machine") and 14.1 s at 20:55:05 (9 s CPU, COS's own), 7–8 minutes after boot; their cause is not yet
+# found (not the sweep: its timer fires at 10 minutes). Versionium answered "busy" at 21:02 and was stopped idle at 21:13 (rule:idle).

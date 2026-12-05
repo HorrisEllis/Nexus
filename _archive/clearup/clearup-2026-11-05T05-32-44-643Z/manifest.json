@@ -1,0 +1,65 @@
+{
+  "id": "clearup-2026-11-05T05-32-44-643Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1793856764644,
+  "by": "system:orchestrator",
+  "moves": [
+    {
+      "from": "data/orchestrator/ledger/cfr/cfr_state.json",
+      "to": "orchestrator/data/ledger/cfr/cfr_state.json",
+      "sha256": "695c9ba5cd3f478bb70c425ece3c5a540ddf1eb4af0aabe1167dee09d162988b",
+      "bytes": 147,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "orchestrator writes it"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_log.jsonl",
+      "to": "orchestrator/data/ledger/cfr/event_log.jsonl",
+      "sha256": "4fe103776e5fe756b6044fea2d53f6ec9d99f9f6fb8d93969244b1c3d093022c",
+      "bytes": 34386,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "orchestrator writes it"
+    },
+    {
+      "from": "data/orchestrator/ledger/cfr/event_stats.json",
+      "to": "orchestrator/data/ledger/cfr/event_stats.json",
+      "sha256": "47ac41fa660982fbc224c57ce02dcf069eeb4413580089bd4b2f943523537d17",
+      "bytes": 1531,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "orchestrator writes it"
+    },
+    {
+      "from": "data/changelog-snapshot.json",
+      "to": "orchestrator/data/changelog-snapshot.json",
+      "sha256": "5ea4c9a6eb5d08597bc59724bfcf67c24cffa1ca191ec52b06dae0701154ec3d",
+      "bytes": 10740,
+      "rule": "changelog-snapshot.json",
+      "tracked": true,
+      "status": "moved",
+      "why": "orchestrator is its only ref"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/orchestrator/baseline-events.ndjson",
+      "to": "orchestrator/data/baseline-events.ndjson",
+      "sha256": "61a736f29726135fadff93d647aa0934b2ef7fc2931a2888487416f040c51e17",
+      "bytes": 180,
+      "rule": "orchestrator/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "orchestrator/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1793856764654
+}

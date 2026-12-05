@@ -1566,3 +1566,28 @@ spec:
 # (a branch), worked backwards like any contract; when it closes, the original end state resumes. The constraint field narrows what is tried
 # (attention); Emerge's whatif forks run counterfactuals inside a compartment; tension = constraints near refusal, friction = repeated refusals
 # on one gap. Recorded, not built. Owner of the architecture: James Brooks.
+
+# ── ADDENDUM 2026-12-04 — GL1 expanded: the graphs predict Emerge's next word, each word a gate (his) ──
+# James Brooks, 2026-12-04, verbatim: "I mean each word guess each gate. Like how could we get emerge to code without the alm as much as
+# possible. Like use a predictive algorithm and tokenizer? Wouldn't it only have to use my grammer of words. Also need to add Reuses from pillar
+# first. Add primitives and functions to pillar also. And emerge." · "Also Feedback loops. And that would be cpu also." · "Including the graphs.
+# Learning. Memory. Pattern engine." · "In idearium." His earlier, here: "This is also technically an llm. The graphs." (GL1.)
+# GL1 expanded, not a new phase (the coder first wrote it in docs/2026-10-17-pieces-not-order-phasemap.spec under EMB3; he pointed here):
+# the graphs' model proposes Emerge's next word from counts over Nexus's own Emerge (52,105 lines; the grammar's words,
+# emerge/emerge/lang/MAP.md), each word gated (grammar, types, the part's takes and gives) before the next; Pillar reuse first; a small model
+# last. The feedback loops are this map's own: the pattern engine's Markov recall (MR7) names the runs of words that pass, field memory (MR4)
+# recalls the nearest part that passed, the mined failure modes (FM1) the ways that fail, the graphs (GL1) which part calls which; each gate's
+# answer counts back in. CPU only. GL1's status (LATER, declutter 2026-10-09) is his to lift; his words of today ask for it.
+# His, next, verbatim: "Intelligence system also for the pattern engine. How much would this cut down, speed up coding, what are the downstream
+# affects?" The pattern engine is Intelligence's (§5.9): the table asks it through Intelligence's routes, never by reading its data.
+# Predictions, registered before any result (his rule, docs/FRAMEWORK-THREADS.md; judged later against these baselines, §11.5):
+#   baselines (docs/BENCHMARKS.md): a 3b piece 9 to 12 s; EMB3's best run 53 s for 13 functions; 146 tries on one function with no pass
+#   (before EMB3); EMB10 held at 110 tries; EMB3 in COS's build 1,198 tries on one gap. P1: a word from the table costs microseconds on the CPU,
+#   so a part found by reuse or the table costs well under a second against 9 to 12 s per model try. P2: the share found without a model starts
+#   small (reuse and the commonest shapes) and grows with the feedback loops; no number is claimed before the first measured run. P3: the
+#   hundred-try loops fall most, because a refused word is cut at the word, not after a whole body.
+# His, next, verbatim (answering the coder's order "ledgers, then Pillar reuse, then the table"): "I mean if we map it all first, each primitive
+# needed, axiom, everything else needed. Use emerge as the reference for creating each spec. Dag and pre-req per gate including and in relation
+# to the phases while breaking them down into all the gaps inbetween the contract and the end state. Like map it all out before generating
+# anything." Recorded as the method for this work: nothing generated until the whole map exists (contract → gaps → end state; every
+# primitive, axiom, gate, its DAG and prerequisites, tied to the phases), each spec written against Emerge as its reference.

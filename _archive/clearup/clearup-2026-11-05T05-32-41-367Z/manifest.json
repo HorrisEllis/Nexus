@@ -1,0 +1,24 @@
+{
+  "id": "clearup-2026-11-05T05-32-41-367Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1793856761368,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "f2713d232ab9ee7f5d91235286e9f3a3c7ec5624e36760a0aa9b4e2228055887",
+      "bytes": 5431,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "moved",
+      "why": "relationship lattice — memory"
+    }
+  ],
+  "archived": [],
+  "conflicts": [],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1793856761371
+}

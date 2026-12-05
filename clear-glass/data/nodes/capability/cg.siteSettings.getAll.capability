@@ -5,16 +5,16 @@ id: cg.siteSettings.getAll
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717948
+exported_at: 1796217588493
 source: clear-glass/registry-components.js:cg.siteSettings.getAll
 occurrences: 1
 firstSeenAt: 1789250730167
-lastSeenAt: 1790936717948
-fingerprint: eea0968730e474193f8758e7
+lastSeenAt: 1796217588493
+fingerprint: 04affa6f208f96f28d20f352
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.siteSettings.getAll
   namespace: cg
   name: siteSettings.getAll
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: site-settings:getAll

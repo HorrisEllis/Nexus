@@ -7,7 +7,7 @@
  * One source of truth for "what is this source of requests allowed to do."
  * docs/raid.spec's tool_approval_gate reuses this instead of a second
  * tools.json — built here because it didn't exist anywhere in the tree,
- * despite `cortex/core/raid`'s own test suite requiring it directly.
+ * despite `raid/reasoning`'s own test suite requiring it directly.
  *
  * §AX-001 — nothing is trusted until proven. Unregistered sources fall
  * through to _default, which requires proof for everything and explicitly

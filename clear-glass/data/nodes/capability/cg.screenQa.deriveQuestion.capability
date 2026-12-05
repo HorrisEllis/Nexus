@@ -5,16 +5,16 @@ id: cg.screenQa.deriveQuestion
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717995
+exported_at: 1796217589386
 source: clear-glass/registry-components.js:cg.screenQa.deriveQuestion
 occurrences: 1
 firstSeenAt: 1790684786708
-lastSeenAt: 1790936717995
-fingerprint: 3e2efb79d6ec88c5e5cc0fdf
+lastSeenAt: 1796217589386
+fingerprint: 12cb78602e3048315e79a891
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.screenQa.deriveQuestion
   namespace: cg
   name: screenQa.deriveQuestion
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: screen-qa:derive-question

@@ -7,11 +7,11 @@ intent: null
 summary: 45 node(s), 2 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796326375118
+exported_at: 1796420450254
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796326375118
-lastSeenAt: 1796326375118
+firstSeenAt: 1796420450254
+lastSeenAt: 1796420450254
 fingerprint: null
 payload:
   for: PC33_the_pipeline_moves_idearium_s_pipeline_features_
@@ -341,6 +341,9 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
         files:
           - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+        files:
+          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
         files:
           - cos/automation/ladder.eg
@@ -381,10 +384,8 @@ payload:
       - >-
         same files as PC47_branches_as_alternative_timelines with no order between them:
         cos/ui/automation/index.html
-      - >-
-        same files as PC22_each_request_to_the_smallest_model_that_can with no order between them:
-        cos/automation/ladder.eg
-      - … and 6 more phases sharing its files without an order
+      - 'same files as PC48_the_page_step with no order between them: cos/ui/automation/index.html'
+      - … and 7 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC30_the_library_of_pipelines_renamable_not_a_drop_do
         kind: declared

@@ -13,7 +13,11 @@ box test : kind id "kind.test" uuid "9124dd11-e7c4-41ff-9475-2285e462b5d1" {
     use "./core/handler.eg" as h
 
     let o = h.opened("test")
-    let r = h.build_box("test", o.box, o.reg.settings)
+    // 2026-12-04 (CA9 b, the pulse's answer watch, his "Inside pulse"): a test uses a kind's code as kinds do (use "./pulse.eg" as pulse);
+    // before, a test box's uses were read from the cache and a kind's file could not be used (gap found and closed the same day)
+    var b = o.box
+    b.text = h.with_kind_code(o.reg.dir, o.reg.settings.cache, b.text, o.reg.kinds, o.reg.settings, ["test"])
+    let r = h.build_box("test", b, o.reg.settings)
     if r.compiled { eprint("open: " + o.box.id + " compiled (" + r.key + ")") }
     let code = proc_wait(proc_start(r.exe, []))
     if code == 0 {

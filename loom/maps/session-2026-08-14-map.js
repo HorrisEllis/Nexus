@@ -169,7 +169,7 @@ const FILES = [
   // file, surfaced honestly rather than decided unilaterally during a
   // merge. Worth a real look, not fixed here.
   ['lib/intent-classifier.js',       'nexus.lib.intent-classifier',       'lib',           []],
-  ['cortex/core/raid/index.js',      'nexus.cortex.core.raid',            'cortex/core/raid', []],
+  ['raid/reasoning/index.js',      'nexus.cortex.core.raid',            'raid/reasoning', []],
   ['copilot/lib/self-model.js',      'nexus.copilot.lib.self-model',      'copilot/lib',   []],
   ['copilot/lib/grammar-router.js',  'nexus.copilot.lib.grammar-router',  'copilot/lib',   []],
   ['copilot/lifeline.js',            'nexus.copilot.lifeline',            'copilot',       []],
@@ -325,7 +325,7 @@ const FILES = [
   // orphans (CLAUDE.md rule 3) while reconciling a parallel session's
   // work into this tree. cortex/self-heal/fault-taxonomy.js (a sibling
   // file) was already registered; the main module itself never was.
-  ['cortex/core/raid/contract-boundary.js', 'nexus.cortex.core.raid.contract-boundary', 'cortex/core/raid', []],
+  ['raid/reasoning/contract-boundary.js', 'nexus.cortex.core.raid.contract-boundary', 'raid/reasoning', []],
   ['cortex/self-heal/index.js', 'nexus.cortex.self-heal', 'cortex/self-heal', ['nexus.cortex.self-heal.fault-taxonomy', 'nexus.cortex.core.raid.contract-intake']],
 
   // §ADDED 2026-09-02 — guardian/server.js decomposition, wired this

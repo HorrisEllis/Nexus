@@ -29,7 +29,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   exports: { jaaDB: jaaDBFake, uid: () => require('crypto').randomUUID() },
 };
 
-const tunables = require('../../cortex/core/raid/tunables');
+const tunables = require('../../raid/reasoning/tunables');
 
 test('T-001', 'load() seeds every DEFAULTS key as a real row on first call, empty table', () => {
   tunables.reload();

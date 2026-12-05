@@ -21,9 +21,9 @@ async function test(id, desc, fn) {
 }
 
 function fresh() {
-  delete require.cache[require.resolve('../../cortex/core/raid')];
+  delete require.cache[require.resolve('../../raid/reasoning')];
   delete require.cache[require.resolve('../../cortex/contract')];
-  return require('../../cortex/core/raid');
+  return require('../../raid/reasoning');
 }
 
 async function run() {

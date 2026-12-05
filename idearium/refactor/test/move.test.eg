@@ -1,0 +1,45 @@
+// idearium/refactor/test/move.test.eg — the refactor tool's move pieces (RF2). eg test idearium/refactor/test/move.test.eg
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable"
+use "../path.eg" as P
+use "../move.eg" as M
+use "../refs.eg" as R
+
+test "a path folds its . and .." {
+  expect P.norm("cos/./automation/../pipeline/plan.eg") == "cos/pipeline/plan.eg"
+}
+
+test "a file's folder" {
+  expect P.dir_of("cos/manager/server.js") == "cos/manager"
+}
+
+test "a reference resolved against its file's folder" {
+  expect P.join_to("cos/manager", "../automation/engine.js") == "cos/automation/engine.js"
+}
+
+test "the relative path between two places" {
+  expect P.rel("cos/manager", "idearium/automation/engine.js") == "../../idearium/automation/engine.js"
+}
+
+test "the relative path inside one folder" {
+  expect P.rel("idearium/automation", "idearium/automation/steps.js") == "./steps.js"
+}
+
+test "a path inside a folder, and one that only shares its start" {
+  expect P.inside("cos/automation/engine.js", "cos/automation") and not P.inside("cos/automationx/a.js", "cos/automation")
+}
+
+test "a moved path goes to its new folder" {
+  expect M.moved_to("cos/automation/test/a.js", [{ from: "cos/automation", to: "idearium/automation" }]) == "idearium/automation/test/a.js"
+}
+
+test "a path no move holds stays where it is" {
+  expect M.after("cos/manager/server.js", [{ from: "cos/automation", to: "idearium/automation" }]) == "cos/manager/server.js"
+}
+
+test "quoted paths in a line, not prose or routes" {
+  expect R.quoted("const e = require('../automation/engine.js'); log(\"no path here\"); get('/api/x')") == [{ q: "'", text: "../automation/engine.js" }]
+}
+
+test "a repository path in double quotes" {
+  expect R.quoted("let f = \"cos/pipeline/plan.eg\"") == [{ q: "\"", text: "cos/pipeline/plan.eg" }]
+}

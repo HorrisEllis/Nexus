@@ -27,9 +27,9 @@
 
 // [file, namespace.id, requires (real internal edges, verified against source)]
 const FILES = [
-  ['cortex/core/raid/contract-intake.js', 'nexus.cortex.core.raid.contract-intake',
+  ['raid/reasoning/contract-intake.js', 'nexus.cortex.core.raid.contract-intake',
     ['nexus.cortex.jaa-db', 'nexus.intelligence.cfr.ledger', 'nexus.cortex.core.raid.event-taxonomy']],
-  ['cortex/core/raid/event-taxonomy.js',  'nexus.cortex.core.raid.event-taxonomy', []],
+  ['raid/reasoning/event-taxonomy.js',  'nexus.cortex.core.raid.event-taxonomy', []],
   // §ADDED 2026-09-02 — James: "did you finish the synthesis for the
   // contracts. thats top priority." The real, agent-synthesized
   // contract module (B1's own second half). Real deps: lib/intake.js
@@ -38,7 +38,7 @@ const FILES = [
   // elsewhere in this file), lib/hat-forge.js (same, unregistered),
   // and contract-intake.js's own submitContract, already registered
   // directly above.
-  ['cortex/core/raid/officiator.js', 'nexus.cortex.core.raid.officiator',
+  ['raid/reasoning/officiator.js', 'nexus.cortex.core.raid.officiator',
     ['nexus.cortex.core.raid.contract-intake']],
   // §ADDED 2026-09-03 — merged from a parallel session's real work
   // (context-gate.js, context-synthesis.js — the primitive/invariant
@@ -47,9 +47,9 @@ const FILES = [
   // precommit-check.js's own orphan scan didn't flag either — matching
   // established discipline rather than relying on that scan's own
   // possibly-incomplete coverage.
-  ['cortex/core/raid/context-gate.js', 'nexus.cortex.core.raid.context-gate',
+  ['raid/reasoning/context-gate.js', 'nexus.cortex.core.raid.context-gate',
     ['nexus.cortex.core.raid.contract-boundary']],
-  ['cortex/core/raid/context-synthesis.js', 'nexus.cortex.core.raid.context-synthesis', []],
+  ['raid/reasoning/context-synthesis.js', 'nexus.cortex.core.raid.context-synthesis', []],
   // §ADDED 2026-09-02 — precommit-check.js flagged this as a real
   // orphan (CLAUDE.md rule 3) once this session's intuition/mastermind/
   // synthesize_contract tools touched it. Genuinely never registered
@@ -70,7 +70,7 @@ const FILES = [
   // lib/import-checks.js (no registered id — left out, this map's convention); contract-adapters requires
   // contract-gates, lib/model-door.js (doorRoute) and lib/phase-plan.js (depsOf). model-door's own requires
   // (pipeline-routing, reasoning-route) have no registered ids yet — left out, said.
-  ['cortex/core/raid/contract-gates.js',    'nexus.cortex.core.raid.contract-gates',
+  ['raid/reasoning/contract-gates.js',    'nexus.cortex.core.raid.contract-gates',
     ['nexus.lib.node-export', 'nexus.lib.agent-tools', 'nexus.cortex.jaa-db']],
   // 0.60.31 RT1 — the door now requires lib/route-eligibility.js (eligibility, then preference); route-eligibility reads
   // the window Nexus gives Ollama (lib/ollama-activity.js) and Guardian's provider facts (guardian/lib/agent-facts.js —
@@ -101,9 +101,9 @@ const FILES = [
   ['lib/checks/ck-255-warp-builds.js',      'nexus.lib.checks.ck-255-warp-builds', ['nexus.lib.build-paths']],
   // 0.60.75 GW3 — James: "each contract tracked through the system using the event ledger, tagging and each gate". Pure: a
   // projection of the contract's log, checkpoints, the run's ledger rows and RAID's queue row (idearium/api ?trace=1 reads it)
-  ['cortex/core/raid/contract-trace.js',    'nexus.cortex.core.raid.contract-trace', []],
+  ['raid/reasoning/contract-trace.js',    'nexus.cortex.core.raid.contract-trace', []],
   ['lib/phase-plan.js',                     'nexus.lib.phase-plan', []],
-  ['cortex/core/raid/contract-adapters.js', 'nexus.cortex.core.raid.contract-adapters',
+  ['raid/reasoning/contract-adapters.js', 'nexus.cortex.core.raid.contract-adapters',
     ['nexus.cortex.core.raid.contract-gates', 'nexus.lib.model-door', 'nexus.lib.phase-plan']],
 ];
 // consumers declared in other maps that require components declared here: [consumer id, dependency id]

@@ -1,0 +1,45 @@
+{
+  "id": "clearup-2026-11-17T22-13-27-444Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794953607445,
+  "by": "system:architect",
+  "moves": [
+    {
+      "from": "data/architect/ledger/cfr/event_log.jsonl",
+      "to": "architect/data/ledger/cfr/event_log.jsonl",
+      "sha256": "25ce5d2c6d77b096004ef2aa36c2e3bc2a52f932879108aa6b44bdb3a63539a4",
+      "bytes": 3167,
+      "rule": "architect/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "architect writes it"
+    },
+    {
+      "from": "data/architect/ledger/cfr/event_stats.json",
+      "to": "architect/data/ledger/cfr/event_stats.json",
+      "sha256": "25b0874822200d63b5033533808a75a4b3583a685bbbfd48c65d45126057e67d",
+      "bytes": 214,
+      "rule": "architect/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "architect writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/architect/baseline-events.ndjson",
+      "to": "architect/data/baseline-events.ndjson",
+      "sha256": "63d292a848f72fa892c6da31b666fae15efd40342c011e064266853b62d8d7be",
+      "bytes": 90,
+      "rule": "architect/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "architect/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794953607538
+}

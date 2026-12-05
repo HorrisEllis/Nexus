@@ -7,7 +7,7 @@ function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; }
 }
 
-const raid = require('../../cortex/core/raid');
+const raid = require('../../raid/reasoning');
 
 test('T-001', 'cortex.orion.classified drives a real RAID decision and emits cortex.raid.decided', () => {
   const bus = makeTestBus();

@@ -5,16 +5,16 @@ id: guardian.seam.watchdog
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456588
+exported_at: 1796217607831
 source: guardian/registry-components.js:guardian.seam.watchdog
 occurrences: 1
 firstSeenAt: 1789250730141
-lastSeenAt: 1790698456588
-fingerprint: aaea73b560c2adb93faa00e3
+lastSeenAt: 1796217607831
+fingerprint: 15003f56ee4f935a20ece105
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.seam.watchdog
   namespace: guardian
   name: seam.watchdog
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /seam/watchdog/status

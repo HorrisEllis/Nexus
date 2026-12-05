@@ -71,7 +71,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
-  const CG = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+  const CG = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
   const realDispatch = RA.dispatch;
   await R('POST', '/api/config', { key: 'routing.planner', value: 'claude' });
   await R('POST', '/api/config', { key: 'routing.test_first', value: 'off' });   // 0.60.141 TF2 has its own test (test-test-first); this one tests the build without it
@@ -129,7 +129,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   await test('CP-09', 'the build ran through RAID: a v2 row in RAID\'s queue, PASS, the same contract file', () => {
     const end = rows.find(r => r.state === 'contract-complete');
     assert.ok(end && end.raidQueueId, JSON.stringify(end));
-    const CI = require(path.join(ROOT, 'cortex/core/raid/contract-intake.js'));
+    const CI = require(path.join(ROOT, 'raid/reasoning/contract-intake.js'));
     const row = CI.listQueue().find(x => x.uuid === end.raidQueueId);
     assert.ok(row && row.kind === 'v2' && row.status === 'pass' && row.source === 'idearium' && row.contractFile === end.contract, JSON.stringify(row));
   });

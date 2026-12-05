@@ -1,0 +1,55 @@
+{
+  "id": "clearup-2026-11-17T22-13-27-472Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794953607473,
+  "by": "system:loom",
+  "moves": [
+    {
+      "from": "data/loom/ledger/cfr/cfr_state.json",
+      "to": "loom/data/ledger/cfr/cfr_state.json",
+      "sha256": "15a364eb1a66442cbb002c031335d99073d06c4bfc9dfacc07875840d0197355",
+      "bytes": 138,
+      "rule": "loom/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "loom writes it"
+    },
+    {
+      "from": "data/loom/ledger/cfr/event_log.jsonl",
+      "to": "loom/data/ledger/cfr/event_log.jsonl",
+      "sha256": "315c25a80b63153a397a4716db6d1ca7ba0db6e44c37d589d3afc4baae11445f",
+      "bytes": 3709,
+      "rule": "loom/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "loom writes it"
+    },
+    {
+      "from": "data/loom/ledger/cfr/event_stats.json",
+      "to": "loom/data/ledger/cfr/event_stats.json",
+      "sha256": "138cbb110841c06625ffa3866a419ed0e22c6354fbc3ffbf08a8e2d25a6be31c",
+      "bytes": 214,
+      "rule": "loom/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "loom writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/loom/baseline-events.ndjson",
+      "to": "loom/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "loom/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "loom/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794953607569
+}

@@ -17,7 +17,7 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const raid = require(path.join(ROOT, 'cortex/core/raid'));
+const raid = require(path.join(ROOT, 'raid/reasoning'));
 
 test('T-001', 'HARD BLOCK: a forge action with no provider is DENIED by constitution, naming the axiom', () => {
   const r = raid._approveTool('copilot', 'build x', { action: 'forge', intent: { action: 'forge', target: 'thing' } });

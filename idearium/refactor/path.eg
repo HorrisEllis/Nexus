@@ -1,0 +1,53 @@
+// idearium/refactor/path.eg — paths, the smallest unit of a move (RF2, the refactor tool's apply). Repository-relative, "/" between parts.
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable". Pure, no disk.
+//   norm(p)          a/./b/../c → a/c (a leading ".." that cannot fold is kept)
+//   dir_of(p)        a/b/c.js → a/b
+//   join_to(d, ref)  a/b + ../c → a/c
+//   rel(from_d, to)  the ./ or ../ path from folder from_d to to
+//   inside(p, d)     p is d or under it
+
+fn norm(p) {
+  var out = []
+  for part in split(join(split(p, "\\"), "/"), "/") {
+    if part == ".." and len(out) > 0 and out[len(out) - 1] != ".." { out = slice(out, 0, len(out) - 1) }
+    else if part != "" and part != "." { out = push(out, part) }
+  }
+  return join(out, "/")
+}
+
+fn dir_of(p) {
+  let parts = split(norm(p), "/")
+  if len(parts) <= 1 { return "" }
+  return join(slice(parts, 0, len(parts) - 1), "/")
+}
+
+fn join_to(d, ref) {
+  if d == "" { return norm(ref) }
+  return norm(d + "/" + ref)
+}
+
+fn rel(from_d, to) {
+  let a = split(norm(from_d), "/")
+  let b = split(norm(to), "/")
+  var i = 0
+  if norm(from_d) != "" {
+    while i < len(a) and i < len(b) and a[i] == b[i] { i = i + 1 }
+  }
+  var up = []
+  if norm(from_d) != "" {
+    var k = i
+    while k < len(a) {
+      up = push(up, "..")
+      k = k + 1
+    }
+  }
+  let rest = slice(b, i, len(b))
+  if len(up) == 0 { return "./" + join(rest, "/") }
+  return join(up, "/") + "/" + join(rest, "/")
+}
+
+fn inside(p, d) {
+  let n = norm(p)
+  let m = norm(d)
+  return n == m or (len(n) > len(m) and slice(n, 0, len(m) + 1) == m + "/")
+}

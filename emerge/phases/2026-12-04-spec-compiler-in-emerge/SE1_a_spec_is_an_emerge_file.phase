@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+type: phase
+id: docs_2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+context: >-
+  pipeline phase SE1_a_spec_is_an_emerge_file of
+  docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
+intent: null
+summary: SE1_a_spec_is_an_emerge_file (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796418849159
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796418849159
+lastSeenAt: 1796418849159
+fingerprint: null
+payload:
+  id: SE1_a_spec_is_an_emerge_file
+  map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/spec/spec.kind.eg
+    - emerge/kinds/spec/shape.eg
+    - emerge/kinds/spec/tests/shape.eg
+    - emerge/kinds/spec/block.eg
+    - emerge/kinds/spec/template.eg
+    - idearium/spec-engine/blocks.yaml
+  depends_on:
+    - SE0_the_census_and_the_old_noise
+  blocks: []
+  spec: null
+  graph: 9fbe3cd0177b708f

@@ -90,6 +90,18 @@ stages:
         - "'not routes' and 'fallback to copying': always copy (routes only to fetch the copy), or routes first and a read-only copy only when a system has no route or is down"
         - "a read-only copy taken from another system's folder, not through its route: allowed for RAID's work area, or only what a route serves (§5.9 sovereignty, his 2026-11-03)"
         - "'the mental models for the models': per request (what each gate understood of this request's context) or per model (how each model learns, his 2026-12-02 'i meant the modeszl'), which outlives the request"
+      answered_2026_12_04:
+        where: '"Yes per request/contract. Upload from copilot or conversation"'
+        mental_models: '"A database for a three layer memory for the agent. The gates are a work area."'
+        also_his_same_day: '"all files, context and etc. collected before the pipeline forms. not api calls unless its using a capabiliy thats not stored in data."'
+        done: >-
+          Each request's folder is its compartment (cos/data/manager/pipeline/runs/active/<request>/context, with context/index: one line per copy,
+          its sha256 and source). As the request comes in, the phase its pipeline was planned from (endState.from), the phase's files and the
+          phases it waits on are copied in from disk (cos/pipeline/gather.eg for_request; cli.eg request). The planner also gathers when the
+          pipeline forms, so each gate's slice is put into its own step (plan.eg, workarea.eg). Test: cos/pipeline/test/gather.test.eg 5/5.
+        open: >-
+          Uploads from Copilot or the conversation into a request's compartment (a route to add, then Copilot's side); the mental models as a
+          database, the agent's three-layer memory (EMB8 expanded_2026_12_02_the_gate_is_the_context), with the gates as the work area.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
@@ -396,3 +408,11 @@ order: >-
 # YAML (three \' escapes inside single-quoted words; YAML writes ''), so every tool reading it failed; fixed. Checked in the files, not assumed:
 # the two SNR mechanisms (different inputs, both kept), context-synthesis (no ranking, said in its own header), lib/gap-field.js, BrainOS's map.
 # Nothing built by this addendum.
+
+# ── ADDENDUM 2026-12-04 — L9 expanded: everything RAID does, each choice and each step, as pipeline steps he can see and change (his) ──
+# James, 2026-12-04: "like everything raid does could to that, like each choice, each step etc" (said of the pipeline whose steps are pages he
+# fills and buttons he clicks; docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04 PC13 expanded). Earlier the same day: "like raids
+# process, so i can edit it manually without writing new code." This is his word for the gap mapped there ("no phase yet makes RAID's process
+# itself a pipeline ... to be written as an expansion of PC_D13 / L9, on his word"). L9 grows: RAID's lifecycle L0–L14 is a .pipeline in RAID's
+# own folder, each decision (route, agent, fallback, ask him) a step with its choice recorded; a choice he wants to make himself becomes a page
+# step that waits for him. Nothing RAID decides is outside a step. Built only after the page step kind exists (PC13) and in his order (step 2).

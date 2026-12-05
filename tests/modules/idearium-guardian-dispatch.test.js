@@ -26,7 +26,7 @@ async function test(id, desc, fn) {
 async function main() {
   const se = await import('../../idearium/spec-engine/index.js');
   const { _startBuildQueuePoller, _buildingSpecs } = await import('../../idearium/api/index.js');
-  const raid = require('../../cortex/core/raid');
+  const raid = require('../../raid/reasoning');
 
   await test('T-001', "RAID approves a 'chat' dispatch whose top-level source is 'idearium'", () => {
     const ok = raid._approveTool('idearium', 'write a spec section', { action: 'chat' });

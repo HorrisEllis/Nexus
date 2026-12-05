@@ -1,0 +1,55 @@
+{
+  "id": "clearup-2026-11-19T13-34-03-056Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795095243056,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/chat-logs/2026-11-19T01-11-00-a66fa0c9.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T01-11-00-a66fa0c9.jsonl",
+      "sha256": "8495de5abd26cd2b92bcd0a6e2b9ec4617c984cbaf5741c7aea8d4f94b5522d4",
+      "bytes": 12756,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-19T02-20-44-05a808da.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T02-20-44-05a808da.jsonl",
+      "sha256": "216c95d3930402f8754c689a825ca675b43786b8df870a877d2f804923ed3f7b",
+      "bytes": 11181,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    },
+    {
+      "from": "data/chat-logs/2026-11-19T02-40-15-466d9822.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-19T02-40-15-466d9822.jsonl",
+      "sha256": "2e5fb8b4671b8164cd46dd007d843a8bc2ecd7e80169cdacdb4987702e0e1e05",
+      "bytes": 11002,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "f0cd3fd56b3ebc48c5ba2c661e7abdc2362409ed0e0f24dafc28e8fa54b2222b",
+      "bytes": 41931219,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795095243218
+}

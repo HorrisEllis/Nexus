@@ -68,15 +68,21 @@ box pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
       return out
     }
 
+    /** the system's own entry, made the first time it is heard or answers (said once in the ledger) */
+    fn system_of(st, name, now) {
+      var s = st
+      if not has(s.systems, name) {
+        s.systems[name] = { last_at: now, gaps: [], metrics: {}, outside: {}, missed: false, beats: 0 }
+        ledger.entry(s.rec, "announced itself", { name: name, at: now })
+      }
+      return s.systems[name]
+    }
+
     fn heard(st, text, now) {
       var s = st
       let b = parse(text)
       if b.name == null { return null }
-      if not has(s.systems, b.name) {
-        s.systems[b.name] = { last_at: now, gaps: [], metrics: {}, outside: {}, missed: false, beats: 0 }
-        ledger.entry(s.rec, "announced itself", { name: b.name, at: now })
-      }
-      var y = s.systems[b.name]
+      var y = system_of(s, b.name, now)
       if y.missed {
         ledger.entry(s.rec, "back", { name: b.name, silent_ms: now - y.last_at, at: now })
         y.missed = false
@@ -124,6 +130,39 @@ box pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
         t = t + line + "\n"
       }
       write_file(st.tiny, t)
+    }
+
+    // ── a system that answers when asked (no beat of its own, e.g. a model's engine) ── 2026-12-04, James Brooks: "can we rebuilt it in eg? so
+    // its adaptive/" · asked where it lives: "Inside pulse". Before, COS's supervisor (JS) gave every start a fixed 30 s, so a 3b that always
+    // loads in ~35 s was called degraded. Here how long a system takes to answer after it starts is a metric of its own (answer_ms), learned
+    // from its own starts (§11.5): late only past its own band; until it has `learn` starts, late past expect_ms × misses (the gate as before).
+    //   answered(st, name, took_ms, now) → the measure of this start against its past ones (null while still learning); kept in its ring
+    //   late(st, name, waited_ms)        → { late, limit_ms, why }: whether a start still waiting is past what this system takes
+
+    fn answered(st, name, took_ms, now) {
+      var y = system_of(st, name, now)
+      var r = get(y.metrics, "answer_ms", [])
+      var m = null
+      if len(r) >= st.learn {
+        m = W.measure(r, took_ms, "spike")
+        if m.gap and m.tension >= st.at_swings {
+          ledger.entry(st.rec, "slow to answer", { name: name, took_ms: took_ms, sigma: m.sigma, delta: m.delta, why: m.why, at: now })
+        }
+      }
+      ledger.entry(st.rec, "answered", { name: name, took_ms: took_ms, at: now })
+      y.metrics["answer_ms"] = ring(r, took_ms, st.window)
+      y.last_at = now
+      return m
+    }
+
+    fn late(st, name, waited_ms) {
+      let gate = st.expect_ms * st.misses
+      if not has(st.systems, name) { return { late: waited_ms > gate, limit_ms: gate, why: "no start of its own yet: the gate, " + str(gate) + " ms" } }
+      let r = get(st.systems[name].metrics, "answer_ms", [])
+      if len(r) < st.learn { return { late: waited_ms > gate, limit_ms: gate, why: "learning (" + str(len(r)) + " of " + str(st.learn) + " starts): the gate, " + str(gate) + " ms" } }
+      let b = W.baseline(r)
+      let limit = b.crest + st.at_swings * b.swing
+      return { late: waited_ms > limit, limit_ms: limit, why: "its own starts: crest " + str(b.crest) + " ms, swing " + str(b.swing) + " ms" }
     }
 
     fn step(st) {

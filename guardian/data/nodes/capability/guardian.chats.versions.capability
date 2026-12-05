@@ -5,16 +5,16 @@ id: guardian.chats.versions
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456575
+exported_at: 1796217607780
 source: guardian/registry-components.js:guardian.chats.versions
 occurrences: 1
 firstSeenAt: 1790684787209
-lastSeenAt: 1790698456575
-fingerprint: f0e06ae0f1e2807a2d54c4ab
+lastSeenAt: 1796217607780
+fingerprint: c83bc08149cb7594d292c1d8
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: guardian.chats.versions
   namespace: guardian
   name: chats.versions
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /api/chats/versions

@@ -1,0 +1,91 @@
+// cos/pipeline/gather.eg — the request's compartment: everything the pipeline will need, copied in before it forms (L1 / RQ13 expanded
+// 2026-12-03; docs/2026-11-17-raid-request-lifecycle-phasemap.spec). James Brooks, 2026-12-03: "all context for each node, contract, pipeline,
+// etc. needs to be copied to the raid compartment to use as a work area. not routes." · 2026-12-04: "all files, context and etc. collected
+// before the pipeline forms. not api calls unless its using a capabiliy thats not stored in data." · "axioms are law".
+// Read-only copies: the source is never written (§5.9); each copy keeps its source and its sha256 (§5.15 rule 3); all of it on disk first
+// (persistence, his 2026-11-14), so the work survives its source going down or changing.
+//   gather(root, dir, ph)   ph: phase.eg's of() → { ok, dir, found: [{ id, source, text, sha }], deps: [{ id, map, met, why }], open: [ids] }
+//     <dir>/context/<n>       each copy, as it was
+//     <dir>/context/index     one line per copy: <n> sha256=<hash> source=<where>
+use "./phase.eg" as PH
+
+fn last_event(ledger, id) {
+  var ev = null
+  for line in split(ledger, "\n") {
+    if find_text(line, "\"phase\":\"" + id + "\"") >= 0 {
+      let e = parse_json(line)
+      if e != null { ev = e }
+    }
+  }
+  return ev
+}
+
+/** a dependency is met when its map says BUILT, DONE or CLOSED, or its last ledger event is built or closed */
+fn met(root, ledger, id, where) {
+  if where == null { return { id: id, map: null, met: false, why: "no map holds " + id } }
+  let p = PH.of(root, where + "::" + id)
+  let st = str(get(p, "status", ""))
+  for w in ["BUILT", "DONE", "CLOSED", "SHIPPED"] {
+    if find_text(st, w) >= 0 { return { id: id, map: where, met: true, why: "its map: " + st } }
+  }
+  let e = last_event(ledger, id)
+  if e != null and (e.event == "built" or e.event == "closed") { return { id: id, map: where, met: true, why: "the ledger: " + e.event + " " + str(get(e, "version", "")) } }
+  var said = "its map: " + st
+  if e != null { said = said + "; the ledger: " + e.event }
+  return { id: id, map: where, met: false, why: said }
+}
+
+fn copy(dir, n, source, text) {
+  // the sha256's first 16 bytes in hex (Emerge prints bytes as <bytes 32: hex…>): enough to tell a changed source from the copy
+  let s = str(sha256(text))
+  let sha = slice(s, find_text(s, ": ") + 2, find_text(s, "…"))
+  write_file(dir + "/context/" + str(n), text)
+  return { id: str(n), source: source, text: text, sha: sha }
+}
+
+fn gather(root, dir, ph) {
+  make_dir(dir)
+  make_dir(dir + "/context")
+  var found = []
+  var n = 0
+  n = n + 1
+  found = push(found, copy(dir, n, ph.map + "::" + ph.id, ph.text))
+  var open = []
+  for f in ph.files {
+    if path_exists(root + "/" + f) and not is_dir(root + "/" + f) {
+      n = n + 1
+      found = push(found, copy(dir, n, f, read_file(root + "/" + f)))
+    } else if not path_exists(root + "/" + f) {
+      open = push(open, f)
+    }
+  }
+  let ledger = read_file(root + "/idearium/phases/LEDGER.jsonl")
+  let where = PH.find(root, ph.depends_on)
+  var deps = []
+  for d in ph.depends_on {
+    let m = met(root, ledger, d, get(where, d, null))
+    deps = push(deps, m)
+    if m.map != null {
+      let dp = PH.of(root, m.map + "::" + d)
+      if dp.ok {
+        n = n + 1
+        found = push(found, copy(dir, n, m.map + "::" + d, dp.text))
+      }
+    }
+  }
+  var index = ""
+  for x in found { index = index + x.id + " sha256=" + x.sha + " source=" + x.source + "\n" }
+  write_file(dir + "/context/index", index)
+  return { ok: true, dir: dir, found: found, deps: deps, open: open }
+}
+
+/** a request's own compartment (his, 2026-12-04: "Yes per request/contract"): its folder gets the copies of the phase its pipeline was planned
+ *  from (endState.from "<map>::<id>"); null when the pipeline names no phase */
+fn for_request(root, dir, p) {
+  let from = str(get(get(p, "endState", {}), "from", ""))
+  if find_text(from, "::") <= 0 { return null }
+  let ph = PH.of(root, from)
+  if not ph.ok { return { copies: 0, why: ph.why } }
+  let g = gather(root, dir, ph)
+  return { copies: len(g.found), open: g.open, unmet: map(filter(g.deps, fn(d) = not d.met), fn(d) = d.id) }
+}

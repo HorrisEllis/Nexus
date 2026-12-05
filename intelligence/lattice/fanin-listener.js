@@ -70,6 +70,22 @@ function _normalizeSystem(name) {
 
 let _lastSeenTs = 0;      // watermark — only rows newer than this get replayed on sweep
 let _sweepTimer = null;
+// 2026-12-04 — James Brooks: "yes the forensic audit." · then "Yes." to the fix. Found: this sweep ran inside COS's process every 10 min and
+// read every file under data/ledger whole (603 MB, 5,993 files, 1.6 million lines) with readFileSync, to skip rows it had already seen; and the
+// watermark above lived only in memory, so the first sweep after each of COS's boots (27 that day) applied every row again. COS froze for each.
+// Now: what was read is kept in Intelligence's own data (intelligence/data/lattice-sweep.json, §5.9): each file's byte offset and the
+// watermark. A sweep reads only the bytes added to a file since the last one, asynchronously, and skips a file that has not grown.
+const SWEEP_STATE = process.env.LATTICE_SWEEP_STATE || path.join(__dirname, '..', 'data', 'lattice-sweep.json');
+let _offsets = null;      // file → bytes already read
+function _loadState() {
+  if (_offsets) return;
+  _offsets = new Map();
+  try { const s = JSON.parse(fs.readFileSync(SWEEP_STATE, 'utf8')); if (typeof s.watermark === 'number' && s.watermark > _lastSeenTs) _lastSeenTs = s.watermark; for (const [f, n] of Object.entries(s.offsets || {})) _offsets.set(f, n); _offsets.loaded = true; } catch (_) { _offsets.loaded = false; }
+}
+async function _saveState() {
+  try { await fs.promises.mkdir(path.dirname(SWEEP_STATE), { recursive: true }); const tmp = SWEEP_STATE + '.tmp';
+    await fs.promises.writeFile(tmp, JSON.stringify({ at: Date.now(), watermark: _lastSeenTs, offsets: Object.fromEntries(_offsets) })); await fs.promises.rename(tmp, SWEEP_STATE); } catch (_) { /* the next sweep reads more; never fatal */ }
+}
 
 /**
  * _deriveEdge(row) — the one place "is this row a relationship event"
@@ -146,19 +162,31 @@ function _walkLedgerFiles() {
 }
 
 /**
- * pollReconcile(lattice) — step 9. Reads every ledger file, applies only
- * rows with ts > _lastSeenTs (the watermark, updated as rows are applied —
- * see header on why ts is the source of truth here, not file offsets).
+ * pollReconcile(lattice) — step 9. Reads only the bytes each ledger file
+ * gained since the last sweep (offsets kept in intelligence/data, 2026-12-04),
+ * and of those applies only rows with ts > _lastSeenTs (the watermark): the
+ * offset saves the reading, the ts still decides what is applied.
  * Returns a summary instead of throwing, so a scheduled sweep failure is
  * visible without taking down the timer loop.
  */
 async function pollReconcile(lattice) {
+  _loadState();
+  const first = !_offsets.loaded; _offsets.loaded = true;
   const startWatermark = _lastSeenTs;
-  let scanned = 0, applied = 0, skipped = 0, errors = 0;
+  let scanned = 0, applied = 0, skipped = 0, errors = 0, files = 0, bytes = 0;
 
   for (const file of _walkLedgerFiles()) {
-    let lines;
-    try { lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean); } catch (_) { continue; }
+    let size = 0; try { size = (await fs.promises.stat(file)).size; } catch (_) { continue; }
+    let from = _offsets.get(file) || 0;
+    if (from > size) from = 0;   // the file was replaced or rolled: read it again
+    // the first sweep with no saved state starts at each file's end: the live listener covers what comes after; history is not replayed
+    if (first) { _offsets.set(file, size); continue; }
+    if (from === size) continue;
+    let text = '';
+    try { const fh = await fs.promises.open(file, 'r'); try { const buf = Buffer.alloc(size - from); await fh.read(buf, 0, buf.length, from); text = buf.toString('utf8'); } finally { await fh.close(); } } catch (_) { continue; }
+    const end = text.lastIndexOf('\n'); if (end < 0) continue;   // only whole lines; a line still being written waits for the next sweep
+    _offsets.set(file, from + Buffer.byteLength(text.slice(0, end + 1), 'utf8')); files++; bytes += end + 1;
+    const lines = text.slice(0, end).split('\n').filter(Boolean);
     for (const line of lines) {
       scanned++;
       let row;
@@ -171,7 +199,9 @@ async function pollReconcile(lattice) {
     }
   }
 
-  return { scanned, applied, skipped, errors, watermarkBefore: startWatermark, watermarkAfter: _lastSeenTs };
+  if (first && !_lastSeenTs) _lastSeenTs = Date.now();
+  await _saveState();
+  return { scanned, applied, skipped, errors, files, bytes, first, watermarkBefore: startWatermark, watermarkAfter: _lastSeenTs };
 }
 
 /**
@@ -183,12 +213,15 @@ async function pollReconcile(lattice) {
 function startSweep(lattice, opts = {}) {
   const intervalMs = opts.intervalMs || SWEEP_INTERVAL_MS;
   if (_sweepTimer) clearInterval(_sweepTimer);
-  _sweepTimer = setInterval(() => { pollReconcile(lattice).catch(() => {}); }, intervalMs);
+  // 2026-12-04 (SR5, his "no mistery scripts or anything running with no anouncement"): the host may hand opts.around, which records the
+  // sweep's start and end in its ledger; without it the sweep runs as before
+  const go = () => pollReconcile(lattice);
+  _sweepTimer = setInterval(() => { Promise.resolve(opts.around ? opts.around('lattice sweep (Intelligence)', 'apply the cross-system ledger rows the live listener missed', `timer:${Math.round(intervalMs / 60000)}min`, go) : go()).catch(() => {}); }, intervalMs);
   if (_sweepTimer.unref) _sweepTimer.unref(); // don't hold the process open for this alone
   return () => { clearInterval(_sweepTimer); _sweepTimer = null; };
 }
 
-function _resetForTest() { _lastSeenTs = 0; if (_sweepTimer) { clearInterval(_sweepTimer); _sweepTimer = null; } }
+function _resetForTest() { _lastSeenTs = 0; _offsets = null; if (_sweepTimer) { clearInterval(_sweepTimer); _sweepTimer = null; } }
 
 module.exports = {
   attachListener, pollReconcile, startSweep,

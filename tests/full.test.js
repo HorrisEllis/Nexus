@@ -61,7 +61,7 @@ const { ESSKernel, computeHash } = require(path.join(ROOT, 'lib/ess'));
 const { createICO, fingerprint, deltaScore, sigmaOf } = require(path.join(ROOT, 'lib/ico'));
 const { createQueue }    = require(path.join(ROOT, 'lib/queue'));
 const { createBaseline, sigma, mean } = require(path.join(ROOT, 'lib/baseline'));
-const { _decide, _cluster, _health, _weights } = require(path.join(ROOT, 'cortex/core/raid/index'));
+const { _decide, _cluster, _health, _weights } = require(path.join(ROOT, 'raid/reasoning/index'));
 
 // Temp dirs
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-test-'));

@@ -226,7 +226,7 @@ async function _tryGuardian(prompt, opts = {}) {
     // confirmed reachable.
     let ragProvider = opts.provider;
     if (!ragProvider) {
-      // §SOVEREIGNTY 2026-07-09 — was require('../cortex/core/raid/routing-ir.js'),
+      // §SOVEREIGNTY 2026-07-09 — was require('../raid/reasoning/routing-ir.js'),
       // a hardwire across a system boundary that I introduced. Cortex exposes
       // POST /api/raid/decide; copilot asks for it now. Unreachable cortex
       // falls back to 'auto', which guardian resolves on its own side —

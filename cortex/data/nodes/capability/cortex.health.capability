@@ -5,16 +5,16 @@ id: cortex.health
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787079
+exported_at: 1796217595708
 source: cortex/registry-components.js:cortex.health
 occurrences: 1
 firstSeenAt: 1790684787079
-lastSeenAt: 1790684787079
-fingerprint: 58d4352ff7630d02c471b463
+lastSeenAt: 1796217595708
+fingerprint: c15dec1294c5fe10135dbbe8
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.health
   namespace: cortex
   name: health
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /health

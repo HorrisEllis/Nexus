@@ -1,0 +1,58 @@
+envelope: 1
+uuid: nexus-export-graph-phase:SE8_the_axioms_as_gates:8ad38254472aef45
+type: graph
+id: phase:SE8_the_axioms_as_gates:8ad38254472aef45
+context: dependency graph of phase SE8_the_axioms_as_gates
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796417913762
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796417913762
+lastSeenAt: 1796417913762
+fingerprint: null
+payload:
+  for: SE8_the_axioms_as_gates
+  kind: phase
+  repo: null
+  hash: 8ad38254472aef45
+  nodes:
+    - path: emerge/emerge/field/axioms.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/spec/axioms.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+    dependents: []
+    upstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE0_the_census_and_the_old_noise
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE2_identity_context_intent
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE3_contract_and_end_state
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 6 · blocked by SE7_a_gate_on_every_edge
+      - 'depends on (1): SE7_a_gate_on_every_edge · all upstream 7'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+        kind: declared

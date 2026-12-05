@@ -1,0 +1,64 @@
+{
+  "id": "clearup-2026-11-22T05-18-55-146Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795324735147,
+  "by": "system:diagnostic",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/diagnostic/baseline-events.ndjson",
+      "to": "diagnostic/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "diagnostic/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "diagnostic/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/diagnostic/diagnostic.pid",
+      "to": "diagnostic/data/diagnostic.pid",
+      "sha256": "74319f622f5076a31a33eb596fc46156e687fba9d8a3206a70b8529bfe020c47",
+      "bytes": 5,
+      "rule": "diagnostic/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "diagnostic/data/diagnostic.pid already holds a different file"
+    },
+    {
+      "from": "data/diagnostic/ledger/boot/events.ndjson",
+      "to": "diagnostic/data/ledger/boot/events.ndjson",
+      "sha256": "42c2ff4379ce63ad1c6be75a150f94d5c13a48d7396e6eb72eae9c7265c999d9",
+      "bytes": 90,
+      "rule": "diagnostic/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "diagnostic/data/ledger/boot/events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/diagnostic/ledger/gaps/events.ndjson",
+      "to": "diagnostic/data/ledger/gaps/events.ndjson",
+      "sha256": "dc7ec9838ff506b7f8324cf25aad9cfc497c8ac2023ddfd6826aef6b5e0d52de",
+      "bytes": 3858,
+      "rule": "diagnostic/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "diagnostic/data/ledger/gaps/events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/diagnostic/ledger/poll/events.ndjson",
+      "to": "diagnostic/data/ledger/poll/events.ndjson",
+      "sha256": "5b5310f72222b154ca6ce7099a7d0844452a4f9a72e2d54fe585334b19146b98",
+      "bytes": 339,
+      "rule": "diagnostic/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "diagnostic/data/ledger/poll/events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795324738435
+}

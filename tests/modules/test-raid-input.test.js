@@ -2,7 +2,7 @@
 // tests/modules/test-raid-input.test.js — RD9: an input to RAID is a .input node before it is routed; the decision is written back (slice a);
 // it becomes a contract from the template and is booked as RAID's v2 contract (slice b, RI-03..RI-06).
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
-const RI = require('../../cortex/core/raid/input.js'); const NE = require('../../lib/node-export.js');
+const RI = require('../../raid/reasoning/input.js'); const NE = require('../../lib/node-export.js');
 (async () => {
   let p = 0, f = 0; const t = async (id, d, fn) => { try { await fn(); console.log(`  ✓ ${id} ${d}`); p++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.message}`); f++; } };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-in-'));
@@ -22,7 +22,7 @@ const RI = require('../../cortex/core/raid/input.js'); const NE = require('../..
   // RD9 slice b (2026-11-14), his: "input -> raid uses agent and contract tool with the schema or template listing the system, agent, what hat if
   // applicaple, capability/command, the data from the compartment whether the contents of a file, zip or context synthesized from a dag, tags, dag to
   // determin the conditions, etc. contract as the end state."
-  const T = require('../../cortex/core/raid/contract-template.js'); const CG = require('../../cortex/core/raid/contract-gates.js'); const DOOR = require('../../cortex/core/raid/contract-v2-door.js');
+  const T = require('../../raid/reasoning/contract-template.js'); const CG = require('../../raid/reasoning/contract-gates.js'); const DOOR = require('../../raid/reasoning/contract-v2-door.js');
   const cdir = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-c-')); const root = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-root-'));
   fs.mkdirSync(path.join(root, 'src')); fs.writeFileSync(path.join(root, 'src/parser.js'), 'module.exports = 1\n'); fs.writeFileSync(path.join(root, 'gig.zip'), 'PK\u0003\u0004 a zip');
   const book = async (id, payload) => (await DOOR.handle('POST', '/api/raid/contracts/v2', { id, payload, by: 'raid' }, { dir: cdir })).json;
@@ -88,7 +88,7 @@ const RI = require('../../cortex/core/raid/input.js'); const NE = require('../..
   });
   // 2026-12-02 — the front door (cortex/core/raid/front-door.js, WARP 2's translate): every input is understood before it is routed
   await t('RI-08', 'his "recognize the structure or identify the intent": an input keeps what it is for, what Nexus has on it, and its uncertainty as a question', async () => {
-    const FD = require(path.join(__dirname, '..', '..', 'cortex', 'core', 'raid', 'front-door.js'));
+    const FD = require(path.join(__dirname, '..', '..', 'raid', 'reasoning', 'front-door.js'));
     const fdir = fs.mkdtempSync(path.join(os.tmpdir(), 'ri8-'));
     const understand = async (w, id) => FD.summary(FD.understand(w, { inputsDir: fdir, exclude: id }));
     const known = await RI.take({ text: 'tell me about warp 2', from: 'chat', by: 'person' }, { dir: fdir, understand, decide: async () => ({ provider: 'local' }) });

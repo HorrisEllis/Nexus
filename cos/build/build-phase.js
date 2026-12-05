@@ -34,7 +34,7 @@ const WAYS = [
 // system." The ways past a gap are the gate's (cos/pipeline/types/build-pieces.gatetype ways:, his own copy in COS's data first): his framework's
 // steps, then the models; the next one not tried is Emerge's choice (cos/build/ways.eg next_way), never the same way twice. A framework way hands
 // the build its method (--method <framework>:<step>); every way rides with the build (--way) so what solved it is named.
-const gateWays = () => { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', 'build-pieces.gatetype'), path.join(ROOT, 'cos', 'pipeline', 'types', 'build-pieces.gatetype')]) {
+const gateWays = () => { for (const f of [path.join(ROOT, 'cos', 'data', 'manager', 'pipeline', 'gate-types', 'build-pieces.gatetype'), path.join(ROOT, 'raid', 'pipeline', 'types', 'build-pieces.gatetype')]) {
   try { const ty = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(ty.ways) && ty.ways.length) return ty.ways.map((w) => ({ ...w, input: { ...(w.input || {}), ...(w.kind === 'framework' ? { method: w.ref } : {}) } })); } catch (_) {} }
   return WAYS.map((w) => ({ kind: 'model', ...w })); };
 const nextWay = (tried) => { try { const RT = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js')), W = require('./eg-build/ways.js')(RT.createRuntime({ file: path.join(__dirname, 'ways.eg') }));

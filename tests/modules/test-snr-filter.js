@@ -39,7 +39,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const sf = require('../../cortex/core/raid/snr-filter');
+const sf = require('../../raid/reasoning/snr-filter');
 
 // T-001: known invariant → no dispatch
 test('T-001', 'known invariant (successRate>0.7) → dispatch:false, tokens:0', () => {

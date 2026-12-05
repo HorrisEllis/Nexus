@@ -1,0 +1,24 @@
+{
+  "id": "clearup-2026-11-14T13-12-16-267Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794661936267,
+  "by": "system:loom",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/loom/baseline-events.ndjson",
+      "to": "loom/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "loom/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "loom/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794661940531
+}

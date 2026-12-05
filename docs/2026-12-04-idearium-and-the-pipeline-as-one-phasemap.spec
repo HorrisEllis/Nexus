@@ -1,0 +1,228 @@
+spec:
+
+  # docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec — Idearium, the pipeline, the pipeline module and the automation engine
+  # as one; Idearium's features that belong to other systems moved to them, reached through RAID and the drawbridges; the Orchestrator and
+  # Loom retired. MAPPED ONLY: nothing moves until he has read it.
+  # James Brooks, 2026-12-04, verbatim, in order:
+  #   "what about consolidating the pipeline, automation engine and idearim into one? im sick of the idearium pipeline split."
+  #   "im sick of this. i have told you everything about the pipeline. end state first reasoning. working backwards from the end state. not a
+  #    pipeline of deterministic shape. each step is mapped bidirectionally, from the end-state, each condition/file/dependancy/step needed in
+  #    order to reach the end state. analyze it. the contract. each end state. and have it figure out all of the gates and the steps, each
+  #    dependancy. look at raid pipeline/"
+  #   "this needs to stop being so dependant on everthing." · "not api calls. garbage and ineffecient. all context is gathered first, dag. all
+  #    of what nexus has and whats needed mapped. not each step. when the pipeline is created by raid."
+  #   "im saying idearium and the pipeline as one. is the automation engine the pipeline" · "thats what i mean. consolidate all of that" ·
+  #   "yes. merge."
+  #   "with the orchastrator also? how much calls does the orchastrator have left?" · "i mean this is an orchastration system with no
+  #    orchastrator..." · "loom needs to be retired. are those useful? it hasn't run in a while."
+  #   "yes idearium is a place for ideas to become repos. like it was a place to manage nexus using nexus. a project manager. a place to work on
+  #    projects. like a lot of the features in idearium should be in other systems that are called from the routes through raid and the
+  #    drawbridges.."
+  # His earlier words this stands on: 2026-11-06 (AE_D3, docs/2026-11-03-registry-per-system-phasemap.spec): "Cos I feel like. Have cos be the
+  # orchastrator complelelt." · 2026-11-03: "Loom is going to be removed" · 2026-10-29 (FA11): "Each problem needs to build a dag using reverse
+  # end state reasoning." · 2026-12-02 (PC7): "supposed to map before the pipeline even runs".
+  # The idea and the calls are his. The census, the readings and the order of phases are the coder's, named as such, for him to correct.
+
+  meta:
+    name:        idearium-and-the-pipeline-as-one
+    version:     0.0.1
+    author:      james-brooks
+    created_at:  2026-12-04T00:00:00Z
+    status:      mapped (nothing moved)
+    purpose: >
+      Idearium is where ideas become repos and projects are worked on and managed (Nexus managed by Nexus). Its pipeline is the plan of a
+      request: RAID's contract and its end state, analysed backward to every condition, file, dependency, gate and step, all context gathered
+      once when the pipeline is created, then run. What Idearium holds that is another system's job moves to that system and is called through
+      RAID and its drawbridge. COS orchestrates (his 11-06). The Orchestrator and Loom are retired, archived (§0.3), each caller moved first.
+
+  census:
+    read_on: 2026-12-04 (from the code; counts by line and grep, the coder's)
+    idearium: "repo 9,626 · spec-engine 4,879 · api 12,756 · lib 6,609 · ui 14,404 lines (code tab: code-surface, code-tab-panels, code-tab-flight, phase-graph-view; repo-settings; gaps.eg; autobuild; the phase ledger)"
+    cos_automation: "5,150 lines: engine.js (the automation engine: runs one step of its catalogue, on triggers and schedules), pipeline.js (PL1: tasks in a DAG, each one engine step, gated, a checklist), deps.eg, method.eg, ladder.eg …"
+    cos_pipeline: "3,010 lines: box, gate, runs, plan.eg (a FIXED 8-step shape, each step a route call while it runs), contract.eg, framework.eg, index.js (sync, HTTP)"
+    end_state_pieces: "lib/intent-flow.js FA11 (backward and forward chain, gaps, refuses a change that cannot cause the end state) · RAID L0 (input a node) and L3 (contract is the end state) built, L2 (RAID drafts the DAG) a gap · contract-template.js (each DAG node a gate)"
+    runs: "no Automation run ever finished: 15 of 'build: RQ2_one_ledger_by_id', Dec 3–4, each failed or cut off (Idearium asleep, RQ1 open, Versionium 1,203 s and 809 s to answer while loading data/cortex/memory, 1.1 GB)"
+    orchestrator: "27 files, 10,355 lines; last ran 2026-12-03 20:13 UTC; ~80 files, ~200 lines still point at it (/health, /api/register, /api/index, /api/ledger, /api/prompt, /api/events, /api/heartbeat, /api/raid/queue|decide, /cfr/field)"
+    loom: "69 files; 33 files outside it require it"
+
+  decisions:
+    IP_D1_one:
+      status: "DECIDED 2026-12-04 (his): \"yes. merge.\""
+      chosen: Idearium, the pipeline, the pipeline module and the automation engine are one system, Idearium.
+    IP_D2_what_idearium_is:
+      status: "DECIDED 2026-12-04 (his)"
+      chosen: >-
+        "a place for ideas to become repos … a place to manage nexus using nexus. a project manager. a place to work on projects." What is
+        another system's job (the census names each) moves to that system and is reached through RAID and its drawbridge (§5.9, §5.16).
+    IP_D3_cos_orchestrates:
+      status: "DECIDED 2026-11-06 (his, AE_D3), restated by him 2026-12-04"
+      chosen: COS is the orchestrator; the Orchestrator system is retired, its useful parts moved to their owners.
+    IP_D4_loom_retired:
+      status: "DECIDED 2026-11-03 (his), restated 2026-12-04"
+    IP_D5_context_once:
+      status: "DECIDED 2026-12-04 (his)"
+      chosen: >-
+        All context is gathered when RAID creates the pipeline; a step runs from that map, never a route call to fetch context. The coder's
+        reading, to confirm, of how this sits with "called from the routes through raid and the drawbridges": reaching another system goes
+        through RAID and its drawbridge, at creation (to gather) and where a step must act on that system (to hand it work), not per step to
+        ask what the map already holds.
+
+  open_for_him:
+    - "The coder's reading in IP_D5 (routes at creation and to act, never to fetch per step)."
+    - "Where the Nexus MCP tools live once the Orchestrator goes (orchestrator/lib/mcp-stdio.js, mcp-server.js, mcp-tools-tokensave.js; .mcp.json starts them)."
+    - "Whether COS's Automation tab and pipeline canvas move with the pipeline into Idearium's UI, or stay COS's screens reading Idearium."
+
+  phases:
+    IP0_the_census_of_owners:
+      status: OPEN
+      depends_on: []
+      axioms: ["§8.6 reuse before build", "§5.9 sovereignty", "§0.3 nothing lost"]
+      files: [idearium/api/index.js, idearium/repo, idearium/lib, idearium/spec-engine, idearium/ui, cos/automation, cos/pipeline, orchestrator, loom]
+      does: >-
+        Every feature of Idearium, every file of cos/automation and cos/pipeline, every Orchestrator file and every Loom file, one row each:
+        what it is, who calls it, and its owner by IP_D2: Idearium (ideas to repos, projects, the pipeline, its engine) or the system whose job
+        it is; plus what already does it elsewhere (a duplicate is archived, not moved). The Orchestrator's first reading is in PC7's addendum
+        of 2026-12-04 (docs/2026-11-08-pipeline-canvas-phasemap.spec).
+      gate_out: "every file has an owner or is marked a duplicate, named; none unknown"
+      proof: "the census node, read by IP2–IP6"
+    IP1_the_end_state_plans_the_pipeline:
+      status: OPEN
+      depends_on: [IP0_the_census_of_owners, PC7_iterate_to_the_end_state, L2_the_dag_of_what_is_needed]
+      axioms: ["his FA11 bidirectional chaining", "§3.3 map before build", "§1.2 nothing silent"]
+      files: [cos/pipeline/plan.eg, lib/intent-flow.js, cortex/core/raid/contract-template.js, idearium/lib/gaps.eg]
+      does: >-
+        RAID's contract is the end state. From it, backward (FA11) through Nexus first (maps, registries, schemas, Pillar, crystals): every
+        condition, file, dependency and step needed; forward from what exists; where they meet is the plan; what nothing reaches is a named gap
+        (gaps.eg). The gates and steps are figured from that, each with the context it needs, all gathered when RAID creates the pipeline and
+        written to disk (§ persistence). plan.eg's fixed 8-step shape is superseded (kept, §0.3).
+      gate_out: "RQ2's request plans to a pipeline whose steps and gates come from its contract, with RQ1 found as a precondition before any step runs"
+      proof: "the same request planned twice gives the same DAG; a precondition removed shows as a gap, named; no step calls a route to fetch context"
+    IP2_the_pipeline_and_engine_into_idearium:
+      status: OPEN
+      depends_on: [IP0_the_census_of_owners, IP1_the_end_state_plans_the_pipeline]
+      axioms: ["§5.9 sovereignty", "RF the refactor tool, never a script (his 2026-11-29)"]
+      files: [cos/automation, cos/pipeline, idearium/compartment.json, idearium/api/index.js, cos/manager/server.js]
+      does: >-
+        cos/automation and cos/pipeline move into Idearium through Idearium's refactor tool (idearium/refactor), each caller moved first; COS
+        starts, stops and watches Idearium as any system and reaches its pipelines through its routes.
+      gate_out: "every pipeline in Automation lists and runs from Idearium; COS holds none of the engine"
+      proof: "the pipeline and engine tests pass from their new home; COS boots with no require into them"
+    IP3_idearium_features_to_their_owners:
+      status: OPEN
+      depends_on: [IP0_the_census_of_owners]
+      axioms: ["§5.9", "§5.16 each registry its own", "IP_D2"]
+      files: [idearium/api/index.js, idearium/lib, idearium/repo]
+      does: "each feature the census gives another owner moves there, Idearium calling it through RAID and that system's drawbridge"
+      gate_out: "Idearium holds only ideas to repos, projects, the pipeline and its engine"
+      proof: "the census node's rows all closed"
+    IP4_the_orchestrator_retired:
+      status: OPEN
+      depends_on: [IP0_the_census_of_owners]
+      axioms: ["IP_D3", "§0.3"]
+      files: [orchestrator, .mcp.json, intelligence/cfr, versionium/server.js]
+      does: >-
+        The useful parts move to their owners (the MCP tools: where, asked; /cfr/*: Intelligence's; spec-drift, sigma-writer: by the census);
+        each of the ~80 callers moves to COS or the owner; then orchestrator/ is archived and COS stops declaring it.
+      gate_out: "no file outside _archive reaches 127.0.0.1:9000 or 'orchestrator'"
+      proof: "the census grep returns nothing; Versionium's sigma trigger reads the field from Intelligence"
+    IP5_loom_retired:
+      status: OPEN
+      depends_on: [IP0_the_census_of_owners]
+      axioms: ["IP_D4", "§0.3"]
+      files: [loom]
+      does: "the 33 files that require loom/ are moved off it (each to the system whose job it is), then loom/ is archived"
+      gate_out: "no require of loom/ outside _archive"
+      proof: "the grep returns nothing; every system boots without it"
+    IP6_versionium_reads_only_its_own:
+      status: OPEN
+      depends_on: []
+      axioms: ["§5.9", "§1.2"]
+      files: [versionium/server.js, versionium/lib/migrate-legacy-data.js]
+      does: >-
+        Versionium stops loading Cortex's memory store (data/cortex/memory, 1.1 GB) at every boot (its legacy migration); it reads only its own
+        data, so a build's snapshot does not wait 13–20 minutes on it.
+      gate_out: "Versionium answers its health within seconds of starting"
+      proof: "the timed wake (809 s on 2026-12-04) repeated after: under 10 s"
+
+  # ── ADDENDUM 2026-12-04 — Architect (his) ────────────────────────────────────────────────────────────────────────────────────
+  # James, 2026-12-04: "also architect should of never happened. it was/is meant to be an architectural designing and management system for
+  # this exact thing were working on right now." Its atlas today (docs/atlases/architect-atlas.md): one process on :3747, "the design surface
+  # for how systems connect": a spec builder, a hook registry, a blueprint scanner, a block canvas. The coder's reading, to confirm: what was
+  # built is not what Architect was meant to be; Architect is meant to be where Nexus's architecture is designed and managed (which system
+  # owns what, consolidations and retirements like this map's, the census of owners), and IP0's census is its kind of work. Not mapped further.
+  # ── IP6 estimated (the coder's, asked "will that get done quickly?"): versionium/lib/migrate-legacy-data.js (87 lines) requires Cortex's
+  # jaa-db and reads its whole store (data/cortex/memory, 1.1 GB) at every boot, to copy rows it already copied. The change is small (run it
+  # once, keep a done marker in Versionium's own data, then stop reading Cortex's files), but it is a JS edit (his word first) and its proof
+  # needs Versionium started again and timed; that the store is the whole delay is likely, not yet proven.
+  # James, 2026-12-04, the same hour: "also like idearium architect canvas was more what i meant it to be". Found: idearium/ui/js/arch-canvas.js
+  # (668 lines, 0.39.299 AR3, docs/2026-10-02-workshop-codex-rewind-phasemap.spec): "THE ARCHITECT'S CANVAS, one for both Architects", his
+  # 2026-10-02 "one is for the idearium pipeline and the other is for the repos", stripped from MASTERMIND's canvas. That canvas, not
+  # architect/'s service on :3747, is what Architect was meant to be (his). Where it lands with this map's merge: asked.
+
+  # ── ADDENDUM 2026-12-04 — IP0 first slice: who reaches cos/automation and cos/pipeline (the coder's grep) ──────────────────────────
+  # James, 2026-12-04: "do the migration phase" · "like idearium and automation pipeline and.. remember." · "like as little tokens as
+  # possible. use nexus for anything that can save tokens. agent tools. the models. give them tasks anythgin. copilit"
+  # 88 files in the two folders. 217 files name them: 121 are idearium/data (run records, not code), 38 are inside the two folders, and
+  # 58 are code outside them that must move first (IP2): cos/ui 13, lib/automation 11, tests/modules 10, cos/build 9, cos/manager 6, and one
+  # each in lib/version.js, lib/repo-procedures.js, lib/automation-registry.js, lib/automation-nodes.js, idearium/lib, idearium/cli,
+  # idearium/api, cortex/core, clear-glass/src. Found: the refactor tool's apply (RF1, RF2 in docs/2026-10-13-projects-raid-and-gates-
+  # phasemap.spec) is MAPPED, not built; only its read (RF0c, idearium/refactor/shape.eg) exists. The files outside:
+  # clear-glass/src/main/index.js cortex/core/raid/contract-v2-door.js cos/build/backplan-run.eg cos/build/backplan.eg cos/build/build-phase.js cos/build/emerge-build.js cos/build/rung.cjs cos/build/steps.eg cos/build/test/backplan.test.eg cos/build/test/steps.test.eg cos/build/ways.eg cos/manager/automation-door.js cos/manager/cli.js cos/manager/code-moved.eg cos/manager/eg-build/code-moved.js cos/manager/hub.js cos/manager/server.js cos/ui/automation/canvas.js cos/ui/automation/engine.html cos/ui/automation/engine.js cos/ui/automation/index.html cos/ui/automation/preview/index.html cos/ui/cockpit-preview/server.js cos/ui/cockpit-raid-preview/server.js cos/ui/pipeline-editor/preview-8.html cos/ui/pipeline-editor/preview-9.html cos/ui/pipelines/index.html cos/ui/pipelines/page.js cos/ui/run-console-preview/index.html cos/ui/run-console-preview/server.js idearium/api/index.js idearium/cli/route-commands.js idearium/lib/emerge-rung.cjs lib/automation-nodes.js lib/automation-registry.js lib/automation/cron.js lib/automation/dom.js lib/automation/engine.js lib/automation/from-macro.js lib/automation/pipeline.js lib/automation/routes.js lib/automation/scripts.js lib/automation/steps.js lib/automation/task-node.js lib/automation/template.js lib/automation/templates.js lib/repo-procedures.js lib/version.js tests/modules/run-all.js tests/modules/test-cos-automation-home.test.js tests/modules/test-cos-hub.test.js tests/modules/test-cos-pipeline.test.js tests/modules/test-orchestrator-automation.test.js tests/modules/test-pipeline-box.test.js tests/modules/test-pipeline-ledger.test.js tests/modules/test-pipeline-method.test.js tests/modules/test-pipeline-starts-its-system.test.js tests/modules/test-pipeline-waits-for-a-system.test.js 
+
+  # ── ADDENDUM 2026-12-04 — IP2 first slice: the folders moved by the refactor tool (0.60.703) ───────────────────────────────────────
+  # James, 2026-12-04: "do the migration phase" · "yes build it. all of it" · "refactor tool. since thats resuable" · "use ti" · "just dont
+  # waste tokens". cos/automation → idearium/automation and cos/pipeline → idearium/pipeline, by idearium/refactor/apply.eg (RF1, RF2): 41
+  # files' paths rewritten, 2 folders moved, proven by the 7 automation and pipeline tests that passed before (home, engine, nodes,
+  # registry, pipeline-ledger, pipeline-method, contract-gates: 7/7 after). The record: idearium/data/refactor/IP2 (plan, before, applied,
+  # ledger); `eg run idearium/refactor/apply.eg undo IP2` puts it all back.
+  # Found by the tool's own test run: idearium/package.json says "type": "module", so COS's CommonJS read as ES modules under idearium/
+  # (the first apply failed and was undone whole). Each moved folder now carries { "type": "commonjs" }; the tool does this for any move.
+  # Not yet (IP2's gate_out): COS still requires the engine from its new home (cos/manager → ../../idearium/automation), a crossing named,
+  # until Idearium serves the automation routes itself; the routes keep their /api/cos/automation names. 425 lines are left for a person,
+  # nearly all comments, docs and route names that say "cos/automation" (the plan file lists each). The 7 other pipeline tests that failed
+  # before the move were not run as proof. COS answered after the move with the code it had loaded; its next reload proves its requires.
+  # ── 2026-12-04, the same hour: James: "okay now move idearium back to where it was." Undone by the tool (apply.eg undo IP2): cos/automation
+  # and cos/pipeline back in cos/, the 41 files as before, the carried package.json removed; the home test 3/3. IP2 stays OPEN.
+
+  # ── ADDENDUM 2026-12-04 — IP_D1 superseded (his, §8.8 the newer wins) ──────────────────────────────────────────────────────────
+  # James, 2026-12-04: "back where the pipeline was" · "like its not idearium. its going to be the orchastrator for the system. what about the
+  # superviser? or raid integrated into the orchastrator with idearium" · "well the pipeline and automation engine are for orchastrator. and
+  # no it doesnt send work to the orchastrator we retired it".
+  # So: the pipeline and the automation engine are the orchestration, COS's (his 11-06 AE_D3: COS is the orchestrator); they stay in
+  # cos/pipeline and cos/automation (where the undo left them). They do not merge into Idearium: IP_D1 and IP2 are superseded, kept (§0.3).
+  # The Orchestrator system stays retired (IP4); nothing sends work to it. Open, his: whether RAID joins COS's orchestration, and how
+  # Idearium's work reaches it. The supervisor stays its own layer beneath (CA11), the coder's reading, not answered by him.
+
+  # ── ADDENDUM 2026-12-04 — IP_D1 restated by him: one system, named RAID (supersedes the addendum above; §8.8) ─────────────────────
+  # James, 2026-12-04: "nto one. not into idearium. the pipeline and automation and idearium into one. not turn into idearium. make it raid".
+  # So: the pipeline (cos/pipeline), the automation engine (cos/automation) and Idearium become one system, and that system is RAID. Not
+  # Idearium absorbing the others. RAID today is 25 files in cortex/core/raid (Cortex's folder), with no folder or server of its own; there is
+  # no raid/ at the top. The moves are done by the refactor tool (RF1, RF2; built today). Mapped only until the census (IP0) gives each file
+  # its place in RAID. Phases IP1–IP3 are read with RAID as the one system.
+
+  # ── ADDENDUM 2026-12-04 — RAID, the one system, decided (his) ───────────────────────────────────────────────────────────────────
+  # James, 2026-12-04, asked whether RAID gets its own top-level raid/ with everything moved into it: "yes raid is the reasoning engine. it
+  # all routes through it. raid uses it for every request. reasoning. automation. scheduling. copilot is above is as the copilot of the
+  # orchastrator."  So: raid/ at the top, its own system (§5.9). RAID is the reasoning engine every request routes through: reasoning
+  # (cortex/core/raid), automation (cos/automation), scheduling, the pipeline (cos/pipeline) and Idearium, one system. Copilot sits above it,
+  # the copilot of the orchestrator. Moved by the refactor tool, each move proven by tests and undoable.
+
+  # ── ADDENDUM 2026-12-04 — IP_D5 answered by him (closes its open reading) ─────────────────────────────────────────────────────────
+  # James, 2026-12-04, pointing at a step's screen that says "Idea lineage · Asking Idearium…": "all files, context and etc. collected before
+  # the pipeline forms. not api calls unless its using a capabiliy thats not stored in data."
+  # So: every file, every piece of context, gathered when the pipeline forms and kept on disk with it (persistence); a step, a gate and every
+  # screen of the canvas read only that. A route is called only for a capability that is not data (to act: run a build, start a system, ask a
+  # model), never to fetch what could have been gathered. The canvas's step screen asking Idearium for the idea lineage at view time is one
+  # such call; it reads the gathered context once IP1 writes it. IP1 is the phase that makes this real.
+  # ── 2026-12-04, the same hour: James: "look at all the other phases that mention this". Found (the coder's grep of every phasemap):
+  #   RQ13_the_work_surface_and_provenance (request-spine), expanded 2026-12-03 with his "all context for each node, contract, pipeline, etc.
+  #     needs to be copied to the raid compartment to use as a work area. not routes."; it owns L1 and L7 of the RAID request lifecycle.
+  #   L1_the_open_loop_and_the_compartment, L2_the_dag_of_what_is_needed, L16_the_contract_compartment_and_its_record
+  #     (raid-request-lifecycle): the same 2026-12-03 words; RAID collects what is needed from Nexus, working backwards.
+  #   PC7_iterate_to_the_end_state (pipeline-canvas): 2026-12-02 "supposed to map before the pipeline even runs"; 2026-12-04 "not api calls …
+  #     all context is gathered first, dag … when the pipeline is created by raid".
+  #   PC41_leverage_with_his_slope (pipeline-canvas, addendum): "all the context first. then each gate holds it. each node and gate have a
+  #     corosponding id".  ·  raid-queue-and-signal-field: "contracts, nodes, and all the context by id".
+  # So IP1 says what RQ13, L1, L2, L16, PC7 and PC41 already say. Phases expand, they are not written again: IP1 is a duplicate; the work is
+  # theirs, and with RAID the one system (his, today) they are all RAID's: the compartment (RQ13, L1, L16) holds the copies, the DAG (L2) is
+  # what is needed worked backwards, the pipeline (PC7) and its gates (PC41) read only that.

@@ -7,16 +7,16 @@ context: >-
   guardian/lib/command-index-extract.js (guardian/server.js)
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - system
-exported_at: 1790684787259
+exported_at: 1796217608320
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730146
-lastSeenAt: 1790684787259
-fingerprint: 9c8d44f28d7396e94729a72c
+lastSeenAt: 1796217608320
+fingerprint: 8a2c82c474512e38e2ca71c0
 payload:
   id: guardian
   kernel: guardian
@@ -27,7 +27,7 @@ payload:
   purpose: null
   hasCapabilities: true
   capabilities: 36
-  commands: 62
+  commands: 65
   declaredNotServed:
     - GET /api/chats
     - GET /api/chats/item/:id
@@ -38,8 +38,37 @@ payload:
     - GET /status/:jobId
     - POST /api/copilot/memory
     - POST /settings/reset
-  servedNotDeclared: 26
+  servedNotDeclared: 29
   sources:
     declared: guardian/registry-components.js
     served: guardian/lib/command-index-extract.js (guardian/server.js)
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 96
+    - system: intelligence
+      kind: system
+      edges: 8
+    - system: clear-glass
+      kind: system
+      edges: 4
+    - system: cos
+      kind: system
+      edges: 2
+    - system: ollama
+      kind: system
+      edges: 1
+    - system: copilot
+      kind: system
+      edges: 1
+    - system: cortex
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 4
+    - system: orchestrator
+      kind: system
+      edges: 1

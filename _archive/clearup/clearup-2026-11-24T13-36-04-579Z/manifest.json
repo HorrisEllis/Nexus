@@ -1,0 +1,35 @@
+{
+  "id": "clearup-2026-11-24T13-36-04-579Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1795527364580,
+  "by": "system:cortex",
+  "moves": [
+    {
+      "from": "data/chat-logs/2026-11-24T02-44-09-281037e6.jsonl",
+      "to": "cortex/data/memory/chat-logs/2026-11-24T02-44-09-281037e6.jsonl",
+      "sha256": "d5de08bd9dffe57c88cac04e07106166449966c6a5f72c108b0ad2d4beae1ff4",
+      "bytes": 1606761,
+      "rule": "chat-logs/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "chat logs are memory (lib/chat-logger.js); reading, to confirm"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "bda67742b74aeb0b58e151df7610c65d2abf4729d1c307884263651881430784",
+      "bytes": 460741,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1795527365606
+}

@@ -395,7 +395,11 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     } else if (d.healthUrl) {   // up when its health answers, within the phase gate; else said (a spawn outside boot is watched the same way)
       (async () => { const until = Date.now() + P.phaseGateMs;
         while (s.proc === proc && Date.now() < until) { if (await checkHealth(d.healthUrl)) { if (s.proc === proc && s.state === 'starting') s.state = 'up'; return; } await new Promise(r => setTimeout(r, 250)); }
-        if (s.proc === proc && s.state === 'starting') { s.state = 'degraded'; write('health', name, `no health within ${P.phaseGateMs / 1000}s of spawn`); } })();
+        if (s.proc === proc && s.state === 'starting') { s.state = 'degraded'; write('health', name, `no health within ${P.phaseGateMs / 1000}s of spawn`); }
+        // 2026-12-04, James Brooks: "Yes, fix it". A spawn slower than the gate (the 3b loading from D:, ~35 s) stayed degraded for good: only a
+        // pulse or an adopted process's wait moved it back. Now it is watched on, every 5 s, as an adopted one is, and said when it answers.
+        const t0 = Date.now() - P.phaseGateMs;
+        while (s.proc === proc && s.state === 'degraded') { if (await checkHealth(d.healthUrl)) { if (s.proc === proc && s.state === 'degraded') { s.state = 'up'; write('health', name, `answers after ${Math.round((Date.now() - t0) / 1000)} s: up`); } return; } await new Promise(r => setTimeout(r, 5000)); } })();
     } else s.state = 'up';
     return true;
   }

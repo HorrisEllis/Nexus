@@ -5,16 +5,16 @@ id: guardian.queue.status
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456589
+exported_at: 1796217607859
 source: guardian/registry-components.js:guardian.queue.status
 occurrences: 1
 firstSeenAt: 1789250730141
-lastSeenAt: 1790698456589
-fingerprint: 1ad952e7ee3e3c548207b296
+lastSeenAt: 1796217607859
+fingerprint: ebc33b83a7af09fba3ca880b
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.queue.status
   namespace: guardian
   name: queue.status
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /queue

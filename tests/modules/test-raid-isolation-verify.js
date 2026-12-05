@@ -19,7 +19,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const raid = require(path.join(ROOT, 'cortex/core/raid'));
+const raid = require(path.join(ROOT, 'raid/reasoning'));
 
 (async () => {
   await test('T-001', '_approveTool is STILL synchronous — the 6 existing callers are not broken (§8.4)', () => {

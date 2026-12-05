@@ -17,7 +17,7 @@
  */
 
 const assert = require('assert');
-const intake = require('../../cortex/core/raid/contract-intake.js');
+const intake = require('../../raid/reasoning/contract-intake.js');
 
 let pass = 0, fail = 0;
 function test(name, fn) {

@@ -1,0 +1,74 @@
+{
+  "id": "clearup-2026-11-06T14-59-54-886Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1793977194887,
+  "by": "system:versionium",
+  "moves": [
+    {
+      "from": "data/versionium/baseline-events.ndjson",
+      "to": "versionium/data/baseline-events.ndjson",
+      "sha256": "20d3257fb44bbcb414f9353f368f40307a9a3504d8f971fb008cc2c184ae92c9",
+      "bytes": 49325,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    },
+    {
+      "from": "data/versionium/baseline.json",
+      "to": "versionium/data/baseline.json",
+      "sha256": "474f6d3094b00b1c330c90f09f5e4cd28b716249dd627fa2e534e75f04cba550",
+      "bytes": 240,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    },
+    {
+      "from": "data/versionium/invariant/baseline.json",
+      "to": "versionium/data/invariant/baseline.json",
+      "sha256": "474f6d3094b00b1c330c90f09f5e4cd28b716249dd627fa2e534e75f04cba550",
+      "bytes": 240,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/cfr_state.json",
+      "to": "versionium/data/ledger/cfr/cfr_state.json",
+      "sha256": "d5355a58bb11d29ed6e3091cb109a4a71ffabcf84f62f2eaf7c3028bf6319499",
+      "bytes": 89,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/event_log.jsonl",
+      "to": "versionium/data/ledger/cfr/event_log.jsonl",
+      "sha256": "bb0f2fb79f8564c7909a0b763dc7646bd97b6ceb5f77cb7ba979f5758da666a8",
+      "bytes": 19621,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    },
+    {
+      "from": "data/versionium/ledger/cfr/event_stats.json",
+      "to": "versionium/data/ledger/cfr/event_stats.json",
+      "sha256": "937708a88b5078f376141a22193b6187250adff42e0a5b227ae9f17c5f61ff0c",
+      "bytes": 790,
+      "rule": "versionium/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "versionium writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1793977194922
+}

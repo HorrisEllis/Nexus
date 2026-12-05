@@ -1,0 +1,137 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IP6_versionium_reads_only_its_own:8dd91fa00a578279
+type: graph
+id: phase:IP6_versionium_reads_only_its_own:8dd91fa00a578279
+context: dependency graph of phase IP6_versionium_reads_only_its_own
+intent: null
+summary: 14 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796429615240
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615240
+lastSeenAt: 1796429615240
+fingerprint: null
+payload:
+  for: IP6_versionium_reads_only_its_own
+  kind: phase
+  repo: null
+  hash: 8dd91fa00a578279
+  nodes:
+    - path: versionium/lib/migrate-legacy-data.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: versionium/server.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: lib/data-home.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/nexus/nexus-connect.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-registry.js
+      role: uses
+      exists: true
+      system: lib
+    - path: versionium/config.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/causality.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/engine.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/http-utils.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/registry-components.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/routes/files.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/routes/nexus-releases.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/routes/system.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/routes/versionium.js
+      role: uses
+      exists: true
+      system: versionium
+  edges:
+    - from: versionium/server.js
+      to: lib/data-home.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/config.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/lib/engine.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/lib/causality.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/lib/http-utils.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/routes/system.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/routes/versionium.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/routes/files.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/routes/nexus-releases.js
+      kind: requires
+    - from: versionium/server.js
+      to: versionium/registry-components.js
+      kind: requires
+    - from: versionium/server.js
+      to: lib/nexus/nexus-connect.js
+      kind: requires
+    - from: versionium/server.js
+      to: lib/node-registry.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+    dependents: []
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by IP4_the_orchestrator_retired
+      - 'depends on (1): IP4_the_orchestrator_retired · all upstream 2'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+        kind: inferred

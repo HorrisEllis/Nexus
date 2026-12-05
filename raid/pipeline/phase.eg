@@ -1,0 +1,111 @@
+// cos/pipeline/phase.eg — one phase read from its map file: data, never a route (L1 / RQ13, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+// James Brooks, 2026-12-04: "all files, context and etc. collected before the pipeline forms. not api calls unless its using a capabiliy thats
+// not stored in data." · "exacly. axioms are law. do not deviate from them. then get the pipeline working". Before, COS asked Idearium's
+// GET /api/phases/one for a phase its own disk holds; with Idearium asleep no pipeline could form.
+//   of(root, key)              key "<map>::<id>" → { ok, key, id, map, does, proof, files, depends_on, status, text } or { ok: false, why }
+//   find(root, ids)            each id → the map that holds it (every docs/*-phasemap.spec read once)
+
+fn indent_of(line) {
+  var i = 0
+  while i < len(line) and slice(line, i, i + 1) == " " { i = i + 1 }
+  return i
+}
+
+/** the lines of the block "<id>:" (its own line first), down to the next line indented as little or less */
+fn block(text, id) {
+  let lines = split(text, "\n")
+  var i = 0
+  while i < len(lines) {
+    let t = trim(lines[i])
+    if t == id + ":" {
+      let at = indent_of(lines[i])
+      var out = [lines[i]]
+      var j = i + 1
+      while j < len(lines) and (trim(lines[j]) == "" or indent_of(lines[j]) > at) {
+        out = push(out, lines[j])
+        j = j + 1
+      }
+      return out
+    }
+    i = i + 1
+  }
+  return null
+}
+
+fn unquote(s) {
+  var t = trim(s)
+  if len(t) >= 2 and ((slice(t, 0, 1) == "\"" and slice(t, len(t) - 1, len(t)) == "\"") or (slice(t, 0, 1) == "'" and slice(t, len(t) - 1, len(t)) == "'")) { t = slice(t, 1, len(t) - 1) }
+  return t
+}
+
+/** a field of the block, one level in: "key: value", "key: >-" (the lines below, joined), "key: [a, b]" or "key:" with "- a" lines below */
+fn field(lines, key) {
+  if len(lines) < 2 { return null }
+  var at = -1
+  var i = 1
+  while i < len(lines) {
+    if trim(lines[i]) != "" and at < 0 { at = indent_of(lines[i]) }
+    if indent_of(lines[i]) == at and slice(trim(lines[i]), 0, len(key) + 1) == key + ":" {
+      let v = trim(slice(trim(lines[i]), len(key) + 1, len(trim(lines[i]))))
+      var below = []
+      var j = i + 1
+      while j < len(lines) and (trim(lines[j]) == "" or indent_of(lines[j]) > at) {
+        if trim(lines[j]) != "" { below = push(below, trim(lines[j])) }
+        j = j + 1
+      }
+      if v == ">-" or v == ">" or v == "|" { return join(below, " ") }
+      if len(v) >= 2 and slice(v, 0, 1) == "[" {
+        var xs = []
+        for x in split(slice(v, 1, len(v) - 1), ",") { if trim(x) != "" { xs = push(xs, unquote(x)) } }
+        return xs
+      }
+      if v == "" {
+        var xs = []
+        for b in below { if slice(b, 0, 2) == "- " { xs = push(xs, unquote(slice(b, 2, len(b)))) } }
+        return xs
+      }
+      return unquote(v)
+    }
+    i = i + 1
+  }
+  return null
+}
+
+fn list_of(v) {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  return [v]
+}
+
+fn of(root, key) {
+  let at = find_text(key, "::")
+  if at <= 0 { return { ok: false, why: "a phase is named <map>::<id>, not " + key } }
+  let map = slice(key, 0, at)
+  let id = slice(key, at + 2, len(key))
+  if not path_exists(root + "/" + map) { return { ok: false, why: "no map at " + map } }
+  let b = block(read_file(root + "/" + map), id)
+  if b == null { return { ok: false, why: "no phase " + id + " in " + map } }
+  var files = []
+  for f in list_of(field(b, "files")) {
+    // a file named with a note after it ("x.js (the compartment)") is the path before the note
+    let sp = find_text(f, " ")
+    if sp > 0 { files = push(files, slice(f, 0, sp)) } else { files = push(files, f) }
+  }
+  return { ok: true, key: key, id: id, map: map, does: field(b, "does"), proof: field(b, "proof"), files: files,
+           depends_on: list_of(field(b, "depends_on")), status: field(b, "status"), text: join(b, "\n") }
+}
+
+fn find(root, ids) {
+  var out = {}
+  if len(ids) == 0 { return out }
+  for name in list_dir(root + "/docs") {
+    let n = len(name)
+    if n > 14 and slice(name, n - 14, n) == "-phasemap.spec" {
+      let text = read_file(root + "/docs/" + name)
+      for id in ids {
+        if not has(out, id) and find_text(text, id + ":") >= 0 and block(text, id) != null { out[id] = "docs/" + name }
+      }
+    }
+  }
+  return out
+}

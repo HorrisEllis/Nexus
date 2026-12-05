@@ -10,7 +10,7 @@ async function t(id, name, fn) { try { await fn(); passed++; console.log(`  ✓ 
 const freePort = () => new Promise(r => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pipe-wait-'));
-  const { AutomationEngine } = require(path.join(ROOT, 'cos/automation/engine.js')); const { Pipelines } = require(path.join(ROOT, 'cos/automation/pipeline.js'));
+  const { AutomationEngine } = require(path.join(ROOT, 'raid/automation/engine.js')); const { Pipelines } = require(path.join(ROOT, 'raid/automation/pipeline.js'));
   await t('PW-01', 'a system that comes up 3 s later is waited for: the step passes, its note said why it waited', async () => {
     const port = await freePort(); let srv = null;
     setTimeout(() => { srv = http.createServer((q, r) => { r.setHeader('content-type', 'application/json'); r.end('{"ok":true}'); }).listen(port, '127.0.0.1'); }, 3000);

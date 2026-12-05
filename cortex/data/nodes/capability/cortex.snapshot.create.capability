@@ -5,16 +5,16 @@ id: cortex.snapshot.create
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787085
+exported_at: 1796217596050
 source: cortex/registry-components.js:cortex.snapshot.create
 occurrences: 1
 firstSeenAt: 1790684787085
-lastSeenAt: 1790684787085
-fingerprint: c172591ec8a0a57b19b5f91b
+lastSeenAt: 1796217596050
+fingerprint: 7cc12f3c28ab5990d2aa81b8
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.snapshot.create
   namespace: cortex
   name: snapshot.create
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/snapshots/create

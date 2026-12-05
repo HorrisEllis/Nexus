@@ -7,8 +7,8 @@ function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; }
 }
 
-const env = require('../../cortex/core/raid/envelope');
-const router = require('../../cortex/core/raid/router');
+const env = require('../../raid/reasoning/envelope');
+const router = require('../../raid/reasoning/router');
 
 // Controllable fake capability-registry (the hot-swappable target directory)
 let _caps = [];
@@ -114,7 +114,7 @@ test('R-005', 'the trail logs every hop: created → routed (the ledger James de
   const trail = decided.envelope.trail;
   assert.strictEqual(trail[0].status, 'created');
   assert.strictEqual(trail[1].status, 'routed');
-  assert.strictEqual(trail[1].system, 'cortex/core/raid/router');
+  assert.strictEqual(trail[1].system, 'raid/reasoning/router');
   router.stop();
 });
 

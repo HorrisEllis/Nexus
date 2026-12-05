@@ -286,3 +286,19 @@ spec:
 # the event loop's: a freeze is lag past its band, or silence); cos.service.eg hears on 7798 and sets the port for all COS starts. Not rebuilt in
 # Emerge: a sender outside a Node process would have to ask it (polling); Emerge programs send with packet_send. Proof: emerge/emerge/lang/native/
 # tests/beat.eg 2/2. Live when he reinstalls COS (cos/app/service-host/Reinstall COS - double-click me.cmd).
+# Proven on his machine, 2026-12-04 10:56 (his "i did run it", cos/data/service/reinstall-result.txt): a stop by Windows went through the
+# unwind_sequence (unwinding → asked to stop → stopped when asked, 16 s, code 1 → down); COS installed again, hearing on 7798, and COS
+# "announced itself" 0.4 s after it started. The tiny ledger at 10:59: name=cos bpm=5 lag.mid=762.6 lag.swing=755.8 mem.mid=177.1 — COS's event
+# loop runs its 10 s beat about 0.76 s late on average (up to about 1.5 s), 3.8 s at boot: the first measure of its freezes from the inside,
+# early (a few beats, boot included). Only cos beats so far: the systems COS starts on demand were not running.
+
+## ADDENDUM 2026-12-04 (later) — his: negative space reasoning for what is missing, between systems, components and events (recorded, not built)
+# James, 2026-12-04, verbatim: "okay what about using negative space reasoning to account for whats missing? tension or friction between systems,
+# components and events?" His since 2026-09-29 ("What about using shadow and negative space reasoning?"; docs/2026-10-17-system-drawbridge-
+# phasemap.spec). Where it already lives, in pieces: PR3 (a missed beat; now the pulse layer's "missed its beats", in Emerge); RFR2's liminal
+# detectors (negative-space, relational-gaps: emergence/vendor/rfr2/liminal/, JavaScript), the gap field (lib/gap-field.js, absent.<step>.<kind>),
+# diagnostic/lib/pulse-watch.js. The coder's reading, his to confirm, by his "b" (the shared reasoning moved down into Emerge, agnostic): one
+# primitive, his name negative space: anything declares what it expects next (a beat, an answer to a request, the next event on a contract's road,
+# a pipeline step's output); what does not come is a gap; how long it is overdue, in its own swings (wave.eg), is its tension; what resists when it
+# does come (lag, refusals, retries) is the friction at that boundary — between systems (beats, contracts), components (hooks, roads) and events
+# (cause to effect). The pipeline's edge cases are this: a step whose expected output never comes.

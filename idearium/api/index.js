@@ -1752,7 +1752,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     if (policy.contractBuild && !replan) {
       try {
         const candidates = allRuns.filter(r => r.state === 'planned' && r.plan && r.map === map && r.phase === phase).sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(r => r.plan);
-        keptPlan = _require('../../cortex/core/raid/contract-adapters.js').savedPlan(contractFile, { phaseHash, candidates });
+        keptPlan = _require('../../raid/reasoning/contract-adapters.js').savedPlan(contractFile, { phaseHash, candidates });
       } catch (e) { keptPlan = { plan: null, why: `the saved plan could not be read: ${e.message}` }; }
       if (keptPlan.plan) {
         parsed = { ok: true, plan: keptPlan.plan, problems: [], warnings: [] };
@@ -2032,8 +2032,8 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
   // routing.contract_build: off → the planned files one after another, as before.
   const runContract = async (plan, generated, { whole = false } = {}) => {
     const PP = _require('../../lib/phase-plan.js');
-    const CG = _require('../../cortex/core/raid/contract-gates.js');
-    const CA = _require('../../cortex/core/raid/contract-adapters.js');
+    const CG = _require('../../raid/reasoning/contract-gates.js');
+    const CA = _require('../../raid/reasoning/contract-adapters.js');
     const root = _repoDiskDir(target.uuid);
     const mapBase = map.split('/').pop().replace(/\.spec$/, '');
     const file = contractFile;
@@ -2184,7 +2184,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       // (the needed names' definitions first, then signatures) and cut to it; what was cut is recorded on the gate.
       // (was: CONTEXT — you import ${assessment.context.needs.join(', ')} … up to 120 lines of every dependency, no total cap)
       const ctx = assessment && assessment.context.needs.length ? (() => {
-        let learned = null; try { learned = _require('../../cortex/core/raid/contract-gates.js').Boundaries.budget(hops[0] && hops[0].provider, gate.kind || gate.type); } catch (_) { learned = null; }
+        let learned = null; try { learned = _require('../../raid/reasoning/contract-gates.js').Boundaries.budget(hops[0] && hops[0].provider, gate.kind || gate.type); } catch (_) { learned = null; }
         const budget = learned ? Math.max(PP.LIMITS.contextMin, learned * 4 - cb.message.length) : PP.LIMITS.context;
         return PP.contextNote({ needs: assessment.context.needs, deps: assessment.deps.map(x => ({ file: x.file, code: String(codeOf(x.file) || '') })), budget });
       })() : null;
@@ -2251,7 +2251,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     // §RD1 0.60.37 — James (2026-08-28): "all contracts … go to raid's input folder, and queue, then through raid". The
     // contract runs through RAID (contract-intake runContract): RAID's queue row, its gates before (the constitution,
     // idearium's RAID contract), the bricks with this build's executors, the verdict, self-heal on a failure.
-    const CI = _require('../../cortex/core/raid/contract-intake.js');
+    const CI = _require('../../raid/reasoning/contract-intake.js');
     // §GS1 0.60.39 — a snapshot per gate: each pass records the Versionium commit it passed at; a failed brick is put back
     // to its last good state before its retry (its file restored from that commit — or, in review mode, its pending
     // proposals set aside, since nothing was written); the build's own snapshot is the floor
@@ -8859,7 +8859,7 @@ async function handle(req, res, route, query, body) {
         if (!r.ok) return err(res, 400, r.error);
         let written = null, problems = [];
         if (r.contract) {
-          const CG = _require('../../cortex/core/raid/contract-gates.js');
+          const CG = _require('../../raid/reasoning/contract-gates.js');
           problems = CG.validate(r.contract);
           if (!problems.length && body.write === true) {
             const NE = _require('../../lib/node-export.js');
@@ -10025,7 +10025,7 @@ async function handle(req, res, route, query, body) {
       const file = run ? run.contract : query.map ? path.join(dir, params.uuid, `${safe(String(query.map).split('/').pop().replace(/\.spec$/, ''))}.${safe(query.phase)}.contract`) : null;
       if (!file || !fs.existsSync(file)) return err(res, 404, `no contract for phase ${query.phase} yet — it is written when a planned build runs`);
       try {
-        const CG = _require('../../cortex/core/raid/contract-gates.js');
+        const CG = _require('../../raid/reasoning/contract-gates.js');
         const L = CG.load(file);
         // §GS1 0.60.39 — ?gate=: the gate now against what passed — the evaluator's reasons, the commit it passed at, and
         // the Versionium diff of its files since (lib/repo-history.js diff against the files on disk now)
@@ -10042,7 +10042,7 @@ async function handle(req, res, route, query, body) {
         // §GW3 0.60.75 — ?trace=1: the contract traced end to end (cortex/core/raid/contract-trace.js): its own evidence log,
         // its checkpoints, every row this run wrote to the ledger and RAID's queue row, in time order, per brick, holes named
         if (query.trace) {
-          const CT = _require('../../cortex/core/raid/contract-trace.js');
+          const CT = _require('../../raid/reasoning/contract-trace.js');
           const rows = run ? loadTable('idearium_phase_runs').filter(r => r.runId === run.runId) : [];
           const qid = rows.map(r => r.raidQueueId).find(Boolean) || null;
           let raid = null;
@@ -10061,7 +10061,7 @@ async function handle(req, res, route, query, body) {
         }
         // §GT2 0.60.42 — where the newest run stands, from its last gate move
         const lastMove = _phaseRuns(params.uuid).filter(r => r.phase === query.phase && r.progress && (!run || r.runId === run.runId)).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
-        return ok(res, { repoUuid: params.uuid, phase: query.phase, file, progress: lastMove ? lastMove.progress : null, audit: _require('../../cortex/core/raid/contract-adapters.js').audit(L.payload, { root: _repoDiskDir(run ? run.targetRepo || params.uuid : params.uuid) || undefined }) });
+        return ok(res, { repoUuid: params.uuid, phase: query.phase, file, progress: lastMove ? lastMove.progress : null, audit: _require('../../raid/reasoning/contract-adapters.js').audit(L.payload, { root: _repoDiskDir(run ? run.targetRepo || params.uuid : params.uuid) || undefined }) });
       } catch (e) { return err(res, 422, `the contract could not be read: ${e.message}`); }
     }
     // 0.60.27 AG1a — James: "as little as possible." What each phase cost in agent calls and tokens (lib/phase-cost.js):

@@ -5,16 +5,16 @@ id: cg.siteSettings.deleteKey
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717950
+exported_at: 1796217588515
 source: clear-glass/registry-components.js:cg.siteSettings.deleteKey
 occurrences: 1
 firstSeenAt: 1789250730168
-lastSeenAt: 1790936717950
-fingerprint: e056c5d854ab518e5a87dd0a
+lastSeenAt: 1796217588515
+fingerprint: c2e2d8c745aa585683a1a066
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.siteSettings.deleteKey
   namespace: cg
   name: siteSettings.deleteKey
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: site-settings:deleteKey

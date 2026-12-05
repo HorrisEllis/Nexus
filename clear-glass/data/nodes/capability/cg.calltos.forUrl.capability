@@ -5,16 +5,16 @@ id: cg.calltos.forUrl
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717939
+exported_at: 1796217582553
 source: clear-glass/registry-components.js:cg.calltos.forUrl
 occurrences: 1
 firstSeenAt: 1789250730165
-lastSeenAt: 1790936717939
-fingerprint: ba1efd9177d2b595faa3f778
+lastSeenAt: 1796217582553
+fingerprint: c6dd4fba52d065fea881c2cc
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.calltos.forUrl
   namespace: cg
   name: calltos.forUrl
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: calltos:forUrl

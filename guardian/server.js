@@ -3326,7 +3326,7 @@ function handleExtendedRoutes(req, res, url, method) {
         cancelJob: (id, why) => { try { if (_jobRetryRef) _jobRetryRef.cancel(id); } catch (_) {} return cancelJob(id, why); },
         isProviderConnected: (p) => { try { return ncp.isConnected(p); } catch (_) { return false; } },
         // §SOVEREIGNTY 2026-07-09 — this required
-        // '../cortex/core/raid/routing-ir.js' across a system boundary (I
+        // '../raid/reasoning/routing-ir.js' across a system boundary (I
         // wrote it). Cortex already exposes POST /api/raid/decide — a real,
         // working, orphaned route. It was orphaned precisely BECAUSE callers
         // reached around it with require(). Guardian now asks cortex, so

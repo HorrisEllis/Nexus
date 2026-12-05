@@ -5,16 +5,16 @@ id: guardian.gaps.summary
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456592
+exported_at: 1796217607906
 source: guardian/registry-components.js:guardian.gaps.summary
 occurrences: 1
 firstSeenAt: 1789250730143
-lastSeenAt: 1790698456592
-fingerprint: a152683e943622233e2bbfa3
+lastSeenAt: 1796217607906
+fingerprint: 762e47e4edd9a06c0a5d2556
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.gaps.summary
   namespace: guardian
   name: gaps.summary
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /gaps/summary

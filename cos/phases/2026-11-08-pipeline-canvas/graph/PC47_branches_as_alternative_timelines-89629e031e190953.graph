@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796326374821
+exported_at: 1796420450040
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796326374821
-lastSeenAt: 1796326374821
+firstSeenAt: 1796420450040
+lastSeenAt: 1796420450040
 fingerprint: null
 payload:
   for: PC47_branches_as_alternative_timelines
@@ -49,6 +49,9 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
         files:
           - cos/build/build-phase.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+        files:
+          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         files:
           - cos/ui/automation/index.html
@@ -73,16 +76,14 @@ payload:
       - >-
         same files as PC46_find_and_map_the_gaps_second with no order between them:
         cos/build/build-phase.js
+      - 'same files as PC48_the_page_step with no order between them: cos/ui/automation/index.html'
       - >-
         same files as PC26_lineage_is_the_canvas with no order between them:
         cos/ui/automation/index.html
       - >-
         same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
         them: cos/ui/automation/index.html
-      - >-
-        same files as PC43_every_step_a_node with no order between them:
-        cos/ui/automation/index.html, cos/build/build-phase.js
-      - … and 1 more phases sharing its files without an order
+      - … and 2 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
         kind: declared

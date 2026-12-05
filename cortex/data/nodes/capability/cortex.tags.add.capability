@@ -5,16 +5,16 @@ id: cortex.tags.add
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787087
+exported_at: 1796217596276
 source: cortex/registry-components.js:cortex.tags.add
 occurrences: 1
 firstSeenAt: 1790684787087
-lastSeenAt: 1790684787087
-fingerprint: 674646f9e6d1fb31be3ea0ab
+lastSeenAt: 1796217596276
+fingerprint: fa91960264da3914a2cf7a64
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.tags.add
   namespace: cortex
   name: tags.add
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/tags

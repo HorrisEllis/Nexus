@@ -5,16 +5,16 @@ id: cg.window.closeLibrary
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718014
+exported_at: 1796217590111
 source: clear-glass/registry-components.js:cg.window.closeLibrary
 occurrences: 1
 firstSeenAt: 1790684786733
-lastSeenAt: 1790936718014
-fingerprint: 7ae0103375753966e8b4fd99
+lastSeenAt: 1796217590111
+fingerprint: bb73a38d4991730064b49e16
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.window.closeLibrary
   namespace: cg
   name: window.closeLibrary
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: window:closeLibrary

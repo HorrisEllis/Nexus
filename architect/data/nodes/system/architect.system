@@ -5,16 +5,16 @@ id: architect
 context: architect — the system record, regenerated from architect/registry-components.js
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - system
-exported_at: 1790684786611
+exported_at: 1796217577611
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730069
-lastSeenAt: 1790684786611
-fingerprint: 76a0f92695f04919608b2867
+lastSeenAt: 1796217577611
+fingerprint: 84b3068a332b8f258516cb89
 payload:
   id: architect
   kernel: architect
@@ -32,3 +32,11 @@ payload:
     declared: architect/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 6
+    - system: intelligence
+      kind: system
+      edges: 2
+  consumed_by: []

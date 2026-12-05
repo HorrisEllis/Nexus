@@ -32,7 +32,7 @@ function test(id, desc, fn) {
 const ROOT = path.join(__dirname, '../..');
 
 function run() {
-  const raidSrc = fs.readFileSync(path.join(ROOT, 'cortex/core/raid/index.js'), 'utf8');
+  const raidSrc = fs.readFileSync(path.join(ROOT, 'raid/reasoning/index.js'), 'utf8');
   const genSrc = fs.readFileSync(path.join(ROOT, 'lib/agent-tools/generate-agent-nodes.js'), 'utf8');
 
   test('RAN-001', 'HEALTH_KEY now includes deepseek and perplexity — confirmed real gap before this fix', () => {

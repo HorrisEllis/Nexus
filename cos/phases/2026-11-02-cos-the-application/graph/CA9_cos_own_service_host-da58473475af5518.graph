@@ -7,11 +7,11 @@ intent: null
 summary: 18 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796285882131
+exported_at: 1796436258989
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796285882131
-lastSeenAt: 1796285882131
+firstSeenAt: 1796436258989
+lastSeenAt: 1796436258989
 fingerprint: null
 payload:
   for: CA9_cos_own_service_host
@@ -136,6 +136,7 @@ payload:
       - docs/2026-11-02-cos-the-application-phasemap.spec::CA4_the_supervisor_as_a_windows_service
     dependents:
       - docs/2026-11-02-cos-the-application-phasemap.spec::CA10_cos_updates_itself
+      - docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge
     upstream:
       - docs/2026-10-15-cos-app-phasemap.spec::COSA13_auto_update
       - docs/2026-10-15-cos-app-phasemap.spec::COSA14_versionium_record
@@ -162,15 +163,19 @@ payload:
       - docs/2026-11-02-cos-the-application-phasemap.spec::CA_D1b_the_supervisor_as_a_service
     downstream:
       - docs/2026-11-02-cos-the-application-phasemap.spec::CA10_cos_updates_itself
+      - docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge
     blockedBy: []
     unlocks:
       - docs/2026-11-02-cos-the-application-phasemap.spec::CA10_cos_updates_itself
+      - docs/2026-11-02-cos-the-application-phasemap.spec::CA11_the_supervisor_in_emerge
     conflicts: []
     dangling: []
     lines:
       - layer 11
       - 'depends on (1): CA4_the_supervisor_as_a_windows_service · all upstream 23'
-      - 'needed by (1): CA10_cos_updates_itself · finishing it unlocks CA10_cos_updates_itself'
+      - >-
+        needed by (2): CA10_cos_updates_itself, CA11_the_supervisor_in_emerge · finishing it unlocks
+        CA10_cos_updates_itself, CA11_the_supervisor_in_emerge
     edges:
       - from: docs/2026-11-02-cos-the-application-phasemap.spec::CA4_the_supervisor_as_a_windows_service
         kind: declared

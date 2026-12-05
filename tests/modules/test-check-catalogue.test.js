@@ -26,7 +26,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');
 const CC = require(path.join(ROOT, 'lib/check-catalogue.js'));
 const S = require(path.join(ROOT, 'lib/shadow.js'));
-const CG = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+const CG = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

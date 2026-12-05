@@ -1,0 +1,55 @@
+{
+  "id": "clearup-2026-11-14T09-57-48-943Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794650268944,
+  "by": "system:intelligence",
+  "moves": [
+    {
+      "from": "data/intelligence/ledger/cfr/cfr_state.json",
+      "to": "intelligence/data/ledger/cfr/cfr_state.json",
+      "sha256": "6616a5784067a75d8d7575f3a3d6782ce07647a52e1b4241085066a917789f2e",
+      "bytes": 91,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "intelligence writes it"
+    },
+    {
+      "from": "data/intelligence/ledger/cfr/event_log.jsonl",
+      "to": "intelligence/data/ledger/cfr/event_log.jsonl",
+      "sha256": "4b20b5402e3f7f4905e717d517f9812838ea727775993928ddfee077e7f4ed5c",
+      "bytes": 649,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "intelligence writes it"
+    },
+    {
+      "from": "data/intelligence/ledger/cfr/event_stats.json",
+      "to": "intelligence/data/ledger/cfr/event_stats.json",
+      "sha256": "14fca54a7c146a51deba9f6200d0b9a3f727a1df65f2ce5b1d25e46b16528e13",
+      "bytes": 157,
+      "rule": "intelligence/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "intelligence writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/intelligence/baseline-events.ndjson",
+      "to": "intelligence/data/baseline-events.ndjson",
+      "sha256": "c1016d865dbb855a9ce13e4458009bd7bf4a0aea6ac873e12ddaf3b6470bc6c7",
+      "bytes": 90,
+      "rule": "intelligence/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "intelligence/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794650269035
+}

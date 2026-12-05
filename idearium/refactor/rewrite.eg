@@ -1,0 +1,59 @@
+// idearium/refactor/rewrite.eg — one file's paths made right for a move (RF2). Reads the disk only to ask whether a path exists, before
+// anything moves. James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
+//   target(root, s, old_file, new_file, moves)   the new text for quoted path s, or null when s is not a path or needs no change
+//   file_edits(root, old_file, text, moves)      { text, edits: [{ line, from, to }] } for the file that lives at old_file now
+use "./path.eg" as P
+use "./move.eg" as M
+use "./refs.eg" as R
+
+/** a path that exists before the move, as written or as code finds it (an extension or an index left out) */
+fn exists(root, p) {
+  if p == "" { return false }
+  for x in ["", ".js", ".cjs", ".mjs", ".eg", ".json", "/index.js"] {
+    if path_exists(root + "/" + p + x) { return true }
+  }
+  return false
+}
+
+fn target(root, s, old_file, new_file, moves) {
+  var t = s
+  var tail = ""
+  if len(t) > 1 and slice(t, len(t) - 1, len(t)) == "/" {
+    tail = "/"
+    t = slice(t, 0, len(t) - 1)
+  }
+  if slice(t, 0, 2) == "./" or slice(t, 0, 3) == "../" {
+    let was = P.join_to(P.dir_of(old_file), t)
+    if not exists(root, was) { return null }
+    // only what the move touches: neither this file nor what it points at moves → the path is left exactly as written (2026-12-04, the
+    // first RAID plan tidied ../copilot/lib/x into ./lib/x, a change nobody asked for)
+    if M.moved_to(was, moves) == null and M.moved_to(old_file, moves) == null { return null }
+    let now = P.rel(P.dir_of(new_file), M.after(was, moves))
+    if now == t { return null }
+    return now + tail
+  }
+  let to = M.moved_to(t, moves)
+  if to == null or not exists(root, t) { return null }
+  return to + tail
+}
+
+fn file_edits(root, old_file, text, moves) {
+  let new_file = M.after(old_file, moves)
+  var edits = []
+  var out = []
+  var n = 0
+  for line in split(text, "\n") {
+    n = n + 1
+    var l = line
+    for r in R.quoted(l) {
+      let to = target(root, r.text, old_file, new_file, moves)
+      if to != null {
+        l = join(split(l, r.q + r.text + r.q), r.q + to + r.q)
+        edits = push(edits, { line: n, from: r.text, to: to })
+      }
+    }
+    out = push(out, l)
+  }
+  return { text: join(out, "\n"), edits: edits }
+}
+

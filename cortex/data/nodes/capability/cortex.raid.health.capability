@@ -5,16 +5,16 @@ id: cortex.raid.health
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787085
+exported_at: 1796217596025
 source: cortex/registry-components.js:cortex.raid.health
 occurrences: 1
 firstSeenAt: 1790684787085
-lastSeenAt: 1790684787085
-fingerprint: 625277ba34ff79d6c3ccee48
+lastSeenAt: 1796217596025
+fingerprint: 841f54ed8b808436c6342ec2
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.raid.health
   namespace: cortex
   name: raid.health
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/raid/health

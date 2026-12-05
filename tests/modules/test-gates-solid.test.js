@@ -17,7 +17,7 @@ const os = require('os');
 const ROOT = path.join(__dirname, '../..');
 require(path.join(ROOT, 'lib/test-sandbox.js')).ensure();
 const assert = require('assert');
-const C = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+const C = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

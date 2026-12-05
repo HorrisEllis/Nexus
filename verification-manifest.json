@@ -42,7 +42,7 @@
       "id": "guardian-browser-requires-authorization",
       "claim": "Guardian will not dispatch real browser-control commands (navigate/DOM-mutate/driver-exec) from an unauthorized source — this is enforced code, not just a documented intention.",
       "rawCheck": "raid._approveTool('some-random-source', ..., {action:'browser'}) returns approved:false; raid._approveTool('copilot', ..., {action:'browser'}) returns approved:true",
-      "command": "node -e \"const raid=require('./cortex/core/raid/index.js'); const a=raid._approveTool('some-random-source','x',{action:'browser'}); const b=raid._approveTool('copilot','x',{action:'browser'}); if(a.approved) throw new Error('unauthorized source was approved'); if(!b.approved) throw new Error('copilot was wrongly denied'); console.log('PASS');\"",
+      "command": "node -e \"const raid=require('./raid/reasoning/index.js'); const a=raid._approveTool('some-random-source','x',{action:'browser'}); const b=raid._approveTool('copilot','x',{action:'browser'}); if(a.approved) throw new Error('unauthorized source was approved'); if(!b.approved) throw new Error('copilot was wrongly denied'); console.log('PASS');\"",
       "expectedPattern": "PASS",
       "failureSeverity": "critical"
     },

@@ -5,16 +5,16 @@ id: cg.speech.available
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717972
+exported_at: 1796217588956
 source: clear-glass/registry-components.js:cg.speech.available
 occurrences: 1
 firstSeenAt: 1789250730173
-lastSeenAt: 1790936717972
-fingerprint: 019ea73a8f0ad3d038e782ff
+lastSeenAt: 1796217588956
+fingerprint: 151d8f1df541fae646030e17
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.speech.available
   namespace: cg
   name: speech.available
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: speech:available

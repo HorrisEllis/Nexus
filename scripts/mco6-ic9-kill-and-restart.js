@@ -46,7 +46,7 @@ async function runOneScenario(onFail, expectedDisposition) {
 
   // ── Step 1: child submits + starts a real, slow job, then we kill it ──────
   const childCode = `
-    const intake = require(${JSON.stringify(path.join(__dirname, '..', 'cortex', 'core', 'raid', 'contract-intake.js'))});
+    const intake = require(${JSON.stringify(path.join(__dirname, '..', 'raid', 'reasoning', 'contract-intake.js'))});
     (async () => {
       const { queueId } = intake.submitContract(
         { content: 'IC9 kill-and-restart real job' },
@@ -94,8 +94,8 @@ async function runOneScenario(onFail, expectedDisposition) {
   process.env.RAID_INPUT_DIR = inDir;
   process.env.RAID_OUTPUT_DIR = outDir;
   delete require.cache[require.resolve('../cortex/memory/jaa-db')];
-  delete require.cache[require.resolve('../cortex/core/raid/contract-intake.js')];
-  const intakeRestarted = require('../cortex/core/raid/contract-intake.js');
+  delete require.cache[require.resolve('../raid/reasoning/contract-intake.js')];
+  const intakeRestarted = require('../raid/reasoning/contract-intake.js');
 
   const beforeRow = intakeRestarted.listQueue().find((r) => r.uuid === queueId);
   console.log(`  real row read back after "restart", before reconcile: status=${beforeRow.status} stage=${beforeRow.stage}`);

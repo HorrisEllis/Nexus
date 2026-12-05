@@ -104,7 +104,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
   });
 
   await test('SM-05', 'officiator: one goal is queued once; its own failing streak stops synthesis; unpark clears it', async () => {
-    const O = require(path.join(ROOT, 'cortex/core/raid/officiator.js'));
+    const O = require(path.join(ROOT, 'raid/reasoning/officiator.js'));
     const now = Date.now();
     const goal = 'Build phase SP5_title by ensuring lib/title.js correctly implements the title function';
     const row = (status, ago, extra = {}) => ({ uuid: `q-${Math.random().toString(36).slice(2)}`, source: 'officiator', intention: goal, status, createdAt: now - ago, updatedAt: now - ago, contract: { fileDirectory: 'lib', fileName: 'title.js' }, ...extra });
@@ -119,9 +119,9 @@ const quiet = async (fn) => { const l = console.log, w = console.warn, e = conso
     assert.strictEqual(O.failStreak([row('blocked', 10e3), row('pass', 20e3), row('blocked', 70e3)], { now }).held, false, 'a pass breaks the streak');
     assert.strictEqual(O.failStreak([row('blocked', 10e3), row('fail', 40e3), row('blocked', 70e3)], { now, clearedAt: now - 5e3 }).held, false, 'unpark clears it: only later contracts count');
     // the loop guard is read in officiate() and tick(), and the worker waits on memory like the officiator
-    const src = fs.readFileSync(path.join(ROOT, 'cortex/core/raid/officiator.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/reasoning/officiator.js'), 'utf8');
     assert.ok(/const prior = sameGoal\(/.test(src) && /duplicateOf: prior\.uuid/.test(src) && /failStreak\(_officiatorRows\(\)/.test(src));
-    assert.ok(/heavyAllowedHere\('raid-worker'\)/.test(fs.readFileSync(path.join(ROOT, 'cortex/core/raid/worker.js'), 'utf8')));
+    assert.ok(/heavyAllowedHere\('raid-worker'\)/.test(fs.readFileSync(path.join(ROOT, 'raid/reasoning/worker.js'), 'utf8')));
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

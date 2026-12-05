@@ -5,16 +5,16 @@ id: cg.calltos.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717938
+exported_at: 1796217582547
 source: clear-glass/registry-components.js:cg.calltos.list
 occurrences: 1
 firstSeenAt: 1789250730165
-lastSeenAt: 1790936717938
-fingerprint: 39437af14f2771799ad73c7b
+lastSeenAt: 1796217582547
+fingerprint: 997a148ce49cfb379de39af0
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.calltos.list
   namespace: cg
   name: calltos.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: calltos:list

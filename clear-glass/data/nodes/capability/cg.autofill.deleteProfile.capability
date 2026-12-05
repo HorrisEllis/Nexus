@@ -5,16 +5,16 @@ id: cg.autofill.deleteProfile
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717982
+exported_at: 1796217589114
 source: clear-glass/registry-components.js:cg.autofill.deleteProfile
 occurrences: 1
 firstSeenAt: 1790684786700
-lastSeenAt: 1790936717982
-fingerprint: 2e16de011c85ae3725dadc7b
+lastSeenAt: 1796217589114
+fingerprint: dde6c99a92a68474bd7461d3
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.autofill.deleteProfile
   namespace: cg
   name: autofill.deleteProfile
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:profile:delete

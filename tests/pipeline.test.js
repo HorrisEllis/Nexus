@@ -674,7 +674,7 @@ section('Contract + RAID integration — enforcement at dispatch');
 
 {
   const ctx = makeJAA();
-  evict('../cortex/contract/index', '../cortex/core/raid/index');
+  evict('../cortex/contract/index', '../raid/reasoning/index');
 
   test('contract module loads via require in RAID context', () => {
     // RAID lazily requires contract — verify the require path works

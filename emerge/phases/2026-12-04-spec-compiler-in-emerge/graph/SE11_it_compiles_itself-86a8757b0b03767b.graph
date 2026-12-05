@@ -1,0 +1,57 @@
+envelope: 1
+uuid: nexus-export-graph-phase:SE11_it_compiles_itself:86a8757b0b03767b
+type: graph
+id: phase:SE11_it_compiles_itself:86a8757b0b03767b
+context: dependency graph of phase SE11_it_compiles_itself
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796417913768
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796417913768
+lastSeenAt: 1796417913768
+fingerprint: null
+payload:
+  for: SE11_it_compiles_itself
+  kind: phase
+  repo: null
+  hash: 86a8757b0b03767b
+  nodes:
+    - path: emerge/kinds/spec/spec-compiler.spec.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 8
+    deps:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+    dependents: []
+    upstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE0_the_census_and_the_old_noise
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE2_identity_context_intent
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE3_contract_and_end_state
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE5_reuse_from_pillar_first
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 8 · blocked by SE10_the_gaps_to_the_agents
+      - 'depends on (1): SE10_the_gaps_to_the_agents · all upstream 10'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+        kind: declared

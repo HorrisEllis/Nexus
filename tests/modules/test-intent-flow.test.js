@@ -44,7 +44,7 @@ const files = () => Object.entries(FILES).map(([p, c]) => ({ path: p, content: c
 (async () => {
   console.log('\n⬡  Type what you want: intent → context → DAG → found → gaps → contract\n');
   const F = require(path.join(ROOT, 'lib/intent-flow.js'));
-  const CG = require(path.join(ROOT, 'cortex/core/raid/contract-gates.js'));
+  const CG = require(path.join(ROOT, 'raid/reasoning/contract-gates.js'));
 
   await test('IF-01', 'the stages in his order; the change found from his words; chained both ways to the end he named', async () => {
     const r = F.run({ text: 'add a discount to the pricing so the cart total shows it', files: files(), project: 'shop' });

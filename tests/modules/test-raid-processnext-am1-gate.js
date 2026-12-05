@@ -48,7 +48,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const intake = require('../../cortex/core/raid/contract-intake.js');
+const intake = require('../../raid/reasoning/contract-intake.js');
 
 // A real, minimal seeded hat: chatgpt may only "build" — same real shape
 // hat-forge.js's own forge() would produce, seeded directly since this

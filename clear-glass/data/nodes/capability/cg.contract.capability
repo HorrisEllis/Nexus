@@ -5,16 +5,16 @@ id: cg.contract
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717897
+exported_at: 1796217577959
 source: clear-glass/registry-components.js:cg.contract
 occurrences: 1
 firstSeenAt: 1789250730157
-lastSeenAt: 1790936717897
-fingerprint: cc168413f84eb879027aff97
+lastSeenAt: 1796217577959
+fingerprint: b28f605fef65b300105d3154
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cg.contract
   namespace: cg
   name: contract
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /contract

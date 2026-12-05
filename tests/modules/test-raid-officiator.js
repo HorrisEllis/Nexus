@@ -52,9 +52,9 @@ process.on('exit', () => { try { fs.rmSync(_raidInputIsolated1, { recursive: tru
 // 2026-11-17 — these tests are about RAID's ranked walk, which is the officiator's behaviour when his own list (RAID's tunable
 // officiatorAgents) is empty; test-officiator-local-first covers his list. RAID's 'ollama' candidate is the local bridge now, asked
 // through lib/ollama-port.js, never through guardian's NCP: OFF-RT1b stubs that port.
-try { require(path.join(ROOT, 'cortex/core/raid/tunables.js')).set('officiatorAgents', [], { source: 'test-raid-officiator' }); } catch (_) {}
-const officiator = require(path.join(ROOT, 'cortex/core/raid/officiator.js'));
-const raid = require(path.join(ROOT, 'cortex/core/raid/contract-intake.js'));
+try { require(path.join(ROOT, 'raid/reasoning/tunables.js')).set('officiatorAgents', [], { source: 'test-raid-officiator' }); } catch (_) {}
+const officiator = require(path.join(ROOT, 'raid/reasoning/officiator.js'));
+const raid = require(path.join(ROOT, 'raid/reasoning/contract-intake.js'));
 
 function stageRealTestArtifact(content) {
   const srcFile = path.join(TMP, `artifact-${Date.now()}-${Math.random().toString(36).slice(2)}.js`);
@@ -157,8 +157,8 @@ await test('OFF-006', 'the dedup is real and persisted — survives a simulated 
   // simulated restart, not just clearing the in-memory _seen set by
   // hand) must still see this drop as already-officiated via the real,
   // persisted marker on disk, not just this process's own memory.
-  delete require.cache[require.resolve(path.join(ROOT, 'cortex/core/raid/officiator.js'))];
-  const freshOfficiator = require(path.join(ROOT, 'cortex/core/raid/officiator.js'));
+  delete require.cache[require.resolve(path.join(ROOT, 'raid/reasoning/officiator.js'))];
+  const freshOfficiator = require(path.join(ROOT, 'raid/reasoning/officiator.js'));
   const tickResult = await freshOfficiator.tick();
   const wasReprocessed = tickResult.synthesized > 0 && intake.list().filter(d => d.dropId === dropId && d.officiated).length > 1;
   assert.ok(!wasReprocessed, 'a fresh module instance must not re-synthesize an already-officiated drop');
@@ -240,18 +240,18 @@ await test('OFF-013', 'officiate() (the artifact-triggered path) carries the sam
 
 // §0.39.282 — no forAgent → RAID decides (decideForContract, available agents only), never the old literal 'claude'
 await test('OFF-RAID', 'no forAgent: the agent is RAID\'s pick, not a hard-coded claude', async () => {
-  const raidCore = require(path.join(ROOT, 'cortex/core/raid/index.js'));
+  const raidCore = require(path.join(ROOT, 'raid/reasoning/index.js'));
   const expected = raidCore.decideForContract({ intention: 'synthesize a contract from a staged artifact' }).agent;
   _lastProvider = null;
   await officiator.synthesizeFromContext('a pasted spec describing a real utility');
   assert.strictEqual(_lastProvider, expected, `dispatched to ${_lastProvider}, RAID picked ${expected}`);
-  assert.ok(!/\|\| 'claude'/.test(require('fs').readFileSync(path.join(ROOT, 'cortex/core/raid/officiator.js'), 'utf8')), 'no literal claude fallback left');
+  assert.ok(!/\|\| 'claude'/.test(require('fs').readFileSync(path.join(ROOT, 'raid/reasoning/officiator.js'), 'utf8')), 'no literal claude fallback left');
 });
 
 // §0.60.26 — James's 0.60.23 log: every boot re-sent the same nine failed drops to Claude. A failure is persisted with
 // backoff (a restart does not reset it). §RT1 0.60.78 — only a CONTENT failure (an agent answered with no contract) is the
 // drop's: it is charged, backed off, and parked after MAX_ATTEMPTS, then tried once a day.
-const fresh = () => { delete require.cache[require.resolve(path.join(ROOT, 'cortex/core/raid/officiator.js'))]; return require(path.join(ROOT, 'cortex/core/raid/officiator.js')); };
+const fresh = () => { delete require.cache[require.resolve(path.join(ROOT, 'raid/reasoning/officiator.js'))]; return require(path.join(ROOT, 'raid/reasoning/officiator.js')); };
 const attemptsFile = () => path.join(path.dirname(intake.INTAKE_DIR), 'officiator-attempts.json');
 const readA = () => { try { return JSON.parse(fs.readFileSync(attemptsFile(), 'utf8')); } catch (_) { return {}; } };
 const GOOD = () => ({ ok: true, text: JSON.stringify({ endState: 'a', conditions: [], intent: 'build', context: 'a', warpPrimitives: [], axioms: [], tools: [], compartmentUuid: null, fileDirectory: null, fileName: null }) });
@@ -305,7 +305,7 @@ await test('OFF-RT1a', 'no agent answered: no drop is charged; the agents wait (
 });
 
 await test('OFF-RT1b', 'RAID\'s ranked candidates are walked: silence skips to the next and teaches nothing; a non-contract answer teaches RAID; a success teaches it', async () => {
-  const idxPath = require.resolve(path.join(ROOT, 'cortex/core/raid/index.js'));
+  const idxPath = require.resolve(path.join(ROOT, 'raid/reasoning/index.js'));
   const real = require.cache[idxPath];
   const learned = [];
   require.cache[idxPath] = { id: idxPath, filename: idxPath, loaded: true, exports: { ...(real ? real.exports : {}), ready: async () => {},

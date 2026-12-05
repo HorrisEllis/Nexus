@@ -1208,7 +1208,7 @@ if (M==='GET' && u.pathname==='/nexus-bus/sse') {
   // capability in this codebase.
   if (u.pathname === '/api/officiator/synthesize' && M === 'POST') {
     try {
-      const officiator = require('../cortex/core/raid/officiator.js');
+      const officiator = require('../raid/reasoning/officiator.js');
       const body = await readBody(req);
       if (!body || typeof body.context !== 'string' || !body.context.trim()) {
         return json(res, 400, { ok: false, error: 'context is required — a real, non-empty string' });
@@ -3045,7 +3045,7 @@ if (nexusBus) {
   // contracts now; nothing was ever draining them). Same real, proven
   // pattern as sigma-writer/versionium-auto-commit right above.
   try {
-    require('../cortex/core/raid/worker.js').start();
+    require('../raid/reasoning/worker.js').start();
     console.log('[orchestrator] RAID worker active — draining the real contract queue');
   } catch (e) { console.warn('[orchestrator] raid-worker init failed:', e.message); }
   // §OFFICIATOR 2026-09-02 — James: "did you finish the synthesis for
@@ -3055,7 +3055,7 @@ if (nexusBus) {
   // into a real, agent-synthesized build contract, which raid-worker
   // then picks up and dispatches exactly like any other real contract.
   try {
-    require('../cortex/core/raid/officiator.js').start();
+    require('../raid/reasoning/officiator.js').start();
     console.log('[orchestrator] RAID officiator active — synthesizing contracts from staged artifacts');
   } catch (e) { console.warn('[orchestrator] raid-officiator init failed:', e.message); }
   // Compaction belongs to the same write authority, same process (§10.1) —

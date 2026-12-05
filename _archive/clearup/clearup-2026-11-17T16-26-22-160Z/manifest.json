@@ -1,0 +1,495 @@
+{
+  "id": "clearup-2026-11-17T16-26-22-160Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794932782160,
+  "by": "system:guardian",
+  "moves": [
+    {
+      "from": "data/guardian/code-artifacts/06da8b34-bfce-4b19-a60e-a48a65ecc1dd/block-0",
+      "to": "guardian/data/code-artifacts/06da8b34-bfce-4b19-a60e-a48a65ecc1dd/block-0",
+      "sha256": "47b7a4e959a5c8ea4f5189d4b25a30a278f0ac2e75a719164ca221857b2b83c9",
+      "bytes": 6691,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/0b33f69b-b49c-4758-b90f-635dd7ef9da9/block-0",
+      "to": "guardian/data/code-artifacts/0b33f69b-b49c-4758-b90f-635dd7ef9da9/block-0",
+      "sha256": "81f258030a889850c114a54c369d7bc79c472494aed8117e84310075a64afd75",
+      "bytes": 410,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/0f8f18d9-e473-419c-a583-a72f465b4b09/block-0",
+      "to": "guardian/data/code-artifacts/0f8f18d9-e473-419c-a583-a72f465b4b09/block-0",
+      "sha256": "3b7b81135d36ac3b8ed309c4153870f497c5ae6d834939bcffaae81f80c24e61",
+      "bytes": 422,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/100bfd21-6eb9-450e-a3af-8e782df3e819/block-0",
+      "to": "guardian/data/code-artifacts/100bfd21-6eb9-450e-a3af-8e782df3e819/block-0",
+      "sha256": "0b8d8f80c1dba10741c02b44c7e53ae7f80ff9a8fc52cf5152754f4b0b8aff47",
+      "bytes": 2936,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/10753164-7d20-4f85-b7d6-156303d1bcb3/block-0",
+      "to": "guardian/data/code-artifacts/10753164-7d20-4f85-b7d6-156303d1bcb3/block-0",
+      "sha256": "cf4ae0df665cb05dfc2615c630989c68782d25e065fc866081e0cd62bdcb49f3",
+      "bytes": 53330,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/17772e5c-7cc7-46a1-8624-a8070856f91e/block-0",
+      "to": "guardian/data/code-artifacts/17772e5c-7cc7-46a1-8624-a8070856f91e/block-0",
+      "sha256": "9390209ccf46c2caf3586042ca4894ca8d44d9722405ff832534cab0ea82a94b",
+      "bytes": 16539,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/17bddff5-21cb-4671-834d-21431d459b10/block-0",
+      "to": "guardian/data/code-artifacts/17bddff5-21cb-4671-834d-21431d459b10/block-0",
+      "sha256": "0f615082df6884b62b9d2ce34234696aaeae4c40c204ebc33f69856c62208d02",
+      "bytes": 13334,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/251ff2ed-cbc7-4fc7-b282-6362b19493e5/block-0",
+      "to": "guardian/data/code-artifacts/251ff2ed-cbc7-4fc7-b282-6362b19493e5/block-0",
+      "sha256": "47b7a4e959a5c8ea4f5189d4b25a30a278f0ac2e75a719164ca221857b2b83c9",
+      "bytes": 6691,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/2ee86696-c681-46fa-9250-e8e7f1d1a6d1/block-0",
+      "to": "guardian/data/code-artifacts/2ee86696-c681-46fa-9250-e8e7f1d1a6d1/block-0",
+      "sha256": "90a1704b47ab1ca24f214a6aa3ac50d265fa5daeac6251eb002110f1f0de3e24",
+      "bytes": 125,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/31986b2d-fa86-4486-9eb7-883f50b3b4a7/block-0.json",
+      "to": "guardian/data/code-artifacts/31986b2d-fa86-4486-9eb7-883f50b3b4a7/block-0.json",
+      "sha256": "cc580339f2e8238a947bfb589c8152ffe5e2e29e77ffe7153a85b244e426e7a6",
+      "bytes": 27288,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/37e9a1d6-7610-4722-a9d0-e8bc84d323ea/block-0",
+      "to": "guardian/data/code-artifacts/37e9a1d6-7610-4722-a9d0-e8bc84d323ea/block-0",
+      "sha256": "fba8068a77212757675575a425b7903718712ecfa8ae6322dc047b105d9a531f",
+      "bytes": 86,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/435a4410-0e36-46ba-a5b4-f0456cda4c6a/block-0",
+      "to": "guardian/data/code-artifacts/435a4410-0e36-46ba-a5b4-f0456cda4c6a/block-0",
+      "sha256": "47b7a4e959a5c8ea4f5189d4b25a30a278f0ac2e75a719164ca221857b2b83c9",
+      "bytes": 6691,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/466c5d85-8dbf-4888-941d-78f44047b295/block-0",
+      "to": "guardian/data/code-artifacts/466c5d85-8dbf-4888-941d-78f44047b295/block-0",
+      "sha256": "cf4ae0df665cb05dfc2615c630989c68782d25e065fc866081e0cd62bdcb49f3",
+      "bytes": 53330,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/469609e0-74d1-49c8-8442-fd51aef91dd3/block-0",
+      "to": "guardian/data/code-artifacts/469609e0-74d1-49c8-8442-fd51aef91dd3/block-0",
+      "sha256": "47b7a4e959a5c8ea4f5189d4b25a30a278f0ac2e75a719164ca221857b2b83c9",
+      "bytes": 6691,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/5561ff2c-dd02-4e86-b117-d5846a9ba3b3/block-0",
+      "to": "guardian/data/code-artifacts/5561ff2c-dd02-4e86-b117-d5846a9ba3b3/block-0",
+      "sha256": "0a16013e3fd9aa3a3133e8c688d2e44e7b49dcb4b5baa9c575712d48f7f2dc5d",
+      "bytes": 397,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/568407a9-505e-4831-b564-dfe0d6070101/block-0",
+      "to": "guardian/data/code-artifacts/568407a9-505e-4831-b564-dfe0d6070101/block-0",
+      "sha256": "2db823b4095afdfff41e510bc3326816c2f88dff6686b759f86271dfe7b21f3f",
+      "bytes": 158,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/5c50ebd9-38a0-4445-9ede-d9597b181bee/block-0",
+      "to": "guardian/data/code-artifacts/5c50ebd9-38a0-4445-9ede-d9597b181bee/block-0",
+      "sha256": "adb61ea8dae3dad07b4cd5288ce67a9bddeb5de9f76b85a8dee7fe8ce088e71d",
+      "bytes": 465,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/679c7284-542a-489e-a91a-6ca8cf8c2201/block-0",
+      "to": "guardian/data/code-artifacts/679c7284-542a-489e-a91a-6ca8cf8c2201/block-0",
+      "sha256": "7d296cae60fba5fd0deaffd28da25e6d0543d61341d69dd60a2ee19fa5245cc1",
+      "bytes": 93,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/6f545150-4556-4d1a-a81d-64e0a85c9296/block-0",
+      "to": "guardian/data/code-artifacts/6f545150-4556-4d1a-a81d-64e0a85c9296/block-0",
+      "sha256": "5d3dabcaf33c7e6808234b250c3a683e928fec2f8a6c15a121c5b483a7bed833",
+      "bytes": 87,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/70307b20-0b75-48b6-a3ed-cb2909309f83/block-0",
+      "to": "guardian/data/code-artifacts/70307b20-0b75-48b6-a3ed-cb2909309f83/block-0",
+      "sha256": "877f7052d6a1cd1a217cc01d04819271b793806ed380bd46ffc3daf34a9c9aea",
+      "bytes": 157,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/74d4a81e-8658-4234-aa29-0459b13f4f17/block-0",
+      "to": "guardian/data/code-artifacts/74d4a81e-8658-4234-aa29-0459b13f4f17/block-0",
+      "sha256": "50ebd12009044d4225810f8e33a10cc3a3ea9a15cf15f8cee94bd9a036eb7186",
+      "bytes": 50,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/756ee5cb-db23-42b9-b00d-5881c0103d48/block-0",
+      "to": "guardian/data/code-artifacts/756ee5cb-db23-42b9-b00d-5881c0103d48/block-0",
+      "sha256": "90a1704b47ab1ca24f214a6aa3ac50d265fa5daeac6251eb002110f1f0de3e24",
+      "bytes": 125,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/775008d4-f962-4633-a3d7-6b69579a46fa/block-0",
+      "to": "guardian/data/code-artifacts/775008d4-f962-4633-a3d7-6b69579a46fa/block-0",
+      "sha256": "e5cc04b423d66b3500741dbe7479afb950d6c5c5f614a60732207fd055d24468",
+      "bytes": 3142,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/7cff7ed6-3f3f-40f7-8d6d-08556f5d0fa2/block-0",
+      "to": "guardian/data/code-artifacts/7cff7ed6-3f3f-40f7-8d6d-08556f5d0fa2/block-0",
+      "sha256": "e5cc04b423d66b3500741dbe7479afb950d6c5c5f614a60732207fd055d24468",
+      "bytes": 3142,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/7e4dd30f-61a1-4061-a3af-03da460e6e85/block-0",
+      "to": "guardian/data/code-artifacts/7e4dd30f-61a1-4061-a3af-03da460e6e85/block-0",
+      "sha256": "c13a72fac130523b2298c29d82ac89974308e0e01666c1c14aa781f042b3ed3b",
+      "bytes": 178,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/7fe64724-38b2-445c-915e-f2afacb5dc8a/block-0.js",
+      "to": "guardian/data/code-artifacts/7fe64724-38b2-445c-915e-f2afacb5dc8a/block-0.js",
+      "sha256": "1038ec81649f887af09b6703697cc478037a3eecf1e765b292cd2d4dab38126c",
+      "bytes": 16038,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/83e914aa-b9dd-4348-8a20-7ccd6153cbef/block-0.js",
+      "to": "guardian/data/code-artifacts/83e914aa-b9dd-4348-8a20-7ccd6153cbef/block-0.js",
+      "sha256": "463026e2973c96736217b34c6846af7fd453a969bb158edf1b70d7407830334b",
+      "bytes": 50734,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/85301b1d-9cdf-45e0-a4d5-03848800d36a/block-0",
+      "to": "guardian/data/code-artifacts/85301b1d-9cdf-45e0-a4d5-03848800d36a/block-0",
+      "sha256": "35e30e215f9408c290eceb3126e93b90d945eff6910d672360c32b4a24c9d5a3",
+      "bytes": 68,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/89f49f65-e534-46a9-b422-151c6fd05c00/block-0.json",
+      "to": "guardian/data/code-artifacts/89f49f65-e534-46a9-b422-151c6fd05c00/block-0.json",
+      "sha256": "3d92583cbd926c61679b58248ffecce7a48cf9063566c50d83fdf8bef700c869",
+      "bytes": 9457,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/94da1ece-a2bf-4520-a5ae-9fb687b3c0ab/block-0.js",
+      "to": "guardian/data/code-artifacts/94da1ece-a2bf-4520-a5ae-9fb687b3c0ab/block-0.js",
+      "sha256": "1038ec81649f887af09b6703697cc478037a3eecf1e765b292cd2d4dab38126c",
+      "bytes": 16038,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/9f5f5f8f-1390-4d4c-b989-1861e1cea7af/block-0",
+      "to": "guardian/data/code-artifacts/9f5f5f8f-1390-4d4c-b989-1861e1cea7af/block-0",
+      "sha256": "cf4ae0df665cb05dfc2615c630989c68782d25e065fc866081e0cd62bdcb49f3",
+      "bytes": 53330,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/a125c118-e6b8-4512-8650-e74b60f81b18/block-0",
+      "to": "guardian/data/code-artifacts/a125c118-e6b8-4512-8650-e74b60f81b18/block-0",
+      "sha256": "260791e965a4e0631538957d7810d439e34d8e473e172a6a1e9afe5fe0891ece",
+      "bytes": 575,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/a53b7524-a5b9-4091-96b2-5716d503e2a0/block-0",
+      "to": "guardian/data/code-artifacts/a53b7524-a5b9-4091-96b2-5716d503e2a0/block-0",
+      "sha256": "5ea069649dfc77d0b3dac428507420585e798addf2e71165dabdccff8e6d3001",
+      "bytes": 368,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/a5c260ad-765a-485a-a47e-d660a6a07a7e/block-0",
+      "to": "guardian/data/code-artifacts/a5c260ad-765a-485a-a47e-d660a6a07a7e/block-0",
+      "sha256": "5ea069649dfc77d0b3dac428507420585e798addf2e71165dabdccff8e6d3001",
+      "bytes": 368,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/a8c10c41-d1f8-4be8-a43a-104c8b876b24/block-0",
+      "to": "guardian/data/code-artifacts/a8c10c41-d1f8-4be8-a43a-104c8b876b24/block-0",
+      "sha256": "5ea069649dfc77d0b3dac428507420585e798addf2e71165dabdccff8e6d3001",
+      "bytes": 368,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/b369d4ca-075a-4cca-bafe-13eedb221b86/block-0.js",
+      "to": "guardian/data/code-artifacts/b369d4ca-075a-4cca-bafe-13eedb221b86/block-0.js",
+      "sha256": "2d88760c9833f0e83e1e7ccca254e58948bd54482ed363edc8c453c7c682a2f1",
+      "bytes": 8085,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/baa7ee1d-8062-4165-a962-d1bac80f9a1f/block-0",
+      "to": "guardian/data/code-artifacts/baa7ee1d-8062-4165-a962-d1bac80f9a1f/block-0",
+      "sha256": "35e30e215f9408c290eceb3126e93b90d945eff6910d672360c32b4a24c9d5a3",
+      "bytes": 68,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/be3ab27f-f165-4208-bba6-d04b6a7ddf20/block-0",
+      "to": "guardian/data/code-artifacts/be3ab27f-f165-4208-bba6-d04b6a7ddf20/block-0",
+      "sha256": "47b7a4e959a5c8ea4f5189d4b25a30a278f0ac2e75a719164ca221857b2b83c9",
+      "bytes": 6691,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/c9e1c596-8c43-4902-b410-bcbd456c1534/block-0",
+      "to": "guardian/data/code-artifacts/c9e1c596-8c43-4902-b410-bcbd456c1534/block-0",
+      "sha256": "2471555e5cd268230856e997b7617ad7e2772db9a6aee0432c1c7939f79c119e",
+      "bytes": 74,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/d3a6c812-3f06-4ce4-b5f2-a7a1fb8bdc4c/block-0",
+      "to": "guardian/data/code-artifacts/d3a6c812-3f06-4ce4-b5f2-a7a1fb8bdc4c/block-0",
+      "sha256": "ca7d6446c9f0d59e25e7cd9c6aac719bba50edd07bc5ef01d10c5f08ec061467",
+      "bytes": 563,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/d676a1ac-e3a9-41b4-bcfb-7a6e604ce482/block-0.js",
+      "to": "guardian/data/code-artifacts/d676a1ac-e3a9-41b4-bcfb-7a6e604ce482/block-0.js",
+      "sha256": "0e3a39b2f679019ee4bc390ab98b526dc8f54750fde29d20e1c1181ffbe6a494",
+      "bytes": 31812,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/d8e8b741-436e-4e4f-b8d8-664ee6e4d66a/block-0",
+      "to": "guardian/data/code-artifacts/d8e8b741-436e-4e4f-b8d8-664ee6e4d66a/block-0",
+      "sha256": "6335e92df013e162d0b7b290608e19fbef88932cd10a56c99603fabedf172368",
+      "bytes": 129,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/edc330fa-e0f2-4457-83f4-008a041838c0/block-0.js",
+      "to": "guardian/data/code-artifacts/edc330fa-e0f2-4457-83f4-008a041838c0/block-0.js",
+      "sha256": "bcd5afbd9ab8cf04af1413b10f5b6d03a58a4edda859d7079ae2e8ac3587c92a",
+      "bytes": 8540,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/f1fc117f-88cb-4f41-983e-ba885d5f3c39/block-0",
+      "to": "guardian/data/code-artifacts/f1fc117f-88cb-4f41-983e-ba885d5f3c39/block-0",
+      "sha256": "8628ec3140cd44d3dc5005b18c7d1c2b0bb5b697a2c8dc018d3dd66a8b6e85f6",
+      "bytes": 478,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    },
+    {
+      "from": "data/guardian/code-artifacts/f990e59d-5bae-4bae-b41d-d7fde6487ade/block-0",
+      "to": "guardian/data/code-artifacts/f990e59d-5bae-4bae-b41d-d7fde6487ade/block-0",
+      "sha256": "cf4ae0df665cb05dfc2615c630989c68782d25e065fc866081e0cd62bdcb49f3",
+      "bytes": 53330,
+      "rule": "guardian/*",
+      "tracked": false,
+      "status": "moved",
+      "why": "guardian writes it"
+    }
+  ],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/guardian/ledger/cfr/cfr_state.json",
+      "to": "guardian/data/ledger/cfr/cfr_state.json",
+      "sha256": "2449e66f80ceb8e36112cb623f7a8c64bdaf5bca1d9d0e75a41314d4deb0c5e5",
+      "bytes": 140,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_log.jsonl",
+      "to": "guardian/data/ledger/cfr/event_log.jsonl",
+      "sha256": "64255b0455874967ef97dd68bc46bf36f26143e3285a98512f47860eef8ec202",
+      "bytes": 8917328,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_stats.json",
+      "to": "guardian/data/ledger/cfr/event_stats.json",
+      "sha256": "121f48e021ee44e486b70d9f0f163117c9c830247d842cd3ce0588c12ac92012",
+      "bytes": 37477,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794932791120
+}

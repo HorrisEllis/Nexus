@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.ledger.system
 type: capability
 id: diagnostic.get.ledger.system
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787105
-source: diagnostic/interaction-contract.json:diagnostic.get.ledger.system
+exported_at: 1796217606856
+source: diagnostic/registry-components.js:diagnostic.get.ledger.system
 occurrences: 1
 firstSeenAt: 1790684787105
-lastSeenAt: 1790684787105
-fingerprint: d4bc50a8a4c79fa5fa188e9d
+lastSeenAt: 1796217606856
+fingerprint: 863509d6e5119afc8d06296d
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.ledger.system
   namespace: diagnostic
-  name: /ledger/:system
-  version: 1.0.0
+  name: get.ledger.system
+  version: 0.2.0
   route:
     method: GET
     path: /ledger/:system
   description: Tail of a system's ledger
+  params: []
+  permissions:
+    - system

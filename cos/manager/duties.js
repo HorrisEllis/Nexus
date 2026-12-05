@@ -143,9 +143,10 @@ function runDiagnostic(system, log) {
   });
 }
 
-function wire(log) {
+function wire(log, duty = null) {
   try {
-    const fw = require('../../lib/ledger-fanin/boot').wireFanin({ onAutopilot: () => {} });
+    // SR5 (2026-12-04): each 10 min lattice sweep is a duty too, its start and end in COS's ledger
+    const fw = require('../../lib/ledger-fanin/boot').wireFanin({ onAutopilot: () => {}, ...(duty ? { latticeSweepOpts: { around: duty } } : {}) });
     log(`§P1 fan-in wired: ${fw.wired.join(', ')}${fw.skipped.length ? ' (deferred: ' + fw.skipped.map(s => s[0]).join(',') + ')' : ''}`);
   } catch (e) { log(`§P1 fan-in wiring skipped: ${e.message}`); }
   try {
@@ -164,15 +165,19 @@ function vitals(log) {
   if (!fs.existsSync(file)) return log('⚠ vitals check skipped — tests/verify-ncp-agents.js not found (moved or renamed?)');
   log('running post-boot vitals check (tests/verify-ncp-agents.js)...');
   const sb = require('../../lib/test-sandbox.js').childEnv();
-  const proc = spawn(process.execPath, [file], { cwd: ROOT, env: sb.env, windowsHide: true }); proc.on('close', sb.cleanup);
-  let out = ''; const cap = (c) => { out += c; }; proc.stdout.on('data', cap); proc.stderr.on('data', cap);
-  const t = setTimeout(() => { try { proc.kill('SIGKILL'); } catch (_) {} }, VITALS_TIMEOUT_MS);
-  proc.on('exit', (code) => { clearTimeout(t); const line = out.split('\n').find(l => l.includes('REAL FIXES VERIFIED') || l.includes('have REGRESSED')) || '(no summary line captured)';
-    log(code === 0 ? `✓ vitals check passed — ${line}` : `✗ VITALS CHECK FAILED — ${line}\n${out.split('\n').filter(l => l.includes('->')).join('\n')}`); });
-  proc.on('error', (e) => { clearTimeout(t); log(`⚠ vitals check could not run: ${e.message}`); });
+  // SR5 (2026-12-04): its end is the duty's end in the ledger, the verdict with it (a failure is the duty's error, not only a console line)
+  return new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [file], { cwd: ROOT, env: sb.env, windowsHide: true }); proc.on('close', sb.cleanup);
+    let out = ''; const cap = (c) => { out += c; }; proc.stdout.on('data', cap); proc.stderr.on('data', cap);
+    const t = setTimeout(() => { try { proc.kill('SIGKILL'); } catch (_) {} }, VITALS_TIMEOUT_MS);
+    proc.on('exit', (code) => { clearTimeout(t); const line = out.split('\n').find(l => l.includes('REAL FIXES VERIFIED') || l.includes('have REGRESSED')) || '(no summary line captured)';
+      log(code === 0 ? `✓ vitals check passed — ${line}` : `✗ VITALS CHECK FAILED — ${line}\n${out.split('\n').filter(l => l.includes('->')).join('\n')}`);
+      if (code === 0) resolve(line); else reject(new Error(`vitals check failed (exit ${code}): ${line}`)); });
+    proc.on('error', (e) => { clearTimeout(t); log(`⚠ vitals check could not run: ${e.message}`); reject(e); });
+  });
 }
 
-function autoUpdate(cos, names, log) {
+function autoUpdate(cos, names, log, duty = null) {
   if (process.env.NEXUS_AUTO_UPDATE === '0') return log('[update] automatic updates off (NEXUS_AUTO_UPDATE=0)');
   const U = require('../../lib/nexus-update.js');
   const npmAsync = () => new Promise((resolve) => {
@@ -181,30 +186,36 @@ function autoUpdate(cos, names, log) {
     p.on('error', (e) => resolve({ ok: false, error: e.message }));
     p.on('close', (code) => resolve(code === 0 ? { ok: true } : { ok: false, error: `exit ${code}: ${err.trim().split('\n').slice(-2).join(' ')}` }));
   });
-  const h = U.startAuto({ root: ROOT, idle: () => cos.idle(), restart: (name) => cos.restart(name, 'rule:auto-update'), npmAsync, kernels: names, log });
+  const h = U.startAuto({ root: ROOT, idle: () => cos.idle(), restart: (name) => cos.restart(name, 'rule:auto-update'), npmAsync, kernels: names, log, ...(duty ? { around: duty } : {}) });
   log(`[update] automatic updates: ${U.getPolicy({ root: ROOT }).policy} (first check in 2 min; the Updates page changes it)`);
   return h;
 }
 
-function loomRefresh(log, tries = 0, timers) {
+function loomRefresh(log, tries = 0, timers, duty = (w, y, b, fn) => fn()) {
   let age = Infinity; try { age = Date.now() - fs.statSync(path.join(ROOT, 'loom', 'data', 'registry.json')).mtimeMs; } catch (_) {}
   if (age < LOOM_REFRESH_MAX_AGE_MS) return log(`loom registry is ${Math.round(age / 360000) / 10} h old — not rebuilt at this boot (rebuilt when older than ${LOOM_REFRESH_MAX_AGE_MS / 3600000} h)`);
   let h = { ok: true, why: '' };
   try { const { ResourceMonitor } = require('../../lib/resource-monitor'); const m = new ResourceMonitor({ name: 'core-duties', intervalMs: 15000 }); h = require('../../lib/prevention.js').heavyAllowed({ sample: m.current(), level: m.level() }); } catch (_) {}
-  if (!h.ok) { if (tries === 0) log(`loom registry refresh waits — ${h.why}; re-checked every 5 min`); const t = setTimeout(() => loomRefresh(log, tries + 1, timers), 5 * 60 * 1000); if (t.unref) t.unref(); timers.push(t); return; }
+  if (!h.ok) { if (tries === 0) log(`loom registry refresh waits — ${h.why}; re-checked every 5 min`);
+    const t = setTimeout(() => duty('loom refresh', 'rebuild loom/data/registry.json when older than its limit (a process of its own, about 4 min)', 'timer:5min (it waited)', () => loomRefresh(log, tries + 1, timers, duty)), 5 * 60 * 1000); if (t.unref) t.unref(); timers.push(t); return; }
   log('refreshing loom/data/registry.json in the background (about 4 min; nothing waits for it)');
-  try { const c = spawn(process.execPath, ['loom/bootstrap.js'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true }); c.on('error', (e) => log(`⚠ loom registry refresh failed to start: ${e.message}`)); c.unref(); }
-  catch (e) { log(`⚠ loom registry refresh failed to start: ${e.message}`); }
+  // SR5 (2026-12-04): the duty ends when the process does, so its 4 minutes are in the ledger (and inside any stall it overlaps)
+  return new Promise((resolve, reject) => {
+    try { const c = spawn(process.execPath, ['loom/bootstrap.js'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true });
+      c.on('error', (e) => { log(`⚠ loom registry refresh failed to start: ${e.message}`); reject(e); });
+      c.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`loom/bootstrap.js ended with ${code}`)))); c.unref(); }
+    catch (e) { log(`⚠ loom registry refresh failed to start: ${e.message}`); reject(e); }
+  });
 }
 
 /**
  * start({ base, log, sinks }) → { stop, tick } — runs every duty against COS's manager at base. sinks: { writeSnapshot, reportGap, runDiagnostic }
  * replace the real ones (a test). The duties a test run must not do say so.
  */
-function start({ base = 'http://127.0.0.1:7799', cos: given = null, onLedger = null, log = (s) => console.log(`[core] ${s}`), sinks = {}, wireIn = true, snapshotMs = SNAPSHOT_MS, followMs = FOLLOW_MS } = {}) {
+function start({ base = 'http://127.0.0.1:7799', cos: given = null, onLedger = null, log = (s) => console.log(`[core] ${s}`), sinks = {}, wireIn = true, snapshotMs = SNAPSHOT_MS, followMs = FOLLOW_MS, duty = (what, why, by, fn) => { try { const r = fn(); return r && typeof r.then === 'function' ? r.catch(() => undefined) : r; } catch (_) { return undefined; } } } = {}) {
   const cos = given || cosClient(base); const S = { writeSnapshot, reportGap, runDiagnostic: (s) => runDiagnostic(s, log), ...sinks };
   const timers = []; const seen = new Set(); const since = Date.now() - 60_000; let update = null, stopped = false, warned = false;
-  if (wireIn) wire(log);
+  if (wireIn) duty('fan-in wiring', "every system's ledger rows into the fan-in, the lattice and its 10 min sweep", 'boot', () => wire(log, duty));
   const once = (fn, what) => Promise.resolve().then(fn).then(() => { warned = false; }).catch((e) => { if (!warned) log(`${what}: COS did not answer (${e.message}) — tried again at the next tick`); warned = true; });
   let lastMb = {};   // 0.60.583: the snapshot never waits on Windows: it uses the memory read last minute and refreshes it in the background
   const snap = () => once(async () => { const sys = await cos.systems(); const p = snapshot(sys, () => lastMb); S.writeSnapshot(p); perPidMemoryMBAsync(sys.filter(s => s.pid).map(s => s.pid)).then((mb) => { lastMb = mb; }).catch(() => {});
@@ -216,13 +227,13 @@ function start({ base = 'http://127.0.0.1:7799', cos: given = null, onLedger = n
   const every = (fn, ms) => { const t = setInterval(fn, ms); if (t.unref) t.unref(); timers.push(t); };
   let unhear = null;
   if (typeof onLedger === 'function') unhear = onLedger((e) => { if (!stopped) act(follow([e], seen, since)).catch((err) => log(`ledger follow: ${err.message}`)); });   // SW5a: heard, not polled
-  else { every(fol, followMs); fol(); }
-  every(snap, snapshotMs); snap();
+  else { every(() => duty('ledger follow', 'a circuit opened is a gap; a crash runs its diagnostic', `timer:${followMs / 1000}s`, fol), followMs); duty('ledger follow', 'a circuit opened is a gap; a crash runs its diagnostic', 'boot', fol); }
+  every(() => duty('instance snapshot', "each system's state and memory, for the snapshot and memory pressure", `timer:${snapshotMs / 1000}s`, snap), snapshotMs); duty('instance snapshot', "each system's state and memory, for the snapshot and memory pressure", 'boot', snap);
   if (inTestRun()) log('vitals check, automatic updates and the loom refresh skipped: this is a test run (they would act on the tree under test)');
   else {
-    vitals(log);
-    once(async () => { update = autoUpdate(cos, (await cos.systems()).map(s => s.name), log); }, 'automatic updates');
-    const t = setTimeout(() => loomRefresh(log, 0, timers), 60_000); if (t.unref) t.unref(); timers.push(t);
+    duty('vitals check', 'tests/verify-ncp-agents.js in its own process: the fixes still hold', 'boot', () => vitals(log));
+    duty('automatic updates armed', 'checks for a newer Nexus on its own timer (first check in 2 min)', 'boot', () => once(async () => { update = autoUpdate(cos, (await cos.systems()).map(s => s.name), log, duty); }, 'automatic updates'));
+    const t = setTimeout(() => duty('loom refresh', 'rebuild loom/data/registry.json when older than its limit (a process of its own, about 4 min)', 'boot+60s', () => loomRefresh(log, 0, timers, duty)), 60_000); if (t.unref) t.unref(); timers.push(t);
   }
   return { stop() { if (stopped) return; stopped = true; try { unhear && unhear(); } catch (_) {} timers.forEach(t => { clearInterval(t); clearTimeout(t); }); try { update && update.stop && update.stop(); } catch (_) {} }, tick: () => Promise.all([snap(), fol()]) };
 }

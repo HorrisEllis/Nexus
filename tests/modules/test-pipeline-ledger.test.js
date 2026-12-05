@@ -24,7 +24,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
 
 (async () => {
   console.log('\n⬡  The pipeline ledger: one entry per run, per pipeline (PC8 slice d)\n');
-  const { Pipelines } = require(path.join(ROOT, 'cos/automation/pipeline.js'));
+  const { Pipelines } = require(path.join(ROOT, 'raid/automation/pipeline.js'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-pipes-'));
   let writeTries = 0;
   const engine = {
@@ -84,7 +84,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     assert.strictEqual(P.ledger(pid, { q: 'heading missing' }).total, 2);
     assert.strictEqual(P.ledger(pid, { q: 'no such words zzz' }).total, 0);
     assert.strictEqual(P.ledger(null).total, 2);
-    const { handle } = require(path.join(ROOT, 'cos/automation/routes.js'));
+    const { handle } = require(path.join(ROOT, 'raid/automation/routes.js'));
     const out = await handle({ pipelines: P }, { method: 'GET', url: `/automation/pipeline-ledger?pipelineId=${encodeURIComponent(pid)}&limit=1`, headers: {} }, {});
     assert.strictEqual(out.status, 200); assert.strictEqual(out.body.entries.length, 1); assert.strictEqual(out.body.total, 2);
     const byWords = await handle({ pipelines: P }, { method: 'GET', url: '/automation/pipeline-ledger?q=heading', headers: {} }, {});

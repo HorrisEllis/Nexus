@@ -5,16 +5,16 @@ id: cortex.memory.working
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787083
+exported_at: 1796217595956
 source: cortex/registry-components.js:cortex.memory.working
 occurrences: 1
 firstSeenAt: 1790684787083
-lastSeenAt: 1790684787083
-fingerprint: f9f19c0ed5d71019db2744e0
+lastSeenAt: 1796217595956
+fingerprint: 780795d77864f21bc07c9338
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.memory.working
   namespace: cortex
   name: memory.working
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/memory/working

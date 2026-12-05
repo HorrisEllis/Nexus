@@ -5,16 +5,16 @@ id: guardian.job.dispatch
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456579
+exported_at: 1796217607783
 source: guardian/registry-components.js:guardian.job.dispatch
 occurrences: 1
 firstSeenAt: 1789250730135
-lastSeenAt: 1790698456579
-fingerprint: 9004a48f86a854a61f1fd202
+lastSeenAt: 1796217607783
+fingerprint: 3964a0b1c188267763c9a35d
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: guardian.job.dispatch
   namespace: guardian
   name: job.dispatch
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: POST
     path: /command

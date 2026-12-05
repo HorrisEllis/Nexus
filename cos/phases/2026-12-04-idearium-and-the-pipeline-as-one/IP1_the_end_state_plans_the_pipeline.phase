@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+context: >-
+  pipeline phase IP1_the_end_state_plans_the_pipeline of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: IP1_the_end_state_plans_the_pipeline (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796429615222
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615222
+lastSeenAt: 1796429615222
+fingerprint: null
+payload:
+  id: IP1_the_end_state_plans_the_pipeline
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/pipeline/plan.eg
+    - lib/intent-flow.js
+    - cortex/core/raid/contract-template.js
+    - idearium/lib/gaps.eg
+  depends_on:
+    - IP0_the_census_of_owners
+    - PC7_iterate_to_the_end_state
+    - L2_the_dag_of_what_is_needed
+  blocks: []
+  spec: null
+  graph: b2c1afbb4e49f3dc

@@ -5,16 +5,16 @@ id: cg.mesh.jobIntake
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718011
+exported_at: 1796217589848
 source: clear-glass/registry-components.js:cg.mesh.jobIntake
 occurrences: 1
 firstSeenAt: 1790684786731
-lastSeenAt: 1790936718011
-fingerprint: 0cb3c4601f8e4d8876f1e7de
+lastSeenAt: 1796217589848
+fingerprint: ed0ef7b433da0d7653e175b6
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.mesh.jobIntake
   namespace: cg
   name: mesh.jobIntake
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /agent-mesh/intake

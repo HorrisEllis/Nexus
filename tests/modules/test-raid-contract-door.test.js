@@ -10,7 +10,7 @@
  */
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
-const D = require(path.join(__dirname, '../../cortex/core/raid/contract-v2-door.js'));
+const D = require(path.join(__dirname, '../../raid/reasoning/contract-v2-door.js'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raid-door-'));
 let passed = 0, failed = 0;
 async function T(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 5).join('\n    ')}`); failed++; } }

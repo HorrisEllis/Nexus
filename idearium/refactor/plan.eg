@@ -1,0 +1,89 @@
+// idearium/refactor/plan.eg — a move proposed, nothing changed (RF1): which folders move, every path in every file that must change with
+// them, and what the tool cannot make right itself (left, named, for a person: §1.2 nothing silent). Written to the plan file, which is
+// the gate RF2 reads (§5.18 the gate is the file). James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
+//   plan(root, moves, dirs)   { ok, why?, moves, edits: [{ file, to_file, text, lines: [{ line, from, to }] }], left: [{ file, line, text }] }
+//   plan_text(p)              what a person reads, and what the apply compares against
+use "./path.eg" as P
+use "./move.eg" as M
+use "./walk.eg" as W
+use "./rewrite.eg" as RW
+
+/** the last part of a folder: a file that names none of the moving folders cannot point into them */
+fn last_part(d) {
+  let parts = split(P.norm(d), "/")
+  return parts[len(parts) - 1]
+}
+
+fn mentions(text, moves) {
+  for m in moves { if find_text(text, last_part(m.from)) >= 0 { return true } }
+  return false
+}
+
+/** a line that still names a moving folder after the edits, or builds a path from its name, is left for a person */
+fn left_in(file, text, moves) {
+  var out = []
+  var n = 0
+  for line in split(text, "\n") {
+    n = n + 1
+    // a comment or a route (/api/…) is not a path code follows: never left for a person
+    let tl = trim(line)
+    var said = len(tl) == 0 or find_text(line, "/api/") >= 0
+    for c in ["//", "#", "*", "/*", "<!--"] { if len(tl) >= len(c) and slice(tl, 0, len(c)) == c { said = true } }
+    if not said {
+      for m in moves {
+        let seg = last_part(m.from)
+        let named = find_text(line, P.norm(m.from)) >= 0
+        let built = find_text(line, "__dirname") >= 0 and (find_text(line, "'" + seg + "'") >= 0 or find_text(line, "\"" + seg + "\"") >= 0)
+        if named or built { out = push(out, { file: file, line: n, text: trim(line) }) }
+      }
+    }
+  }
+  return out
+}
+
+fn plan(root, moves, dirs) {
+  for m in moves {
+    if not is_dir(root + "/" + m.from) { return { ok: false, why: "nothing to move at " + m.from } }
+    if path_exists(root + "/" + m.to) { return { ok: false, why: m.to + " already exists: a move never overwrites" } }
+  }
+  var edits = []
+  var left = []
+  for f in W.code_files(root, dirs) {
+    let moving = M.moved_to(f, moves) != null
+    let text = read_file(root + "/" + f)
+    if not P.inside(f, "idearium/refactor") and (moving or mentions(text, moves)) {
+      let r = RW.file_edits(root, f, text, moves)
+      if len(r.edits) > 0 { edits = push(edits, { file: f, to_file: M.after(f, moves), text: r.text, lines: r.edits }) }
+      for x in left_in(f, r.text, moves) { left = push(left, x) }
+    }
+  }
+  return { ok: true, moves: moves, edits: edits, left: left }
+}
+
+/** an edit the move does not need: its file stays and what it now points at is not inside any folder that moves (his 2026-12-04: "also it
+ *  was green. should not have been") */
+fn stray(p) {
+  var out = []
+  for e in p.edits {
+    if M.moved_to(e.file, p.moves) == null {
+      for l in e.lines {
+        var t = l.to
+        if slice(t, 0, 2) == "./" or slice(t, 0, 3) == "../" { t = P.join_to(P.dir_of(e.to_file), t) }
+        var into = false
+        for m in p.moves { if P.inside(t, m.to) { into = true } }
+        if not into { out = push(out, e.file + ":" + str(l.line) + " " + l.from + " -> " + l.to) }
+      }
+    }
+  }
+  return out
+}
+
+fn plan_text(p) {
+  var t = ""
+  for m in p.moves { t = t + "move " + m.from + " -> " + m.to + "\n" }
+  for e in p.edits {
+    for l in e.lines { t = t + "edit " + e.file + ":" + str(l.line) + " " + l.from + " -> " + l.to + "\n" }
+  }
+  for x in p.left { t = t + "left " + x.file + ":" + str(x.line) + " " + x.text + "\n" }
+  return t
+}

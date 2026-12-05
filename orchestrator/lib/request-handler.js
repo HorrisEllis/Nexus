@@ -98,12 +98,12 @@ function _getGrammar() {
 }
 function _getSNR() {
   if (_snr) return _snr;
-  try { _snr = require('../../cortex/core/raid/snr-filter'); } catch(_) {}
+  try { _snr = require('../../raid/reasoning/snr-filter'); } catch(_) {}
   return _snr;
 }
 function _getRAID() {
   if (_raid) return _raid;
-  try { _raid = require('../../cortex/core/raid/index'); } catch(_) {}
+  try { _raid = require('../../raid/reasoning/index'); } catch(_) {}
   return _raid;
 }
 function _getIntentClassifier() {

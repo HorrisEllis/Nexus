@@ -1,0 +1,54 @@
+// cos/automation/bundle.eg — the automation engine's bundle: its Emerge parts, each in its own file, wired into one component (2026-12-04).
+// James Brooks, 2026-12-04: "should we have each primitive seperated in the eg file like blocks that make a file. each with a clear line of
+// seperation. then they can be reused. or eg could be a bundle of each primitive wired into one component? modular and adaptive components.
+// think we could even have alternative or fallback primitives." · then: "it makes it adaptive. continue the primitives bundles. and makes it
+// easier to work on edit for the slms and we can do that for looking glass."
+// Each part is its own file (reusable alone, §3.5); this bundle only names them. A part added is a line here and its file; the host
+// (cos/automation/pipeline.js) loads each by name, loads a changed one again in place (cos/manager/code-moved.eg), and falls back to the
+// last build of it that loaded when a new one does not.
+// Pure. Nothing here reads a file.
+
+/** one part: its name, its Emerge source, its build (eg build output), and what it falls back to */
+fn part(name: string, eg: string): map {
+  return { name: name, eg: eg, build: "raid/automation/eg-build/" + name + ".js", fallback: "last-good" }
+}
+
+/** the parts of the automation engine, in no order (each stands alone) */
+fn parts(): list {
+  return [
+    part("reuse", "raid/automation/reuse.eg"),
+    part("method", "raid/automation/method.eg"),
+    part("run-ledger", "raid/automation/run-ledger.eg"),
+    part("ladder", "raid/automation/ladder.eg"),
+    part("deps", "raid/automation/deps.eg"),
+    part("constraints", "raid/automation/constraints.eg"),
+    part("gate", "raid/pipeline/gate.eg")
+  ]
+}
+
+/** the files of each part, as the host's code-moved rule matches them: [{ name, files }] */
+fn files_of(ps: list): list {
+  return map(ps, fn(p) { return { name: p.name, files: [p.eg, p.build] } })
+}
+
+/** which build of a part to use: the new one when it loaded; else its last good one, if it has one; else none (said) */
+fn choose(name: string, loaded: bool, has_last: bool): map {
+  if loaded { return { use: "new", why: name + " loaded" } }
+  if has_last { return { use: "last-good", why: name + "'s new build did not load; its last good build is used" } }
+  return { use: "none", why: name + "'s build did not load and there is no earlier one" }
+}
+
+test "every part is its own file, with a build and a fallback" {
+  let ps = parts()
+  expect len(ps) == 7
+  for p in ps {
+    expect p.build == "raid/automation/eg-build/" + p.name + ".js" and p.fallback == "last-good" and len(p.eg) > 0
+  }
+  expect files_of([part("deps", "raid/automation/deps.eg")])[0].files == ["raid/automation/deps.eg", "raid/automation/eg-build/deps.js"]
+}
+
+test "a new build that does not load falls back to the last good one" {
+  expect choose("deps", true, true).use == "new"
+  expect choose("deps", false, true).use == "last-good"
+  expect choose("deps", false, false).use == "none"
+}

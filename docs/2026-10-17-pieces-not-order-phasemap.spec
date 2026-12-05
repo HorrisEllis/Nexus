@@ -984,3 +984,45 @@ addendum_2026_11_29_method_ladder:
 #   - three layers (RQ_D3 memory types): working (the window the gate gives), persistent (the database: lessons, context, tasks, each a node),
 #     retrieval and assembly (the gate's budget, context.eg).
 #   - every agent tool result lands in the gate's node or the mental model, never only in the prompt (EMB8 the gate is the context).
+
+# ── ADDENDUM 2026-12-04 — EMB3 asked again: the function bundle in the autocorrect (his) ──
+# James Brooks, 2026-12-04, verbatim: "Think about that function bundle. Can't that be added to the autocorrect, also doesn't it understand the
+# relation of each function?" Read the same day: no. idearium/lib/autocorrect.eg fixes text habits (=== to ==, && to and, foreign Rust); it
+# does not know which function calls which, what each takes and gives, or which bundle each belongs to. His 2026-11-29 "the traversal of each
+# primitive to the next" (above) is still mapped, not built. The coder's reading to confirm: with each function its own part in a bundle (his
+# 2026-12-04 bundles, emerge/emerge/spec/emerge.adaptive.spec), each part declares what it takes and gives; the bundle is then the graph of its
+# functions, and the autocorrect checks a new body against that graph (a call to a part that does not exist, a value of the wrong shape
+# handed on) before the compiler does: a relation fixed, not only a spelling.
+# His, the same hour, verbatim: "Yeah that's crap. Also the events per system need to be per capability. Each function, then each primitive,
+# could be gated dynamically. That would give it immense ability to iterate as a fallback. Like trial and error. Even like a dictionary attack
+# of random words from the grammer as a way to code. Wait... would that work?"
+# The coder's answer (to weigh, nothing built): it is enumerative program synthesis. Pure random words do not scale (a 20-token body from a
+# grammar of ~100 words is 100^20 tries). It works when every step is gated: the grammar says what may follow (EMB3's traversal), each
+# partial body is checked as it grows (types, the part's declared takes/gives), so a wrong branch dies at its first wrong word, and the part's
+# own tests are the last gate. Then small parts (a few lines) are found by search; and the strongest form is the small model's attempt
+# mutated word by word near what it wrote, not random from nothing. Its risk: a body that passes the tests and is still wrong (tests as the
+# only truth); hostile verification (his framework, Section 10) answers it. Place: the last rung of the ladder (IF22), after the models.
+# Events per capability (his): each system's events keyed to the capability (each function, then each primitive) that made them, so each can
+# be gated and its fallbacks tried on its own.
+# His, next, verbatim: "I mean each word guess each gate. Like how could we get emerge to code without the alm as much as possible. Like use a
+# predictive algorithm and tokenizer? Wouldn't it only have to use my grammer of words. Also need to add Reuses from pillar first. Add primitives
+# and functions to pillar also. And emerge."
+# The coder's reading (nothing built): yes. Emerge's words are few (its keywords and builtins, emerge/emerge/lang/MAP.md, 249 lines, plus the
+# names in scope), against a model's ~100,000; and there are 52,105 lines of Emerge in Nexus to learn the order of words from. So a
+# predictive table (which word follows which, counted from that code: an n-gram over Emerge's own tokens) proposes the next word, and each word
+# is a gate (the grammar, the types, the part's declared takes and gives) before the next is guessed. The order per part: (1) reuse from Pillar
+# first (a part with the same takes, gives and tests already exists: used, nothing written; cos/automation/reuse.eg is the pipeline's own reuse
+# of passed steps, not yet Pillar's); (2) the predictive table and the gates; (3) only then a small model. Its limit, said: it continues what
+# it has seen; it does not read intent from English. Intent comes as the part's signature and tests, from the spec compiler (his order, step 3).
+# Pillar (his): every function and every primitive added to Pillar and to Emerge, each its own part, so reuse finds them.
+# His, next, verbatim: "Also Feedback loops. And that would be cpu also." The coder's reading: every gate's answer feeds the table back (a word
+# that passed its gate counts up, one refused counts down, a part that passed its tests strengthens its whole path), so each build makes the
+# next guess better without training a model; and all of it is counting and lookup: CPU only, no GPU, small memory, beside the models, not
+# waiting on them. The passed parts also go to Pillar (reuse first), the second loop.
+# His, next, verbatim: "Including the graphs. Learning. Memory. Pattern engine." Asked what should include them, his answer: they feed the
+# predictive table. Where each lives today (to read before building; the coder's list): the pattern engine (lib/emergence/components/
+# pattern-engine), memory (lib/vector-memory.js, lib/agent-memory.js), learning (lib/plan-learning.js, lib/agent-build-learning.js), the graphs
+# (intelligence/lattice: associative and node lattices; lib/phase-graph.js, lib/require-graph.js). Reading: the table's counts are the first
+# loop; these are the wider ones: the pattern engine names recurring shapes (a run of words that keeps passing), memory recalls the nearest
+# part that passed for a like signature, learning records which ways past a refusal worked, and the graphs say which parts call which (the
+# relation the autocorrect lacks). Each feeds the table through the linking ledger, never by reading another's data (§5.9).

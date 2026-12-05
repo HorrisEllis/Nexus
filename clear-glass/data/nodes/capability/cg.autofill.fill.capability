@@ -5,16 +5,16 @@ id: cg.autofill.fill
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717984
+exported_at: 1796217589156
 source: clear-glass/registry-components.js:cg.autofill.fill
 occurrences: 1
 firstSeenAt: 1790684786702
-lastSeenAt: 1790936717984
-fingerprint: c00f76665319fb69c6765ff3
+lastSeenAt: 1796217589156
+fingerprint: 551954b9a5ea6fdc05c99779
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.autofill.fill
   namespace: cg
   name: autofill.fill
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:fill

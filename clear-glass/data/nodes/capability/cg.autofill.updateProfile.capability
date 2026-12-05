@@ -5,16 +5,16 @@ id: cg.autofill.updateProfile
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717982
+exported_at: 1796217589112
 source: clear-glass/registry-components.js:cg.autofill.updateProfile
 occurrences: 1
 firstSeenAt: 1790684786700
-lastSeenAt: 1790936717982
-fingerprint: fe671af6ff7be033628be758
+lastSeenAt: 1796217589112
+fingerprint: d2b1e4a15106b0bfae7b16f5
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.autofill.updateProfile
   namespace: cg
   name: autofill.updateProfile
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:profile:update

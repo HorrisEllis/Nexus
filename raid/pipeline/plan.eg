@@ -1,0 +1,151 @@
+// cos/pipeline/plan.eg — a request planned into a .pipeline, end state first, on the engine we built (PC7; cos/spec/pipeline-canvas.spec).
+// James, 2026-11-09: "Like we need this pipeline able to build nexus." · "It's end state first reasoning. My framework at every level" · "Okay just
+// needs to use the pipeline automation engine we built. Using a .pipeline. They build upon request, dynamically".
+//
+// A phase of Nexus (Idearium's GET /api/phases/one) becomes its own .pipeline, planned from what the phase is — not one fixed pipeline for all:
+//   endState   its proof (what done is), first — the request's contract (RAID's) is booked from it before any step runs
+//   context    all the context first: one find for everything every gate will need (what it does, its proof, its files)
+//   workarea   COS indexes it (each piece an id) and hands each gate the ids its checklist needs (cos/pipeline/workarea.eg, PC31 slice a)
+//   framework  his framework's steps, when asked (a framework step, recursive): gives a .synthesis
+//   dag        its DAG is whole (it is buildable)
+//   build      the build: one step per planned file when asked (one chunk at a time), else the phase whole (Idearium chunks it by file)
+//   evidence   closed on evidence (its tests run; missing proof is never a pass)
+//   ledger     logged in the phase ledger
+// Each step is a route (nexus://<system>, COS routes it) with a gate after it; a gate that closes is a gap, and the request waits there.
+//
+// PC31 slice a (his, 2026-12-03, shown the RQ2 build whose Build gate failed: "not at all what it should be doing. all the context first. then
+// each gate holds it. each node and gate have a corosponding id for the context to distribute to the relevant gate ... like each gate is a check
+// list ... everything is mapped first, specced, phased, chunked per gate in relation to the dag"). Found the same day: the context step's answer
+// never reached Build. The engine hands a step only the outputs of the steps it waits on, Build waited on the DAG alone, and its takes: was a
+// label. Now every gate is mapped here, before anything runs, as a checklist of rows (what it needs, and from where: the context, a gate
+// before it, or him); every step after the work area waits on it, so the engine delivers that gate's slice, and the step carries it to its
+// system as "gate". A required row nothing answers stops the run at the work area, named and asked, never guessed (RL_D2).
+
+use "./workarea.eg" as W
+
+fn ok_gate(): map = { contains: "\"ok\":true" }
+// 2026-11-10: no repo named → Nexus's own ("nexus": Idearium reads it as its parent repo) — a blank broke every address ("repos//phases")
+fn plan_repo(opts: map): string {
+  let r = str(get(opts, "repo", ""))
+  if r == "" { return "nexus" }
+  return r
+}
+fn api(url: string, method: string, body: any): map {
+  var c = { url: url, method: method }
+  if body != null { c.body = json(body) }
+  return { type: "api", config: c }
+}
+fn append_all(xs: list, ys: list): list {
+  var out = xs
+  for y in ys { out = push(out, y) }
+  return out
+}
+
+/** one row of a gate's checklist: what it needs, from where (context | gate:<id> | him), and whether it may be empty */
+fn row(task: string, n: num, need: string, from: string, required: bool): map = { id: task + "/" + str(n), need: need, from: from, required: required }
+/** the step's body with its gate's own slice of the compartment, put in as the pipeline forms (no step fetches it) */
+fn with_gate(body: map, sl: any): string {
+  var b = body
+  b.gate = sl
+  return json(b)
+}
+fn api_gated(url: string, method: string, body: map, sl: any): map {
+  return { type: "api", config: { url: url, method: method, body: with_gate(body, sl) } }
+}
+
+/** a gate's checklist and the step that runs it: waits on the gates before it in the DAG; its slice is in its own step */
+fn gated(t: map, rows: list): map {
+  var deps = get(t, "depends_on", [])
+  var out = t
+  out.depends_on = deps
+  out.checklist = map(rows, fn(r) = r.id)
+  return out
+}
+
+fn phase_pipeline(ph: map, opts: map): map {
+  let id = ph.id
+  var end = get(ph, "proof", null)
+  if end == null { end = "the phase does what it says: " + str(get(ph, "does", id)) }
+  let does = str(get(ph, "does", id))
+  let files = get(ph, "files", [])
+  var tasks = []
+  var gates = []
+
+  // ── all the context first, gathered before the pipeline forms (2026-12-04, his: "all files, context and etc. collected before the pipeline
+  // forms. not api calls unless its using a capabiliy thats not stored in data."): opts.found is the request's compartment (gather.eg), copied
+  // from disk; no step fetches context. Before, a "context" step asked Idearium's context/find and a "workarea" step asked COS's route.
+  let found = get(opts, "found", [])
+
+  // ── each gate mapped as a checklist before anything runs ──
+  var before_build = ""
+  if get(opts, "framework", null) != null {
+    gates = push(gates, { id: "framework", label: "His framework on it", depends_on: [],
+      rows: [row("framework", 1, does, "context", true)] })
+    before_build = "framework"
+  }
+  var dag_after = []
+  if before_build != "" { dag_after = [before_build] }
+  gates = push(gates, { id: "dag", label: "Its DAG is whole", depends_on: dag_after,
+    rows: [row("dag", 1, "the phase " + id + ": " + does, "context", true)] })
+  var built = []
+  if get(opts, "chunks", false) and len(files) > 0 {
+    var prev = "dag"
+    var i = 0
+    for f in files {
+      i = i + 1
+      let tid = "build-" + str(i)
+      gates = push(gates, { id: tid, label: "Build " + f, depends_on: [prev], file: f,
+        rows: [row(tid, 1, does, "context", true), row(tid, 2, str(f), "context", false), row(tid, 3, "its DAG is whole", "gate:dag", true)] })
+      built = push(built, tid)
+      if get(opts, "chain", false) { prev = tid }
+    }
+  } else {
+    var rs = [row("build", 1, does, "context", true)]
+    var n = 1
+    for f in files {
+      n = n + 1
+      rs = push(rs, row("build", n, str(f), "context", false))
+    }
+    rs = push(rs, row("build", n + 1, "its DAG is whole", "gate:dag", true))
+    gates = push(gates, { id: "build", label: "Build it", depends_on: ["dag"], rows: rs })
+    built = ["build"]
+  }
+  var ev_after = built
+  if get(opts, "chain", false) { ev_after = [built[len(built) - 1]] }
+  gates = push(gates, { id: "evidence", label: "Closed on evidence", depends_on: ev_after,
+    rows: append_all([row("evidence", 1, str(end), "context", false)], map(ev_after, fn(b) = { id: "evidence/" + b, need: b + " passed", from: "gate:" + b, required: true })) })
+  gates = push(gates, { id: "ledger", label: "In the phase ledger", depends_on: ["evidence"],
+    rows: [row("ledger", 1, "closed on evidence", "gate:evidence", true)] })
+
+  // ── the work area, made as the pipeline forms: each gate holds its own slice of the compartment, by id; a required row nothing answers is
+  // said by the planner (plan-phase refuses to form it), never found at run time ──
+  let wa = W.prepare(id, found, gates, 0.3)
+
+  // ── each gate's step, carrying its own slice ──
+  for g in gates {
+    let rows = g.rows
+    if g.id == "framework" {
+      tasks = push(tasks, gated({ id: "framework", label: g.label, depends_on: g.depends_on, gives: ["synthesis"],
+        step: { type: "framework", config: { framework: opts.framework, gate: wa.gates[g.id] } } }, rows))
+    } else if g.id == "dag" {
+      // what it waits on was read from the maps and the ledger as it formed (gather.eg); the step says it, no route asks it again
+      tasks = push(tasks, gated({ id: "dag", label: g.label, depends_on: g.depends_on,
+        step: { type: "log", config: { message: "its DAG is whole: " + str(get(opts, "deps_said", "no dependencies")) } } }, rows))
+    } else if g.id == "evidence" {
+      tasks = push(tasks, gated({ id: "evidence", label: g.label, depends_on: g.depends_on,
+        step: api_gated("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/evidence", "POST", { phase: id, map: ph.map }, wa.gates["evidence"]), gate: ok_gate() }, rows))
+    } else if g.id == "ledger" {
+      tasks = push(tasks, gated({ id: "ledger", label: g.label, depends_on: g.depends_on,
+        step: api("nexus://idearium/api/phases/ledger/log", "POST", { phase: id, map: ph.map, event: "built", why: "built by its own planned pipeline (COS)", by: "pipeline" }), gate: ok_gate() }, rows))
+    } else {
+      // a build gate (the phase whole, or one planned file)
+      var body = { phase: id, map: ph.map }
+      if get(g, "file", null) != null { body.files = [g.file] }
+      tasks = push(tasks, gated({ id: g.id, label: g.label, depends_on: g.depends_on,
+        step: api_gated("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/build", "POST", body, wa.gates[g.id]), gate: ok_gate() }, rows))
+    }
+  }
+  return { name: "build: " + id, description: "planned from " + ph.map + "::" + id + ", end state first, all the context first, each gate a checklist (cos/pipeline/plan.eg)",
+    endState: { says: end, from: ph.map + "::" + id, by: ["ledger"] }, vars: { repo: plan_repo(opts), phase: id }, tasks: tasks, gates: gates,
+    workarea: { count: wa.count, gaps: wa.gaps, checks: wa.checks } }
+}

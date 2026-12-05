@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP5_loom_retired
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP5_loom_retired
+context: pipeline phase IP5_loom_retired of docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: IP5_loom_retired (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796429615237
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796429615237
+lastSeenAt: 1796429615237
+fingerprint: null
+payload:
+  id: IP5_loom_retired
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - loom
+  depends_on:
+    - IP0_the_census_of_owners
+  blocks: []
+  spec: null
+  graph: 12c0da4a95326f4e

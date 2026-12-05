@@ -1,0 +1,24 @@
+{
+  "id": "clearup-2026-11-17T21-10-29-434Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1794949829435,
+  "by": "system:architect",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/architect/baseline-events.ndjson",
+      "to": "architect/data/baseline-events.ndjson",
+      "sha256": "63d292a848f72fa892c6da31b666fae15efd40342c011e064266853b62d8d7be",
+      "bytes": 90,
+      "rule": "architect/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "architect/data/baseline-events.ndjson already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1794949844715
+}

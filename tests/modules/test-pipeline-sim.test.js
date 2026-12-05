@@ -289,8 +289,8 @@ decisions_needed:
   await test('SIM-U01', 'the Plan panel shows why a brick did not pass (the audit\'s failure), and the run row lists the strays it undid', async () => {
     const pp = fs.readFileSync(path.join(ROOT, 'idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(/b\.failure \? `  · \$\{b\.failure\}`/.test(pp));
-    const CA = require(path.join(ROOT, 'cortex/core/raid/contract-adapters.js'));
-    assert.ok(/failure: _failureOf\(evd, g\.id\)/.test(fs.readFileSync(path.join(ROOT, 'cortex/core/raid/contract-adapters.js'), 'utf8')) && typeof CA.audit === 'function');
+    const CA = require(path.join(ROOT, 'raid/reasoning/contract-adapters.js'));
+    assert.ok(/failure: _failureOf\(evd, g\.id\)/.test(fs.readFileSync(path.join(ROOT, 'raid/reasoning/contract-adapters.js'), 'utf8')) && typeof CA.audit === 'function');
   });
 
   await test('SIM-G09', 'a phase that does not exist: 404, said', async () => { const r = await gb('ZZ1_nope'); assert.strictEqual(r.status, 404); });

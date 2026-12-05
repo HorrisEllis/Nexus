@@ -68,7 +68,7 @@ async function test(id, name, fn) { try { await fn(); pass++; console.log(`  ✓
 
   await test('RP-04', 'Guardian loads no RAID', () => {
     const SB = require(path.join(ROOT, 'lib/system-boundary.js'));
-    const raidEdges = SB.scan({ root: ROOT }).crossings.filter(c => c.fromSystem === 'guardian' && c.to.startsWith('cortex/core/raid'));
+    const raidEdges = SB.scan({ root: ROOT }).crossings.filter(c => c.fromSystem === 'guardian' && c.to.startsWith('raid/reasoning'));
     assert.deepStrictEqual(raidEdges.map(c => c.from), []);
     const src = fs.readFileSync(path.join(ROOT, 'guardian/server.js'), 'utf8');
     const build = src.slice(src.indexOf("url.pathname === '/build'"), src.indexOf("url.pathname === '/build'") + 1500);

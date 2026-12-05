@@ -281,7 +281,7 @@ function _enterFailureMode(gapType, gapUuid, existing) {
     }
     content += `\n\nRead the relevant real code and this codebase's own real gap/event-ledger data for this fault before proposing anything (bottom-up — do not guess at a fix without reading what actually failed). If you find and make a real, verified fix, report SEAM VERDICT: PASS. If you cannot resolve it, report SEAM VERDICT: FAIL with your real findings — this becomes the actual human action item, not a placeholder.`;
     try {
-      require('../core/raid/contract-intake.js').submitContract({
+      require('../../raid/reasoning/contract-intake.js').submitContract({
         content, title: `self-heal level-4: ${gapType}`,
       }, { source: 'self-heal', intention: `heal:${gapType}`, onFail: { action: 'halt' } });
     } catch (e) {

@@ -5,16 +5,16 @@ id: cg.accounts.portal.open
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718000
+exported_at: 1796217589561
 source: clear-glass/registry-components.js:cg.accounts.portal.open
 occurrences: 1
 firstSeenAt: 1790684786713
-lastSeenAt: 1790936718000
-fingerprint: ced85483a7e37b7c9ab87a51
+lastSeenAt: 1796217589561
+fingerprint: 62306f7eb87ee5a133f18c8a
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.accounts.portal.open
   namespace: cg
   name: accounts.portal.open
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: accounts:portal:open

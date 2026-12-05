@@ -5,16 +5,16 @@ id: cg.window.openLibrary
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718013
+exported_at: 1796217590110
 source: clear-glass/registry-components.js:cg.window.openLibrary
 occurrences: 1
 firstSeenAt: 1790684786732
-lastSeenAt: 1790936718013
-fingerprint: eb438f958d98c4c69c5757df
+lastSeenAt: 1796217590110
+fingerprint: 83d24e2b8b43abfb25bea78e
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.window.openLibrary
   namespace: cg
   name: window.openLibrary
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: window:openLibrary

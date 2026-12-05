@@ -5,16 +5,16 @@ id: cortex
 context: cortex — the system record, regenerated from cortex/registry-components.js
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - system
-exported_at: 1790684787093
+exported_at: 1796217596646
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1790684787093
-lastSeenAt: 1790684787093
-fingerprint: 449817fcd43ea32710a98f02
+lastSeenAt: 1796217596646
+fingerprint: c91cd37d35eff21bcab3c2a3
 payload:
   id: cortex
   kernel: cortex
@@ -24,11 +24,58 @@ payload:
   label: null
   purpose: null
   hasCapabilities: true
-  capabilities: 23
-  commands: 23
+  capabilities: 35
+  commands: 35
   declaredNotServed: []
   servedNotDeclared: 0
   sources:
     declared: cortex/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 79
+    - system: cos
+      kind: system
+      edges: 2
+    - system: emerge
+      kind: system
+      edges: 2
+    - system: idearium
+      kind: system
+      edges: 1
+    - system: intelligence
+      kind: system
+      edges: 1
+    - system: versionium
+      kind: system
+      edges: 1
+    - system: loom
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 75
+    - system: orchestrator
+      kind: system
+      edges: 14
+    - system: copilot
+      kind: system
+      edges: 11
+    - system: idearium
+      kind: system
+      edges: 9
+    - system: intelligence
+      kind: system
+      edges: 7
+    - system: versionium
+      kind: system
+      edges: 5
+    - system: diagnostic
+      kind: system
+      edges: 4
+    - system: guardian
+      kind: system
+      edges: 1

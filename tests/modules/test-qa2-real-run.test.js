@@ -110,7 +110,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   await test('QA-03', 'progress: RAID 2/2, each settled move on the Plan\'s ledger in order, and in the activity log', () => {
-    const CI = require(path.join(ROOT, 'cortex/core/raid/contract-intake.js'));
+    const CI = require(path.join(ROOT, 'raid/reasoning/contract-intake.js'));
     const pr = CI.progress(end.raidQueueId);
     assert.ok(pr && pr.passed === 2 && pr.total === 2 && pr.failed === 0, JSON.stringify(pr));
     const ledger = rows.filter(r => r.brick && r.progress).map(r => r.progress.moves);
@@ -132,7 +132,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   await test('QA-05', 'the numbers', () => {
-    const CI = require(path.join(ROOT, 'cortex/core/raid/contract-intake.js'));
+    const CI = require(path.join(ROOT, 'raid/reasoning/contract-intake.js'));
     const pr = CI.progress(end.raidQueueId);
     const n = {
       ms: Date.now() - t0, agentCalls: calls, gateMoves: pr.moves, tags: REL.tags({ repository: target }).length,

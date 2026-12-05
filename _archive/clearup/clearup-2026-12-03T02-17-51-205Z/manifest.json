@@ -1,0 +1,44 @@
+{
+  "id": "clearup-2026-12-03T02-17-51-205Z",
+  "root": "D:\\Backups\\Downloads\\nexus-0.60.356\\nexus",
+  "at": 1796264271206,
+  "by": "system:idearium",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/idearium/ledger/cfr/cfr_state.json",
+      "to": "idearium/data/ledger/cfr/cfr_state.json",
+      "sha256": "dc4c61fb023425b23c657d49d39befea2272cf8fc3560a51e02d6ff5004a2155",
+      "bytes": 89,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "idearium/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/idearium/ledger/cfr/event_log.jsonl",
+      "to": "idearium/data/ledger/cfr/event_log.jsonl",
+      "sha256": "84932553504767a75663606b21291c480529dc50a71e10aee6b8b780876ef0fa",
+      "bytes": 239538,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "idearium/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/idearium/ledger/cfr/event_stats.json",
+      "to": "idearium/data/ledger/cfr/event_stats.json",
+      "sha256": "b2f096fcf90fba0407a3655d50dda026a50dd8ff71d7050410849382bdc340a5",
+      "bytes": 1869,
+      "rule": "idearium/*",
+      "tracked": false,
+      "status": "conflict",
+      "why": "idearium/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1796264271296
+}

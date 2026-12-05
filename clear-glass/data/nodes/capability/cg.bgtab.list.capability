@@ -5,16 +5,16 @@ id: cg.bgtab.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717978
+exported_at: 1796217588988
 source: clear-glass/registry-components.js:cg.bgtab.list
 occurrences: 1
 firstSeenAt: 1789250730174
-lastSeenAt: 1790936717978
-fingerprint: 1818699c41d8d21dc117edbd
+lastSeenAt: 1796217588988
+fingerprint: fc0d69a3bb35293e1cd9ca45
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.bgtab.list
   namespace: cg
   name: bgtab.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: bgtab:list

@@ -54,7 +54,7 @@ try {
 } catch(_) {}
 
 // Load RAID internal functions
-const raidPath = path.join(__dirname, '../../cortex/core/raid/index.js');
+const raidPath = path.join(__dirname, '../../raid/reasoning/index.js');
 
 // ── §A: Healer _prescribe() ──────────────────────────────────────────────────
 if (_prescribe) {
