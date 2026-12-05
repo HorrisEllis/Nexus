@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+context: >-
+  pipeline phase PC18b_inference_answers_through_its_drawbridge of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC18b_inference_answers_through_its_drawbridge (backend) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796460788121
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796460788121
+lastSeenAt: 1796460788121
+fingerprint: null
+payload:
+  id: PC18b_inference_answers_through_its_drawbridge
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: backend
+  status: OPEN
+  files:
+    - inference/inference.eg
+    - inference/engines/llama.eg
+    - inference/engines/guardian.eg
+    - inference/test/ask.test.eg
+  depends_on:
+    - PC18a_guardian_an_engine_of_inference
+  blocks: []
+  spec: null
+  graph: 1fe891593981f67d

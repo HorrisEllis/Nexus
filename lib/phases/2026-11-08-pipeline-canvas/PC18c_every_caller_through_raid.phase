@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+context: pipeline phase PC18c_every_caller_through_raid of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC18c_every_caller_through_raid (backend) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796460788133
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796460788133
+lastSeenAt: 1796460788133
+fingerprint: null
+payload:
+  id: PC18c_every_caller_through_raid
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: backend
+  status: OPEN
+  files:
+    - raid/raid.eg
+    - inference/copilot/chat/server.js
+    - inference/copilot/lifeline.js
+    - raid/reasoning/front-door.js
+  depends_on:
+    - PC18b_inference_answers_through_its_drawbridge
+  blocks: []
+  spec: null
+  graph: fe65dfc73980ab8e

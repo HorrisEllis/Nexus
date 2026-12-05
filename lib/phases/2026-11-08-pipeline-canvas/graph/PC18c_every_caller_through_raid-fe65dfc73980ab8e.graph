@@ -1,0 +1,276 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC18c_every_caller_through_raid:fe65dfc73980ab8e
+type: graph
+id: phase:PC18c_every_caller_through_raid:fe65dfc73980ab8e
+context: dependency graph of phase PC18c_every_caller_through_raid
+intent: null
+summary: 28 node(s), 6 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796460788133
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796460788133
+lastSeenAt: 1796460788133
+fingerprint: null
+payload:
+  for: PC18c_every_caller_through_raid
+  kind: phase
+  repo: null
+  hash: fe65dfc73980ab8e
+  nodes:
+    - path: inference/copilot/chat/server.js
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/copilot/lifeline.js
+      role: changes
+      exists: true
+      system: inference
+    - path: raid/raid.eg
+      role: changes
+      exists: false
+      system: raid
+    - path: raid/reasoning/front-door.js
+      role: changes
+      exists: true
+      system: raid
+    - path: clear-glass/src/mesh/agent-mesh.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: inference/copilot/lib/reword.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/copilot/module-builder.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/copilot/recursive-diagnose.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/copilot/server.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: lib/agent-tools/tools/query/ambiguity-pull.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/reasoning/contract-intake.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/officiator.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/copilot-confidence.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/lifeline-fluid-routing.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-agent-memory.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-lifeline-ollama-dispatch.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: inference/copilot/lib/lifeline-contracts.js
+      role: uses
+      exists: true
+      system: inference
+    - path: inference/copilot/lib/self-model.js
+      role: uses
+      exists: true
+      system: inference
+    - path: inference/copilot/tool-runtime.js
+      role: uses
+      exists: true
+      system: inference
+    - path: lib/agent-memory.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-providers.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/cortex-write.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/event-types.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/gap-field.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/nexus-client.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/reasoning/input.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/reasoning/routing-ir.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: inference/copilot/lifeline.js
+      to: lib/cortex-write.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: lib/agent-memory.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: raid/reasoning/routing-ir.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: lib/nexus-client.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: inference/copilot/lib/lifeline-contracts.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: lib/agent-providers.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: inference/copilot/lib/self-model.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: inference/copilot/tool-runtime.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: lib/event-types.js
+      kind: requires
+    - from: inference/copilot/lifeline.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: raid/reasoning/front-door.js
+      to: raid/reasoning/input.js
+      kind: requires
+    - from: inference/copilot/server.js
+      to: inference/copilot/chat/server.js
+      kind: requires
+    - from: clear-glass/src/mesh/agent-mesh.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: inference/copilot/lib/reword.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: inference/copilot/module-builder.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: inference/copilot/recursive-diagnose.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: lib/agent-tools/tools/query/ambiguity-pull.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: raid/reasoning/officiator.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: tests/modules/copilot-confidence.test.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: tests/modules/lifeline-fluid-routing.test.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: tests/modules/test-agent-memory.test.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+    - from: tests/modules/test-lifeline-ollama-dispatch.test.js
+      to: inference/copilot/lifeline.js
+      kind: requires
+  crossings:
+    - from: inference/copilot/lifeline.js
+      to: raid/reasoning/routing-ir.js
+      fromSystem: inference
+      toSystem: raid
+      kind: system
+      known: false
+    - from: inference/copilot/lifeline.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: inference
+      toSystem: cortex
+      kind: system
+      known: false
+    - from: clear-glass/src/mesh/agent-mesh.js
+      to: inference/copilot/lifeline.js
+      fromSystem: clear-glass
+      toSystem: inference
+      kind: system
+      known: false
+    - from: lib/agent-tools/tools/query/ambiguity-pull.js
+      to: inference/copilot/lifeline.js
+      fromSystem: lib
+      toSystem: inference
+      kind: upward
+      known: false
+    - from: raid/reasoning/contract-intake.js
+      to: inference/copilot/lifeline.js
+      fromSystem: raid
+      toSystem: inference
+      kind: system
+      known: false
+    - from: raid/reasoning/officiator.js
+      to: inference/copilot/lifeline.js
+      fromSystem: raid
+      toSystem: inference
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 8
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 8 · blocked by PC18b_inference_answers_through_its_drawbridge
+      - 'depends on (1): PC18b_inference_answers_through_its_drawbridge · all upstream 8'
+      - >-
+        needed by (1): PC18d_its_settings_in_cos_and_raid · finishing it unlocks
+        PC18d_its_settings_in_cos_and_raid
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+        kind: declared

@@ -3115,3 +3115,53 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
   # was before today it finds exactly openStepScreen, the missing Open; on the 18 pages, none); and the refactor tool's verdict is its exit
   # code: a plan is green only when it refuses nothing, has no stray edit (PL.stray: an edit the move does not need) and leaves no code line
   # for a person (comments and /api/ routes do not count).
+
+  # ── ADDENDUM 2026-12-05 — PC18 grows: Guardian an engine of inference; every request through RAID's drawbridge, then inference's ─────────
+  # James, 2026-12-05, on COS → Settings → Model server → Engines (only llama-server listed): "guardian is supposed to be an engine" ·
+  # asked whether inference moves into RAID or stays its own with RAID its one caller: "decouple from that choice. everything should be
+  # routing to raid anyways. the drawbridge for inference and raid". Earlier, his (2026-12-04): "its called inference. guardian becomes an
+  # engine. inference becomes our model server with llama as an engine". And the same day: "nothing pretends to work": an engine is listed only
+  # when a request can really reach it (a row that cannot answer says why, never shown as working).
+  # Read (the coder's): the two systems stay sovereign (§5.9–§5.16): neither moves into the other. Every caller asks RAID (its drawbridge, an in
+  # hook "ask" through COS: POST /api/cos/systems/raid/hook/ask); RAID files it and asks inference through inference's drawbridge (POST
+  # /api/cos/systems/inference/hook/ask); inference picks the engine from its own settings (engines, in order, each with "used": llama-server
+  # for its models, guardian for the web agents) and answers through its one out hook, answer. Today: inference's hooks are settings, save,
+  # models, launch; the asking goes around them (the bridge's /api/jobs on :3749, Co-pilot's /api/prompt with backend guardian, RAID's
+  # /api/raid/inputs/:id/answer), and Guardian is a system of its own.
+phases_addendum_2026_12_05_one_door:
+  PC18a_guardian_an_engine_of_inference:
+    status: OPEN
+    layer: backend
+    james: '"guardian is supposed to be an engine" (2026-12-05) · "guardian becomes an engine" (2026-12-04)'
+    depends_on: []
+    files: [inference/settings.eg, inference/inference.eg, inference/engines/guardian.eg (new), inference/test/settings.test.eg, cos/ui/models/page.js]
+    reuse: "settings.eg's engines list and its merge; Guardian's own route for a job (guardian/ask.js, reached through Guardian's routes, never required, §5.9)"
+    does: >-
+      engines gains { id: "guardian", system: "guardian", agents: [chatgpt, claude, gemini], use: "the web agents" }: in the defaults, and in his
+      saved settings by id (an engine of the defaults that his list lacks is added, his values kept). The Model server page lists it as plugin 2
+      with whether Guardian answers now (its health through COS); a row that cannot reach it says so.
+    proof: "settings.test.eg: his saved list without guardian gains it, his llama path kept; the page shows guardian with its state"
+  PC18b_inference_answers_through_its_drawbridge:
+    status: OPEN
+    layer: backend
+    depends_on: [PC18a_guardian_an_engine_of_inference]
+    files: [inference/inference.eg, inference/engines/llama.eg (new), inference/engines/guardian.eg, inference/test/ask.test.eg (new)]
+    reuse: "the queue and dispatcher kept from ollama/ (the bridge's /api/jobs); Guardian's job route; the out hook answer"
+    does: "in hook ask { prompt, model or agent, intent, by }: the engine chosen from settings (a model name → llama-server through the queue; an agent → guardian), the answer through out answer, a refusal or a gap said (P2), never a made-up reply"
+    proof: "ask.test.eg on stand-ins for both engines; then his PC: one ask answered by the 3b, one by ChatGPT through Guardian, both through COS's hook"
+  PC18c_every_caller_through_raid:
+    status: OPEN
+    layer: backend
+    depends_on: [PC18b_inference_answers_through_its_drawbridge]
+    files: [raid/raid.eg or RAID's drawbridge file, inference/copilot/chat/server.js, inference/copilot/lifeline.js, raid/reasoning/front-door.js]
+    reuse: "RAID's inputs (.input → .response) and its queue; COS's hook route"
+    does: "RAID's in hook ask files the request and asks inference's ask; the chat and Co-pilot's lifeline ask RAID only (one caller at a time, each keeping working); the direct calls to :3749 and to Guardian leave them"
+    proof: "the chat answers with the bridge's /api/jobs and Guardian's route not called by it (read in COS's ledger: raid → inference → engine)"
+  PC18d_its_settings_in_cos_and_raid:
+    status: OPEN
+    layer: ui
+    depends_on: [PC18c_every_caller_through_raid]
+    files: [cos/ui/models/page.js, RAID's system settings section]
+    james: '"i want full control over it in the settings of cos settings and the raid system settings" (2026-12-05)'
+    does: "COS Settings → Model server shows the engines and which is used; RAID's system settings show the chat's model, keep it loaded (Ollama-free: llama-server's own keep), Co-pilot always on"
+    proof: "each setting changed from its screen, read back, and the next ask uses it"
