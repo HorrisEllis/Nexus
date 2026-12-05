@@ -1,0 +1,75 @@
+// diagnostic/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box diagnostic : compartment id "compartment.diagnostic" uuid "1e22fc0c-a7b9-43c7-8c2f-5472156a89f1" {
+  name = "diagnostic"
+  archetype = "nexus-system"
+  runtimeId = "node"
+  entry = "server.js"
+  compartment = "nexus-self-diagnostic"
+  note = "genesis 1.5.0's compartment.json: the COS compartment it runs in (loom/templates/cos-compartment.js describes it in full: GET /api/compartments/diagnostic on loom)"
+  schema = "nexus.compartment/1"
+  id = "nexus.diagnostic"
+  label = "Diagnostic"
+  dir = "diagnostic"
+  spec = "diagnostic/spec/"
+  sharedLibRequires = 27
+  box healthCheck : healthCheck id "compartment.diagnostic.healthCheck" uuid "f93d8f80-7e9f-4ca7-8c64-8064c1951440" {
+    path = "/health"
+    expectedStatus = 200
+  }
+  box repo : repo id "compartment.diagnostic.repo" uuid "1725df7c-783b-433f-8333-ddf13f91d521" {
+    kind = "virtual"
+    id = "repo.nexus.diagnostic"
+    scope = ["diagnostic/"]
+    versionLine = "1.1.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.diagnostic.cos" uuid "d2982ce2-68af-4946-826b-5a3c541311c2" {
+    compartmentId = "cos.nexus.diagnostic"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.diagnostic.runtime" uuid "7cd2d5df-b197-4a13-8fe6-fbd61d71ce70" {
+    entry = "diagnostic/nexus-diagnostic.js"
+    entryExists = true
+    port = 7825
+    phase = 2
+    critical = true
+    optional = false
+    healthUrl = "http://127.0.0.1:7825/health"
+    box process : process id "compartment.diagnostic.runtime.process" uuid "f9e75bb9-f586-43e3-82f1-22f39ad8532d" {
+      name = "diagnostic"
+      cmd = "node"
+      args = ["diagnostic/nexus-diagnostic.js"]
+      phase = 2
+      critical = true
+      healthUrl = "http://127.0.0.1:7825/health"
+      compartment = "nexus-self-diagnostic"
+      maxOldSpaceMB = 512
+      box boundary : boundary id "compartment.diagnostic.runtime.process.boundary" uuid "868e01aa-9b0d-4851-8596-f1bc9eab417c" {
+        mode = "audit"
+        allow = ["{{root}}/diagnostic/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "diagnostic's wall, declared by diagnostic (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('diagnostic'); audit: 10 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+    }
+  }
+  box data : data id "compartment.diagnostic.data" uuid "7f4a2423-42b6-4b82-8bbc-639d2be95230" {
+    dataDir = "diagnostic/data"
+    ledgerDir = "diagnostic/data/ledger"
+    nodeIndexDir = "diagnostic/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.diagnostic.dependsOn" uuid "6a594bef-bdef-40af-8943-8b4d29ca66c0" {
+    cortex = 7
+    intelligence = 8
+    loom = 1
+    idearium = 1
+  }
+  box stats : stats id "compartment.diagnostic.stats" uuid "4b94151a-4393-4abc-8edd-694a7be9dffd" {
+    jsFiles = 18
+    jsLines = 4218
+  }
+  box boundaryFindings : boundaryFindings id "compartment.diagnostic.boundaryFindings" uuid "976b9f58-3178-4290-82e1-d25ad6b3d2f4" {
+    count = 17
+    sample = ["diagnostic/lib/diagnostic-contract.js -> cortex/memory/jaa-db", "diagnostic/lib/heal-loop.js -> cortex/core/raid", "diagnostic/nexus-diagnostic.js -> intelligence/cfr/contract-verifier", "diagnostic/nexus-diagnostic.js -> intelligence/cfr/field", "diagnostic/nexus-diagnostic.js -> intelligence/baseline", "diagnostic/nexus-diagnostic.js -> intelligence/baseline", "diagnostic/nexus-diagnostic.js -> loom/schema/index.js", "diagnostic/nexus-diagnostic.js -> intelligence/telemetry-codec/index.js", "diagnostic/nexus-diagnostic.js -> intelligence/gap/predicate", "diagnostic/nexus-diagnostic.js -> cortex/memory/jaa-db"]
+  }
+}

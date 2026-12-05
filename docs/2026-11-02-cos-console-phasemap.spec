@@ -669,3 +669,17 @@ phases_addendum_2026_11_22_storage:
 #   census: /census/graph · gates: /gate-types, /gates/decide · /legacy-callers · /locations · network: /network/chat-signin,
 #   /network/tunnel/install · pipeline: /pipeline/build-next, /pipeline/plan, /pipeline/requests, /pipeline/sources, /pipeline/workarea ·
 #   /systems/rescan · /walls.  Each is to get its place on a screen (the order of delivery: backend → route → command → UI), one at a time.
+
+# ADDENDUM 2026-12-05 (after 0.60.717) — SC4 expanded: every declaration remade as an adaptive .eg; a COS compartment is a miniworld (his)
+# James, 2026-12-05, on the import writing its declaration as JSON and its compartment left only in COS's JSON store (state.json, not written
+# since 2026-11-14): "no json!! emerge only. no md no json." · then, asked whether to write it as a node instead: "what?? no fucking remake the
+# old json into emerge code. as a adaptive eg file" · "compartments in cos would be miniworlds".
+# Where his words already live (found, not new): "a compartment is a miniworld" (his, 2026-12-04, emerge.adaptive.spec, ADDENDUM "fields, not
+# boxes; miniworlds"); the miniworld is emerge/emerge/lang/cie/world.eg (state, hard and soft constraints, signals, a hash-chained ledger, whatif);
+# adapting is emerge/kinds/core/adapt.eg (AD11, through CRF-CIE-EG, AD16); a box file run by a kind is cos/app/service-host/cos.service.eg (AD14);
+# COS calling compiled Emerge is cos/manager/allocate.eg → eg-build/allocate.js (PG4).
+# What is to be remade (16 JSON declarations, found 2026-12-05): architect, clear-glass, cortex, diagnostic, guardian, intelligence, loom,
+# orchestrator, versionium, emerge/emerge, inference/copilot, inference/ollama, raid/idearium (compartment.json each), cos/archetype/nexus-system's
+# template, raid/raid.cos (JSON inside a .cos), and what the import writes (add-system.js JSON.stringify). Each becomes <name>.eg: one box, adaptive
+# (variants, constraints, ledger_file), its process a layer; when COS opens it, it is a miniworld whose ledger is on disk in the system's own data.
+# The JSON is archived, not deleted (§0.3). Not built. Open, his: whether "no md" covers the release changelogs (CLAUDE.md still names .md).

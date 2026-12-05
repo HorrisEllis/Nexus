@@ -1,0 +1,79 @@
+// clear-glass/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box clear-glass : compartment id "compartment.clear-glass" uuid "4247a1f4-f65b-4b66-83d3-ec0431a6e02b" {
+  schema = "nexus.compartment/1"
+  id = "nexus.clear-glass"
+  name = "clear-glass"
+  label = "ClearGlass"
+  dir = "clear-glass"
+  spec = "clear-glass/spec/"
+  sharedLibRequires = 61
+  box repo : repo id "compartment.clear-glass.repo" uuid "ff48e441-de36-4666-862e-3d683102c48c" {
+    kind = "virtual"
+    id = "repo.nexus.clear-glass"
+    scope = ["clear-glass/"]
+    versionLine = "3.24.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.clear-glass.cos" uuid "083bee83-8447-4096-82b2-764e16bf0e50" {
+    compartmentId = "cos.nexus.clear-glass"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.clear-glass.runtime" uuid "f901a773-f6d1-409e-8d64-f3fd6f7be3bc" {
+    entry = "clear-glass/src/main/index.js"
+    entryExists = true
+    port = 7704
+    phase = 3
+    critical = false
+    optional = true
+    healthUrl = "http://127.0.0.1:7704/health"
+    box process : process id "compartment.clear-glass.runtime.process" uuid "af26084a-47a4-4c7b-877d-81a50331628e" {
+      name = "clear-glass"
+      cmd = "electron"
+      args = [".", "--background"]
+      cwd = "clear-glass"
+      backgroundAbout = "CGB1 (2026-11-29), James: \"Clear Glass background-only mode. this is important\" · \"clearglass is meant to be cli first, ui additive.\" Background-only is the default: no window at boot, its CLI, driver, sessions and agents serve Guardian. CG_BACKGROUND is his switch in COS (the system's Environment settings): 0 opens the window at boot. A window opens on asking: the tray, a second launch, POST http://127.0.0.1:7704/window/open."
+      phase = 3
+      optional = true
+      healthUrl = "http://127.0.0.1:7704/health"
+      minRestartDelay = 3000
+      haltPctOverride = 0.15
+      onDemand = true
+      onDemandWhy = "CS4 slice a, 2026-12-04, James: \"Guardian is only needed when providers are which needs clearglass. So neither are needed for the pipeline.\" Not started at boot; opened when Guardian, a pipeline step or a caller asks for it through COS."
+      cmdCandidates = ["{{root}}/clear-glass/node_modules/.bin/electron", "{{root}}/node_modules/.bin/electron"]
+      compartment = "nexus-self-clear-glass"
+      box env : env id "compartment.clear-glass.runtime.process.env" uuid "e2ddca0c-ce2f-4586-89e4-131549dd9eb7" {
+        GUARDIAN_DIR = "{{root}}/guardian"
+        CG_BACKGROUND = "1"
+      }
+      box boundary : boundary id "compartment.clear-glass.runtime.process.boundary" uuid "1d8b5886-eb31-4455-816c-df0bfdc20ce0" {
+        mode = "audit"
+        allow = ["{{root}}/clear-glass/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "clear-glass's wall, declared by clear-glass (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('clear-glass'); audit: 9 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+      box addresses : addresses id "compartment.clear-glass.runtime.process.addresses" uuid "0be93be2-1acb-47b9-890f-aa0891cfe3e3" {
+        cmd = "http://127.0.0.1:7702"
+        about = "Clear Glass declares its own addresses by name (0.60.591, his nexus://): cmd is its command bridge (POST /cmd); its health (:7704) is the nexus-wire module. COS resolves nexus://clear-glass.cmd to it."
+      }
+    }
+  }
+  box data : data id "compartment.clear-glass.data" uuid "d7d788e8-10a1-4dc1-8758-eaa90713cf13" {
+    dataDir = "clear-glass/data"
+    ledgerDir = "clear-glass/data/ledger"
+    nodeIndexDir = "clear-glass/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.clear-glass.dependsOn" uuid "8ef6e0a5-be76-4652-81fd-7571693ab509" {
+    copilot = 2
+    ollama = 2
+    cortex = 1
+  }
+  box stats : stats id "compartment.clear-glass.stats" uuid "6d3639d5-2650-460e-8352-f2633a030dde" {
+    jsFiles = 265
+    jsLines = 56757
+  }
+  box boundaryFindings : boundaryFindings id "compartment.clear-glass.boundaryFindings" uuid "f03baca1-63cd-4966-8073-06374158b76f" {
+    count = 5
+    sample = ["clear-glass/src/copilot/bridge.js -> copilot/lib/nexus-ask.js", "clear-glass/src/copilot/bridge.js -> ollama/ollama-runtime.js", "clear-glass/src/copilot/bridge.js -> ollama/ollama-runtime.js", "clear-glass/src/mesh/agent-mesh.js -> copilot/lifeline.js", "clear-glass/test/copilot-cli.test.js -> cortex/memory/jaa-db.js"]
+  }
+}

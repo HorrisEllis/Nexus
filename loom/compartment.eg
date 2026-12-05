@@ -1,0 +1,65 @@
+// loom/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box loom : compartment id "compartment.loom" uuid "64d30112-8472-4706-8ac9-b3030acaac8b" {
+  schema = "nexus.compartment/1"
+  id = "nexus.loom"
+  name = "loom"
+  label = "Loom"
+  dir = "loom"
+  spec = "loom/spec/"
+  sharedLibRequires = 33
+  box repo : repo id "compartment.loom.repo" uuid "40c0cdd1-59f4-4c9e-8aac-c2c062f6622c" {
+    kind = "virtual"
+    id = "repo.nexus.loom"
+    scope = ["loom/"]
+    versionLine = "1.5.1"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.loom.cos" uuid "55b16dcc-ff92-4569-8300-aca605586bbb" {
+    compartmentId = "cos.nexus.loom"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.loom.runtime" uuid "174b2933-75de-4999-8c30-9ee62097aebb" {
+    entry = "loom/server.js"
+    entryExists = true
+    port = 3752
+    phase = 3
+    critical = false
+    optional = true
+    healthUrl = "http://127.0.0.1:3752/health"
+    box process : process id "compartment.loom.runtime.process" uuid "51aa00ba-2a43-4a27-84ab-c421bb38fc56" {
+      name = "loom"
+      cmd = "node"
+      args = ["loom/server.js"]
+      phase = 3
+      optional = true
+      healthUrl = "http://127.0.0.1:3752/health"
+      heartbeat = "loom"
+      compartment = "nexus-self-loom"
+      onDemand = true
+      maxOldSpaceMB = 384
+      box boundary : boundary id "compartment.loom.runtime.process.boundary" uuid "54c9eaa7-807d-4c8b-8fc5-4319c91a1d84" {
+        mode = "enforce"
+        allow = ["{{root}}/loom/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "LM4's wall, declared by Loom (LM6, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('loom')"
+      }
+    }
+  }
+  box data : data id "compartment.loom.data" uuid "9b8f4077-5e9f-4f19-8e0e-02665c96751a" {
+    dataDir = "loom/data"
+    ledgerDir = "loom/data/ledger"
+    nodeIndexDir = "loom/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.loom.dependsOn" uuid "f767a988-f866-4232-8f87-5094a7875308" {
+    cortex = 1
+  }
+  box stats : stats id "compartment.loom.stats" uuid "5a69d6f4-8eda-421f-83fe-ea11e05d1edf" {
+    jsFiles = 69
+    jsLines = 11366
+  }
+  box boundaryFindings : boundaryFindings id "compartment.loom.boundaryFindings" uuid "2cebca4c-2d12-4824-8b1f-60c7c59cbf71" {
+    count = 1
+    sample = ["loom/test/phasemap-map.test.js -> cortex/memory/jaa-db"]
+  }
+}

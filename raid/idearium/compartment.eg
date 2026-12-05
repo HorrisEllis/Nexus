@@ -1,0 +1,72 @@
+// raid/idearium/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box idearium : compartment id "compartment.idearium" uuid "74f6f09d-4898-4fed-8ae7-5d3f01119989" {
+  schema = "nexus.compartment/1"
+  id = "nexus.idearium"
+  name = "idearium"
+  label = "Idearium"
+  dir = "idearium"
+  spec = "raid/idearium/spec/"
+  sharedLibRequires = 538
+  box repo : repo id "compartment.idearium.repo" uuid "688168b1-d4ff-4172-8122-ef549d26b1a0" {
+    kind = "virtual"
+    id = "repo.nexus.idearium"
+    scope = ["raid/idearium/", "data/idearium/"]
+    versionLine = "4.35.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.idearium.cos" uuid "ec6b4fa8-1dc9-4de5-80cd-e0b6ed72271f" {
+    compartmentId = "cos.nexus.idearium"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.idearium.runtime" uuid "478bbd7f-0845-4fb8-8039-b0b21da54a2d" {
+    entry = "raid/idearium/api/index.js"
+    entryExists = true
+    port = 4800
+    phase = 3
+    critical = false
+    optional = false
+    healthUrl = "http://127.0.0.1:4800/health"
+    box process : process id "compartment.idearium.runtime.process" uuid "6d705e5e-39b5-41b6-88c2-c106e4796af7" {
+      name = "idearium"
+      cmd = "node"
+      args = ["raid/idearium/api/index.js"]
+      phase = 3
+      healthUrl = "http://127.0.0.1:4800/health"
+      heartbeat = "idearium"
+      compartment = "nexus-self-idearium"
+      maxOldSpaceMB = 1024
+      box boundary : boundary id "compartment.idearium.runtime.process.boundary" uuid "4b220cdb-5a17-417c-8c1b-c9f851a56e62" {
+        mode = "audit"
+        allow = ["{{root}}/raid/idearium/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "idearium's wall, declared by idearium (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('idearium'); audit: 31 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+      box ui : ui id "compartment.idearium.runtime.process.ui" uuid "6c233828-391f-48e7-8878-07405aab644b" {
+        kind = "html"
+        path = "/"
+        about = "Idearium's own pages (the project manager): opened by COS in its Clear Glass compartment (0.60.589)"
+      }
+    }
+  }
+  box data : data id "compartment.idearium.data" uuid "354f82d1-eed3-42a2-84ec-d35f5574828d" {
+    dataDir = "data/idearium"
+    ledgerDir = "raid/idearium/data/ledger"
+    nodeIndexDir = "raid/idearium/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.idearium.dependsOn" uuid "0d23f7a6-d4c5-4371-8ae4-31cf2d715db8" {
+    ollama = 3
+    intelligence = 4
+    cortex = 32
+    copilot = 1
+    loom = 10
+  }
+  box stats : stats id "compartment.idearium.stats" uuid "861629ca-5b99-4290-85f4-a9373237390c" {
+    jsFiles = 144
+    jsLines = 50819
+  }
+  box boundaryFindings : boundaryFindings id "compartment.idearium.boundaryFindings" uuid "ca249040-57da-42e6-8642-df519ec2c9a4" {
+    count = 50
+    sample = ["idearium/agent-suite/index.js -> ollama/config.js", "idearium/agent-suite/index.js -> ollama/lib/ollama-client.js", "idearium/agent-suite/index.js -> ollama/ollama-runtime", "idearium/api/index.js -> intelligence/spatial/lattice.js", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid"]
+  }
+}

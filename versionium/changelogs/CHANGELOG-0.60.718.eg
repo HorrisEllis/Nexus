@@ -1,0 +1,44 @@
+// CHANGELOG-0.60.718 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-718-2026-12-05-the-old-json-declara : section id "changelog.0.60.718.s-0-60-718-2026-12-05-the-old-json-declara" uuid "c7678ccb-1d93-403a-82a6-3bb518e7b81f" {
+  # 0.60.718 — 2026-12-05 — the old JSON declarations remade as Emerge: compartment boxes
+  James, 2026-12-05: "no json!! emerge only. no md no json." · "what?? no fucking remake the old json into emerge code. as a adaptive eg file" ·
+  "compartments in cos would be miniworlds" · asked whether COS's JavaScript reader moves too: "emerge onl"
+
+}
+
+box the-json-half-of-ad7-in-emerge-emerge-ki : section id "changelog.0.60.718.the-json-half-of-ad7-in-emerge-emerge-ki" uuid "c830d0dc-d31f-4839-84b2-e618a8117b3c" {
+  ### The JSON half of AD7, in Emerge (emerge/kinds/convert/json.eg, new)
+  - `json eg <in.json|in.cos> <out.eg> <name>` remakes a JSON declaration as one compartment box: plain values stay fields as they were,
+    each map a box inside named and kinded by its key (core/box.eg: a map is a box), a list of maps a box per item (`ui-1`, `ui-2`).
+  - Nothing is written unless the box reads back equal to the JSON, value for value. Ids are the path of keys; uuids come from the id, so a
+    file converts the same way again.
+  - `emerge/kinds/tests/convert-json.eg` (a test box): 6/6. Every shape writes and reads back; a list mixing maps and values, a key with a
+    space, and a number the box cannot write back (1e300) are each refused with nothing written.
+
+}
+
+box the-compartment-kind-emerge-kinds-compar : section id "changelog.0.60.718.the-compartment-kind-emerge-kinds-compar" uuid "c31e6960-ea46-450e-8519-ed70bed3e623" {
+  ### The compartment kind (emerge/kinds/compartment.eg, new)
+  - A system's declaration as COS holds it. Delete the file and the kind is gone (AD14). It passes the kinds schema; the adapt test still 9/9.
+
+}
+
+box s-15-declarations-remade-each-compartment : section id "changelog.0.60.718.s-15-declarations-remade-each-compartment" uuid "e82d2a71-4855-48cb-83ae-ed7b822cfa47" {
+  ### 15 declarations remade, each `compartment.eg` beside its JSON
+  - architect, clear-glass, cortex, diagnostic, guardian, intelligence, loom, orchestrator, versionium, emerge/emerge, inference/copilot,
+    inference/ollama, raid/idearium, cos/archetype/nexus-system (the template), and raid (from raid/raid.cos, JSON inside a .cos).
+  - Each read back equal to its JSON (intelligence's lists of maps included).
+
+}
+
+box not-done-said : section id "changelog.0.60.718.not-done-said" uuid "bb77bcea-f112-4906-8542-9903d113b7cd" {
+  ### Not done, said
+  - The JSON is still there: COS reads it with JavaScript (cos/manager/supervisor.js), and his word was "emerge onl", so the reader was not
+    touched. Until it moves, the JSON and the .eg are two copies; the JSON is archived when COS reads the .eg.
+  - The import (add-system.js, JavaScript) still writes JSON. Not touched, the same reason.
+  - Opening a compartment box as its miniworld (lang/cie/world.eg, its ledger in the system's own data): not built.
+  - This changelog is the first written as .eg (his "no md"). Versionium's release reader looks for CHANGELOG-*.md, so it does not list this
+    one until it reads .eg.
+}

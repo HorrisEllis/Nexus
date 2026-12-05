@@ -1,0 +1,70 @@
+// guardian/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box guardian : compartment id "compartment.guardian" uuid "a6a00f66-05b2-4cd2-8cbe-51478be8dac7" {
+  schema = "nexus.compartment/1"
+  id = "nexus.guardian"
+  name = "guardian"
+  label = "Guardian"
+  dir = "guardian"
+  spec = "guardian/spec/"
+  sharedLibRequires = 125
+  box repo : repo id "compartment.guardian.repo" uuid "3317fbbe-82c7-42aa-88ca-5b580aeea676" {
+    kind = "virtual"
+    id = "repo.nexus.guardian"
+    scope = ["guardian/"]
+    versionLine = "3.21.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.guardian.cos" uuid "367d7107-e4a8-4dbb-82a2-6a22a7f3d4eb" {
+    compartmentId = "cos.nexus.guardian"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.guardian.runtime" uuid "90fbfa63-4561-4f75-8591-223bf09c15c6" {
+    entry = "guardian/server.js"
+    entryExists = true
+    port = 7820
+    phase = 2
+    critical = true
+    optional = false
+    healthUrl = "http://127.0.0.1:7820/health"
+    box process : process id "compartment.guardian.runtime.process" uuid "e2f8af63-4803-43a7-8a6b-3af824976a35" {
+      name = "guardian"
+      cmd = "node"
+      args = ["guardian/server.js"]
+      phase = 2
+      critical = true
+      healthUrl = "http://127.0.0.1:7820/health"
+      heartbeat = "guardian"
+      compartment = "nexus-self-guardian"
+      maxOldSpaceMB = 512
+      onDemand = true
+      onDemandWhy = "CS4 slice a, 2026-12-04, James: \"Guardian is only needed when providers are which needs clearglass. So neither are needed for the pipeline.\" · \"Only the model running should be loaded.\" Not started at boot; COS opens it when a pipeline step or a caller names it (the automation resolver and POST /api/cos/systems/guardian/touch). Measured: COS froze 745 min from 11-30 to 12-03, free memory under 20% before every long freeze (SR5)."
+      box boundary : boundary id "compartment.guardian.runtime.process.boundary" uuid "40e27b98-ea59-4cce-81f1-71b8044f405d" {
+        mode = "audit"
+        allow = ["{{root}}/guardian/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "guardian's wall, declared by guardian (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('guardian'); audit: 19 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+    }
+  }
+  box data : data id "compartment.guardian.data" uuid "8f7d2bb9-9585-4782-817e-36e2d03b9f2c" {
+    dataDir = "guardian/data"
+    ledgerDir = "guardian/data/ledger"
+    nodeIndexDir = "guardian/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.guardian.dependsOn" uuid "79b2eb08-60ef-4c6c-8a97-ad332ca2b28e" {
+    intelligence = 10
+    clear-glass = 4
+    ollama = 1
+    copilot = 1
+    cortex = 1
+  }
+  box stats : stats id "compartment.guardian.stats" uuid "37fa917c-6af4-475b-8e6f-57640e8d9279" {
+    jsFiles = 67
+    jsLines = 30447
+  }
+  box boundaryFindings : boundaryFindings id "compartment.guardian.boundaryFindings" uuid "45be7d14-daea-4740-85f7-6f8f4360579d" {
+    count = 17
+    sample = ["guardian/api-dispatch.js -> intelligence/liminal", "guardian/cli.js -> clear-glass/src/downloads", "guardian/guardian-service.js -> intelligence/baseline", "guardian/lib/chat-transcripts.js -> clear-glass/src/downloads", "guardian/lib/code-artifact.js -> clear-glass/src/downloads", "guardian/lib/dispatcher.js -> ollama/lib/model-inventory.js", "guardian/lib/dispatcher.js -> intelligence/alk", "guardian/lib/gap-hunter.js -> intelligence/gap/hunter.js", "guardian/lib/ncp-handler.js -> intelligence/gap/hunter", "guardian/lib/ncp.js -> intelligence/gap/predicate"]
+  }
+}

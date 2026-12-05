@@ -1,0 +1,66 @@
+// emerge/kinds/tests/convert-json.eg — convert/json.eg tested in Emerge: what it writes reads back equal, and what it cannot carry it refuses
+// without writing. James Brooks, 2026-12-05: "no fucking remake the old json into emerge code. as a adaptive eg file".
+// Run from the repository's folder: emerge.exe emerge/kinds/tests/convert-json.eg   (a test box: exit 0 passes).
+
+box convert-json : test id "test.kinds.convert-json" uuid "519f54e2-5675-4f5a-bbac-50dba818b108" {
+  use "./core/box.eg" as box
+  let DIR = "emerge/data/tests/convert-json"
+  let COMPILER = "emerge/emerge/lang/native/bin/emerge.exe"
+  var passed = 0
+  var failed = 0
+
+  fn check(id, what, ok, why) {
+    if ok { print("  ✓ " + id + " " + what) } else { print("  ✗ " + id + " " + what + " — " + why) }
+    return ok
+  }
+  fn run(exe, args) = proc_wait(proc_start(exe, args))
+
+  make_dir(DIR)
+  let exe = DIR + "/json.exe"
+  if path_exists(exe) { remove_path(exe) }
+  let built = run(COMPILER, ["emerge/kinds/convert/json.eg", "-o", exe, "--target", "windows"])
+  if check("CJ-01", "the converter compiles", built == 0 and path_exists(exe), "exit " + str(built)) { passed = passed + 1 } else { failed = failed + 1 }
+
+  // every shape a declaration has: nested maps, a list of maps, an empty list, null, booleans, a negative and a fraction, quotes and a newline
+  let good = DIR + "/good.json"
+  write_file(good, "\{\"name\":\"x\",\"port\":4800,\"ratio\":-0.25,\"on\":true,\"off\":false,\"none\":null,\"empty\":[],\"words\":[\"a\",\"b \\\"c\\\"\\nd\"]," +
+    "\"runtime\":\{\"process\":\{\"cmd\":\"node\",\"args\":[\"s.js\"]\}\},\"ui\":[\{\"kind\":\"html\"\},\{\"kind\":\"canvas\",\"path\":\"/\"\}]\}")
+  let out = DIR + "/good.eg"
+  if path_exists(out) { remove_path(out) }
+  let g = run(exe, ["eg", good, out, "x"])
+  if check("CJ-02", "a declaration of every shape is written", g == 0 and path_exists(out), "exit " + str(g)) { passed = passed + 1 } else { failed = failed + 1 }
+
+  var p = { ok: false, boxes: [], why: "not written" }
+  if path_exists(out) { p = box.parse(read_file(out), []) }
+  var top = null
+  if p.ok { top = p.boxes[0] }
+  if check("CJ-03", "it is one compartment box, its maps boxes inside, its list of maps a box per item", top != null and top.kind == "compartment" and len(top.boxes) == 3 and top.boxes[1].name == "ui-1" and top.boxes[2].kind == "ui", p.why) { passed = passed + 1 } else { failed = failed + 1 }
+
+  // a list that mixes maps with other values cannot be a box: refused, nothing written
+  let mixed = DIR + "/mixed.json"
+  write_file(mixed, "\{\"xs\":[1,\{\"a\":2\}]\}")
+  let mo = DIR + "/mixed.eg"
+  if path_exists(mo) { remove_path(mo) }
+  let m = run(exe, ["eg", mixed, mo, "m"])
+  if check("CJ-04", "a list mixing maps and values is refused, nothing written", m != 0 and not path_exists(mo), "exit " + str(m)) { passed = passed + 1 } else { failed = failed + 1 }
+
+  // a key no box can hold: refused, nothing written
+  let odd = DIR + "/odd.json"
+  write_file(odd, "\{\"a b\":1\}")
+  let oo = DIR + "/odd.eg"
+  if path_exists(oo) { remove_path(oo) }
+  let o = run(exe, ["eg", odd, oo, "o"])
+  if check("CJ-05", "a key with a space is refused, nothing written", o != 0 and not path_exists(oo), "exit " + str(o)) { passed = passed + 1 } else { failed = failed + 1 }
+
+  // a number the box cannot write back the same (an exponent): refused by the read-back, nothing written
+  let big = DIR + "/big.json"
+  write_file(big, "\{\"n\":1e300\}")
+  let bo = DIR + "/big.eg"
+  if path_exists(bo) { remove_path(bo) }
+  let b = run(exe, ["eg", big, bo, "b"])
+  if check("CJ-06", "a value that does not come back the same is refused, nothing written", b != 0 and not path_exists(bo), "exit " + str(b)) { passed = passed + 1 } else { failed = failed + 1 }
+
+  print("  " + str(passed) + " passed, " + str(failed) + " failed")
+  if failed > 0 { exit(1) }
+  exit(0)
+}

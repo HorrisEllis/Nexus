@@ -1,0 +1,71 @@
+// inference/copilot/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box copilot : compartment id "compartment.copilot" uuid "84bb22f6-a715-48ec-8a4c-823136e87440" {
+  schema = "nexus.compartment/1"
+  id = "nexus.copilot"
+  name = "copilot"
+  label = "Copilot"
+  dir = "copilot"
+  spec = "inference/copilot/spec/"
+  sharedLibRequires = 142
+  box repo : repo id "compartment.copilot.repo" uuid "c2343160-a768-4c42-809f-2f3f10c7893b" {
+    kind = "virtual"
+    id = "repo.nexus.copilot"
+    scope = ["inference/copilot/"]
+    versionLine = "3.9.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.copilot.cos" uuid "a4c2d784-4471-4a16-8c98-87d7a5a8e57d" {
+    compartmentId = "cos.nexus.copilot"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.copilot.runtime" uuid "3014126a-e7b2-45e3-8459-23255bec3233" {
+    entry = "inference/copilot/server.js"
+    entryExists = true
+    port = 3750
+    phase = 3
+    critical = false
+    optional = true
+    healthUrl = "http://127.0.0.1:3750/health"
+    processes = []
+    chatAbout = "2026-11-30, James: \"copilot and copilot chat should not be seperate\". The chat is served by Co-pilot itself on :3750 (copilot/server.js → copilot/chat/server.js handle()); the separate copilot-chat process (:47160, 2026-11-29) is gone. Through the tunnel only the chat's paths are open."
+    box process : process id "compartment.copilot.runtime.process" uuid "9192c5ec-11b3-40eb-8c2f-c768487438c1" {
+      name = "copilot"
+      cmd = "node"
+      args = ["inference/copilot/server.js"]
+      phase = 3
+      optional = true
+      healthUrl = "http://127.0.0.1:3750/health"
+      heartbeat = "copilot"
+      compartment = "nexus-self-copilot"
+      onDemand = false
+      onDemandWhy = "2026-11-17, James: \"its wasting my tokens.\" Copilot is the door every model call goes through (lib/model-door.js, /api/route, /api/prompt). Idle-stopped as on-demand, nothing woke it (Idearium calls 127.0.0.1:3750 directly, not through COS), so the route to Ollama was gone and the build ladder climbed to the paid browser agents. Always on."
+      maxOldSpaceMB = 384
+      box boundary : boundary id "compartment.copilot.runtime.process.boundary" uuid "4c3e9b1c-6fee-4110-88c1-56dbc70bc0e1" {
+        mode = "audit"
+        allow = ["{{root}}/copilot/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "copilot's wall, declared by copilot (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('copilot'); audit: 21 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+    }
+  }
+  box data : data id "compartment.copilot.data" uuid "34fe2d7d-03ee-4912-87c9-bb373ef7c6a0" {
+    dataDir = "inference/copilot/data"
+    ledgerDir = "inference/copilot/data/ledger"
+    nodeIndexDir = "inference/copilot/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.copilot.dependsOn" uuid "68931d90-e948-4638-8c76-0b825f242e0d" {
+    intelligence = 6
+    cortex = 22
+    loom = 2
+    orchestrator = 1
+  }
+  box stats : stats id "compartment.copilot.stats" uuid "21610dad-40d4-43ea-8621-cbfc631c5f5b" {
+    jsFiles = 45
+    jsLines = 13272
+  }
+  box boundaryFindings : boundaryFindings id "compartment.copilot.boundaryFindings" uuid "318deb94-d179-459e-866a-94ebbb0d196b" {
+    count = 31
+    sample = ["copilot/adversarial.js -> intelligence/adversarial", "copilot/axiom-manager.js -> cortex/memory/jaa-db", "copilot/diagnostic-sweep.js -> intelligence/gap/hunter.js", "copilot/diagnostics.js -> cortex/memory/jaa-db", "copilot/diagnostics.js -> intelligence/cfr/field", "copilot/lib/activity-recall.js -> cortex/memory/jaa-db", "copilot/lib/capabilities.js -> loom/scanners/capability-map", "copilot/lib/grammar-router.js -> cortex/memory/jaa-db", "copilot/lib/grammar-router.js -> orchestrator/lib/grammar-misfire-tracker", "copilot/lib/grammar-router.js -> cortex/memory/jaa-db"]
+  }
+}

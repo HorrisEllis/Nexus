@@ -185,8 +185,17 @@ spec:
           other 11 to .eg, the .md files deleted and every reference renamed. Checked: each read back the same by the converter, and egx.spec
           by a YAML reader too. Not yet: headings nested by level (sections are flat, in order), Nexus's own .md files (they wait on his word,
           one system at a time), and the rules that ask for .md (README, changelogs, addenda) in Nexus.
+      expanded_2026_12_05_json_half:
+        james: '"no json!! emerge only. no md no json." · "no fucking remake the old json into emerge code. as a adaptive eg file" · "compartments in cos would be miniworlds" · "emerge onl" (2026-12-05, 0.60.718)'
+        does: >-
+          The JSON half, in Emerge (emerge/kinds/convert/json.eg): a JSON declaration as one compartment box (emerge/kinds/compartment.eg),
+          each map a box inside named and kinded by its key, a list of maps a box per item; nothing written unless it reads back equal, value
+          for value (tests/convert-json.eg 6/6). 15 declarations remade as compartment.eg beside their JSON. Not yet: COS reading them (its
+          reader is JS, his "emerge onl"), the JSON archived once it does, a compartment box opened as its miniworld (lang/cie/world.eg).
+          His "no md" taken as the word the changelog rule waited on: 0.60.718's changelog is .eg (markdown.eg); Versionium's reader of .md
+          does not list it yet.
       depends_on: [AD2_boxes, A_D5_the_box_syntax]
-      files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg]
+      files: [emerge/kinds/convert/yaml.eg, emerge/kinds/convert/markdown.eg, emerge/kinds/convert/json.eg, emerge/kinds/compartment.eg, emerge/kinds/tests/convert-json.eg]
       james: '"i want to replace yaml?" · "yes, and we can add conveting .md files to that list." (2026-12-02)'
       does: >-
         If he picks (d): YAML and Markdown converted into his format and back, in Emerge, so old and new files sit side by side. New files are

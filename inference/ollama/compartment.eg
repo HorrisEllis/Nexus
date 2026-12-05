@@ -1,0 +1,64 @@
+// inference/ollama/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box ollama : compartment id "compartment.ollama" uuid "14941f58-0d1e-40e5-8642-a6d8f3d2d31c" {
+  schema = "nexus.compartment/1"
+  id = "nexus.ollama"
+  name = "ollama"
+  label = "Ollama"
+  dir = "ollama"
+  spec = "inference/ollama/spec/"
+  sharedLibRequires = 23
+  box repo : repo id "compartment.ollama.repo" uuid "db9f21be-4c54-488a-88f8-ab8b87547e97" {
+    kind = "virtual"
+    id = "repo.nexus.ollama"
+    scope = ["inference/ollama/"]
+    versionLine = "1.4.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.ollama.cos" uuid "4cf65371-b7ea-4d87-8a47-a4a1d8274042" {
+    compartmentId = "cos.nexus.ollama"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.ollama.runtime" uuid "3dacc37b-ff6a-4b8a-8e0a-c5411673d226" {
+    entry = "inference/ollama/server.js"
+    entryExists = true
+    port = 3749
+    phase = 3
+    critical = false
+    optional = true
+    healthUrl = "http://127.0.0.1:3749/health"
+    box process : process id "compartment.ollama.runtime.process" uuid "ac868823-f7b1-4085-8a8a-8e6494fc4b17" {
+      name = "ollama-bridge"
+      cmd = "node"
+      args = ["inference/ollama/server.js"]
+      phase = 3
+      optional = true
+      healthUrl = "http://127.0.0.1:3749/health"
+      heartbeat = "ollama"
+      compartment = "nexus-self-ollama"
+      onDemand = true
+      maxOldSpaceMB = 384
+      box boundary : boundary id "compartment.ollama.runtime.process.boundary" uuid "2417a92f-10b5-4f31-8e04-0d8731c388cd" {
+        mode = "enforce"
+        allow = ["{{root}}/ollama/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "ollama's wall, declared by ollama (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('ollama'); enforce: it has no way out"
+      }
+    }
+  }
+  box data : data id "compartment.ollama.data" uuid "464cea9c-2f19-417d-8695-eb120661086b" {
+    dataDir = "inference/ollama/data"
+    ledgerDir = "inference/ollama/data/ledger"
+    nodeIndexDir = "inference/ollama/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.ollama.dependsOn" uuid "eb4acce7-cfb3-40f7-8b26-b4902055aedf" {
+  }
+  box stats : stats id "compartment.ollama.stats" uuid "79fd1a03-21c9-4edc-84e4-f079a8c5d7b1" {
+    jsFiles = 22
+    jsLines = 2085
+  }
+  box boundaryFindings : boundaryFindings id "compartment.ollama.boundaryFindings" uuid "cd48026f-978a-4497-8b3d-c83aa54c2eb3" {
+    count = 0
+    sample = []
+  }
+}

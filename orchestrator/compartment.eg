@@ -1,0 +1,74 @@
+// orchestrator/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box orchestrator : compartment id "compartment.orchestrator" uuid "b09bc49e-d6bc-4847-8a47-11f592909fc8" {
+  schema = "nexus.compartment/1"
+  id = "nexus.orchestrator"
+  name = "orchestrator"
+  label = "Orchestrator"
+  dir = "orchestrator"
+  spec = "orchestrator/spec/"
+  sharedLibRequires = 70
+  box repo : repo id "compartment.orchestrator.repo" uuid "1cd286da-5e6b-4787-8b89-9a64f64e8cfd" {
+    kind = "virtual"
+    id = "repo.nexus.orchestrator"
+    scope = ["orchestrator/"]
+    versionLine = "2.2.2"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.orchestrator.cos" uuid "f65e48bf-ee9d-4b9f-8c53-b83241f56807" {
+    compartmentId = "cos.nexus.orchestrator"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.orchestrator.runtime" uuid "bd33a542-4b22-4945-80d7-51782e7b8f4a" {
+    entry = "orchestrator/orchestrator.js"
+    entryExists = true
+    port = 9000
+    phase = 2
+    critical = true
+    optional = false
+    healthUrl = "http://127.0.0.1:9000/health"
+    box process : process id "compartment.orchestrator.runtime.process" uuid "2e3eb81c-4c83-4245-847f-edf4677387c1" {
+      name = "orchestrator"
+      cmd = "node"
+      args = ["orchestrator/orchestrator.js"]
+      phase = 2
+      critical = true
+      healthUrl = "http://127.0.0.1:9000/health"
+      heartbeat = "orchestrator"
+      compartment = "nexus-self-orchestrator"
+      maxOldSpaceMB = 512
+      box env : env id "compartment.orchestrator.runtime.process.env" uuid "d1f4db36-ad1c-4a2f-8d76-482363a7a050" {
+        NEXUS_SUPERVISED = "1"
+      }
+      box boundary : boundary id "compartment.orchestrator.runtime.process.boundary" uuid "25e23dbb-8795-4154-88cb-95d58e7b665e" {
+        mode = "audit"
+        allow = ["{{root}}/orchestrator/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "orchestrator's wall, declared by orchestrator (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('orchestrator'); audit: 26 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+    }
+  }
+  box data : data id "compartment.orchestrator.data" uuid "98935551-e1a0-4246-8705-3d38d8deaf61" {
+    dataDir = "orchestrator/data"
+    ledgerDir = "orchestrator/data/ledger"
+    nodeIndexDir = "orchestrator/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.orchestrator.dependsOn" uuid "1327e2bc-aed9-4e65-83b3-ccef34b3921c" {
+    ollama = 1
+    cortex = 29
+    intelligence = 5
+    copilot = 2
+    idearium = 1
+    diagnostic = 1
+    clear-glass = 1
+    guardian = 1
+  }
+  box stats : stats id "compartment.orchestrator.stats" uuid "8bc22326-9742-4573-8530-7201f928efd9" {
+    jsFiles = 26
+    jsLines = 10288
+  }
+  box boundaryFindings : boundaryFindings id "compartment.orchestrator.boundaryFindings" uuid "9132322d-2dac-48f5-8408-e7aa1f45b548" {
+    count = 41
+    sample = ["orchestrator/lib/autonomous-loop.js -> ollama/ollama-runtime", "orchestrator/lib/autonomous-loop.js -> cortex/snapshot/index", "orchestrator/lib/autonomous-loop.js -> cortex/memory/jaa-db", "orchestrator/lib/request-handler.js -> cortex/memory/jaa-db", "orchestrator/lib/request-handler.js -> cortex/core/raid", "orchestrator/lib/request-handler.js -> cortex/core/raid", "orchestrator/lib/request-handler.js -> intelligence/liminal-space/index", "orchestrator/lib/request-handler.js -> copilot/lib/user-model", "orchestrator/lib/request-handler.js -> cortex/snapshot/index", "orchestrator/lib/sigma-compaction.js -> cortex/memory/tiers.js"]
+  }
+}

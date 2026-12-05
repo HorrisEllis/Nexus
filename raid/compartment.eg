@@ -1,0 +1,76 @@
+// raid/raid.cos: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c1af027f56" {
+  type = "cos"
+  about = "RAID, the one system (his, 2026-12-04: \"raid is the reasoning engine. it all routes through it\" · \"its the hub\"): reasoning, automation, the pipeline and Idearium under raid/. Its process today is Idearium's server, named idearium so no caller breaks."
+  box payload : payload id "compartment.raid.payload" uuid "3ca062e7-040a-4409-801f-7f457dc0491c" {
+    schema = "nexus.compartment/1"
+    id = "nexus.raid"
+    name = "raid"
+    label = "RAID"
+    dir = "raid"
+    spec = "raid/idearium/spec/"
+    sharedLibRequires = 538
+    box repo : repo id "compartment.raid.payload.repo" uuid "d6b66ad7-e064-4efc-8e40-565faac9d0c9" {
+      kind = "virtual"
+      id = "repo.nexus.idearium"
+      scope = ["raid/idearium/", "data/idearium/"]
+      versionLine = "4.35.0"
+      versionNote = "from lib/version.js modules"
+    }
+    box cos : cos id "compartment.raid.payload.cos" uuid "33fcb754-b9ca-4022-802b-6912d86b735e" {
+      compartmentId = "cos.nexus.idearium"
+      axioms = []
+    }
+    box runtime : runtime id "compartment.raid.payload.runtime" uuid "f4cedcd1-c34d-403a-8c2e-5019506f9ecf" {
+      entry = "raid/idearium/api/index.js"
+      entryExists = true
+      port = 4800
+      phase = 3
+      critical = false
+      optional = false
+      healthUrl = "http://127.0.0.1:4800/health"
+      box process : process id "compartment.raid.payload.runtime.process" uuid "83e1e06a-1d17-4e6b-82f1-53ece35e55c1" {
+        name = "idearium"
+        cmd = "node"
+        args = ["raid/idearium/api/index.js"]
+        phase = 3
+        healthUrl = "http://127.0.0.1:4800/health"
+        heartbeat = "idearium"
+        compartment = "nexus-self-idearium"
+        maxOldSpaceMB = 1024
+        box boundary : boundary id "compartment.raid.payload.runtime.process.boundary" uuid "447cc5d1-8f0c-4842-815c-d63f043393d6" {
+          mode = "audit"
+          allow = ["{{root}}/raid/idearium/", "{{root}}/lib/", "{{root}}/node_modules/"]
+          about = "idearium's wall, declared by idearium (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('idearium'); audit: 31 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+        }
+        box ui : ui id "compartment.raid.payload.runtime.process.ui" uuid "1c168ce6-82d3-4ca3-897f-10e233923260" {
+          kind = "html"
+          path = "/"
+          about = "Idearium's own pages (the project manager): opened by COS in its Clear Glass compartment (0.60.589)"
+        }
+      }
+    }
+    box data : data id "compartment.raid.payload.data" uuid "877a81ff-11b9-450c-81bd-079b989ad93e" {
+      dataDir = "data/idearium"
+      ledgerDir = "raid/idearium/data/ledger"
+      nodeIndexDir = "raid/idearium/data/node-index"
+    }
+    box dependsOn : dependsOn id "compartment.raid.payload.dependsOn" uuid "b1b460ce-deb1-470b-8773-0439da4907f0" {
+      ollama = 3
+      intelligence = 4
+      cortex = 32
+      copilot = 1
+      loom = 10
+    }
+    box stats : stats id "compartment.raid.payload.stats" uuid "26009e2b-a7d9-4e0e-8fcb-f933aa3c741c" {
+      jsFiles = 144
+      jsLines = 50819
+    }
+    box boundaryFindings : boundaryFindings id "compartment.raid.payload.boundaryFindings" uuid "02e00555-40f5-49d5-80cc-0218691a6657" {
+      count = 50
+      sample = ["idearium/agent-suite/index.js -> ollama/config.js", "idearium/agent-suite/index.js -> ollama/lib/ollama-client.js", "idearium/agent-suite/index.js -> ollama/ollama-runtime", "idearium/api/index.js -> intelligence/spatial/lattice.js", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid", "idearium/api/index.js -> cortex/core/raid"]
+    }
+  }
+}

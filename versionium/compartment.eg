@@ -1,0 +1,65 @@
+// versionium/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
+
+box versionium : compartment id "compartment.versionium" uuid "62452c13-5137-4392-8e96-2acb0294be89" {
+  schema = "nexus.compartment/1"
+  id = "nexus.versionium"
+  name = "versionium"
+  label = "Versionium"
+  dir = "versionium"
+  spec = "versionium/spec/"
+  sharedLibRequires = 15
+  box repo : repo id "compartment.versionium.repo" uuid "693c11b2-d1fc-4fff-81d6-96aec3cb403a" {
+    kind = "virtual"
+    id = "repo.nexus.versionium"
+    scope = ["versionium/"]
+    versionLine = "3.4.0"
+    versionNote = "from lib/version.js modules"
+  }
+  box cos : cos id "compartment.versionium.cos" uuid "797bdd83-19af-42a2-8c73-9b1102f3b53b" {
+    compartmentId = "cos.nexus.versionium"
+    axioms = []
+  }
+  box runtime : runtime id "compartment.versionium.runtime" uuid "b72584d0-fdd3-4a04-8e2a-289b5be6fa65" {
+    entry = "versionium/server.js"
+    entryExists = true
+    port = 3754
+    phase = 3
+    critical = false
+    optional = true
+    healthUrl = "http://127.0.0.1:3754/health"
+    box process : process id "compartment.versionium.runtime.process" uuid "2d7c9422-91d5-4e9c-8835-709b9fd7cdc0" {
+      name = "versionium"
+      cmd = "node"
+      args = ["versionium/server.js"]
+      phase = 3
+      optional = true
+      healthUrl = "http://127.0.0.1:3754/health"
+      compartment = "nexus-self-versionium"
+      onDemand = true
+      maxOldSpaceMB = 384
+      box boundary : boundary id "compartment.versionium.runtime.process.boundary" uuid "ff6531fc-e95b-492f-85e0-47a4918604f1" {
+        mode = "audit"
+        allow = ["{{root}}/versionium/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        about = "versionium's wall, declared by versionium (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('versionium'); audit: 9 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      }
+    }
+  }
+  box data : data id "compartment.versionium.data" uuid "e7f5640f-724b-4024-81c6-386474d85c8c" {
+    dataDir = null
+    ledgerDir = "versionium/data/ledger"
+    nodeIndexDir = "versionium/data/node-index"
+  }
+  box dependsOn : dependsOn id "compartment.versionium.dependsOn" uuid "05b41448-3878-470c-819c-82dd8d324ab8" {
+    intelligence = 4
+    cortex = 8
+  }
+  box stats : stats id "compartment.versionium.stats" uuid "c042ef11-603a-4cc6-8e91-b3892c069a7e" {
+    jsFiles = 25
+    jsLines = 3188
+  }
+  box boundaryFindings : boundaryFindings id "compartment.versionium.boundaryFindings" uuid "b2e4a520-bfd5-45a1-8856-ce0d33ea8dbe" {
+    count = 12
+    sample = ["versionium/lib/causality.js -> intelligence/cfr/graph.js", "versionium/lib/causality.js -> cortex/memory/jaa-db", "versionium/lib/engine.js -> intelligence/rfr2/kernel", "versionium/lib/engine.js -> intelligence/rfr2/compress", "versionium/lib/engine.js -> intelligence/rfr2/context", "versionium/lib/engine.js -> cortex/memory/jaa-db", "versionium/lib/engine.js -> cortex/memory/jaa-db", "versionium/lib/engine.js -> cortex/memory/jaa-db", "versionium/lib/migrate-idearium-snapshots.js -> cortex/memory/jaa-db", "versionium/lib/migrate-legacy-data.js -> cortex/memory/jaa-db"]
+  }
+}
