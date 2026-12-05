@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.723 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-723-2026-12-05-no-model-server-it-i : section id "changelog.0.60.723.s-0-60-723-2026-12-05-no-model-server-it-i" uuid "7c83eeef-9ad9-425e-8914-41947a3c3ca2" {
+  # 0.60.723 — 2026-12-05 — no Model server: it is inference
+  James, 2026-12-05: "'Model server' doesn't exist. its only inference" · "i clicked it on it failed"
+
+}
+
+box the-name-cos-manager-contract-json-cos-u : section id "changelog.0.60.723.the-name-cos-manager-contract-json-cos-u" uuid "680d6913-4d2d-4e5f-8e5e-959556166c6b" {
+  ### The name (cos/manager/contract.json, cos/ui/models/index.html, cos/ui/cockpit/page.js)
+  - The page is titled inference (contract title and tab title, the page's own title and heading); its old name is kept in the contract as "renamed".
+  - On inference's page the framed page has no heading of its own: it sits under the system's name.
+  - Checked live: inference's page holds no "Model server" anywhere.
+
+}
+
+box the-tunnel-found-nothing-changed : section id "changelog.0.60.723.the-tunnel-found-nothing-changed" uuid "2717c02c-5c3e-4528-8087-a0244b3d8dda" {
+  ### The tunnel, found (nothing changed)
+  - COS's named tunnel fails because Cloudflare does not know the tunnel its token names: "Unauthorized: Tunnel not found".
+  - copilot.anonymousservers.info already answers: the cloudflared Windows service (installed outside COS, its own token) serves it, behind
+    Cloudflare Access, which sends a visitor to its login first. Copilot answers 200 locally.
+  - His to choose: turn COS's switch off and keep the service, or paste the service's tunnel token into COS (the coder does not copy tokens).
+}

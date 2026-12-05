@@ -79,7 +79,8 @@
         f.contentWindow.postMessage({ type: 'cos.theme', theme: document.documentElement.dataset.theme }, location.origin);
         try { const d = f.contentDocument, fit = () => { f.style.height = `${Math.max(520, d.documentElement.scrollHeight)}px`; }; new ResizeObserver(fit).observe(d.body); fit(); } catch (_) {}
       });
-      const box = h('div', { class: 'ownpages panel on' }, h('h2', { class: 'ownhead' }, p.tabTitle || p.title), f);
+      // no heading of its own: the page is the system's, under the system's name (James, 2026-12-05: "'Model server' doesn't exist. its only inference")
+      const box = h('div', { class: 'ownpages panel on' }, f);
       framed.set(p.id, box); return box;
     });
   }
