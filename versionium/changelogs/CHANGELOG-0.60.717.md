@@ -24,6 +24,16 @@ it's your call." · "then we can eventually start removing siso from nexus"
 ### Not verified yet
 - COS was restarted (his, 2026-12-05) and serves the new code: its systems list carries `importedFrom`, and the cockpit shows 2/12 with rows
   named inference and raid.
-- The import and the release have NOT been tried: committed on his "push and commit." before the scratch-folder import ran (no
-  `cos/data/manager/imports.list` exists yet). Checked for syntax and by the existing console test only; that test's result was not read
-  before the commit. Next: import a scratch folder through Add System, release it, then EGX.
+- Committed on his "push and commit." before the scratch-folder import ran; the console test's result was not read before the commit.
+
+### Tried after the commit (2026-12-05, his "Yes, try import"), in the cockpit at :7797, a scratch folder outside Nexus
+- Import held: Add System with "Project folder, anywhere", Command `cmd`, Runs `/c exit` → the cockpit went to 2/13 and opened
+  import-scratch's page; `import-scratch.cos` written in the project's own folder; its path in `cos/data/manager/imports.list`; the
+  ledger has proposal-held, declared, proposal-taken. No restart.
+- Release held: the Release button, confirmed → "Released: import-scratch", back to 2/12; imports.list empty; the ledger says undeclared;
+  the folder and both its files left as they were.
+- Found: no COS compartment is on disk for it. The compartment store (%APPDATA%/CompartmentOS/.cos/state.json) was last written
+  2026-11-14 and does not name import-scratch; the import's result (where a compartment error would show) is not kept. The
+  "a compartment is made" claim above is not shown to hold.
+- Found: the declaration's `runtime.entry` is `/c` (Runs' first word) for a command that is not node; harmless, wrong.
+- EGX not imported yet.
