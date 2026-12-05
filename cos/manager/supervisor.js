@@ -48,17 +48,47 @@ function realElectron(cmd, platform = process.platform, exists = fs.existsSync) 
 }
 const isWindowed = (d, c) => /electron/i.test(path.basename(String((c && c.cmd) || (d.process && d.process.cmd) || d.cmd || ''))) || d.window === true;
 
+// 2026-12-04 (SC4 expanded) — James: "yeah thats the problem fix that. look how much cos can do, in relation to what the ui lets me do.
+// importing projects. pull and pushing them into a compartment. importing any of my projects". A project anywhere on his machine is imported
+// by Add System (or Copilot): its folder is kept here, one absolute path a line (plain text, no JSON), and its declaration, a .cos node in the
+// project's own folder, is read beside Nexus's top-level folders. Releasing it takes its line out; its files are never touched.
+const importsFile = (root) => path.join(process.env.COS_MANAGER_DATA || path.join(root, 'cos', 'data', 'manager'), 'imports.list');
+function readImports(root) {
+  try { return fs.readFileSync(importsFile(root), 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch (_) { return []; }
+}
+function writeImports(root, list) {
+  const f = importsFile(root); fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f + '.tmp', [...new Set(list)].join('\n') + (list.length ? '\n' : '')); fs.renameSync(f + '.tmp', f);
+}
+/** a folder's own declaration: <name>.cos (his node), else compartment.json; an imported folder may name its .cos anything */
+function readFolder(abs, name, anyCos = false) {
+  let c = null;
+  const cos = [`${name}.cos`];
+  if (anyCos) { try { for (const f of fs.readdirSync(abs)) if (f.endsWith('.cos') && !cos.includes(f)) cos.push(f); } catch (_) {} }
+  for (const f of cos) {
+    if (c) break;
+    // 0.60.340 — his "no .json files. only nodes. use .cos": a system's <name>.cos node is its declaration; compartment.json where none is yet
+    try { const n = require('js-yaml').load(fs.readFileSync(path.join(abs, f), 'utf8')); if (n && n.type === 'cos') c = n.payload; } catch (_) {}
+  }
+  if (!c) { try { c = JSON.parse(fs.readFileSync(path.join(abs, 'compartment.json'), 'utf8')); } catch (_) { return null; } }
+  return c;
+}
+
 function readDeclarations(root) {
-  const fill = (v) => (typeof v === 'string' ? v.replace(/\{\{root\}\}/g, root) : Array.isArray(v) ? v.map(fill)
-    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v);
-  const out = [];
+  const filler = (base) => { const fill = (v) => (typeof v === 'string' ? v.replace(/\{\{root\}\}/g, base) : Array.isArray(v) ? v.map(fill)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v); return fill; };
+  const out = [], fill = filler(root);
   for (const d of fs.readdirSync(root, { withFileTypes: true })) {
     if (!d.isDirectory() || /^(\.|node_modules$|data$|_archive$)/.test(d.name)) continue;
-    // 0.60.340 — his "no .json files. only nodes. use .cos": a system's <name>.cos node is its declaration; compartment.json where none is yet
-    let c = null; try { const n = require('js-yaml').load(fs.readFileSync(path.join(root, d.name, `${d.name}.cos`), 'utf8')); if (n && n.type === 'cos') c = n.payload; } catch (_) {}
-    if (!c) { try { c = JSON.parse(fs.readFileSync(path.join(root, d.name, 'compartment.json'), 'utf8')); } catch (_) { continue; } }
+    const c = readFolder(path.join(root, d.name), d.name); if (!c) continue;
     const rt = c.runtime || {};
     for (const p of [rt.process, ...(rt.processes || [])].filter(Boolean)) out.push({ system: c.name || d.name, ...fill(p) });
+  }
+  // the imported projects: each runs from its own folder ({{root}} there is the project's folder), unless its declaration says otherwise
+  for (const abs of readImports(root)) {
+    const c = readFolder(abs, path.basename(abs), true); if (!c) continue;
+    const f = filler(abs), rt = c.runtime || {};
+    for (const p of [rt.process, ...(rt.processes || [])].filter(Boolean)) out.push({ system: c.name || path.basename(abs), cwd: abs, importedFrom: abs, ...f(p) });
   }
   return out;
 }
@@ -619,7 +649,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   function view(s) {
     const d = eff(s.decl);
-    return { name: d.name, system: d.system, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, hook: s.state === 'desktop' ? (s.hook || null) : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid || s.deskPid || null, heldBy: s.pid ? 'cos' : s.deskPid ? 'his session' : null, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
+    return { name: d.name, system: d.system, importedFrom: d.importedFrom || null, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, hook: s.state === 'desktop' ? (s.hook || null) : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid || s.deskPid || null, heldBy: s.pid ? 'cos' : s.deskPid ? 'his session' : null, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
       healthUrl: d.healthUrl || null, ui: d.ui || null, critical: !!d.critical, compartment: d.compartment || null, walled: !!(d.boundary && d.boundary.allow), wallMode: d.boundary ? (d.boundary.mode || 'enforce') : null, wallVia: d.boundary && d.boundary.allow ? (/electron/i.test(String(d.cmd)) ? 'NODE_OPTIONS' : '--require') : null, bootPhase: d.onDemand ? null : (d.phase ?? null), onDemand: !!d.onDemand,
       restarts: { count: s.restarts, last: s.lastExit ? s.lastExit.ts : null, backoffMs: s.backoffMs }, circuit: { ...s.circuit }, startedAt: s.startedAt, by: s.by,
       // MG16: what autopilot's /status carried, so the door answers in its shape
@@ -671,4 +701,4 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   return api;
 }
 
-module.exports = { createSupervisor, readDeclarations, DEFAULTS, httpOk, isWindowed, realElectron };
+module.exports = { createSupervisor, readDeclarations, readImports, writeImports, importsFile, readFolder, DEFAULTS, httpOk, isWindowed, realElectron };

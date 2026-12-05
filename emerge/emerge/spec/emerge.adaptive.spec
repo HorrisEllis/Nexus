@@ -553,3 +553,11 @@ spec:
 # hash for hash); field.eg's is RF1's (hard, and "?why" a gap; no cost). Readings: (1) CIE-EG's judge is the one, and field.eg's propose
 # calls it (RF1 gains soft and cost); (2) field.eg's is the one, and world.eg calls it (the runtime parity, lang/runtime.js, must move with it:
 # JS); (3) keep both, crf.eg for boxes and data constraints, world.eg for code, with one shared check of a data constraint.
+
+# ADDENDUM 2026-12-04 — AD17 b decided: RF1 is the one judge; SISO to leave Nexus after it (his)
+# Asked whether his constraint relational field (field/field.eg, RF1, WARP 2) becomes the one judge inside every component, gaining soft
+# constraints and cost: James, 2026-12-04: "That changes RF1, your WARP 2 work, so it's your call." (quoting the question) · "then we can
+# eventually start removing siso from nexus". Read as his yes: reading (1) of ADDENDUM 0.60.715. RF1's propose gains soft constraints with
+# a cost and a null read as a gap; world.eg judges every component's crossing through it, its ledger hash for hash with lang/runtime.js.
+# After it, SISO (lib/siso/, his mentor's Event → Gate → Stream, which he built on; 26 files require it) is replaced by CRF-CIE-EG one
+# caller at a time (PIL5's census) — his "eventually": not started.

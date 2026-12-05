@@ -68,6 +68,8 @@
   $('add-form').onsubmit = async (e) => {
     e.preventDefault(); const f = new FormData(e.target), body = { by: 'person' };
     for (const [k, v] of f.entries()) if (String(v).trim()) body[k] = k === 'port' ? Number(v) : String(v).trim();
+    // 2026-12-04 (his: "importing any of my projects"): a project folder anywhere is imported; the Nexus folder field is then not asked
+    if (body.from) delete body.dir;
     try { const r = await call('POST', '/api/cos/systems', body); $('add-sys').hidden = true;
       dispatchEvent(new CustomEvent('cos-added', { detail: r })); location.hash = `#/c/${encodeURIComponent(body.name)}/config`; setTimeout(() => location.reload(), 50); }
     catch (err) { $('add-err').textContent = err.message; $('add-err').hidden = false; }

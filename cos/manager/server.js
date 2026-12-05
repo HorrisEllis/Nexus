@@ -676,6 +676,9 @@ function createServer(sup, opts = {}) {
       if (m === 'POST' && p === '/api/cos/deploy') { try { return send(res, 200, { ok: true, ...deploy.propose(body) }); } catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } }
       { const rc = /^\/api\/cos\/deployments\/([^/]+)\/recall$/.exec(p); if (m === 'POST' && rc) { try { return send(res, 200, { ok: true, deployment: deploy.recall(decodeURIComponent(rc[1]), { by: body.by }) }); } catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } } }
       if (m === 'POST' && p === '/api/cos/systems') { try { return send(res, 200, { ok: true, ...addSystem.propose(body) }); } catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } }
+      // 2026-12-04 (SC4 expanded, his: "importing projects. pull and pushing them into a compartment"): an imported project released; its files stay
+      { const rl = /^\/api\/cos\/systems\/([^/]+)\/release$/.exec(p);
+        if (m === 'POST' && rl) { try { return send(res, 200, { ok: true, ...addSystem.release(decodeURIComponent(rl[1]), { by: body.by || 'person' }) }); } catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } } }
       // SC3 — COS's own command line
       if (m === 'POST' && p === '/api/cos/cli') { const r = await cli.run(body.line, { by: body.by || 'person' }); return send(res, 200, r); }
       if (m === 'GET' && p === '/api/cos/cli') return send(res, 200, { ok: true, table: cli.TABLE.map(([verb, usage, about]) => ({ verb, usage, about })) });

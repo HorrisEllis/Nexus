@@ -655,3 +655,17 @@ phases_addendum_2026_11_22_storage:
 # COS's data, no JSON), which readDeclarations reads besides Nexus's top-level folders; (b) the same as a Copilot verb, which asks for what the
 # folder does not say (what it runs, its port) instead of guessing; (c) the compartment and, by CP9's choice, its Idearium repo made with it.
 # Not settled, his: what EGX runs as a system (its player egx.exe, a server of its own, or none: a compartment that only builds).
+
+# ADDENDUM 2026-12-05 (0.60.717) — SC4 import built; what COS can do against what its screens let him do (his)
+# James, 2026-12-04: "yeah thats the problem fix that. look how much cos can do, in relation to what the ui lets me do. importing projects.
+# pull and pushing them into a compartment. importing any of my projects".
+# Built: Add System's form takes "Project folder, anywhere". A project that declares itself (a .cos node or compartment.json) is taken as it
+# says; otherwise its Command and Runs are asked for, and its declaration, <name>.cos, is written in its own folder (its own file, §5.15). COS
+# keeps its folder (cos/data/manager/imports.list, one path a line), reads its declaration beside Nexus's top-level folders, gives it a COS
+# compartment, and finds it live (rescan): no restart. Release (the system page, an imported project, stopped) takes it back out; its files stay.
+# The coder's reading of "pull and pushing": pull = import into a compartment; push = release out of it. To confirm.
+# The audit, 2026-12-05: COS serves 66 routes; 46 are reached from a screen; 20 have no button (the gap his words name):
+#   agents: /api/cos/agents/activity, /agents/activity/claude-code, /agents/sessions · automation: /automation/events · build: /build/brick ·
+#   census: /census/graph · gates: /gate-types, /gates/decide · /legacy-callers · /locations · network: /network/chat-signin,
+#   /network/tunnel/install · pipeline: /pipeline/build-next, /pipeline/plan, /pipeline/requests, /pipeline/sources, /pipeline/workarea ·
+#   /systems/rescan · /walls.  Each is to get its place on a screen (the order of delivery: backend → route → command → UI), one at a time.
