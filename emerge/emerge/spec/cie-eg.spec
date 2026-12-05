@@ -1737,3 +1737,8 @@ spec:
 # ADDENDUM 2026-12-04 (0.60.698) — native append; MOD-LEDGER-FILE appends in place
 # James: "lets continue phases". append_file and append_bytes in the native runtime (O_APPEND; Windows FILE_APPEND_DATA). lang/cie/ledger_file.eg
 # write_entry appends one record instead of rewriting the file. emerge.exe rebuilt, stage 3 = 4. The interpreter has no append (no new JS).
+
+# ADDENDUM 2026-12-05 (0.60.704) — the surface door's tick rate, for EmergentGraphics' motion
+# James: "fluid. get it fluid nothing less. adding layers to the ui. also the ability to edit it in realtime." surface_rate(ms) (rt_win.eg):
+# the surface's one tick, 10 to 10000 ms (it was fixed at 250 since 2026-12-02). EGX asks for 16 ms only while a layout glides and returns
+# to 250 when still (EGX SPEC §2.6, the motion budget). Windows only, like the rest of the door. The compiler rebuilds itself byte-identically.

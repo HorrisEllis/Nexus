@@ -242,7 +242,7 @@ fn win_entry() {
 // html". Looking Glass SPEC §2.2: the bottom layer is "Plumbing: OS surface, borderless window, input, GPU context". The OS gives a blank
 // surface, a way to put pixels on it, and input; everything drawn is Looking Glass's. These builtins are that door on Windows (user32, gdi32:
 // his E4, "allow others … compatability is important"); another OS answers the same words its own way. Programs never see Windows.
-//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02)
+//   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02; surface_rate(ms) changes it, 2026-12-05)
 //   | "move" | "down" | "up" | "key" | "wheel" (EGX-M1, 2026-12-02) · surface_width() · surface_height() · surface_x() · surface_y() · surface_key()
 // The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the top 28 px drag (the title band)
 // but for its right 44 px (where a program draws its close box), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
@@ -427,6 +427,17 @@ fn rt_b_surface_next() {
       win_call("USER32.dll:DispatchMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)
     }
   }
+  return NULL
+}
+
+// 2026-12-05 — the tick's rate, in milliseconds (10 to 10000): a program asks for frames while something moves and goes back to a slow tick
+// when it is still (Looking Glass's motion budget, SPEC §2.6). The same timer as surface_open's, so one tick at a time. His, for EGX:
+// "fluid. get it fluid nothing less."
+fn rt_b_surface_rate(mv) {
+  if s_hwnd == 0 { rt_fail("surface_rate: no surface (surface_open first)") }
+  let ms = win_need_num(mv, "surface_rate: the milliseconds")
+  if ms < 10 or ms > 10000 { rt_fail("surface_rate: the milliseconds are 10 to 10000") }
+  win_call("USER32.dll:SetTimer", s_hwnd, 1, ms, 0, 0, 0, 0)
   return NULL
 }
 
