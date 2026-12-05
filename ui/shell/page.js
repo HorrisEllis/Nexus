@@ -89,9 +89,11 @@
     stage.querySelectorAll('.say').forEach(e => e.remove());
     if (r.missing) { for (const f of S.frames.values()) f.classList.remove('on'); $('crumb-eyebrow').textContent = 'COS'; $('crumb-title').textContent = 'No such page';
       const box = h('div'); stage.append(box); COS.say(box, { glyph: 'compass', title: 'No such page', text: `Nothing in the manager's contract answers <code>#/${esc(r.missing)}</code>.` }); return; }
-    if (r.page.id === 'cockpit' && !S.systems.some(s => s.name === r.system)) {
+    // 2026-12-05 (his: "okay get inference a real fucking system so i can use it"): a system of several processes (inference, raid) is known by
+    // its processes' system, not only by a process of its own name; its cockpit lists them (0.60.720)
+    if (r.page.id === 'cockpit' && !S.systems.some(s => s.name === r.system || s.system === r.system)) {
       for (const f of S.frames.values()) f.classList.remove('on'); $('crumb-eyebrow').textContent = 'System'; $('crumb-title').textContent = r.system || '—';
-      const box = h('div'); stage.append(box); COS.say(box, { glyph: 'layers', title: `No system "${esc(r.system)}" is declared`, text: 'A system appears here when its compartment.json declares a process (runtime.process).' }); return;
+      const box = h('div'); stage.append(box); COS.say(box, { glyph: 'layers', title: `No system "${esc(r.system)}" is declared`, text: 'A system appears here when its declaration names a process (runtime.process).' }); return;
     }
     $('crumb-eyebrow').textContent = r.page.id === 'cockpit' ? 'System' : r.page.nav === 'foot' ? 'COS' : 'Compartment OS';
     $('crumb-title').textContent = r.page.id === 'cockpit' ? r.system : r.page.title;
