@@ -860,8 +860,8 @@ payload:
       emerge/lang/ledger.js: 258c7a45d0af50be69449d8a2c8c6eb5c762065cb382a7297c24b6a603711e7b
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
-      emerge/lang/native/bin/emerge: 6857f3c1c73d52e4c85864c8d44da09be80094f268ef9c6754108fdfe769645c
-      emerge/lang/native/bin/emerge.exe: 09da5eeb5d8e60f45430cef680fe2818c6f1a13cfc7e7a6e99a7afd20cdef799
+      emerge/lang/native/bin/emerge: 060ee6b4138fba61f79d97fe0560f2497e6051fa76dbab9ed0866c3784e3aa21
+      emerge/lang/native/bin/emerge.exe: a76384148b7237e06cf934ab58d34775849fafa7a9e37820aaf3407735bafc67
       emerge/lang/native/bin/emerge.exe.sha256: 0b7378fa842fab407aaf027a13026fbb1662f81bdb3bc6e7d633dd57ccd97ffc
       emerge/lang/native/bin/emerge.sha256: b53c1dfaa3fac05b4322c8518d5d7f3e0d021cb8b3d00abe94254c76a781f290
       emerge/lang/native/box_text.eg: aafa06c4b40cda32cfcbb23e6c9cd56b990b5836a238f4f9a823741983c662c0
@@ -872,12 +872,13 @@ payload:
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: 3bf32553339c53f5e222223c19328a0ce16be530fd319634081db1b1058dd1d5
+      emerge/lang/native/emerge.eg: 6c349fc4a5ab22b5b72ec529c04e4e019989393962fffc63f2e585d44c05240f
       emerge/lang/native/front.eg: 7a9fa5f22cfa08f876094b276f88a7b0a155f9074afa68d612297d5ddbcd7104
       emerge/lang/native/hello: ee9b52b8c13131c2a6221baca663c0006960b348aa40bebea3a03f6f29e1fe73
       emerge/lang/native/hello.exe: 40ebae4595da614a1ab436968d2adb136ca5015415b0b9da7853bdb33a01ed3c
       emerge/lang/native/json.eg: 87a715c3099af633c4851973e655741cd6416fbbd5a995123315fbb0461b9efc
       emerge/lang/native/json_text.eg: 81527daa0561579fd71f64090ebf5e68c096a2da95f5401e6c42a7a15602ea37
+      emerge/lang/native/ledger_file_text.eg: 0f11b13a7d594e1207bd1e40b8b668aaffe086887061a7feb79173121aa937b1
       emerge/lang/native/ledger_text.eg: eb2ea70f445d98b8941a19632c4e9eb5259d244260d52c77b40c3d1c0be4644b
       emerge/lang/native/lower.eg: 94e7eb7a0b701b921db6bad86583ce30e243cc4af1ca7b97a969c60bc4f2aed4
       emerge/lang/native/milestone.eg: 9adeb1a116cd66794300242ce23c56affdf2bdbaa72a8aa4f6aaf1cb73af92d8
