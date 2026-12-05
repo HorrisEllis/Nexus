@@ -22,13 +22,16 @@ fs.writeFileSync(sample, [
   '  title = "COS"',
   '  size = [480, 320]',
   '  dark = true',
-  '  box ui : scene id "t.ui" uuid "00000000-0000-4000-8000-000000000003" { size = [480, 320]; title = "x" }',
+  '  box ui : gadget id "t.ui" uuid "00000000-0000-4000-8000-000000000003" { size = [480, 320]; title = "x" }',
   '}', ''].join('\n'));
 const reg = path.join(dir, 'kinds.eg');
 fs.writeFileSync(reg, fs.readFileSync(path.join(KINDS, 'core', 'settings.eg'), 'utf8')
   .replace(/^  compiler = .*$/m, `  compiler = ${JSON.stringify(fwd(EMERGE))}`)
   .replace(/^  cache = .*$/m, `  cache = ${JSON.stringify(fwd(path.join(dir, 'cache', 'deep')))}`)
-  .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(KINDS))}`));
+  .replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(KINDS))}`)
+  // the handlers are built for the machine the test runs on (settings.eg says windows, his machine): on Linux the interpreted cases built
+  // Windows programs and could not run them (ADI-01, 02, 04 failed on Linux before 0.60.703)
+  .replace(/^  target = .*$/m, `  target = ${JSON.stringify(process.platform === 'win32' ? 'windows' : 'linux')}`));
 const bad = (name, text) => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; };
 
 let p = 0, f = 0;
@@ -53,7 +56,7 @@ function cases(tag, run, runs = true) {
   const sc = run(sample, '--as', 'scene');
   t(`${tag}-05`, 'a kind it does not adapt to is refused, naming the kinds it does', () => { assert.strictEqual(sc.status, 2); assert.match(sc.stderr, /adapts to program, test, node, not scene/); });
   const nested = run(sample, '--id', 't.ui');
-  t(`${tag}-06`, 'a box inside a box is found by its id; its kind not registered is refused, naming the registry', () => { assert.strictEqual(nested.status, 2); assert.match(nested.stderr, /no kind "scene"/); });
+  t(`${tag}-06`, 'a box inside a box is found by its id; its kind not registered is refused, naming the registry', () => { assert.strictEqual(nested.status, 2); assert.match(nested.stderr, /no kind "gadget"/); });
   const nd = run(sample, '--id', 't.ui', '--as', 'node');
   t(`${tag}-07`, 'that nested one-line box read as node: its fields', () => { const j = JSON.parse(nd.stdout.trim()); assert.deepStrictEqual(j.fields, { size: [480, 320], title: 'x' }); });
   const sp = run(sample, '--id', 't.settings', '--as', 'program');
@@ -70,12 +73,42 @@ function cases(tag, run, runs = true) {
 
 console.log('  interpreted');
 cases('ADI', (...a) => interp(...a), process.platform !== 'win32');
+
+// AD3, the scene kind (0.60.703; his 2026-12-05: "eg files are adaptive so we can use scene as a kind right? eg files are fields."): a scene
+// box is handed to EmergentGraphics' player with what was asked of it; a scene inside another box is read, not played; no player is refused,
+// naming where it looked. The player here stands in for egx.exe: an Emerge program that says what it was given and exits 7.
+function sceneCases(tag, run) {
+  const kd = path.join(dir, `kinds-scene-${tag}`); fs.cpSync(KINDS, kd, { recursive: true });
+  const pl = path.join(dir, `player-${tag}` + (process.platform === 'win32' ? '.exe' : ''));
+  fs.writeFileSync(path.join(dir, 'player.eg'), 'print("player: " + join(args(), " "))\nexit(7)\n');
+  spawnSync(EMERGE, [path.join(dir, 'player.eg'), '-o', pl, '--target', process.platform === 'win32' ? 'windows' : 'linux'], { encoding: 'utf8', timeout: 600000 });
+  const regS = path.join(dir, `kinds-scene-${tag}.eg`);
+  fs.writeFileSync(regS, fs.readFileSync(reg, 'utf8').replace(/^  kinds_dir = .*$/m, `  kinds_dir = ${JSON.stringify(fwd(kd))}`));
+  const sf = path.join(kd, 'scene.eg'), real = fs.readFileSync(sf, 'utf8');
+  fs.writeFileSync(sf, real.replace(/^  player = .*$/m, `  player = ${JSON.stringify(fwd(pl))}`));
+  const ui = bad('ui.eg', 'box ui : scene id "t.scene" uuid "00000000-0000-4000-8000-0000000000d1" {\n  egx = 1\n  w = 80\n  h = 60\n}\n');
+  const r = run(ui, '--build', '--kinds', regS);
+  t(`${tag}-S1`, 'a scene box opens in the player, with what was asked of it passed through (open\'s own --exe is not)', () => {
+    assert.strictEqual(r.status, 7, r.stderr); assert.match(r.stdout, /player: \S*ui\.eg --build\s*$/m); assert.doesNotMatch(r.stdout, /--exe/); });
+  const nest = bad('nested-scene.eg', 'box s : node id "t.holder" uuid "00000000-0000-4000-8000-0000000000d2" {\n  box ui : scene id "t.inner" uuid "00000000-0000-4000-8000-0000000000d3" { w = 1 }\n}\n');
+  const rn = run(nest, '--id', 't.inner', '--kinds', regS);
+  t(`${tag}-S2`, 'a scene inside another box is refused (EGX plays a file of one scene box), and the player is not started', () => {
+    assert.strictEqual(rn.status, 2); assert.match(rn.stderr, /box t\.inner is inside another box in .*; EGX plays a file that holds one scene box/); assert.doesNotMatch(rn.stdout, /player:/); });
+  const rd = run(nest, '--id', 't.inner', '--as', 'node', '--kinds', regS);
+  t(`${tag}-S3`, 'that scene read as node: its data, nothing played', () => { assert.strictEqual(rd.status, 0, rd.stderr); assert.strictEqual(JSON.parse(rd.stdout.trim()).id, 't.inner'); });
+  fs.writeFileSync(sf, real.replace(/^  player = .*$/m, `  player = ${JSON.stringify(fwd(path.join(dir, 'no-such-egx.exe')))}`));
+  const rm = run(ui, '--kinds', regS);
+  t(`${tag}-S4`, 'no player where the kind says: refused, naming where it looked and the file that sets it', () => {
+    assert.strictEqual(rm.status, 2); assert.match(rm.stderr, /no EmergentGraphics player at .*no-such-egx\.exe \(player, in .*scene\.eg\)/); });
+}
+if (process.platform !== 'win32') sceneCases('ADI', (...a) => spawnSync(process.execPath, [path.join(LANG, 'eg.js'), 'run', path.join(KINDS, 'core', 'open.eg'), ...a], { encoding: 'utf8', timeout: 600000 }));
 if (process.platform === 'win32') {
   const exe = path.join(dir, 'open.exe');
   const c = spawnSync(EMERGE, ['core/open.eg', '-o', exe, '--target', 'windows'], { cwd: KINDS, encoding: 'utf8', timeout: 600000 });
   t('ADN-00', 'open.eg compiles natively with emerge.exe', () => assert.ok(fs.existsSync(exe), c.stderr || c.stdout));
   console.log('  native');
   if (fs.existsSync(exe)) cases('ADN', (...a) => spawnSync(exe, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 }));
+  if (fs.existsSync(exe)) sceneCases('ADN', (...a) => spawnSync(exe, a, { encoding: 'utf8', timeout: 600000 }));
   // AD9 (0.60.692; his "yes emerge.exe", 2026-12-02 · "i want emerge adaptive like i said ealier. that way everything downstream uses it",
   // 2026-12-04): emerge.exe itself opens a box file by its kind, through the same opener; a plain .eg still compiles (ADN-00 above).
   const ee = (...a) => spawnSync(EMERGE, [...a, '--kinds', reg], { encoding: 'utf8', timeout: 600000 });
@@ -91,11 +124,11 @@ if (process.platform === 'win32') {
   // boxes, none picked, opens each by its own kind, each built on its own; a box refused at its boundary leaves the others opening.
   const many = bad('many.eg', ['box p : program id "t2.p" uuid "00000000-0000-4000-8000-0000000000c2" {', '  print("p ran")', '}', '',
     'box n : node id "t2.n" uuid "00000000-0000-4000-8000-0000000000c3" {', '  v = 1', '}', '',
-    'box s : scene id "t2.s" uuid "00000000-0000-4000-8000-0000000000c4" {', '  size = [1, 1]', '}', '',
+    'box s : gadget id "t2.s" uuid "00000000-0000-4000-8000-0000000000c4" {', '  size = [1, 1]', '}', '',
     'box q : program id "t2.q" uuid "00000000-0000-4000-8000-0000000000c5" {', '  print("q ran")', '}', ''].join('\n'));
   const m = ee(many);
   t('ADB-01', 'a file of boxes: each opens by its own kind (two programs run, the node gives its data)', () => { assert.match(m.stdout, /p ran/); assert.match(m.stdout, /q ran/); assert.match(m.stdout, /"id":"t2\.n"/); });
-  t('ADB-02', 'a box refused at its boundary (no kind scene) is said, and the boxes after it still open', () => { assert.strictEqual(m.status, 2); assert.match(m.stderr, /no kind "scene"/); assert.match(m.stderr, /1 of 4 boxes in .*many\.eg were refused or failed; the others opened/); assert.ok(m.stdout.indexOf('q ran') > 0); });
+  t('ADB-02', 'a box refused at its boundary (no kind gadget) is said, and the boxes after it still open', () => { assert.strictEqual(m.status, 2); assert.match(m.stderr, /no kind "gadget"/); assert.match(m.stderr, /1 of 4 boxes in .*many\.eg were refused or failed; the others opened/); assert.ok(m.stdout.indexOf('q ran') > 0); });
   const m1 = ee(many, '--id', 't2.q');
   t('ADB-03', 'one box asked for by --id: only that box opens', () => { assert.strictEqual(m1.status, 0, m1.stderr); assert.match(m1.stdout, /q ran/); assert.doesNotMatch(m1.stdout, /p ran/); });
   // AD10, AD14 (2026-12-04, his "i want kinds to modular and disposable" · "if we delete a kind i dont want emerge to break or anything"): a

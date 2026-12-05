@@ -1,0 +1,45 @@
+// emerge/kinds/scene.eg — the scene kind, whole in one file (emerge.adaptive.spec AD3, AD14). Delete this file and the kind is gone; nothing
+// else breaks (a scene box is then kept as it is and read as node). A scene is a UI field: its boxes say what each element is and what
+// holds it; EmergentGraphics (EGX, formerly Looking Glass) draws it and edits it. Emerge does not draw: it hands the file to EGX's player.
+// James Brooks, 2026-12-05: "eg files are adaptive so we can use scene as a kind right? eg files are fields." · 2026-12-04: "box = field"
+// · "i want it to open all kinds". AD3, his 2026-12-02: "scene (opened by EmergentGraphics)".
+// player is where EGX's player is on his machine (the path his launchers use, "Build the chat UI.lnk"); change it here if EGX moves.
+
+box scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
+  body = "fields"
+  runs = true
+  does = "a UI field, drawn by EmergentGraphics: opening it plays the file in EGX's player, live; --build opens it in EGX's builder"
+  player = "D:/Projects/1-Active/EmergentGraphics/build/egx.exe"
+
+  box handler : code id "kind.scene.handler" uuid "7fddbbce-2b27-4a3f-8ed9-0b4a23ee7445" {
+    // emerge/kinds/scene.eg — the scene kind's handler (AD3): the file handed to EGX's player, with what was asked of the player (--build,
+    // --shot <bmp>, --select, --set, --add, --delete) passed through in order; open's own --exe is not the player's. Its exit code is the
+    // player's. Nothing is drawn here and nothing is guessed: no player is refused, naming where it looked and where it is set.
+    use "./core/handler.eg" as h
+
+    let o = h.opened("scene")
+    let k = o.reg.kinds["scene"]
+    // EGX plays a file that holds one box of kind scene (EmergentGraphics egx/host/scenefile.eg); a scene inside another box is read, not played
+    if len(o.boxes) != 1 or o.boxes[0].id != o.box.id {
+      var where = "inside another box"
+      for t in o.boxes {
+        if t.id == o.box.id { where = "one of " + str(len(o.boxes)) + " top boxes" }
+      }
+      h.refuse("scene", "box " + o.box.id + " is " + where + " in " + o.file + "; EGX plays a file that holds one scene box (read this one with --as node)")
+    }
+    if not has(k, "player") or not path_exists(k.player) {
+      h.refuse("scene", "no EmergentGraphics player at " + str(get(k, "player", "(none set)")) + " (player, in " + k.file + ")")
+    }
+    var pa = [o.file]
+    var i = 0
+    while i < len(o.extra) {
+      if o.extra[i] == "--exe" and i + 1 < len(o.extra) {
+        i = i + 2
+      } else {
+        pa = push(pa, o.extra[i])
+        i = i + 1
+      }
+    }
+    exit(proc_wait(proc_start(k.player, pa)))
+  }
+}

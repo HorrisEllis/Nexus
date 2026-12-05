@@ -143,7 +143,7 @@ spec:
         boxes. Each box's pass is its own memory region (regions per gate, Nexus 0.60.673).
       proof: "one file with a program box, a scene box, a node box and a test box: each runs by its kind; a box refused at its gate leaves the others running"
     AD3_more_kinds:
-      status: "LATER (pinned: waits on A_D0_lift_the_pin, his)"
+      status: "IN PROGRESS: scene BUILT 2026-12-05 (0.60.703, emerge/kinds/scene.eg); schema and spec not started. (Was \"LATER (pinned: waits on A_D0_lift_the_pin, his)\"; stale, the pin was lifted 2026-12-02.)"
       depends_on: [AD2_boxes]
       files: [emerge/kinds/scene/handler.eg, emerge/kinds/schema/handler.eg, emerge/kinds/spec/handler.eg]
       does: >-
@@ -369,3 +369,18 @@ spec:
 #     boundary: the line of separation is the relational field, the tension or friction point.
 #   - his question: what if the constraint field was adaptive too? Then a miniworld can be a field.
 #   - "once the system can build itself." (what it attaches to: asked)
+
+# ── ADDENDUM 2026-12-05 — scene is a kind (AD3, its scene part, 0.60.703) ─────────────────────────────────────────────────────────────────
+# James, 2026-12-05, verbatim: "okay lets continue looking glass. enterprise grade code. looks axioms in docs." · on the rename of scenes to
+# fields (EmergentGraphics ADDENDUM-2026-12-04, F1): "eg files are adaptive so we can use scene as a kind right? eg files are fields." · "continue"
+# Measured against the earlier reading (§8.8): F1 had been to rename scenes/ to fields/. His newer word replaces it. Every .eg file is a field
+# (box = field, ADDENDUM 2026-12-04 above), and a scene is a field of kind scene, so nothing is renamed. The kind is AD3's scene part.
+# Built: emerge/kinds/scene.eg. It has body fields and runs true. Its player value is where EGX's player is: the path his launchers use,
+# D:/Projects/1-Active/EmergentGraphics/build/egx.exe. The handler hands the file to the player and passes through what was asked of it
+# (--build, --shot …). A scene inside another box is refused and named, and stays readable as node. No player is refused, naming the path and
+# the file that sets it.
+# Axioms: §5.9 / §5.10 (EGX owns drawing; Emerge reaches it through its command line, the player's contract); AD14 (one file, disposable);
+# §1.2 (each refusal named); §16.8 (scene, field, player: his words, or the files' own: player is EGX's name, apps/play.eg).
+# Tests: test-emerge-adaptive ADI-S1..S4 on Linux, 17/17 (the test now builds handlers for the machine it runs on; it was 10/3 on Linux).
+# ADN-S1..S4 are written for his machine.
+
