@@ -21,7 +21,12 @@
  * numbers) and its new address is shown; after that it says it gave up. Addresses are never written to the ledger: whoever has the
  * link reaches the system, so the ledger says that a tunnel is up, not where.
  *
- *   createTunnel({ sup, settings, cfd, spawn, log, note, now, timers }) → { status(), start({by}), stop({by}), dispose(), installer }
+ * Kept on (0.60.719) — James, 2026-12-05: "when i enable the cloudflare tunnel, needs to be peristent, so make it toggle". The toggle is the
+ * file (§5.18): a person's start writes outbound.tunnel.on = true and a person's stop writes false, in COS's network settings on disk; when
+ * COS starts, resume() starts it again by rule:tunnel-kept-on while that is true and the gate is open. A quick tunnel's address is
+ * Cloudflare's, new each time it starts; a named tunnel (a token and hostname) keeps one address across restarts.
+ *
+ *   createTunnel({ sup, settings, cfd, spawn, log, note, now, timers }) → { status(), start({by}), stop({by}), resume(), dispose(), installer }
  */
 const cp = require('child_process');
 
@@ -53,7 +58,7 @@ function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () =>
   function status() {
     const s = settings.load(); const t = s.outbound.tunnel;
     return {
-      ok: true, state: aggregate(), gate: settings.gate('tunnel'), provider: t.provider, mode: t.token ? 'named' : 'quick', systems: t.systems,
+      ok: true, state: aggregate(), on: !!t.on, gate: settings.gate('tunnel'), provider: t.provider, mode: t.token ? 'named' : 'quick', systems: t.systems,
       binary: cfd.find(), install: installer ? installer.status() : { running: false, phase: 'idle', pct: 0, message: '' },
       tunnels: [...entries.values()].map(publicView),
     };
@@ -121,6 +126,7 @@ function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () =>
       launch(e, ['tunnel', '--no-autoupdate', '--url', e.origin], env, false);
     }
     note(`tunnel starting (${named ? 'named' : 'quick'}, ${plan.length} ${plan.length === 1 ? 'tunnel' : 'tunnels'}) by ${by}`);
+    if (by === 'person' && !t.on) keep(true, by);
     return { ok: true, status: status() };
   }
 
@@ -129,11 +135,28 @@ function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () =>
     if (/^agent:/.test(by)) return { ok: false, code: 403, error: 'stopping a tunnel is a person\'s act; an agent proposes (NET-003)' };
     const n = entries.size; for (const e of entries.values()) { e.wanted = false; kill(e); e.state = 'stopped'; e.url = null; e.pid = null; }
     if (n) note(`tunnel stopped by ${by}`);
+    if (by === 'person' && settings.load().outbound.tunnel.on) keep(false, by);
     return { ok: true, status: status() };
+  }
+
+  /** the toggle, on disk: outbound.tunnel.on, written by the person's own start or stop */
+  function keep(on, by) {
+    const r = settings.patch({ outbound: { tunnel: { on } } }, { by });
+    if (!r.ok) log(`tunnel: could not keep it ${on ? 'on' : 'off'} across restarts: ${r.error}`);
+    else note(`tunnel kept ${on ? 'on: it starts again whenever COS starts' : 'off'} (by ${by})`);
+  }
+
+  /** resume() → at COS's start: the tunnel started again when it was left on, or why not (said, never silent) */
+  function resume() {
+    let t; try { t = settings.load().outbound.tunnel; } catch (e) { log(`tunnel: the network settings could not be read to resume it: ${e.message}`); return { ok: false, code: 500, error: e.message }; }
+    if (!t.on) return { ok: true, resumed: false };
+    const r = start({ by: 'rule:tunnel-kept-on' });
+    if (!r.ok) log(`tunnel: left on, but not started again: ${r.error}`);
+    return { ...r, resumed: r.ok };
   }
   const dispose = () => { for (const e of entries.values()) { e.wanted = false; kill(e); } };
 
-  return { status, start, stop, dispose, setInstaller, installer: () => installer, readUrl };
+  return { status, start, stop, resume, dispose, setInstaller, installer: () => installer, readUrl };
 }
 
 module.exports = { createTunnel, readUrl, URL_RE, POLICY, MODULE_ID: 'cos.manager.tunnel', VERSION: '1.0.0' };

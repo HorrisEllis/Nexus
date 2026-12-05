@@ -15,3 +15,11 @@
 .tabs button svg { width: 14px; height: 14px; } .tabs button:hover { color: var(--nx-bright); }
 .tabs button[aria-selected="true"] { color: var(--nx-bright); background: var(--ac-dim); box-shadow: 0 0 0 1px var(--ac-border) inset; }
 .sections > div { display: none; } .sections > div.on { display: block; animation: cos-in .35s var(--ease) both; }
+
+/* a system of several processes (inference): one row each, its own acts (2026-12-05) */
+.glist { display: flex; flex-direction: column; padding: var(--s2) 0; }
+.grow { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto; gap: var(--s4); align-items: center; padding: var(--s3) var(--s5); border-top: 1px solid rgba(255,255,255,.06); }
+.grow:first-child { border-top: 0; }
+.grow .gname { display: flex; align-items: center; gap: var(--s2); font-weight: 500; } .grow .gname a { color: var(--nx-bright); text-decoration: none; }
+.grow .gsub { display: flex; gap: var(--s4); flex-wrap: wrap; font: 400 12px/1.3 var(--mono); color: var(--nx-dim); } .grow .gsaid { color: var(--nx-warn); }
+.grow .gacts { display: flex; gap: var(--s2); justify-content: flex-end; }

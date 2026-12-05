@@ -70,6 +70,9 @@ function createServer(sup, opts = {}) {
   const tunnel = require('./tunnel.js').createTunnel({ sup, settings: NET, cfd, log: netNote, note: netNote });
   tunnel.setInstaller(cfd.createInstaller({}));
   process.once('exit', () => tunnel.dispose());
+  // 0.60.719, his 2026-12-05: "when i enable the cloudflare tunnel, needs to be peristent, so make it toggle": left on, it starts again with
+  // COS, once the systems have their ports (a duty, its start and end in the ledger, SR5)
+  setTimeout(() => { try { (sup.duty ? sup.duty : (a, b, c, fn) => fn())('tunnel resume', 'the tunnel was left on', 'boot+5s', () => tunnel.resume()); } catch (_) {} }, 5000).unref();
   const cli = require('./cli.js').createCli({ restartCos: (x) => (typeof opts.restartCos === 'function' ? opts.restartCos(x) : { ok: false, error: 'this manager was not started to restart itself' }), sup, resources, config, notices, proposals, addSystem, usage, disks, vdisks, pipelineSync: (o) => syncPipelines(o), graphCensus: (o) => pipeline.graphCensus(o), locationOf: (name) => _locationOf(name), network: NET, tunnel });
   sup.on('ledger', (entry) => { try { notices.fromLedger(entry); } catch (_) {} });
   // SR5 (2026-12-04, his "no mistery scripts or anything running with no anouncement"): every timer here runs as a duty, its start and end in the ledger

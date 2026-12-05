@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+context: pipeline phase PC18d_its_settings_in_cos_and_raid of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC18d_its_settings_in_cos_and_raid (ui) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796460788144
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796460788144
+lastSeenAt: 1796460788144
+fingerprint: null
+payload:
+  id: PC18d_its_settings_in_cos_and_raid
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: ui
+  status: OPEN
+  files:
+    - cos/ui/models/page.js
+  depends_on:
+    - PC18c_every_caller_through_raid
+  blocks: []
+  spec: null
+  graph: d2b6efd3f16f08ed
