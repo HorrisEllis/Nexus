@@ -22,6 +22,66 @@
       S.systems = sys.systems; S.usage = us.usage; S.usageAt = Date.now(); render();
     } catch (e) { if (e.down) { COS.down($('grid'), e.message); $('stats').replaceChildren(); } else if (!e.refused) COS.notice('err', e.message); }
   }
+
+  // ── what each may use (the Resources page, merged in 2026-12-05) ──
+  // James, 2026-12-05: "the three of these need to be merged. the systems list in the overview. the side panel. resources tab." Each card
+  // carries what the Resources page had (priority, memory limit, restart above, start at boot, from CP6a, 0.60.411) and Balancing is below
+  // the cards; the cards are grouped by system as the side panel counts them. Nothing is kept here: each change is a PATCH as his, read back.
+  const PRI = ['low', 'below-normal', 'normal'];
+  const CAPSTATE = { enforced: 'applied', pending: 'waits', failed: 'refused', watched: 'watched', none: '', 'not-enforced': '' };
+  S.caps = {}; S.boot = {}; S.balance = null;
+  async function loadCaps(fresh) {
+    try {
+      const r = (await COS.call('GET', `/api/cos/resources${fresh ? '?fresh=1' : ''}`)).resources;
+      const boots = await Promise.all(r.systems.map(s => COS.call('GET', `/api/cos/systems/${encodeURIComponent(s.name)}/config`)
+        .then(c => { const st = c.settings && c.settings['start.autostart']; return !st || (st.value !== false && st.value !== 'false'); }, () => true)));
+      r.systems.forEach((s, i) => { S.caps[s.name] = s.caps; S.boot[s.name] = boots[i]; });
+      S.balance = r.balance; S.host = r.host; render(); balancing();
+    } catch (e) { if (!e.down && !e.refused) COS.notice('err', `What each system may use was not read: ${e.message}`); }
+  }
+  async function setCap(name, patch, what) {
+    try { await COS.call('PATCH', `/api/cos/systems/${encodeURIComponent(name)}/caps`, { patch, by: 'person' }); COS.notice('ok', `${name}: ${what}`); }
+    catch (e) { if (!e.refused) COS.notice('err', `${name}: ${e.message}`); }
+    loadCaps();
+  }
+  const capNote = (a) => (a && CAPSTATE[a.state] ? h('small', { class: a.state, title: a.why || '' }, `${CAPSTATE[a.state]}${a.readBack != null ? ` · ${a.readBack}` : ''}`) : null);
+  function capsOf(s) {
+    const c = S.caps[s.name]; if (!c) return null;
+    const pri = h('select', { class: 'input', title: 'Priority: applies at once, read back from Windows', onchange: (e) => setCap(s.name, { priority: e.target.value }, `priority ${e.target.value}`) },
+      ...[...new Set([...PRI, c.priority])].map(p => h('option', { value: p, selected: p === c.priority }, p)));
+    const heap = h('input', { class: 'input mono', type: 'number', min: 64, max: 16384, step: 64, value: c.heapMB ?? '', title: 'MB of memory a Node system may hold (applies at its next start)',
+      onchange: (e) => setCap(s.name, { heapMB: e.target.value === '' ? null : Number(e.target.value) }, `memory limit ${e.target.value || 'back to its default'} MB (applies at its next start)`) });
+    const rss = h('input', { class: 'input mono', type: 'number', min: 64, max: 65536, step: 64, placeholder: 'none', value: c.rssLimitMB ?? '', title: 'Above this much memory COS restarts it',
+      onchange: (e) => setCap(s.name, e.target.value === '' ? { rssLimitMB: null } : { rssLimitMB: Number(e.target.value), onOver: 'restart' }, e.target.value ? `restarted above ${e.target.value} MB` : 'no restart limit') });
+    const on = S.boot[s.name] !== false;
+    const sw = h('button', { class: 'switch', role: 'switch', 'aria-checked': String(on), title: on ? 'Starts at boot' : 'Skipped at boot', onclick: async () => {
+      try { await COS.call('PATCH', `/api/cos/systems/${encodeURIComponent(s.name)}/config`, { patch: { 'start.autostart': !on }, by: 'person' }); COS.notice('ok', `${s.name}: ${!on ? 'starts' : 'skipped'} at the next boot`); }
+      catch (e) { if (!e.refused) COS.notice('err', e.message); }
+      loadCaps(); } });
+    const cell = (k, el, n) => h('label', { class: 'cap' }, h('span', { class: 'k' }, k), el, n);
+    return h('div', { class: 'caps' }, cell('Priority', pri, capNote(c.applied && c.applied.priority)), cell('Memory limit', heap, capNote(c.applied && c.applied.heap)),
+      cell('Restart above', rss, capNote(c.applied && c.applied.rss)), cell('At boot', sw));
+  }
+  // CP6f (0.60.413), from the Resources page: balance the machine
+  function balancing() {
+    const b = S.balance; if (!$('bal-state')) return;
+    $('host').hidden = !(S.host && S.host.freeMemPct != null);
+    $('host').textContent = S.host && S.host.freeMemPct != null ? `${S.host.freeMemPct}% memory free of ${Math.round((S.host.totalMB || 0) / 1024)} GB` : '';
+    if (!b) { $('bal-state').textContent = 'not read'; return; }
+    $('bal-state').textContent = b.on ? 'on' : 'off';
+    $('bal-toggle').textContent = b.on ? 'Turn off' : 'Turn on';
+    $('bal-toggle').onclick = async () => {
+      try { await COS.call('PATCH', '/api/cos/policy', { patch: { balance: !b.on }, by: 'person' }); COS.notice('ok', `Balancing ${b.on ? 'off' : 'on'}`); }
+      catch (e) { if (!e.refused) COS.notice('err', e.message); }
+      loadCaps();
+    };
+    $('bal-rule').textContent = `When free memory is under ${Math.round(b.balanceMemPct * 100)}% or the systems use over ${Math.round(b.balanceCpuPct * 100)}% of the cores, ` +
+      'the busiest system at normal priority goes to below-normal, one at a time, each approved by RAID. It goes back when the pressure is gone. ' +
+      'Critical systems and any priority you set above normal are never touched. A lower priority frees no memory.';
+    $('bal-rows').replaceChildren(...(b.active.length ? b.active.map(a => h('div', { class: 'row' },
+      h('strong', {}, a.name), h('span', { class: 'mono' }, ` ${a.from} → ${a.to}`), h('small', { class: 'muted' }, ` ${a.kind} · ${a.why}`)))
+      : [h('div', { class: 'muted' }, b.on ? 'Nothing is lowered now.' : 'Balancing is off.')]));
+  }
   async function loadUsage() { try { S.usage = (await COS.call('GET', '/api/cos/usage')).usage; S.usageAt = Date.now(); render(); } catch (_) {} }
   async function loadProposals() { try { S.proposals = (await COS.call('GET', '/api/cos/proposals?open=1')).proposals.length; renderCallout(); } catch (_) {} }
 
@@ -110,6 +170,7 @@
         metric('Port', s.port ? `:${s.port}` : null), metric('PID', s.pid), metric('Up for', running && s.startedAt ? COS.dur(Date.now() - s.startedAt) : null),
         metric('Memory', mem || (notRead ? 'not read' : null), notRead), metric('CPU', cpu || (notRead ? 'not read' : null), notRead),
         metric('Restarts', `${s.restarts.count}${s.crashesInWindow ? ` · ${s.crashesInWindow} in 5m` : ''}`)),
+      capsOf(s),
       h('div', { class: 'card-foot' },
         running ? h('button', { class: 'btn sm danger', onclick: (e) => act(s.name, 'stop', e.target.closest('.card')), html: `${icon('stop')}<span>Stop</span>` })
           : s.circuit && s.circuit.open ? h('button', { class: 'btn sm', onclick: (e) => act(s.name, 'reset-circuit', e.target.closest('.card')), html: `${icon('reset')}<span>Reset circuit</span>` })
@@ -126,7 +187,18 @@
       .sort((a, b) => ORDER[GROUP(a.state)] - ORDER[GROUP(b.state)] || a.name.localeCompare(b.name));
     if (!S.systems.length) return COS.say($('grid'), { glyph: 'layers', title: 'No system declares a process', text: 'COS supervises what each system\'s <code>compartment.json</code> declares under <code>runtime.process</code>.' });
     if (!list.length) return COS.say($('grid'), { glyph: 'check', title: `Nothing ${S.filter}`, text: 'No system is in that state right now.' });
-    $('grid').replaceChildren(...list.map(card));
+    // 2026-12-05 (merged with the side panel): grouped by system, as the side panel counts them; a system of several processes (inference,
+    // raid) is one heading over its processes' cards
+    const groups = new Map(); for (const s of list) { const g = s.system || s.name; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(s); }
+    const out = [];
+    for (const [g, items] of groups) {
+      if (items.length > 1 || (items[0].system && items[0].system !== items[0].name)) {
+        const up = items.filter(x => x.pid).length;
+        out.push(h('div', { class: 'group-head' }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); COS.navigate(`#/c/${encodeURIComponent(g)}`); } }, g), h('span', { class: 'mono faint' }, `${up}/${items.length} running`)));
+      }
+      out.push(...items.map(card));
+    }
+    $('grid').replaceChildren(...out);
   }
 
   // ── the bus ──
@@ -134,7 +206,8 @@
   COS.on('cos.system.state', ({ name, state, pid }) => { const s = S.systems.find(x => x.name === name); if (s) { Object.assign(s, { state, pid }); render(); } soon(); });
   COS.on('cos.ledger', ({ entry }) => { if (/^proposal-/.test(entry.kind)) loadProposals(); else soon(); });
 
-  renderHead(); await load(); loadProposals();
+  COS.on('cos.ledger', ({ entry }) => { if (/caps|config|balanc|policy/.test(entry.kind || '')) loadCaps(); });
+  renderHead(); await load(); loadProposals(); loadCaps(true);
   COS.on('cos.usage', ({ usage }) => { S.usage = usage; S.usageAt = Date.now(); render(); });   // PR6 slice a: each sample from COS's stream, no 5 s timer
   loadUsage();
 })();
