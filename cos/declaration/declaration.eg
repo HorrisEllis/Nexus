@@ -1,0 +1,56 @@
+// cos/declaration/declaration.eg — a system's declaration, read and written: the one place it is, separate from COS's core (the supervisor
+// only calls it, through cos/declaration/index.js). A declaration is <folder>/compartment.eg, one compartment box (emerge/kinds/compartment.eg);
+// there is no JSON declaration any more.
+// James Brooks, 2026-12-05: "why the json. shouldn't be another json file again." · "yes but seperate from the core. fix it perminantly." Earlier
+// the same day: "no json!! emerge only." · "no fucking remake the old json into emerge code. as a adaptive eg file". 2026-11-01: "no .json files.
+// only nodes. use .cos". Map: docs/2026-11-02-cos-console-phasemap.spec SC4 (ADDENDUM 2026-12-05); emerge.adaptive.spec AD7, the JSON half.
+//   file_in(dir)               → <dir>/compartment.eg
+//   declares(dir)              → whether dir has its declaration
+//   read(dir)                  → the declaration as a value, or null when dir has none; a file that does not parse is refused by name.
+//                                A converted .cos node (type "cos") gives its payload, as the .cos node did.
+//   text_of(name, value, why)  → the declaration as compartment.eg text; refused unless it reads back equal to value
+//   write(dir, name, value, why) → the path written (beside it first, then moved: never half a file); refused if dir already declares itself
+// Built for COS's JavaScript with: node emerge/emerge/lang/eg.js build cos/declaration/declaration.eg -o cos/declaration/eg-build
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+let FILE = "compartment.eg"
+
+fn file_in(dir) = dir + "/" + FILE
+
+fn declares(dir) = path_exists(file_in(dir))
+
+fn read(dir) {
+  let f = file_in(dir)
+  if not path_exists(f) { return null }
+  let p = box.parse(read_file(f), [])
+  if not p.ok { raise("declaration: " + f + " does not parse: " + p.why) }
+  for b in p.boxes {
+    if b.kind == "compartment" {
+      let v = bv.as_value(b)
+      if get(v, "type", null) == "cos" and has(v, "payload") { return v.payload }
+      return v
+    }
+  }
+  raise("declaration: " + f + " holds no compartment box")
+}
+
+fn text_of(name, value, why) {
+  if not bv.is_name(name) { raise("declaration: " + repr(name) + " is not a name a box can have") }
+  let top = bv.as_box(name, "compartment", "compartment." + name, value)
+  let out = "// " + name + "'s declaration (cos/declaration/declaration.eg): " + why + "\n\n" + box.write([top])
+  let p = box.parse(out, [])
+  if not p.ok { raise("declaration: " + name + "'s box does not parse, so nothing is written: " + p.why) }
+  let d = bv.differ(value, bv.as_value(p.boxes[0]), name)
+  if d != "" { raise("declaration: " + name + " does not come back the same, so nothing is written. " + d) }
+  return out
+}
+
+fn write(dir, name, value, why) {
+  let f = file_in(dir)
+  if path_exists(f) { raise("declaration: " + f + " already declares a system: not overwritten") }
+  let text = text_of(name, value, why)
+  write_file(f + ".tmp", text)
+  move_path(f + ".tmp", f)
+  return f
+}

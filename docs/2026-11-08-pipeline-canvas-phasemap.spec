@@ -1952,6 +1952,20 @@ phases_addendum_2026_11_24_model_server:
       tool still runs in the system that owns it and is reached by its route (§5.16), so inference lists and lends tools, never holds another
       system's code. A gate asks inference for only the tools its piece needs (EMB8: the tool list cut to the piece). Order unchanged: the bridge
       (a, b) first, because the build cannot ask any model without it; then the tool catalog; then Co-pilot; then Guardian.
+    expanded_2026_12_05_capabilities_and_hats: >-
+      His words, 2026-12-05, after the cockpit's inference page said "No system is declared" (its 7 processes are all under system inference, none
+      named inference): "what about raid being copilot floating above raid. the model always runs, orchastrator." · "okay well system is worthless
+      without copilot for me to talk to" · "no bridgfe" · "like a hat maybe" · "like migrate everything to inference as capabilies and make the
+      copilot hat for raid." · "yes hats are linked to the intent routing, building, copilot, etc." · and, asked whether Guardian becomes an engine:
+      "yes to guardian. its not even working well anyways since the dom mutator isnt listening correcly."
+      Where it already lives (found, not new): hats are lib/hat-forge.js and docs/2026-09-27-agent-hat-memory-download-manager-phasemap.spec;
+      intent routing is inference/settings.eg's intents (coding, spec, reason, debug, copilot: first, wall, then), shown in COS › Settings ›
+      Model server › Intent routing. The coder's reading, his to confirm: everything that talks to models moves into inference as a capability
+      (Co-pilot, the bridge's jobs, the agent tools, Guardian as an engine); a hat is an intent of inference's routing (copilot, building, coding,
+      …) worn by a model; Co-pilot is the hat RAID wears to talk with him and orchestrate, its model always running. "no bridgfe" settled by
+      his next words, 2026-12-05: "ollama needs to be migrated as capabilites also rememeber?" — Ollama's bridge (ollama/, ollama-bridge :3749)
+      is not kept as a process of its own: what it does moves into inference as capabilities, like Co-pilot's. This supersedes slices a and b's
+      "the bridge moves to inference/bridge/" (kept, §0.3). Guardian's DOM listener is the failure to fix in its move, not carry. Not built.
   PC26_lineage_is_the_canvas:
     status: OPEN
     expanded_2026_11_29_the_canvas_builds_with_him: >-

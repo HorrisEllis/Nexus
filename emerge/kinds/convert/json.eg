@@ -2,118 +2,13 @@
 // box back and comparing it with the JSON, value for value (as convert/markdown.eg checks byte for byte, AD7).
 // James Brooks, 2026-12-05: "no json!! emerge only. no md no json." · "no fucking remake the old json into emerge code. as a adaptive eg file" ·
 // "compartments in cos would be miniworlds" · "emerge onl". Map: docs/2026-11-02-cos-console-phasemap.spec, SC4 (ADDENDUM 2026-12-05).
-// How a JSON value becomes a box (core/box.eg: a map is a box, never a value):
-//   a string, number, true, false, null, or a list of them   a field, name = value, as it was
-//   a map under a key                                         a box inside, named and kinded by its key: box runtime : runtime { … }
-//   a list of maps under a key                                a box per item, named <key>-<n> and kinded by its key, in order
-//   an empty list                                             a field, name = []
-// Reading back: a box whose name is its kind is a map; boxes named otherwise are the items of a list under their kind. Ids are the path of
-// keys from the compartment (compartment.<name>.runtime.process); uuids come from the id, so a file converts the same way again.
+// The shape, either way, is convert/box-value.eg's (0.60.719: moved there, so cos/declaration/declaration.eg reads and writes by the same code).
+// Ids are the path of keys from the compartment (compartment.<name>.runtime.process); uuids come from the id, so a file converts the same way again.
 // Usage, from Nexus's folder (compiled first: emerge.exe emerge/kinds/convert/json.eg -o <exe> --target windows):
 //   json eg <in.json|in.cos> <out.eg> <name>    the JSON as one compartment box named <name>; refused, nothing written, unless it reads back the same
 // Native subset: yes.
 use "../core/box.eg" as box
-
-/** a uuid from a seed, the same each time */
-fn uuid_of(seed) {
-  let x = hex(sha256(seed))
-  return slice(x, 0, 8) + "-" + slice(x, 8, 12) + "-4" + slice(x, 13, 16) + "-8" + slice(x, 17, 20) + "-" + slice(x, 20, 32)
-}
-
-fn is_name(s) {
-  if len(s) == 0 { return false }
-  for i in 0..len(s) {
-    if not box.is_name_char(slice(s, i, i + 1)) { return false }
-  }
-  return true
-}
-
-fn all_maps(xs) {
-  for x in xs {
-    if type_of(x) != "map" { return false }
-  }
-  return true
-}
-
-fn any_map(xs) {
-  for x in xs {
-    if type_of(x) == "map" { return true }
-  }
-  return false
-}
-
-/** a JSON map as a box: plain values its fields, maps the boxes inside, a list of maps a box per item */
-fn as_box(name, kind, id, m) {
-  var b = { name: name, kind: kind, id: id, uuid: uuid_of(id), adapts: [], text: null, order: [], fields: {}, boxes: [] }
-  for k, v in m {
-    if not is_name(k) { raise("json: the key " + repr(k) + " in " + id + " is not a name a box can hold") }
-    let t = type_of(v)
-    if t == "map" {
-      b.boxes = push(b.boxes, as_box(k, k, id + "." + k, v))
-    } else if t == "list" and len(v) > 0 and all_maps(v) {
-      var n = 1
-      for x in v {
-        b.boxes = push(b.boxes, as_box(k + "-" + str(n), k, id + "." + k + "-" + str(n), x))
-        n += 1
-      }
-    } else if t == "list" and any_map(v) {
-      raise("json: " + id + "." + k + " mixes maps and other values in one list; a box cannot hold that")
-    } else {
-      b.fields[k] = v
-      b.order = push(b.order, k)
-    }
-  }
-  return b
-}
-
-/** a box read back as the JSON value it was made from */
-fn as_value(b) {
-  var m = {}
-  for k in b.order { m[k] = b.fields[k] }
-  for c in b.boxes {
-    if c.name == c.kind {
-      m[c.kind] = as_value(c)
-    } else {
-      if not has(m, c.kind) { m[c.kind] = [] }
-      m[c.kind] = push(m[c.kind], as_value(c))
-    }
-  }
-  return m
-}
-
-fn is_number(x) = ["int", "num", "number", "float"] contains type_of(x)
-
-/** "" when a and b are the same value; otherwise where they first differ */
-fn differ(a, b, at) {
-  let ta = type_of(a)
-  let tb = type_of(b)
-  if is_number(a) and is_number(b) {
-    if a == b { return "" }
-    return at + ": " + str(a) + " came back as " + str(b)
-  }
-  if ta != tb { return at + ": a " + ta + " came back as a " + tb }
-  if ta == "map" {
-    for k, v in a {
-      if not has(b, k) { return at + "." + k + " is missing" }
-      let d = differ(v, b[k], at + "." + k)
-      if d != "" { return d }
-    }
-    for k, v in b {
-      if not has(a, k) { return at + "." + k + " was not in the JSON" }
-    }
-    return ""
-  }
-  if ta == "list" {
-    if len(a) != len(b) { return at + ": " + str(len(a)) + " items came back as " + str(len(b)) }
-    for i in 0..len(a) {
-      let d = differ(a[i], b[i], at + "[" + str(i) + "]")
-      if d != "" { return d }
-    }
-    return ""
-  }
-  if a == b { return "" }
-  return at + ": " + repr(a) + " came back as " + repr(b)
-}
+use "./box-value.eg" as bv
 
 let a = args()
 if len(a) < 4 or a[0] != "eg" {
@@ -126,11 +21,11 @@ if type_of(j) != "map" {
   exit(1)
 }
 let name = a[3]
-if not is_name(name) {
+if not bv.is_name(name) {
   eprint("json: " + repr(name) + " is not a name a box can have")
   exit(2)
 }
-let top = as_box(name, "compartment", "compartment." + name, j)
+let top = bv.as_box(name, "compartment", "compartment." + name, j)
 let out = "// " + a[1] + ": remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),\n" +
   "// each map a box inside; it reads back equal to the JSON it came from. His: \"no json!! emerge only.\"\n\n" + box.write([top])
 // there and back: the same value, or nothing is written
@@ -139,7 +34,7 @@ if not p.ok {
   eprint("json: " + a[1] + " made a box that does not parse, so nothing is written: " + p.why)
   exit(1)
 }
-let d = differ(j, as_value(p.boxes[0]), name)
+let d = bv.differ(j, bv.as_value(p.boxes[0]), name)
 if d != "" {
   eprint("json: " + a[1] + " does not come back the same, so nothing is written. " + d)
   exit(1)

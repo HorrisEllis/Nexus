@@ -1,0 +1,44 @@
+// cos/declaration/declaration.test.eg — cos/declaration/declaration.eg tested in Emerge: every system's compartment.eg reads back equal to the
+// JSON it replaces, a write reads back, and a second write is refused. James Brooks, 2026-12-05: "yes but seperate from the core. fix it
+// perminantly." · "please be conservative."
+// Run from Nexus's folder: emerge.exe cos/declaration/declaration.test.eg -o <exe> --target windows, then the exe (exit 0 passes).
+use "./declaration.eg" as D
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+var passed = 0
+var failed = 0
+fn check(id, what, ok, why) {
+  if ok { print("  ✓ " + id + " " + what) } else { print("  ✗ " + id + " " + what + " — " + why) }
+  return ok
+}
+
+// every declaration: the .eg and the JSON it came from, the same value (raid's .cos node gives its payload, as the supervisor read it)
+let dirs = ["architect", "clear-glass", "cortex", "cos/archetype/nexus-system", "diagnostic", "emerge/emerge", "guardian", "inference/copilot",
+  "inference/ollama", "intelligence", "loom", "orchestrator", "raid/idearium", "versionium"]
+var same = 0
+var why = ""
+for d in dirs {
+  let r = bv.differ(parse_json(read_file(d + "/compartment.json")), D.read(d), d)
+  if r == "" { same = same + 1 } else if why == "" { why = r }
+}
+let raid = bv.differ(parse_json(read_file("raid/raid.cos")).payload, D.read("raid"), "raid")
+if raid == "" { same = same + 1 } else if why == "" { why = raid }
+if check("DC-01", "every compartment.eg reads back equal to its JSON (" + str(same) + " of 15)", same == 15, why) { passed = passed + 1 } else { failed = failed + 1 }
+
+if check("DC-02", "a folder with no declaration reads as none", D.read("cos/declaration") == null, "read something") { passed = passed + 1 } else { failed = failed + 1 }
+
+let tmp = "cos/data/declaration-test"
+make_dir(tmp)
+if path_exists(D.file_in(tmp)) { remove_path(D.file_in(tmp)) }
+let v = { name: "t", runtime: { port: 1, process: { cmd: "cmd", args: ["/c", "exit"] } }, ui: [{ kind: "html" }] }
+D.write(tmp, "t", v, "written by its test")
+if check("DC-03", "a written declaration reads back the same", bv.differ(v, D.read(tmp), "t") == "", bv.differ(v, D.read(tmp), "t")) { passed = passed + 1 } else { failed = failed + 1 }
+
+var refused = false
+try { D.write(tmp, "t", v, "again") } else e { refused = find_text(e.message, "not overwritten") >= 0 }
+if check("DC-04", "a folder that already declares itself is not overwritten", refused, "it was overwritten") { passed = passed + 1 } else { failed = failed + 1 }
+remove_path(D.file_in(tmp))
+
+print("  " + str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }
+exit(0)
