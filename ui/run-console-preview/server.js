@@ -110,7 +110,7 @@ async function progressOf(u, C) {
     const NT = new Map(); const nodeOf = async (id) => { if (NT.has(id)) return NT.get(id); const f = NODES.get(id); let t = ''; try { t = f ? LF(await FP.readFile(f, 'utf8')) : ''; } catch (_) {} NT.set(id, t); return t; };
     const listOf = (t, k) => { const m = new RegExp('^  ' + k + ':(.*)$', 'm').exec(t); if (!m) return []; const inl = m[1].trim(); if (inl.startsWith('[')) return inl.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean);
       const out = []; const lines = t.slice(m.index + m[0].length).split('\n'); for (const l of lines.slice(1)) { const mm = /^    - (.*)$/.exec(l); if (!mm) break; out.push(mm[1].trim()); } return out; };
-    const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), dirOf = async (id) => { for (const r of await FP.readdir(T)) { let es = []; try { es = await FP.readdir(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(T, r, d); } return null; };
+    const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), dirOf = async (id) => { for (const r of await repoDirs()) { let es = []; try { es = await FP.readdir(r); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(r, d); } return null; };
     const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
     const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
     const PG = fresh('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
@@ -131,6 +131,13 @@ async function progressOf(u, C) {
     return { at: Date.now(), hours, phases: out };
 }
 // the routes after /progress (unchanged)
+// 2026-12-06 — his: "like you would open it and it would have all of the attempts, by who, what time, why it failed". The pieces' attempt records of
+// 2026-12-02 were moved to cos/data/build/tasks/_archive/<date>/ and the views read only the live folders, so a phase's history showed "no pieces saved
+// yet". Every folder a phase's pieces can be in: the live repos first (newest wins), then each archived day, newest first.
+async function repoDirs() { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), A = path.join(T, '_archive'), out = [];
+  for (const r of await fs.promises.readdir(T).catch(() => [])) if (r !== '_archive') out.push(path.join(T, r));
+  for (const d of (await fs.promises.readdir(A).catch(() => [])).sort().reverse()) out.push(path.join(A, d));
+  return out; }
 async function handle2(q, r, u) {
   // 2026-12-06 — the canvas made .eg aware (emerge.adaptive.spec AD15e, PC26). James: "it has lineage already but yes/ like the open canvas feature.
   // yes make it eg aware" · "the canvas is to remove as much need for code as possible". A build's lineage (<out>.lineage, CRF-CIE-EG's ledger
@@ -161,19 +168,19 @@ async function handle2(q, r, u) {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
     if (!/^[\w.-]+$/.test(ph) || !/^[\w$]+$/.test(nm)) return json(r, { error: 'phase and name are required' });
     try { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks');
-      for (const repo of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, repo)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
-        const f = fs.readdirSync(path.join(T, repo, d)).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
+      for (const repo of await repoDirs()) { let es = []; try { es = fs.readdirSync(repo); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
+        const f = fs.readdirSync(repo + path.sep + d).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
         const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
         const G = fresh('./gap-tries.eg.cjs')(createRuntime({ file: 'gap-tries.eg', loadModule: () => null }));
         const plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
         // parsed once per size of its record (RQ1's move holds 2,879 tries: parsed on every call it held COS's event loop)
-        const gfile = path.join(T, repo, d, f), gst = await fs.promises.stat(gfile), GQ = handle._gapq || (handle._gapq = new Map()), hit = GQ.get(gfile);
+        const gfile = path.join(repo, d, f), gst = await fs.promises.stat(gfile), GQ = handle._gapq || (handle._gapq = new Map()), hit = GQ.get(gfile);
         if (hit && hit.size === gst.size) return json(r, hit.out);
         const out = plain(G.tries(await fs.promises.readFile(gfile, 'utf8')));
         // 2026-11-29 — his: "each attempt nodes also that branch. Use my framework for branching. … each gap is an open loop" (open-loop.eg):
         // the tries grouped into the ways they took, and, while it is open, his Section 0's seven questions asked of its evidence as branches
         try { const OL = fresh('./open-loop.eg.cjs')(createRuntime({ file: 'open-loop.eg', loadModule: () => null }));
-          const hs = [...new Set(out.helpers || [])], dir = path.join(T, repo, d);
+          const hs = [...new Set(out.helpers || [])], dir = path.join(repo, d);
           const hm = hs.filter((h) => { try { const t = fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((x) => x.endsWith('#' + h + '.gap')) || ''), 'utf8'); return /^  status:\s*passed/m.test(t); } catch (_) { return false; } }).length;
           out.ways = plain(OL.ways(out.tries || []));
           const blocks = ((/^  causedBy:\s*([\w$]+)/m.exec(fs.readFileSync(path.join(dir, f), 'utf8')) || [])[1]) || '';

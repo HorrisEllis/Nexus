@@ -6,7 +6,7 @@ function openNode(name) { S.nodeScreen = { name, i: null, phase: (S.D && S.D.bui
 // the same form as Rename), where the run stands, and for a phase build its checklist worked backwards.
 function openContract(which) { const p = pipe(); if (!p) return; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el); }
   S.nodeScreen = null; S.stepScreen = null; const r = last(p.id), row = (k, v) => '<div class="ns-row"><span>' + esc(k) + '</span><span>' + esc(v) + '</span></div>';
-  const ph = (S.D && S.D.build && S.D.build.phase) || (r && r.vars && r.vars.phase) || null, es = p.endState && p.endState.says;
+  const ph = (S.D && S.D.build && S.D.build.phase) || (r && r.vars && r.vars.phase) || (p.vars && p.vars.phase) || null, es = p.endState && p.endState.says;
   el.onclick = (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; if (x.dataset.ns === 'close') closeNode(); else if (x.dataset.ns === 'checklist') { closeNode(); openNode('__end'); } };
   el.innerHTML = '<div class="ns-head"><div><div class="ns-k">' + (which === '__origin' ? 'Request · RAID' : 'End state · contract') + ' · ' + esc(p.name) + '</div><div class="ns-name">' + (es ? esc(es) : 'end state not given: a gap') + '</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>'
     + '<div class="ns-body" style="grid-template-columns:1fr 360px"><div class="ns-col"><h4>The contract</h4><div id="ns-contract"></div></div>'
@@ -28,12 +28,14 @@ function openStepScreen(id, kind) { const p = pipe(), t = p && task(id); if (!t)
   const ins = PANELS.find((x) => x.id === 'inspector'), lin = PANELS.find((x) => x.id === 'lineage'); let edit = '', lineage = '';
   try { edit = ins.render(); } catch (e) { edit = `<div class="dk-empty">${esc(e.message)}</div>`; } try { lineage = lin.render(); } catch (e) { lineage = `<div class="dk-empty">${esc(e.message)}</div>`; }
   // 2026-11-30 — his: 'okay now the progress when you open the node.' A build step's screen leads with its full progress (the Runs page's own frame)
-  const bphs = /build-phase/.test(String(((t.step || {}).config || {}).script || '')) ? [...new Set(runs(p.id).map((x) => x.vars && x.vars.phase).filter(Boolean))].slice(0, 40) : [];
+  const bphs = /build-phase/.test(String(((t.step || {}).config || {}).script || '')) ? [...new Set([p.vars && p.vars.phase, ...runs(p.id).map((x) => x.vars && x.vars.phase)].filter(Boolean))].slice(0, 40) : [];
   const prog = bphs.length ? `<div class="ns-col" style="padding:0"><iframe title="Progress" src="/api/cos/view/progress-preview?phases=${encodeURIComponent(bphs.join(','))}&embed=1" style="border:0;width:100%;height:100%;background:var(--bg)"></iframe></div>` : '';
   el.innerHTML = `<div class="ns-head"><div><div class="ns-k">${kind === 'gate' ? 'Gate · ' : ''}${esc(cap(String(kind || 'step')))} · ${esc(p.name)}</div><div class="ns-name">${esc(t.label || t.id)}</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>`
     + (prog ? `<div class="ns-body" style="grid-template-columns:1fr 360px">${prog}<div class="ns-col"><h4>Lineage</h4>${lineage}<h4>Edit</h4>${edit}</div></div>` : '')
     + (prog ? '' : `<div class="ns-body"><div class="ns-col"><h4>Progress</h4>${row('status', st.status || (r ? 'waiting' : 'not run yet'))}${st.ms ? row('took', dur(st.ms)) : ''}${r ? row('run', (r.status || '') + ' · ' + ago(r.at)) : ''}<h4>Problems</h4>${probs.length ? probs.map((x) => `<div class="ns-pre err">${esc(x)}</div>`).join('') : '<div class="dk-empty">None recorded.</div>'}</div>`
     + `<div class="ns-col"><h4>Lineage</h4>${lineage}</div><div class="ns-col"><h4>Edit</h4>${edit}</div></div>`);
+  // 2026-12-06 — his: "so i can also edit the entire step": the editor here writes to the draft like the panel's (dock.js wireForms)
+  wireForms(el, () => openStepScreen(id, kind));
   el.className = 'open'; }
 function showNode() { const ns = S.nodeScreen; if (!ns) return; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el);
     el.addEventListener('click', (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; const [k, v] = [x.dataset.ns, x.dataset.v];

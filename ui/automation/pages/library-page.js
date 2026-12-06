@@ -20,7 +20,7 @@ function libraryView(w) {
   // 2026-11-29 — James: "each node needs to show on the ui for the pipeline. not some of them. all of them. like each piece like a torrent. not
   // one bar that says nothing. and i want to be able to hover over it. each step needs to show." Every phase this pipeline's runs built, one row
   // each; every piece of it (each function the end state needs and each helper under it) its own segment, hovered for its state, tries and why.
-  const pieceRows = (x, rs, segs) => { const all = progAll(); if (!all) return ''; const phs = [...new Set(rs.map((y) => y.vars && y.vars.phase).filter(Boolean))].slice(0, 6);
+  const pieceRows = (x, rs, segs) => { const all = progAll(); if (!all) return ''; const phs = [...new Set([x.vars && x.vars.phase, ...rs.map((y) => y.vars && y.vars.phase)].filter(Boolean))].slice(0, 6);   /* 2026-12-06: the phase is the pipeline's since 0.60.703 */
     return phs.map((ph) => { const pr = all.find((q) => q.id === ph); if (!pr) return ''; const items = [];
       for (const n of pr.needs || []) { const why = n.why ? '\n' + n.why.kind + ': ' + n.why.what + (n.why.holds || []).map((h) => '\n⚠ ' + h).join('') : '';
         items.push({ name: n.name + (n.kind === 'phase' ? ' (a phase it depends on)' : ' (needed by the end state)'), status: n.met ? 'passed' : n.why && n.why.kind === 'error' ? 'error' : 'held', tip: `${n.met ? 'met' : 'not met'} · ${n.tries || 0} tries${n.helpers && n.helpers.length ? ' · ' + n.helpers.filter((h) => h.met).length + '/' + n.helpers.length + ' helpers met' : ''}${why}` });
@@ -35,7 +35,7 @@ function libraryView(w) {
   // 2026-12-03 — James (on this list, while EMB3 was building): "it should not be absent from this list. fix that." A build started without a
   // pipeline (COS's build step run on its own) was nowhere here. Every phase built in the last day that no pipeline's run built is listed above the
   // contracts from its own build records (/api/cos/view/progress, read every 30 s): running while its record moved in the last 3 minutes.
-  const piped = new Set(); for (const x of ps) for (const y of runs(x.id)) if (y.vars && y.vars.phase) piped.add(y.vars.phase);
+  const piped = new Set(); for (const x of ps) { if (x.vars && x.vars.phase) piped.add(x.vars.phase); for (const y of runs(x.id)) if (y.vars && y.vars.phase) piped.add(y.vars.phase); }
   const loose = (progAll() || []).filter((q) => !piped.has(q.id) && q.last && Date.now() - q.last < 26 * 3600e3).sort((a, b) => b.last - a.last);
   const looseRow = (q) => { const live = Date.now() - q.last < 180000, items = [];
     for (const n of q.needs || []) { items.push({ name: n.name, ok: n.met }); for (const h of n.helpers || []) items.push({ name: h.name + ' (helper of ' + n.name + ')', ok: h.met }); }

@@ -12,28 +12,7 @@ function dock() {
   col2.querySelectorAll('[data-call]').forEach((x) => x.onclick = () => { S.job = x.dataset.call; S.pinned = true; if (S.view !== 'canvas' && S.view !== 'console') S.view = 'console'; draw(); });
   col2.onscroll = placeChat; requestAnimationFrame(placeChat);
   col2.querySelectorAll('[data-goto]').forEach((x) => x.onclick = () => choose(x.dataset.goto));
-  // the forms: every box writes into the draft as it changes; a choice that changes which fields show redraws the panel
-  const val = (el) => el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value;
-  col2.querySelectorAll('[data-f]').forEach((el) => { const id = S.sel && S.sel.id, pth = el.dataset.f, redraw = el.tagName === 'SELECT' || el.type === 'checkbox';
-    el.addEventListener(redraw ? 'change' : 'input', () => { const v = val(el);
-      edit((p) => { const t = p.tasks.find((x) => x.id === id); if (!t) return;
-        if (pth === 'label') t.label = v; else if (pth === 'onFail') t.onFail = v; else if (pth === 'retries') t.retries = v || 0;
-        else if (pth === 'after') t.depends_on = v ? [v, ...(t.depends_on || []).slice(1).filter((d) => d !== v)] : (t.depends_on || []).slice(1);
-        else if (pth === 'cfgjson') { try { t.step.config = JSON.parse(v); } catch (_) {} }
-        else if (pth.startsWith('cfg.')) { t.step = t.step || { type: 'log', config: {} }; t.step.config = { ...(t.step.config || {}), [pth.slice(4)]: v }; } });
-      if (redraw) dock(); }); });
-  const ty = col2.querySelector('[data-type]'); if (ty) ty.onchange = () => { const id = S.sel.id, s = stepOf(ty.value); edit((p) => { const t = p.tasks.find((x) => x.id === id); const was = catOf(t.step && t.step.type); if (!was || t.label === was.label) t.label = s.label; t.step = s.step; }); dock(); };
-  col2.querySelectorAll('[data-g]').forEach((el) => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { const id = S.sel.id;
-    edit((p) => { const t = p.tasks.find((x) => x.id === id); if (!t) return; const k = el.dataset.g === 'kind' ? el.value : gkind(t.gate);
-      if (!k) t.gate = null; else { let v = el.dataset.g === 'value' ? el.value : (k === 'notEmpty' ? true : (t.gate && t.gate[gkind(t.gate)] !== true ? t.gate[gkind(t.gate)] : '') || ''); if (k === 'element' && typeof v === 'string') { try { v = JSON.parse(v); } catch (_) {} } t.gate = { [k]: v }; } });
-    if (el.tagName === 'SELECT') dock(); }));
-  const og = col2.querySelector('[data-opengate]'); if (og) og.onclick = () => ACTIONS['gate.editIt'].run();
-  col2.querySelectorAll('[data-pf]').forEach((el) => el.oninput = () => edit((p) => { p[el.dataset.pf] = el.value; }));
-  col2.querySelectorAll('[data-rows]').forEach((box) => { const which = box.dataset.rows;
-    const read = () => { const o = {}; box.querySelectorAll('.vrow').forEach((r) => { const k = r.querySelector('[data-part=k]').value.trim(), raw = r.querySelector('[data-part=v]').value; if (!k) return; let v = raw; if (/^\s*([\[{]|true$|false$|null$|-?\d+(\.\d+)?$)/.test(raw)) { try { v = JSON.parse(raw); } catch (_) {} } o[k] = v; }); return o; };
-    box.querySelectorAll('input').forEach((i) => i.oninput = () => edit((p) => { p[which] = read(); }));
-    box.querySelectorAll('[data-rowdel]').forEach((b) => b.onclick = () => { b.closest('.vrow').remove(); edit((p) => { p[which] = read(); }); dock(); });
-    box.querySelector('[data-rowadd]').onclick = () => { const o = read(); let n = 1; while (o['name' + n] !== undefined) n++; edit((p) => { p[which] = { ...o, ['name' + n]: '' }; }); dock(); const ins = $('dock-col').querySelectorAll(`[data-rows=${which}] [data-part=k]`); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } }; });
+  wireForms(col2, dock);
   col2.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => addStep(b.dataset.add, 'after'));
   const lq = col2.querySelector('.libq'); if (lq) lq.oninput = () => { const q = lq.value.toLowerCase(); col2.querySelectorAll('.libi').forEach((b) => b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'); };
   const tm = $('term'); if (tm) tm.scrollTop = tm.scrollHeight;
@@ -52,3 +31,29 @@ function rail() {
 }
 
 function draw() { topbar(); side(); work(); dock(); rail(); }
+// 2026-12-06 — the step's forms, wired wherever they are drawn: the panel beside the canvas and the step's full screen (right-click › Open).
+// James: "i still cant open each step, like i should be able to, so i can also edit the entire step." Before, only the panel's copy wrote to the draft.
+function wireForms(col2, again) {
+  // the forms: every box writes into the draft as it changes; a choice that changes which fields show redraws
+  const val = (el) => el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value;
+  col2.querySelectorAll('[data-f]').forEach((el) => { const id = S.sel && S.sel.id, pth = el.dataset.f, redraw = el.tagName === 'SELECT' || el.type === 'checkbox';
+    el.addEventListener(redraw ? 'change' : 'input', () => { const v = val(el);
+      edit((p) => { const t = p.tasks.find((x) => x.id === id); if (!t) return;
+        if (pth === 'label') t.label = v; else if (pth === 'onFail') t.onFail = v; else if (pth === 'retries') t.retries = v || 0;
+        else if (pth === 'after') t.depends_on = v ? [v, ...(t.depends_on || []).slice(1).filter((d) => d !== v)] : (t.depends_on || []).slice(1);
+        else if (pth === 'cfgjson') { try { t.step.config = JSON.parse(v); } catch (_) {} }
+        else if (pth.startsWith('cfg.')) { t.step = t.step || { type: 'log', config: {} }; t.step.config = { ...(t.step.config || {}), [pth.slice(4)]: v }; } });
+      if (redraw) again(); }); });
+  const ty = col2.querySelector('[data-type]'); if (ty) ty.onchange = () => { const id = S.sel.id, s = stepOf(ty.value); edit((p) => { const t = p.tasks.find((x) => x.id === id); const was = catOf(t.step && t.step.type); if (!was || t.label === was.label) t.label = s.label; t.step = s.step; }); again(); };
+  col2.querySelectorAll('[data-g]').forEach((el) => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { const id = S.sel.id;
+    edit((p) => { const t = p.tasks.find((x) => x.id === id); if (!t) return; const k = el.dataset.g === 'kind' ? el.value : gkind(t.gate);
+      if (!k) t.gate = null; else { let v = el.dataset.g === 'value' ? el.value : (k === 'notEmpty' ? true : (t.gate && t.gate[gkind(t.gate)] !== true ? t.gate[gkind(t.gate)] : '') || ''); if (k === 'element' && typeof v === 'string') { try { v = JSON.parse(v); } catch (_) {} } t.gate = { [k]: v }; } });
+    if (el.tagName === 'SELECT') again(); }));
+  const og = col2.querySelector('[data-opengate]'); if (og) og.onclick = () => ACTIONS['gate.editIt'].run();
+  col2.querySelectorAll('[data-pf]').forEach((el) => el.oninput = () => edit((p) => { p[el.dataset.pf] = el.value; }));
+  col2.querySelectorAll('[data-rows]').forEach((box) => { const which = box.dataset.rows;
+    const read = () => { const o = {}; box.querySelectorAll('.vrow').forEach((r) => { const k = r.querySelector('[data-part=k]').value.trim(), raw = r.querySelector('[data-part=v]').value; if (!k) return; let v = raw; if (/^\s*([\[{]|true$|false$|null$|-?\d+(\.\d+)?$)/.test(raw)) { try { v = JSON.parse(raw); } catch (_) {} } o[k] = v; }); return o; };
+    box.querySelectorAll('input').forEach((i) => i.oninput = () => edit((p) => { p[which] = read(); }));
+    box.querySelectorAll('[data-rowdel]').forEach((b) => b.onclick = () => { b.closest('.vrow').remove(); edit((p) => { p[which] = read(); }); again(); });
+    box.querySelector('[data-rowadd]').onclick = () => { const o = read(); let n = 1; while (o['name' + n] !== undefined) n++; edit((p) => { p[which] = { ...o, ['name' + n]: '' }; }); again(); const ins = col2.querySelectorAll(`[data-rows=${which}] [data-part=k]`); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } }; });
+}
