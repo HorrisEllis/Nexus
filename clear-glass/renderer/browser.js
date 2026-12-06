@@ -277,6 +277,15 @@
   // navigate(): the rejection is consumed here, and did-fail-load (below)
   // is the single place a real failure is surfaced, as an in-view page.
   function navigate(url) {
+    // 2026-12-05 — James: "nexus://cortex nexus://versionium nexus://inference nexus://raid none of these workl". A system by its name: RAID
+    // resolves its address (a stopped one is started first by COS); the tab loads that address, and a refusal says why in the page.
+    if (/^nexus:\/\//i.test(String(url || ''))) {
+      urlBar.value = url;
+      return Promise.resolve(cg.nexusAddress?.resolve?.(url)).then((r) => {
+        if (r && r.ok && r.url) { _tabs.setUrl(_tabs.activeId, r.url); return navigate(r.url); }
+        _navFailed(url, -1, (r && r.why) || 'Clear Glass could not resolve this name (restart Clear Glass to load nexus:// names)'); return false;
+      }, (e) => { _navFailed(url, -1, String(e?.message || e)); return false; });
+    }
     let p;
     try { p = wv.loadURL(url); } catch (err) { _navFailed(url, -1, String(err?.message || err)); return Promise.resolve(false); }
     return Promise.resolve(p).then(() => true, (err) => {
@@ -698,7 +707,13 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
   // ── Element picker ─────────────────────────────────────────────────
   // §SELECTOR-ASSIGN 0.39.251 — a pick on a provider page is offered as that
   // provider's reply / input / send selector (renderer/selector-assign/).
-  window.CGSelectorAssign?.mount({ cg, wv, notify: (m) => addMsg('assistant', m) });
+  // 2026-12-05 — his "that popup in the bottom left corner needs to be linked to the picker to add each of the elements needed one by one":
+  // the bar can start the picker itself (callto mode) for the role it asks for next
+  const _pickForBar = async () => {
+    if (!pickerActive) { pickerBtn.click(); for (let i = 0; i < 20 && !(await wv.executeJavaScript('!!window.__gPickerActive').catch(() => false)); i++) await new Promise(r => setTimeout(r, 100)); }
+    return wv.executeJavaScript('window.__gPickerActive ? (window.__gPickerActive.startPick(), true) : false').catch(() => false);
+  };
+  window.CGSelectorAssign?.mount({ cg, wv, notify: (m) => addMsg('assistant', m), pick: _pickForBar });
   window.CGSiteKeyBar?.mount({ cg });   // 0.60.275 KB3 — "Bind a key" after a pick
   window.CGGateBar?.mount({ cg });      // 0.60.292 UG5 — "Gate this element" after a pick
   window.CGHideBar?.mount({ cg });      // 0.60.402 EE2 — "Hide this element" after a pick
@@ -788,6 +803,15 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
       window.CGSiteKeyBar?.offer({ xpath: pick.xpath, url: pick.url || wv.getURL() });   // 0.60.275 KB3 — elements to keys, per site
       window.CGGateBar?.offer({ xpath: pick.xpath, url: pick.url || wv.getURL() });      // 0.60.292 UG5 — a gate on any element, per site or page
       window.CGHideBar?.offer({ selector: pick.selector, url: pick.url || wv.getURL() });   // 0.60.402 EE2 — hide what you point at (the Element Engine)
+    } else if (e.channel === 'dom:event' && e.args[0]?.type === 'chat.ledger') {
+      // 2026-12-05 — the chat stream of this tab (guardian/userscript-chat-stream.js _relay): the page's CSP refuses its own post,
+      // so this window posts the delta to the one fixed route and gives the page the answer back (a resync needs it).
+      const m = e.args[0], id = Number(m.id);
+      if (!Number.isFinite(id) || !m.body || typeof m.body !== 'object') return;
+      const body = { ...m.body, agentId: m.body.agentId || agentId };
+      const back = (r) => { try { wv.executeJavaScript(`window.__cgLedgerAck && window.__cgLedgerAck(${id}, ${JSON.stringify(r)})`).catch(() => {}); } catch (_) {} };
+      fetch('http://127.0.0.1:7702/cli/downloads/ledger', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(r => r.json()).then(back, () => back(null));
     } else if (e.channel === 'dom:event') {
       // Live MutationObserver stream — forward straight through, no local
       // UI cost (this can fire many times a second on a busy page).
@@ -1516,8 +1540,27 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
     const r = await cg.macros.run(bk.macro, { agentId }).catch(e => ({ error: e.message }));
     if (!r || r.error || r.ok === false) addMsg('assistant', `The bookmark\u2019s macro <code>${bk.macro}</code> did not run: ${(r && (r.error || r.reason)) || 'no answer'}`);
   }
+  // 2026-12-05 — James: "i want bookmark when linking to an account default to the current pages logins or accounts." The page's own logins
+  // are the profiles' accounts per login per site (AC11, profiles:logins): this site's, the default profile first. A bookmark bound to one
+  // opens in this window (the default profile's jar); only a provider account opens its own acct- window, as before.
+  async function _siteLogins(url) {
+    let hn = ''; try { hn = new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return []; }
+    const l = await cg.profiles?.list?.().catch(() => null);
+    if (!l || !l.ok) return [];
+    const out = [];
+    for (const p of l.profiles || []) {
+      const r = await cg.profiles.logins(p.id).catch(() => null);
+      for (const a of (r && r.ok && r.accounts) || []) {
+        if (!(a.sites || []).some(s => hn === s || hn.endsWith(`.${s}`))) continue;
+        const who = (a.passwords || []).map(w => w.username).filter(Boolean)[0] || null;
+        out.push({ id: a.id, name: a.name, who, signedIn: !!a.signedIn, profile: p.name, isDefault: p.id === l.defaultId });
+      }
+    }
+    return out.sort((x, y) => (y.isDefault - x.isDefault) || (y.signedIn - x.signedIn));
+  }
+  const _isProviderAccount = (id) => (_accountsCache || []).some(a => a.id === id);
   async function openBookmark(bk) {
-    if (bk.accountId && bk.accountId !== myAccountId) {
+    if (bk.accountId && bk.accountId !== myAccountId && _isProviderAccount(bk.accountId)) {
       const target = ACCT_PREFIX + bk.accountId;
       await cg.window.open({ agentId: target, url: bk.url });
       if (bk.snapshotId && bk.agentId === target) await cg.bookmarks.openWithState({ id: bk.id, agentId: target }).catch(() => {});
@@ -1599,6 +1642,16 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
     acctList.append(opt(null, 'No account', 'opens in whichever window you click it'));
     let site = null;
     try { site = await cg.accounts.forSite(url, myAccountId); } catch (_) { site = null; }
+    // 2026-12-05 — this page's own logins first (the profiles' accounts for this site), and a new bookmark defaults to the one signed in
+    const logins = await _siteLogins(url).catch(() => []);
+    if (logins.length) {
+      acctList.append(el('div', { className: 'bk-group', textContent: 'Your logins on this site' }));
+      logins.forEach(x => acctList.append(opt(x.id, `${x.name}${x.who ? ` · ${x.who}` : ''}`, [x.signedIn ? 'signed in' : 'signed out', x.profile + (x.isDefault ? ' (default profile)' : '')].join(' · '))));
+    }
+    if (!existing) {
+      const pick = logins.find(x => x.signedIn) || (site && site.ok && (site.accounts.find(x => x.state === 'signed-in' && x.current) || site.accounts.find(x => x.state === 'signed-in'))) || null;
+      if (pick) chosen = pick.id;
+    }
     const STATE = { 'signed-in': 'signed in here', provider: 'this site\u2019s provider account', visited: 'has visited' };
     const subOf = (x) => [STATE[x.state], x.who, x.state === 'signed-in' && x.signInCookies.length ? x.signInCookies.slice(0, 2).join(', ') : null, x.state === 'visited' ? `${x.cookies} cookie${x.cookies === 1 ? '' : 's'}` : null, x.current ? 'this window' : null].filter(Boolean).join(' \u00B7 ');
     if (site && site.ok) {
@@ -1614,7 +1667,9 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
     } else accounts.forEach(a => acctList.append(opt(a.id, a.label, (a.agentKeys || []).join(', ') + (a.id === myAccountId ? ' \u00B7 this window' : ''))));
     const stateIn = el('input', { type: 'checkbox', checked: !!(existing && existing.snapshotId) });
     const note = el('div', { className: 'bk-note' });
-    const stateNote = () => { note.textContent = chosen && chosen !== myAccountId
+    const stateNote = () => { const lg = logins.find(x => x.id === chosen); note.textContent = lg
+      ? `Opens here, with your ${lg.name} login${lg.who ? ` (${lg.who})` : ''}${lg.isDefault ? '' : ` in the ${lg.profile} profile, which opens in this window until a window per profile is built`}.`
+      : chosen && chosen !== myAccountId
       ? `Opens in ${_accountLabel(chosen)}\u2019s own window, signed in as that account. Page state is saved from this window, so it restores only here.`
       : 'Page state is a rewind snapshot: the URL, sign-in cookies, page storage and scroll position.'; };
     const save = el('button', { type: 'button', className: 'bk-primary', textContent: existing ? 'Save' : 'Add bookmark' });
@@ -2099,7 +2154,7 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
   // page — src/main/index.js, bindings from src/shortcuts/registry.js plus
   // Settings › Keyboard shortcuts) and sends this window the browser actions.
   // Each action calls the same function its button or menu item uses.
-  let _recordingMacro = false;
+  let _recordingMacro = false, _recordingId = null;
   async function _shortcutAutofill() {
     const [settings, profiles] = await Promise.all([cg.api.get().catch(() => ({})), cg.autofill.listProfiles().catch(() => [])]);
     const pid = settings.screenQaProfileId || (profiles && profiles[0] && profiles[0].id);
@@ -2154,8 +2209,12 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
       // 0.60.58 — James: "have a optional toast for macro recording when you press the hotkey". Settings > Macros > "Toast when the record hotkey is used".
       const wantToast = async () => { try { return (await cg.options.get()).macroRecordToast !== false; } catch (_) { return true; } };
       const say = async (msg, type) => { if (await wantToast()) toast(msg, type || 'info', 4500); };
+      // 2026-12-05 — James: "the macros don't work. im hitting alt shift R". Recording by the window's id took the first tab of the window with
+      // an address (driver _windowPage), not the tab he is on: a recording made on one tab captured another (a probe got about:blank). The
+      // hotkey now records this window's open tab exactly (wc:<id>, which the driver resolves to that one page), and stops the same one.
       if (!_recordingMacro) {
-        const r = await cg.macros.recordStart(agentId).catch(e => ({ error: e.message }));
+        const id = _wcId(); _recordingId = id ? `wc:${id}` : agentId;
+        const r = await cg.macros.recordStart(_recordingId).catch(e => ({ error: e.message }));
         if (r && r.error) { addMsg('assistant', `Recording: ${r.error}`); return say(`Recording could not start: ${r.error}`, 'error'); }
         _recordingMacro = true;
         try { window.CGMacroToast && window.CGMacroToast.recording(true, { onStop: () => { try { SHORTCUT_ACTIONS['cg.macroRecord'](); } catch (_) {} } }); } catch (_) {}   // \u00A7MT1 0.60.335 \u2014 the breathing red-dot toast
@@ -2164,7 +2223,7 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
       }
       _recordingMacro = false;
       try { window.CGMacroToast && window.CGMacroToast.hide(); } catch (_) {}   // \u00A7MT1 0.60.335 \u2014 hide the recording toast on stop
-      const r = await cg.macros.recordStop(agentId).catch(e => ({ error: e.message }));
+      const r = await cg.macros.recordStop(_recordingId || agentId).catch(e => ({ error: e.message }));
       if (r && r.error) { addMsg('assistant', `Recording: ${r.error}`); return say(`Recording: ${r.error}`, 'error'); }
       // the hotkey has no editor to open, so keep the recording as a real macro now; the .macro file is already on disk
       let saved = false;

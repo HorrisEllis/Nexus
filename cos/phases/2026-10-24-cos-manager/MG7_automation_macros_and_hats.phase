@@ -7,11 +7,11 @@ intent: null
 summary: MG7_automation_macros_and_hats (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1794948922503
+exported_at: 1796544553851
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922503
-lastSeenAt: 1794948922503
+firstSeenAt: 1796544553851
+lastSeenAt: 1796544553851
 fingerprint: null
 payload:
   id: MG7_automation_macros_and_hats
@@ -31,4 +31,4 @@ payload:
   blocks:
     - MOD-MG-MACROS
   spec: cos/spec/cos-manager.spec
-  graph: d0ff0a6a67f96d56
+  graph: fe185bfff0ce527e

@@ -1,0 +1,40 @@
+// CHANGELOG-0.60.732, written as fields (the form of CHANGELOG-0.60.731.eg). Edit this file; there is no .md.
+
+field s-0-60-732-2026-12-05-relational-and-constraint-fields : section id "changelog.0.60.732.s-0-60-732-2026-12-05-relational-and-constraint-fields" uuid "c7ba7b5f-5009-424e-afeb-70dde95b9f27" {
+  # 0.60.732 — 2026-12-05 — relational and constraint fields; each layer a field
+  James, 2026-12-05: "The scenes should be fields also. Like what if each layer was a field also." · "Imposing field kinds? Relational
+  fields and constraint fields?" · his choice on the card: "Relations, not owners" · "It's meant to be fluid and adaptive while remaining
+  simple to use."
+  With a review he passed on (ChatGPT): decide layers as fields apart from how elements belong to layers; kinds extensible, saying what a
+  field is for and not its shape. His decisions: layers as fields, proceed; elements related to layers, never owned.
+}
+
+field emerge : section id "changelog.0.60.732.emerge" uuid "56cb87b5-f4df-4d3e-9298-6b2c94e6f63b" {
+  ### Emerge
+  - emerge/kinds/relational.eg (new): a relation between fields by their ids: from, to (one id or a list), as (what the relation is). It
+    owns nothing. The file form of his relational field's relate (emerge/field/field.eg).
+  - emerge/kinds/constraint.eg (new): a boundary written beside what it bounds: on (a kind or a field's id), value, then any of required,
+    min, max, one_of (permitted), none_of (excluded); hard by default, hard false negotiable (said, never refused). Its checks are
+    CRF-CIE-EG's constraint's.
+  - Both are one file each, read by what holds them (runs false): delete the file and the kind is gone (AD14). emerge-lock written.
+  - kinds/tests adapt, service, pulse, field-word pass. test-emerge-adaptive 41 of 44: ADN-S1, S2 and S4 fail the same with the two
+    kinds moved aside; their scene has no root, which the player built from EGX's source (0.60.706) refuses. Not changed here (JS).
+}
+
+field egx : section id "changelog.0.60.732.egx" uuid "586228a9-dfde-4374-b83d-5258d8ff3d51" {
+  ### EmergentGraphics (its repository, on main; uncommitted; LEDGER L-092..L-094)
+  - L-092: the unmerged branch claude/zealous-volta-45k6gd assessed in a scratch merge, the working copy untouched: three commits, one
+    ledger conflict, its tests pass; it is not needed for layers. Merging it is his call, apart.
+  - L-093: a scene declares its layers (`field stars : layer`: draws, depth, hidden, its own values); an optional component (particles)
+    draws only for them, in depth order. A layer not declared is not drawn. scene_layers 27/27.
+  - L-094: relational fields relate elements to layers (an element in several, or none; a layer's component is given its related
+    elements); an idle relation is said, not refused. Constraint fields bound any element type, layer, the scene or one field; hard
+    refuses, negotiable is said on the status line. relations 24/24. All other EGX tests unchanged; builtin B-04 failing as before.
+}
+
+field not-yet : section id "changelog.0.60.732.not-yet" uuid "68fc5137-c3e7-4eb4-bdb8-61917b6db14c" {
+  ### Not yet
+  - No component reads a layer's related elements yet; the builder shows neither layers, relations nor constraints.
+  - Phase 3's exit test (a popup as a layer added and removed at runtime); depth across different components.
+  - Nothing committed, here or in EmergentGraphics.
+}

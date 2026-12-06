@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796265247698
+exported_at: 1796544059750
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796265247698
-lastSeenAt: 1796265247698
+firstSeenAt: 1796544059750
+lastSeenAt: 1796544059750
 fingerprint: null
 payload:
   for: CIE8_spec_compiler_in_emerge
@@ -77,7 +77,6 @@ payload:
     blockedBy: []
     unlocks:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE9_tests_in_emerge
-      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
     conflicts: []
     dangling: []
     lines:
@@ -87,7 +86,7 @@ payload:
         18
       - >-
         needed by (2): CIE9_tests_in_emerge, CIE10_the_door_in_emerge · all downstream 8 · finishing
-        it unlocks CIE9_tests_in_emerge, CIE10_the_door_in_emerge
+        it unlocks CIE9_tests_in_emerge
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
         kind: declared

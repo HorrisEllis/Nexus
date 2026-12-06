@@ -50,7 +50,11 @@ const VALID_PROVIDERS = new Set(['claude', 'chatgpt', 'gemini', 'mistral', 'perp
 // the thing Clear Glass actually opens by default. Bumped to the real
 // homepage. See OPTIONS_SCHEMA_VERSION below for why this alone isn't
 // enough to fix an existing install.
-const DEFAULT_START_URL = 'http://127.0.0.1:9000/';
+// 2026-12-05 (v3) — James, with Clear Glass opening on "Nothing is listening at this address http://127.0.0.1:9000/": "needs to go to
+// raid." :9000 was the Orchestrator, which he had removed ("orchastrator should be removed"). The start page is RAID by its name
+// (nexus://raid, resolved by RAID and opened through COS: renderer/browser.js navigate, 0.60.725); no port.
+const OLD_ORCHESTRATOR_START_URL = 'http://127.0.0.1:9000/';
+const DEFAULT_START_URL = 'nexus://raid';
 
 // §BUGFIX 2026-09-25 — load()'s own `{...DEFAULTS, ...raw}` merge means an
 // on-disk nexus-options.json with `defaultStartUrl: "about:blank"` (every
@@ -62,7 +66,7 @@ const DEFAULT_START_URL = 'http://127.0.0.1:9000/';
 // this version, then stamps it current so a person who deliberately sets
 // 'about:blank' afterward (a real, valid choice) is never overwritten
 // again.
-const OPTIONS_SCHEMA_VERSION = 2;   // v2 (0.39.265): autoStartOnBoot reset once — see load()
+const OPTIONS_SCHEMA_VERSION = 3;   // v2 (0.39.265): autoStartOnBoot reset once; v3 (0.60.727): the Orchestrator start page to RAID — see load()
 
 const DEFAULTS = {
   // §0.60.218 SP4 — James, 2026-10-23: "Cleardriver, agentmesh and guardian setting." Global settings for what had none; each default is
@@ -253,6 +257,11 @@ class NexusOptions {
           if (onDiskVersion < 2) {
             this.data.autoStartOnBoot = { ...DEFAULTS.autoStartOnBoot };
             console.log('[NexusOptions] autoStartOnBoot reset to the real defaults (ChatGPT + DeepSeek at boot, the rest on first use)');
+          }
+          // v3 (0.60.727) — only the old Orchestrator address moves to RAID; a start page he chose himself is left alone
+          if (onDiskVersion < 3 && this.data.defaultStartUrl === OLD_ORCHESTRATOR_START_URL) {
+            this.data.defaultStartUrl = DEFAULT_START_URL;
+            console.log(`[NexusOptions] start page moved from the removed Orchestrator (${OLD_ORCHESTRATOR_START_URL}) to ${DEFAULT_START_URL}`);
           }
           this.data._schemaVersion = OPTIONS_SCHEMA_VERSION;
           this._persist();

@@ -63,9 +63,20 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
     fn keep(b, p, rec, dir, name, a) {
       let pu = layer(b, "pulse")
       if pu == null { return process.run(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a) }
-      let hearing = pulse.open(pu, rec, dir + "/" + name + ".pulse")
-      let ps = process.begin(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a)
-      while process.step(ps, 200) { pulse.step(hearing) }
+      var hearing = pulse.open(pu, rec, dir + "/" + name + ".pulse")
+      var ps = process.begin(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a)
+      // 2026-12-06, found: with no pass here every 200 ms turn's values were never freed (the native heap is one bump region, freed only at a
+      // gate's region_end, rt.eg); COS's service grew ~2 GB per 20 min, to 39 GB. The gate's mark is taken once and every turn ends at it,
+      // keeping only the two states (as EGX's lg1 and play do).
+      let gate = region_begin()
+      var going = true
+      while going {
+        going = process.step(ps, 200)
+        if going { pulse.step(hearing) }
+        let kept = region_end(gate, { ps: ps, hearing: hearing })
+        ps = kept.ps
+        hearing = kept.hearing
+      }
       if hearing != null { packet_close(hearing.h) }
       return ps.last
     }

@@ -39,7 +39,7 @@
       "boundary": {
         "mode": "enforce",
         "allow": [
-          "{{root}}/ollama/",
+          "{{root}}/inference/ollama/",
           "{{root}}/lib/",
           "{{root}}/node_modules/"
         ],

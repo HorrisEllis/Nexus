@@ -85,7 +85,10 @@
 }
 /* the main UI's slow cycle (ui/home/home.css accent-cycle): cyan → sky → blue-violet → sky → cyan, 8 s */
 @keyframes nx-accent-cycle { 0% { --ac-h: 192; } 25% { --ac-h: 210; } 50% { --ac-h: 240; } 75% { --ac-h: 210; } 100% { --ac-h: 192; } }
-:root[data-accent="cycle"] { animation: nx-accent-cycle 8s ease-in-out infinite; }
+/* 2026-12-05 — James: "can you figure out why it is so slow?" The accent changed every frame, re-styling every page and restarting each
+   colour transition without end (measured on his PC in Idearium, which shares this cycle: ~60% of a core → 17% with this change). The same
+   cycle in steps, two colour changes a second. */
+:root[data-accent="cycle"] { animation: nx-accent-cycle 8s steps(4) infinite; }
 :root[data-motion="reduced"] { animation: none !important; }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
   animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

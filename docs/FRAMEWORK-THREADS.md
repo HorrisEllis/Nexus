@@ -869,3 +869,28 @@ each with the count that made it; the rule that promotes is his.
 - P3: the stream promotes at least one new rule from that build alone, and it is syntax (no name), named by the compiler.
 - P4: the mid-answer stop fires at least once and the body it continues compiles more often than the bodies that were not stopped.
 Failure is kept: if P1 does not hold, the rule is right and the cost is elsewhere (the models' refusals are mostly not habits a rewrite fixes).
+
+## T24 — "a contraint field of transformation": emerge.eg, the reusable core, his ideation method as the build, registered 2026-12-06 before anything is built (conceptual)
+
+His words, 2026-12-05/06: "the genesis template with emerge. imagine. thats a core that can be any project. as small as possible. resuable
+across any project. a contraint field of transformation" · "the idea is  a seed waiting to be planted into the core like a seed into a pot of
+soil." · "the end-state is the minimum desired outcome for the emergent idea. the conditions are the dag and pre-req to map it all out
+bidirectionally from the end-state" · "its like my ideation method. take a compartment, set the conditions and axioms, then force an open loop
+using expiramental belief … that is the deterministic foundation., then the rest is probabalistic." · "you define the primitives for the shape.
+then the rest can be anything" · "Like im using the end state first to work from the end state to work on nexus while giving it the ability to
+do so" · "also the framework proof."
+
+**Conceptual.** Nothing is built: it shaped four phases (MG2, CIE10, PG4, RQ2) and two documents (Emerge: docs/the-core.eg; Nexus:
+docs/2026-12-06-nexus-from-the-core.eg). His framework's parts in it: end state first; bidirectional causal chaining (FA11, built 0.60.287);
+compartments as constraint fields; experimental belief to hold the open loop; deterministic foundation only from what is tested. The domain
+carried: his ideation method (a person's way of reaching a new idea) into a build system (how software grows from a core). The coder's part:
+the reading of his words into those phases, and the predictions below.
+
+**Predictions (registered before emerge.eg exists; each measured on inference, the first seed, against the same work done today):**
+- P1: model steps per new system fall: a system planted in emerge.eg from COS's genesis compartment needs fewer model-written steps than a
+  system built today, because its structure is copied, not written.
+- P2: failed runs per new system fall, and the failures that remain are in the fill, not the structure: a change that leaves the shape is
+  refused at its first step.
+- P3: the same core, unchanged, takes a second project of a different kind (not a system: e.g. a page) without a change to emerge.eg.
+- P4: the lineage of the first seed reads back whole from its own ledger, seed to end state, with no row the pipeline did not write.
+Failure is kept: if P1 or P2 do not hold, the core is too large or its primitives are wrong, and that is what gets measured next.

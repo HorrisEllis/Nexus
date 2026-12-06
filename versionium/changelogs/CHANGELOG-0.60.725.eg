@@ -1,0 +1,44 @@
+// CHANGELOG-0.60.725, written as section boxes (the form of CHANGELOG-0.60.723.eg). Edit this file; there is no .md.
+
+box s-0-60-725-2026-12-05-nexus-names-and-the-picker : section id "changelog.0.60.725.s-0-60-725-2026-12-05-nexus-names-and-the-picker" uuid "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" {
+  # 0.60.725 — 2026-12-05 — nexus:// names open their systems; the picker's listener starts and saves; the role bar picks each element
+  James, 2026-12-05: "nexus://cortex nexus://versionium nexus://inference nexus://raid none of these workl" · "clicking on start listener does
+  nothing, also needs to close the window and add it to the backe. then that popup in the bottom left corner needs to be linked to the picker to
+  add each of the elements needed one by one" · "the protocol needs to use the emerge.exe and the ui folder"
+}
+
+box nexus-names : section id "changelog.0.60.725.nexus-names" uuid "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e" {
+  ### nexus://<system> (AC14)
+  - lib/nexus-uri.js has a route for a system's name (and <system>.<surface>); a trailing slash, as Windows sends, is taken off.
+  - Clear Glass resolves a name: COS lists the systems, RAID answers the address (raid/reasoning/resolve.eg, Emerge). A name may be a process
+    (cortex) or a system of several (raid → Idearium; inference → its seven processes).
+  - A system with a page of its own (raid's Idearium) opens it, started by COS first as his act. Every other opens its cockpit in COS (cortex's
+    own root answers 404). nexus://cos opens COS.
+  - Typed in the address bar or opened from a Windows link, the same. Checked: RAID answers cortex, versionium, idearium, copilot; COS's
+    cockpits for cortex, versionium and inference open. Not yet run in his Clear Glass (it needs a restart).
+  - His next, recorded, not built: "the protocol needs to use the emerge.exe and the ui folder".
+}
+
+box the-picker : section id "changelog.0.60.725.the-picker" uuid "2c3d4e5f-6a7b-4c8d-8e9f-1a2b3c4d5e6f" {
+  ### The picker's listener (TX16) and the role bar
+  - Start Listener did nothing: closing its form cleared the pick, and the next line read it and threw. Fixed; the form, the callto popup and
+    the picker close once the listener starts, and the listener keeps running.
+  - Clear Glass saved a listener only when a link target was chosen; one with none is saved too, routed to the ledger, as the form says.
+  - The bottom-left bar (a provider's reply, input box, send button): each role can start the picker ("Or pick each"); the next pick is
+    checked as that role; once assigned, "Next: pick the …" offers the next role not yet set, until all three are.
+}
+
+box the-element-engine : section id "changelog.0.60.725.the-element-engine" uuid "3d4e5f6a-7b8c-4d9e-9f0a-2b3c4d5e6f70" {
+  ### The element engine: Workbench and Threats
+  James, 2026-12-05: "also why not hook that into the cdp? also can you fix the workbench."
+  - Workbench: "process is not defined". The ErosmancerOS section read `process?.env` in a page, which has no `process`; optional chaining
+    does not guard a name that does not exist. Looked up safely now (renderer/settings/sections/eros.js).
+  - Threats: Clear Glass reads its own open tabs itself (the read-only page check, src/eros/threats.js PAGE_CHECK), so Threats answer
+    without ErosmancerOS; when ErosmancerOS runs, what its hostile/ sees is added. Each threat says which saw it.
+}
+
+box recorded-migration : section id "changelog.0.60.725.recorded-migration" uuid "4e5f6a7b-8c9d-4e0f-8a1b-3c4d5e6f7081" {
+  ### Recorded, not started
+  - PC18a expanded: architect's capabilities, Guardian and Loom into inference (his: "migrate architects capabilites and guardiam into an
+    inference engine in inference and loom migrated and capabilities"). The census first.
+}

@@ -7,11 +7,11 @@ intent: null
 summary: 16 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922541
+exported_at: 1796544553890
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922541
-lastSeenAt: 1794948922541
+firstSeenAt: 1796544553890
+lastSeenAt: 1796544553890
 fingerprint: null
 payload:
   for: MG20_add_deploy_connect
@@ -123,7 +123,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 21
+    layer: 20
     deps:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG19_the_spec_bundle
       - docs/2026-10-24-cos-manager-phasemap.spec::MG15_the_supervisor_in_cos
@@ -132,6 +132,7 @@ payload:
     dependents:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG21_the_add_screen
       - docs/2026-11-01-build-from-cos-phasemap.spec::BC5_open_loops_imported
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
     upstream:
       - docs/2026-10-05-cos-machines-phasemap.spec::EL1_electron_compiler
       - docs/2026-10-05-cos-machines-phasemap.spec::OS1_compartments_as_operating_systems
@@ -211,6 +212,7 @@ payload:
     downstream:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG21_the_add_screen
       - docs/2026-11-01-build-from-cos-phasemap.spec::BC5_open_loops_imported
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
     blockedBy:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG19_the_spec_bundle
       - docs/2026-10-24-cos-manager-phasemap.spec::MG8_the_factory
@@ -226,13 +228,13 @@ payload:
           - cos/manager/contract.json
     dangling: []
     lines:
-      - layer 21 · blocked by MG19_the_spec_bundle, MG8_the_factory
+      - layer 20 · blocked by MG19_the_spec_bundle, MG8_the_factory
       - >-
         depends on (4): MG19_the_spec_bundle, MG15_the_supervisor_in_cos, MG8_the_factory,
         CS9_every_project_a_compartment · all upstream 75
       - >-
-        needed by (2): MG21_the_add_screen, BC5_open_loops_imported · finishing it unlocks
-        MG21_the_add_screen
+        needed by (3): MG21_the_add_screen, BC5_open_loops_imported,
+        RQ8_a_request_deploys_what_it_needs · finishing it unlocks MG21_the_add_screen
       - >-
         same files as MG22_template_and_archetype_builder with no order between them:
         cos/manager/contract.json

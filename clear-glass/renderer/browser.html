@@ -99,7 +99,9 @@
   <button class="nav-btn sh-icon" id="btn-extensions" title="Plugins and add-ons" aria-label="Plugins and add-ons" aria-haspopup="true" data-icon="plugins">🧩</button>
   <!-- BS5 — downloads, with the Snowflake quarantine -->
   <button class="nav-btn sh-icon" id="btn-downloads" title="Downloads (Ctrl+Shift+Y)" aria-label="Downloads" aria-haspopup="true" data-icon="download">⬇<span class="sh-ring" hidden></span></button>
-  <button id="copilot-toggle" class="active sh-icon" title="Co-pilot" aria-label="Co-pilot" data-icon="sparkle">✦</button>
+  <!-- 2026-12-05 — James: "floating cli and copilot biutton? can you remove the copilot button?" Off the toolbar; kept in the page, hidden,
+       because Alt+Shift+C and the pane's own code press it to show or hide Co-pilot. -->
+  <button id="copilot-toggle" class="active sh-icon" title="Co-pilot" aria-label="Co-pilot" data-icon="sparkle" hidden style="display:none">✦</button>
   <!-- BS6 — the floating CLI: its own window, invisible to screen capture, never part of the page -->
   <button class="nav-btn sh-icon" id="btn-float-cli" title="Floating CLI (Ctrl+Shift+Space) — hidden from screen recording" aria-label="Floating CLI" data-icon="terminal">›_</button>
   <button class="nav-btn sh-icon sh-hamburger" id="bookmark-mgr-btn" title="Open application menu" aria-label="Application menu" aria-haspopup="true" data-icon="menu">☰</button>

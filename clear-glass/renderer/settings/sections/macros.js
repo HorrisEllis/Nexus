@@ -357,7 +357,15 @@
   // ── record from a tab ─────────────────────────────────────────────────
   async function recordFlow(schema, rerender) {
     if (!cg.macros.recordStart) throw new Error('Recording needs the macro recorder IPC (update Clear Glass).');
-    const agents = await agentOptions();
+    // 2026-12-05 — James: "the macros don't work" · "Yes, fix it". A window's id recorded that window's first tab with an address, not the
+    // tab he meant. Each open tab is offered by its page id (wc:<id>, the one page the driver resolves), with its title and address;
+    // background tabs keep their own ids. A blank tab is left out: there is nothing on it to record.
+    const lists = await cg.window.list().catch(() => null);
+    const pages = ((lists && lists.pages) || []).filter(p => p.url && p.url !== 'about:blank' && !/^data:/.test(p.url));
+    const bgs = (await agentOptions()).filter(o => !((lists && lists.windows) || []).includes(o.value));
+    const agents = pages.length
+      ? [...pages.map(p => ({ value: `wc:${p.wcId}`, label: `${p.title || p.url} — ${p.url.replace(/^https?:\/\//, '').slice(0, 60)}${p.window !== 'default' ? ` (window ${p.window})` : ''}` })), ...bgs]
+      : await agentOptions();
     if (!agents.length) throw new Error('Open a tab to record in first.');
     const agentSel = select(agents);
     const status = h('p', { class: 'blurb', text: 'Pick the tab, press Start. A .macro file is created right away and grows as you click, type, scroll and page through the tab. Press Stop when done.' });
@@ -367,7 +375,8 @@
       const r = await call(() => cg.macros.recordStart(agentSel.value, nameIn.value), 'start recording');
       recording = agentSel.value; file = r.file; agentSel.disabled = true; nameIn.disabled = true; startBtn.disabled = true; startBtn.textContent = 'Recording…';
       status.classList.add('rec');
-      const paint = (n) => { status.textContent = `● Recording in ${recording}. Saved as ${file} — ${n ? `${n.events} events, ${n.steps} steps` : 'no events yet'}. Clicks, typing, scrolling and arrow/page keys are captured; navigation too; passwords are never stored.`; };
+      const where = (agentSel.selectedOptions[0] && agentSel.selectedOptions[0].textContent) || recording;
+      const paint = (n) => { status.textContent = `● Recording in ${where}. Saved as ${file} — ${n ? `${n.events} events, ${n.steps} steps` : 'no events yet'}. Clicks, typing, scrolling and arrow/page keys are captured; navigation too; passwords are never stored.`; };
       paint(null);
       poll = setInterval(async () => { try { const st = await cg.macros.recordStatus(recording); if (st && st.recording) paint(st); } catch (_) { /* the file is already on disk */ } }, 800);
     }), 'primary');

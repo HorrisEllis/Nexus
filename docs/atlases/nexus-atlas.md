@@ -199,15 +199,15 @@ call, quoted in "What Nexus is becoming" above.
 | `cos` | 7799 | up (the supervisor) · 80,174 JS / 5,962 .eg | the supervisor, the pipeline, automation, the service host, remote access | an operating system; its service rebuilt in Emerge (CA9) | `docs/atlases/cos-atlas.md` · `cos/spec` · `cos` |
 | `cortex` | 3748 | up · 14,779 JS | memory, the books, RAID (routing and decisions) | stays; RAID decides what every request needs | `docs/atlases/cortex-atlas.md` · `cortex/spec` · `cortex` |
 | `emerge` | 4900 | up, on demand · 32,488 JS / 17,785 .eg | the language, its compiler, emerge.exe, the field | every system on emerge.exe, routed per component (DB1) | `emerge/emerge/spec` · `emerge` |
-| `idearium` | 4800 | up, on demand · 61,422 JS / 807 .eg | ideas, specs, repos, phases, this atlas | his own workspace; its pipeline code moves to COS (PC33) | `docs/atlases/idearium-atlas.md` · `idearium/spec` · `idearium` |
+| `idearium` | 4800 | up, on demand · 61,422 JS / 807 .eg | ideas, specs, repos, phases, this atlas | his own workspace; its pipeline code moves to COS (PC33) | `docs/atlases/idearium-atlas.md` · `raid/idearium/spec` · `idearium` |
 | model engines | 9942–10809 | declared, on demand | the model server's engines (llama-server): the 3b and 7b coders, smallthinker, llama3.2 3b, DeepSeek Coder v2 lite | the only models loaded are the ones a run needs | `inference` |
 | `versionium` | 3754 | degraded · 3,197 JS | every change and version recorded | stays | `docs/atlases/versionium-atlas.md` · `versionium/spec` · `versionium` |
 | `intelligence` | 3753 | declared, on demand · 18,068 JS | CFR, sigma, RFR2, the causal field | its field already ported to Emerge (RF1, CF1, EM2) | `docs/atlases/intelligence-atlas.md` · `intelligence/spec` · `intelligence` |
 | `diagnostic` | 7825 | declared, on demand · 4,001 JS | ledgers, gaps, heal loop |  | `docs/atlases/diagnostic-atlas.md` · `diagnostic/spec` · `diagnostic` |
 | `guardian` | 7820 | declared, on demand · 30,740 JS | provider tabs and jobs | only when a provider is needed (CS4); into the model server as an engine (PC25) | `docs/atlases/guardian-atlas.md` · `guardian/spec` · `guardian` |
 | `clear-glass` | 7704 | declared, on demand · 65,836 JS | his browser; UI tests drive it | only when a provider is needed (CS4) | `docs/atlases/clear-glass-atlas.md` · `clear-glass/spec` · `clear-glass` |
-| `copilot` | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | `docs/atlases/copilot-atlas.md` · `copilot/spec` · `copilot` |
-| `ollama-bridge` | 3749 | declared, on demand · 2,645 JS | the old door to Ollama | replaced by the model server (PC25) | `docs/atlases/ollama-atlas.md` · `ollama/spec` · `ollama` |
+| `copilot` | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | `docs/atlases/copilot-atlas.md` · `inference/copilot/spec` · `copilot` |
+| `ollama-bridge` | 3749 | declared, on demand · 2,645 JS | the old door to Ollama | replaced by the model server (PC25) | `docs/atlases/ollama-atlas.md` · `inference/ollama/spec` |
 | `orchestrator` | 9000 | declared, not running · 10,382 JS | the old engine and UI server | its automation engine moved to COS | `docs/atlases/orchestrator-atlas.md` · `orchestrator/spec` · `orchestrator` |
 | `architect` | 3747 | declared, on demand · 1,830 JS | hooks, blueprints, the block canvas | "Tab in idearium" (2026-12-04); its canvas becomes the pipeline canvas | `docs/atlases/architect-atlas.md` · `architect/spec` · `architect` |
 | `loom` | 3752 | declared, on demand · 10,046 JS | the old combined registry | "Loom is going to be removed" (2026-11-03); each system's registry is its own | `docs/atlases/loom-atlas.md` · `loom/spec` · `loom` |
@@ -309,6 +309,47 @@ His order, in his words, with what it means here. The detail and the dates are i
    genesis as the end goal.
 6. **Nexus does the big migrations itself.** "we're not doing that much work right until nexus can do it itself" (2026-12-04): described, not
    defined, until Nexus can carry them out.
+7. **Genesis, the reusable core anything builds from (2026-12-05/06).** "the genesis template with emerge. imagine. thats a core that can be
+   any project. as small as possible. resuable across any project. a contraint field of transformation" · "the idea is  a seed waiting to be
+   planted into the core like a seed into a pot of soil. the canvas tracks the lineage, it does that already." · "the end-state is the minimum
+   desired outcome for the emergent idea. the conditions are the dag and pre-req to map it all out bidirectionally from the end-state"
+   - **The core.** Genesis in Emerge: one small core, the same for every project, a constraint field of transformation (CRF-CIE-EG, his field,
+     `emerge/field/field.eg`). The idea is the seed; the core is the soil; every project differs only in what grows on it.
+   - **The end state and the conditions.** The end state is the minimum desired outcome; the conditions are the DAG and its prerequisites, mapped
+     both ways from the end state (his bidirectional causal chain, FA11, `lib/intent-flow.js`). The canvas tracks the lineage from seed to end state.
+   - **Deterministic, then probabilistic.** "each system starts on a deterministic foundation, copies a genesis compartment and creates a new system
+     from it. then uses the spec as a map to build on top of it. deterministic structure, field builds it. its like my ideation method." Only what
+     is verified, tested and grounded in evidence is foundation; the rest ("hypothetic, theoretical, fantasy or belief") is the open loop, held as
+     gaps until tested.
+   - **Compartments are constraint fields.** "compartments in cos are the constaint fields that define the structure. hold the resuable components."
+     The reusable components are the first file in the compartment.
+   - **One source of truth, split by owner.** "raid has idearium with the specs. cos has the templates". Today the templates (genesis.spec and the
+     rest) sit in `raid/idearium/spec-engine/templates/`; they move to COS.
+   - **Inference is the first seed.** "inference needs built using genesis. could be the first full emergent system." Its server an Emerge program
+     run by emerge.exe, its drawbridge to COS's supervisor and to RAID, its own database; it runs only the model a contract asks for ("it only runs
+     the model it needs. contract driven" · "raid should be in charge of that. dag and contract hub").
+   - **Its name: emerge.eg (2026-12-06).** "i want it to be emerge.eg." · asked whether he meant the core, since no emerge.eg exists yet: "i
+     know but were making our own operating system at somepoint". The core is one file, `emerge.eg`: the seed of every project and, later, of
+     his own operating system ("keep in mind we will be making our own operating system", 2026-11-14; "imagine if we had our own operating
+     system we could make page or swapfiles", 2026-11-25). The reading that "it" is the core, not the name CIE-EG, is the coder's, to confirm.
+   - **The primitives define the shape; the rest can be anything.** "like imagine how cheap that would be. you define the primitives for the
+     shape. then the rest can be anything" (2026-12-06). The shape's primitives (his names, §16.8) are defined and tested once in `emerge.eg`;
+     everything built on them is fill, checked against the shape. That it is cheaper is a prediction, to be measured: the cost per project built
+     on `emerge.eg` against today's, inference first.
+   - **Ground up, aware of itself.** "like this is ground up. think about that from os to application. completely aware of itselff"
+     (2026-12-06). The same `emerge.eg` shape at every level (the OS, COS, each system, each application), so each level reads its own
+     structure the same way: its fields, constraints and relations, what is foundation and what is still a gap. It carries his 2026-10-24
+     "a component registry for each incremement … as the spine for wiring each level of recursion" (drawbridge map, addendum g) and
+     systems announcing themselves (§5.17) down to the shape itself.
+   - **The documents, both end state first** ("Like im using the end state first to work from the end state to work on nexus while giving it
+     the ability to do so" · "emerge is its own project." · "both. also the framework proof.", 2026-12-06): the core itself is Emerge's, in
+     Emerge's own project (github.com/HorrisEllis/Emerge, `docs/the-core.eg`); how Nexus builds itself from it is Nexus's,
+     `docs/2026-12-06-nexus-from-the-core.eg`. Each holds the end state, the method or conditions, the foundation with its evidence, the open
+     gaps and the lineage. The framework thread is T24 in `docs/FRAMEWORK-THREADS.md`: conceptual, four predictions registered before anything
+     is built.
+   - **Where it is mapped (not built):** MG2 in `docs/2026-10-24-cos-manager-phasemap.spec` (the core, compartments, templates), CIE10 in
+     `docs/2026-11-06-cie-eg-build-phasemap.spec` (inference first on emerge.exe), PG4 in `docs/2026-11-25-cos-pages-the-models-phasemap.spec` (RAID
+     books each step's model when it makes the DAG). Logged in the phase ledger.
 
 ---
 
@@ -333,7 +374,7 @@ The October picture of this (Copilot as the router, Guardian first, Loom as the 
 - **Each system's own component registry**, served by that system: "The drawbridge is the the component registry, which is also the event bus,
   and interaction contract and bridge into the compartment." (2026-11-03). The system registry connects them; COS uses it to orchestrate.
 - **The maps.** The specs and phasemaps (`docs/*-phasemap.spec`, each system's `<system>/spec/`), the phase ledger
-  (`idearium/phases/LEDGER.jsonl`), the session ledger (`docs/SESSION-LEDGER.jsonl`), and these atlases.
+  (`raid/idearium/phases/LEDGER.jsonl`), the session ledger (`docs/SESSION-LEDGER.jsonl`), and these atlases.
 - **The field.** CIE-EG's ledger read as a field (coherence, friction, resonance, entropy; why, at, blame) is how a run, and soon the service,
   says what state it is in and why.
 
@@ -415,7 +456,7 @@ Each directory is described in its own section: the twelve kernels under **The m
 - **Every measured run** (Emerge, Nexus, his framework): `docs/BENCHMARKS.md`.
 - **His law:** `docs/AXIOMS-v3.1.md`. **His framework:** `docs/innovation-toolkit-main.md`.
 - **The working contract** (his rules, each with his words and date): `CLAUDE.md`, whole in `docs/CLAUDE.md`.
-- **What happened, session by session:** `docs/SESSION-LEDGER.jsonl`. **Every phase written, expanded, built or closed:** `idearium/phases/LEDGER.jsonl`.
+- **What happened, session by session:** `docs/SESSION-LEDGER.jsonl`. **Every phase written, expanded, built or closed:** `raid/idearium/phases/LEDGER.jsonl`.
 - **Every release in his words:** the changelog ledger below, and `lib/version.js`.
 
 ---
@@ -425,10 +466,36 @@ Each directory is described in its own section: the twelve kernels under **The m
 Every release, newest first: its version, its date and its title, each linked to its changelog (Versionium's, §17.12). Generated from the folder each time the atlas is rendered.
 
 <details>
-<summary>889 releases</summary>
+<summary>915 releases</summary>
 
 | release | what it was (its changelog's first line) |
 |---|---|
+| `versionium/changelogs/CHANGELOG-0.60.720.md` | inference can be managed from its cockpit |
+| `versionium/changelogs/CHANGELOG-0.60.719.md` | the tunnel is a switch that stays on |
+| `versionium/changelogs/CHANGELOG-0.60.718.md` | one .eg: the screen and the code behind it |
+| `versionium/changelogs/CHANGELOG-0.60.717.md` | 2026-12-05 — import any project into a COS compartment, and release it; RF1 decided as the one judge |
+| `versionium/changelogs/CHANGELOG-0.60.716.md` | 2026-12-04 — the cockpit reloads itself when its code changes; CRF-CIE-EG is the name |
+| `versionium/changelogs/CHANGELOG-0.60.715.md` | 2026-12-04 — every component's CRF-CIE-EG ledger on disk (AD17 a) |
+| `versionium/changelogs/CHANGELOG-0.60.714.md` | 2026-12-04 — the drawbridge is CRF-CIE-EG: the gate in Emerge, adapting through it |
+| `versionium/changelogs/CHANGELOG-0.60.713.md` | 2026-12-04 — RAID owns its data; a box adapts by the field (AD11) |
+| `versionium/changelogs/CHANGELOG-0.60.712.md` | 2026-12-04 — systems are found by their heartbeat; the cockpit counts and names them as they are |
+| `versionium/changelogs/CHANGELOG-0.60.711.md` | 2026-12-04 — the migration finished: Idearium into RAID; Copilot and Ollama into inference |
+| `versionium/changelogs/CHANGELOG-0.60.710.md` | 2026-12-04 — the pipeline forms from data on disk; a compartment per request; the refactor tool; the canvas in pages |
+| `versionium/changelogs/CHANGELOG-0.60.709.md` | regions never free what is still reachable |
+| `versionium/changelogs/CHANGELOG-0.60.708.md` | every program keeps its event ledger: CIE-EG's ledger on disk carried inside the compiler |
+| `versionium/changelogs/CHANGELOG-0.60.707.md` | AD7's Markdown half: documents into his format, checked there and back; EmergentGraphics has no .md left |
+| `versionium/changelogs/CHANGELOG-0.60.706.md` | opening a scene .eg plays it: the scene kind builds EmergentGraphics' player itself |
+| `versionium/changelogs/CHANGELOG-0.60.705.md` | pixel_blend_row: a row of pixels blended natively, for EmergentGraphics' see-through fills |
+| `versionium/changelogs/CHANGELOG-0.60.704.md` | the surface door's tick rate (surface_rate), for EmergentGraphics' motion |
+| `versionium/changelogs/CHANGELOG-0.60.703.md` | 2026-12-05 — scene is a kind: a scene box opens in EmergentGraphics (AD3, its scene part) |
+| `versionium/changelogs/CHANGELOG-0.60.702.md` | 2026-12-04 — COS and its systems beat into the service's pulse (PR4 slice c) |
+| `versionium/changelogs/CHANGELOG-0.60.701.md` | 2026-12-04 — the pulse layer in the service (PR4 slice b) |
+| `versionium/changelogs/CHANGELOG-0.60.700.md` | 2026-12-04 — COS's service, rebuilt on the Emerge service manager (CA9 c) |
+| `versionium/changelogs/CHANGELOG-0.60.699.md` | 2026-12-04 — one packet, natively (PR4 slice a) |
+| `versionium/changelogs/CHANGELOG-0.60.698.md` | 2026-12-04 — native append: the ledger file grows by its new record, never rewritten |
+| `versionium/changelogs/CHANGELOG-0.60.697.md` | 2026-12-04 — Emerge's data in Emerge's own folder; install says when the service is already installed |
+| `versionium/changelogs/CHANGELOG-0.60.696.md` | 2026-12-04 — the service manager reworked by the day's laws: each layer carries its own code; the stop is unwind_sequence; the test is Emerge |
+| `versionium/changelogs/CHANGELOG-0.60.695.md` | 2026-12-04 — the service manager in Emerge (CA9 b, first slice) |
 | `versionium/changelogs/CHANGELOG-0.60.694.md` | 2026-12-04 — native Emerge answers Windows' Service Control Manager (AD12, first slice) |
 | `versionium/changelogs/CHANGELOG-0.60.693.md` | 2026-12-04 — a file of boxes: each box opens by its own kind, built on its own; the gate is the file |
 | `versionium/changelogs/CHANGELOG-0.60.692.md` | 2026-12-04 — emerge.exe opens a box file by its kind: Emerge itself is adaptive |

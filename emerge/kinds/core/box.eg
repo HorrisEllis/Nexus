@@ -12,6 +12,22 @@
 //   find(boxes, id)         → the box with that id (depth first), or null
 //   write(boxes)            → the text again, in one canonical form (parse(write(b)) gives b back)
 // Native subset: yes.
+//
+// 2026-12-05 — the word is field. James Brooks, 2026-12-05: "we should right? constaint field. that way they aren't bound by shape. look at
+// emerge. they should be fields. like the primitives make up the shape of the structure, define the shape like it does a person. the contraints
+// are what define the boundaries of whats possible." (2026-12-04: "box = field"; 2026-12-05: "eg files are fields".) A file now says
+//   field <name> : <kind> id "<id>" uuid "<uuid>" { … }
+// and write() writes field. `box` is still read, so every file written before this opens unchanged; a line `field = value` inside a field
+// stays a value (a field's header has a name and a colon after the word; a value has =).
+
+/** true when a line (trimmed) opens a field: `field <name> : …`, or `box <name> : …` as written before 2026-12-05 */
+fn opens(t) = starts(t, "box ") or (starts(t, "field ") and not starts(trim(slice(t, 6, len(t))), "="))
+
+/** the length of the opening word of a field's header line: 6 for field, 4 for box */
+fn word_len(t) {
+  if starts(t, "field ") { return 6 }
+  return 4
+}
 
 fn is_space(c) = c == " " or c == "\t" or c == "\r"
 fn is_name_char(c) = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_" or c == "-" or c == "."
@@ -98,13 +114,13 @@ fn header_words(s) {
   return { ok: true, words: out }
 }
 
-/** `box <name> : <kind> id "…" uuid "…" adapts […] {` → the box, without its body */
+/** `field <name> : <kind> id "…" uuid "…" adapts […] {` (or `box …`, as written before 2026-12-05) → the field, without its body */
 fn header(line_text, line) {
-  let h = header_words(slice(line_text, 4, len(line_text)))
+  let h = header_words(slice(line_text, word_len(trim(line_text)), len(line_text)))
   if not h.ok { return fail(line, h.why) }
   let w = h.words
   if len(w) < 4 or w[0].t != "name" or w[1].t != ":" or w[2].t != "name" {
-    return fail(line, "a box begins: box <name> : <kind> id \"…\" uuid \"…\" \{")
+    return fail(line, "a field begins: field <name> : <kind> id \"…\" uuid \"…\" \{")
   }
   var b = { name: w[0].v, kind: w[2].v, id: null, uuid: null, adapts: [], fields: {}, order: [], boxes: [], text: null, line: line }
   var i = 3
@@ -274,13 +290,13 @@ fn body(lines, i, b, text_kinds, top) {
     } else if t == "\}" {
       if top { return fail(k + 1, "a \} with no box open") }
       return { ok: true, box: bb, boxes: boxes, i: k + 1 }
-    } else if starts(t, "box ") {
+    } else if opens(t) {
       let r = one_box(lines, k, text_kinds)
       if not r.ok { return r }
       boxes = push(boxes, r.box)
       k = r.i
     } else if top {
-      return fail(k + 1, "at the top of a file there are only boxes")
+      return fail(k + 1, "at the top of a file there are only fields (field <name> : <kind> …)")
     } else {
       let f = field(bb, t, k + 1)
       if not f.ok { return f }
@@ -372,7 +388,7 @@ fn find(boxes, id) {
 }
 
 fn write_box(b, pad) {
-  var head = pad + "box " + b.name + " : " + b.kind + " id " + quote(b.id) + " uuid " + quote(b.uuid)
+  var head = pad + "field " + b.name + " : " + b.kind + " id " + quote(b.id) + " uuid " + quote(b.uuid)
   if len(b.adapts) > 0 { head = head + " adapts [" + join(b.adapts, ", ") + "]" }
   var out = [head + " \{"]
   if b.text != null {

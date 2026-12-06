@@ -19,7 +19,7 @@ payload:
   repo:
     url: https://github.com/HorrisEllis/emerge
     commit: f02324025d60b9fe8a38e201f65770e2f13f0079
-    lockedAt: '2026-12-05'
+    lockedAt: '2026-12-06'
     path: emerge/
     note: >-
       the snapshot changes only by a new lock (scripts/emerge-lock.js --write). Since 2026-11-05 (EAS_D6, his "A": Emerge is a system in Nexus, emerge/ its
@@ -631,12 +631,18 @@ payload:
       data/ca9b/stand.eg: 5ab53969c9f57aaa6a52631ccf2273f21f1ab93d1fa446e520a34f7261c16e87
       data/ca9b/stand.exe: 942d571319b1fd27c4683f7b427eedab0a45ebd8e01f55b690638a69aa64c7da
       data/ca9b/standin.eg: 48e14064d216ffc770d789ddf1f203a97d0a67b685a2bb60ceaa84787435f06e
+      data/kinds-cache/0320f78614e3a5c39ae3297c.eg: f6c8835c1c73f0b58885e1354457b1e102c645fbf9ae88230a8c3211e382228e
+      data/kinds-cache/0320f78614e3a5c39ae3297c.exe: fc2af1d6765d64de0d58a10fa07e3ae6148da7b31ecb3f2fa1f401301d45c28e
+      data/kinds-cache/032a1ea8e60bba2bb1ff67e1.eg: e3bbd0836a89f42e8dcf65690af589b6a313e4c81fef8fd5188533983ab58e11
+      data/kinds-cache/032a1ea8e60bba2bb1ff67e1.exe: 91575d22c7147bf8d2a151fb6b28dc6b4e6f9ff44e3fab693faa9100a5d5eaea
       data/kinds-cache/078b297e83a9b49718c5b638.eg: 6c25ffe144973bf703b913c4b23a37d73a8a8db943180bc96d7c715a92a1d84b
       data/kinds-cache/078b297e83a9b49718c5b638.exe: fedb2e5ad78e44f81791bdb8b889ce7463196a9ceef6372832d012a69b6ae30d
       data/kinds-cache/095d47a6de44924bd2024e7e.eg: 274fab1dfe006256881357a84d96450a173bbb17abffb36b18fa77330a1feb75
       data/kinds-cache/095d47a6de44924bd2024e7e.exe: 6b069fcbd6ca7e8edb32fa6c000b3ad83201ef8dbb9c90d2eebec5b88f1f1d64
       data/kinds-cache/2cece89311b0dc251e4b9657.eg: 8650fe249a09c21f7be6b795b79929b8d1fbbd6ec96fa48ecc9cb8b612793fc3
       data/kinds-cache/2cece89311b0dc251e4b9657.exe: caed09f786c9f14682f8c74b43d6906cfa04e93fcadee8637fcb61c1ae5aec89
+      data/kinds-cache/2e397455bbafe51b910b8eae.eg: 94a99a98181f8443162dfb878bb7b2ae0b4c4ce04db8653530d2d84235d98580
+      data/kinds-cache/2e397455bbafe51b910b8eae.exe: cc3a03195aa95eff4d885775ed8fdcdeb71cb308876c34818aa2d9d07e33a65c
       data/kinds-cache/44dd1c19fc6ccebed404b701.eg: 189eef40dfcffe64783b1c0dfd3cbaca602c5a4211dd4bca4fbafbf38f6d131e
       data/kinds-cache/5c59d0f3f68e28aa40702b5c.eg: a959ac75590046e64ac7c8794403ade99a2fb2be88931d331b5dd5933df15b36
       data/kinds-cache/5c59d0f3f68e28aa40702b5c.exe: 556e2f9001e1ca9b0d184b14122b0200c980416ef1db7874b254d88fd32d2493
@@ -644,6 +650,8 @@ payload:
       data/kinds-cache/5f5eb4a7fb148e295dcea109.exe: 6bb6a37b439f78b68f0fc6f6cba90a522ddd183b14b6b90c01f37ad5df162b16
       data/kinds-cache/6081265c1dc75731fb669979.eg: aa1b68d0d83abe267d14ac53248366425aecfad23f310ef32544f00fa8a519be
       data/kinds-cache/6081265c1dc75731fb669979.exe: c4ecfe6021d8e775855726357f95723b570f5c47b808b8f3b06beb9ef4a93caa
+      data/kinds-cache/63bff12df6d264b6e322ae30.eg: e3bbd0836a89f42e8dcf65690af589b6a313e4c81fef8fd5188533983ab58e11
+      data/kinds-cache/63bff12df6d264b6e322ae30.exe: 025a0fa327e483c8de4e11619c785103d50af3865b80c695288b1c644017ba73
       data/kinds-cache/6428e6a115119ae019aaffd4.eg: 274fab1dfe006256881357a84d96450a173bbb17abffb36b18fa77330a1feb75
       data/kinds-cache/6428e6a115119ae019aaffd4.exe: e1f1778590fd3861b1010abc19b90b6d8e1f4ebf67ca89879ee34bcefe284446
       data/kinds-cache/67dd79d615b2a91db3e6d72e.eg: 94a99a98181f8443162dfb878bb7b2ae0b4c4ce04db8653530d2d84235d98580
@@ -667,6 +675,8 @@ payload:
       data/kinds-cache/9d876684286fa5a495956413.exe: 36717543dbd691d42ee948e61016c56479dbb22ca411b80152c8951745d5ecb8
       data/kinds-cache/a130ed6884db07032c49e4dd.eg: e3efe8690b82f37359ad7af6b58fe339ec4dbc3df6e1382fad025989ab7c7bfa
       data/kinds-cache/a130ed6884db07032c49e4dd.exe: 5aa25224b41d5988aae24d37c61796489dd8715749582e9e623ebdfde3c17071
+      data/kinds-cache/bcc01de72b0639882dd2075e.eg: a959ac75590046e64ac7c8794403ade99a2fb2be88931d331b5dd5933df15b36
+      data/kinds-cache/bcc01de72b0639882dd2075e.exe: ef50d14f7cf6d6a47c8af4268fdc48810f0b255f5219871572f58e928aedbe5f
       data/kinds-cache/c2302b697467357d882a0ace.eg: 8650fe249a09c21f7be6b795b79929b8d1fbbd6ec96fa48ecc9cb8b612793fc3
       data/kinds-cache/c2302b697467357d882a0ace.exe: 992f7a1c54ee5c146ab9daca7cf6b1fc950295873789abfd0e5c3a68c1b997c8
       data/kinds-cache/cwd.txt: ef80bd6ef4c58bb5e077e600ef2be58817ee9332c5d168f1d761e11911442888
@@ -675,14 +685,19 @@ payload:
       data/kinds-cache/f56e30396ac0c356705a4dbd.exe: 54aa8b15d0cae7ba06b9ecc3596e7131eee566e47daf51c2a5591c0ce12725d8
       data/kinds-cache/ffda183488fe7c2f12ed0939.eg: 12ed9cf9f42bf391ee26f1a6b1beeb05431c8788e35e226c12cab7a9120c690b
       data/kinds-cache/ffda183488fe7c2f12ed0939.exe: e0598a55d4b06ba28d5e09edf562f61af51443203f9f3870632d06ec22b06ae4
+      data/kinds-cache/kind-atlas-048bd295d9fc30f64e61d758.eg: 3c573c25db85a3c0aa5ee7dd57b022d2bd3e073d280c30d604c82d7e7cb064a7
+      data/kinds-cache/kind-atlas-048bd295d9fc30f64e61d758.exe: 15c3951cd5831d37b35fea3712b2b3629f4fb3b986656031934a05a14f51ad49
       data/kinds-cache/kind-code-ledger-167d39481db0a316baac0a32.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-ledger-2cd4adbb5241ae24800135db.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
+      data/kinds-cache/kind-code-ledger-4f1462fafb4a038dff0f0681.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-ledger-5a09c160e9f0983c1229a63f.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-ledger-bf3794a2f24642530ff43d6f.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-ledger-d23a93c18df58e35c2ce58a7.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-ledger-e001ed97bb36417a3901df85.eg: fc912365eb4a1a62952c1952f68c96b42d2bad5a342c5ffc8f1cff9836bf4c7a
       data/kinds-cache/kind-code-process-035856a7caa9a95644729b70.eg: f911a36dcf1c01036689c04a319856fb6a359690810881dac37c1477550340f9
+      data/kinds-cache/kind-code-process-0523dbcd94db4fa11bb0cac7.eg: 714b5baa238f7bf53fe598086caeb4c6afb291bdc068195532a528a291c6762e
       data/kinds-cache/kind-code-process-2acc16d63e202dc511d8ee1d.eg: 8a180396e8270ac5576ea06472b672561a8374781b455c5962d62de5cf7b60fe
+      data/kinds-cache/kind-code-process-62955c300f822db006af3ff5.eg: 8cbd6a6ac722759e23aac83c44e091698c463c5177711c9129dadc9b91c0d86f
       data/kinds-cache/kind-code-process-8f4374543f65898e7f45a3bb.eg: 334a57fc260fce70a4d8c1b5c211e7746fed9b3eae65d814e6c55061d27ed2a0
       data/kinds-cache/kind-code-process-929538174f3a6673c4ef4cf1.eg: 4bce2f1d38d8302b293b1bcc9acdb01496b5a73b56666693464982ee85c137ea
       data/kinds-cache/kind-code-process-a5712b77a55185353322b86c.eg: 10ae5b1fb96cce31478a42d6d21e2d2f36cac1610e13e10c36c7a03642183839
@@ -691,12 +706,16 @@ payload:
       data/kinds-cache/kind-code-pulse-0f8e03fb55efadf7bbf79326.eg: 9877cbc957887878964d6286dc6323264007eea8634b20c400c502c0e3978abd
       data/kinds-cache/kind-code-pulse-26ccfeb9f99d505cc6904d42.eg: 3a783610cb0ecc6d206772b1b9afb1a93a3eccd4e1b5d53fe4287349a195e2cb
       data/kinds-cache/kind-code-pulse-4acab3d2c8117d13245f30d1.eg: 8e0ee9025cfc726116c0b9798d1ab7ea5f00ec65ba3f34449e3ef561de4f7339
+      data/kinds-cache/kind-code-pulse-7b2d7833335b5a53c97be9a0.eg: 507e9418f2dd5676cc5e6dcf4dbbe382178e562d35d61e27d0daba341a599a69
       data/kinds-cache/kind-code-pulse-fbd8df9d23dff3dccf9b8926.eg: 72d98f7a9ab3c0dd26c1919e69a7a104e5bb0dc9ace2c0d8a76226ca7149b0a1
       data/kinds-cache/kind-code-unwind_sequence-02697a275429c9b5ab2ec1c3.eg: c984f23c9d142810c653169419e90d7dd315d7ff8aeb38b41d9fb685843fcb71
       data/kinds-cache/kind-code-unwind_sequence-1bb56fb2d8867cec5f5741b3.eg: 969c56ec60ed9a185664d205b51544a5693ffe5f0e0db4a5d2f8bd47c3f0e010
       data/kinds-cache/kind-code-unwind_sequence-821692338577413fda496b63.eg: 6b657195ebf283c373a3cd6da042755ded19fe11b93a8f1cc8842fb03e16ff3f
       data/kinds-cache/kind-code-unwind_sequence-c45d40006ead756149b2dd08.eg: d69432141eab3377a67eb630555dd1d94ba835781f80a5c464f884e3acc8eac7
+      data/kinds-cache/kind-code-unwind_sequence-e4125adc34fa0e819011192e.eg: c1d3c834edb592337fc84f9899609ebc5465ed34bb411fe72bc8d7ffd50e237e
       data/kinds-cache/kind-code-unwind_sequence-ecc1feb6c9323db3996c3047.eg: 9f43e7a4c0650a0a00a5f05b702edaa4159350459db3127ddfe3f908107bb61d
+      data/kinds-cache/kind-service-05d8130f2fd26d5c116156a5.eg: 234276c6e53e6186340124af7c39cb5684e660c3092036d8216194d4a52d6e82
+      data/kinds-cache/kind-service-05d8130f2fd26d5c116156a5.exe: 3c1d0bc2f9d2545fe83a955dee6186b374ec4a9bc0deb40f60dea94d40b5101e
       data/kinds-cache/kind-service-0ed61d6ee47f0b8bf8560d22.eg: 6b6c4c3fad9369fa122e1cb2fce497149618fd88c9c94a660496b0b7881ad821
       data/kinds-cache/kind-service-0ed61d6ee47f0b8bf8560d22.exe: b1e69f4d607127736c80322f42f5a90169f22cd9efa5a9117fd17440f0539d73
       data/kinds-cache/kind-service-242167085c7105c48f92c65b.eg: 47e2b1dbd054a776c9c64f58d72f5ab3b55b5182e3cbdaaa3b33f7f4883a6157
@@ -713,6 +732,10 @@ payload:
       data/kinds-cache/kind-service-a679bd7b01f89962fb979808.exe: 94bbd7b02c9bff9708c7e265ffa66d05372a88c6d4122729d2b64b415a9d19a7
       data/kinds-cache/kind-service-a727308bf4bf4eed0ef17673.eg: ad9f1d28819617e9d64f3dd2b0a574d0ce645cba74493f870ced3958e11354b4
       data/kinds-cache/kind-service-a727308bf4bf4eed0ef17673.exe: ecf90460fcebce20daf106f3974492c68cc3c20babf42db16638e949685bfd17
+      data/kinds-cache/kind-service-b1c2c7b7cfeb6d87bd675620.eg: 7df38a516711310b0638f15a7b446891a3876dbfb8a2ef591de177e246e86061
+      data/kinds-cache/kind-service-b1c2c7b7cfeb6d87bd675620.exe: 719dd9e909063311b87a67e4fd3d8293d9099f3660f2a27dc0bbc6623a295734
+      data/kinds-cache/kind-service-dedf8a9d68272e6d5ce685fe.eg: 27ac8aaebf095e0fa99b9363f5786c7693492cd677c075bd8aad8f468a2d60fa
+      data/kinds-cache/kind-service-dedf8a9d68272e6d5ce685fe.exe: 03705f929a2e3dc1480e59c1931910b98d98b519e7a182750c5c794823dc24db
       data/kinds-cache/kind-service-f34a55b48c175a23c29c976c.eg: 78d19c1fb296b0d3e4e15832dfe773b886bbbbbe561ea1bc0422483591ae75d4
       data/kinds-cache/kind-service-f34a55b48c175a23c29c976c.exe: 7cd0d6826142a32dc3215e49c332f0e0087ad1c9165fed9250a896ac14290dcd
       data/kinds-cache/kind-test-1c277484e3034349313fed87.eg: 2d21cf61173089c8cb51c4d804ca8f6cfb8c1a2a53a195adef6e1342c41794fa
@@ -721,6 +744,8 @@ payload:
       data/kinds-cache/kind-test-350573251f3e26427ef36a4b.exe: 717b3983f2ea6bd4fc237dcc0ee69cdec60ba9512f4eef50f237a5b0d83af2dd
       data/kinds-cache/kind-test-57a888368bc4d7c0e1c4d5ee.eg: dee6f6bc25a7cabd18d820cdf439c6dbf6587a7dd8f290b57c88b1bb9440ecb9
       data/kinds-cache/kind-test-57a888368bc4d7c0e1c4d5ee.exe: 610ac6ed0d0c99d8ff14e01c09d27dd5ae8a7a757464727bdc8db573d3119421
+      data/kinds-cache/kind-test-5c9f5e78dbc1a4392da3e525.eg: 2d21cf61173089c8cb51c4d804ca8f6cfb8c1a2a53a195adef6e1342c41794fa
+      data/kinds-cache/kind-test-5c9f5e78dbc1a4392da3e525.exe: 300140738b2199a76a60ba562244fdaf3dfef825e2eac0ebd95bc2fff0c2cac2
       data/kinds-cache/kind-test-6bd5972cb438753e6d3dc20f.eg: 73cf213db678daea8809304e1e35942f14ee83a2976811641b2573b7f75701a4
       data/kinds-cache/kind-test-6bd5972cb438753e6d3dc20f.exe: a3d57725039b92fe6a3f320724cae967c1d0c444e0ca0008c8ac04a8637a0e84
       data/kinds-cache/kind-test-a8e1819741b491a9b3a49f70.eg: ea919a79081b4c79e29927d61ea3eee9bea8cd3f786fc8a7e5e8460664777aa7
@@ -733,15 +758,19 @@ payload:
       data/kinds-cache/kind-test-c1523ab2265e384d81a35cc9.exe: d336c74084a8b9ae7d65c0d7561845c34ea6c5ca7882ae08e4331ba6dfc32b59
       data/kinds-cache/kind-test-cb49afcc120061fc8e91e5a7.eg: 73cf213db678daea8809304e1e35942f14ee83a2976811641b2573b7f75701a4
       data/kinds-cache/kind-test-cb49afcc120061fc8e91e5a7.exe: 7c37bfd4161ae2e033d6a9627e35fea7bda4611b8092c5ca841eac0796d90959
+      data/kinds-cache/kind-test-ee270005420becdd66c6450a.eg: edd605a1409251bd1093533b0f550ebc49819f82b01de42e5b76ea4f3f666076
+      data/kinds-cache/kind-test-ee270005420becdd66c6450a.exe: 88b2b5068e66b9686a9e0bd084de2c190a4999004d0bc36d54e632ad14bb8b07
       data/kinds-cache/kind-test-fce2a675803ec61d40646d66.eg: dee6f6bc25a7cabd18d820cdf439c6dbf6587a7dd8f290b57c88b1bb9440ecb9
       data/kinds-cache/kind-test-fce2a675803ec61d40646d66.exe: cfc45a6541be5fac43516380c429f6d81a7ec377a76b1c70027c34bcd14c4ebf
       data/kinds-cache/open-05c7f4e31a7e34caa3bd4271.exe: 2d8921c712a056be36b880ed8ccf04fe98a4205d855b1c2ed2fba1aacde3f4eb
       data/kinds-cache/open-242f6d5184c7bc1783c099dd.exe: 9cfc2ee5ce425779341bb05f3f4130638552f33ab8cf41a4c4c671f4e32d8b63
       data/kinds-cache/open-3045516c1417610dc785f398.exe: 2d8921c712a056be36b880ed8ccf04fe98a4205d855b1c2ed2fba1aacde3f4eb
+      data/kinds-cache/open-3c046e7e80086602a8f2aeb0.exe: abb6a37c9bea3a24ae45b771f823295e29188e639cd4bf958cc27d30131aca63
       data/kinds-cache/open-49f7abaca0d4cab3fc04e3e5.exe: 973f87552ead20eec3824b7f3db64035e3b1a031c23f65c335fe2c1acaa0ad8c
       data/kinds-cache/open-5a503047b0bc0128d4d71f9e.exe: aaf0d87bfc0c5ad3d6b9e12df234a6fab9b87f670d3e0050c5cafb5fa952d316
       data/kinds-cache/open-948d012d9ccd8de710775a17.exe: d608ffe4325c4bc05549f58c1df45369321fbaafcdb8e7f72ca4a020924b00c9
       data/kinds-cache/open-9da87f6bbfe05314dca4c9ad.exe: 76b75b407d19a097502ca0aaa7b2142743662088287f83cf176b3e1500e2c719
+      data/kinds-cache/open-bb0f6acef3b3b5c65b7402f9.exe: abb6a37c9bea3a24ae45b771f823295e29188e639cd4bf958cc27d30131aca63
       data/kinds-cache/open-c271fb78a9fd7d74fe555fa1.exe: a0434d67da215b2ff66dcfd89b3e0ed956d2418c76ca8ffbe0dcbdb3f189dd04
       data/kinds-cache/open-cb0f55fae49ebe6055583594.exe: 76b75b407d19a097502ca0aaa7b2142743662088287f83cf176b3e1500e2c719
       data/kinds-cache/open-ef589b5522305639fb49390a.exe: 78a4870d69fd83d7a134303a1f5cdb660f1614227bf784db3d6fb98cd5195aef
@@ -759,38 +788,39 @@ payload:
       data/svc-test/svc-test.exe: 496a2d87146100198f550ec0928d439dd6f19487de2acca4936aa31491ec894c
       data/tests/adapt/svc.ledger: 1491425e43469218d54084cb8c7c4cfefb158daa977eadaef55b941daa4aaa5f
       data/tests/convert-json/big.json: 8d8113742a554fba0752f0a50512c9730c8f26ebdd19b9d469f01170b5d4e305
-      data/tests/convert-json/good.eg: 6febf04514dc6720d9ee15670c86ad6cc4d2678980cc60514c3633d63866a308
+      data/tests/convert-json/good.eg: 4708f26da5cc0f600d61bf15e07c400b7c8d418b68d4ed97898562bf943a3010
       data/tests/convert-json/good.json: 8ac949ae55a08f9e33198ed57500e80538cd6a02090535b96560cf8df670a042
-      data/tests/convert-json/json.exe: fd3c81a6d1e76590ecdb0bc50f1279e334e1b35c614ae10326f0751e73c90b6f
+      data/tests/convert-json/json.exe: 8b06b59b665b116de0884263776e1156f91766d593f0df8a68b7cc6a482243ed
       data/tests/convert-json/mixed.json: 0f6cc0bff7e7a6015a4c921933e1aaef5d022a4fb76c44dc568f8c02f87a7425
       data/tests/convert-json/odd.json: 42506e1bd28e359193e5be915b4a52e43b8aeb1c5e52a19ccf3bd349e627ab9b
       data/tests/crf/gate.ledger: 9c1d434fa7cab8017b766704e114977cde279d1e449e316784db1522e6b31061
       data/tests/packet/sender.eg: bb17d283b1bcc3b4da12c1edafd2f5c735d00c3b6fe03291efa4e54908c65886
       data/tests/packet/sender.exe: 2c61d7d436b20927036ff4ef1cd106890e5eb23d11cb248dea16b2c90d24a85f
-      data/tests/pulse/answers.ledger: 7a5ca126f203abda6e71a64c58000f3e6e8fabfbaa76237942f7fbb3890f8973
+      data/tests/pulse/answers.ledger: edba70e4edf648da4c45d8a3cf3f63acbfc3706f2f9ffa88252cfc28932a5330
       data/tests/service/SvcDies.eg: 06f4ae21ac239bfe6c458be6a83ea49539f4f6aa51a6b1b34902bf3f0650c255
-      data/tests/service/SvcDies/SvcDies.ledger: 51820edd597da468e34b261b54f66245cdffb77f5df33a0a08260e16698ebd5f
-      data/tests/service/SvcDies/SvcDies.out: dc2a7afa575f15a87f465ca63e48a04236d587f170f1ed430368990d11512fad
+      data/tests/service/SvcDies/SvcDies.ledger: a76560f47e64f5602bcb89f97122e18c1227303affc92808a5530268fc1bc71a
+      data/tests/service/SvcDies/SvcDies.out: 6289335382a204dad8848da8649d6ade91f48733fa41185462939de3c36f1246
       data/tests/service/SvcDies/SvcDies.out.1: dc2a7afa575f15a87f465ca63e48a04236d587f170f1ed430368990d11512fad
       data/tests/service/SvcEnv.eg: 57be0b599529c1a15e195387042956efdacc9e24b24c864b6ba97fdb82ef296a
-      data/tests/service/SvcEnv/SvcEnv.ledger: 512320eeef018b0c974bc2f8d53a315485b93c03efe8800617cddb697bf606ef
+      data/tests/service/SvcEnv/SvcEnv.ledger: dcd06b0e2c33fac3ac0ad8231c8588ab232f5241304922da4e456b6ffac352ec
       data/tests/service/SvcEnv/SvcEnv.out: 8a33e6c36b862017019d1aec6f413c4f82aaf7e630b82a95c57992ffdda058d1
       data/tests/service/SvcOk.eg: bf1a01df8224fb25bfca60d4ae36392781b5b8c9d3b89d227fcdd2d4feb8ffb8
-      data/tests/service/SvcOk/SvcOk.ledger: 2c3ffc0fd6ffafa302b8753605c5a8b3da1e293f83e6833f08ae7a1c057bfe6b
+      data/tests/service/SvcOk/SvcOk.ledger: 79e9e85ea9bd966234cbe0ea1f78752fbca3b2c158ea266c34ecdf2cdc8e0a71
       data/tests/service/SvcOk/SvcOk.out: a140af3f8b1eb4be316349c2242b2e290b2c4a662a119ea8b0248a2735d7cd0a
       data/tests/service/SvcPulse.eg: a0ea02ee49701f81c8e7a3c9050e3c080e2fb943307c2c366444df634bb449b3
-      data/tests/service/SvcPulse/SvcPulse.ledger: c15692bcc6128b1fffb8ff513140e87cddb115f48fc18974f233c001fbcb35f5
+      data/tests/service/SvcPulse/SvcPulse.ledger: a62134365913fb57e19981971bdc186d1b3df156eccdd651c1f0fc5b914e09da
       data/tests/service/SvcPulse/SvcPulse.out: 77a2731151e8191f62140566bd970ca4bb11810cd3e99666dd31a928c697342e
-      data/tests/service/SvcPulse/SvcPulse.pulse: 204b489793f6f349d22f169f61edf1472dcd7bf3358043f9eddd73f2e7eb7f3e
+      data/tests/service/SvcPulse/SvcPulse.pulse: 01a1b4296abff9d19e02b9ade70b52098d843331c892f796a40909b6e8ba4acd
       data/tests/service/SvcSlow.eg: 04131171d2af8910878c9bc0878ea623c43ec0a386683d5db810d80f7eceaa70
-      data/tests/service/SvcSlow/SvcSlow.ledger: b01b9414d1a293877edbb8f3952a99c55c350d8f238a4175e511456c8ed41ca0
+      data/tests/service/SvcSlow/SvcSlow.ledger: 394b92e88dc04cf2772d8e8730ce263b340edc552a8e695fdbc214b5b6227d0d
       data/tests/service/SvcSlow/SvcSlow.out: 7c6f6a0b8d8f462811c9af07e35d8e5b3de89de9a436042f3d2f77ac1bc8b78e
-      data/tests/service/grandchild.pid: 86618dead4b0d6bb47d327de127bf227236c1f7f0766d56d8dba97dadd090822
+      data/tests/service/grandchild.pid: fa7150fc2b083469680abd300354ab6a38bea643b122afb1ec12673c34a7d7a4
       data/tests/service/stand.eg: 575c0fd8495de7e652a58a25e9c8fc6fce7dac2e26ec378d5642aad063a14202
       data/tests/service/stand.exe: 0ad199e8b0200006c2331eb0e51306c6c6b1848ba70cd200caf453726e6b7f5a
       data/tests/service/tasklist.txt: 943b315e065238b7073b033f534ef954b6b6461fb3f03a3f5b8555b11bc4c0a2
       data/tests/world_to/pump.ledger: 2ac10657a48f144200aa247529ae5ad784b7295772ddedeecb0a2ae86c0ec9b9
       docs/README.md: eb84747a164a2fb865a98f77c788bfbcfd6182593901dbdccd82dba6f4b5dd37
+      docs/_archive/the-core.superseded-2026-12-06.eg: 6a3f3d022702e88c5111569690b76428f2296b2c61409ba307de93d757416bdf
       docs/learn/0-the-idea.md: 599f05c807832ba10c757dbacc5f040c2263f38655ea28721b0164da9e7c8dcc
       docs/learn/1-first-words.md: 4ddb9baf3dd6cc5dcf70bdc5fb82bf89c3d178640ccfdcf70dd59f8935ec5c52
       docs/learn/2-things-that-remember.md: 58f9f1fe1630f58b50ed5d66463409dfcda7f12751af1dbc6c20dc57d92d2f99
@@ -946,11 +976,11 @@ payload:
       emerge/lang/ledger.js: 258c7a45d0af50be69449d8a2c8c6eb5c762065cb382a7297c24b6a603711e7b
       emerge/lang/lexer.js: 88037412e29ce4be502844a21c19e9614611fc4c871ddf51d42fa331fe59a0bf
       emerge/lang/map.js: 0814f101854c4806637104248a4bfdfc1de99021b8377db416d627cc15e931b0
-      emerge/lang/native/bin/emerge: c76afde1d546cb1b51a38744bdfa0a0685156bfd30c3a90bda708096d41bca95
-      emerge/lang/native/bin/emerge.exe: eaa3b56389b561be5fa1360c9800706692617d3dfc0c9700762688c6169717d2
-      emerge/lang/native/bin/emerge.exe.sha256: 771041608d1fdd46268ed0f64c9de33c1e409ff3ce4f81ccd873eecad0b4e4d5
+      emerge/lang/native/bin/emerge: 0adbc41d0457f1cf25878900c4e496fb2ce7202fcf443190b3c6df056a24c210
+      emerge/lang/native/bin/emerge.exe: 3d90eff3abbc439cf4340ae81f417c9bee22da8b6ed4bf878f4b9e6d7ca69e98
+      emerge/lang/native/bin/emerge.exe.sha256: b93d0d1675bc08e072fb6183b943990604cd9ebfe3387ccae5a3c4d9b6668aef
       emerge/lang/native/bin/emerge.sha256: c2b8d15d7be359743780c001a3545ab431e2cc98023d49f6e46e9541a76ff018
-      emerge/lang/native/box_text.eg: aafa06c4b40cda32cfcbb23e6c9cd56b990b5836a238f4f9a823741983c662c0
+      emerge/lang/native/box_text.eg: 239bf33aaf42ada379c7ef0ba0019205ca60132fc2c6e319ee5e73c27c4067aa
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
       emerge/lang/native/codegen.eg: e797dcccd15226cd6880b9eefd7c803a5019fd6b81a1d1c46427a729669a0521
       emerge/lang/native/contract_text.eg: 622fca918dddbd8e09c6536e8ad6b9469f825e62db887688ef6ee83a56de7737
@@ -958,7 +988,7 @@ payload:
       emerge/lang/native/defaults.eg: bb215117129c2155851f9d81ed6f226f9510e79570d83124654db31f0b3e81f7
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: 6c349fc4a5ab22b5b72ec529c04e4e019989393962fffc63f2e585d44c05240f
+      emerge/lang/native/emerge.eg: 65a0f27a89e1e5be0e67a11c50f6948437b24cdc6d95326c5fb49913d7de8c87
       emerge/lang/native/front.eg: 7a9fa5f22cfa08f876094b276f88a7b0a155f9074afa68d612297d5ddbcd7104
       emerge/lang/native/hello: ee9b52b8c13131c2a6221baca663c0006960b348aa40bebea3a03f6f29e1fe73
       emerge/lang/native/hello.exe: 40ebae4595da614a1ab436968d2adb136ca5015415b0b9da7853bdb33a01ed3c
@@ -1069,7 +1099,7 @@ payload:
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
       emerge/spec/cie-eg.spec: 12228d6300b3f28aa519c3ef9e78c61a0aa400481011ed20257003d8789f3bf6
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
-      emerge/spec/emerge.adaptive.spec: d84870fa1d81004068db105bbb6a0f886f18fd273ea74169c3b7064d2a5356b7
+      emerge/spec/emerge.adaptive.spec: 48a4dca7800e518db2c030656f7611d7fdbb1b591b44a217de3826fa1b77945a
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
       emerge/spec/emerge.node-taxonomy.md: 2e832b0ed0f51b9e6620b4d4a5f57b366c188d2ec9f7a6eddcc300dff6acb621
       emerge/spec/emerge.node-taxonomy.spec: 7b9334ef66b7f42f69390de813ffd2191e102a968d147b267f4cb72725c4420c
@@ -1091,28 +1121,31 @@ payload:
       kinds/atlas.eg: f748457e76c4dd7757b55dc8906822bd2848c63b8490a994b33706e16162aa9a
       kinds/compartment.eg: 5f47b555adfac83cdfcb3bf655114dc60e387d26f2aff51db1ceb5607565293f
       kinds/component.eg: 2986df7acd92f41dcb6b7ff033b924464bf29eb8e58fc09701621dd4d6a896ab
+      kinds/constraint.eg: 94c5a404dc03b1828f87a362536207d273d4bf111b3eecbb3edaeca5bef8a421
       kinds/convert/box-value.eg: b7ca2de10e8e5644bcf5f8202d52b2a94564a09b5a2c8be14120b4f0d820bf27
       kinds/convert/json.eg: 8d6ccf59771d8ab9411a5eabbc633f242505e0118e733793c31b44b582f7bf07
       kinds/convert/markdown.eg: 1ec06d0c82ea936c5e2c377398105ea890c32ceef618d040d6026dd6bd81ba22
       kinds/core/adapt.eg: 71a3bdc572974139d161d00393bd34bc745aa95f3221529829b0ad069d7d6112
-      kinds/core/box.eg: 9acdf2cb25daf38eba86bc361b9d99f5e62d573d74c4a193ceb9035560548d6d
-      kinds/core/handler.eg: d57e1ae5aef968205880c8061e5d8fbff7635f030f4013a5b1a81eeab6f602db
+      kinds/core/box.eg: e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c
+      kinds/core/handler.eg: 46ffec87987d10f95a396e87e86241053c7b582ddf866a6d6613f8ae53383574
       kinds/core/open.eg: 7734196420112f9e9dd412b51c2a2b2f1e1e846d0696a5ae9e0da06853663976
       kinds/core/settings.eg: 6d719e22e0dfdb04725ec9287b07d8d1f9c1f937210e742a4cd61ba402c19c87
       kinds/core/template.eg: 466c38ec4e9a0e4ddf359057fca06a87345f24526143c60a9d71ba3244e317c6
       kinds/ledger.eg: 728cb54517321baf7360068b685bc6087792485a0fa6d4cfba7282f4e26f3f5f
-      kinds/process.eg: 9c69dc1d1c6d53088dccc5daa1ba7c7345e0449f492074b1a5ea863594fe1c31
+      kinds/process.eg: e643b7f573639b3caf3a4d33b389036655042dad02f38f4b49f39894c73137f4
       kinds/program.eg: 627b2b8cb2fb3051de8d0418417ca3424a5cc692856ecbc4ffec37cbda0d99e8
       kinds/pulse.eg: 46af8530a9a52fcfe60d45d7cd36b02ec00dc34b1dde857584dd6c21be626a41
+      kinds/relational.eg: 409265f7c8148b43f18a2cd8d1e517d487018da2d6281f6814d968dd1c210874
       kinds/scene.eg: dad186ba111eab33afcb9b60c5999515b2e9e715024813e13746a399ab7a999a
       kinds/schema.eg: 770b4c11c92779f8e70eeac069da21bf5f75891a5eb30877d55e6d435699b98f
       kinds/section.eg: 141c8565dd005f7d8f02a6f228f81063be39fe3e28b0fa0cc3e7de8bb84d91d4
-      kinds/service.eg: f353869bc71937f1b14ce15adfb19cf3c399d45c68bff10e0e12f8e4d59f8510
+      kinds/service.eg: d511889fd69327841917a6516f07c58392cb40d8fe0c60fe494524890a03953f
       kinds/system.eg: 65a377c3639ab40b108c671677289f7dbcf43eb2cd59d2568b1571037c98d0a7
       kinds/systems.eg: c83cb26f45d1aa8281475e85504db2ae79fc412ba91e9f9c95ae4d4c1bf30c25
       kinds/test.eg: 24901c306b769a6365bb802f57cf7dc5431b93e31d63a6be808fee17330fc8a8
       kinds/tests/adapt.eg: 9eae1ea5abba0500cee74bb6ff9323e82b2ae20214c75db34f65877376c5708f
       kinds/tests/convert-json.eg: b3098004909b4b427eddefd3195096b5dec90a36ecadbc13740cd29734d07337
+      kinds/tests/field-word.eg: b586b9b6a2ba32c8ad579b30525e89b791da9bebc44e95a875a5a0c1eaab461f
       kinds/tests/pulse.eg: bf467030af1ada33d7c46efca3ec5c7f6ff2883fc83847fb2a77fa1ed51854cc
       kinds/tests/service.eg: 25cffbdaf90ab1374f51c3c5d8662e77643cd9350d49abe7fd8c0db75aa00e33
       kinds/unwind_sequence.eg: bca7dba2761f8f1e3aa98455f9721743e31ff236e2fbded27c8ddb0b592fdee8
@@ -1145,13 +1178,13 @@ payload:
       phases/2026-10-31-emerge-as-a-system/graph/_superseded/EAS4d_L3_run-9524b42383548801.graph: a0d8dbe772c353a979ff0cf44869fe8b0f254dc1e2e5b80d5f3a5f3b24a0bc71
       phases/2026-11-02-cos-the-application/CA11_the_supervisor_in_emerge.phase: 4ce7df9723ccbd9e149d53a2ca8e0895aba063b4fcd9dbd3fd02e94537c785d1
       phases/2026-11-02-cos-the-application/graph/CA11_the_supervisor_in_emerge-431100a5c441ea80.graph: e8e9cf51e13951a3c4e38cbbfb3cc0fab2cfef304fe5897bf1e088507ca2b9fc
-      phases/2026-11-06-cie-eg-build/CIE10_the_door_in_emerge.phase: 5f400259d96395598ca9fb88a6f55ee71e4bce1aba839a8e52f4e5a843a19f1f
+      phases/2026-11-06-cie-eg-build/CIE10_the_door_in_emerge.phase: c9f9dd7402b8e3b0d274dda4786dc95c46df52e53ee4ddff06d3e519f2665850
       phases/2026-11-06-cie-eg-build/CIE11_retire_the_interpreter.phase: 13c3fa07ae417ceab80d2758b1076bedf52ee307a8d8a7057566885be71d7cf3
       phases/2026-11-06-cie-eg-build/CIE12_windows.phase: cc202da55ee07441eba217abf11f23b32f9257598dc36d930a2eec0ca0daf99d
       phases/2026-11-06-cie-eg-build/CIE13_native_system_primitives.phase: fea78d2ec35143bac31b51313562f5f851b956516dacf21ad1d79ab3d151db02
       phases/2026-11-06-cie-eg-build/CIE14_the_gaps_found_while_coding.phase: fa9ad8ce93a645f51dd66bd1840720f6e401161a21f35d2833ce61c5095deafc
       phases/2026-11-06-cie-eg-build/CIE15_the_rest_of_the_language.phase: 84a38135389dc24e23d139d96a1b61b25a5416958d38b2a1a84c43d5749cb1c5
-      phases/2026-11-06-cie-eg-build/CIE1_the_contract_block.phase: ca7870a66b4b5b2fb014726ee1cade18c047cd84b5b129fc020402fdc8bfe365
+      phases/2026-11-06-cie-eg-build/CIE1_the_contract_block.phase: 627846613f02f4c081ac8a270d66e8d85e6be134afc07b3efac19e6b8b0692dd
       phases/2026-11-06-cie-eg-build/CIE2_native_sha256.phase: 9c6f24f7478a5e0777c15c27ad7e2122a724bc5da99f2e03d6a22877c144b116
       phases/2026-11-06-cie-eg-build/CIE3_native_ledger.phase: c6683155812551e51102293a4bc65bdd73a5084771c88c51c6e45e2e2142463f
       phases/2026-11-06-cie-eg-build/CIE4_native_components.phase: 323c918e35874211776e3041cc5c982bcf3f517f8fafc9264bd5a9c9525574b9
@@ -1161,24 +1194,25 @@ payload:
       phases/2026-11-06-cie-eg-build/CIE8_spec_compiler_in_emerge.phase: 02045046b0216bafc6c42a07657a7dd96cdc7934ff2295c6f2d19c0885500d96
       phases/2026-11-06-cie-eg-build/CIE9_tests_in_emerge.phase: 73df7483c4cad866be88097bdfac704b3cfee562be4475a731b1ff4bab4d44c4
       phases/2026-11-06-cie-eg-build/ES1_the_spec_shape.phase: 20eee768ba392980ceb6359830d758b62b2d753f903c7266498c1a1e179d8078
-      phases/2026-11-06-cie-eg-build/graph/CIE10_the_door_in_emerge-35082258f511ee02.graph: 69f31ba697d87ff05d2bd2ca75597936c33e62a7813bd9a2eb3d772380bbc9aa
-      phases/2026-11-06-cie-eg-build/graph/CIE11_retire_the_interpreter-7fd7c359b9dfa9cc.graph: 7b731336a50c162b75afeb73845d080425751181b2d95ff170ab1ce135a734df
+      phases/2026-11-06-cie-eg-build/graph/CIE10_the_door_in_emerge-ca7fb713f6744459.graph: 88d6ea0f64ac539d1ee02a6f647d473952ec02ff5f3c3bd44fc6356a492a8134
+      phases/2026-11-06-cie-eg-build/graph/CIE11_retire_the_interpreter-7fd7c359b9dfa9cc.graph: 115e26002015819553d5cdc28be4ca480193a803d733710e1db190cfe415c9b1
       phases/2026-11-06-cie-eg-build/graph/CIE12_windows-8f69de6fd3a61b36.graph: 80dd41870b4ca5f379a0f17cb7527ce46f10aacf78a51d62f49195f9dbbbf249
       phases/2026-11-06-cie-eg-build/graph/CIE13_native_system_primitives-085191b421d41c00.graph: a992c6a7da9b529e66f182bf9e050458817d23f48f8934859c28aeea2b9b815d
       phases/2026-11-06-cie-eg-build/graph/CIE14_the_gaps_found_while_coding-44eeaa103ba44832.graph: da204f44256a1091f45bdc17632a9624c3d7e9e32287cb48448bb0c031937fa4
       phases/2026-11-06-cie-eg-build/graph/CIE15_the_rest_of_the_language-7e671db8fc138b0a.graph: db694483734ebc6131ec107badca7ae11b49bde729ca335ed9ab65e586f06aa4
-      phases/2026-11-06-cie-eg-build/graph/CIE1_the_contract_block-85eadcca9fec4ba6.graph: 606a46c9a89563bad8e91a64fc449a562eff534708a8196cfc7b9f328a829c00
+      phases/2026-11-06-cie-eg-build/graph/CIE1_the_contract_block-dfdcddc0e43e337c.graph: ad4d1894195ce4bdcd2ad97fe80e3223c226a5da8a4b67c8e00d4c78b6567d55
       phases/2026-11-06-cie-eg-build/graph/CIE2_native_sha256-55cc24406fd6a50e.graph: c156b9b34293c00d4a84975eb9481ad5babc40517dc9673d096f150cbe9a25b2
       phases/2026-11-06-cie-eg-build/graph/CIE3_native_ledger-8aa76af19da5f286.graph: 5184430b1ebadf88ee110b02eb30d85b43076efd525d2a4f50b6b9728497298c
       phases/2026-11-06-cie-eg-build/graph/CIE4_native_components-f6022806d7ff717a.graph: 6b5d5392ece1427e4ad8deb175360d7ffa8dd90f396addabf39c2127697b988d
-      phases/2026-11-06-cie-eg-build/graph/CIE5_native_test-6d92cad78baa4c7a.graph: cc18a9a38ec49657653f2a4738f06cdf842ace8d42cc266544dee6df06fd3750
+      phases/2026-11-06-cie-eg-build/graph/CIE5_native_test-6d92cad78baa4c7a.graph: b296edb91c985a9fe30b73a8af61e923cf063ffbf593d3e45eb95152d64eb07e
       phases/2026-11-06-cie-eg-build/graph/CIE6_native_check-85ed52c7ab8b76a7.graph: d8f15854f7f5ba4b940e35b9e52669ff47be0132747cc6ca4ab5ab68e22c9ef5
       phases/2026-11-06-cie-eg-build/graph/CIE7_native_observe-9dd920685c08cb26.graph: 8bc0107192ef50319ec6ab12d18390d0816b69be81a1f85eabad25c306325920
-      phases/2026-11-06-cie-eg-build/graph/CIE8_spec_compiler_in_emerge-d05b72eec17b8a64.graph: 40a8bb0554bfb8198c978a1c87f32c0491a1bdb3b7fec0cd6c21a32c01d64cc2
+      phases/2026-11-06-cie-eg-build/graph/CIE8_spec_compiler_in_emerge-d05b72eec17b8a64.graph: 98ce2b2c1dbc1b2476c0547dd80d58f0fa09f45c9d44f736189263a62f333af3
       phases/2026-11-06-cie-eg-build/graph/CIE9_tests_in_emerge-0e90df642bae039d.graph: de6af449a973786210a854e09629ecc6d57e59e6fcedaa7cf25c7ad00bf90195
       phases/2026-11-06-cie-eg-build/graph/ES1_the_spec_shape-00420f35b8640e9e.graph: 4e42bc561865e432162f9e0e16992ffd6941c5946d25c3634103294b958f182c
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE10_the_door_in_emerge-03f3047c8942307c.graph: 15cb82e85b4de500f235f5164d694892dc3562fdddb57b7743f0242d1ec46490
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE10_the_door_in_emerge-3336d609d1ecd92c.graph: 266c0c0c11a11abf80d3e5060027a75a23f4c13fa0cb614678c840497aca32dc
+      phases/2026-11-06-cie-eg-build/graph/_superseded/CIE10_the_door_in_emerge-35082258f511ee02.graph: 69f31ba697d87ff05d2bd2ca75597936c33e62a7813bd9a2eb3d772380bbc9aa
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE10_the_door_in_emerge-43483d7caea79781.graph: e65b5711f8e01aadf0fc7648f76cca0e52a2403eff3ea2b44445c13b38596683
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE10_the_door_in_emerge-e41cf45dac320401.graph: 126f481a7c794a096d2d01c24e1f5396a0e8de8415937a001317dd71f52bd705
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE11_retire_the_interpreter-a6d8fd060a156072.graph: 935e6e18f54dfaf0afddecc0fe1a244f6732a2011a8a3d3eb42aee17975fc39a
@@ -1193,6 +1227,7 @@ payload:
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-52152971b5c75b8b.graph: 8313a0d42099987499cf29903c7267a02b01016531d2a8e74ef218e9b878cef8
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-5d4c1dd095cf5ec8.graph: bbe5dc24d45f10ff051f8aa42f1d889df9beb1df04193b8afd267d1a4d649d5e
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-776d45a503b18886.graph: 8400339eec515be94189a3a46a0eac68405c7e7633ea4038d293f1530249ce03
+      phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-85eadcca9fec4ba6.graph: 606a46c9a89563bad8e91a64fc449a562eff534708a8196cfc7b9f328a829c00
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-c6102fd9e2b0fd68.graph: 2094d8dd4e2baa10a227d5d04bf858fc66356a548e77b645b292f085f7b0fd0b
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE1_the_contract_block-d6d71563cae23c0b.graph: 9adb5f843ff08cb6da157424d7406baebd34edbeabbe7a2a72ab48da2c78b1fa
       phases/2026-11-06-cie-eg-build/graph/_superseded/CIE2_native_sha256-cb41013e07a153cd.graph: 6a85a1da22b660790c516e73736db10aa54e28084bc4c5f43569966a6f54ae8a

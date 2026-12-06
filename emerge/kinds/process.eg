@@ -106,8 +106,14 @@ box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25"
 
     /** a process alone: begin, then step until it is down; the last exit code */
     fn run(p, u, rec, out, a) {
-      let s = begin(p, u, rec, out, a)
-      while step(s, 500) {}
+      var s = begin(p, u, rec, out, a)
+      // 2026-12-06: each turn ends at the gate's mark, so a long-running process does not keep every turn's values (service.eg keep)
+      let gate = region_begin()
+      var going = true
+      while going {
+        going = step(s, 500)
+        s = region_end(gate, s)
+      }
       return s.last
     }
   }

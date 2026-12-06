@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
 context: pipeline phase CIE10_the_door_in_emerge of docs/2026-11-06-cie-eg-build-phasemap.spec
 intent: null
-summary: CIE10_the_door_in_emerge (?) — 4 file(s)
+summary: CIE10_the_door_in_emerge (?) — 7 file(s)
 system: idearium
 tags: []
-exported_at: 1796265247702
+exported_at: 1796544059753
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796265247702
-lastSeenAt: 1796265247702
+firstSeenAt: 1796544059753
+lastSeenAt: 1796544059753
 fingerprint: null
 payload:
   id: CIE10_the_door_in_emerge
@@ -26,11 +26,18 @@ payload:
     - emerge/emerge/door.eg
     - emerge/emerge/lang/native/rt.eg
     - emerge/compartment.json
+    - inference/inference.eg
+    - inference/server.eg
+    - raid/idearium/spec-engine/templates/genesis.spec
   depends_on:
     - CIE_D2_the_door_in_emerge
     - CIE5_native_test
     - CIE8_spec_compiler_in_emerge
+    - PC18b_inference_answers_through_its_drawbridge
+    - CS12_every_system_on_its_drawbridge
+    - MG2_genesis_compartments_through_the_registry
+    - PG4_place_and_admit
   blocks:
     - MOD-NATIVE-TOOLS
   spec: emerge/emerge/spec/cie-eg.spec
-  graph: 35082258f511ee02
+  graph: ca7fb713f6744459

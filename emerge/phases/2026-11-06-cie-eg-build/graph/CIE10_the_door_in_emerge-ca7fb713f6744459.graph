@@ -1,0 +1,251 @@
+envelope: 1
+uuid: nexus-export-graph-phase:CIE10_the_door_in_emerge:ca7fb713f6744459
+type: graph
+id: phase:CIE10_the_door_in_emerge:ca7fb713f6744459
+context: dependency graph of phase CIE10_the_door_in_emerge
+intent: null
+summary: 13 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796544059753
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544059753
+lastSeenAt: 1796544059753
+fingerprint: null
+payload:
+  for: CIE10_the_door_in_emerge
+  kind: phase
+  repo: null
+  hash: ca7fb713f6744459
+  nodes:
+    - path: emerge/compartment.json
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/emerge/door.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/rt.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/server.js
+      role: changes
+      exists: true
+      system: emerge
+    - path: inference/inference.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/server.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: raid/idearium/spec-engine/templates/genesis.spec
+      role: changes
+      exists: true
+      system: raid
+    - path: emerge/emerge/tests/lang-door.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: emerge/emerge/tests/nesting.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: emerge/emerge/tests/skeleton.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: emerge/emerge/lib/commands.js
+      role: uses
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lib/handoff.js
+      role: uses
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lib/system.js
+      role: uses
+      exists: true
+      system: emerge
+  edges:
+    - from: emerge/emerge/server.js
+      to: emerge/emerge/lib/system.js
+      kind: requires
+    - from: emerge/emerge/server.js
+      to: emerge/emerge/lib/commands.js
+      kind: requires
+    - from: emerge/emerge/server.js
+      to: emerge/emerge/lib/handoff.js
+      kind: requires
+    - from: emerge/emerge/tests/lang-door.test.js
+      to: emerge/emerge/server.js
+      kind: requires
+    - from: emerge/emerge/tests/nesting.test.js
+      to: emerge/emerge/server.js
+      kind: requires
+    - from: emerge/emerge/tests/skeleton.test.js
+      to: emerge/emerge/server.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 20
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D2_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE5_native_test
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE8_spec_compiler_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS12_every_system_on_its_drawbridge
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG4_place_and_admit
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+    upstream:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB10_shadow_and_negative_space_at_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB11_cos_compartment_per_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB12_the_ui_handshake
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB13_the_tunnel
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB14_heartbeat_over_routes
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB15_toasts_declared
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB16_a_registry_for_each_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB19_genesis_sandboxed_fork
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB20_sealed_archetype
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB2_the_registry_says_what_it_offers
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB3_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB5_the_handshake_for_every_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB6_move_the_crossings
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB7_the_ui_floats_on_top
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB8_agents_have_it
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB9_every_repo_generates_its_registry
+      - docs/2026-10-18-compartment-environment-phasemap.spec::CE0e_cos_answers_on_a_route
+      - docs/2026-10-18-compartment-environment-phasemap.spec::CE1_the_compartment_machine
+      - docs/2026-10-18-compartment-environment-phasemap.spec::CE1a_cos_answers_on_a_route
+      - docs/2026-10-18-compartment-environment-phasemap.spec::CE2_the_shell_is_declared
+      - docs/2026-10-18-compartment-environment-phasemap.spec::CE3_the_handshake
+      - docs/2026-10-19-infrastructure-spine-phasemap.spec::IN0_baseline
+      - docs/2026-10-19-infrastructure-spine-phasemap.spec::IN3_registry_is_the_spine
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS12_every_system_on_its_drawbridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS3_the_registry_is_the_bridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS_D1_registry_is_the_bridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS_D7_sovereign_first
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG0b_the_full_spec
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG1_loom_on_its_registry_spine
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG_D0_order
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM0_the_heartbeat
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM3_readers_through_its_routes
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM4_the_seal_and_into_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM6_cos_runs_loom_in_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D4_cos_manages_loom_s_compartment
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::CS12_the_mover_is_proven
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV0_the_census_tells_the_truth
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV1_every_table_has_one_owner
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV2_core_files_go_home
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV3_components_and_architect
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV4_ollama_versionium_diagnostic
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV5_clear_glass_guardian_orchestrator
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV6_loom_idearium_copilot
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV7_intelligence_cos_cortex
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1_the_skeleton_in_emerge
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1a_the_boundary_reads_code_not_text
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS2_the_language_through_the_door
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS3_emerge_at_the_top_of_nexus
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS4_callers_through_the_door
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D0_a_system_not_an_idearium_module
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D1_top_level_not_cos_vendor
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D2_two_contracts_two_names
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D3_handlers_run_the_cli
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP0_the_full_spec
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D0_a_compartment_is_all_of_it
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE1_the_contract_block
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE2_native_sha256
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE3_native_ledger
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE4_native_components
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE5_native_test
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE8_spec_compiler_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D2_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D7_the_spec_compiler_moves_to_idearium
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG1_measure_each_engine
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG2_raid_signal_to_noise
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG3_hibernate_and_wake
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG4_place_and_admit
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS12_every_system_on_its_drawbridge
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+      - docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG4_place_and_admit
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE13_native_system_primitives
+        files:
+          - emerge/emerge/lang/native/rt.eg
+      - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE14_the_gaps_found_while_coding
+        files:
+          - emerge/emerge/lang/native/rt.eg
+      - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
+        files:
+          - emerge/emerge/lang/native/rt.eg
+    dangling: []
+    lines:
+      - >-
+        layer 20 · ON THE CRITICAL PATH · blocked by PC18b_inference_answers_through_its_drawbridge,
+        CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry,
+        PG4_place_and_admit
+      - >-
+        depends on (7): CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge,
+        PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge,
+        MG2_genesis_compartments_through_the_registry, PG4_place_and_admit · all upstream 87
+      - 'needed by (2): CIE11_retire_the_interpreter, WH1_the_conformance_test · all downstream 6'
+      - >-
+        same files as CIE13_native_system_primitives with no order between them:
+        emerge/emerge/lang/native/rt.eg
+      - >-
+        same files as CIE14_the_gaps_found_while_coding with no order between them:
+        emerge/emerge/lang/native/rt.eg
+      - 'same files as CIE12_windows with no order between them: emerge/emerge/lang/native/rt.eg'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D2_the_door_in_emerge
+        kind: declared
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE5_native_test
+        kind: declared
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE8_spec_compiler_in_emerge
+        kind: declared
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+        kind: declared
+      - from: docs/2026-10-23-cos-spine-phasemap.spec::CS12_every_system_on_its_drawbridge
+        kind: declared
+      - from: docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+        kind: declared
+      - from: docs/2026-11-25-cos-pages-the-models-phasemap.spec::PG4_place_and_admit
+        kind: declared

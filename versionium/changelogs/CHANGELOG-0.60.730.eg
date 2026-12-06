@@ -1,0 +1,29 @@
+// CHANGELOG-0.60.730, written as section boxes (the form of CHANGELOG-0.60.729.eg). Edit this file; there is no .md.
+
+box s-0-60-730-2026-12-05-tuned-to-his-pc : section id "changelog.0.60.730.s-0-60-730-2026-12-05-tuned-to-his-pc" uuid "91a2b3c4-d5e6-4f08-89a0-2b3c4d5e6fd0" {
+  # 0.60.730 — 2026-12-05 — Clear Glass tuned to his PC
+  James, 2026-12-05: "Optimize clearglass completely for my pc. Cores. Threads. Gpu."
+}
+
+box read-first : section id "changelog.0.60.730.read-first" uuid "a2b3c4d5-e6f7-4019-9ab1-3c4d5e6f70e1" {
+  ### Read first, on his machine
+  - AMD Ryzen 7 3700X, 8 cores and 16 threads; NVIDIA GeForce GTX 1650, 4 GB, driver 32.0.15.7247; one 1920x1080 display at 60 Hz.
+  - Chromium's report (SystemInfo.getInfo through Clear Glass's DevTools port): GPU compositing, rasterization, multiple raster threads,
+    2D canvas, WebGL, WebGPU, and video decode and encode are all on the GPU. Nothing was falling back to the CPU.
+}
+
+box changed : section id "changelog.0.60.730.changed" uuid "b3c4d5e6-f708-412a-abc2-4d5e6f708102" {
+  ### Changed (clear-glass/src/main/index.js)
+  - Zero-copy rasterization (tiles drawn straight into GPU memory) and GPU rasterization asked for by name, so a driver list cannot turn it
+    off. Only with the GPU on; the guard that falls back to software after three GPU process deaths is unchanged.
+  - Node's thread pool for file, zip and crypto work (the JAA store, downloads, ledgers, the cookie vault): half the machine's threads,
+    4 to 8; 8 on his PC, from 4. Set as the first line of the main process.
+  - CG_PERF=off leaves both out. Takes effect at the next start; not yet measured after a restart.
+  - What made it slow today was not settings: two pages redrawing every frame (0.60.729).
+}
+
+box seen : section id "changelog.0.60.730.seen" uuid "c4d5e6f7-0819-423b-bcd3-5e6f70810213" {
+  ### Seen, his to decide
+  - 448 saved browsing sessions (Partitions, 1.7 GB), one per agent window ever opened; none is removed without his word.
+  - Each new session loads its own copy of his browser extension's background page (about 80 MB each; three ran today).
+}

@@ -1,0 +1,41 @@
+// CHANGELOG-0.60.726, written as section boxes (the form of CHANGELOG-0.60.725.eg). Edit this file; there is no .md.
+
+box s-0-60-726-2026-12-05-responses-accounts-autofill : section id "changelog.0.60.726.s-0-60-726-2026-12-05-responses-accounts-autofill" uuid "5f6a7b8c-9d0e-4f1a-8b2c-4d5e6f708192" {
+  # 0.60.726 — 2026-12-05 — the open tab streams its chat to the ledger; bookmarks use the profiles' accounts; autofill holds his job history
+  James, 2026-12-05: "i want to be able to use the element picker to fix the listener to guardian connection, its not listening for the
+  responses currently. which needs to download them in the download manager automatically. at all times if the page is open. .response
+  nodes, chatledger, dom mutato" · "can you remove the callto index button" · "can you wire these into the actual source of truth for
+  accounts not only providers" · "make a database of info about me from the competency docs and framework docs for the autofill" · with
+  JamesBrooksResume.pdf, james-brooks-freelance.autofill and james-brooks.skill: "here take this."
+}
+
+box responses : section id "changelog.0.60.726.responses" uuid "6a7b8c9d-0e1f-4a2b-9c3d-5e6f70819203" {
+  ### The open tab's chat reaches the ledger (TX16)
+  - Found: Clear Glass injects the Guardian script into the tab he looks at (userscripts/manager.js autoInject), but without what the
+    provider windows give it (providers/host.js): no GM shim and no shared prelude, so window.NexusChatStream never existed there.
+    Now a Guardian script gets the same shim and prelude, from the same code.
+  - Found: the page's own Content-Security-Policy (chatgpt.com) refuses a post to 127.0.0.1. The chat stream now sends each delta
+    through Clear Glass's tab bridge (window.__cg); the window posts it to /cli/downloads/ledger and hands the answer back, so a
+    resync still works. One fixed destination; the page cannot choose where it goes.
+  - So while a provider page is open, its chat is written to the chat ledger and the download manager, and settled replies become
+    .response files, as in the provider windows. Not yet run in his Clear Glass (it needs a restart).
+  - Not fixed here: Guardian's own connection (NCP to :7820) from that tab is still under the page's CSP.
+}
+
+box picker-and-bookmarks : section id "changelog.0.60.726.picker-and-bookmarks" uuid "7b8c9d0e-1f2a-4b3c-8d4e-6f708192a314" {
+  ### The picker popup; Library > Bookmarks
+  - SAVE CALLTO is gone from the picker's popup.
+  - A bookmark's account list reads the profiles (AC10, AC11: one account per login per site): the bookmark's own site first, then
+    other sites, then the provider accounts. A bookmark with an account in the default profile opens in the default window. Opening
+    inside another profile's jar is not built for windows, and the bookmark says so when it opens.
+}
+
+box autofill : section id "changelog.0.60.726.autofill" uuid "8c9d0e1f-2a3b-4c4d-9e5f-708192a3b425" {
+  ### Autofill: his job history
+  - New fields: work-history, projects, accomplishments, with what a form's label says for each (matcher.js).
+  - His Job applications profile now has the resume's email, phone, city and postcode, and the resume file itself.
+  - The job history (from his resume), his projects and accomplishments (from docs/JAMES-BROOKS.md and PROOF-OF-COMPETENCY.md, no
+    invented employers or years) wait on a Clear Glass restart: the running copy refuses the new fields. They are in
+    D:\Backups\Downloads\james-brooks-job-history.autofill, to import in Settings > Autofill.
+  - Payment methods are his to enter; nothing of a card is written by the coder.
+}

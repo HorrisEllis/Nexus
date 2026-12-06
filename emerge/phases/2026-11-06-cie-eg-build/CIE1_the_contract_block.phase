@@ -7,11 +7,11 @@ intent: null
 summary: CIE1_the_contract_block (?) — 10 file(s)
 system: idearium
 tags: []
-exported_at: 1796397649260
+exported_at: 1796544003377
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796397649260
-lastSeenAt: 1796397649260
+firstSeenAt: 1796544003377
+lastSeenAt: 1796544003377
 fingerprint: null
 payload:
   id: CIE1_the_contract_block
@@ -35,4 +35,4 @@ payload:
   blocks:
     - MOD-CONTRACT
   spec: emerge/emerge/spec/cie-eg.spec
-  graph: 85eadcca9fec4ba6
+  graph: dfdcddc0e43e337c

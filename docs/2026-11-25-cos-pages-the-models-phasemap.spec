@@ -55,6 +55,18 @@ phases:
       (-ctk/-ctv q8_0), its file on SSD or HDD; chosen from what PG1 measures and kept where it runs fastest (words a second, measured), every
       choice his to override in COS › Settings › Model server. Admission: a job whose model cannot fit now waits, said, until RAID wakes room.
     proof: "DeepSeek placed with its experts in RAM runs faster than with 8 layers on the GPU (measured); a job that cannot fit waits and runs once room is made, the PC never under its floor"
+    expanded_2026_12_05_admitted_when_the_dag_is_made: >-
+      James, 2026-12-05: "it only runs the model it needs. contract driven so the system can learn when it is needed when preacollating
+      resources when it creates the dag and pre-req for the pipelin e" · "yeah raid should be in charge of that. dag and contract hub".
+      Found first (the coder, 2026-12-05): the newest pipeline DAG (RQ2's run, 16 boxes, 12 wires) names no model and no resource on any step;
+      the build step leaves the model to Idearium, which still asks the Ollama that is gone; a model was started that day by the coder through
+      the supervisor's start route, outside any run, and failed on memory (COS's own service process holding 39 GB, 0.1 GB commit left).
+      Adds, RAID in charge as the contract hub (AE_D8): when RAID makes a request's DAG and its prerequisites, each step that needs a model
+      names it in its contract with what it is expected to take (RAM, VRAM, time), read from past runs of that step type; RAID admits the DAG
+      against the machine before the run and books the room (pre-allocated, not grabbed when the step comes); as a step comes due COS wakes
+      only its model (the supervisor's touch, by RAID's word) and idles it when no booked step still needs it; what each step really took is
+      written back to the ledger beside what was expected, so the next DAG's booking is closer. No model runs that no contract asked for.
+    proof_2026_12_05: "a DAG with one model step: its contract names the model and the expected RAM and VRAM; RAID's admission on its ledger before the run; the engine started only when that step began and stopped after; the step's real use written beside the expected; a second run's expectation moved toward the first run's real use"
 
   PG5_the_supervisor_through_raid:
     status: OPEN

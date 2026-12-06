@@ -154,8 +154,8 @@ async function main() {
     const { NexusOptions, cleanup } = freshOptions();
     const opts = new NexusOptions();
     await opts.load();
-    assert.strictEqual(opts.get().defaultStartUrl, 'http://127.0.0.1:9000/');
-    assert.strictEqual(opts.get()._schemaVersion, 2);   // current schema (v2, 0.39.265)
+    assert.strictEqual(opts.get().defaultStartUrl, 'nexus://raid');
+    assert.strictEqual(opts.get()._schemaVersion, 3);   // current schema (v3, 0.60.727)
     cleanup();
   });
 
@@ -167,8 +167,8 @@ async function main() {
     const NexusOptions = require('../../clear-glass/src/options/store.js');
     const opts = new NexusOptions();
     await opts.load();
-    assert.strictEqual(opts.get().defaultStartUrl, 'http://127.0.0.1:9000/', 'about:blank must be upgraded');
-    assert.strictEqual(opts.get()._schemaVersion, 2, 'stamped so this never re-runs');
+    assert.strictEqual(opts.get().defaultStartUrl, 'nexus://raid', 'about:blank must be upgraded');
+    assert.strictEqual(opts.get()._schemaVersion, 3, 'stamped so this never re-runs');
     fs.rmSync(tmpHome, { recursive: true, force: true });
   });
 
@@ -181,7 +181,7 @@ async function main() {
     const opts = new NexusOptions();
     await opts.load();
     assert.strictEqual(opts.get().defaultStartUrl, 'https://claude.ai/new', 'a real choice must never be silently overwritten');
-    assert.strictEqual(opts.get()._schemaVersion, 2, 'still stamped, so the file is marked migrated');
+    assert.strictEqual(opts.get()._schemaVersion, 3, 'still stamped, so the file is marked migrated');
     fs.rmSync(tmpHome, { recursive: true, force: true });
   });
 
@@ -197,6 +197,21 @@ async function main() {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   });
 
+  await atest('MIGRATION v3: the removed Orchestrator start page (:9000) moves to RAID once; another choice is kept', async () => {
+    for (const [from, want] of [['http://127.0.0.1:9000/', 'nexus://raid'], ['https://claude.ai/new', 'https://claude.ai/new']]) {
+      const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-options-'));
+      process.env.HOME = tmpHome; process.env.CG_JAA_DIR = tmpHome; delete process.env.APPDATA;
+      writeRawOptions(tmpHome, { defaultStartUrl: from, _schemaVersion: 2 });
+      delete require.cache[require.resolve('../../clear-glass/src/options/store.js')];
+      const NexusOptions = require('../../clear-glass/src/options/store.js');
+      const opts = new NexusOptions();
+      await opts.load();
+      assert.strictEqual(opts.get().defaultStartUrl, want);
+      assert.strictEqual(opts.get()._schemaVersion, 3);
+      fs.rmSync(tmpHome, { recursive: true, force: true });
+    }
+  });
+
   await atest('MIGRATION: the upgrade round-trips through disk (persisted, not just in-memory)', async () => {
     const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-options-'));
     process.env.HOME = tmpHome; process.env.CG_JAA_DIR = tmpHome; delete process.env.APPDATA;
@@ -208,7 +223,7 @@ async function main() {
     const NexusOptions2 = require('../../clear-glass/src/options/store.js');
     const opts2 = new NexusOptions2();
     await opts2.load();
-    assert.strictEqual(opts2.get().defaultStartUrl, 'http://127.0.0.1:9000/', 'the migrated value must be on disk, not re-derived each load');
+    assert.strictEqual(opts2.get().defaultStartUrl, 'nexus://raid', 'the migrated value must be on disk, not re-derived each load');
     fs.rmSync(tmpHome, { recursive: true, force: true });
   });
 

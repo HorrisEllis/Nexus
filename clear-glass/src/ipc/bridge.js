@@ -402,9 +402,25 @@ class IpcBridge {
     });
     this.app.get('/cli/eros/threats', async (req, res) => {
       const T = require('../eros/threats.js');
+      // 2026-12-05 — James, on "ErosmancerOS is not answering": "why not hook that into the cdp?" Clear Glass reads its own open tabs itself
+      // (T.PAGE_CHECK, read-only: it looks, never clicks), so Threats answer without ErosmancerOS; when ErosmancerOS runs, its hostile/ adds
+      // what only it sees (fingerprinting, CDP detection, redirect chains).
+      const own = [];
+      try {
+        const { webContents } = require('electron');
+        for (const wc of webContents.getAllWebContents()) {
+          if (wc.isDestroyed() || wc.getType() !== 'webview') continue;
+          const url = wc.getURL(); if (!/^https?:/i.test(url)) continue;
+          let r = null; try { r = await Promise.race([wc.executeJavaScript(T.PAGE_CHECK), new Promise(z => setTimeout(() => z(null), 1500))]); } catch (_) {}
+          if (!r || !r.challenge) continue;
+          const w = T.WORDS[r.challenge] || T.WORDS['unknown-hostile'];
+          own.push({ tab: url, level: T.HAND_OVER.includes(r.challenge) ? 'high' : 'medium', score: T.HAND_OVER.includes(r.challenge) ? 70 : 40, by: 'clear-glass',
+            signals: [{ type: r.challenge, what: w.what, then: w.then, evidence: r.saw || '', at: Date.now() }] });
+        }
+      } catch (_) {}
       const x = await this._erosCall('GET', '/api/hostile/state');
-      if (!x.ok) return res.status(503).json({ ok: false, error: `ErosmancerOS is not answering (${x.error || (x.body && x.body.error) || x.status})`, words: T.WORDS });
-      res.json({ ok: true, threats: T.describe((x.body && x.body.states) || {}), words: T.WORDS, handOver: T.HAND_OVER });
+      const eros = x.ok ? T.describe((x.body && x.body.states) || {}) : [];
+      res.json({ ok: true, threats: [...own, ...eros], tabsRead: true, eros: x.ok ? 'answering' : `not answering (${x.error || (x.body && x.body.error) || x.status})`, words: T.WORDS, handOver: T.HAND_OVER });
     });
     // §0.60.169 NP11 — the Snowflake plugin's menu row asks for this on the bus ('net.open'); the answer is a toast in the window that asked
     try {
@@ -2096,7 +2112,10 @@ class IpcBridge {
       }
       if (d && typeof d.type === 'string' && d.type.startsWith('guardian.')) {
         emit(d.type, d);
-        if (d.type === 'guardian.listener.start' && d.listenerId && d.config?.linkTarget) {
+        // 2026-12-05 — his "add it to the backe[nd]": a listener started with no link target was never saved (this required one); it is
+        // saved now, routed to the ledger (Cortex event), as the form's "leave blank" says
+        if (d.type === 'guardian.listener.start' && d.listenerId && d.config) {
+          if (!d.config.linkTarget) d.config.linkTarget = { type: 'ledger' };
           this._guardianListenerTargets.set(d.listenerId, d.config.linkTarget);
           // §BUGFIX 2026-08-28 — James, live: "it needs to actually be
           // linked into guardian." This Map above is real but in-memory

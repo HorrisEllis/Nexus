@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922519
+exported_at: 1796544553869
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922519
-lastSeenAt: 1794948922519
+firstSeenAt: 1796544553869
+lastSeenAt: 1796544553869
 fingerprint: null
 payload:
   for: MG13_cli_in_the_exe
@@ -122,7 +122,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 25
+    layer: 24
     deps:
       - docs/2026-10-16-cos-console-phasemap.spec::CON1_one_door_client
       - docs/2026-10-16-cos-console-phasemap.spec::CON2_grammar_and_completion
@@ -258,7 +258,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 25 · blocked by MG12_the_exe_is_the_compartment_manager
+      - layer 24 · blocked by MG12_the_exe_is_the_compartment_manager
       - >-
         depends on (4): CON1_one_door_client, CON2_grammar_and_completion, CON5_pane,
         MG12_the_exe_is_the_compartment_manager · all upstream 121

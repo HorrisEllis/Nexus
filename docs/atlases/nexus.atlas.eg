@@ -465,6 +465,47 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
        genesis as the end goal.
     6. **Nexus does the big migrations itself.** "we're not doing that much work right until nexus can do it itself" (2026-12-04): described, not
        defined, until Nexus can carry them out.
+    7. **Genesis, the reusable core anything builds from (2026-12-05/06).** "the genesis template with emerge. imagine. thats a core that can be
+       any project. as small as possible. resuable across any project. a contraint field of transformation" · "the idea is  a seed waiting to be
+       planted into the core like a seed into a pot of soil. the canvas tracks the lineage, it does that already." · "the end-state is the minimum
+       desired outcome for the emergent idea. the conditions are the dag and pre-req to map it all out bidirectionally from the end-state"
+       - **The core.** Genesis in Emerge: one small core, the same for every project, a constraint field of transformation (CRF-CIE-EG, his field,
+         `emerge/field/field.eg`). The idea is the seed; the core is the soil; every project differs only in what grows on it.
+       - **The end state and the conditions.** The end state is the minimum desired outcome; the conditions are the DAG and its prerequisites, mapped
+         both ways from the end state (his bidirectional causal chain, FA11, `lib/intent-flow.js`). The canvas tracks the lineage from seed to end state.
+       - **Deterministic, then probabilistic.** "each system starts on a deterministic foundation, copies a genesis compartment and creates a new system
+         from it. then uses the spec as a map to build on top of it. deterministic structure, field builds it. its like my ideation method." Only what
+         is verified, tested and grounded in evidence is foundation; the rest ("hypothetic, theoretical, fantasy or belief") is the open loop, held as
+         gaps until tested.
+       - **Compartments are constraint fields.** "compartments in cos are the constaint fields that define the structure. hold the resuable components."
+         The reusable components are the first file in the compartment.
+       - **One source of truth, split by owner.** "raid has idearium with the specs. cos has the templates". Today the templates (genesis.spec and the
+         rest) sit in `raid/idearium/spec-engine/templates/`; they move to COS.
+       - **Inference is the first seed.** "inference needs built using genesis. could be the first full emergent system." Its server an Emerge program
+         run by emerge.exe, its drawbridge to COS's supervisor and to RAID, its own database; it runs only the model a contract asks for ("it only runs
+         the model it needs. contract driven" · "raid should be in charge of that. dag and contract hub").
+       - **Its name: emerge.eg (2026-12-06).** "i want it to be emerge.eg." · asked whether he meant the core, since no emerge.eg exists yet: "i
+         know but were making our own operating system at somepoint". The core is one file, `emerge.eg`: the seed of every project and, later, of
+         his own operating system ("keep in mind we will be making our own operating system", 2026-11-14; "imagine if we had our own operating
+         system we could make page or swapfiles", 2026-11-25). The reading that "it" is the core, not the name CIE-EG, is the coder's, to confirm.
+       - **The primitives define the shape; the rest can be anything.** "like imagine how cheap that would be. you define the primitives for the
+         shape. then the rest can be anything" (2026-12-06). The shape's primitives (his names, §16.8) are defined and tested once in `emerge.eg`;
+         everything built on them is fill, checked against the shape. That it is cheaper is a prediction, to be measured: the cost per project built
+         on `emerge.eg` against today's, inference first.
+       - **Ground up, aware of itself.** "like this is ground up. think about that from os to application. completely aware of itselff"
+         (2026-12-06). The same `emerge.eg` shape at every level (the OS, COS, each system, each application), so each level reads its own
+         structure the same way: its fields, constraints and relations, what is foundation and what is still a gap. It carries his 2026-10-24
+         "a component registry for each incremement … as the spine for wiring each level of recursion" (drawbridge map, addendum g) and
+         systems announcing themselves (§5.17) down to the shape itself.
+       - **The documents, both end state first** ("Like im using the end state first to work from the end state to work on nexus while giving it
+         the ability to do so" · "emerge is its own project." · "both. also the framework proof.", 2026-12-06): the core itself is Emerge's, in
+         Emerge's own project (github.com/HorrisEllis/Emerge, `docs/the-core.eg`); how Nexus builds itself from it is Nexus's,
+         `docs/2026-12-06-nexus-from-the-core.eg`. Each holds the end state, the method or conditions, the foundation with its evidence, the open
+         gaps and the lineage. The framework thread is T24 in `docs/FRAMEWORK-THREADS.md`: conceptual, four predictions registered before anything
+         is built.
+       - **Where it is mapped (not built):** MG2 in `docs/2026-10-24-cos-manager-phasemap.spec` (the core, compartments, templates), CIE10 in
+         `docs/2026-11-06-cie-eg-build-phasemap.spec` (inference first on emerge.exe), PG4 in `docs/2026-11-25-cos-pages-the-models-phasemap.spec` (RAID
+         books each step's model when it makes the DAG). Logged in the phase ledger.
   }
 
   box how-a-request-moves-today : section id "atlas.how-a-request-moves-today" uuid "d673996f-b7d2-492a-a10a-b484685e46bd" {

@@ -151,3 +151,10 @@ order: >-
 # files: [clear-glass/renderer/autofill-inline.js, clear-glass/renderer/autofill-inline.css]
 # Proof: tests/modules/test-autofill-page-chip-glass.test.js — driven in Clear Glass (glass.js, never Playwright CG-001b): with N
 # fillable fields the pill shows "N"; filling clears them and hides the pill; all-already-filled shows no pill.
+
+# ── ADDENDUM 2026-12-05 (0.60.726) — his job history in the autofill ──
+# James, 2026-12-05: "can you make a database of info about me from the competency docs and framework docs for the autofill ... job history"
+# · with JamesBrooksResume.pdf: "here take this." Fields work-history, projects, accomplishments (src/autofill/store.js EXTRA_FIELDS) and
+# their label patterns (matcher.js). His Job applications profile holds the resume's contact lines and the resume file; the history waits
+# on a restart (D:\Backups\Downloads\james-brooks-job-history.autofill). Per-site fixes through the picker (learn-pick) and the chip showing the
+# new fields are to check on a live form. Payment methods: his to enter.

@@ -1,0 +1,29 @@
+// CHANGELOG-0.60.729, written as section boxes (the form of CHANGELOG-0.60.728.eg). Edit this file; there is no .md.
+
+box s-0-60-729-2026-12-05-why-it-was-slow : section id "changelog.0.60.729.s-0-60-729-2026-12-05-why-it-was-slow" uuid "6e7f8091-a2b3-4ec5-96d7-f8091a2b3cad" {
+  # 0.60.729 — 2026-12-05 — why it was slow: two pages redrawing themselves every frame
+  James, 2026-12-05: "can you figure out why it is so slow? maybe fix the taskbar service? like is it throttled? the renderer? like plentry
+  os system resources."
+}
+
+box measured : section id "changelog.0.60.729.measured" uuid "7f8091a2-b3c4-4fd6-a7e8-091a2b3c4dbe" {
+  ### Measured on his PC, before anything was changed
+  - The machine was not short: 16 cores, about 28% busy; 3.3 of 15.9 GB free. Nothing was throttled.
+  - One Clear Glass tab, Idearium (127.0.0.1:4800, the new start page), held about 60% of a core with nobody touching it, and Clear Glass's
+    GPU process about 23 to 36%. Clear Glass's own process list (/cli/processes) named the tab; its DevTools port profiled it.
+}
+
+box causes : section id "changelog.0.60.729.causes" uuid "8091a2b3-c4d5-4ae7-b8f9-1a2b3c4d5ecf" {
+  ### Two loops, and what was done
+  - The tab bar's sliding ink (raid/idearium/ui/js/app.js _navInk): classList.add and remove rewrite the class attribute even when nothing
+    changes, and the observer that redraws the ink watched class changes in the bar, the ink's own included. So each draw scheduled the
+    next, every frame: a third of the page's time in the profile. It writes only a change now, and the ink's own changes are ignored.
+  - The "cycle" accent (raid/idearium/ui/css/nexus-theme.css, and cos/ui/core/theme.css, which shares it) changed the theme colour every
+    frame: the whole page re-styled and about 130 colour transitions restarted without end. Pausing the page's animations alone took the
+    tab from about 60% to 7%. The cycle now moves in steps, twice a second, through the same colours.
+  - Also: the star field draws at most 15 frames a second and nothing while hidden; the three blurred swirl layers turn in one-degree
+    steps; reduced motion stops both.
+  - After, measured the same way: the Idearium tab about 17% of a core (from about 60%). The GPU process stays about 25%: the blurred
+    background layers, left as they are.
+  - Seen, not changed: three copies of one browser extension's background page run (about 240 MB together), one per browsing session.
+}

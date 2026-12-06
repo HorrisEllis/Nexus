@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922550
+exported_at: 1796544553895
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922550
-lastSeenAt: 1794948922550
+firstSeenAt: 1796544553895
+lastSeenAt: 1796544553895
 fingerprint: null
 payload:
   for: MG23_allocation_and_balance
@@ -35,7 +35,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 23
+    layer: 22
     deps:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG4_resources_per_compartment
       - docs/2026-10-23-cos-spine-phasemap.spec::CS7_spawn_despawn_and_balance
@@ -130,7 +130,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 23 · blocked by CS7_spawn_despawn_and_balance, CS11_raid_in_the_exe
+      - layer 22 · blocked by CS7_spawn_despawn_and_balance, CS11_raid_in_the_exe
       - >-
         depends on (4): MG4_resources_per_compartment, CS7_spawn_despawn_and_balance,
         CS11_raid_in_the_exe, MG15_the_supervisor_in_cos · all upstream 74

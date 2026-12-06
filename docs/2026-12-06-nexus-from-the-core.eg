@@ -1,0 +1,62 @@
+// docs/2026-12-06-nexus-from-the-core.eg — Nexus's document: how Nexus builds itself from emerge.eg, the core, end state first (his method),
+// as fields (the form of the changelogs). Edit this file; there is no .md. The core itself is Emerge's document (Emerge, its own project:
+// D:/Projects/1-Active/Emerge, docs/the-core.eg; github.com/HorrisEllis/Emerge).
+// James Brooks, 2026-12-06: "We need to make sure we have a document for all of this. Like im using the end state first to work from the end
+// state to work on nexus while giving it the ability to do so" · "emerge is its own project." · "both. also the framework proof."
+
+field end-state : section id "nexus-from-the-core.end-state" uuid "9a082425-5783-4afe-91be-c99164b97a0e" {
+  # The end state: Nexus works on itself, end state first, from one core
+  "Like im using the end state first to work from the end state to work on nexus while giving it the ability to do so" (2026-12-06).
+  "like this is ground up. think about that from os to application. completely aware of itselff" · "were making our own operating system at
+  somepoint". Nexus is built by his method (end state first, conditions, foundation, open loop) and is given the ability to build itself by it:
+  every system a seed planted in emerge.eg, copied from COS's genesis compartment, built on top from its spec, its lineage in its own ledger.
+}
+
+field the-conditions : section id "nexus-from-the-core.the-conditions" uuid "cb434e83-63d5-4ee4-9266-1ef13db4add6" {
+  # The conditions: the DAG, back from the end state (mapped; none built unless said)
+  1. COS holds the core and the templates; compartments are constraint fields: MG2 (docs/2026-10-24-cos-manager-phasemap.spec).
+     "compartments in cos are the constaint fields that define the structure. hold the resuable components." · "raid has idearium with the
+     specs. cos has the templates" · "each system starts on a deterministic foundation, copies a genesis compartment and creates a new system
+     from it. then uses the spec as a map to build on top of it."
+  2. Inference is the first seed: its server an Emerge program on emerge.exe, its drawbridge to COS's supervisor and to RAID, its own database:
+     CIE10 (docs/2026-11-06-cie-eg-build-phasemap.spec), with PC18b, PC18c, PC18d (docs/2026-11-08-pipeline-canvas-phasemap.spec) and CS12
+     (docs/2026-10-23-cos-spine-phasemap.spec). "inference needs built using genesis. could be the first full emergent system."
+  3. RAID books each step's model when it makes the DAG; COS runs only that model, for that step: PG4
+     (docs/2026-11-25-cos-pages-the-models-phasemap.spec). "it only runs the model it needs. contract driven" · "raid should be in charge of
+     that. dag and contract hub".
+  4. Every project's lineage, start to finish, as its progress document; each system holds its own, Cortex books the archive: RQ2
+     (docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec). "emerge needs an immensely detailed lineage as we build it. thats what the
+     pipeline was for." · "each system holds its own data." · "cortex is the bookkeeper for archived information."
+}
+
+field foundation : section id "nexus-from-the-core.foundation" uuid "ac44d1e3-8027-4314-8c4b-cc03674a92d9" {
+  # Foundation: what is verified, with its evidence
+  - His bidirectional causal chain: FA11, DONE 0.60.287 (lib/intent-flow.js).
+  - The canvas draws a run's lineage: cos/ui/automation/pages/canvas-*.js.
+  - COS's supervisor holds inference's five models, declared, on demand (read from :7799, 2026-12-05); it started one and kept its output.
+  - The engine and the models are on disk: llama-server b12716 CUDA 12.4; five model files (inference 23.3 GB, COS › Data by system).
+  - Emerge's field and kinds (Emerge's document, foundation).
+}
+
+field open : section id "nexus-from-the-core.open" uuid "56d10875-2ed4-4e4d-b2f7-1d97da8fdfc2" {
+  # Open: the gaps, each to close by a test
+  - The templates sit in RAID's Idearium (raid/idearium/spec-engine/templates/), not COS; COS keeps cos/archetype/nexus-system.js and
+    genesis-catalog.js beside them.
+  - No pipeline DAG names the model a step needs (RQ2's run, 16 boxes, 12 wires, read 2026-12-05); nothing books it; Co-pilot still asks
+    the Ollama that is gone.
+  - Inference has not answered: the 3b engine, started 2026-12-05 by the coder through the supervisor outside any run, died on memory. COS's
+    own service process (COS.exe, pid 9320) held 39 GB of RAM, 0.1 GB of commit left. Not yet traced.
+  - The record is in six places joined by no id: the phase ledger, docs/SESSION-LEDGER.jsonl, docs/BENCHMARKS.md, the changelogs,
+    Versionium's records, the pipeline's run folders.
+  - Disk (COS › Data by system, 2026-12-06): versionium 37.3 GB of 64.2 GB.
+  - Emerge's own project is behind Nexus's emerge/ folder (its last commit 2026-10-31).
+  - To confirm with him: that the reusable components are Pillar's.
+}
+
+field lineage : section id "nexus-from-the-core.lineage" uuid "1976505c-da25-4d13-8fb9-5e6e606db571" {
+  # Lineage
+  - The phase ledger, 2026-12-05/06: PG4 expanded; CIE10 expanded; MG2 expanded and noted; RQ2 expanded and noted.
+  - The Nexus atlas (docs/atlases/nexus.atlas.eg), "What it is going to do", item 7.
+  - The framework thread: docs/FRAMEWORK-THREADS.md T24, conceptual, its predictions registered before anything is built.
+  - This file grows as each condition moves: a gap closed moves to foundation with its evidence; its open line is kept, struck (§0.3).
+}

@@ -1,0 +1,27 @@
+// CHANGELOG-0.60.727, written as section boxes (the form of CHANGELOG-0.60.726.eg). Edit this file; there is no .md.
+
+box s-0-60-727-2026-12-05-start-page-raid-and-jobs : section id "changelog.0.60.727.s-0-60-727-2026-12-05-start-page-raid-and-jobs" uuid "9d0e1f2a-3b4c-4d5e-8f60-8192a3b4c536" {
+  # 0.60.727 — 2026-12-05 — Clear Glass starts on RAID, not the removed Orchestrator; job bookmarks around Oregon City; his address
+  James, 2026-12-05, with Clear Glass opening on "Nothing is listening at this address http://127.0.0.1:9000/": "needs to go to raid. i
+  can you add specific listings around me, in oregon city. can you also change my address to 136 a v davis road #C1 97045 oregon city
+  oregon"
+}
+
+box start-page : section id "changelog.0.60.727.start-page" uuid "0e1f2a3b-4c5d-4e6f-9071-92a3b4c5d647" {
+  ### The start page is RAID (MG38)
+  - :9000 was the Orchestrator, which he had removed; Clear Glass still opened it first. The default start page is nexus://raid now:
+    RAID resolves it and COS starts Idearium if it is down (0.60.725's names). No port.
+  - An install whose start page is still the Orchestrator's address moves to RAID once (options schema v3). A start page he chose is kept.
+    tests/modules/nexus-options-autoboot.test.js 19/19, with the new case.
+  - Reading to confirm with him: "needs to go to raid" read as the start page. The co-pilot pane's "Nothing answered" in the same picture
+    was Co-pilot (:3750) not answering at that moment; it answers now. Co-pilot as RAID's hat is PC25's, open.
+}
+
+box jobs : section id "changelog.0.60.727.jobs" uuid "1f2a3b4c-5d6e-4f70-8182-a3b4c5d6e758" {
+  ### Job search, with his autofill
+  - 23 job bookmarks (tech, freelance, AI training, local) and 13 around Oregon City (Indeed, LinkedIn, ZipRecruiter, Snagajob, Glassdoor
+    within 10 miles of 97045; Clackamas County, the City of Oregon City, Clackamas Community College, the school district, Craigslist
+    jobs and gigs near 97045). Tagged jobs (and oregon-city): Library > Bookmarks, search "jobs". Two links that answered 404 were
+    replaced by their sites' home pages.
+  - His address on his James Brooks, Job applications and Freelance profiles: street, unit, Oregon City, OR, 97045.
+}

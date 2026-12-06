@@ -130,7 +130,7 @@ fn unknown_kinds(text, reg) {
   for l in split(text, "\n") {
     let t = trim(l)
     let at = find_text(t, " : ")
-    if slice(t, 0, 4) == "box " and at > 0 {
+    if (slice(t, 0, 4) == "box " or slice(t, 0, 6) == "field ") and at > 0 {      // field since 2026-12-05 (his: "they should be fields"); box still read
       let rest = slice(t, at + 3, len(t))
       let sp = find_text(rest, " ")
       var k = rest

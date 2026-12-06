@@ -3185,3 +3185,13 @@ phases_addendum_2026_12_05_one_door:
       (Engines, Models, Intent routing, Modes, Memory, Queue, Ladder and walls, Recorder and rewind, Gates; cos/ui/models/page.js, reading
       inference/settings.eg) moves to inference's own page in COS (its cockpit, 0.60.720), the system that owns it (§5.9). COS's Settings keeps
       no Model server tab. RAID's system settings (the chat's model, kept loaded, Co-pilot always on) stand. Not built.
+
+# ── ADDENDUM 2026-12-05 (0.60.725) — PC18a expanded: architect's capabilities, Guardian and Loom into inference ──
+# James, 2026-12-05: "alspo migrate architects capabilites and guardiam into an inference engine in inference and loom migrated and
+# capabilities". PC18a had Guardian only (an engine in inference/settings.eg's list). Expanded, the coder's reading to confirm with him:
+#   (a) Guardian (its web agents) becomes an engine of inference, as PC18a says;
+#   (b) architect's capabilities (what architect can do, from its own registry) become engines or capabilities of inference too, and architect's
+#       process retires once each one answers from inference;
+#   (c) Loom is migrated into inference with its capabilities.
+# The census first (every route and capability of architect, Guardian and Loom, each caller), then one capability at a time through inference's
+# drawbridge (PC18b), each caller moved through RAID (PC18c), so none breaks. Not started.

@@ -289,7 +289,6 @@
         <button class="gf-btn" id="__g-btn-pick">RE-PICK</button>
       </div>
       <div id="__g-popup-actions2" class="__g-callto-only" style="display:flex;gap:6px;margin-top:6px;">
-        <button class="gf-btn" id="__g-btn-add" title="Save as a callto in Clear Glass's index (Settings → Suite)">SAVE CALLTO</button>
         <button class="gf-btn" id="__g-btn-cancel">CLOSE</button>
       </div>
     </div>
@@ -1006,7 +1005,12 @@
     };
 
     const savedLabel = config.label;
+    // 2026-12-05 — James: "clicking on start listener does nothing, also needs to close the window and add it to the backe". Found: the
+    // form's close cleared _pendingListenerId, and the very next line read it (a TypeError): nothing attached, nothing sent, the callto popup
+    // left open. The pick is kept first; the form, the callto popup and the picker all close once the listener is started.
+    const _pend = _pendingListenerId;
     closeListenModal();
+    const _pendingListenerIdKept = _pend;
 
     // §FIXED 2026-08-23 — real, genuine bug found while extending this:
     // nothing ever called attachListenerDOM() anywhere in this file.
@@ -1015,14 +1019,18 @@
     // content.js) that Clear Glass has no equivalent for — so the real,
     // correct port calls it directly, here, rather than waiting for a
     // reply that will never come.
-    const attached = attachListenerDOM(listenerId, _pendingListenerId.selector, _pendingListenerId.xpath, mode, matchCriteria);
+    const attached = attachListenerDOM(listenerId, _pendingListenerIdKept.selector, _pendingListenerIdKept.xpath, mode, matchCriteria);
     if (!attached) { showToast(`✗ listener failed to attach — element not found`, 'err', 3000); return; }
 
     // Same real, honest fire-and-forget note as commitCallto above —
     // this announces the real, now-attached listener's config out,
     // it doesn't wait for or need a reply to actually start observing.
-    try { window.__cg?.send('dom:event', { type: 'guardian.listener.start', listenerId, config }); showToast(`◆ listener active → ${savedLabel}`, 'ok', 3000); }
+    // 2026-12-05: Clear Glass saves it (Settings › Agent suite › Page listeners), with or without a link target
+    try { window.__cg?.send('dom:event', { type: 'guardian.listener.start', listenerId, config }); showToast(`◆ listener started and saved → ${savedLabel}`, 'ok', 3000); }
     catch (e) { showToast('✗ could not announce listener: ' + e.message, 'err', 3000); }
+    // 2026-12-05 (his "needs to close the window"): the callto popup and the picker close too; the listener keeps running
+    try { closeCalltoPopup(true); } catch (_) {}
+    try { stopPicker(); } catch (_) {}
   }
 
   // ── Listener modal link-type selection ────────────────────────────────────
@@ -1314,7 +1322,8 @@
   document.getElementById('__g-popup-close').addEventListener('click', closeCalltoPopup);
   document.getElementById('__g-btn-cancel').addEventListener('click',  closeCalltoPopup);
 
-  document.getElementById('__g-btn-add').addEventListener('click', commitCallto);
+  // 2026-12-05 — James: "can you remove the callto index button." SAVE CALLTO is gone from the popup; commitCallto stays for
+  // what else calls it.
 
   // §0.59.2 — James: "can you make it so i can use guardian element picker for claude code … the popup when picking an
   // element needs buttons that wre usefull." → CLAUDE CODE hands the element to Clear Glass (dom:event dom.pick.sent), which

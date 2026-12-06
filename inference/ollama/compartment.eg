@@ -41,7 +41,7 @@ box ollama : compartment id "compartment.ollama" uuid "14941f58-0d1e-40e5-8642-a
       maxOldSpaceMB = 384
       box boundary : boundary id "compartment.ollama.runtime.process.boundary" uuid "2417a92f-10b5-4f31-8e04-0d8731c388cd" {
         mode = "enforce"
-        allow = ["{{root}}/ollama/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        allow = ["{{root}}/inference/ollama/", "{{root}}/lib/", "{{root}}/node_modules/"]
         about = "ollama's wall, declared by ollama (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('ollama'); enforce: it has no way out"
       }
     }

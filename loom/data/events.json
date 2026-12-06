@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796385705802,
+ "generatedAt": 1796535691899,
  "byFile": {
   "nexus.architect.src.spec.Blueprint": {
    "emits": [
@@ -501,22 +501,6 @@
     "watchdog.tokens.found"
    ]
   },
-  "nexus.copilot.lib.expectation-watcher": {
-   "emits": [
-    "copilot.error.detected"
-   ],
-   "listens": []
-  },
-  "nexus.cortex.core.raid.router": {
-   "emits": [
-    "raid.route.decided",
-    "raid.route.no_route",
-    "raid.route.request"
-   ],
-   "listens": [
-    "raid.route.request"
-   ]
-  },
   "nexus.cortex.orion": {
    "emits": [
     "cortex.orion.classified"
@@ -716,12 +700,6 @@
     "transport:tick"
    ]
   },
-  "nexus.cos.automation.pipeline": {
-   "emits": [
-    "automation.pipeline.done"
-   ],
-   "listens": []
-  },
   "nexus.cos.blueprint": {
    "emits": [
     "host:archetype:assign"
@@ -856,13 +834,6 @@
     "compartment.gate.run",
     "compartment.status.request"
    ]
-  },
-  "nexus.cos.pipeline": {
-   "emits": [
-    "pipeline.profile.paused",
-    "pipeline.profile.resumed"
-   ],
-   "listens": []
   },
   "nexus.cos.playground.compare": {
    "emits": [
@@ -1644,82 +1615,17 @@
    ],
    "listens": []
   },
-  "nexus.idearium.cli": {
+  "nexus.inference.copilot.lib.expectation-watcher": {
    "emits": [
-    "idearium.gap.ignore",
-    "idearium.gap.open",
-    "idearium.gap.resolve",
-    "idearium.idea.archive",
-    "idearium.idea.create",
-    "idearium.idea.link",
-    "idearium.idea.phase",
-    "idearium.idea.tension",
-    "idearium.spec.check",
-    "idearium.spec.create"
+    "copilot.error.detected"
    ],
    "listens": []
   },
-  "nexus.idearium": {
+  "nexus.inference.ollama.lib.model-turns": {
    "emits": [
-    "idearium.error",
-    "idearium.gap.ignored",
-    "idearium.gap.opened",
-    "idearium.gap.resolved",
-    "idearium.idea.archived",
-    "idearium.idea.created",
-    "idearium.idea.linked",
-    "idearium.idea.phase.changed",
-    "idearium.idea.tensioned",
-    "idearium.idea.updated",
-    "idearium.spec.archived",
-    "idearium.spec.checked",
-    "idearium.spec.created",
-    "idearium.spec.updated"
+    "ollama.turn"
    ],
    "listens": []
-  },
-  "nexus.idearium.lib.cortex-listeners": {
-   "emits": [],
-   "listens": [
-    "idearium.spec-engine.chunk.complete",
-    "idearium.spec.build.completed"
-   ]
-  },
-  "nexus.idearium.lib.spec-library-import": {
-   "emits": [
-    "idearium.idea.create",
-    "idearium.idea.update"
-   ],
-   "listens": []
-  },
-  "nexus.idearium.test.e2e-pipeline.test": {
-   "emits": [
-    "idearium.idea.create",
-    "idearium.spec.create"
-   ],
-   "listens": []
-  },
-  "nexus.idearium.ui.vendor.grapesjs.grapes.min": {
-   "emits": [],
-   "listens": [
-    "change:changesCount",
-    "change:componentHovered",
-    "change:condition",
-    "change:currentView",
-    "change:dataResolver",
-    "change:device",
-    "change:lastTarget",
-    "change:maximumStackLength",
-    "change:open",
-    "change:provider",
-    "change:ready",
-    "change:selectedLayer",
-    "change:toolbar",
-    "change:zoom",
-    "frame:scroll",
-    "loaded:all",
-    "rte:disable"
-   ]
   },
   "nexus.intelligence.telemetry-codec.adapter": {
    "emits": [
@@ -2119,12 +2025,6 @@
    ],
    "listens": []
   },
-  "nexus.ollama.lib.model-turns": {
-   "emits": [
-    "ollama.turn"
-   ],
-   "listens": []
-  },
   "nexus.orchestrator.lib.autonomous-loop": {
    "emits": [
     "autonomous-loop.complete",
@@ -2192,6 +2092,106 @@
     "copilot.error.detected",
     "cortex.gap.found",
     "nexus.resource.pressure"
+   ]
+  },
+  "nexus.raid.automation.pipeline": {
+   "emits": [
+    "automation.pipeline.done"
+   ],
+   "listens": []
+  },
+  "nexus.raid.idearium.cli": {
+   "emits": [
+    "idearium.gap.ignore",
+    "idearium.gap.open",
+    "idearium.gap.resolve",
+    "idearium.idea.archive",
+    "idearium.idea.create",
+    "idearium.idea.link",
+    "idearium.idea.phase",
+    "idearium.idea.tension",
+    "idearium.spec.check",
+    "idearium.spec.create"
+   ],
+   "listens": []
+  },
+  "nexus.raid.idearium": {
+   "emits": [
+    "idearium.error",
+    "idearium.gap.ignored",
+    "idearium.gap.opened",
+    "idearium.gap.resolved",
+    "idearium.idea.archived",
+    "idearium.idea.created",
+    "idearium.idea.linked",
+    "idearium.idea.phase.changed",
+    "idearium.idea.tensioned",
+    "idearium.idea.updated",
+    "idearium.spec.archived",
+    "idearium.spec.checked",
+    "idearium.spec.created",
+    "idearium.spec.updated"
+   ],
+   "listens": []
+  },
+  "nexus.raid.idearium.lib.cortex-listeners": {
+   "emits": [],
+   "listens": [
+    "idearium.spec-engine.chunk.complete",
+    "idearium.spec.build.completed"
+   ]
+  },
+  "nexus.raid.idearium.lib.spec-library-import": {
+   "emits": [
+    "idearium.idea.create",
+    "idearium.idea.update"
+   ],
+   "listens": []
+  },
+  "nexus.raid.idearium.test.e2e-pipeline.test": {
+   "emits": [
+    "idearium.idea.create",
+    "idearium.spec.create"
+   ],
+   "listens": []
+  },
+  "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min": {
+   "emits": [],
+   "listens": [
+    "change:changesCount",
+    "change:componentHovered",
+    "change:condition",
+    "change:currentView",
+    "change:dataResolver",
+    "change:device",
+    "change:lastTarget",
+    "change:maximumStackLength",
+    "change:open",
+    "change:provider",
+    "change:ready",
+    "change:selectedLayer",
+    "change:toolbar",
+    "change:zoom",
+    "frame:scroll",
+    "loaded:all",
+    "rte:disable"
+   ]
+  },
+  "nexus.raid.pipeline": {
+   "emits": [
+    "pipeline.profile.paused",
+    "pipeline.profile.resumed"
+   ],
+   "listens": []
+  },
+  "nexus.raid.reasoning.router": {
+   "emits": [
+    "raid.route.decided",
+    "raid.route.no_route",
+    "raid.route.request"
+   ],
+   "listens": [
+    "raid.route.request"
    ]
   },
   "nexus.tests.brutal.test": {
@@ -4238,42 +4238,6 @@
    ],
    "listeners": []
   },
-  "copilot.error.detected": {
-   "emitters": [
-    "nexus.copilot.lib.expectation-watcher"
-   ],
-   "listeners": [
-    "nexus.orchestrator.orchestrator",
-    "nexus.tests.modules.expectation-watcher.test",
-    "nexus.tests.modules.ui-self-diagnosis.test"
-   ]
-  },
-  "raid.route.decided": {
-   "emitters": [
-    "nexus.cortex.core.raid.router"
-   ],
-   "listeners": [
-    "nexus.tests.modules.test-raid-router"
-   ]
-  },
-  "raid.route.no_route": {
-   "emitters": [
-    "nexus.cortex.core.raid.router"
-   ],
-   "listeners": [
-    "nexus.tests.modules.test-raid-router"
-   ]
-  },
-  "raid.route.request": {
-   "emitters": [
-    "nexus.cortex.core.raid.router",
-    "nexus.tests.modules.test-raid-router"
-   ],
-   "listeners": [
-    "nexus.cortex.core.raid.router",
-    "nexus.tests.modules.test-raid-router"
-   ]
-  },
   "cortex.orion.classified": {
    "emitters": [
     "nexus.cortex.orion",
@@ -4778,12 +4742,6 @@
     "nexus.cos.archetype.eravos-domains.music.domain"
    ]
   },
-  "automation.pipeline.done": {
-   "emitters": [
-    "nexus.cos.automation.pipeline"
-   ],
-   "listeners": []
-  },
   "host:archetype:assign": {
    "emitters": [
     "nexus.cos.blueprint",
@@ -5052,18 +5010,6 @@
    "listeners": [
     "nexus.cos.manager"
    ]
-  },
-  "pipeline.profile.paused": {
-   "emitters": [
-    "nexus.cos.pipeline"
-   ],
-   "listeners": []
-  },
-  "pipeline.profile.resumed": {
-   "emitters": [
-    "nexus.cos.pipeline"
-   ],
-   "listeners": []
   },
   "comp:compare:done": {
    "emitters": [
@@ -6667,277 +6613,21 @@
    ],
    "listeners": []
   },
-  "idearium.gap.ignore": {
+  "copilot.error.detected": {
    "emitters": [
-    "nexus.idearium.cli"
+    "nexus.inference.copilot.lib.expectation-watcher"
    ],
-   "listeners": []
-  },
-  "idearium.gap.open": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.gap.resolve": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.archive": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.create": {
-   "emitters": [
-    "nexus.idearium.cli",
-    "nexus.idearium.lib.spec-library-import",
-    "nexus.idearium.test.e2e-pipeline.test",
-    "nexus.tests.modules.idearium-brainstorm-assist.test",
-    "nexus.tests.modules.idearium-phase-compartment.test",
-    "nexus.tests.modules.test-spec-workshop.test"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.link": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.phase": {
-   "emitters": [
-    "nexus.idearium.cli",
-    "nexus.tests.modules.idearium-phase-compartment.test"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.tension": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.check": {
-   "emitters": [
-    "nexus.idearium.cli"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.create": {
-   "emitters": [
-    "nexus.idearium.cli",
-    "nexus.idearium.test.e2e-pipeline.test"
-   ],
-   "listeners": []
-  },
-  "idearium.error": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.gap.ignored": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.gap.opened": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.gap.resolved": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.archived": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.created": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.linked": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.phase.changed": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.tensioned": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.idea.updated": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.archived": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.checked": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.created": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.spec.updated": {
-   "emitters": [
-    "nexus.idearium"
-   ],
-   "listeners": []
-  },
-  "idearium.spec-engine.chunk.complete": {
-   "emitters": [],
    "listeners": [
-    "nexus.idearium.lib.cortex-listeners"
+    "nexus.orchestrator.orchestrator",
+    "nexus.tests.modules.expectation-watcher.test",
+    "nexus.tests.modules.ui-self-diagnosis.test"
    ]
   },
-  "idearium.spec.build.completed": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.lib.cortex-listeners"
-   ]
-  },
-  "idearium.idea.update": {
+  "ollama.turn": {
    "emitters": [
-    "nexus.idearium.lib.spec-library-import",
-    "nexus.tests.modules.idearium-phase-compartment.test"
+    "nexus.inference.ollama.lib.model-turns"
    ],
    "listeners": []
-  },
-  "change:changesCount": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:componentHovered": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:condition": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:currentView": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:dataResolver": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:device": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:lastTarget": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:maximumStackLength": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:open": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:provider": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:ready": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:selectedLayer": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:toolbar": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "change:zoom": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "frame:scroll": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "loaded:all": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
-  },
-  "rte:disable": {
-   "emitters": [],
-   "listeners": [
-    "nexus.idearium.ui.vendor.grapesjs.grapes.min"
-   ]
   },
   "tc.coherence.update": {
    "emitters": [
@@ -7881,12 +7571,6 @@
    ],
    "listeners": []
   },
-  "ollama.turn": {
-   "emitters": [
-    "nexus.ollama.lib.model-turns"
-   ],
-   "listeners": []
-  },
   "autonomous-loop.complete": {
    "emitters": [
     "nexus.orchestrator.lib.autonomous-loop"
@@ -8020,6 +7704,322 @@
    ],
    "listeners": [
     "nexus.orchestrator.orchestrator"
+   ]
+  },
+  "automation.pipeline.done": {
+   "emitters": [
+    "nexus.raid.automation.pipeline"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.ignore": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.open": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.resolve": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.archive": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.create": {
+   "emitters": [
+    "nexus.raid.idearium.cli",
+    "nexus.raid.idearium.lib.spec-library-import",
+    "nexus.raid.idearium.test.e2e-pipeline.test",
+    "nexus.tests.modules.idearium-brainstorm-assist.test",
+    "nexus.tests.modules.idearium-phase-compartment.test",
+    "nexus.tests.modules.test-spec-workshop.test"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.link": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.phase": {
+   "emitters": [
+    "nexus.raid.idearium.cli",
+    "nexus.tests.modules.idearium-phase-compartment.test"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.tension": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.check": {
+   "emitters": [
+    "nexus.raid.idearium.cli"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.create": {
+   "emitters": [
+    "nexus.raid.idearium.cli",
+    "nexus.raid.idearium.test.e2e-pipeline.test"
+   ],
+   "listeners": []
+  },
+  "idearium.error": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.ignored": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.opened": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.gap.resolved": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.archived": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.created": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.linked": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.phase.changed": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.tensioned": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.idea.updated": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.archived": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.checked": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.created": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.spec.updated": {
+   "emitters": [
+    "nexus.raid.idearium"
+   ],
+   "listeners": []
+  },
+  "idearium.spec-engine.chunk.complete": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.lib.cortex-listeners"
+   ]
+  },
+  "idearium.spec.build.completed": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.lib.cortex-listeners"
+   ]
+  },
+  "idearium.idea.update": {
+   "emitters": [
+    "nexus.raid.idearium.lib.spec-library-import",
+    "nexus.tests.modules.idearium-phase-compartment.test"
+   ],
+   "listeners": []
+  },
+  "change:changesCount": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:componentHovered": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:condition": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:currentView": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:dataResolver": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:device": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:lastTarget": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:maximumStackLength": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:open": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:provider": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:ready": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:selectedLayer": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:toolbar": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "change:zoom": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "frame:scroll": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "loaded:all": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "rte:disable": {
+   "emitters": [],
+   "listeners": [
+    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+   ]
+  },
+  "pipeline.profile.paused": {
+   "emitters": [
+    "nexus.raid.pipeline"
+   ],
+   "listeners": []
+  },
+  "pipeline.profile.resumed": {
+   "emitters": [
+    "nexus.raid.pipeline"
+   ],
+   "listeners": []
+  },
+  "raid.route.decided": {
+   "emitters": [
+    "nexus.raid.reasoning.router"
+   ],
+   "listeners": [
+    "nexus.tests.modules.test-raid-router"
+   ]
+  },
+  "raid.route.no_route": {
+   "emitters": [
+    "nexus.raid.reasoning.router"
+   ],
+   "listeners": [
+    "nexus.tests.modules.test-raid-router"
+   ]
+  },
+  "raid.route.request": {
+   "emitters": [
+    "nexus.raid.reasoning.router",
+    "nexus.tests.modules.test-raid-router"
+   ],
+   "listeners": [
+    "nexus.raid.reasoning.router",
+    "nexus.tests.modules.test-raid-router"
    ]
   },
   "guardian.ncp.pong": {

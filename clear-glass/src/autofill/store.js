@@ -111,6 +111,10 @@ const EXTRA_FIELDS = Object.freeze({
   LANGUAGES:         'languages',
   UPWORK_URL:        'upwork-url',
   FIVERR_URL:        'fiverr-url',
+  // 2026-12-05 — James: "can you make a database of info about me from the competency docs and framework docs for the autofill … job history"
+  WORK_HISTORY:      'work-history',
+  PROJECTS:          'projects',
+  ACCOMPLISHMENTS:   'accomplishments',
 });
 
 class AutofillStore {

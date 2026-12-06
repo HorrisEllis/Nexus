@@ -1,0 +1,57 @@
+// CHANGELOG-0.60.733, written as fields (the form of CHANGELOG-0.60.732.eg). Edit this file; there is no .md.
+
+field s-0-60-733-2026-12-06-the-service-leak-and-the-core : section id "changelog.0.60.733.s-0-60-733-2026-12-06-the-service-leak-and-the-core" uuid "f0255c60-9202-4278-ae1f-99d13c86b3e1" {
+  # 0.60.733 — 2026-12-06 — COS's service leak found and fixed in Emerge; inference's bridge unwalled; emerge.eg, the reusable core, mapped
+  James, 2026-12-05/06: "Get the inference server working and up." · "Nothing pretends to work." · "now back to inference so you can get
+  cilot working" · "the genesis template with emerge. imagine. thats a core that can be any project. as small as possible. resuable across
+  any project. a contraint field of transformation" · "i want it to be emerge.eg." · "can you commit and push first?"
+}
+
+field emerge : section id "changelog.0.60.733.emerge" uuid "1bd75706-8d9b-4222-b83c-1f4aa9d83eba" {
+  ### Emerge
+  - Found: COS's Windows service (emerge/data/services/COS.exe, serving cos/app/service-host/cos.service.eg) held 39 GB of RAM on 2026-12-05
+    and, restarted, 29.6 GB eight hours later (about 2 GB per 20 min). The native heap is one bump region, freed only when a gate's pass ends
+    (region_end, emerge/emerge/lang/native/rt.eg); the service kind's loop (emerge/kinds/service.eg keep: process.step every 200 ms, then the
+    pulse) and process.run never ended a pass, so every turn was kept.
+  - Fixed: the gate's mark is taken once before each loop and every turn ends at it, keeping only the loop's state (as EGX's lg1 and play do).
+  - Tests: emerge/kinds/tests service, pulse, adapt, field-word pass.
+  - Not yet: the leak's before and after measured (a side-by-side run was started and stopped for this commit); COS.exe rebuilt and the COS
+    service restarted with the fix. Until then the running service keeps growing.
+  - Documents: Emerge's own project gets docs/the-core.eg (emerge.eg, the reusable core, end state first); the first copy, written into
+    nexus/emerge/docs/, is archived (emerge/docs/_archive/the-core.superseded-2026-12-06.eg). emerge-lock written.
+}
+
+field inference : section id "changelog.0.60.733.inference" uuid "be773708-a4cc-4afb-8861-e25678ec85d7" {
+  ### Inference
+  - The bridge (inference/ollama/server.js, :3749) could not start: its wall allowed {{root}}/ollama/, the folder it left when it moved into
+    inference/, so COS's boundary refused its own entry file. Corrected in inference/ollama/compartment.json and compartment.eg; inference.cos
+    rewritten by inference's own launch hook; COS rescanned; the bridge starts and answers /health.
+  - Co-pilot still answers nothing ("Neither answered — Ollama: unreachable"). Read in the bridge's log: COS refused inference's launch hook
+    because RAID did not approve it ("Cortex did not answer /api/raid/approve-tool in 15000 ms"); Cortex does not answer /health in 20 s; with
+    no launch plan the bridge fell back to Ollama's old address (127.0.0.1:11434, nothing listening). Free RAM 1 GB; the bridge admits a model
+    only with its file plus a 1.5 GB floor free.
+  - The bridge's start line says "ollama online at http://127.0.0.1:11434" while nothing listens there: a claim that is not true, to correct.
+  - The 3b's engine was started once on 2026-12-05 by the coder through the supervisor's start route, outside any run: it failed on memory
+    (bad allocation, CUDA out of memory) and was stopped.
+}
+
+field maps : section id "changelog.0.60.733.maps" uuid "45482ff4-e610-4950-a143-d3adf5c694d0" {
+  ### Mapped, not built (each logged in the phase ledger)
+  - PG4 (docs/2026-11-25-cos-pages-the-models-phasemap.spec): RAID books each step's model when it makes the DAG; COS runs only that model.
+    "it only runs the model it needs. contract driven" · "raid should be in charge of that. dag and contract hub".
+  - CIE10 (docs/2026-11-06-cie-eg-build-phasemap.spec): inference the first system on emerge.exe, built from genesis, replacing the coder's
+    Versionium-first proposal. "inference needs built using genesis. could be the first full emergent system."
+  - MG2 (docs/2026-10-24-cos-manager-phasemap.spec): emerge.eg, the reusable core; compartments as constraint fields; templates COS's, specs
+    RAID's ("raid has idearium with the specs. cos has the templates"); the primitives define the shape; ground up, OS to application.
+  - RQ2 (docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec): every project's lineage as its progress document; "each system holds its
+    own data"; "cortex is the bookkeeper for archived information".
+  - docs/2026-12-06-nexus-from-the-core.eg: how Nexus builds itself from the core, end state first. docs/FRAMEWORK-THREADS.md T24 (conceptual,
+    four predictions registered before anything is built). The atlas, item 7 (README.md and docs/atlases/nexus-atlas.md rendered from it).
+}
+
+field not-yet : section id "changelog.0.60.733.not-yet" uuid "bc60df02-61f8-4414-ada1-e45ad850affa" {
+  ### Not yet
+  - Inference answering, and Co-pilot through it. The COS service rebuilt with the leak fix and restarted (his call: it restarts every system).
+  - Cortex hung: RAID's approvals fail while it is.
+  - This commit carries 0.60.725–0.60.732 too, never committed before; EmergentGraphics and Emerge's own project are not committed here.
+}

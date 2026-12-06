@@ -34,7 +34,20 @@
   let checkerSrc = null;
   let state = null;      // { provider, xpath, url, key, result, selector, single }
 
-  function mount({ cg, wv, notify }) { ctx = { cg, wv, notify: notify || (() => {}) }; }
+  // 2026-12-05 — James: "that popup in the bottom left corner needs to be linked to the picker to add each of the elements needed one by
+  // one". Before, every role was tried on the one element last picked ("the picked node is no longer on the page"). Now a role's button
+  // starts the picker for that role; the next pick is checked as that role; once assigned, the bar offers the next role not yet done.
+  let waitingFor = null;   // the role the next pick is for
+  let done = {};           // provider id → { resp|input|send: true }, this window's session
+  function mount({ cg, wv, notify, pick }) { ctx = { cg, wv, notify: notify || (() => {}), pick: pick || null }; }
+  async function pickFor(key) {
+    if (!ctx || !ctx.pick) return choose(key);   // no picker to start: the old way, on the last pick
+    waitingFor = key;
+    render([el('div', 'sa-note', `Click the ${LABEL[key]} on the page.`), (() => { const a = el('div', 'sa-actions'); a.append(button('Cancel', 'sa-btn', () => { waitingFor = null; close(); })); return a; })()]);
+    const ok = await ctx.pick();
+    if (!ok) { waitingFor = null; render([el('div', 'sa-bad', '✗ the element picker could not start on this page')]); }
+  }
+  function nextKey() { const d = (state && state.provider && done[state.provider.id]) || {}; return ['resp', 'input', 'send'].find(k => !d[k]) || null; }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -71,10 +84,16 @@
     try { provider = await ctx.cg.selectors.providerFor(url); } catch (_) { return; }
     if (!provider) return;
     state = { provider, xpath, url };
+    // a pick the bar asked for is checked at once as that role
+    if (waitingFor) { const k = waitingFor; waitingFor = null; return choose(k); }
+    const d = done[provider.id] || {};
     const row = el('div', 'sa-row');
     row.append(el('span', 'sa-q', 'This is its'));
-    for (const key of ['resp', 'input', 'send']) row.append(button(LABEL[key], 'sa-key', () => choose(key)));
-    render([row]);
+    for (const key of ['resp', 'input', 'send']) row.append(button(`${d[key] ? '✓ ' : ''}${LABEL[key]}`, 'sa-key', () => choose(key)));
+    const pickRow = el('div', 'sa-row');
+    pickRow.append(el('span', 'sa-q', 'Or pick each:'));
+    for (const key of ['resp', 'input', 'send']) pickRow.append(button(`${d[key] ? '✓ ' : '◎ '}${LABEL[key]}`, 'sa-key', () => pickFor(key)));
+    render([row, pickRow]);
   }
 
   async function runInPage(code) { return ctx.wv.executeJavaScript(code); }
@@ -109,7 +128,7 @@
       d.append(ul); parts.push(d);
     }
     parts.push(el('div', 'sa-actions'));
-    parts[parts.length - 1].append(button('Pick another role', 'sa-btn', () => offer({ xpath: state.xpath, url: state.url })), button('Cancel', 'sa-btn', close));
+    parts[parts.length - 1].append(button(`Pick the ${LABEL[state.key]} again`, 'sa-btn sa-primary', () => pickFor(state.key)), button('Pick another role', 'sa-btn', () => offer({ xpath: state.xpath, url: state.url })), button('Cancel', 'sa-btn', close));
     render(parts);
   }
 
@@ -175,6 +194,11 @@
       parts.push(el('div', 'sa-ok', `✓ guardian ${g.changed ? 'recorded' : 'already had'} ${state.provider.name}'s ${LABEL[state.key]} — ${v ? 'verified' : 'not marked verified'}, pushed to ${g.pushedToTabs || 0} open tab(s)`));
       const sel = el('div', 'sa-sel'); sel.append(el('span', 'sa-k', LABEL[state.key]), el('code', null, state.selector)); parts.push(sel);
       ctx.notify(`Selector map: ${state.provider.name} ${LABEL[state.key]} → ${state.selector} (${g.changed ? 'recorded' : 'unchanged'}, ${g.pushedToTabs || 0} tab(s))`);
+      (done[state.provider.id] = done[state.provider.id] || {})[state.key] = true;
+      // one by one: the next role not yet assigned
+      const nk = nextKey();
+      if (nk) { const a = el('div', 'sa-actions'); a.append(button(`Next: pick the ${LABEL[nk]}`, 'sa-btn sa-primary', () => pickFor(nk)), button('Close', 'sa-btn', close)); parts.push(a); render(parts); return; }
+      parts.push(el('div', 'sa-ok', `✓ ${state.provider.name}: reply, input box and send button all set`));
     } else {
       parts.push(el('div', 'sa-bad', `✗ not recorded — ${res.error || 'guardian refused'}`));
       ctx.notify(`Selector map: ${state.provider.name} ${LABEL[state.key]} NOT recorded — ${res.error || 'refused'}`);

@@ -13,8 +13,36 @@
 
   // §0.39.265 — a bookmark with an account opens in that account's window
   // (acct-<accountId>); one with saved page state is restored by rewind.
+  // 2026-12-05 — James: "can you wire these into the actual source of truth for accounts not only providers." The source of truth is
+  // the profiles (AC10, his "the profiles are the source of truth"): each holds one account per login per site (AC11), read with
+  // profiles:logins. Those are listed first, for the bookmark's own site, then every other site's; provider accounts stay below.
+  let _siteAccts = new Map();   // site account id -> { profile, isDefault, name, sites, label }
+  async function loadSiteAccounts() {
+    const out = new Map();
+    const l = await cg.profiles.list().catch(() => null);
+    if (!l || !l.ok) return out;
+    for (const p of l.profiles || []) {
+      const r = await cg.profiles.logins(p.id).catch(() => null);
+      for (const a of (r && r.ok && r.accounts) || []) {
+        const who = (a.passwords || []).map(w => w.username).filter(Boolean)[0];
+        out.set(a.id, { profile: p.id, profileName: p.name, isDefault: p.id === l.defaultId, name: a.name, sites: a.sites || [], signedIn: !!a.signedIn,
+          label: `${a.name}${who ? ` · ${who}` : ''}${a.signedIn ? '' : ' (signed out)'} · ${p.name}` });
+      }
+    }
+    return out;
+  }
+  const _onSite = (a, url) => { const hn = host(url) || ''; return a.sites.some(s => hn === s || hn.endsWith(`.${s}`)); };
+
   async function openIn(b) {
     try {
+      const sa = b.accountId && _siteAccts.get(b.accountId);
+      if (sa) {
+        // the default profile is the default window's jar; a window inside another profile's jar is AC10 slice c's, not built for windows
+        if (!sa.isDefault) toast(`${sa.profileName} is not the default profile: opening inside it is not built yet, so this opens in the default window`);
+        await cg.navigate('default', b.url);
+        toast(`Opened with ${sa.name} (${sa.profileName})`);
+        return runBound(b);
+      }
       if (b.accountId) {
         const target = `acct-${b.accountId}`;
         await cg.window.open({ agentId: target, url: b.url });
@@ -43,7 +71,8 @@
     id: 'bookmarks', group: 'Library', icon: '☆', label: 'Bookmarks',
     blurb: 'Pages saved with the ☆ in the address bar, from every agent window.',
     async render({ rerender, query }) {
-      const [r, accounts, ml] = await Promise.all([api('/cli/bookmarks'), cg.accounts.list().catch(() => []), cg.macros.list().catch(() => ({ macros: [] }))]);
+      const [r, accounts, ml, sites] = await Promise.all([api('/cli/bookmarks'), cg.accounts.list().catch(() => []), cg.macros.list().catch(() => ({ macros: [] })), loadSiteAccounts().catch(() => new Map())]);
+      _siteAccts = sites;
       const macroOpts = [{ value: '', label: 'No macro on open' }, ...(((ml && ml.macros) || []).map(m => ({ value: m.name, label: `⚡ ${m.name}` })))];
       const macroSelect = (b) => {   // BM1 — "Macro on open"
         const sel = select(macroOpts, b.macro || '', { 'aria-label': 'Macro on open', class: 'bm-macro' });
@@ -51,9 +80,17 @@
         return sel;
       };
       const all = r.bookmarks || [];
-      const acctOpts = [{ value: '', label: 'No account' }, ...(accounts || []).map(a => ({ value: a.id, label: a.label }))];
+      const providerOpts = (accounts || []).map(a => ({ value: a.id, label: `Provider: ${a.label}` }));
+      const acctOptsFor = (b) => {
+        const all = [...sites.entries()].map(([id, a]) => ({ id, a }));
+        const here = all.filter(x => _onSite(x.a, b.url)), rest = all.filter(x => !_onSite(x.a, b.url));
+        return [{ value: '', label: 'No account' },
+          ...here.map(x => ({ value: x.id, label: x.a.label })),
+          ...rest.map(x => ({ value: x.id, label: `${x.a.label} (another site)` })),
+          ...providerOpts];
+      };
       const acctSelect = (b) => {
-        const sel = select(acctOpts, b.accountId || '', { 'aria-label': 'Account', class: 'bm-acct' });
+        const sel = select(acctOptsFor(b), b.accountId || '', { 'aria-label': 'Account', class: 'bm-acct' });
         sel.addEventListener('change', () => busy(null, async () => { await cg.bookmarks.linkState({ id: b.id, accountId: sel.value || null }); b.accountId = sel.value || null; toast(sel.value ? 'Account attached' : 'Account removed'); }));
         return sel;
       };

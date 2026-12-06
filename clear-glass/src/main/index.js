@@ -39,6 +39,13 @@ require('../../../lib/data-home.js').atBoot('clear-glass');
  * It does not depend on nexus-wired or ErosmancerOS to boot.
  */
 
+// 2026-12-05 — James: "Optimize clearglass completely for my pc. Cores. Threads. Gpu." (his PC, read that day: Ryzen 7 3700X, 8 cores /
+// 16 threads; GTX 1650, 4 GB; 1920x1080 at 60 Hz). Node's file, zip and crypto work runs on a pool of 4 threads by default; this process
+// does a lot of it (the JAA store, downloads, ledgers, the cookie vault), so the pool follows the machine: half its threads, 4 to 8. It must
+// be set before the pool first runs, so it is the first line. CG_PERF=off leaves every change of this kind out.
+if (process.env.CG_PERF !== 'off' && !process.env.UV_THREADPOOL_SIZE) {
+  process.env.UV_THREADPOOL_SIZE = String(Math.max(4, Math.min(8, Math.floor(require('os').cpus().length / 2))));
+}
 const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, session, shell, nativeTheme, powerMonitor } = require('electron');
 const CompartmentWindow = require('./compartment-window.js');
 const WindowFrame = require('./window-frame.js');   // 0.60.54 CS1
@@ -286,6 +293,15 @@ app.commandLine.appendSwitch('disable-gpu-sandbox');
 // "GPU process isn't usable. Goodbye." app-kill, so a transient GPU
 // hiccup degrades to a slower frame instead of taking the whole app down.
 app.commandLine.appendSwitch('disable-gpu-process-crash-limit');
+// 2026-12-05 — "Optimize clearglass completely for my pc. Cores. Threads. Gpu." Read from Chromium on his PC (SystemInfo.getInfo): GPU
+// compositing, rasterization, several raster threads, WebGL, WebGPU and video decode/encode were already on the GTX 1650; nothing was falling
+// back to the CPU. What is added, only with the GPU on: zero-copy rasterization (tiles drawn straight into GPU memory, no copy through the
+// CPU) and GPU rasterization asked for by name, so a driver list cannot turn it off. If the GPU fails, the existing guard (three GPU process
+// deaths: gpu-off.flag and a restart in software mode, above) still applies; CG_PERF=off leaves these out.
+if (!_gpuOff && process.env.CG_PERF !== 'off') {
+  app.commandLine.appendSwitch('enable-zero-copy');
+  app.commandLine.appendSwitch('enable-gpu-rasterization');
+}
 // §CRITICAL fix 2026-06-30 — this was the actual cause of the 6-crash
 // circuit-breaker trip. requestSingleInstanceLock() failing produces a
 // CLEAN exit (code 0, no signal, zero log output) — indistinguishable from
@@ -436,7 +452,63 @@ function dispatchNexusUri(uri) {
   }).catch(e => console.error(`[nexus-uri] resolve threw (should never happen — resolve() itself catches action errors): ${e.message}`));
 }
 
+// 2026-12-05 — James: "nexus://cortex nexus://versionium nexus://inference nexus://raid none of these workl" · "or raid i think".
+// A system by its name: COS (the one bootstrap address, as COS's own resolver keeps nexus://cos) lists the systems; RAID resolves the address
+// (raid/reasoning/resolve.eg, Emerge); the system's declared UI path is added. A name may be a process (cortex) or a system of several
+// (raid → its process idearium; inference → the one with a UI, else the one running). A stopped system is started first, as his act.
+const _cosMgr = () => `http://127.0.0.1:${Number(process.env.COS_MANAGER_PORT) || 7799}`;
+function _getJson(url, { method = 'GET', body } = {}) {
+  return new Promise((resolve) => {
+    const http = require('http'); const data = body ? Buffer.from(JSON.stringify(body)) : null;
+    const q = http.request(url, { method, timeout: 8000, headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {} }, (r) => {
+      let t = ''; r.on('data', (c) => { t += c; }); r.on('end', () => { try { resolve({ status: r.statusCode, body: JSON.parse(t) }); } catch (_) { resolve({ status: r.statusCode, body: null }); } });
+    });
+    q.on('timeout', () => q.destroy(new Error('no answer in 8 s'))); q.on('error', (e) => resolve({ status: 0, body: null, error: e.code || e.message }));
+    if (data) q.write(data); q.end();
+  });
+}
+async function resolveNexusSystem(name0) {
+  const [sys, surface] = String(name0 || '').toLowerCase().split('.');
+  if (sys === 'cos') return { ok: true, url: `http://127.0.0.1:${Number(process.env.COS_UI_PORT) || 7797}/shell/`, system: 'cos' };
+  const list = await _getJson(`${_cosMgr()}/api/cos/systems`);
+  if (!list.body || !Array.isArray(list.body.systems)) return { ok: false, why: `COS did not answer (${list.error || `HTTP ${list.status}`}): start COS first` };
+  const all = list.body.systems;
+  const exact = all.find(s => s.name === sys);
+  const group = all.filter(s => s.system === sys);
+  const s = exact || group.find(x => x.ui && x.ui.kind === 'html') || group.find(x => x.pid) || group[0];
+  if (!s) return { ok: false, why: `no system "${sys}" in COS (${[...new Set(all.map(x => x.system || x.name))].sort().join(', ')})` };
+  // a system with no page of its own (cortex, versionium, inference …: checked, cortex's root answers 404) opens its cockpit in COS,
+  // where its state, logs and Start are; only a page the system declares (ui.kind html, as raid's Idearium) or a named surface is opened directly
+  if (!surface && !(s.ui && s.ui.kind === 'html')) return { ok: true, url: `http://127.0.0.1:${Number(process.env.COS_UI_PORT) || 7797}/shell/#/c/${encodeURIComponent(exact && exact.system && exact.system !== exact.name ? exact.name : sys)}`, system: s.name, by: 'its cockpit in COS' };
+  if (!s.pid) {
+    const st = await _getJson(`${_cosMgr()}/api/cos/systems/${encodeURIComponent(s.name)}/start`, { method: 'POST', body: { by: 'person' } });
+    if (!st.body || st.body.ok === false) return { ok: false, why: `${s.name} is ${s.state} and COS did not start it: ${(st.body && st.body.error) || st.error || `HTTP ${st.status}`}` };
+    for (let i = 0; i < 30; i++) { const v = await _getJson(`${_cosMgr()}/api/cos/systems/${encodeURIComponent(s.name)}`); const vs = v.body && v.body.system; if (vs && vs.state === 'up') break; await new Promise(r => setTimeout(r, 1000)); }
+  }
+  const cortex = all.find(x => x.name === 'cortex'); let raid = null; try { raid = cortex && cortex.healthUrl ? new URL(cortex.healthUrl).origin : null; } catch (_) {}
+  const r = raid ? await _getJson(`${raid}/api/raid/resolve?name=${encodeURIComponent(surface ? `${s.name}.${surface}` : s.name)}`) : { body: null };
+  let base = r.body && r.body.ok ? r.body.url : null;
+  if (!base) { try { base = s.healthUrl ? new URL(s.healthUrl).origin : null; } catch (_) {} }   // RAID away: the system's own declaration
+  if (!base) return { ok: false, why: `${s.name} declares no address${r.body && r.body.why ? ` (RAID: ${r.body.why})` : ''}` };
+  const url = !surface && s.ui && s.ui.path ? new URL(s.ui.path, base).href : base;
+  return { ok: true, url, system: s.name, by: r.body && r.body.ok ? 'raid' : 'its declaration' };
+}
+ipcMain.handle('nexus:resolve', async (_e, d = {}) => {
+  const p = nexusUri.parse(String(d.uri || ''));
+  if (!p.ok || p.routeId !== 'system') return { ok: false, why: p.ok ? `nexus://${p.routeId} opens outside the address bar` : p.error };
+  try { return await resolveNexusSystem(p.params.system); } catch (e) { return { ok: false, why: e.message }; }
+});
+
 function registerNexusUriActions() {
+  // 2026-12-05 — a system by its name, from a Windows link: opened as a tab in the browser window
+  nexusUri.registerAction('system', async ({ system }) => {
+    const r = await resolveNexusSystem(system);
+    if (!r.ok) throw new Error(r.why);
+    const w = windows.get('default') || [...windows.values()].find(x => !x.isDestroyed());
+    if (w && !w.isDestroyed()) { w.show(); w.focus(); w.webContents.send('cg:open-tab', { url: r.url }); }
+    else await openWindowOnAsk(`nexus://${system}`).then(() => { const nw = windows.get('default'); if (nw) nw.webContents.once('did-finish-load', () => nw.webContents.send('cg:open-tab', { url: r.url })); }).catch(() => {});
+    return r;
+  });
   // 'repo' / 'repo-chunk' — idearium owns the UI; the real, minimal thing
   // ClearGlass's action does is get a window open on idearium's own real
   // deep-link URL (wired idearium-side in idearium/ui/js/app.js's
@@ -2705,9 +2777,23 @@ function focusAgentWindow({ agentId }) {
 }
 
 function listOpenAgents() {
+  // 2026-12-05 — James: "the macros don't work" (Settings › Macros' Record: "yes, fix it"). A window's id names the window, not a tab: the
+  // recorder took the window's first tab with an address. Each window's tabs are listed too, by their page id, so a tab is chosen exactly.
+  const pages = [];
+  for (const [agentId, win] of windows) {
+    let host = null; try { host = win && !win.isDestroyed() ? win.webContents : null; } catch (_) {}
+    if (!host) continue;
+    for (const g of require('electron').webContents.getAllWebContents()) {
+      try {
+        if (g.getType() !== 'webview' || g.hostWebContents !== host || g.isDestroyed()) continue;
+        pages.push({ window: agentId, wcId: g.id, url: g.getURL(), title: g.getTitle() });
+      } catch (_) {}
+    }
+  }
   return {
     windows: [...windows.keys()],
     bgTabs:  [...bgTabs.keys()],
+    pages,
   };
 }
 

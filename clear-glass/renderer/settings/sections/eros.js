@@ -154,9 +154,12 @@
       // 2026-11-13 — James: "can you add an autostart option with erosmanceros?" sup.autostartOption is what this
       // boot actually decided (the persisted option, or EROS_AUTOSTART when it is explicitly set — see main/index.js);
       // the toggle always writes the OPTION, and says plainly when an env var is what is really deciding instead.
-      const envForced = process?.env?.EROS_AUTOSTART === '0' || process?.env?.EROS_AUTOSTART === '1';
+      // 2026-12-05 — his Workbench: "process is not defined". A page has no `process` (contextIsolation), and `process?.env` still throws
+      // on a name that does not exist; it is looked up safely now.
+      const _env = (typeof process !== 'undefined' && process && process.env) || {};
+      const envForced = _env.EROS_AUTOSTART === '0' || _env.EROS_AUTOSTART === '1';
       const autostartRow = pane({ title: 'Startup', body: row('Start ErosmancerOS with Clear Glass', envForced
-        ? `Set by the EROS_AUTOSTART environment variable (${process.env.EROS_AUTOSTART}) — this overrides the option below until it is unset.`
+        ? `Set by the EROS_AUTOSTART environment variable (${_env.EROS_AUTOSTART}) — this overrides the option below until it is unset.`
         : 'On by default. Off, it only starts on demand (the button above, or an agent job that needs it).',
         toggle(sup ? sup.autostartOption !== false : true, async (on) => {
           const r = await wire('/eros-supervisor/autostart', { method: 'POST', body: { on }, allowNotOk: true });

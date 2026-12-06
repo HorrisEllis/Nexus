@@ -7,11 +7,11 @@ intent: null
 summary: MG37_starts_with_windows (?) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1794948922582
+exported_at: 1796544553927
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922582
-lastSeenAt: 1794948922582
+firstSeenAt: 1796544553927
+lastSeenAt: 1796544553927
 fingerprint: null
 payload:
   id: MG37_starts_with_windows
@@ -32,4 +32,4 @@ payload:
   blocks:
     - MOD-COSA-AT-LOGON
   spec: cos/spec/cos-manager.spec
-  graph: 7bd6b50ffa450b45
+  graph: cf8c65839d5ea0ec

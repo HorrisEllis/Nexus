@@ -109,6 +109,25 @@ phases:
       - 'lineage([{ id: "g1", kind: "gate", parent: "s1" }, { id: "s1", kind: "step", parent: "r1" }, { id: "r1", kind: "request", parent: null }], "g1") == ["r1", "s1", "g1"]'
       - 'lineage([], "x") == ["x"]'
     proof: "from one gate's id the ledger names its node, run, contract and request, and the request's id lists every node it grew"
+    expanded_2026_12_06_every_project_start_to_finish: >-
+      James, 2026-12-06: "the atlas and readme on github. like emerge needs an immensely detailed lineage as we build it. thats what the pipeline
+      was for. to track the entire process from start to finish. like we need documentation tracking the progress of every project like a
+      ledger." Said after emerge.eg was named the core every project grows from (MG2, 2026-12-06).
+      Adds: the ledger by id is also every project's progress, start to finish, as documentation: for each project (Emerge first, then each
+      seed planted in emerge.eg, inference first) the ledger holds its seed and end state, each phase written, expanded and built, each
+      pipeline run, step, gate and model call, each test and its result, each release, each gap opened and closed, each row naming its parent.
+      From the project's id the whole lineage reads back as its documentation (rendered, not written by hand; the atlas's and changelog's
+      kind is the form: .eg, never .md). The pipeline writes the rows as it runs (that is what it was for); the canvas shows the same lineage.
+      Found the same day: the record is split today: the phase ledger (raid/idearium/phases/LEDGER), docs/SESSION-LEDGER.jsonl, docs/BENCHMARKS.md,
+      versionium/changelogs/*.eg, Versionium's records, the pipeline's runs under cos/data/manager/pipeline/runs; none joins them by id.
+    corrected_2026_12_06_each_system_holds_its_own: >-
+      James, 2026-12-06, the same hour, when asked to commit: "nope each system holds its own data." · "cortex is the bookkeeper for archived
+      information." Supersedes "one ledger" above for live work (kept, §0.3): each system (each project) holds its own lineage ledger in its
+      own data folder (§5.9; Emerge's in Emerge's, inference's in inference's), written as it builds; rows name their parents by id, so a
+      lineage crosses systems by id through their doors, never by one central store. Cortex keeps what is archived: a finished or retired
+      lineage is booked with Cortex, which serves it from then on. The progress document is read from the system's own ledger while live and
+      from Cortex once archived. Nothing was committed or pushed.
+    proof_2026_12_06: "from Emerge's project id: its whole lineage read back (phases, runs, gates, tests, releases, gaps) from one ledger, rendered as its progress document; a new seed planted in emerge.eg starts its own lineage at its first row"
     expanded_2026_12_02_provenance: >-
       James, 2026-12-02: "ledgers for each new piece of date the meta data for where, why, status, date and time, the agents involved,
       everything important for provenance." Each row also keeps: where (the system and file or route it was made in), why (the request's or

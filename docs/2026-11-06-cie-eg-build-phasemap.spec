@@ -274,10 +274,10 @@ phases:
     status: OPEN   # slice a BUILT 0.60.674 (door.eg: health, status, nodes, routes matched; commands still JS answer 501 naming their file)
     expanded_2026_12_02_slice_a: >-
       James Brooks, 2026-12-02: "Replace node with emerge". Slice a (the coder's): native net_listen, net_accept, net_read (WS2_32, 127.0.0.1) and list_dir on Windows (FindFirstFileA, found missing by this slice) in rt_win.eg; emerge.exe at fixed point ba586d3a. emerge/emerge/door.eg serves GET /health, /status, /nodes/:type, /nodes/:type/:id from the node files and matches all 16 routes; a route whose command is still JavaScript answers 501 naming it and its file (lib/lang.js, lib/compiler.js, lib/handoff.js, lib/modules.js). Run beside the live door on :4911: /health, /nodes/route/<id> equal; /status, /nodes/route, /nodes/command, /nodes/component equal as sets (order: names, not load order); 18 MB flat over 200 requests against node's 73 MB. Not yet: the commands (slices b…), /contract, the handoff drain, the heartbeat bus; COS running door.exe on :4900 is his call when the commands are in.
-    depends_on: [CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge]
+    depends_on: [CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge, PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry, PG4_place_and_admit]
     spec: emerge/emerge/spec/cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
-    files: [emerge/emerge/server.js, emerge/emerge/door.eg, emerge/emerge/lang/native/rt.eg, emerge/compartment.json]
+    files: [emerge/emerge/server.js, emerge/emerge/door.eg, emerge/emerge/lang/native/rt.eg, emerge/compartment.json, inference/inference.eg, inference/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
     requires: [node, "sockets: Linux syscalls; Windows: CIE_D2's open question first"]
     prerequisites: ["his answer to CIE_D2.open before the Windows door"]
     does: "the door on :4900 (POST /compiler/*, /lang/*, the CLI) served by emerge.exe; COS runs emerge.exe in place of node server.js"
@@ -304,6 +304,32 @@ phases:
       to_confirm_his: >-
         "mental models for anything that doesn't need ram. use it like a swap file, then use the context window for the most important" —
         asked the same day whether that is RAID's mental-models compartment (L1) or a new paging tier; open.
+
+    expanded_2026_12_05_inference_first_built_from_genesis:
+      james: >-
+        "yes, inference needs built using genesis. could be the first full emergent system. we talked about the phases for the drawbridge and
+        the emerge.exe replacing the server.js. can you find those?" · "Yes, write it" · the same day, before it: "it only runs the model it
+        needs. contract driven" · "yeah raid should be in charge of that. dag and contract hub" (2026-12-05)
+      context: >-
+        Found that day: inference has its engine (llama-server b12716, CUDA 12.4) and five models on disk, declared to COS's supervisor
+        (inference/inference.cos, on demand), but nothing called them: Co-pilot still asked the uninstalled Ollama, and the one engine the
+        coder started outside any run died on memory (COS's own service process holding 39 GB RAM, 0.1 GB commit left). COS › Data by system
+        that day (his screenshot): versionium 37.3 GB, inference 23.3 GB (the model files), 64.2 GB in all. Measured against "Measured ...
+        on one system first (the coder's proposal: Versionium)" above (§8.8, the newer wins; the earlier kept, §0.3).
+      does: >-
+        The first system served this way is inference, built from genesis (raid/idearium/spec-engine/templates/genesis.spec, MG2's archetype):
+        the first fully emergent system. Its server is an Emerge program run by emerge.exe (no node process for it); its door is its
+        drawbridge (its registry, event bus and interaction contract as one, CS12), bridged by emerge.exe on two edges: to COS's supervisor
+        (start, stop, health, its engines as its declared processes) and to RAID (asks in, contracts, the DAG's model bookings of PG4);
+        its storage is its own database (tables per data type, a schema per table: models, engines, settings, the ask ledger, each step's
+        expected and real use). Its asks are PC18b's (inference answers through its drawbridge), its callers come through RAID (PC18c), its
+        settings on its own page (PC18d). Versionium follows once inference is measured.
+      depends_on_added: [PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry, PG4_place_and_admit]
+      files_added: [inference/inference.eg, inference/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
+      proof: >-
+        On his PC: inference's process is emerge.exe (no node.exe for it), its memory before (today's inference processes) and after, as
+        numbers; one ask from a DAG step, booked by RAID, answered by the 3b through inference's drawbridge, the engine started for that step
+        and stopped after; inference's data read through its routes only (MG2's census).
   CIE11_retire_the_interpreter:
     status: OPEN
     depends_on: [CIE6_native_check, CIE7_native_observe, CIE9_tests_in_emerge, CIE10_the_door_in_emerge]

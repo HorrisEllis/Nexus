@@ -15,7 +15,15 @@
       speed: Math.random()*0.02+0.005, phase: Math.random()*Math.PI*2
     }));
   }
+  // 2026-12-05 — James: "can you figure out why it is so slow? … the renderer? like plentry os system resources." Measured on his PC: this
+  // page's renderer held ~60% of a core idle, its GPU process ~23%: the field was cleared and redrawn every display frame, hidden or not.
+  // Now: at most 15 frames a second, nothing while the page is hidden, one still frame for reduced motion. The twinkle is the same.
+  const FRAME_MS = 1000 / 15, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = -Infinity;
   function tick(t){
+    if (document.hidden) { requestAnimationFrame(tick); return; }
+    if (t - last < FRAME_MS) { requestAnimationFrame(tick); return; }
+    last = t;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     for (const s of stars){
       const tw = s.base + Math.sin(t*s.speed + s.phase)*0.35;
@@ -23,7 +31,7 @@
       ctx.fillStyle = '#cfe6ff';
       ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
     }
-    requestAnimationFrame(tick);
+    if (!still) requestAnimationFrame(tick);
   }
   window.addEventListener('resize', resize);
   resize(); requestAnimationFrame(tick);
@@ -570,15 +578,21 @@ function _navInk(bar) {
   let ink = bar.querySelector(':scope > .nav-ink');
   if (!ink) { ink = document.createElement('span'); ink.className = 'nav-ink'; bar.appendChild(ink); }
   const act = bar.querySelector(':scope > .tab-btn.active, :scope > .tab-group > .tab-group-btn.active, :scope > .repo-subtab-btn.active');
-  if (!act || !act.offsetParent) { ink.classList.remove('on'); return; }
+  // 2026-12-05 — James: "can you figure out why it is so slow?" Profiled on his PC: this function took a third of the page's time, the
+  // renderer ~57% of a core idle. classList.add/remove rewrite the class attribute even when nothing changes, the observer below watches
+  // class changes in this bar (the ink included), and so each call queued the next: a loop every frame, forever. It writes only a change now.
+  if (!act || !act.offsetParent) { if (ink.classList.contains('on')) ink.classList.remove('on'); return; }
   const b = bar.getBoundingClientRect(), r = act.getBoundingClientRect();
-  ink.style.left = `${r.left - b.left + bar.scrollLeft + 8}px`; ink.style.width = `${Math.max(0, r.width - 16)}px`;
-  ink.classList.add('on');
+  const left = `${r.left - b.left + bar.scrollLeft + 8}px`, width = `${Math.max(0, r.width - 16)}px`;
+  if (ink.style.left !== left) ink.style.left = left;
+  if (ink.style.width !== width) ink.style.width = width;
+  if (!ink.classList.contains('on')) ink.classList.add('on');
 }
 function _navInkAll() { _navInk(document.getElementById('tabbar')); _navInk(document.getElementById('repo-subnav')); }
 (function _navInkWatch() {
   const start = () => {
-    const mo = new MutationObserver(() => requestAnimationFrame(_navInkAll));
+    // the ink's own class changes are not a tab changing: ignored, so drawing it can never schedule itself again
+    const mo = new MutationObserver((recs) => { if (recs.some(m => !(m.target.classList && m.target.classList.contains('nav-ink')))) requestAnimationFrame(_navInkAll); });
     for (const id of ['tabbar', 'repo-subnav']) { const el = document.getElementById(id); if (el) mo.observe(el, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
     addEventListener('resize', () => requestAnimationFrame(_navInkAll));
     document.addEventListener('transitionend', (e) => { if (e.target && e.target.classList && e.target.classList.contains('repo-wrap')) _navInkAll(); });

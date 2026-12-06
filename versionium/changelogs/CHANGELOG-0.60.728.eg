@@ -1,0 +1,36 @@
+// CHANGELOG-0.60.728, written as section boxes (the form of CHANGELOG-0.60.727.eg). Edit this file; there is no .md.
+
+box s-0-60-728-2026-12-05-macros-bookmarks-resume : section id "changelog.0.60.728.s-0-60-728-2026-12-05-macros-bookmarks-resume" uuid "2a3b4c5d-6e7f-4a81-9293-b4c5d6e7f869" {
+  # 0.60.728 — 2026-12-05 — the record hotkey records the tab he is on; bookmarks default to the page's login; a resume from his proof
+  James, 2026-12-05: "i want bookmark when linking to an account default to the current pages logins or accounts. use my proof of
+  competency documents. like all the help i can get would be great. and then the macros don't work. im hitting alt shift R i want to be
+  able to systematize job searching. automate them easilt" · "floating cli and copilot biutton? can you remove the copilot button?"
+}
+
+box macros : section id "changelog.0.60.728.macros" uuid "3b4c5d6e-7f80-4b92-a3a4-c5d6e7f8097a" {
+  ### Alt+Shift+R records the tab he is on
+  - Found: recording by the window's id resolved to the first tab of the window with an address (driver _windowPage), not the open tab.
+    Checked on his running Clear Glass: a recording started through the same door attached to about:blank. The recorder itself works.
+  - The hotkey now records the open tab by its page id (wc:<id>, which the driver resolves to exactly that page) and stops the same one.
+    Not yet run in his Clear Glass (it needs a restart).
+  - Settings > Macros' Record had the same fault (his "Yes, fix it"): it offered windows. It offers each open tab now, by its title and
+    address (wc:<id>), background tabs as before; blank tabs are left out. The window list (window:list, /cli/agents) carries each
+    window's tabs (pages: window, wcId, url, title).
+  - Tests: test-cg-bookmark-macros BK-03, BK-04 and test-macro-toast MT-03 fail on this Windows checkout before and after: the files are
+    checked out with CRLF and the tests match LF; MT-03 is in a file not touched here. Not caused by this release; said, not hidden.
+}
+
+box bookmarks-and-toolbar : section id "changelog.0.60.728.bookmarks-and-toolbar" uuid "4c5d6e7f-8091-4ca3-b4b5-d6e7f8091a8b" {
+  ### The ☆ dialog; the toolbar
+  - "Your logins on this site" comes first: the profiles' accounts for this page's site (AC11), the default profile first. A new bookmark
+    defaults to the login signed in here, else the account signed in to this site; an existing bookmark keeps its own.
+  - A bookmark bound to a login opens in this window; only a provider account opens its own window, as before.
+  - The Co-pilot button is off the toolbar. Alt+Shift+C still shows and hides the pane (the button is kept, hidden, because it is pressed).
+}
+
+box resume : section id "changelog.0.60.728.resume" uuid "5d6e7f80-91a2-4db4-85c6-e7f8091a2b9c" {
+  ### A resume from his proof
+  - One page, D:\Backups\Downloads\JamesBrooks-Resume-Developer.pdf (and its .html): NEXUS with numbers a stranger can check (2,762 commits,
+    922 releases with changelogs, 644 test suites, 271 phase maps, Emerge's self-rebuilding compiler), then his work history from his
+    resume, his projects and skills. Attached as the resume of his Job applications and Freelance autofill profiles.
+}

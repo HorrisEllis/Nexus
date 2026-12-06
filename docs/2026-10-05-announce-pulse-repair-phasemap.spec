@@ -302,3 +302,11 @@ spec:
 # a pipeline step's output); what does not come is a gap; how long it is overdue, in its own swings (wave.eg), is its tension; what resists when it
 # does come (lag, refusals, retries) is the friction at that boundary — between systems (beats, contracts), components (hooks, roads) and events
 # (cause to effect). The pipeline's edge cases are this: a step whose expected output never comes.
+
+# ── ADDENDUM 2026-12-05 (0.60.729) — PR6, note: two pages that redrew themselves every frame ──
+# James, 2026-12-05: "can you figure out why it is so slow? … the renderer? like plentry os system resources." Not polling, but the same kind
+# of waste: Idearium's tab-bar ink re-fired its own class observer each frame, and the "cycle" accent (Idearium and COS themes) changed the
+# theme colour each frame. Profiled on his PC through Clear Glass's DevTools port; the tab went from ~60% to ~17% of a core.
+# Same day (0.60.730), his "Optimize clearglass completely for my pc. Cores. Threads. Gpu.": Chromium's report showed every GPU feature already
+# on his GTX 1650; added zero-copy and GPU rasterization by name and Node's thread pool sized to the machine (8). CG_PERF=off reverts.
+# Seen, his to decide: 448 saved sessions (1.7 GB), each loading its own copy of his extension.

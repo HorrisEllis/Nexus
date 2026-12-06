@@ -577,3 +577,36 @@ spec:
 # answering EGX's hooks; its act hook gives a button's action to that code). kinds/component.eg: body text, runs false, read by what holds it.
 # open (AD2) no longer opens a box of a kind that does not run on its own: what holds it reads it. The scene kind passes the scene to EGX's
 # compose and keys the player by its code (AD1): one player per distinct code. EGX: L-084, scenes/counter.eg, tests/own_code.eg.
+
+# ADDENDUM 2026-12-05 (0.60.731) — AD2 / A_D5: the word is field (his)
+# James, 2026-12-05: "so emerge files are fields" · "we should right? constaint field. that way they aren't bound by shape. look at emerge. they
+# should be fields. like the primitives make up the shape of the structure, define the shape like it does a person. the contraints are what
+# define the boundaries of whats possible. like humanity and the moon landing pushed humanity past it's contraints. pushing humanity forward.
+# this is what nexus is for. pushing humanity forward." His "box = field" (ADDENDUM 2026-12-04, above) is now the format's word: kinds/core/
+# box.eg opens `field <name> : <kind> id "…" uuid "…"` and writes it; `box` still opens (every file before reads); `field = value` stays a
+# value. handler.eg and the native front's is_box_file know the word. emerge.exe at its fixed point (3d90eff3…). kinds/tests/field-word.eg 8/8.
+# Not done here, and not read into his words: a field declaring its own constraints (the 2026-12-04 reading, "what it holds is its seed, and it
+# may declare constraints"), still his to confirm. EGX's scenes, components and hooks are written with field (EGX L-090).
+
+# ADDENDUM 2026-12-05 (0.60.732) — AD14: two kinds, relational and constraint (his)
+# James, 2026-12-05, on EGX's layers: "The scenes should be fields also. Like what if each layer was a field also." · "Imposing field kinds?
+# Relational fields and constraint fields?" · asked whether an element is owned by a layer or related to it, his choice: "Relations, not
+# owners" · asked both kinds or relational only: "It's meant to be fluid and adaptive while remaining simple to use." (read as both, kept
+# simple: the coder's reading). A review he passed on (ChatGPT) asked that kinds stay extensible and say what a field is for, not its shape;
+# AD14 already makes them so (one file each, a template, delete the file and the kind is gone).
+# kinds/relational.eg: from, to (an id or a list), as; owns nothing; the file form of his relational field's relate (field/field.eg).
+# kinds/constraint.eg: on, value; required, min, max, one_of, none_of; hard by default, hard false negotiable; CRF-CIE-EG's constraint's checks
+# (lang/cie/crf.eg), written as a field beside what it bounds instead of a value inside it (adapt.eg's constraints = [...] still reads).
+# Both runs false, read by what holds them. First holder: EGX's scenes (EGX L-093, L-094). Not yet: Emerge's own judge (crf.eg) reading
+# constraint fields, and field.eg's relate reading relational fields; the names are his to change (§16.8).
+# James, 2026-12-05, after 0.60.732: "Simple not meaning low leverage or lacking power." As built, a relational field changes nothing on screen and a
+# constraint field only refuses or says, and only EGX reads them. What his words ask (readings, order his; EGX PHASEMAP Phase 3): a relation that
+# acts (fires a change field.eg's propose judges and records: his "if button is true, then change kind"); a negotiable constraint that adapts
+# (draws a crossing value back to its boundary, recorded); both kinds held by every Emerge file (crf.eg, adapt.eg, field.eg's relate).
+
+# ── ADDENDUM 2026-12-06 (0.60.733) — a long-running kind ends every turn at its gate's mark ──
+# James, 2026-12-06: "now back to inference so you can get cilot working". Found on the way: COS's service (the service kind's handler,
+# emerge/data/services/COS.exe) held 39 GB, then 29.6 GB eight hours after a restart. The native heap is one bump region freed only at a gate's
+# region_end (rt.eg); service.eg keep (process.step every 200 ms, then pulse.step) and process.run looped with no pass. The rule, now kept by
+# both: a kind that runs for long takes its gate's mark once, before its loop, and ends every turn at it, handing on only the loop's state.
+# Kinds tests service, pulse, adapt, field-word pass. Not yet measured before and after; COS.exe not yet rebuilt or the service restarted.

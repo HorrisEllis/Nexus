@@ -259,11 +259,21 @@ class UserscriptManager {
     // benefits, exposed as window.__cgAgentId, same naming convention as
     // the existing window.__cgScript_<id> idempotency guard below.
     //
+    // 2026-12-05 — James: "its not listening for the responses currently. which needs to download them in the download manager
+    // automatically. at all times if the page is open." A Guardian script in the tab he looks at ran without what the provider
+    // windows give it (providers/host.js _inject): no GM shim and no shared prelude, so window.NexusChatStream never existed there
+    // and the chat was never streamed to the ledger. The same shim and prelude now come first, from the same code.
+    let pre = '';
+    if (script.type === 'guardian') {
+      try { pre += require('../providers/gm-shim').buildGmShim() + '\n;\n'; } catch (_) { /* the script reports GM missing itself */ }
+      try { pre += require('../providers/host').prototype._loadSharedPrelude.call({ guardianDir: this.guardianDir }) + '\n;\n'; } catch (_) {}
+    }
     // Idempotency guard — never run twice in same page session
     return `(function(){
   if (window.__cgScript_${script.id.replace(/-/g,'_')}) return;
   window.__cgScript_${script.id.replace(/-/g,'_')} = Date.now();
   window.__cgAgentId = ${JSON.stringify(agentId || null)};
+  ${pre}
   ${script.source}
 })();`;
   }

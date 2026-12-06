@@ -7,11 +7,11 @@ intent: null
 summary: 5 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922485
+exported_at: 1796544553834
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922485
-lastSeenAt: 1794948922485
+firstSeenAt: 1796544553834
+lastSeenAt: 1796544553834
 fingerprint: null
 payload:
   for: MG1_loom_on_its_registry_spine
@@ -49,7 +49,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 19
+    layer: 18
     deps:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB12_the_ui_handshake
@@ -108,7 +108,14 @@ payload:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
       - docs/2026-11-01-the-compartment-phasemap.spec::CP_D0_a_compartment_is_all_of_it
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
     blockedBy:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB12_the_ui_handshake
@@ -119,12 +126,12 @@ payload:
     dangling: []
     lines:
       - >-
-        layer 19 · blocked by DB21_one_registry_schema_every_level, DB12_the_ui_handshake,
-        CS3_the_registry_is_the_bridge, MG0b_the_full_spec
+        layer 18 · ON THE CRITICAL PATH · blocked by DB21_one_registry_schema_every_level,
+        DB12_the_ui_handshake, CS3_the_registry_is_the_bridge, MG0b_the_full_spec
       - >-
         depends on (4): DB21_one_registry_schema_every_level, DB12_the_ui_handshake,
         CS3_the_registry_is_the_bridge, MG0b_the_full_spec · all upstream 49
-      - 'needed by (1): MG2_genesis_compartments_through_the_registry'
+      - 'needed by (1): MG2_genesis_compartments_through_the_registry · all downstream 8'
     edges:
       - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
         kind: declared

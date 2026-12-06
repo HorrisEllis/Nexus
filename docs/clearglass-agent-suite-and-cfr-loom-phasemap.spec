@@ -494,3 +494,29 @@ spec:
 # Alt+Shift+L (Settings › Keyboard shortcuts, "Listen to an element"): the picker opens in listener mode; the element clicked opens the form.
 # Found and fixed: his listener "null/*". A page with no origin (file:, data:, about:) gave the origin "null"; such a listener now keeps that
 # page's own address. Not yet: the picker reaches pages in the browser's webview only, not Clear Glass's own windows (Settings, Library).
+
+# ── ADDENDUM 2026-12-05 (0.60.725) — TX16: Start Listener, saving, and the role bar picking each element ──
+# James, 2026-12-05: "clicking on start listener does nothing, also needs to close the window and add it to the backe. then that popup in the
+# bottom left corner needs to be linked to the picker to add each of the elements needed one by one".
+# Found: commitListener closed its form (clearing the pick) and then read the pick: a TypeError, so nothing attached or was sent. Fixed; the form,
+# the callto popup and the picker close once started. ipc/bridge.js saved a listener only with a link target; it saves every one now (no target:
+# the ledger, as the form says). The bar (renderer/selector-assign) starts the picker for each role and offers the next role until reply, input
+# box and send button are all assigned.
+
+# ── ADDENDUM 2026-12-05 (0.60.726) — TX16: the tab he looks at streams its chat to the ledger ──
+# James, 2026-12-05: "i want to be able to use the element picker to fix the listener to guardian connection, its not listening for the
+# responses currently. which needs to download them in the download manager automatically. at all times if the page is open. .response
+# nodes, chatledger, dom mutato". Found two causes: (1) userscripts/manager.js injected the Guardian script into his visible tab without the
+# GM shim and the shared prelude providers/host.js gives the provider windows, so NexusChatStream never existed there; it now gets both,
+# from the same code. (2) the page's CSP refused the post to 127.0.0.1; guardian/userscript-chat-stream.js sends each delta through the tab
+# bridge (window.__cg, dom:event type chat.ledger), renderer/browser.js posts it to /cli/downloads/ledger and returns the answer
+# (window.__cgLedgerAck), so a resync works. Open: Guardian's own NCP connection from that tab is still under the page's CSP; the role bar's
+# "reply" pick (selector-assign) is where the reader is fixed per site, to confirm with him on a live page.
+
+# ── ADDENDUM 2026-12-05 (0.60.728) — the record hotkey records the open tab ──
+# James, 2026-12-05: "the macros don't work. im hitting alt shift R i want to be able to systematize job searching." Recording by the window's
+# id resolved to the window's first tab with an address (clear-glass/src/driver/index.js _windowPage), not the open one; a probe through the
+# same door on his running Clear Glass attached to about:blank. renderer/browser.js's cg.macroRecord records wc:<the open tab's id>. Open: the
+# Settings > Macros Record button (same fault); his "systematize job searching": record once per site, bind it to the bookmark (Macro on open).
+# Same day, his "Yes, fix it": Settings > Macros' Record offered windows (the same fault); it offers each open tab by page id, title and
+# address now (main/index.js listOpenAgents gives pages; renderer/settings/sections/macros.js recordFlow).

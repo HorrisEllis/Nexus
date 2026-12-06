@@ -279,6 +279,10 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     remove:    (id)           => ipcRenderer.invoke('listeners:remove', { id }),
     forUrl:    (url)          => ipcRenderer.invoke('listeners:forUrl', { url }),
     pick:      ()             => ipcRenderer.invoke('listeners:pick'),   // 2026-12-05: the picker in listener mode, in the browser window
+  },
+  // 2026-12-05 — nexus://<system> typed in the address bar: its address (RAID resolves it; a stopped system is started first)
+  nexusAddress: {
+    resolve:   (uri)          => ipcRenderer.invoke('nexus:resolve', { uri }),
     decay:     { get: () => ipcRenderer.invoke('listeners:decay:get'), set: (patch) => ipcRenderer.invoke('listeners:decay:set', patch), run: () => ipcRenderer.invoke('listeners:decay:run') },
   },
 

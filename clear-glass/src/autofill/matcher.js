@@ -54,6 +54,10 @@ const EXTRA_PATTERNS = [
   { type: X.RELOCATE,             re: /relocat/i },
   { type: X.REMOTE,               re: /remote|work[-_ ]?location[-_ ]?preference|on[-_ ]?site/i },
   { type: X.PRONOUNS,             re: /pronoun/i },
+  // 2026-12-05 — his "job history" and the work in his competency docs (before SUMMARY: "work experience overview" is history, not a bio)
+  { type: X.WORK_HISTORY,         re: /work[-_ ]?(history|experience)|employment[-_ ]?history|job[-_ ]?history|previous[-_ ]?(jobs|employment|roles)|past[-_ ]?experience|relevant[-_ ]?experience/i },
+  { type: X.PROJECTS,             re: /projects?|work[-_ ]?samples?|previous[-_ ]?work|case[-_ ]?stud(y|ies)/i },
+  { type: X.ACCOMPLISHMENTS,      re: /accomplishments?|achievements?|proudest|notable[-_ ]?(work|achievement)/i },
   { type: X.HEADLINE,             re: /headline|professional[-_ ]?(title|role)|your[-_ ]?title$/i },
   { type: X.SUMMARY,              re: /summary|overview|about[-_ ]?(you|yourself|me)|^bio$|biography|professional[-_ ]?bio|describe[-_ ]?yourself/i },
   { type: X.SKILLS,               re: /skills?|expertise|tech(nology)?[-_ ]?stack/i },

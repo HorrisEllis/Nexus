@@ -177,7 +177,7 @@ fn is_box_file(path) {
   if not path_exists(path) { return false }
   for l in split(read_file(path), "\n") {
     let t = trim(l)
-    if len(t) > 0 and not (t starts_with "//") { return t starts_with "box " }
+    if len(t) > 0 and not (t starts_with "//") { return (t starts_with "box ") or ((t starts_with "field ") and find_text(t, " : ") > 0) }   // field since 2026-12-05
   }
   return false
 }

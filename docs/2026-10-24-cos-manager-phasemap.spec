@@ -269,13 +269,77 @@ phases:
   MG2_genesis_compartments_through_the_registry:
     status: OPEN
     depends_on: [MG1_loom_on_its_registry_spine, DB20_sealed_archetype, DB13_the_tunnel]
-    files: [cos/archetype/nexus-system.js, cos/archetype/genesis-catalog.js, lib/cos-bridge.js]
+    files: [cos/archetype/nexus-system.js, cos/archetype/genesis-catalog.js, lib/cos-bridge.js, raid/idearium/spec-engine/templates/genesis.spec, emerge/field/field.eg]
     spec: cos/spec/cos-manager.spec
     blocks: [MOD-MG-GENESIS]
     does: >-
       A compartment made from the genesis archetype reaches its own store and its server.js only through its registry's declared routes
       (the tunnel), and COS reads its data the same way, never its files.
     proof: "a genesis compartment's data is read through its routes; a direct file read from outside it is not used anywhere (the census)"
+    expanded_2026_12_06_the_genesis_compartment_is_the_field: >-
+      James, 2026-12-06: "also cos needs one source of truth. the genesis spec needs to be the constraint field that builds the structure. the
+      resuable components be the first file in the compartment. compartments in cos are the constaint fields that define the structure. hold
+      the resuable components. like each system starts on a deterministic foundation, copies a genesis compartment and creates a new system
+      from it. then uses the spec as a map to build on top of it. deterministic structure, field builds it. its like my ideation method. take a
+      compartment, set the conditions and axioms, then force an open loop using expiramental belief, let synthesis and intuition fill in the
+      gaps if what is verified, tested and grounded in empiracal evidence. that is the deterministic foundation., then the rest is
+      probabalistic. hypothetic, theoretical, fantasy or belief." Said after CIE10 was expanded (2026-12-05) to build inference from genesis
+      as the first fully emergent system.
+      Adds:
+      (1) The genesis spec (raid/idearium/spec-engine/templates/genesis.spec) is a constraint field (his CRF, emerge/field/field.eg): its
+          constraints and axioms build the structure; nothing in a system's structure is added outside it.
+      (2) A COS compartment is a constraint field that defines a system's structure and holds its reusable components; the reusable components
+          are the first file in the compartment.
+      (3) A new system starts deterministic: COS copies the genesis compartment and creates the system from the copy; the system's own spec is
+          then the map it is built from, on top of that foundation. Deterministic structure; the field builds it.
+      (4) Two layers, his ideation method carried into COS (docs/innovation-toolkit-main.md: the end state first, experimental belief to hold
+          it): the deterministic foundation is only what is verified, tested and grounded in empirical evidence (the compartment, its
+          conditions and axioms); everything else is probabilistic (hypothetical, theoretical, fantasy or belief), the open loop that synthesis
+          and intuition fill and that becomes foundation only once it is tested.
+      Readings, the coder's, to confirm with him: (a) "one source of truth" for COS is the genesis compartment: every compartment's structure
+      is read from it and its copies, never from a second template (today cos/archetype/nexus-system.js and genesis-catalog.js beside
+      genesis.spec); (b) the reusable components are Pillar's (his reusable component store); (c) the probabilistic layer is held as gaps
+      (the 2026-12-02 law: all unknown is a gap) until a test moves it into the foundation. The first system made this way is inference
+      (CIE10, expanded 2026-12-05).
+      His answer to (a), 2026-12-06: "raid has idearium with the specs. cos has the templates". So the one source of truth is split by kind,
+      each with one owner (§5.9): the templates, genesis first, are COS's; the specs (each system's map, built on top) are RAID's, in its
+      Idearium. Found the same day: the templates are not where he says they belong; genesis.spec, genesis-sandboxed.spec, compartments.spec,
+      axioms.spec and the other templates sit in raid/idearium/spec-engine/templates/, while COS holds cos/archetype/nexus-system.js,
+      genesis-catalog.js and cos/archetype/components/. To do, in this phase: the templates move to COS (one copy, archived where they were,
+      §0.3), COS's archetype and catalog read from them and from nothing else, and Idearium reaches them through COS's drawbridge.
+    expanded_2026_12_06_the_reusable_core_a_seed_planted: >-
+      James, 2026-12-06: "the genesis template with emerge. imagine. thats a core that can be any project. as small as possible. resuable
+      across any project. a contraint field of transformation" · "yes we make it the resuable core anything can build from. the idea is  a
+      seed waiting to be planted into the core like a seed into a pot of soil. the canvas tracks the lineage, it does that already." · "the
+      end-state is the minimum desired outcome for the emergent idea. the conditions are the dag and pre-req to map it all out bidirectionally
+      from the end-state"
+      Adds: genesis becomes the reusable core anything builds from, written in Emerge, as small as possible and the same for every project:
+      a constraint field of transformation (CRF-CIE-EG; his field, emerge/field/field.eg: field(seed, constraints), propose, relate, judge).
+      - The idea is the seed; the core is the soil it is planted in. Every project, of any kind (".eg can be anything"), starts from the
+        same core and differs only in what grows on it.
+      - The end state is the minimum desired outcome of the emergent idea.
+      - The conditions are the DAG and its prerequisites, mapped out bidirectionally from the end state (his bidirectional causal chain,
+        FA11, DONE 0.60.287, lib/intent-flow.js).
+      - Each transformation is proposed and judged against the core's constraints: kept as foundation when its test passes, held as a gap
+        when not (the two layers above).
+      - The lineage, seed to end state, is tracked by the pipeline canvas, as it already does (cos/ui/automation/pages/canvas-*.js).
+      Found the same day: genesis.spec is a spec template, not Emerge; nothing runs it and the field cannot judge against it. The constraint
+      kind exists (emerge/kinds/constraint.eg, 0.60.732). To build: genesis's axioms and conditions as Emerge constraint fields in COS's
+      template (his: "cos has the templates"); an idea planted as the seed with its end state; its DAG and prerequisites drawn from the end
+      state both ways; each step a judged transformation. Inference is the first seed (CIE10).
+    named_2026_12_06_emerge_eg: >-
+      James, 2026-12-06: "i want it to be emerge.eg." · told no emerge.eg exists yet (Emerge has emerge/emerge.cos): "i know but were making our
+      own operating system at somepoint". The core is one file named emerge.eg, held by COS as its template, the seed of every project and of
+      his own operating system later (2026-11-14 idea hub; 2026-11-25 PG origin). Reading (the coder's, to confirm): "it" is the core, not the
+      name CIE-EG.
+    shape_2026_12_06_primitives_then_anything: >-
+      James, 2026-12-06: "like imagine how cheap that would be. you define the primitives for the shape. then the rest can be anything".
+      emerge.eg holds the shape's primitives (his names, §16.8), each tested before anything builds on it; every project is fill on that shape,
+      judged against it. Prediction, registered before it is measured: the cost per new project on emerge.eg (model steps, failed runs, tokens)
+      falls against today's; inference is the first measurement.
+    proof_2026_12_06_core: "one idea planted in the Emerge core with its end state: its DAG and prerequisites drawn from the end state both ways; each transformation judged by the core's constraints, kept or held as a gap; its lineage on the canvas from seed to end state; the same core, unchanged, planted with a second, different kind of project"
+    files_added_2026_12_06: [raid/idearium/spec-engine/templates/genesis.spec, emerge/field/field.eg, emerge/kinds/constraint.eg, lib/intent-flow.js]
+    proof_2026_12_06: "a new system created by COS from a copy of the genesis compartment: its first file the reusable components; its structure refused where it leaves genesis's constraints; its spec built on top; each part marked foundation (with its test) or open (a gap), and a gap moving to foundation only when its test passes"
 
   MG3_the_state_manager:
     status: "SUPERSEDED 2026-11-01 by CP5_states_rewind_versions in docs/2026-11-01-the-compartment-phasemap.spec (his "just dont have redundancy. like each compartment should be all of it."); the text below is kept"
@@ -1074,3 +1138,9 @@ phases_addendum_2026_11_14_cbw:
 # their controls, Balancing read, no call refused. The coder's reading of "merged", to confirm: one systems page, the side panel its index.
 # MG38 (the orchestrator retires into COS), his word repeated: still OPEN; its census comes first (every route of orchestrator.js, every caller of
 # :9000), then the slices. Not started in this release.
+
+# ── ADDENDUM 2026-12-05 (0.60.727) — MG38: Clear Glass no longer starts on the Orchestrator ──
+# James, 2026-12-05, with Clear Glass opening on "Nothing is listening at this address http://127.0.0.1:9000/": "needs to go to raid." The
+# default start page (clear-glass/src/options/store.js) was the Orchestrator's :9000; it is nexus://raid now, and an install still on :9000
+# moves once (options schema v3; a start page he chose is kept). The census of what else still points at :9000 (copilot/bridge.js's
+# capabilities prompt, the tray's Home UI and BrainOS items, the registration in main/index.js) is MG38's, still open.

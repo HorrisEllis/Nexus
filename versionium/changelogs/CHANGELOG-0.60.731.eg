@@ -1,0 +1,41 @@
+// CHANGELOG-0.60.731, written as fields (the form of CHANGELOG-0.60.730.eg, with the word his). Edit this file; there is no .md.
+
+field s-0-60-731-2026-12-05-the-word-is-field : section id "changelog.0.60.731.s-0-60-731-2026-12-05-the-word-is-field" uuid "fb1cc115-c61f-46aa-bc24-a5e092b724f6" {
+  # 0.60.731 — 2026-12-05 — the word is field
+  James, 2026-12-05: "so emerge files are fields" · "we should right? constaint field. that way they aren't bound by shape. look at emerge.
+  they should be fields. like the primitives make up the shape of the structure, define the shape like it does a person. the contraints are
+  what define the boundaries of whats possible. like humanity and the moon landing pushed humanity past it's contraints. pushing humanity
+  forward. this is what nexus is for. pushing humanity forward."
+  His decision of 2026-12-04 (box = field, emerge.adaptive.spec), now in the files.
+}
+
+field emerge : section id "changelog.0.60.731.emerge" uuid "e93ad12d-292f-4b45-ab0a-1203417aec7b" {
+  ### Emerge
+  - kinds/core/box.eg: a field opens with `field <name> : <kind> id "…" uuid "…"`; `box` still opens one, so every file written before
+    reads. A line `field = value` stays a value. Written files say field. A field with no kind is refused, and the refusal says how a
+    field begins.
+  - kinds/core/handler.eg and the native front (emerge.eg, is_box_file) know a file of fields by the same word.
+  - box_text.eg embedded again; emerge.exe rebuilt itself to its fixed point (stage 1 = 2 = 3, SHA-256 3d90eff3…9e98); the Linux emerge
+    regenerated; emerge-lock written.
+  - kinds/tests/field-word.eg (new, written with field): FW-01..08, 8/8. adapt 9/9, service 14/14, pulse 5/5. convert-json CJ-03 fails,
+    and failed the same with the emerge.exe before.
+}
+
+field egx : section id "changelog.0.60.731.egx" uuid "7c1e13c3-0892-4f0d-97ee-3cd333e19086" {
+  ### EmergentGraphics (its repository, on main; uncommitted, its LEDGER L-086..L-091)
+  - Resize by the element, not a button (his: "you click on it and resize it not a button, garbage. fix it"): eight handles on the
+    selected element, three on the scene, which is drawn at its own size in build mode. tests/handles.eg 20/20; it found that a size
+    taken by hand on a grow element was refused and never saved: fixed.
+  - The marks are a scene, scenes/handles.eg, drawn by the same renderer (his: "the meta of this is using itself to adjust itself").
+  - The first word capitalised by default (his: "default to capalizing words"; his choice, first word only); upper = false keeps text
+    as written.
+  - Its scenes, components and hooks written with field; files with box still read.
+  - All its tests pass except builtin B-04, which failed the same on main before this.
+}
+
+field not-yet : section id "changelog.0.60.731.not-yet" uuid "cf031340-45a6-444d-9b1b-80622d5b4850" {
+  ### Not yet
+  - A drag by mouse on screen: no tool here drives the window. His first drag is the test.
+  - Phase 11L (scenes a 3B writes) is mapped, not built.
+  - Nothing committed, here or in EmergentGraphics.
+}

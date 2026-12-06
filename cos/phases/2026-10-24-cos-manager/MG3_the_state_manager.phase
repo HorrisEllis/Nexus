@@ -7,11 +7,11 @@ intent: null
 summary: MG3_the_state_manager (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1794155255931
+exported_at: 1796544553840
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794155255931
-lastSeenAt: 1794155255931
+firstSeenAt: 1796544553840
+lastSeenAt: 1796544553840
 fingerprint: null
 payload:
   id: MG3_the_state_manager
@@ -35,4 +35,4 @@ payload:
   blocks:
     - MOD-MG-STATE
   spec: cos/spec/cos-manager.spec
-  graph: c80330bc669dab7a
+  graph: bee7788c6c28f60f

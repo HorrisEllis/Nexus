@@ -9,11 +9,11 @@ intent: null
 summary: MG15a_every_system_declares_its_process (?) — 16 file(s)
 system: idearium
 tags: []
-exported_at: 1793577139987
+exported_at: 1796544553874
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793577139987
-lastSeenAt: 1793577139987
+firstSeenAt: 1796544553874
+lastSeenAt: 1796544553874
 fingerprint: null
 payload:
   id: MG15a_every_system_declares_its_process
@@ -43,4 +43,4 @@ payload:
   blocks:
     - MOD-MG-DECLARE
   spec: cos/spec/cos-manager.spec
-  graph: 43973e285e5ed771
+  graph: 37bc6edaced5d462

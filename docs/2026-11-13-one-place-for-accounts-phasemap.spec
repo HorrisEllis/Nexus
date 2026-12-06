@@ -472,3 +472,25 @@ phases_addendum_2026_11_22:
 # His, the same day, on how a name is resolved: "emerge only. each systems emerge.exe? or raid i think". RAID's resolver is already Emerge
 # (raid/reasoning/resolve.eg, 0.60.592); native Emerge has localhost sockets (net_open) and starts processes. Typing nexus:// in the address bar
 # needs Clear Glass's own JavaScript (renderer/browser.js) until Clear Glass runs on Emerge (AD19, EGX): his call, asked.
+
+# ── ADDENDUM 2026-12-05 (0.60.725) — AC14 built for names; his next: through emerge.exe and the ui folder ──
+# James, 2026-12-05: "nexus://cortex nexus://versionium nexus://inference nexus://raid none of these workl". Built: lib/nexus-uri.js route
+# 'system'; Clear Glass resolves a name through COS's list and RAID's resolve.eg; a system with a declared page (raid's Idearium) opens it,
+# started first; every other opens its cockpit in COS; nexus://cos opens COS. Typed in the address bar or from a Windows link alike.
+# His, the same hour: "the protocol needs to use the emerge.exe and the ui folder". Read from the code: emerge/emerge/door.eg (CIE10) is the
+# Emerge system's door built by emerge.exe (door.exe [port] [root]); it serves node files and routes, not a ui folder. ui folders today:
+# cos/ui, loom/ui (index.html), intelligence/ui, raid/idearium/ui, cortex/ui (empty). COS's own pages call its manager (/api/cos/*) through
+# cos/ui/serve.js, so a plain file server does not run them. The reading to confirm: each system's door.exe (AD11, his "each system an
+# adaptive exe") serves that system's ui folder, and nexus://<system> opens that door's address, the name resolved by RAID as now.
+
+# ── ADDENDUM 2026-12-05 (0.60.726) — AC11: bookmarks read the profiles' accounts ──
+# James, 2026-12-05, with Library > Bookmarks' account list showing only provider accounts: "can you wire these into the actual source of
+# truth for accounts not only providers." Library > Bookmarks now lists each profile's accounts per login per site (profiles:list,
+# profiles:logins; AC10, AC11), the bookmark's own site first, other sites next, provider accounts last. A bookmark bound to an account in the
+# default profile opens in the default window. Open, AC10 slice c: an agent window inside another profile's jar; until then such a bookmark
+# says so and opens in the default window. His "add options and settings for all of those like actions for those in erosmancer. in relation
+# to" is not yet read: asked.
+
+# ── ADDENDUM 2026-12-05 (0.60.728) — AC11: the ☆ dialog defaults to this page's login ──
+# James, 2026-12-05: "i want bookmark when linking to an account default to the current pages logins or accounts." The ☆ dialog lists the
+# profiles' accounts for this site first and a new bookmark takes the one signed in; it opens in this window (a window per profile: AC10 c).

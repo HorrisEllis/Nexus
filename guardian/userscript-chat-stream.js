@@ -163,8 +163,24 @@
     return parts.join('\n\n');
   }
 
+  // 2026-12-05 — in a Clear Glass tab the page's own Content-Security-Policy (chatgpt.com's connect-src) refuses a post to
+  // 127.0.0.1, so nothing reached the ledger. Clear Glass's tab bridge (window.__cg, src/preload/webview-bridge.js) is not
+  // the page's network: the delta goes to the window, which posts it and hands the answer back (window.__cgLedgerAck), so
+  // a resync still works. Only this one fixed destination; the page cannot choose where it goes.
+  const _acks = new Map(); let _ackN = 0;
+  if (root) root.__cgLedgerAck = (id, r) => { const f = _acks.get(id); if (f) { _acks.delete(id); f(r || null); } };
+  function _relay(body) {
+    return new Promise((resolve) => {
+      const id = ++_ackN;
+      _acks.set(id, resolve);
+      setTimeout(() => { if (_acks.has(id)) { _acks.delete(id); resolve(null); } }, 10000);
+      try { root.__cg.send('dom:event', { type: 'chat.ledger', id, body }); } catch (_) { _acks.delete(id); resolve(null); }
+    });
+  }
+
   function _poster(url) {
     return (body) => new Promise((resolve) => {
+      if (root && root.__cg && typeof root.__cg.send === 'function') { _relay(body).then(resolve); return; }
       const data = JSON.stringify(body);
       if (typeof GM_xmlhttpRequest === 'function') {
         GM_xmlhttpRequest({ method: 'POST', url, headers: { 'Content-Type': 'application/json' }, data, timeout: 10000,
