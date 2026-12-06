@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
+context: pipeline phase AD15d_what_holds_emerge_code_together of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD15d_what_holds_emerge_code_together (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796572494025
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796572494025
+lastSeenAt: 1796572494025
+fingerprint: null
+payload:
+  id: AD15d_what_holds_emerge_code_together
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/native/relationships.eg
+    - emerge/emerge/lang/native/lineage.eg
+    - emerge/emerge/lang/native/emerge.eg
+    - emerge/emerge/lang/native/test/relationships.test.eg
+    - emerge/emerge/lang/native/test/lineage.test.eg
+  depends_on:
+    - AD15b_the_lineage_of_a_build
+  blocks: []
+  spec: null
+  graph: 8085e51de6a3ff46

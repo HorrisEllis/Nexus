@@ -1,0 +1,96 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD19_each_systems_drawbridge_into_it:3e1de121015985be
+type: graph
+id: phase:AD19_each_systems_drawbridge_into_it:3e1de121015985be
+context: dependency graph of phase AD19_each_systems_drawbridge_into_it
+intent: null
+summary: 6 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583179
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583179
+lastSeenAt: 1796571583179
+fingerprint: null
+payload:
+  for: AD19_each_systems_drawbridge_into_it
+  kind: phase
+  repo: null
+  hash: 3e1de121015985be
+  nodes:
+    - path: lib/drawbridge-registry.js
+      role: changes
+      exists: true
+      system: lib
+    - path: raid/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/test-drawbridge-registry.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/shadow.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/system-boundary.js
+      role: uses
+      exists: true
+      system: lib
+    - path: loom/scanners/capability-map.js
+      role: uses
+      exists: true
+      system: loom
+  edges:
+    - from: lib/drawbridge-registry.js
+      to: loom/scanners/capability-map.js
+      kind: requires
+    - from: lib/drawbridge-registry.js
+      to: lib/system-boundary.js
+      kind: requires
+    - from: lib/drawbridge-registry.js
+      to: lib/shadow.js
+      kind: requires
+    - from: raid/idearium/api/index.js
+      to: lib/drawbridge-registry.js
+      kind: requires
+    - from: tests/modules/test-drawbridge-registry.test.js
+      to: lib/drawbridge-registry.js
+      kind: requires
+  crossings:
+    - from: lib/drawbridge-registry.js
+      to: loom/scanners/capability-map.js
+      fromSystem: lib
+      toSystem: loom
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD11_adapts_by_the_field
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    downstream: []
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 6 · blocked by AD17_each_component_builds_with_it
+      - 'depends on (1): AD17_each_component_builds_with_it · all upstream 8'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
+        kind: declared

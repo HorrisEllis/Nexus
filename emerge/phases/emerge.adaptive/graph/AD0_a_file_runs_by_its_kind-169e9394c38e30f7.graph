@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796571583102
+exported_at: 1796572493968
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796571583102
-lastSeenAt: 1796571583102
+firstSeenAt: 1796572493968
+lastSeenAt: 1796572493968
 fingerprint: null
 payload:
   for: AD0_a_file_runs_by_its_kind
@@ -55,6 +55,7 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
       - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
       - emerge/emerge/spec/emerge.adaptive.spec::AD16_adapting_crosses_the_gate
       - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
       - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
@@ -81,7 +82,7 @@ payload:
       - 'depends on (1): A_D0_lift_the_pin'
       - >-
         needed by (5): AD1_the_build_cache, AD2_boxes, AD5_double_click_on_windows,
-        AD9_emerge_exe_opens_by_kind, AD10_kinds_are_bundles · all downstream 21 · finishing it
+        AD9_emerge_exe_opens_by_kind, AD10_kinds_are_bundles · all downstream 22 · finishing it
         unlocks AD1_the_build_cache, AD2_boxes, AD9_emerge_exe_opens_by_kind, AD10_kinds_are_bundles
     edges:
       - from: emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin

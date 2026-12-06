@@ -281,7 +281,7 @@ spec:
       layer: foundation
       systems: [warp, cos, loom]
       value: { score: 3, cost: XL, for: [ownership], why: "an engine that is his, not SISO; high to him, slow to pay back" }
-      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-WARP)
+      status: OPEN   # 2026-11-06: specced in warp/spec/warp-2.spec (MOD-CRF-WARP) · 2026-12-06 expanded: the event layer of Nexus, the old one removed (ADDENDUM 0.60.748)
       status_before_field: 'LATER — off the path; partly built — warp/core Link, Expectation, Engine, Ledger exist (declutter 2026-10-09)'
       status_before: "PARTIAL (1.7.18, 0.39.323, WARP 2.0.0) — Link, Expectation, Ledger, Engine in warp/core; warp/adapters/siso-gates.js and emerge-field.js; tests/modules/test-warp2.test.js 6/6. Proof: every link has causedBy or root:true — met; an unmet expectation is a gap naming both ends — met; 1.x tests pass unchanged and a 1.x Stream records through the adapter — met, but Nexus's consumers still run on 1.x directly, not yet through it; no file in warp/core carries SISO's shape — NOT met: 1.x's Event/Gate/Stream/StreamLog stay in core/ until the consumers move. Emerge's constraints come in through an adapter, not warp/core, because warp/core imports nothing outside warp/ (MANIFEST)."
       depends_on: [RF1_relational_field, CF1_cfr_improved_with_rfr2, PIL5_the_duplicates_census]   # 2026-11-06: was [EM1_emerge_core, SH1_shadow_space] (the field layering: core first)
@@ -1591,3 +1591,20 @@ spec:
 # to the phases while breaking them down into all the gaps inbetween the contract and the end state. Like map it all out before generating
 # anything." Recorded as the method for this work: nothing generated until the whole map exists (contract → gaps → end state; every
 # primitive, axiom, gate, its DAG and prerequisites, tied to the phases), each spec written against Emerge as its reference.
+
+# ── ADDENDUM 2026-12-06 (0.60.748) — EM2 expanded: WARP 2 is the event layer; nothing of the old one stays in Nexus (his) ──────────────────────
+# James, 2026-12-06, verbatim: "it needs to be mine. owned by me. no siso. in nexus. nothing that isn't mine" · "we use cause and effect instead
+# like in warp. or fields as gates." · earlier the same day: "no it will not use his name. no siso anywhere on it;" · "like i want nexus completely
+# mine." · 2026-11-26 (warp.eg's header): "Warp should be replaced by warp 2.0. Replace siso".
+# The coder's miss, said: 0.60.747 built an event gate he did not ask for, in the old layer's shape, beside WARP 2; archived 0.60.748
+# (_archive/superseded-2026-12-06/), its phase AD20 superseded.
+# What stands, his own and running: emerge/emerge/field/warp.eg (link: a cause and its effect; expecting / broken / open_of; as_gate: a gate is a
+# constraint on the field; adapt: a pipeline read as links), on field.eg (propose: a change judged by the field's constraints) and causal.eg (typed
+# causes, no cycle, no diamond, chain). Checked 2026-12-06: field/test/warp.test.eg 4/4 natively (emerge.exe --test --target windows).
+# What moves onto it (census 2026-12-06): 26 files require the old layer: COS 15 (cos/host/gates/{archetype,blueprint,compartment,playgrounds,
+# plugin,process,vault}.js, cos/host/event-bus.js, cos/host/index.js, cos/compartment/process-runner.js, cos/cli/commands/create.js, cos/manager.js,
+# cos/remote-desktop/bridge-os-core/bridge-core/{bus,index}.js, cos/test/test.js); Clear Glass 6 (src/core/bus.js, src/gates/index.js,
+# seam/watchdog-gates.js, test/{bus,phase2,watchdog}.test.js); emerge/emerge/emerge-codegen-v2.js, emerge/emerge/emerge-ide.js; lib/version.js;
+# tests/modules/test-boundary-code-only.test.js, tests/modules/test-warp2.test.js. The layer itself and its four copies go once none is required.
+# The order, by his axioms (§3.5 smallest first): an event becomes a link (its cause named), a gate becomes a constraint on the field (as_gate),
+# one system at a time, COS's seven host gates first (one shape); each move its own release with its test. Then the old folders leave Nexus.

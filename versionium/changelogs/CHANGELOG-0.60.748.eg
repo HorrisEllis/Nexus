@@ -1,0 +1,54 @@
+// CHANGELOG-0.60.748 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-748-2026-12-06-what-holds-emerge-co : section id "changelog.0.60.748.s-0-60-748-2026-12-06-what-holds-emerge-co" uuid "8f1e9ec0-d811-4ee0-83f9-300aa45e30ee" {
+  # 0.60.748 — 2026-12-06 — What holds Emerge code together: fields as gates, WARP 2 cause and effect, in the compiler
+  James, 2026-12-06: "wait that is the encoding for the language" · "yes. what holds emerge code together." · "yes then emerge would have
+  lineage, map relatiomships, debug itself, track the timeline, so much more. since it would have an interaction contract each component and
+  primitive would understand how to interact automatically. the relationships would be built in automatically" · "its what replaced ut-16" ·
+  "we use cause and effect instead like in warp. or fields as gates." · "am i wrong? then we can use the ledger as  an error log so emerge would
+  know the exact point of failure automatically"
+
+}
+
+field what-holds-a-build-together-ad15d : section id "changelog.0.60.748.what-holds-a-build-together-ad15d" uuid "7aa9d261-ea01-4794-890e-daffa84345f2" {
+  ### What holds a build together (AD15d)
+  - emerge/emerge/lang/native/relationships.eg: every module crosses the build's field (field.eg) before the program is written, judged by two
+    hard constraints: every use names a module already in, and every module carries its source's sha256. What a module uses is a relation.
+  - Each module's cause is the module whose use loaded it first; the main module's is the build. A tree, linked as WARP 2 links (warp.eg).
+  - emerge.eg keeps the loading stack, so each module record carries its cause.
+
+}
+
+field the-exact-point-of-failure-on-the-ledger : section id "changelog.0.60.748.the-exact-point-of-failure-on-the-ledger" uuid "a5225704-740b-4515-8e8c-319a414d98d3" {
+  ### The exact point of failure, on the ledger (his)
+  - A module refused by the field or the causes ends the build's lineage with build.refused { id, layer, why }, on the same hash chain. It is
+    a ledger entry, not a log (§7.8). The build fails and no program is written.
+  - Each build.module entry now carries its cause.
+
+}
+
+field proof : section id "changelog.0.60.748.proof" uuid "e7006328-8346-483c-890f-1b83a3df6087" {
+  ### Proof
+  - lang/native/test/relationships.test.eg RL-01 to RL-04, 4 passed natively (Windows).
+  - lang/native/test/lineage.test.eg LN-01 to LN-07, 7 passed natively (LN-06: a refused build; LN-07: causes).
+  - emerge.exe rebuilt through it to its fixed point: stages 2, 3 and 4 byte-identical (285bda65…). Its own build crossed: 40 modules, 3 caused
+    by the build (main, runtime, prelude). The Linux binary rebuilt too.
+  - Spec on creation: MOD-RELATIONSHIPS in emerge/emerge/spec/cie-eg.spec; MOD-LINEAGE updated.
+
+}
+
+field superseded-his-words : section id "changelog.0.60.748.superseded-his-words" uuid "59cc95a5-4b3f-484e-81e0-485dcacbe5d8" {
+  ### Superseded, his words
+  - The event gate of 0.60.747 (AD20): "what event gate? i didn't ask for an event gate." It is archived at
+    _archive/superseded-2026-12-06/, AD20 closed, MOD-EVENT-GATE removed. WARP 2's cause and effect is used instead.
+  - EM2 (WARP 2, his own) expanded: the census of the 26 users of the old event layer and the order they move onto WARP 2.
+
+}
+
+field not-done : section id "changelog.0.60.748.not-done" uuid "885b3adf-f14b-4f47-879d-70456ce48288" {
+  ### Not done
+  - Parse and check errors as ledger entries (they stop the compiler before a ledger exists).
+  - Modules as fields of their own (his: "shouldn't modules be fields also."), next after the canvas.
+  - The canvas drawing a build's lineage so he can use it (PC26), next.
+}

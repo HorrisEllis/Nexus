@@ -1061,46 +1061,13 @@ spec:
         - "write fails (disk full, key missing) → the gate halts and says so; it never continues unrecorded"
         - "a record whose length runs past the end of the file → treated as a torn tail"
 
-    - id:    MOD-EVENT-GATE
-      name:  event_gate
-      uuid:  cie-eg-event-gate-v0-1-0-0001
-      build:
-        state: built
-        file: emerge/lang/cie/event_gate.eg
-        built: "2026-12-06 (0.60.747), emerge.adaptive.spec AD20; lang/cie/test/event_gate.test.eg 4/4 natively"
-        blocked_by: []
-      james: '"crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." (2026-12-06)'
-      description: >
-        CRF-CIE-EG's event gate: an event is claimed by the one gate that holds its type, and every event and decision is a ledger entry
-        (MOD-LEDGER-FILE through crf.write) before anything runs. What fires next runs depth first, each with its cause; what nothing claims is
-        pending; a chain past MAX_DEPTH is a gap. Nexus's own event layer.
-      deps:
-        - { name: crf }
-      exports:
-        - "table() → map"
-        - "claim(t: map, type: string, handler: fn(event) → list) → { ok, table } | { ok: false, why }"
-        - "fire(t: map, path: string | null, event: map) → { seq, claimed: list, pending: list, gaps: list }"
-        - "trail(path: string) → list   (the ledger's entries, in order)"
-      gate_pipeline:
-        - "GATE-EV-001: the event → an entry of kind event { type, payload, cause, depth }"
-        - "GATE-EV-002: unclaimed → an entry of kind pending; claimed → an entry of kind claimed, then the gate runs"
-        - "GATE-EV-003: depth ≥ MAX_DEPTH → an entry of kind gap, nothing run"
-      behavioral_contracts:
-        - "One gate per event type: a second claim is refused, said."
-        - "The ledger is written before the gate runs; a ledger of null writes nothing and decides the same."
-        - "Every fired event carries the type that fired it (cause)."
-      error_paths:
-        - "a claim with no type → refused; a loop → a gap, the run stops there"
-      acceptance:
-        - "lang/cie/test/event_gate.test.eg EG-01..EG-04, natively"
-
     - id:    MOD-LINEAGE
       name:  lineage
       uuid:  cie-eg-lineage-v0-1-0-0001
       build:
         state: built
         file: emerge/lang/native/lineage.eg
-        built: "2026-12-06 (0.60.741), emerge.adaptive.spec AD15b; lang/native/test/lineage.test.eg 5/5 natively"
+        built: "2026-12-06 (0.60.741), emerge.adaptive.spec AD15b; lang/native/test/lineage.test.eg 5/5 natively; expanded 2026-12-06 (0.60.748), AD15d: 7/7"
         blocked_by: []
       james: '"I just mean when it compiles. Like it''s a lineage of its build." · "Do it. Expand it. And enforce through the compiler. Agnostic." · "specs should always be build on first creation. and updated each change." (2026-12-06)'
       description: >
@@ -1111,13 +1078,15 @@ spec:
       deps:
         - { name: ledger }
         - { name: ledger_file }
+        - { name: relationships }
       schema_refs: [LedgerEntry]
       exports:
         - "entries(meta: map, modules: list, out_path: string, out_bytes: bytes) → list   (the chain: build.begin, build.module per module, build.output; nothing written)"
         - "write(meta: map, modules: list, out_path: string, out_bytes: bytes) → string   (writes <out>.lineage afresh; its path)"
       gate_pipeline:
         - "GATE-LN-001: meta → build.begin { compiler, version, target, main }, seq 1, prev zero"
-        - "GATE-LN-002: each module loaded → build.module { id, path, hash: sha256 of its source, uses: the ids it took in }"
+        - "GATE-LN-002: each module loaded → build.module { id, path, hash: sha256 of its source, uses: the ids it took in, cause: the module whose use loaded it first, else build }"
+        - "GATE-LN-002b: the modules → MOD-RELATIONSHIPS cross, then causes → the first refusal ends the chain as build.refused { id, layer: field|cause, why } in place of build.output"
         - "GATE-LN-003: the program's bytes → build.output { path, hash, bytes }"
         - "GATE-LN-004: the chain → <out>.lineage, the old one removed first → read back, the count checked → only then is the program written"
       behavioral_contracts:
@@ -1127,7 +1096,41 @@ spec:
         - "A second build replaces the lineage; it never appends to the last one."
       error_paths:
         - "the lineage cannot be written, or reads back with the wrong count → raise; the build fails and no program is written"
-      not_yet: "the lesson for the model from each passing build (AD15c); lineage across systems; a constraint judging a module as it enters a build"
+        - "a module refused by the field or the causes → the lineage is written up to it, ending in build.refused (the exact point of failure); raise; no program"
+      not_yet: "the lesson for the model from each passing build (AD15c); lineage across systems; parse and check errors as entries"
+
+    - id:    MOD-RELATIONSHIPS
+      name:  relationships
+      uuid:  cie-eg-relationships-v0-1-0-0001
+      build:
+        state: built
+        file: emerge/lang/native/relationships.eg
+        built: "2026-12-06 (0.60.748), emerge.adaptive.spec AD15d; lang/native/test/relationships.test.eg 4/4 natively"
+        blocked_by: []
+      james: '"yes. what holds emerge code together." · "its what replaced ut-16" · "we use cause and effect instead like in warp. or fields as gates." (2026-12-06)'
+      description: >
+        What holds a build's code together: his two layers. Every module is a node crossing the build's field (field.eg), judged by hard
+        constraints; its uses are the field's relations. Each module's cause is the module whose use loaded it first, linked as a WARP 2
+        cause and effect (warp.eg), a tree under the build. The compiler runs both through MOD-LINEAGE before any program is written.
+      deps:
+        - { name: field }
+        - { name: warp }
+      exports:
+        - "constraints() → list   (uses_resolve, hashed: both hard)"
+        - "cross(modules: list) → { ok, field, refused: [{ id, why }] }   (each module through the gate, children first; its uses related)"
+        - "causes(modules: list) → { ok, field, refused: [{ id, why }] }  (each module a WARP 2 link from its cause, parents first)"
+      gate_pipeline:
+        - "GATE-RL-001: a module → propose { id, set: { path, hash, uses }, cause: build } → admitted, or refused with why"
+        - "GATE-RL-002: each use of an admitted module → relate { from, to, kind: uses }"
+        - "GATE-RL-003: the build → root link; each module, list reversed → link(cause, id), cause = the module at its cause path, else the build"
+      behavioral_contracts:
+        - "A diamond of uses crosses (uses are relations, never causes)."
+        - "Causes form a tree under the build."
+        - "A use naming a module not yet in the build is refused, with the module named."
+        - "A module without a 64-character source hash is refused."
+      error_paths:
+        - "a refusal → returned in refused, never raised; MOD-LINEAGE writes it as build.refused and fails the build"
+      not_yet: "each primitive's interaction contract read from the field; the field kept and queried after the build"
 
     - id:    MOD-REGISTRY
       name:  registry

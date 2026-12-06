@@ -1,0 +1,160 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD13_the_atlas_kind:2ed3bc6d44e0daf7
+type: graph
+id: phase:AD13_the_atlas_kind:2ed3bc6d44e0daf7
+context: dependency graph of phase AD13_the_atlas_kind
+intent: null
+summary: 20 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583155
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583155
+lastSeenAt: 1796571583155
+fingerprint: null
+payload:
+  for: AD13_the_atlas_kind
+  kind: phase
+  repo: null
+  hash: 2ed3bc6d44e0daf7
+  nodes:
+    - path: docs/atlases/nexus-atlas.md
+      role: changes
+      exists: true
+      system: null
+    - path: docs/atlases/nexus.atlas.eg
+      role: changes
+      exists: true
+      system: null
+    - path: emerge/emerge/lang/native/rt_win.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/atlas.kind.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/kinds.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: lib/atlas-generate.js
+      role: changes
+      exists: true
+      system: lib
+    - path: README.md
+      role: changes
+      exists: true
+      system: null
+    - path: scripts/generate-atlases.js
+      role: changes
+      exists: true
+      system: null
+    - path: tests/modules/test-emerge-adaptive.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: tests/modules/test-readme-atlas.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: tests/modules/test-readme-generate.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: lib/readme-generate.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: clear-glass/src/driver/glass.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: lib/component-store.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/nexus-self/systems.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/readme-generate.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/registry-harness.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/test-sandbox.js
+      role: uses
+      exists: true
+      system: lib
+    - path: loom/scanners/phasemap-map.js
+      role: uses
+      exists: true
+      system: loom
+    - path: loom/scanners/source-map.js
+      role: uses
+      exists: true
+      system: loom
+  edges:
+    - from: scripts/generate-atlases.js
+      to: lib/readme-generate.js
+      kind: requires
+    - from: scripts/generate-atlases.js
+      to: loom/scanners/phasemap-map.js
+      kind: requires
+    - from: lib/atlas-generate.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/atlas-generate.js
+      to: lib/registry-harness.js
+      kind: requires
+    - from: lib/atlas-generate.js
+      to: loom/scanners/source-map.js
+      kind: requires
+    - from: lib/atlas-generate.js
+      to: lib/component-store.js
+      kind: requires
+    - from: tests/modules/test-readme-generate.test.js
+      to: lib/test-sandbox.js
+      kind: requires
+    - from: tests/modules/test-readme-generate.test.js
+      to: clear-glass/src/driver/glass.js
+      kind: requires
+    - from: lib/readme-generate.js
+      to: lib/atlas-generate.js
+      kind: requires
+  crossings:
+    - from: lib/atlas-generate.js
+      to: loom/scanners/source-map.js
+      fromSystem: lib
+      toSystem: loom
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D10_one_folder_flat
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3
+      - 'depends on (1): AD10_kinds_are_bundles · all upstream 5'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+        kind: declared

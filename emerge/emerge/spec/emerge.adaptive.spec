@@ -349,35 +349,30 @@ spec:
         lineage, the tests that passed, and the refusals met on the way, so a model learns from builds that verified, never from ones that did not.
         To read before building: OL10's training ledger and gaps.eg's lesson, which already hold verified attempts.
       proof: "a passing build adds one lesson naming its lineage's head hash; a failing one adds none"
-    AD20_the_event_gate_on_the_ledger:
-      status: "PARTIAL 2026-12-06 (0.60.747): lang/cie/event_gate.eg built, EG-01..04 natively 4/4; the old event layer's users not yet moved"
-      james: >-
-        '"crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." · "workflow is the steps
-        yes. step by step with intelligent gates. but each system could use them for events themselves, like we could use it to debug or program
-        the systems. even like each command, like the relationships or corralation like commands and what they do and the events that fire in the
-        system or ledger or toast. using the nodes. which would remove the need for so much code. we could use eg files with each kind as the node
-        types. can you expand emerge for the encoding so it can be more stable." · "no it will not use his name. no siso anywhere on it" · "like i want nexus completely mine." (2026-12-06)'
-      depends_on: [AD15_crf_cie_eg_the_gate, AD15b_the_lineage_of_a_build]
-      files: [emerge/emerge/lang/cie/event_gate.eg, emerge/emerge/lang/cie/test/event_gate.test.eg, emerge/emerge/spec/cie-eg.spec]
-      axioms: ["§17.13 Emerge only", "§7.8 ledgers, not logs: every event and decision an entry before it runs", "§16.8 his names only: event gate (his), fire (his \"the events that fire\")",
-               "his 2026-12-06: nothing of the old event layer's name on it; Nexus his own"]
-      found: >-
-        (census 2026-12-06) The old event layer is 478 lines in lib/siso/, with four more copies, three different by hash: clear-glass/siso/ (143 lines),
-        cos/siso (476), cos/remote-desktop/bridge-os-core/bridge-core/siso (173), emerge/emerge/siso (254). 26 files require one of them: COS 15
-        (its host gates: archetype, blueprint, compartment, playgrounds, plugin, process, vault; its event bus; host; process-runner; create; manager;
-        bridge-core twice; its test), Clear Glass 6 (bus, gates, watchdog gates, three tests), Emerge 2 (codegen-v2, ide), lib/version.js 1, tests 2.
-        Its three parts against CRF-CIE-EG: the event = a ledger entry (crf.write); the claim by event type, which crf.gate (a check) did not
-        have; the dispatch and what nothing claims, which nothing in Emerge had. event_gate.eg is those two.
+    AD15d_what_holds_emerge_code_together:
+      status: "BUILT 2026-12-06 (0.60.748): emerge/emerge/lang/native/relationships.eg; every module crosses the build's field before the program is written, its uses the field's relations, its cause a WARP 2 link; a refusal is the lineage's last entry (build.refused) and the build fails; relationships.test.eg 4/4, lineage.test.eg 7/7 natively; the compiler at its fixed point (stage 2 = 3 = 4, 285bda65…)"
+      james: '"wait that is the encoding for the language" · "yes. what holds emerge code together." · "yes then emerge would have lineage, map relatiomships, debug itself, track the timeline, so much more. since it would have an interaction contract each component and primitive would understand how to interact automatically. the relationships would be built in automatically" · "its what replaced ut-16" · "we use cause and effect instead like in warp. or fields as gates." · "am i wrong? then we can use the ledger as  an error log so emerge would know the exact point of failure automatically" (2026-12-06)'
+      depends_on: [AD15b_the_lineage_of_a_build]
+      files: [emerge/emerge/lang/native/relationships.eg, emerge/emerge/lang/native/lineage.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/test/relationships.test.eg, emerge/emerge/lang/native/test/lineage.test.eg]
       does: >-
-        claim(table, type, handler): one gate per event type. fire(table, ledger, event): the event written, then its claim written, then its gate
-        run; what the gate fires runs next, depth first, each with its cause; an unclaimed event is pending; a chain past MAX_DEPTH
-        stops as a gap. trail(ledger): what fired, who claimed it, in order. So a system's commands, the events they fire, its ledger and its toasts
-        are one chain of nodes on the ledger, readable to debug or program the system (his words above).
-      next: >-
-        (1) the old layer optional: the JS users reach event_gate.eg through eg build (the profiles.eg way), one system at a time behind a switch, COS's host
-        gates first (7 files, one shape); (2) each kind a node type (his "eg files with each kind as the node types"): a kind's file declares the
-        events it fires and claims, read into the table; (3) the old layer and its copies archived once no file requires them (§0.3).
-      proof: "EG-01..04 natively (emerge.exe --test --target windows): one claim per type; depth-first firing with causes; the ledger's order event, claimed, event, claimed, event, pending; a loop stopped as a gap"
+        His two layers, in the compiler. The field: every module is a node that enters the build only by crossing a CRF-CIE-EG field's gate
+        (field.eg propose), judged by hard constraints (every use names a module already in; every module carries its source's sha256); what it
+        uses are the field's relations (kind "uses"), because uses meet (two modules using a third) and a meeting is a relation, never a cause.
+        The cause: each module was loaded because one module's use named it first (emerge.eg keeps the loading stack); that module is its cause,
+        the main module's is the build. A tree, linked as WARP 2 links (warp.eg: no cycle, no diamond), parents first. The lineage carries each
+        module's cause; a refusal ends the lineage at the module refused (build.refused { id, layer, why }) on the same hash chain, so the
+        exact point of failure is kept as a ledger entry, not a log (§7.8), and the build fails with no program. No name of the old event layer.
+      proof: "a diamond of uses crosses; causes form a tree under the build; a use of a module not yet in is refused, said; a module without a hash is refused; a refused build's lineage ends at build.refused and still verifies; the compiler builds itself through it (40 modules, 3 caused by the build: main, runtime, prelude)"
+      not_yet: "parse and check errors as ledger entries (they stop the compiler before a ledger exists); each primitive's interaction contract read from the field (his 'each component and primitive would understand how to interact automatically'); the field kept and queried after the build (debug, timeline)"
+    AD20_the_event_gate_on_the_ledger:
+      james: '"what event gate? i didn''t ask for an event gate.," · "it needs to be mine. owned by me. no siso. in nexus. nothing that isn''t mine" · "we use cause and effect instead like in warp. or fields as gates." (2026-12-06)'
+      depends_on: [AD15_crf_cie_eg_the_gate]
+      files: []
+      does: >-
+        Nothing. The coder built an event gate (a claim per event type, a dispatch, what nothing claims kept aside) that he did not ask for, in the
+        old layer's shape under a new name, beside WARP 2 (emerge/emerge/field/warp.eg), which already is his: a link is a cause and its effect,
+        expectations held open until a link fulfils them, a gate a constraint on the field. Kept as the record of the miss (§0.3).
+      status: "SUPERSEDED 2026-12-06 (0.60.748) by his words; the module archived at _archive/superseded-2026-12-06/event_gate.eg; the work is EM2_warp_his_own"      james: '"what event gate? i didn't ask for an event gate.," · "it needs to be mine. owned by me. no siso. in nexus. nothing that isn't mine" · "we use cause and effect instead like in warp. or fields as gates." (2026-12-06)'      depends_on: [AD15_crf_cie_eg_the_gate]      files: []      does: >-        Nothing. The coder built an event gate (a claim per event type, a dispatch, what nothing claims kept aside) that he did not ask for, in the        old layer's shape under a new name, beside WARP 2 (emerge/emerge/field/warp.eg), which already is his: a link is a cause and its effect,        expectations held open until a link fulfils them, a gate a constraint on the field. Kept as the record of the miss (§0.3).
     AD16_adapting_crosses_the_gate:
       status: "BUILT 2026-12-04 (0.60.714): adapt.eg crosses the box's gate; its constraints refuse a variant (AD16-01); tests/adapt.eg 9/9, service 14/14"
       depends_on: [AD15_crf_cie_eg_the_gate]

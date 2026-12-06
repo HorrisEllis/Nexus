@@ -1,0 +1,38 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD13_the_atlas_kind
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD13_the_atlas_kind
+context: pipeline phase AD13_the_atlas_kind of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD13_the_atlas_kind (?) — 11 file(s)
+system: idearium
+tags: []
+exported_at: 1796571583155
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583155
+lastSeenAt: 1796571583155
+fingerprint: null
+payload:
+  id: AD13_the_atlas_kind
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/atlases/nexus.atlas.eg
+    - emerge/kinds/atlas.kind.eg
+    - emerge/kinds/kinds.eg
+    - README.md
+    - docs/atlases/nexus-atlas.md
+    - scripts/generate-atlases.js
+    - lib/atlas-generate.js
+    - emerge/emerge/lang/native/rt_win.eg
+    - tests/modules/test-emerge-adaptive.test.js
+    - tests/modules/test-readme-atlas.test.js
+    - tests/modules/test-readme-generate.test.js
+  depends_on:
+    - AD10_kinds_are_bundles
+  blocks: []
+  spec: null
+  graph: 2ed3bc6d44e0daf7

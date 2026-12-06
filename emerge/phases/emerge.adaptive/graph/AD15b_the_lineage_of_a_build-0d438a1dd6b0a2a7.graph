@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796571583162
+exported_at: 1796572494020
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796571583162
-lastSeenAt: 1796571583162
+firstSeenAt: 1796572494020
+lastSeenAt: 1796572494020
 fingerprint: null
 payload:
   for: AD15b_the_lineage_of_a_build
@@ -40,7 +40,7 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
     dependents:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
-      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
     upstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
       - emerge/emerge/spec/emerge.adaptive.spec::AD11_adapts_by_the_field
@@ -51,19 +51,20 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
     downstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
-      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
     blockedBy: []
     unlocks:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
-      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
     conflicts: []
     dangling: []
     lines:
       - layer 5
       - 'depends on (1): AD15_crf_cie_eg_the_gate · all upstream 7'
       - >-
-        needed by (2): AD15c_each_passing_build_a_lesson, AD20_the_event_gate_on_the_ledger ·
-        finishing it unlocks AD15c_each_passing_build_a_lesson, AD20_the_event_gate_on_the_ledger
+        needed by (2): AD15c_each_passing_build_a_lesson, AD15d_what_holds_emerge_code_together ·
+        finishing it unlocks AD15c_each_passing_build_a_lesson,
+        AD15d_what_holds_emerge_code_together
     edges:
       - from: emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
         kind: declared
