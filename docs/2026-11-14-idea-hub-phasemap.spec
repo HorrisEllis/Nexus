@@ -249,3 +249,6 @@ addendum_2026_11_29:
 # Found the same day, run 35ea04ca of the His request pipeline: the intent step passed; "phase" timed out on POST /api/repos/nexus/phases/add
 # though the phase was written (HR2 in docs/2026-11-13-his-requests-phasemap.spec), so its retry failed; its model calls (qwen2.5-coder:3b)
 # returned 0 characters; the canvas did not show the run's work area (his screenshot). Open.
+# James, 2026-12-06, next message, verbatim: "compartments can have each template compressed in a .disk or .eg format filled with the resuable
+# components though image how fucking simple it is now that it is dynamic and can adapt to the requesrt". No file in the tree ends in .disk
+# today; a new extension is defined first (EQ5: what it is, its schema, owner, writers, readers, kind) before any is written.
