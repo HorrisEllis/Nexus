@@ -8,7 +8,7 @@ const ACTIONS = {
   'run.retry':    { label: 'Retry from selected step', icon: 'retry', group: 'Run', off: () => !(S.sel && S.sel.t === 'step') ? 'Select a step first.' : !(pipe() && last(pipe().id)) ? 'This pipeline has not run yet.' : null, run: () => cos('POST', 'pipeline/runs/' + last(pipe().id).id + '/retry', { by: 'person', from: S.sel.id }, 'Retrying from ' + S.sel.id) },
   'run.model':    { label: 'Change model…', icon: 'model', group: 'Run', off: () => later },
   'run.cancel':   { label: 'Cancel run', icon: 'stop', group: 'Run', danger: true, off: () => !liveRun() ? 'No run in progress.' : null, run: () => cos('POST', 'automation/pipeline-runs/' + liveRun().id + '/cancel', { by: 'person' }, 'Cancelled') },
-  'step.inspect': { label: 'Inspect', icon: 'inspect', kbd: 'I', group: 'Step', off: () => !S.sel ? 'Nothing selected.' : null, run: () => openPanel('inspector') },
+  'step.inspect': { label: 'Inspect', icon: 'inspect', kbd: 'I', group: 'Step', off: () => !S.sel ? 'Nothing selected.' : null, run: () => openStepScreen(S.sel.id, S.sel.t) },   // 2026-12-06: his "no inspector" (2026-11-30): the full screen, not the side panel
   'step.runTo':   { label: 'Run to here', icon: 'play', group: 'Step', off: () => later },
   'step.skip':    { label: 'Skip this step', icon: 'skip', group: 'Step', off: () => later },
   'step.copyId':  { label: 'Copy id', icon: 'copy', group: 'Step', off: () => !S.sel ? 'Nothing selected.' : null, run: () => copy(S.sel.id) },

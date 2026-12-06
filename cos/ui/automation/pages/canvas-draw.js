@@ -122,7 +122,11 @@ function bindCanvas() {
     if (n) select('step', n.dataset.step); else if (g) select('gate', g.dataset.gate);
     const t = S.sel && task(S.sel.id);
     // 2026-11-29 — James: "right click and in the context menu, says on the top, expand"; a step already open: Collapse (back to the pipeline)
-    const ex = n ? [S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : [];
+    // 2026-12-06 — James: "i still cant open each step, like i should be able to, so i can also edit the entire step." Open was only on the
+    // request, the end state and a piece; a step's or gate's own Open (openStepScreen: its progress, problems, lineage and its whole editor,
+    // full screen) was never on its menu. Now first, above Expand.
+    const op = (n || g) ? [{ label: 'Open (edit the whole step)', icon: 'panel', run: () => openStepScreen(n ? n.dataset.step : g.dataset.gate, g && !n ? 'gate' : 'step') }] : [];
+    const ex = n ? [...op, S.inside === n.dataset.step ? { label: 'Collapse', icon: 'fit', run: () => { S.inside = null; S.phasePick = null; S.sig = ''; work(); setTimeout(fit, 60); } } : { label: 'Expand', icon: 'fit', run: () => expandStep(n.dataset.step) }, '-'] : g ? [...op, '-'] : [];
     menu([...(t && (n || g) ? [{ h: (g ? 'Gate · ' : '') + t.label }] : []), ...ex, ...fromActions(n ? MENUS.step : g ? MENUS.gate : MENUS.canvas)], { x: e.clientX, y: e.clientY }); };
   document.querySelectorAll('.zoom [data-a]').forEach((b) => b.onclick = () => ACTIONS[b.dataset.a].run());
 }
