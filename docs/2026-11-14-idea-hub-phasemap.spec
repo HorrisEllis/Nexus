@@ -226,3 +226,26 @@ addendum_2026_11_29:
 # generated from the UI data with no AI in the path) and LG-I1 (an Electron/HTML surface read into UI data). His "the same file": the scene file
 # is both what is shown and the component's declaration, so clicking an element edits the component itself. The coder's reading; LG-E0 (does
 # the editor come earlier?) stays his question. Nothing built.
+
+# ── ADDENDUM 2026-12-06 — the build contract as .eg; a gate per block; RAID compartment templates on genesis; Copilot builds compartments (his) ──
+# James, 2026-12-06, verbatim: "yes like the spec compiler. like idearium has. but we can make pipeline specific ones. that would have tools
+# specific to the intent. yeah like yaml but .eg. like the spec is the build contract. each block in the contract could map a gate for the
+# pipeline. maybe as small as possible. and since emerge would define the clear line of seperation for each primitive and component its easy to
+# break down. a primitives primitives? fields? list which model per gate. what tools to run. method to use. retry logic. fail conditions. pass
+# conditions built from the dag and pre-req. like plans everything using the raid compartment as the work area for the build request. like maybe
+# compartment templates for raid to use for each type of pipeline. then using the templates for a deterministic foundation using genesis so it
+# maintained consistency from the ground up. need to edit genesis at some point, also need a place to write this down really bad. also copilot
+# needs to be able to build compartments. i want to replace it with constaint fields like my ideation method. they can be anything. a system,
+# lab with a sandox, a webserver, anything, a new system to build." · earlier the same day: "the pipeline is for breaking everything down into
+# achievable steps for any slm" · "its perfect because its a reverse engineering pipeline" · "i need this to replace you soon. like asap."
+# His, as said (no reading added), to be mapped into phases one at a time, smallest first:
+#   - a spec compiler per pipeline (as Idearium's spec compiler), with tools specific to the intent;
+#   - the build contract written in .eg ("like yaml but .eg"); each block of the contract maps one gate, as small as possible;
+#   - per gate: which model, which tools, the method, retry logic, fail conditions, pass conditions built from the DAG and the prerequisites;
+#   - the plan made in RAID's compartment, its work area for the build request;
+#   - compartment templates for RAID, one per type of pipeline, on genesis as the deterministic foundation; genesis to be edited;
+#   - Copilot builds compartments; compartments replaced by constraint fields (his ideation method): a system, a lab with a sandbox, a web server,
+#     a new system to build.
+# Found the same day, run 35ea04ca of the His request pipeline: the intent step passed; "phase" timed out on POST /api/repos/nexus/phases/add
+# though the phase was written (HR2 in docs/2026-11-13-his-requests-phasemap.spec), so its retry failed; its model calls (qwen2.5-coder:3b)
+# returned 0 characters; the canvas did not show the run's work area (his screenshot). Open.
