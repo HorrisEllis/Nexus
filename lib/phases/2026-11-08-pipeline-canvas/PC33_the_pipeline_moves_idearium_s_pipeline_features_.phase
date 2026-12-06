@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+context: >-
+  pipeline phase PC33_the_pipeline_moves_idearium_s_pipeline_features_ of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC33_the_pipeline_moves_idearium_s_pipeline_features_ (?) — 25 file(s)
+system: idearium
+tags: []
+exported_at: 1796551407049
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796551407049
+lastSeenAt: 1796551407049
+fingerprint: null
+payload:
+  id: PC33_the_pipeline_moves_idearium_s_pipeline_features_
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: pending
+  files:
+    - cos/build/emerge-build.js
+    - cos/build/backplan.eg
+    - lib/chunk-nodes.js
+    - lib/autobuild.js
+    - lib/primitive-tests.cjs
+    - lib/step-defaults.js
+    - cos/build/test/gaps.test.eg
+    - cos/build/core.eg
+    - cos/cli.eg
+    - cos/build/rung.cjs
+    - tests/modules/test-cos-rung.test.js
+    - cos/ui/automation/index.html
+    - cos/ui/run-console-preview/server.js
+    - raid/idearium/lib/emerge-rung.cjs
+    - raid/idearium/spec-engine/chunk-dispatch.js
+    - raid/idearium/spec-engine/compiler-t0.js
+    - raid/idearium/lib/chunk-nodes.js
+    - raid/idearium/spec-engine/phase-specs.cjs
+    - raid/idearium/spec-engine/phase-ledger.cjs
+    - raid/idearium/lib/primitive-tests.cjs
+    - raid/idearium/lib/step-defaults.js
+    - raid/idearium/lib/spec-container.cjs
+    - raid/idearium/ui/js/code-surface.js
+    - raid/idearium/ui/js/code-tab-panels.js
+    - raid/idearium/ui/js/plan-panel.js
+  depends_on:
+    - PC30_the_library_of_pipelines_renamable_not_a_drop_do
+  blocks: []
+  spec: null
+  graph: cec2c097116c0258

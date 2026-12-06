@@ -7,11 +7,11 @@ intent: null
 summary: PC11_nothing_sent_teaches_nothing (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1794930339856
+exported_at: 1796551406864
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794930339856
-lastSeenAt: 1794930339856
+firstSeenAt: 1796551406864
+lastSeenAt: 1796551406864
 fingerprint: null
 payload:
   id: PC11_nothing_sent_teaches_nothing
@@ -26,4 +26,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 55ffd5d708e65c59
+  graph: 8f9075da457c5143

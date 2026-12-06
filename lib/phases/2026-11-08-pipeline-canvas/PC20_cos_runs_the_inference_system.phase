@@ -7,11 +7,11 @@ intent: null
 summary: PC20_cos_runs_the_inference_system (backend) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1795583463307
+exported_at: 1796551406939
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463307
-lastSeenAt: 1795583463307
+firstSeenAt: 1796551406939
+lastSeenAt: 1796551406939
 fingerprint: null
 payload:
   id: PC20_cos_runs_the_inference_system
@@ -27,4 +27,4 @@ payload:
     - PC19_the_model_server_downloads_its_engines_and_models
   blocks: []
   spec: null
-  graph: bfc9d06b26a39018
+  graph: 66b65314a775cfb3

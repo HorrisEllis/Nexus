@@ -271,6 +271,10 @@ phases:
     proof: "the same cases, the same counts; a planted fault fails each"
 
   CIE10_the_door_in_emerge:
+    expanded_2026_12_06_inference_door_built: >-
+      James Brooks, 2026-12-06: "full emerge." inference's process is now emerge.exe's: inference/door.eg built to door.exe (no node.exe for it),
+      listening on 127.0.0.1:3749 with the native net_* builtins, beating to COS, its jobs on disk as .eg boxes. Measured on his PC: 10.3 MB, flat
+      over 600 requests. The first system served by emerge.exe; what it does and what is not yet: PC25 expanded_2026_12_06_the_door_in_emerge.
     status: OPEN   # slice a BUILT 0.60.674 (door.eg: health, status, nodes, routes matched; commands still JS answer 501 naming their file)
     expanded_2026_12_02_slice_a: >-
       James Brooks, 2026-12-02: "Replace node with emerge". Slice a (the coder's): native net_listen, net_accept, net_read (WS2_32, 127.0.0.1) and list_dir on Windows (FindFirstFileA, found missing by this slice) in rt_win.eg; emerge.exe at fixed point ba586d3a. emerge/emerge/door.eg serves GET /health, /status, /nodes/:type, /nodes/:type/:id from the node files and matches all 16 routes; a route whose command is still JavaScript answers 501 naming it and its file (lib/lang.js, lib/compiler.js, lib/handoff.js, lib/modules.js). Run beside the live door on :4911: /health, /nodes/route/<id> equal; /status, /nodes/route, /nodes/command, /nodes/component equal as sets (order: names, not load order); 18 MB flat over 200 requests against node's 73 MB. Not yet: the commands (slices b…), /contract, the handoff drain, the heartbeat bus; COS running door.exe on :4900 is his call when the commands are in.

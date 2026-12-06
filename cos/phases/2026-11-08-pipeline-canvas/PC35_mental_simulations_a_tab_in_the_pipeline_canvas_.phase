@@ -6,14 +6,14 @@ context: >-
   pipeline phase PC35_mental_simulations_a_tab_in_the_pipeline_canvas_ of
   docs/2026-11-08-pipeline-canvas-phasemap.spec
 intent: null
-summary: PC35_mental_simulations_a_tab_in_the_pipeline_canvas_ (?) — 4 file(s)
+summary: PC35_mental_simulations_a_tab_in_the_pipeline_canvas_ (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1795708594441
+exported_at: 1796551407064
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795708594441
-lastSeenAt: 1795708594441
+firstSeenAt: 1796551407064
+lastSeenAt: 1796551407064
 fingerprint: null
 payload:
   id: PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
@@ -22,7 +22,6 @@ payload:
   layer: null
   status: pending
   files:
-    - cos/pipeline/backward.eg
     - cos/playground/llm-lab.js
     - cos/spec/torture-chamber.spec
     - cos/playground/branch.js
@@ -31,4 +30,4 @@ payload:
     - PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
   blocks: []
   spec: null
-  graph: d122f4adcee4a917
+  graph: cd0a6a318f900fef

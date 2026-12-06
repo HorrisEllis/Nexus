@@ -7,11 +7,11 @@ intent: null
 summary: 7 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796420449942
+exported_at: 1796551406698
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420449942
-lastSeenAt: 1796420449942
+firstSeenAt: 1796551406698
+lastSeenAt: 1796551406698
 fingerprint: null
 payload:
   for: PC1_one_box_shape
@@ -114,6 +114,8 @@ payload:
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
       - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
       - docs/2026-11-01-orchestration-console-phasemap.spec::OC4_deploy_to_any_system
@@ -129,7 +131,7 @@ payload:
       - >-
         needed by (6): AE9_each_tool_carries_its_dag, PC2_procedures_and_frameworks_as_steps,
         PC3_the_build_request_step, PC4_the_box_kinds_on_the_canvas, PC5_programmable_gate_types,
-        PC6_intelligence_watches_the_runs · all downstream 33 · finishing it unlocks
+        PC6_intelligence_watches_the_runs · all downstream 35 · finishing it unlocks
         AE9_each_tool_carries_its_dag
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D0_reuse_first

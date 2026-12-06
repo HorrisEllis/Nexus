@@ -1,0 +1,42 @@
+// inference/test/door.test.eg — the door's own parts, without a model or COS: reading an HTTP answer (whole and chunked), the engine's answer,
+// and a job kept as .eg and read back equal. Run from Nexus's folder: emerge.exe inference/test/door.test.eg -o t.exe --target windows, then
+// t.exe. Each line DR-nn PASS or FAIL; the last line the count; exit 1 when one failed.
+use "../route.eg" as R
+use "../engine.eg" as E
+use "../jobs.eg" as J
+use "../../emerge/kinds/convert/box-value.eg" as BV
+use "../../emerge/kinds/core/box.eg" as B
+
+var passed = 0
+var failed = 0
+fn check(id, ok, what) {
+  if ok { print(id + " PASS " + what) } else { print(id + " FAIL " + what) }
+  return ok
+}
+
+let ok_body = json({ ok: true })
+let whole = R.answer("HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\n" + ok_body)
+if check("DR-01", whole.status == 200 and whole.body == ok_body, "a whole answer: status and body") { passed = passed + 1 } else { failed = failed + 1 }
+
+let ch = R.answer("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n")
+if check("DR-02", ch.body == "hello world", "a chunked answer made whole") { passed = passed + 1 } else { failed = failed + 1 }
+
+if check("DR-03", R.answer("garbage").status == 0, "what is not HTTP is status 0") { passed = passed + 1 } else { failed = failed + 1 }
+
+let t = E.text_of("HTTP/1.1 200 OK\r\n\r\n" + json({ choices: [{ message: { role: "assistant", content: "Ready" } }] }))
+if check("DR-04", t.ok and t.text == "Ready", "the engine's answer read") { passed = passed + 1 } else { failed = failed + 1 }
+
+let bad = E.text_of("HTTP/1.1 500 Internal\r\n\r\n" + json({ error: "oom" }))
+if check("DR-05", not bad.ok and find_text(bad.why, "500") >= 0, "an engine's error said with its status") { passed = passed + 1 } else { failed = failed + 1 }
+
+let words = "line one\nline \"two\" " + json({ braces: 1 })
+let j = { id: "job-1-1", status: "complete", owner: "copilot.prompt", hat: "copilot", model: "m:3b", shape: "job",
+  messages: [{ role: "user", content: words }], max_tokens: 2048, result: "ok", error: null, created: 1, done: 2 }
+let text = B.write([BV.as_box(j.id, "job", "inference.job." + j.id, J.kept_of(j))])
+let p = B.parse(text, [])
+let back = BV.as_value(p.boxes[0])
+if check("DR-06", p.ok and back.messages[0].content == words and back.result == "ok" and back.error == null,
+  "a job kept as .eg reads back equal (newlines, quotes, braces)") { passed = passed + 1 } else { failed = failed + 1 }
+
+print(str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

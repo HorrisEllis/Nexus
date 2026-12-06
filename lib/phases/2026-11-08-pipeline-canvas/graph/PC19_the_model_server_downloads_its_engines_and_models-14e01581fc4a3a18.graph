@@ -1,0 +1,91 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC19_the_model_server_downloads_its_engines_and_models:14e01581fc4a3a18
+type: graph
+id: phase:PC19_the_model_server_downloads_its_engines_and_models:14e01581fc4a3a18
+context: dependency graph of phase PC19_the_model_server_downloads_its_engines_and_models
+intent: null
+summary: 5 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796551406931
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796551406931
+lastSeenAt: 1796551406931
+fingerprint: null
+payload:
+  for: PC19_the_model_server_downloads_its_engines_and_models
+  kind: phase
+  repo: null
+  hash: 14e01581fc4a3a18
+  nodes:
+    - path: inference/catalog.eg
+      role: changes
+      exists: false
+      system: inference
+    - path: inference/downloads.eg
+      role: changes
+      exists: false
+      system: inference
+    - path: inference/inference.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/models.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/test/downloads.test.eg
+      role: changes
+      exists: false
+      system: inference
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by PC18_cos_runs_the_model_server
+      - 'depends on (1): PC18_cos_runs_the_model_server · all upstream 3'
+      - >-
+        needed by (2): PC20_cos_runs_the_inference_system,
+        PC25_the_bridge_moves_into_the_model_server · all downstream 18 · finishing it unlocks
+        PC20_cos_runs_the_inference_system, PC25_the_bridge_moves_into_the_model_server
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+        kind: declared

@@ -1,0 +1,36 @@
+// inference/engine.eg — asking one model's engine (llama-server, one per model, PC20): is it up, wake it through COS, send the ask, read the
+// answer. The engine is a process COS's supervisor owns (his, 2026-11-24: "can you hook that into cos superviser?"); waking it is a restoring
+// act, done by COS and reported (PG5). Which model a step gets is the hat's, in inference's own settings (intent routing), RAID's booking when
+// PG4 is built. The same asks cos/build/emerge-build.js makes in JavaScript (askEngine, wakeEngine, 2026-12-03), here in Emerge.
+use "./route.eg" as R
+
+/** the engine answers /health with 200 once its model is loaded (503 while loading) */
+fn up(port) = R.call(port, "GET", "/health", null).status == 200
+
+/** COS wakes the engine (POST …/touch): { ok, why } */
+fn wake(cos, process) {
+  let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/touch", { by: "inference" })
+  if a.status == 200 { return { ok: true, why: null } }
+  if a.status == 0 { return { ok: false, why: "COS does not answer on :" + str(cos) } }
+  return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
+}
+
+/** the ask, sent (OpenAI-shaped /v1/chat/completions, whole, not streamed); read with net_poll; null when the engine refused the connection */
+fn ask(port, model, messages, max_tokens, temperature) {
+  var body = { model: model, messages: messages, stream: false }
+  if max_tokens != null and max_tokens > 0 { body.max_tokens = max_tokens }
+  if temperature != null { body.temperature = temperature }
+  return R.send_only(port, "POST", "/v1/chat/completions", body)
+}
+
+/** the engine's whole answer → { ok, text, why } */
+fn text_of(raw) {
+  let a = R.answer(raw)
+  if a.status != 200 { return { ok: false, text: "", why: "the engine answered " + str(a.status) + ": " + slice(a.body, 0, 300) } }
+  var j = null
+  try { j = parse_json(a.body) } else e { return { ok: false, text: "", why: "the engine's answer is not JSON: " + slice(a.body, 0, 200) } }
+  let cs = get(j, "choices", [])
+  if len(cs) == 0 { return { ok: false, text: "", why: "the engine answered no choice: " + slice(a.body, 0, 200) } }
+  let m = get(cs[0], "message", {})
+  return { ok: true, text: str(get(m, "content", "")), why: null }
+}

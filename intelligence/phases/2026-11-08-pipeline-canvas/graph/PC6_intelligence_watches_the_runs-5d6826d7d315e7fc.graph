@@ -7,11 +7,11 @@ intent: null
 summary: 21 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795994905377
+exported_at: 1796551406752
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795994905377
-lastSeenAt: 1795994905377
+firstSeenAt: 1796551406752
+lastSeenAt: 1796551406752
 fingerprint: null
 payload:
   for: PC6_intelligence_watches_the_runs
@@ -217,6 +217,8 @@ payload:
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
       - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
     unlocks: []
@@ -227,7 +229,7 @@ payload:
       - >-
         depends on (3): PC1_one_box_shape, PC5_programmable_gate_types,
         PC_D9_meta_autonomous_agnostic_nonlinear · all upstream 42
-      - 'needed by (1): PC7_iterate_to_the_end_state · all downstream 2'
+      - 'needed by (1): PC7_iterate_to_the_end_state · all downstream 4'
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC1_one_box_shape
         kind: declared

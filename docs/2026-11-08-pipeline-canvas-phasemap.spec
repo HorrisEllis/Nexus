@@ -1904,6 +1904,37 @@ phases_addendum_2026_11_24_model_server:
       state; replay runs a recorded request again without the model. Timelines are kept by day.
     proof: "a request run, rewound to its second gate, replayed from the tape to the same bar"
   PC25_the_bridge_moves_into_the_model_server:
+    expanded_2026_12_06_the_door_in_emerge:
+      james: >-
+        "get inference working. get copilot up and running, i need inference working. not a cheap little patch and dont fucking lie to me about
+        having it build if it is not a system built running, able to be opened in cos automatically from its heartbeat. full emerge. foolow axioms
+        in the docs. every choice use those axioms or the framework." (2026-12-06) · earlier the same day: "this shouldn't be showing ollama brige.
+        systems anounce themselves" · "Stop announcing it" · on RAID and COS: "through cos is fine if we have control over it. do you think? raid is
+        the orchatrator though. getting messy and fragmented. i don't like this."
+      context: >-
+        Found: Co-pilot answered nothing because every model call it makes goes to :3749 (the node bridge's /api/jobs), and the bridge asked an
+        Ollama that is not installed; inference's own engines (llama-server per model) were never asked by it. The bridge had also crashed six
+        times in five minutes behind a wall still naming the old ollama/ folder, and 0.60.734 stopped announcing it.
+      does: >-
+        inference's door, in Emerge, run as door.exe built by emerge.exe (no node process): inference/door.eg (the loop: requests, jobs, the beat),
+        route.eg (a call to another system's route, AXIOMS §5.9), engine.eg (a model's engine: up, woken through COS's touch, asked
+        /v1/chat/completions), beat.eg (its heartbeat to COS, §5.17), jobs.eg (each job an .eg box on disk, emerge/kinds/job.eg; his persistence
+        law). It answers on the bridge's port in the shapes its callers send (POST /api/jobs and GET /api/jobs/:id for Co-pilot, Ollama's
+        /api/generate, /api/chat, /api/tags), so no caller changes. The model is the asker's when inference has it, else the hat's first in
+        inference's own intent routing (the copilot hat's default: his own 2026-08-23 choice, huihui_ai/qwen2.5-coder-abliterate:3b). The roles,
+        by the axioms (the coder's reading of his RAID question, to confirm): RAID decides (books a step's model, PG4, not built), COS runs the
+        processes (wakes an engine: a restoring act, done and reported, PG5), inference serves every model call through one door. inference.eg
+        declares the door ("inference", heartbeat "inference", always on) and builds door.exe itself when its sources changed.
+      files_added: [inference/door.eg, inference/route.eg, inference/engine.eg, inference/beat.eg, inference/jobs.eg, emerge/kinds/job.eg, inference/test/door.test.eg, inference/inference.eg, inference/cli.eg, inference/settings.eg]
+      measured: >-
+        On his PC, 2026-12-06: a Co-pilot-shaped job answered by the qwen 3b in 717 ms (engine already up; woken through COS before in 30 s); the
+        Ollama shapes answered held; a restart read its jobs back from their .eg files; door.exe 10.3 MB, 10.7 MB after 600 requests (the node
+        bridge was allowed 384 MB); door tests DR-01..06 6/6; inference's settings, models, server tests 5/5, 4/4, 3/3.
+      not_yet: >-
+        The bridge's tool loop (POST /api/jobs/tools answers 501 naming it; Co-pilot's tool intents fall through to its plain ask), a job's
+        partial text while it writes, a wall for an exe (COS walls node processes with --require). Gap found in Emerge: the interpreter's
+        proc_wait reads Linux's /proc, so on Windows it knows no process (inference.eg waits for the built exe instead; CIE11 retires the
+        interpreter).
     expanded_2026_12_03_decoupled_not_moved: >-
       His 2026-12-03, while the coder was fixing the bridge's lost jobs: "dont need the bridge decouple otr" (read as "decouple it"; to confirm).
       The build asks each model's own engine (COS system model-<slug>, llama-server, its port from COS's system registry, woken by COS's touch;

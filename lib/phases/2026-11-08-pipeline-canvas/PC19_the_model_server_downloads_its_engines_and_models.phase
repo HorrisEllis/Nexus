@@ -9,11 +9,11 @@ intent: null
 summary: PC19_the_model_server_downloads_its_engines_and_models (backend) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1795583463303
+exported_at: 1796551406931
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463303
-lastSeenAt: 1795583463303
+firstSeenAt: 1796551406931
+lastSeenAt: 1796551406931
 fingerprint: null
 payload:
   id: PC19_the_model_server_downloads_its_engines_and_models
@@ -31,4 +31,4 @@ payload:
     - PC18_cos_runs_the_model_server
   blocks: []
   spec: null
-  graph: e1058faeae888986
+  graph: 14e01581fc4a3a18

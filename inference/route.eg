@@ -1,0 +1,73 @@
+// inference/route.eg — one call to another system's API route on this machine (AXIOMS §5.9: a system reaches another only through its routes,
+// never its files). Native sockets, 127.0.0.1 only (rt_win.eg net_open, net_send, net_recv, net_poll). Used by inference's door (inference/door.eg)
+// for its engines and for COS (the heartbeat, a wake). James Brooks, 2026-12-06: "get inference working ... full emerge."
+
+/** an HTTP request's text; the connection closes after the answer, so the answer is whole when the other side closes */
+fn request(method, path, body) {
+  var b = ""
+  if body != null { b = json(body) }
+  return method + " " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: " + str(byte_len(b)) +
+    "\r\nConnection: close\r\n\r\n" + b
+}
+
+/** a chunk's length, written in hex ("1a3f"); 0 when it is not one */
+fn hex_num(s) {
+  var n = 0
+  for c in split(lower(s), "") {
+    let d = index_of("0123456789abcdef", c)
+    if d < 0 { return n }
+    n = n * 16 + d
+  }
+  return n
+}
+
+/** a chunked body made whole (Transfer-Encoding: chunked: each piece its length in hex, a line, the piece) */
+fn unchunk(s) {
+  var out = ""
+  var at = 0
+  var going = true
+  while going {
+    let e = find_text(slice(s, at, len(s)), "\r\n")
+    if e < 0 { going = false }
+    else {
+      let n = hex_num(trim(slice(s, at, at + e)))
+      if n <= 0 { going = false }
+      else {
+        out = out + slice(s, at + e + 2, at + e + 2 + n)
+        at = at + e + 2 + n + 2
+      }
+    }
+  }
+  return out
+}
+
+/** a whole HTTP answer: { status, body }; status 0 when what came is not one */
+fn answer(raw) {
+  let he = find_text(raw, "\r\n\r\n")
+  let le = find_text(raw, "\r\n")
+  if he < 0 or le < 0 { return { status: 0, body: raw } }
+  let parts = split(slice(raw, 0, le), " ")
+  var st = 0
+  if len(parts) > 1 { st = num(parts[1]) }
+  var body = slice(raw, he + 4, len(raw))
+  if find_text(lower(slice(raw, 0, he)), "transfer-encoding: chunked") >= 0 { body = unchunk(body) }
+  return { status: st, body: body }
+}
+
+/** a call, waited for: { status, body }; status 0 and why when nothing listens on the port */
+fn call(port, method, path, body) {
+  let h = net_open(port)
+  if h == null { return { status: 0, body: "", why: "nothing listens on 127.0.0.1:" + str(port) } }
+  net_send(h, request(method, path, body))
+  let raw = net_recv(h)
+  net_close(h)
+  return answer(raw)
+}
+
+/** a call sent, its answer read later with net_poll (so the door keeps answering others while a model writes): the handle, or null */
+fn send_only(port, method, path, body) {
+  let h = net_open(port)
+  if h == null { return null }
+  net_send(h, request(method, path, body))
+  return h
+}

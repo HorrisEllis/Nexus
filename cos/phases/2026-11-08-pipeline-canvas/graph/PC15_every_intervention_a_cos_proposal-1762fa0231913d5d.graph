@@ -1,0 +1,270 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC15_every_intervention_a_cos_proposal:1762fa0231913d5d
+type: graph
+id: phase:PC15_every_intervention_a_cos_proposal:1762fa0231913d5d
+context: dependency graph of phase PC15_every_intervention_a_cos_proposal
+intent: null
+summary: 27 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796551406889
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796551406889
+lastSeenAt: 1796551406889
+fingerprint: null
+payload:
+  for: PC15_every_intervention_a_cos_proposal
+  kind: phase
+  repo: null
+  hash: 1762fa0231913d5d
+  nodes:
+    - path: cortex/core/raid/contract-gates.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: cortex/core/raid/officiator.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: cos/manager/proposals.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/proposals/page.js
+      role: changes
+      exists: true
+      system: cos
+    - path: guardian/lib/job-retry.js
+      role: changes
+      exists: true
+      system: guardian
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: lib/automation/pipeline.js
+      role: changes
+      exists: true
+      system: lib
+    - path: clear-glass/src/main/index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: guardian/lib/jobs.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/server.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: lib/pipeline-routing.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-procedures.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: tests/modules/test-orchestrator-automation.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cos/disk/disk.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/disk/vdisk.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/add-system.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/autopilot-door.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/deploy.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/hub.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/notices.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/system-config.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/updates.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: cos/manager/server.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/usage.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/autopilot-door.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/updates.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/notices.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/system-config.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/add-system.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/deploy.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/hub.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/disk/disk.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/disk/vdisk.js
+      kind: requires
+    - from: guardian/lib/jobs.js
+      to: guardian/lib/job-retry.js
+      kind: requires
+    - from: guardian/server.js
+      to: guardian/lib/job-retry.js
+      kind: requires
+    - from: lib/pipeline-routing.js
+      to: guardian/lib/job-retry.js
+      kind: requires
+    - from: clear-glass/src/main/index.js
+      to: lib/automation/pipeline.js
+      kind: requires
+    - from: lib/repo-procedures.js
+      to: lib/automation/pipeline.js
+      kind: requires
+    - from: tests/modules/test-orchestrator-automation.test.js
+      to: lib/automation/pipeline.js
+      kind: requires
+  crossings:
+    - from: lib/pipeline-routing.js
+      to: guardian/lib/job-retry.js
+      fromSystem: lib
+      toSystem: guardian
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
+        files:
+          - idearium/api/index.js
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
+        files:
+          - lib/automation/pipeline.js
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+          - idearium/api/index.js
+          - lib/automation/pipeline.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+        files:
+          - lib/automation/pipeline.js
+          - idearium/cli/route-commands.js
+          - cos/manager/server.js
+          - idearium/api/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC16_raid_routes_every_interaction
+        files:
+          - cos/manager/server.js
+          - idearium/api/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+        files:
+          - cos/manager/proposals.js
+          - idearium/cli/route-commands.js
+    dangling:
+      - PC_D15_raid_the_hub_of_every_interaction
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+      - 'DANGLING depends_on: PC_D15_raid_the_hub_of_every_interaction'
+      - >-
+        same files as PC2_procedures_and_frameworks_as_steps with no order between them:
+        idearium/api/index.js, cos/manager/server.js
+      - >-
+        same files as PC3_the_build_request_step with no order between them: cos/manager/server.js,
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC4_the_box_kinds_on_the_canvas with no order between them:
+        lib/automation/pipeline.js, cos/manager/server.js
+      - >-
+        same files as PC5_programmable_gate_types with no order between them: cos/manager/server.js,
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC7_iterate_to_the_end_state with no order between them:
+        cos/manager/server.js, idearium/cli/route-commands.js, idearium/api/index.js,
+        lib/automation/pipeline.js
+      - … and 5 more phases sharing its files without an order
+    edges: []

@@ -326,6 +326,36 @@ phases:
     proof: in Clear Glass, a version taken and restored from the screen
 
   CS12_every_system_on_its_drawbridge:
+    expanded_2026_12_06_clear_glass_first:
+      james: >-
+        "clearglass should be first. then cos. every system needs a drawbridge which will be crf-cie-eg inside of the emerge.eg." (2026-12-06)
+        · the same day: "orchastrator is retired." · "each system needs to be portable and constained in its compartment." · "the drawbridge is
+        meant to make stuff like this easy to move around" · "also the data folder needs to go."
+      order: "his, superseding the order above for these two (§8.8, the newer wins; the earlier kept, §0.3): Clear Glass, then COS, then the rest"
+      the_drawbridge: >-
+        His: each system's drawbridge is CRF-CIE-EG (his name: the component registry, event bus and interaction contract as one, CIE-EG, judged
+        by his constraint relational field), inside emerge.eg, the core each system is planted from (MG2). emerge.eg does not exist yet
+        (Emerge's docs/the-core.eg, open); inference.eg and cli.eg are the nearest built shape today (a component with in and out hooks, reached
+        through COS's POST /api/cos/systems/:name/hook/:hook). The reading to confirm with him: whether emerge.eg is built first, or Clear
+        Glass's drawbridge first in that shape and planted into emerge.eg when it exists.
+      clear_glass_census: >-
+        2026-12-06, read from the code (require lines and calls to :9000; the ratchet's own test SB-06 and its baseline): OUT to other systems:
+        cos (src/rewind/engine.js → cos/vault/crypto.js, keyring.js; src/downloads/artifact-chat-index.js → cos/cli/commands/create.js,
+        archetype.js, cos/host/index.js; src/plugins/schema.js → cos/foundation/hook-schema.js; src/releases/service.js → cos/app/store.js),
+        inference (src/copilot/bridge.js → inference/copilot/lib/nexus-ask.js; src/mesh/agent-mesh.js → inference/copilot/lifeline.js), emerge
+        (src/profiles/built/profiles.js → emerge/emerge/lang/runtime.js, a compiled file), the retired orchestrator by HTTP :9000 (src/copilot/bridge.js,
+        verbs.js, src/main/index.js, src/options/store.js, src/userscripts/manager.js). OUT to lib/ (not a home, his 2026-11-03): listener-commands,
+        blueprint-index, agent-tools/tool-guide, claude-code-backend, automation/engine, agent-router, jaa-store, reply-kind, run-state,
+        micro-http, pulse. IN, other systems reaching into Clear Glass's files: guardian (cli.js, lib/chat-transcripts.js, code-artifact.js,
+        response-sink.js → src/downloads/artifact-chat-index.js), lib (agent-memory, capability-registry, context-atlas, node-export, repo-agent,
+        opportunity/draft → its artifact index and autofill proposal), orchestrator.js → src/copilot/tools.js.
+      slices: >-
+        (a) its drawbridge: what others ask of it (the artifact chat index, the autofill proposal, the automation nodes, its copilot tools) as
+        hooks, and every IN caller moved onto them; (b) every OUT crossing a call through the owner's drawbridge (COS's vault, compartments,
+        host, store; inference's ask), the :9000 calls removed (retired) or sent to their owners; (c) each lib/ file only Clear Glass uses moved
+        into it (the census's homes(), SB-10), a shared one reached through its owner; (d) its data inside its compartment, none in the root
+        data/; (e) its wall switched to enforce when its audit is empty. Done when sovereignty() reads 0 out and 0 in for clear-glass and it
+        runs moved to another folder.
     status: OPEN
     depends_on: [CS_D7_sovereign_first]
     james: '"Before anything. I feel we need to wire each system to its drawbridge. Get them decoupled." (2026-11-29), carrying out his own CS_D7 of 2026-10-23: "Dont they need to be sovereign first? Then hooked into their own component registry for the event bus, and interaction contract"'

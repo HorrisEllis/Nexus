@@ -7,11 +7,11 @@ intent: null
 summary: 5 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796460788110
+exported_at: 1796551407141
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796460788110
-lastSeenAt: 1796460788110
+firstSeenAt: 1796551407141
+lastSeenAt: 1796551407141
 fingerprint: null
 payload:
   for: PC18a_guardian_an_engine_of_inference
@@ -56,6 +56,13 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
@@ -69,8 +76,8 @@ payload:
       - layer 6 · blocked by PC21_hats_and_agent_tools_on_the_model_server
       - 'depends on (1): PC21_hats_and_agent_tools_on_the_model_server · all upstream 6'
       - >-
-        needed by (1): PC18b_inference_answers_through_its_drawbridge · all downstream 3 · finishing
-        it unlocks PC18b_inference_answers_through_its_drawbridge
+        needed by (1): PC18b_inference_answers_through_its_drawbridge · all downstream 10 ·
+        finishing it unlocks PC18b_inference_answers_through_its_drawbridge
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
         kind: inferred

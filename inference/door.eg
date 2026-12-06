@@ -1,0 +1,373 @@
+// inference/door.eg — inference's door, in Emerge, run by emerge.exe: every model call on this PC comes through here (CIE10, expanded
+// 2026-12-05: "inference needs built using genesis. could be the first full emergent system" · "the emerge.exe replacing the server.js";
+// PC25: the bridge moves into the model server). James Brooks, 2026-12-06: "get inference working. get copilot up and running ... not a cheap
+// little patch ... a system built running, able to be opened in cos automatically from its heartbeat. full emerge. foolow axioms in the docs."
+// What it is:
+//   · it announces itself to COS by its heartbeat (beat.eg; AXIOMS §5.17), so COS knows it is up with nothing polled
+//   · it answers on the port the Ollama bridge had (3749), in the shapes its callers already send (Co-pilot's POST /api/jobs and its poll,
+//     Ollama's /api/generate, /api/chat, /api/tags), so no caller is changed (his, 2026-12-04: "copilot, ollama need to migrate into inference";
+//     2026-12-05: "no bridgfe"; 2026-12-06: "Stop announcing it")
+//   · each ask runs on the model's own engine (engine.eg): the model chosen by the asker, else by the hat's first model in inference's intent
+//     routing (his: "hats are linked to the intent routing, building, copilot, etc."); the engine woken through COS when it sleeps
+//   · each job kept on disk as it changes (jobs.eg, the job kind), so a restart resumes it
+//   · one loop, never blocked by a model: a model's answer is read as it arrives (net_poll) while other callers are answered; each turn one
+//     memory region (regions per gate, his 2026-12-02), so memory stays flat however long it runs
+// Not here yet, said when asked (never faked): the bridge's tool loop (POST /api/jobs/tools), streaming a job's partial text.
+// Run: emerge.exe inference/door.eg -o inference/data/bin/door.exe --target windows; door.exe [port] [COS's port], from Nexus's folder.
+use "./inference.eg" as I
+use "./settings.eg" as S
+use "./engine.eg" as E
+use "./beat.eg" as H
+use "./jobs.eg" as J
+
+let KEEP_DONE = 50
+let WAKE_MS = 180000
+
+// ── what a request is ──
+/** the request: { method, path, body (text) }, read until the headers end and Content-Length is in; null when it is not HTTP */
+fn read_request(c) {
+  var buf = ""
+  var done = false
+  var he = -1
+  var want = 0
+  while not done {
+    let got = net_read(c)
+    if got == "" { done = true }
+    else {
+      buf = buf + got
+      if he < 0 {
+        he = find_text(buf, "\r\n\r\n")
+        if he >= 0 {
+          let low = lower(slice(buf, 0, he))
+          let k = find_text(low, "content-length:")
+          if k >= 0 {
+            let rest = slice(low, k + 15, len(low))
+            var e = find_text(rest, "\r\n")
+            if e < 0 { e = len(rest) }
+            want = num(trim(slice(rest, 0, e)))
+          }
+        }
+      }
+      if he >= 0 and byte_len(buf) - byte_len(slice(buf, 0, he + 4)) >= want { done = true }
+    }
+  }
+  let le = find_text(buf, "\r\n")
+  if le < 0 { return null }
+  let parts = split(slice(buf, 0, le), " ")
+  if len(parts) < 2 { return null }
+  var body = ""
+  if he >= 0 { body = slice(buf, he + 4, len(buf)) }
+  var p = parts[1]
+  let q = find_text(p, "?")
+  if q >= 0 { p = slice(p, 0, q) }
+  return { method: parts[0], path: p, body: body }
+}
+
+fn reason(code) {
+  if code == 200 { return "OK" }
+  if code == 400 { return "Bad Request" }
+  if code == 404 { return "Not Found" }
+  if code == 501 { return "Not Implemented" }
+  if code == 502 { return "Bad Gateway" }
+  return "Error"
+}
+
+fn reply(c, code, value) {
+  let body = json(value)
+  net_send(c, "HTTP/1.1 " + str(code) + " " + reason(code) + "\r\nContent-Type: application/json\r\nContent-Length: " + str(byte_len(body)) +
+    "\r\nConnection: close\r\n\r\n" + body)
+  net_close(c)
+}
+
+// ── choosing the model: the asker's, else the hat's first ──
+fn names_of(models) = map(models, fn(m) = m.name)
+
+/** { model, hat, why }: model null with why when no model can be chosen */
+fn pick(s, names, asked, intent) {
+  if asked != null and names contains asked { return { model: asked, hat: null, why: null } }
+  var hat = "copilot"
+  if intent != null and has(s.intents, intent) { hat = intent }
+  let first = get(s.intents[hat], "first", "")
+  if names contains first { return { model: first, hat: hat, why: null } }
+  var said = "the hat " + hat + " has no first model on this PC (inference › Intent routing)"
+  if asked != null { said = "no model " + str(asked) + " in inference's store, and " + said }
+  return { model: null, hat: hat, why: said }
+}
+
+// ── a job ──
+// Emerge changes a map only through a var (a parameter or a let is refused): each step below takes a job or the state, changes its own var
+// and hands it back; the loop keeps what comes back.
+fn new_job(id, owner, shape, messages, asked, intent, max_tokens, temperature) = { id: id, status: "queued", owner: owner, hat: intent,
+  asked: asked, model: null, shape: shape, messages: messages, max_tokens: max_tokens, temperature: temperature, result: "", error: null,
+  created: now_ms(), done: null, client: -1, h: -1, raw: "", port: 0, process: "", woke: 0, checked: 0 }
+
+fn job_id(st) = "job-" + str(now_ms()) + "-" + str(st.next)
+
+fn find_job(st, id) {
+  for j in st.jobs { if j.id == id { return j } }
+  return null
+}
+
+fn finished(j) = j.status == "complete" or j.status == "failed"
+
+/** a job as callers read it (the bridge's shape: uuid, status, result, model) */
+fn shown(j) = { uuid: j.id, id: j.id, status: j.status, owner: j.owner, hat: j.hat, model: j.model, result: j.result, error: j.error,
+  queuedAt: j.created, completedAt: j.done }
+
+/** the answer a held caller gets, in the shape it asked in */
+fn answer_held(j) {
+  var x = j
+  if x.client < 0 { return x }
+  if x.status == "failed" { reply(x.client, 502, { error: x.error, done: true }) }
+  else if x.shape == "chat" { reply(x.client, 200, { model: x.model, message: { role: "assistant", content: x.result }, done: true }) }
+  else { reply(x.client, 200, { model: x.model, response: x.result, done: true }) }
+  x.client = -1
+  return x
+}
+
+fn fail(j, why) {
+  var x = j
+  x.status = "failed"
+  x.error = why
+  x.done = now_ms()
+  J.keep(x)
+  eprint("inference: " + x.id + " failed: " + why)
+  return answer_held(x)
+}
+
+/** a job moved one step on: queued → waking → running → complete or failed */
+fn advance(st, j) {
+  let now = now_ms()
+  var x = j
+  if x.status == "queued" {
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    let p = pick(s, st.names, x.asked, x.hat)
+    if p.model == null { return fail(x, p.why) }
+    x.model = p.model
+    if p.hat != null { x.hat = p.hat }
+    x.port = s.models[p.model].port
+    x.process = I.process_of(p.model)
+    x.status = "waking"
+    J.keep(x)
+    if not E.up(x.port) {
+      let w = E.wake(st.cos, x.process)
+      if not w.ok { return fail(x, "the engine for " + x.model + " is asleep and could not be woken: " + w.why) }
+      x.woke = now
+      print("inference: " + x.id + " woke " + x.process + " through COS")
+    }
+    x.checked = 0
+  }
+  if x.status == "waking" {
+    if now - x.checked < 2000 { return x }
+    x.checked = now
+    if not E.up(x.port) {
+      if x.woke > 0 and now - x.woke > WAKE_MS { return fail(x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
+      return x
+    }
+    let h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature)
+    if h == null { return fail(x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
+    x.h = h
+    x.raw = ""
+    x.status = "running"
+    J.keep(x)
+    return x
+  }
+  if x.status == "running" {
+    let got = net_poll(x.h)
+    if got == null { return x }
+    if got != "" {
+      x.raw = x.raw + got
+      return x
+    }
+    net_close(x.h)
+    x.h = -1
+    let t = E.text_of(x.raw)
+    x.raw = ""
+    if not t.ok { return fail(x, t.why) }
+    x.result = t.text
+    x.status = "complete"
+    x.done = now_ms()
+    J.keep(x)
+    print("inference: " + x.id + " answered by " + x.model + " (" + str(len(x.result)) + " chars, " + str(x.done - x.created) + " ms)")
+    return answer_held(x)
+  }
+  return x
+}
+
+/** the newest KEEP_DONE finished jobs are held; older ones leave memory and disk */
+fn pruned(jobs) {
+  var done = 0
+  for j in jobs { if finished(j) { done = done + 1 } }
+  if done <= KEEP_DONE { return jobs }
+  var drop = done - KEEP_DONE
+  var out = []
+  for j in jobs {
+    if drop > 0 and finished(j) {
+      J.drop_file(j.id)
+      drop = drop - 1
+    } else { out = push(out, j) }
+  }
+  return out
+}
+
+// ── the routes ──
+fn body_of(rq) {
+  if trim(rq.body) == "" { return {} }
+  var b = null
+  try { b = parse_json(rq.body) } else e { return null }
+  return b
+}
+
+fn num_or(v, d) {
+  if v == null { return d }
+  return num(v)
+}
+
+/** a request answered (or, for Ollama's shapes, held until its model answers); the state handed back */
+fn handle(st0, c, rq) {
+  var st = st0
+  let m = rq.method
+  let p = rq.path
+  if m == "GET" and p == "/health" {
+    var waiting = 0
+    for j in st.jobs { if not finished(j) { waiting = waiting + 1 } }
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    reply(c, 200, { ok: true, system: "inference", door: "emerge.exe (inference/door.eg)", port: st.port, uptimeMs: now_ms() - st.started,
+      beats: st.seq, known: st.known, jobs: len(st.jobs), waiting: waiting, models: st.names, copilot: get(s.intents.copilot, "first", "") })
+    return st
+  }
+  if m == "GET" and p == "/api/tags" {
+    var ms = []
+    for x in st.models { ms = push(ms, { name: x.name, model: x.name, size: x.bytes }) }
+    reply(c, 200, { models: ms })
+    return st
+  }
+  if m == "GET" and p == "/api/jobs" {
+    reply(c, 200, { ok: true, jobs: map(st.jobs, shown) })
+    return st
+  }
+  if m == "GET" and p starts_with "/api/jobs/" {
+    let j = find_job(st, slice(p, 10, len(p)))
+    if j == null { reply(c, 404, { ok: false, error: "not found" }) } else { reply(c, 200, { ok: true, job: shown(j) }) }
+    return st
+  }
+  if m == "POST" and p == "/api/jobs/tools" {
+    reply(c, 501, { ok: false, error: "not in inference's door yet: the bridge's tool loop (inference/ollama/lib/ollama-client.js dispatchWithTools) has not moved into Emerge (PC25)" })
+    return st
+  }
+  let b = body_of(rq)
+  if b == null {
+    reply(c, 400, { ok: false, error: "the body is not JSON" })
+    return st
+  }
+  let opts = get(b, "options", {})
+  let temp = get(b, "temperature", get(opts, "temperature", null))
+  if m == "POST" and p == "/api/jobs" {
+    if get(b, "prompt", "") == "" {
+      reply(c, 400, { ok: false, error: "prompt required" })
+      return st
+    }
+    // RC6 (0.60.187): a job names its owner, or it cannot be traced
+    var owner = get(b, "componentId", null)
+    if owner == null { owner = get(b, "agentId", null) }
+    if owner == null and has(b, "meta") { owner = get(b.meta, "source", null) }
+    if owner == null { owner = get(b, "sessionId", null) }
+    if owner == null {
+      reply(c, 400, { ok: false, error: "a job must name its owner (componentId, agentId, sessionId or meta.source): an ownerless job cannot be traced (RC6)" })
+      return st
+    }
+    let j = new_job(job_id(st), owner, "job", [{ role: "user", content: b.prompt }], get(b, "model", null), get(b, "intent", null),
+      num_or(get(b, "maxTokens", null), 2048), temp)
+    st.next = st.next + 1
+    st.jobs = push(st.jobs, j)
+    J.keep(j)
+    var pos = 0
+    for x in st.jobs { if not finished(x) { pos = pos + 1 } }
+    reply(c, 200, { ok: true, jobId: j.id, status: "queued", position: pos })
+    return st
+  }
+  if m == "POST" and (p == "/api/generate" or p == "/api/chat") {
+    var msgs = get(b, "messages", null)
+    var shape = "chat"
+    if p == "/api/generate" {
+      shape = "generate"
+      msgs = [{ role: "user", content: str(get(b, "prompt", "")) }]
+      if get(b, "system", null) != null { msgs = [{ role: "system", content: str(b.system) }, msgs[0]] }
+    }
+    if msgs == null or len(msgs) == 0 {
+      reply(c, 400, { error: "messages required" })
+      return st
+    }
+    var j = new_job(job_id(st), "ollama:" + shape, shape, msgs, get(b, "model", null), get(b, "intent", null),
+      num_or(get(opts, "num_predict", null), 2048), temp)
+    j.client = c
+    st.next = st.next + 1
+    st.jobs = push(st.jobs, j)
+    J.keep(j)
+    return st
+  }
+  reply(c, 404, { ok: false, error: "no route " + m + " " + p + " in inference's door" })
+  return st
+}
+
+// ── the loop ──
+let a = args()
+var port = 3749
+var cos = 7799
+if len(a) > 0 { port = num(a[0]) }
+if len(a) > 1 { cos = num(a[1]) }
+let b0 = I.base(".")
+let srv = net_listen(port)
+if srv == null {
+  eprint("inference: 127.0.0.1:" + str(port) + " is taken (is the old bridge still running?)")
+  exit(1)
+}
+var st = { port: port, cos: cos, started: now_ms(), seq: 0, last: 0, known: false, next: 1, jobs: [], models: b0.models, names: names_of(b0.models),
+  defaults: b0.defaults }
+// what was on disk: finished jobs are answered again; unfinished ones resume from the start (said)
+for r in J.load() {
+  var j = new_job(r.id, r.owner, r.shape, r.messages, r.model, r.hat, r.max_tokens, null)
+  j.created = r.created
+  if r.status == "complete" or r.status == "failed" {
+    j.status = r.status
+    j.result = r.result
+    j.error = r.error
+    j.model = r.model
+    j.done = r.done
+  } else { print("inference: " + r.id + " resumed (it was " + r.status + " when inference stopped)") }
+  st.jobs = push(st.jobs, j)
+}
+print("inference: its door in Emerge on http://127.0.0.1:" + str(port) + " · " + str(len(st.names)) + " models · beating to COS on :" + str(cos))
+let gate = region_begin()
+while true {
+  let now = now_ms()
+  if H.due(st.last, now) {
+    st.seq = st.seq + 1
+    let r = H.beat(cos, "inference", st.seq, { jobs: len(st.jobs), door: "emerge.exe" })
+    st.known = r.known
+    st.last = now
+  }
+  var busy = false
+  var n = 0
+  while n < 8 and net_poll(srv) != null {
+    let c = net_accept(srv)
+    if c != null {
+      let rq = read_request(c)
+      if rq == null { reply(c, 400, { error: "not an HTTP request" }) } else { st = handle(st, c, rq) }
+      busy = true
+    }
+    n = n + 1
+  }
+  // one job at a time on its engine, in the order asked (the loop still sleeps between looks: a model writes for seconds, not microseconds)
+  var out = []
+  var first = true
+  for j in st.jobs {
+    if first and not finished(j) {
+      out = push(out, advance(st, j))
+      first = false
+    } else { out = push(out, j) }
+  }
+  st.jobs = pruned(out)
+  st = region_end(gate, st)
+  if not busy { sleep_ms(20) }
+}

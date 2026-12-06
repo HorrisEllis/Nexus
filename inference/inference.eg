@@ -64,9 +64,56 @@ fn process_of(model: string): string {
   return "model-" + out
 }
 
-/** the model server's own declaration: one engine per model that is on */
+// 2026-12-06 (CIE10, PC25) — inference's own process is its door in Emerge (door.eg), run as door.exe built by emerge.exe: no node process for
+// it. James Brooks, 2026-12-06: "get inference working ... a system built running, able to be opened in cos automatically from its heartbeat.
+// full emerge." It is built here, where inference declares itself, whenever its sources changed (their hash beside the exe), so a new PC or a
+// changed door needs no step outside inference. It beats to COS as "inference" (beat.eg); COS knows it up from that beat.
+let DOOR_SOURCES = ["inference/door.eg", "inference/route.eg", "inference/engine.eg", "inference/beat.eg", "inference/jobs.eg", "inference/inference.eg",
+  "inference/settings.eg", "inference/models.eg", "inference/server.eg", "emerge/kinds/convert/box-value.eg", "emerge/kinds/core/box.eg"]
+let DOOR_EXE = "inference/data/bin/door.exe"
+let EMERGE_EXE = "emerge/emerge/lang/native/bin/emerge.exe"
+
+/** door.exe built from its sources when they changed: { ok, built, why } */
+fn build_door(): map {
+  var all = ""
+  for f in DOOR_SOURCES { if path_exists(f) { all = all + read_file(f) } }
+  let h = hex(sha256(all))
+  let mark = DOOR_EXE + ".sha256"
+  if path_exists(DOOR_EXE) and path_exists(mark) and trim(read_file(mark)) == h { return { ok: true, built: false, why: null } }
+  if not path_exists(EMERGE_EXE) { return { ok: false, built: false, why: "no emerge.exe at " + EMERGE_EXE } }
+  if not is_dir("inference/data/bin") { make_dir("inference/data/bin") }
+  // proc_start, not proc_run: this file is in the door itself, built native for Windows, where proc_run is not yet (said by emerge.exe). And
+  // not proc_wait: found 2026-12-06, the interpreter's proc_wait reads Linux's /proc, so on Windows it knows no process ("no such process of
+  // this program"); a gap in the interpreter, which CIE11 retires. Until then the build is waited for by its exe: gone first, then there and
+  // the same size twice in a row, within two minutes.
+  if path_exists(DOOR_EXE) { remove_path(DOOR_EXE) }
+  proc_start(EMERGE_EXE, ["inference/door.eg", "-o", DOOR_EXE, "--target", "windows"])
+  var was = -1
+  var t = 0
+  var whole = false
+  while not whole and t < 600 {
+    sleep_ms(200)
+    t = t + 1
+    if path_exists(DOOR_EXE) {
+      let n = len(read_bytes(DOOR_EXE))
+      if n > 0 and n == was { whole = true }
+      was = n
+    }
+  }
+  if not path_exists(DOOR_EXE) { return { ok: false, built: false, why: "emerge.exe did not build " + DOOR_EXE } }
+  write_file(mark, h)
+  return { ok: true, built: true, why: null }
+}
+
+/** inference's own process: its door */
+fn door_process(): map = { name: "inference", cmd: "\{\{root\}\}/" + DOOR_EXE, args: ["3749", "7799"], port: 3749, heartbeat: "inference",
+  healthUrl: "http://127.0.0.1:3749/health", phase: 3, optional: true, critical: false, onDemand: false,
+  onDemandWhy: "2026-12-06, his: \"okay well system is worthless without copilot for me to talk to\": every model call comes through this door, so it always runs; the models' engines stay on demand" }
+
+/** the model server's own declaration: its door, and one engine per model that is on */
 fn declare(b: map, s: map): list {
   var ps = []
+  if build_door().ok { ps = push(ps, door_process()) }
   for m in b.models {
     if has(s.models, m.name) and s.models[m.name].on {
       let ms = s.models[m.name]
@@ -102,6 +149,15 @@ component Inference {
     var why = null
     if not r.ok { why = join(r.problems, "; ") }
     emit out answer { hook: "save", ok: r.ok, value: r, why: why }
+  }
+
+  // 2026-12-06 — inference declares itself to COS (its door and its engines, inference.cos), building its door when it changed
+  in declare(q: { home: string }) {
+    let b = base(q.home)
+    let s = S.merge(b.defaults, S.overrides(FILE))
+    let d = build_door()
+    let ps = declare(b, s)
+    emit out answer { hook: "declare", ok: d.ok, value: { door: d, processes: map(ps, fn(p) = p.name) }, why: d.why }
   }
 
   in models(q: { home: string }) {

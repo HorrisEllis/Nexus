@@ -7,11 +7,11 @@ intent: null
 summary: PC12_every_pipeline_in_cos (?) — 7 file(s)
 system: idearium
 tags: []
-exported_at: 1795571379241
+exported_at: 1796551406872
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795571379241
-lastSeenAt: 1795571379241
+firstSeenAt: 1796551406872
+lastSeenAt: 1796551406872
 fingerprint: null
 payload:
   id: PC12_every_pipeline_in_cos
@@ -31,4 +31,4 @@ payload:
     - PC8_operate_a_pipeline
   blocks: []
   spec: null
-  graph: 6fef4ef41ad23107
+  graph: 99b8be60eca5edcb

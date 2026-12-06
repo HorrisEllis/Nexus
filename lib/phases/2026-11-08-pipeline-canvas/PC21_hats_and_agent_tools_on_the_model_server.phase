@@ -9,11 +9,11 @@ intent: null
 summary: PC21_hats_and_agent_tools_on_the_model_server (backend) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1795583463312
+exported_at: 1796551406947
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463312
-lastSeenAt: 1795583463312
+firstSeenAt: 1796551406947
+lastSeenAt: 1796551406947
 fingerprint: null
 payload:
   id: PC21_hats_and_agent_tools_on_the_model_server
@@ -31,4 +31,4 @@ payload:
     - PC20_cos_runs_the_inference_system
   blocks: []
   spec: null
-  graph: c3dc21f92054dca5
+  graph: 106a2f1ac4355187

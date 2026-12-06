@@ -6,14 +6,14 @@ context: >-
   pipeline phase PC31_origin_first_end_state_last_on_every_pipeline of
   docs/2026-11-08-pipeline-canvas-phasemap.spec
 intent: null
-summary: PC31_origin_first_end_state_last_on_every_pipeline (?) — 4 file(s)
+summary: PC31_origin_first_end_state_last_on_every_pipeline (?) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1796420450240
+exported_at: 1796551407034
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420450240
-lastSeenAt: 1796420450240
+firstSeenAt: 1796551407034
+lastSeenAt: 1796551407034
 fingerprint: null
 payload:
   id: PC31_origin_first_end_state_last_on_every_pipeline
@@ -22,13 +22,10 @@ payload:
   layer: null
   status: pending
   files:
-    - cos/automation/pipeline.js
-    - cos/pipeline/workarea.eg
-    - cos/pipeline/plan.eg
     - cos/build/context.eg
   depends_on:
     - PC26_lineage_is_the_canvas
     - PC30_the_library_of_pipelines_renamable_not_a_drop_do
   blocks: []
   spec: null
-  graph: 07e4f348f39a622f
+  graph: dff77af0c93d3e20

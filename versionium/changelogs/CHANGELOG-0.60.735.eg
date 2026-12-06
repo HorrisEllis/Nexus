@@ -1,0 +1,38 @@
+// CHANGELOG-0.60.735 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-735-2026-12-06-inference-s-door-in : section id "changelog.0.60.735.s-0-60-735-2026-12-06-inference-s-door-in" uuid "4ee01bb4-02c0-43ea-80e5-597430e257d2" {
+  # 0.60.735 — 2026-12-06 — inference's door in Emerge (not live yet); the orchestrator's census; Clear Glass first
+  James, 2026-12-06: "get inference working. get copilot up and running, i need inference working. not a cheap little patch ... full emerge.
+  foolow axioms in the docs." · "NO. SERIOULY? WHY EREMRGE? I MEANT CODFE IN EMERGE." · "i was told orchastrator" · "orchastrator is retired." ·
+  "clearglass should be first. then cos. every system needs a drawbridge which will be crf-cie-eg inside of the emerge.eg."
+
+}
+
+box inference-s-door-in-emerge-pc25-cie10-bu : section id "changelog.0.60.735.inference-s-door-in-emerge-pc25-cie10-bu" uuid "29571d9f-f972-4f86-8a2c-c1b2d0382658" {
+  ### inference's door, in Emerge (PC25, CIE10) — built and tested, NOT live
+  - inference/door.eg with route.eg, engine.eg, beat.eg, jobs.eg; door.exe built by emerge.exe (no node). It answers on the bridge's port in the
+    shapes callers send, runs each ask on the model's own engine (woken through COS), beats to COS as "inference", keeps each job as .eg.
+  - inference.eg declares it and builds door.exe itself when its sources change; the copilot hat's first model is his 2026-08-23 choice.
+  - Tested on a spare port on his PC: a Co-pilot job answered by the qwen 3b in 717 ms; memory 10.3 to 10.7 MB over 600 requests; door tests
+    6/6, inference's settings, models, server 5/5, 4/4, 3/3.
+  - Not live: the old node bridge (pid 1968, under COS's service as SYSTEM) holds :3749 and refused the coder's kill.
+  - Wrong, said: it reaches into Emerge's folder (the job kind written in emerge/kinds, the box reader imported by path, emerge.exe by path),
+    the coupling he objected to ("I MEANT CODFE IN EMERGE"). Open under CS12.
+  - Gap found in Emerge: the interpreter's proc_wait reads Linux's /proc, so on Windows it knows no process.
+
+}
+
+box the-orchestrator-mg38-the-census-and-his : section id "changelog.0.60.735.the-orchestrator-mg38-the-census-and-his" uuid "4ac098d3-a954-4e53-8749-c37845689041" {
+  ### The orchestrator (MG38): the census, and his word
+  - 52 route areas; 147 calls forwarding to other systems (guardian 39, cortex 37, idearium 29, architect 21, intelligence 7, others); 71 live
+    files still call :9000 (lib 39). His: "orchastrator is retired." It is still declared to COS, on demand, not running.
+
+}
+
+box clear-glass-first-then-cos-cs12 : section id "changelog.0.60.735.clear-glass-first-then-cos-cs12" uuid "176c0b6f-820f-41ce-8e59-82c201b325bf" {
+  ### Clear Glass first, then COS (CS12)
+  - His order and his drawbridge (CRF-CIE-EG inside emerge.eg) in the map; Clear Glass's crossings out (COS, inference, Emerge, :9000, lib/) and
+    in (guardian, lib, the orchestrator), and its slices. To confirm with him: emerge.eg first, or Clear Glass's drawbridge first.
+  - The drawbridge ratchet (SB-06) fails: 161 crossings beyond its 2026-10-17 baseline, most from moves; the root data/ holds 39 entries.
+}

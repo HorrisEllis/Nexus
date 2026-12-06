@@ -673,6 +673,27 @@ phases:
   # "It’s running poorly on my pc." (a cost to measure: no number yet) · "Going to be running low on pro account tokens so I need nexus to
   # replace you asap. Continue to get the automation done."
   MG38_the_orchestrator_into_cos:
+    his_word_2026_12_06: '"orchastrator is retired." (2026-12-06, after the census). Found the same day: in the tree it is still declared to COS (orchestrator/compartment.json, on demand, not running: :9000 does not answer), 3,716 lines, and 71 live files still call :9000.'
+    expanded_2026_12_06_the_census:
+      james: >-
+        "i was told orchastrator" (2026-12-06, asked what to decouple first) · before it the same day: "how many systems do we have left to
+        decouple. then we can use any location for a physical boundary or clear line of seperation. like cos would be like an application
+        manager aslo. like each system is contained within the compartment. sovereign. i feel like we cut a lot of decoupling work down when we
+        consolidate systems. also the data folder needs to go. like each system needs to be portable and constained in its compartment." · "the
+        drawbridge is meant to make stuff like this easy to move around" · 2026-12-05: "orchastrator should be removed."
+      census: >-
+        Step (1), read-only, 2026-12-06, from orchestrator/orchestrator.js (3,716 lines) by grep: 52 route areas (its sub== branches). By what
+        each is: (a) forwards to another system, 147 calls: guardian 39, cortex 37, idearium 29, architect 21, intelligence 7, diagnostic 4,
+        loom 3, copilot 3, versionium 2, emerge 1, autopilot 1 (areas cortex, guardian, idearium, architect, diagnostic, emerge, emergence,
+        tension-field, failures, patterns, reuse); (b) orchestration, COS's by MG_D5: bus, broadcast, channels, clients, register, registry,
+        heartbeat, peer, remote, push, request, exec, ledger, status, manifest, perf, trust, handshake, challenge, pubkey, revoke, autopilot;
+        (c) maps and pages: api-map (a hand-written list of other systems' routes), intent-map, cli, ui, cos-ui, show, list; (d) its own odds:
+        search, recall, nodes, meta, compile, engines, tools, version, update, baselines, warp. Callers of :9000 in live code (data/ copies,
+        retired files and tests left out): 71 files: lib 39, inference 8, guardian 7 (its userscripts), clear-glass 5, cos 5, cortex 2,
+        intelligence 2, diagnostic 1, raid 1, scripts 1. The same day's drawbridge ratchet (tests/modules/test-system-boundary.test.js SB-06):
+        161 crossings beyond its 2026-10-17 baseline, most from moves (copilot and ollama into inference, idearium into raid), which renamed
+        crossings rather than closing them; the root data/ holds 39 entries of systems' data. Next by the map: (3) the forwards retired one
+        owner at a time (callers go to the owner's route), smallest first (§3.5); (2) orchestration into COS's manager; (4) data home.
     status: OPEN
     depends_on: [MG_D5_cos_is_the_orchestrator, AE6_the_engine_moves_into_cos]
     files: [orchestrator/orchestrator.js, orchestrator/orchestrator.config.json, orchestrator/compartment.json, cos/manager/server.js,

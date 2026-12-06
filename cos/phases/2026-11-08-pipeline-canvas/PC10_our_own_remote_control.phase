@@ -7,11 +7,11 @@ intent: null
 summary: PC10_our_own_remote_control (?) — 8 file(s)
 system: idearium
 tags: []
-exported_at: 1794356140673
+exported_at: 1796551406856
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794356140673
-lastSeenAt: 1794356140673
+firstSeenAt: 1796551406856
+lastSeenAt: 1796551406856
 fingerprint: null
 payload:
   id: PC10_our_own_remote_control
@@ -34,4 +34,4 @@ payload:
     - PC9_the_desktop_driver
   blocks: []
   spec: cos/spec/remote-control.spec
-  graph: ff187e1098389f57
+  graph: 0b524e2db315fc1f

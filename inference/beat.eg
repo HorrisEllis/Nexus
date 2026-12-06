@@ -1,0 +1,19 @@
+// inference/beat.eg — inference announces itself to COS: its heartbeat (AXIOMS §5.17, systems announce themselves; nothing is polled). His,
+// 2026-10-05: "remove the polling then. need the systems to anounce themselves. that way i can add new systems automatically." · 2026-12-04:
+// "heartbeat and pulse dude... each system uses that to anounce itself." COS's supervisor knows a process by the heartbeat id its declaration
+// names (inference.cos: heartbeat "inference"); it is up at its first beat, with no /health asked, and a beat that does not come is said.
+use "./route.eg" as R
+
+let EVERY_MS = 10000
+
+/** one beat: { known } as COS answered (known false: COS holds no declaration naming this id yet; it reads them again then) */
+fn beat(cos, id, seq, meta) {
+  let a = R.call(cos, "POST", "/api/cos/heartbeat", { systemId: id, seq: seq, intervalMs: EVERY_MS, meta: meta })
+  if a.status != 200 { return { known: false, why: "COS answered " + str(a.status) } }
+  var j = {}
+  try { j = parse_json(a.body) } else e { return { known: false, why: "COS's answer is not JSON" } }
+  return { known: get(j, "known", false), why: null }
+}
+
+/** a beat is due */
+fn due(last, now) = now - last >= EVERY_MS
