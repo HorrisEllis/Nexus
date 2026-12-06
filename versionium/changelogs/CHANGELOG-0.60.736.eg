@@ -1,0 +1,31 @@
+// CHANGELOG-0.60.736 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-736-2026-12-06-co-pilot-answers-thr : section id "changelog.0.60.736.s-0-60-736-2026-12-06-co-pilot-answers-thr" uuid "66334738-0719-4701-8057-c772d0ef4217" {
+  # 0.60.736 — 2026-12-06 — Co-pilot answers, through inference's door in Emerge, live
+  James, 2026-12-06: "i need copilot working"
+
+}
+
+box live-checked-on-his-pc : section id "changelog.0.60.736.live-checked-on-his-pc" uuid "5349c8aa-c191-47d1-8b26-7f04f590a27d" {
+  ### Live, checked on his PC
+  - COS had adopted the old node bridge (pid 1968) as "inference", because it answered health on :3749. COS's own restart of it ended the
+    bridge and started inference's door (inference/data/bin/door.exe, built by emerge.exe from inference/door.eg) from inference's declaration.
+  - COS's ledger: "up at its first beat (inference, every 10 s); no /health asked". The door is 10.5 MB.
+  - Co-pilot asked through its own route (POST :3750/api/prompt) answered ("Hello James!", and a sentence on what it is); its job went through
+    the door to the qwen 3b (the copilot hat), answered in 6.8 s, and is kept as an .eg file in inference/data/jobs.
+
+}
+
+box changed-inference-inference-eg : section id "changelog.0.60.736.changed-inference-inference-eg" uuid "c82c2f73-d3ae-4511-8c9d-1620b9698afe" {
+  ### Changed (inference/inference.eg)
+  - The door's process is named inference-door, so COS lists inference once with its processes (3 of 7 up), not twice.
+
+}
+
+box still-open-said : section id "changelog.0.60.736.still-open-said" uuid "47d1d5b5-6238-4924-8d51-f6e9169aecb7" {
+  ### Still open, said
+  - The door reaches into Emerge's folder (the job kind, the box reader, emerge.exe by path): to fix under CS12.
+  - The bridge's tool loop (POST /api/jobs/tools answers 501 naming it); Co-pilot's tool intents fall back to its plain ask.
+  - A whole answer takes 20 s or more when Co-pilot sends its seven context layers to the 3b.
+}

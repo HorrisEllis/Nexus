@@ -105,8 +105,8 @@ fn build_door(): map {
   return { ok: true, built: true, why: null }
 }
 
-/** inference's own process: its door */
-fn door_process(): map = { name: "inference", cmd: "\{\{root\}\}/" + DOOR_EXE, args: ["3749", "7799"], port: 3749, heartbeat: "inference",
+/** inference's own process: its door (named apart from the system, so COS lists inference once, its door among its processes) */
+fn door_process(): map = { name: "inference-door", cmd: "\{\{root\}\}/" + DOOR_EXE, args: ["3749", "7799"], port: 3749, heartbeat: "inference",
   healthUrl: "http://127.0.0.1:3749/health", phase: 3, optional: true, critical: false, onDemand: false,
   onDemandWhy: "2026-12-06, his: \"okay well system is worthless without copilot for me to talk to\": every model call comes through this door, so it always runs; the models' engines stay on demand" }
 
