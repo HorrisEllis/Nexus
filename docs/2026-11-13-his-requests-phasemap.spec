@@ -19,3 +19,9 @@ phases:
     depends_on: []
     does: >
       like i want the pipeline canvas gates to be fully implimented. like can they expand that for me? also look at the raid phases. model of me. i want to type into a box with my request. a .input node be created in the input folder for raid which is the physical queue to run through raid. determines the intent from my words. logs in relation to that, asks me, learns about me, uses nexus quotes, past conversation, ledgers, agent chats. expand the intent map in the model server, include hats in the intent router, also want a full personality and hat editor for the agents. hats be agnostic, agent models and personalities like in idearium. also the council. including guardian agents. should we migrate guardian as one of the engines in the model server? yes with cos we can create a sandbox to run the new code and test for errors. each component/primitive should be its own file. the drawbridge is the door to each system. like nexus needs to be more integrative.
+
+  HR2_it_would_be_nice_to_be_able_to_move_any_sovereig:
+    status: pending
+    depends_on: []
+    does: >
+      it would be nice to be able to move any sovereign system anywhere in cos ui and have it tracked through the supervisor. like vmnware does. liek maybe a flag with the compartment like sovereign: true or soveriegn: false so it knows which systems can be moved. like cos has immense potential. imagine this an operating system · do it. this is massive.
