@@ -68,6 +68,25 @@ phases:
         question); as_contracts gives each open row as a RAID contract (contract-intake's shape) so the drainer runs them in order. The table is a
         node file, so it survives restarts.
       files_to_add: [cos/pipeline/questions.eg, cos/pipeline/test/questions.test.eg]
+    expanded_2026_12_06_gap_types_system_wide:
+      james: >-
+        "Maybe. Maybe we have gap filing methods. Gap types. Like ambiguity or uncertainty. Missing dep or context. Cortex barely has any data.
+        I'm overwhelmed but excited by the potential of emerge with egx." · asked whether it is for EGX's UI building or more: "System wide." (2026-12-06)
+      context: >-
+        Said on EGX Phase 11L (a 3B builds a UI: the shape first, deterministic; the shadow; the negative space the 3B fills), with his notebook
+        pages ("Start with Immutable Deterministic Variables · Expand to probabalistic"). His answer makes the gaps' types and their filling
+        methods Nexus's, not EGX's: every system's gaps, the chat's, the build's, the pipeline's, the UI's.
+      does: >-
+        Every gap carries its type, and each type its own way to be filled, cheapest and surest first. His types: ambiguity, uncertainty, missing
+        dependency, missing context. Where gaps already are, to be read into this one table, not built beside (§8.6): lib/gap-field.js (the one
+        gap entry point, his 2026-08-09 "Gap field ... Reducing ambiguity"; 83 files use it), WARP 2's empty, unknown, ambiguous
+        (emerge/emerge/field/translate.eg), the build's missing names (raid/idearium/lib/gaps.eg struggle), shadow's absences (lib/shadow.js,
+        N22), ambiguity_pull's ladder (memory, the map, another agent, the browser, then him). The coder's reading, his to confirm, per type: a
+        missing dependency is filled by rule (the kind list, the code's own names); missing context from Nexus's records, then a 3B holding only
+        that piece; uncertainty by evidence, its confidence said (the belief loop's CF1); ambiguity by one question, to him or up the ladder.
+        None filled by a guess. Found, said: Cortex holds little (its memory search is slow and often empty), so the rule-filled types come first.
+      files_expanded: [lib/gap-field.js, emerge/emerge/field/translate.eg, raid/idearium/lib/gaps.eg, lib/shadow.js, lib/agent-tools/tools/query/ambiguity-pull.js]
+      not_yet: everything; the types and their filling methods to confirm with him first
   UD5_invariants_across_pieces_become_components:
     status: pending
     depends_on: [UD3]
