@@ -51,7 +51,9 @@ fn base(home: string): map {
 // stopped when idle, restarted on a crash, stopped with COS), declared by the model server itself in its own declaration file, from its settings.
 // The file holds this PC's paths, so it is written here on each PC and never committed.
 let DECL = "inference/inference.cos"
-let MEMBERS = ["inference/copilot/compartment.json", "inference/ollama/compartment.json"]
+// 2026-12-06, his: "this shouldn't be showing ollama brige. systems anounce themselves" · "Stop announcing it": ollama is no longer a member
+// whose process inference announces; Ollama comes into inference as capabilities (PC25), never as a bridge (his: "no bridgfe")
+let MEMBERS = ["inference/copilot/compartment.json"]
 
 /** the process name COS knows a model's engine by */
 fn process_of(model: string): string {

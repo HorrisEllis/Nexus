@@ -1,0 +1,30 @@
+// CHANGELOG-0.60.734 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-734-2026-12-06-inference-stops-anno : section id "changelog.0.60.734.s-0-60-734-2026-12-06-inference-stops-anno" uuid "d1be7779-39e8-498b-8a60-8d437a7580f0" {
+  # 0.60.734 — 2026-12-06 — inference stops announcing the Ollama bridge
+  James, 2026-12-06: "this shouldn't be showing ollama brige. systems anounce themselves" · "the boundary is being reinforced. it needs to be a
+  compartment you aren;t doing compartments right. we are not coding in new systems. they are in charge of announing themselves to cos" ·
+  "Stop announcing it"
+
+}
+
+box what-changed-inference-inference-eg : section id "changelog.0.60.734.what-changed-inference-inference-eg" uuid "a61ccda6-99f8-4118-878b-12a12a334baa" {
+  ### What changed (inference/inference.eg)
+  - inference's members are copilot alone: the bridge's process is no longer carried into what inference announces to COS, so COS neither
+    shows nor starts it. This PC's generated inference.cos was brought in line (not committed: it holds this PC's paths).
+
+}
+
+box why-it-crashed : section id "changelog.0.60.734.why-it-crashed" uuid "d0f73179-3c24-4211-8642-c4518c7da84a" {
+  ### Why it crashed
+  - Its wall was enforced and named the old ollama/ folder, so COS refused its own entry, inference/ollama/server.js: 6 crashes in 5 minutes.
+
+}
+
+box not-done-said : section id "changelog.0.60.734.not-done-said" uuid "8b688a9f-6f8c-48e4-84d3-33debddab314" {
+  ### Not done, said
+  - About 67 files still call the bridge's port (:3749), Copilot and RAID among them; they got nothing from it while it crashed, and still get
+    nothing. Ollama comes into inference as capabilities (PC25), waiting on his choice: Emerge's own sockets (CIE10) or in-process.
+  - The inference page is still placed by COS's contract ("system": "inference"); inference announcing its own page is to do.
+}
