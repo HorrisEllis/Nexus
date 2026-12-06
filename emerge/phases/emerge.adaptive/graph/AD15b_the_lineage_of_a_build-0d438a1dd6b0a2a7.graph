@@ -1,0 +1,69 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD15b_the_lineage_of_a_build:0d438a1dd6b0a2a7
+type: graph
+id: phase:AD15b_the_lineage_of_a_build:0d438a1dd6b0a2a7
+context: dependency graph of phase AD15b_the_lineage_of_a_build
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583162
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583162
+lastSeenAt: 1796571583162
+fingerprint: null
+payload:
+  for: AD15b_the_lineage_of_a_build
+  kind: phase
+  repo: null
+  hash: 0d438a1dd6b0a2a7
+  nodes:
+    - path: emerge/emerge/lang/native/emerge.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/lineage.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/test/lineage.test.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 5
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
+      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD11_adapts_by_the_field
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
+      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+    blockedBy: []
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
+      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 5
+      - 'depends on (1): AD15_crf_cie_eg_the_gate · all upstream 7'
+      - >-
+        needed by (2): AD15c_each_passing_build_a_lesson, AD20_the_event_gate_on_the_ledger ·
+        finishing it unlocks AD15c_each_passing_build_a_lesson, AD20_the_event_gate_on_the_ledger
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+        kind: declared

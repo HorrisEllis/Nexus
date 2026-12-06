@@ -349,6 +349,35 @@ spec:
         lineage, the tests that passed, and the refusals met on the way, so a model learns from builds that verified, never from ones that did not.
         To read before building: OL10's training ledger and gaps.eg's lesson, which already hold verified attempts.
       proof: "a passing build adds one lesson naming its lineage's head hash; a failing one adds none"
+    AD20_the_event_gate_on_the_ledger:
+      status: "PARTIAL 2026-12-06 (0.60.747): lang/cie/event_gate.eg built, EG-01..04 natively 4/4; the old event layer's users not yet moved"
+      james: >-
+        '"crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." · "workflow is the steps
+        yes. step by step with intelligent gates. but each system could use them for events themselves, like we could use it to debug or program
+        the systems. even like each command, like the relationships or corralation like commands and what they do and the events that fire in the
+        system or ledger or toast. using the nodes. which would remove the need for so much code. we could use eg files with each kind as the node
+        types. can you expand emerge for the encoding so it can be more stable." · "no it will not use his name. no siso anywhere on it" · "like i want nexus completely mine." (2026-12-06)'
+      depends_on: [AD15_crf_cie_eg_the_gate, AD15b_the_lineage_of_a_build]
+      files: [emerge/emerge/lang/cie/event_gate.eg, emerge/emerge/lang/cie/test/event_gate.test.eg, emerge/emerge/spec/cie-eg.spec]
+      axioms: ["§17.13 Emerge only", "§7.8 ledgers, not logs: every event and decision an entry before it runs", "§16.8 his names only: event gate (his), fire (his \"the events that fire\")",
+               "his 2026-12-06: nothing of the old event layer's name on it; Nexus his own"]
+      found: >-
+        (census 2026-12-06) The old event layer is 478 lines in lib/siso/, with four more copies, three different by hash: clear-glass/siso/ (143 lines),
+        cos/siso (476), cos/remote-desktop/bridge-os-core/bridge-core/siso (173), emerge/emerge/siso (254). 26 files require one of them: COS 15
+        (its host gates: archetype, blueprint, compartment, playgrounds, plugin, process, vault; its event bus; host; process-runner; create; manager;
+        bridge-core twice; its test), Clear Glass 6 (bus, gates, watchdog gates, three tests), Emerge 2 (codegen-v2, ide), lib/version.js 1, tests 2.
+        Its three parts against CRF-CIE-EG: the event = a ledger entry (crf.write); the claim by event type, which crf.gate (a check) did not
+        have; the dispatch and what nothing claims, which nothing in Emerge had. event_gate.eg is those two.
+      does: >-
+        claim(table, type, handler): one gate per event type. fire(table, ledger, event): the event written, then its claim written, then its gate
+        run; what the gate fires runs next, depth first, each with its cause; an unclaimed event is pending; a chain past MAX_DEPTH
+        stops as a gap. trail(ledger): what fired, who claimed it, in order. So a system's commands, the events they fire, its ledger and its toasts
+        are one chain of nodes on the ledger, readable to debug or program the system (his words above).
+      next: >-
+        (1) the old layer optional: the JS users reach event_gate.eg through eg build (the profiles.eg way), one system at a time behind a switch, COS's host
+        gates first (7 files, one shape); (2) each kind a node type (his "eg files with each kind as the node types"): a kind's file declares the
+        events it fires and claims, read into the table; (3) the old layer and its copies archived once no file requires them (§0.3).
+      proof: "EG-01..04 natively (emerge.exe --test --target windows): one claim per type; depth-first firing with causes; the ledger's order event, claimed, event, claimed, event, pending; a loop stopped as a gap"
     AD16_adapting_crosses_the_gate:
       status: "BUILT 2026-12-04 (0.60.714): adapt.eg crosses the box's gate; its constraints refuse a variant (AD16-01); tests/adapt.eg 9/9, service 14/14"
       depends_on: [AD15_crf_cie_eg_the_gate]

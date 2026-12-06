@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD15c_each_passing_build_a_lesson:6d5d66a9a9d62c87
+type: graph
+id: phase:AD15c_each_passing_build_a_lesson:6d5d66a9a9d62c87
+context: dependency graph of phase AD15c_each_passing_build_a_lesson
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583165
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583165
+lastSeenAt: 1796571583165
+fingerprint: null
+payload:
+  for: AD15c_each_passing_build_a_lesson
+  kind: phase
+  repo: null
+  hash: 6d5d66a9a9d62c87
+  nodes:
+    - path: emerge/emerge/lang/native/lineage.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD11_adapts_by_the_field
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 6 · ready
+      - 'depends on (1): AD15b_the_lineage_of_a_build · all upstream 8'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
+        kind: declared

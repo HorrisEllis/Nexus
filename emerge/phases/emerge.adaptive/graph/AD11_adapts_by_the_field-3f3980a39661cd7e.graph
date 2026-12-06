@@ -1,0 +1,72 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD11_adapts_by_the_field:3f3980a39661cd7e
+type: graph
+id: phase:AD11_adapts_by_the_field:3f3980a39661cd7e
+context: dependency graph of phase AD11_adapts_by_the_field
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583148
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583148
+lastSeenAt: 1796571583148
+fingerprint: null
+payload:
+  for: AD11_adapts_by_the_field
+  kind: phase
+  repo: null
+  hash: 3f3980a39661cd7e
+  nodes:
+    - path: emerge/emerge/lang/cie/observe.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/kinds.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/open.eg
+      role: changes
+      exists: false
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
+      - emerge/emerge/spec/emerge.adaptive.spec::AD16_adapting_crosses_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD19_each_systems_drawbridge_into_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD20_the_event_gate_on_the_ledger
+    blockedBy:
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by A_D9_cfr_cie_for_adaptive_files
+      - 'depends on (2): AD2_boxes, A_D9_cfr_cie_for_adaptive_files · all upstream 5'
+      - 'needed by (1): AD15_crf_cie_eg_the_gate · all downstream 8'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+        kind: declared

@@ -1,0 +1,112 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD14_kinds_are_disposable:6e703d96e83024c0
+type: graph
+id: phase:AD14_kinds_are_disposable:6e703d96e83024c0
+context: dependency graph of phase AD14_kinds_are_disposable
+intent: null
+summary: 15 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583157
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583157
+lastSeenAt: 1796571583157
+fingerprint: null
+payload:
+  for: AD14_kinds_are_disposable
+  kind: phase
+  repo: null
+  hash: 6e703d96e83024c0
+  nodes:
+    - path: emerge/emerge/lang/native/emerge.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/atlas.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/core/box.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/core/handler.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/core/open.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/core/settings.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/core/template.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/ledger.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/program.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/schema.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/section.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/system.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/systems.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/test.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: tests/modules/test-emerge-adaptive.test.js
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D10_one_folder_flat
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3
+      - >-
+        depends on (2): AD10_kinds_are_bundles, A_D2_kinds_are_registered_not_hardcoded · all
+        upstream 5
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD10_kinds_are_bundles
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+        kind: declared

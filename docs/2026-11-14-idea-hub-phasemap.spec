@@ -301,3 +301,10 @@ addendum_2026_11_29:
 #     recorded as they change (0.60.279 records site settings). To check the picks are among them.
 #   - a learning pipeline whose only job is to learn Emerge: AD15c (each passing build a lesson), EMB2 (the rung), OL10 (the training ledger).
 #     Its pipeline is not written. The gates make the model agnostic: the method per gate (cos/automation/method.eg).
+
+# ── ADDENDUM 2026-12-06 (0.60.747) — Nexus all his (his) ────────────────────────────────────────────────────────────────────────────────────
+# James, 2026-12-06, verbatim: "no it will not use his name. no siso anywhere on it;" · "like i want nexus completely mine. once we replace electron,
+# and add glass engine. nexus is all mine." · "though i would love my own model. like thats 100% mine that doens't rely on a outside party."
+# Where each lives (found): the event layer of his own, CRF-CIE-EG's event gate (emerge.adaptive.spec AD20), carrying no name of the old one;
+# Electron replaced and the glass engine: Clear Glass's render and TV UI layers in EGX (ADDENDUM 2026-12-04 after 0.60.695); his own model: the
+# training ledger (OL10) and a base model for Emerge (the focus of 2026-11-20), the lessons from passing builds (AD15c). Not built.

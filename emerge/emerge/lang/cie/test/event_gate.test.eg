@@ -1,0 +1,44 @@
+// lang/cie/test/event_gate.test.eg — CRF-CIE-EG's event gate (emerge.adaptive.spec AD16), tested natively.
+// James Brooks, 2026-12-06: "crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger."
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/cie/test/event_gate.test.eg -o <exe> --test, then the exe.
+use "../event_gate.eg" as E
+
+let DIR = "emerge/data/tests/event_gate"
+make_dir("emerge/data/tests")
+make_dir(DIR)
+let LED = DIR + "/events.ledger"
+if path_exists(LED) { remove_path(LED) }
+
+fn on_command(e) = [{ type: "toast", payload: "ran " + str(e.payload) }, { type: "ledger.note", payload: e.payload }]
+fn on_toast(e) = []
+fn loops(e) = [{ type: "loop", payload: e.payload }]
+
+test "EG-01 one gate per event type: a second claim is refused, said" {
+  let a = E.claim(E.table(), "command", on_command)
+  expect a.ok
+  let b = E.claim(a.table, "command", on_toast)
+  expect not b.ok and b.why contains "claimed already"
+  expect not E.claim(E.table(), "", on_toast).ok
+}
+
+test "EG-02 a claimed event runs its gate; what it fires runs next, depth first; what nothing claims is pending" {
+  let t = E.claim(E.claim(E.table(), "command", on_command).table, "toast", on_toast).table
+  let r = E.fire(t, null, { type: "command", payload: "build" })
+  expect r.claimed == ["command", "toast"]
+  expect len(r.pending) == 1 and r.pending[0].type == "ledger.note" and r.pending[0].cause == "command"
+  expect r.gaps == []
+}
+
+test "EG-03 every event and every decision is a ledger entry, in order, before anything runs" {
+  let t = E.claim(E.claim(E.table(), "command", on_command).table, "toast", on_toast).table
+  let r = E.fire(t, LED, { type: "command", payload: "build" })
+  let kinds = map(E.trail(LED), fn(x) = x.kind)
+  expect kinds == ["event", "claimed", "event", "claimed", "event", "pending"]
+  expect r.seq == 6
+}
+
+test "EG-04 a chain that never ends is stopped and written as a gap" {
+  let t = E.claim(E.table(), "loop", loops).table
+  let r = E.fire(t, null, { type: "loop", payload: 1 })
+  expect len(r.gaps) == 1 and r.gaps[0] contains "MAX_DEPTH"
+}

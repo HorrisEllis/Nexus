@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796250305031
+exported_at: 1796571583119
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796250305031
-lastSeenAt: 1796250305031
+firstSeenAt: 1796571583119
+lastSeenAt: 1796571583119
 fingerprint: null
 payload:
   for: AD3_more_kinds
@@ -47,13 +47,12 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
     downstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD8_any_media_as_a_node
-    blockedBy:
-      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+    blockedBy: []
     unlocks: []
     conflicts: []
     dangling: []
     lines:
-      - layer 3 · blocked by AD2_boxes
+      - layer 3 · ready
       - 'depends on (1): AD2_boxes · all upstream 4'
       - 'needed by (1): AD8_any_media_as_a_node'
     edges:

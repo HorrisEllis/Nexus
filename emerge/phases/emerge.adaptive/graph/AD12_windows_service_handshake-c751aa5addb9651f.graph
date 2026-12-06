@@ -1,0 +1,61 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD12_windows_service_handshake:c751aa5addb9651f
+type: graph
+id: phase:AD12_windows_service_handshake:c751aa5addb9651f
+context: dependency graph of phase AD12_windows_service_handshake
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583151
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583151
+lastSeenAt: 1796571583151
+fingerprint: null
+payload:
+  for: AD12_windows_service_handshake
+  kind: phase
+  repo: null
+  hash: c751aa5addb9651f
+  nodes:
+    - path: emerge/emerge/lang/native/codegen.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/rt_win_text.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/rt_win.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: tests/modules/test-native-windows-proc.test.js
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD9_emerge_exe_opens_by_kind
+    dependents: []
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD9_emerge_exe_opens_by_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3
+      - 'depends on (1): AD9_emerge_exe_opens_by_kind · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD9_emerge_exe_opens_by_kind
+        kind: declared

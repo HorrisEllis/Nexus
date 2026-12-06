@@ -1,0 +1,65 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD17_each_component_builds_with_it:79197d4efcacd9ed
+type: graph
+id: phase:AD17_each_component_builds_with_it:79197d4efcacd9ed
+context: dependency graph of phase AD17_each_component_builds_with_it
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583173
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583173
+lastSeenAt: 1796571583173
+fingerprint: null
+payload:
+  for: AD17_each_component_builds_with_it
+  kind: phase
+  repo: null
+  hash: 79197d4efcacd9ed
+  nodes:
+    - path: emerge/emerge/lang/cie/contract.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/emerge/lang/native/lower.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 5
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD19_each_systems_drawbridge_into_it
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD11_adapts_by_the_field
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+      - emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D5_the_box_syntax
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D9_cfr_cie_for_adaptive_files
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD19_each_systems_drawbridge_into_it
+    blockedBy: []
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
+      - emerge/emerge/spec/emerge.adaptive.spec::AD19_each_systems_drawbridge_into_it
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 5 · ready
+      - 'depends on (1): AD15_crf_cie_eg_the_gate · all upstream 7'
+      - >-
+        needed by (2): AD18_emerge_exe_opens_through_it, AD19_each_systems_drawbridge_into_it ·
+        finishing it unlocks AD18_emerge_exe_opens_through_it, AD19_each_systems_drawbridge_into_it
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+        kind: declared

@@ -3316,3 +3316,23 @@ phases_addendum_2026_12_05_one_door:
 #     the Ollama bridge's /api/jobs), and a branch states its parent run's uuid, so the timeline of a request is read from the calls.
 #   - a model at a wall (a gate failed again, a gap it cannot close) proposes the tool it lacks; that proposal is a what if too: built in a branch,
 #     tested, kept if it passes (his 2026-11-06 "lack of capability is an opportunity to build it", §17.13).
+
+# ── ADDENDUM 2026-12-06 (0.60.747) — PC49 expanded: what a pipeline is, what a workflow is (his, decided) ─────────────────────────────────────
+# Asked whether pipelines are what data or requests pass through and workflows the step-by-step, James, 2026-12-06, verbatim: "the pipelines should
+# be what data or requests passthrough right? the workflows are the step by step workflows right? like workflows are events, pipeline is the
+# process. like the direction like where its piping data, commmands, tasks to right?" · then, after the coder's answer (the workflow is the process,
+# the pipeline the direction): "yeahs pipelines are end to end but they shouldn't be static. from request(raid compartment) to end state would be
+# end to end. thats the issue. workflow is the steps yes. step by step with intelligent gates. but each system could use them for events themselves,
+# like we could use it to debug or program the systems. even like each command, like the relationships or corralation like commands and what they do
+# and the events that fire in the system or ledger or toast. using the nodes. which would remove the need for so much code. we could use eg files
+# with each kind as the node types." · "yes then we can have pipelines as steps. make resuable like i want warp comlpetel"
+# Decided (his):
+#   - a pipeline is end to end: from the request (RAID's compartment) to its end state, and never static: it grows as it runs, each step built on
+#     the last, so its lineage shows what went wrong at each attempt;
+#   - a workflow is the steps, with intelligent gates; every system can run its own for its events (to debug or program it): a command, what it
+#     does, the events it fires, the ledger and the toast, as nodes; the event gate is CRF-CIE-EG's (lang/cie/event_gate.eg, AD20);
+#   - nodes are .eg files, each kind a node type;
+#   - pipelines usable as steps, reusable (his "make resuable like i want warp comlpetel": the coder's reading, to confirm, is WARP 2 completed as
+#     the reusable layer).
+# Found against it: what COS calls a pipeline today is a workflow (tasks, gates, holds, retries; no data passed stage to stage), and a retry is
+# given the same inputs, never what went wrong (raid/automation/pipeline.js, the attempt's vars). Renaming in COS waits for the node in Emerge.

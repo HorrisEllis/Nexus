@@ -1,0 +1,57 @@
+// CHANGELOG-0.60.747 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-747-2026-12-06-crf-cie-eg-s-event-g : section id "changelog.0.60.747.s-0-60-747-2026-12-06-crf-cie-eg-s-event-g" uuid "5b3a6284-b062-46c3-8e3f-63336abe4643" {
+  # 0.60.747 — 2026-12-06 — CRF-CIE-EG's event gate: Nexus's own event layer; what a pipeline and a workflow are
+  James, 2026-12-06: "yeahs pipelines are end to end but they shouldn't be static. from request(raid compartment) to end state would be end to
+  end. thats the issue. workflow is the steps yes. step by step with intelligent gates. but each system could use them for events themselves ...
+  using the nodes. which would remove the need for so much code. we could use eg files with each kind as the node types. can you expand emerge for
+  the encoding so it can be more stable." · "no it will not use his name. no siso anywhere on it;" · "like i want nexus completely mine."
+
+}
+
+field the-event-gate-in-emerge-ad20 : section id "changelog.0.60.747.the-event-gate-in-emerge-ad20" uuid "bbb0e7d4-71a8-432e-8710-9de6dc32023d" {
+  ### The event gate, in Emerge (AD20)
+  - emerge/emerge/lang/cie/event_gate.eg: one gate claims each event type (a second claim is refused, said). Firing an event writes it to the
+    CRF-CIE-EG ledger, then the claim, then runs the gate; what the gate fires runs next, depth first, each with its cause. What nothing claims
+    is kept as pending. A chain past 32 deep stops and is written as a gap.
+  - trail(ledger) reads back what fired and who claimed it, in order: a command, its events, the ledger and the toast as one chain of nodes.
+  - Tests: lang/cie/test/event_gate.test.eg, EG-01 to EG-04, 4 passed natively (emerge.exe, Windows).
+  - Its name and its words are his. No name of the old event layer is on it.
+  - Spec on creation: MOD-EVENT-GATE in emerge/emerge/spec/cie-eg.spec.
+
+}
+
+field the-census-of-what-it-replaces : section id "changelog.0.60.747.the-census-of-what-it-replaces" uuid "641a2a69-3bf3-4072-82ce-480712129130" {
+  ### The census of what it replaces
+  - The old event layer: 478 lines, plus four copies in Clear Glass, COS, COS's remote desktop and Emerge, three of them different. 26 files use
+    one of them: 15 in COS, 6 in Clear Glass, 5 elsewhere. None moved yet.
+
+}
+
+field emerge-gaps-found : section id "changelog.0.60.747.emerge-gaps-found" uuid "0a636fea-692a-43c6-8c29-00ab82f68731" {
+  ### Emerge gaps found
+  - emit is a reserved word, so the event gate says fire (his word: "the events that fire").
+  - Native code has no default parameters and no a ? b : c.
+  - eg build will not take a module from outside the main file's folder (found 0.60.745).
+
+}
+
+field his-definitions-decided-pc49 : section id "changelog.0.60.747.his-definitions-decided-pc49" uuid "4d471cac-e599-4d1c-894f-ca9eb8d58ef9" {
+  ### His definitions, decided (PC49)
+  - A pipeline is end to end, from the request in RAID's compartment to its end state, and never static: each step built on the last.
+  - A workflow is the steps, with intelligent gates; every system can run its own for its events. Nodes are .eg files, each kind a node type.
+  - Pipelines usable as reusable steps.
+
+}
+
+field his-written-down-idea-hub : section id "changelog.0.60.747.his-written-down-idea-hub" uuid "5d38ec6d-590f-4719-8563-1ab822a08ad8" {
+  ### His, written down (idea hub)
+  - Nexus all his: Electron replaced, the glass engine, his own model.
+
+}
+
+field not-done : section id "changelog.0.60.747.not-done" uuid "f4fd6f88-161c-4a15-8ce0-2297f776a8ac" {
+  ### Not done
+  - Moving the 26 users onto the event gate, COS's seven host gates first; each kind declaring the events it fires and claims.
+}

@@ -1061,6 +1061,39 @@ spec:
         - "write fails (disk full, key missing) → the gate halts and says so; it never continues unrecorded"
         - "a record whose length runs past the end of the file → treated as a torn tail"
 
+    - id:    MOD-EVENT-GATE
+      name:  event_gate
+      uuid:  cie-eg-event-gate-v0-1-0-0001
+      build:
+        state: built
+        file: emerge/lang/cie/event_gate.eg
+        built: "2026-12-06 (0.60.747), emerge.adaptive.spec AD20; lang/cie/test/event_gate.test.eg 4/4 natively"
+        blocked_by: []
+      james: '"crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." (2026-12-06)'
+      description: >
+        CRF-CIE-EG's event gate: an event is claimed by the one gate that holds its type, and every event and decision is a ledger entry
+        (MOD-LEDGER-FILE through crf.write) before anything runs. What fires next runs depth first, each with its cause; what nothing claims is
+        pending; a chain past MAX_DEPTH is a gap. Nexus's own event layer.
+      deps:
+        - { name: crf }
+      exports:
+        - "table() → map"
+        - "claim(t: map, type: string, handler: fn(event) → list) → { ok, table } | { ok: false, why }"
+        - "fire(t: map, path: string | null, event: map) → { seq, claimed: list, pending: list, gaps: list }"
+        - "trail(path: string) → list   (the ledger's entries, in order)"
+      gate_pipeline:
+        - "GATE-EV-001: the event → an entry of kind event { type, payload, cause, depth }"
+        - "GATE-EV-002: unclaimed → an entry of kind pending; claimed → an entry of kind claimed, then the gate runs"
+        - "GATE-EV-003: depth ≥ MAX_DEPTH → an entry of kind gap, nothing run"
+      behavioral_contracts:
+        - "One gate per event type: a second claim is refused, said."
+        - "The ledger is written before the gate runs; a ledger of null writes nothing and decides the same."
+        - "Every fired event carries the type that fired it (cause)."
+      error_paths:
+        - "a claim with no type → refused; a loop → a gap, the run stops there"
+      acceptance:
+        - "lang/cie/test/event_gate.test.eg EG-01..EG-04, natively"
+
     - id:    MOD-LINEAGE
       name:  lineage
       uuid:  cie-eg-lineage-v0-1-0-0001

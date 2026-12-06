@@ -1,0 +1,86 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AD10_kinds_are_bundles:88aaf99a97a19833
+type: graph
+id: phase:AD10_kinds_are_bundles:88aaf99a97a19833
+context: dependency graph of phase AD10_kinds_are_bundles
+intent: null
+summary: 6 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796571583145
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583145
+lastSeenAt: 1796571583145
+fingerprint: null
+payload:
+  for: AD10_kinds_are_bundles
+  kind: phase
+  repo: null
+  hash: 88aaf99a97a19833
+  nodes:
+    - path: emerge/kinds/handler.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/kinds.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/open.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/program.kind.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: emerge/kinds/test.kind.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: tests/modules/test-emerge-adaptive.test.js
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D10_one_folder_flat
+    dependents:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD13_the_atlas_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD14_kinds_are_disposable
+    upstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D0_lift_the_pin
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D10_one_folder_flat
+      - emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+    downstream:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD13_the_atlas_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD14_kinds_are_disposable
+    blockedBy: []
+    unlocks:
+      - emerge/emerge/spec/emerge.adaptive.spec::AD13_the_atlas_kind
+      - emerge/emerge/spec/emerge.adaptive.spec::AD14_kinds_are_disposable
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2
+      - >-
+        depends on (3): AD0_a_file_runs_by_its_kind, A_D2_kinds_are_registered_not_hardcoded,
+        A_D10_one_folder_flat · all upstream 4
+      - >-
+        needed by (2): AD13_the_atlas_kind, AD14_kinds_are_disposable · finishing it unlocks
+        AD13_the_atlas_kind, AD14_kinds_are_disposable
+    edges:
+      - from: emerge/emerge/spec/emerge.adaptive.spec::AD0_a_file_runs_by_its_kind
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D2_kinds_are_registered_not_hardcoded
+        kind: declared
+      - from: emerge/emerge/spec/emerge.adaptive.spec::A_D10_one_folder_flat
+        kind: declared

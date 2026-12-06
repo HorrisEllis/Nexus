@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD9_emerge_exe_opens_by_kind
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD9_emerge_exe_opens_by_kind
+context: pipeline phase AD9_emerge_exe_opens_by_kind of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD9_emerge_exe_opens_by_kind (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796571583143
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583143
+lastSeenAt: 1796571583143
+fingerprint: null
+payload:
+  id: AD9_emerge_exe_opens_by_kind
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/native/emerge.eg
+    - emerge/emerge/lang/native/box_text.eg
+    - emerge/kinds/core/open.eg
+    - tests/modules/test-emerge-adaptive.test.js
+  depends_on:
+    - AD0_a_file_runs_by_its_kind
+  blocks: []
+  spec: null
+  graph: c23e317d099d125f

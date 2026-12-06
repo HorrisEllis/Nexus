@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD15_crf_cie_eg_the_gate
+context: pipeline phase AD15_crf_cie_eg_the_gate of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD15_crf_cie_eg_the_gate (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796571583160
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583160
+lastSeenAt: 1796571583160
+fingerprint: null
+payload:
+  id: AD15_crf_cie_eg_the_gate
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/cie/crf.eg
+    - emerge/emerge/lang/cie/test/crf.test.eg
+  depends_on:
+    - AD11_adapts_by_the_field
+    - A_D9_cfr_cie_for_adaptive_files
+  blocks: []
+  spec: null
+  graph: ead2b7f5dff8a669

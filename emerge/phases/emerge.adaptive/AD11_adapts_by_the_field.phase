@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD11_adapts_by_the_field
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD11_adapts_by_the_field
+context: pipeline phase AD11_adapts_by_the_field of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD11_adapts_by_the_field (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796571583148
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796571583148
+lastSeenAt: 1796571583148
+fingerprint: null
+payload:
+  id: AD11_adapts_by_the_field
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/open.eg
+    - emerge/kinds/kinds.eg
+    - emerge/emerge/lang/cie/observe.eg
+  depends_on:
+    - AD2_boxes
+    - A_D9_cfr_cie_for_adaptive_files
+  blocks: []
+  spec: null
+  graph: 3f3980a39661cd7e

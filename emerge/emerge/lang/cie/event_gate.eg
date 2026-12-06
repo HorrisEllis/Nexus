@@ -1,0 +1,61 @@
+// lang/cie/event_gate.eg — CRF-CIE-EG's event gate: an event is claimed by the gate that holds its type, and every event and every decision is an
+// entry of the ledger before anything runs (emerge.adaptive.spec AD20). Nexus's own event layer: claim, fire, the ledger.
+// James Brooks, 2026-12-06: "crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." ·
+// "can you expand emerge for the encoding so it can be more stable." · "workflow is the steps
+// yes. step by step with intelligent gates. but each system could use them for events themselves, like we could use it to debug or program the
+// systems. even like each command, like the relationships or corralation like commands and what they do and the events that fire in the system or
+// ledger or toast. using the nodes."
+//
+//   table()                         → an empty table of gates
+//   claim(t, type, handler)         → { ok, table } | { ok: false, why }   one gate per event type (a second claim is refused, said)
+//   fire(t, path, event)            → { seq, claimed: [type], pending: [event], gaps: [why] }
+//       event: { type, payload, cause? }. Written to the ledger at path (null: no ledger) as kind "event"; a claimed one runs its handler,
+//       handler(event) → [events] (what it fires next), each fired in turn, depth first; an unclaimed one is kept as pending.
+//       A chain deeper than MAX_DEPTH is stopped and written as a gap, never run on.
+//   trail(path)                     → the ledger's events and decisions, in order (what fired, who claimed it, what it fired next)
+use "./crf.eg" as C
+
+let MAX_DEPTH = 32
+
+fn table(): map = {}
+
+fn claim(t: map, type: string, handler): map {
+  if type == "" { return { ok: false, why: "a gate claims an event type; this one names none" } }
+  if has(t, type) { return { ok: false, why: "\"" + type + "\" is claimed already: one gate per event type" } }
+  var n = clone(t)
+  n[type] = handler
+  return { ok: true, table: n }
+}
+
+fn _write(path, kind, body) {
+  if path == null { return 0 }
+  return C.write(path, kind, body)
+}
+
+fn _merge(a: map, b: map): map = { seq: max(a.seq, b.seq), claimed: a.claimed + b.claimed, pending: a.pending + b.pending, gaps: a.gaps + b.gaps }
+
+fn fire(t: map, path, event: map): map = _fire(t, path, event, 0)
+
+fn _fire(t: map, path, event: map, depth: num): map {
+  let type = str(get(event, "type", ""))
+  if depth >= MAX_DEPTH {
+    let why = "the chain from \"" + type + "\" went " + str(depth) + " deep: stopped (MAX_DEPTH " + str(MAX_DEPTH) + ")"
+    return { seq: _write(path, "gap", { type: type, why: why }), claimed: [], pending: [], gaps: [why] }
+  }
+  let seq = _write(path, "event", { type: type, payload: get(event, "payload", null), cause: get(event, "cause", null), depth: depth })
+  if not has(t, type) {
+    return { seq: _write(path, "pending", { type: type, at: seq }), claimed: [], pending: [event], gaps: [] }
+  }
+  let claimed_at = _write(path, "claimed", { type: type, at: seq })
+  let handler = t[type]
+  let next = handler(event)
+  var fired = []
+  if next != null { fired = next }
+  var out = { seq: claimed_at, claimed: [type], pending: [], gaps: [] }
+  for e in fired {
+    out = _merge(out, _fire(t, path, { type: get(e, "type", ""), payload: get(e, "payload", null), cause: type }, depth + 1))
+  }
+  return out
+}
+
+fn trail(path): list = C.entries_of(path)
