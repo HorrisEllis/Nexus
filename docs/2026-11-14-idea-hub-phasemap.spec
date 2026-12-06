@@ -258,3 +258,22 @@ addendum_2026_11_29:
 # massive and what i need for this. its another layer of each system management". Pieces already there to build it from: repo notes
 # (lib/repo-notes.js: idea, decision, quote, todo, question), this idea hub map, the His request pipeline (intent, gaps, phase), the open
 # loop named in docs/2026-10-12-request-spine-phasemap.spec and three other maps.
+
+# ── ADDENDUM 2026-12-06 (later) — ClearDriver: any site, any element, keyed by bookmark (his) ──
+# James, 2026-12-06, verbatim, in order: "I want clearglass to be able to use dom elements as api routes to pipe date to. ... I want to have a
+# plugin for accepting jobs that route to websites dom elements using element engine to pick elements. Map them to per site settings.
+# Cleardriver. That would make it so much simpler" · "I want it agnostic." · "Then we nap it to autofill and autofill to element picker to set an
+# autofill target per sure." · "Yes but any site and element. Using the element engine and per site settings?" · "yes and maybe it uses the
+# bookmarks. or has a uuid or an identifier. like we could like bookmarks to macros or something. like we only load a bookmark by url and the
+# system knows what to do with the request." · "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone. then raid
+# could have a list. maybe we store it in the profile? annd the node anchor and dom mutator sends it to the defined dir or to raid. like
+# expanding the element engine and bookmarks and per site settings. erosmancersos. also. yes than we can use the macros, autofill, resume and
+# application features, per site settings, search engine tools, dom mapper, like the ui is going to be rebuilt using looking glass at one point
+# so the interaction field, nexus nerve etc can be built to fit the slm better but we could have all of this mapped to cli commands. url is better
+# though especially with tamper monkey style scrips but in emerge, same with the erosmanceros type scrips making it use emerge and using macros
+# to do what it does."
+# As discussed (the coder's part named): a bookmark (uuid, its URL) is the address; its targets (picked once with the element engine) and its
+# macro hang off it; per account, so fallback routes from bookmarks alone; RAID holds the list; the anchor and the DOM mutator send what a page
+# gives back to a defined folder or to RAID; every piece a CLI command; userscripts and Erosmanceros scripts in Emerge. A per-site switch "this
+# site allows automation", set by him after reading that site's terms; the driver refuses a site not switched on. First proof: one site end to
+# end (Fiverr: its autofill exists), stopping before Publish.
