@@ -327,3 +327,17 @@ addendum_2026_11_29:
 # The 3bs knowing when it is too much: a gate measuring the size of what a model is asked against its own baseline (§11.5), splitting it
 # instead of letting it fail. Iteration as a gate command: "iterate" a step a gate runs, carrying the last attempt's error and output (the gap
 # at cos/automation pipeline.js ~589, where a retry's vars never carry them). Neither built.
+
+# ── ADDENDUM 2026-12-06 (0.60.751) — the build surface, the attempts on Open, lessons per gate (his) ─────────────────────────────────────────
+# James, 2026-12-06, verbatim: "do the 3bs end to end, this needs to produce something. i need to stay motivated. we could even put nexus in the
+# pipeline with each new addition added as a node in the lineage. another time get workflow end to en. i only see this when i hit open still. the
+# one you showed before (second image) to show the prompt, the context, each attempt and what it did differently, the code it generated. and
+# controls for branching and retrying. we could have lessons learned per gate, the most useful add to a database in cortex?" · "also where is the
+# lineage map you made? you need to decompose these pages man you have fucked this canvas up immensely also i meant the code generating on the
+# canvas gate by gate as a build surface for me to use. i want the ability to edit emerge code as easy as possible. like i need a demo of egx."
+# Where each lives (found): Open on a build step to lead with the attempts screen (lineage-preview.html: each try's prompt, what it was told,
+# what it wrote, the fix; open-loop.eg's branches from his framework), with branch and retry controls (PC8 retry from a step, PC49 what if);
+# the code generating on the canvas gate by gate, editable, as his build surface (PC26, the EGX demo: EmergentGraphics updated after Emerge);
+# lessons per gate, the most useful kept in Cortex's database (gaps.eg lesson; AD15c; OL10); Nexus's own additions as lineage nodes (AD15e's
+# view, generalised); the canvas's pages decomposed further (PC42, his "decompose the ui into pages", 2026-12-04). The lineage map of 0.60.749:
+# Automation › More › Open a build's lineage (Emerge). First of all of these, his order: the 3bs end to end, producing something.

@@ -586,7 +586,12 @@ class Pipelines {
         // __pipelineChain: the pipelines this run sits inside (PL9) — a task that runs a pipeline already in it is refused (a loop)
         // IF22: this attempt's agent, from the step's ladder (Emerge decides); the step reads {{vars.agent}}, a typed gate gets with.agent
         let rung = { agent: null }; if (ladder.length) { try { rung = _ladderEg().pick({ agents: ladder, attempt: a }); } catch (e) { rung = { agent: ladder[Math.min(a, ladder.length) - 1], why: `rung ${Math.min(a, ladder.length)}` }; } set(t.id, { agent: rung.agent, note: `agent: ${rung.why}` }); }
-        const tv = { ...(p.vars || {}), ...vars, ...(rung.agent ? { agent: rung.agent } : {}), method: meth ? JSON.stringify(meth.method) : 'null', __pipelineChain: [...(Array.isArray(vars.__pipelineChain) ? vars.__pipelineChain : []), p.id], __parent: { engineRun: run.id, task: t.id } };   // 2026-11-09: a step that runs a pipeline names itself as the child's parent (recursive requests)
+        // 2026-12-06 — his: "do the 3bs end to end" · "each attempt and what it did differently" (RQ2's piece: "2129 tries: the same way asked
+        // again, no new way found"). Each attempt is given the one before it: {{vars.attempt}}, {{vars.lastError}}, {{vars.lastOutput}}; and what it
+        // was tried with (agent, method) is tagged on the step's ledger
+        if (a > 1 || rung.agent || meth) ledger(t.id, { note: `attempt ${a}: agent ${rung.agent || 'the step\'s own'} · method ${meth ? JSON.stringify(meth.method).slice(0, 80) : 'none'}` });
+        const prior = a > 1 && last ? { lastError: String(last.error || '').slice(0, 2000), lastOutput: (() => { try { return JSON.stringify(last.output).slice(0, 2000); } catch (_) { return ''; } })() } : { lastError: '', lastOutput: '' };
+        const tv = { ...(p.vars || {}), ...vars, attempt: a, ...prior, ...(rung.agent ? { agent: rung.agent } : {}), method: meth ? JSON.stringify(meth.method) : 'null', __pipelineChain: [...(Array.isArray(vars.__pipelineChain) ? vars.__pipelineChain : []), p.id], __parent: { engineRun: run.id, task: t.id } };   // 2026-11-09: a step that runs a pipeline names itself as the child's parent (recursive requests)
         let r; try { r = await this.engine.runStep(t.step, { vars: tv, scope }); } catch (e) { r = { ok: false, error: e.message }; }
         // PC8 slice a: a decision taken during the step (RAID choosing the agent) becomes a step of the run, as it happens
         if (r && r.decision) { const d = { ...r.decision, task: t.id, attempt: a }; run.decisions = [...(run.decisions || []), d];
