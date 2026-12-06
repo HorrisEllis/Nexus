@@ -1,0 +1,53 @@
+// CHANGELOG-0.60.741 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-741-2026-12-06-every-build-writes-i : section id "changelog.0.60.741.s-0-60-741-2026-12-06-every-build-writes-i" uuid "1216b652-605d-47d0-8be4-6d10131004c5" {
+  # 0.60.741 — 2026-12-06 — every build writes its lineage, on CRF-CIE-EG; the compiler enforces it
+  James, 2026-12-06: "im saying crf-cie-eg is a constraint relational field, component registry, interaction contract and event gate/ledger." ·
+  "crf-cie-eg its supposed to integrate the contrained relational field (warp 2 and rfr2 and cfr into the encoder) then it could track the entire
+  process of its lineage. relationships." · "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce
+  through the compiler. Agnostic. Then each compiler passing can be a lesson fed into the model"
+
+}
+
+field built : section id "changelog.0.60.741.built" uuid "51e7f450-f459-45ea-8987-02443a6b8a66" {
+  ### Built
+  - emerge/emerge/lang/native/lineage.eg (new, one job): every compile writes a CIE-EG ledger beside its program, <out>.lineage, hash-chained
+    as any ledger is, so it verifies the same way. Its entries: build.begin (compiler, version, target, main), one build.module per module the
+    build took in (its path, its source's sha256, the modules it uses), then build.output (the program's own sha256 and size).
+  - Agnostic: the three kinds say nothing about Emerge's language; another compiler writes the same kinds under its own name.
+  - Enforced: emerge/emerge/lang/native/emerge.eg writes the lineage before the program; if the lineage cannot be written, the build fails and
+    no program is written. Each module's source hash is taken as it is loaded.
+  - The compiler rebuilt itself to its fixed point on his Windows PC (stage 2 = stage 3, e72f33f2…) and was installed by building itself into
+    bin/, so bin/emerge.exe.lineage is the compiler's own lineage. bin/emerge (Linux) built by it. The compiler grew from 1.35 MB to 1.57 MB: it
+    now carries the CIE-EG ledger code it writes with.
+
+}
+
+field run : section id "changelog.0.60.741.run" uuid "84b3b45d-fd30-492e-880b-778028b658bc" {
+  ### Run
+  - emerge/emerge/lang/native/test/lineage.test.eg (new): 5 passed, 0 failed, natively. The chain verifies; the output entry is the program's
+    own hash; a module whose recorded hash is changed afterwards no longer verifies; written beside the program and read back whole; a second
+    build replaces it, never appends.
+  - crf.test.eg 6/6; kinds/tests adapt and pulse pass.
+  - kinds/tests/drawbridge.eg did not finish: Windows Defender quarantines the stand-in program it builds (emerge/data/tests/drawbridge/
+    system.exe) as soon as it is written (HackTool:Win32/Vigorf.A, Trojan:Win32/Bearfoos.A!ml, machine-learning detections). It flagged the same
+    file at 04:54 under the previous compiler too, after that run had passed. Nothing in Defender was changed; that is his call.
+
+}
+
+field mapped-emerge-emerge-spec-emerge-adaptiv : section id "changelog.0.60.741.mapped-emerge-emerge-spec-emerge-adaptiv" uuid "3287b5eb-e37d-44d0-8af3-1ac2a4e4be67" {
+  ### Mapped (emerge/emerge/spec/emerge.adaptive.spec)
+  - AD15 expanded with his words of the day (what CRF-CIE-EG is: the field, the registry, the contract, the gate and ledger, as one encoder; WARP
+    2, CFR and RFR2 into it). Read against the code: CFR and RFR2 are Intelligence's JavaScript (6,182 lines), so integrating them is porting,
+    piece by piece. Recording every word was weighed and left: per module per build, and a line's history worked out on read.
+  - AD15b, the lineage of a build: built (above).
+  - AD15c, each passing build a lesson for the model: mapped, not built. It reads OL10's training ledger and gaps.eg's lesson first.
+
+}
+
+field not-done : section id "changelog.0.60.741.not-done" uuid "9a651f64-bf6f-4567-840f-a291b2027003" {
+  ### Not done
+  - The lesson to the model (AD15c). Lineage across systems. A constraint judging a module as it enters a build.
+  - emerge.cos's file lock is still not regenerated (its writer is JavaScript).
+}

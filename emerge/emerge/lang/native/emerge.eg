@@ -11,6 +11,7 @@ use "./prelude_text.eg" as prelude_text
 use "./box_text.eg" as box_text
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
+use "./lineage.eg" as lineage
 use "./world_text.eg" as world_text
 use "./ledger_text.eg" as ledger_text
 use "./ledger_file_text.eg" as ledger_file_text
@@ -152,7 +153,8 @@ fn load_as(path, raw, text, want_id) {
   var id = "rt"
   if not raw { id = "m" + str(len(modules)) }
   if want_id != null { id = want_id }
-  modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast }
+  // AD15b (his, 2026-12-06: "Like it's a lineage of its build."): each module's source hash, for the build's lineage (lineage.eg)
+  modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast, hash: hex(sha256(src)) }
   ids[path] = id
   visiting[path] = false
   return id
@@ -279,7 +281,10 @@ fn main() {
   load_as("<prelude>", false, prelude_text.TEXT, "prelude")
   MAIN_PATH = normalize(main_path)
   let m = load(MAIN_PATH, false, null)
-  write_bytes(out, cg.compile_bundle({ modules: modules, main: m }))
+  let program = cg.compile_bundle({ modules: modules, main: m })
+  // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
+  lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
+  write_bytes(out, program)
   chmod_exec(out)
   return 0
 }

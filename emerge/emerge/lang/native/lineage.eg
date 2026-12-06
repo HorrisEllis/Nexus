@@ -1,0 +1,51 @@
+// lang/native/lineage.eg — the lineage of a build, on CRF-CIE-EG's ledger (emerge.adaptive.spec AD15b). One file, one job (§3.5).
+// James Brooks, 2026-12-06: "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce through the
+// compiler. Agnostic. Then each compiler passing can be a lesson fed into the model"
+// Every compile writes <out>.lineage beside the program it makes: a CIE-EG ledger (ledger.eg's entry and hash chain, ledger_file.eg's records),
+// so it verifies like any other. Its entries, in order:
+//   build.begin   { compiler, version, target, main }                  who built it, from what
+//   build.module  { id, path, hash, uses }                             one per module the build took in: its source's sha256, what it uses (ids)
+//   build.output  { path, hash, bytes }                                what it became: the program's own sha256 and size
+// Agnostic: nothing here is about Emerge's language. Another compiler writes the same three kinds (its own "compiler" name) and is read the same
+// way. Enforced by the compiler: the ledger is written before the program, and a ledger that cannot be written is a failed build, no program.
+// Not here, said: the lesson fed to a model from each passing build (AD15c, mapped), and judging a module's crossing by constraints (AD17).
+use "../cie/ledger.eg" as L
+use "../cie/ledger_file.eg" as LF
+
+let GENESIS = "0000000000000000000000000000000000000000000000000000000000000000"
+
+fn _entry(seq, kind, body, prev) {
+  let core = { seq: seq, kind: kind, body: body, prev: prev }
+  return { seq: seq, kind: kind, body: body, prev: prev, hash: L.hash_entry(core) }
+}
+
+/** the ledger's entries for one build: begin, each module, the output (nothing written) */
+fn entries(meta, modules, out_path, out_bytes) {
+  var list = []
+  var prev = GENESIS
+  // seq counts from 1, as ledger.eg's verify reads a chain
+  var e = _entry(1, "build.begin", { compiler: meta.compiler, version: meta.version, target: meta.target, main: meta.main }, prev)
+  list = push(list, e)
+  prev = e.hash
+  var seq = 2
+  for m in modules {
+    var uses = []
+    for k in keys(m.uses) { uses = push(uses, m.uses[k]) }
+    e = _entry(seq, "build.module", { id: m.id, path: m.path, hash: m.hash, uses: uses }, prev)
+    list = push(list, e)
+    prev = e.hash
+    seq += 1
+  }
+  e = _entry(seq, "build.output", { path: out_path, hash: hex(sha256(out_bytes)), bytes: len(out_bytes) }, prev)
+  return push(list, e)
+}
+
+/** writes <out>.lineage afresh; returns its path. Raises (the build fails) if it cannot. */
+fn write(meta, modules, out_path, out_bytes) {
+  let path = out_path + ".lineage"
+  if path_exists(path) { remove_path(path) }
+  for e in entries(meta, modules, out_path, out_bytes) { LF.write_entry(path, e) }
+  let head = LF.open_ledger(path)
+  if head.count != len(modules) + 2 { raise("lineage: {path} holds {head.count} entries, expected {len(modules) + 2}: the build is not written") }
+  return path
+}

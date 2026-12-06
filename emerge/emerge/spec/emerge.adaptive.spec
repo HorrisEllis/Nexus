@@ -313,6 +313,42 @@ spec:
         observe.eg, so the reading and the judging are one record. Constraints may be functions (in code) or data (in a box file: field,
         min, max, one_of, required), so a box declares its own.
       proof: "a crossing every constraint admits is written then applied; a refused one is written as rejected and the state is unchanged; an unknown one is a gap; the ledger verifies; the reading moves with them"
+      expanded_2026_12_06_the_encoder: >-
+        His, 2026-12-06, verbatim: "im saying crf-cie-eg is a constraint relational field, component registry, interaction contract and event
+        gate/ledger." · "its the replacement to utf-16" · "crf-cie-eg its supposed to integrate the contrained relational field (warp 2 and rfr2
+        and cfr into the encoder) then it could track the entire process of its lineage. relationships." · "Like imagine this tracks each
+        primitive of the structure of each component. Each line or word even. Like it's intelligent. That would give it a ledger for
+        debugging." · "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce through the compiler.
+        Agnostic. Then each compiler passing can be a lesson fed into the model"
+        Read against the code (2026-12-06): crf.eg holds the field and the event gate and ledger; the component registry (hooks) sits in
+        kinds/drawbridge.eg and the interaction contract in ten interaction-contract.json files. WARP 2 is Emerge (field/warp.eg); CFR and RFR2 are
+        Intelligence's JS (intelligence/cfr, intelligence/rfr2: 6,182 lines, no .eg), so integrating them is porting, piece by piece (delta and
+        causality first), each port removing JS. Recording every word was weighed and left: the build is recorded per module, and a line's or a
+        word's history is worked out on read from the parser, never stored per word (storage, as versionium's 35 GB showed).
+    AD15b_the_lineage_of_a_build:
+      status: "BUILT 2026-12-06 (0.60.741): emerge/emerge/lang/native/lineage.eg; the native compiler writes <out>.lineage before the program and fails the build if it cannot; lineage.test.eg 5/5 natively; the compiler at its fixed point (stage 2 = 3, e72f33f2…)"
+      james: '"I just mean when it compiles. Like it''s a lineage of its build." · "Do it. Expand it. And enforce through the compiler. Agnostic."'
+      depends_on: [AD15_crf_cie_eg_the_gate]
+      files: [emerge/emerge/lang/native/lineage.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/test/lineage.test.eg]
+      does: >-
+        Every compile writes a CIE-EG ledger beside its program (<out>.lineage), hash-chained by ledger.eg and written by ledger_file.eg, so it
+        verifies like any ledger: build.begin { compiler, version, target, main }, then one build.module { id, path, hash (its source's sha256),
+        uses (the ids it took in) } per module the build pulled in, then build.output { path, hash, bytes }. Agnostic: the three kinds say nothing
+        about Emerge's language; another compiler writes the same kinds under its own name. Enforced: written before the program; a ledger that
+        cannot be written is a failed build and no program.
+      proof: "the chain verifies; the output entry is the program's own hash; a module whose recorded hash is changed afterwards no longer verifies; written beside the program and read back whole; a second build replaces it"
+      not_yet: "a constraint judging a module as it crosses into a build (AD17's enforcement, the build as a gate); lineage across systems (an entry naming the entries in other gates it came from)"
+    AD15c_each_passing_build_a_lesson:
+      status: "MAPPED 2026-12-06, not built"
+      james: '"Then each compiler passing can be a lesson fed into the model"'
+      depends_on: [AD15b_the_lineage_of_a_build]
+      files: [emerge/emerge/lang/native/lineage.eg]
+      requires: ["the training ledger the lessons go to (OL10, ollama's), read first so nothing is built twice (§8.6)", "gaps.eg's lesson, read first"]
+      does: >-
+        A build that passes (its lineage written, its tests passed) becomes one lesson: what was asked, the modules and their hashes from its
+        lineage, the tests that passed, and the refusals met on the way, so a model learns from builds that verified, never from ones that did not.
+        To read before building: OL10's training ledger and gaps.eg's lesson, which already hold verified attempts.
+      proof: "a passing build adds one lesson naming its lineage's head hash; a failing one adds none"
     AD16_adapting_crosses_the_gate:
       status: "BUILT 2026-12-04 (0.60.714): adapt.eg crosses the box's gate; its constraints refuse a variant (AD16-01); tests/adapt.eg 9/9, service 14/14"
       depends_on: [AD15_crf_cie_eg_the_gate]
