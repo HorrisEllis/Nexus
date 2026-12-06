@@ -253,3 +253,8 @@ addendum_2026_11_29:
 # components though image how fucking simple it is now that it is dynamic and can adapt to the requesrt". Already his, mapped 2026-11-02:
 # docs/2026-11-02-cos-disk-phasemap.spec ("Cos is the wmware. The compartments are the virtual machines/disks."); expand its phases, not new ones. No file ends in .disk
 # yet; the extension is defined first (EQ5: what it is, its schema, owner, writers, readers, kind) before any is written.
+# James, 2026-12-06, after: "this is why i need open loop, for all my ideas in my head its how i do this. force an open loop using expiramental
+# belief then leave my mind to wonder." · "like in idearium we need an entire idea system and tracker. its got most of the pieces, like idearium is
+# massive and what i need for this. its another layer of each system management". Pieces already there to build it from: repo notes
+# (lib/repo-notes.js: idea, decision, quote, todo, question), this idea hub map, the His request pipeline (intent, gaps, phase), the open
+# loop named in docs/2026-10-12-request-spine-phasemap.spec and three other maps.
