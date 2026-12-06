@@ -35,13 +35,13 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     const GB = 1073741824;
     require.cache[ncPath].exports = { ...real, get: async () => ({ models: ['qwen2.5-coder:7b'], active: 'qwen2.5-coder:7b', sizes: { 'qwen2.5-coder:7b': 64 * GB }, loaded: [] }) };
     try {
-      delete require.cache[require.resolve(path.join(ROOT, 'inference/copilot/adversarial.js'))];
-      const A = require(path.join(ROOT, 'inference/copilot/adversarial.js'));
+      delete require.cache[require.resolve(path.join(ROOT, 'raid/copilot/adversarial.js'))];
+      const A = require(path.join(ROOT, 'raid/copilot/adversarial.js'));
       const f = await A._probeModelFits();
       assert.ok(f.fits === false && /qwen2\.5-coder:7b needs/.test(f.why), JSON.stringify(f));   // 64 GB never fits the test machine
       require.cache[ncPath].exports = { ...real, get: async () => null };
       assert.strictEqual((await A._probeModelFits()).fits, true, 'Ollama not answering: not checked, the level check still holds');
-      const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/adversarial.js'), 'utf8');
+      const src = fs.readFileSync(path.join(ROOT, 'raid/copilot/adversarial.js'), 'utf8');
       assert.ok(src.indexOf('await _probeModelFits()') < src.indexOf('_running = true;'), 'asked before the probe loads anything');
     } finally { require.cache[ncPath].exports = real; }
   });

@@ -2,7 +2,7 @@
   "about": "AXIOMS §5.16: what existed on 2026-11-03 against every system owning its own component registry. It only shrinks (lib/registry-sovereign-check.js).",
   "at": "2026-11-03",
   "centralCallers": [
-    "inference/copilot/module-builder.js",
+    "raid/copilot/module-builder.js",
     "cortex/boot.js",
     "guardian/lib/grammar-fallback.js",
     "intelligence/gap/predicate.js",

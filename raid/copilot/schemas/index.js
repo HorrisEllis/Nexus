@@ -44,7 +44,7 @@ function get(type) { return SCHEMAS[type] || null; }
 
 /** list() -> every type copilot owns, all of them real, local files — no shared reference left. */
 function list() {
-  return Object.entries(SCHEMAS).map(([type, s]) => ({ type, status: s.status, source: s.source, definedIn: 'inference/copilot/schemas' }));
+  return Object.entries(SCHEMAS).map(([type, s]) => ({ type, status: s.status, source: s.source, definedIn: 'raid/copilot/schemas' }));
 }
 
 module.exports = { get, list, SCHEMAS, MODULE_ID: 'copilot-schemas', VERSION: '2.0.0' };

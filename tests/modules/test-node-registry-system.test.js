@@ -81,7 +81,7 @@ test('NR-08 the route and command: GET /api/system/nodes/:system answers per typ
 test('NR-09 P33b: every system with its own process starts its own listener at boot, with its bus where it has one', () => {
   const wired = { 'orchestrator/orchestrator.js': 'orchestrator', 'cortex/boot.js': 'cortex', 'guardian/server.js': 'guardian', 'raid/idearium/api/index.js': 'idearium',
     'architect/service.js': 'architect', 'diagnostic/nexus-diagnostic.js': 'diagnostic', 'intelligence/server.js': 'intelligence', 'inference/ollama/server.js': 'ollama',
-    'versionium/server.js': 'versionium', 'inference/copilot/server.js': 'copilot', 'loom/server.js': 'loom', 'clear-glass/src/main/index.js': 'clear-glass' };
+    'versionium/server.js': 'versionium', 'raid/copilot/server.js': 'copilot', 'loom/server.js': 'loom', 'clear-glass/src/main/index.js': 'clear-glass' };
   for (const [f, sys] of Object.entries(wired)) assert.ok(fs.readFileSync(path.join(REPO, f), 'utf8').includes(`startForSystem('${sys}'`), `${f} starts ${sys}'s node registry`);
   assert.ok(!/require\('\.\/lib\/node-registry\.js'\)\.start\(/.test(fs.readFileSync(path.join(REPO, 'guardian/server.js'), 'utf8')), 'guardian no longer starts its old registry');
 });

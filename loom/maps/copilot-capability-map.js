@@ -112,7 +112,7 @@ const FILES = [
   ['raid/idearium/spec-engine/index.js', 'nexus.idearium.spec-engine', []],
   ['raid/idearium/spec-engine/compiler-t0.js', 'nexus.idearium.spec-engine.compiler-t0',
     ['nexus.idearium.spec-engine']],
-  ['inference/copilot/lib/inject-config.js', 'nexus.copilot.lib.inject-config',
+  ['raid/copilot/lib/inject-config.js', 'nexus.copilot.lib.inject-config',
     ['nexus.lib.node-export', 'nexus.lib.node-index', 'nexus.lib.node-schemas', 'nexus.guardian.jaa-store']],
 
   // §2026-08-23 — real, on top of both the tools above, not parallel to them.
@@ -129,8 +129,8 @@ const FILES = [
      // clear-glass gate signature — see the file's own header); url_listen/url_unlisten added (P5),
      // reaching url-listener.js's real, already-registered gates for the first time.
 
-  ['inference/copilot/config.js', 'nexus.copilot.config', ['nexus.lib.version']],
-  ['inference/copilot/server.js',                              'nexus.copilot.server',
+  ['raid/copilot/config.js', 'nexus.copilot.config', ['nexus.lib.version']],
+  ['raid/copilot/server.js',                              'nexus.copilot.server',
     ['nexus.copilot.adaptive-fulfillment', 'nexus.copilot.capability-extend', 'nexus.lib.scheduler', 'nexus.lib.triggers',
      'nexus.copilot.nexus-awareness', 'nexus.copilot.self-model', 'nexus.copilot.tool-runtime', 'nexus.cortex.jaa-db', 'nexus.copilot.config',
      'nexus.copilot.lib.inject-config']],
@@ -167,12 +167,12 @@ const FILES = [
   ['cortex/contract/index.js',                       'nexus.cortex.contract',
     []],   // §2026-08-12 — added 5 console contracts (claude/chatgpt/gemini/mistral/perplexity), closing the RAID-denial root cause behind "dispatch failed: unknown"
 
-  ['inference/copilot/tool-runtime.js',                        'nexus.copilot.tool-runtime',
+  ['raid/copilot/tool-runtime.js',                        'nexus.copilot.tool-runtime',
     ['nexus.lib.agent-tools', 'nexus.copilot.lifeline', 'nexus.copilot.lib.workset']],   // §2026-08-13 — new makeNcpCallModel/runViaAgent give NCP-driven agents (claude/chatgpt/gemini/mistral/perplexity) the same tool loop ollama already had · §0.39.337 SB37 — makeOllamaCallModel requires the working set when the caller sends a 'workset' template (a conditional require the scanner does not see)
 
   // §0.39.337 SB37 — James: "Find the context one by one, put it in an index, and then synthesize it into, into just what it
   // needs. Signal to noise." One JSON working set per Ollama tool-loop run; its store resolves through the test sandbox.
-  ['inference/copilot/lib/workset.js',                         'nexus.copilot.lib.workset',
+  ['raid/copilot/lib/workset.js',                         'nexus.copilot.lib.workset',
     ['nexus.lib.test-sandbox']],
 
   ['lib/hat-forge.js',                                'nexus.lib.hat-forge',

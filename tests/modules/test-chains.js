@@ -61,7 +61,7 @@ const chains = require(path.join(__dirname, '../..', 'lib/chains'));
   });
 
   await test('T-006', 'a denied step (RAID gate) halts the chain and is marked denied, not silently skipped', async () => {
-    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'raid/copilot/lib/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     let ran2 = false;

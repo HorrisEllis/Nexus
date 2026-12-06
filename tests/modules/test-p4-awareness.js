@@ -4,7 +4,7 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const na = require(path.join(__dirname, '../..', 'inference/copilot/lib/nexus-awareness'));
+const na = require(path.join(__dirname, '../..', 'raid/copilot/lib/nexus-awareness'));
 
 (async () => {
   await test('T-001', 'systemRundown reports real capabilities + versions + self-model', () => {

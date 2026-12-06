@@ -8,7 +8,7 @@
     "kind": "virtual",
     "id": "repo.nexus.copilot",
     "scope": [
-      "inference/copilot/"
+      "raid/copilot/"
     ],
     "versionLine": "3.9.0",
     "versionNote": "from lib/version.js modules"
@@ -18,7 +18,7 @@
     "axioms": []
   },
   "runtime": {
-    "entry": "inference/copilot/server.js",
+    "entry": "raid/copilot/server.js",
     "entryExists": true,
     "port": 3750,
     "phase": 3,
@@ -29,7 +29,7 @@
       "name": "copilot",
       "cmd": "node",
       "args": [
-        "inference/copilot/server.js"
+        "raid/copilot/server.js"
       ],
       "phase": 3,
       "optional": true,
@@ -39,7 +39,7 @@
       "boundary": {
         "mode": "audit",
         "allow": [
-          "{{root}}/copilot/",
+          "{{root}}/raid/copilot/",
           "{{root}}/lib/",
           "{{root}}/node_modules/"
         ],
@@ -53,11 +53,11 @@
     "chatAbout": "2026-11-30, James: \"copilot and copilot chat should not be seperate\". The chat is served by Co-pilot itself on :3750 (copilot/server.js → copilot/chat/server.js handle()); the separate copilot-chat process (:47160, 2026-11-29) is gone. Through the tunnel only the chat's paths are open."
   },
   "data": {
-    "dataDir": "inference/copilot/data",
-    "ledgerDir": "inference/copilot/data/ledger",
-    "nodeIndexDir": "inference/copilot/data/node-index"
+    "dataDir": "raid/copilot/data",
+    "ledgerDir": "raid/copilot/data/ledger",
+    "nodeIndexDir": "raid/copilot/data/node-index"
   },
-  "spec": "inference/copilot/spec/",
+  "spec": "raid/copilot/spec/",
   "dependsOn": {
     "intelligence": 6,
     "cortex": 22,

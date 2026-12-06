@@ -21,7 +21,7 @@ function check(label, fn) {
   catch (e) { fail++; console.log(`  FAIL  ${label} — ${e.message}`); }
 }
 
-const mb = require(path.join(__dirname, '../../inference/copilot/module-builder'));
+const mb = require(path.join(__dirname, '../../raid/copilot/module-builder'));
 
 check('a description referencing nothing real returns null — never fabricates a target', () => {
   const r = mb._resolveExistingTarget('build a totally new zorbnaxflux thing that does not exist');

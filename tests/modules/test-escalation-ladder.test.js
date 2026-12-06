@@ -99,7 +99,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-04', 'copilot\'s sink posts to loopback only', () => {
-    const T = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+    const T = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
     assert.strictEqual(T.toolEventSink('http://example.com/x'), null);
     assert.strictEqual(T.toolEventSink('https://127.0.0.1/x'), null);
     assert.strictEqual(T.toolEventSink('not a url'), null);

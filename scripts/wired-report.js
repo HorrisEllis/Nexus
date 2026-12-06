@@ -32,7 +32,7 @@ for (const h of html) { const t = fs.readFileSync(path.join(ROOT, h), 'utf8'); c
   for (const m of t.matchAll(/<script[^>]+src=["']([^"':]+\.m?js)["']/g)) { const p = path.posix.normalize(path.posix.join(d, m[1])); if (set.has(p)) s.add(p); }
   htmlOut.set(h, s); }
 const roots = ['orchestrator/orchestrator.js', 'lib/nexus/autopilot.js', 'cortex/boot.js', 'guardian/server.js', 'raid/idearium/api/index.js', 'architect/service.js',
-  'diagnostic/nexus-diagnostic.js', 'intelligence/server.js', 'intelligence/consumer.js', 'inference/ollama/server.js', 'versionium/server.js', 'inference/copilot/server.js', 'loom/server.js',
+  'diagnostic/nexus-diagnostic.js', 'intelligence/server.js', 'intelligence/consumer.js', 'inference/ollama/server.js', 'versionium/server.js', 'raid/copilot/server.js', 'loom/server.js',
   'clear-glass/src/main/index.js', 'raid/idearium/cli/index.js', 'lib/cli/nexus.js', 'cos/cli/index.js', 'cos/app/desktop/main.js', 'cos/kernel.js'].filter(r => set.has(r));
 const seen = new Set(); const q = [...roots];
 const visitHtml = new Set();

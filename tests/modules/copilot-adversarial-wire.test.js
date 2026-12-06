@@ -2,7 +2,7 @@
 const assert = require('assert');
 process.env.COPILOT_PORT = '0';
 
-const { _resolveIntuitionResponse } = require('../../inference/copilot/server.js');
+const { _resolveIntuitionResponse } = require('../../raid/copilot/server.js');
 
 let passed = 0, failed = 0;
 function test(id, desc, fn) {

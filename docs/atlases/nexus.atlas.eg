@@ -316,7 +316,7 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
       becoming = "\"a hat not a whole system\" (2026-12-04)"
       folder = "copilot"
       atlas = "docs/atlases/copilot-atlas.md"
-      spec = "inference/copilot/spec"
+      spec = "raid/copilot/spec"
     }
     box ollama-bridge : system id "system.ollama-bridge" uuid "57b3bcec-04ea-4886-b64f-8fc15ce4a717" {
       name = "`ollama-bridge`"

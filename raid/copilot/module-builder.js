@@ -19,7 +19,7 @@ const lifeline = require('./lifeline');
 const axiomMgr = require('./axiom-manager');
 
 const ROOT      = path.join(__dirname, '..', '..');   // 2026-12-04: copilot moved into inference/copilot
-const MODULE_ID = 'inference/copilot/module-builder';
+const MODULE_ID = 'raid/copilot/module-builder';
 const VERSION   = '1.0.0';
 
 // System foundation template (from docs/nexus-system-foundation.spec)

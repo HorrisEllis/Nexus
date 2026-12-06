@@ -2921,7 +2921,7 @@ server.listen(PORT, () => {
         route: { method: 'POST', path: '/api/diagnose' } },
       { name: 'build',        description: 'trigger a real build/pipeline action through copilot',
         route: { method: 'POST', path: '/api/build' } },
-    ], { registeredBy: 'inference/copilot/server.js' }).then((r) => {
+    ], { registeredBy: 'raid/copilot/server.js' }).then((r) => {
       if (r.ok) console.log(`[copilot] registered ${r.registered} capabilit${r.registered === 1 ? 'y' : 'ies'} with RAID (cortex)`);
       else console.warn(`[copilot] RAID self-registration incomplete: ${r.error || (r.failed + ' failed')}`);
     });

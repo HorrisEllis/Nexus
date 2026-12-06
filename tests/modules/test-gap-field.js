@@ -62,7 +62,7 @@ const RUN_TAG = `unit-test-${Date.now()}`;
   });
 
   await test('T-008', 'checkContradictions no longer double-inserts on repeated calls (the real bug found while unifying)', async () => {
-    const userModel = require(path.join(__dirname, '../..', 'inference/copilot/lib/user-model'));
+    const userModel = require(path.join(__dirname, '../..', 'raid/copilot/lib/user-model'));
     const { jaaDB } = require(path.join(__dirname, '../..', 'cortex/memory/jaa-db'));
     // Seed two high-confidence conflicting hypotheses so checkContradictions has a real hit.
     const now = Date.now();

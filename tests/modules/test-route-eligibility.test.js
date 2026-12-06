@@ -116,7 +116,7 @@ const oks = (kind, provider, n) => Array.from({ length: n }, () => ({ jobType: k
   });
 
   await test('RE-08', 'wired: copilot passes readiness; the command, the API and the Routing page show it', () => {
-    const srv = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
+    const srv = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
     assert.ok(/guardianReady\(\{ url: GD_URL \}\)/.test(srv) && /tabs, ready \}\)/.test(srv), 'copilot asks guardian who is ready');
     const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes('out.door = '), 'route.assess returns the door\'s route');

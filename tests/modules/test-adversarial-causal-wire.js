@@ -12,7 +12,7 @@ function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; }
 }
 
-const src = fs.readFileSync(path.join(__dirname, '../../inference/copilot/adversarial.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../../raid/copilot/adversarial.js'), 'utf8');
 
 test('T-001', '_writeToCortex accepts a causedBy parameter and writes it to the row', () => {
   assert.ok(/_writeToCortex\(type,\s*payload,\s*causedBy\s*=\s*null\)/.test(src),

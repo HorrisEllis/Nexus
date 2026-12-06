@@ -1,0 +1,39 @@
+// CHANGELOG-0.60.737 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-737-2026-12-06-co-pilot-is-a-module : section id "changelog.0.60.737.s-0-60-737-2026-12-06-co-pilot-is-a-module" uuid "db5440e4-d686-4ab6-8c8f-903dec1eacf3" {
+  # 0.60.737 — 2026-12-06 — Co-pilot is a module of RAID, run as its subprocess
+  James, 2026-12-06: "okay so where should we move it? it is the mind of the system" · "okay im trusting my intuition. move it to an module to
+  raid. don't couple it. wire into the drawbdriveokay but inference should be in the supervisor. raid is the reasoning." · "yes its down system" ·
+  "luke a subprocess"
+
+}
+
+box the-move-pc25-expanded-2026-12-06-copilo : section id "changelog.0.60.737.the-move-pc25-expanded-2026-12-06-copilo" uuid "49946e1c-d8dc-4719-8029-561ad2c1c085" {
+  ### The move (PC25, expanded_2026_12_06_copilot_a_module_of_raid)
+  - inference/copilot moved to raid/copilot by the refactor tool (COPILOT1): planned first (163 path edits, 5 lines left for a person, each read:
+    three comments already right, one test fixed by hand, one old changelog kept as history), then applied: 577 files moved as renames.
+  - The first apply was undone whole by its own test run: tests/modules/ui-self-diagnosis.test.js, which fails 4 of 5 on the tree before the
+    move too (said, not fixed here). The second apply passed its tests: test-copilot-orchestrates 3/3, copilot-adversarial-wire 6/6, user-model 24/24.
+  - RAID declares Co-pilot as its subprocess (raid/raid.cos runtime.processes, beside Idearium's; raid/compartment.eg remade from it). Its wall
+    names raid/copilot/. COS's declaration test DC-01..04 4/4 (15 of 15 declarations read back equal).
+  - inference carries no member now (MEMBERS empty) and stays its own system, run by COS's supervisor (his "inference should be in the supervisor").
+
+}
+
+box live-on-his-pc : section id "changelog.0.60.737.live-on-his-pc" uuid "fea680e6-d4c6-4d75-86ad-1b260eafe075" {
+  ### Live, on his PC
+  - COS lists copilot under system raid, up; inference-door up (rebuilt, its sources changed).
+  - Co-pilot's /api/prompt answered through inference's door (27 s). Its answer made things up ("a virtual world ... orchestrator services"):
+    the reason for his request that opened this session, still to build.
+
+}
+
+box not-yet-said : section id "changelog.0.60.737.not-yet-said" uuid "f62aa6d5-af09-4d13-8927-cf2147179814" {
+  ### Not yet, said
+  - Not coupled is not yet true: 162 files outside Co-pilot name its folder and reach it by path; they move to its routes one system at a time.
+  - RAID's declaration copies Co-pilot's process; Co-pilot's own compartment.json stays its record. One of the two is to become the only one.
+  - His request: the adversarial check on every answer (sources, confidence from evidence, unsourced and gaps said, pieces on his ask, a store as
+    working memory, the compartment as the work area) is mapped under PC25 and the belief-loop map (PV1, EW1, CF1, AV1), not built.
+  - The coder ran one inline node -e to check raid.cos parses: a breach of his no-JS-in-tooling rule, said.
+}

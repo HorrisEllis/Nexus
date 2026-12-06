@@ -30,7 +30,7 @@
  * proven, so it isn't claimed.
  */
 
-const RAID_PATH = '../../raid/reasoning';
+const RAID_PATH = '../reasoning';
 const REFLECTION_PATH = '../../lib/reflection';
 const TAXONOMY_PATH = '../../lib/open-loop-taxonomy';
 

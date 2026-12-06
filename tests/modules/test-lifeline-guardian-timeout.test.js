@@ -100,7 +100,7 @@ async function main() {
   });
 
   const COPILOT_SRC = fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8');
-  await test('LT-005', 'inference/copilot/server.js\'s /api/prompt handler forwards body.timeoutMs to dispatchFn for a guardian backend', () => {
+  await test('LT-005', 'raid/copilot/server.js's /api/prompt handler forwards body.timeoutMs to dispatchFn for a guardian backend', () => {
     assert.ok(/timeoutMs: body\.backend === 'guardian' \? \(body\.timeoutMs \|\| undefined\) : undefined/.test(COPILOT_SRC));
   });
 

@@ -53,7 +53,7 @@ test('P0-03 copilot heartbeat hook routes to orchestrator', () => {
 });
 
 test('P0-04 copilot server.js calls startHeartbeat on successful registration', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'inference/copilot/server.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'raid/copilot/server.js'), 'utf8');
   assert.ok(src.includes('startHeartbeat'), 'copilot/server.js must call startHeartbeat');
   assert.ok(src.includes('nexus-connect'),  'must require nexus-connect for startHeartbeat');
 });

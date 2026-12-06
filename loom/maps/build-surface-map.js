@@ -337,7 +337,7 @@ const FILES = [
   // §0.59.11 TN4 talk to Nexus in plain words: the pane (bridge) and /api/prompt (server) → nexus-ask → the rows' ASK words → the command tool
   // §0.59.12 the agent's own nexus> tools: log, file, grep read here (route-commands.js `local` rows); glass open → Clear Glass /cli/open → openOrFocus
   ['lib/nexus-read.js', I('lib/nexus-read.js'), []],
-  ['inference/copilot/lib/nexus-ask.js', I('inference/copilot/lib/nexus-ask.js'), [I('raid/idearium/cli/route-commands.js'), I('lib/agent-tools/tools/nexus/command.js')]],
+  ['raid/copilot/lib/nexus-ask.js', I('raid/copilot/lib/nexus-ask.js'), [I('raid/idearium/cli/route-commands.js'), I('lib/agent-tools/tools/nexus/command.js')]],
   ['clear-glass/renderer/gig-panel.js', I('clear-glass/renderer/gig-panel.js'), [I('clear-glass/src/preload/index.js')]],
   ['raid/idearium/ui/js/access-guard.js', I('raid/idearium/ui/js/access-guard.js'), [I('raid/idearium/api/index.js')]],   // a 401 naming /login.html
   ['raid/idearium/ui/login.html', I('raid/idearium/ui/login.html'), [I('raid/idearium/api/index.js')]],                   // HTTP access/me, access/login
@@ -409,8 +409,8 @@ const CONSUMERS = [
   [I('raid/idearium/cli/route-commands.js'), I('lib/nexus-read.js'), '§0.59.12 the log / file / grep rows (local)'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/main/index.js'), '§0.59.12 /cli/open → openOrFocus()'],
   [I('scripts/generate-atlases.js'), I('lib/atlas-generate.js'), '§0.59.12 syncReadme(): README.md ← docs/atlases/nexus-atlas.md'],
-  [I('clear-glass/src/copilot/bridge.js'), I('inference/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 send(): plain words that mean a Nexus command, before the model'],
-  [I('inference/copilot/server.js'), I('inference/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 /api/prompt: after nexus-awareness, for every other channel'],
+  [I('clear-glass/src/copilot/bridge.js'), I('raid/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 send(): plain words that mean a Nexus command, before the model'],
+  [I('raid/copilot/server.js'), I('raid/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 /api/prompt: after nexus-awareness, for every other channel'],
   [I('lib/agent-tools/tools/nexus/command.js'), I('raid/idearium/cli/route-commands.js'), '§0.59.11 TN1 renderText — the row\'s printer as plain text'],
   [I('guardian/lib/dispatcher.js'), I('guardian/options.js'), '§OP1 jobs.pickup_ms, completion_idle_ms, empty_reply_grace_ms, resume_grace_ms'],
   [I('guardian/ask.js'), I('guardian/options.js'), '§OP1 jobs.no_tab_ms, economy_wait_ms, ask.default_timeout_ms'],
@@ -455,7 +455,7 @@ const CONSUMERS = [
   // 0.60.26 — what lean mode holds is stopped on purpose: the callers read it before retrying or loading a model
   [I('orchestrator/orchestrator.js'), I('lib/lean-mode.js'), '0.60.26 gap-relay isHeld: no reconnect to a held diagnostic'],
   [I('cortex/boot.js'), I('lib/lean-mode.js'), '0.60.26 _intelligenceHeld: no relay to a held intelligence'],
-  [I('inference/copilot/adversarial.js'), I('lib/lean-mode.js'), '0.60.26 run(): the probe is held while lean is on'],
+  [I('raid/copilot/adversarial.js'), I('lib/lean-mode.js'), '0.60.26 run(): the probe is held while lean is on'],
   [I('guardian/lib/dispatcher.js'), I('inference/ollama/lib/model-inventory.js'), '0.60.26 deepseek → Ollama only with an installed model'],
   [I('guardian/lib/dispatcher.js'), I('guardian/lib/provider-routing.js'), '0.60.26 deepseekLocal(names, want)'],
   [I('raid/idearium/api/index.js'), I('lib/phase-cost.js'), '0.60.27 AG1a GET /phases/cost (_require)'],
@@ -482,8 +482,8 @@ const CONSUMERS = [
   [I('raid/idearium/api/index.js'), I('lib/repo-inject.js'), 'SD20 0.60.203 _phaseBuild expectPhase(target, { phase, files }) — released when the run ends'],
   [I('lib/code-edit.js'), I('lib/repo-inject.js'), 'SD20 0.60.203 commit: RI.outOfPhase holds an agent\'s off-phase file as a proposal'],
   // SD21 0.60.205 — what his run log showed
-  [I('inference/copilot/adversarial.js'), I('lib/nexus-client.js'), 'SD21 0.60.205 L1 _probeModelFits: GET ollama /api/models (active, sizes, loaded)'],
-  [I('inference/copilot/adversarial.js'), I('lib/resource-monitor.js'), 'SD21 0.60.205 L1 fitsModel before the probe loads its model'],
+  [I('raid/copilot/adversarial.js'), I('lib/nexus-client.js'), 'SD21 0.60.205 L1 _probeModelFits: GET ollama /api/models (active, sizes, loaded)'],
+  [I('raid/copilot/adversarial.js'), I('lib/resource-monitor.js'), 'SD21 0.60.205 L1 fitsModel before the probe loads its model'],
   [I('guardian/server.js'), I('guardian/lib/provider-login.js'), 'SD21 0.60.205 L2 _releaseBehindWall: releasableBehindWall(job) — a build job leaves a sign-in wall'],
   // SD22 0.60.206 — a wrapped repo lifts to its root
   [I('raid/idearium/api/index.js'), I('raid/idearium/repo/lift-root.js'), 'SD22 0.60.206 GET/POST /api/repos/:uuid/lift-root → liftRoot(layer, uuid, { apply })'],
@@ -520,10 +520,10 @@ const CONSUMERS = [
   [I('raid/idearium/api/index.js'), I('lib/system-boundary.js'), '0.60.250 SV1 GET /api/system/tables → tables(): the shared store\'s writers and readers per table'],
   [I('raid/idearium/ui/settings.html'), I('raid/idearium/api/index.js'), '0.60.250 SV1 the Sovereignty card: GET /api/system/tables?system=<it>'],
   [I('lib/opportunity/index.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP2 capture()/prepare() → captureFor(opp, page): the job page\'s contacts'],
-  [I('inference/copilot/routes/opportunity.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP3 GET|POST /api/opportunity/contacts, PUT /:id, POST /:id/archive (through O.contacts)'],
+  [I('raid/copilot/routes/opportunity.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP3 GET|POST /api/opportunity/contacts, PUT /:id, POST /:id/archive (through O.contacts)'],
   [I('lib/agent-tools/tools/opportunity/opportunity.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP3 contacts / contact_add / contact_edit / contact_archive'],
-  [I('raid/idearium/cli/route-commands.js'), I('inference/copilot/routes/opportunity.js'), '0.60.281 AP3 opp.contacts / opp.contact rows → copilot /api/opportunity/contacts (nexus-client)'],
-  [I('clear-glass/src/ipc/bridge.js'), I('inference/copilot/routes/opportunity.js'), '0.60.281 AP4 _opportunityCall: HTTP :3750 /api/opportunity/(status|list|contacts…), an allowlist (§5.15)'],
+  [I('raid/idearium/cli/route-commands.js'), I('raid/copilot/routes/opportunity.js'), '0.60.281 AP3 opp.contacts / opp.contact rows → copilot /api/opportunity/contacts (nexus-client)'],
+  [I('clear-glass/src/ipc/bridge.js'), I('raid/copilot/routes/opportunity.js'), '0.60.281 AP4 _opportunityCall: HTTP :3750 /api/opportunity/(status|list|contacts…), an allowlist (§5.15)'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/net/step.js'), '0.60.281 SN1 this.netStep → netStep(service, host, ensureBridge, fetchVia, pluginOn) handed to driver.netStep'],
   [I('clear-glass/src/driver/index.js'), I('clear-glass/src/net/step.js'), '0.60.281 SN1 _net(): the driver action net calls the netStep the bridge handed in'],
   [I('lib/automation/engine.js'), I('clear-glass/src/driver/index.js'), '0.60.281 SN1 browser step "network" → _drive(..., \'net\', { do, site, timeoutMs })'],

@@ -24,7 +24,7 @@ const ROOT         = path.join(__dirname, '..', '..');   // 2026-12-04: copilot 
 const RUNTIME_FILE = path.join(ROOT, 'docs', 'AXIOMS-runtime.json');
 const AXIOMS_V1    = path.join(ROOT, 'docs', 'AXIOMS-v1.0.md');
 
-const MODULE_ID = 'inference/copilot/axiom-manager';
+const MODULE_ID = 'raid/copilot/axiom-manager';
 const VERSION   = '1.0.0';
 
 // ── JAA lazy load ─────────────────────────────────────────────────────────────

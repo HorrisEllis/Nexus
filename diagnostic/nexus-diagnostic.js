@@ -190,7 +190,7 @@ const SYSTEMS = {
   // own optional:true already prevents above.
   intelligence:{ port: 3753, dataDir: 'intelligence/data', healthPath: '/health', label: 'Intelligence' },
   'ollama-bridge':{ port: 3749, dataDir: 'inference/ollama/data',    healthPath: '/health', label: 'Ollama Bridge', optional: true },
-  copilot:     { port: 3750, dataDir: 'inference/copilot/data',      healthPath: '/health', label: 'Co-pilot', optional: true },
+  copilot:     { port: 3750, dataDir: 'raid/copilot/data',      healthPath: '/health', label: 'Co-pilot', optional: true },
   loom:        { port: 3752, dataDir: 'loom/data',         healthPath: '/health', label: 'Loom', optional: true },
   // §HONEST LIMIT — intelligence-consumer (autopilot.js: { name:
   // 'intelligence-consumer', cmd: 'node', args: ['intelligence/
@@ -2573,7 +2573,7 @@ const _REGISTRY_PATHS = {
   guardian:     path.join(ROOT, 'guardian/registry-components.js'),
   architect:    path.join(ROOT, 'architect/registry-components.js'),
   emerge:       path.join(ROOT, 'emerge', 'emerge', 'ide-registry.js'),
-  copilot:      path.join(ROOT, 'inference/copilot/registry-components.js'),
+  copilot:      path.join(ROOT, 'raid/copilot/registry-components.js'),
   idearium:     path.join(ROOT, 'raid/idearium/registry-components.js'),
   ollama:       path.join(ROOT, 'inference/ollama/registry-components.js'),
   'clear-glass':path.join(ROOT, 'clear-glass/registry-components.js'),

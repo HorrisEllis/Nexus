@@ -24,10 +24,10 @@ async function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.stack ? e.stack.split('\n').slice(0, 4).join('\n    ') : e.message}`); failed++; }
 }
 
-const WS = require(path.join(ROOT, 'inference/copilot/lib/workset.js'));
+const WS = require(path.join(ROOT, 'raid/copilot/lib/workset.js'));
 const PB = require(path.join(ROOT, 'lib/repo-prompt-blocks.js'));
 const agentTools = require(path.join(ROOT, 'lib/agent-tools/index.js'));
-const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+const TR = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
 
 // a read that is mostly noise: 400 lines, one of which answers the question
 const noisy = (k) => ({ id: `chunk-${k}`, at: `src/part${k}.js:1-400`, kind: 'function', name: `part${k}`, signature: `function part${k}(input)`,

@@ -10,9 +10,9 @@ const ROOT = path.join(__dirname, '../..');
 function withMockEngine(mock) {
   const p = require.resolve(path.join(ROOT, 'lib/grammar-engine'));
   require.cache[p] = { id: p, exports: mock, loaded: true };
-  const gp = require.resolve(path.join(ROOT, 'inference/copilot/lib/grammar-router'));
+  const gp = require.resolve(path.join(ROOT, 'raid/copilot/lib/grammar-router'));
   delete require.cache[gp];
-  return require(path.join(ROOT, 'inference/copilot/lib/grammar-router'));
+  return require(path.join(ROOT, 'raid/copilot/lib/grammar-router'));
 }
 
 (async () => {

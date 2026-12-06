@@ -33,7 +33,7 @@ const OLLAMA_POLL_MAX      = 35;    // seconds to poll for Ollama result
 const OLLAMA_DISPATCH_TIMEOUT_MS = Number(process.env.NEXUS_OLLAMA_DISPATCH_TIMEOUT_MS) || 240000;   // §0.60.62 — RAID/officiator work routed to Ollama
 const GUARDIAN_TIMEOUT_MS  = 45000;
 
-const MODULE_ID = 'inference/copilot/lifeline';
+const MODULE_ID = 'raid/copilot/lifeline';
 const VERSION   = '1.0.0';
 
 let _cortexWrite = null;
@@ -226,7 +226,7 @@ async function _tryGuardian(prompt, opts = {}) {
     // confirmed reachable.
     let ragProvider = opts.provider;
     if (!ragProvider) {
-      // §SOVEREIGNTY 2026-07-09 — was require('../../raid/reasoning/routing-ir.js'),
+      // §SOVEREIGNTY 2026-07-09 — was require('../reasoning/routing-ir.js'),
       // a hardwire across a system boundary that I introduced. Cortex exposes
       // POST /api/raid/decide; copilot asks for it now. Unreachable cortex
       // falls back to 'auto', which guardian resolves on its own side —

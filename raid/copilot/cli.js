@@ -359,8 +359,8 @@ async function exec(input) {
       '/cortex':   'cortex/cortex.js',
       '/idearium': 'raid/idearium/cli/index.js',
       '/nexus':    'lib/cli/nexus.js',       // utility commands: status, jobs, watch, gaps, snr, tag, ...
-      '/copilot':  'inference/copilot/cli.js',
-      '/cp':       'inference/copilot/cli.js',
+      '/copilot':  'raid/copilot/cli.js',
+      '/cp':       'raid/copilot/cli.js',
     };
     const rel = MODULE_CLI[sysTok];
     if (!rel) {

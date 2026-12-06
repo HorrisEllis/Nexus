@@ -16,8 +16,8 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const diag = require(path.join(ROOT, 'inference/copilot/diagnostics'));
-const st = require(path.join(ROOT, 'inference/copilot/system-status'));
+const diag = require(path.join(ROOT, 'raid/copilot/diagnostics'));
+const st = require(path.join(ROOT, 'raid/copilot/system-status'));
 
 (async () => {
   await test('T-001', 'diagnose() returns all sections (health, gaps, decisions, drift, regime)', async () => {
@@ -64,7 +64,7 @@ const st = require(path.join(ROOT, 'inference/copilot/system-status'));
   });
 
   await test('T-008', 'the server routes deep-diagnostic queries to the full report', () => {
-    const server = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
+    const server = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
     assert.ok(/diagnostics'\)\.diagnoseText|require\('\.\/diagnostics'\)/.test(server), 'server must call the diagnostics module');
     assert.ok(/wantsDeep/.test(server), 'server must distinguish a deep-diagnostic query');
   });

@@ -97,7 +97,7 @@ function makeRepo() {
     assert.deepStrictEqual([f.failed, f.error, f.jobId], [true, 'stopped at gate 7/8 "reply appears"', 'j-9']);
   });
 
-  const TRt = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+  const TRt = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
   await test('AT-04', 'runViaAgent: the repo hat is the identity (not "the NEXUS co-pilot"); a round whose job stopped at a gate fails with guardian\'s reason and its jobId', async () => {
     const sent = [];
     const ok = await TRt.runViaAgent('chatgpt', async (p) => { sent.push(p); return { ok: true, text: 'the kernel boots the factory' }; }, 'what boots?',
@@ -247,7 +247,7 @@ function makeRepo() {
     assert.ok(!/toolScope is not enforced on this path/.test(app), 'the old "not enforced" footer is gone');
   });
   await test('AT-13', 'copilot/server.js: /api/prompt runs the tool loop when body.tools is sent (scope enforced, identity, repoDir), and serves /api/tools/list and /api/tools/run', () => {
-    const s = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
+    const s = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
     assert.ok(/if \(body\.tools && typeof body\.tools === 'object'\)/.test(s));
     // 0.39.258 — composed callers get no identity; composed + resultTemplate travel to the loop
     assert.ok(/toolRuntime\.runViaAgent\(agent, dispatchToAgent, prompt, \{ toolScope: scope, identity: composed \? null : identity, context, maxIterations, composed, resultTemplate(, maxToolErrors, onToolCall)? \}\)/.test(s));   // §CT6/CT8 0.39.352 — the cap and the live reporter ride along

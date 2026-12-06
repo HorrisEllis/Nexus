@@ -6,16 +6,16 @@ const assert = require('assert');
 let _intuitionAnswer = async () => ({ text: 'default' });
 let _analysisAnswer  = async () => ({ text: 'default' });
 
-require.cache[require.resolve('../../inference/copilot/intuition')] = {
+require.cache[require.resolve('../../raid/copilot/intuition')] = {
   id: '../copilot/intuition', filename: '../copilot/intuition', loaded: true,
   exports: { answer: (...args) => _intuitionAnswer(...args) },
 };
-require.cache[require.resolve('../../inference/copilot/analysis')] = {
+require.cache[require.resolve('../../raid/copilot/analysis')] = {
   id: '../copilot/analysis', filename: '../copilot/analysis', loaded: true,
   exports: { answer: (...args) => _analysisAnswer(...args) },
 };
 
-const adversarial = require('../../inference/copilot/adversarial');
+const adversarial = require('../../raid/copilot/adversarial');
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

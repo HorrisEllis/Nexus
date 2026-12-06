@@ -49,7 +49,7 @@
 function _tokens(text) {
   // §BUGFIX 2026-09-03 — caught by actually running this against real
   // data: the original char class kept '/', '.', '#' as part of a token,
-  // so "inference/copilot/server.js" became ONE token instead of ["copilot",
+  // so "raid/copilot/server.js" became ONE token instead of ["copilot",
   // "server", "js"] — an obvious real match ("copilot" appears in both
   // the primitive string and a real component id) silently failed.
   // Fixed to split on any non-alphanumeric run, same convention
@@ -69,7 +69,7 @@ function _primitiveMatch(candidate, primitive) {
   //
   // Real fix: primitive strings here are built consistently — they LEAD
   // with the actual identifying module/system name ("idearium" in
-  // "idearium.spec-engine", "copilot" in "inference/copilot/server.js"); trailing
+  // "idearium.spec-engine", "copilot" in "raid/copilot/server.js"); trailing
   // words ("spec-engine", "server.js /build handler") are descriptive,
   // not identifying, and are exactly where the false match came from.
   // Match on the primitive's own leading token specifically, not

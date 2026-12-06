@@ -134,7 +134,7 @@ function _makeExecutor({ goalText, provider, timeoutMs, jobs, createJob, dispatc
     let cosCompartment = null;
 
     try {
-      const { makeNcpCallModel } = require('../../inference/copilot/tool-runtime.js');
+      const { makeNcpCallModel } = require('../../raid/copilot/tool-runtime.js');
       const agentTools = require('../../lib/agent-tools/index.js');
       const callModel = makeNcpCallModel(dispatchToAgent, { provider: provider || 'auto' });
 

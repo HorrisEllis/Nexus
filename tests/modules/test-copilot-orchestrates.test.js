@@ -10,7 +10,7 @@
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert');
 const path = require('path');
-const I = require(path.join(__dirname, '..', '..', 'inference', 'copilot', 'intents.js'));
+const I = require(path.join(__dirname, '..', '..', 'raid', 'copilot', 'intents.js'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${(e.stack || e.message).split('\n').slice(0, 3).join('\n    ')}`); failed++; } }

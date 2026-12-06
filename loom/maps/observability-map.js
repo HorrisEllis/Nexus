@@ -25,15 +25,15 @@
 // Edges use the target's registry id. External-but-real targets (cfr/field,
 // mastermind, capability-registry) are included so the graph connects to NEXUS.
 const FILES = [
-  ['inference/copilot/diagnostics.js',       'nexus.copilot.diagnostics',
+  ['raid/copilot/diagnostics.js',       'nexus.copilot.diagnostics',
     ['nexus.copilot.system-status', 'nexus.intelligence.cfr.field', 'nexus.copilot.movement-map', 'nexus.cortex.jaa-db']],
-  ['inference/copilot/diagnostic-sweep.js',  'nexus.copilot.diagnostic-sweep',
+  ['raid/copilot/diagnostic-sweep.js',  'nexus.copilot.diagnostic-sweep',
     ['nexus.copilot.diagnostics', 'nexus.meta.gap.hunter']],
-  ['inference/copilot/movement-map.js',      'nexus.copilot.movement-map',
+  ['raid/copilot/movement-map.js',      'nexus.copilot.movement-map',
     ['nexus.lib.capability-registry', 'nexus.intelligence.cfr.field', 'nexus.intelligence.cfr.delta']],
-  ['inference/copilot/optimizer.js',         'nexus.copilot.optimizer',
+  ['raid/copilot/optimizer.js',         'nexus.copilot.optimizer',
     ['nexus.copilot.diagnostics', 'nexus.copilot.movement-map', 'nexus.lib.pattern-leverage', 'nexus.lib.sigma-roles', 'nexus.intelligence.mastermind']],
-  ['inference/copilot/adversarial.js',       'nexus.copilot.adversarial', ['nexus.intelligence.adversarial']],
+  ['raid/copilot/adversarial.js',       'nexus.copilot.adversarial', ['nexus.intelligence.adversarial']],
   ['lib/sigma-roles.js',           'nexus.lib.sigma-roles',
     ['nexus.cortex.jaa-db']],
   ['lib/pattern-leverage.js',      'nexus.lib.pattern-leverage', []],
@@ -75,13 +75,13 @@ const FILES = [
     []],
   ['lib/activity-log/index.js',   'nexus.lib.activity-log',
     ['nexus.lib.ledger-fanin']],
-  ['inference/copilot/lib/self-model.js',   'nexus.copilot.self-model',
+  ['raid/copilot/lib/self-model.js',   'nexus.copilot.self-model',
     ['nexus.copilot.user-model', 'nexus.copilot.nexus-awareness', 'nexus.lib.gap-field', 'nexus.copilot.intent-learning']],  // P5/P6 — identity + governance + agent-switch + nexus model, wired from lib/reflection, lib/constitutional-ai, lib/agent-router, lib/intent-classifier. §2026-08-09 — buildNexusModel() now includes gap-field's system+user-model gap summary AND intent-learning's per-pattern confidence — a model of NEXUS that only lists what it can do without also carrying how sure it is isn't actually self-aware.
-  ['inference/copilot/lib/grammar-router.js','nexus.copilot.grammar-router',
+  ['raid/copilot/lib/grammar-router.js','nexus.copilot.grammar-router',
     ['nexus.lib.grammar-engine', 'nexus.copilot.capabilities']],  // P5 — dynamic grammar engine in the conversational path
-  ['inference/copilot/lib/autonomy-router.js','nexus.copilot.autonomy-router',
+  ['raid/copilot/lib/autonomy-router.js','nexus.copilot.autonomy-router',
     ['nexus.lib.scheduler', 'nexus.lib.triggers', 'nexus.lib.system-control', 'nexus.lib.command-builder', 'nexus.lib.constant-autonomy', 'nexus.copilot.capabilities', 'nexus.copilot.intent-learning', 'nexus.copilot.user-model', 'nexus.lib.idea-provenance']],  // §2026-08-09 — the wire from co-pilot's actual conversation to CA1-CA7. Landed in the wrong route on the first attempt (/bridge/deliver, not /api/prompt — the primary entry); moved after a real HTTP call against the live server proved it wasn't reached. v2: propose-then-confirm for every state-changing action, confidence-gated via intent-learning, both models updated on outcome. §2026-08-11 — "log this idea" wired to idea-provenance.js, tagged origin:user (never origin:agent — that distinction is idea-provenance's whole reason for existing).
-  ['inference/copilot/lib/intent-learning.js','nexus.copilot.intent-learning',
+  ['raid/copilot/lib/intent-learning.js','nexus.copilot.intent-learning',
     ['nexus.cortex.memory.jaa-db']],  // §2026-08-09 — Bayesian-ish confidence per intent-resolution PATTERN, not per claim about James (that's user-model.js's job) — co-pilot's model of its OWN understanding. +0.10 confirm, -0.15 reject, mirrors user-model.js's exact confirm/decay math rather than a new formula.
   ['lib/agent-build-learning.js', 'nexus.lib.agent-build-learning',
     ['nexus.cortex.memory.jaa-db', 'nexus.lib.agent-router']],  // §2026-08-11 — a THIRD Bayesian model, same math again: which agent tends to actually produce a working build. Seeded from agent-router's DEFAULT_FALLBACK as a real prior, not a blank 0.5 — James's own encoded judgment shouldn't be thrown away just because nothing's been recorded yet.
@@ -89,9 +89,9 @@ const FILES = [
     ['nexus.lib.execution-pipeline', 'nexus.lib.agent-router', 'nexus.lib.agent-build-learning', 'nexus.lib.gap-field']],  // §2026-08-11 — James: "if a chunk fails to build, switch agents... try them all, unless it's a system failure." Exhausts the full roster before giving up (stronger evidence for "needs human review" than any partial attempt); a rate-limit/timeout is a skipped turn, not a failed one, and doesn't count. Full exhaustion reports through gap-field, same "what's open right now" view as everything else. §R3 addendum 2026-08-12 — now also includes specPath/outputDir/testCommand in the exhaustion gap's meta, so autonomous-repair.js has something real to verify against.
   ['lib/autonomous-repair.js',    'nexus.lib.autonomous-repair',
     ['nexus.copilot.repair-on-prompt', 'nexus.cortex.core.raid', 'nexus.lib.gap-field', 'nexus.lib.triggers']],  // §R3 2026-08-12 — the real wire: copilot/repair-on-prompt.js (real, correct, zero callers all session) fired from a detected gap instead of only a typed prompt. Scoped honestly to gap types that genuinely carry a specPath (chunk-build.exhausted/all-agents-unreachable), not "every gap" — repair-on-prompt is built for spec-verifiable fixes, checked before assuming it was generic. Live-tested end to end: real exhaustion -> real gap -> real trigger fire -> real raid.verify() (the spine fixed earlier this pass) -> a failing verify leaves nothing applied and reports why, a passing verify results in a real applied-repair report. applyRepair is honest that runPipeline's own success path already promotes to golden during verification — nothing re-done.
-  ['inference/copilot/lib/nexus-awareness.js','nexus.copilot.nexus-awareness',
+  ['raid/copilot/lib/nexus-awareness.js','nexus.copilot.nexus-awareness',
     ['nexus.copilot.capabilities', 'nexus.lib.diagnostic-causal', 'nexus.lib.ledger-fanin']],  // P4 — co-pilot's model of nexus
-  ['inference/copilot/lib/capabilities.js', 'nexus.copilot.capabilities',
+  ['raid/copilot/lib/capabilities.js', 'nexus.copilot.capabilities',
     ['nexus.loom.scanners.capability-map']],  // P4 slice — co-pilot's real toolbox from loom
   ['lib/diagnostic-causal.js',    'nexus.lib.diagnostic-causal',
     ['nexus.intelligence.relational-field', 'nexus.lib.ledger-fanin', 'nexus.intelligence.snapshot-trigger', 'nexus.lib.gap-field']],  // P3 — conditions behind findings; now defaults findings from gap-field (§2026-08-09 unification)
@@ -122,9 +122,9 @@ const FILES = [
   ['lib/rfr2-bridge.js', 'nexus.lib.rfr2-bridge', ['nexus.intelligence.rfr2']],
   ['lib/nexus-expansion-boot.js', 'nexus.lib.nexus-expansion-boot', ['nexus.intelligence.gap.ledger']],
   ['lib/open-loop-taxonomy.js', 'nexus.lib.open-loop-taxonomy', ['nexus.intelligence.gap.predicate']],
-  ['inference/copilot/lib/lifeline-contracts.js', 'nexus.copilot.lifeline-contracts',
+  ['raid/copilot/lib/lifeline-contracts.js', 'nexus.copilot.lifeline-contracts',
     ['nexus.lib.gap-field']],  // §2026-08-12 — James: "each time it uses lifeline it needs to know what it's asking and how to receive it... a contract or schema, a way to interact with each agent." Per-intent (ask/build/yes_no/json/etc) validation of what a real provider response actually needs to look like — a mismatch is a real, logged gap, not a silently-accepted guess.
-  ['inference/copilot/lifeline.js',         'nexus.copilot.lifeline',
+  ['raid/copilot/lifeline.js',         'nexus.copilot.lifeline',
     ['nexus.copilot.lifeline-contracts', 'nexus.lib.gap-field']],  // §2026-08-12 — three real silent-failure paths fixed: _tryOllama's job-failed/timeout/thrown-error branches all `return null`ed with zero record; _tryGuardian's empty-response/thrown-error paths did the same. Every one now reports a real gap via gap-field before falling through, same cascade behavior, real record instead of silence.
   ['cortex/gap-finder/index.js',  'nexus.cortex.gap-finder',
     ['nexus.lib.gap-field']],  // system anomaly.detected + sigma.event.* → gap-field.report(); was writing directly to 'gaps' with its own inline dedup before the unification — that logic is now shared, not duplicated

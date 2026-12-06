@@ -226,7 +226,7 @@
         },
         {
           "from": "orchestrator/lib/request-handler.js",
-          "to": "inference/copilot/lib/user-model.js",
+          "to": "raid/copilot/lib/user-model.js",
           "system": "copilot"
         },
         {
@@ -281,7 +281,7 @@
         },
         {
           "from": "orchestrator/orchestrator.js",
-          "to": "inference/copilot/lib/user-model.js",
+          "to": "raid/copilot/lib/user-model.js",
           "system": "copilot"
         },
         {

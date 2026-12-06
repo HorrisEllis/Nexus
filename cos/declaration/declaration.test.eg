@@ -13,7 +13,7 @@ fn check(id, what, ok, why) {
 }
 
 // every declaration: the .eg and the JSON it came from, the same value (raid's .cos node gives its payload, as the supervisor read it)
-let dirs = ["architect", "clear-glass", "cortex", "cos/archetype/nexus-system", "diagnostic", "emerge/emerge", "guardian", "inference/copilot",
+let dirs = ["architect", "clear-glass", "cortex", "cos/archetype/nexus-system", "diagnostic", "emerge/emerge", "guardian", "raid/copilot",
   "inference/ollama", "intelligence", "loom", "orchestrator", "raid/idearium", "versionium"]
 var same = 0
 var why = ""

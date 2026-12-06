@@ -188,7 +188,7 @@ class CoPilotBridge {
     // copilotNexusAsk: false turns it off.
     if (this.settings.get().copilotNexusAsk !== false) {
       let said = null;
-      try { said = await (this._nexusAsk || require('../../../inference/copilot/lib/nexus-ask.js')).answer(message, { by: 'copilot' }); }
+      try { said = await (this._nexusAsk || require('../../../raid/copilot/lib/nexus-ask.js')).answer(message, { by: 'copilot' }); }
       catch (e) { console.warn(`[CoPilot] nexus-ask unavailable: ${e.message}`); }
       if (said) {
         this.postEvent('copilot.nexus.command', { line: said.command, ok: said.ok, refused: said.refused });

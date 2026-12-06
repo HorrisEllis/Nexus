@@ -84,7 +84,7 @@ const FILES = [
   // model map's own CONSUMER_EDGES reference, also found genuinely
   // missing by checking directly, not assumed.
   ['autopilot.js',               'nexus.autopilot',               '.',      []],
-  ['inference/copilot/server.js',          'nexus.copilot.server',          'copilot', []],
+  ['raid/copilot/server.js',          'nexus.copilot.server',          'copilot', []],
   ['service/nexus-diagnostic.js','nexus.service.nexus-diagnostic','service', []],
   ['cos/kernel.js',              'nexus.cos.kernel',              'cos',     []],
 
@@ -170,9 +170,9 @@ const FILES = [
   // merge. Worth a real look, not fixed here.
   ['lib/intent-classifier.js',       'nexus.lib.intent-classifier',       'lib',           []],
   ['raid/reasoning/index.js',      'nexus.cortex.core.raid',            'raid/reasoning', []],
-  ['inference/copilot/lib/self-model.js',      'nexus.copilot.lib.self-model',      'inference/copilot/lib',   []],
-  ['inference/copilot/lib/grammar-router.js',  'nexus.copilot.lib.grammar-router',  'inference/copilot/lib',   []],
-  ['inference/copilot/lifeline.js',            'nexus.copilot.lifeline',            'copilot',       []],
+  ['raid/copilot/lib/self-model.js',      'nexus.copilot.lib.self-model',      'raid/copilot/lib',   []],
+  ['raid/copilot/lib/grammar-router.js',  'nexus.copilot.lib.grammar-router',  'raid/copilot/lib',   []],
+  ['raid/copilot/lifeline.js',            'nexus.copilot.lifeline',            'copilot',       []],
   ['inference/ollama/server.js',               'nexus.ollama.server',               'ollama',        [
     'nexus.ollama.routes.system', 'nexus.ollama.routes.uploads', 'nexus.ollama.routes.stream',
     'nexus.ollama.routes.jobs', 'nexus.ollama.routes.queue', 'nexus.ollama.routes.models',
@@ -257,7 +257,7 @@ const FILES = [
   // (component-ledger.js, among others) are all lazy/dynamic requires
   // inside functions, not static top-level ones, so no edge is asserted
   // rather than guessed at which of several dynamic paths is "the" one.
-  ['inference/copilot/registry-components.js', 'nexus.copilot.registry-components', 'copilot', []],
+  ['raid/copilot/registry-components.js', 'nexus.copilot.registry-components', 'copilot', []],
   ['guardian/userscript-chatgpt.js', 'nexus.guardian.userscript.chatgpt', 'guardian', []],
   ['guardian/userscript-claude.js', 'nexus.guardian.userscript.claude', 'guardian', []],
   ['guardian/nexus-hey-claude.user.js', 'nexus.guardian.nexus-hey-claude', 'guardian', ['nexus.guardian.userscript.claude']],

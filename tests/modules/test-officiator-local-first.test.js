@@ -27,7 +27,7 @@ async function test(id, name, fn) {
 const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
 
 // the NCP door, stubbed: counts every call, never answers (a paid browser agent must not be reached in these tests)
-const lifelinePath = require.resolve('../../inference/copilot/lifeline.js');
+const lifelinePath = require.resolve('../../raid/copilot/lifeline.js');
 const ncpCalls = [];
 require.cache[lifelinePath] = { id: lifelinePath, filename: lifelinePath, loaded: true,
   exports: { dispatchToNcpAgent: async (prompt, o) => { ncpCalls.push(o && o.provider); return null; } } };

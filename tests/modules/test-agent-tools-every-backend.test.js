@@ -85,7 +85,7 @@ async function main() {
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   try {
     await waitReady(child);
-    const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+    const TR = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
     const prompt = RA.fillListedTools(PB.render({ persona: 'P', blocks: PB.DEFAULT_BLOCKS, message: 'where do we retry when the network drops', backend: 'ollama' }).text, repoUuid);
     const context = { repoDir: mat.dir, repoUuid, agentId: 'at-agent' };
     const resultTemplate = PB.toolResultTemplate(PB.DEFAULT_BLOCKS);

@@ -3538,7 +3538,7 @@ try {
   // own updates were silent no-ops until today's jaa-store string-where fix.
   try {
     const { jaaDB } = require('../cortex/memory/jaa-db');
-    const userModel = require('../inference/copilot/lib/user-model');
+    const userModel = require('../raid/copilot/lib/user-model');
     userModel.init(jaaDB);
     try { userModel.deriveFromChatLog(100); } catch(e) { console.warn('  [user-model] chat-log derive skipped:', e.message); }
     try {

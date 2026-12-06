@@ -1904,6 +1904,30 @@ phases_addendum_2026_11_24_model_server:
       state; replay runs a recorded request again without the model. Timelines are kept by day.
     proof: "a request run, rewound to its second gate, replayed from the tape to the same bar"
   PC25_the_bridge_moves_into_the_model_server:
+    expanded_2026_12_06_copilot_a_module_of_raid:
+      james: >-
+        "we need to hook the adversarial system into copilot. anything without a source. low confidence. gaps. like it keeps making shit up. it
+        needs to acknowledge what its uncertain of and ambiguity. copilot should always present evidence. the lower the confidence the less
+        confident the claim. i want it to give answers back piece by piece so i can generate more, at a time in chunks. using a database as
+        working memory and the compartment as a workarea" · "emerge is emerge. move inference to raid right? do not do anything without
+        checking. like don't guess. dont assume" · asked where Copilot goes: "okay so where should we move it? it is the mind of the system" ·
+        "okay im trusting my intuition. move it to an module to raid. don't couple it. wire into the drawbdriveokay but inference should be in
+        the supervisor. raid is the reasoning." · asked whether inference stays its own system run by COS: "yes its down system" (read: its own
+        system) · "luke a subprocess" (read: like a subprocess) (2026-12-06)
+      supersedes_in_part: >-
+        expanded_2026_12_02's "Co-pilot ... as a hat served by inference rather than a system of its own" and 0.60.734's MEMBERS (inference
+        carrying Co-pilot's process): newer wins (§8.8). Kept (§0.3). His 2026-12-05 answer on inference and RAID stands: neither moves into
+        the other ("decouple from that choice ... the drawbridge for inference and raid").
+      does: >-
+        (a) the move: inference/copilot → raid/copilot by the refactor tool (RF1 plan, RF2 apply, its id COPILOT1), every path that names it
+        rewritten, its tests run, undone whole if one fails. (b) RAID declares Co-pilot as its subprocess (raid.cos runtime.processes, beside
+        Idearium's), COS's supervisor runs it; inference stops carrying it (MEMBERS empty) and stays its own system run by COS (his "inference
+        should be in the supervisor"). (c) not coupled: Co-pilot reaches RAID, inference and every other system only by their routes (its
+        drawbridge), and none of them requires its files; today 162 files outside it name its folder (the census for the decoupling, said, not
+        hidden). Then (d), his request that opened this: the adversarial check on every answer (the belief-loop map's PV1, EW1, CF1, AV1, open):
+        each piece a claim with its sources, its confidence from them, unsourced said, gaps and ambiguity said; answered piece by piece, the next
+        piece on his ask; a store as working memory and the compartment as the work area. Coded in Emerge; the store's form is his to say.
+      not_yet: everything in this expansion; (d) waits on (a)–(c) and on Co-pilot's tool loop through the door (evidence needs its reads)
     expanded_2026_12_06_the_door_in_emerge:
       james: >-
         "get inference working. get copilot up and running, i need inference working. not a cheap little patch and dont fucking lie to me about

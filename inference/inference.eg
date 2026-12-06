@@ -53,7 +53,9 @@ fn base(home: string): map {
 let DECL = "inference/inference.cos"
 // 2026-12-06, his: "this shouldn't be showing ollama brige. systems anounce themselves" · "Stop announcing it": ollama is no longer a member
 // whose process inference announces; Ollama comes into inference as capabilities (PC25), never as a bridge (his: "no bridgfe")
-let MEMBERS = ["inference/copilot/compartment.json"]
+// 2026-12-06, his: "move it to an module to raid. don't couple it. wire into the drawbdrive" · "inference should be in the supervisor. raid
+// is the reasoning." · "luke a subprocess": Co-pilot moved to raid/copilot and is RAID's subprocess (raid/raid.cos); inference carries none
+let MEMBERS = []
 
 /** the process name COS knows a model's engine by */
 fn process_of(model: string): string {

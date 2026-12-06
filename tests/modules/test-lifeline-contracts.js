@@ -4,7 +4,7 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const lc = require(path.join(__dirname, '../..', 'inference/copilot/lib/lifeline-contracts'));
+const lc = require(path.join(__dirname, '../..', 'raid/copilot/lib/lifeline-contracts'));
 const gapField = require(path.join(__dirname, '../..', 'lib/gap-field'));
 
 (async () => {

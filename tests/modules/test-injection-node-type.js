@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '../..');
 const injTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'copilot-injection-'));
 process.env.COPILOT_INJECTION_DIR = injTmp;
 
-const rt = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+const rt = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
 const nodeExport = require(path.join(ROOT, 'lib/node-export.js'));
 const nodeSchemas = require(path.join(ROOT, 'lib/node-schemas.js'));
 

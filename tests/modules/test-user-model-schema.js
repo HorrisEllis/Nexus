@@ -17,7 +17,7 @@ function test(id, desc, fn) {
 const ROOT = path.join(__dirname, '../..');
 const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
 const reg = require(path.join(ROOT, 'lib/schema-registry'));
-const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
+const um = require(path.join(ROOT, 'raid/copilot/lib/user-model'));
 
 test('T-001', 'user-model init self-registers a schema for user_model_hypotheses (UM1)', () => {
   um.init(jaaDB);

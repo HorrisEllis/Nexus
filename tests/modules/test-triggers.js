@@ -99,7 +99,7 @@ const fanin = require(path.join(__dirname, '../..', 'lib/ledger-fanin'));
 
   await test('T-010', 'a denied action does not run (RAID gate)', async () => {
     trig._resetForTest(); trig.start({ skipRestore: true });
-    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'raid/copilot/lib/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     let ran = 0;
