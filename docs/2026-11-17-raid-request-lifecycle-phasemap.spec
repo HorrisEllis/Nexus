@@ -416,3 +416,15 @@ order: >-
 # itself a pipeline ... to be written as an expansion of PC_D13 / L9, on his word"). L9 grows: RAID's lifecycle L0–L14 is a .pipeline in RAID's
 # own folder, each decision (route, agent, fallback, ask him) a step with its choice recorded; a choice he wants to make himself becomes a page
 # step that waits for him. Nothing RAID decides is outside a step. Built only after the page step kind exists (PC13) and in his order (step 2).
+
+# ── ADDENDUM 2026-12-06 (after 0.60.750) — context once, at the start, from RAID's compartment (his) ────────────────────────────────────────
+# James, 2026-12-06, verbatim, after the RQ2 build's first step called Idearium's /api/context/find six times while Idearium was degraded:
+# "remember that everything is mapped out before building. raid the initial compartment, then can use synthesis to fill context. no calls like
+# that, its going to destroy the memory. one call, in the begubbub" · "like i want to be able to have copilot help me with the pipeline. i want
+# to replace you. thats the point of the step by step so the slms can break down anything into steps"
+# Where it lives (found): RAID's context synthesis (cortex/core/raid/context-synthesis.js, request-spine map) filling the request's compartment
+# (the spatial void's "synthesis filling a compartment", V8); the build pipeline's per-phase context step (cos/pipeline/plan.eg, its first
+# step calling Idearium's context/find on every run and retry). His rule: the context is gathered once, when RAID opens the compartment, and
+# every step and retry reads it from the compartment; no step calls for context again. To build after it is mapped: the context step reads
+# the compartment; a retry never re-asks a system for context. Copilot helping him with the pipeline: its commands already read runs
+# (cos pipeline-runs, pipeline runs); the step-by-step breakdown is how the small models take any request.

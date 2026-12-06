@@ -55,8 +55,11 @@ fn field(lines, key) {
       }
       if v == ">-" or v == ">" or v == "|" { return join(below, " ") }
       if len(v) >= 2 and slice(v, 0, 1) == "[" {
+        // up to its closing bracket: a comment after it (depends_on: []   # why) is not a dependency (found 2026-12-06 planning RQ2)
+        var close = find_text(v, "]")
+        if close < 0 { close = len(v) }
         var xs = []
-        for x in split(slice(v, 1, len(v) - 1), ",") { if trim(x) != "" { xs = push(xs, unquote(x)) } }
+        for x in split(slice(v, 1, close), ",") { if trim(x) != "" { xs = push(xs, unquote(x)) } }
         return xs
       }
       if v == "" {

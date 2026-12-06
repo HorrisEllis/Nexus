@@ -341,3 +341,9 @@ addendum_2026_11_29:
 # lessons per gate, the most useful kept in Cortex's database (gaps.eg lesson; AD15c; OL10); Nexus's own additions as lineage nodes (AD15e's
 # view, generalised); the canvas's pages decomposed further (PC42, his "decompose the ui into pages", 2026-12-04). The lineage map of 0.60.749:
 # Automation › More › Open a build's lineage (Emerge). First of all of these, his order: the 3bs end to end, producing something.
+# James, the same day: "you can right? this is meant ot be an autonomous system" · "yes then each ui element can be a fluid eg file as well.
+# imagine how powerful that is and it would make the 3bs more capable. i think thats the key. also primitives." · "continue the 3b build end to
+# end. i want copilot being able to read the pipeline and show me what it produces." Where it lives: each UI element a .eg file, the canvas
+# reading node kinds from .eg (PC26, AD15e's door), EGX's elements; primitives defined by schema (CIE-EG's schemas, his "remember the schemas
+# for emerge to make it simpler. like also defining the primitives"). Autonomy as built: an agent runs a pipeline with RAID's yes and its proof
+# (raid/automation/routes.js, PC29); restarting COS stays a person's act, COS reloading its own changed code with RAID's yes (code-moved).

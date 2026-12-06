@@ -59,7 +59,8 @@ fn gather(root, dir, ph) {
       open = push(open, f)
     }
   }
-  let ledger = read_file(root + "/idearium/phases/LEDGER.jsonl")
+  // the phase ledger is Idearium's, inside RAID since 0.60.703 (raid/idearium/phases); found 2026-12-06 when RQ2 was planned again (ENOENT)
+  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
   let where = PH.find(root, ph.depends_on)
   var deps = []
   for d in ph.depends_on {
