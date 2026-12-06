@@ -3,12 +3,12 @@
 // without one is read by what holds it (as section is by atlas). This file is not a kind: it sits in core/, which the kinds are not listed from. A kind's box name is its file name (0.60.690).
 // James Brooks, 2026-12-04: "schemas and templates for adding new ones."
 
-box example : kind id "kind.example" uuid "00000000-0000-4000-8000-000000000000" {
+field example : kind id "kind.example" uuid "00000000-0000-4000-8000-000000000000" {
   body = "fields"
   runs = true
   does = "what a box of this kind is, and what opening it does"
 
-  box handler : code id "kind.example.handler" uuid "00000000-0000-4000-8000-000000000001" {
+  field handler : code id "kind.example.handler" uuid "00000000-0000-4000-8000-000000000001" {
     use "./core/handler.eg" as h
 
     let o = h.opened("example")

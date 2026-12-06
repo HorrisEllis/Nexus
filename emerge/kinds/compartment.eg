@@ -8,7 +8,7 @@
 // reads back equal to the JSON. Not yet: opening one as its miniworld (lang/cie/world.eg, its ledger in the system's own data), and COS reading
 // it in place of the JSON (that reader is JavaScript today, cos/manager/supervisor.js: his call, 2026-12-05, "emerge onl").
 
-box compartment : kind id "kind.compartment" uuid "ca691fd0-62a2-486b-8e9c-4bcec6628cbd" {
+field compartment : kind id "kind.compartment" uuid "ca691fd0-62a2-486b-8e9c-4bcec6628cbd" {
   body = "fields"
   runs = false
   does = "a system's declaration as COS holds it, what was its compartment.json: its fields, each map a box inside; opened by COS, a miniworld (not yet)"

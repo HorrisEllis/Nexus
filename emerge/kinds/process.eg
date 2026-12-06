@@ -4,14 +4,14 @@
 // running: one program, its output held in a file beside its ledger, started again when it ends (cos-svc.cs 0.60.685's spacing: 2 s doubling
 // to 30 s, back to 2 s after 60 s up). Delete this file and nothing else breaks.
 
-box process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25" {
+field process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c25" {
   body = "fields"
   runs = false
   does = "what a service runs: one program, started with its output held, restarted when it ends, until a stop is asked"
   carries = "exe, args, dir, env, restart_min_ms, restart_max_ms, reset_after_s, out_max_mb"
   // env (CA9 c, 2026-12-04): a list of "NAME=value", set before each start and inherited by the program (COS needs COS_SERVICE=1)
 
-  box code : code id "kind.process.code" uuid "08802c70-a272-4624-a7d0-e7e8e9e09257" {
+  field code : code id "kind.process.code" uuid "08802c70-a272-4624-a7d0-e7e8e9e09257" {
     // emerge/kinds/process.eg — the process kind's code. Every start and end is a ledger entry; the stop is the unwind_sequence's.
     //   run(p, u, rec, out, a) → the last exit code   p: the process box's fields (paths already whole); u: the unwind_sequence's
     //                            fields or null; rec: the ledger file; out: the program's output file; a: how a stop is asked

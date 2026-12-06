@@ -1,12 +1,12 @@
 // emerge/kinds/test.eg — the test kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
 // else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
 
-box test : kind id "kind.test" uuid "9124dd11-e7c4-41ff-9475-2285e462b5d1" {
+field test : kind id "kind.test" uuid "9124dd11-e7c4-41ff-9475-2285e462b5d1" {
   body = "text"
   runs = true
   does = "run like a program; exit 0 passes, anything else fails"
 
-  box handler : code id "kind.test.handler" uuid "1678ff74-51cf-4cec-bd77-d93099fb77ca" {
+  field handler : code id "kind.test.handler" uuid "1678ff74-51cf-4cec-bd77-d93099fb77ca" {
     // emerge/kinds/test.eg — the test kind's handler (emerge.adaptive.spec AD10): the box run like a program; exit 0 passes, anything else
     // fails, and it says which.
     // James Brooks, 2026-12-04: "i want it adaptive. nexus is meant to be an adaptive system."

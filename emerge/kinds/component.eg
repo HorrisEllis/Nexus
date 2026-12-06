@@ -4,7 +4,7 @@
 // the player the scene kind opens it with. James Brooks, 2026-12-05: "think of having the same .eg for everything, could have a ui file
 // showing graphics while being the backend file runnning in the same eg".
 
-box component : kind id "kind.component" uuid "6a2e9f14-d3b7-4c58-9e01-b7c4a8d2f365" {
+field component : kind id "kind.component" uuid "6a2e9f14-d3b7-4c58-9e01-b7c4a8d2f365" {
   body = "text"
   runs = false
   does = "EGX code a scene carries beside it (or EGX's shell, in egx/components): read by the scene kind and built into its player, not run on its own"

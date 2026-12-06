@@ -7,14 +7,14 @@
 // silence (misses in a row, PR3). Each metric is measured against its own baseline (field/wave.eg: mid, swing, sigma, delta), kept in a ring of
 // its last values (window), so memory stays fixed however long it runs.
 
-box pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
+field pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
   body = "fields"
   runs = false
   does = "what a service hears: each system's beat, one packet, its metrics measured against their own baselines; a tiny ledger, one line per system"
   carries = "port, expect_ms, misses, window, learn, at_swings"
   beat = "one packet of text: name=<system> then any <metric>=<number>, space between, e.g. name=COS cpu=12 mem=310 (written by hand if needed)"
 
-  box code : code id "kind.pulse.code" uuid "c4e81b0a-5d27-4f9c-a3b6-71e0d2c95a48" {
+  field code : code id "kind.pulse.code" uuid "c4e81b0a-5d27-4f9c-a3b6-71e0d2c95a48" {
     // emerge/kinds/pulse.eg — the pulse kind's code. Every arrival, silence and deviation is a ledger entry; the tiny ledger is a file of its own.
     //   open(pu, rec, tiny) → the hearing (pu: the pulse box's fields; rec: the service's ledger; tiny: the one-line-per-system file), or null
     //   step(st)            → hears what has arrived (never waits), then says who has gone silent

@@ -1,0 +1,39 @@
+// CHANGELOG-0.60.742 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-742-2026-12-06-kinds-are-fields-the : section id "changelog.0.60.742.s-0-60-742-2026-12-06-kinds-are-fields-the" uuid "ff7ffea0-98ba-4745-8aa5-e926727de9ce" {
+  # 0.60.742 — 2026-12-06 — kinds are fields; the lineage specced; the drawbridge run again
+  James, 2026-12-06: "run it again. also do you kinds should be fields also i feel like. imagine an os build it. that you. specs should always be
+  build on first creation. and updated each change."
+
+}
+
+field kinds-are-fields : section id "changelog.0.60.742.kinds-are-fields" uuid "2ba82100-a2cf-4a4b-8c74-88b75d596918" {
+  ### Kinds are fields
+  - 18 kind files still opened with the old word (box): atlas, compartment, component, drawbridge, hook, job, ledger, process, program, pulse,
+    scene, section, service, system, systems, test, unwind_sequence and core/template. Their 29 declarations now open with field, the word since
+    0.60.731 (AD2 / A_D5: "so emerge files are fields"). box still opens, so nothing written before breaks. Only declaration lines changed;
+    text inside strings (an ask's example) is unchanged.
+  - Run before and after, natively: kinds/tests adapt, convert-json, drawbridge (9/9), field-word, pulse, service: all pass both times.
+
+}
+
+field the-drawbridge-run-again : section id "changelog.0.60.742.the-drawbridge-run-again" uuid "45370570-72fc-4a38-8121-a7f8faadedcb" {
+  ### The drawbridge, run again
+  - kinds/tests/drawbridge.eg: 9 passed, 0 failed. Windows Defender let its stand-in program run this time; the run before was quarantined
+    (0.60.741). The detection can come back on any build of that program.
+
+}
+
+field specs-on-first-creation-his-rule-this-re : section id "changelog.0.60.742.specs-on-first-creation-his-rule-this-re" uuid "c4839528-600c-445c-8ef4-4fd6485bedfb" {
+  ### Specs on first creation (his rule, this release)
+  - MOD-LINEAGE written in emerge/emerge/spec/cie-eg.spec for emerge/lang/native/lineage.eg (0.60.741 shipped it with the phase only): its
+    exports, its four gates, its contracts and its error path. The rule is kept for the coder too: a new file's spec module in the same release,
+    updated with each change.
+
+}
+
+field not-done : section id "changelog.0.60.742.not-done" uuid "60363dbb-50bf-4520-8d7c-9a49d9327fda" {
+  ### Not done
+  - "imagine an os build it": not acted on; it is a direction, not a step.
+}

@@ -3,7 +3,7 @@
 // James Brooks, 2026-11-07: "Cie-eg. Component registry, interaction contract, and event bus with handshake verification and event ledger." ·
 // "The door is the interaction contract, also called the draw bridge." Delete this file and nothing else breaks (a drawbridge keeps no hooks).
 
-box hook : kind id "kind.hook" uuid "2da6899a-281b-4e01-8f59-54c47eb4b360" {
+field hook : kind id "kind.hook" uuid "2da6899a-281b-4e01-8f59-54c47eb4b360" {
   body = "fields"
   runs = false
   does = "one way into a system, inside its drawbridge: what it does and what an ask for it must carry (needs); its answer is a box"

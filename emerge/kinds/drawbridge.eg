@@ -7,7 +7,7 @@
 // (§7.8). Admitted, the system's own program answers it, and the answer is a box too. No JSON anywhere on the way. Delete this file and
 // nothing else breaks: a service box without a drawbridge has no hooks.
 
-box drawbridge : kind id "kind.drawbridge" uuid "698f1047-750a-45fb-bfb8-d5ec68fc9fe9" {
+field drawbridge : kind id "kind.drawbridge" uuid "698f1047-750a-45fb-bfb8-d5ec68fc9fe9" {
   body = "fields"
   runs = false
   does = "a system's way in: its hooks as boxes; an ask is a box file judged by CRF-CIE-EG before anything runs; the system's program answers with a box; every crossing in the ledger"
@@ -15,7 +15,7 @@ box drawbridge : kind id "kind.drawbridge" uuid "698f1047-750a-45fb-bfb8-d5ec68f
   ask = "box ask : ask id \"…\" uuid \"…\" { hook = \"<hook>\"  <field> = <value> … }"
   answer = "box <hook> : answer id \"…\" uuid \"…\" { ok = true | false  why = \"…\"  <field> = <value> …  box … }"
 
-  box code : code id "kind.drawbridge.code" uuid "c2b4569e-86e4-4e52-a26d-a471e5032673" {
+  field code : code id "kind.drawbridge.code" uuid "c2b4569e-86e4-4e52-a26d-a471e5032673" {
     // emerge/kinds/drawbridge.eg — the drawbridge kind's code. It keeps nothing between calls.
     //   hooks(db)                         → the hook boxes (db: the drawbridge box itself, with its boxes)
     //   registry(db)                      → the hooks as box text: what a caller reads to know the way in

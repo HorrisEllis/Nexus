@@ -3,7 +3,7 @@
 // fullfilled"). Its name is the bridge's own ("a job", inference/ollama/routes/jobs.js), carried into inference's door (inference/door.eg).
 // Delete this file and the kind is gone; nothing else breaks.
 
-box job : kind id "kind.job" uuid "5b0f7a0e-3c1d-4e59-9a47-6c2f1d0b8e21" {
+field job : kind id "kind.job" uuid "5b0f7a0e-3c1d-4e59-9a47-6c2f1d0b8e21" {
   body = "fields"
   runs = false
   does = "one ask of a model through inference's door: who asked, the hat, the model, its words, its state (queued, waking, running, complete, failed) and its answer"

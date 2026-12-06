@@ -1,12 +1,12 @@
 // emerge/kinds/atlas.eg — the atlas kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
 // else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
 
-box atlas : kind id "kind.atlas" uuid "75f7485b-dca6-4005-88b1-d66998edd394" {
+field atlas : kind id "kind.atlas" uuid "75f7485b-dca6-4005-88b1-d66998edd394" {
   body = "fields"
   runs = true
   does = "a map of a system: its sections, its systems, its ledgers; opened, it renders its README and its Markdown with a link for every reference"
 
-  box handler : code id "kind.atlas.handler" uuid "f1fa9b0e-3acf-4738-b1a7-aa79fea3eebd" {
+  field handler : code id "kind.atlas.handler" uuid "f1fa9b0e-3acf-4738-b1a7-aa79fea3eebd" {
     // emerge/kinds/atlas.eg — the atlas kind's handler (emerge.adaptive.spec AD10): an atlas box rendered into its README, with a link for
     // every reference that is a file or folder of the repo, and into its Markdown (references kept in code style, which Idearium's atlas page
     // resolves live). Sections are kept verbatim; the systems box is drawn as a table, each system linked to its atlas, spec and folder; a

@@ -5,14 +5,14 @@
 // · "i want it to open all kinds". AD3, his 2026-12-02: "scene (opened by EmergentGraphics)".
 // player is where EGX's player is on his machine (the path his launchers use, "Build the chat UI.lnk"); change it here if EGX moves.
 
-box scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
+field scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
   body = "fields"
   runs = true
   does = "a UI field, drawn by EmergentGraphics: opening it plays the file in EGX's player, live; --build opens it in EGX's builder"
   player = "D:/Projects/1-Active/EmergentGraphics/build/egx.exe"
   source = "D:/Projects/1-Active/EmergentGraphics"
 
-  box handler : code id "kind.scene.handler" uuid "7fddbbce-2b27-4a3f-8ed9-0b4a23ee7445" {
+  field handler : code id "kind.scene.handler" uuid "7fddbbce-2b27-4a3f-8ed9-0b4a23ee7445" {
     // emerge/kinds/scene.eg — the scene kind's handler (AD3): the file handed to EGX's player, with what was asked of the player (--build,
     // --shot <bmp>, --select, --set, --add, --delete) passed through in order; open's own --exe is not the player's. Its exit code is the
     // player's. Nothing is drawn here and nothing is guessed: no player is refused, naming where it looked and where it is set.

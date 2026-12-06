@@ -6,13 +6,13 @@
 // A service box is its identity (name, display, about) and holds its layers as boxes, each its own kind with its own code (AXIOMS §3.5):
 // process (what runs), ledger (the record), unwind_sequence (the stop), pulse (what it hears: each system's beat, PR4 b). Nothing is polled.
 
-box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4" {
+field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4" {
   body = "fields"
   runs = true
   does = "a process kept running for anything, not only COS: restarted when it ends, stopped by asking, every act in its ledger; as a Windows service or in a console"
   verbs = "--do run (a console: the default; a stop file ends it) · serve (only as Windows starts it) · install, remove (as administrator) · status · hooks, ask --hook <name> --ask <file> (with a drawbridge layer)"
 
-  box handler : code id "kind.service.handler" uuid "53eb59b5-c6a2-4731-ac37-504a0c8664df" {
+  field handler : code id "kind.service.handler" uuid "53eb59b5-c6a2-4731-ac37-504a0c8664df" {
     // emerge/kinds/service.eg — the service kind's handler: identity, the handshake with Windows, and the verbs. The layers' work is in
     // their own kinds' code. With a drawbridge layer (kinds/drawbridge.eg) the service is also the system's way in: hooks prints its
     // registry, ask answers one ask box through CRF-CIE-EG (2026-12-05, his: "no json. emerge.exe that contains both emerges crf-cie-eg and

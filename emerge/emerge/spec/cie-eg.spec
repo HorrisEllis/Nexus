@@ -1061,6 +1061,41 @@ spec:
         - "write fails (disk full, key missing) → the gate halts and says so; it never continues unrecorded"
         - "a record whose length runs past the end of the file → treated as a torn tail"
 
+    - id:    MOD-LINEAGE
+      name:  lineage
+      uuid:  cie-eg-lineage-v0-1-0-0001
+      build:
+        state: built
+        file: emerge/lang/native/lineage.eg
+        built: "2026-12-06 (0.60.741), emerge.adaptive.spec AD15b; lang/native/test/lineage.test.eg 5/5 natively"
+        blocked_by: []
+      james: '"I just mean when it compiles. Like it''s a lineage of its build." · "Do it. Expand it. And enforce through the compiler. Agnostic." · "specs should always be build on first creation. and updated each change." (2026-12-06)'
+      description: >
+        The lineage of a build. Every compile writes <out>.lineage, a ledger on disk (MOD-LEDGER-FILE) hash-chained by MOD-LEDGER,
+        before the program: who built it, every module it took in with its source's hash and what it uses, and what came out. Its
+        kinds say nothing about Emerge's language, so any compiler can write them. The native compiler (emerge.eg) enforces it: no
+        lineage, no program.
+      deps:
+        - { name: ledger }
+        - { name: ledger_file }
+      schema_refs: [LedgerEntry]
+      exports:
+        - "entries(meta: map, modules: list, out_path: string, out_bytes: bytes) → list   (the chain: build.begin, build.module per module, build.output; nothing written)"
+        - "write(meta: map, modules: list, out_path: string, out_bytes: bytes) → string   (writes <out>.lineage afresh; its path)"
+      gate_pipeline:
+        - "GATE-LN-001: meta → build.begin { compiler, version, target, main }, seq 1, prev zero"
+        - "GATE-LN-002: each module loaded → build.module { id, path, hash: sha256 of its source, uses: the ids it took in }"
+        - "GATE-LN-003: the program's bytes → build.output { path, hash, bytes }"
+        - "GATE-LN-004: the chain → <out>.lineage, the old one removed first → read back, the count checked → only then is the program written"
+      behavioral_contracts:
+        - "The entries verify as one chain (MOD-LEDGER verify)."
+        - "build.output's hash is the program's own sha256."
+        - "A module's recorded hash changed afterwards no longer verifies."
+        - "A second build replaces the lineage; it never appends to the last one."
+      error_paths:
+        - "the lineage cannot be written, or reads back with the wrong count → raise; the build fails and no program is written"
+      not_yet: "the lesson for the model from each passing build (AD15c); lineage across systems; a constraint judging a module as it enters a build"
+
     - id:    MOD-REGISTRY
       name:  registry
       uuid:  cie-eg-registry-v0-3-1-0001

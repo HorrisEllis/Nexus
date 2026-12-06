@@ -4,13 +4,13 @@
 // "The supervisor is supposed to supervise, not control." How a process is stopped: asked first, given time, then everything it started is
 // ended, in reverse. Its counterpart, boot_sequence (start order, his NSM v2 after:), is to come. Delete this file and nothing else breaks.
 
-box unwind_sequence : kind id "kind.unwind_sequence" uuid "da68dff9-368f-4b29-9c2e-112ca6d2b2a7" {
+field unwind_sequence : kind id "kind.unwind_sequence" uuid "da68dff9-368f-4b29-9c2e-112ca6d2b2a7" {
   body = "fields"
   runs = false
   does = "how a process is stopped: asked (an HTTP POST to ask_port, ask_path, with ask_body), given wait_s, then it and everything it started are ended"
   carries = "ask_port, ask_path, ask_body, wait_s"
 
-  box code : code id "kind.unwind_sequence.code" uuid "6bc0f860-10f5-4cb3-b162-46bf50d00ef9" {
+  field code : code id "kind.unwind_sequence.code" uuid "6bc0f860-10f5-4cb3-b162-46bf50d00ef9" {
     // emerge/kinds/unwind_sequence.eg — the unwind_sequence kind's code. Every step is a ledger entry.
     //   asked(a)                      → whether a stop was asked: by Windows (a.scm) or by the stop file (a.stop_file)
     //   unwind(u, child, ledger, why) → the process's exit code; u is the unwind_sequence box's fields, or null (then it is ended at once)
