@@ -75,7 +75,7 @@ spec:
         - "allow({ siteSettings }, { url, on, person }) — his switch for a site, refused without person:true; POST /cli/cleardriver/allow"
       behavioral_contracts: ["no rule lives in the door; the profile comes from options.resolveProfile (profiles.eg)", "never throws; a refusal carries its why"]
       error_paths: ["a store missing or throwing → { ok: false, why }"]
-      acceptance: ["live: POST :7702/cli/cleardriver/plan on a restarted Clear Glass (not yet run: Clear Glass was not restarted, 2026-12-06)"]
+      acceptance: ["live 2026-12-06, Clear Glass restarted through COS (his \"Yes, restart it\"): POST :7702/cli/cleardriver/plan {url: fiverr} found his bookmark and its profile, refused at GATE-CD-ALLOWED; no url/uuid, unknown url, unknown uuid each refused with why; /allow without person:true refused"]
 
   open:
     - "the run: the bookmark opened in the plan's partition, the steps filled through autofill's fill path, each gap sent to the picker, the page held before submit with one notice (his: there shouldn't be 2 bottom-right surfaces)."
