@@ -118,10 +118,10 @@ const backToRequest = (why, extra = {}) => {
     ? { id: `${PHASE}:attempt-${attempt + 1}`, label: `back to the request: build ${PHASE} again (attempt ${attempt + 1}, ${way.id})`, why: `${why} → ${way.what}`,
       step: { type: 'script', config: { script: 'build-phase.js', input: { ...origin, ...way.input, way: { id: way.id, kind: way.kind || 'model', ref: way.ref || null }, attempt: attempt + 1, tried: [...tried, way.id] }, timeoutMs: 3600000 } } }
     : { id: `${PHASE}:how`, label: `figure out how: what the builder lacked for ${PHASE}, written as a phase`, why: `every way was tried (${tried.join(', ')}): ${why}`,
-      step: { type: 'http', config: { method: 'POST', url: 'http://127.0.0.1:4800/api/repos/nexus-id-repo-cd326725/phases/add', failOnHttpError: false,
-        body: JSON.stringify({ map: 'docs/2026-11-25-break-anything-down-phasemap.spec', prefix: 'UD', dependsOn: [],
-          title: `the builder learns what ${PHASE} needed`.slice(0, 90),
-          does: `Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). ${PHASE} (${MAP}) was not built after ${attempt} attempts (${tried.join(', ')}). The last reason: ${why}. The builder gains what this names; then ${PHASE} is built again from its request.`.slice(0, 1800) }) } } };
+      // 2026-12-06 (PC33): written by RAID's drawbridge (raid/pipeline/cli.eg add-phase, Emerge), not Idearium's phases/add; url-encoded,
+      // because a script step splits its args on spaces
+      step: { type: 'script', config: { script: 'raid/pipeline/cli.eg', input: { args: 'add-phase ' + encodeURIComponent(JSON.stringify({ map: 'docs/2026-11-25-break-anything-down-phasemap.spec', prefix: 'UD',
+          words:`Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). ${PHASE} (${MAP}) was not built after ${attempt} attempts (${tried.join(', ')}). The last reason: ${why}. The builder gains what this names; then ${PHASE} is built again from its request.`.slice(0, 1800) })) } } } };
   console.log(JSON.stringify({ ok: false, phase: PHASE, why, attempt, tried, ...extra, branches: [failure, next] }));
   process.exit(1);
 };
@@ -180,7 +180,14 @@ if (inp.queue) {
     { const all = await get(7799, '/api/cos/automation/pipeline-runs?limit=40');
       const building = ((all && all.runs) || []).filter((r) => (r.status === 'running' || r.status === 'paused') && /build/i.test(String(r.pipelineName || '')) && r.pipelineId !== inp.pipelineId);
       if (building.length >= 3) { console.log(JSON.stringify({ ok: true, skipped: true, why: `${building.length} builds already share the engine's three slots: the queue waits for room (slot-contention)`, branches: [] })); process.exit(0); } }
-    const q = await get(4800, '/api/phases/next');
+    // 2026-12-06 (PC33; his: "there shouldn't be call because your merging them into one?"): a chosen map's ready phases come from RAID's
+    // pipeline drawbridge in Emerge (raid/pipeline/cli.eg next), read from the maps and the phase ledger, no call to Idearium
+    let q = null;
+    if (inp.map) {
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', path.join(ROOT, 'raid', 'pipeline', 'cli.eg'), 'next', JSON.stringify({ map: String(inp.map) })], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, timeout: 300000, windowsHide: true });
+      let a = null; try { a = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (_) {}
+      if (a && a.ok) q = { queue: (a.ready || []).map((x) => ({ id: x.id, map: a.map, status: x.status })) };
+    } else q = await get(4800, '/api/phases/next');
     if (!q || !Array.isArray(q.queue)) {
       // 2026-12-02: 19 scheduled runs failed here in one day while Idearium was down; now the condition is jotted, Idearium started through
       // COS, and the queue read again (at most 3 times), instead of failing until someone notices

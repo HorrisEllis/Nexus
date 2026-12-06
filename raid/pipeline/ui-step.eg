@@ -1,0 +1,19 @@
+// raid/pipeline/ui-step.eg — V11's first test: can the local models build one question's screen with EGX? The task is made from one step of
+// his end-state framework (its question, its choices, an "other" box, skip and next), the gate is EGX itself (egx-check), and attempt.eg tries
+// until it passes, each try a branch given every earlier failure. James Brooks, 2026-12-06: "each question, with check boxes and drop down
+// menus, other where you can fill it in yourself" · "like i want to see if they can build it."
+//   task_for(step)    → the words the model is given: the screen to build and EGX's scene format (an example of the format, not the answer)
+//   expect_for(step)  → the texts the screen must show
+
+let FORMAT = "EGX scene format (JSON). A scene: \{\"egx\":1,\"size\":\{\"w\":W,\"h\":H\},\"background\":[r,g,b],\"root\":ELEMENT\}. An ELEMENT has \"id\" and \"type\": \"group\" (with \"layout\":\{\"dir\":\"col\" or \"row\",\"gap\":N,\"pad\":N,\"align\":...\} and \"children\":[...]), \"text\" (\"text\"), \"button\" (\"label\", \"on\"), \"input\" (\"placeholder\", \"name\", \"on\"), or \"rect\" (\"fill\":[r,g,b]). Sizes: \"w\", \"h\", \"grow\". Example of the format only: \{\"egx\":1,\"size\":\{\"w\":200,\"h\":80\},\"background\":[0,0,0],\"root\":\{\"id\":\"root\",\"type\":\"group\",\"layout\":\{\"dir\":\"col\",\"gap\":4,\"pad\":4\},\"children\":[\{\"id\":\"t\",\"type\":\"text\",\"h\":20,\"text\":\"Hello\"\}]\}\}"
+
+fn task_for(step: map): string {
+  let q = replace(step.ask, "@what", "it")
+  var c = ""
+  for x in get(step, "choices", []) { c = c + "\n- " + x }
+  return "Build one screen of a step-by-step form with EGX. It asks one question:\n\"" + q + "\"\nIt shows each of these choices as a button the person can pick:" + c + "\nThen an input box where the person can write their own answer, with the placeholder \"Other\". Then two buttons: \"Skip\" and \"Next\".\n\n" + FORMAT + "\n\nAnswer with the scene as one JSON object and nothing else."
+}
+
+fn expect_for(step: map): list {
+  return [replace(step.ask, "@what", "it")] + get(step, "choices", []) + ["Other", "Skip", "Next"]
+}

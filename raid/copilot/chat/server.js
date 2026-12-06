@@ -221,7 +221,43 @@ const SIGNIN = (msg) => `<!doctype html><meta name="viewport" content="width=dev
 // 2026-11-30 — James: "copilot and copilot chat should not be seperate". The chat is Co-pilot's: copilot/server.js serves it on its own port
 // through handle() (no process of its own). Run directly (node copilot/chat/server.js) it still serves alone, as a fallback.
 const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/live', '/agents', '/personas', '/pick', '/signin']);
-const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/upload') || p.startsWith('/core/'); };
+const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/upload') || p.startsWith('/core/') || p === '/build' || p.startsWith('/build/'); };
+// 2026-12-06 — James: "like just gie me the ability to use my own system. fuck anything beyond allowing me to have my system build what i want it to"
+// · "im not remembering to type specific words or phrases. copilot is any person." The build is RAID's, in Emerge (raid/pipeline/run.eg, through
+// raid/pipeline/cli.eg); this only starts it, reads its run file and its folder, and passes his verdict. Nothing here decides anything.
+const { spawn: _spawn, spawnSync: _spawnSync } = require('child_process');
+const EG = path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), REQS = path.join(ROOT, 'raid', 'data', 'requests');
+const egCli = (cmd, q) => { const r = _spawnSync(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', cmd, encodeURIComponent(JSON.stringify(q))], { cwd: ROOT, encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 26 });
+  const o = String(r.stdout || ''); const at = o.lastIndexOf('\n{'); try { return JSON.parse(at >= 0 ? o.slice(at + 1) : o); } catch (_) { return { ok: false, why: (o || r.stderr || 'no answer').slice(-400) }; } };
+const egStart = (words, name, round) => { const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
+// 2026-12-06 — his: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." The intent,
+// as data (edit the words here): any of its words, said any way, means the build; nothing to remember
+const INTENTS = [
+  { id: 'build', means: 'make something he can see or use: RAID analyses it, Emerge builds it gate by gate with EmergentGraphics',
+    words: ['build', 'make', 'create', 'design', 'designs', 'generate', 'develop', 'draft', 'put together', 'ui', 'ux', 'interface', 'screen', 'screens',
+      'graphics', 'graphic', 'emergentgraphics', 'emergent graphics', 'egx', 'looking glass', 'layout', 'page', 'editor', 'app', 'application', 'applications', 'program', 'tool', 'canvas', 'window', 'panel', 'mockup', 'prototype'],
+    lead: /^\s*(i\s+(want|need|would like)|give me|get me|can you (make|do|get)|could you (make|do))\b/i }
+];
+const intentOf = (text) => { const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  return INTENTS.find((it) => it.lead.test(text) || it.words.some((w) => t.includes(' ' + w + ' '))) || null; };
+const WANTS_BUILT = { test: (text) => !!intentOf(text) };
+const okName = (n) => /^[a-z0-9-]{3,40}$/i.test(String(n || ''));
+async function buildRoute(req, res, send) {
+  const u = new URL(req.url, 'http://x'), parts = u.pathname.split('/').filter(Boolean), name = parts[1], json = (v) => send('application/json', JSON.stringify(v));
+  const body = async () => { let t = ''; for await (const c of req) t += c; try { return JSON.parse(t || '{}'); } catch (_) { return {}; } };
+  if (parts.length === 1 && req.method === 'POST') { const b = await body(); const words = String(b.words || '').trim(); if (!words) return json({ ok: false, why: 'nothing to build' });
+    const n = 'b' + Date.now().toString(36); egStart(words, n, 1); keep({ id: null, at: Date.now(), text: words, reply: `Building it: run ${n}. Each step shows as it passes.`, by: 'Nexus', build: n }); return json({ ok: true, name: n }); }
+  if (parts.length === 1) { let xs = []; try { xs = fs.readdirSync(REQS).filter((d) => fs.existsSync(path.join(REQS, d, 'run.eg'))).map((d) => ({ name: d, at: fs.statSync(path.join(REQS, d, 'run.eg')).mtimeMs })).sort((a, b) => b.at - a.at); } catch (_) {} return json({ ok: true, runs: xs }); }
+  if (!okName(name)) return json({ ok: false, why: 'no such run' });
+  const dir = path.join(REQS, name);
+  if (parts[2] === 'file') { const f = path.resolve(ROOT, String(u.searchParams.get('p') || '')); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
+    const ext = path.extname(f).toLowerCase(); return send(ext === '.bmp' ? 'image/bmp' : ext === '.png' ? 'image/png' : 'text/plain; charset=utf-8', fs.readFileSync(f)); }
+  if (parts[2] === 'verdict' && req.method === 'POST') { const b = await body(); const v = egCli('run-verdict', { name, yes: b.yes === true, why: String(b.why || '') });
+    if (b.yes !== true) { const st = egCli('run-status', { name }); const base = name.replace(/-r\d+$/, ''), round = (Number((/-r(\d+)$/.exec(name) || [])[1]) || 1) + 1, n = `${base}-r${round}`;
+      const why = String(b.why || '').trim(); egStart(String(st.words || '') + (why ? `\nLast time it was not acceptable: ${why}` : ''), n, round); return json({ ...v, again: n }); }
+    return json(v); }
+  const st = egCli('run-status', { name }); return json(st);
+}
 async function handle(req, res) {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
   if (req.headers['cf-connecting-ip'] && await signinNeeded()) {
@@ -233,6 +269,7 @@ async function handle(req, res) {
       res.writeHead(303, { location: '/', 'set-cookie': `nxchat=${tok}; Max-Age=${30 * 86400}; Path=/; HttpOnly; Secure; SameSite=Strict`, 'cache-control': 'no-store' }); return res.end(); }
     if (!signedIn(cookieOf(req))) return send('text/html; charset=utf-8', SIGNIN(''));
   }
+  if (req.url === '/build' || req.url.startsWith('/build/') || req.url.startsWith('/build?')) return buildRoute(req, res, send);
   if (req.url.startsWith('/upload') && req.method === 'POST') { const name = decodeURIComponent((new URL(req.url, 'http://x').searchParams.get('name')) || 'upload.bin'); const parts = []; let n = 0;
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
@@ -251,7 +288,7 @@ async function handle(req, res) {
   // 2026-11-29 — James: "pipeline stays on the pipeline. chat is the chat." The chat shows what was said in the chat: its own turns, in order,
   // with RAID's filing of each (only requests RAID has from: 'chat'); what he typed in COS's console stays there
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
-    return send('application/json', JSON.stringify({ inputs: turns().map((t) => ({ ...((t.id && raid.get(t.id)) || {}), id: t.id || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.error ? { replyError: t.error } : {}) })) })); }
+    return send('application/json', JSON.stringify({ inputs: turns().map((t) => ({ ...((t.id && raid.get(t.id)) || {}), id: t.id || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.build ? { build: t.build } : {}), ...(t.error ? { replyError: t.error } : {}) })) })); }
   // 2026-11-30 — James: "the way the models stream to the work area, the chat needs to do that also. it doesn't update". The model server keeps
   // each call's text so far (partial, partialThinking); /live gives the chat's own running call (session cos-chat), the way the canvas reads it
   if (req.url === '/live') { const j = await ask(3749, 'GET', '/api/jobs', null, 5000, 'the model server');
@@ -268,7 +305,15 @@ async function handle(req, res) {
     if (/^(leave|exit|close)( the)? compartment[\s.!]*$/i.test(text)) { const st = readJson(STATE, {}); const was = st.compartment; delete st.compartment; writeJson(STATE, st); const said = was ? `Left ${was.name}. I'm back to all of Nexus.` : "We weren't in a compartment."; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
+    // 2026-12-06 — his: "It can ask if it doesn't know." While a build is asking him something, what he says next is his answer, in his words
+    { const lastB = [...turns()].reverse().find((t) => t.build); if (lastB && rt.agent === 'nexus') { const st = egCli('run-status', { name: lastB.build });
+      if (st && st.state === 'asking') { const a = egCli('run-answer', { name: lastB.build, text: rt.text }); if (a && a.ok) { egStart(st.words, lastB.build, st.round || 1);
+        const said = 'Thanks! Carrying on.'; keep({ id: null, at: Date.now(), text: rt.text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); } } } }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};
+    // 2026-12-06 — his: "not a button" · "copilot is any person": asked in plain words to make something, Nexus builds it (RAID's run, in Emerge)
+    if (rt.agent === 'nexus' && WANTS_BUILT.test(rt.text)) { const n = 'b' + Date.now().toString(36); egStart(rt.text, n, 1);
+      const said = `On it! I'm making it now, one step at a time. You can watch each step below. If I need to know something, I'll ask you.`;
+      keep({ id: x.id || null, at: Date.now(), text: rt.text, reply: said, by: 'Nexus', build: n }); return send('application/json', JSON.stringify({ ...r, reply: said, replyBy: 'Nexus', build: n })); }
     const a = await reply(rt.agent, rt.text, x.id || null); keep({ id: x.id || null, at: Date.now(), text: rt.text, to: rt.agent, reply: a.text, by: a.by, error: a.error || null });
     return send('application/json', JSON.stringify({ ...r, reply: a.text, replyBy: a.by, replyError: a.error || null, agent: rt.agent })); }
   if (req.url.startsWith('/core/')) { const f = path.join(ROOT, 'cos', 'ui', 'core', path.basename(req.url)); if (fs.existsSync(f)) return send(f.endsWith('.css') ? 'text/css' : 'application/javascript', fs.readFileSync(f)); }

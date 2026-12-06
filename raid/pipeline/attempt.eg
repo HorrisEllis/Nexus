@@ -1,0 +1,118 @@
+// raid/pipeline/attempt.eg — a gate tried until it passes: every try is a branch off the one before, given every earlier failure mode and
+// told to try something new; after each `climb` failures the next model up the ladder takes over. James Brooks, 2026-12-06: "then it has to
+// try something new each retry, branches to fix previous failure mode." · "there isn't a failed, its trying again until i get it fucking right."
+// · "like i want to see if they can build it." Nothing is fixed here: the task, the check command, the ladder, climb and max are the caller's.
+// A gate not passed after max tries is held (a gap, said), never marked failed. Each branch is kept in the attempts file as it happens.
+//   json_of(text)                         → the first { … } block of a model's reply, parsed, or null
+//   run(dir, task, check, ladder, climb, max, door, make_job) → { passed, tries, branches }
+use "./work.eg" as W
+use "./store.eg" as S
+
+fn json_of(text: string): any {
+  let a = find_text(text, "\{")
+  if a < 0 { return null }
+  var depth = 0
+  var i = a
+  while i < len(text) {
+    let ch = slice(text, i, i + 1)
+    if ch == "\{" { depth = depth + 1 }
+    if ch == "\}" { depth = depth - 1; if depth == 0 { return parse_json(slice(text, a, i + 1)) } }
+    i = i + 1
+  }
+  return null
+}
+
+fn _earlier(branches: list): string {
+  if len(branches) == 0 { return "" }
+  var s = "\nEarlier tries failed. Do something different from each of them, and fix what each failure says:\n"
+  for b in branches { s = s + "- try " + str(b.n) + " (" + b.model + "): " + b.failure + "\n" }
+  return s
+}
+
+fn _check(check: list, job_file: string): map {
+  let r = proc_run(check[0], slice(check, 1, len(check)) + [job_file])
+  let o = trim(r.out)
+  let at = find_text(o, "\{\"ok\"")
+  if at < 0 { return { ok: false, why: "the check crashed: " + slice(o, 0, 300) } }
+  return parse_json(slice(o, at, len(o)))
+}
+
+// 2026-12-06, his: "mapping constraints." A refusal is not only the next try's: each rule the gate refuses with is kept in the constraint
+// field (a field file every later build reads), so what one try learned, every try after it starts from
+fn rules_of(why: string): list {
+  var out = []
+  // only the gate's own refusals are rules; a text not shown is this element's, not a rule for every element
+  if find_text(why, "refused") < 0 { return out }
+  let at = find_text(why, ": ")
+  if at < 0 { return out }
+  for part in split(slice(why, at + 2, len(why)), "; ") {
+    let c = find_text(part, ": ")
+    var rule = part
+    if c > 0 and find_text(slice(part, 0, c), "/") >= 0 { rule = slice(part, c + 2, len(part)) }
+    out = push(out, trim(rule))
+  }
+  return out
+}
+
+fn constraints_load(file: string): list {
+  if file == "" or not path_exists(file) { return [] }
+  return get(S.load(file), "rules", [])
+}
+
+fn _constraints_text(rules: list): string {
+  if len(rules) == 0 { return "" }
+  var s = "\nThe gate's constraints, learned from earlier refusals; follow every one:\n"
+  for r in rules { s = s + "- " + r + "\n" }
+  return s
+}
+
+// o: { dir, task, check, ladder, climb, max, door, wants, wrap?, constraints? } — wrap: a scene whose root's children take the reply (one
+// element built alone, gate by gate); without it the reply is the whole scene. constraints: the constraint field's file.
+fn run(o: map): map {
+  make_dir(o.dir)
+  let cfile = str(get(o, "constraints", ""))
+  var rules = constraints_load(cfile)
+  var branches = []
+  var n = 0
+  while n < o.max {
+    n = n + 1
+    let model = o.ladder[min(idiv(n - 1, o.climb), len(o.ladder) - 1)]
+    let s = W.say(o.door, model, o.dir, o.task + _constraints_text(rules) + _earlier(branches))
+    var failure = null
+    var out = null
+    var built = null
+    if s.why != null { failure = "no answer from the model door: " + s.why }
+    else {
+      built = json_of(s.text)
+      if built == null { failure = "the reply held no JSON object" }
+      else {
+        var scene = built
+        let w = get(o, "wrap", null)
+        if w != null {
+          scene = w
+          var root = w.root
+          root.children = [built]
+          scene.root = root
+        }
+        let job = o.dir + "/try-" + str(n) + ".job"
+        out = o.dir + "/try-" + str(n) + ".bmp"
+        S.save(job, "job", { scene: scene, expect: o.wants, out: out })
+        let c = _check(o.check, job)
+        if not c.ok {
+          failure = c.why
+          for r in rules_of(c.why) { if not (rules contains r) { rules = push(rules, r) } }
+          if cfile != "" { S.save(cfile, "constraints", { rules: rules }) }
+        }
+      }
+    }
+    branches = push(branches, { n: n, model: model, parent: if_parent(branches), passed: failure == null, failure: str(failure), image: out })
+    S.save(o.dir + "/attempts.eg", "attempts", { tries: branches })
+    if failure == null { return { passed: true, tries: n, built: built, image: out, branches: branches } }
+  }
+  return { passed: false, held: "not passed after " + str(o.max) + " tries: a gap, held, each failure kept", tries: n, branches: branches }
+}
+
+fn if_parent(branches: list): any {
+  if len(branches) == 0 { return null }
+  return branches[len(branches) - 1].n
+}

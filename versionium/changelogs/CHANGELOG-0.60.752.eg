@@ -1,0 +1,40 @@
+// CHANGELOG-0.60.752: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-752-2026-12-06-build-what-you-ask-from-the-chat : section id "changelog.0.60.752.s-0-60-752-2026-12-06-build-what-you-ask-from-the-chat" uuid "c0752a01-0752-4c52-9a52-2026120607520" {
+  # 0.60.752 — 2026-12-06 — Ask Copilot's chat for something in plain words: RAID analyses it, Emerge builds it step by step, gate by gate
+  James, 2026-12-06: "like just gie me the ability to use my own system. fuck anything beyond allowing me to have my system build what i want
+  it to" · "im not remembering to type specific words or phrases. copilot is any person." · "her understands the intent. design, ui, or
+  graphics, or emergentgraphics maps to it. an intent not a button.." · "It can ask if it doesn't know." · "no the canvas shows each step
+  gated" · "it also needs to show me the output at the end inside of the contract compartment. prompt me with a popup to open it and then ask
+  it its acceptable or if it should run again." · "a little kid needs to be able to use it." · "never use json" · ".eg is the output"
+
+  - Copilot's chat (raid/copilot/chat): a message that asks for something to be made, in any words (an intent table of words, editable at the
+    top of server.js), starts a build. The chat only starts it and shows it; every decision is RAID's, in Emerge.
+  - The run (raid/pipeline/run.eg, new): understanding what you want (RAID opens the request's compartment, its contract the end state),
+    working out the details (the end-state framework's questions, answered one by one by the local model), thinking about what could go wrong
+    (his Innovation Toolkit), planning it, making each part (one step per part, each gated by EmergentGraphics), trying to break it then fixing
+    it, putting it together, saving the finished .eg file. Each step's state is written to run.eg as it changes; a run goes on from its last
+    passed gate.
+  - It asks when it does not know: a question the model answers UNKNOWN stops the run and is asked in the chat; whatever is typed next is the
+    answer ("not sure" leaves it a gap for Nexus).
+  - The canvas in the chat: every step, then its check, in plain words, live. At the end a popup offers to open it: what was made, every check
+    passed, what the red team found, the .eg file; then "Do you like it?" Yes keeps it (the contract's verdict); no runs it again with why.
+  - The failure modes first (raid/pipeline/redteam.eg, new): each one his toolkit finds is attacked against what was built, hostile, by his
+    toolkit's hostile step; a repeat is merged, an answer that repeats the problem or an earlier answer is refused as skipping it; what fails is
+    fixed now, as a new part built through its own gate.
+  - Each part is its own gate (raid/pipeline/ui-build.eg, new), a .eg field file per part; the constraint field (raid/pipeline/attempt.eg): each
+    rule EmergentGraphics refuses with is kept and given to every later try; a try that fails is a branch told to do something different.
+  - No JSON in RAID's pipeline files: every file is a field file (raid/pipeline/store.eg, new). The end-state framework (docs/end-state.framework)
+    gains the look: lettering, background, words, accent, still or moving.
+  - The model door call (raid/pipeline/work.eg) sends plain ASCII: on Windows curl took dashes and arrows from his toolkit as a broken body.
+  - The build process no longer opens a window per model call (it was started detached; now hidden).
+
+  Proof: run bmxcefq1n, "design an editor for .eg files with emergentgraphics", typed in the chat: every step passed, the popup offered it.
+  Run "let's build a new application for my project": the chat started it from plain words and stopped to ask "How do you want it to work?".
+  demo-2 (by its commands): 7 parts each passed EmergentGraphics, the constraint field caught 2 rules after part 2 and parts 3 to 7 passed first
+  try; the red team merged 2 repeated failure modes of 5, found 3 failing, added 2 parts and refused 1 wrong fix.
+
+  Costs, said: the plans are thin (3 to 7 parts); the toolkit sometimes finds no failure modes, so the red team has nothing to attack; the
+  screen's look is not yet checked by any gate; Copilot itself (port 3750) needs a restart to load the chat's changes; the chat was tested on
+  its own port (47160).
+}

@@ -1,0 +1,35 @@
+use "../questions.eg" as Q
+
+test "a node gets one open question per aspect, asked in order" {
+  let t = Q.table("n1", "the ledger by id", [])
+  expect len(t.rows) == len(Q.ASPECTS)
+  expect Q.next_question(t).aspect == "intent"
+  expect find_text(Q.next_question(t).question, "the ledger by id") >= 0
+}
+
+test "an answer is logged, and its raised question is asked next" {
+  let t0 = Q.table("n1", "x", [{ aspect: "intent", ask: "why @what?" }, { aspect: "files", ask: "files of @what?" }])
+  let t1 = Q.answer(t0, "n1#1", "to keep lineage", "model:3b", "2026-12-06", ["lineage of what?"])
+  expect Q.next_question(t1).question == "lineage of what?"
+  expect Q.next_question(t1).parent == "n1#1"
+  expect Q.known(t1, "n1")["intent"] == ["to keep lineage"]
+}
+
+test "closed and answered rows are no gaps; the open ones become contracts" {
+  let t0 = Q.table("n2", "y", [{ aspect: "intent", ask: "a" }, { aspect: "type", ask: "b" }, { aspect: "files", ask: "c" }])
+  let t1 = Q.close(Q.answer(t0, "n2#1", "it", "him", "", []), "n2#2", "met elsewhere")
+  expect len(Q.gaps(t1)) == 1
+  expect Q.as_contracts(t1)[0].aspect == "files"
+}
+
+test "if then: a follow-up is asked only when its answer opens it; a skip is a gap, never forced" {
+  let t0 = Q.table("n3", "it", [{ aspect: "devices", ask: "other devices?", choices: ["yes", "no"] }, { aspect: "devices which", ask: "which?", when: { aspect: "devices", is: "yes" } }, { aspect: "outcome", ask: "outcome?" }])
+  expect Q.next_question(t0).aspect == "devices"
+  let no = Q.answer(t0, "n3#1", "no", "him", "", [])
+  expect Q.next_question(no).aspect == "outcome", "no: the follow-up is not asked"
+  let yes = Q.answer(t0, "n3#1", "yes", "him", "", [])
+  expect Q.next_question(yes).aspect == "devices which"
+  let s = Q.pass_over(yes, "n3#2", "him")
+  expect Q.next_question(s).aspect == "outcome"
+  expect len(filter(Q.gaps(s), fn(r) = r.status == "skipped")) == 1
+}

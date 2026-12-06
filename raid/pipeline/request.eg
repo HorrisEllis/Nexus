@@ -1,0 +1,226 @@
+// raid/pipeline/request.eg — a request, end to end, in RAID: its compartment, its contract (the end-state), its conditions as gates, each gate
+// understood by its questions. James Brooks, 2026-12-06: "raid makes the compartment for the request. then thats the beginning of a pipeline.
+// setting the contract as the end state. the conditions as the way for the pipeline to pass and the contract to complete." · "we use genesis
+// spec as a general template" · "the entire way has to be mapped per gate, broken up and chunked as much as possible, then spread out per gate,
+// each gate has conditions for passing" · "what operating system is this for? agnostic, what kind of interface does it need? cli, api end
+// point, ui interface". Backend only. What Nexus's own records answer is answered (the phase maps); the rest stays a gap, never guessed.
+//   asks(root)                    → the questions every gate is asked: genesis.spec's roots (read from the file), then his
+//   from_records(p)               → [{ aspect, text }] what a phase's own map already answers
+//   open(root, words, dir, top, floor) → { file, contract, gates, gaps } the compartment written at dir
+use "./backward.eg" as B
+use "./grow.eg" as G
+use "./questions.eg" as Q
+use "./store.eg" as S
+
+let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
+
+// 2026-12-06, his: "like it is a system to slot ideas into. its agnostic. 153 way too mucj". Only what cannot be worked out is asked, the
+// fewest questions, in plain words, choices where there can be; a default (DEFAULTS) is answered for him, never asked. Everything else
+// genesis needs is a slot filled from these answers and Nexus's own records (fill), or left open for the build to find. Data, editable
+let HIS = [
+  { aspect: "intent", ask: "In one sentence: what should @what do when it is finished?" },
+  { aspect: "type", ask: "What kind of thing is @what?", choices: ["module", "component", "schema", "step", "document", "other"] },
+  { aspect: "interface", ask: "How will people or programs use @what?", choices: ["command line (CLI)", "API endpoint", "screen (UI)", "more than one", "none"] },
+  { aspect: "operating system", ask: "Which computers must @what run on?", choices: ["any (agnostic)", "Windows", "Linux", "macOS"] },
+  { aspect: "schemas", ask: "What goes into @what, and what comes out?" },
+  { aspect: "pass", ask: "How will we know @what works?" }
+]
+
+// answered for him unless he says otherwise (his: "its agnostic")
+let DEFAULTS = [{ aspect: "operating system", text: "any (agnostic)" }]
+
+// which genesis slot each answer fills (genesis domain.key ← the aspect); the slots no answer fills stay open for the build, never asked
+let SLOTS = [
+  { slot: "shape.identity", from: "intent" }, { slot: "shape.modules", from: "type" }, { slot: "shape.components", from: "type" },
+  { slot: "shape.file_structure", from: "files" }, { slot: "shape.ownership", from: "directory" }, { slot: "contract", from: "schemas" },
+  { slot: "schema", from: "schemas" }, { slot: "core", from: "operating system" }, { slot: "manifest", from: "dependencies" },
+  { slot: "routing", from: "interface" }, { slot: "ledger", from: "pass" }
+]
+
+// genesis.spec's roots, each asked with genesis's own definition of it in plain words: "Does it need a <root> (<what genesis says it is>)?"
+fn _meaning(lines: list, r: string): string {
+  let k = lower(r)
+  for line in lines {
+    let t = trim(line)
+    let eq = find_text(t, "=")
+    if eq > 0 and lower(trim(slice(t, 0, eq))) == k { return replace(trim(split(slice(t, eq + 1, len(t)), "//")[0]), "_", " ") }
+  }
+  return ""
+}
+
+fn _said(m: string): string {
+  if m == "" { return "" }
+  return " (" + m + ")"
+}
+
+// 2026-12-06, his: "pretty much anything needed to fill in genesis with the idea seamlessly". genesis.spec is the form: every
+// `name = meaning` line inside each of its domains is a blank the idea fills, asked in genesis's own order and words (read from the file,
+// so a change to genesis changes the questions)
+fn form(root: string): list {
+  var out = []
+  if not path_exists(root + "/" + GENESIS) { return out }
+  var dom = ""
+  for line in split(read_file(root + "/" + GENESIS), "\n") {
+    let t = trim(line)
+    if len(t) > 8 and slice(t, 0, 8) == "domain \"" { dom = replace(slice(t, 8, len(t)), "\"", "") }
+    else if dom != "" and len(t) > 0 and slice(t, 0, 2) != "//" {
+      let eq = find_text(t, "=")
+      let k = if_key(t, eq)
+      if k != "" {
+        let m = replace(trim(split(slice(t, eq + 1, len(t)), "//")[0]), "_", " ")
+        out = push(out, { aspect: "genesis " + dom + "." + k, ask: "@what, " + dom + " · " + replace(k, "_", " ") + ": genesis asks for " + m + ". What is it for @what?" })
+      }
+    }
+  }
+  return out
+}
+
+/** the name left of = when it is one plain word (a genesis blank); else "" */
+fn if_key(t: string, eq: num): string {
+  if eq <= 0 { return "" }
+  let k = trim(slice(t, 0, eq))
+  if k == "" or find_text(k, " ") >= 0 or find_text(k, "(") >= 0 or find_text(k, "\"") >= 0 { return "" }
+  return k
+}
+
+/** genesis.spec's roots with genesis's own meaning of each: the slots a gate's answers fill, never asked one by one */
+fn roots(root: string): list {
+  var out = []
+  if path_exists(root + "/" + GENESIS) {
+    let lines = split(read_file(root + "/" + GENESIS), "\n")
+    for line in lines {
+      let t = trim(line)
+      if len(t) > 5 and slice(t, 0, 5) == "root " {
+        let r = trim(split(slice(t, 5, len(t)), "//")[0])
+        out = push(out, { aspect: "genesis " + r, ask: "Does @what need a " + r + _said(_meaning(lines, r)) + "?", choices: ["yes", "no", "not sure"] })
+      }
+    }
+  }
+  return out
+}
+
+fn asks(root: string): list {
+  return HIS
+}
+
+fn if_list(c: bool, a: list, b: list): list {
+  if c { return a }
+  return b
+}
+
+fn _dir(f: string): string {
+  let parts = split(replace(str(f), "\\", "/"), "/")
+  if len(parts) < 2 { return "." }
+  return join(slice(parts, 0, len(parts) - 1), "/")
+}
+
+fn from_records(p: map): list {
+  var out = []
+  if trim(p.does) != "" { out = push(out, { aspect: "intent", text: p.does }) }
+  if len(p.deps) > 0 { out = push(out, { aspect: "dependencies", text: join(map(p.deps, fn(d) = str(d)), ", ") }) }
+  if len(p.files) > 0 {
+    out = push(out, { aspect: "files", text: join(map(p.files, fn(f) = str(f)), ", ") })
+    var dirs = []
+    for f in p.files { let d = _dir(str(f)); if not (dirs contains d) { dirs = push(dirs, d) } }
+    out = push(out, { aspect: "directory", text: join(dirs, ", ") })
+  }
+  out = push(out, { aspect: "pass", text: p.key + " built: its map or RAID's phase ledger says so" })
+  return out
+}
+
+fn _answer_all(t: map, found: list): map {
+  var tt = t
+  for a in found {
+    for r in tt.rows {
+      if r.aspect == a.aspect and r.status == "open" { tt = Q.answer(tt, r.id, a.text, "records", str(now_ms()), []) }
+    }
+  }
+  return tt
+}
+
+// 2026-12-06, his: "make a fucking framework" · "that way copilot can use it and it can be edited". The idea's questions are read from his
+// .framework (docs/end-state.framework, its ```json framework-steps block), each time, so an edit there changes what is asked
+let FRAMEWORK = "docs/end-state.framework"
+
+fn framework_steps(root: string): list {
+  let p = root + "/" + FRAMEWORK
+  if not path_exists(p) { return [] }
+  let t = read_file(p)
+  let open_at = find_text(t, "```json framework-steps")
+  if open_at < 0 { return [] }
+  let rest = slice(t, open_at + 23, len(t))
+  let body = slice(rest, 0, find_text(rest, "```"))
+  return parse_json(body).steps
+}
+
+fn framework_asks(root: string): list {
+  return map(framework_steps(root), fn(s) = { aspect: s.id, ask: s.ask, choices: get(s, "choices", []), fills: get(s, "fills", null), when: when_of(s) })
+}
+
+fn when_of(s: map): any {
+  let w = get(s, "when", null)
+  if w == null { return null }
+  return { aspect: w.step, is: w.is }
+}
+
+/** the idea's genesis slots: each answered step's answer in the slot its step fills (several answers to one slot are joined) */
+fn fill_framework(t: map, steps: list): map {
+  var out = {}
+  for s in steps {
+    let slot = get(s, "fills", null)
+    if slot != null {
+      for r in t.rows {
+        if r.aspect == s.id and r.status == "answered" {
+          let a = str(r.answers[len(r.answers) - 1].text)
+          if has(out, slot) and out[slot] != null { out[slot] = out[slot] + "; " + a } else { out[slot] = a }
+        }
+      }
+      if not has(out, slot) { out[slot] = null }
+    }
+  }
+  return out
+}
+
+/** a gate's genesis slots, filled from its answers and its records (SLOTS); a slot nothing fills is open: the build finds it, he is not asked */
+fn fill(known: map, rec: list): map {
+  var have = known
+  for r in rec { if not has(have, r.aspect) { have[r.aspect] = [r.text] } }
+  var out = {}
+  for s in SLOTS {
+    if has(have, s.from) { out[s.slot] = join(map(have[s.from], fn(x) = str(x)), "; ") }
+    else { out[s.slot] = null }
+  }
+  return out
+}
+
+fn open(root: string, words: string, dir: string, top: num, floor: num): map {
+  make_dir(dir)
+  let all = G.index(root)
+  let g = G.grow(root, B.start(words, "every gate under it has passed"), top, floor)
+  let ask = asks(root)
+  let steps = framework_steps(root)
+  let fw = framework_asks(root)
+  var qs = {}
+  var slots = {}
+  var gaps = 0
+  for nid in keys(g.dag.nodes) {
+    let n = g.dag.nodes[nid]
+    // each gate: the few questions; what its own map already says and the defaults are answered, so only the rest is asked
+    // the idea (the end-state) is asked his framework's questions; each gate under it, the short set its own records mostly answer
+    var t = Q.table(nid, n.what, if_list(nid == "end", fw, ask))
+    var rec = []
+    if has(all, n.what) { rec = from_records(all[n.what]) }
+    t = _answer_all(t, rec + map(DEFAULTS, fn(x) = x))
+    qs[nid] = t
+    if nid == "end" { slots[nid] = fill_framework(t, steps) } else { slots[nid] = fill(Q.known(t, nid), rec) }
+    gaps = gaps + len(Q.gaps(t))
+  }
+  var dag = g.dag
+  dag.questions = qs
+  dag.genesis = slots
+  let f = dir + "/request.dag"
+  S.save(f, "dag", dag)
+  let contract = { end_state: words, gates: B.as_contract_dag(dag), met_when: "every gate passed" }
+  S.save(dir + "/request.contract", "contract", contract)
+  return { ok: true, file: f, contract: dir + "/request.contract", gates: len(keys(dag.nodes)), built: g.built, ready: B.ready_of(dag, g.built), gaps: gaps, questions_per_gate: len(ask) }
+}

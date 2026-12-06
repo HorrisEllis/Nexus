@@ -1,0 +1,80 @@
+// raid/pipeline/generate.eg — V10: his Innovation Toolkit run on an answered request: its possible outcomes, failure modes and gaps.
+// James Brooks, 2026-12-06: "have it use my framework for generating possible outcomes and possible failure modes, and gaps." · "sure what
+// ever gets it all working end to end". The method is read from his .framework (docs/innovation-toolkit.framework, its steps' own does:), the
+// idea from the request's genesis slots and answers. Each result is a node of the request, said as the model's (end-state framework M5):
+// an outcome a candidate end state, a failure mode a condition its contract must guard (a gate), a gap a new question for the framework.
+//   KINDS                            → which of his steps makes which kind (data, editable)
+//   lines(text)                      → the "- " lines of a model's reply (NONE: none)
+//   generate(file, door, model, n)   → { outcomes, failure_modes, gaps } saved into the request; the failure modes added as gates
+use "./backward.eg" as B
+use "./questions.eg" as Q
+use "./work.eg" as W
+use "./store.eg" as S
+
+let TOOLKIT = "docs/innovation-toolkit.framework"
+
+let KINDS = [
+  { kind: "outcomes", steps: ["outside-box", "sandbox"], ask: "possible outcomes: what it could become when it works" },
+  { kind: "failure_modes", steps: ["hostile"], ask: "possible failure modes: how it could fail or let its user down, silently or not" },
+  { kind: "gaps", steps: ["gap", "constraints"], ask: "gaps: what is still unknown about it that must be asked, each as one question" }
+]
+
+fn toolkit_steps(root: string): list {
+  let t = read_file(root + "/" + TOOLKIT)
+  let at = find_text(t, "```json framework-steps")
+  let rest = slice(t, at + 23, len(t))
+  return parse_json(slice(rest, 0, find_text(rest, "```"))).steps
+}
+
+fn lines(text: string): list {
+  var out = []
+  for l in split(text, "\n") {
+    let t = trim(l)
+    if len(t) > 2 and (slice(t, 0, 2) == "- " or slice(t, 0, 2) == "* ") { out = push(out, trim(slice(t, 2, len(t)))) }
+  }
+  return out
+}
+
+fn _idea(d: map): string {
+  var s = "The idea: " + d.nodes["end"].what + "\n"
+  let slots = get(get(d, "genesis", {}), "end", {})
+  for k in keys(slots) { if slots[k] != null { s = s + "- " + k + ": " + str(slots[k]) + "\n" } }
+  let t = get(get(d, "questions", {}), "end", null)
+  if t != null { for r in t.rows { if r.status == "answered" { s = s + "- " + r.aspect + ": " + str(r.answers[len(r.answers) - 1].text) + "\n" } } }
+  return s
+}
+
+fn _dir(f: string): string {
+  let p = split(f, "/")
+  return join(slice(p, 0, len(p) - 1), "/")
+}
+
+fn generate(root: string, file: string, door: string, model: string, n: num): map {
+  var d = S.load(file)
+  let steps = toolkit_steps(root)
+  let idea = _idea(d)
+  var got = {}
+  var fault = null
+  for k in KINDS {
+    let method = join(map(filter(steps, fn(s) = k.steps contains s.id), fn(s) = s.section + ": " + s.does), "\n")
+    let words = "Use this method, by James Brooks:\n" + method + "\n\n" + idea + "\nList up to " + str(n) + " " + k.ask + ". One per line, each starting with \"- \". If there are none, answer NONE."
+    let s = W.say(door, model, _dir(file), words)
+    if s.why != null { fault = s.why }
+    got[k.kind] = slice(lines(s.text), 0, n)
+  }
+  // a failure mode is a condition the contract must guard: a gate under the end-state
+  let guards = map(get(got, "failure_modes", []), fn(f) = { what: "guarded: " + f, pass_when: "a check shows it cannot happen" })
+  let p = B.propose(d, "end", guards, [])
+  var dd = p.dag
+  // a gap is a new question for the idea, asked like any other
+  var t = get(get(dd, "questions", {}), "end", null)
+  if t != null {
+    for g in get(got, "gaps", []) { t = Q.add(t, "gap", g) }
+    var qs = dd.questions
+    qs["end"] = t
+    dd.questions = qs
+  }
+  dd.generated = { by: "model:" + model, at: str(now_ms()), outcomes: get(got, "outcomes", []), failure_modes: get(got, "failure_modes", []), gaps: get(got, "gaps", []) }
+  S.save(file, "dag", dd)
+  return { ok: fault == null, why: fault, outcomes: dd.generated.outcomes, failure_modes: dd.generated.failure_modes, gaps: dd.generated.gaps, gates_added: len(p.added) }
+}

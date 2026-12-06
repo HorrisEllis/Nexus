@@ -1,0 +1,23 @@
+// raid/pipeline/ledger-log.eg — a planned build's last step: one "built" line in RAID's phase ledger (raid/idearium/phases/LEDGER.jsonl),
+// written in place, no route (PC33 (3) mapping: phase-ledger as a step kind in .eg). Run by the engine's script step:
+//   input.args "<phase> <map> <at>"   (plan.eg fills them; <at> is the engine's {{now:...}})
+// James Brooks, 2026-12-06: "GET ALL THE PIPELINE AND AUTOMATION TOOLS ALL OF IDEARIUMS TOOLS WORKING IN THE PUPELINE. NOT FUCKING HTTP CALLS.
+// NOT DEPENDANCY NOT COUPLING." · "just have the workflow use something else."
+
+fn main() {
+  let a = args()
+  if len(a) < 3 {
+    print(json({ ok: false, why: "ledger-log.eg takes <phase> <map> <at>, got " + str(len(a)) }))
+    return 1
+  }
+  let file = "raid/idearium/phases/LEDGER.jsonl"
+  var text = ""
+  if path_exists(file) { text = read_file(file) }
+  if len(text) > 0 and slice(text, len(text) - 1, len(text)) != "\n" { text = text + "\n" }
+  let line = { at: a[2], phase: a[0], map: a[1], event: "built", by: "pipeline", why: "built by its own planned pipeline (RAID): the 3b build passed" }
+  write_file(file, text + json(line) + "\n")
+  print(json({ ok: true, phase: a[0], event: "built" }))
+  return 0
+}
+
+exit(main())

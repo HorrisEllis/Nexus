@@ -1,0 +1,10 @@
+use "../defaults.eg" as D
+
+test "slug" {
+  expect D.slug("Build Order!") == "build_order"
+  expect D.slug("  Goal ") == "goal"
+}
+test "a known section gets its line, any other the general one" {
+  expect D.section_default("Goal") == "(default) Goal: the end state: what is true when this is done."
+  expect D.section_default("Notes") == "(default) Notes: what this section holds, in a line — keep it or write over it."
+}

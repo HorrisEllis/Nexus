@@ -1,0 +1,24 @@
+// raid/pipeline/covers.eg — PC33c1: Idearium's phase-ledger.cjs covers, in Emerge (does a phase already cover a request).
+// James Brooks, 2026-12-06: "you build it. the pipeline aint doing shit. it is stuck. just fucking build it yourself!!!!"
+//   shared(want, files) → the files of want also in files, in want's order
+//   intent(a, b)        → words in both / words in either (lowercase, split on spaces, 3+ letters), 2 places; 0 when either has none
+
+fn shared(want: list, files: list): list = filter(want, fn(f) = files contains f)
+
+fn words(t: string): list {
+  var out = []
+  for w in split(lower(str(t)), " ") {
+    let x = trim(w)
+    if len(x) >= 3 and not (out contains x) { out = push(out, x) }
+  }
+  return out
+}
+
+fn intent(a: string, b: string): num {
+  let wa = words(a)
+  let wb = words(b)
+  if len(wa) == 0 or len(wb) == 0 { return 0 }
+  let both = len(filter(wa, fn(w) = wb contains w))
+  let either = len(wa) + len(wb) - both
+  return round(both * 100 / either) / 100
+}

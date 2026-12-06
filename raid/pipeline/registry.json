@@ -104,6 +104,116 @@
         ]
       },
       "test": "test/contract.test.eg"
+    },
+    {
+      "id": "raid.pipeline.phase",
+      "file": "phase.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["phase", "add-phase"], "out": ["answer"] },
+      "about": "PC33 (3), 2026-12-06: a phase read from its map, and his words written as a phase; Idearium's phases/map and phases/add, merged into the pipeline"
+    },
+    {
+      "id": "raid.pipeline.gather",
+      "file": "gather.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["deps", "next", "plan-phase"], "out": ["answer"] },
+      "about": "PC33 (3), 2026-12-06: what a phase waits on and what can be built now, from the maps and RAID's phase ledger; Idearium's phases/dag and phases/next, merged"
+    },
+    {
+      "id": "raid.pipeline.ledger",
+      "file": "ledger-log.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["built"], "out": ["answer"] },
+      "about": "PC33 (3), 2026-12-06: a built phase's line in RAID's phase ledger, written in place; Idearium's phases/ledger/log, merged",
+      "run": "the engine's script step: raid/pipeline/ledger-log.eg <phase> <map> <at>"
+    },
+    {
+      "id": "raid.pipeline.backward",
+      "file": "backward.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["end-state", "conditions", "ready"], "out": ["answer"] },
+      "about": "UD24, 2026-12-06: the end-state's DAG, worked backwards; a condition linked to what exists, else added"
+    },
+    {
+      "id": "raid.pipeline.grow",
+      "file": "grow.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["grow", "step"], "out": ["answer"] },
+      "about": "2026-12-06, his: \"no its the same system do it reads the phase maps from itse;f\" · \"each condition has is broken down into dependancies. and worked on one by one.\" The end-state's conditions from Nexus's own phase maps (words weighed by rarity, a named phase id taken outright), each phase's from its depends_on; step grows the run by the next unit: build, ledger, step again",
+      "run": "the end-state pipeline (raid/idearium/pipelines/end-state.pipeline): raid/pipeline/cli.eg step <url-encoded JSON>"
+    },
+    {
+      "id": "raid.pipeline.questions",
+      "file": "questions.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["ask", "answer"], "out": ["answer"] },
+      "test": "test/questions.test.eg",
+      "about": "UD4's first slice and PC52, 2026-12-06, his: \"analyzes it with questions one by one in order to understand what primitives, what schemas, dependancies, intent\". Any DAG node's question table (intent, type, dependencies, primitives, schemas, field types, files, directory, context), asked one at a time, each answer its own entry, raised questions its children, kept in the DAG file; agnostic: who answers is the asker's"
+    },
+    {
+      "id": "raid.pipeline.request",
+      "file": "request.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["request", "status"], "out": ["answer"] },
+      "about": "2026-12-06, his: \"raid makes the compartment for the request. … setting the contract as the end state. the conditions as the way for the pipeline to pass and the contract to complete\" · \"we use genesis spec as a general template\" · \"a system to slot ideas into. its agnostic\". A request's compartment (raid/data/requests/<id>/), its contract, its gates grown from the phase maps, six plain questions per gate (records and defaults answer first), and genesis's slots filled from the answers"
+    },
+    {
+      "id": "raid.pipeline.work",
+      "file": "work.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["work"], "out": ["answer"] },
+      "about": "2026-12-06: a request's open questions answered one at a time through Nexus's model door (inference, :3749), each with what its gate already knows; a question with choices takes only one of them; UNKNOWN stays a gap"
+    },
+    {
+      "id": "raid.pipeline.generate",
+      "file": "generate.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["generate"], "out": ["answer"] },
+      "about": "V10, 2026-12-06, his: \"have it use my framework for generating possible outcomes and possible failure modes, and gaps.\" His Innovation Toolkit's steps (read from docs/innovation-toolkit.framework) run on an answered request through the model door: outcomes, failure modes (each a gate the contract must guard), gaps (each a new question)"
+    },
+    {
+      "id": "raid.pipeline.store",
+      "file": "store.eg",
+      "lang": "emerge",
+      "hooks": { "in": [], "out": [] },
+      "about": "2026-12-06, his: \"never use json\". Every file RAID's pipeline keeps is a field file (emerge/kinds/core/box.eg): save, load"
+    },
+    {
+      "id": "raid.pipeline.attempt",
+      "file": "attempt.eg",
+      "lang": "emerge",
+      "hooks": { "in": [], "out": [] },
+      "about": "2026-12-06, his: \"then it has to try something new each retry, branches to fix previous failure mode.\" · \"mapping constraints.\" A gate tried until it passes up the model ladder, each try a branch; every rule the gate refuses with kept in the constraint field every later try reads"
+    },
+    {
+      "id": "raid.pipeline.ui-build",
+      "file": "ui-build.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["ui-plan", "ui-element", "ui-compose", "ui-compile"], "out": ["answer"] },
+      "about": "2026-12-06, his: \"emerge builds using step by step workflow.\" · \"each gate is a primitive\" · \"last step of a workflow would be like compile.\" A request's screen planned, one workflow step per element (EGX the gate, a .eg field file per element), composed, compiled by Emerge's native compiler"
+    },
+    {
+      "id": "raid.pipeline.egx-check",
+      "file": "egx-check.eg",
+      "lang": "emerge",
+      "hooks": { "in": [], "out": [] },
+      "about": "2026-12-06: the gate on a screen built with EGX (validate, every text shown, render); compiled native to EmergentGraphics/build/egx-check.exe"
+    },
+    {
+      "id": "raid.pipeline.covers",
+      "file": "covers.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["shared", "intent"], "out": ["answer"] },
+      "test": "test/covers.test.eg",
+      "about": "PC33c1, 2026-12-06: Idearium's phase-ledger covers, in Emerge"
+    },
+    {
+      "id": "raid.pipeline.defaults",
+      "file": "defaults.eg",
+      "lang": "emerge",
+      "hooks": { "in": ["slug", "section_default"], "out": ["answer"] },
+      "test": "test/defaults.test.eg",
+      "about": "PC33c2, 2026-12-06: Idearium's step-defaults, in Emerge"
     }
   ],
   "routes": [

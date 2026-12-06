@@ -1,0 +1,109 @@
+// raid/pipeline/redteam.eg — the failure modes first: each one his toolkit found is attacked against what was built, hostile, and what fails is
+// fixed now, not later. James Brooks, 2026-12-06: "failure modes need to be address immedietly. the failure modes are first priority data, use
+// the adversarial system to red team or hostile attack, try to improve the quality and make sure its not repititive or skipping the problems
+// to solve. my framework can be for anything." The method is his toolkit's hostile step (docs/innovation-toolkit.framework), read, not copied.
+//   distinct(modes)          → { kept, merged } a failure mode that repeats an earlier one (most of its words) is merged into it, said
+//   attack(root, dir, o)     → each kept mode: HOLDS (the screen's own words as evidence) or FAILS (the fix, one element) → dir/redteam.eg
+//                              an answer that repeats the failure mode back, or an earlier answer, is refused as skipping the problem
+use "./store.eg" as S
+use "./work.eg" as W
+use "./generate.eg" as G
+
+fn _words(t: string): list {
+  var out = []
+  for w in split(lower(t), " ") { let x = trim(w); if len(x) > 3 and not (out contains x) { out = push(out, x) } }
+  return out
+}
+
+fn overlap(a: string, b: string): num {
+  let wa = _words(a)
+  let wb = _words(b)
+  if len(wa) == 0 or len(wb) == 0 { return 0 }
+  let same = len(filter(wa, fn(w) = wb contains w))
+  return same / min(len(wa), len(wb))
+}
+
+fn distinct(modes: list, floor: num): map {
+  var kept = []
+  var merged = []
+  for m in modes {
+    let like = filter(kept, fn(k) = overlap(k, m) >= floor)
+    if len(like) > 0 { merged = push(merged, { mode: m, into: like[0] }) } else { kept = push(kept, m) }
+  }
+  return { kept: kept, merged: merged }
+}
+
+fn _screen(dir: string): string {
+  let p = S.load(dir + "/ui.plan")
+  var s = ""
+  for e in p.elements { s = s + "- " + e.kind + ": " + e.words + "\n" }
+  return s
+}
+
+fn _verdict(text: string): map {
+  let t = trim(text)
+  let u = upper(t)
+  let h = find_text(u, "HOLDS:")
+  let f = find_text(u, "FAILS:")
+  if f >= 0 {
+    let x = find_text(u, "FIX:")
+    var fails = trim(slice(t, f + 6, len(t)))
+    var fix = ""
+    if x > f { fails = trim(slice(t, f + 6, x)); fix = trim(slice(t, x + 4, len(t))) }
+    return { kind: "fails", why: fails, fix: trim(split(fix, "\n")[0]) }
+  }
+  if h >= 0 { return { kind: "holds", why: trim(slice(t, h + 6, len(t))) } }
+  return { kind: "unread", why: slice(t, 0, 200) }
+}
+
+fn attack(root: string, dir: string, o: map): map {
+  let d = S.load(dir + "/request.dag")
+  let modes = get(get(d, "generated", {}), "failure_modes", [])
+  let ds = distinct(modes, num(get(o, "repeat_floor", 0.6)))
+  let method = join(map(filter(G.toolkit_steps(root), fn(s) = s.id == "hostile"), fn(s) = s.section + ": " + s.does), "\n")
+  var results = []
+  var fixes = []
+  var said = []
+  for m in ds.kept {
+    let words = "You attack what was built, hostile, by this method of James Brooks:\n" + method + "\n\nWhat was built, a screen, top to bottom:\n" + _screen(dir) +
+      "\nThe failure mode to attack: " + m + "\nDoes the screen have this failure? Answer on one line, either\nHOLDS: <the words on the screen that prevent it>\nor\nFAILS: <what is missing> FIX: <one element to add, written as kind: words, where kind is text, button or input>"
+    var r = null
+    var n = 0
+    while r == null and n < len(o.ladder) {
+      let s = W.say(o.door, o.ladder[n], dir, words)
+      n = n + 1
+      if s.why == null {
+        let v = _verdict(s.text)
+        // skipping the problem: the failure mode said back, an answer given before, or no verdict at all
+        if v.kind == "unread" { r = null }
+        else if overlap(v.why, m) >= 0.8 or said contains lower(v.why) { r = null }
+        else { r = { mode: m, verdict: v.kind, why: v.why, fix: get(v, "fix", ""), by: o.ladder[n - 1] } }
+      }
+    }
+    if r == null { r = { mode: m, verdict: "held", why: "no model gave a verdict that was not a repeat or a skip: a gap, held", fix: "" } }
+    said = push(said, lower(r.why))
+    if r.verdict == "fails" and r.fix != "" { fixes = push(fixes, r.fix) }
+    results = push(results, r)
+  }
+  // the fixes go into the plan now, as elements still to build (addressed immediately, gate by gate)
+  var p = S.load(dir + "/ui.plan")
+  var els = p.elements
+  var added = []
+  for f in fixes {
+    let c = find_text(f, ":")
+    if c > 0 {
+      let k = lower(trim(replace(slice(f, 0, c), "-", "")))
+      let w = trim(replace(slice(f, c + 1, len(f)), "\"", ""))
+      if (["text", "button", "input"] contains k) and w != "" and len(filter(els, fn(e) = lower(e.words) == lower(w))) == 0 {
+        let id = "f" + str(len(added) + 1)
+        els = push(els, { id: id, kind: k, words: w, from: "red team" })
+        added = push(added, id)
+      }
+    }
+  }
+  p.elements = els
+  S.save(dir + "/ui.plan", "plan", p)
+  S.save(dir + "/redteam.eg", "redteam", { kept: ds.kept, merged: ds.merged, results: results, added: added })
+  let held = len(filter(results, fn(r) = r.verdict == "held"))
+  return { ok: true, attacked: len(ds.kept), merged: len(ds.merged), holds: len(filter(results, fn(r) = r.verdict == "holds")), fails: len(filter(results, fn(r) = r.verdict == "fails")), held: held, added: added }
+}

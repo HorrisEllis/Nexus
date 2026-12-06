@@ -1,0 +1,157 @@
+// raid/pipeline/questions.eg — the question table (UD4's first slice; PC52's prerequisites of each condition). Agnostic: any node of any DAG.
+// James Brooks, 2026-12-02: "analyze it => find gaps for questions to ask and build a table and index, and then it can ask one by one like a
+// check list" · 2026-12-06: "analyzes it with questions one by one in order to understand what primitives, what schemas, dependancies, intent"
+// · "the pre-requisits of each condition. like files, file names, directory, field type, primitives, like type like module, what context it
+// needs" · "no end state pipeline. its all back end first · this is meant to be agnostic". A node is understood by asking, one at a time;
+// each answer is its own entry (the DAG: an answer's raised questions are its children), so no model holds it in its context. Who answers is
+// not this file's: a model, Nexus's records, or him. Unknown stays a gap; nothing is guessed.
+//   ASPECTS                          → what is asked of every node, in order (data: the caller can give its own)
+//   table(node, what, aspects)       → { rows } one open row per aspect
+//   next_question(t)                 → the row to ask now (the first open, in order; a raised question before its parent's next sibling) | null
+//   answer(t, id, text, by, at, raises) → t with the row answered, its answer logged, each raised question a child row
+//   close(t, id, why)                → t with the row closed (not needed, or met elsewhere), said why
+//   known(t, node)                   → { <aspect>: [answers] } what is understood of the node
+//   gaps(t)                          → the rows still open or asked: what is not yet known
+//   as_contracts(t)                  → each open row as a contract for RAID's drainer (one task, its parent its dependency)
+
+let ASPECTS = [
+  { aspect: "intent", ask: "What is @what for: what must be true when it is done?" },
+  { aspect: "type", ask: "What kind of thing is @what: a module, a component, a schema, a step, a document, or another?" },
+  { aspect: "dependencies", ask: "What must exist before @what can be built?" },
+  { aspect: "primitives", ask: "Which primitives does @what use or make?" },
+  { aspect: "schemas", ask: "What data does @what take and give, and what is its shape?" },
+  { aspect: "field types", ask: "What are the types of each field @what reads or writes?" },
+  { aspect: "files", ask: "Which files does @what touch, by name?" },
+  { aspect: "directory", ask: "Which directory, in which system, does @what live in?" },
+  { aspect: "context", ask: "What context does whoever builds @what need to hold?" }
+]
+
+fn _row(node: string, n: num, aspect: string, question: string, parent: any, choices: list): map {
+  return { id: node + "#" + str(n), node: node, aspect: aspect, question: question, status: "open", answers: [], parent: parent, choices: choices }
+}
+
+fn table(node: string, what: string, aspects: list): map {
+  var asks = aspects
+  if len(asks) == 0 { asks = ASPECTS }
+  var rows = []
+  for a in asks {
+    var r = _row(node, len(rows) + 1, a.aspect, replace(a.ask, "@what", what), null, get(a, "choices", []))
+    r.when = get(a, "when", null)
+    rows = push(rows, r)
+  }
+  return { node: node, what: what, rows: rows }
+}
+
+fn _open(r: map): bool = r.status == "open"
+
+/** a question added to the table (a gap found later), asked after the rest */
+fn add(t: map, aspect: string, question: string): map {
+  var out = t
+  out.rows = push(t.rows, _row(t.node, len(t.rows) + 1, aspect, question, null, []))
+  return out
+}
+
+// 2026-12-06, his: "then you can use some if thens, like if yes then ask how and what devices". A row with when: { aspect, is } is asked only
+// once the row of that aspect was answered with is (case ignored); answered otherwise, skipped or not yet answered, it is not asked
+fn applies(t: map, r: map): bool {
+  let w = get(r, "when", null)
+  if w == null { return true }
+  for c in t.rows {
+    if c.aspect == w.aspect and c.status == "answered" and len(c.answers) > 0 {
+      return find_text(lower(str(c.answers[len(c.answers) - 1].text)), lower(str(w.is))) >= 0
+    }
+  }
+  return false
+}
+
+fn next_question(t: map): any {
+  // a raised question is asked right after the answer that raised it: children come before the parent's later siblings
+  for r in t.rows { if _open(r) and applies(t, r) { return r } }
+  return null
+}
+
+/** his: "have a skip which would be a gap to fill in with nexus, like don't force an answer". Skipped: not asked again, a gap Nexus fills */
+fn pass_over(t: map, id: string, by: string): map {
+  let i = _at(t, id)
+  if i < 0 { return t }
+  var rows = t.rows
+  var r = rows[i]
+  r.status = "skipped"
+  r.answers = push(r.answers, { text: "skipped: for Nexus to fill", by: by, at: str(now_ms()) })
+  rows[i] = r
+  var out = t
+  out.rows = rows
+  return out
+}
+
+fn _at(t: map, id: string): num {
+  var i = 0
+  for r in t.rows { if r.id == id { return i } ; i = i + 1 }
+  return -1
+}
+
+fn answer(t: map, id: string, text: string, by: string, at: string, raises: list): map {
+  let i = _at(t, id)
+  if i < 0 { return t }
+  var rows = t.rows
+  var r = rows[i]
+  r.answers = push(r.answers, { text: text, by: by, at: at })
+  r.status = "answered"
+  rows[i] = r
+  // each raised question is a child row, put right after its parent so it is asked next
+  var before = slice(rows, 0, i + 1)
+  let after = slice(rows, i + 1, len(rows))
+  var n = len(rows)
+  for q in raises {
+    n = n + 1
+    before = push(before, _row(t.node, n, r.aspect, q, id, []))
+  }
+  var out = t
+  out.rows = before + after
+  return out
+}
+
+fn close(t: map, id: string, why: string): map {
+  let i = _at(t, id)
+  if i < 0 { return t }
+  var rows = t.rows
+  var r = rows[i]
+  r.status = "closed"
+  r.answers = push(r.answers, { text: why, by: "closed", at: "" })
+  rows[i] = r
+  var out = t
+  out.rows = rows
+  return out
+}
+
+/** asked and not answered (the answerer said it cannot know): it stays a gap, and the next question is asked */
+fn asked(t: map, id: string, by: string): map {
+  let i = _at(t, id)
+  if i < 0 { return t }
+  var rows = t.rows
+  var r = rows[i]
+  r.status = "asked"
+  r.answers = push(r.answers, { text: "unknown", by: by, at: str(now_ms()) })
+  rows[i] = r
+  var out = t
+  out.rows = rows
+  return out
+}
+
+fn known(t: map, node: string): map {
+  var k = {}
+  for r in t.rows {
+    if r.node == node and r.status == "answered" {
+      let prev = get(k, r.aspect, [])
+      k[r.aspect] = prev + map(r.answers, fn(a) = a.text)
+    }
+  }
+  return k
+}
+
+/** what is not yet known: open rows that apply, rows asked but unknown, and rows he skipped (each for Nexus to fill) */
+fn gaps(t: map): list = filter(t.rows, fn(r) = (r.status == "open" and applies(t, r)) or r.status == "asked" or r.status == "skipped")
+
+fn as_contracts(t: map): list {
+  return map(filter(t.rows, _open), fn(r) = { id: r.id, intent: r.question, aspect: r.aspect, node: r.node, needs: filter([r.parent], fn(p) = p != null) })
+}

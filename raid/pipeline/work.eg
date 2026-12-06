@@ -1,0 +1,90 @@
+// raid/pipeline/work.eg — a request's open questions answered one at a time, each by a model through the model door (inference, Ollama's
+// shape only: Nexus's own model door, inference/door.eg, on its llama-server engines; no Ollama), with what is already known of its gate as the context, so no model holds the request. James Brooks, 2026-12-06: "analyzes it with
+// questions one by one" · "get it working end to end." A model's answer is logged with who gave it (unverified until its gate checks it); an
+// answer of UNKNOWN leaves the question a gap, asked. The door and the model are fields, never fixed here.
+//   prompt(what, known, question)          → the words sent
+//   answer_one(door, model, dir, what, known, question) → { text, unknown }
+//   work(file, door, model, max)           → { answered, unknown, left } at most max questions, gate by gate, saved after each
+use "./questions.eg" as Q
+use "./store.eg" as S
+
+fn prompt(what: string, known: map, question: string, choices: list): string {
+  var k = ""
+  for a in keys(known) { k = k + "- " + a + ": " + join(map(known[a], fn(x) = str(x)), "; ") + "\n" }
+  return "You answer one question about one piece of the Nexus project, in one or two short lines. If it cannot be known from what is given, answer exactly UNKNOWN.\nThe piece: " + what + "\nKnown about it:\n" + k + "Question: " + question + pick_line(choices) + "\nAnswer:"
+}
+
+/** the words as plain ASCII: curl on Windows takes its arguments in the system code page, so a dash or an arrow breaks the body (2026-12-06,
+ *  the toolkit's method text, 125 such lines); the usual ones are said in ASCII, any other dropped */
+let PRINTABLE = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz\{|\}~\n\t"
+let SAID = [["—", " - "], ["–", "-"], ["−", "-"], ["’", "'"], ["‘", "'"], ["“", "'"], ["”", "'"], ["…", "..."], ["→", "->"], ["←", "<-"], ["↔", "<->"], ["↑", "up"], ["↓", "down"], ["·", "-"], ["×", "x"]]
+fn ascii(s: string): string {
+  var t = replace(s, "\\", "")
+  for p in SAID { t = replace(t, p[0], p[1]) }
+  var out = ""
+  var i = 0
+  while i < len(t) {
+    let c = slice(t, i, i + 1)
+    if find_text(PRINTABLE, c) >= 0 { out = out + c }
+    i = i + 1
+  }
+  return out
+}
+
+/** one prompt to the model door, its words back: { text, why } (why set when the door did not answer) */
+fn say(door: string, model: string, dir: string, words: string): map {
+  // the door speaks HTTP; the body goes over the wire only, never into a file (his: "never use json")
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", json({ model: model, prompt: ascii(words), stream: false, options: { temperature: 0 } })])
+  if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: "the door did not answer: " + slice(r.out, 0, 200) } }
+  return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
+}
+
+fn answer_one(door: string, model: string, dir: string, what: string, known: map, question: string, choices: list): map {
+  let s = say(door, model, dir, prompt(what, known, question, choices))
+  if s.why != null { return { text: "", unknown: true, why: s.why } }
+  let t = s.text
+  let c = chosen(t, choices)
+  return { text: c, unknown: c == "" or find_text(upper(c), "UNKNOWN") >= 0, why: null }
+}
+
+fn _dir(f: string): string {
+  let p = split(f, "/")
+  return join(slice(p, 0, len(p) - 1), "/")
+}
+
+fn work(file: string, door: string, model: string, max: num): map {
+  var d = S.load(file)
+  var qs = d.questions
+  var answered = 0
+  var unknown = 0
+  var n = 0
+  var fault = null
+  for nid in keys(qs) {
+    var nq = Q.next_question(qs[nid])
+    while nq != null and n < max and fault == null {
+      n = n + 1
+      let a = answer_one(door, model, _dir(file), d.nodes[nid].what, Q.known(qs[nid], nid), nq.question, get(nq, "choices", []))
+      if a.why != null { fault = a.why }
+      else if a.unknown { qs[nid] = Q.asked(qs[nid], nq.id, "model:" + model); unknown = unknown + 1 }
+      else { qs[nid] = Q.answer(qs[nid], nq.id, a.text, "model:" + model, str(now_ms()), []); answered = answered + 1 }
+      d.questions = qs
+      S.save(file, "dag", d)
+      nq = Q.next_question(qs[nid])
+    }
+  }
+  var left = 0
+  for nid in keys(qs) { left = left + len(filter(qs[nid].rows, fn(r) = r.status == "open")) }
+  return { ok: fault == null, answered: answered, unknown: unknown, left: left, why: fault }
+}
+
+/** with choices, only one of them is an answer (checked here, deterministically); anything else is "" and stays a gap */
+fn chosen(t: string, choices: list): string {
+  if len(choices) == 0 { return t }
+  for c in choices { if find_text(lower(t), lower(c)) >= 0 { return c } }
+  return ""
+}
+
+fn pick_line(choices: list): string {
+  if len(choices) == 0 { return "" }
+  return "\nAnswer with exactly one of: " + join(choices, " | ")
+}

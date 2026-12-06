@@ -80,6 +80,39 @@ fn gather(root, dir, ph) {
   return { ok: true, dir: dir, found: found, deps: deps, open: open }
 }
 
+/** what can be built now in one map (Idearium's GET /api/phases/next, merged into the pipeline, PC33 (3); his 2026-12-06: "get the the
+ *  pipeline and workflow and idearium merged into one"): each phase of the map not yet built or closed whose dependencies are all met */
+fn ready(root, mp) {
+  if not path_exists(root + "/" + mp) { return { ok: false, why: "no map at " + mp } }
+  let text = read_file(root + "/" + mp)
+  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
+  var out = []
+  var waiting = 0
+  for line in split(text, "\n") {
+    let t = trim(line)
+    if PH.indent_of(line) == 2 and len(t) > 3 and slice(t, len(t) - 1, len(t)) == ":" and find_text(t, " ") < 0 and find_text(t, "_") > 0 {
+      let id = slice(t, 0, len(t) - 1)
+      // a decision (<X>_D<n>_…) is his to make, not a phase to build
+      let dat = find_text(id, "_D")
+      let decision = dat > 0 and len(id) > dat + 2 and find_text("0123456789", slice(id, dat + 2, dat + 3)) >= 0
+      let p = PH.of(root, mp + "::" + id)
+      if p.ok and p.status != null and not decision {
+        let self = met(root, ledger, id, mp)
+        let st = str(p.status)
+        if not self.met and find_text(st, "SUPERSEDED") < 0 and find_text(st, "LATER") < 0 {
+          let where = PH.find(root, p.depends_on)
+          var all = true
+          for d in p.depends_on {
+            if not met(root, ledger, d, get(where, d, null)).met { all = false }
+          }
+          if all { out = push(out, { key: mp + "::" + id, id: id, status: st }) } else { waiting = waiting + 1 }
+        }
+      }
+    }
+  }
+  return { ok: true, map: mp, ready: out, waiting: waiting }
+}
+
 /** a request's own compartment (his, 2026-12-04: "Yes per request/contract"): its folder gets the copies of the phase its pipeline was planned
  *  from (endState.from "<map>::<id>"); null when the pipeline names no phase */
 fn for_request(root, dir, p) {

@@ -20,6 +20,17 @@ use "../../cos/sovereign/storage.eg" as storage
 use "./stall.eg" as stall
 use "./profile.eg" as profile
 use "./workarea.eg" as workarea
+use "./backward.eg" as backward
+use "./grow.eg" as grow
+use "./store.eg" as store
+use "./questions.eg" as questions
+use "./request.eg" as request
+use "./work.eg" as work
+use "./generate.eg" as generate
+use "./attempt.eg" as attempt
+use "./ui-step.eg" as uistep
+use "./ui-build.eg" as uibuild
+use "./run.eg" as runner
 
 wire box.BoxShape.answer -> "box.answer"
 var last = null
@@ -31,11 +42,36 @@ fn push_each(a: list, b: list): list {
   return out
 }
 
+/** %XX back to its character, for printable ASCII; any other byte is kept as written (Emerge has no chr: a gap) */
+let ASCII = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz\{|\}~"
+fn url_decode(s: string): string {
+  let hex = "0123456789ABCDEF"
+  var out = ""
+  var i = 0
+  while i < len(s) {
+    let c = slice(s, i, i + 1)
+    if c == "%" and i + 2 < len(s) + 0 and i + 3 <= len(s) {
+      let h1 = find_text(hex, upper(slice(s, i + 1, i + 2)))
+      let h2 = find_text(hex, upper(slice(s, i + 2, i + 3)))
+      let code = h1 * 16 + h2
+      if h1 >= 0 and h2 >= 0 and code >= 32 and code <= 126 { out = out + slice(ASCII, code - 32, code - 31); i = i + 3 }
+      else if h1 >= 0 and h2 >= 0 and code == 10 { out = out + "\n"; i = i + 3 }
+      else { out = out + c; i = i + 1 }
+    } else if c == "+" { out = out + " "; i = i + 1 }
+    else { out = out + c; i = i + 1 }
+  }
+  return out
+}
+
 let a = args()
 var cmd = "help"
 if len(a) > 0 { cmd = a[0] }
 fn input(): map {
-  if len(a) < 2 { raise("usage: eg run cos/pipeline/cli.eg " + cmd + " <file.json>") }
+  if len(a) < 2 { raise("usage: eg run cos/pipeline/cli.eg " + cmd + " <file.json | inline JSON>") }
+  // PC33 (2026-12-06): a pipeline's script step passes its query inline, no file between them; the step splits its args on spaces, so a query
+  // with spaces in it comes url-encoded (the template's urlencode filter) and is decoded here
+  if slice(trim(a[1]), 0, 1) == "\{" { return parse_json(a[1]) }
+  if slice(trim(a[1]), 0, 3) == "%7B" { return parse_json(url_decode(a[1])) }
   return parse_json(read_file(a[1]))
 }
 
@@ -162,6 +198,239 @@ else if cmd == "workarea" {   // PC31 slice a (his, 2026-12-03): { request, foun
     out.error = "the gates' checklists have rows nothing in Nexus answers: " + join(r.gaps, ", ")
   }
   print(json(out))
+}
+else if cmd == "phase" {   // PC33 (3), 2026-12-06 (his: "get it all merged and wired"): { key } → the phase read from its map (Idearium's phases/map, merged)
+  let q = input()
+  print(json(phase.of(".", str(get(q, "key", "")))))
+}
+else if cmd == "deps" {   // PC33 (3): { key } → each dependency, met or not, from the maps and RAID's phase ledger (Idearium's phases/dag, merged)
+  let q = input()
+  let ph = phase.of(".", str(get(q, "key", "")))
+  if not ph.ok { print(json(ph)) } else {
+    let led = read_file("raid/idearium/phases/LEDGER.jsonl")
+    let w = phase.find(".", ph.depends_on)
+    let ds = map(ph.depends_on, fn(d) = gather.met(".", led, d, get(w, d, null)))
+    print(json({ ok: true, key: ph.key, deps: ds, met: all(ds, fn(d) = d.met) }))
+  }
+}
+else if cmd == "end-state" {
+  // 2026-12-06 — James: "you set and end state then it works backwards from it!" · "the fucking end state is defined as end-state."
+  // { end_state, pass_when?, file } → the DAG rooted at his end-state (backward.eg, UD24), kept on disk at file until every node is met
+  let q = input()
+  let es = str(get(q, "end_state", ""))
+  if trim(es) == "" { print(json({ ok: false, why: "the end-state is what he asks for: none was given" })) } else {
+    let d = backward.start(es, get(q, "pass_when", null))
+    let f = str(get(q, "file", "data/pipeline/end-states/" + str(now_ms()) + ".dag"))
+    store.save(f, "dag", d)
+    print(json({ ok: true, file: f, dag: d, open: backward.open_of(d) }))
+  }
+}
+else if cmd == "conditions" {
+  // { file, node, conditions: [{ what, pass_when?, unit? }], known? } → the node's conditions added backwards (or linked to what exists), saved
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no end-state DAG at " + f })) } else {
+    let p = backward.propose(store.load(f), str(get(q, "node", "end")), get(q, "conditions", []), get(q, "known", []))
+    store.save(f, "dag", p.dag)
+    print(json({ ok: true, file: f, added: p.added, reused: p.reused, refused: p.refused, open: backward.open_of(p.dag) }))
+  }
+}
+else if cmd == "ready" {
+  // { file, met: [ids] } → what to build now: the nodes whose needs are met; open: what is still to be asked
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no end-state DAG at " + f })) } else {
+    let d = store.load(f)
+    print(json({ ok: true, file: f, ready: backward.ready_of(d, get(q, "met", [])), open: backward.open_of(d), contract: backward.as_contract_dag(d) }))
+  }
+}
+else if cmd == "grow" {
+  // 2026-12-06 — James: "no its the same system do it reads the phase maps from itse;f"
+  // { end_state | file, top?, floor? } → the end-state's DAG grown backwards from Nexus's own phase maps (grow.eg), saved; what to build first
+  let q = input()
+  var f = str(get(q, "file", ""))
+  if not path_exists(f) {
+    if f == "" { f = "data/pipeline/end-states/" + str(now_ms()) + ".dag" }
+    make_dir("data/pipeline/end-states")
+    store.save(f, "dag", backward.start(str(get(q, "end_state", "")), get(q, "pass_when", null)))
+  }
+  let g = grow.grow(".", store.load(f), get(q, "top", 3), get(q, "floor", 0.5))
+  store.save(f, "dag", g.dag)
+  print(json({ ok: true, file: f, rounds: g.rounds, open: g.open, built: g.built, ready: backward.ready_of(g.dag, g.built), nodes: len(keys(g.dag.nodes)) }))
+}
+else if cmd == "step" {
+  // 2026-12-06 — James: "each condition has is broken down into dependancies. and worked on one by one." · "there isn't a failed, its trying again"
+  // { file | end_state } → the DAG grown again (what is built is read fresh from the maps and the ledger), then the next unit to build:
+  // { ok, done:false, map, phase, key, left } — or { ok, done:true } once nothing under the end-state is left unbuilt
+  let q = input()
+  var f = str(get(q, "file", ""))
+  if not path_exists(f) {
+    if f == "" { f = "data/pipeline/end-states/" + str(now_ms()) + ".dag" }
+    make_dir("data/pipeline/end-states")
+    store.save(f, "dag", backward.start(str(get(q, "end_state", "")), get(q, "pass_when", null)))
+  }
+  let all = grow.index(".")
+  let g = grow.grow(".", store.load(f), get(q, "top", 3), get(q, "floor", 0.4))
+  store.save(f, "dag", g.dag)
+  let left = filter(map(keys(g.dag.nodes), fn(k) = g.dag.nodes[k].what), fn(w) = has(all, w) and not all[w].built)
+  let units = filter(left, fn(w) = len(filter(all[w].deps, fn(x) = has(all, x) and not all[x].built)) == 0)
+  if len(units) == 0 { print(json({ ok: true, done: len(left) == 0, file: f, left: left })) }
+  else {
+    // RAID decides only: the next unit. What is done with it is the asker's own (each: the steps it gives, {{unit.phase}}, {{unit.map}},
+    // {{unit.n}} filled here; anything else left for the asker to fill); no each given: the decision alone
+    let id = units[0]
+    let u = all[id]
+    let each = get(q, "each", [])
+    var t = json(each)
+    t = replace(t, "\{\{unit.phase\}\}", id)
+    t = replace(t, "\{\{unit.map\}\}", u.map)
+    t = replace(t, "\{\{unit.n\}\}", str(now_ms()))
+    t = replace(t, "\{\{unit.file\}\}", f)
+    print(json({ ok: true, done: false, file: f, map: u.map, phase: id, key: u.key, left: len(left), branches: parse_json(t) }))
+  }
+}
+else if cmd == "request" {
+  // 2026-12-06 — James: "raid makes the compartment for the request. … setting the contract as the end state. the conditions as the way for the
+  // pipeline to pass and the contract to complete." { words, dir?, top?, floor? } → request.eg's compartment, contract, gates and their questions
+  let q = input()
+  let w = str(get(q, "words", ""))
+  if trim(w) == "" { print(json({ ok: false, why: "a request is his words: none was given" })) } else {
+    print(json(request.open(".", w, str(get(q, "dir", "raid/data/requests/" + str(now_ms()))), get(q, "top", 3), get(q, "floor", 0.4))))
+  }
+}
+else if cmd == "status" {
+  // { file } → each gate: passed (its phase built, by its map or RAID's ledger) or not, with its open questions; the contract is complete
+  // when every gate under the end-state has passed. What to build now: the gates whose needs have all passed
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
+    let d = store.load(f)
+    let all = grow.index(".")
+    let qs = get(d, "questions", {})
+    let passed = filter(keys(d.nodes), fn(k) = has(all, d.nodes[k].what) and all[d.nodes[k].what].built)
+    let gates = map(keys(d.nodes), fn(k) = { gate: k, what: d.nodes[k].what, passed: passed contains k, pass_when: d.nodes[k].pass_when, needs: d.nodes[k].needs, gaps: len(questions.gaps(get(qs, k, { rows: [] }))) })
+    print(json({ ok: true, file: f, complete: len(filter(gates, fn(g) = g.gate != "end" and not g.passed)) == 0, now: backward.ready_of(d, passed), gates: gates }))
+  }
+}
+else if cmd == "generate" {
+  // V10, 2026-12-06 — James: "have it use my framework for generating possible outcomes and possible failure modes, and gaps."
+  // { file, door?, model?, n? } → his toolkit run on the answered request (generate.eg): outcomes, failure modes (added as gates), gaps (as questions)
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
+    print(json(generate.generate(".", f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "huihui_ai/qwen2.5-coder-abliterate:3b")), get(q, "n", 5))))
+  }
+}
+else if cmd == "build-ui" {
+  // V11's test, 2026-12-06 — James: "like i want to see if they can build it." { step, dir, ladder?, climb?, max?, egx? } → one end-state
+  // framework step's screen built by the local models with EGX, tried until EGX passes it, each try a branch (attempt.eg)
+  let q = input()
+  let steps = request.framework_steps(".")
+  let st = filter(steps, fn(s) = s.id == str(get(q, "step", "where")))
+  if len(st) == 0 { print(json({ ok: false, why: "no step " + str(get(q, "step", "")) + " in the end-state framework" })) } else {
+    let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+    let check = [egx + "/build/egx-check.exe"]
+    let ladder = get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"])
+    let r = attempt.run({ dir: str(get(q, "dir", "raid/data/ui/" + st[0].id)), task: uistep.task_for(st[0]), check: check, ladder: ladder, climb: get(q, "climb", 3), max: get(q, "max", 9), door: str(get(q, "door", "http://127.0.0.1:3749")), wants: uistep.expect_for(st[0]) })
+    print(json(r))
+  }
+}
+else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == "run-answer" {
+  // 2026-12-06 — James: "get it working end to end using copilot. let me use copilot and the idearium ui and canvas." { words, name } → run.eg:
+  // the request run whole, step by step, its state in raid/data/requests/<name>/run.eg; run-status { name } reads it; run-verdict { name, yes, why }
+  let q = input()
+  let name = str(get(q, "name", ""))
+  if name == "" or find_text(name, "/") >= 0 or find_text(name, "..") >= 0 { print(json({ ok: false, why: "a run's name is one plain word" })) }
+  else if cmd == "run-status" { print(json(runner.status("raid/data/requests/" + name))) }
+  else if cmd == "run-answer" { print(json(runner.answer_ask("raid/data/requests/" + name, str(get(q, "text", ""))))) }
+  else if cmd == "run-verdict" { print(json(runner.verdict("raid/data/requests/" + name, get(q, "yes", false) == true, str(get(q, "why", ""))))) }
+  else {
+    let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+    let o = {
+      door: str(get(q, "door", "http://127.0.0.1:3749")),
+      ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
+      climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
+      compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
+      root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus")), round: get(q, "round", 1)
+    }
+    let r = runner.start(".", name, str(get(q, "words", "")), o)
+    print(json({ ok: r.state == "waiting for his verdict", state: r.state, dir: r.dir }))
+  }
+}
+else if cmd == "ui-plan" or cmd == "ui-element" or cmd == "ui-compose" or cmd == "ui-compile" {
+  // 2026-12-06 — James: "emerge builds using step by step workflow." · "the demo runs through the pipeline not is one" · "last step of a workflow
+  // would be like compile." { dir, id?, ladder?, climb?, max?, door?, egx?, compiler? } → ui-build.eg: the plan (and the run's next steps, one
+  // per element, then compose, then compile, as branches), one element, the composed screen, or the compiled screen
+  let q = input()
+  let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+  let o = {
+    door: str(get(q, "door", "http://127.0.0.1:3749")),
+    ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
+    climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
+    compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
+    root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus"))
+  }
+  let dir = str(get(q, "dir", ""))
+  if dir == "" { print(json({ ok: false, why: "no dir: the request's compartment" })) }
+  else if cmd == "ui-plan" {
+    let p = uibuild.plan(dir, o)
+    if not p.ok { print(json(p)) } else { print(json({ ok: true, elements: p.elements, refused: p.refused, by: p.by, branches: uibuild.steps(dir, o) })) }
+  }
+  else if cmd == "ui-element" { print(json(uibuild.element(dir, str(get(q, "id", "")), o))) }
+  else if cmd == "ui-compose" { print(json(uibuild.compose(dir, o))) }
+  else { print(json(uibuild.compile(dir, o))) }
+}
+else if cmd == "work" {
+  // { file, door?, model?, max? } → the request's open questions answered one at a time through the model door (work.eg); saved after each
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
+    print(json(work.work(f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "huihui_ai/qwen2.5-coder-abliterate:3b")), get(q, "max", 1000))))
+  }
+}
+else if cmd == "ask" {
+  // 2026-12-06 — James: "analyzes it with questions one by one in order to understand what primitives, what schemas, dependancies, intent"
+  // { file, node, aspects? } → the node's question table (questions.eg), made once and kept in the DAG file; the one question to ask now
+  let q = input()
+  let f = str(get(q, "file", ""))
+  if not path_exists(f) { print(json({ ok: false, why: "no DAG at " + f })) } else {
+    var d = store.load(f)
+    let nid = str(get(q, "node", "end"))
+    if not has(d.nodes, nid) { print(json({ ok: false, why: "no node " + nid + " in " + f })) } else {
+      var qs = get(d, "questions", {})
+      if not has(qs, nid) { qs[nid] = questions.table(nid, d.nodes[nid].what, get(q, "aspects", [])) }
+      d.questions = qs
+      store.save(f, "dag", d)
+      print(json({ ok: true, file: f, node: nid, next: questions.next_question(qs[nid]), gaps: len(questions.gaps(qs[nid])), known: questions.known(qs[nid], nid) }))
+    }
+  }
+}
+else if cmd == "answer" {
+  // { file, node, id, text, by, raises?, close? } → the answer logged as its own entry (or the row closed, said why); the next question
+  let q = input()
+  let f = str(get(q, "file", ""))
+  let nid = str(get(q, "node", "end"))
+  if not path_exists(f) { print(json({ ok: false, why: "no DAG at " + f })) } else {
+    var d = store.load(f)
+    var qs = get(d, "questions", {})
+    if not has(qs, nid) { print(json({ ok: false, why: "node " + nid + " has no questions yet: ask first" })) } else {
+      let id = str(get(q, "id", ""))
+      if get(q, "skip", false) == true { qs[nid] = questions.pass_over(qs[nid], id, str(get(q, "by", ""))) }
+      else if get(q, "close", null) != null { qs[nid] = questions.close(qs[nid], id, str(q.close)) }
+      else { qs[nid] = questions.answer(qs[nid], id, str(get(q, "text", "")), str(get(q, "by", "")), str(now_ms()), get(q, "raises", [])) }
+      d.questions = qs
+      store.save(f, "dag", d)
+      print(json({ ok: true, file: f, node: nid, next: questions.next_question(qs[nid]), gaps: len(questions.gaps(qs[nid])), known: questions.known(qs[nid], nid) }))
+    }
+  }
+}
+else if cmd == "add-phase" {   // PC33 (3): { map, words, prefix } → his words written as a phase (Idearium's phases/add, merged)
+  let q = input()
+  print(json(phase.add(".", str(get(q, "map", "")), str(get(q, "words", "")), str(get(q, "prefix", "HR")))))
+}
+else if cmd == "next" {   // PC33 (3): { map } → what can be built now in it (Idearium's phases/next, merged)
+  let q = input()
+  print(json(gather.ready(".", str(get(q, "map", "")))))
 }
 else if cmd == "plan-phase" {
   // 2026-12-04 (L1 / RQ13; his: "all files, context and etc. collected before the pipeline forms. not api calls unless its using a capabiliy

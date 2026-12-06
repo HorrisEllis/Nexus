@@ -1,0 +1,30 @@
+// CHANGELOG-0.60.751: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-751-2026-12-06-idearium-merged-into-the-pipeline : section id "changelog.0.60.751.s-0-60-751-2026-12-06-idearium-merged-into-the-pipeline" uuid "c0751a01-0751-4c51-9a51-2026120607510" {
+  # 0.60.751 — 2026-12-06 — Idearium's build merged into the pipeline: no step calls Idearium
+  James, 2026-12-06: "GET ALL THE PIPELINE AND AUTOMATION TOOLS ALL OF IDEARIUMS TOOLS WORKING IN THE PUPELINE. NOT FUCKING HTTP CALLS. NOT
+  DEPENDANCY NOT COUPLING." · "just have the workflow use something else." · "get the the pipeline and workflow and idearium merged into one.
+  find the spec for that." · "just merged and wired into a component registry." · "do not couple or build dependancy"
+
+  The spec is PC33 (docs/2026-11-08-pipeline-canvas-phasemap.spec) with UD13 (docs/2026-11-25-break-anything-down-phasemap.spec).
+
+  - Every planned pipeline (raid/pipeline/plan.eg) builds with COS's own 3b build (the engine's script build-phase.js, which branches and
+    retries itself), closes on that build's own tests, and writes RAID's phase ledger in place (raid/pipeline/ledger-log.eg, new, Emerge).
+    Before: three HTTP calls to Idearium (build, evidence, ledger); RQ2's runs failed on Idearium (a 30 s cut-off, then a snapshot of a repo
+    folder that no longer exists).
+  - RAID's pipeline drawbridge (raid/pipeline/cli.eg) gains phase, deps and next (gather.eg ready): Idearium's phases/map, phases/dag and
+    phases/next, in Emerge, read from the maps and RAID's ledger. A decision (<X>_D<n>) is not listed as buildable. A query can be passed
+    inline, so a script step calls it with no file between.
+  - The Idearium build pipeline (raid/idearium/pipelines/idearium-build.pipeline) runs on those: 5 script steps and a log, no Idearium call.
+    Dropped, said in the file: covered and graph (phase-ledger.cjs covers and phase-specs.cjs are still JavaScript: PC33's next pieces), room
+    (build-phase.js waits for room itself), landed (the build answers only when it ended). His request pipeline still calls Idearium (intent,
+    phases/add): open.
+  - Registered in RAID's pipeline component registry (raid/pipeline/registry.json): raid.pipeline.phase, raid.pipeline.gather,
+    raid.pipeline.ledger. COS's build is not in it: it is COS's, reached by its script name only.
+  - PC33's depends_on named "PC30", which no map holds; now its full id.
+
+  Proof: COS's copy (pipeline-sync: updated 1) ran on PC33 (run bf6aca0f): what can be built now and the phase is mapped passed on RAID's
+  drawbridge; its DAG gate held it, PC30 not yet in the ledger. RQ2 (run cd511493) is building on the 3b ladder through the inference engine,
+  no Idearium in its path. Not done: the remaining PC33 pieces (chunk-dispatch, compiler-t0, chunk-nodes, phase-specs, covers, primitive
+  tests) and his request pipeline.
+}

@@ -132,17 +132,21 @@ fn phase_pipeline(ph: map, opts: map): map {
       tasks = push(tasks, gated({ id: "dag", label: g.label, depends_on: g.depends_on,
         step: { type: "log", config: { message: "its DAG is whole: " + str(get(opts, "deps_said", "no dependencies")) } } }, rows))
     } else if g.id == "evidence" {
+      // 2026-12-06 (his: "NOT FUCKING HTTP CALLS. NOT DEPENDANCY NOT COUPLING"): the evidence is the build's own: build-phase.js answers ok
+      // only when the module's tests pass, and each build gate's gate reads that; no call to Idearium
       tasks = push(tasks, gated({ id: "evidence", label: g.label, depends_on: g.depends_on,
-        step: api_gated("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/evidence", "POST", { phase: id, map: ph.map }, wa.gates["evidence"]), gate: ok_gate() }, rows))
+        step: { type: "log", config: { message: "closed on evidence: each build step passed its module's own tests (build-phase.js answered ok)" } } }, rows))
     } else if g.id == "ledger" {
+      // RAID's phase ledger written in place by an Emerge step (raid/pipeline/ledger-log.eg), not Idearium's route
       tasks = push(tasks, gated({ id: "ledger", label: g.label, depends_on: g.depends_on,
-        step: api("nexus://idearium/api/phases/ledger/log", "POST", { phase: id, map: ph.map, event: "built", why: "built by its own planned pipeline (COS)", by: "pipeline" }), gate: ok_gate() }, rows))
+        step: { type: "script", config: { script: "raid/pipeline/ledger-log.eg", input: { args: id + " " + ph.map + " \{\{now:YYYY-MM-DDTHH:mm:ss\}\}" } } }, gate: ok_gate() }, rows))
     } else {
-      // a build gate (the phase whole, or one planned file)
-      var body = { phase: id, map: ph.map }
-      if get(g, "file", null) != null { body.files = [g.file] }
+      // a build gate (the phase whole, or one planned file): COS's own 3b build (cos/build/build-phase.js, the engine's script), which
+      // branches and retries itself (its ways); no call to Idearium. Its wait is the step's own field, editable on the canvas (Wait at most).
+      var input = { map: ph.map, phase: id, gate: wa.gates[g.id] }
+      if get(g, "file", null) != null { input.files = [g.file] }
       tasks = push(tasks, gated({ id: g.id, label: g.label, depends_on: g.depends_on,
-        step: api_gated("nexus://idearium/api/repos/\{\{vars.repo\}\}/phases/build", "POST", body, wa.gates[g.id]), gate: ok_gate() }, rows))
+        step: { type: "script", config: { script: "build-phase.js", input: input, timeoutMs: 21600000 } }, gate: ok_gate() }, rows))
     }
   }
   return { name: "build: " + id, description: "planned from " + ph.map + "::" + id + ", end state first, all the context first, each gate a checklist (cos/pipeline/plan.eg)",

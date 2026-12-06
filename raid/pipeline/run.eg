@@ -1,0 +1,173 @@
+// raid/pipeline/run.eg — one request run whole, step by step, gate by gate, each step's state written to the run's field file as it changes, so
+// any screen (Idearium's canvas, Copilot) reads where it is and nothing lives only in memory. James Brooks, 2026-12-06: "get it working end to
+// end using copilot. let me use copilot and the idearium ui and canvas." · "have the pipeline do it while you add it to the canvas so i can see
+// it pass end to end" · "it also needs to show me the output at the end inside of the contract compartment. prompt me with a popup to open it
+// and then ask it its acceptable or if it should run again." · "intent" · ".eg is the output".
+//   start(root, name, words, o)  → the run, every step in order; dir/run.eg after each; ends waiting for his verdict
+//   status(dir)                  → the run's field file as a value
+//   verdict(dir, yes, why)       → his verdict kept in the run and the contract: accepted, or run again (the caller starts it again)
+use "./store.eg" as S
+use "./request.eg" as R
+use "./work.eg" as W
+use "./generate.eg" as G
+use "./ui-build.eg" as U
+use "./redteam.eg" as T
+use "./questions.eg" as Q
+
+fn _save(dir: string, run: map): any {
+  S.save(dir + "/run.eg", "run", run)
+  return null
+}
+
+fn _set(run: map, id: string, label: string, status: string, why: string, out: any): map {
+  var steps = run.steps
+  var found = false
+  var i = 0
+  while i < len(steps) {
+    if steps[i].id == id { var s = steps[i]; s.status = status; s.why = why; s.out = out; s.at = str(now_ms()); steps[i] = s; found = true }
+    i = i + 1
+  }
+  if not found { steps = push(steps, { id: id, label: label, status: status, why: why, out: out, at: str(now_ms()) }) }
+  var r = run
+  r.steps = steps
+  return r
+}
+
+/** one step: marked running, done, then passed (its gate: ok) or held (said why); the run stops at a held step */
+fn _step(dir: string, run: map, id: string, label: string, r: map): map {
+  var ok = get(r, "ok", false) == true
+  var x = _set(run, id, label, "passed", "", r)
+  if not ok { x = _set(run, id, label, "held", str(get(r, "why", "the gate did not pass")), r); x.state = "held" }
+  _save(dir, x)
+  return x
+}
+
+fn status(dir: string): map {
+  if not path_exists(dir + "/run.eg") { return { ok: false, why: "no run at " + dir } }
+  return S.load(dir + "/run.eg")
+}
+
+fn _done(run: map, id: string): bool = len(filter(run.steps, fn(s) = s.id == id and s.status == "passed")) > 0
+
+/** 2026-12-06, his: "It can ask if it doesn't know." The first question the model could not answer (UNKNOWN), asked of him; null when none */
+fn _to_ask(dir: string): any {
+  let d = S.load(dir + "/request.dag")
+  let t = get(get(d, "questions", {}), "end", null)
+  if t == null { return null }
+  let xs = filter(t.rows, fn(r) = r.status == "asked")
+  if len(xs) == 0 { return null }
+  return { node: "end", id: xs[0].id, question: replace(xs[0].question, "@what", "it"), choices: get(xs[0], "choices", []) }
+}
+
+/** his answer, in his own words, to the question the run is asking; "skip", "not sure" or "don't know" leaves it a gap for Nexus to fill */
+fn answer_ask(dir: string, text: string): map {
+  var run = status(dir)
+  let a = get(run, "ask", null)
+  if a == null { return { ok: false, why: "the run is not asking anything" } }
+  var d = S.load(dir + "/request.dag")
+  var qs = d.questions
+  let low = lower(trim(text))
+  if low == "skip" or find_text(low, "not sure") >= 0 or find_text(low, "don't know") >= 0 or find_text(low, "dont know") >= 0 { qs[a.node] = Q.pass_over(qs[a.node], a.id, "person") }
+  else { qs[a.node] = Q.answer(qs[a.node], a.id, trim(text), "person", str(now_ms()), []) }
+  d.questions = qs
+  S.save(dir + "/request.dag", "dag", d)
+  run.ask = null
+  run.state = "running"
+  _save(dir, run)
+  return { ok: true }
+}
+
+fn start(root: string, name: string, words: string, o: map): map {
+  let dir = "raid/data/requests/" + name
+  make_dir(dir)
+  // a run already on disk goes on from its last passed gate (persistence: nothing lives only in memory)
+  var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }
+  if path_exists(dir + "/run.eg") { run = S.load(dir + "/run.eg"); run.state = "running" }
+  else {
+    for s in [["intent", "Understanding what you want"], ["answer", "Working out the details"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
+      run = _set(run, s[0], s[1], "waiting", "", null)
+    }
+  }
+  _save(dir, run)
+
+  if not _done(run, "intent") {
+    run = _set(run, "intent", "", "running", "", null); _save(dir, run)
+    run = _step(dir, run, "intent", "", R.open(root, run.words, dir, 3, 0.4))
+    if run.state == "held" { return run }
+  }
+  if not _done(run, "answer") {
+    run = _set(run, "answer", "", "running", "", null); _save(dir, run)
+    let wk = W.work(dir + "/request.dag", o.door, o.ladder[0], 1000)
+    if not wk.ok { run = _step(dir, run, "answer", "", wk); return run }
+    let ask = _to_ask(dir)
+    if ask != null {
+      run = _set(run, "answer", "", "asking", "asking you: " + ask.question, null)
+      run.state = "asking"
+      run.ask = ask
+      _save(dir, run)
+      return run
+    }
+    run = _step(dir, run, "answer", "", wk)
+  }
+  if run.state == "held" { return run }
+  if not _done(run, "toolkit") {
+    run = _set(run, "toolkit", "", "running", "", null); _save(dir, run)
+    run = _step(dir, run, "toolkit", "", G.generate(root, dir + "/request.dag", o.door, o.ladder[0], 5))
+    if run.state == "held" { return run }
+  }
+  if not _done(run, "plan") {
+    run = _set(run, "plan", "", "running", "", null); _save(dir, run)
+    run = _step(dir, run, "plan", "", U.plan(dir, o))
+    if run.state == "held" { return run }
+  }
+
+  // one step per element, each its own gate (EGX); then the failure modes attacked, the fixes built; then compose; then the .eg written
+  run = _elements(dir, run, o)
+  if run.state == "held" { return run }
+  run = _set(run, "redteam", "Trying to break it, then fixing it", "running", "", null); _save(dir, run)
+  run = _step(dir, run, "redteam", "Trying to break it, then fixing it", T.attack(root, dir, o))
+  if run.state == "held" { return run }
+  run = _elements(dir, run, o)
+  if run.state == "held" { return run }
+  run = _set(run, "compose", "Putting it all together", "running", "", null); _save(dir, run)
+  run = _step(dir, run, "compose", "Putting it all together", U.compose(dir, o))
+  if run.state == "held" { return run }
+  run = _set(run, "output", "Saving the finished file", "running", "", null); _save(dir, run)
+  run = _step(dir, run, "output", "Saving the finished file", U.compile(dir, o))
+  if run.state == "held" { return run }
+  run.state = "waiting for his verdict"
+  run.ended = str(now_ms())
+  _save(dir, run)
+  return run
+}
+
+fn _elements(dir: string, run: map, o: map): map {
+  var r = run
+  let p = S.load(dir + "/ui.plan")
+  for e in p.elements {
+    let id = "el-" + e.id
+    let done = len(filter(r.steps, fn(s) = s.id == id and s.status == "passed")) > 0
+    if not done {
+      r = _set(r, id, "Making the " + e.kind + ": " + e.words, "running", "", null)
+      _save(dir, r)
+      r = _step(dir, r, id, "Making the " + e.kind + ": " + e.words, U.element(dir, e.id, o))
+      if r.state == "held" { return r }
+    }
+  }
+  return r
+}
+
+fn verdict(dir: string, yes: bool, why: string): map {
+  var run = status(dir)
+  if get(run, "ok", true) == false { return run }
+  run.verdict = { accepted: yes, why: why, at: str(now_ms()), by: "person" }
+  if yes { run.state = "accepted" } else { run.state = "to run again" }
+  _save(dir, run)
+  // the contract's end state is met only on his yes
+  if path_exists(dir + "/request.contract") {
+    var c = S.load(dir + "/request.contract")
+    c.verdict = run.verdict
+    S.save(dir + "/request.contract", "contract", c)
+  }
+  return { ok: true, state: run.state }
+}

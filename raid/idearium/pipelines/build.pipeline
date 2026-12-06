@@ -1,0 +1,84 @@
+# The build workflow — James Brooks, 2026-12-06: "emerge builds using step by step workflow." · "the demo runs through the pipeline not is one"
+# · "have raid analyze my request." · "last step of a workflow would be like compile." · "like i need to be able to do this without you."
+# Any request goes through it, the demo is one: RAID opens the request's compartment (its contract the end state, its questions the end-state
+# framework's), the model answers them one by one, his toolkit adds the failure modes as gates, the screen is planned, then the run grows one step
+# per element (each built alone and gated by EGX, the constraint field kept), then compose, then compile. Every step is RAID's own command
+# (raid/pipeline/cli.eg); every file it writes is a field file in the request's folder.
+envelope: 1
+uuid: nexus-export-pipeline-build
+type: pipeline
+id: build
+context: RAID › pipeline (run by COS, shown on the canvas)
+intent: >-
+  His request built step by step: analysed by RAID, its questions answered, its failure modes made gates, its screen built one gated element at a
+  time with EGX, composed, and compiled by Emerge.
+summary: 4 steps that grow one step per element, then compose and compile
+system: raid
+tags:
+  - pipeline
+  - build
+  - bundled
+source: idearium/pipelines
+occurrences: 1
+payload:
+  id: build
+  format: nexus-pipeline
+  version: 1
+  name: Build
+  description: >-
+    His request built step by step: RAID analyses it, the model answers its questions one by one, his toolkit adds the failure modes as gates,
+    the screen is planned, then one step per element (EGX the gate), then compose, then compile.
+  vars:
+    words: ''                                # what he asks for, in his words
+    name: 'demo'                             # the request's folder name under raid/data/requests
+    model: 'huihui_ai/qwen2.5-coder-abliterate:3b'   # who answers the questions (the element steps climb the ladder themselves)
+  settings:
+    parallel: 1
+  tasks:
+    - id: request
+      label: RAID analyses the request
+      depends_on: []
+      step:
+        type: script
+        config:
+          script: raid/pipeline/cli.eg
+          input:
+            args: request %7B%22words%22%3A{{vars.words | json | urlencode}}%2C%22dir%22%3A%22raid%2Fdata%2Frequests%2F{{vars.name}}%22%7D
+      gate:
+        contains: '"ok":true'
+    - id: answer
+      label: Its questions answered, one by one
+      depends_on: ['request']
+      step:
+        type: script
+        config:
+          script: raid/pipeline/cli.eg
+          timeoutMs: 3600000
+          input:
+            args: work %7B%22file%22%3A%22raid%2Fdata%2Frequests%2F{{vars.name}}%2Frequest.dag%22%2C%22model%22%3A%22{{vars.model}}%22%7D
+      gate:
+        contains: '"ok":true'
+    - id: toolkit
+      label: His toolkit - outcomes, failure modes as gates, gaps
+      depends_on: ['answer']
+      step:
+        type: script
+        config:
+          script: raid/pipeline/cli.eg
+          timeoutMs: 3600000
+          input:
+            args: generate %7B%22file%22%3A%22raid%2Fdata%2Frequests%2F{{vars.name}}%2Frequest.dag%22%2C%22model%22%3A%22{{vars.model}}%22%7D
+      gate:
+        contains: '"ok":true'
+    - id: plan
+      label: The screen planned - one step per element grows from here
+      depends_on: ['toolkit']
+      step:
+        type: script
+        config:
+          script: raid/pipeline/cli.eg
+          timeoutMs: 3600000
+          input:
+            args: ui-plan %7B%22dir%22%3A%22raid%2Fdata%2Frequests%2F{{vars.name}}%22%7D
+      gate:
+        contains: '"ok":true'

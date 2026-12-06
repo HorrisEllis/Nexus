@@ -42,6 +42,7 @@ const readUrl = (text) => { const m = URL_RE.exec(String(text || '')); return m 
 function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () => {}, note = () => {}, now = Date.now, policy = {} } = {}) {
   const P = { ...POLICY, ...policy };
   const entries = new Map();   // key → { key, system, origin, state, url, pid, error, since, restarts:[], proc, timer, wanted, tail }
+  let keepAwake = null;        // 2026-12-06: the timer that keeps the tunnel's systems awake while it is wanted
   let installer = null;
   const setInstaller = (i) => { installer = i; };
 
@@ -125,7 +126,17 @@ function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () =>
       const env = { ...process.env }; delete env.TUNNEL_TOKEN;
       launch(e, ['tunnel', '--no-autoupdate', '--url', e.origin], env, false);
     }
-    note(`tunnel starting (${named ? 'named' : 'quick'}, ${plan.length} ${plan.length === 1 ? 'tunnel' : 'tunnels'}) by ${by}`);
+    // 2026-12-06 — James: "like i have no way to use copilot get the tunnel using copilot chat." · "it needs to point to where the chat is since
+    // it moved." Cloudflare's route reaches a system's port directly, past COS, so an on-demand system (Co-pilot, where the chat now lives) was
+    // never woken: the tunnel was up and nothing answered. The systems listed under "Systems through the tunnel" are kept awake while it is
+    // wanted (named mode too: the list was ignored there), each wake through the supervisor's own on-demand door (touch).
+    if (keepAwake) { clearInterval(keepAwake); keepAwake = null; }
+    const awake = [...new Set(t.systems || [])];
+    if (awake.length && sup && typeof sup.touch === 'function') {
+      const wake = () => { for (const name of awake) { try { sup.touch(name); } catch (_) {} } };
+      wake(); keepAwake = setInterval(wake, 60000); if (keepAwake.unref) keepAwake.unref();
+    }
+    note(`tunnel starting (${named ? 'named' : 'quick'}, ${plan.length} ${plan.length === 1 ? 'tunnel' : 'tunnels'}) by ${by}${awake.length ? `; kept awake: ${awake.join(', ')}` : ''}`);
     if (by === 'person' && !t.on) keep(true, by);
     return { ok: true, status: status() };
   }
@@ -133,6 +144,7 @@ function createTunnel({ sup = null, settings, cfd, spawn = cp.spawn, log = () =>
   function stop({ by = null } = {}) {
     if (!by || !/^(person|rule:[\w.-]+|agent:[\w.-]+)$/.test(by)) return { ok: false, code: 400, error: 'say who acts: { "by": "person" | "rule:<id>" }' };
     if (/^agent:/.test(by)) return { ok: false, code: 403, error: 'stopping a tunnel is a person\'s act; an agent proposes (NET-003)' };
+    if (keepAwake) { clearInterval(keepAwake); keepAwake = null; }
     const n = entries.size; for (const e of entries.values()) { e.wanted = false; kill(e); e.state = 'stopped'; e.url = null; e.pid = null; }
     if (n) note(`tunnel stopped by ${by}`);
     if (by === 'person' && settings.load().outbound.tunnel.on) keep(false, by);

@@ -1,0 +1,110 @@
+// raid/pipeline/grow.eg — the end-state's DAG grown backwards from Nexus's own phase maps (UD24's "inside Nexus first", with backward.eg).
+// James Brooks, 2026-12-06: "you set and end state then it works backwards from it!" · "no its the same system do it reads the phase maps
+// from itse;f". No model: the end-state's conditions are the phases whose does: holds its words; a phase's conditions are its depends_on;
+// a phase already built (its map's status, or RAID's phase ledger) is met; a phase with nothing open before it is the unit to build.
+//   index(root)                  → { <phase id>: { key, map, does, deps, built } }   every docs/*-phasemap.spec read once, one pass each
+//   grow(root, dag, top, floor)  → { dag, rounds, open }                             each open node asked of the maps until none is open
+use "./phase.eg" as PH
+use "./gather.eg" as G
+use "./backward.eg" as B
+use "./covers.eg" as C
+
+fn _is_id(line: string): bool {
+  let t = trim(line)
+  return PH.indent_of(line) == 2 and len(t) > 3 and slice(t, len(t) - 1, len(t)) == ":" and find_text(t, " ") < 0 and find_text(t, "_") > 0
+}
+
+fn _add(out: map, root: string, mp: string, lines: list, ledger: string): map {
+  var o = out
+  if len(lines) == 0 { return o }
+  let t = trim(lines[0])
+  let id = slice(t, 0, len(t) - 1)
+  let st = str(PH.field(lines, "status"))
+  if PH.field(lines, "status") == null or has(o, id) { return o }
+  var built = false
+  for w in ["BUILT", "DONE", "CLOSED", "SHIPPED"] { if find_text(st, w) >= 0 { built = true } }
+  if not built {
+    let e = G.last_event(ledger, id)
+    if e != null and (e.event == "built" or e.event == "closed") { built = true }
+  }
+  o[id] = { key: mp + "::" + id, map: mp, does: str(PH.field(lines, "does")), deps: PH.list_of(PH.field(lines, "depends_on")), files: PH.list_of(PH.field(lines, "files")), built: built }
+  return o
+}
+
+fn index(root: string): map {
+  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
+  var out = {}
+  for name in list_dir(root + "/docs") {
+    let n = len(name)
+    if n > 14 and slice(name, n - 14, n) == "-phasemap.spec" {
+      let mp = "docs/" + name
+      var cur = []
+      for line in split(read_file(root + "/" + mp), "\n") {
+        if _is_id(line) {
+          out = _add(out, root, mp, cur, ledger)
+          cur = [line]
+        } else if len(cur) > 0 {
+          if trim(line) != "" and PH.indent_of(line) < 2 { out = _add(out, root, mp, cur, ledger); cur = [] }
+          else { cur = push(cur, line) }
+        }
+      }
+      out = _add(out, root, mp, cur, ledger)
+    }
+  }
+  return out
+}
+
+/** how much of the end-state a phase's does: holds: the share of its words (3+ letters) found there */
+fn score(end_state: string, does: string): num {
+  let a = C.words(end_state)
+  if len(a) == 0 { return 0 }
+  let b = C.words(does)
+  return len(filter(a, fn(w) = b contains w)) / len(a)
+}
+
+fn _cond(all: map, id: string): map {
+  let p = all[id]
+  let open_deps = filter(p.deps, fn(d) = has(all, d) and not all[d].built)
+  return { what: id, pass_when: p.key + " built", unit: p.built or len(open_deps) == 0 }
+}
+
+fn grow(root: string, dag: map, top: num, floor: num): map {
+  let all = index(root)
+  var d = dag
+  var rounds = 0
+  while rounds < 40 and len(B.open_of(d)) > 0 {
+    rounds = rounds + 1
+    for nid in B.open_of(d) {
+      let n = d.nodes[nid]
+      var conds = []
+      if has(all, n.what) {
+        conds = map(filter(all[n.what].deps, fn(x) = has(all, x)), fn(x) = _cond(all, x))
+      } else {
+        // each end-state word weighs 1 / the number of phases that use it: "idearium" outweighs "the" (the maps' own counts, nothing fixed)
+        // a word is its stem (its first five letters: "merged" is "merge"); a phase's words are its does: and its own id's
+        let a = map(C.words(n.what), fn(w) = slice(w, 0, 5))
+        var bags = {}
+        for id in keys(all) { bags[id] = map(C.words(all[id].does + " " + replace(id, "_", " ")), fn(w) = slice(w, 0, 5)) }
+        var wt = {}
+        var total = 0
+        for w in a {
+          let df = len(filter(keys(bags), fn(id) = bags[id] contains w))
+          wt[w] = 1 / (df + 1)
+          total = total + wt[w]
+        }
+        var scored = []
+        for id in keys(all) {
+          var s = 0
+          for w in a { if bags[id] contains w { s = s + wt[w] } }
+          if total > 0 and s / total >= floor { scored = push(scored, { id: id, s: s / total }) }
+        }
+        // a phase he names by its id ("PC33") is his condition outright
+        let named = filter(keys(all), fn(id) = find_text(" " + lower(n.what) + " ", " " + lower(split(id, "_")[0]) + " ") >= 0)
+        let best = slice(sort_by(scored, fn(x) = 0 - x.s), 0, top)
+        conds = map(named, fn(x) = _cond(all, x)) + map(filter(best, fn(x) = not (named contains x.id)), fn(x) = _cond(all, x.id))
+      }
+      d = B.propose(d, nid, conds, []).dag
+    }
+  }
+  return { dag: d, rounds: rounds, open: B.open_of(d), built: filter(keys(d.nodes), fn(k) = has(all, d.nodes[k].what) and all[d.nodes[k].what].built) }
+}

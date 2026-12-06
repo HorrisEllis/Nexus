@@ -1,0 +1,11 @@
+use "../covers.eg" as C
+
+test "shared files, in the request's order" {
+  expect C.shared(["a.eg", "b.eg"], ["b.eg", "c.eg"]) == ["b.eg"]
+  expect C.shared([], ["x.eg"]) == []
+}
+test "intent: words in both over words in either" {
+  expect C.intent("build the ledger", "the ledger build") == 1
+  expect C.intent("build ledger", "read queue") == 0
+  expect C.intent("build ledger now", "build queue") == 0.25
+}

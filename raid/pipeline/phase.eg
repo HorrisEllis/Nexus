@@ -98,6 +98,46 @@ fn of(root, key) {
            depends_on: list_of(field(b, "depends_on")), status: field(b, "status"), text: join(b, "\n") }
 }
 
+/** his words as a new phase at the end of a map whose phases come last (Idearium's phases/add, merged into the pipeline, PC33 (3),
+ *  2026-12-06): <prefix><n>_<slug of his words>, status pending, no dependencies, does: his words verbatim */
+fn add(root, mp, words, prefix) {
+  if not path_exists(root + "/" + mp) { return { ok: false, why: "no map at " + mp } }
+  let text = read_file(root + "/" + mp)
+  var n = 0
+  for line in split(text, "\n") {
+    let t = trim(line)
+    if indent_of(line) == 2 and slice(t, 0, len(prefix)) == prefix {
+      let rest = slice(t, len(prefix), len(t))
+      var k = 0
+      var num = 0
+      while k < len(rest) and find_text("0123456789", slice(rest, k, k + 1)) >= 0 {
+        num = num * 10 + find_text("0123456789", slice(rest, k, k + 1))
+        k = k + 1
+      }
+      if k > 0 and num > n { n = num }
+    }
+  }
+  let w = lower(trim(str(words)))
+  var slug = ""
+  var i = 0
+  while i < len(w) and len(slug) < 50 {
+    let c = slice(w, i, i + 1)
+    if find_text("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 { slug = slug + c }
+    else if len(slug) > 0 and slice(slug, len(slug) - 1, len(slug)) != "_" { slug = slug + "_" }
+    i = i + 1
+  }
+  while len(slug) > 0 and slice(slug, len(slug) - 1, len(slug)) == "_" { slug = slice(slug, 0, len(slug) - 1) }
+  if slug == "" { return { ok: false, why: "no words to name the phase by" } }
+  let id = prefix + str(n + 1) + "_" + slug
+  var body = text
+  if slice(body, len(body) - 1, len(body)) != "\n" { body = body + "\n" }
+  var does = ""
+  for l in split(trim(str(words)), "\n") { does = does + "      " + l + "\n" }
+  body = body + "\n  " + id + ":\n    status: pending\n    depends_on: []\n    does: >\n" + does
+  write_file(root + "/" + mp, body)
+  return { ok: true, id: id, map: mp, key: mp + "::" + id }
+}
+
 fn find(root, ids) {
   var out = {}
   if len(ids) == 0 { return out }

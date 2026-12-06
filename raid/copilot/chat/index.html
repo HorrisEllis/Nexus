@@ -18,6 +18,22 @@
   textarea:focus { outline: none; border-color: var(--ac-border-hi); box-shadow: 0 0 0 3px var(--ac-ghost); }
   button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 14px var(--font); cursor: pointer; } button[disabled] { opacity: .4; }
   .wait { color: var(--nx-muted); font-style: italic; }
+  .bcanvas { margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line-soft, #222a38); }
+  .bhead { font: 12px var(--mono, monospace); color: var(--nx-muted); margin-bottom: 8px; }
+  .bflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .bstep { width: 150px; padding: 8px; border-radius: 10px; border: 1px solid #2a3142; background: #121722; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .bstep b { font-weight: 500; color: var(--nx-bright, #fff); } .bstep small { opacity: .7; } .bstep img { max-width: 100%; border-radius: 4px; image-rendering: pixelated; }
+  .bstep.passed { border-color: #22c55e; } .bstep.running { border-color: #38bdf8; animation: bp 1.2s infinite; } .bstep.held { border-color: #f87171; } .bstep.waiting { opacity: .45; }
+  @keyframes bp { 50% { box-shadow: 0 0 0 3px rgba(56,189,248,.25); } }
+  .bgate { width: 110px; padding: 6px; border-radius: 8px; border: 1px dashed #334155; font-size: 11px; display: flex; flex-direction: column; gap: 2px; color: #94a3b8; }
+  .bask p { margin: 0 0 6px; } .bask b { color: #fff; font-size: 15px; } .bstep.asking { border-color: #facc15; }
+  .bgate span { color: #cbd5e1; } .bgate.passed { border-color: #22c55e; } .bgate.held { border-color: #f87171; color: #fca5a5; } .bgate.waiting { opacity: .45; }
+  .bmodal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.55); z-index: 90; }
+  .bbox { background: #151a26; border-radius: 14px; padding: 18px; width: min(420px, 92vw); max-height: 88vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .bbox.wide { width: min(820px, 94vw); } .bbox pre { white-space: pre-wrap; font-size: 11px; max-height: 320px; overflow: auto; background: #0e121b; padding: 8px; border-radius: 8px; }
+  .brow { display: flex; gap: 8px; margin-top: 10px; } .brow.sp { justify-content: space-between; align-items: center; margin-top: 0; }
+  .bghost { background: none; border-color: #2a3142; } .bshot { max-width: 100%; border-radius: 8px; margin: 8px 0; image-rendering: pixelated; }
+  .bgates li.passed { color: #86efac; } .bgates li.held { color: #fca5a5; } .bgates li.waiting { opacity: .5; }
 </style>
 </head>
 <body>
@@ -40,8 +56,60 @@ function answer(x) {
   // 2026-11-29 — James: "i want to talk like its a person, not a robot caller". The reply is the answer; RAID's intake (its checklist) never is:
   // it sits folded under "what it did" with the rest of the filing.
   const main = said || (x.reply === undefined && !x.replyError ? '<p style="opacity:.55">(no reply was kept for this one)</p>' : '');
-  return `<div class="sys">${main}<details class="did"><summary>what it did · ${did.length} steps</summary>${head}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
+  const canvas = x.build ? `<div class="bcanvas" data-build="${esc(x.build)}"><div class="bhead">Building · ${esc(x.build)}</div><div class="bflow">starting…</div></div>` : '';
+  return `<div class="sys">${main}${canvas}<details class="did"><summary>what it did · ${did.length} steps</summary>${head}${did.map((s) => `<div>${esc(s)}</div>`).join('')}</details></div>`;
 }
+// 2026-12-06 — James: "have the pipeline do it while you add it to the canvas so i can see it pass end to end" · "it also needs to show me the
+// output at the end inside of the contract compartment. prompt me with a popup to open it and then ask it its acceptable or if it should run
+// again." Each build's steps, read from its run file (RAID's, in Emerge) every two seconds: a box per step, a gate (◆) between each
+// his: "a little kid needs to be able to use it." Every check said plainly
+const GATES = { intent: 'Did I understand what you want?', answer: 'Do I know enough to start?', toolkit: 'Did I think of what could go wrong?',
+  plan: 'Is there a plan with real parts?', redteam: 'Did it hold up when I tried to break it?', compose: 'Do all the parts fit together and show?',
+  output: 'Is the finished file saved and working?' };
+const gateOf = (id) => GATES[id] || (String(id).startsWith('el-') || String(id).startsWith('f') ? 'Does this part work and show its words?' : 'Did it pass?');
+const SAYS = { running: 'working on it', passed: 'done', held: 'stuck', waiting: 'next', asking: 'asking you' };
+const fileUrl = (b, p) => `/build/${encodeURIComponent(b)}/file?p=${encodeURIComponent(p)}`;
+async function drawBuilds() {
+  for (const el of document.querySelectorAll('.bcanvas')) { const b = el.dataset.build; if (el.dataset.final) continue;
+    let st; try { st = await (await fetch('/build/' + encodeURIComponent(b), { cache: 'no-store' })).json(); } catch (_) { continue; }
+    if (!st || !st.steps) { el.querySelector('.bflow').textContent = st && st.why && !/no run/.test(st.why) ? st.why : 'starting…'; continue; }
+    el.querySelector('.bhead').textContent = st.state === 'asking' ? 'I need to ask you something' : st.state === 'waiting for his verdict' ? 'All done!' : st.state === 'held' ? "I got stuck" : 'Making it…';
+    let q = el.querySelector('.bask'); if (!q) { q = document.createElement('div'); q.className = 'bask'; el.insertBefore(q, el.querySelector('.bflow')); }
+    q.innerHTML = st.state === 'asking' && st.ask ? `<p><b>${esc(st.ask.question)}</b></p>${(st.ask.choices || []).length ? `<p style="opacity:.7">You could say: ${st.ask.choices.map(esc).join(', ')}</p>` : ''}<p style="opacity:.7">Just type your answer below. Not sure? Say "not sure" and I'll work it out.</p>` : '';
+    // his: "no the canvas shows each step gated": every step, then its gate (what it checks; passed, held or not yet)
+    el.querySelector('.bflow').innerHTML = st.steps.map((s) => { const img = s.out && s.out.image ? `<img src="${fileUrl(b, s.out.image)}">` : '';
+      const g = gateOf(s.id), gs = s.status === 'passed' ? 'passed' : s.status === 'held' ? 'held' : 'waiting';
+      return `<div class="bstep ${esc(s.status)}" title="${esc(s.why || s.status)}"><b>${esc(s.label)}</b><small>${esc(SAYS[s.status] || s.status)}</small>${img}</div>`
+        + `<div class="bgate ${gs}" title="${esc(s.why || g)}"><span>◆ check</span><small>${esc(g)}</small><small>${gs === 'passed' ? '✓ yes' : gs === 'held' ? '✗ not yet: ' + esc(String(s.why || '').slice(0, 120)) : '…'}</small></div>`; }).join('');
+    if (['accepted', 'to run again'].includes(st.state)) el.dataset.final = '1';
+    if (st.state === 'waiting for his verdict' && !localStorage.getItem('nxbuild.asked.' + b)) { localStorage.setItem('nxbuild.asked.' + b, '1'); offer(b, st); }
+    if (st.state === 'held') el.dataset.final = '1';
+  }
+}
+setInterval(drawBuilds, 2000);
+const modal = document.createElement('div'); modal.className = 'bmodal'; document.body.appendChild(modal);
+function offer(b, st) { modal.innerHTML = `<div class="bbox"><b>It's ready!</b><p>You asked for: ${esc(st.words)}</p><p>Want to see it?</p><div class="brow"><button id="bopen">Show me</button><button id="blater" class="bghost">Later</button></div></div>`;
+  modal.style.display = 'grid'; $('blater').onclick = () => { modal.style.display = 'none'; }; $('bopen').onclick = () => compartment(b, st); }
+async function compartment(b, st) {
+  const out = (st.steps.find((s) => s.id === 'output') || {}).out || {}, red = (st.steps.find((s) => s.id === 'redteam') || {}).out || {};
+  let src = ''; try { src = out.source ? await (await fetch(fileUrl(b, out.source))).text() : ''; } catch (_) {}
+  let rt = ''; try { rt = await (await fetch(fileUrl(b, `raid/data/requests/${b}/redteam.eg`))).text(); } catch (_) {}
+  const gates = st.steps.map((s) => `<li class="${esc(s.status)}">${esc(s.label)} — ${esc(s.status)}</li>`).join('');
+  modal.innerHTML = `<div class="bbox wide"><div class="brow sp"><b>Here's what Nexus made</b><button id="bx" class="bghost">Close</button></div>
+    <p>You asked for: ${esc(st.words)}</p>
+    ${out.image ? `<img class="bshot" src="${fileUrl(b, out.image)}">` : ''}
+    <details open><summary>Checks it passed: ${st.steps.filter((s) => s.status === 'passed').length} of ${st.steps.length}</summary><ul class="bgates">${gates}</ul></details>
+    <details><summary>When I tried to break it: ${red.fails || 0} problems found and fixed, ${red.holds || 0} held up, ${red.merged || 0} were the same problem twice</summary><pre>${esc(rt)}</pre></details>
+    <details><summary>The file it made (${esc(String(out.source || 'screen.eg').split('/').pop())})</summary><pre>${esc(src.slice(0, 20000))}</pre></details>
+    <p><b>Do you like it?</b></p><textarea id="bwhy" placeholder="If not, what should be different? (you can leave this empty)" style="width:100%;height:60px"></textarea>
+    <div class="brow"><button id="byes">Yes, keep it</button><button id="bno" class="bghost">No, try again</button></div></div>`;
+  modal.style.display = 'grid'; $('bx').onclick = () => { modal.style.display = 'none'; };
+  const verdict = async (yes) => { const r = await (await fetch(`/build/${encodeURIComponent(b)}/verdict`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ yes, why: $('bwhy').value }) })).json();
+    modal.style.display = 'none';
+    if (r.again) $('msgs').insertAdjacentHTML('beforeend', `<div class="sys"><p>Running it again with what you said.</p><div class="bcanvas" data-build="${esc(r.again)}"><div class="bhead">Building · ${esc(r.again)}</div><div class="bflow">starting…</div></div></div>`);
+    else $('msgs').insertAdjacentHTML('beforeend', `<div class="sys"><p>Kept. The contract for ${esc(b)} is met.</p></div>`);
+    $('log').scrollTop = 1e9; };
+  $('byes').onclick = () => verdict(true); $('bno').onclick = () => verdict(false); }
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
 async function load() { try { const r = await (await fetch('/history')).json(); const xs = r.inputs || [];   // 2026-11-30 — his: "that history needs to be perminint": every turn, kept on disk and shown, none dropped
   $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
@@ -71,7 +139,7 @@ async function send(text, queued) { $('go').disabled = true;
     if (w && l.live && (l.text || l.thinking)) { w.innerHTML = (l.thinking && !l.text ? `<p style="opacity:.55;white-space:pre-wrap">${esc(l.thinking.slice(-1200))}</p>` : '') + `<p style="white-space:pre-wrap">${esc(l.text)}</p>`; $('log').scrollTop = 1e9; } } catch (_) {} }, 500);
   let sent = true;
   try { const res = await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); const r = await res.json(); clearInterval(live); const x = r.input || r;
-    $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError }); if (r.agent) who(r.agent); }
+    $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError, build: r.build }); if (r.agent) who(r.agent); }
   catch (e) { clearInterval(live); sent = false; const w = $('w'); w.previousElementSibling && w.previousElementSibling.remove(); w.outerHTML = waiting(text);
     if (!queued) keepOut([...outbox(), { text, at: Date.now() }]); if (!knock) knock = setInterval(flush, 15000); }
   $('go').disabled = false; $('log').scrollTop = 1e9; if (!queued) $('t').focus(); return sent; }

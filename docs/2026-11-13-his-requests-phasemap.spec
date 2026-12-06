@@ -25,3 +25,9 @@ phases:
     depends_on: []
     does: >
       it would be nice to be able to move any sovereign system anywhere in cos ui and have it tracked through the supervisor. like vmnware does. liek maybe a flag with the compartment like sovereign: true or soveriegn: false so it knows which systems can be moved. like cos has immense potential. imagine this an operating system · do it. this is massive.
+
+  HR3_it_would_be_nice_to_be_able_to_move_any_sovereig:
+    status: pending
+    depends_on: []
+    does: >
+      it would be nice to be able to move any sovereign system anywhere in cos ui and have it tracked through the supervisor. like vmnware does. liek maybe a flag with the compartment like sovereign: true or soveriegn: false so it knows which systems can be moved. like cos has immense potential. imagine this an operating system · do it. this is massive.

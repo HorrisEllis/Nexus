@@ -129,3 +129,40 @@ phases_v8:
       spent, and then what was tried said). Saved with the idea; handed to LB1's lab as its end state. Deterministic first: the conditions
       are checks, never the model's say-so.
     proof: "a fixture idea given an end state: its conditions frozen and checkable, its DAG built, its stopping conditions saved; LB1 receives exactly that end state"
+
+## ADDENDUM 2026-12-06 — the end-state framework in the void; his toolkit generates; a step-by-step screen (his)
+# James, 2026-12-06: "by raid you mean idearium right? like we add it to the spacial void. have it use my framework for generating possible
+# outcomes and possible failure modes, and gaps." · "yes like stepwise reasoning. also then we can make a ui using egx. okay then we can have a
+# step by step ui. each question, with check boxes and drop down menus, other where you can fill it in yourself," · "just call it end-state
+# framework. then use my framework on it. compare the two."
+# Read first: the intake is built (0.60.751, uncommitted): docs/end-state.framework (his questions, axioms E1–E5 and M1–M5, his toolkit used on
+# it), raid/pipeline/questions.eg (one at a time, if-thens, skips as gaps), raid/pipeline/request.eg (a request's compartment, contract and
+# gates; the framework read each time; genesis's slots filled). It sits in RAID's pipeline folder; the void is Idearium's (raid/idearium, inside
+# RAID). These phases put it in the void, where V8 already sets the end state.
+phases_v9:
+  V9_the_void_asks_the_end_state_framework:
+    status: OPEN
+    depends_on: [V8_the_void_sets_the_end_state]
+    files: [raid/idearium/lib/void.js, docs/end-state.framework, raid/pipeline/questions.eg, raid/pipeline/request.eg]
+    does: >-
+      Setting an end state in the void opens a request (request.eg) and asks the end-state framework's questions one at a time, each answer
+      filling its genesis slot; a skip leaves a gap for Nexus. The void keeps the request's file; nothing is held only in memory.
+    proof: "an idea in the void: its end-state framework asked to the end, skips left as gaps, its genesis slots filled, the request file on disk"
+  V10_his_toolkit_generates_outcomes_failure_modes_and_gaps:
+    status: OPEN
+    depends_on: [V9_the_void_asks_the_end_state_framework]
+    files: [raid/idearium/lib/void.js, docs/innovation-toolkit.framework, docs/end-state.framework]
+    does: >-
+      With the answers in, the void runs his Innovation Toolkit's steps on them (its voices: EROSMANCER's reverse walk first): the possible
+      outcomes (sandbox, outside the box), the possible failure modes (hostile verification), and the gaps (the gap step). Each is a node of
+      the request: an outcome a candidate end state, a failure mode a condition the contract must guard, a gap a question for the framework.
+      Deterministic first; what a model proposes is said as the model's (M5).
+    proof: "the same answered request gives its outcomes, its failure modes and its gaps as nodes; each failure mode is a gate condition in the contract"
+  V11_the_step_by_step_screen_in_egx:
+    status: "OPEN (UI after the backend: V9, V10)"
+    depends_on: [V9_the_void_asks_the_end_state_framework]
+    files: [docs/end-state.framework, "EmergentGraphics (D:/Projects/1-Active/EmergentGraphics)"]
+    does: >-
+      One question at a time on screen, built with EGX: choices as a drop-down or check boxes, an "other" box to write his own, a skip button
+      that leaves the gap for Nexus, back and next. The screen is drawn from the framework's own steps, so editing the framework changes it.
+    proof: "the drink-water idea walked through on the screen: a drop-down, a check box, an other, a skip; the request file matches what was picked"

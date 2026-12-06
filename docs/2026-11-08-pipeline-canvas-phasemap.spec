@@ -2449,7 +2449,7 @@ phases_addendum_2026_11_24_model_server:
 
   PC33_the_pipeline_moves_idearium_s_pipeline_features_:
     status: pending
-    depends_on: [PC30]
+    depends_on: [PC30_the_library_of_pipelines_renamable_not_a_drop_do]
     does: >
       His 2026-11-26: "can we have it work on moving the idearium pipeline features and agent components and stuff to automation engine and the pipeline" (DB1; UD13: Idearium hands its tools to COS and calls COS). A pipeline whose nodes are the migration: a census node lists each Idearium pipeline feature and agent component; each becomes a node that moves one, proven by its own tests before the old one is retired. Said plainly: the pipeline cannot yet move JavaScript or UI by itself (it builds Emerge pieces); the nodes it cannot do are filed as needed-the-coder, each the next capability to give.
     expanded_2026_11_29: 'His 2026-11-29: "we need to migrate the pipeline tools to the automation engine i feel like. like each pipeline could have its own hat also" (the hat is TN6; the talking line TN1).'
@@ -2509,6 +2509,45 @@ phases_addendum_2026_11_24_model_server:
         /api/cos/view/gap and /progress (cos/ui/run-console-preview/server.js, gap-tries.eg), now over COS's own gaps (cos/data/build/tasks). Added:
         a reopened piece's reason (gap-tries.eg reopened, 2 tests; both panels). Idearium's repo lessons (RL4) and its Emerge tab (emerge.*) are
         Idearium's and Emerge's, not moved.
+      pieces_2026_12_06: >-
+        His: "PC33's own design has the pipeline build its own migration, one piece per step. ... plan PC33's remaining pieces as a pipeline and
+        have the 3bs build them. That's Nexus building Nexus." · "do not diverge." Each remaining piece is its own phase below (PC33c<n>), with its
+        files, its examples and no dependency, so the pipeline plans it and the 3b ladder builds it. Done by hand the same day, said: phase, deps,
+        next, add-phase on RAID's drawbridge (raid/pipeline/cli.eg), ledger-log.eg, plan.eg and the Idearium build pipeline on them.
+
+  PC33c1_covers_in_emerge:
+    status: OPEN
+    depends_on: []
+    files: [raid/pipeline/covers.eg, raid/pipeline/test/covers.test.eg]
+    does: >-
+      Idearium's phase-ledger.cjs covers, in Emerge: does a phase already cover a request. shared(want, files) is the files of want that are also
+      in files, in want's order. intent(a, b) is how alike two texts are: the words of each (lowercased, split on spaces, only words of 3 letters
+      or more), the count of words in both divided by the count of words in either, rounded to 2 places; 0 when either has no words.
+    examples:
+      - 'shared(["a.eg", "b.eg"], ["b.eg", "c.eg"]) == ["b.eg"]'
+      - 'shared([], ["x.eg"]) == []'
+      - 'intent("build the ledger", "the ledger build") == 1'
+      - 'intent("build ledger", "read queue") == 0'
+      - 'intent("build ledger now", "build queue") == 0.25'
+    proof: "its examples pass; the pipeline's covered step asks it instead of Idearium"
+
+  PC33c2_step_defaults_in_emerge:
+    status: OPEN
+    depends_on: []
+    files: [raid/pipeline/defaults.eg, raid/pipeline/test/defaults.test.eg]
+    does: >-
+      Idearium's step-defaults.js, in Emerge: what a skipped section is filled with. slug(t) lowercases t, turns every run of characters that are
+      not a-z or 0-9 into one "_", and trims "_" from both ends. section_default(title) is "(default) " + title + ": " + the line for slug(title)
+      from this table, else "what this section holds, in a line — keep it or write over it.". The table: purpose "what this is for, in one
+      sentence, and who it serves."; goal "the end state: what is true when this is done."; scope "what is in, and what is out."; constraints
+      "the rules it must keep (the axioms that apply)."; acceptance "how a stranger checks it works: a test or a command and what it shows.";
+      tests "one test per acceptance line."; build_order "foundation first: config, then the server, then components, then the UI.".
+    examples:
+      - 'slug("Build Order!") == "build_order"'
+      - 'slug("  Goal ") == "goal"'
+      - 'section_default("Goal") == "(default) Goal: the end state: what is true when this is done."'
+      - 'section_default("Notes") == "(default) Notes: what this section holds, in a line — keep it or write over it."'
+    proof: "its examples pass; the work area fills a skipped row from it"
 
   PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te:
     status: pending
@@ -3344,3 +3383,80 @@ phases_addendum_2026_12_05_one_door:
 #     the reusable layer).
 # Found against it: what COS calls a pipeline today is a workflow (tasks, gates, holds, retries; no data passed stage to stage), and a retry is
 # given the same inputs, never what went wrong (raid/automation/pipeline.js, the attempt's vars). Renaming in COS waits for the node in Emerge.
+
+# ── ADDENDUM 2026-12-06 (after 0.60.750) — the canvas is for him to change everything without code (his) ─────────────────────────────────────
+# James, 2026-12-06, verbatim: "systems need to be soverien. like why would they need to be online for that?" · "like need this building
+# something like now." · "no it doens't. the worst way you could of made that. that add a way to ask raid for context. the point of the canvas
+# is to give me the ability to change all of this without needing you. like in a user friendly way but you made it all jargon filled and
+# worthless side tabs. like you did great with idearium but the canvas you dropped the ball hard and you need to fix that at somepoint. make
+# identicle tabs that deserve the space they take up. help me actually be able to fix this without code. when you can."
+# What it asks, read against the canvas as it is: (1) on the canvas, a way to ask RAID for context (the request's compartment, gathered once),
+# not a step that calls a system; (2) a workflow's build, evidence and ledger steps should not need another system up: the evidence and the
+# ledger are files the workflow can write in its own compartment (sovereignty, §5.9), a system called only for a capability it alone has;
+# (3) the canvas's tabs made identical to Idearium's (the look he approved), each earning its space, in plain words, no jargon; (4) every
+# fix he would ask the coder for doable on the canvas without code. The coder's own assessment, his words: the canvas "dropped the ball hard".
+# To map into phases with him before building (map before build), after the RQ2 build he asked for now.
+
+# ── ADDENDUM 2026-12-06 (0.60.751) — the merge, phased out. His words: "phase out the entire merge. right now" · "get idearium and make the
+# pipeline and workflow a module. like idearium was able to do a lot before without emerge." · "raid is a gate and decision making engine. the
+# models use the agent tools like idearium has all built and ready." · "FUCKIGN STOP COUPLING!!!!!" · "each condition has is broken down into
+# dependancies. and worked on one by one." · "there isn't a failed, its trying again until i get it fucking right." · "the intelligence gates
+# expanded. with the ability to run commans, agent tools, hold context, everything phased." PC33's pieces (PC33c1, PC33c2) are kept as written.
+  PC50_idearium_is_the_pipeline_and_workflow_module:
+    status: "OPEN (written 2026-12-06)"
+    depends_on: []
+    files: [raid/idearium/, raid/automation/pipeline.js, raid/automation/engine.js]
+    does: >-
+      The pipeline and the workflow become Idearium's modules (corrected the same day, his: "nope, they are ideariums module. not the other
+      way around."). Idearium is the host; its tools as they already work (search, the code tab, build, the phase tools, the agent tools)
+      serve them as they are: no Emerge rewrite of a tool that works is made to merge it.
+  PC51_raid_gates_and_decides_only:
+    status: "OPEN (part done 2026-12-06: RAID's step answers the next unit; the steps done with it come from the asker's own each)"
+    depends_on: []
+    files: [raid/pipeline/cli.eg, raid/pipeline/gate.eg]
+    does: >-
+      RAID is the gate and the decision: what is next, pass, try again, done. It never writes another module's steps nor names its scripts;
+      what is done with a decision is the asker's own. No coupling.
+  PC52_the_end_state_worked_backwards_from_the_maps:
+    status: "OPEN (part done 2026-12-06: raid/pipeline/grow.eg; a worded end-state is matched by word rarity, to move to Idearium's search)"
+    depends_on: [PC50_idearium_is_the_pipeline_and_workflow_module, PC51_raid_gates_and_decides_only, V8_the_void_sets_the_end_state, UD24_the_dag_from_the_end_state_backwards, FA11_bidirectional_causal_chain]
+    files: [raid/pipeline/grow.eg, raid/pipeline/backward.eg, raid/idearium/lib/void.js, raid/idearium/ui/void.html, lib/intent-flow.js, lib/end-state.js]
+    does: >-
+      He gives the end-state. Its conditions come from Nexus's own phase maps (a phase he names outright; else the phases found by Idearium's
+      search), each phase's conditions its depends_on, a phase met when its map or the ledger says built.
+    expanded_2026_12_06_the_prerequisites_of_each_condition: >-
+      His words, 2026-12-06: "dag needs to map all the conditions for the end state then the pre-requisits of each condition. like files, file
+      names, directory, field type, primitives, like type like module, what context it needs," · "like we can use spacial void for this, using
+      a framework to extract what is needed to understand the end state." The DAG is mapped whole before anything is built: first every
+      condition of the end-state, then for each condition its prerequisites, each a field of the node: the files (their names and directory),
+      the field types, the primitives, its type (a module, a component, a schema …), and the context it needs. Extracted through the spatial
+      void, which already sets the end-state (V8, his VOID_D1): its voices, EROSMANCER first (void.js kind 'reverse': the end-state walked back),
+      ask with his framework (Section 2: set the end-state, determine invariants, replicate conditions; Section 7: what conditions must exist
+      for it to happen) what each condition needs; FA11 (lib/intent-flow.js, built) names the files backward from the end-state and forward
+      from the change. What is not known is a gap on the node, asked, never guessed (2026-12-02).
+    proof: "one end-state mapped whole: every condition a node, each with its files, directory, field types, primitives, type and context filled or marked a gap, before any build"
+  PC53_one_by_one_tried_again_never_failed:
+    status: "OPEN (written 2026-12-06)"
+    depends_on: [PC51_raid_gates_and_decides_only, PC52_the_end_state_worked_backwards_from_the_maps]
+    files: [raid/idearium/pipelines/end-state.pipeline, raid/automation/pipeline.js]
+    does: >-
+      The pipeline works the units one by one: each unit's steps grow the next ask. A unit that does not pass is tried again with what the
+      last try taught; no run ends as failed, it waits on him only for what it cannot decide.
+  PC54_gates_that_hold_context_and_act:
+    status: "OPEN (written 2026-12-06)"
+    depends_on: [PC50_idearium_is_the_pipeline_and_workflow_module, PC51_raid_gates_and_decides_only]
+    files: [raid/pipeline/gate.eg, raid/automation/pipeline.js]
+    does: >-
+      The intelligent gates expanded: a gate runs commands, calls the agent tools, holds its context across tries, and carries its own method.
+  PC55_the_models_use_the_agent_tools:
+    status: "OPEN (written 2026-12-06)"
+    depends_on: [PC50_idearium_is_the_pipeline_and_workflow_module, PC54_gates_that_hold_context_and_act]
+    files: [cos/build/build-phase.js, raid/idearium/]
+    does: >-
+      The models building a unit use Idearium's agent tools (search, read, the code tab, the phase tools) as they are, the gate judging each.
+  PC56_the_form_says_end_state_and_intent:
+    status: "OPEN (written 2026-12-06)"
+    depends_on: [PC52_the_end_state_worked_backwards_from_the_maps]
+    files: [raid/idearium/ui/index.html]
+    does: >-
+      The request form asks for the end-state and the intent, in those words; Name, Domain, Kind and Framework are gone from it.

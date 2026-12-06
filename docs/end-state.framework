@@ -1,0 +1,94 @@
+# THE END-STATE FRAMEWORK — James Brooks (named by him, 2026-12-06: "just call it end-state framework")
+# .framework — the questions that slot any idea into genesis.spec (raid/idearium/spec-engine/templates/genesis.spec), step by step.
+# 2026-12-06, his words: "just what we need for the core, the kernal, engine, runtime. what its for what purpose does it serve, how do you want
+# it to work, where like what operating system or device, what does it need to do before it is considered complete, what does the completled
+# outcome look like? how do you interact with it? do other devices interact? then you can use some if thens, like if yes then ask how and what
+# devices, like android app, remotely, if remotely then how? like have a skip which would be a gap to fill in with nexus, like don't force an
+# answer in case someone isn't educated or savy enough." · "like each layer, each os, like module, each file and what it needs, which helps the
+# primitives, and what pillar might have. including anything else important but not noise think about impact and leverage." · "make a fucking
+# framework" · "that way copilot can use it and it can be edited." · "like it is a system to slot ideas into. its agnostic."
+#
+# How it is used: RAID asks these of a request's idea, in order, one at a time (raid/pipeline/questions.eg). Every question can be skipped: a
+# skip is a gap Nexus fills later, never a forced answer. A question with `when` is asked only after the question it names was answered with
+# `is` (if yes, then how). `choices` make an answer a pick, checked deterministically; "not sure" is always a fair pick. `fills` names the
+# genesis.spec slot the answer goes into. What no question asks (each file, its primitives, what Pillar already has) is worked out from the
+# answers and Nexus's records, not asked of him. Edit freely: add, remove, reorder or reword steps; RAID reads this file each time.
+
+## The questions, in plain words
+
+1. Purpose: what is it for, what does it serve.
+2. How it should work.
+3. Where it runs: which computers or devices.
+4. Done: what must be true before it counts as complete.
+5. Outcome: what the finished thing looks like.
+6. Interaction: how a person uses it. If more than a screen, which.
+7. Other devices: do other devices talk to it. If yes: which, and how they connect.
+8. Remote: will it be used from far away. If yes: how.
+9. The core, in genesis's words: what happens at start-up and the rules it never breaks (the Kernel), the one job it does (the Engine), what
+   it remembers while running and keeps after (the Runtime).
+10. Leverage: what it is most like that already exists (so Nexus and Pillar reuse before building), and what it must never do.
+11. Added by his framework (below): who it is for, whether it must work without the internet, and what would make it fail him.
+
+## Axioms (his, 2026-12-06: "yes axioms for emerge. and for the model.")
+
+For Emerge (what runs the framework):
+- E1. Genesis is the form. Every answer fills one named slot of genesis.spec; nothing is kept that has no slot.
+- E2. The framework is data. Its questions are read from this file each time; changing a question never needs code.
+- E3. One question at a time, in order. A follow-up (`when`) exists only once the answer that opens it does.
+- E4. Deterministic first. A choice is checked against its choices; Nexus's own records answer before anyone is asked.
+- E5. Nothing is lost. Every answer, skip and unknown is its own entry, persisted, with who gave it and when.
+
+For the model (whatever answers or helps answer):
+- M1. Never guess. What cannot be known from what is given is UNKNOWN, and stays a gap.
+- M2. Never force him. A skip is a fair answer; Nexus fills the gap later.
+- M3. Pick, don't invent. Where there are choices, the answer is one of them, or it is no answer.
+- M4. Hold nothing. A model is given one question and what is already known; it keeps nothing between questions.
+- M5. A model's answer is unverified until a gate checks it; it is said as the model's, never as his.
+
+## His framework used on it (the coder's reading, 2026-12-06; conceptual, not a measured run)
+
+His Innovation Toolkit's steps, each asked of this framework, and what each found:
+- Priming (set the end-state, the invariants): the end-state is genesis filled; the invariants are E1–E5. Held.
+- The gap (frame it: who it is for, downstream effects, worth it): this framework asked what and how, never for whom. Added: `who`.
+- Constraints (bedrock, the conditions): it asked where it runs but not what it can rely on. Added: `offline`.
+- Reframe (horizontal contamination): `like` already steals from what exists. Held.
+- Leverage: the `engine` step asks for the one job, the highest-weight part. Held.
+- Outside-the-box, sandbox, outside-the-mind (generate): this framework does not generate; it takes in. Generating possible outcomes, failure
+  modes and gaps is the spatial void's, with his toolkit (mapped: V8, ADDENDUM 2026-12-06).
+- Hostile verification (where it fails silently): nothing asked how it could fail. Added: `fail`.
+
+Compared: the Innovation Toolkit is a way of thinking (it generates and attacks); the end-state framework is a way of taking in (it slots an
+idea into genesis). Neither replaces the other: the end-state framework fills the slots, his toolkit, run in the void, generates what the
+slots should hold and what could break them. The three steps the toolkit added are its evidence that the two together see more than either.
+
+```json framework-steps
+{ "id": "end-state", "name": "The end-state framework", "status": "draft", "agent": "claude", "author": "James Brooks",
+  "steps": [
+    { "id": "purpose", "does": "What it is for.", "ask": "What is @what for? What purpose does it serve?", "fills": "shape.identity", "skip": true, "takes": [], "gives": ["intent"] },
+    { "id": "who", "does": "Who it is for (added by his toolkit's gap step).", "ask": "Who is it for?", "choices": ["just me", "my family or team", "customers", "anyone", "not sure"], "fills": "identity", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "how", "does": "How it should work.", "ask": "How do you want it to work? Describe it in your own words.", "fills": "shape.context", "skip": true, "takes": ["intent"], "gives": ["context"] },
+    { "id": "where", "does": "Where it runs.", "ask": "Where should it run?", "choices": ["any computer (agnostic)", "Windows", "Mac", "Linux", "Android phone", "iPhone", "web browser", "a server", "more than one", "not sure"], "fills": "core", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "where-which", "does": "The devices, when more than one.", "ask": "Which ones?", "when": { "step": "where", "is": "more than one" }, "fills": "core", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "done", "does": "When it is complete.", "ask": "What does it need to do before it counts as complete?", "fills": "contract", "skip": true, "takes": ["intent"], "gives": ["contract"] },
+    { "id": "outcome", "does": "What finished looks like.", "ask": "When it is finished, what does it look like? What do you see or get?", "fills": "shape.generated", "skip": true, "takes": ["intent"], "gives": ["contract"] },
+    { "id": "interact", "does": "How a person uses it.", "ask": "How do you use it?", "choices": ["a screen (app or page)", "typing commands", "talking to it", "it runs by itself", "more than one", "not sure"], "fills": "routing", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "interact-which", "does": "Which ways, when more than one.", "ask": "Which ways?", "when": { "step": "interact", "is": "more than one" }, "fills": "routing", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "look-font", "does": "The look: its lettering (his, 2026-12-06: \"maybe we have font, colors for the background and foreground and accent, animated and particles, or static\").", "ask": "What kind of lettering should the screen use?", "choices": ["clean and plain", "technical (monospace)", "bold and large", "not sure"], "when": { "step": "interact", "is": "a screen (app or page)" }, "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "look-background", "does": "The look: the background colour.", "ask": "What colour is the background?", "choices": ["dark", "light", "black", "white", "not sure"], "when": { "step": "interact", "is": "a screen (app or page)" }, "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "look-foreground", "does": "The look: the colour of the words.", "ask": "What colour are the words?", "choices": ["white", "black", "grey", "not sure"], "when": { "step": "interact", "is": "a screen (app or page)" }, "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "look-accent", "does": "The look: the accent colour (buttons, what is picked).", "ask": "What colour marks buttons and what is picked?", "choices": ["blue", "green", "purple", "orange", "red", "not sure"], "when": { "step": "interact", "is": "a screen (app or page)" }, "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "look-motion", "does": "The look: still or moving.", "ask": "Should the screen be still, or move?", "choices": ["static", "animated", "particles", "not sure"], "when": { "step": "interact", "is": "a screen (app or page)" }, "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "devices", "does": "Whether other devices talk to it.", "ask": "Do other devices talk to it?", "choices": ["yes", "no", "not sure"], "fills": "wire", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "devices-which", "does": "Which devices.", "ask": "Which devices? (a phone, another computer, a sensor, a watch …)", "when": { "step": "devices", "is": "yes" }, "fills": "wire", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "devices-how", "does": "How they connect.", "ask": "How do they connect?", "choices": ["same computer", "home or office network", "the internet", "Bluetooth", "a cable", "not sure"], "when": { "step": "devices", "is": "yes" }, "fills": "seam", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "remote", "does": "Whether it is used from far away.", "ask": "Will you use it remotely, away from the machine it runs on?", "choices": ["yes", "no", "not sure"], "fills": "routing", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "remote-how", "does": "How, remotely.", "ask": "How would you reach it remotely?", "choices": ["a phone app", "a web page", "remote desktop", "messages or chat", "not sure"], "when": { "step": "remote", "is": "yes" }, "fills": "routing", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "kernel", "does": "The Kernel: start-up and the rules it enforces (genesis: boot sequence and axiom enforcer).", "ask": "When it starts, what should happen first? And what rules must it never break?", "fills": "core.kernel", "skip": true, "takes": ["intent"], "gives": ["contract"] },
+    { "id": "engine", "does": "The Engine: the one job it does (genesis: a stateless process that executes one domain).", "ask": "What is the one main job it does, over and over?", "fills": "core.engine", "skip": true, "takes": ["intent"], "gives": ["context"] },
+    { "id": "runtime", "does": "The Runtime: what it remembers (genesis: a live instance of an engine bound to a ledger).", "ask": "While it runs, what must it remember? And what must it keep after it stops?", "fills": "core.runtime", "skip": true, "takes": ["intent"], "gives": ["context"] },
+    { "id": "like", "does": "Leverage: reuse before build.", "ask": "What existing app, tool or thing is it most like? (so Nexus reuses what exists)", "fills": "manifest", "skip": true, "takes": [], "gives": ["context"] },
+    { "id": "never", "does": "What it must never do.", "ask": "Is there anything it must never do?", "fills": "contract", "skip": true, "takes": [], "gives": ["contract"] },
+    { "id": "offline", "does": "What it can rely on (added by his toolkit's constraints step).", "ask": "Does it need to work without the internet?", "choices": ["yes", "no", "not sure"], "fills": "core", "skip": true, "takes": [], "gives": ["contract"] },
+    { "id": "fail", "does": "How it could fail him (added by his toolkit's hostile verification).", "ask": "What would make it useless to you, or let you down?", "fills": "contract", "skip": true, "takes": ["contract"], "gives": ["contract"] }
+  ] }
+```

@@ -1,0 +1,24 @@
+// raid/pipeline/egx-check.eg — the gate on a screen a model built with EGX (EmergentGraphics): EGX's own validate, layout and render, and
+// every text the screen must show. Run from EGX's repository root (its fonts): egx-check <job file> ; the job: a field file { scene, expect: [texts], out }.
+// Prints { ok, why } — why, in EGX's own words, is the failure mode the next try is given. James Brooks, 2026-12-06: "uses egx to build the
+// ui. can you test that?" · "like i want to see if they can build it."
+use "D:/Projects/1-Active/EmergentGraphics/egx/core/scene.eg" as sc
+use "D:/Projects/1-Active/EmergentGraphics/egx/core/render.eg" as rn
+use "D:/Projects/1-Active/EmergentGraphics/egx/core/bmp.eg" as bmp
+use "D:/Backups/Downloads/nexus-0.60.356/nexus/raid/pipeline/store.eg" as S
+
+let job = S.load(args()[0])
+let errs = sc.validate(job.scene)
+if len(errs) > 0 { print(json({ ok: false, why: "EGX refused the scene: " + join(slice(errs, 0, 6), "; ") })) }
+else {
+  let items = sc.flatten(job.scene, {})
+  var shown = ""
+  for it in items { if has(it, "text") and it.text != null { shown = shown + " | " + lower(str(it.text)) } }
+  let missing = filter(job.expect, fn(e) = find_text(shown, lower(e)) < 0)
+  if len(missing) > 0 { print(json({ ok: false, why: "the screen does not show: " + join(missing, ", ") })) }
+  else {
+    rn.render(job.scene, {})
+    write_bytes(job.out, bmp.encode())
+    print(json({ ok: true, why: null, out: job.out, items: len(items) }))
+  }
+}

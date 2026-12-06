@@ -1,0 +1,73 @@
+# The end-state pipeline — James Brooks, 2026-12-06: "the end state is what i request. not a script. … you set and end state then it works
+# backwards from it!" · "no its the same system do it reads the phase maps from itse;f" · "each condition has is broken down into dependancies.
+# and worked on one by one." · "there isn't a failed, its trying again until i get it fucking right."
+# One step to start: RAID's `step` (raid/pipeline/cli.eg, grow.eg + backward.eg) grows the end-state's DAG backwards from Nexus's own phase maps,
+# then grows the run by the next unit (build → ledger → step again), until nothing under the end-state is unbuilt.
+envelope: 1
+uuid: nexus-export-pipeline-end-state
+type: pipeline
+id: end-state
+context: RAID › pipeline (run by COS)
+intent: >-
+  The end-state he asks for, worked backwards from Nexus's own phase maps: each condition broken into its dependencies and built one by one,
+  each build tried again until it passes.
+summary: 1 task that grows the rest · RAID's own tools
+system: raid
+tags:
+  - pipeline
+  - end-state
+  - build
+  - bundled
+source: idearium/pipelines
+occurrences: 1
+payload:
+  id: end-state
+  format: nexus-pipeline
+  version: 1
+  name: End-state
+  description: >-
+    The end-state he asks for, worked backwards from Nexus's own phase maps: each condition broken into its dependencies and built one by one,
+    each build tried again until it passes.
+  vars:
+    end_state: ''   # what he asks for, in his words; a phase id in it ("PC33") is taken as that phase
+    intent: ''      # why: kept with the run
+    file: ''        # the end-state's DAG on disk; blank: a new one
+    top: 3          # how many phases a worded end-state takes as its conditions
+    floor: 0.4      # how much of the end-state a phase's does: must hold to be one
+    retries: 3      # how many times each build is tried again before its recovery branches take over
+    # what this pipeline does with each unit RAID decides (RAID fills {{unit.phase}}, {{unit.map}}, {{unit.n}}; nothing else): build it,
+    # log it, ask RAID again. The steps are this pipeline's own, editable here; RAID knows none of them (PC51, no coupling)
+    each:
+      - id: build-{{unit.phase}}-{{unit.n}}
+        label: Build {{unit.phase}}
+        why: the next unit under the end-state; nothing before it is unbuilt
+        step: { type: script, config: { script: build-phase.js, input: { map: '{{unit.map}}', phase: '{{unit.phase}}' }, timeoutMs: 21600000 } }
+        gate: { contains: '"ok":true' }
+        retries: 3
+        onFail: continue
+      - id: ledger-{{unit.phase}}-{{unit.n}}
+        label: Logged {{unit.phase}}
+        depends_on: ['build-{{unit.phase}}-{{unit.n}}']
+        why: built, written in the phase ledger, so RAID reads it as met
+        step: { type: script, config: { script: raid/pipeline/ledger-log.eg, input: { args: '{{unit.phase}} {{unit.map}} {{now:YYYY-MM-DDTHH:mm:ss}}' } } }
+        gate: { contains: '"ok":true' }
+      - id: step-{{unit.n}}
+        label: The next unit
+        depends_on: ['ledger-{{unit.phase}}-{{unit.n}}']
+        why: worked one by one until the end-state is met
+        step: { type: script, config: { script: raid/pipeline/cli.eg, input: { args: 'step %7B%22file%22%3A%22{{unit.file}}%22%2C%22top%22%3A{{vars.top}}%2C%22floor%22%3A{{vars.floor}}%2C%22each%22%3A{{vars.each | json | urlencode}}%7D' } } }
+        gate: { contains: '"ok":true' }
+  settings:
+    parallel: 1
+  tasks:
+    - id: step
+      label: The end-state, worked backwards
+      depends_on: []
+      step:
+        type: script
+        config:
+          script: raid/pipeline/cli.eg
+          input:
+            args: step %7B%22end_state%22%3A{{vars.end_state | json | urlencode}}%2C%22file%22%3A{{vars.file | json | urlencode}}%2C%22top%22%3A{{vars.top}}%2C%22floor%22%3A{{vars.floor}}%2C%22each%22%3A{{vars.each | json | urlencode}}%7D
+      gate:
+        contains: '"ok":true'

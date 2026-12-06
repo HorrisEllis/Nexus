@@ -1,0 +1,169 @@
+// raid/pipeline/ui-build.eg — a screen built step by step, one element per gate, in Emerge; the last step compiles it. James Brooks, 2026-12-06:
+// "emerge builds using step by step workflow." · "the demo runs through the pipeline not is one" · "each gate is a primitive" · "builds a .eg
+// file per ui element" · "mapping constraints. then it has to try something new each retry, branches to fix previous failure mode." · "last step
+// of a workflow would be like compile." · "never use json". Every file here is a field file (store.eg). Nothing is fixed: the request, the
+// model ladder, the check and the compiler are the caller's.
+//   plan(dir, o)       → the request's screen, read by a model as its elements (one line each), gated: each a kind EGX knows → dir/ui.plan
+//   steps(dir, o)      → one workflow step per element, then compose, then compile (the run grows by them; editable by the caller)
+//   element(dir, id, o)→ the element built alone by the model ladder, gated by EGX, the constraint field kept → dir/elements/<id>.eg
+//   compose(dir, o)    → the passed elements made one screen, gated by EGX (every element's text shown) → dir/screen.scene
+//   compile(dir, o)    → dir/screen.eg written with the screen inside it, compiled by Emerge's native compiler, run: dir/screen.bmp
+use "./store.eg" as S
+use "./attempt.eg" as A
+use "./work.eg" as W
+
+let KINDS = ["text", "button", "input", "rect"]
+
+let ELEMENT_FORMAT = "An EGX element is one JSON object with \"id\" and \"type\". type \"text\": \"text\". type \"button\": \"label\" and \"on\" (an action name). type \"input\": \"placeholder\", \"name\" and \"on\". type \"rect\": \"fill\":[r,g,b]. Sizes: \"w\" and \"h\" in pixels. Example of the format only: \{\"id\":\"hello\",\"type\":\"text\",\"text\":\"Hello\",\"w\":200,\"h\":20\}"
+
+fn _idea(dir: string): string {
+  let f = dir + "/request.dag"
+  if not path_exists(f) { return "" }
+  let d = S.load(f)
+  var s = "The request: " + d.nodes["end"].what + "\n"
+  let t = get(get(d, "questions", {}), "end", null)
+  if t != null { for r in t.rows { if r.status == "answered" { s = s + "- " + r.aspect + ": " + str(r.answers[len(r.answers) - 1].text) + "\n" } } }
+  return s
+}
+
+/** "- kind: words" lines → elements; a line of a kind EGX does not know is refused, said */
+fn elements_of(text: string): map {
+  var els = []
+  var refused = []
+  var n = 0
+  for raw in W_lines(text) {
+    var l = trim(replace(raw, "\"", ""))
+    if slice(lower(l), 0, 5) == "kind:" { l = trim(slice(l, 5, len(l))) }
+    let c = find_text(l, ":")
+    if c > 0 {
+      let k = lower(trim(slice(l, 0, c)))
+      var words = trim(slice(l, c + 1, len(l)))
+      // a trailing colon or full stop is punctuation the plan added, not words the screen must show
+      while len(words) > 1 and (slice(words, len(words) - 1, len(words)) == ":" or slice(words, len(words) - 1, len(words)) == ".") { words = trim(slice(words, 0, len(words) - 1)) }
+      if KINDS contains k and words != "" { n = n + 1; els = push(els, { id: "e" + str(n), kind: k, words: words }) }
+      else { refused = push(refused, l) }
+    }
+  }
+  return { elements: els, refused: refused }
+}
+
+fn W_lines(text: string): list {
+  var out = []
+  for l in split(text, "\n") {
+    let t = trim(l)
+    if len(t) > 2 and (slice(t, 0, 2) == "- " or slice(t, 0, 2) == "* ") { out = push(out, trim(slice(t, 2, len(t)))) }
+  }
+  return out
+}
+
+fn plan(dir: string, o: map): map {
+  let words = "You plan one screen of the request below as its elements, top to bottom. One element per line, each line \"- kind: its words\". The kinds: text (words shown), button (its label), input (its placeholder). Nothing else.\n\n" + _idea(dir) + "\nThe elements:"
+  var why = ""
+  var n = 0
+  for model in o.ladder {
+    n = n + 1
+    let s = W.say(o.door, model, dir, words + why)
+    if s.why != null { return { ok: false, why: s.why } }
+    let e = elements_of(s.text)
+    if len(e.elements) >= 2 {
+      S.save(dir + "/ui.plan", "plan", { by: "model:" + model, elements: e.elements, refused: e.refused })
+      return { ok: true, elements: e.elements, refused: e.refused, by: model }
+    }
+    why = "\nAn earlier plan was refused: fewer than two elements of a known kind. Write each as \"- text: …\", \"- button: …\" or \"- input: …\"."
+  }
+  return { ok: false, why: "no plan of two or more known elements after " + str(n) + " models: a gap, held" }
+}
+
+/** one url-encoded inline query, as the run's script step passes it (no file between the steps) */
+let SAFE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"
+let PRINT = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz\{|\}~"
+fn urlencode(s: string): string {
+  let hex = "0123456789ABCDEF"
+  var out = ""
+  var i = 0
+  while i < len(s) {
+    let c = slice(s, i, i + 1)
+    if find_text(SAFE, c) >= 0 { out = out + c }
+    else {
+      let k = find_text(PRINT, c)
+      if k < 0 { out = out + c }
+      else { let code = k + 32; out = out + "%" + slice(hex, idiv(code, 16), idiv(code, 16) + 1) + slice(hex, code % 16, code % 16 + 1) }
+    }
+    i = i + 1
+  }
+  return out
+}
+
+fn _task(id: string, label: string, after: list, cmd: string, q: map): map {
+  return { id: id, label: label, depends_on: after, step: { type: "script", config: { script: "raid/pipeline/cli.eg", input: { args: cmd + " " + urlencode(json(q)) }, timeoutMs: 3600000 } }, gate: { contains: "\"ok\":true" } }
+}
+
+fn steps(dir: string, o: map): list {
+  let p = S.load(dir + "/ui.plan")
+  var out = []
+  var prev = []
+  for e in p.elements {
+    let id = "ui-" + e.id
+    out = push(out, _task(id, "Build " + e.kind + ": " + e.words, prev, "ui-element", { dir: dir, id: e.id }))
+    prev = [id]
+  }
+  out = push(out, _task("ui-compose", "Compose the screen", prev, "ui-compose", { dir: dir }))
+  out = push(out, _task("ui-compile", "Compile the screen", ["ui-compose"], "ui-compile", { dir: dir }))
+  return out
+}
+
+fn _wrap(): map {
+  return { egx: 1, size: { w: 480, h: 72 }, background: [24, 24, 28], root: { id: "root", type: "group", layout: { dir: "col", gap: 4, pad: 8 }, w: 480, h: 72, children: [] } }
+}
+
+fn element(dir: string, id: string, o: map): map {
+  let p = S.load(dir + "/ui.plan")
+  let els = filter(p.elements, fn(e) = e.id == id)
+  if len(els) == 0 { return { ok: false, why: "no element " + id + " in " + dir + "/ui.plan" } }
+  let e = els[0]
+  let task = "Build one element of a screen with EGX: a " + e.kind + " that shows \"" + e.words + "\". Give it the id \"" + e.id + "\".\n" + ELEMENT_FORMAT + "\n\nAnswer with the element as one JSON object and nothing else."
+  let r = A.run({ dir: dir + "/tries/" + id, task: task, check: o.check, ladder: o.ladder, climb: o.climb, max: o.max, door: o.door, wants: [e.words], wrap: _wrap(), constraints: dir + "/constraints.eg" })
+  if not r.passed { return { ok: false, why: r.held, tries: r.tries } }
+  make_dir(dir + "/elements")
+  S.save(dir + "/elements/" + id + ".eg", "element", { element: r.built, by: r.branches[len(r.branches) - 1].model, tries: r.tries, image: r.image })
+  return { ok: true, id: id, tries: r.tries, image: r.image }
+}
+
+fn compose(dir: string, o: map): map {
+  let p = S.load(dir + "/ui.plan")
+  var kids = []
+  var h = 16
+  for e in p.elements {
+    let f = dir + "/elements/" + e.id + ".eg"
+    if not path_exists(f) { return { ok: false, why: "element " + e.id + " is not built yet" } }
+    let el = S.load(f).element
+    kids = push(kids, el)
+    h = h + num(get(el, "h", 24)) + 6
+  }
+  let scene = { egx: 1, size: { w: 480, h: h }, background: [24, 24, 28], root: { id: "root", type: "group", layout: { dir: "col", gap: 6, pad: 8 }, w: 480, h: h, children: kids } }
+  let job = dir + "/screen.job"
+  S.save(job, "job", { scene: scene, expect: map(p.elements, fn(e) = e.words), out: dir + "/screen-check.bmp" })
+  let c = A._check(o.check, job)
+  if not c.ok { return { ok: false, why: c.why } }
+  S.save(dir + "/screen.scene", "scene", scene)
+  return { ok: true, scene: dir + "/screen.scene", image: dir + "/screen-check.bmp" }
+}
+
+fn _esc(t: string): string {
+  return replace(replace(replace(replace(replace(t, "\\", "\\\\"), "\"", "\\\""), "\{", "\\\{"), "\}", "\\\}"), "\n", "\\n")
+}
+
+fn compile(dir: string, o: map): map {
+  let f = dir + "/screen.scene"
+  if not path_exists(f) { return { ok: false, why: "no composed screen at " + f } }
+  let src = "// " + dir + "/screen.eg — written by raid/pipeline/ui-build.eg: the screen built step by step, its field inside, compiled by Emerge\n" +
+    "use \"" + o.egx + "/egx/core/render.eg\" as rn\nuse \"" + o.egx + "/egx/core/bmp.eg\" as bmp\nuse \"" + o.root + "/emerge/kinds/core/box.eg\" as box\nuse \"" + o.root + "/emerge/kinds/convert/box-value.eg\" as bv\n" +
+    "let SCENE = \"" + _esc(read_file(f)) + "\"\nlet scene = bv.as_value(box.parse(SCENE, []).boxes[0])\nrn.render(scene, \{\})\nwrite_bytes(args()[0], bmp.encode())\nprint(\"ok\")\n"
+  write_file(dir + "/screen.eg", src)
+  let exe = dir + "/screen.exe"
+  let c = proc_run(o.compiler, [dir + "/screen.eg", "-o", exe, "--target", "windows"])
+  if c.code != 0 or not path_exists(exe) { return { ok: false, why: "Emerge's compiler refused screen.eg: " + slice(trim(c.out), 0, 400) } }
+  let r = proc_run(exe, [dir + "/screen.bmp"])
+  if r.code != 0 or not path_exists(dir + "/screen.bmp") { return { ok: false, why: "screen.exe did not draw: " + slice(trim(r.out), 0, 300) } }
+  return { ok: true, source: dir + "/screen.eg", exe: exe, image: dir + "/screen.bmp" }
+}

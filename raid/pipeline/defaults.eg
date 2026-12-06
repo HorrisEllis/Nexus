@@ -1,0 +1,42 @@
+// raid/pipeline/defaults.eg — PC33c2: Idearium's step-defaults.js, in Emerge (what a skipped section is filled with).
+// James Brooks, 2026-12-06: "you build it. the pipeline aint doing shit. it is stuck. just fucking build it yourself!!!!"
+//   slug(t)                → lowercase, each run of non a-z0-9 one "_", trimmed of "_"
+//   section_default(title) → "(default) <title>: <its line>", the line from TABLE by slug, else the general line
+
+let TABLE = {
+  purpose: "what this is for, in one sentence, and who it serves.",
+  goal: "the end state: what is true when this is done.",
+  scope: "what is in, and what is out.",
+  constraints: "the rules it must keep (the axioms that apply).",
+  interfaces: "what it stands on and what reaches it: routes, commands, events.",
+  schemas: "the data it keeps, each with its fields.",
+  modules: "one module per file, each with its exports.",
+  acceptance: "how a stranger checks it works: a test or a command and what it shows.",
+  tests: "one test per acceptance line.",
+  risks: "what could break, and what catches it.",
+  build_order: "foundation first: config, then the server, then components, then the UI."
+}
+let OTHER = "what this section holds, in a line — keep it or write over it."
+
+fn slug(t: string): string {
+  let s = lower(str(t))
+  var out = ""
+  var i = 0
+  while i < len(s) {
+    let c = slice(s, i, i + 1)
+    if find_text("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 { out = out + c }
+    else if len(out) > 0 and slice(out, len(out) - 1, len(out)) != "_" { out = out + "_" }
+    i = i + 1
+  }
+  while len(out) > 0 and slice(out, len(out) - 1, len(out)) == "_" { out = slice(out, 0, len(out) - 1) }
+  return out
+}
+
+fn section_default(title: string): string {
+  let k = slug(title)
+  var line = OTHER
+  if has(TABLE, k) { line = TABLE[k] } else {
+    for key in keys(TABLE) { if line == OTHER and find_text(k, key) >= 0 { line = TABLE[key] } }
+  }
+  return "(default) " + title + ": " + line
+}
