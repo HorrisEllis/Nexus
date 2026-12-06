@@ -1,0 +1,42 @@
+// CHANGELOG-0.60.746 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-746-2026-12-06-send-job-to-a-system : section id "changelog.0.60.746.s-0-60-746-2026-12-06-send-job-to-a-system" uuid "2cb6ec81-782a-47cd-83ec-84f1712b9fef" {
+  # 0.60.746 — 2026-12-06 — send: job to: a system, as one step; what if mapped as trying a proposal
+  James, 2026-12-06: "Want the models when they hit a wall thinking of a tools." · "Okay then add that to the pipeline. Like send: job to:
+  clearglass. Or something. Like not hardcoded and make sure it's agnostic. But simple to use." · "pipelines are step by step. i dont want it
+  filled with garbage. we just have a step with the set paramaters. not a whole pipeline, if we need a pipeline we can have it branch off during the
+  one it is running" · "the calls need to state the uuid? like it proposed a solution but never branched off to attempt the fix, thats the what if im
+  talking."
+
+}
+
+field send-job-to-a-system-is-one-step-already : section id "changelog.0.60.746.send-job-to-a-system-is-one-step-already" uuid "312d45ec-3476-4b80-8e88-0b93f4b9cb93" {
+  ### send: job to: a system is one step, already there
+  - The pipeline's api step takes nexus://<system>[.<surface>]/<door>; RAID gives the address from what the system declares. Clear Glass declares
+    its bridge as the surface cmd, so the step is: url nexus://clear-glass.cmd/cli/cleardriver/plan, POST, the job as body. Nothing hard-coded.
+  - Checked live: the step reached ClearDriver, and its gate held the run with ClearDriver's own reason (Fiverr is not switched on yet).
+  - The coder's fault, said: the first gate looked for "ok":true, which the HTTP reply's own ok also matched, so a refusal passed once. The gate
+    reads the body now.
+
+}
+
+field superseded-by-his-words-kept : section id "changelog.0.60.746.superseded-by-his-words-kept" uuid "a5fb0415-03ae-451a-8351-85e664090af7" {
+  ### Superseded by his words, kept
+  - The coder had wrapped that one step in a whole pipeline (Send a job). Archived in COS; its file kept at
+    _archive/pipelines-2026-12-06/send-job.pipeline. One held run of it (51ba7af7) still waits in COS.
+
+}
+
+field pc49-expanded-mapped-not-built : section id "changelog.0.60.746.pc49-expanded-mapped-not-built" uuid "f5e2e175-18dc-44e4-8471-067fd4b112d1" {
+  ### PC49 expanded (mapped, not built)
+  - what if: a step's answer that proposes a fix branches off and attempts it, the real run untouched, the two compared.
+  - Every model call states the uuid of the run and step that asked. Today a call carries only its own job uuid and its asker's name.
+  - A model at a wall proposes the tool it lacks, built and tested in a branch, kept if it passes.
+
+}
+
+field not-done : section id "changelog.0.60.746.not-done" uuid "f838246a-ed04-4650-80ae-898a5b4da1d3" {
+  ### Not done
+  - ClearDriver's fill of a live page; Fiverr's switch is his.
+}

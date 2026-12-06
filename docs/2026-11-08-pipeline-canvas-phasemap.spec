@@ -3293,3 +3293,26 @@ phases_addendum_2026_12_05_one_door:
 
   # PC48 expanded 2026-12-06 with his words above: its first carrier is his EGX test. A 3b model writes one EGX UI file; the page step shows
   # him the file and where it was written; what he types goes back as the next step's input, and the file is revised, each revision a version.
+
+# ── ADDENDUM 2026-12-06 (0.60.746) — PC49 expanded: a step, not a pipeline; what if = a proposal branched off and tried; a model at a wall thinks
+# of a tool (his) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# James, 2026-12-06, verbatim, in order: "Want the models when they hit a wall thinking of a tools." · "Okay then add that to the pipeline. Like
+# send: job to: clearglass. Or something. Like not hardcoded and make sure it's agnostic. But simple to use." · and, after the coder made a whole
+# pipeline (Send a job) for it: "pipelines are step by step. i dont want it filled with garbage. we just have a step with the set paramaters. not a
+# whole pipeline, if we need a pipeline we can have it branch off during the one it is running" · "the calls need to state the uuid? like it
+# proposed a solution but never branched off to attempt the fix, thats the what if im talking."
+# Measured against the previous (§8.8): the coder's "Send a job" pipeline (0.60.746, cb552b28) is superseded by his words, archived in COS and its
+# file kept at _archive/pipelines-2026-12-06/send-job.pipeline (§0.3).
+# What stands (found, not new):
+#   - send: job to: <system> is ONE step: the api step, its parameters set: url nexus://<system>[.<surface>]/<door>, method POST, body the job.
+#     The address is RAID's (cortex /api/raid/resolve: what the system declares; clear-glass.cmd → its bridge). Checked live 2026-12-06: the step
+#     reached ClearDriver, and its gate (matches '"body":{"ok":true', reasonAt body.why) held the run with ClearDriver's own why.
+#   - a pipeline from inside a running one: the step kind 'pipeline' exists (engine.js; a chain refuses a loop, MAX_DEPTH 5).
+#   - the coder's gate fault, said: '"ok":true' also matched the HTTP reply's own ok, so a refusal passed once; the gate reads the body now.
+# What PC49 now holds (not built):
+#   - what if: when a step's answer proposes a fix, the run branches off a what if (PC47's branch, Emerge's whatif) that attempts it, the real
+#     run untouched, and the two compared; today a proposal is only text and nothing tries it.
+#   - every model call states the uuid of the run and the step that asked (today a call carries its own job uuid and its asker's name only:
+#     the Ollama bridge's /api/jobs), and a branch states its parent run's uuid, so the timeline of a request is read from the calls.
+#   - a model at a wall (a gate failed again, a gap it cannot close) proposes the tool it lacks; that proposal is a what if too: built in a branch,
+#     tested, kept if it passes (his 2026-11-06 "lack of capability is an opportunity to build it", §17.13).

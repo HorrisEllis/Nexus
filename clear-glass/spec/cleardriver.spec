@@ -79,7 +79,7 @@ spec:
 
   open:
     - "the run: the bookmark opened in the plan's partition, the steps filled through autofill's fill path, each gap sent to the picker, the page held before submit with one notice (his: there shouldn't be 2 bottom-right surfaces)."
-    - "the command row (raid/idearium/cli/route-commands.js) so RAID and Copilot reach the two routes."
+    - "reached from a pipeline as one step (his 2026-12-06: \"we just have a step with the set paramaters. not a whole pipeline\"): the api step, url nexus://clear-glass.cmd/cli/cleardriver/plan, POST, body the job; checked live 2026-12-06 (the gate held the run with ClearDriver's why). A command row for the CLI is still open."
     - "the picker learns only autofill's own field names (learn-pick.js FIELD_TYPE_SET); any name needs that list opened."
     - "the switch on the page: cleardriver.allowed in the site's settings, where he sets it."
 
