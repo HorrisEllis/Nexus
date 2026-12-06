@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+context: pipeline phase TL2_copilot_a_module_of_raid of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL2_copilot_a_module_of_raid (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269073
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269073
+lastSeenAt: 1796569269073
+fingerprint: null
+payload:
+  id: TL2_copilot_a_module_of_raid
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: DONE 0.60.736
+  files:
+    - raid/raid.cos
+  depends_on:
+    - TL1_the_adversarial_system_in_copilot
+  blocks: []
+  spec: null
+  graph: e7d6cb47047bb06a

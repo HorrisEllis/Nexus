@@ -1,0 +1,242 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC5_programmable_gate_types:b44afd0ef034c6a3
+type: graph
+id: phase:PC5_programmable_gate_types:b44afd0ef034c6a3
+context: dependency graph of phase PC5_programmable_gate_types
+intent: null
+summary: 9 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569275943
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569275943
+lastSeenAt: 1796569275943
+fingerprint: null
+payload:
+  for: PC5_programmable_gate_types
+  kind: phase
+  repo: null
+  hash: b44afd0ef034c6a3
+  nodes:
+    - path: lib/node-schemas.js
+      role: changes
+      exists: true
+      system: lib
+    - path: cortex/tools/table-materializer.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: guardian/lib/node-registry.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: intelligence/lib/domain-nodes.js
+      role: used-by
+      exists: true
+      system: intelligence
+    - path: lib/node-registry.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/copilot/lib/inject-config.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/node-export-idea-tagged-query.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/node-schemas-split.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/node-schemas.js
+      to: lib/node-export.js
+      kind: requires
+    - from: cortex/tools/table-materializer.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: guardian/lib/node-registry.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: intelligence/lib/domain-nodes.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: lib/node-registry.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: raid/copilot/lib/inject-config.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: tests/node-export-idea-tagged-query.test.js
+      to: lib/node-schemas.js
+      kind: requires
+    - from: tests/node-schemas-split.test.js
+      to: lib/node-schemas.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 14
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC1_one_box_shape
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB3_one_shape_with_pipelines
+      - docs/2026-10-29-pipelines-phasemap.spec::PA4_a_gate_after_every_step
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC6_intelligence_watches_the_runs
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
+    upstream:
+      - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
+      - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
+      - docs/2026-10-28-first-principles-phasemap.spec::FP3_is_the_gate_open
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG2_dropdown_choose
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG_D1_gate_is_a_step_field
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG_D2_choice_is_read_back
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF1_every_field_found_by_its_section
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF2_every_editor_page_known
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF3_text_and_lists_filled_and_read_back
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF4_friction_goes_to_his_site_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::GG1_every_part_gated
+      - docs/2026-10-28-gated-flows-phasemap.spec::GM1_the_fill_menu_model
+      - docs/2026-10-28-gated-flows-phasemap.spec::GM2_fill_only_what_is_ticked
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB1_choose_waits_and_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB2_site_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB3_site_keys_ui
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB4_gates_on_macro_steps
+      - docs/2026-10-28-gated-flows-phasemap.spec::UG1_one_gate_for_every_element
+      - docs/2026-10-29-pipelines-phasemap.spec::PA4_a_gate_after_every_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL1_pipeline_core
+      - docs/2026-10-29-pipelines-phasemap.spec::PL6_the_gate_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D1_a_task_is_one_engine_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D2_pipelines_live_in_the_engine_that_runs_them
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D4_a_gate_is_a_pipeline_block
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB1_the_gate_between
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB2_the_blocks_ui
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB3_one_shape_with_pipelines
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB_D0_blocks_and_gates
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC12_the_survey
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC1_task_nodes
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC4_deploy_to_any_system
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC_D0_one_console_in_cos
+      - docs/2026-11-01-procedures-phasemap.spec::PD1_procedure_nodes_and_commands
+      - docs/2026-11-01-procedures-phasemap.spec::PD_D0_a_procedure_is_a_node_file
+      - docs/2026-11-01-procedures-phasemap.spec::PD_D0_addendum_one_procedure_type
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC1_one_box_shape
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D0_reuse_first
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC12_every_pipeline_in_cos
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC27_each_output_measured_by_his_equations
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC28_the_pipeline_observes_itself
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC29_copilot_orchestrates_nexus
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC30_the_library_of_pipelines_renamable_not_a_drop_do
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC31_origin_first_end_state_last_on_every_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC36_the_pipeline_writes_specs_never_md_any_plan_read
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC6_intelligence_watches_the_runs
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+      - docs/2026-11-15-the-factory-phasemap.spec::IF10_the_map_of_nexus_on_the_canvas
+      - docs/2026-11-15-the-factory-phasemap.spec::IF11_agents_deployed_per_system_by_hat
+      - docs/2026-11-15-the-factory-phasemap.spec::IF12_nexus_builds_itself_autonomously
+      - docs/2026-11-15-the-factory-phasemap.spec::IF18_the_visual_debugger
+      - docs/2026-11-17-nexus-codes-itself-phasemap.spec::NX2_nexus_codes_itself_toward_a_dynamic_end_state
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+    blockedBy:
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB3_one_shape_with_pipelines
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC6_intelligence_watches_the_runs
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+          - tests/modules/run-all.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC15_every_intervention_a_cos_proposal
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC16_raid_routes_every_interaction
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+        files:
+          - idearium/cli/route-commands.js
+    dangling: []
+    lines:
+      - layer 14 · blocked by MB3_one_shape_with_pipelines
+      - >-
+        depends on (5): PC1_one_box_shape, PC_D1_gates_as_compartments,
+        PC_D8_options_not_neat_boxes, MB3_one_shape_with_pipelines, PA4_a_gate_after_every_step ·
+        all upstream 40
+      - >-
+        needed by (4): PC4_the_box_kinds_on_the_canvas, PC6_intelligence_watches_the_runs,
+        PC8_operate_a_pipeline, PC2_procedures_and_frameworks_as_steps · all downstream 33 ·
+        finishing it unlocks PC6_intelligence_watches_the_runs, PC8_operate_a_pipeline
+      - >-
+        same files as PC3_the_build_request_step with no order between them: cos/manager/server.js,
+        cos/manager/contract.json, idearium/cli/route-commands.js, tests/modules/run-all.js
+      - >-
+        same files as PC9_the_desktop_driver with no order between them: cos/manager/server.js,
+        cos/manager/contract.json, idearium/cli/route-commands.js
+      - >-
+        same files as PC10_our_own_remote_control with no order between them: cos/manager/server.js,
+        cos/manager/contract.json, idearium/cli/route-commands.js
+      - >-
+        same files as PC15_every_intervention_a_cos_proposal with no order between them:
+        cos/manager/server.js, idearium/cli/route-commands.js
+      - >-
+        same files as PC16_raid_routes_every_interaction with no order between them:
+        cos/manager/server.js
+      - … and 1 more phases sharing its files without an order
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC1_one_box_shape
+        kind: declared
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
+        kind: declared
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
+        kind: declared
+      - from: docs/2026-11-01-macro-blocks-phasemap.spec::MB3_one_shape_with_pipelines
+        kind: declared
+      - from: docs/2026-10-29-pipelines-phasemap.spec::PA4_a_gate_after_every_step
+        kind: declared

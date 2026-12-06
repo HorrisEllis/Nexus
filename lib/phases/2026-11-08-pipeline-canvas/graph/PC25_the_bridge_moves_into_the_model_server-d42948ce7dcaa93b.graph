@@ -1,0 +1,125 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC25_the_bridge_moves_into_the_model_server:d42948ce7dcaa93b
+type: graph
+id: phase:PC25_the_bridge_moves_into_the_model_server:d42948ce7dcaa93b
+context: dependency graph of phase PC25_the_bridge_moves_into_the_model_server
+intent: null
+summary: 11 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569276202
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569276202
+lastSeenAt: 1796569276202
+fingerprint: null
+payload:
+  for: PC25_the_bridge_moves_into_the_model_server
+  kind: phase
+  repo: null
+  hash: d42948ce7dcaa93b
+  nodes:
+    - path: cos/build/emerge-build.js
+      role: changes
+      exists: true
+      system: cos
+    - path: emerge/kinds/job.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: inference/beat.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/cli.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/door.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/engine.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/inference.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/jobs.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/route.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/settings.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: inference/test/door.test.eg
+      role: changes
+      exists: true
+      system: inference
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
+        files:
+          - cos/build/emerge-build.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
+        files:
+          - cos/build/emerge-build.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC43_every_step_a_node
+        files:
+          - cos/build/emerge-build.js
+    dangling: []
+    lines:
+      - layer 6 · blocked by PC21_hats_and_agent_tools_on_the_model_server
+      - 'depends on (1): PC21_hats_and_agent_tools_on_the_model_server · all upstream 6'
+      - >-
+        needed by (1): PC18a_guardian_an_engine_of_inference · all downstream 11 · finishing it
+        unlocks PC18a_guardian_an_engine_of_inference
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+      - >-
+        same files as PC32_axioms_conditions_triggers_schedule_and_retries_ with no order between
+        them: cos/build/emerge-build.js
+      - >-
+        same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
+        them: cos/build/emerge-build.js
+      - 'same files as PC43_every_step_a_node with no order between them: cos/build/emerge-build.js'
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+        kind: inferred

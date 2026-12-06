@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+context: >-
+  pipeline phase TL19_the_pipeline_rebuilt_in_emerge of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL19_the_pipeline_rebuilt_in_emerge (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269109
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269109
+lastSeenAt: 1796569269109
+fingerprint: null
+payload:
+  id: TL19_the_pipeline_rebuilt_in_emerge
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: WRITTEN 2026-12-06 — its phase is PC49 in docs/2026-11-08-pipeline-canvas-phasemap.spec
+  files:
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+  depends_on:
+    - TL18_the_empty_model_calls_and_the_work_area
+    - TL15_any_sovereign_system_moved_through_the_pipeline
+    - TL12_the_lineage_of_a_build
+  blocks: []
+  spec: null
+  graph: 012a1c0e0e1f15b0

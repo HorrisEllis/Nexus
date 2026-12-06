@@ -1,0 +1,27 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL5_stop_agreeing
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL5_stop_agreeing
+context: pipeline phase TL5_stop_agreeing of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL5_stop_agreeing (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269081
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269081
+lastSeenAt: 1796569269081
+fingerprint: null
+payload:
+  id: TL5_stop_agreeing
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: KEPT as a rule 2026-12-05
+  files: []
+  depends_on:
+    - TL4_the_drawbridge_and_gaps_mapped
+  blocks: []
+  spec: null
+  graph: 1a86c3f9b1c7ca7c

@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796551406801
+exported_at: 1796569275998
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551406801
-lastSeenAt: 1796551406801
+firstSeenAt: 1796569275998
+lastSeenAt: 1796569275998
 fingerprint: null
 payload:
   for: PC48_the_page_step
@@ -51,7 +51,8 @@ payload:
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
-    dependents: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     upstream:
       - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
       - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
@@ -98,7 +99,8 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
-    downstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
@@ -134,7 +136,7 @@ payload:
       - >-
         depends on (2): PC13_his_request_built_by_the_pipeline, PC8_operate_a_pipeline · all
         upstream 45
-      - 'needed by (0): —'
+      - 'needed by (1): PC49_the_node_in_emerge'
       - >-
         same files as PC44_pick_what_the_framework_proposes with no order between them:
         cos/ui/automation/index.html

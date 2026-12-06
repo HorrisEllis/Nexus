@@ -7,11 +7,11 @@ intent: null
 summary: 16 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796551406864
+exported_at: 1796569276090
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551406864
-lastSeenAt: 1796551406864
+firstSeenAt: 1796569276090
+lastSeenAt: 1796569276090
 fingerprint: null
 payload:
   for: PC11_nothing_sent_teaches_nothing
@@ -140,6 +140,7 @@ payload:
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     blockedBy: []
     unlocks: []
     conflicts:
@@ -150,7 +151,7 @@ payload:
     lines:
       - layer 0 · ready
       - 'depends on (0): —'
-      - 'needed by (1): PC13_his_request_built_by_the_pipeline · all downstream 2'
+      - 'needed by (1): PC13_his_request_built_by_the_pipeline · all downstream 3'
       - >-
         same files as PC16_raid_routes_every_interaction with no order between them:
         lib/pipeline-routing.js

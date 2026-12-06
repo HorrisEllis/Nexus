@@ -1,0 +1,55 @@
+// CHANGELOG-0.60.743 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-743-2026-12-06-the-model-calls-show : section id "changelog.0.60.743.s-0-60-743-2026-12-06-the-model-calls-show" uuid "bc4b42ae-457f-46c3-80c4-07b7de070e51" {
+  # 0.60.743 — 2026-12-06 — the model calls show their answers; the session's timeline as phases; the pipeline's node mapped
+  James, 2026-12-06: "But the first blocker isn't the language. The model in the pipeline returns nothing, so start there next session. this first
+  right? then the work area, i need to be able to see it working so i can feel like we are making progress." · "can you make a full timeline of
+  what we talked about i feel like we need that for every phase we have. like a bottom up timeline. also each phase should be its own .phase node."
+
+}
+
+field the-model-calls-were-never-empty : section id "changelog.0.60.743.the-model-calls-were-never-empty" uuid "d1a3ef4e-7574-4e70-831e-da42b64025ef" {
+  ### The model calls were never empty
+  - Every model call in COS's run view showed 0 characters. The models had answered: the Ollama bridge (:3749 /api/jobs) gives an answer as plain
+    text, and the view (cos/ui/run-console-preview/server.js) read it only from an object's response or text. Plain text is now read as it is.
+    Checked on the running view: the diagnostic calls show 1,560 to 2,187 characters each. Prompts still show 0: the bridge's list leaves them out.
+
+}
+
+field the-work-area : section id "changelog.0.60.743.the-work-area" uuid "f399b111-222e-4b80-8fb5-62f5e2013fb3" {
+  ### The work area
+  - Not broken. In his screenshot the divider between the canvas and the calls sat at its lowest (20%), under the play bar, so the canvas looked
+    gone. Drag the divider up, or press C (Console full height) to switch. Nothing in the UI changed.
+
+}
+
+field the-timeline-bottom-up-each-step-a-phase : section id "changelog.0.60.743.the-timeline-bottom-up-each-step-a-phase" uuid "90f783e8-4bb2-4fc1-8143-357e1d57ea9e" {
+  ### The timeline, bottom up, each step a phase
+  - docs/2026-12-06-session-timeline-phasemap.spec: TL1 to TL20, from the adversarial system in Copilot (TL1) to his EGX test (TL20); each with
+    his words, what was done, what is open, and depends_on naming what it stands on. phase-specs.cjs wrote each as its own .phase node beside the
+    system that owns its files. Decision TL_D1: a timeline is a phase map, not a new format. One per session from now.
+
+}
+
+field the-pipeline-s-node-in-emerge-mapped-not : section id "changelog.0.60.743.the-pipeline-s-node-in-emerge-mapped-not" uuid "0ed90fd6-06d4-40cc-834e-a13827d473a8" {
+  ### The pipeline's node in Emerge (mapped, not built)
+  - His: "like with the pipeline we should rebuild it in emerge since it has the branching and primitives we need that work better than js. we need
+    per node like: run ... if then ... what if". PC49 written in docs/2026-11-08-pipeline-canvas-phasemap.spec. Found, not new: his 2026-12-04
+    words on what ifs and if thens, Emerge's whatif, PC47 (branches), PC48 (the page step). The engine is still raid/automation/engine.js (1,453 lines).
+  - His, next: "need to test egx with the 3bs and see if they can build a ui with it ... have it show the file created with the location, and i can
+    give him feedback so it can be changed and revised or iterated." PC48 expanded: that test is its first carrier.
+
+}
+
+field a-pipeline-bug-found : section id "changelog.0.60.743.a-pipeline-bug-found" uuid "6378ead9-4014-4b3d-8857-0a0826966f1d" {
+  ### A pipeline bug found
+  - The His request pipeline's add step timed out and was retried six times; each retry wrote the phase again (HR3 to HR8, copies of HR2, never
+    committed). The copies are removed. Open: a retried step must not write again what it already wrote (TL15).
+
+}
+
+field not-done : section id "changelog.0.60.743.not-done" uuid "4f451380-01fa-40ad-849a-3fcae6715177" {
+  ### Not done
+  - ClearDriver, the D:/Nexus move, Guardian into inference, versionium's 35 GB.
+}

@@ -1,0 +1,321 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC16_raid_routes_every_interaction:422493e8150ddd62
+type: graph
+id: phase:PC16_raid_routes_every_interaction:422493e8150ddd62
+context: dependency graph of phase PC16_raid_routes_every_interaction
+intent: null
+summary: 31 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569276122
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569276122
+lastSeenAt: 1796569276122
+fingerprint: null
+payload:
+  for: PC16_raid_routes_every_interaction
+  kind: phase
+  repo: null
+  hash: 422493e8150ddd62
+  nodes:
+    - path: cortex/core/raid/contract-v2-door.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: cortex/core/raid/index.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: cos/manager/server.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/pipeline/index.js
+      role: changes
+      exists: false
+      system: cos
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: lib/agent-router.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/pipeline-routing.js
+      role: changes
+      exists: true
+      system: lib
+    - path: clear-glass/src/mesh/agent-mesh.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: lib/agent-build-learning.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-record.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-system/contracts.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/model-door.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/phase-faults.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-agent.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/routing-config.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/seam/spec-parser.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/copilot/lib/self-model.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/copilot/server.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: cos/manager/autopilot-door.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/notices.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/proposals.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/updates.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: uses
+      exists: true
+      system: cos
+    - path: guardian/lib/job-retry.js
+      role: uses
+      exists: true
+      system: guardian
+    - path: lib/account-registry.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-providers.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/economy/ledger.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/economy/router.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/agent-router.js
+      to: lib/account-registry.js
+      kind: requires
+    - from: lib/pipeline-routing.js
+      to: lib/agent-providers.js
+      kind: requires
+    - from: lib/pipeline-routing.js
+      to: lib/economy/router.js
+      kind: requires
+    - from: lib/pipeline-routing.js
+      to: lib/economy/ledger.js
+      kind: requires
+    - from: lib/pipeline-routing.js
+      to: guardian/lib/job-retry.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/proposals.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/usage.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/autopilot-door.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/updates.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/notices.js
+      kind: requires
+    - from: clear-glass/src/mesh/agent-mesh.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: lib/agent-build-learning.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: lib/agent-system/contracts.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: lib/routing-config.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: lib/seam/spec-parser.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: raid/copilot/lib/self-model.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: raid/reasoning/index.js
+      to: lib/agent-router.js
+      kind: requires
+    - from: lib/agent-record.js
+      to: lib/pipeline-routing.js
+      kind: requires
+    - from: lib/model-door.js
+      to: lib/pipeline-routing.js
+      kind: requires
+    - from: lib/phase-faults.js
+      to: lib/pipeline-routing.js
+      kind: requires
+    - from: lib/repo-agent.js
+      to: lib/pipeline-routing.js
+      kind: requires
+  crossings:
+    - from: lib/pipeline-routing.js
+      to: guardian/lib/job-retry.js
+      fromSystem: lib
+      toSystem: guardian
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-15-the-factory-phasemap.spec::IF1_idearium_asks_agents_through_the_pipeline
+      - docs/2026-11-17-nexus-codes-itself-phasemap.spec::NX1_no_request_runs_without_its_map
+    upstream: []
+    downstream:
+      - docs/2026-11-15-the-factory-phasemap.spec::IF10_the_map_of_nexus_on_the_canvas
+      - docs/2026-11-15-the-factory-phasemap.spec::IF11_agents_deployed_per_system_by_hat
+      - docs/2026-11-15-the-factory-phasemap.spec::IF12_nexus_builds_itself_autonomously
+      - docs/2026-11-15-the-factory-phasemap.spec::IF18_the_visual_debugger
+      - docs/2026-11-15-the-factory-phasemap.spec::IF1_idearium_asks_agents_through_the_pipeline
+      - docs/2026-11-15-the-factory-phasemap.spec::IF2_the_build_as_a_pipeline
+      - docs/2026-11-15-the-factory-phasemap.spec::IF3_one_gate
+      - docs/2026-11-15-the-factory-phasemap.spec::IF4_rewind_in_the_compartment
+      - docs/2026-11-15-the-factory-phasemap.spec::IF6_the_loop_is_cos
+      - docs/2026-11-15-the-factory-phasemap.spec::IF7_the_factory_builds_itself
+      - docs/2026-11-15-the-factory-phasemap.spec::IF8_the_substrate_under_it
+      - docs/2026-11-15-the-factory-phasemap.spec::IF9_everything_raid_does_through_the_pipeline
+      - docs/2026-11-17-nexus-codes-itself-phasemap.spec::NX1_no_request_runs_without_its_map
+      - docs/2026-11-17-nexus-codes-itself-phasemap.spec::NX2_nexus_codes_itself_toward_a_dynamic_end_state
+      - docs/2026-11-20-pipeline-components-to-pillar-phasemap.spec::DB5_the_build_runs_in_cos
+      - docs/2026-11-20-pipeline-components-to-pillar-phasemap.spec::DB6_the_dock_from_pillar
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-15-the-factory-phasemap.spec::IF1_idearium_asks_agents_through_the_pipeline
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
+        files:
+          - idearium/api/index.js
+          - cos/manager/server.js
+          - cos/pipeline/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
+        files:
+          - cos/manager/server.js
+          - cos/pipeline/index.js
+          - idearium/api/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+        files:
+          - cos/pipeline/index.js
+          - cos/manager/server.js
+          - idearium/api/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC11_nothing_sent_teaches_nothing
+        files:
+          - lib/pipeline-routing.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC12_every_pipeline_in_cos
+        files:
+          - cortex/core/raid/contract-v2-door.js
+          - cos/pipeline/index.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC15_every_intervention_a_cos_proposal
+        files:
+          - cos/manager/server.js
+          - idearium/api/index.js
+    dangling:
+      - PC_D15_raid_the_hub_of_every_interaction
+      - PC_D16_ollama_first_guardian_if_needed
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (2): IF1_idearium_asks_agents_through_the_pipeline,
+        NX1_no_request_runs_without_its_map · all downstream 16 · finishing it unlocks
+        IF1_idearium_asks_agents_through_the_pipeline
+      - >-
+        DANGLING depends_on: PC_D15_raid_the_hub_of_every_interaction,
+        PC_D16_ollama_first_guardian_if_needed
+      - >-
+        same files as PC2_procedures_and_frameworks_as_steps with no order between them:
+        idearium/api/index.js, cos/manager/server.js, cos/pipeline/index.js
+      - 'same files as PC3_the_build_request_step with no order between them: cos/manager/server.js'
+      - >-
+        same files as PC4_the_box_kinds_on_the_canvas with no order between them:
+        cos/manager/server.js
+      - 'same files as PC5_programmable_gate_types with no order between them: cos/manager/server.js'
+      - >-
+        same files as PC7_iterate_to_the_end_state with no order between them:
+        cos/manager/server.js, cos/pipeline/index.js, idearium/api/index.js
+      - … and 6 more phases sharing its files without an order
+    edges: []

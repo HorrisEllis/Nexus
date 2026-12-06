@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796420450040
+exported_at: 1796569275990
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420450040
-lastSeenAt: 1796420450040
+firstSeenAt: 1796569275990
+lastSeenAt: 1796569275990
 fingerprint: null
 payload:
   for: PC47_branches_as_alternative_timelines
@@ -34,10 +34,12 @@ payload:
     layer: 1
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
-    dependents: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     upstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
-    downstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
     unlocks: []
@@ -69,7 +71,7 @@ payload:
     lines:
       - layer 1 · blocked by PC44_pick_what_the_framework_proposes
       - 'depends on (1): PC44_pick_what_the_framework_proposes'
-      - 'needed by (0): —'
+      - 'needed by (1): PC49_the_node_in_emerge'
       - >-
         same files as PC45_methods_and_tools_shown with no order between them:
         cos/ui/automation/index.html, cos/build/build-phase.js

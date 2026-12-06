@@ -1,0 +1,93 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC18c_every_caller_through_raid:944611a1f57a1d08
+type: graph
+id: phase:PC18c_every_caller_through_raid:944611a1f57a1d08
+context: dependency graph of phase PC18c_every_caller_through_raid
+intent: null
+summary: 6 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569276374
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569276374
+lastSeenAt: 1796569276374
+fingerprint: null
+payload:
+  for: PC18c_every_caller_through_raid
+  kind: phase
+  repo: null
+  hash: 944611a1f57a1d08
+  nodes:
+    - path: inference/copilot/chat/server.js
+      role: changes
+      exists: false
+      system: inference
+    - path: inference/copilot/lifeline.js
+      role: changes
+      exists: false
+      system: inference
+    - path: raid/raid.eg
+      role: changes
+      exists: false
+      system: raid
+    - path: raid/reasoning/front-door.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: raid/reasoning/input.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/reasoning/front-door.js
+      to: raid/reasoning/input.js
+      kind: requires
+    - from: cortex/boot.js
+      to: raid/reasoning/front-door.js
+      kind: requires
+  crossings:
+    - from: cortex/boot.js
+      to: raid/reasoning/front-door.js
+      fromSystem: cortex
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 9
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 9 · blocked by PC18b_inference_answers_through_its_drawbridge
+      - 'depends on (1): PC18b_inference_answers_through_its_drawbridge · all upstream 9'
+      - >-
+        needed by (1): PC18d_its_settings_in_cos_and_raid · finishing it unlocks
+        PC18d_its_settings_in_cos_and_raid
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+        kind: declared

@@ -9,11 +9,11 @@ intent: null
 summary: PC18a_guardian_an_engine_of_inference (backend) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1796460788110
+exported_at: 1796569276359
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796460788110
-lastSeenAt: 1796460788110
+firstSeenAt: 1796569276359
+lastSeenAt: 1796569276359
 fingerprint: null
 payload:
   id: PC18a_guardian_an_engine_of_inference
@@ -30,4 +30,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 678a1d109c57b1bd
+  graph: 456c332115033943

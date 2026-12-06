@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL11_what_crf_cie_eg_is
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL11_what_crf_cie_eg_is
+context: pipeline phase TL11_what_crf_cie_eg_is of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL11_what_crf_cie_eg_is (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269096
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269096
+lastSeenAt: 1796569269096
+fingerprint: null
+payload:
+  id: TL11_what_crf_cie_eg_is
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-06 (AD15 expanded)
+  files:
+    - emerge/emerge/spec/emerge.adaptive.spec
+  depends_on:
+    - TL10_missing_work_brought_in
+  blocks: []
+  spec: null
+  graph: 9690ad0eb975500e

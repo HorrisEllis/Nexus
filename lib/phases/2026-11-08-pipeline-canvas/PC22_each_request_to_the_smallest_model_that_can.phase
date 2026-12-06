@@ -9,11 +9,11 @@ intent: null
 summary: PC22_each_request_to_the_smallest_model_that_can (backend) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796551406956
+exported_at: 1796569276177
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551406956
-lastSeenAt: 1796551406956
+firstSeenAt: 1796569276177
+lastSeenAt: 1796569276177
 fingerprint: null
 payload:
   id: PC22_each_request_to_the_smallest_model_that_can
@@ -29,4 +29,4 @@ payload:
     - PC21_hats_and_agent_tools_on_the_model_server
   blocks: []
   spec: null
-  graph: f7c87bf0f53986d1
+  graph: 0e2ef4a033e837d7

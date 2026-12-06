@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+context: >-
+  pipeline phase TL15_any_sovereign_system_moved_through_the_pipeline of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL15_any_sovereign_system_moved_through_the_pipeline (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269103
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269103
+lastSeenAt: 1796569269103
+fingerprint: null
+payload:
+  id: TL15_any_sovereign_system_moved_through_the_pipeline
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: >-
+    RAN 2026-12-06 — HR2 written; the add step timed out and was retried six times, writing HR3 to
+    HR8 as copies (removed 0.60.743)
+  files:
+    - docs/2026-11-13-his-requests-phasemap.spec
+  depends_on:
+    - TL9_the_pipeline_s_purpose
+    - TL14_the_move_to_d_nexus
+  blocks: []
+  spec: null
+  graph: 0221629a079d9919

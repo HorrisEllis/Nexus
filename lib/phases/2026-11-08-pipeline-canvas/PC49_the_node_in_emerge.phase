@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+context: pipeline phase PC49_the_node_in_emerge of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC49_the_node_in_emerge (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796569276390
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569276390
+lastSeenAt: 1796569276390
+fingerprint: null
+payload:
+  id: PC49_the_node_in_emerge
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06; nothing built)"'
+  files:
+    - raid/automation/node.eg
+    - raid/automation/tests/node.eg
+    - raid/automation/engine.js
+    - raid/automation/steps.js
+  depends_on:
+    - PC47_branches_as_alternative_timelines
+    - PC48_the_page_step
+  blocks: []
+  spec: null
+  graph: bcb5da06b23b419b

@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL7_is_the_pipeline_running
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL7_is_the_pipeline_running
+context: pipeline phase TL7_is_the_pipeline_running of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL7_is_the_pipeline_running (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269087
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269087
+lastSeenAt: 1796569269087
+fingerprint: null
+payload:
+  id: TL7_is_the_pipeline_running
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: FOUND 2026-12-05 — no run since 12-04
+  files:
+    - raid/automation/engine.js
+  depends_on:
+    - TL6_the_whole_system_run_the_orchestrator_removed
+  blocks: []
+  spec: null
+  graph: 11f05692c51698a2

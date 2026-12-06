@@ -1,0 +1,177 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TL1_the_adversarial_system_in_copilot:2995ff5a4878ef11
+type: graph
+id: phase:TL1_the_adversarial_system_in_copilot:2995ff5a4878ef11
+context: dependency graph of phase TL1_the_adversarial_system_in_copilot
+intent: null
+summary: 16 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569269069
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269069
+lastSeenAt: 1796569269069
+fingerprint: null
+payload:
+  for: TL1_the_adversarial_system_in_copilot
+  kind: phase
+  repo: null
+  hash: 2995ff5a4878ef11
+  nodes:
+    - path: raid/copilot/server.js
+      role: changes
+      exists: true
+      system: raid
+    - path: lib/clear-glass-stream-bridge.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: tests/modules/copilot-adversarial-wire.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/copilot-handshake-dispatch.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/blueprint-index.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/cortex-write.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/data-home.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/version.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/copilot/config.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/intuition.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/lib/copilot-context.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/lib/expectation-watcher.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/lib/inject-config.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/lifeline.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/module-builder.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/copilot/recursive-diagnose.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/copilot/server.js
+      to: lib/data-home.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/config.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/lib/inject-config.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: lib/cortex-write.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: lib/blueprint-index.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/lib/copilot-context.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/lifeline.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/module-builder.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/recursive-diagnose.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: lib/version.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/lib/expectation-watcher.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: raid/copilot/intuition.js
+      kind: requires
+    - from: lib/clear-glass-stream-bridge.js
+      to: raid/copilot/server.js
+      kind: requires
+    - from: tests/modules/copilot-adversarial-wire.test.js
+      to: raid/copilot/server.js
+      kind: requires
+    - from: tests/modules/copilot-handshake-dispatch.test.js
+      to: raid/copilot/server.js
+      kind: requires
+  crossings:
+    - from: lib/clear-glass-stream-bridge.js
+      to: raid/copilot/server.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+    upstream: []
+    downstream:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL10_missing_work_brought_in
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL11_what_crf_cie_eg_is
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL12_the_lineage_of_a_build
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL13_kinds_are_fields_specs_on_creation
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL14_the_move_to_d_nexus
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL16_his_ideas_written_down
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL17_cleardriver_written_down
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL18_the_empty_model_calls_and_the_work_area
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL20_egx_with_the_3bs_and_his_feedback
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL3_the_chat_tunnel_and_the_models
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL4_the_drawbridge_and_gaps_mapped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL5_stop_agreeing
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL7_is_the_pipeline_running
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL8_unneeded_systems_stopped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+    blockedBy: []
+    unlocks:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (1): TL2_copilot_a_module_of_raid · all downstream 19 · finishing it unlocks
+        TL2_copilot_a_module_of_raid
+    edges: []

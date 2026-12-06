@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL16_his_ideas_written_down
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL16_his_ideas_written_down
+context: pipeline phase TL16_his_ideas_written_down of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL16_his_ideas_written_down (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269105
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269105
+lastSeenAt: 1796569269105
+fingerprint: null
+payload:
+  id: TL16_his_ideas_written_down
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: WRITTEN 2026-12-06
+  files:
+    - docs/2026-11-14-idea-hub-phasemap.spec
+  depends_on:
+    - TL15_any_sovereign_system_moved_through_the_pipeline
+  blocks: []
+  spec: null
+  graph: 6a8d7be23d796ad1

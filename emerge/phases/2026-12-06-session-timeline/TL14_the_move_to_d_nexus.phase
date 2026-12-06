@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL14_the_move_to_d_nexus
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL14_the_move_to_d_nexus
+context: pipeline phase TL14_the_move_to_d_nexus of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL14_the_move_to_d_nexus (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269101
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269101
+lastSeenAt: 1796569269101
+fingerprint: null
+payload:
+  id: TL14_the_move_to_d_nexus
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: >-
+    STARTED 2026-12-06 — the data copy cut off; his clicks in the COS app (Stop, Unlink, Link
+    folder) still to come; nothing deleted
+  files: []
+  depends_on:
+    - TL13_kinds_are_fields_specs_on_creation
+  blocks: []
+  spec: null
+  graph: b4b25e11328b31c7

@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796420450018
+exported_at: 1796569275967
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420450018
-lastSeenAt: 1796420450018
+firstSeenAt: 1796569275967
+lastSeenAt: 1796569275967
 fingerprint: null
 payload:
   for: PC44_pick_what_the_framework_proposes
@@ -41,6 +41,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     blockedBy: []
     unlocks:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
@@ -68,7 +69,7 @@ payload:
       - 'depends on (0): —'
       - >-
         needed by (2): PC47_branches_as_alternative_timelines, PC45_methods_and_tools_shown · all
-        downstream 3 · finishing it unlocks PC47_branches_as_alternative_timelines,
+        downstream 4 · finishing it unlocks PC47_branches_as_alternative_timelines,
         PC45_methods_and_tools_shown
       - 'same files as PC48_the_page_step with no order between them: cos/ui/automation/index.html'
       - >-

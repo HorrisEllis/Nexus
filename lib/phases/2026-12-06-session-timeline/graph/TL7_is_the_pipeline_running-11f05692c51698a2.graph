@@ -1,0 +1,153 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TL7_is_the_pipeline_running:11f05692c51698a2
+type: graph
+id: phase:TL7_is_the_pipeline_running:11f05692c51698a2
+context: dependency graph of phase TL7_is_the_pipeline_running
+intent: null
+summary: 11 node(s), 2 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569269087
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269087
+lastSeenAt: 1796569269087
+fingerprint: null
+payload:
+  for: TL7_is_the_pipeline_running
+  kind: phase
+  repo: null
+  hash: 11f05692c51698a2
+  nodes:
+    - path: raid/automation/engine.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cos/manager/automation-door.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: lib/automation/engine.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/automation/pipeline.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: lib/test-sandbox.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/automation/cron.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/dom.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/pipeline.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/scripts.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/steps.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/template.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/automation/engine.js
+      to: raid/automation/template.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/cron.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/dom.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/steps.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/scripts.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: lib/test-sandbox.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: raid/automation/engine.js
+      kind: requires
+    - from: lib/automation/engine.js
+      to: raid/automation/engine.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: raid/automation/engine.js
+      kind: requires
+  crossings:
+    - from: cos/manager/automation-door.js
+      to: raid/automation/engine.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+    - from: lib/automation/engine.js
+      to: raid/automation/engine.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+    dependents:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL8_unneeded_systems_stopped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+    upstream:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL1_the_adversarial_system_in_copilot
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL3_the_chat_tunnel_and_the_models
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL4_the_drawbridge_and_gaps_mapped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL5_stop_agreeing
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+    downstream:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL10_missing_work_brought_in
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL11_what_crf_cie_eg_is
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL12_the_lineage_of_a_build
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL13_kinds_are_fields_specs_on_creation
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL14_the_move_to_d_nexus
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL16_his_ideas_written_down
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL17_cleardriver_written_down
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL18_the_empty_model_calls_and_the_work_area
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL20_egx_with_the_3bs_and_his_feedback
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL8_unneeded_systems_stopped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+    blockedBy: []
+    unlocks:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL8_unneeded_systems_stopped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 6 · ready
+      - 'depends on (1): TL6_the_whole_system_run_the_orchestrator_removed · all upstream 6'
+      - >-
+        needed by (2): TL8_unneeded_systems_stopped, TL9_the_pipeline_s_purpose · all downstream 13
+        · finishing it unlocks TL8_unneeded_systems_stopped, TL9_the_pipeline_s_purpose
+    edges:
+      - from: docs/2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+        kind: declared

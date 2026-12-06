@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+context: pipeline phase TL9_the_pipeline_s_purpose of docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL9_the_pipeline_s_purpose (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269091
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269091
+lastSeenAt: 1796569269091
+fingerprint: null
+payload:
+  id: TL9_the_pipeline_s_purpose
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: FOUND 2026-12-05
+  files:
+    - raid/idearium/pipelines/his-request.pipeline
+  depends_on:
+    - TL7_is_the_pipeline_running
+  blocks: []
+  spec: null
+  graph: 1859d14de7008abb

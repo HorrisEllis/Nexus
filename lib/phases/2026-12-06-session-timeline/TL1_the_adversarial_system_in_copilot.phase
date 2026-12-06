@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL1_the_adversarial_system_in_copilot
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL1_the_adversarial_system_in_copilot
+context: >-
+  pipeline phase TL1_the_adversarial_system_in_copilot of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL1_the_adversarial_system_in_copilot (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269070
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269070
+lastSeenAt: 1796569269070
+fingerprint: null
+payload:
+  id: TL1_the_adversarial_system_in_copilot
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-05 — not built
+  files:
+    - raid/copilot/server.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 2995ff5a4878ef11

@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL20_egx_with_the_3bs_and_his_feedback
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL20_egx_with_the_3bs_and_his_feedback
+context: >-
+  pipeline phase TL20_egx_with_the_3bs_and_his_feedback of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL20_egx_with_the_3bs_and_his_feedback (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269111
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269111
+lastSeenAt: 1796569269111
+fingerprint: null
+payload:
+  id: TL20_egx_with_the_3bs_and_his_feedback
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN 2026-12-06 — PC48 expanded
+  files:
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+  depends_on:
+    - TL19_the_pipeline_rebuilt_in_emerge
+  blocks: []
+  spec: null
+  graph: 2b26bab6d68b62c7

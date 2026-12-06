@@ -1,0 +1,65 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TL18_the_empty_model_calls_and_the_work_area:47172960fe1a0771
+type: graph
+id: phase:TL18_the_empty_model_calls_and_the_work_area:47172960fe1a0771
+context: dependency graph of phase TL18_the_empty_model_calls_and_the_work_area
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569269108
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269108
+lastSeenAt: 1796569269108
+fingerprint: null
+payload:
+  for: TL18_the_empty_model_calls_and_the_work_area
+  kind: phase
+  repo: null
+  hash: 47172960fe1a0771
+  nodes:
+    - path: cos/ui/run-console-preview/server.js
+      role: changes
+      exists: true
+      system: cos
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 14
+    deps:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+    dependents:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+    upstream:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL10_missing_work_brought_in
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL11_what_crf_cie_eg_is
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL12_the_lineage_of_a_build
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL13_kinds_are_fields_specs_on_creation
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL14_the_move_to_d_nexus
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL1_the_adversarial_system_in_copilot
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL2_copilot_a_module_of_raid
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL3_the_chat_tunnel_and_the_models
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL4_the_drawbridge_and_gaps_mapped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL5_stop_agreeing
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL7_is_the_pipeline_running
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL8_unneeded_systems_stopped
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL9_the_pipeline_s_purpose
+    downstream:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL19_the_pipeline_rebuilt_in_emerge
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL20_egx_with_the_3bs_and_his_feedback
+    blockedBy:
+      - docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 14 · blocked by TL15_any_sovereign_system_moved_through_the_pipeline
+      - 'depends on (1): TL15_any_sovereign_system_moved_through_the_pipeline · all upstream 15'
+      - 'needed by (1): TL19_the_pipeline_rebuilt_in_emerge · all downstream 2'
+    edges:
+      - from: docs/2026-12-06-session-timeline-phasemap.spec::TL15_any_sovereign_system_moved_through_the_pipeline
+        kind: declared

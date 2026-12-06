@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796420450103
+exported_at: 1796569276106
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420450103
-lastSeenAt: 1796420450103
+firstSeenAt: 1796569276106
+lastSeenAt: 1796569276106
 fingerprint: null
 payload:
   for: PC13_his_request_built_by_the_pipeline
@@ -109,6 +109,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC11_nothing_sent_teaches_nothing
@@ -130,7 +131,7 @@ payload:
     lines:
       - layer 16 · blocked by PC8_operate_a_pipeline, PC11_nothing_sent_teaches_nothing
       - 'depends on (2): PC8_operate_a_pipeline, PC11_nothing_sent_teaches_nothing · all upstream 44'
-      - 'needed by (1): PC48_the_page_step'
+      - 'needed by (1): PC48_the_page_step · all downstream 2'
       - >-
         same files as PC2_procedures_and_frameworks_as_steps with no order between them:
         tests/modules/test-cos-pipeline.test.js

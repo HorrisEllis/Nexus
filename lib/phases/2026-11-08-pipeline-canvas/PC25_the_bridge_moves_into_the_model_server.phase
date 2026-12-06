@@ -6,40 +6,34 @@ context: >-
   pipeline phase PC25_the_bridge_moves_into_the_model_server of
   docs/2026-11-08-pipeline-canvas-phasemap.spec
 intent: null
-summary: PC25_the_bridge_moves_into_the_model_server (backend) — 16 file(s)
+summary: PC25_the_bridge_moves_into_the_model_server (?) — 11 file(s)
 system: idearium
 tags: []
-exported_at: 1796551406982
+exported_at: 1796569276202
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551406982
-lastSeenAt: 1796551406982
+firstSeenAt: 1796569276202
+lastSeenAt: 1796569276202
 fingerprint: null
 payload:
   id: PC25_the_bridge_moves_into_the_model_server
   map: docs/2026-11-08-pipeline-canvas-phasemap.spec
   repo: null
-  layer: backend
+  layer: null
   status: OPEN
   files:
-    - inference/compartment.json
-    - inference/bridge/server.js
-    - inference/bridge/config.js
-    - inference/bridge/lib/ollama-client.js
-    - inference/bridge/ollama-runtime.js
-    - inference/bridge/lib/model-inventory.js
-    - inference/bridge/routes/ollama-compat.js
+    - inference/door.eg
+    - emerge/kinds/job.eg
+    - inference/route.eg
+    - inference/engine.eg
+    - inference/beat.eg
+    - inference/jobs.eg
+    - inference/test/door.test.eg
+    - inference/inference.eg
+    - inference/cli.eg
+    - inference/settings.eg
     - cos/build/emerge-build.js
-    - clear-glass/src/copilot/bridge.js
-    - guardian/lib/dispatcher.js
-    - idearium/agent-suite/index.js
-    - lib/cli/nexus-repl.js
-    - lib/cli/nexus.js
-    - lib/hat-seed-ollama-personalities.js
-    - lib/vector-memory.js
-    - orchestrator/lib/autonomous-loop.js
-  depends_on:
-    - PC19_the_model_server_downloads_its_engines_and_models
+  depends_on: []
   blocks: []
   spec: null
-  graph: e6a2475043dbc587
+  graph: d42948ce7dcaa93b

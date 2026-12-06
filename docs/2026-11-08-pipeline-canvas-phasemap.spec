@@ -3257,3 +3257,39 @@ phases_addendum_2026_12_05_one_door:
 #   (c) Loom is migrated into inference with its capabilities.
 # The census first (every route and capability of architect, Guardian and Loom, each caller), then one capability at a time through inference's
 # drawbridge (PC18b), each caller moved through RAID (PC18c), so none breaks. Not started.
+
+# ── ADDENDUM 2026-12-06 (0.60.743) — PC49 written: the pipeline's node in Emerge (run, if then, what if); PC48 expanded (his) ──────────────
+# James, 2026-12-06, verbatim: "like with the pipeline we should rebuild it in emerge since it has the branching and primitives we need that work
+# better than js. we need per node like:
+# run <could be a command for a system, script, eg file, exe, url, copilot prompt, api call to a website or data sent to a route for a system or
+# url, the point is its completely changable and editable. none of it hard coded,
+# if then: could be for passing, branching, failing, running in parrallel, snapshotting, recieving a command or api call, time, or anything thats
+# the point, like conditions for anything for running, failing. passing, anything.
+# what if: branching versions, ideas, compartments, testing, expiraments, tests, parrallel etc. so much potential."
+# The same day, next message: "need the pipeline done. i feel like it could have done that but its fine. need to test egx with the 3bs and see if
+# they can build a ui with it. like i want to be able to with copilot and have it show the file created with the location, and i can give him
+# feedback so it can be changed and revised or iterated."
+# Measured against the previous (§8.8): his 2026-12-04 words already held it ("also what ifs can be useful in emerge for tons of things. also if
+# thens ... branching in the pipeline. holy shit that is it", emerge/emerge/spec/emerge.adaptive.spec). Found, not new: Emerge's whatif
+# (lang/cie/world.eg whatif_begin/end/abort), causal.eg, field.eg; PC47 (branches, = what if across a run); PC48 (the page step, = his feedback
+# loop). Not yet in Emerge: the engine itself, raid/automation/engine.js 1,453 lines, steps.js 421 (the step kinds hard-coded there).
+# The coder's pushback, said to him: rewriting the engine whole before one loop runs repeats RQ2 (a workflow with retries bolted on). The first
+# slice is the one he can see: PC48's page step carrying his EGX test (a 3b writes one EGX file, Copilot shows its path, he answers, it revises).
+  PC49_the_node_in_emerge:
+    status: "OPEN (written 2026-12-06; nothing built)"
+    depends_on: [PC47_branches_as_alternative_timelines, PC48_the_page_step]
+    axioms: ["§17.13 Emerge only", "§3.5 smallest unit first, its own file", "§16.8 his names only: run, if then, what if", "§5.18 the gate is the file",
+             "hardcoded has to earn its place (his, 2026-10-05)"]
+    files:
+      - "raid/automation/node.eg (new): a node's three parts as data: run (what it runs: a system's command, a script, an .eg, an exe, a url, a Copilot prompt, a call to a site or a route), if then (conditions on anything: pass, fail, branch, parallel, snapshot, a command or call received, time), what if (a fork: versions, ideas, compartments, experiments, tests, in parallel)"
+      - "raid/automation/tests/node.eg (new)"
+      - raid/automation/engine.js
+      - raid/automation/steps.js
+    does: >-
+      Every pipeline node declares run, if then and what if in its own file; nothing about what it runs is hard-coded in the engine. what if opens
+      a fork through Emerge's whatif (the real run untouched) and PC47 keeps each fork as a branch. The JS engine's step kinds move into node.eg one
+      at a time, each with its test, until engine.js is gone.
+    proof: "one pipeline whose nodes are only node files: a run, an if then that branches on its result, a what if that forks and is compared"
+
+  # PC48 expanded 2026-12-06 with his words above: its first carrier is his EGX test. A 3b model writes one EGX UI file; the page step shows
+  # him the file and where it was written; what he types goes back as the next step's input, and the file is revised, each revision a version.
