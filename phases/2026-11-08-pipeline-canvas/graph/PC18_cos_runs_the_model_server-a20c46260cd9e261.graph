@@ -7,11 +7,11 @@ intent: null
 summary: 5 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795994905547
+exported_at: 1796551406915
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795994905547
-lastSeenAt: 1795994905547
+firstSeenAt: 1796551406915
+lastSeenAt: 1796551406915
 fingerprint: null
 payload:
   for: PC18_cos_runs_the_model_server
@@ -58,6 +58,17 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
@@ -99,7 +110,7 @@ payload:
       - layer 2 · blocked by PC9_the_desktop_driver
       - 'depends on (1): PC9_the_desktop_driver · all upstream 2'
       - >-
-        needed by (1): PC19_the_model_server_downloads_its_engines_and_models · all downstream 8 ·
+        needed by (1): PC19_the_model_server_downloads_its_engines_and_models · all downstream 19 ·
         finishing it unlocks PC19_the_model_server_downloads_its_engines_and_models
       - 'DANGLING depends_on: PC_D16_ollama_first_guardian_if_needed'
       - >-

@@ -7,11 +7,11 @@ intent: null
 summary: PC23_a_request_a_bar_of_chunks (ui) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1795583463321
+exported_at: 1796551406964
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795583463321
-lastSeenAt: 1795583463321
+firstSeenAt: 1796551406964
+lastSeenAt: 1796551406964
 fingerprint: null
 payload:
   id: PC23_a_request_a_bar_of_chunks
@@ -28,4 +28,4 @@ payload:
     - PC22_each_request_to_the_smallest_model_that_can
   blocks: []
   spec: null
-  graph: e97735fb22731a8f
+  graph: 67762a7ccb10e8cf

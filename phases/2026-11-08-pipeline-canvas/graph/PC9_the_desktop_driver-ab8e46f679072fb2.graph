@@ -1,0 +1,253 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC9_the_desktop_driver:ab8e46f679072fb2
+type: graph
+id: phase:PC9_the_desktop_driver:ab8e46f679072fb2
+context: dependency graph of phase PC9_the_desktop_driver
+intent: null
+summary: 22 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796551406818
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796551406818
+lastSeenAt: 1796551406818
+fingerprint: null
+payload:
+  for: PC9_the_desktop_driver
+  kind: phase
+  repo: null
+  hash: ab8e46f679072fb2
+  nodes:
+    - path: cos/manager/contract.json
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/desktop-driver.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/input-injector.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/automation/engine.js
+      role: changes
+      exists: true
+      system: cos
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: tests/modules/test-cos-desktop-driver.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: cos/remote-desktop/bridge-electron/main.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/tests/test-input-injector.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/tests/test-input-pipeline.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/manager/add-system.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/autopilot-door.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/deploy.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/hub.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/notices.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/proposals.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/system-config.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/updates.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/contracts.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: cos/remote-desktop/input-injector.js
+      to: cos/remote-desktop/contracts.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/proposals.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/usage.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/autopilot-door.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/updates.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/notices.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/system-config.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/add-system.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/deploy.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/hub.js
+      kind: requires
+    - from: cos/remote-desktop/bridge-electron/main.js
+      to: cos/remote-desktop/input-injector.js
+      kind: requires
+    - from: cos/remote-desktop/tests/test-input-injector.js
+      to: cos/remote-desktop/input-injector.js
+      kind: requires
+    - from: cos/remote-desktop/tests/test-input-pipeline.js
+      to: cos/remote-desktop/input-injector.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::RCA1_cos_assistant_navigates_with_him
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18_cos_runs_the_model_server
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC2_procedures_and_frameworks_as_steps
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
+        files:
+          - cos/manager/server.js
+          - cos/manager/contract.json
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+        files:
+          - cos/ui/automation/engine.js
+          - idearium/cli/route-commands.js
+          - cos/manager/server.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC15_every_intervention_a_cos_proposal
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC16_raid_routes_every_interaction
+        files:
+          - cos/manager/server.js
+    dangling: []
+    lines:
+      - layer 1 · ready
+      - 'depends on (1): PC_D14_a_desktop_driver_for_agents'
+      - >-
+        needed by (2): PC10_our_own_remote_control, PC18_cos_runs_the_model_server · all downstream
+        22 · finishing it unlocks PC10_our_own_remote_control, PC18_cos_runs_the_model_server
+      - >-
+        same files as PC2_procedures_and_frameworks_as_steps with no order between them:
+        cos/manager/server.js
+      - >-
+        same files as PC3_the_build_request_step with no order between them: cos/manager/server.js,
+        cos/manager/contract.json, idearium/cli/route-commands.js
+      - >-
+        same files as PC4_the_box_kinds_on_the_canvas with no order between them:
+        cos/manager/server.js
+      - >-
+        same files as PC5_programmable_gate_types with no order between them: cos/manager/server.js,
+        cos/manager/contract.json, idearium/cli/route-commands.js
+      - >-
+        same files as PC7_iterate_to_the_end_state with no order between them:
+        cos/manager/server.js, cos/manager/contract.json, idearium/cli/route-commands.js
+      - … and 3 more phases sharing its files without an order
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+        kind: declared
