@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796460788144
+exported_at: 1796569276382
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796460788144
-lastSeenAt: 1796460788144
+firstSeenAt: 1796569276382
+lastSeenAt: 1796569276382
 fingerprint: null
 payload:
   for: PC18d_its_settings_in_cos_and_raid
@@ -27,7 +27,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 9
+    layer: 10
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
     dependents: []
@@ -39,6 +39,7 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
     downstream: []
@@ -48,8 +49,8 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 9 · blocked by PC18c_every_caller_through_raid
-      - 'depends on (1): PC18c_every_caller_through_raid · all upstream 9'
+      - layer 10 · blocked by PC18c_every_caller_through_raid
+      - 'depends on (1): PC18c_every_caller_through_raid · all upstream 10'
       - 'needed by (0): —'
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid

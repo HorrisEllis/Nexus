@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL18_the_empty_model_calls_and_the_work_area
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL18_the_empty_model_calls_and_the_work_area
+context: >-
+  pipeline phase TL18_the_empty_model_calls_and_the_work_area of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL18_the_empty_model_calls_and_the_work_area (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269108
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269108
+lastSeenAt: 1796569269108
+fingerprint: null
+payload:
+  id: TL18_the_empty_model_calls_and_the_work_area
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: DONE 0.60.743
+  files:
+    - cos/ui/run-console-preview/server.js
+  depends_on:
+    - TL15_any_sovereign_system_moved_through_the_pipeline
+  blocks: []
+  spec: null
+  graph: 47172960fe1a0771

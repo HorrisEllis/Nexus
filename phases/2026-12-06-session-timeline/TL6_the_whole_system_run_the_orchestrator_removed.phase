@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+type: phase
+id: docs_2026-12-06-session-timeline-phasemap.spec::TL6_the_whole_system_run_the_orchestrator_removed
+context: >-
+  pipeline phase TL6_the_whole_system_run_the_orchestrator_removed of
+  docs/2026-12-06-session-timeline-phasemap.spec
+intent: null
+summary: TL6_the_whole_system_run_the_orchestrator_removed (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796569269084
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569269084
+lastSeenAt: 1796569269084
+fingerprint: null
+payload:
+  id: TL6_the_whole_system_run_the_orchestrator_removed
+  map: docs/2026-12-06-session-timeline-phasemap.spec
+  repo: null
+  layer: null
+  status: DONE 0.60.739 — versionium does not answer (35 GB), open
+  files:
+    - cos/nexus.config.json
+  depends_on:
+    - TL5_stop_agreeing
+  blocks: []
+  spec: null
+  graph: 88af25c852379f98

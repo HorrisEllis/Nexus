@@ -28,7 +28,9 @@ async function handle(q, r) {
     // cos.emerge-build, idearium.*); the pipeline's view lists its workers' calls; Co-pilot's (owner copilot.*, the chat's session cos-chat)
     // stay with Co-pilot and the chat
     const out = ((jobs && jobs.jobs) || []).filter((j) => !/^copilot\./.test(String(j.owner || j.componentId || '')) && j.sessionId !== 'cos-chat').map((j) => {
-      const m = j.meta || {}; const text = j.partial || (j.result && (j.result.response || j.result.text)) || '';
+      // 2026-12-06 — his screen showed every model call "0 chars · (no output)": the bridge (:3749 /api/jobs) gives result as plain text
+      // ("2+2 equals 4."), and only an object's .response/.text was read, so every answer was dropped. Plain text is read as it is.
+      const m = j.meta || {}; const text = j.partial || (typeof j.result === 'string' ? j.result : (j.result && (j.result.response || j.result.text))) || '';
       return { id: j.uuid, status: j.status, model: j.model, intent: j.intent || null, owner: j.owner || m.source || null, source: m.source || null, gap: m.gap || m.fn || null, phase: m.phase || null,
         contract: j.contractId || m.contractId || null, queued: j.queuedAt || null, at: j.startedAt || null, end: j.completedAt || null,
         ms: j.durationMs || (j.startedAt ? Date.now() - j.startedAt : null), chars: text.length, text: tail(text, 12000), thinking: tail(j.partialThinking, 2000),
