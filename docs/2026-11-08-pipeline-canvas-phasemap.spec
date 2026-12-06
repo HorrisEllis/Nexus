@@ -3199,6 +3199,13 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
   # /api/raid/inputs/:id/answer), and Guardian is a system of its own.
 phases_addendum_2026_12_05_one_door:
   PC18a_guardian_an_engine_of_inference:
+    expanded_2026_12_06_not_a_system:
+      james: '"Guardian should not be a system it should be an engine inside the model server. It''s not even useful right now" (2026-12-06)'
+      read: >-
+        Restates 2026-12-04/05 ("guardian becomes an engine"), now with: not a system. Found the same day, running the whole system: guardian
+        starts as its own system (:7820, 12/12 boot checks), registers with the retired orchestrator, and its on-demand provider start fails
+        (ECONNREFUSED :7702) on every job. To do, by the same road Co-pilot took into RAID: its process declared by inference, not by
+        guardian/; then its folder moved under inference by the refactor tool (its wall, its 489 files waiting for rewiring said). Not built.
     status: OPEN
     layer: backend
     james: '"guardian is supposed to be an engine" (2026-12-05) · "guardian becomes an engine" (2026-12-04)'

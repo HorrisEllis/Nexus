@@ -673,6 +673,19 @@ phases:
   # "It’s running poorly on my pc." (a cost to measure: no number yet) · "Going to be running low on pro account tokens so I need nexus to
   # replace you asap. Continue to get the automation done."
   MG38_the_orchestrator_into_cos:
+    expanded_2026_12_06_removed_as_a_system:
+      james: '"Remove the orchastestor." (2026-12-06), after "orchastrator is retired." the same day; with: "Just get the pipeline doing all of this. Pipelines are to built inside of. Automation workflows are to build workflows. Like pipelines are the systems pipelines. Where data runs through. Automation engine is for automating workflows."'
+      done: >-
+        Slice a (0.60.739): the orchestrator is no longer a system. Its declaration (compartment.eg, compartment.json) archived to
+        _archive/orchestrator-retired-2026-12-06/, so COS's rescan removed it; the port table every system call reads moved to COS
+        (orchestrator/orchestrator.config.json → cos/nexus.config.json; lib/nexus-config.js and lib/loom-map.js, its only two readers by path).
+        Proof: rescan "removed": ["orchestrator"]; Co-pilot and loom restarted on the moved table, Co-pilot's /api/prompt answered.
+      not_yet: >-
+        Its code stays in orchestrator/ until each piece is moved to its owner or archived: modules others require (orchestrator/lib:
+        spec-drift, sigma-writer, mutation-contract, hot-loader, grammar-misfire-tracker, mcp-server, pulse; 53 files name its folder), the
+        registrations with :9000 that every system still makes at boot (lib/nexus-connect.js, lib/pulse.js), lists that name it as a system
+        (lib/nexus-self/systems.js, lib/cli/diagnose.js, lib/file-integrity.js, lib/cli/compartments.js). The coder's reading of his split:
+        these moves are an automation workflow (the engine's script step already runs the refactor tool), not a pipeline.
     his_word_2026_12_06: '"orchastrator is retired." (2026-12-06, after the census). Found the same day: in the tree it is still declared to COS (orchestrator/compartment.json, on demand, not running: :9000 does not answer), 3,716 lines, and 71 live files still call :9000.'
     expanded_2026_12_06_the_census:
       james: >-
