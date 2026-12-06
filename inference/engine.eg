@@ -15,6 +15,15 @@ fn wake(cos, process) {
   return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
 }
 
+/** COS puts an engine to sleep (POST …/stop): { ok, why }. 2026-12-06 (PG4): his card holds one 3b at a time (GTX 1650, 4 GB: the llama 3b
+ *  sat "Loading model" ten minutes beside the qwen 3b, "failed to fit params to free device memory"), so the engine woken first asks COS to
+ *  stop the others that are up. James, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." */
+fn sleep(cos, process) {
+  let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/stop", { by: "inference: one model on the card at a time (PG4)" })
+  if a.status == 200 { return { ok: true, why: null } }
+  return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
+}
+
 /** the ask, sent (OpenAI-shaped /v1/chat/completions, whole, not streamed); read with net_poll; null when the engine refused the connection */
 fn ask(port, model, messages, max_tokens, temperature) {
   var body = { model: model, messages: messages, stream: false }

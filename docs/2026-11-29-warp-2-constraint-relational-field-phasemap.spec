@@ -180,6 +180,15 @@ phases:
       gaps (uncertain, each a row of UD4's question table). Feeds RQ5 (RAID's noise filter) and UD21 (each piece built through the field).
     proof: "a fixture request with one known, one unrequested and one ambiguous part: one signal item, one noise item with its reason, one gap with its question"
   W5_the_channel_at_the_hub:
+    expanded_2026_12_06_the_front_door_native: >-
+      James, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." Found: every chat message waited on
+      this route, which took over 90 s (WARP's translate in its JavaScript build, over 711 known items) and held Cortex, RAID's process, the whole
+      time. raid/reasoning/front-door.eg runs the same translate.eg native (emerge.exe → raid/data/bin/front-door.exe, built by front-door.js when
+      its sources change, the JS build kept as the said fallback: ran, why). Measured: 2200 items in 66 ms natively; the route 1.7 to 4.3 s.
+      Gap found (CIE15): natively lower() refuses text outside ASCII; such characters are read as spaces (tokens keep only a–z, 0–9, so no word
+      is lost; titles in the signal lose "—" and "·"). Still slow, found the same day: RAID's answer gathering asks query_recall, whose Cortex
+      route (/api/recall, _pushRecall.recall) blocks Cortex about 110 s (its health answered in 90 s); the chat's whole answer still takes
+      about 3 minutes. Open, to fix: RAID out of Cortex's process (CS11) and the recall made non-blocking.
     status: "BUILT 2026-12-02 (slice a, in Cortex until RAID moves into COS) — POST /api/raid/field/translate on RAID's drawbridge (cortex/interaction-contract.json), cortex/core/raid/front-door.js; every POST /api/raid/input keeps its understanding on the .input node and its gaps go with the contract as questions (test-raid-input RI-08); the chat asks the route, giving its own turns (no load by path). His: \"the drawbridge right?\". Crossing named: RAID loads WARP's built translate by path until WARP is packaged (W_D3)"
     depends_on: [W4_a_request_translated_into_the_field, CS11_raid_in_the_exe]
     spec: warp/spec/warp-2.spec

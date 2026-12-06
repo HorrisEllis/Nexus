@@ -47,6 +47,12 @@ phases:
       slots restored, every request's context exactly where it was. The swap file per request, the rewind he asked for (PC24) by the same act.
     proof: "a request mid-conversation on the 3b: hibernated, the engine gone and its memory freed; woken, the next answer follows on as if never stopped"
   PG4_place_and_admit:
+    expanded_2026_12_06_one_model_on_the_card: >-
+      James, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." Found: his card (GTX 1650, 4 GB) holds
+      one 3b at a time; the llama 3b sat "Loading model" ten minutes beside the qwen 3b ("failed to fit params to free device memory"), so the
+      chat's job waited on it. Slice a, built: inference's door, before waking a model, asks COS to stop the other engines that are up
+      (inference/engine.eg sleep, inference/door.eg). Proof: the qwen 3b stopped by COS, the llama 3b up, the chat's job complete. Not yet: the
+      placement from his tiers and from what PG1 measures (a 7b, DeepSeek's experts in RAM), and RAID booking the model.
     status: OPEN
     depends_on: [PG2_raid_signal_to_noise, PG3_hibernate_and_wake]
     files: [inference/settings.eg, inference/server.eg, cos/ui/models/page.js]

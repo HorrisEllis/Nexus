@@ -150,6 +150,13 @@ fn advance(st, j) {
     x.status = "waking"
     J.keep(x)
     if not E.up(x.port) {
+      // one model on the card at a time (PG4, 2026-12-06): the others that are up are put to sleep through COS before this one wakes
+      for n in st.names {
+        if n != x.model and has(s.models, n) and E.up(s.models[n].port) {
+          let z = E.sleep(st.cos, I.process_of(n))
+          print("inference: " + x.id + " put " + I.process_of(n) + " to sleep through COS (" + str(z.ok) + ")")
+        }
+      }
       let w = E.wake(st.cos, x.process)
       if not w.ok { return fail(x, "the engine for " + x.model + " is asleep and could not be woken: " + w.why) }
       x.woke = now

@@ -1,0 +1,53 @@
+// CHANGELOG-0.60.738 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+box s-0-60-738-2026-12-06-the-chat-through-the : section id "changelog.0.60.738.s-0-60-738-2026-12-06-the-chat-through-the" uuid "bb2f7d6f-ae5f-40f6-8d6f-5315452b203e" {
+  # 0.60.738 — 2026-12-06 — the chat through the tunnel answers; one model on the card; RAID's front door native
+  James, 2026-12-06: "raid is the routing system. the pipeline is the work surface for the system. like each step one by one. i need copilot
+  working for the chat tunnel end point and the models working. then i want all the new pipeline additions from the last two days added into the
+  process. everything need to be wired into the drawbrige." · "and make sure the tunnel connects."
+
+}
+
+box the-tunnel-checked : section id "changelog.0.60.738.the-tunnel-checked" uuid "9949a3b5-a5d7-47d0-8779-5d0c17d0d405" {
+  ### The tunnel, checked
+  - COS's tunnel is up (a named cloudflared tunnel for copilot, kept on). Its address answers; Cloudflare Access asks for his sign-in first (his
+    wall, not passed by the coder). A request marked as the tunnel's (cf-connecting-ip) reaches the chat's page (200); Co-pilot's other routes
+    stay closed to it (403), as built 2026-11-30.
+
+}
+
+box the-models-pg4-slice-a : section id "changelog.0.60.738.the-models-pg4-slice-a" uuid "3ee0375a-775c-4699-8a13-a565caad57ae" {
+  ### The models (PG4, slice a)
+  - Found: his card (GTX 1650, 4 GB) holds one 3b. The chat's model (the llama 3b) sat "Loading model" ten minutes beside the qwen 3b
+    ("failed to fit params to free device memory"), so every chat job waited.
+  - inference's door now asks COS to stop the other engines that are up before it wakes one (inference/engine.eg sleep, inference/door.eg).
+    Door tests 6/6 (native). Live: COS stopped the qwen 3b, the llama 3b came up, the chat's job completed.
+
+}
+
+box raid-s-front-door-native-w5 : section id "changelog.0.60.738.raid-s-front-door-native-w5" uuid "3dc35830-90b8-4d57-8926-e9ba60bca98e" {
+  ### RAID's front door, native (W5)
+  - Found: every chat message waited on RAID's reading (POST /api/raid/field/translate), over 90 s in WARP's JavaScript build, holding Cortex
+    (RAID's process) the whole time.
+  - raid/reasoning/front-door.eg runs WARP 2's translate.eg native; front-door.js builds it into raid/data/bin/front-door.exe when its sources
+    change and calls it; the JS build stays the fallback, said in the reading (ran, why). 2200 items in 66 ms natively; the route 1.7 to 4.3 s.
+  - Gap found in Emerge (CIE15): natively lower() refuses text outside ASCII. Such characters are read as spaces (WARP's tokens keep only a–z
+    and 0–9, so no word is lost; titles in the signal lose "—" and "·").
+
+}
+
+box still-slow-said : section id "changelog.0.60.738.still-slow-said" uuid "80a5a1ca-ec3f-427a-83cd-1d8ad87fd9d8" {
+  ### Still slow, said
+  - A chat reply still takes about 3 minutes: RAID's gathering asks query_recall, and Cortex's /api/recall blocks Cortex about 110 s (its own
+    health answered in 90 s while it ran). To fix: RAID out of Cortex's process (CS11), the recall made non-blocking.
+  - Free memory falls under 10% with a 3b loaded (COS's resource monitor said "critical").
+
+}
+
+box mapped-not-built-cs12-his-order-kept : section id "changelog.0.60.738.mapped-not-built-cs12-his-order-kept" uuid "bc989aa8-b85b-4bcb-809d-15bb4762adea" {
+  ### Mapped, not built (CS12, his order kept)
+  - The pipeline additions of the last two days into the process; everything wired into the drawbridge by the pipeline, the agents doing what
+    they can; a dedicated RAID agent always loaded; everything explicit in the Co-pilot chat; the drawbridge inside each system's .eg core,
+    components with their own core files, each bundled with its command, events, tools, schemas and UI elements. Readings to confirm with him.
+}

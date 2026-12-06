@@ -58,8 +58,40 @@ function understand(text, { items = null, inputsDir = null, exclude = null } = {
   const given = Array.isArray(items) ? items.filter((x) => x && typeof x === 'object') : null;
   const turns = given && given.some((x) => x.kind === 'turn') ? [] : (inputsDir ? inputTurns(inputsDir) : []);
   const all = [...(given || []), ...turns.filter((t) => t.id !== exclude), ...known()];
+  const n = native(String(text || ''), all);
+  if (n.ok) return { ...n.reading, known: all.length, ran: 'native' };
   const r = plain(warp().translate(String(text || ''), all, {}));
-  return { ...r, known: all.length };
+  return { ...r, known: all.length, ran: 'javascript', why: n.why };
+}
+
+// 2026-12-06 — James: "i need copilot working for the chat tunnel end point and the models working". Every chat message waited on the reading
+// above: over 90 s in WARP's JavaScript build, holding RAID's process (Cortex) the whole time; the same Emerge run native reads 2200 items in
+// 66 ms. front-door.eg is built by emerge.exe into raid/data/bin/front-door.exe when its sources change (their hash beside it), the way
+// inference builds its door; the JavaScript build stays the fallback, said in the reading (ran, why), never silent (§1.2).
+const cp = require('child_process'), crypto = require('crypto');
+const FD_SRC = [path.join(__dirname, 'front-door.eg'), path.join(ROOT, 'emerge', 'emerge', 'field', 'translate.eg')];
+const FD_EXE = path.join(ROOT, 'raid', 'data', 'bin', 'front-door.exe'), EMERGE_EXE = path.join(ROOT, 'emerge', 'emerge', 'lang', 'native', 'bin', 'emerge.exe');
+function built() {
+  let h = ''; try { h = crypto.createHash('sha256').update(FD_SRC.map((f) => fs.readFileSync(f, 'utf8')).join('')).digest('hex'); } catch (e) { return { ok: false, why: 'its sources: ' + e.message }; }
+  const mark = FD_EXE + '.sha256'; let was = ''; try { was = fs.readFileSync(mark, 'utf8').trim(); } catch (_) {}
+  if (was === h && fs.existsSync(FD_EXE)) return { ok: true };
+  if (!fs.existsSync(EMERGE_EXE)) return { ok: false, why: 'no emerge.exe at ' + EMERGE_EXE };
+  fs.mkdirSync(path.dirname(FD_EXE), { recursive: true });
+  const b = cp.spawnSync(EMERGE_EXE, [path.join(__dirname, 'front-door.eg'), '-o', FD_EXE, '--target', 'windows'], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  if (b.status !== 0 || !fs.existsSync(FD_EXE)) return { ok: false, why: 'emerge.exe did not build it: ' + String(b.stderr || b.error || '').slice(0, 300) };
+  fs.writeFileSync(mark, h); return { ok: true };
+}
+let _n = 0;
+function native(text, items) {
+  const b = built(); if (!b.ok) return b;
+  const req = path.join(path.dirname(FD_EXE), `front-door-${process.pid}-${++_n}.in`);
+  try {
+    fs.writeFileSync(req, JSON.stringify({ text, items: items.map((x) => ({ id: x.id, kind: x.kind, title: x.title, text: x.text, at: x.at })) }));
+    const r = cp.spawnSync(FD_EXE, [req], { cwd: ROOT, encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024 });
+    if (r.status !== 0) return { ok: false, why: 'front-door.exe exit ' + r.status + ': ' + String(r.stderr || r.error || '').slice(0, 300) };
+    return { ok: true, reading: JSON.parse(String(r.stdout).trim().split('\n').pop()) };
+  } catch (e) { return { ok: false, why: 'front-door.exe: ' + e.message }; }
+  finally { try { fs.unlinkSync(req); } catch (_) {} }
 }
 
 // what an input keeps of it: small, by reference (the items stay where they live)

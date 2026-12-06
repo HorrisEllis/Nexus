@@ -326,6 +326,30 @@ phases:
     proof: in Clear Glass, a version taken and restored from the screen
 
   CS12_every_system_on_its_drawbridge:
+    expanded_2026_12_06_the_core_file_and_bundled_components:
+      james: >-
+        "raid is the routing system. the pipeline is the work surface for the system. like each step one by one. i need copilot working for the
+        chat tunnel end point and the models working. then i want all the new pipeline additions from the last two days added into the process.
+        everything need to be wired into the drawbrige. i want the pipeline able to do that. automate it in the pipeline. anything you can have
+        the agents doing do it. like i need a dedicated agent for raid that is always loaded so i can talk to it. and i need everything explicit
+        in the copilot chat. egx created one. and make sure the tunnel connects. thats the point of the drawbridge which will eventually be a
+        part of the .eg core for each system. then the components for each module can also have a core eg file. all of the components wire in
+        through the main core file. crf-cie-eg becomes the drawbridge inside the core. all eg files should be using it already. also the
+        component registry for all the commands and api routes are to each system a single source of truth. also a map for other systems thats
+        why we could also have each component bundled with its command, events, tools, schemas, ui elements. to make it more fluid and dynamic." (2026-12-06)
+      his_order: >-
+        (1) Co-pilot working for the chat tunnel and the models working (0.60.738: the tunnel is up behind his Cloudflare Access sign-in; the
+        chat answers; one model on the card, PG4; the front door native, W5; still about 3 minutes a reply, the recall blocking Cortex: W5's
+        expansion). (2) The pipeline additions of 2026-12-05 and 06 into the process. (3) Everything wired into the drawbridge, done by the
+        pipeline, step by step, the agents doing what they can. Alongside: a dedicated RAID agent always loaded to talk to; everything explicit
+        in the Co-pilot chat ("egx created one": to read with him, which one EGX made).
+      does: >-
+        The drawbridge's final form, his: each system's .eg core file holds its drawbridge (CRF-CIE-EG inside the core); each module's components
+        may have a core .eg file of their own, wired in through the system's main core file; every .eg file uses it. The component registry,
+        each system's own, is the single source of truth for its commands and API routes, and the map other systems read; each component is
+        bundled with its command, events, tools, schemas and UI elements. Readings to confirm with him: "the .eg core" as each system's
+        <system>.eg (inference.eg today holds its hooks; compartment.eg its declaration), and "egx created one" (a chat EGX made, or a core file).
+      not_yet: everything after (1)
     expanded_2026_12_06_clear_glass_first:
       james: >-
         "clearglass should be first. then cos. every system needs a drawbridge which will be crf-cie-eg inside of the emerge.eg." (2026-12-06)

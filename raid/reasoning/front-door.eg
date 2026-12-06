@@ -1,0 +1,26 @@
+// raid/reasoning/front-door.eg — RAID's front door, run native: WARP 2's translate (emerge/emerge/field/translate.eg) on one request, the
+// request read from the file named first, the reading printed as one JSON line. Built by emerge.exe to raid/data/bin/front-door.exe; the JS
+// front door (front-door.js) gathers what Nexus knows and calls this, in place of the translate built into JavaScript.
+// James Brooks, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." Found the same day: every chat
+// message waited on this reading, which took over 90 s in the JavaScript build (and held RAID's whole process while it ran); natively the same
+// Emerge reads 2200 items in 66 ms. Until WARP is its own package (W_D3) it is used by path, the crossing front-door.js already named.
+//   front-door.exe <request file>    the file: { text, items, config? }  →  { intent, keywords, signal, noise, noise_count, gaps, inside }
+use "../../emerge/emerge/field/translate.eg" as T
+
+let a = args()
+if len(a) < 1 {
+  eprint("usage: front-door <request file>")
+  exit(2)
+}
+// Gap found 2026-12-06 (CIE15): natively, lower() refuses text outside ASCII ("—", "·" in nearly every spec). WARP's tokens keep only a–z and
+// 0–9 (translate.eg token_char), so a character outside ASCII never makes a word: it is read as a space here, and no word is lost. When CIE15
+// brings the case tables, this goes.
+fn kept(c: string): string {
+  if c >= " " and c <= "~" { return c }
+  return " "
+}
+fn ascii(s: any): string = join(map(split(str(s ?? ""), ""), fn(c) = kept(c)), "")
+fn plain(it: map): map = { id: get(it, "id", ""), kind: get(it, "kind", ""), title: ascii(get(it, "title", "")), text: ascii(get(it, "text", "")), at: get(it, "at", null) }
+
+let q = parse_json(read_file(a[0]))
+print(json(T.translate(ascii(get(q, "text", "")), map(get(q, "items", []), fn(it) = plain(it)), get(q, "config", {}))))
