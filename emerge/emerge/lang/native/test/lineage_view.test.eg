@@ -1,0 +1,36 @@
+// lang/native/test/lineage_view.test.eg — a build's lineage, drawn (emerge.adaptive.spec AD15e), tested natively.
+// James Brooks, 2026-12-06: "also i want to the canvas to make this visual" · "yes make it eg aware"
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/native/test/lineage_view.test.eg -o <exe> --test --target windows, then the exe.
+use "../lineage.eg" as LN
+use "../lineage_view.eg" as V
+
+let META = { compiler: "emerge", version: "test", target: "windows", main: "main.eg" }
+let OUT = "emerge/data/tests/lineage/view.exe"
+let PROGRAM = bytes("a stand-in program")
+let MODS = [{ id: "m0", path: "lib.eg", hash: hex(sha256("lib")), uses: {}, cause: "main.eg" },
+            { id: "m1", path: "main.eg", hash: hex(sha256("main")), uses: { lib: "m0" }, cause: null }]
+
+test "LV-01 a built lineage draws every module as a box that opens its record, and says it was built" {
+  let h = V.render(LN.entries(META, MODS, OUT, PROGRAM))
+  expect h contains "href=\"#n-m0\"" and h contains "id=\"n-m0\"" and h contains "id=\"n-m1\""
+  expect h contains ">lib.eg<" and h contains ">main.eg<"
+  expect h contains "built"
+  expect not (h contains "<script")
+}
+
+test "LV-02 a module's record links its cause and what uses it" {
+  let h = V.render(LN.entries(META, MODS, OUT, PROGRAM))
+  expect h contains "class=\"cause\"" and h contains "<dt>used by</dt><dd><a href=\"#n-m1\">m1</a>"
+}
+
+test "LV-03 a refused build is drawn ending at the refused module, red, its why on it" {
+  let bad = [{ id: "m0", path: "lib.eg", hash: "", uses: {}, cause: "main.eg" }, MODS[1]]
+  let h = V.render(LN.entries(META, bad, OUT, PROGRAM))
+  expect h contains "refused at m0" and h contains "class=\"refused\"" and h contains "source hash"
+}
+
+test "LV-04 text from a module is escaped, never markup" {
+  let odd = [{ id: "m0", path: "<x>&.eg", hash: hex(sha256("x")), uses: {}, cause: null }]
+  let h = V.render(LN.entries(META, odd, OUT, PROGRAM))
+  expect h contains "&lt;x&gt;&amp;.eg" and not (h contains "<x>&.eg")
+}

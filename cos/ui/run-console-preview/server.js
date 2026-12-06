@@ -132,6 +132,30 @@ async function progressOf(u, C) {
 }
 // the routes after /progress (unchanged)
 async function handle2(q, r, u) {
+  // 2026-12-06 — the canvas made .eg aware (emerge.adaptive.spec AD15e, PC26). James: "it has lineage already but yes/ like the open canvas feature.
+  // yes make it eg aware" · "the canvas is to remove as much need for code as possible". A build's lineage (<out>.lineage, CRF-CIE-EG's ledger
+  // the Emerge compiler writes) is drawn by Emerge itself (emerge/emerge/lang/native/lineage_view.eg, run as bin/lineage-view.exe); this only lists
+  // them and serves the page Emerge wrote, redrawn when its ledger is newer. No drawing here.
+  if (u.pathname === '/eg/lineages') {
+    const C = handle._lins; if (C && Date.now() - C.at < 10000) return json(r, C.out);
+    const found = [], skip = new Set(['node_modules', '.git', '_archive']);
+    const walk = async (d, depth) => { if (depth > 7 || found.length > 400) return; let es = []; try { es = await fs.promises.readdir(d, { withFileTypes: true }); } catch (_) { return; }
+      for (const e of es) { const f = path.join(d, e.name); if (e.isDirectory()) { if (!skip.has(e.name)) await walk(f, depth + 1); }
+        else if (e.name.endsWith('.lineage')) { try { const st = await fs.promises.stat(f); found.push({ path: path.relative(ROOT, f).replace(/\\/g, '/'), at: st.mtimeMs, bytes: st.size }); } catch (_) {} } } };
+    // where builds write their lineage: the compiler's own bin and the test builds (all of emerge/ took over 20 s cold: its data is large)
+    for (const d of [['emerge', 'emerge', 'lang'], ['emerge', 'data', 'tests']]) await walk(path.join(ROOT, ...d), 0);
+    const out = { ok: true, lineages: found.sort((a, b) => b.at - a.at) }; handle._lins = { at: Date.now(), out }; return json(r, out);
+  }
+  if (u.pathname === '/eg/view') {
+    const rel = String(u.searchParams.get('path') || ''), f = path.resolve(ROOT, rel);
+    if (!rel.endsWith('.lineage') || !f.startsWith(ROOT + path.sep) || !fs.existsSync(f)) { r.statusCode = 404; return json(r, { ok: false, error: 'no lineage at ' + rel }); }
+    const html = f + '.html', tool = path.join(ROOT, 'emerge', 'emerge', 'lang', 'native', 'bin', process.platform === 'win32' ? 'lineage-view.exe' : 'lineage-view');
+    // redrawn when the ledger or the program that draws it is newer than the page
+    let stale = true; try { const h = fs.statSync(html).mtimeMs; stale = h < fs.statSync(f).mtimeMs || h < fs.statSync(tool).mtimeMs; } catch (_) {}
+    if (stale) { const said = await new Promise((res) => require('child_process').execFile(tool, [f], { timeout: 30000 }, (e, so, se) => res(e ? (String(so || '') + String(se || '') || e.message) : null)));
+      if (said) { r.statusCode = 500; return json(r, { ok: false, error: 'lineage-view: ' + said.trim() }); } }
+    r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(html));
+  }
   if (u.pathname === '/lineage-preview') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(__dirname, 'lineage-preview.html'))); }
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');

@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-emerge_emerge_spec_emerge.adaptive.spec::AD15e_the_canvas_draws_a_builds_lineage
+type: phase
+id: emerge_emerge_spec_emerge.adaptive.spec::AD15e_the_canvas_draws_a_builds_lineage
+context: pipeline phase AD15e_the_canvas_draws_a_builds_lineage of emerge/emerge/spec/emerge.adaptive.spec
+intent: null
+summary: AD15e_the_canvas_draws_a_builds_lineage (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796574469049
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796574469049
+lastSeenAt: 1796574469049
+fingerprint: null
+payload:
+  id: AD15e_the_canvas_draws_a_builds_lineage
+  map: emerge/emerge/spec/emerge.adaptive.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/native/lineage_view.eg
+    - emerge/emerge/lang/native/lineage_view_main.eg
+    - emerge/emerge/lang/native/test/lineage_view.test.eg
+    - cos/ui/run-console-preview/server.js
+    - cos/ui/automation/pages/node-screen.js
+    - cos/ui/automation/pages/menu.js
+  depends_on:
+    - AD15d_what_holds_emerge_code_together
+    - PC26_lineage_is_the_canvas
+  blocks: []
+  spec: null
+  graph: 3d4903b7d2fdb7f6

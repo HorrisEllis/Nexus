@@ -1,0 +1,186 @@
+// lang/native/lineage_view.eg — a build's lineage, drawn: the page he opens to see and walk what holds the build together (emerge.adaptive.spec
+// AD15e; pipeline-canvas PC26). One file, one job (§3.5).
+// James Brooks, 2026-12-06: "also i want to the canvas to make this visual" · "canvas first if it lets me use it also. so its more dynamic and
+// fluid but more stable?"
+// Written by the compiler beside <out>.lineage as <out>.lineage.html, every build, refused ones too. No script: plain HTML and SVG (his no-JS
+// rule). Each module is a box placed by its cause (the build at the left, what each module loaded to its right); a solid line is a cause, a
+// dashed one a use. A refused module is red, at the end, its why on it. Click a box: its record opens beside the tree (path, hash, its cause,
+// what it uses, what uses it, what it caused), every one a link to that module, so the build is walked by clicking.
+//   render(entries: list) → string     the page for a lineage's entries (lineage.eg's chain)
+//   write(lineage_path, entries) → string   writes <lineage_path>.html; its path
+
+fn esc(s) = replace(replace(replace(replace(str(s), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "\"", "&quot;")
+
+fn base(p) {
+  let parts = split(replace(str(p), "\\", "/"), "/")
+  return parts[len(parts) - 1]
+}
+
+fn anchor(id) = "n-" + replace(replace(str(id), " ", "_"), "\"", "")
+
+fn link(id, label) = "<a href=\"#" + anchor(id) + "\">" + esc(label) + "</a>"
+
+/** { begin, mods: [body], last } from a lineage's entries */
+fn _parts(entries) {
+  var begin = {}
+  var mods = []
+  var last = null
+  for e in entries {
+    if e.kind == "build.begin" { begin = e.body }
+    if e.kind == "build.module" { mods = push(mods, e.body) }
+    if e.kind == "build.output" or e.kind == "build.refused" { last = e }
+  }
+  return { begin: begin, mods: mods, last: last }
+}
+
+/** each module's place: depth from the build by its causes, row in depth-first order (children in the order they were recorded) */
+fn _layout(mods) {
+  var kids = {}
+  kids["build"] = []
+  for m in mods { kids[m.id] = [] }
+  for m in mods {
+    var c = "build"
+    if m.cause != null and has(kids, m.cause) { c = m.cause }
+    kids[c] = push(kids[c], m.id)
+  }
+  var place = {}
+  var row = 0
+  // depth first from the build, without recursion: a stack of [id, depth], children pushed last-first so the first is drawn first
+  var stack = []
+  let top = kids["build"]
+  var i = len(top) - 1
+  while i >= 0 { stack = push(stack, [top[i], 1]); i -= 1 }
+  while len(stack) > 0 {
+    let it = stack[len(stack) - 1]
+    stack = slice(stack, 0, len(stack) - 1)
+    if not has(place, it[0]) {
+      place[it[0]] = { depth: it[1], row: row }
+      row += 1
+      let ks = kids[it[0]]
+      var j = len(ks) - 1
+      while j >= 0 { stack = push(stack, [ks[j], it[1] + 1]); j -= 1 }
+    }
+  }
+  // a module whose cause never led back to the build (it should not happen: causes are a WARP 2 tree) is drawn at depth 1, after the rest
+  for m in mods { if not has(place, m.id) { place[m.id] = { depth: 1, row: row }; row += 1 } }
+  return { place: place, kids: kids, rows: row }
+}
+
+let BW = 150
+let BH = 24
+let DX = 190
+let DY = 32
+let X0 = 20
+let Y0 = 20
+
+fn _x(p) = X0 + p.depth * DX
+fn _y(p) = Y0 + p.row * DY
+
+fn _box(id, label, title, x, y, cls) {
+  return "<a href=\"#" + anchor(id) + "\"><g class=\"" + cls + "\"><title>" + esc(title) + "</title><rect x=\"" + str(x) + "\" y=\"" + str(y) + "\" width=\"" + str(BW) + "\" height=\"" + str(BH) + "\" rx=\"5\"/><text x=\"" + str(x + 8) + "\" y=\"" + str(y + 16) + "\">" + esc(label) + "</text></g></a>"
+}
+
+fn _svg(parts, L) {
+  let mods = parts.mods
+  var depth_max = 1
+  for m in mods { if L.place[m.id].depth > depth_max { depth_max = L.place[m.id].depth } }
+  var rows = L.rows
+  let refused = parts.last != null and parts.last.kind == "build.refused"
+  if refused { rows += 1 }
+  if rows < 1 { rows = 1 }
+  let W = X0 + (depth_max + 1) * DX + 20
+  let H = Y0 + rows * DY + 20
+  var s = "<svg width=\"" + str(W) + "\" height=\"" + str(H) + "\" xmlns=\"http://www.w3.org/2000/svg\">"
+  // uses first, under everything: dashed, from the user's right edge to the used one's left edge (skipped where the use is also the cause)
+  for m in mods {
+    let a = L.place[m.id]
+    for u in m.uses {
+      if has(L.place, u) and u != m.cause {
+        let b = L.place[u]
+        let x1 = _x(a) + BW
+        let y1 = _y(a) + BH / 2
+        let x2 = _x(b)
+        let y2 = _y(b) + BH / 2
+        s = s + "<path class=\"use\" d=\"M" + str(x1) + " " + str(y1) + " C " + str(x1 + 40) + " " + str(y1) + ", " + str(x2 - 40) + " " + str(y2) + ", " + str(x2) + " " + str(y2) + "\"/>"
+      }
+    }
+  }
+  // causes: solid elbows from the cause (or the build) to each module
+  let bx = X0
+  let by = Y0
+  for m in mods {
+    let p = L.place[m.id]
+    var px = bx + BW
+    var py = by + BH / 2
+    if m.cause != "build" and has(L.place, m.cause) { let c = L.place[m.cause]; px = _x(c) + BW; py = _y(c) + BH / 2 }
+    let mx = _x(p) - 20
+    s = s + "<path class=\"cause\" d=\"M" + str(px) + " " + str(py) + " H " + str(mx) + " V " + str(_y(p) + BH / 2) + " H " + str(_x(p)) + "\"/>"
+  }
+  s = s + _box("build", "build", "the build: " + str(parts.begin.main), bx, by, "root")
+  for m in mods {
+    let p = L.place[m.id]
+    s = s + _box(m.id, base(m.path), m.id + " · " + str(m.path), _x(p), _y(p), "mod")
+  }
+  if refused {
+    let rid = parts.last.body.id
+    let ry = Y0 + L.rows * DY
+    s = s + "<path class=\"cause bad\" d=\"M" + str(bx + BW) + " " + str(by + BH / 2) + " H " + str(X0 + DX - 20) + " V " + str(ry + BH / 2) + " H " + str(X0 + DX) + "\"/>"
+    s = s + _box(rid, rid + " · refused", parts.last.body.layer + ": " + parts.last.body.why, X0 + DX, ry, "refused")
+  }
+  return s + "</svg>"
+}
+
+fn _list(ids, empty) {
+  if len(ids) == 0 { return "<span class=\"dim\">" + empty + "</span>" }
+  var out = []
+  for id in ids { out = push(out, link(id, id)) }
+  return join(out, " · ")
+}
+
+fn _panels(parts, L) {
+  let mods = parts.mods
+  var used_by = {}
+  for m in mods { used_by[m.id] = [] }
+  for m in mods { for u in m.uses { if has(used_by, u) { used_by[u] = push(used_by[u], m.id) } } }
+  var names = {}
+  for m in mods { names[m.id] = base(m.path) }
+  var s = "<section class=\"p\" id=\"" + anchor("build") + "\"><div class=\"k\">the build</div><h2>" + esc(parts.begin.main) + "</h2>"
+  s = s + "<dl><dt>compiler</dt><dd>" + esc(parts.begin.compiler) + " " + esc(parts.begin.version) + "</dd><dt>target</dt><dd>" + esc(parts.begin.target) + "</dd>"
+  s = s + "<dt>caused</dt><dd>" + _list(L.kids["build"], "nothing") + "</dd></dl></section>"
+  for m in mods {
+    s = s + "<section class=\"p\" id=\"" + anchor(m.id) + "\"><div class=\"k\">module " + esc(m.id) + "</div><h2>" + esc(base(m.path)) + "</h2>"
+    s = s + "<dl><dt>path</dt><dd>" + esc(m.path) + "</dd><dt>source sha256</dt><dd class=\"h\">" + esc(m.hash) + "</dd>"
+    s = s + "<dt>its cause (loaded it first)</dt><dd>" + link(m.cause, m.cause) + "</dd>"
+    s = s + "<dt>uses</dt><dd>" + _list(m.uses, "nothing") + "</dd>"
+    s = s + "<dt>used by</dt><dd>" + _list(used_by[m.id], "nothing") + "</dd>"
+    s = s + "<dt>caused (loaded first)</dt><dd>" + _list(L.kids[m.id], "nothing") + "</dd></dl></section>"
+  }
+  if parts.last != null and parts.last.kind == "build.refused" {
+    let b = parts.last.body
+    s = s + "<section class=\"p\" id=\"" + anchor(b.id) + "\"><div class=\"k bad\">refused by the build's " + esc(b.layer) + "</div><h2>" + esc(b.id) + "</h2>"
+    s = s + "<div class=\"why\">" + esc(b.why) + "</div><p class=\"dim\">The lineage ends here: the exact point of failure, kept on the ledger as build.refused. No program was written.</p></section>"
+  }
+  return s
+}
+
+let CSS = ":root\{--bg:#0a0e1a;--panel:#10162a;--card:#141b31;--edge:#243052;--text:#c9d1e6;--dim:#7d89a8;--bright:#eef2ff;--sky:#38bdf8;--coral:#ff4d63;--ok:#2fd27a;--violet:#a78bfa\}*\{box-sizing:border-box\}body\{margin:0;background:var(--bg);color:var(--text);font:13px 'IBM Plex Mono',ui-monospace,Consolas,monospace;display:grid;grid-template-columns:1fr 420px;height:100vh\}main\{overflow:auto;padding:20px 24px\}aside\{border-left:1px solid var(--edge);background:var(--panel);overflow:auto;padding:18px\}.k\{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)\}h1\{margin:4px 0 2px;font-size:20px;color:var(--bright);font-weight:600\}h2\{margin:4px 0 12px;font-size:16px;color:var(--bright)\}.sub\{color:var(--dim);margin-bottom:12px\}.legend\{display:flex;gap:18px;color:var(--dim);font-size:11px;margin:4px 0 14px\}.legend b\{font-weight:400\}.ok\{color:var(--ok)\}.bad\{color:var(--coral)\}.dim\{color:var(--dim)\}svg text\{fill:var(--bright);font-size:12px\}svg rect\{fill:var(--card);stroke:var(--edge)\}svg .root rect\{stroke:var(--sky)\}svg .refused rect\{stroke:var(--coral);fill:#2a1220\}svg a:hover rect\{stroke:var(--bright)\}svg .cause\{fill:none;stroke:var(--sky);stroke-width:1.4;opacity:.7\}svg .cause.bad\{stroke:var(--coral)\}svg .use\{fill:none;stroke:var(--violet);stroke-width:1;stroke-dasharray:4 4;opacity:.35\}.p\{display:none\}.p:target\{display:block\}aside:has(.p:target) .intro\{display:none\}dl\{margin:0\}dt\{color:var(--dim);font-size:11px;margin-top:10px\}dd\{margin:2px 0 0;word-break:break-all\}dd.h\{font-size:11px\}a\{color:var(--sky);text-decoration:none\}a:hover\{text-decoration:underline\}.why\{border-left:3px solid var(--coral);background:var(--card);padding:8px 10px;margin:8px 0;color:var(--bright)\}@media (max-width:1100px)\{body\{grid-template-columns:1fr 260px\}main\{padding:14px\}\}"
+
+fn render(entries) {
+  let parts = _parts(entries)
+  let L = _layout(parts.mods)
+  var ending = "<span class=\"dim\">no end recorded</span>"
+  if parts.last != null and parts.last.kind == "build.output" { ending = "<span class=\"ok\">built</span> · " + esc(parts.last.body.path) + " · " + str(parts.last.body.bytes) + " bytes · sha256 " + esc(slice(str(parts.last.body.hash), 0, 12)) + "…" }
+  if parts.last != null and parts.last.kind == "build.refused" { ending = "<span class=\"bad\">refused at " + esc(parts.last.body.id) + "</span> · " + esc(parts.last.body.why) }
+  var h = "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lineage · " + esc(base(parts.begin.main)) + "</title><style>" + CSS + "</style></head><body><main>"
+  h = h + "<div class=\"k\">Emerge · the lineage of a build · what holds it together</div><h1>" + esc(parts.begin.main) + "</h1>"
+  h = h + "<div class=\"sub\">" + str(len(parts.mods)) + " modules · " + ending + "</div>"
+  h = h + "<div class=\"legend\"><b><span style=\"color:var(--sky)\">──</span> cause: loaded it first</b><b><span style=\"color:var(--violet)\">- - -</span> uses</b><b class=\"bad\">■ refused</b></div>"
+  h = h + _svg(parts, L) + "</main><aside><div class=\"intro\"><div class=\"k\">Click a module</div><p class=\"dim\">Each box is a module that crossed into the build, placed by its cause: the module whose use loaded it first. Click one to open its record, then follow its cause, what it uses, what uses it, and what it caused.</p></div>"
+  return h + _panels(parts, L) + "</aside></body></html>"
+}
+
+fn write(lineage_path, entries) {
+  let path = lineage_path + ".html"
+  write_file(path, render(entries))
+  return path
+}

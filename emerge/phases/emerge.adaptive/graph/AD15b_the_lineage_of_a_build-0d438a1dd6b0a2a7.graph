@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796572494020
+exported_at: 1796574469039
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796572494020
-lastSeenAt: 1796572494020
+firstSeenAt: 1796574469039
+lastSeenAt: 1796574469039
 fingerprint: null
 payload:
   for: AD15b_the_lineage_of_a_build
@@ -52,6 +52,7 @@ payload:
     downstream:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
       - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15e_the_canvas_draws_a_builds_lineage
     blockedBy: []
     unlocks:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
@@ -63,7 +64,7 @@ payload:
       - 'depends on (1): AD15_crf_cie_eg_the_gate · all upstream 7'
       - >-
         needed by (2): AD15c_each_passing_build_a_lesson, AD15d_what_holds_emerge_code_together ·
-        finishing it unlocks AD15c_each_passing_build_a_lesson,
+        all downstream 3 · finishing it unlocks AD15c_each_passing_build_a_lesson,
         AD15d_what_holds_emerge_code_together
     edges:
       - from: emerge/emerge/spec/emerge.adaptive.spec::AD15_crf_cie_eg_the_gate

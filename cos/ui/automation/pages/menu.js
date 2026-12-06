@@ -27,6 +27,8 @@ const ACTIONS = {
   'view.max':     { label: () => S.max ? 'Show the canvas with the console' : 'Console full height', icon: 'console', kbd: 'C', group: 'View', run: () => { S.max = !S.max; S.sig = ''; S.vp = null; work(); } },
   'dock.cli':     { label: 'Open the terminal (COS CLI)', icon: 'console', kbd: 'T', group: 'Panels', run: () => { openPanel('terminal'); loadLogs().then(dock); setTimeout(() => { const i = $('cliLine'); if (i) i.focus(); }, 50); } },
   'dock.lineage': { label: 'Show provenance and lineage', icon: 'ledger', kbd: 'L', group: 'Panels', run: () => openPanel('lineage') },
+  // 2026-12-06 (AD15e) — his: "yes make it eg aware": a build's lineage, as Emerge drew it, in the node screen
+  'eg.lineage':   { label: 'Open a build’s lineage (Emerge)', icon: 'ledger', group: 'Emerge', run: () => openEgLineage() },
   'step.add':     { label: 'Add a step…', icon: 'plus', kbd: 'A', group: 'Edit', run: () => setTimeout(() => menu(catMenu('after'), null, { search: true, palette: true, placeholder: S.sel ? 'Add a step after the selected one' : 'Add a step at the end' }), 0) },
   'step.beside':  { label: 'Add a parallel branch…', icon: 'gate', group: 'Edit', off: () => !(S.sel && S.sel.t === 'step') ? 'Select a step first.' : null, run: () => setTimeout(() => menu(catMenu('beside'), null, { search: true, palette: true, placeholder: 'A step beside the selected one (same inputs)' }), 0) },
   'step.if':      { label: 'Add an If… after it', icon: 'gate', group: 'Edit', off: () => !catOf('condition') ? 'No condition step in the catalogue.' : null, run: () => addStep('condition', 'after') },
@@ -53,11 +55,11 @@ const save = () => { store.set('dock', [...S.open]); store.set('folded', [...S.f
 const openPanel = (id) => { S.open.add(id); S.folded.delete(id); save(); dock(); rail(); };
 const MENUS = {
   run: ['run.start', 'run.pause', 'run.continue', '-', 'run.retry', 'run.model', '-', 'run.cancel'],
-  more: ['pipe.new', 'pipe.dup', 'pipe.export', 'pipe.erv', 'pipe.copyId', '-', 'dock.pipe', 'dock.lib', 'dock.lineage', 'dock.cli', '-', 'view.fit', 'view.max', 'dock.all', 'dock.none'],
+  more: ['pipe.new', 'pipe.dup', 'pipe.export', 'pipe.erv', 'pipe.copyId', '-', 'dock.pipe', 'dock.lib', 'dock.lineage', 'eg.lineage', 'dock.cli', '-', 'view.fit', 'view.max', 'dock.all', 'dock.none'],
   step: ['step.inspect', 'gate.editIt', '-', 'step.add', 'step.beside', 'step.if', '-', 'step.dup', 'step.del', '-', 'run.retry', 'step.runTo', 'step.skip', '-', 'step.copyId'],
   gate: ['gate.editIt', '-', 'step.add', 'step.if', '-', 'run.retry', 'step.copyId'],
   draft: ['pipe.save', 'pipe.discard'],
-  canvas: ['step.add', 'dock.lib', '-', 'view.fit', 'view.in', 'view.out', 'view.max', '-', 'dock.pipe', 'dock.lineage', 'dock.cli', '-', 'run.start'],
+  canvas: ['step.add', 'dock.lib', '-', 'view.fit', 'view.in', 'view.out', 'view.max', '-', 'dock.pipe', 'dock.lineage', 'eg.lineage', 'dock.cli', '-', 'run.start'],
   call: ['call.pin', 'call.live', 'call.copy', 'call.context', 'call.replay', '-', 'call.think', 'call.wrap', 'call.all', '-', 'view.max', 'dock.cli'],
 };
 const lbl = (a) => typeof a.label === 'function' ? a.label() : a.label;

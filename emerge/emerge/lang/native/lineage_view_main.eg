@@ -1,0 +1,21 @@
+// lang/native/lineage_view_main.eg — the program the canvas runs to draw a build's lineage: lineage-view <file.lineage> writes <file.lineage>.html
+// beside it and prints its path (emerge.adaptive.spec AD15e; lineage_view.eg does the drawing). One file, one job (§3.5).
+// James Brooks, 2026-12-06: "it has lineage already but yes/ like the open canvas feature. yes make it eg aware"
+use "./lineage_view.eg" as V
+use "../cie/crf.eg" as C
+
+fn main() {
+  let a = args()
+  if len(a) == 0 {
+    print("usage: lineage-view <file.lineage>")
+    return 1
+  }
+  let es = C.entries_of(a[0])
+  if len(es) == 0 {
+    print("lineage-view: " + a[0] + " holds no entries")
+    return 1
+  }
+  print(V.write(a[0], es))
+  return 0
+}
+exit(main())

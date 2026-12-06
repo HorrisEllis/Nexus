@@ -2023,6 +2023,14 @@ phases_addendum_2026_11_24_model_server:
       "the bridge moves to inference/bridge/" (kept, §0.3). Guardian's DOM listener is the failure to fix in its move, not carry. Not built.
   PC26_lineage_is_the_canvas:
     status: OPEN
+    expanded_2026_12_06_a_builds_lineage_eg_aware: >-
+      His words (2026-12-06): "it has lineage already but yes/ like the open canvas feature. yes make it eg aware" · "like the canvas is to
+      remove as much need for code as possible . make it as simple as possible to code, debug, edit, cause effect chains. track lineage, etc./"
+      Built 0.60.749 (emerge.adaptive.spec AD15e): the canvas opens what Emerge draws. More menu (and the canvas's right-click menu) › Open a
+      build's lineage (Emerge): the node screen lists every lineage the compiler wrote and shows the one chosen, drawn by Emerge
+      (lineage_view.eg, bin/lineage-view.exe) and served by /api/cos/view/eg/lineages and /eg/view (run-console-preview/server.js). The one
+      JavaScript change he allowed ("yes make it eg aware"): the canvas lists and frames; it draws nothing. Next through the same door: node
+      kinds read from .eg (a listener's if-then, a gate's iterate; idea hub, 2026-12-06), so each new thing is a kind, not canvas code.
     expanded_2026_11_29_the_canvas_builds_with_him: >-
       His words, 2026-11-29 (ideas, mapped, not built; his order the same message: "keep decoupling"): "remember that each ui for each system
       uses the interaction contract. maybe add the template first. like include it in the end state. like as a condition for completing the

@@ -1,0 +1,51 @@
+// CHANGELOG-0.60.749 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-749-2026-12-06-the-canvas-opens-wha : section id "changelog.0.60.749.s-0-60-749-2026-12-06-the-canvas-opens-wha" uuid "261a9c1e-db5b-45aa-8d56-1faca9f0e444" {
+  # 0.60.749 — 2026-12-06 — The canvas opens what Emerge draws: a build's lineage, on the canvas
+  James, 2026-12-06: "also i want to the canvas to make this visual" · "canvas first if it lets me use it also. so its more dynamic and fluid but
+  more stable?" · "it has lineage already but yes/ like the open canvas feature. yes make it eg aware" · "like the canvas is to remove as much
+  need for code as possible . make it as simple as possible to code, debug, edit, cause effect chains. track lineage, etc./"
+
+}
+
+field emerge-draws-its-own-builds-ad15e : section id "changelog.0.60.749.emerge-draws-its-own-builds-ad15e" uuid "0d07c4e5-384a-4be9-839d-cdbbc1da7467" {
+  ### Emerge draws its own builds (AD15e)
+  - emerge/emerge/lang/native/lineage_view.eg: a build's lineage as one page, HTML and SVG with no script. Every module is a box placed by its
+    cause; solid lines are causes, dashed lines uses; a refused module is red at the end with its why.
+  - Click a module: its record opens (path, source hash, its cause, what it uses, what uses it, what it caused), each a link to that module.
+  - lineage_view_main.eg is the program, bin/lineage-view.exe: lineage-view <file.lineage> writes <file.lineage>.html.
+
+}
+
+field on-the-canvas-pc26 : section id "changelog.0.60.749.on-the-canvas-pc26" uuid "cdde1c71-3d4e-4d29-8be4-209f175ebae2" {
+  ### On the canvas (PC26)
+  - More menu › Open a build's lineage (Emerge), also on the canvas's right-click menu: the node screen lists every lineage the compiler wrote,
+    newest first, and shows the one chosen as Emerge drew it.
+  - COS serves it at /api/cos/view/eg/lineages and /api/cos/view/eg/view; it only lists and frames, redrawing when the ledger or the drawing
+    program is newer. This is the one JavaScript change he allowed ("yes make it eg aware").
+
+}
+
+field proof : section id "changelog.0.60.749.proof" uuid "c83f8448-7658-4504-8206-a6e316886562" {
+  ### Proof
+  - lang/native/test/lineage_view.test.eg LV-01 to LV-04, 4 passed natively (Windows).
+  - Seen live in COS's canvas: the compiler's own build (40 modules) drawn; a refused test build red at its module, "module m0 has no source
+    hash".
+
+}
+
+field spec-on-creation : section id "changelog.0.60.749.spec-on-creation" uuid "c849d0e0-d8ae-43b7-8e6c-2c9fa5d6e035" {
+  ### Spec on creation
+  - MOD-LINEAGE-VIEW in emerge/emerge/spec/cie-eg.spec; AD15e in emerge.adaptive.spec; PC26 expanded.
+  - His Guardian question and ideas written in the idea hub: Guardian's work split (provider tabs to Clear Glass, tools to RAID, the
+    listener's options such as correlation and if-thens to the element engine, set on the canvas); the 3bs knowing when it is too much;
+    iteration as a gate command.
+
+}
+
+field not-done : section id "changelog.0.60.749.not-done" uuid "25a0bc51-6cc6-4ae3-83a8-8e5e9efba135" {
+  ### Not done
+  - Node kinds read from .eg in general (a listener's if-then, a gate's iterate) through the same door.
+  - Modules as fields of their own; EmergentGraphics updated; the push to an Emerge repository (which one, to ask).
+}

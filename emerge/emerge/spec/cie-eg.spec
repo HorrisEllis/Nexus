@@ -1132,6 +1132,37 @@ spec:
         - "a refusal → returned in refused, never raised; MOD-LINEAGE writes it as build.refused and fails the build"
       not_yet: "each primitive's interaction contract read from the field; the field kept and queried after the build"
 
+    - id:    MOD-LINEAGE-VIEW
+      name:  lineage_view
+      uuid:  cie-eg-lineage-view-v0-1-0-0001
+      build:
+        state: built
+        file: emerge/lang/native/lineage_view.eg
+        built: "2026-12-06 (0.60.749), emerge.adaptive.spec AD15e; lang/native/test/lineage_view.test.eg 4/4 natively; lineage_view_main.eg → bin/lineage-view.exe"
+        blocked_by: []
+      james: '"also i want to the canvas to make this visual" · "yes make it eg aware" (2026-12-06)'
+      description: >
+        A build's lineage drawn as one page, plain HTML and SVG with no script: modules placed by their causes, uses dashed, a refusal red
+        at its module; each module's record opened by clicking, linking its cause, uses, users and what it caused. COS's canvas shows it.
+      deps:
+        - { name: lineage }
+        - { name: crf }
+      exports:
+        - "render(entries: list) → string   (the page)"
+        - "write(lineage_path: string, entries: list) → string   (writes <lineage_path>.html; its path)"
+      gate_pipeline:
+        - "GATE-LV-001: entries → begin, modules, the end (build.output or build.refused)"
+        - "GATE-LV-002: modules → places: depth by cause from the build, rows depth first"
+        - "GATE-LV-003: places → SVG (uses, causes, boxes) + one record per module, shown by :target"
+      behavioral_contracts:
+        - "Every module is a box linking to its record."
+        - "A record links its cause and what uses it."
+        - "A refused build ends red at its module, its why on it."
+        - "Text from a module is escaped, never markup; the page holds no script."
+      error_paths:
+        - "a lineage with no entries → lineage-view says so and exits 1; COS answers 500 with its words"
+      not_yet: "the field inside each module; editing from the drawing"
+
     - id:    MOD-REGISTRY
       name:  registry
       uuid:  cie-eg-registry-v0-3-1-0001

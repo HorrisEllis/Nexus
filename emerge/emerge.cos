@@ -835,6 +835,7 @@ payload:
       data/tests/convert-json/good.json: 8ac949ae55a08f9e33198ed57500e80538cd6a02090535b96560cf8df670a042
       data/tests/convert-json/json.exe: 81d0d2f4f50a9778ee18a0dba4c0df3151f7356dc5b25527476e4916566d243f
       data/tests/convert-json/json.exe.lineage: a9c423ac2bfe8efdb9eca5f0b0db14947d7c709d04d66b11a561e9056f8254ad
+      data/tests/convert-json/json.exe.lineage.html: c98f8275b9ef2199b735ac4a36378c590d7ed6d5e1f7c56720219b1f9ab87073
       data/tests/convert-json/mixed.json: 0f6cc0bff7e7a6015a4c921933e1aaef5d022a4fb76c44dc568f8c02f87a7425
       data/tests/convert-json/odd.json: 42506e1bd28e359193e5be915b4a52e43b8aeb1c5e52a19ccf3bd349e627ab9b
       data/tests/crf/gate.ledger: 9c1d434fa7cab8017b766704e114977cde279d1e449e316784db1522e6b31061
@@ -843,10 +844,12 @@ payload:
       data/tests/drawbridge/lacking.eg: 76f118dfdb699f564906428e33c10fd104868c795470fc75c0e15b9e825cb739
       data/tests/drawbridge/system.exe: 875157ac1545c868a92c4538028e363506019efa85dcaa81a1b403e4ec620e1c
       data/tests/drawbridge/system.exe.lineage: c9d162354431af1173ccafdf057d954ba6ed443beaffff8aa28935306a0eb65a
+      data/tests/drawbridge/system.exe.lineage.html: 794eb8e66c7f3d75f9c885f02ae7bffd3840646ef90d8e148e10f3a3aafb36ee
       data/tests/drawbridge/system.ledger: 56c25d7f6e91e480f0f8c8ee605ba3ee8646378e78e5916b09a2d09048e7c81e
       data/tests/drawbridge/system.ledger.answer: 5103e132c51ed2884b37de63b1a254f9e3866ad195a5b3204f1c45c26d776101
       data/tests/event_gate/events.ledger: 125cc6943cbd4ae6a60c402beae5c21266250ceefddbdcb3157dc4f3f69bd445
       data/tests/lineage/program.exe.lineage: 2a054d587037fb157679164444ba34ace302dfdc62fb951bb5ee2a87cdfedea2
+      data/tests/lineage/program.exe.lineage.html: bba8d45c9f03a32e20a7346388cc3521b943d9baccceaada9c0c7cfd2a956a89
       data/tests/packet/sender.eg: bb17d283b1bcc3b4da12c1edafd2f5c735d00c3b6fe03291efa4e54908c65886
       data/tests/packet/sender.exe: 2c61d7d436b20927036ff4ef1cd106890e5eb23d11cb248dea16b2c90d24a85f
       data/tests/pulse/answers.ledger: 10129bb28d23e9d3a328af1da8c11741e098660f212d642a1e20999e5caaef09
@@ -1033,9 +1036,14 @@ payload:
       emerge/lang/native/bin/emerge: e40b46e362ec7ced7835ee88c7566c8388cf23bd37efa997b59acd897c7385c9
       emerge/lang/native/bin/emerge.exe: 285bda65049bfc171419953484de520c9fe853d9cd1e7e337c7aad43211cb7a3
       emerge/lang/native/bin/emerge.exe.lineage: a6f519dbe8011b992f1d3c6042e6bf28ca90b8c907132956f61ba3c6db068040
+      emerge/lang/native/bin/emerge.exe.lineage.html: b019ac72eb192e35ad337db090b18d79dff99a973995bbf6de11214d33b603c4
       emerge/lang/native/bin/emerge.exe.sha256: 485e46dff0a80698e0fcba8f1f347e402d028a6d5bb28c1a78496dfd9f9365b4
       emerge/lang/native/bin/emerge.lineage: 775d4df31a9596fcdae987d74598bd2f3ec970bf50d2dca2adfea3cfb36137c0
       emerge/lang/native/bin/emerge.sha256: d18e75ce52c7073d61d1a644d86e303db9c78c3014b41b58e6ff8a09c864b664
+      emerge/lang/native/bin/lineage-view.exe: d14cedf3f282c91eb41e9d14db93584121fb3ea3d2d5b2861b696a92a0884d4c
+      emerge/lang/native/bin/lineage-view.exe.lineage: e7a753b272b89ee487020f32e22af11b95935b2a44f92a7f4397eadbbb78480a
+      emerge/lang/native/bin/lineage-view.exe.lineage.html: 08dfba9a081d93042757afbc5b48acad0397bb229d13b15e7ff4781a0d48834e
+      emerge/lang/native/bin/lineage-view.exe.sha256: 6db8716b7144f6582d1f70ae7c16b364339e4e8dcbf3beee6bb57d78b6092d7e
       emerge/lang/native/box_text.eg: 239bf33aaf42ada379c7ef0ba0019205ca60132fc2c6e319ee5e73c27c4067aa
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
       emerge/lang/native/codegen.eg: 4bc929a7a64b4ef60af8b675f4f7ffd997a87e660b1633cd559e350be1f5c185
@@ -1053,6 +1061,8 @@ payload:
       emerge/lang/native/ledger_file_text.eg: 9a2b62a958136ef9badcd912970ac4da169594c3de1976c024f4a7fce8c939aa
       emerge/lang/native/ledger_text.eg: eb2ea70f445d98b8941a19632c4e9eb5259d244260d52c77b40c3d1c0be4644b
       emerge/lang/native/lineage.eg: 33d48ade0cfb92297a3431c7eac5ebe2561b5103bfa311e7ba12c5519bb9ec2f
+      emerge/lang/native/lineage_view.eg: a9a719bc06b73a06b3b5f8d5a6fd3baba1ef073af017d68eae35bf24eae7f9c2
+      emerge/lang/native/lineage_view_main.eg: 4db6a518e9e6c6d6d3d26ca29676a87f86c03cc3381f212dc60fd739093ac1a9
       emerge/lang/native/lower.eg: 94e7eb7a0b701b921db6bad86583ce30e243cc4af1ca7b97a969c60bc4f2aed4
       emerge/lang/native/milestone.eg: 9adeb1a116cd66794300242ce23c56affdf2bdbaa72a8aa4f6aaf1cb73af92d8
       emerge/lang/native/observe_text.eg: 4ac45757eafc17dab60d0f6a082ffd7ccedb397ffb6ef8a47d9e37677a8ff28e
@@ -1066,6 +1076,7 @@ payload:
       emerge/lang/native/rt_win.eg: e9f2853d796c535a14df2109990652410c2aa44e2f811b3dea80fd7879796b76
       emerge/lang/native/rt_win_text.eg: 4173d6023a8a3f6d5dc6122b5b3360c7a5b70b507a5482dbed198056dd9c4ded
       emerge/lang/native/test/lineage.test.eg: 6a70ce942510e983d5dd3d886c3e086a0d27a654e39af0fc1fff01c2bd194464
+      emerge/lang/native/test/lineage_view.test.eg: 3177f2494a97361c3bae4789d0bb67a4874f3bb073daea14c7ad427cc39d6a57
       emerge/lang/native/test/relationships.test.eg: b8c8adaf3dac98142d057638a501adfaa70e2cdd164634f34229527e8cec15cc
       emerge/lang/native/tests/beat.eg: 390e2fb92b784aafb99bb4afd2a0fc53dffe0e229d4ef852bbaa8e3d62d95611
       emerge/lang/native/tests/packet.eg: 27e83fa803168533f55e7da364aef86f6e5b5085d729fc9b1f64248be546776a
@@ -1157,9 +1168,9 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/cie-eg.spec: 4faf209be462f0cc6e64503ab954dd19f9694f7165c01852819ebd0815718111
+      emerge/spec/cie-eg.spec: cc00ed2314569fd0e402c0337256ae6af7887b7589bdcba7766bcc9e4781e627
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
-      emerge/spec/emerge.adaptive.spec: 304203d8f0d2461ca097d2cd8ad21d8deef0a91a3a835139e06bf0dcd2cca733
+      emerge/spec/emerge.adaptive.spec: e7e4e14bcd0839a52c1f6311d3a13e8d0cc2f6d20bce63a5cca9b61332722ab9
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
       emerge/spec/emerge.node-taxonomy.md: 2e832b0ed0f51b9e6620b4d4a5f57b366c188d2ec9f7a6eddcc300dff6acb621
       emerge/spec/emerge.node-taxonomy.spec: 7b9334ef66b7f42f69390de813ffd2191e102a968d147b267f4cb72725c4420c

@@ -308,3 +308,22 @@ addendum_2026_11_29:
 # Where each lives (found): the event layer of his own, CRF-CIE-EG's event gate (emerge.adaptive.spec AD20), carrying no name of the old one;
 # Electron replaced and the glass engine: Clear Glass's render and TV UI layers in EGX (ADDENDUM 2026-12-04 after 0.60.695); his own model: the
 # training ledger (OL10) and a base model for Emerge (the focus of 2026-11-20), the lessons from passing builds (AD15c). Not built.
+
+# ── ADDENDUM 2026-12-06 (after 0.60.748) — Guardian's work split, Clear Glass as the surface; the 3bs and the loop as gates (his) ──────────
+# James, 2026-12-06, verbatim: "i want the 3bs knowing when its too much, also have iteration or feedback loop be a gate command. this will help
+# the slms immensely" · "should we retire guardian?" · "thats what we just added to clearglass... the bookmarks, per site settings, expanding the
+# element engine? good test surface right? like all the tools could move to raid. we can have the listener have extensive options for the reponse."
+# Where each lives (found): Guardian is the one system that talks to AI providers, through browser tabs (NCP) and its Ollama bridge
+# (docs/atlases/guardian-atlas.md); 490 JS files in cos, clear-glass, raid, cortex and lib name it or its routes. Clear Glass now holds what
+# NCP needs: per-site profiles and bookmarks (BM2), ClearDriver's plan and door (clear-glass/spec/cleardriver.spec), the element engine; its
+# live fill is the open piece. So Guardian's work splits three ways, his: provider tabs to Clear Glass, the tools (Guardian's tool, agent and
+# command nodes) to RAID, the response to the listener with its options. Order: the census of the 490 first (as EM2's for the old event
+# layer), then a provider tab driven through ClearDriver as the test surface, then Guardian retired; not before his current order (the
+# canvas, EGX, the encoder, the tests). The listener, his (the same day): "or they go to the element engine. like listener options like
+# corrolation. we can do this in the canvas also. like if thens." · "like the canvas is to remove as much need for code as possible . make it as
+# simple as possible to code, debug, edit, cause effect chains. track lineage, etc./" So the response's options (correlation, if-thens) are the
+# element engine's, set as nodes on the canvas, not code. For that the canvas reads its node kinds from .eg files (data): each new thing it
+# shows (a build's lineage, a listener's if-then, a gate's iterate) is a kind, never new canvas code.
+# The 3bs knowing when it is too much: a gate measuring the size of what a model is asked against its own baseline (§11.5), splitting it
+# instead of letting it fail. Iteration as a gate command: "iterate" a step a gate runs, carrying the last attempt's error and output (the gap
+# at cos/automation pipeline.js ~589, where a retry's vars never carry them). Neither built.

@@ -364,6 +364,20 @@ spec:
         exact point of failure is kept as a ledger entry, not a log (§7.8), and the build fails with no program. No name of the old event layer.
       proof: "a diamond of uses crosses; causes form a tree under the build; a use of a module not yet in is refused, said; a module without a hash is refused; a refused build's lineage ends at build.refused and still verifies; the compiler builds itself through it (40 modules, 3 caused by the build: main, runtime, prelude)"
       not_yet: "parse and check errors as ledger entries (they stop the compiler before a ledger exists); each primitive's interaction contract read from the field (his 'each component and primitive would understand how to interact automatically'); the field kept and queried after the build (debug, timeline)"
+    AD15e_the_canvas_draws_a_builds_lineage:
+      status: "BUILT 2026-12-06 (0.60.749): emerge/emerge/lang/native/lineage_view.eg draws a build's lineage (no script: HTML and SVG); lineage_view_main.eg is bin/lineage-view.exe; COS serves it at /api/cos/view/eg/lineages and /api/cos/view/eg/view; the canvas's More menu › Open a build's lineage (Emerge) opens it in the node screen; lineage_view.test.eg 4/4 natively; seen live in COS's canvas (the compiler's own 40 modules; a refused test build red at its module)"
+      james: '"also i want to the canvas to make this visual" · "canvas first if it lets me use it also. so its more dynamic and fluid but more stable?" · "it has lineage already but yes/ like the open canvas feature. yes make it eg aware" · "like the canvas is to remove as much need for code as possible . make it as simple as possible to code, debug, edit, cause effect chains. track lineage, etc./" (2026-12-06)'
+      depends_on: [AD15d_what_holds_emerge_code_together, PC26_lineage_is_the_canvas]
+      files: [emerge/emerge/lang/native/lineage_view.eg, emerge/emerge/lang/native/lineage_view_main.eg, emerge/emerge/lang/native/test/lineage_view.test.eg, emerge/emerge/lang/native/bin/lineage-view.exe, cos/ui/run-console-preview/server.js, cos/ui/automation/pages/node-screen.js, cos/ui/automation/pages/menu.js]
+      does: >-
+        Emerge draws its own builds. lineage_view.eg turns a lineage's entries into one page: every module a box placed by its cause (the build
+        at the left, what each module loaded to its right), solid lines its causes, dashed its uses, a refused module red at the end with its
+        why. Clicking a box opens its record (path, source hash, cause, uses, used by, caused), every one a link, so the build is walked by
+        clicking. COS's canvas (the node screen, like a node's Open) lists every lineage under the compiler's bin and the test builds, newest
+        first, and shows the one chosen as Emerge drew it; COS only lists and serves, redrawing when the ledger or the drawing program is newer.
+        The one JS change his "yes make it eg aware" allowed: the canvas opens what Emerge draws.
+      proof: "LV-01..04 (boxes open records; records link cause and used-by; a refused build red at its module; module text escaped); the canvas's menu opens it live; the compiler's lineage drawn"
+      not_yet: "node kinds read from .eg in general (a listener's if-then, a gate's iterate) through the same door; drawing the field inside a module (modules as fields, his); editing from the drawing"
     AD20_the_event_gate_on_the_ledger:
       james: '"what event gate? i didn''t ask for an event gate.," · "it needs to be mine. owned by me. no siso. in nexus. nothing that isn''t mine" · "we use cause and effect instead like in warp. or fields as gates." (2026-12-06)'
       depends_on: [AD15_crf_cie_eg_the_gate]

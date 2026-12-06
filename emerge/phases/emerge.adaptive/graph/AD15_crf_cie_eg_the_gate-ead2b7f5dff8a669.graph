@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796572494018
+exported_at: 1796574469036
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796572494018
-lastSeenAt: 1796572494018
+firstSeenAt: 1796574469036
+lastSeenAt: 1796574469036
 fingerprint: null
 payload:
   for: AD15_crf_cie_eg_the_gate
@@ -51,6 +51,7 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
       - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15e_the_canvas_draws_a_builds_lineage
       - emerge/emerge/spec/emerge.adaptive.spec::AD16_adapting_crosses_the_gate
       - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
       - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
@@ -70,7 +71,7 @@ payload:
       - 'depends on (2): AD11_adapts_by_the_field, A_D9_cfr_cie_for_adaptive_files · all upstream 6'
       - >-
         needed by (4): AD15b_the_lineage_of_a_build, AD20_the_event_gate_on_the_ledger,
-        AD16_adapting_crosses_the_gate, AD17_each_component_builds_with_it · all downstream 8 ·
+        AD16_adapting_crosses_the_gate, AD17_each_component_builds_with_it · all downstream 9 ·
         finishing it unlocks AD15b_the_lineage_of_a_build, AD20_the_event_gate_on_the_ledger,
         AD16_adapting_crosses_the_gate, AD17_each_component_builds_with_it
     edges:

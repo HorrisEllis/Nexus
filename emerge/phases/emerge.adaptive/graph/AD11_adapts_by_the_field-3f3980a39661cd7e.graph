@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796572494006
+exported_at: 1796574469025
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796572494006
-lastSeenAt: 1796572494006
+firstSeenAt: 1796574469025
+lastSeenAt: 1796574469025
 fingerprint: null
 payload:
   for: AD11_adapts_by_the_field
@@ -52,6 +52,7 @@ payload:
       - emerge/emerge/spec/emerge.adaptive.spec::AD15b_the_lineage_of_a_build
       - emerge/emerge/spec/emerge.adaptive.spec::AD15c_each_passing_build_a_lesson
       - emerge/emerge/spec/emerge.adaptive.spec::AD15d_what_holds_emerge_code_together
+      - emerge/emerge/spec/emerge.adaptive.spec::AD15e_the_canvas_draws_a_builds_lineage
       - emerge/emerge/spec/emerge.adaptive.spec::AD16_adapting_crosses_the_gate
       - emerge/emerge/spec/emerge.adaptive.spec::AD17_each_component_builds_with_it
       - emerge/emerge/spec/emerge.adaptive.spec::AD18_emerge_exe_opens_through_it
@@ -65,7 +66,7 @@ payload:
     lines:
       - layer 3 · blocked by A_D9_cfr_cie_for_adaptive_files
       - 'depends on (2): AD2_boxes, A_D9_cfr_cie_for_adaptive_files · all upstream 5'
-      - 'needed by (1): AD15_crf_cie_eg_the_gate · all downstream 9'
+      - 'needed by (1): AD15_crf_cie_eg_the_gate · all downstream 10'
     edges:
       - from: emerge/emerge/spec/emerge.adaptive.spec::AD2_boxes
         kind: declared
