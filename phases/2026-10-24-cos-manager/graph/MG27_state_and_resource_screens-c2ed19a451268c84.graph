@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922558
+exported_at: 1796544553903
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922558
-lastSeenAt: 1794948922558
+firstSeenAt: 1796544553903
+lastSeenAt: 1796544553903
 fingerprint: null
 payload:
   for: MG27_state_and_resource_screens
@@ -27,7 +27,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 24
+    layer: 23
     deps:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG23_allocation_and_balance
       - docs/2026-10-24-cos-manager-phasemap.spec::MG24_network_manager
@@ -130,7 +130,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 24
+      - layer 23
       - >-
         depends on (5): MG23_allocation_and_balance, MG24_network_manager, MG25_storage_manager,
         MG26_branch_benchmark_merge, MG18_the_supervisor_screen · all upstream 88

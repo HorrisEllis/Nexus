@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794948922509
+exported_at: 1796544553856
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922509
-lastSeenAt: 1794948922509
+firstSeenAt: 1796544553856
+lastSeenAt: 1796544553856
 fingerprint: null
 payload:
   for: MG9_the_console_ui
@@ -31,7 +31,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 23
+    layer: 22
     deps:
       - docs/2026-10-24-cos-manager-phasemap.spec::MG3_the_state_manager
       - docs/2026-10-24-cos-manager-phasemap.spec::MG4_resources_per_compartment
@@ -163,7 +163,7 @@ payload:
     dangling: []
     lines:
       - >-
-        layer 23 · blocked by MG5_browsers_and_editors, MG7_automation_macros_and_hats,
+        layer 22 · blocked by MG5_browsers_and_editors, MG7_automation_macros_and_hats,
         MG8_the_factory, MG_D1_ui_isolated_per_component, DB26_the_ui_floats_on_the_registry
       - >-
         depends on (9): MG3_the_state_manager, MG4_resources_per_compartment,

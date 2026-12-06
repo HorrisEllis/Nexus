@@ -6,14 +6,14 @@ context: >-
   pipeline phase MG2_genesis_compartments_through_the_registry of
   docs/2026-10-24-cos-manager-phasemap.spec
 intent: null
-summary: MG2_genesis_compartments_through_the_registry (?) — 3 file(s)
+summary: MG2_genesis_compartments_through_the_registry (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1793577139951
+exported_at: 1796544553837
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793577139951
-lastSeenAt: 1793577139951
+firstSeenAt: 1796544553837
+lastSeenAt: 1796544553837
 fingerprint: null
 payload:
   id: MG2_genesis_compartments_through_the_registry
@@ -25,6 +25,8 @@ payload:
     - cos/archetype/nexus-system.js
     - cos/archetype/genesis-catalog.js
     - lib/cos-bridge.js
+    - raid/idearium/spec-engine/templates/genesis.spec
+    - emerge/field/field.eg
   depends_on:
     - MG1_loom_on_its_registry_spine
     - DB20_sealed_archetype
@@ -32,4 +34,4 @@ payload:
   blocks:
     - MOD-MG-GENESIS
   spec: cos/spec/cos-manager.spec
-  graph: df701580265a4139
+  graph: b9e196013314ea27

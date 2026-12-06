@@ -7,11 +7,11 @@ intent: null
 summary: MG10_categories (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1794155255955
+exported_at: 1796544553858
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794155255955
-lastSeenAt: 1794155255955
+firstSeenAt: 1796544553858
+lastSeenAt: 1796544553858
 fingerprint: null
 payload:
   id: MG10_categories
@@ -33,4 +33,4 @@ payload:
   blocks:
     - MOD-MG-CATEGORIES
   spec: cos/spec/cos-manager.spec
-  graph: f518f2e1e45b6249
+  graph: caf78e3695af1254

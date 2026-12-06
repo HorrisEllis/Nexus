@@ -7,11 +7,11 @@ intent: null
 summary: MG36_the_cockpit_is_the_window (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1794948922580
+exported_at: 1796544553925
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794948922580
-lastSeenAt: 1794948922580
+firstSeenAt: 1796544553925
+lastSeenAt: 1796544553925
 fingerprint: null
 payload:
   id: MG36_the_cockpit_is_the_window
@@ -34,4 +34,4 @@ payload:
   blocks:
     - MOD-COSA-COCKPIT-WINDOW
   spec: cos/spec/cos-manager.spec
-  graph: f0ed43abbeea9383
+  graph: 8ed7205ec523b574
