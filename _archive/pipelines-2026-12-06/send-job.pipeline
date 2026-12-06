@@ -1,0 +1,58 @@
+# Send a job to a system (BM2, docs/2026-11-05-bookmark-macros-phasemap.spec; the run part of PC49). James, 2026-12-06: "Okay then add that to the
+# pipeline. Like send: job to: clearglass. Or something. Like not hardcoded and make sure it's agnostic. But simple to use."
+# Nothing here names a system: vars.to is any system by name (nexus://<system>[.<surface>], its address from RAID's resolve, as that system
+# declares it), vars.route is the door on it, vars.job is what is sent. The first use: a job to ClearDriver (to: clear-glass.cmd, route:
+# /cli/cleardriver/plan), which plans the fill and holds the submit for him.
+envelope: 1
+uuid: nexus-export-pipeline-send-job
+type: pipeline
+id: send-job
+context: Idearium › pipelines (served at GET /api/pipelines, run by COS)
+intent: >-
+  Send a job to any system by name: its address from RAID, the door and the job in vars; nothing hard-coded.
+summary: 2 tasks · send, then say what came back
+system: idearium
+tags:
+  - pipeline
+  - send
+  - agnostic
+source: idearium/pipelines
+occurrences: 1
+payload:
+  id: send-job
+  format: nexus-pipeline
+  version: 1
+  name: Send a job
+  description: >-
+    send: job to: <system>. vars.to names the system (and its surface, e.g. clear-glass.cmd), vars.route the door, vars.job the job as JSON.
+    The address comes from RAID (what the system declares), never a port written here. A refusal holds the run with its why.
+  vars:
+    to: clear-glass.cmd                 # any system: <system> or <system>.<surface>
+    route: /cli/cleardriver/plan        # the door on it
+    job: '{"url":"https://www.fiverr.com/"}'   # what is sent, as JSON
+  settings:
+    parallel: 1
+  tasks:
+    - id: send
+      label: 'send: job to: {{vars.to}}'
+      depends_on: []
+      step:
+        type: api
+        config:
+          url: 'nexus://{{vars.to}}{{vars.route}}'
+          method: POST
+          body: '{{vars.job}}'
+          timeoutMs: 60000
+      gate:
+        matches: '"body":{"ok":true'   # the system's own ok, inside the reply (the reply's outer ok is the HTTP call's)
+        reasonAt: body.why
+      onFail: hold   # refused (a site not switched on, no bookmark): the why is shown; fix it, then Continue
+    - id: told
+      label: Said to him
+      depends_on:
+        - send
+      step:
+        type: notify
+        config:
+          title: 'Sent to {{vars.to}}'
+          body: '{{tasks.send.output.body | json | slice:0,200}}'
