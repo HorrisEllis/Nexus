@@ -162,3 +162,18 @@ function gateTree(t, L, p) {
 // PC26 (his, 2026-11-25: "Anything starts as the first step. Then everything branches from that one"): the steps a run grew (each naming
 // the step it grew from) are drawn as steps of the pipeline, wired to that step, so the canvas shows the run as it really went
 // seeking: a node grown after the moment is not there yet
+// 2026-12-06 — the canvas made .eg aware (emerge.adaptive.spec AD15e, PC26). James: "it has lineage already but yes/ like the open canvas feature.
+// yes make it eg aware" · "the canvas is to remove as much need for code as possible". Open → a build's lineage: the node screen lists every
+// lineage Emerge's compiler wrote (newest first) and shows the one chosen as Emerge drew it (/api/cos/view/eg/view, lineage_view.eg): each module
+// placed by its cause, its uses, a refusal at the exact point of failure; click a module to walk its record. Nothing is drawn here.
+async function openEgLineage(rel) { S.nodeScreen = null; S.stepScreen = null; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el); }
+  el.onclick = (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; e.preventDefault(); if (x.dataset.ns === 'close') closeNode(); else if (x.dataset.ns === 'eg') openEgLineage(x.dataset.v); };
+  if (!el.className) { el.innerHTML = '<div class="ns-head"><div><div class="ns-k">Emerge · a build\'s lineage</div><div class="ns-name">Reading…</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>'; el.className = 'open'; }
+  let ls = [], said = ''; try { ls = ((await (await fetch('/api/cos/view/eg/lineages')).json()).lineages) || []; } catch (e) { said = e.message; }
+  if (said) { el.querySelector('.ns-name').textContent = 'COS did not answer: ' + said; return; }
+  const cur = rel || (ls[0] && ls[0].path) || null, name = (p) => String(p).split('/').pop().replace(/\.lineage$/, '');
+  el.innerHTML = `<div class="ns-head"><div><div class="ns-k">Emerge · a build's lineage · what holds it together</div><div class="ns-name">${cur ? esc(name(cur)) : 'no build has written a lineage yet'}</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>`
+    + `<div class="ns-body" style="grid-template-columns:280px 1fr"><div class="ns-col"><h4>Builds (newest first)</h4>`
+    + (ls.length ? ls.map((x) => `<div class="ns-h" data-ns="eg" data-v="${esc(x.path)}" title="${esc(x.path)}" style="cursor:pointer;${x.path === cur ? 'color:var(--sky)' : ''}">${esc(name(x.path))}<div class="ns-k" style="text-transform:none;letter-spacing:0">${esc(x.path.split('/').slice(0, -1).join('/'))} · ${esc(ago(x.at))}</div></div>`).join('') : '<div class="dk-empty">None found under emerge/.</div>')
+    + `</div><div class="ns-col" style="padding:0">${cur ? `<iframe title="Lineage" src="/api/cos/view/eg/view?path=${encodeURIComponent(cur)}" style="border:0;width:100%;height:100%;background:var(--bg)"></iframe>` : ''}</div></div>`;
+  el.className = 'open'; }
