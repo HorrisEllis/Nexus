@@ -320,6 +320,10 @@ class IpcBridge {
     const _eeDir = () => process.env.EROS_EDIT_DIR || _eeEdit().defaultDir();
     const _svcOrNull = () => require('../adblock/lists').service() || null;
     const _his = (b, fn) => (b.person === true ? fn() : { ok: false, error: 'his filters and his ErosmancerOS copy are his to change (the Element Engine page, or idearium element-engine …)' });
+    // ClearDriver (BM2, 0.60.745): a job's data to a bookmark's picked elements; the decision is cleardriver.eg, the door src/driver/door.js
+    const _cd = () => require('../driver/door.js');
+    this.app.post('/cli/cleardriver/plan', _netRoute((b) => _cd().plan({ bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options }, b)));
+    this.app.post('/cli/cleardriver/allow', _netRoute((b) => _cd().allow({ siteSettings: this.siteSettings }, b)));
     this.app.get('/cli/element-engine/overview', _netRoute(() => _ee().overview(_svcOrNull(), { editDir: _eeDir(), edit: _eeEdit() })));
     this.app.get('/cli/element-engine/hidden', _netRoute(() => _ee().hidden.list(_svcOrNull())));
     this.app.post('/cli/element-engine/hidden', _netRoute((b) => _his(b, () => {

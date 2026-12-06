@@ -5,13 +5,18 @@
 // knows what to do with the request." · "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone."
 //
 //   bookmark_for(bookmarks, job) → { ok, bookmark, via } | { ok: false, why }   which bookmark a job goes to (its uuid, else its url, per account)
-//   plan(job, bookmark, settings) → { ok, bookmark, url, account, steps, gaps, held } | { ok: false, why }
+//   plan(job, bookmark, settings, profiles) → { ok, bookmark, url, account, profile, partition, steps, gaps, held } | { ok: false, why }
 //
 // A bookmark: { id, url, accountId }, Clear Glass's bookmark store (BM1). settings: every setting of the bookmark's site, its site-settings
 // store's getAllForOrigin. What a page's elements are is what was picked there (JA3): "autofill.field.<the element's key>" = <what it holds>.
 // A job: { bookmark?: uuid, url?: string, account?: id, values: { <what it holds>: <value> } }. Any name: nothing here lists them.
 // A site runs only when its settings say "cleardriver.allowed" = true, switched on by him after reading its terms.
 // A plan only fills: it never clicks, and never submits; the submit is his (held).
+
+// 0.60.745 — his "Make sure it's updated to use the newest source of truth for the cookies": the profile is that source (profiles.eg, AC10). A plan
+// names the profile, and its jar (partition), the bookmark's account signs in from; the page opens in that jar, no other. The profile is asked of
+// profiles.eg by Clear Glass's store (options/store.js resolveProfile) and passed in: profiles = { resolved: <its answer for the account> | null,
+// default: <the default profile> }. (eg build will not take a module from outside this folder, so profiles.eg is not used here directly: a gap.)
 
 let LEARNED = "autofill.field."
 let ALLOWED = "cleardriver.allowed"
@@ -56,7 +61,22 @@ fn learned(settings: map): map {
   return m
 }
 
-fn plan(job: map, bookmark: map, settings: map): map {
+/** the profile the page opens in: the bookmark's account's (the job may name one it is in); no account, the default profile */
+fn profile_for(profiles: map, bookmark: map): map {
+  let a = _acct(bookmark)
+  if a == null {
+    let d = get(profiles, "default", null)
+    if d == null { return { ok: false, why: "no default profile" } }
+    return { ok: true, profile: d }
+  }
+  let p = get(profiles, "resolved", null)
+  if p == null or index_of(get(p, "accounts", []), a) < 0 { return { ok: false, why: "account " + str(a) + " is in no profile: its cookies have no jar" } }
+  return { ok: true, profile: p }
+}
+
+fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
+  let pr = profile_for(profiles, bookmark)
+  if not pr.ok { return pr }
   if get(settings, ALLOWED, false) != true {
     return { ok: false, why: "this site is not switched on for ClearDriver (" + ALLOWED + "): read its terms, then switch it on in its site settings" }
   }
@@ -67,6 +87,7 @@ fn plan(job: map, bookmark: map, settings: map): map {
   let placed = filter(names, fn(n) = any(keys(picked), fn(e) = picked[e] == n))
   let steps = map(placed, fn(n) = { key: n, element: find(keys(picked), fn(e) = picked[e] == n), value: values[n] })
   let gaps = filter(names, fn(n) = not (placed contains n))
-  return { ok: true, bookmark: get(bookmark, "id", null), url: get(bookmark, "url", null), account: _acct(bookmark), steps: steps, gaps: gaps,
+  return { ok: true, bookmark: get(bookmark, "id", null), url: get(bookmark, "url", null), account: _acct(bookmark),
+           profile: pr.profile.id, partition: pr.profile.partition, steps: steps, gaps: gaps,
            held: "submit is his: the plan fills and stops" }
 }

@@ -1,0 +1,48 @@
+// CHANGELOG-0.60.745 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-745-2026-12-06-cleardriver-on-the-p : section id "changelog.0.60.745.s-0-60-745-2026-12-06-cleardriver-on-the-p" uuid "74cc6465-1713-4260-8ea6-ce685805829b" {
+  # 0.60.745 — 2026-12-06 — ClearDriver on the profiles' jar; its door
+  James, 2026-12-06: "Make sure it's updated to use the newest source of truth for the cookies. More ideas 😩" · "Yes. Which one? The black chip or
+  the blue ui in the bottom right? Just saying there shouldn't be 2." · "Why is fiverr the only  one? If it's per site." · "What about a learning
+  pipeline that's only job is to learn emerge." · "The faster I can get you replaced the better and the gates are meant to make them agnostic."
+
+}
+
+field the-cookies-source-of-truth : section id "changelog.0.60.745.the-cookies-source-of-truth" uuid "9f294b9e-744c-40d3-8879-acbc861c737e" {
+  ### The cookies' source of truth
+  - A plan now names the profile, and its jar, the bookmark's account signs in from: profiles.eg (AC10), asked through Clear Glass's own store
+    (options resolveProfile). No account: the default profile. An account in no profile is refused ("its cookies have no jar"). CD-06; 6 of 6 pass.
+  - Emerge gap found: eg build will not take a module from outside the main file's folder, so cleardriver.eg cannot use profiles.eg directly; the
+    door passes the store's answer in.
+
+}
+
+field the-door-his-yes : section id "changelog.0.60.745.the-door-his-yes" uuid "6837f3f2-612a-4ea0-8e08-4fd28c7aad46" {
+  ### The door (his "Yes")
+  - clear-glass/src/driver/door.js: reads the live bookmarks, the site's settings and the profiles, and asks cleardriver.eg. No rule lives in it.
+  - Two routes on Clear Glass's bridge (:7702): POST /cli/cleardriver/plan (a job in, the plan out) and POST /cli/cleardriver/allow (his switch for a
+    site, refused without person:true).
+  - Not yet run live: the running Clear Glass predates them, and it was not restarted. They load on its next start.
+
+}
+
+field found : section id "changelog.0.60.745.found" uuid "d6f8582a-9080-4ea4-8b60-5900b75a4330" {
+  ### Found
+  - Clear Glass's bridge listens on :7702, the port Guardian's provider service wants: likely why that service "won't start" (open since 0.60.739).
+  - "Why is fiverr the only one?": it is not. ClearDriver names no site; only autofill's gig flow and its userscript are Fiverr's.
+
+}
+
+field his-ideas-written-down-idea-hub-addendum : section id "changelog.0.60.745.his-ideas-written-down-idea-hub-addendum" uuid "6606c1f7-b7e0-4ee0-89f6-d53d70848f14" {
+  ### His ideas written down (idea hub, ADDENDUM 0.60.745)
+  - One bottom-right surface, not two (the floating CLI is its own window; the dark one read as the macro toast, to confirm).
+  - The context menu out of the page, like the floating button. A changelog kind the 3b models can fill. Everything per site, per version.
+  - A learning pipeline whose only job is to learn Emerge (AD15c, EMB2, OL10).
+
+}
+
+field not-done : section id "changelog.0.60.745.not-done" uuid "fb39fbd2-c6eb-45e9-8607-2ff9215277a4" {
+  ### Not done
+  - The run: open the bookmark in its jar, fill, the picker on each gap, one notice that it waits for his submit. The command row for RAID.
+}

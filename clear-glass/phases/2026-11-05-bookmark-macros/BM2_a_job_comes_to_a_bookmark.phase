@@ -4,25 +4,29 @@ type: phase
 id: docs_2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
 context: pipeline phase BM2_a_job_comes_to_a_bookmark of docs/2026-11-05-bookmark-macros-phasemap.spec
 intent: null
-summary: BM2_a_job_comes_to_a_bookmark (?) — 4 file(s)
+summary: BM2_a_job_comes_to_a_bookmark (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1796569728930
+exported_at: 1796570179558
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796569728930
-lastSeenAt: 1796569728930
+firstSeenAt: 1796570179558
+lastSeenAt: 1796570179558
 fingerprint: null
 payload:
   id: BM2_a_job_comes_to_a_bookmark
   map: docs/2026-11-05-bookmark-macros-phasemap.spec
   repo: null
   layer: null
-  status: '"PARTIAL 0.60.744 — the decision built (cleardriver.eg, CD-01..05); the door to build"'
+  status: >-
+    "PARTIAL 0.60.745 — the decision (cleardriver.eg, CD-01..06, the profile's jar), the door
+    (door.js; POST /cli/cleardriver/plan, /allow); the run to build"
   files:
     - clear-glass/src/driver/cleardriver.eg
     - clear-glass/src/driver/test/cleardriver.test.eg
     - clear-glass/src/driver/built/cleardriver.js
+    - clear-glass/src/driver/door.js
+    - clear-glass/src/ipc/bridge.js
     - clear-glass/spec/cleardriver.spec
   depends_on:
     - BM1_a_bookmark_runs_its_macro
@@ -30,5 +34,6 @@ payload:
   blocks:
     - MOD-CLEARDRIVER
     - MOD-CLEARDRIVER-BUILT
+    - MOD-CLEARDRIVER-DOOR
   spec: clear-glass/spec/cleardriver.spec
-  graph: 94667dbb14b2151a
+  graph: 0e5a594807d9e5ee

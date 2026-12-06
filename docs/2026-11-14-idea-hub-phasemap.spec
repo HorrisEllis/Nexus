@@ -277,3 +277,27 @@ addendum_2026_11_29:
 # gives back to a defined folder or to RAID; every piece a CLI command; userscripts and Erosmanceros scripts in Emerge. A per-site switch "this
 # site allows automation", set by him after reading that site's terms; the driver refuses a site not switched on. First proof: one site end to
 # end (Fiverr: its autofill exists), stopping before Publish.
+
+# ── ADDENDUM 2026-12-06 (0.60.745) — his ideas after ClearDriver's decision (written down; one acted on) ─────────────────────────────────
+# James, 2026-12-06, verbatim: "Make sure it's updated to use the newest source of truth for the cookies. More ideas 😩
+# Yes. Which one? The black chip or the blue ui in the bottom right? Just saying there shouldn't be 2.
+# Id love the context menu to be hidden to not be shown in the browser like the floating menu button doesn't. Also need to start adding changelogs.
+# Maybe create a schema for changelogs so we can have the 3bs do it. Why is fiverr the only  one? If it's per site. Like we need clearglass to track
+# what to do with. Like everything must be tracked per version.
+# What about a learning pipeline that's only job is to learn emerge.
+# The faster I can get you replaced the better and the gates are meant to make them agnostic."
+# Where each lives (found, not new):
+#   - the cookies' source of truth: profiles.eg (AC10). ACTED ON 0.60.745: ClearDriver's plan names the profile and its jar (BM2, CD-06).
+#   - "Yes": the door written (clear-glass/src/driver/door.js, two routes). "there shouldn't be 2": the blue one is the floating CLI (BS6), its own
+#     transparent window; the black one, by the coder's reading (to confirm with a screenshot), the macro toast (MT1) drawn in Clear Glass's window.
+#     ClearDriver's held notice goes to one of them, not a third.
+#   - the context menu hidden from the page like the floating button: the floating button is its own window, so a page never sees it; the context
+#     menu moved into one the same way. Not mapped yet; its own phase in Clear Glass's shell map when taken up.
+#   - changelogs by the 3bs: today a changelog is Markdown converted to .eg sections (markdown.eg, AD7). A changelog kind (emerge/kinds) with fixed
+#     fields (his words, what changed, proof, not done) is what a 3b can fill and a gate can check. Not built.
+#   - "Why is fiverr the only one?": it is not. ClearDriver names no site; Fiverr was only the proposed first run. Fiverr-only code is autofill's gig
+#     flow (clear-glass/src/autofill/gig*.js) and its userscript, built before ClearDriver.
+#   - "everything must be tracked per version": §17.12 (every change to Versionium); per site in Clear Glass, each site's settings and picks
+#     recorded as they change (0.60.279 records site settings). To check the picks are among them.
+#   - a learning pipeline whose only job is to learn Emerge: AD15c (each passing build a lesson), EMB2 (the rung), OL10 (the training ledger).
+#     Its pipeline is not written. The gates make the model agnostic: the method per gate (cos/automation/method.eg).

@@ -21,15 +21,16 @@ phases:
       The bar marks a bound bookmark ⚡. A macro that is gone or fails is said, never silent; the page stays open either way.
     proof: "a bound bookmark keeps its macro and unbinds; an unknown macro is refused; the bar runs it after the page loads; the Library offers the choice and runs it on open"
   BM2_a_job_comes_to_a_bookmark:
-    status: "PARTIAL 0.60.744 — the decision built (cleardriver.eg, CD-01..05); the door to build"
+    status: "PARTIAL 0.60.745 — the decision (cleardriver.eg, CD-01..06, the profile's jar), the door (door.js; POST /cli/cleardriver/plan, /allow); the run to build"
     origin: >-
       James, 2026-12-06: "I want to have a plugin for accepting jobs that route to websites dom elements using element engine to pick elements. Map
       them to per site settings. Cleardriver." · "I want it agnostic." · "like we only load a bookmark by url and the system knows what to do with
       the request." · "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone." · "ClearDriver first"
     depends_on: [BM1_a_bookmark_runs_its_macro, JA3_the_picker_on_a_miss]
     spec: clear-glass/spec/cleardriver.spec
-    blocks: [MOD-CLEARDRIVER, MOD-CLEARDRIVER-BUILT]
-    files: [clear-glass/src/driver/cleardriver.eg, clear-glass/src/driver/test/cleardriver.test.eg, clear-glass/src/driver/built/cleardriver.js, clear-glass/spec/cleardriver.spec]
+    blocks: [MOD-CLEARDRIVER, MOD-CLEARDRIVER-BUILT, MOD-CLEARDRIVER-DOOR]
+    files: [clear-glass/src/driver/cleardriver.eg, clear-glass/src/driver/test/cleardriver.test.eg, clear-glass/src/driver/built/cleardriver.js, clear-glass/src/driver/door.js, clear-glass/src/ipc/bridge.js, clear-glass/spec/cleardriver.spec]
+    blocks_added_0_60_745: "MOD-CLEARDRIVER-DOOR. His 2026-12-06: \"Make sure it's updated to use the newest source of truth for the cookies.\" · \"Yes.\""
     found: >-
       (read 2026-12-06) Nothing new where it exists: bookmarks carry a uuid, url and account and bind a macro (BM1); the picker learns a page's
       element per site into its settings, autofill.field.<element> = <name> (JA3, matcher.js learnKey); the pick is a macro too (JA5); Guardian's

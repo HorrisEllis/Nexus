@@ -6,108 +6,109 @@ module.exports = function load($) {
   $.fn("_acct", 1, v__acct);
   $.fn("bookmark_for", 2, v_bookmark_for);
   $.fn("learned", 1, v_learned);
-  $.fn("plan", 3, v_plan);
-  $.at(16, F);
+  $.fn("profile_for", 2, v_profile_for);
+  $.fn("plan", 4, v_plan);
+  $.at(21, F);
   let v_LEARNED = $.str(["autofill.field."]);
-  $.at(17, F);
+  $.at(22, F);
   let v_ALLOWED = $.str(["cleardriver.allowed"]);
   function v__bare(v_url) {
     v_url = $.ty(v_url, "string", false, "parameter url of _bare");
-    $.at(20, F);
+    $.at(25, F);
     let v_u = $.call($.b["lower"], [$.call($.b["trim"], [v_url])]);
-    $.at(21, F);
+    $.at(26, F);
     if ($.truth($.and($.neq(v_u, $.str([""])), () => $.eq($.call($.b["slice"], [v_u, $.sub($.call($.b["len"], [v_u]), 1)]), $.str(["/"]))), "if")) {
-      $.at(21, F);
+      $.at(26, F);
       return $.ty($.call($.b["slice"], [v_u, 0, $.sub($.call($.b["len"], [v_u]), 1)]), "string", false, "return value of _bare");
     }
-    $.at(22, F);
+    $.at(27, F);
     return $.ty(v_u, "string", false, "return value of _bare");
     return $.ty(null, "string", false, "return value of _bare");
   }
   function v__acct(v_b) {
     v_b = $.ty(v_b, "map", false, "parameter b of _acct");
-    $.at(25, F);
+    $.at(30, F);
     return $.ty($.call($.b["get"], [v_b, $.str(["accountId"]), null]), "any", false, "return value of _acct");
     return $.ty(null, "any", false, "return value of _acct");
   }
   function v_bookmark_for(v_bookmarks, v_job) {
     v_bookmarks = $.ty(v_bookmarks, "list", false, "parameter bookmarks of bookmark_for");
     v_job = $.ty(v_job, "map", false, "parameter job of bookmark_for");
-    $.at(29, F);
+    $.at(34, F);
     let v_id = $.call($.b["get"], [v_job, $.str(["bookmark"]), null]);
-    $.at(30, F);
+    $.at(35, F);
     if ($.truth($.neq(v_id, null), "if")) {
-      $.at(31, F);
+      $.at(36, F);
       let v_b = $.call($.b["find"], [v_bookmarks, $.fn("anonymous", 1, function (v_x) {
-        $.at(31, F);
+        $.at(36, F);
         return $.eq($.call($.b["get"], [v_x, $.str(["id"]), null]), v_id);
         return null;
       })]);
-      $.at(32, F);
+      $.at(37, F);
       if ($.truth($.eq(v_b, null), "if")) {
-        $.at(32, F);
+        $.at(37, F);
         return $.ty($.map(["ok", false, "why", $.add($.str(["no bookmark "]), $.call($.b["str"], [v_id]))]), "map", false, "return value of bookmark_for");
       }
-      $.at(33, F);
+      $.at(38, F);
       let v_a = $.call($.b["get"], [v_job, $.str(["account"]), null]);
-      $.at(34, F);
+      $.at(39, F);
       if ($.truth($.and($.and($.neq(v_a, null), () => $.neq($.call(v__acct, [v_b]), null)), () => $.neq($.call(v__acct, [v_b]), v_a)), "if")) {
-        $.at(34, F);
+        $.at(39, F);
         return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.add($.str(["bookmark "]), $.call($.b["str"], [v_id])), $.str([" belongs to account "])), $.call($.b["str"], [$.call(v__acct, [v_b])])), $.str([", not "])), $.call($.b["str"], [v_a]))]), "map", false, "return value of bookmark_for");
       }
-      $.at(35, F);
+      $.at(40, F);
       return $.ty($.map(["ok", true, "bookmark", v_b, "via", $.str(["uuid"])]), "map", false, "return value of bookmark_for");
     }
-    $.at(37, F);
+    $.at(42, F);
     let v_url = $.call($.b["get"], [v_job, $.str(["url"]), null]);
-    $.at(38, F);
+    $.at(43, F);
     if ($.truth($.eq(v_url, null), "if")) {
-      $.at(38, F);
+      $.at(43, F);
       return $.ty($.map(["ok", false, "why", $.str(["a job names a bookmark (its uuid) or a url"])]), "map", false, "return value of bookmark_for");
     }
-    $.at(39, F);
+    $.at(44, F);
     let v_same = $.call($.b["filter"], [v_bookmarks, $.fn("anonymous", 1, function (v_x) {
-      $.at(39, F);
+      $.at(44, F);
       return $.eq($.call(v__bare, [$.call($.b["get"], [v_x, $.str(["url"]), $.str([""])])]), $.call(v__bare, [v_url]));
       return null;
     })]);
-    $.at(40, F);
+    $.at(45, F);
     if ($.truth($.eq($.call($.b["len"], [v_same]), 0), "if")) {
-      $.at(40, F);
+      $.at(45, F);
       return $.ty($.map(["ok", false, "why", $.add($.str(["no bookmark for "]), v_url)]), "map", false, "return value of bookmark_for");
     }
-    $.at(41, F);
+    $.at(46, F);
     let v_a = $.call($.b["get"], [v_job, $.str(["account"]), null]);
-    $.at(42, F);
+    $.at(47, F);
     let v_mine = $.call($.b["find"], [v_same, $.fn("anonymous", 1, function (v_x) {
-      $.at(42, F);
+      $.at(47, F);
       return $.and($.neq(v_a, null), () => $.eq($.call(v__acct, [v_x]), v_a));
       return null;
     })]);
-    $.at(43, F);
+    $.at(48, F);
     if ($.truth($.neq(v_mine, null), "if")) {
-      $.at(43, F);
+      $.at(48, F);
       return $.ty($.map(["ok", true, "bookmark", v_mine, "via", $.str(["url+account"])]), "map", false, "return value of bookmark_for");
     }
-    $.at(44, F);
+    $.at(49, F);
     let v_open = $.call($.b["find"], [v_same, $.fn("anonymous", 1, function (v_x) {
-      $.at(44, F);
+      $.at(49, F);
       return $.eq($.call(v__acct, [v_x]), null);
       return null;
     })]);
-    $.at(45, F);
+    $.at(50, F);
     if ($.truth($.neq(v_open, null), "if")) {
-      $.at(45, F);
+      $.at(50, F);
       return $.ty($.map(["ok", true, "bookmark", v_open, "via", $.str(["url (no account: the fallback)"])]), "map", false, "return value of bookmark_for");
     }
-    $.at(46, F);
+    $.at(51, F);
     if ($.truth($.eq(v_a, null), "if")) {
-      $.at(46, F);
+      $.at(51, F);
       return $.ty($.map(["ok", true, "bookmark", $.index(v_same, 0), "via", $.str(["url"])]), "map", false, "return value of bookmark_for");
     }
-    $.at(47, F);
+    $.at(52, F);
     return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.add($.str(["no bookmark for "]), v_url), $.str([" on account "])), $.call($.b["str"], [v_a])), $.str(["; it has: "])), $.call($.b["join"], [$.call($.b["map"], [v_same, $.fn("anonymous", 1, function (v_x) {
-      $.at(47, F);
+      $.at(52, F);
       return $.call($.b["str"], [$.call(v__acct, [v_x])]);
       return null;
     })]), $.str([", "])]))]), "map", false, "return value of bookmark_for");
@@ -115,68 +116,104 @@ module.exports = function load($) {
   }
   function v_learned(v_settings) {
     v_settings = $.ty(v_settings, "map", false, "parameter settings of learned");
-    $.at(52, F);
+    $.at(57, F);
     let v_m = $.map([]);
-    $.at(53, F);
+    $.at(58, F);
     for (const v_k of $.iter($.call($.b["keys"], [v_settings]), false)) {
-      $.at(54, F);
+      $.at(59, F);
       if ($.truth($.startsWith(v_k, v_LEARNED), "if")) {
-        $.at(54, F);
+        $.at(59, F);
         $.setIndex(v_m, $.call($.b["slice"], [v_k, $.call($.b["len"], [v_LEARNED])]), $.call($.b["str"], [$.index(v_settings, v_k)]));
       }
     }
-    $.at(56, F);
+    $.at(61, F);
     return $.ty(v_m, "map", false, "return value of learned");
     return $.ty(null, "map", false, "return value of learned");
   }
-  function v_plan(v_job, v_bookmark, v_settings) {
+  function v_profile_for(v_profiles, v_bookmark) {
+    v_profiles = $.ty(v_profiles, "map", false, "parameter profiles of profile_for");
+    v_bookmark = $.ty(v_bookmark, "map", false, "parameter bookmark of profile_for");
+    $.at(66, F);
+    let v_a = $.call(v__acct, [v_bookmark]);
+    $.at(67, F);
+    if ($.truth($.eq(v_a, null), "if")) {
+      $.at(68, F);
+      let v_d = $.call($.b["get"], [v_profiles, $.str(["default"]), null]);
+      $.at(69, F);
+      if ($.truth($.eq(v_d, null), "if")) {
+        $.at(69, F);
+        return $.ty($.map(["ok", false, "why", $.str(["no default profile"])]), "map", false, "return value of profile_for");
+      }
+      $.at(70, F);
+      return $.ty($.map(["ok", true, "profile", v_d]), "map", false, "return value of profile_for");
+    }
+    $.at(72, F);
+    let v_p = $.call($.b["get"], [v_profiles, $.str(["resolved"]), null]);
+    $.at(73, F);
+    if ($.truth($.or($.eq(v_p, null), () => $.cmp("<", $.call($.b["index_of"], [$.call($.b["get"], [v_p, $.str(["accounts"]), $.list([])]), v_a]), 0)), "if")) {
+      $.at(73, F);
+      return $.ty($.map(["ok", false, "why", $.add($.add($.str(["account "]), $.call($.b["str"], [v_a])), $.str([" is in no profile: its cookies have no jar"]))]), "map", false, "return value of profile_for");
+    }
+    $.at(74, F);
+    return $.ty($.map(["ok", true, "profile", v_p]), "map", false, "return value of profile_for");
+    return $.ty(null, "map", false, "return value of profile_for");
+  }
+  function v_plan(v_job, v_bookmark, v_settings, v_profiles) {
     v_job = $.ty(v_job, "map", false, "parameter job of plan");
     v_bookmark = $.ty(v_bookmark, "map", false, "parameter bookmark of plan");
     v_settings = $.ty(v_settings, "map", false, "parameter settings of plan");
-    $.at(60, F);
+    v_profiles = $.ty(v_profiles, "map", false, "parameter profiles of plan");
+    $.at(78, F);
+    let v_pr = $.call(v_profile_for, [v_profiles, v_bookmark]);
+    $.at(79, F);
+    if ($.truth($.not($.get(v_pr, "ok")), "if")) {
+      $.at(79, F);
+      return $.ty(v_pr, "map", false, "return value of plan");
+    }
+    $.at(80, F);
     if ($.truth($.neq($.call($.b["get"], [v_settings, v_ALLOWED, false]), true), "if")) {
-      $.at(61, F);
+      $.at(81, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.str(["this site is not switched on for ClearDriver ("]), v_ALLOWED), $.str(["): read its terms, then switch it on in its site settings"]))]), "map", false, "return value of plan");
     }
-    $.at(63, F);
+    $.at(83, F);
     let v_values = $.call($.b["get"], [v_job, $.str(["values"]), $.map([])]);
-    $.at(64, F);
+    $.at(84, F);
     if ($.truth($.eq($.call($.b["len"], [$.call($.b["keys"], [v_values])]), 0), "if")) {
-      $.at(64, F);
+      $.at(84, F);
       return $.ty($.map(["ok", false, "why", $.str(["the job carries no values"])]), "map", false, "return value of plan");
     }
-    $.at(65, F);
+    $.at(85, F);
     let v_picked = $.call(v_learned, [v_settings]);
-    $.at(66, F);
+    $.at(86, F);
     let v_names = $.call($.b["keys"], [v_values]);
-    $.at(67, F);
+    $.at(87, F);
     let v_placed = $.call($.b["filter"], [v_names, $.fn("anonymous", 1, function (v_n) {
-      $.at(67, F);
+      $.at(87, F);
       return $.call($.b["any"], [$.call($.b["keys"], [v_picked]), $.fn("anonymous", 1, function (v_e) {
-        $.at(67, F);
+        $.at(87, F);
         return $.eq($.index(v_picked, v_e), v_n);
         return null;
       })]);
       return null;
     })]);
-    $.at(68, F);
+    $.at(88, F);
     let v_steps = $.call($.b["map"], [v_placed, $.fn("anonymous", 1, function (v_n) {
-      $.at(68, F);
+      $.at(88, F);
       return $.map(["key", v_n, "element", $.call($.b["find"], [$.call($.b["keys"], [v_picked]), $.fn("anonymous", 1, function (v_e) {
-        $.at(68, F);
+        $.at(88, F);
         return $.eq($.index(v_picked, v_e), v_n);
         return null;
       })]), "value", $.index(v_values, v_n)]);
       return null;
     })]);
-    $.at(69, F);
+    $.at(89, F);
     let v_gaps = $.call($.b["filter"], [v_names, $.fn("anonymous", 1, function (v_n) {
-      $.at(69, F);
+      $.at(89, F);
       return $.not($.contains(v_placed, v_n));
       return null;
     })]);
-    $.at(70, F);
-    return $.ty($.map(["ok", true, "bookmark", $.call($.b["get"], [v_bookmark, $.str(["id"]), null]), "url", $.call($.b["get"], [v_bookmark, $.str(["url"]), null]), "account", $.call(v__acct, [v_bookmark]), "steps", v_steps, "gaps", v_gaps, "held", $.str(["submit is his: the plan fills and stops"])]), "map", false, "return value of plan");
+    $.at(90, F);
+    return $.ty($.map(["ok", true, "bookmark", $.call($.b["get"], [v_bookmark, $.str(["id"]), null]), "url", $.call($.b["get"], [v_bookmark, $.str(["url"]), null]), "account", $.call(v__acct, [v_bookmark]), "profile", $.get($.get(v_pr, "profile"), "id"), "partition", $.get($.get(v_pr, "profile"), "partition"), "steps", v_steps, "gaps", v_gaps, "held", $.str(["submit is his: the plan fills and stops"])]), "map", false, "return value of plan");
     return $.ty(null, "map", false, "return value of plan");
   }
   return Object.assign(Object.create(null), {
@@ -186,6 +223,7 @@ module.exports = function load($) {
     "_acct": v__acct,
     "bookmark_for": v_bookmark_for,
     "learned": v_learned,
+    "profile_for": v_profile_for,
     "plan": v_plan,
   });
 };

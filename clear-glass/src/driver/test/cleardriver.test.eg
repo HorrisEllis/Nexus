@@ -7,6 +7,9 @@ let BMS = [
   { id: "b2", url: "https://www.fiverr.com/gigs/new/", accountId: null },
   { id: "b3", url: "https://example.com/form", accountId: "acc-b" }
 ]
+let P1 = { id: "p1", name: "Default", partition: "default", accounts: ["acc-a"] }
+let P2 = { id: "p2", name: "Work", partition: "persist:profile-p2", accounts: ["acc-b"] }
+let PROFS = { resolved: P1, default: P1 }
 let SITE = { "cleardriver.allowed": true, "autofill.field.gig_title": "title", "autofill.field.desc": "description", "other.key": 1 }
 
 test "CD-01 a job goes to its bookmark by uuid; another account's bookmark is refused" {
@@ -24,12 +27,12 @@ test "CD-02 by url: the account's own bookmark first, then the one with no accou
 }
 
 test "CD-03 a site not switched on is refused, and says how to switch it on" {
-  let r = D.plan({ values: { title: "x" } }, BMS[0], { "autofill.field.gig_title": "title" })
+  let r = D.plan({ values: { title: "x" } }, BMS[0], { "autofill.field.gig_title": "title" }, PROFS)
   expect not r.ok and r.why contains "cleardriver.allowed"
 }
 
 test "CD-04 any name: each value goes to the element picked for it; what was never picked is a gap for the picker" {
-  let r = D.plan({ values: { title: "Logo design", description: "Clean logos", price: "20" } }, BMS[0], SITE)
+  let r = D.plan({ values: { title: "Logo design", description: "Clean logos", price: "20" } }, BMS[0], SITE, PROFS)
   expect r.ok and len(r.steps) == 2
   expect r.steps[0].element == "gig_title" and r.steps[0].value == "Logo design"
   expect r.gaps == ["price"]
@@ -37,5 +40,13 @@ test "CD-04 any name: each value goes to the element picked for it; what was nev
 }
 
 test "CD-05 a job with nothing to fill is refused" {
-  expect not D.plan({ values: {} }, BMS[0], SITE).ok
+  expect not D.plan({ values: {} }, BMS[0], SITE, PROFS).ok
+}
+
+test "CD-06 the page opens in the jar of the profile its account is in (the cookies' one source of truth); no profile, refused" {
+  let r = D.plan({ values: { title: "x" } }, BMS[2], SITE, { resolved: P2, default: P1 })
+  expect r.ok and r.profile == "p2" and r.partition == "persist:profile-p2"
+  expect D.plan({ values: { title: "x" } }, BMS[1], SITE, { resolved: null, default: P1 }).partition == "default"
+  let no = D.plan({ values: { title: "x" } }, { id: "b9", url: "https://x.com", accountId: "ghost" }, SITE, { resolved: null, default: P1 })
+  expect not no.ok and no.why contains "no profile"
 }
