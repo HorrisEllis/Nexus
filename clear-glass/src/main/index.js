@@ -445,7 +445,23 @@ acquireSingleInstanceLockOrExit().then(acquired => {
 // here because COS has no process or UI of its own to host it in.
 const nexusUri = require('../../../lib/nexus-uri.js');
 
+// §BUILT 2026-11-22 — James: "add support for nexus:// ... routes to raid, to open each system." (brought in 2026-12-06 from the COS copy,
+// where it was made and never reached Nexus). The closed routes above (repo, compartment, remote-desktop) keep their own validated actions.
+// Any OTHER nexus:// name is a SYSTEM name — nexus://<system>[.<surface>][/path] — asked of RAID (GET /api/raid/resolve, raid/reasoning/
+// resolve.eg, served by Cortex today). The address RAID returns opens through openOrFocus. Validation and loopback-only: nexus-system-uri.js.
+const nexusSystem = require('./nexus-system-uri');
+async function openNexusSystem(uri) {
+  const r = await nexusSystem.resolveSystem(uri, { req: (method, p) => _ncReq(NEXUS_PORTS.cortex, method, p, null, 4000) });
+  if (!r.ok) { console.warn(`[nexus-uri] rejected: ${r.error}`); return r; }
+  console.log(`[nexus-uri] RAID resolved ${r.system}${r.surface ? '.' + r.surface : ''} → ${r.url}`);
+  return openOrFocus({ url: r.url });
+}
+
 function dispatchNexusUri(uri) {
+  if (!nexusUri.parse(uri).ok) {   // not one of the closed routes → a system name; ask RAID
+    openNexusSystem(uri).catch(e => console.error(`[nexus-uri] opening a system threw: ${e.message}`));
+    return;
+  }
   nexusUri.resolve(uri).then(result => {
     if (!result.ok) console.warn(`[nexus-uri] rejected: ${result.error}`);
     else console.log(`[nexus-uri] resolved '${result.routeId}' ${JSON.stringify(result.params)}`);

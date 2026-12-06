@@ -2363,6 +2363,57 @@ fn rt_b_proc_start(cmd, args) {
   if pid == 0 { rt_exec_c(cmd, argv) }
   return rt_mknum(pid)
 }
+// proc_start_io(cmd, args, dir, log) → pid, as proc_start, but the child runs in dir and its output and errors are appended to the file log
+// (rt_win.eg has the Windows side, CA9 b). Linux, 2026-12-05: the drawbridge layer (emerge/kinds/drawbridge.eg) has a system's own program
+// answer an ask, its answer box caught in a file, on every target (his: "no json. emerge.exe that contains both emerges crf-cie-eg and the
+// systems drawbridge version ingrated into one."). The log is opened here, before the child, so a log that cannot be opened is said here.
+// A relative command with a "/" is made whole from this program's folder first, as Windows reads it, since the child changes folder.
+fn rt_b_proc_start_io(cmd, args, dirv, logv) {
+  let argv = rt_proc_argv(cmd, args)
+  let fd = sys6(2, rt_cpath(logv), 1089, 420, 0, 0)          // O_WRONLY | O_CREAT | O_APPEND, 0644
+  if fd < 0 { rt_fail2("proc_start_io: cannot open the log ", rt_tostr(logv)) }
+  var dirc = 0
+  if rt_kind(dirv) == K_STR and mem_get(dirv + 8) > 0 { dirc = rt_cpath(dirv) }
+  var exe = 0
+  let n = mem_get(cmd + 8)
+  var slash = 0
+  var i = 0
+  while i < n {
+    if mem_get8(cmd + 24 + i) == 47 { slash = 1 }
+    i = i + 1
+  }
+  if dirc != 0 and slash == 1 and mem_get8(cmd + 24) != 47 {
+    let buf = rt_alloc(4096 + n + 2)
+    if sys6(79, buf, 4096, 0, 0, 0) > 0 {
+      var k = 0
+      while mem_get8(buf + k) != 0 { k = k + 1 }
+      mem_set8(buf + k, 47)
+      mem_copy(buf + k + 1, cmd + 24, n)
+      mem_set8(buf + k + 1 + n, 0)
+      exe = buf
+    }
+  }
+  let pid = sys6(57, 0, 0, 0, 0, 0)
+  if pid < 0 {
+    sys6(3, fd, 0, 0, 0, 0)
+    rt_fail2("proc_start_io: cannot start ", rt_tostr(cmd))
+  }
+  if pid == 0 {
+    sys6(33, fd, 1, 0, 0, 0)
+    sys6(33, fd, 2, 0, 0, 0)
+    sys6(3, fd, 0, 0, 0, 0)
+    if dirc != 0 {
+      if sys6(80, dirc, 0, 0, 0, 0) != 0 { sys6(60, 127, 0, 0, 0, 0) }
+    }
+    if exe != 0 {
+      sys6(59, exe, argv, rt_sp + 8 + (mem_get(rt_sp) + 1) * 8, 0, 0)
+      sys6(60, 127, 0, 0, 0, 0)
+    }
+    rt_exec_c(cmd, argv)
+  }
+  sys6(3, fd, 0, 0, 0, 0)
+  return rt_mknum(pid)
+}
 fn rt_b_proc_wait(v) {
   let pid = rt_pid(v, "proc_wait")
   let st = rt_alloc(8)

@@ -1,0 +1,11 @@
+// emerge/kinds/hook.eg — the hook kind, whole in one file (emerge.adaptive.spec, the drawbridge layer). A hook is one way into a system: a box
+// inside its drawbridge, naming what it does and what an ask for it must carry. Read by the drawbridge kind; it runs nothing on its own.
+// James Brooks, 2026-11-07: "Cie-eg. Component registry, interaction contract, and event bus with handshake verification and event ledger." ·
+// "The door is the interaction contract, also called the draw bridge." Delete this file and nothing else breaks (a drawbridge keeps no hooks).
+
+box hook : kind id "kind.hook" uuid "2da6899a-281b-4e01-8f59-54c47eb4b360" {
+  body = "fields"
+  runs = false
+  does = "one way into a system, inside its drawbridge: what it does and what an ask for it must carry (needs); its answer is a box"
+  carries = "does, needs (the ask's fields that must be there), answers (what the answer box holds, said)"
+}

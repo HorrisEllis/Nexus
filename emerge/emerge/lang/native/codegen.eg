@@ -771,7 +771,7 @@ let BUILTINS = {
   // AD12 (2026-12-04): a Windows service answered natively (rt_win.eg rt_b_service_*); Windows only, like the surface door
   service_start: ["rt_b_service_start", 1, 1], service_stopping: ["rt_b_service_stopping", 0, 0], service_wait: ["rt_b_service_wait", 1, 1],
   service_stopped: ["rt_b_service_stopped", 1, 1],
-  // CA9 b (2026-12-04): a child started in its own folder, its output and errors appended to a log (rt_win.eg); Windows only so far
+  // CA9 b (2026-12-04): a child started in its own folder, its output and errors appended to a log (rt_win.eg); Linux too since 2026-12-05 (rt.eg)
   proc_start_io: ["rt_b_proc_start_io", 4, 4], proc_pid: ["rt_b_proc_pid", 1, 1],
   // PR4 slice a (2026-12-04, his "a single packet of data like a stun and turn server"): one datagram to this machine; rt.eg (Linux), rt_win.eg
   packet_listen: ["rt_b_packet_listen", 1, 1], packet_send: ["rt_b_packet_send", 2, 2], packet_read: ["rt_b_packet_read", 2, 2],
@@ -780,7 +780,7 @@ let BUILTINS = {
   env_set: ["rt_b_env_set", 2, 2]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
-let WIN_PROC = { proc_start: "rt_w_proc_start", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
+let WIN_PROC = { proc_start: "rt_w_proc_start", proc_start_io: "rt_w_proc_start_io", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
   list_dir: "rt_w_list_dir",   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
   remove_path: "rt_w_remove_path", move_path: "rt_w_move_path",   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
   packet_listen: "rt_w_packet_listen", packet_send: "rt_w_packet_send", packet_read: "rt_w_packet_read", packet_close: "rt_w_packet_close" }   // PR4 a: WS2_32 UDP   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
@@ -793,7 +793,6 @@ fn surface_gate(name) {
   if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
   if name starts_with "net_" and TARGET != "windows" { refuse("{name} (localhost sockets are answered on Windows so far; --target windows)") }
   if name == "proc_pid" and TARGET != "windows" { refuse("proc_pid (Windows only so far; --target windows)") }
-  if name == "proc_start_io" and TARGET != "windows" { refuse("proc_start_io (Windows only so far; --target windows)") }
   if name == "env_set" and TARGET != "windows" { refuse("env_set (Windows only so far; --target windows)") }
   if name starts_with "service_" and TARGET != "windows" { refuse("{name} (a Windows service, AD12; --target windows)") }
   return null

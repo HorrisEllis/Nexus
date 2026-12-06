@@ -1,0 +1,56 @@
+// CHANGELOG-0.60.740 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-740-2026-12-06-the-work-nexus-was-m : section id "changelog.0.60.740.s-0-60-740-2026-12-06-the-work-nexus-was-m" uuid "ff033ada-8bbe-4847-8872-06b99986476c" {
+  # 0.60.740 — 2026-12-06 — the work Nexus was missing from other sessions, brought in
+  James, 2026-12-06: "theres been work that nexus is missing from another session. i want to purge this folder and pull into a new folder." · "LOOK
+  AT THIS. IS THERE WORK IN HERE WE DONT HAVE" (the COS copy, C:\Users\horri\AppData\Local\COS\nexus, Nexus 0.60.545) · asked whether he meant
+  commit or stop committing: "Yes, commit and merge"
+
+}
+
+field what-was-missing-and-where-it-was : section id "changelog.0.60.740.what-was-missing-and-where-it-was" uuid "31f5bf91-f7de-4d95-80e7-5e5184eff3c3" {
+  ### What was missing, and where it was
+  - The drawbridge layer (branch claude/zealous-volta-45k6gd, commit 427799dcc, 2026-12-05, released there as 0.60.721). Main had merged that
+    branch's 0.60.718 to 0.60.720 and given the number 0.60.721 to its own release, so this commit was left behind. It is brought in here under
+    0.60.740; its own changelog is kept below, renumbered. His words then: "no json. emerge.exe that contains both emerges crf-cie-eg and the
+    systems drawbridge version ingrated into one."
+  - His notebook pages 17 to 20, transcribed (branch claude/serene-ride-pn67jx, 2026-11-29): merged, one file.
+  - Clear Glass opening any system by nexus://<system>[.<surface>][/path], asked of RAID (his, 2026-11-22: "add support for nexus:// which i guess
+    routes to raid, to open each system."). Made in the COS copy and never brought to Nexus: clear-glass/src/main/nexus-system-uri.js, its test,
+    the dispatch in clear-glass/src/main/index.js, the protocol in clear-glass/package.json. The registration fix in the same patch was already
+    in Nexus.
+  - The COS copy's other changes (an orchestrator health fix, Clear Glass's close-to-tray fix) were already in Nexus or are moot.
+
+}
+
+field the-drawbridge-layer-from-its-own-change : section id "changelog.0.60.740.the-drawbridge-layer-from-its-own-change" uuid "af9e38dd-e5fb-419a-8e4b-709cba45152b" {
+  ### The drawbridge layer (from its own changelog, 0.60.721 on its branch)
+  - emerge/kinds/drawbridge.eg (new kind): a layer of a system's service box. Its hooks are boxes (emerge/kinds/hook.eg). An ask is a box file;
+    it crosses CRF-CIE-EG first, the verdict is written to the ledger before anything runs, and the system's own program answers with a box.
+    Anything that is not a box is refused or written as a gap. Nothing on the way is JSON.
+  - emerge/kinds/service.eg: --do hooks (the registry, as boxes) and --do ask --hook <name> --ask <file> (the answer box).
+  - emerge/emerge/lang/native/rt.eg: proc_start_io on Linux as well as Windows.
+  - Not done there, still not done: COS reads a system's declaration from its .cos node, not from <system>.eg (AD6). Until it does, COS cannot
+    ask a system through its drawbridge. This is what he asked for today ("would have it read the eg file that the core is built on").
+
+}
+
+field the-merge : section id "changelog.0.60.740.the-merge" uuid "1bb2c8fa-05d4-42b1-85e6-be90f822cc06" {
+  ### The merge
+  - Conflicts: the version files kept main's (0.60.739, now 0.60.740); the ledgers, BENCHMARKS.md and emerge.adaptive.spec keep both sides'
+    lines; emerge.cos was regenerated; the native compiler was rebuilt.
+  - The native compiler: main's sources and the branch's runtime changes touch different files. Rebuilt on his Windows PC from the merged
+    sources: stage 1 then stage 2 equals stage 3 (cefb6a7e…), installed as bin/emerge.exe; bin/emerge (Linux) built by it.
+  - Run on Windows: emerge/kinds/tests/drawbridge.eg 9 passed, 0 failed (its first run on Windows; on its branch it ran only on Linux).
+    kinds/tests adapt and pulse pass. clear-glass/test/nexus-system-uri.test.js 10 passed, 0 failed.
+  - EmergentGraphics: its uncommitted work of 2026-12-05 and 2026-12-06 (L-086 to L-094, Phase 11L) committed and pushed, d882330.
+
+}
+
+field not-done : section id "changelog.0.60.740.not-done" uuid "0fbd8b98-1321-479b-89f7-92ee6c0162a0" {
+  ### Not done
+  - The folder is not purged and no new clone is made: which folder, and his yes, first.
+  - nexus:// is not clicked on his PC yet; the test uses a stand-in RAID.
+  - The coder edited JavaScript (clear-glass/src/main/index.js, package.json) to carry his own work of 2026-11-22 across; no new JS was written.
+}

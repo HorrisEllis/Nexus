@@ -10,11 +10,13 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
   body = "fields"
   runs = true
   does = "a process kept running for anything, not only COS: restarted when it ends, stopped by asking, every act in its ledger; as a Windows service or in a console"
-  verbs = "--do run (a console: the default; a stop file ends it) · serve (only as Windows starts it) · install, remove (as administrator) · status"
+  verbs = "--do run (a console: the default; a stop file ends it) · serve (only as Windows starts it) · install, remove (as administrator) · status · hooks, ask --hook <name> --ask <file> (with a drawbridge layer)"
 
   box handler : code id "kind.service.handler" uuid "53eb59b5-c6a2-4731-ac37-504a0c8664df" {
     // emerge/kinds/service.eg — the service kind's handler: identity, the handshake with Windows, and the verbs. The layers' work is in
-    // their own kinds' code. Under Windows this exe is the one Windows starts (only that process can answer Windows, AD12); install copies
+    // their own kinds' code. With a drawbridge layer (kinds/drawbridge.eg) the service is also the system's way in: hooks prints its
+    // registry, ask answers one ask box through CRF-CIE-EG (2026-12-05, his: "no json. emerge.exe that contains both emerges crf-cie-eg and
+    // the systems drawbridge version ingrated into one."). Under Windows this exe is the one Windows starts (only that process can answer Windows, AD12); install copies
     // it to emerge/data/services/<name>.exe. Emerge's data is in Emerge's own folder (AXIOMS §5.9; his 2026-12-04: "why in the data folder?
     // each system is in charge of its own data.").
     use "./core/handler.eg" as h
@@ -22,10 +24,19 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
     use "./ledger.eg" as ledger
     use "./pulse.eg" as pulse
     use "./core/adapt.eg" as adapt
+    use "./drawbridge.eg" as drawbridge
 
     fn layer(b, kind) {
       for c in b.boxes {
         if c.kind == kind { return c.fields }
+      }
+      return null
+    }
+
+    /** a layer as its box (its own boxes with it: a drawbridge's hooks), or null */
+    fn layer_box(b, kind) {
+      for c in b.boxes {
+        if c.kind == kind { return c }
       }
       return null
     }
@@ -161,13 +172,24 @@ box service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4"
     } else if verb == "remove" {
       sc(["stop", name])
       exit(sc(["delete", name]))
+    } else if verb == "hooks" or verb == "ask" {
+      let db = layer_box(b, "drawbridge")
+      if db == null { h.refuse("service", b.id + " has no drawbridge layer (a drawbridge box with its hooks): it has no way in to ask") }
+      if verb == "hooks" {
+        print(drawbridge.registry(db))
+        exit(0)
+      }
+      let r = drawbridge.ask(db, rec, root, h.flag(o, "--hook"), h.flag(o, "--ask"))
+      print(r.text)
+      if r.ok { exit(0) }
+      exit(1)
     } else if verb == "status" {
       sc(["query", name])
       print("last entries (" + rec + "):")
       for e in ledger.last(rec, 10) { print("  " + e) }
       exit(0)
     } else {
-      h.refuse("service", "no verb " + verb + " (run, serve, install, remove, status)")
+      h.refuse("service", "no verb " + verb + " (run, serve, install, remove, status, hooks, ask)")
     }
   }
 }

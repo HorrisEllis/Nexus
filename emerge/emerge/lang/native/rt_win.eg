@@ -797,7 +797,7 @@ fn rt_w_proc_start(cmd, args) {
 // CA9 b (2026-12-04, the service manager in Emerge): proc_start_io(cmd, args, dir, log) → id, as proc_start, but the child runs in dir and
 // its output and errors are appended to the file log (both kept, as a service has no console to show them), with no window of its own.
 // The log is opened shared for reading, writing and deleting, so it can be read, and rotated between runs, while the child writes it.
-fn rt_b_proc_start_io(cmd, args, dirv, logv) {
+fn rt_w_proc_start_io(cmd, args, dirv, logv) {
   let line = rt_w_cmdline(cmd, args)
   let sa = rt_alloc(24)
   mem_set(sa, 24)
