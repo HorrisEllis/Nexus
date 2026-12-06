@@ -1,0 +1,41 @@
+// CHANGELOG-0.60.744 (written as Markdown outside Nexus, never kept): converted from Markdown by emerge/kinds/convert/markdown.eg (AD7): each heading a section box, its text verbatim.
+// Edit this file; there is no .md.
+
+field s-0-60-744-2026-12-06-cleardriver-a-job-to : section id "changelog.0.60.744.s-0-60-744-2026-12-06-cleardriver-a-job-to" uuid "1ef128dd-d8ee-438d-8d7c-e9fb34c1c465" {
+  # 0.60.744 — 2026-12-06 — ClearDriver: a job to a bookmark, its data into the elements picked there
+  James, 2026-12-06: "but getting clearglass working would make this extremely usefull probably the highest leverage." · "ClearDriver first"
+  Earlier the same day: "I want to have a plugin for accepting jobs that route to websites dom elements using element engine to pick elements. Map
+  them to per site settings. Cleardriver." · "I want it agnostic." · "yes. simple. elegant. per account. so we can do fallback routing from
+  bookmarks alone."
+
+}
+
+field what-clear-glass-already-had-used-not-re : section id "changelog.0.60.744.what-clear-glass-already-had-used-not-re" uuid "da4c46f5-91f4-45dd-8241-f5c3edd68ada" {
+  ### What Clear Glass already had (used, not rebuilt)
+  - Bookmarks with a uuid, a URL and an account, each able to run a macro when it opens (BM1, 0.60.403).
+  - The element picker on a field autofill missed, saving what it learned in the site's settings (JA3), and the pick as a macro (JA5).
+  - Guardian's chat providers: the same idea for three elements (reply, input, send) on three sites.
+
+}
+
+field cleardriver-s-decision-in-emerge-bm2 : section id "changelog.0.60.744.cleardriver-s-decision-in-emerge-bm2" uuid "2214b15e-37e1-43b5-8492-e1af45c503e9" {
+  ### ClearDriver's decision, in Emerge (BM2)
+  - clear-glass/src/driver/cleardriver.eg, compiled into Clear Glass with eg build the way profiles.eg is (built/cleardriver.js, on the runtime
+    profiles already ships; no second copy).
+  - A job names a bookmark by its uuid, or by its URL: the job's account's bookmark first, then one with no account (the fallback), else refused
+    with the accounts it has. Another account's bookmark is refused.
+  - Each value, under any name, goes to the element picked for that name on the bookmark's site. A name never picked is a gap, for the picker.
+  - A site runs only once its settings hold cleardriver.allowed = true: his switch, after reading that site's terms.
+  - A plan only fills. It never clicks and never submits: the submit is his.
+  - Tests: clear-glass/src/driver/test/cleardriver.test.eg, CD-01 to CD-05, 5 passed.
+  - Spec on creation: clear-glass/spec/cleardriver.spec (registered).
+
+}
+
+field not-done : section id "changelog.0.60.744.not-done" uuid "a4f864d4-6a4b-4474-873b-918d5362dc62" {
+  ### Not done
+  - The door into a live page: a route and a command row taking a job from RAID, opening the bookmark, filling, the picker on each gap, the
+    toast saying it waits for his submit. That is Clear Glass's JavaScript, so it is asked before it is written.
+  - The picker learns only autofill's own list of names (learn-pick.js); any name needs that list opened, also JavaScript.
+  - Its first live run: one bookmark on one site he switched on.
+}

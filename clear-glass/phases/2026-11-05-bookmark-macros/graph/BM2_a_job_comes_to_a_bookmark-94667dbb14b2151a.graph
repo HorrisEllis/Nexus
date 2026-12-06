@@ -1,0 +1,79 @@
+envelope: 1
+uuid: nexus-export-graph-phase:BM2_a_job_comes_to_a_bookmark:94667dbb14b2151a
+type: graph
+id: phase:BM2_a_job_comes_to_a_bookmark:94667dbb14b2151a
+context: dependency graph of phase BM2_a_job_comes_to_a_bookmark
+intent: null
+summary: 5 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796569728930
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796569728930
+lastSeenAt: 1796569728930
+fingerprint: null
+payload:
+  for: BM2_a_job_comes_to_a_bookmark
+  kind: phase
+  repo: null
+  hash: 94667dbb14b2151a
+  nodes:
+    - path: clear-glass/spec/cleardriver.spec
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/driver/built/cleardriver.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/driver/cleardriver.eg
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/driver/test/cleardriver.test.eg
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: emerge/emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: emerge
+  edges:
+    - from: clear-glass/src/driver/built/cleardriver.js
+      to: emerge/emerge/lang/runtime.js
+      kind: requires
+  crossings:
+    - from: clear-glass/src/driver/built/cleardriver.js
+      to: emerge/emerge/lang/runtime.js
+      fromSystem: clear-glass
+      toSystem: emerge
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 4
+    deps:
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM1_a_bookmark_runs_its_macro
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA3_the_picker_on_a_miss
+    dependents: []
+    upstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0c_the_learned_map_is_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA1_the_matcher_consults_learned
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA2_a_pick_is_saved_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA3_the_picker_on_a_miss
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM1_a_bookmark_runs_its_macro
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 4 · ready
+      - 'depends on (2): BM1_a_bookmark_runs_its_macro, JA3_the_picker_on_a_miss · all upstream 5'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-05-bookmark-macros-phasemap.spec::BM1_a_bookmark_runs_its_macro
+        kind: declared
+      - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA3_the_picker_on_a_miss
+        kind: declared

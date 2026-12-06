@@ -1,0 +1,72 @@
+// clear-glass/src/driver/cleardriver.eg — ClearDriver: a job's data goes to a bookmark's page, into the elements picked for it (BM2,
+// docs/2026-11-05-bookmark-macros-phasemap.spec). Pure: the stores read, the page filled and the picker opened are the caller's.
+// James Brooks, 2026-12-06: "I want clearglass to be able to use dom elements as api routes to pipe date to." · "I want it agnostic." ·
+// "Yes but any site and element. Using the element engine and per site settings?" · "like we only load a bookmark by url and the system
+// knows what to do with the request." · "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone."
+//
+//   bookmark_for(bookmarks, job) → { ok, bookmark, via } | { ok: false, why }   which bookmark a job goes to (its uuid, else its url, per account)
+//   plan(job, bookmark, settings) → { ok, bookmark, url, account, steps, gaps, held } | { ok: false, why }
+//
+// A bookmark: { id, url, accountId }, Clear Glass's bookmark store (BM1). settings: every setting of the bookmark's site, its site-settings
+// store's getAllForOrigin. What a page's elements are is what was picked there (JA3): "autofill.field.<the element's key>" = <what it holds>.
+// A job: { bookmark?: uuid, url?: string, account?: id, values: { <what it holds>: <value> } }. Any name: nothing here lists them.
+// A site runs only when its settings say "cleardriver.allowed" = true, switched on by him after reading its terms.
+// A plan only fills: it never clicks, and never submits; the submit is his (held).
+
+let LEARNED = "autofill.field."
+let ALLOWED = "cleardriver.allowed"
+
+fn _bare(url: string): string {
+  let u = lower(trim(url))
+  if u != "" and slice(u, len(u) - 1) == "/" { return slice(u, 0, len(u) - 1) }
+  return u
+}
+
+fn _acct(b: map): any = get(b, "accountId", null)
+
+/** the bookmark a job goes to: its uuid first; else its url, the job's account's bookmark first, then one with no account (the fallback) */
+fn bookmark_for(bookmarks: list, job: map): map {
+  let id = get(job, "bookmark", null)
+  if id != null {
+    let b = find(bookmarks, fn(x) = get(x, "id", null) == id)
+    if b == null { return { ok: false, why: "no bookmark " + str(id) } }
+    let a = get(job, "account", null)
+    if a != null and _acct(b) != null and _acct(b) != a { return { ok: false, why: "bookmark " + str(id) + " belongs to account " + str(_acct(b)) + ", not " + str(a) } }
+    return { ok: true, bookmark: b, via: "uuid" }
+  }
+  let url = get(job, "url", null)
+  if url == null { return { ok: false, why: "a job names a bookmark (its uuid) or a url" } }
+  let same = filter(bookmarks, fn(x) = _bare(get(x, "url", "")) == _bare(url))
+  if len(same) == 0 { return { ok: false, why: "no bookmark for " + url } }
+  let a = get(job, "account", null)
+  let mine = find(same, fn(x) = a != null and _acct(x) == a)
+  if mine != null { return { ok: true, bookmark: mine, via: "url+account" } }
+  let open = find(same, fn(x) = _acct(x) == null)
+  if open != null { return { ok: true, bookmark: open, via: "url (no account: the fallback)" } }
+  if a == null { return { ok: true, bookmark: same[0], via: "url" } }
+  return { ok: false, why: "no bookmark for " + url + " on account " + str(a) + "; it has: " + join(map(same, fn(x) = str(_acct(x))), ", ") }
+}
+
+/** what was picked on the site: { <the element's key>: <what it holds> } */
+fn learned(settings: map): map {
+  var m = {}
+  for k in keys(settings) {
+    if k starts_with LEARNED { m[slice(k, len(LEARNED))] = str(settings[k]) }
+  }
+  return m
+}
+
+fn plan(job: map, bookmark: map, settings: map): map {
+  if get(settings, ALLOWED, false) != true {
+    return { ok: false, why: "this site is not switched on for ClearDriver (" + ALLOWED + "): read its terms, then switch it on in its site settings" }
+  }
+  let values = get(job, "values", {})
+  if len(keys(values)) == 0 { return { ok: false, why: "the job carries no values" } }
+  let picked = learned(settings)
+  let names = keys(values)
+  let placed = filter(names, fn(n) = any(keys(picked), fn(e) = picked[e] == n))
+  let steps = map(placed, fn(n) = { key: n, element: find(keys(picked), fn(e) = picked[e] == n), value: values[n] })
+  let gaps = filter(names, fn(n) = not (placed contains n))
+  return { ok: true, bookmark: get(bookmark, "id", null), url: get(bookmark, "url", null), account: _acct(bookmark), steps: steps, gaps: gaps,
+           held: "submit is his: the plan fills and stops" }
+}

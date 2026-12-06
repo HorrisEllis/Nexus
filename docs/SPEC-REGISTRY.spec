@@ -2113,3 +2113,6 @@ spec:
 # 2026-12-04 — James: "yes. merge." · "yes idearium is a place for ideas to become repos … a project manager. a place to work on projects."
 # Phases IP0–IP6, graphs beside each owning system (…/phases/2026-12-04-idearium-and-the-pipeline-as-one/).
     | `docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec` | 0.0.1 mapped — Idearium, the pipeline, its module and the automation engine as one; the pipeline planned backward from RAID's contract with all context gathered at creation; Idearium's other features to their owners; the Orchestrator and Loom retired; Versionium reads only its own |
+# ── ADDENDUM 2026-12-06 (0.60.744) — clear-glass/spec/cleardriver.spec ─────────────────────────────────────────────────────────────────
+# James, 2026-12-06: "Cleardriver. That would make it so much simpler" · "I want it agnostic." · "ClearDriver first"
+    | `clear-glass/spec/cleardriver.spec` + `docs/2026-11-05-bookmark-macros-phasemap.spec` (BM2) | 1.0.0 — ClearDriver's decision in Emerge: a job to a bookmark (uuid, or url per account with the no-account fallback), each value to the element picked for its name, a site only once switched on, the submit held for him; the door into the page to build | partial | James: "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone." |

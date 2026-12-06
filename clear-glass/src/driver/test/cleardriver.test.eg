@@ -1,0 +1,41 @@
+// clear-glass/src/driver/test/cleardriver.test.eg — ClearDriver's decision (BM2). eg test clear-glass/src/driver/test/cleardriver.test.eg
+// James Brooks, 2026-12-06: "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone."
+use "../cleardriver.eg" as D
+
+let BMS = [
+  { id: "b1", url: "https://www.fiverr.com/gigs/new", accountId: "acc-a" },
+  { id: "b2", url: "https://www.fiverr.com/gigs/new/", accountId: null },
+  { id: "b3", url: "https://example.com/form", accountId: "acc-b" }
+]
+let SITE = { "cleardriver.allowed": true, "autofill.field.gig_title": "title", "autofill.field.desc": "description", "other.key": 1 }
+
+test "CD-01 a job goes to its bookmark by uuid; another account's bookmark is refused" {
+  expect D.bookmark_for(BMS, { bookmark: "b1" }).bookmark.id == "b1"
+  expect not D.bookmark_for(BMS, { bookmark: "b1", account: "acc-z" }).ok
+  expect not D.bookmark_for(BMS, { bookmark: "nope" }).ok
+}
+
+test "CD-02 by url: the account's own bookmark first, then the one with no account (the fallback), else said" {
+  expect D.bookmark_for(BMS, { url: "https://www.fiverr.com/gigs/new", account: "acc-a" }).bookmark.id == "b1"
+  let f = D.bookmark_for(BMS, { url: "https://WWW.fiverr.com/gigs/new/", account: "acc-q" })
+  expect f.bookmark.id == "b2" and f.via contains "fallback"
+  let no = D.bookmark_for(BMS, { url: "https://example.com/form", account: "acc-q" })
+  expect not no.ok and no.why contains "acc-b"
+}
+
+test "CD-03 a site not switched on is refused, and says how to switch it on" {
+  let r = D.plan({ values: { title: "x" } }, BMS[0], { "autofill.field.gig_title": "title" })
+  expect not r.ok and r.why contains "cleardriver.allowed"
+}
+
+test "CD-04 any name: each value goes to the element picked for it; what was never picked is a gap for the picker" {
+  let r = D.plan({ values: { title: "Logo design", description: "Clean logos", price: "20" } }, BMS[0], SITE)
+  expect r.ok and len(r.steps) == 2
+  expect r.steps[0].element == "gig_title" and r.steps[0].value == "Logo design"
+  expect r.gaps == ["price"]
+  expect r.held contains "submit is his"
+}
+
+test "CD-05 a job with nothing to fill is refused" {
+  expect not D.plan({ values: {} }, BMS[0], SITE).ok
+}
