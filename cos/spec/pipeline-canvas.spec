@@ -530,3 +530,15 @@ spec:
 # James: "like it can be an engine/kernal/runtime" · "crf-cie-eg.eg is the replacement to utf-16". adapt(component, slots) → the forms the
 # answers filled (core.kernel, core.engine, core.runtime) and their primitives joined; shape() writes "is". His UTF-16 words are kept on the
 # crf-cie-eg row verbatim; what they change is asked. Test 3 passed; water: core is kernel, engine and runtime.
+
+# ── ADDENDUM 2026-12-06 (0.60.759) — crf-cie-eg is the encoder: registry, causal chain ledger, interaction contract (his) ──
+# James: "look in the compiler. its the encoder that tracks the relationships. causal chain ledger. interaction contract. component registry,, maybe change it to a primitive registry or at least add each primitive bundled with the component in the registry. like the core manages and tracks its components and modules. look at emerge"
+# Read in Emerge (lang/cie/): world.eg components_graph (the registry: components, hooks, wires), ledger.eg (hash_entry, ecf, verify), contract.eg
+# (roads, a hash over the canonical form). genesis-compartment.eg reuses them, nothing rewritten:
+#   registry(c) → components, each with its Pillar primitives bundled (id, meaning, takes, gives); hooks in/out from depends; wires; and a
+#                 primitive registry (each primitive with used_by). Both, as he offered ("or at least"); which stays is his.
+#   interaction_contract(c, reg) → roads (sorted) and the SHA-256 of their ECF form: the same idea, the same hash.
+#   chain(c, contract) → the causal chain: idea, each component in DAG order caused_by the entries of what it depends on, then the contract;
+#                 hash-chained by ledger.eg and checked by its verify. Text outside ledger.eg's subset is held, said why, never normalised.
+#   file_of(c, x) → core.eg gets tracks { components, modules (its forms), registry: crf-cie-eg.eg }; crf-cie-eg.eg holds the three above.
+# Test 4 passed. Water: 5 components, 9 primitives registered, 7 entries, verified again after reading the file back.

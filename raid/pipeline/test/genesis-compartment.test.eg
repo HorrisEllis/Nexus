@@ -27,6 +27,28 @@ test "only the needed components, each shaped by its Pillar primitives; the DAG 
   expect has(s.fields, "changes") and s.fields.changes == null and has(s.fields, "source"), json(s.fields)
 }
 
+// 2026-12-06, his: "its the encoder that tracks the relationships. causal chain ledger. interaction contract. component registry" · "add each
+// primitive bundled with the component in the registry. like the core manages and tracks its components and modules"
+test "crf-cie-eg registers each component with its primitives, chains them causally, and the core tracks them" {
+  let c = C.make(".", "track how much water i drink each day", { routing: "typing commands" })
+  let cli = filter(c.registry.components, fn(x) = x.id == "cli")[0]
+  expect len(filter(cli.primitives, fn(p) = p.id == "pillar:transition" and len(p.takes) > 0)) == 1, json(cli)
+  let ident = filter(c.registry.primitives, fn(p) = p.id == "pillar:identity")[0]
+  expect ident.used_by contains "core", json(ident)
+  expect c.registry.wires[0].id == "core->crf-cie-eg", json(c.registry.wires)
+  expect c.contract.roads == ["core->crf-cie-eg", "crf-cie-eg->cli"] and len(c.contract.hash) == 64, json(c.contract)
+  expect c.ledger.ok and c.ledger.verified.ok, json(c.ledger)
+  let e = c.ledger.entries
+  expect len(e) == 5 and e[0].kind == "idea" and e[4].kind == "contract", json(map(e, fn(x) = x.kind))
+  expect e[2].body.caused_by == [e[1].hash] and e[3].body.caused_by == [e[2].hash], json(e[3].body)
+  let core = C.file_of(c, c.components[0])
+  expect map(core.tracks.components, fn(x) = x.name) == ["crf-cie-eg", "cli"] and core.tracks.registry == "crf-cie-eg.eg", json(core.tracks)
+  let crf = C.file_of(c, c.components[1])
+  expect crf.ledger.head == e[4].hash and crf.contract.hash == c.contract.hash, json(crf.contract)
+  // same idea, same bytes, same hash
+  expect C.make(".", "track how much water i drink each day", { routing: "typing commands" }).contract.hash == c.contract.hash
+}
+
 test "the core is a kernel, an engine or a runtime as the idea's answers say; their primitives join its own" {
   let c = { name: "core", kind: "system", file: "core.eg", depends: [], primitives: ["pillar:identity"], forms: [
     { as: "kernel", slot: "core.kernel", primitives: ["pillar:gate"] }, { as: "engine", slot: "core.engine", primitives: ["pillar:transition"] } ] }

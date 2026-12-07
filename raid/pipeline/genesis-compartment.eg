@@ -10,11 +10,16 @@
 //   picks(slots, table)            → { picks, why } "always", then each row whose slot the answers filled (its "when" words narrowing it)
 //   adapt(component, slots)        → the component as the idea makes it: the forms its answers filled (the core: kernel, engine, runtime)
 //   shape(component)               → the component's file: its kind, what it does, its primitives, and each primitive's takes as an empty field
-//   make(root, words, slots)       → { kind, of, idea, slots, picks, why, components, layers, edges, pillar, unknown }
+//   registry(c)                    → { components (each with its Pillar primitives bundled), hooks, wires, primitives (each with used_by) }
+//   interaction_contract(c, reg)   → { roads, hash }  the hash over the canonical form (CIE-EG ECF)
+//   chain(c, contract)             → { ok, entries, head, verified }  the causal chain ledger, hash-chained, checked by ledger.eg verify
+//   file_of(c, x)                  → the component's file; the core's tracks its components and modules; crf-cie-eg's holds the three above
+//   make(root, words, slots)       → { kind, of, idea, slots, picks, why, components, layers, edges, pillar, unknown, registry, contract, ledger }
 //   write(root, dir, words, slots) → <dir>/genesis.compartment.eg, <dir>/components/<file> each, <dir>/idea.spec.eg; the compartment returned
 use "./store.eg" as S
 use "../../emerge/kinds/spec/genesis.eg" as G
 use "../../pillar/contracts/contracts.eg" as P
+use "../../emerge/emerge/lang/cie/ledger.eg" as L
 
 let TABLE = "raid/pipeline/genesis-picks.eg"
 
@@ -81,6 +86,90 @@ fn shape(c: map): map {
   return { name: c.name, kind: c.kind, is: get(c, "is", []), does: get(c, "does", ""), primitives: c.primitives, depends: c.depends, fields: fields }
 }
 
+// 2026-12-06, his: "look in the compiler. its the encoder that tracks the relationships. causal chain ledger. interaction contract. component
+// registry,, maybe change it to a primitive registry or at least add each primitive bundled with the component in the registry. like the core
+// manages and tracks its components and modules. look at emerge". The idea's crf-cie-eg is Emerge's own: the registry in the shape of
+// lang/cie/world.eg components_graph (components, hooks, wires), each component bundled with its Pillar primitives, and a primitive registry
+// beside it; the causal chain written with lang/cie/ledger.eg (hash_entry, verify), each component caused by the entries of what it depends
+// on; the interaction contract its roads and the hash of their canonical form (ledger.eg ecf).
+let ZERO = "0000000000000000000000000000000000000000000000000000000000000000"
+
+fn _sha24(s: string): string = slice(hex(sha256(s)), 0, 24)
+
+fn registry(c: map): map {
+  var comps = []
+  var hooks = []
+  var prims = []
+  for x in c.components {
+    var bundled = []
+    for q in x.primitives {
+      let k = P.contract(q)
+      var meaning = "not in Pillar's contracts: a gap"
+      var takes = []
+      var gives = []
+      if k != null { meaning = k.meaning; takes = keys(k.takes); gives = keys(k.gives) }
+      bundled = push(bundled, { id: q, meaning: meaning, takes: takes, gives: gives })
+      let hit = filter(prims, fn(p) = p.id == q)
+      if len(hit) == 0 { prims = push(prims, { id: q, meaning: meaning, used_by: [x.name] }) }
+      else {
+        var i = 0
+        while i < len(prims) {
+          if prims[i].id == q { var p = prims[i]; p.used_by = push(p.used_by, x.name); prims[i] = p }
+          i = i + 1
+        }
+      }
+    }
+    comps = push(comps, { id: x.name, kind: x.kind, file: x.file, is: get(x, "is", []), uuid: "genesis-comp-" + _sha24(c.idea + "/" + x.name), primitives: bundled })
+    for d in x.depends { hooks = push(hooks, { id: x.name + ".in." + d, component_id: x.name, direction: "in", from: d }) }
+    for y in c.components { if y.depends contains x.name { hooks = push(hooks, { id: x.name + ".out." + y.name, component_id: x.name, direction: "out", to: y.name }) } }
+  }
+  var wires = []
+  for x in c.components { for d in x.depends {
+    let wid = d + "->" + x.name
+    wires = push(wires, { id: wid, from: d, to: x.name, uuid: "genesis-wire-" + _sha24(c.idea + "/" + wid) })
+  } }
+  return { components: comps, hooks: hooks, wires: wires, primitives: prims }
+}
+
+fn interaction_contract(c: map, reg: map): map {
+  let roads = sort(map(reg.wires, fn(w) = w.id))
+  let canon = L.ecf({ idea: c.idea, roads: roads, components: map(reg.components, fn(x) = { id: x.id, primitives: map(x.primitives, fn(p) = p.id) }) })
+  return { roads: roads, hash: hex(sha256(canon)) }
+}
+
+fn _entry(entries: list, kind: string, body: map): list {
+  var prev = ZERO
+  if len(entries) > 0 { prev = entries[len(entries) - 1].hash }
+  var e = { seq: len(entries) + 1, prev: prev, kind: kind, body: body }
+  e.hash = L.hash_entry(e)
+  return push(entries, e)
+}
+
+/** the causal chain: the idea, then each component in DAG order caused by the entries of what it depends on, then the contract; verified */
+fn chain(c: map, contract: map): map {
+  try {
+    var entries = _entry([], "idea", { idea: c.idea })
+    var at = {}
+    for layer in c.layers {
+      for f in layer {
+        let hit = filter(c.components, fn(x) = x.file == f)
+        if len(hit) > 0 {
+          let x = hit[0]
+          var caused = []
+          for d in x.depends { if has(at, d) { caused = push(caused, at[d]) } }
+          if len(caused) == 0 { caused = [entries[0].hash] }
+          entries = _entry(entries, "component", { name: x.name, is: get(x, "is", []), primitives: x.primitives, caused_by: caused })
+          at[x.name] = entries[len(entries) - 1].hash
+        }
+      }
+    }
+    entries = _entry(entries, "contract", { roads: contract.roads, hash: contract.hash })
+    return { ok: true, entries: entries, head: entries[len(entries) - 1].hash, verified: L.verify(entries) }
+  } else err {
+    return { ok: false, why: err.message, entries: [] }
+  }
+}
+
 fn make(root: string, words: string, slots: map): map {
   let t = S.load(root + "/" + TABLE)
   let p = picks(slots, t)
@@ -102,15 +191,30 @@ fn make(root: string, words: string, slots: map): map {
       } } }
     }
   }
-  return { kind: "compartment", of: "genesis", idea: words, slots: slots, picks: p.picks, why: p.why,
+  var out = { kind: "compartment", of: "genesis", idea: words, slots: slots, picks: p.picks, why: p.why,
     components: n.components,
     layers: ls, edges: G.edges(nodes), pillar: pillar, unknown: n.unknown }
+  out.registry = registry(out)
+  out.contract = interaction_contract(out, out.registry)
+  out.ledger = chain(out, out.contract)
+  return out
+}
+
+/** the core manages and tracks its components and modules (its forms); crf-cie-eg holds the registry, the causal chain and the contract */
+fn file_of(c: map, x: map): map {
+  var s = shape(x)
+  if x.name == "core" {
+    s.tracks = { components: map(filter(c.components, fn(y) = y.name != "core"), fn(y) = { name: y.name, file: y.file, is: get(y, "is", []) }),
+      modules: get(x, "is", []), registry: "crf-cie-eg.eg" }
+  }
+  if x.name == "crf-cie-eg" { s.registry = c.registry; s.ledger = c.ledger; s.contract = c.contract }
+  return s
 }
 
 fn write(root: string, dir: string, words: string, slots: map): map {
   let c = make(root, words, slots)
   make_dir(dir + "/components")
-  for x in c.components { S.save(dir + "/components/" + x.file, x.kind, shape(x)) }
+  for x in c.components { S.save(dir + "/components/" + x.file, x.kind, file_of(c, x)) }
   S.save(dir + "/idea.spec.eg", "spec", { idea: words, components: c.components, layers: c.layers, edges: c.edges, pillar: c.pillar, slots: slots })
   S.save(dir + "/genesis.compartment.eg", "compartment", c)
   return c

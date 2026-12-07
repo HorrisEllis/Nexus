@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.759: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-759-2026-12-06-crf-cie-eg-the-encoder : section id "changelog.0.60.759.s-0-60-759-2026-12-06-crf-cie-eg-the-encoder" uuid "c0759a01-0759-4c59-9a59-2026120607590" {
+  # 0.60.759 — 2026-12-06 — The idea's crf-cie-eg is the encoder: registry with primitives, causal chain ledger, interaction contract
+  James, 2026-12-06: "look in the compiler. its the encoder that tracks the relationships. causal chain ledger. interaction contract. component registry,, maybe change it to a primitive registry or at least add each primitive bundled with the component in the registry. like the core manages and tracks its components and modules. look at emerge"
+
+  - raid/pipeline/genesis-compartment.eg: registry() in the shape of Emerge's world.eg components_graph (components, hooks, wires), each
+    component bundled with its Pillar primitives, and a primitive registry beside it (each primitive and the components that use it);
+    interaction_contract() (roads and the hash of their canonical form, ledger.eg ecf); chain() (the causal chain ledger: the idea, each
+    component caused by what it depends on, the contract; hash-chained and verified by Emerge's lang/cie/ledger.eg); file_of(): core.eg
+    tracks its components and modules (its forms), crf-cie-eg.eg holds the registry, the chain and the contract.
+  - raid/pipeline/test/genesis-compartment.test.eg: 4 passed (the new test: primitives bundled, used_by, roads, the chain verified and causal,
+    the core's tracks, the same idea giving the same hash).
+  - Water request (written to the coder's scratch folder): 5 components, 9 primitives registered, 7 ledger entries, verified again after the
+    crf-cie-eg file was read back from disk.
+  - cos/spec/pipeline-canvas.spec: addendum.
+  - Open: both registries are kept (component with primitives, and by primitive), as he offered; which stays is his. Still no screen shows the
+    compartment. "replacement to utf-16" still asked.
+  - Coder's part: the code. The encoder, the three records and the core tracking are his.
+}
