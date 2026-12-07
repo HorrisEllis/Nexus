@@ -278,3 +278,20 @@ James, 2026-11-01: "Radios and checkboxes. Can we add that to autofill?"
 - **Proof:** tests/modules/test-autofill-radio-checkbox-glass.test.js CR-01..04 — CR-04 end-to-end in Clear Glass's own engine (query →
   matchFields → mesh.mutate), proving archaeology's real label extraction (a radio's label is its option, its name is the group), opaque group
   left untouched. No regression: the DD1, learned, fill-active and clear-glass-autofill suites stay green.
+
+# ADDENDUM 2026-12-07 — JA expanded: finding, applying, tracking (his)
+# James, 2026-12-07: "I really need Help me get money." · "fiverr is still on hold after weeks. look at proof of compency and frasmeowkr proof.
+# i need money like yesterdat" · "okay but autofill needs to hold all the data. i need your help. like bookmarks. urls in clearglass. wyas to make
+# it easy. a resume section that holds my resume. portfolio also." · "expand it all you can for jobs, applications, finding"
+# Found 2026-12-07 (read, not assumed): JA1–JA5 are done (filling learns per site). His data was written and never loaded: the "Job applications"
+# profile (D:\Backups\Downloads\james-brooks-job-history.autofill, 2026-12-05, now carrying his resume PDF as documents.resume) and a portfolio
+# draft (james-brooks.portfolio). Clear Glass's profile, portfolio and bookmarks stores are near empty; loading them is his act (Settings ›
+# Autofill › Import). src/jobs/ is Guardian's job queue, not employment: there is no finder of job listings.
+# To build, in this order, each its own phase when started (the coder's order, his to change):
+#  JA6 finding: Copilot's local model, given Clear Glass's tools (0.60.771), searches the boards he names and writes each listing as a node
+#      (title, company, url, pay, remote, the match against his profile's skills), deduplicated by url; untested until Cortex answers RAID again.
+#  JA7 applying: a listing's form filled from the profile and the portfolio, the resume uploaded (tools.js 'upload'), the cover letter from the
+#      profile's template; the flow stops before Submit (his gated flows, FG5) and he presses it.
+#  JA8 tracking: each application a node with its contact (opportunity contacts, 0.60.281), its date and its state (sent, answered, interview,
+#      no), so follow-ups are asked for by date; read in Clear Glass and in the chat.
+#  JA9 his URLs: the boards and his profiles (GitHub, LinkedIn, Upwork, Contra) as Clear Glass bookmarks in one folder, which JA6 reads as its list.
