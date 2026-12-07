@@ -31,3 +31,9 @@ field h-2-build : section id "handoff.2026-12-07.build" uuid "h1207a02-1207-4a02
   Also open: COS reads compartment.eg from its next manager restart (his act in COS); COS's pages count one list three ways (sidebar 11,
   Overview 12, Resources 17): one EGX screen was proposed.
 }
+
+field h-3-done : section id "handoff.2026-12-07.done" uuid "h1207a03-1207-4a03-9a03-2026120700003" {
+  # Done after the handoff (0.60.771)
+  His: "yes do it. i feel emerge will be to expensive." Step 1 built in JS: raid/copilot/chat/server.js reply() asks Co-pilot's /api/prompt
+  first, local model, tools scope CLEAR_GLASS_TOOLS, no approval. Step 2 (the live test) waits on Copilot's restart in COS.
+}

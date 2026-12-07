@@ -17,6 +17,8 @@ const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
 if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
+// the tools the local model gets (0.60.771): Clear Glass's own, few enough to fit a 3b's window
+const CLEAR_GLASS_TOOLS = ['clear_glass_browser', 'clear_glass_command_index', 'clear_glass_automation'];
 const AGENTS = [{ id: 'nexus', label: 'Nexus', note: 'every Nexus tool; local model, then the lifeline' }, { id: 'local', label: 'Local model', note: 'the model server only' },
   { id: 'chatgpt', label: 'ChatGPT', note: 'through Guardian' }, { id: 'claude', label: 'Claude', note: 'through Guardian' }, { id: 'gemini', label: 'Gemini', note: 'through Guardian' }];
 const agentOf = (word) => { const w = String(word || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); const names = readJson(NAMES, {}); if (names[w]) return names[w]; return AGENTS.some((a) => a.id === w) ? w : (w || null); };
@@ -114,6 +116,14 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
   if (plan.some(([b]) => b === 'ollama')) { await NX.post('cos', '/api/cos/systems/ollama-bridge/touch', { by: 'rule:chat' }, { timeout: 15000 }).catch(() => null);
     for (let i = 0; i < 15; i++) { if (await NX.get('ollama-bridge', '/health', { timeout: 3000, noWake: true }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 2000)); } }
+  // 0.60.771 — James, 2026-12-07: "map clearglass into copilot completely ungated and test it" · "yes do it. i feel emerge will be to expensive."
+  // The local model had no tools at all (the whole list overflows its window). It now gets Clear Glass's own tools, only those so they fit,
+  // and they run without asking him. No text back: the paths below answer as before.
+  if (agent === 'nexus' || agent === 'local') {
+    const r = await NX.post('copilot', '/api/prompt', { prompt, backend: 'ollama', model: chosen, tools: { scope: CLEAR_GLASS_TOOLS, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: `Nexus · ${shortModel(chosen)} · Clear Glass` };
+    last = r;
+  }
   // 2026-11-30 — James: "the chat reliable. i want to use nexus. so far over the entire 7 months, copilot has regressed, and barely been helpful".
   // Found: every answer went through Co-pilot (/api/prompt), and Co-pilot was not running, so even the 3b never answered. Nexus and the local
   // model now ask the model server directly (POST /api/jobs, owner copilot.chat, session cos-chat: /live streams it); Co-pilot stays after it
