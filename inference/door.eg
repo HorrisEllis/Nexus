@@ -22,6 +22,12 @@ use "./jobs.eg" as J
 
 let KEEP_DONE = 50
 let WAKE_MS = 180000
+// James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and reloads the model and
+// reinjects the gates content." A running ask whose engine has not moved (E.progress unchanged) for STALL_MS is closed, its engine put to
+// sleep through COS and woken again, and the same messages (the gate's content with them) asked again; after RELOADS such reloads it is
+// routed on (reroute). An engine that does not report progress is measured from the ask.
+let STALL_MS = 60000
+let RELOADS = 2
 
 // ── what a request is ──
 /** the request: { method, path, body (text) }, read until the headers end and Content-Length is in; null when it is not HTTP */
@@ -170,7 +176,25 @@ fn reroute(st, j, why) {
   return x
 }
 
-/** a job moved one step on: queued → waking → running → complete or failed */
+/** a running ask that has not moved: closed, its engine put to sleep through COS, and woken again after a short wait (reloading → waking,
+ *  which asks the same messages again); past RELOADS, routed on */
+fn reload(st, j, why) {
+  var x = j
+  if x.h >= 0 { net_close(x.h) }
+  x.h = -1
+  x.raw = ""
+  x.reloads = get(x, "reloads", 0) + 1
+  if x.reloads > RELOADS { return reroute(st, x, why + "; reloaded " + str(RELOADS) + " times") }
+  let z = E.sleep(st.cos, x.process)
+  print("inference: " + x.id + " " + why + "; " + x.process + " unloaded through COS (" + str(z.ok) + "), reload " + str(x.reloads) + " of " + str(RELOADS))
+  x.passed_over = get(x, "passed_over", []) + [x.model + ": " + why + " (reloaded)"]
+  x.status = "reloading"
+  x.after = now_ms() + 4000
+  J.keep(x)
+  return x
+}
+
+/** a job moved one step on: queued → waking → running → complete or failed (running → reloading → waking when it stops moving) */
 fn advance(st, j) {
   let now = now_ms()
   var x = j
@@ -199,6 +223,17 @@ fn advance(st, j) {
     }
     x.checked = 0
   }
+  if x.status == "reloading" {
+    if now < x.after { return x }
+    let w = E.wake(st.cos, x.process)
+    if not w.ok { return reroute(st, x, "the engine for " + x.model + " could not be woken again: " + w.why) }
+    x.woke = now
+    x.checked = 0
+    x.status = "waking"
+    J.keep(x)
+    print("inference: " + x.id + " woke " + x.process + " again through COS; the same messages are asked again")
+    return x
+  }
   if x.status == "waking" {
     if now - x.checked < 2000 { return x }
     x.checked = now
@@ -211,14 +246,28 @@ fn advance(st, j) {
     x.h = h
     x.raw = ""
     x.status = "running"
+    x.moved = now
+    x.decoded = E.progress(x.port)
     J.keep(x)
     return x
   }
   if x.status == "running" {
     let got = net_poll(x.h)
-    if got == null { return x }
+    if got == null {
+      if now - x.checked >= 5000 {
+        x.checked = now
+        let n = E.progress(x.port)
+        if n >= 0 and n != x.decoded {
+          x.decoded = n
+          x.moved = now
+        }
+        if now - x.moved > STALL_MS { return reload(st, x, "the engine " + x.process + " did not move for " + str(STALL_MS / 1000) + " s") }
+      }
+      return x
+    }
     if got != "" {
       x.raw = x.raw + got
+      x.moved = now
       return x
     }
     net_close(x.h)

@@ -24,6 +24,29 @@ fn sleep(cos, process) {
   return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
 }
 
+/** how far the engine is with what it is writing: the tokens written so far over its slots (llama-server's GET /slots, next_token.n_decoded),
+ *  -1 when it does not say. James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and
+ *  reloads the model and reinjects the gates content." Moving is this number changing, not the clock. */
+fn progress(port) {
+  let a = R.call(port, "GET", "/slots", null)
+  if a.status != 200 { return -1 }
+  let v = parse_json(a.body)
+  if type_of(v) != "list" { return -1 }
+  var n = 0
+  for s in v {
+    var t = get(s, "next_token", null)
+    if type_of(t) == "list" and len(t) > 0 { t = t[0] }
+    if type_of(t) == "map" { n = n + num_or_zero(get(t, "n_decoded", 0)) }
+    n = n + num_or_zero(get(s, "n_prompt_tokens_processed", 0))
+  }
+  return n
+}
+
+fn num_or_zero(v) {
+  if type_of(v) == "num" { return v }
+  return 0
+}
+
 /** a chat asked of the engine; a grammar (GBNF), when given, is held by llama-server on every token: what cannot follow is never written.
  *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
 fn ask(port, model, messages, max_tokens, temperature, grammar) {

@@ -121,3 +121,14 @@ build_order: [PG5, PG1, PG2, PG3, PG4]
 # `then` (settings.eg; default now "another model"): a model already up first, else the smallest not yet tried; each one passed over kept on
 # the job. Shown live 2026-12-06: the 7b did not load (0.3 GB free) and the job went on without failing the build. Open: he said "always 3b";
 # the plan took the 7b on the second retry. Next, his: autocorrect that blocks syntax that cannot go together, and learning the relations.
+
+# ── ADDENDUM 2026-12-06 (0.60.768) — PG4: an ask that stops moving for 60 s is unloaded, reloaded and asked again (his) ──
+# James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and reloads the model and
+# reinjects the gates content." inference/engine.eg progress(port): the tokens an engine has read and written so far (llama-server's GET
+# /slots: n_prompt_tokens_processed and next_token.n_decoded), -1 when it does not say. inference/door.eg: a running ask is checked every 5 s;
+# moving is that number changing (or bytes arriving), not the clock. Unmoved for STALL_MS (60 s), reload(): the ask is closed, the engine put
+# to sleep through COS, woken again after 4 s (running → reloading → waking), and the same messages asked again (the gate's content is in
+# them: a step's refusal reasons ride in its words). After RELOADS (2) it is routed on (reroute, the intent's then). An engine that does not
+# report progress is measured from the ask. Loading is not counted (waking keeps WAKE_MS, 3 minutes: the 7b takes about 187 s to load).
+# Checked: door.eg compiles native (emerge.exe, 539 KB, kept as inference/data/bin/door.next.exe). Not yet live: the running door must be
+# stopped in COS (its page only: a stop with no cockpit origin is refused) before door.exe is replaced.

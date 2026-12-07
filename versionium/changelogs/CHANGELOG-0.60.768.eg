@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.768: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-768-2026-12-06-unmoved-60-s-reloaded : section id "changelog.0.60.768.s-0-60-768-2026-12-06-unmoved-60-s-reloaded" uuid "c0768a01-0768-4c68-9a68-2026120607680" {
+  # 0.60.768 — 2026-12-06 — An ask that stops moving for 60 s is unloaded, reloaded and asked again
+  James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and reloads the model and reinjects the gates content."
+
+  - inference/engine.eg: progress(port), the tokens an engine has read and written so far (llama-server's /slots), -1 when it does not say.
+  - inference/door.eg: a running ask is checked every 5 s. Moving is that number changing, or bytes arriving; not the clock. Unmoved for
+    60 s: the ask is closed, the engine put to sleep through COS, woken again, and the same messages asked again, with the gate's content
+    in them. Twice; then it is routed to another model. Loading is not counted (the 7b takes about 187 s to load).
+  - Checked: door.eg compiles native (539 KB). Not yet live: the running router has to be stopped from COS's page before its exe is
+    replaced; the new one waits as inference/data/bin/door.next.exe.
+  - Coder's part: the code. The rule: his.
+}
