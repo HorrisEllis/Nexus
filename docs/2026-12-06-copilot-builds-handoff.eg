@@ -75,6 +75,46 @@ field h-3-next : section id "handoff.2026-12-06.next" uuid "h1206a03-1206-4a03-9
      - "when i give feedback imagine it can fix it self."
 }
 
+field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a05-9a05-2026120600005" {
+  # Said later the same day (verbatim), after the handoff above; not started unless named
+  - "its agnostic uses the intent map." (Clear Glass bookmark jobs, BM2) · "push and pull tool." · "an update tool." · "a diff tool." · "I want to
+    be able to have a intent map to change intent mapping. with ability to use a framework or macro or run a pipeline or a script. add keywords
+    to detect." · "Gap types mapping for gaps in structure, ambiguity, and uncertainty. whats missing." · "a template for changelogs." · "a new
+    compartment file. like an .eg file and kind for cos compartments. compartments per kind or field." · "okay but needs to run end to end like
+    the building graphics does"
+  - "its in raid do it.  with branches. what ifs for my framework. if thens for contraint and bad out comes." Started (uncommitted, below).
+  - "worry about running each build in the pipeline then the whats ifs and branchd. ignore that. its in raid. i need a way to log ideas with
+    copilot. maybe merge the idea." · "the previous orchastrator page: 127.0.0.1:9000 to be 127:0.0.1:3750 or copilot.anonymousservers.info i can
+    also do: system.anonymousservers.info like i want to be able to open idearium without needing clearglass." · "also the element picker needs
+    to be fixed. like it doesn't open sometimes. sometimes it does and send to claude code isn't the button. i need you to replace it create
+    autofill target which then lets me create a uuid for the dom element with the option to have it linked to the bookmark/account. it generates
+    a url for the bookmark, and runs the macro to inject the node anchor with the dom mutator as a target for the jobs sent to clearglass. that
+    way we can use anysite."
+  - Uncommitted work in the tree (verified only where said): raid/pipeline/branches.eg + test/branches.test.eg (2 passed); generate.eg asks
+    for "what if …, then …" and "if …, then …"; cli.eg run-status carries branches (checked on run bmxcefq1n-r2); chat index.html draws them
+    under the toolkit step (not yet seen live); chat server.js: only the newest build whose last chat turn is about it takes his words as an
+    answer (two stale asking builds, bmxcff78k-r2/-r3, swallowed "hello" and a test request), try-again rounds kept as turns, and run status
+    cached by its files' times (each canvas poll ran Emerge synchronously, ~0.9 s, so COS marked copilot degraded at 7–30 s a page).
+  - Then (verbatim): "get the copilot chat to create a build pipeline from a request like the water one, have it specced in the spec compiler and
+    the rest of the pipeline to get it chunked and sent to each gate. have the end state branching backwards towards each dependancy, then
+    pre-reqs for each condition. then connected to the raid compartment." · "yes like a macro url that editable, that links to the account for
+    the url and runs the selected bookmark and in the book marks browser inthe library have it default to the current or first account. also
+    only offer the cookie for that url *.domain.tld you know. like link it to the urls, minus the subdomain." · "like i want to play in the
+    canvas. also i know remove 9000 and replace it with raid. and have requests route to copilot.anonyousserver.info or localhost://3750"
+  - Mapped for the first of those (nothing built): backward.eg grows the end state's DAG (needs = the conditions before a node), grow.eg from
+    the phase maps, contract.eg makes a RAID contract a pipeline, plan.eg plans a phase into a .pipeline, and raid/pipeline/index.js planPhase
+    validates it, writes the node file (writeNode, YAML), syncs it into the engine and runs it; the Pipelines page and ERAVOS draw it. Missing: a
+    request's DAG as a .pipeline (each node a task, its needs its depends_on, its pass_when its gate) and its door. The door is planPhase's twin
+    in index.js (about ten lines of JS), because Emerge cannot write YAML yet (CIE14); the other way is the YAML writer in Emerge first. His call.
+    What each node's step does when run (fill it with the model, then check its pass_when) and where the spec compiler sits are not decided.
+  - His answer (verbatim): "no emerge replaces yaml. the clearglass one gets  it working with agents from clearglass. so that would add imense
+    capability. it runs through the spec compiler which needs to be remade for the emerge primitives." So: no JS door, no YAML; the request's
+    pipeline goes through the spec compiler rebuilt in Emerge (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec, mapped, nothing built;
+    addendum 2026-12-06 there). Open: which first, that compiler or the Clear Glass autofill target.
+  - 3750: COS now holds copilot itself (pid 9240, by boot, state degraded). It runs the old chat code until COS restarts it: his act, in COS.
+    A test chat on 47160 with the new code reached RAID, which answered "RAID took too long" (/api/raid/input); not traced yet.
+}
+
 field h-4-rules : section id "handoff.2026-12-06.rules" uuid "h1206a04-1206-4a04-9a04-2026120600004" {
   # Rules that cost tokens when forgotten
   - No new JS, except the chat UI he approved. Logic goes in Emerge (.eg). No JSON or md: write field files with store.eg.

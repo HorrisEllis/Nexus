@@ -407,3 +407,31 @@ spec:
       only its own and the generic ones. The coder's reading of "the respective system" as "the system the spec is about", to confirm.
     idearium_s_role (his, "maybe"; recorded as his leaning, not a decision): "the idea tracking, speccing, planning and phasing tool"; Emerge
       compiles; COS runs; Eravos draws.
+
+  # ── ADDENDUM 2026-12-06 — Emerge replaces YAML; a request's pipeline runs through this compiler (his) ──
+  addendum_2026_12_06_emerge_replaces_yaml:
+    james: >-
+      asked whether a request's pipeline door should be a small JS twin of planPhase writing YAML (Emerge has no YAML writer, CIE14) or YAML
+      in Emerge first: "no emerge replaces yaml. the clearglass one gets  it working with agents from clearglass. so that would add imense
+      capability. it runs through the spec compiler which needs to be remade for the emerge primitives." Before it, the same day: "get the
+      copilot chat to create a build pipeline from a request like the water one, have it specced in the spec compiler and the rest of the
+      pipeline to get it chunked and sent to each gate. have the end state branching backwards towards each dependancy, then pre-reqs for each
+      condition. then connected to the raid compartment."
+    answers: >-
+      open_for_him "the format": Emerge, not YAML. A spec, and the .pipeline made from it, are Emerge files; no YAML writer is built and no JS
+      door writing YAML is added. "the old noise" stays open.
+    consumer: >-
+      The first thing this compiler compiles is a request from Copilot's chat: its end-state DAG (raid/pipeline/backward.eg, needs = the
+      conditions before a node) specced, chunked one gate per node with each condition's prerequisites, and run by RAID's pipeline in the
+      request's RAID compartment. The coder's reading of "the clearglass one" as the Clear Glass autofill target (handoff 2026-12-06), which he
+      ranks as the capability that lets Clear Glass's agents work; to confirm which comes first.
+
+  # ── ADDENDUM 2026-12-06 (0.60.754) — SE1 expanded: genesis as the template, hollow, around an empty core (his) ──
+  se1_expanded_2026_12_06_genesis_hollow_shell:
+    james: "like can you make the genesis spec into all the components without anything added. like a hollow shell awaiting a core kind? like everything waits for the idea and slots into the empty core."
+    built: >-
+      emerge/kinds/spec/template.eg (MOD-SPEC-TEMPLATE, emerge/emerge/spec/spec-kind.spec): genesis.spec read deterministically and laid out
+      hollow (emerge/kinds/spec/genesis.shell.eg): an empty core, 14 roots, 33 laws, 17 domains (109 terms), 71 components, 6 baselines, each
+      slot holding nothing. The idea slots into the core; then the components fill in genesis's own depends order (33 ready first).
+    proof: "eg test emerge/kinds/spec/tests/template.eg: 3 passed; the written shell reads back equal (box-value differ \"\")"
+    still_open: "SE0's old noise; what fills a slot (SE4, SE5, SE10); SE1's shape refusals per missing box"

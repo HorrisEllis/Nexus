@@ -1,0 +1,27 @@
+// CHANGELOG-0.60.754: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-754-2026-12-06-genesis-as-a-hollow-shell : section id "changelog.0.60.754.s-0-60-754-2026-12-06-genesis-as-a-hollow-shell" uuid "c0754a01-0754-4c54-9a54-2026120607540" {
+  # 0.60.754 — 2026-12-06 — The genesis spec as a hollow shell: every component empty, waiting on an empty core for the idea
+  James, 2026-12-06: "yes like can you remake field in emerge? and rebuild the spec compiler from emerge primitives. fields, kinds, like using
+  the primitives create a field, like using the genasis spec as the structure and everything else filles in, builds on from that. like can you
+  make the genesis spec into all the components without anything added. like a hollow shell awaiting a core kind? like everything waits for
+  the idea and slots into the empty core." · before it: "no emerge replaces yaml." · "it runs through the spec compiler which needs to be
+  remade for the emerge primitives."
+
+  - emerge/kinds/spec/template.eg (new, SE1's template): reads genesis.spec deterministically (no model) and lays it out hollow: an empty core
+    (kind, idea), and every root, domain term, file and baseline as a slot holding nothing, carrying only genesis's own words for what it is
+    for. slot() puts the idea in the core; ready_of() names what can be filled now (empty, and every one it depends on filled); fill() refuses
+    before the core is filled or out of order; open_of() lists what is still empty; write() saves it as a field file, never YAML or JSON.
+  - emerge/kinds/spec/genesis.shell.eg (new, written by it): genesis 1.5.0 as the shell: 14 roots, 33 laws, 17 domains (109 terms), 71
+    components, 6 baselines, all empty. With an idea slotted in, 33 components are ready at once; the other 38 wait in genesis's own
+    depends order.
+  - emerge/kinds/spec/tests/template.eg (new): 3 passed (genesis read whole; the shell hollow and refusing before the core; the idea slotted,
+    the order opened by filling). The written shell reads back equal to a fresh one.
+  - emerge/emerge/spec/spec-kind.spec (new): MOD-SPEC-TEMPLATE. docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec: addendum (Emerge
+    replaces YAML; a chat request is the compiler's first consumer) and SE1 expanded.
+  - docs/2026-12-06-copilot-builds-handoff.eg: his asks of the day, verbatim, and what is left uncommitted (the what-if/if-then branches,
+    the chat fixes: not shown live yet, so not in this release).
+  - Open, asked: "remake field in emerge" with the ERAVOS canvas attached: which field. What fills a component (him, Pillar, a build agent
+    behind its gate) is SE4/SE5/SE10.
+  - Coder's part: the code. The shell, genesis as its structure, the empty core and every call are his.
+}

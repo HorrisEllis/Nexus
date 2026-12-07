@@ -19,7 +19,7 @@ payload:
   repo:
     url: https://github.com/HorrisEllis/emerge
     commit: f02324025d60b9fe8a38e201f65770e2f13f0079
-    lockedAt: '2026-12-06'
+    lockedAt: '2026-12-07'
     path: emerge/
     note: >-
       the snapshot changes only by a new lock (scripts/emerge-lock.js --write). Since 2026-11-05 (EAS_D6, his "A": Emerge is a system in Nexus, emerge/ its
@@ -1177,6 +1177,7 @@ payload:
       emerge/spec/emerge.spec: 400e575daf30aef13f0e3533cffec73574cd2073162ed027a7b0cb16b3f1709b
       emerge/spec/learn.spec: 5c8c7cac46202f07da01ac633c7f1cffb0be16913f292aec1b56faaf9df3dab5
       emerge/spec/say.spec: c7453c681d0402d7141701ac068a5ac91b9ad9ac532fd78fc65a3b8ccfc5701f
+      emerge/spec/spec-kind.spec: 03e1056e49b4036a2ef56fce973c868f24cf23e5844af78a880bcf7cfcfd9719
       emerge/template/nexus-system.template.json: 0f3c413e0a8c753745a0de4b2148873a8c32765164fd3133b5afe7957e3684b8
       emerge/test/core.test.js: ad5ab8278ac6286beb8fca7d1e19b24f8f095a900b016d8ad95af878bb64d935
       emerge/test/debug.test.js: 134084ce638d0c122e60cbef2f391035925acacfd97baa74902faa403586b9c6
@@ -1214,6 +1215,9 @@ payload:
       kinds/schema.eg: 770b4c11c92779f8e70eeac069da21bf5f75891a5eb30877d55e6d435699b98f
       kinds/section.eg: adb6da0814b711c10e50d329cd9d22d46fd2e1563ec467dab2a1de9da6dd2999
       kinds/service.eg: 2be89d25fd6451a68175edd5a99b3f2c396600994d0299a6cab4161659b50674
+      kinds/spec/genesis.shell.eg: 999e2a138f249d4bb7f107b1dfb6c65e75d04d1be59ba5e1ed38f0687c55ce3d
+      kinds/spec/template.eg: 52375890ff720829a0ea32e12f95ab4d3e4009a2d943d91099e9d5a08646eff6
+      kinds/spec/tests/template.eg: 72114e039d302d8c5034af2a3b6e81e0749952f5c4f0bf4de5e83a73f2fda904
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
       kinds/systems.eg: 52a24b36e1ed21a4b45c96893c72c6ebca9854ae7591bd4f698513f0bd8c31b7
       kinds/test.eg: 6f8e9b171603e4ed23cfb7d935055c497613ed2e0c9e017806abc3519d1a7a1f
@@ -1418,6 +1422,7 @@ payload:
       phases/emerge.adaptive/AD15b_the_lineage_of_a_build.phase: 1088272b40ad2ef877b8eb7589b2a840924e23a5e83180e2fc5ce2b43024dc1c
       phases/emerge.adaptive/AD15c_each_passing_build_a_lesson.phase: ad018c0fc518adca850b8a45fad76509e3fd17961ba02ab50c6996ea132ed971
       phases/emerge.adaptive/AD15d_what_holds_emerge_code_together.phase: ec6b0b1d1080dd1ad5e8c9f3a86e63558086a099968d85e2aab737319efaaa4f
+      phases/emerge.adaptive/AD15e_the_canvas_draws_a_builds_lineage.phase: 5459c7a39c3728f171ffde12671724d4c2830f7a688ac237da13dd119004fb42
       phases/emerge.adaptive/AD16_adapting_crosses_the_gate.phase: 5cd039591c8aa785c252000b6925ce5da5262c7a57421440376133d8e94f8bef
       phases/emerge.adaptive/AD17_each_component_builds_with_it.phase: 9c8b73c2038fc2943f82c5388d2ffd4300eaf915f5ca3e1a5501376623637f72
       phases/emerge.adaptive/AD18_emerge_exe_opens_through_it.phase: 91447d2e614424f4932fecb4bd049b37f1c3dfaaa6bebd71b4207db8834629cb
@@ -1430,21 +1435,22 @@ payload:
       phases/emerge.adaptive/AD7_yaml_and_markdown_into_his_format.phase: 07346c7e5938761d3e0fcee15ff8897d82e907eb3429d030da5e508fc42e46d5
       phases/emerge.adaptive/AD8_any_media_as_a_node.phase: 9b569804e33003a00ae8c365c8d9a2dc695995a337e05c44fb0530d647212e55
       phases/emerge.adaptive/AD9_emerge_exe_opens_by_kind.phase: a515ed9e75b43cbc1d53385ab305e73ac530f8ceb529c0e0dc651ac3ed84d7ee
-      phases/emerge.adaptive/graph/AD0_a_file_runs_by_its_kind-169e9394c38e30f7.graph: 3993d3a2a531d5692b283f19b53dac7541ad6d935c8cb5d4c1f63938fb44d01e
+      phases/emerge.adaptive/graph/AD0_a_file_runs_by_its_kind-169e9394c38e30f7.graph: 9c8539bbf5035a6460c204cea17e66304cdcedd0211d4c602a74b459d1a222e3
       phases/emerge.adaptive/graph/AD10_kinds_are_bundles-88aaf99a97a19833.graph: 2c4cdf3661ac3c9ba49a9bade1f6a240b2ad2ea41fd1e9c907b6acdfbfbc3e61
-      phases/emerge.adaptive/graph/AD11_adapts_by_the_field-3f3980a39661cd7e.graph: 003db2c8f708fed35e2523e83ea641654ce4b96af3d1f367baaff0cfdbe736ff
+      phases/emerge.adaptive/graph/AD11_adapts_by_the_field-3f3980a39661cd7e.graph: 45c8860468c47121887b0c2eab126955180e867781fd10273db8a5ebd7ec9625
       phases/emerge.adaptive/graph/AD12_windows_service_handshake-c751aa5addb9651f.graph: 42182449edc0ef494e6fcd2bb03c14432a639602a023dcc8aeefd4811b64f0b4
       phases/emerge.adaptive/graph/AD14_kinds_are_disposable-6e703d96e83024c0.graph: 7a87cef4c85dd3d967900b41e24bd6d178bc96bc0ffd9618beb6a48c687ab360
-      phases/emerge.adaptive/graph/AD15_crf_cie_eg_the_gate-ead2b7f5dff8a669.graph: 1afa041f999efac6bc57c545ab1bcd932abb481fce24ef5dc2ad9dc822c62566
-      phases/emerge.adaptive/graph/AD15b_the_lineage_of_a_build-0d438a1dd6b0a2a7.graph: 1244eb45cc6b2fe4d6519705494c501eb0d7fa03c4416c3c45b5915676eaf34a
+      phases/emerge.adaptive/graph/AD15_crf_cie_eg_the_gate-ead2b7f5dff8a669.graph: ee08e15ea5728cea010c21447ba68847b5402e570dcfd8f035fe32cec47688d6
+      phases/emerge.adaptive/graph/AD15b_the_lineage_of_a_build-0d438a1dd6b0a2a7.graph: f7bff2bcdb2ad8bf3a48ea01c53cc0e22ca93e7513711b526e706fba2fda321b
       phases/emerge.adaptive/graph/AD15c_each_passing_build_a_lesson-6d5d66a9a9d62c87.graph: 57fdd99e5d5337db0cda8854165787b5250fcd1b100d6769ba12eb839d546cc9
-      phases/emerge.adaptive/graph/AD15d_what_holds_emerge_code_together-8085e51de6a3ff46.graph: 69e18c5a2f990cd84c0df7ed659d9c5b7b0981405c89c732fd14150e1155f9ac
+      phases/emerge.adaptive/graph/AD15d_what_holds_emerge_code_together-8085e51de6a3ff46.graph: 3eb39b132de0a0931848186cacb43235901acd913830b63caae0411b4537195e
+      phases/emerge.adaptive/graph/AD15e_the_canvas_draws_a_builds_lineage-3d4903b7d2fdb7f6.graph: 84a643b2df75c0eccee127ce13ff46ecdf54137e01f6c46436b6cb19412678b4
       phases/emerge.adaptive/graph/AD16_adapting_crosses_the_gate-18438097ed053f63.graph: 99d5ea639498a3c8c4a5715db121ee3684f61f67d0391403bbdce8e1af80346a
       phases/emerge.adaptive/graph/AD17_each_component_builds_with_it-79197d4efcacd9ed.graph: fcf3eaa585cfd4a2327cfa0b6e8353e88b6ee255dc8f558f7a1c9c42d0abf3c7
       phases/emerge.adaptive/graph/AD18_emerge_exe_opens_through_it-898d11c32321bfec.graph: dedf8ba1f54ea6c91a08c191bb564743e2b0bfe24212b97d8e6ff0b8ec5b991f
       phases/emerge.adaptive/graph/AD1_the_build_cache-be70814a03958075.graph: 5ae836af4790232cfb4937bd7605e4e235eaa09ffe92f187843114d19e518aca
       phases/emerge.adaptive/graph/AD20_the_event_gate_on_the_ledger-b6895eb5cde76c37.graph: 19dfc9fef27f0d38275687efc9dff99a4fd4a1395fab3d2787a5ea8413f5cf82
-      phases/emerge.adaptive/graph/AD2_boxes-ea536ef687548485.graph: eb8871b2192bb3cd7e12f8fb9fa9e53bb48160c3b34b0e901480e270db7f1934
+      phases/emerge.adaptive/graph/AD2_boxes-ea536ef687548485.graph: 5eeeadcbc4231011a10c46ac1b2b01e805ed9f481834ce472a493efa5132a572
       phases/emerge.adaptive/graph/AD3_more_kinds-63018e56f6280293.graph: 6e0bd39f2e02c8da0961f53ced448a18ddeda17c5ca53c49495144bd1916452a
       phases/emerge.adaptive/graph/AD4_only_trusted_files_run-e24d7226cc5776fe.graph: 0ffb285b130885df0fa839e9f49e7ffccd06fd8e0e3cc3f1f5eb7ebe9f2847ce
       phases/emerge.adaptive/graph/AD5_double_click_on_windows-c3b2383b402b870b.graph: 7fc89acddfb3427ee5b82112a27c1b55bce0c373f459c33fc58ba9223a959f32

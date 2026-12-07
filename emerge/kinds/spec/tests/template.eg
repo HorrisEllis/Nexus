@@ -1,0 +1,41 @@
+// emerge/kinds/spec/tests/template.eg — genesis as a hollow shell (SE1 template). eg test emerge/kinds/spec/tests/template.eg
+// James Brooks, 2026-12-06: "make the genesis spec into all the components without anything added. like a hollow shell awaiting a core kind?
+// like everything waits for the idea and slots into the empty core."
+use "../template.eg" as T
+
+let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
+
+test "genesis is read whole: its roots, laws, domains, files and baselines" {
+  let g = T.read(read_file(GENESIS))
+  expect g.version == "1.5.0", g.version
+  expect len(g.roots) == 14 and g.roots[0] == "Kernel", json(g.roots)
+  expect len(g.domains) >= 17, str(len(g.domains))
+  expect len(g.files) > 50, str(len(g.files))
+  expect g.files[0].name == "compartment.json" and g.files[0].intent == "declare_the_cos_seam", json(g.files[0])
+  expect len(filter(g.axioms, fn(a) = a.name == "SMALLEST_UNIT")) == 1, "SMALLEST_UNIT missing"
+  expect len(g.schemas) > 3 and g.schemas[0].name == "contract.baseline", json(g.schemas[0])
+}
+
+test "the shell is hollow: an empty core, every slot empty, nothing added" {
+  let s = T.hollow(T.read(read_file(GENESIS)), GENESIS)
+  expect s.core.kind == null and s.core.idea == null
+  expect len(filter(s.components, fn(c) = c.holds != null)) == 0
+  let o = T.open_of(s)
+  expect o.core == ["core"] and len(o.components) == len(s.components), json(o.core)
+  expect T.ready_of(s) == [], "nothing is ready before the core is filled"
+  let f = T.fill(s, "compartment.json", "x")
+  expect not f.ok and find_text(f.why, "core is empty") >= 0, f.why
+}
+
+test "the idea slots into the core; then only what depends on nothing filled yet is ready, and filling opens the next" {
+  let s = T.slot(T.hollow(T.read(read_file(GENESIS)), GENESIS), "system", "i want to track how much water i drink each day")
+  expect s.core.kind == "system"
+  let r = T.ready_of(s)
+  expect r contains "compartment.json", json(r)
+  expect not (r contains "config.js"), "config.js waits on gs0048"
+  let need = filter(s.components, fn(c) = c.id == "gs0048")
+  expect len(need) == 1, "gs0048 is in the shell"
+  let f = T.fill(s, need[0].path, "filled")
+  expect f.ok, get(f, "why", "")
+  expect T.ready_of(f.shell) contains "config.js", "config.js is ready once what it depends on is filled"
+}
