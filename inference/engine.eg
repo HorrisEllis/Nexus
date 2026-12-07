@@ -24,11 +24,13 @@ fn sleep(cos, process) {
   return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
 }
 
-/** the ask, sent (OpenAI-shaped /v1/chat/completions, whole, not streamed); read with net_poll; null when the engine refused the connection */
-fn ask(port, model, messages, max_tokens, temperature) {
+/** a chat asked of the engine; a grammar (GBNF), when given, is held by llama-server on every token: what cannot follow is never written.
+ *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
+fn ask(port, model, messages, max_tokens, temperature, grammar) {
   var body = { model: model, messages: messages, stream: false }
   if max_tokens != null and max_tokens > 0 { body.max_tokens = max_tokens }
   if temperature != null { body.temperature = temperature }
+  if grammar != null and grammar != "" { body.grammar = grammar }
   return R.send_only(port, "POST", "/v1/chat/completions", body)
 }
 

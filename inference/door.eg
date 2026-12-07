@@ -206,7 +206,7 @@ fn advance(st, j) {
       if x.woke > 0 and now - x.woke > WAKE_MS { return reroute(st, x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
       return x
     }
-    let h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature)
+    let h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature, get(x, "grammar", null))
     if h == null { return reroute(st, x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
     x.h = h
     x.raw = ""
@@ -343,6 +343,7 @@ fn handle(st0, c, rq) {
     var j = new_job(job_id(st), "ollama:" + shape, shape, msgs, get(b, "model", null), get(b, "intent", null),
       num_or(get(opts, "num_predict", null), 2048), temp)
     j.client = c
+    j.grammar = get(b, "grammar", get(opts, "grammar", null))
     st.next = st.next + 1
     st.jobs = push(st.jobs, j)
     J.keep(j)

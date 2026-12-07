@@ -56,28 +56,43 @@ fn W_lines(text: string): list {
   return out
 }
 
+/** the plan's grammar (GBNF), from the kinds EGX knows that carry words: two to six lines, each "- <kind>: <words>". A kind the screen cannot
+ *  draw, or a line with no words, cannot be written at all (his, 2026-12-06: "it blocks incorrect syntax. like two words that cant go together") */
+fn plan_grammar(): string {
+  let ks = filter(KINDS, fn(k) = k != "rect")
+  let kind = join(map(ks, fn(k) = "\"" + k + "\""), " | ")
+  return "root ::= line line line? line? line? line?\nline ::= \"- \" kind \": \" word (\" \" word)* \"\n\"\nkind ::= " + kind + "\nword ::= [A-Za-z0-9(),'?!.%-]+\n"
+}
+
+/** the plan, by the 3b only, held to its grammar; tried at each temperature (the lowest, the model's likeliest words, first); every try gated
+ *  and kept (dir/plan.tries) for the learning; the passing try with the most kinds wins, the likeliest on a tie. James, 2026-12-06: "always 3b.
+ *  break it down into the smallest pieces. autocorrect. learniing" · "like how brute force works. like trying tons of combinations, of every
+ *  primitive, using predictive odds, autocorrect, continue. like enforce syntax" */
 fn plan(dir: string, o: map): map {
-  let words = "You plan one screen of the request below as its elements, top to bottom. One element per line, each line \"- kind: its words\". The kinds: text (words shown), button (its label), input (its placeholder). Nothing else.\n\n" + _idea(dir) + "\nThe elements:"
-  var why = ""
-  var n = 0
-  // 2026-12-06 — James: "okay, needs to load another model no reason to get stuck like that". A model that does not answer is passed over for
-  // the next on the ladder, said in the run; only when every model is silent or refused is the plan held
-  var silent = []
-  for model in o.ladder {
-    n = n + 1
-    let s = W.say(o.door, model, dir, words + why)
-    if s.why != null { silent = silent + [model + ": " + s.why] } else {
+  let words = "You plan one screen of the request below as its elements, top to bottom. One element per line: a dash, its kind, a colon, then the words it shows. The kinds: text (words shown), button (its label), input (its placeholder). For example:\n- text: Your notes\n- input: Write a note\n- button: Save\n\n" + _idea(dir) + "\nThe elements:\n"
+  let model = o.ladder[0]
+  let g = plan_grammar()
+  var tries = []
+  var best = null
+  for t in get(o, "temperatures", [0.1, 0.5, 0.9]) {
+    let s = W.say_held(o.door, model, words, g, t)
+    if s.why != null { tries = push(tries, { temperature: t, text: "", ok: false, why: s.why }) } else {
       let e = elements_of(s.text)
-      if len(e.elements) >= 2 {
-        S.save(dir + "/ui.plan", "plan", { by: "model:" + model, elements: e.elements, refused: e.refused, passed_over: silent })
-        return { ok: true, elements: e.elements, refused: e.refused, by: model, passed_over: silent }
-      }
-      why = "\nAn earlier plan was refused: fewer than two elements of a known kind. Write each as \"- text: …\", \"- button: …\" or \"- input: …\"."
+      let kinds = len(unique(map(e.elements, fn(x) = x.kind)))
+      let ok = len(e.elements) >= 2
+      var why = ""
+      if not ok { why = "fewer than two elements of a known kind" }
+      tries = push(tries, { temperature: t, text: s.text, ok: ok, why: why, elements: len(e.elements), kinds: kinds })
+      if ok and (best == null or kinds > best.kinds) { best = { t: t, kinds: kinds, e: e } }
     }
   }
-  var said = ""
-  if len(silent) > 0 { said = "; did not answer: " + join(silent, " | ") }
-  return { ok: false, why: "no plan of two or more known elements after " + str(n) + " models" + said + ": a gap, held" }
+  S.save(dir + "/plan.tries", "tries", { model: model, grammar: g, tries: tries })
+  if best == null {
+    let whys = join(map(tries, fn(x) = "at " + str(x.temperature) + ": " + x.why), "; ")
+    return { ok: false, why: "no plan of two or more known elements from " + model + " (" + whys + "): a gap, held" }
+  }
+  S.save(dir + "/ui.plan", "plan", { by: "model:" + model, temperature: best.t, elements: best.e.elements, refused: best.e.refused, tries: len(tries) })
+  return { ok: true, elements: best.e.elements, refused: best.e.refused, by: model, temperature: best.t, tries: len(tries) }
 }
 
 /** one url-encoded inline query, as the run's script step passes it (no file between the steps) */

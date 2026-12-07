@@ -132,3 +132,8 @@ relations: >-
   phases are built; EE2 adds to the adblocker, it does not replace it.
 
 order: "EE1 → EE2 → EE3 → EE4, after his EE_D0 and EE_D1."
+
+# ── ADDENDUM 2026-12-06 (0.60.765) — the picker on CDP (his) ──
+# James: "THE ELEMENT PICKER CRASHED MY BROWSER HOOK IT INTO THE CDP DUDE. IM FUCKING SICK OF THIS. NO FUCKING EXCUSES," · "clearglass element picker needs to be fixed. its opening .like i need a hotkey or a button"
+# EE1 expanded: a chosen element comes from Chromium's inspect mode (clear-glass/src/picker/cdp-pick.js, MOD-CGE-CDP-PICK), nothing injected;
+# every way in (button, Alt+Shift+E, the page menu, the Element Engine's pick) opens it, pressed again it cancels. Checked in a real Electron page.

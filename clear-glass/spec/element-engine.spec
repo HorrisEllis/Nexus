@@ -139,6 +139,30 @@ spec:
       error_paths: ["the bridge down → each area says so with Retry"]
       acceptance: ["test-cg-element-engine-page EG-07, EG-09", "test-cg-element-engine-page-drive ED-01..ED-05 (Clear Glass's engine)"]
 
+    - id: MOD-CGE-CDP-PICK
+      name: element-picker-cdp
+      uuid: nexus-cg-element-picker-cdp-v1-0000-2026-1206-001
+      path: clear-glass/src/picker/cdp-pick.js
+      phase: EE1_one_identity_for_a_chosen_element
+      description: >-
+        James, 2026-12-06: "THE ELEMENT PICKER CRASHED MY BROWSER HOOK IT INTO THE CDP DUDE. IM FUCKING SICK OF THIS. NO FUCKING EXCUSES," ·
+        "clearglass element picker needs to be fixed. its opening .like i need a hotkey or a button". The picker on Chromium's own inspect
+        mode (CDP Overlay.setInspectMode searchForNode), in the main process: nothing injected into the page. The debugger is attached only
+        while picking and detached after (one already attached, DevTools, is left). The chosen element is read once (DESCRIBE): tag, id_attr,
+        classes, text, selector, name, type, placeholder, href, role, rect, url. Every way in opens it: the toolbar button, Alt+Shift+E, the
+        page menu's Pick element, the Element Engine's pick (which presses the button); pressed again while picking, it cancels. The pick goes
+        through the same handling as the in-page picker's (dom:pick-result), which stays only as the fallback when a page cannot be inspected.
+      deps: []
+      exports: ["pick(contents, { timeoutMs }) → { ok, pick } | { ok: false, why }", "cancel(contents)", "picking(contents)", "DESCRIBE",
+        "ipc dom:pick-cdp | dom:pick-cdp-cancel | dom:pick-cdp-open (src/ipc/bridge.js)", "cg.dom.pickCdp | pickCdpCancel | pickCdpOpen (src/preload/index.js)"]
+      gate_pipeline: ["one pick open per page: a second pick cancels the first", "detached after every pick, cancel, navigation, Esc or timeout"]
+      behavioral_contracts: ["the page's code is never touched", "the click that picks is taken by inspect mode, never delivered to the page",
+        "a debugger it did not attach is never detached"]
+      error_paths: ["no page → said", "the page cannot be inspected → said, the in-page picker used", "Esc, the button again → cancelled",
+        "the page navigates → said", "no click within timeoutMs (120 s) → said"]
+      acceptance: ["a real Electron page, 2026-12-06: a click on button#add returned tag button, id add, classes 'big primary', text 'Add Water',
+        selector #add, its rect; detached after; cancel returned cancelled, detached"]
+
   events:
     element-engine:
       - "element-engine.opened { area }"

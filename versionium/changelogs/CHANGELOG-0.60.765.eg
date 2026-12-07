@@ -1,0 +1,29 @@
+// CHANGELOG-0.60.765: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-765-2026-12-06-syntax-enforced-on-the-3b : section id "changelog.0.60.765.s-0-60-765-2026-12-06-syntax-enforced-on-the-3b" uuid "c0765a01-0765-4c65-9a65-2026120607650" {
+  # 0.60.765 — 2026-12-06 — The 3b plans under a grammar, tried at each temperature; the red team attacks the contrasts
+  James, 2026-12-06: "always 3b. break it down into the smallest pieces. autocorrect. learniing" · "what about with autocorrect it blocks incorrect syntax. like two words that cant go together" · "im saying like how brute force works. like trying tons of combinations, of every primitive, using predictive odds, autocorrect, continue. like enforce syntax" · "have it contrast to attack by default" · "aadversarial asks questions in opposition of the outpiuts" · "THE ELEMENT PICKER CRASHED MY BROWSER HOOK IT INTO THE CDP DUDE. IM FUCKING SICK OF THIS. NO FUCKING EXCUSES," · "clearglass element picker needs to be fixed. its opening .like i need a hotkey or a button"
+
+  - inference/engine.eg, door.eg: a request's grammar (GBNF) goes through to llama-server, which holds every token to it: what cannot
+    follow is never written. Checked: asked for text lines under a grammar that allows only "- button: …", the 3b wrote two buttons.
+  - raid/pipeline/work.eg: say_held (a model asked under a grammar at a temperature).
+  - raid/pipeline/ui-build.eg: plan_grammar (from the kinds EGX knows that carry words: two to six lines "- <kind>: <words>"); the plan by the
+    3b only, tried at each temperature (lowest first, the model's likeliest words), every try gated and kept in plan.tries for the learning;
+    the passing try with the most kinds wins, the likeliest on a tie.
+  - raid/pipeline/redteam.eg: the red team asks questions in opposition, by default: each what-if turned into "What if <they want it> and
+    the screen cannot do this: <it>?" (contrasts), and one "What if …?" question against each output, written by the 3b under a grammar
+    that allows nothing else (opposing). Attacked with the failure modes.
+  - clear-glass/src/picker/cdp-pick.js (new; spec MOD-CGE-CDP-PICK in clear-glass/spec/element-engine.spec): the element picker on
+    Chromium's own inspect mode through CDP, in the main process: nothing injected into the page (the injected picker, ~1600 lines, crashed
+    his browser with the PC near its memory floor). Attached only while picking, detached after. Checked in a real Electron page: a click on
+    button#add returned button, #add, 'big primary', 'Add Water', its selector and rect; detached after; cancel said cancelled.
+  - clear-glass/src/ipc/bridge.js, src/preload/index.js: dom:pick-cdp | -cancel | -open; cg.dom.pickCdp | pickCdpCancel | pickCdpOpen.
+  - clear-glass/renderer/browser.js: the button, Alt+Shift+E, the page menu's Pick element and the Element Engine's pick all open the CDP
+    picker; pressed again it cancels. The in-page picker is only the fallback, and it now asks the page whether it is open (picking(),
+    renderer/guardian-picker.js) instead of a flag that Esc and navigation never reset.
+  - Checked live, round 2 of his water run (bmxco6wd0-r2): the plan by the 3b under the grammar, three tries (0.1, 0.5, 0.9), all three
+    passed; six elements built, five in one try. The red team was still running when this was released.
+  - Not yet: odds read from the model itself (the temperature stands in); the learning that reads plan.tries; the elements' own step on a
+    grammar; Clear Glass must be restarted (COS) for the CDP picker to run in his browser.
+  - Coder's part: the code. Syntax enforced, every combination tried and gated, the contrast attacked: his.
+}

@@ -1026,3 +1026,9 @@ addendum_2026_11_29_method_ladder:
 # loop; these are the wider ones: the pattern engine names recurring shapes (a run of words that keeps passing), memory recalls the nearest
 # part that passed for a like signature, learning records which ways past a refusal worked, and the graphs say which parts call which (the
 # relation the autocorrect lacks). Each feeds the table through the linking ledger, never by reading another's data (§5.9).
+
+# ── ADDENDUM 2026-12-06 (0.60.765) — syntax enforced on the 3b (his) ──
+# James: "always 3b. break it down into the smallest pieces. autocorrect. learniing" · "what about with autocorrect it blocks incorrect syntax. like two words that cant go together" · "im saying like how brute force works. like trying tons of combinations, of every primitive, using predictive odds, autocorrect, continue. like enforce syntax"
+# EMB2 expanded: a grammar (GBNF) goes through inference to llama-server, which blocks every token that cannot follow; the plan (raid/pipeline/
+# ui-build.eg) is the 3b's only, tried at each temperature, each try gated and kept in plan.tries for the learning. Proven: under a buttons-only
+# grammar, asked for text, the 3b wrote buttons. His water run's plan: three 3b tries, all passed. Open: odds read from the model, the learning.

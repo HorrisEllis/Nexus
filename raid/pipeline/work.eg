@@ -39,6 +39,14 @@ fn say(door: string, model: string, dir: string, words: string): map {
   return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
 }
 
+/** say, held to a grammar (GBNF) at a temperature: the model server blocks, word by word, what the grammar does not allow to follow.
+ *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
+fn say_held(door: string, model: string, words: string, grammar: string, temperature: num): map {
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } })])
+  if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply" } }
+  return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
+}
+
 fn answer_one(door: string, model: string, dir: string, what: string, known: map, question: string, choices: list): map {
   let s = say(door, model, dir, prompt(what, known, question, choices))
   if s.why != null { return { text: "", unknown: true, why: s.why } }

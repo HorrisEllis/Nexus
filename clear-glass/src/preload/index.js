@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     query:   (payload) => ipcRenderer.invoke('dom:query', payload),
     mutate:  (payload) => ipcRenderer.invoke('dom:mutate', payload),
     pick:    (payload) => ipcRenderer.invoke('dom:pick', payload),
+    pickCdp:       (payload) => ipcRenderer.invoke('dom:pick-cdp', payload),        // 2026-12-06: the picker on CDP
+    pickCdpCancel: (payload) => ipcRenderer.invoke('dom:pick-cdp-cancel', payload),
+    pickCdpOpen:   (payload) => ipcRenderer.invoke('dom:pick-cdp-open', payload),
   },
 
   // ── Driver ────────────────────────────────────────────────────────────

@@ -721,7 +721,26 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
   try { cg.macros.onProgress((s) => { if (s && s.agentId && s.agentId !== agentId) return; window.CGMacroToast?.fromProgress(s, (op) => cg.macros.control(op, agentId)); }); } catch (_) {}
 
   pickerBtn.addEventListener('click', async () => {
-    pickerActive = !pickerActive;
+    // 2026-12-06 — his: "clearglass element picker needs to be fixed. its opening .like i need a hotkey or a button". The button and
+    // Alt+Shift+E toggled a flag kept here, which Esc in the page, a pick or a navigation never reset: the next press closed a picker that
+    // was already gone, and nothing opened. The page is asked instead: picking now → close it; anything else → open it
+    // 2026-12-06 — his, after the injected picker crashed the browser: "HOOK IT INTO THE CDP DUDE". Chromium's own inspect mode picks (main
+    // process, src/picker/cdp-pick.js): nothing is injected into the page. Pressed again while picking → cancelled. The pick goes through the
+    // same handling as before (the dom:pick-result listener below). The injected picker is only the fallback when the page cannot be inspected
+    const wcId = (() => { try { return wv.getWebContentsId(); } catch (_) { return null; } })();
+    if (wcId != null && cg.dom && cg.dom.pickCdp) {
+      if (await cg.dom.pickCdpOpen({ id: wcId }).catch(() => false)) { await cg.dom.pickCdpCancel({ id: wcId }).catch(() => {}); pickerActive = false; pickerBtn.classList.remove('active'); return; }
+      pickerActive = true; pickerBtn.classList.add('active');
+      addMsg('assistant', 'Element picker: click an element on the page (Esc or the button again cancels).');
+      const r = await cg.dom.pickCdp({ id: wcId }).catch((err) => ({ ok: false, why: err.message }));
+      pickerActive = false; pickerBtn.classList.remove('active');
+      if (r && r.ok && r.pick) { const ev = new Event('ipc-message'); ev.channel = 'dom:pick-result'; ev.args = [r.pick]; wv.dispatchEvent(ev); return; }
+      if (r && r.why === 'cancelled') return;
+      if (!(r && /could not be inspected|could not start/.test(String(r.why)))) { addMsg('assistant', `Element picker: ${(r && r.why) || 'no answer'}`); return; }
+      addMsg('assistant', `Element picker: ${r.why}; using the in-page picker instead.`);
+    }
+    const open = await wv.executeJavaScript('!!(window.__gPickerActive && window.__gPickerActive.picking && window.__gPickerActive.picking())').catch(() => false);
+    pickerActive = !open;
     pickerBtn.classList.toggle('active', pickerActive);
 
     if (pickerActive) {
@@ -3619,6 +3638,8 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
         break;
       }
       case 'pick': {
+        // 2026-12-06 — the menu's "Pick element" is the same CDP picker as the button and Alt+Shift+E (his: "HOOK IT INTO THE CDP")
+        if (cg.dom && cg.dom.pickCdp) { pickerBtn.click(); break; }
         pickerActive = true;
         pickerBtn.classList.add('active');
         // §BUILD 2026-08-23 — James: "rebuild it completely for this

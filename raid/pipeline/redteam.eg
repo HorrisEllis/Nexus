@@ -8,6 +8,7 @@
 use "./store.eg" as S
 use "./work.eg" as W
 use "./generate.eg" as G
+use "./branches.eg" as B
 
 fn _words(t: string): list {
   var out = []
@@ -56,9 +57,37 @@ fn _verdict(text: string): map {
   return { kind: "unread", why: slice(t, 0, 200) }
 }
 
+/** each what-if turned around into a question against the screen: "what if <they want it>, then <it does it>" → "What if <they want it> and
+ *  the screen cannot <do it>?". James, 2026-12-06: "have it contrast to attack by default" · "aadversarial asks questions in opposition of
+ *  the outpiuts" */
+fn contrasts(outcomes: list): list {
+  var out = []
+  for o in outcomes {
+    let p = B.parse(str(o), "what if ")
+    if p.then != "" { out = push(out, "What if " + p.if + " and the screen cannot do this: " + p.then + "?") }
+  }
+  return out
+}
+
+/** one question in opposition to each output (each element the screen shows), asked by the first model on the ladder under a grammar that
+ *  lets it write nothing but one "What if …?" question */
+fn opposing(dir: string, o: map, what: string): list {
+  let f = dir + "/ui.plan"
+  if not path_exists(f) { return [] }
+  let g = "root ::= \"What if \" [^?\n]+ \"?\"\n"
+  var out = []
+  for e in get(S.load(f), "elements", []) {
+    let words = "A screen was built for this request: " + what + "\nOne part of it, its output: " + e.kind + ": " + e.words +
+      "\nAsk one question in opposition to this output: how it could be wrong, missing, or misread by the person using it.\n"
+    let s = W.say_held(o.door, o.ladder[0], words, g, 0.5)
+    if s.why == null and s.text != "" { out = push(out, s.text) }
+  }
+  return out
+}
 fn attack(root: string, dir: string, o: map): map {
   let d = S.load(dir + "/request.dag")
-  let modes = get(get(d, "generated", {}), "failure_modes", [])
+  let gen = get(d, "generated", {})
+  let modes = get(gen, "failure_modes", []) + contrasts(get(gen, "outcomes", [])) + opposing(dir, o, str(d.nodes["end"].what))
   let ds = distinct(modes, num(get(o, "repeat_floor", 0.6)))
   let method = join(map(filter(G.toolkit_steps(root), fn(s) = s.id == "hostile"), fn(s) = s.section + ": " + s.does), "\n")
   var results = []

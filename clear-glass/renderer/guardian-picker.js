@@ -1587,6 +1587,9 @@
   // already uses (window.__cgPicker.destroy()) — not a new mechanism.
   window.__gPickerActive = {
     startPick: () => startPicker('callto'),
+    // 2026-12-06 — his: "clearglass element picker needs to be fixed ... like i need a hotkey or a button": the host asks the page whether it is
+    // picking, instead of trusting its own flag, which Esc, a pick in the page or a navigation never reset
+    picking: () => !!pickerActive,
     startListen: () => startPicker('listener'),
     pickField,
     stop: () => stopPicker(),

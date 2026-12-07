@@ -1205,6 +1205,11 @@ class IpcBridge {
     ipcMain.handle('dom:query',      async (e, d) => rendererEmit('dom.query', d));
     ipcMain.handle('dom:mutate',     async (e, d) => rendererEmit('dom.mutate', d));
     ipcMain.handle('dom:pick',       async (e, d) => rendererEmit('dom.pick', d));
+    // 2026-12-06 — his: "HOOK IT INTO THE CDP": the picker on Chromium's own inspect mode (src/picker/cdp-pick.js), nothing injected
+    const _cdpWc = (d) => { const { webContents } = require('electron'); return d && d.id ? webContents.fromId(Number(d.id)) : null; };
+    ipcMain.handle('dom:pick-cdp',        async (e, d) => require('../picker/cdp-pick').pick(_cdpWc(d), d || {}));
+    ipcMain.handle('dom:pick-cdp-cancel', async (e, d) => require('../picker/cdp-pick').cancel(_cdpWc(d)));
+    ipcMain.handle('dom:pick-cdp-open',   async (e, d) => require('../picker/cdp-pick').picking(_cdpWc(d)));
     ipcMain.handle('driver:exec',    async (e, d) => rendererEmit('driver.exec', d));
     ipcMain.handle('cookies:save',   async (e, d) => rendererEmit('cookie.save', d));
     ipcMain.handle('cookies:restore',async (e, d) => rendererEmit('cookie.restore', d));
