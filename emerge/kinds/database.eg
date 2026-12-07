@@ -1,0 +1,11 @@
+// emerge/kinds/database.eg — the database kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
+// else breaks. James Brooks, 2026-12-06: "crf-cie-eg is how the parts connect they branch from here the the crf-cie-eg, tracks lineage, event
+// legdger, output if needed, a database.eg kind". A database box is what an idea keeps: its fields shaped by its Pillar primitives (pillar:field,
+// pillar:history, pillar:identity), branched from the idea's CRF-CIE-EG (raid/pipeline/genesis-compartment.eg). Not yet: a store that reads and
+// writes it (CIE-EG MOD-STORE).
+
+field database : kind id "kind.database" uuid "d6a7b8c9-1206-4d06-8a06-2026120607570" {
+  body = "fields"
+  runs = false
+  does = "what an idea keeps: its fields shaped by its Pillar primitives, branched from its CRF-CIE-EG"
+}

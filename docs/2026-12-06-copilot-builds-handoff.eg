@@ -118,6 +118,11 @@ field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a0
     system which has core, module core."
   - Who picks: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
     genesis.compartment.eg" — 0.60.756: raid/pipeline/genesis-compartment.eg, the table genesis-picks.eg (his to edit), a gated run step.
+  - Then, shown the table: ".eg file for the core. crf-cie-eg is how the parts connect they branch from here the the crf-cie-eg, tracks
+    lineage, event legdger, output if needed, a database.eg kind" · "dag determens what it wants FROM PILLAR." · "cli.eg is a component." ·
+    "each component is its own file, shaped by its primites." — 0.60.757: components are Emerge files shaped by their Pillar primitives,
+    <request>/idea.spec.eg says what the DAG wants from Pillar; emerge/kinds/database.eg. He said "i dont know i cant see the m": nothing
+    shows the compartment on a screen yet; that is the next ask to settle.
   - 3750: COS now holds copilot itself (pid 9240, by boot, state degraded). It runs the old chat code until COS restarts it: his act, in COS.
     A test chat on 47160 with the new code reached RAID, which answered "RAID took too long" (/api/raid/input); not traced yet.
 }

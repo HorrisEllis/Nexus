@@ -1,26 +1,28 @@
 // raid/pipeline/test/genesis-compartment.test.eg — MOD-RAID-GENESIS-COMPARTMENT. eg test raid/pipeline/test/genesis-compartment.test.eg
-// James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
-// genesis.compartment.eg"
+// James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request" · "each component is its own file, shaped by
+// its primites" · "dag determens what it wants FROM PILLAR."
 use "../genesis-compartment.eg" as C
 
-let T = { always: ["compartment.json"], slots: [
-  { slot: "routing", when: ["screen"], brings: ["server.js"] },
-  { slot: "routing", when: ["command"], brings: ["cli.js"] },
-  { slot: "ledger", when: [], brings: ["lib/ledger.js"] } ] }
+let T = { always: ["core"], slots: [
+  { slot: "routing", when: ["screen"], brings: ["service"] },
+  { slot: "routing", when: ["command"], brings: ["cli"] },
+  { slot: "core.runtime", when: [], brings: ["database"] } ] }
 
 test "a slot brings its components only when the idea's answer filled it; when-words narrow it" {
-  let p = C.picks({ routing: "a screen (app or page)", ledger: null }, T)
-  expect p.picks == ["compartment.json", "server.js"], json(p)
-  let q = C.picks({ routing: "typing commands", ledger: "yes" }, T)
-  expect q.picks == ["compartment.json", "cli.js", "lib/ledger.js"], json(q)
+  let p = C.picks({ routing: "a screen (app or page)", "core.runtime": null }, T)
+  expect p.picks == ["core", "service"], json(p)
+  let q = C.picks({ routing: "typing commands", "core.runtime": "how much i drank" }, T)
+  expect q.picks == ["core", "cli", "database"], json(q)
 }
 
-test "the compartment holds only the needed genesis components, their DAG by layer, and why each was taken" {
-  let c = C.make(".", "track how much water i drink each day", { routing: "a screen (app or page)" })
-  let paths = map(c.components, fn(x) = x.path)
-  expect c.kind == "compartment" and c.of == "genesis", json(c.kind)
-  expect paths contains "server.js" and paths contains "compartment.json", json(paths)
-  expect not (paths contains "cli.js"), "cli.js was not asked for"
-  expect len(c.components) < 71 and len(c.layers) > 1 and len(c.unknown) == 0, json(c.layers)
-  expect len(filter(c.why, fn(w) = w.slot == "routing")) == 1, json(c.why)
+test "only the needed components, each shaped by its Pillar primitives; the DAG says what it wants from Pillar" {
+  let c = C.make(".", "track how much water i drink each day", { routing: "typing commands" })
+  let names = map(c.components, fn(x) = x.name)
+  expect names == ["core", "crf-cie-eg", "cli"], json(names)
+  expect c.layers == [["core.eg"], ["crf-cie-eg.eg"], ["cli.eg"]], json(c.layers)
+  expect c.pillar[0].id == "pillar:identity" and c.pillar[0].first == "core", json(c.pillar[0])
+  expect len(filter(c.pillar, fn(x) = x.id == "pillar:transition" and x.first == "cli")) == 1, json(c.pillar)
+  expect c.unknown == [], json(c.unknown)
+  let s = C.shape({ name: "cli", kind: "hook", primitives: ["pillar:transition"], depends: [] })
+  expect has(s.fields, "changes") and s.fields.changes == null and has(s.fields, "source"), json(s.fields)
 }

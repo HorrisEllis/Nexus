@@ -1203,6 +1203,7 @@ payload:
       kinds/core/open.eg: 7734196420112f9e9dd412b51c2a2b2f1e1e846d0696a5ae9e0da06853663976
       kinds/core/settings.eg: 6d719e22e0dfdb04725ec9287b07d8d1f9c1f937210e742a4cd61ba402c19c87
       kinds/core/template.eg: a6f32b9251723852b9676b81ee1fd20ff6979738884718d5cbc6ccda1acde864
+      kinds/database.eg: efd6eb653df47ee7318c2e740dfc7f93ca96f950a214669e1dae78707ab08ee8
       kinds/drawbridge.eg: 15045f12cf65a1f816382b28510dade779b70acbb5956f34b4751404db549c92
       kinds/hook.eg: 0e175dc69a418ef9ec7c88760a85367ddff2f52eb5f89738b39c9b49e014a017
       kinds/job.eg: 2ced7a8cc8f198bbfc502520d77530405e7a14e11e0337147ee29bd5325093b9
@@ -1216,7 +1217,7 @@ payload:
       kinds/section.eg: adb6da0814b711c10e50d329cd9d22d46fd2e1563ec467dab2a1de9da6dd2999
       kinds/service.eg: 2be89d25fd6451a68175edd5a99b3f2c396600994d0299a6cab4161659b50674
       kinds/spec/genesis.eg: 499e9a84cf01e2fa5fae542a907d1f117db81c5a1ccca542520988ec91b16d65
-      kinds/spec/tests/genesis.eg: 40b4c42816d1b81efb8e76e9d05174c8afb9bbd704fbb81b3e17c7d2ceb2a2f1
+      kinds/spec/tests/genesis.eg: fa52c200f1fa7ab3bdb31fc109491653a1ed14edcf3d22db1a713977f239cde7
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
       kinds/systems.eg: 52a24b36e1ed21a4b45c96893c72c6ebca9854ae7591bd4f698513f0bd8c31b7
       kinds/test.eg: 6f8e9b171603e4ed23cfb7d935055c497613ed2e0c9e017806abc3519d1a7a1f

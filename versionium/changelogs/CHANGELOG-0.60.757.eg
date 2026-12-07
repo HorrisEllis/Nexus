@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.757: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-757-2026-12-06-components-shaped-by-pillar : section id "changelog.0.60.757.s-0-60-757-2026-12-06-components-shaped-by-pillar" uuid "c0757a01-0757-4c57-9a57-2026120607570" {
+  # 0.60.757 — 2026-12-06 — A request's components are Emerge files shaped by their Pillar primitives; its spec says what it wants from Pillar
+  James, 2026-12-06, shown the 0.60.756 table: ".eg file for the core. crf-cie-eg is how the parts connect they branch from here the the
+  crf-cie-eg, tracks lineage, event legdger, output if needed, a database.eg kind" · "then a .eg spec for the entire idea specced out from
+  whats needed from pillar. dag determens what it wants FROM PILLAR." · "hooks into the cos service until we have our own os." · "cli.eg is a
+  component." · "each component is its own file, shaped by its primites. we can change the shape depending on what the idea is like adapt to
+  the idea." · before it: "i dont know i cant see the m"
+
+  - raid/pipeline/genesis-picks.eg: no longer genesis's JavaScript skeleton files. It lists the components: core (core.eg) and crf-cie-eg
+    (how the parts connect, lineage, the event ledger) always; output if what finished looks like was answered; database (what it remembers);
+    service (a screen, app, page or web: hooked into the COS service); cli (typing commands: cli.eg). Each names its kind, its file, what it
+    depends on and its Pillar primitives.
+  - raid/pipeline/genesis-compartment.eg: each picked component written as its own file in <request>/components/, its fields the takes of its
+    Pillar primitives (pillar/contracts/contracts.eg), empty for the idea to fill; <request>/idea.spec.eg for the whole idea: its components,
+    their DAG by layer, and what the DAG wants from Pillar (each primitive once, in DAG order, with its meaning and the component that first
+    wants it); a primitive not in Pillar is said as a gap.
+  - emerge/kinds/database.eg (new): the database kind, his name.
+  - Measured: the water request → core, crf-cie-eg, then output, database, cli: 3 layers, 9 Pillar primitives, none unknown. Test: 2 passed.
+  - Open: the kinds and primitives per component are the coder's first reading, his to change; no screen shows the compartment yet (he
+    cannot see it: it lives as files); a store for the database kind (CIE-EG MOD-STORE).
+  - Coder's part: the code. The pieces (core, CRF-CIE-EG, database, the COS service hook, cli.eg, the spec from Pillar) are his.
+}
