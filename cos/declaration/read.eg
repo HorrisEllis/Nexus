@@ -1,0 +1,17 @@
+// cos/declaration/read.eg — a folder's declaration, read by Emerge for COS: its compartment.eg (cos/declaration/declaration.eg read) printed
+// as one line of JSON for the supervisor (cos/manager/supervisor.js readFolder), or null when the folder has none. Exit 1, the reason on
+// stderr, when the file does not parse.
+// James Brooks, 2026-12-07: "just have them detect the compartment.eg" · "Yes, do it" (one JS function in COS made to read compartment.eg
+// through Emerge). 2026-12-05: "no json!! emerge only." Map: docs/2026-11-02-cos-console-phasemap.spec SC4.
+// Built with: emerge.exe cos/declaration/read.eg -o cos/declaration/bin/read.exe --target windows
+//   read.exe <folder>   → the declaration as JSON on stdout, or null
+use "./declaration.eg" as D
+
+let a = args()
+if len(a) != 1 {
+  eprint("usage: read <folder>")
+  exit(2)
+}
+let v = D.read(a[0])
+if v == null { print("null") } else { print(json(v)) }
+exit(0)

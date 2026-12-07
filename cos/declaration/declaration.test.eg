@@ -12,9 +12,9 @@ fn check(id, what, ok, why) {
   return ok
 }
 
-// every declaration: the .eg and the JSON it came from, the same value (raid's .cos node gives its payload, as the supervisor read it)
+// every declaration: the .eg and the JSON it came from, the same value (raid's .cos node gives its payload, as the supervisor read it) (the orchestrator, retired 2026-12-06, is gone)
 let dirs = ["architect", "clear-glass", "cortex", "cos/archetype/nexus-system", "diagnostic", "emerge/emerge", "guardian", "raid/copilot",
-  "inference/ollama", "intelligence", "loom", "orchestrator", "raid/idearium", "versionium"]
+  "inference/ollama", "intelligence", "loom", "raid/idearium", "versionium"]
 var same = 0
 var why = ""
 for d in dirs {
@@ -23,7 +23,7 @@ for d in dirs {
 }
 let raid = bv.differ(parse_json(read_file("raid/raid.cos")).payload, D.read("raid"), "raid")
 if raid == "" { same = same + 1 } else if why == "" { why = raid }
-if check("DC-01", "every compartment.eg reads back equal to its JSON (" + str(same) + " of 15)", same == 15, why) { passed = passed + 1 } else { failed = failed + 1 }
+if check("DC-01", "every compartment.eg reads back equal to its JSON (" + str(same) + " of 14)", same == 14, why) { passed = passed + 1 } else { failed = failed + 1 }
 
 if check("DC-02", "a folder with no declaration reads as none", D.read("cos/declaration") == null, "read something") { passed = passed + 1 } else { failed = failed + 1 }
 

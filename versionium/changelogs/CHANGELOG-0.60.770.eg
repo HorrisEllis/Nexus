@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.770: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-770-2026-12-07-cos-reads-compartment-eg : section id "changelog.0.60.770.s-0-60-770-2026-12-07-cos-reads-compartment-eg" uuid "c0770a01-0770-4c70-9a70-2026120707700" {
+  # 0.60.770 — 2026-12-07 — COS detects each system by its compartment.eg, read by Emerge
+  James, 2026-12-07: "just have them detect the compartment.eg" · "Yes, do it"
+
+  - Found: every system had a compartment.eg since 2026-12-05, and COS read none of them. Its supervisor still read <name>.cos or
+    compartment.json. The Emerge reader (cos/declaration/declaration.eg) was there with no caller.
+  - cos/declaration/read.eg: a folder's compartment.eg printed as one line of JSON, or null. Built natively to cos/declaration/bin/read.exe
+    and bin/read (Linux), each with its lineage and sha256.
+  - cos/manager/supervisor.js readFolder (the one JS function, asked first): runs the reader first; .cos and compartment.json are read only
+    where a folder has no compartment.eg (inference has only inference.cos). A file that does not parse is said, not skipped in silence.
+  - Checked: declaration.test.eg 4/4 (14 of 14 compartment.eg read back equal to their JSON; the retired orchestrator taken off its list);
+    read.test.eg 2/2. Not yet live: COS reads declarations when its manager starts, and restarting it is his act.
+  - Coder's part: the code. The request: his.
+}

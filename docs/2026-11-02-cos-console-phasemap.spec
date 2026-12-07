@@ -683,3 +683,17 @@ phases_addendum_2026_11_22_storage:
 # template, raid/raid.cos (JSON inside a .cos), and what the import writes (add-system.js JSON.stringify). Each becomes <name>.eg: one box, adaptive
 # (variants, constraints, ledger_file), its process a layer; when COS opens it, it is a miniworld whose ledger is on disk in the system's own data.
 # The JSON is archived, not deleted (§0.3). Not built. Open, his: whether "no md" covers the release changelogs (CLAUDE.md still names .md).
+
+# ── ADDENDUM 2026-12-07 (0.60.770) — COS detects the compartment.eg (SC4 expanded) ──
+# His, 2026-12-07: "just have them detect the compartment.eg" · "Yes, do it" (asked first: the one JS function changed, his no-JS rule).
+# Found the same day: every system had a compartment.eg (the SC4 remake of 2026-12-05) and COS read none of them; its supervisor still read
+# <name>.cos or compartment.json (cos/manager/supervisor.js readFolder). The Emerge reader existed (cos/declaration/declaration.eg read), with no
+# caller: its planned cos/declaration/index.js was never built.
+# Built: cos/declaration/read.eg, a folder's compartment.eg printed as one line of JSON (or null), built natively to cos/declaration/bin/read.exe
+# and bin/read (Linux), each with its lineage and sha256. readFolder runs it first; .cos and compartment.json are read only where a folder has no
+# compartment.eg (inference has only inference.cos; an imported project may have only JSON). A file that does not parse is said on COS's stderr.
+# Checked: cos/declaration/declaration.test.eg 4/4 (the retired orchestrator taken off its list: 14 of 14 read back equal to their JSON);
+# cos/declaration/read.test.eg 2/2 (what read.exe prints is each system's JSON, 13 of 13; an empty folder null). supervisor.js parses.
+# Not yet live: COS reads declarations when its manager starts; restarting COS's manager is his act. The compartment.json files stay until
+# COS has run on the compartment.eg once (§0.3: archived, not deleted). Proc_run is not on the native Windows target, so read.test.eg reads
+# by the same expression read.exe runs, not by running it.

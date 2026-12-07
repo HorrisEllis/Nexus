@@ -5,8 +5,8 @@
 // the old json into emerge code. as a adaptive eg file" · "compartments in cos would be miniworlds".
 // A compartment box is a system's declaration, what was its compartment.json: its fields as they were, each map of it a box inside (a map is a
 // box, core/box.eg), its runtime and its process layers among them. Made from the JSON by convert/json.eg, which writes nothing unless the box
-// reads back equal to the JSON. Not yet: opening one as its miniworld (lang/cie/world.eg, its ledger in the system's own data), and COS reading
-// it in place of the JSON (that reader is JavaScript today, cos/manager/supervisor.js: his call, 2026-12-05, "emerge onl").
+// reads back equal to the JSON. Not yet: opening one as its miniworld (lang/cie/world.eg, its ledger in the system's own data). COS reads it since 0.60.770 (cos/declaration/read.eg; before that COS read
+// the JSON in JavaScript, cos/manager/supervisor.js; his, 2026-12-05, "emerge onl"; 2026-12-07, "just have them detect the compartment.eg").
 
 field compartment : kind id "kind.compartment" uuid "ca691fd0-62a2-486b-8e9c-4bcec6628cbd" {
   body = "fields"

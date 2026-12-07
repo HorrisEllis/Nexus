@@ -1191,7 +1191,7 @@ payload:
       kinds/_archive/probe.eg: 0892f056c455ce8c8d013f0c6dc67ddbdf96e40d8c3be07ab31e75ee8e6177c5
       kinds/_archive/sequence.eg: c787997fa8a6d367544798aa4b5eb2abec89d8982889e64cee832d031d12af75
       kinds/atlas.eg: cb4f9d71e75b823feff6b4d52c2d13abdec6df7bb40468a6f5193e7fa5ca51de
-      kinds/compartment.eg: f20f3c7d80fbfe790800f200b396de5510443a0ad6ee9dbd706549a05237c4e3
+      kinds/compartment.eg: 2f8fce6fb18cdad13221d3d5eb5a8b1f289c8ad06418d04aa6e08c304c6dfb4e
       kinds/component.eg: ab741e8ce4b3e4bb4d70dbf8ebecd62c9504e5b76645b1d78f222cd4f49b6d0e
       kinds/constraint.eg: 94c5a404dc03b1828f87a362536207d273d4bf111b3eecbb3edaeca5bef8a421
       kinds/convert/box-value.eg: b7ca2de10e8e5644bcf5f8202d52b2a94564a09b5a2c8be14120b4f0d820bf27
