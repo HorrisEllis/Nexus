@@ -111,6 +111,11 @@ field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a0
     capability. it runs through the spec compiler which needs to be remade for the emerge primitives." So: no JS door, no YAML; the request's
     pipeline goes through the spec compiler rebuilt in Emerge (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec, mapped, nothing built;
     addendum 2026-12-06 there). Open: which first, that compiler or the Clear Glass autofill target.
+  - He chose the compiler. 0.60.754 laid genesis out as a hollow copy; he corrected it ("we have a genesis template. i didnt ask for a new
+    one." · "not every component gets copies only onces needed for the idea."). 0.60.755: emerge/kinds/spec/genesis.eg maps an idea onto
+    genesis (picked components + what they depend on, DAG by layer). Next, his: "field workshop thats dynamic towards the spec compiler
+    rebuild" (the Spec Workshop, raid/idearium/ui/workshop.html) · "we need to rebuild the specs i feel like. each use a eg" · "maybe kind
+    system which has core, module core."
   - 3750: COS now holds copilot itself (pid 9240, by boot, state degraded). It runs the old chat code until COS restarts it: his act, in COS.
     A test chat on 47160 with the new code reached RAID, which answered "RAID took too long" (/api/raid/input); not traced yet.
 }

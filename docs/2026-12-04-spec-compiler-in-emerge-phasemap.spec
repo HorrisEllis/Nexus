@@ -435,3 +435,11 @@ spec:
       slot holding nothing. The idea slots into the core; then the components fill in genesis's own depends order (33 ready first).
     proof: "eg test emerge/kinds/spec/tests/template.eg: 3 passed; the written shell reads back equal (box-value differ \"\")"
     still_open: "SE0's old noise; what fills a slot (SE4, SE5, SE10); SE1's shape refusals per missing box"
+
+  # ── ADDENDUM 2026-12-06 (0.60.755) — genesis is the one template; an idea takes only what it needs (his correction of 0.60.754) ──
+  correction_2026_12_06_only_what_the_idea_needs:
+    james: "we have a genesis template. i didnt ask for a new one." · "like the system has to map the idea onto a spec and integrate the relevant components. not every component gets copies only onces needed for the idea." · "dag from every layer from the relationship from each component" · "im saying the workshop . field workshop thats dynamic towards the spec compiler rebuild" · "we need to rebuild the specs i feel like. each use a eg" · "maybe kind system which has core, module core."
+    superseded: "se1_expanded_2026_12_06_genesis_hollow_shell above (0.60.754): a hollow copy of every component. Kept here as written (§0.3); its file removed."
+    built: "emerge/kinds/spec/genesis.eg (MOD-SPEC-GENESIS): needed, layers, edges, map_idea over genesis.spec as it is. SE6's DAG by layer for an idea's components."
+    proof: "eg test emerge/kinds/spec/tests/genesis.eg: 3 passed; server.js takes 20 of 71 components in 5 layers"
+    open_for_him: "the field workshop (the Spec Workshop made of fields, picking an idea's components); the specs rebuilt as .eg; a system kind with a core and a module core: readings to confirm before building"

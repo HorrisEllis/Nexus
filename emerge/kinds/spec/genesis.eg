@@ -1,0 +1,210 @@
+// emerge/kinds/spec/genesis.eg — an idea mapped onto the genesis template: only the components the idea needs, with what they depend on, and
+// the DAG layer by layer from each component's relationships. Genesis is the one template (raid/idearium/spec-engine/templates/genesis.spec);
+// nothing here copies it. Deterministic, no model.
+// James Brooks, 2026-12-06: "we have a genesis template. i didnt ask for a new one." · "like the system has to map the idea onto a spec and
+// integrate the relevant components. not every component gets copies only onces needed for the idea." · "dag from every layer from the
+// relationship from each component" · "okay now use a competent naming scheme emerge/kinds/spec/genesis.eg"
+// Which components an idea needs is the idea's own choice (the person in the workshop, or a build agent behind its gate: SE4, SE10); this file
+// takes that choice and integrates it: never guesses it.
+// Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE1, SE6. Spec: emerge/emerge/spec/spec-kind.spec MOD-SPEC-GENESIS.
+// Test: emerge/kinds/spec/tests/genesis.eg.
+//   read(text)                  → genesis as values: { version, spine, roots, binds, axioms, domains, files, schemas }
+//   needed(g, picks)            → { components, added, unknown } the picked components and every one they depend on, in genesis's order
+//   layers(components)          → [[path]] layer 0 depends on nothing; each next layer on the ones before it
+//   edges(components)           → [{ from, to }] from what a component depends on, to it
+//   map_idea(g, idea, picks)    → { idea, components, layers, edges, added, unknown } the idea's spec, from genesis
+fn _starts(s: string, p: string): bool = len(s) >= len(p) and slice(s, 0, len(p)) == p
+
+fn _uncomment(v: string): string {
+  let t = trim(v)
+  if _starts(t, "\"") {
+    let rest = slice(t, 1, len(t))
+    let q = find_text(rest, "\"")
+    if q >= 0 { return slice(rest, 0, q) }
+    return rest
+  }
+  let c = find_text(t, "//")
+  if c >= 0 { return trim(slice(t, 0, c)) }
+  return t
+}
+
+fn _comment(v: string): string {
+  let c = find_text(v, "//")
+  if c < 0 { return "" }
+  return trim(slice(v, c + 2, len(v)))
+}
+
+fn _list(v: string): list {
+  var t = trim(_uncomment_list(v))
+  if _starts(t, "[") { t = slice(t, 1, len(t)) }
+  if len(t) > 0 and slice(t, len(t) - 1, len(t)) == "]" { t = slice(t, 0, len(t) - 1) }
+  var out = []
+  for x in split(t, ",") {
+    let y = trim(replace(x, "\"", ""))
+    if y != "" { out = push(out, y) }
+  }
+  return out
+}
+
+fn _uncomment_list(v: string): string {
+  let e = find_text(v, "]")
+  if e >= 0 { return slice(v, 0, e + 1) }
+  return v
+}
+
+/** name = value → [name, value]; null when the line is not one */
+fn _pair(line: string): any {
+  let e = find_text(line, "=")
+  if e <= 0 { return null }
+  let k = trim(slice(line, 0, e))
+  if find_text(k, " ") >= 0 { return null }
+  return [k, trim(slice(line, e + 1, len(line)))]
+}
+
+/** one catalog entry closed into its list */
+fn _close(acc: map, kind: string, entry: any): map {
+  var a = acc
+  if entry == null { return a }
+  if kind == "file" { a.files = push(a.files, entry) } else { a.schemas = push(a.schemas, entry) }
+  return a
+}
+
+/** one line inside a catalog: an entry opened, a field of it, or the entry or the catalog closed */
+fn _in_catalog(st: map, raw: string, line: string): map {
+  var s = st
+  if _starts(raw, "\}") {
+    s.acc = _close(s.acc, s.catalog, s.entry)
+    s.entry = null
+    s.catalog = ""
+  } else if _starts(line, "file \"") or _starts(line, "schema \"") {
+    s.acc = _close(s.acc, s.catalog, s.entry)
+    let kind = slice(line, 0, find_text(line, " "))
+    let rest = slice(line, len(kind) + 2, len(line))
+    s.catalog = kind
+    s.entry = { name: slice(rest, 0, find_text(rest, "\"")) }
+  } else if line == "\}" {
+    s.acc = _close(s.acc, s.catalog, s.entry)
+    s.entry = null
+  } else {
+    let p = _pair(line)
+    if p != null and s.entry != null {
+      var e = s.entry
+      if _starts(trim(p[1]), "[") { e[p[0]] = _list(p[1]) } else { e[p[0]] = _uncomment(p[1]) }
+      s.entry = e
+    }
+  }
+  return s
+}
+
+/** one line outside a catalog */
+fn _outside(st: map, line: string): map {
+  var s = st
+  var a = s.acc
+  if _starts(line, "catalog ") { s.catalog = "open" }
+  else if _starts(line, "version ") and a.version == "" { a.version = trim(slice(line, 8, len(line))) }
+  else if _starts(line, "root ") { a.roots = push(a.roots, _uncomment(slice(line, 5, len(line)))) }
+  else if _starts(line, "bind ") {
+    let b = _uncomment(slice(line, 5, len(line)))
+    let x = find_text(b, "->")
+    if x > 0 { a.binds = push(a.binds, { from: trim(slice(b, 0, x)), to: trim(slice(b, x + 2, len(b))) }) }
+  }
+  else if _starts(line, "axiom ") {
+    let body = slice(line, 6, len(line))
+    var dn = ""
+    if s.dom != null { dn = s.dom.name }
+    a.axioms = push(a.axioms, { name: _uncomment(body), says: _comment(body), domain: dn })
+  }
+  else if _starts(line, "domain \"") {
+    if s.dom != null { a.domains = push(a.domains, s.dom) }
+    let rest = slice(line, 8, len(line))
+    s.dom = { name: slice(rest, 0, find_text(rest, "\"")), terms: [] }
+  }
+  else {
+    let p = _pair(line)
+    if p != null {
+      let term = { name: p[0], means: _uncomment(p[1]) }
+      if s.dom == null { a.spine = push(a.spine, term) } else { var d = s.dom; d.terms = push(d.terms, term); s.dom = d }
+    }
+  }
+  s.acc = a
+  return s
+}
+
+fn read(text: string): map {
+  var s = { acc: { version: "", spine: [], roots: [], binds: [], axioms: [], domains: [], files: [], schemas: [] }, dom: null, catalog: "", entry: null }
+  for raw in split(replace(text, "\r", ""), "\n") {
+    let line = trim(raw)
+    if line != "" and not _starts(line, "//") {
+      if s.catalog != "" { s = _in_catalog(s, raw, line) } else { s = _outside(s, line) }
+    }
+  }
+  var a = s.acc
+  if s.dom != null { a.domains = push(a.domains, s.dom) }
+  return a
+}
+fn _short(uuid: string): string = split(uuid, "-")[0]
+
+fn _by_id(g: map): map {
+  var m = {}
+  for f in g.files { m[_short(get(f, "uuid", ""))] = f }
+  return m
+}
+
+fn needed(g: map, picks: list): map {
+  let ids = _by_id(g)
+  var want = []
+  var unknown = []
+  for p in picks {
+    let hit = filter(g.files, fn(f) = f.name == p)
+    if len(hit) == 0 { unknown = push(unknown, p) } else { want = push(want, _short(get(hit[0], "uuid", ""))) }
+  }
+  // what the picked ones depend on, and what those depend on, until nothing new is reached
+  var seen = []
+  var todo = want
+  while len(todo) > 0 {
+    let id = todo[0]
+    todo = slice(todo, 1, len(todo))
+    if not (seen contains id) and keys(ids) contains id {
+      seen = push(seen, id)
+      for d in get(ids[id], "depends", []) { if not (seen contains d) { todo = push(todo, d) } }
+    }
+  }
+  let comps = map(filter(g.files, fn(f) = seen contains _short(get(f, "uuid", ""))), fn(f) = { path: f.name, id: _short(get(f, "uuid", "")), intent: get(f, "intent", ""), summary: get(f, "summary", ""), depends: get(f, "depends", []) })
+  let added = map(filter(comps, fn(c) = not (picks contains c.path)), fn(c) = c.path)
+  return { components: comps, added: added, unknown: unknown }
+}
+
+fn layers(components: list): list {
+  var layer_of = {}
+  var left = components
+  var out = []
+  var n = 0
+  while len(left) > 0 and n <= len(components) {
+    // a component is on this layer when everything it depends on (inside the idea) is on a layer before it
+    let here = filter(left, fn(c) = len(filter(c.depends, fn(d) = len(filter(components, fn(x) = x.id == d)) > 0 and not (keys(layer_of) contains d))) == 0)
+    if len(here) == 0 { out = push(out, map(left, fn(c) = c.path + " (in a cycle)")); left = [] }
+    else {
+      for c in here { layer_of[c.id] = n }
+      out = push(out, map(here, fn(c) = c.path))
+      left = filter(left, fn(c) = not (keys(layer_of) contains c.id))
+    }
+    n = n + 1
+  }
+  return out
+}
+
+fn edges(components: list): list {
+  var out = []
+  for c in components {
+    for d in c.depends {
+      let src = filter(components, fn(x) = x.id == d)
+      if len(src) > 0 { out = push(out, { from: src[0].path, to: c.path }) }
+    }
+  }
+  return out
+}
+
+fn map_idea(g: map, idea: string, picks: list): map {
+  let n = needed(g, picks)
+  return { idea: idea, from: "genesis " + g.version, components: n.components, layers: layers(n.components), edges: edges(n.components), added: n.added, unknown: n.unknown }
+}

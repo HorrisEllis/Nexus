@@ -1177,7 +1177,7 @@ payload:
       emerge/spec/emerge.spec: 400e575daf30aef13f0e3533cffec73574cd2073162ed027a7b0cb16b3f1709b
       emerge/spec/learn.spec: 5c8c7cac46202f07da01ac633c7f1cffb0be16913f292aec1b56faaf9df3dab5
       emerge/spec/say.spec: c7453c681d0402d7141701ac068a5ac91b9ad9ac532fd78fc65a3b8ccfc5701f
-      emerge/spec/spec-kind.spec: 03e1056e49b4036a2ef56fce973c868f24cf23e5844af78a880bcf7cfcfd9719
+      emerge/spec/spec-kind.spec: 53c7fcdf114ac469e32be49e64866fe846287d1d2dcb7ddc487a5ff4fe4b6399
       emerge/template/nexus-system.template.json: 0f3c413e0a8c753745a0de4b2148873a8c32765164fd3133b5afe7957e3684b8
       emerge/test/core.test.js: ad5ab8278ac6286beb8fca7d1e19b24f8f095a900b016d8ad95af878bb64d935
       emerge/test/debug.test.js: 134084ce638d0c122e60cbef2f391035925acacfd97baa74902faa403586b9c6
@@ -1215,9 +1215,8 @@ payload:
       kinds/schema.eg: 770b4c11c92779f8e70eeac069da21bf5f75891a5eb30877d55e6d435699b98f
       kinds/section.eg: adb6da0814b711c10e50d329cd9d22d46fd2e1563ec467dab2a1de9da6dd2999
       kinds/service.eg: 2be89d25fd6451a68175edd5a99b3f2c396600994d0299a6cab4161659b50674
-      kinds/spec/genesis.shell.eg: 999e2a138f249d4bb7f107b1dfb6c65e75d04d1be59ba5e1ed38f0687c55ce3d
-      kinds/spec/template.eg: 52375890ff720829a0ea32e12f95ab4d3e4009a2d943d91099e9d5a08646eff6
-      kinds/spec/tests/template.eg: 72114e039d302d8c5034af2a3b6e81e0749952f5c4f0bf4de5e83a73f2fda904
+      kinds/spec/genesis.eg: 499e9a84cf01e2fa5fae542a907d1f117db81c5a1ccca542520988ec91b16d65
+      kinds/spec/tests/genesis.eg: 40b4c42816d1b81efb8e76e9d05174c8afb9bbd704fbb81b3e17c7d2ceb2a2f1
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
       kinds/systems.eg: 52a24b36e1ed21a4b45c96893c72c6ebca9854ae7591bd4f698513f0bd8c31b7
       kinds/test.eg: 6f8e9b171603e4ed23cfb7d935055c497613ed2e0c9e017806abc3519d1a7a1f

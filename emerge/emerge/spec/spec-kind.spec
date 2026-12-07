@@ -11,32 +11,27 @@ spec:
   map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
 
 modules:
-  MOD-SPEC-TEMPLATE:
-    id: module:emerge:spec-template
-    path: emerge/kinds/spec/template.eg
-    phase: SE1_a_spec_is_an_emerge_file
-    state: built 0.60.754
-    test: emerge/kinds/spec/tests/template.eg (3 passed)
-    output: emerge/kinds/spec/genesis.shell.eg (the shell laid out from genesis 1.5.0)
+  MOD-SPEC-GENESIS:
+    id: module:emerge:spec-genesis
+    path: emerge/kinds/spec/genesis.eg
+    phase: SE1_a_spec_is_an_emerge_file, SE6_the_dag_and_prerequisites
+    state: built 0.60.755 (0.60.754's template.eg renamed and corrected; its hollow copy of genesis removed)
+    test: emerge/kinds/spec/tests/genesis.eg (3 passed)
+    his: "we have a genesis template. i didnt ask for a new one." · "not every component gets copies only onces needed for the idea." · "dag from every layer from the relationship from each component"
     exports:
-      - "read(text) → { version, spine, roots, binds, axioms: [{ name, says, domain }], domains: [{ name, terms: [{ name, means }] }], files: [{ name, uuid, intent, summary, source, depends }], schemas: [{ name, axiom_id, checks, fails }] }"
-      - "hollow(g, from) → { kind: genesis-shell, from, version, core: { kind: null, idea: null }, laws, roots, domains, components, baselines } every slot holds null"
-      - "slot(shell, kind, idea) → the shell, its core filled; nothing else"
-      - "ready_of(shell) → [path] empty components whose depends are all filled; [] while the core is empty"
-      - "fill(shell, path, holds) → { ok, shell } | { ok: false, why }"
-      - "open_of(shell) → { core, roots, components, terms, baselines } what is still empty"
-      - "write(path, shell) → the shell as one field file (core/box.eg through convert/box-value.eg); never JSON or YAML"
+      - "read(text) → { version, spine, roots, binds, axioms: [{ name, says, domain }], domains: [{ name, terms }], files: [{ name, uuid, intent, summary, source, depends }], schemas }"
+      - "needed(g, picks) → { components: [{ path, id, intent, summary, depends }], added, unknown } the picks and everything they depend on, in genesis's order"
+      - "layers(components) → [[path]] layer 0 depends on nothing inside the idea; each next layer only on layers before it; a cycle is said"
+      - "edges(components) → [{ from, to }]"
+      - "map_idea(g, idea, picks) → { idea, from, components, layers, edges, added, unknown }"
     gate_pipeline:
-      - "read is deterministic: genesis's lines only, no model; a catalog entry's fields kept as written (lists as lists)"
-      - "hollow adds nothing: each slot carries genesis's own words for what it is for and holds null"
-      - "fill refuses before the core is filled, and refuses a component that waits on one not filled"
+      - "genesis is read, never copied: the template stays raid/idearium/spec-engine/templates/genesis.spec"
+      - "only the picked components and their depends closure are taken; a pick genesis does not have is returned as unknown, never invented"
     behavioral_contracts:
-      - "genesis 1.5.0 reads as 14 roots, 33 laws, 17 domains with 109 terms, 71 components, 6 baselines"
-      - "with an idea slotted in, the components that depend on nothing are ready (33 of 71); filling one opens those that waited on it"
-      - "the written shell reads back equal to a fresh one (box-value differ gives \"\")"
+      - "config.js alone takes 2 components in 2 layers (it and what it depends on)"
+      - "server.js takes 20 of 71 components in 5 layers, 25 edges"
     error_paths:
-      - "fill before the core: { ok: false, why: the core is empty … }"
-      - "fill of a component not ready: { ok: false, why: <path> is not ready … }"
+      - "a pick not in genesis: listed in unknown; nothing taken for it"
     open:
-      - "what fills a component (the person, Pillar's reuse, or a build agent behind its gate) is SE4/SE5/SE10's, not this module's"
-      - "his \"remake field in emerge\" with the ERAVOS canvas attached: which field is meant is asked, not guessed"
+      - "which components an idea needs is the idea's choice (the workshop, or a build agent behind its gate: SE4, SE10); never guessed here"
+      - "his: the specs rebuilt as .eg (\"we need to rebuild the specs i feel like. each use a eg\"), a system kind with a core and a module core (\"maybe\"), the field workshop dynamic toward the compiler"

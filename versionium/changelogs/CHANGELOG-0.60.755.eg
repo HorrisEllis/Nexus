@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.755: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-755-2026-12-06-the-idea-onto-genesis : section id "changelog.0.60.755.s-0-60-755-2026-12-06-the-idea-onto-genesis" uuid "c0755a01-0755-4c55-9a55-2026120607550" {
+  # 0.60.755 — 2026-12-06 — An idea mapped onto the genesis template: only the components it needs, the DAG by layer
+  James, 2026-12-06, on 0.60.754: "im saying the workshop . field workshop thats dynamic towards the spec compiler rebuild" · "we have a genesis
+  template. i didnt ask for a new one." · "like the system has to map the idea onto a spec and integrate the relevant components. not every
+  component gets copies only onces needed for the idea." · "okay now use a competent naming scheme emerge/kinds/spec/genesis.eg" · "dag from
+  every layer from the relationship from each component like whats. we also have a module spec. we need to rebuild the specs i feel like. each
+  use a eg" · "maybe kind system which has core, module core."
+
+  - 0.60.754 was wrong: it wrote a second, hollow copy of genesis (genesis.shell.eg, 71 empty components). Removed (git rm; it was the
+    coder's own output that day, a duplicate of his template); template.eg renamed to emerge/kinds/spec/genesis.eg, its test to
+    tests/genesis.eg.
+  - emerge/kinds/spec/genesis.eg: reads genesis.spec (unchanged, the one template) and maps an idea onto it: needed() takes only the picked
+    components and what they depend on; layers() lays them out layer by layer (a component after everything it depends on); edges() the
+    relations; map_idea() all of it for one idea. A pick genesis does not have is said, never invented. Which components an idea needs is
+    the idea's choice (the workshop, or a build agent behind its gate), not guessed here.
+  - Measured: config.js takes 2 of 71 in 2 layers; server.js takes 20 of 71 in 5 layers, 25 edges. eg test: 3 passed.
+  - emerge/emerge/spec/spec-kind.spec: MOD-SPEC-GENESIS replaces MOD-SPEC-TEMPLATE.
+  - Not started, kept in the handoff: the Spec Workshop (raid/idearium/ui/workshop.html) as a field workshop dynamic toward the compiler;
+    the specs rebuilt as .eg (genesis.spec and the module schema, templates/system/schemas/schema.module); a system kind with a core and
+    a module core ("maybe", to confirm).
+  - Coder's part: the code. The calls, genesis as the one template and every correction are his.
+}
