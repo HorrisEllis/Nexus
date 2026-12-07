@@ -493,3 +493,13 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # CA7 slice a/b mapped (location per system, the move copied, checked, repointed). Each system's emerge.exe is AD11 (emerge.adaptive.spec).
 # Expanded: the move (slice b) and the tracking are the supervisor's, and a moved system is found by its own emerge.exe announcing itself (§5.17)
 # from wherever it is; verify and snapshot are the cockpit's existing Snapshot and Settings › Integrity, per system. Not started in this release.
+
+# ADDENDUM 2026-12-07 — CA9 c expanded: the installer owns the service, so uninstalling takes it all (his)
+# James, 2026-12-07, after uninstalling COS left the Windows service "COS" installed, running and set to Automatic, still pointing at the old
+# Nexus folder: "that needs to be fixed. like when uninstalled takes it all. does that mean the cos.exe installer is missing the service?"
+# Found (read, not assumed): yes. The service COS was put in place by cos/app/service-host/"Switch to COS - double-click me.cmd" (CA9 c,
+# 2026-12-04), outside the installer; the last installer (COS-0.11.0-setup.exe) predates it and neither installs nor removes it. Its uninstaller
+# removes the app's files only; the service, its COS.exe under emerge/data/services, and %LOCALAPPDATA%\COS stay.
+# To build under CA9 c: the installer installs the service (one admin prompt) pointing at the chosen Nexus root (now D:/Emergence/Nexus), and
+# its uninstaller stops and deletes it (and the old NexusCOS if present) before removing files, then asks whether to keep COS's settings and
+# data. Checked by a test that reads the uninstall step for the service's stop and delete.
