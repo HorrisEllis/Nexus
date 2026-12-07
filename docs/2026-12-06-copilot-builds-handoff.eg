@@ -1,0 +1,87 @@
+// docs/2026-12-06-copilot-builds-handoff.eg — the handoff for the next session: today's work, where every file is, what he asked next.
+// Read this first, then docs/SESSION-LEDGER.jsonl (last line). Each heading a section box, its text verbatim. There is no .md.
+
+field h-0-goal : section id "handoff.2026-12-06.goal" uuid "h1206a00-1206-4a00-9a00-2026120600000" {
+  # The goal (his, 2026-12-06)
+  "like just gie me the ability to use my own system. fuck anything beyond allowing me to have my system build what i want it to"
+  He types plain words into Copilot's chat. RAID analyses the request, and Emerge builds it step by step with every step gated, live on the
+  chat's canvas. At the end a popup opens the output in the contract compartment and asks him "keep it" or "try again". Any person,
+  even a little kid, must be able to use it: no jargon, intents instead of buttons, it asks when it does not know, nothing hardcoded, the axioms followed.
+}
+
+field h-1-ledger : section id "handoff.2026-12-06.ledger" uuid "h1206a01-1206-4a01-9a01-2026120600001" {
+  # Today's work (all on main, pushed)
+  - 0.60.751–752 (commit 1b245d827): the chat build. Run orchestrator, gated steps, the canvas, the popup and verdict, the red team step
+    (failure modes first), field files instead of JSON, ascii() for Windows curl, hidden spawns (no console windows), and the tunnel
+    keep-awake. CHAT_URL in COS UI → http://127.0.0.1:3750/.
+  - 0.60.753 (commit 95bd5c3ef): requests map to Emerge kinds (intents.eg) and are written field by field, each field gated. An answer now
+    goes to the build that is asking. The "parts" field was renamed "primitives".
+  - Proof: run raid/data/requests/bmxcfghy6, "i want to spec a project that tracks how much water i drink each day". It asked him one
+    question, passed every step, and saved project.system.eg. It is waiting for his verdict.
+  - Broke and fixed: "its like cos ui" (an answer) started a new build because the word "ui" is a build word. Fixed in server.js by
+    finding the asking run from the run files.
+  - Not fixed: the chat on 3750 runs standalone, started from a Claude session (`node raid/copilot/chat/server.js --port 3750`). It died
+    once with exit 1 and no message. COS declares process "copilot" (system raid, 3750, onDemand), but a touch does not start it.
+    Restarting COS is his act.
+}
+
+field h-2-files : section id "handoff.2026-12-06.files" uuid "h1206a02-1206-4a02-9a02-2026120600002" {
+  # Where everything is (paths from nexus/)
+  - raid/pipeline/run.eg — the orchestrator: start, status, answer_ask, verdict. It resumes from dir/run.eg at the last passed gate. Steps: intent,
+    answer (asks when UNKNOWN), toolkit, then either fd-<field> per field plus output (kind path), or plan, el-*, redteam, compose, output (screen path).
+  - raid/pipeline/kind-build.eg — kind_of(words), field(dir,it,f,o) gated, write(dir,it) → dir/<intent>.<kind>.eg.
+  - raid/pipeline/intents.eg — the editable map: screen→scene, project→system, idea→section, service→service, test→test, with words and fields.
+  - raid/pipeline/redteam.eg — attack(): HOLDS or FAILS with a FIX; repeats are merged; skipped answers are refused. (He wants it stricter, below.)
+  - raid/pipeline/ui-build.eg, attempt.eg, work.eg (say(), ascii()), store.eg (save/load field files), questions.eg, request.eg, generate.eg.
+  - raid/pipeline/cli.eg — commands build, run-status, run-answer, run-verdict, ui-*. Run: node emerge/emerge/lang/eg.js run raid/pipeline/cli.eg <cmd> …
+  - raid/copilot/chat/server.js — /say (intent → build; an answer to the asking run), /build routes, egCli and egStart (hidden spawn).
+  - raid/copilot/chat/build.intent — the chat's build words, one per line. (To do: merge with the words in intents.eg so there is one source.)
+  - raid/copilot/chat/index.html — the canvas (.bcanvas), gate boxes, the ask box, the popup, the compartment, and Yes/No.
+  - raid/data/requests/<name>/ — one run per folder: run.eg, request.dag, request.contract, fields.eg, the output .eg. (data/** is never committed.)
+  - Model door http://127.0.0.1:3749 (Ollama shape). Ladder: qwen2.5-coder-abliterate 3b, then 7b.
+  - Tunnel copilot.anonymousservers.info → http://localhost:3750 (cloudflared; ingress readable at 127.0.0.1:20242/config). cos/manager/tunnel.js keepAwake.
+  - CRF-CIE-EG: emerge/emerge/lang/cie/crf.eg gate() and cross(). The element gates do not use it yet; he wants them to.
+}
+
+field h-3-next : section id "handoff.2026-12-06.next" uuid "h1206a03-1206-4a03-9a03-2026120600003" {
+  # What he asked next (verbatim), in his order of weight
+  1. Persistence through RAID's queue: "okay it needs to have better persistence, like make an input node, to make into a contract for raids
+     queue with drainer. like i want persistent, progress saved at each gate. iterative loops, when you tell it you don't like it and the
+     reason, runs it and the output with the feedback in the contract back into the queue."
+     Today the chat spawns eg runs directly; a "No" starts round -r<n> without the old output or the reason. Target: chat → input node →
+     contract → RAID queue → drainer runs it gate by gate (run.eg already saves each gate). A "No" plus his reason is written into the
+     contract with the previous output, and the contract goes back on the queue.
+     MAP FIRST, do not guess: raid/data/input, raid/data/inputs and raid/data/contracts exist. The drainer is in raid/automation/engine.js
+     ("agent-mesh's drainer", lib/seam/queue.js, this.enqueue()) and raid/copilot/server.js about line 636. Read the RAID atlas
+     (docs/atlases/) and docs/2026-11-17-raid-request-lifecycle-phasemap.spec before building.
+  2. Build with Copilot, UI last: "i want to take an idea and have it build then can make an ui based on the project, like it builds the ui
+     last to shape what might be needed. creates the tests to shape expectation." Order: idea → project (kind fields) → tests (the test
+     kind, to shape expectation) → UI last (the screen path), each from the one before.
+  3. Ideas from the chat saved in the Idea Hub: "im saying i want to be able to say that to copilot and have the ideas saved in the idea
+     hub." His feedback, said in chat, is kept as ideas. Map: docs/2026-11-14-idea-hub-phasemap.spec. His drafts are in
+     D:/Backups/Downloads/FEATURE-REQUEST.md, idea-hub.zip and agent-tools.zip. Their open questions block feature 0.
+  4. His framework list (2026-12-06), each a thread for later. Do not start them together; he is overwhelmed by many at once:
+     - "the adversarial system needs to be more strict": poke a hole; red team "if x then y"; Copilot "if y then x"; a good outcome and a bad outcome.
+     - "i want to make schemas for each kind, just as the deterministic foundation"
+     - "where it says parts, replace it with primitives and it makes a feature request to send to the build pipeline" (the rename is done;
+       the feature request is not).
+     - "what if x was y and if x then y" · "if yes then x" · "i want braches for what ifs and if thens for pre-emptive problem solving"
+     - "recursiveiterative loops. but they have to inncrease confidence metric. or improve probability its time to stop. look at raid."
+     - "a hypothosis engine" · "slope detection for leverage" · "the weakest load bearing assumption"
+     - "inferences. always naming the source. also the lineage." · "rebuilt the canvas in emergentgraphics" · "use primitives"
+     - "schedule tasks" · provider chats logged to the ledger every ~30 minutes, each message time- and date-stamped, ideas logged too.
+     - An upload-project option on the plus button, and a drop zone that funnels into Idearium's import projects menu: the upload goes
+       to the chat compartment, then to Idearium's input folder with an import contract.
+     - "when i give feedback imagine it can fix it self."
+}
+
+field h-4-rules : section id "handoff.2026-12-06.rules" uuid "h1206a04-1206-4a04-9a04-2026120600004" {
+  # Rules that cost tokens when forgotten
+  - No new JS, except the chat UI he approved. Logic goes in Emerge (.eg). No JSON or md: write field files with store.eg.
+  - Nothing hardcoded: words, kinds and fields live in files he edits. Say CRF-CIE-EG. Never answer his build questions for him.
+  - Emerge syntax: write literal braces as \{ \}; skip, expect and use are keywords; there are no if-expressions.
+  - Windows: curl breaks on a non-ASCII body (use work.eg ascii()). Spawn children hidden and not detached, or each one opens a window.
+  - Every release: version line (lib/version.js, VERSION, package.json), versionium/changelogs/CHANGELOG-x.eg, a line in
+    docs/SESSION-LEDGER.jsonl. Commit on a branch, fast-forward main, push. Git identity comes from the last commit (-c user.name/-c user.email).
+  - He has few tokens left: push back, narrow to one thread, tell him UI steps rather than commands.
+}
