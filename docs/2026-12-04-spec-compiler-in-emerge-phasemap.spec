@@ -473,3 +473,7 @@ spec:
 #   - SE10_the_gaps_to_the_agents: each leaf handed to the 3b through the door, retried smaller on a fail (PC8's rung).
 #   - SE2_identity_context_intent: the context the 3b gets names the OS, the interface (EGX's interaction field), and WARP (CF1).
 # Order, from depends_on: SE3 and SE6 first (the compartment holds its end state; the tree under it), then SE7, then SE10.
+# His, 2026-12-07 (later): "Optimally I'd like to talk to him through nexus so everything would get logged and tracked overrime. I really need
+# Help me get money. That's one thing I wanted to put as the end state and the nexus does everything it can in its power to achieve the outcome"
+# Read: the first real end state for SE3 is his income. Every run's contract names it; RAID ranks work by what moves it. Talking to ChatGPT
+# through Nexus (logged) is Clear Glass's provider tabs with the chat's turns kept (data/chat/turns.jsonl), not a new road. Not built.
