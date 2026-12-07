@@ -1,0 +1,59 @@
+field picks : picks id "picks.genesis-picks-eg" uuid "709b1011-e9bb-4b62-83ad-b12f505e7faf" {
+  about = "which genesis components each filled genesis slot brings into a request's compartment (raid/pipeline/genesis-compartment.eg); edit freely. James Brooks, 2026-12-06: raid does when it creates the initial compartment for the request - not every component gets copies only onces needed for the idea. The rows are the coder's first reading, his to change."
+  always = ["compartment.json", "registry-components.js", "lib/core.js", "spec/<system>.spec", "tests/skeleton.test.js"]
+  field slots-1 : slots id "picks.genesis-picks-eg.slots-1" uuid "c79f2820-9133-445f-84c8-c09863840e80" {
+    slot = "shape.identity"
+    when = []
+    brings = ["package.json"]
+  }
+  field slots-2 : slots id "picks.genesis-picks-eg.slots-2" uuid "bbf7ceb1-0ac8-4ae0-88fc-7408fed6fafe" {
+    slot = "shape.context"
+    when = []
+    brings = ["spec/<system>.node-taxonomy.spec"]
+  }
+  field slots-3 : slots id "picks.genesis-picks-eg.slots-3" uuid "bf6ca4dd-389b-4406-89d2-32d3515a5377" {
+    slot = "contract"
+    when = []
+    brings = ["interaction-contract.json", "contracts/handshake.js"]
+  }
+  field slots-4 : slots id "picks.genesis-picks-eg.slots-4" uuid "9ff5ee02-a1e2-4027-8de6-3c297dee4f67" {
+    slot = "core"
+    when = []
+    brings = ["lib/system.js"]
+  }
+  field slots-5 : slots id "picks.genesis-picks-eg.slots-5" uuid "5f7d1ad2-4ed6-45ba-84dd-70230c0c34e4" {
+    slot = "routing"
+    when = ["screen", "page", "app", "api", "endpoint", "web"]
+    brings = ["server.js"]
+  }
+  field slots-6 : slots id "picks.genesis-picks-eg.slots-6" uuid "08de78ce-ee29-4418-81cf-73e0057c5a5d" {
+    slot = "routing"
+    when = ["command", "typing", "cli", "terminal"]
+    brings = ["cli.js"]
+  }
+  field slots-7 : slots id "picks.genesis-picks-eg.slots-7" uuid "c11346cf-ab5c-475c-8ce7-56d7824e2a7d" {
+    slot = "manifest"
+    when = []
+    brings = ["package.json"]
+  }
+  field slots-8 : slots id "picks.genesis-picks-eg.slots-8" uuid "134a3f30-1754-47f5-86a2-7c50577ca2a8" {
+    slot = "wire"
+    when = []
+    brings = ["lib/bus.js", "event-taxonomy.js"]
+  }
+  field slots-9 : slots id "picks.genesis-picks-eg.slots-9" uuid "a77e0f14-42f4-4d18-8dd8-75b545cac2ce" {
+    slot = "seam"
+    when = []
+    brings = ["lib/boundary.js"]
+  }
+  field slots-10 : slots id "picks.genesis-picks-eg.slots-10" uuid "71ed4603-9d00-465e-87e8-6dc6eb92b1d3" {
+    slot = "ledger"
+    when = []
+    brings = ["lib/ledger.js"]
+  }
+  field slots-11 : slots id "picks.genesis-picks-eg.slots-11" uuid "27560c61-e536-43e3-82c4-5c356c4f9ef8" {
+    slot = "shape.generated"
+    when = []
+    brings = ["output/.gitkeep"]
+  }
+}

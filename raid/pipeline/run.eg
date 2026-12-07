@@ -14,6 +14,7 @@ use "./ui-build.eg" as U
 use "./redteam.eg" as T
 use "./questions.eg" as Q
 use "./kind-build.eg" as K
+use "./genesis-compartment.eg" as GC
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -85,7 +86,7 @@ fn start(root: string, name: string, words: string, o: map): map {
   var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }
   if path_exists(dir + "/run.eg") { run = S.load(dir + "/run.eg"); run.state = "running" }
   else {
-    for s in [["intent", "Understanding what you want"], ["answer", "Working out the details"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
+    for s in [["intent", "Understanding what you want"], ["answer", "Working out the details"], ["compartment", "Picking what it needs from genesis"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
       run = _set(run, s[0], s[1], "waiting", "", null)
     }
   }
@@ -111,6 +112,18 @@ fn start(root: string, name: string, words: string, o: map): map {
     run = _step(dir, run, "answer", "", wk)
   }
   if run.state == "held" { return run }
+  // 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only
+  // the genesis components his filled slots bring; held when a pick is not in genesis or nothing was picked
+  if not _done(run, "compartment") {
+    run = _set(run, "compartment", "", "running", "", null); _save(dir, run)
+    let dd = S.load(dir + "/request.dag")
+    let c = GC.write(root, dir, run.words, R.fill_framework(get(dd.questions, "end", { rows: [] }), R.framework_steps(root)))
+    var why = ""
+    if len(c.unknown) > 0 { why = "not in genesis: " + join(c.unknown, ", ") }
+    if len(c.components) == 0 { why = "nothing was picked from genesis" }
+    run = _step(dir, run, "compartment", "", { ok: why == "", why: why, components: len(c.components), layers: len(c.layers), picks: c.picks })
+    if run.state == "held" { return run }
+  }
   if not _done(run, "toolkit") {
     run = _set(run, "toolkit", "", "running", "", null); _save(dir, run)
     run = _step(dir, run, "toolkit", "", G.generate(root, dir + "/request.dag", o.door, o.ladder[0], 5))

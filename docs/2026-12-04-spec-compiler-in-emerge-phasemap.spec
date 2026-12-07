@@ -443,3 +443,9 @@ spec:
     built: "emerge/kinds/spec/genesis.eg (MOD-SPEC-GENESIS): needed, layers, edges, map_idea over genesis.spec as it is. SE6's DAG by layer for an idea's components."
     proof: "eg test emerge/kinds/spec/tests/genesis.eg: 3 passed; server.js takes 20 of 71 components in 5 layers"
     open_for_him: "the field workshop (the Spec Workshop made of fields, picking an idea's components); the specs rebuilt as .eg; a system kind with a core and a module core: readings to confirm before building"
+
+  # ── ADDENDUM 2026-12-06 (0.60.756) — who picks an idea's components: RAID, in the request's compartment (his) ──
+  raid_picks_2026_12_06:
+    james: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like genesis.compartment.eg"
+    built: "raid/pipeline/genesis-compartment.eg + genesis-picks.eg (editable): the filled genesis slots bring their components; genesis.eg takes what they depend on; <request>/genesis.compartment.eg (kind compartment). Called by request.eg open() and run.eg's gated compartment step."
+    reading_to_confirm: "\"a cos compartment type maybe\": written as kind compartment (emerge/kinds/compartment.eg) with of: genesis; a kind of its own (genesis.compartment) is his call"

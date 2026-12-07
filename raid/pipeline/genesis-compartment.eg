@@ -1,0 +1,52 @@
+// raid/pipeline/genesis-compartment.eg — the request's compartment as RAID makes it: the idea mapped onto the genesis template, only the
+// components the idea needs. RAID picks them from the genesis slots the idea's answers filled (docs/end-state.framework, each step's "fills"),
+// through an editable table (raid/pipeline/genesis-picks.eg: which slot brings which genesis components), then emerge/kinds/spec/genesis.eg
+// takes what those depend on and lays the DAG out by layer. Written as <request>/genesis.compartment.eg (kind compartment, a miniworld).
+// James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
+// genesis.compartment.eg" · "like the system has to map the idea onto a spec and integrate the relevant components. not every component gets
+// copies only onces needed for the idea." Spec: cos/spec/pipeline-canvas.spec MOD-RAID-GENESIS-COMPARTMENT. Test: raid/pipeline/test/genesis-compartment.test.eg.
+//   picks(slots, table)          → { picks, why: [{ slot, brings }] } a slot is used only when it holds an answer; "when" words narrow it
+//   make(root, words, slots)     → the compartment: { kind, idea, from, slots, picks, why, components, layers, edges, added, unknown }
+//   write(root, dir, words, slots) → dir/genesis.compartment.eg written; the compartment returned
+use "./store.eg" as S
+use "../../emerge/kinds/spec/genesis.eg" as G
+
+let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
+let TABLE = "raid/pipeline/genesis-picks.eg"
+
+fn _any_word(text: string, words: list): bool {
+  if len(words) == 0 { return true }
+  let low = lower(text)
+  return len(filter(words, fn(w) = find_text(low, lower(w)) >= 0)) > 0
+}
+
+fn picks(slots: map, table: map): map {
+  var out = []
+  var why = []
+  for p in get(table, "always", []) { if not (out contains p) { out = push(out, p) } }
+  if len(out) > 0 { why = push(why, { slot: "always", brings: out }) }
+  for r in get(table, "slots", []) {
+    let v = get(slots, r.slot, null)
+    if v != null and str(v) != "" and _any_word(str(v), get(r, "when", [])) {
+      var took = []
+      for p in r.brings { if not (out contains p) { out = push(out, p); took = push(took, p) } }
+      why = push(why, { slot: r.slot, brings: r.brings })
+    }
+  }
+  return { picks: out, why: why }
+}
+
+fn make(root: string, words: string, slots: map): map {
+  let g = G.read(read_file(root + "/" + GENESIS))
+  let t = S.load(root + "/" + TABLE)
+  let p = picks(slots, t)
+  let m = G.map_idea(g, words, p.picks)
+  return { kind: "compartment", of: "genesis", idea: words, from: m.from, slots: slots, picks: p.picks, why: p.why,
+    components: m.components, layers: m.layers, edges: m.edges, added: m.added, unknown: m.unknown }
+}
+
+fn write(root: string, dir: string, words: string, slots: map): map {
+  let c = make(root, words, slots)
+  S.save(dir + "/genesis.compartment.eg", "compartment", c)
+  return c
+}

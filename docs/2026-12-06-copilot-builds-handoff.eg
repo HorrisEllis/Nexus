@@ -116,6 +116,8 @@ field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a0
     genesis (picked components + what they depend on, DAG by layer). Next, his: "field workshop thats dynamic towards the spec compiler
     rebuild" (the Spec Workshop, raid/idearium/ui/workshop.html) · "we need to rebuild the specs i feel like. each use a eg" · "maybe kind
     system which has core, module core."
+  - Who picks: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
+    genesis.compartment.eg" — 0.60.756: raid/pipeline/genesis-compartment.eg, the table genesis-picks.eg (his to edit), a gated run step.
   - 3750: COS now holds copilot itself (pid 9240, by boot, state degraded). It runs the old chat code until COS restarts it: his act, in COS.
     A test chat on 47160 with the new code reached RAID, which answered "RAID took too long" (/api/raid/input); not traced yet.
 }

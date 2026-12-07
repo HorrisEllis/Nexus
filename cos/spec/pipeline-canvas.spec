@@ -499,3 +499,18 @@ spec:
 # pipelines for "a gate failed → its gap → a build request" and "a phase is ready → build-next"; per-step snapshots and replay (above).
 # Readings of "steps per event", his to settle: (a) every event starts a pipeline whose steps are gated; (b) every event is a step of one running
 # pipeline (the event stream itself is the pipeline). Coder recommends (a), with (b) as the flight record: every event is also recorded as a step.
+
+# ── ADDENDUM 2026-12-06 (0.60.756) — MOD-RAID-GENESIS-COMPARTMENT: the request's compartment, only the genesis components the idea needs ──────
+# James, 2026-12-06: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
+# genesis.compartment.eg" · "not every component gets copies only onces needed for the idea."
+# MOD-RAID-GENESIS-COMPARTMENT
+#   path: raid/pipeline/genesis-compartment.eg   test: raid/pipeline/test/genesis-compartment.test.eg (2 passed)   data: raid/pipeline/genesis-picks.eg
+#   exports: picks(slots, table) → { picks, why } · make(root, words, slots) → { kind: compartment, of: genesis, idea, slots, picks, why,
+#            components, layers, edges, added, unknown } · write(root, dir, words, slots) → <dir>/genesis.compartment.eg, the compartment
+#   contracts: a genesis slot brings its components only when the idea's answers filled it (and its "when" words, if any, are in the answer);
+#              the "always" row is taken for every request; what those depend on comes from genesis (emerge/kinds/spec/genesis.eg); nothing is
+#              copied from genesis that the idea does not reach
+#   called by: raid/pipeline/request.eg open() (the initial compartment) and raid/pipeline/run.eg's "compartment" step after his answers,
+#              gated: held when a pick is not in genesis or nothing was picked
+#   measured: the water request (bmxcfghy6, "typing commands") picks 14, which take 30 of genesis's 71 components in 6 layers, none unknown
+#   open: the rows of genesis-picks.eg are the coder's first reading, his to change; COS opening the compartment as a miniworld is not built

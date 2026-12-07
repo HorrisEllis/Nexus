@@ -12,6 +12,7 @@ use "./grow.eg" as G
 use "./questions.eg" as Q
 use "./store.eg" as S
 
+use "./genesis-compartment.eg" as GC
 let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
 
 // 2026-12-06, his: "like it is a system to slot ideas into. its agnostic. 153 way too mucj". Only what cannot be worked out is asked, the
@@ -222,5 +223,8 @@ fn open(root: string, words: string, dir: string, top: num, floor: num): map {
   S.save(f, "dag", dag)
   let contract = { end_state: words, gates: B.as_contract_dag(dag), met_when: "every gate passed" }
   S.save(dir + "/request.contract", "contract", contract)
+  // 2026-12-06, his: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
+  // genesis.compartment.eg": the idea mapped onto genesis, only the components its filled slots bring (raid/pipeline/genesis-compartment.eg)
+  GC.write(root, dir, words, get(slots, "end", {}))
   return { ok: true, file: f, contract: dir + "/request.contract", gates: len(keys(dag.nodes)), built: g.built, ready: B.ready_of(dag, g.built), gaps: gaps, questions_per_gate: len(ask) }
 }

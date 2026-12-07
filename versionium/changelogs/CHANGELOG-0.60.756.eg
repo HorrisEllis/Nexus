@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.756: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-756-2026-12-06-genesis-compartment : section id "changelog.0.60.756.s-0-60-756-2026-12-06-genesis-compartment" uuid "c0756a01-0756-4c56-9a56-2026120607560" {
+  # 0.60.756 — 2026-12-06 — RAID picks the genesis components a request needs, in its compartment, genesis.compartment.eg
+  James, 2026-12-06, asked who picks an idea's components: "raid does when it creates the initial compartment for the request. like its a cos
+  compartment type maybe? like genesis.compartment.eg" · before it: "not every component gets copies only onces needed for the idea."
+
+  - raid/pipeline/genesis-compartment.eg (new): picks() reads which genesis slots the idea's answers filled (docs/end-state.framework, each
+    step's "fills") and takes the components each filled slot brings; make() maps them onto genesis (emerge/kinds/spec/genesis.eg: what they
+    depend on, the DAG by layer); write() saves <request>/genesis.compartment.eg, kind compartment.
+  - raid/pipeline/genesis-picks.eg (new, a field file he edits): which genesis components each slot brings ("always": compartment.json, the
+    registry, lib/core.js, the spec, the skeleton test; routing by his answer: a screen or API → server.js, typing commands → cli.js; contract,
+    core, wire, seam, ledger, manifest...). The rows are the coder's first reading, his to change.
+  - raid/pipeline/request.eg open(): RAID writes the initial compartment when it makes the request. raid/pipeline/run.eg: a new gated step,
+    "Picking what it needs from genesis", after his answers: the compartment again with his filled slots; held when a pick is not in genesis
+    or nothing was picked.
+  - Measured: the water request (bmxcfghy6, he answered "typing commands") picks 14 → 30 of genesis's 71 components, 6 layers, none unknown
+    (server.js still comes in: genesis's skeleton test depends on it). Tests: genesis-compartment 2 passed; genesis 3; questions 4.
+  - cos/spec/pipeline-canvas.spec: MOD-RAID-GENESIS-COMPARTMENT.
+  - Not yet: COS opening the compartment as a miniworld; the chat canvas names this step's check in plain words (its page has other
+    uncommitted changes).
+  - Coder's part: the code and the table's first rows. That RAID picks, in its compartment, of kind compartment, is his.
+}
