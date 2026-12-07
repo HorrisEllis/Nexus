@@ -758,6 +758,9 @@ let BUILTINS = {
   // pixels written in place (2026-12-02, his "its laggy"; rt.eg rt_b_pix*): a frame as BGRX bytes, no per-frame conversion
   pixels: ["rt_b_pixels", 3, 3], pixel_row: ["rt_b_pixel_row", 4, 4], pixel_get: ["rt_b_pixel_get", 2, 2], pixel_set: ["rt_b_pixel_set", 3, 3],
   pixel_blend_row: ["rt_b_pixel_blend_row", 5, 5],              // 2026-12-05: a row blended toward one colour (EGX see-through fills)
+  // 2026-12-06 (his "optimize as much as possible"): a colour through a mask (glyphs, shadows), a soft round light, a radial gradient's row
+  pixel_mask: ["rt_b_pixel_mask", 10, 10], pixel_blob: ["rt_b_pixel_blob", 7, 7], pixel_radial_row: ["rt_b_pixel_radial_row", 10, 10],
+  pixel_shadow: ["rt_b_pixel_shadow", 13, 13],                  // 2026-12-06: a rounded box's soft glow, whole (EGX's draw_shadow)
   // the surface door (Looking Glass's plumbing layer; rt_win.eg): answered on the Windows target only so far, refused by name elsewhere
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0],

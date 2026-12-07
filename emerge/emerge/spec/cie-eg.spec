@@ -1873,3 +1873,18 @@ spec:
 # this spec describes is called CRF-CIE-EG from here on (AXIOMS §16.8, his names only): the constraint relational field joined to the
 # component registry, interaction contract and event bus with its ledger (lang/cie/crf.eg; every component's ledger on disk, 0.60.715). The
 # file and folder names (cie-eg.spec, lang/cie/) are kept until he asks for them renamed.
+
+# ADDENDUM 2026-12-06 (0.60.769) — four more pixel built-ins: a mask, a soft light, a radial row, a rounded box's glow
+# His words: "okay. so its rendered. optimize as much as possible. like can you make any ui element covered with anything gone." (EmergentGraphics'
+# seal, after "its interactive" · "its a ui not an image": a frame took 15.5 s; the window wants 33 ms.) EGX first cut what it could itself
+# (L-099: what is covered is not drawn; glyphs kept at every size; a text's shadow blurred once and kept): 15.5 s to 4.3 s. What was left
+# was its per-pixel loops, each pixel several calls. Four built-ins do them in the runtime, each with EGX's own whole-number arithmetic, so
+# its frames are unchanged (tests/native.eg in EGX: each against the loop it replaces, pixel for pixel, over a busy background):
+#   pixel_mask(px, fw, x, y, mask, mw, mh, step, c, a)   a colour through a mask (a value every step bytes: 1 a glyph, 4 a kept mask)
+#   pixel_blob(px, fw, cx, cy, r, c, a)                  a soft round light, (1 - d²/r²)² to nothing at r
+#   pixel_radial_row(px, i, n, x, lx, dyy, of, c0, c1, a)  a row of EGX's radial fill (squared distance from its light, col.mix's rounding)
+#   pixel_shadow(px, fw, x, y, w, h, r16, dx, dy, blur, c, a, opacity)  EGX's draw_shadow whole: geom.sd_round_box (an exact whole root),
+#                                                        the smoothstep over the blur, outside the box only
+# Every target (rt.eg, which Windows' runtime extends). Each is refused by name outside its buffer or with an alpha out of 0..255. The
+# compiler reaches its fixed point at stage 3 (new built-ins: stage 2 differs from stage 1, stage 3 equals stage 2). EGX's seal, a frame
+# without start-up, opened: 1529 ms with the first three, 904 ms with all four; closed: 181 ms (EGX LEDGER L-100).

@@ -358,6 +358,267 @@ fn rt_b_pixel_blend_row(b, iv, nv, cv, av) {
   }
   return NULL
 }
+// 2026-12-06 — three more of EmergentGraphics' per-pixel loops done here, each with EGX's own whole-number arithmetic so its frames are
+// unchanged (his: "okay. so its rendered. optimize as much as possible"; a frame of the seal was 4.3 s, its pixels walked one call each).
+// One pixel blended toward s at k: each channel (d*(255-k) + s*k + 127) / 255, as col.blend; k 255 or more writes s.
+fn rt_pix_blend_at(p, c, k) {
+  if k <= 0 { return 0 }
+  if k >= 255 {
+    mem_set8(p, c & 255)
+    mem_set8(p + 1, (c >> 8) & 255)
+    mem_set8(p + 2, (c >> 16) & 255)
+    return 0
+  }
+  let ik = 255 - k
+  mem_set8(p, (mem_get8(p) * ik + (c & 255) * k + 127) / 255)
+  mem_set8(p + 1, (mem_get8(p + 1) * ik + ((c >> 8) & 255) * k + 127) / 255)
+  mem_set8(p + 2, (mem_get8(p + 2) * ik + ((c >> 16) & 255) * k + 127) / 255)
+  return 0
+}
+fn rt_pix_alpha(av, what) {
+  let a = rt_pix_num(av, what)
+  if a < 0 or a > 255 { rt_fail2(what, " is 0 to 255") }
+  return a
+}
+// pixel_mask(px, fw, x, y, mask, mw, mh, step, c, a): colour c laid through a mw x mh mask (bytes, one value 0..255 every step bytes:
+// 1 for a glyph's coverage, 4 for a mask kept in pixels) with its top-left at (x, y) in a frame fw wide, at alpha a; each value v gives
+// k = (v*a + 127) / 255, as EGX's text.draw_a; clipped to the frame. A word's letters, a text's shadow: one call, not one a pixel.
+fn rt_b_pixel_mask(b, fwv, xv, yv, m, mwv, mhv, stv, cv, av) {
+  let total = rt_pix_buf(b, "pixel_mask")
+  let fw = rt_pix_num(fwv, "pixel_mask: the frame's width")
+  if fw <= 0 { rt_fail("pixel_mask: the frame's width is 1 or more") }
+  let fh = total / fw
+  let x = rt_pix_num(xv, "pixel_mask: x")
+  let y = rt_pix_num(yv, "pixel_mask: y")
+  if rt_kind(m) != K_BYTES { rt_fail("pixel_mask: the mask must be bytes") }
+  let mw = rt_pix_num(mwv, "pixel_mask: the mask's width")
+  let mh = rt_pix_num(mhv, "pixel_mask: the mask's height")
+  let st = rt_pix_num(stv, "pixel_mask: the step")
+  if st < 1 or st > 4 { rt_fail("pixel_mask: the step is 1 to 4 bytes") }
+  if mw < 0 or mh < 0 or mw * mh * st > mem_get(m + 8) { rt_fail("pixel_mask: the mask is smaller than its width x height") }
+  let c = rt_pix_num(cv, "pixel_mask: the colour") & 16777215
+  let a = rt_pix_alpha(av, "pixel_mask: the alpha")
+  if a == 0 { return NULL }
+  var xs = 0
+  if x < 0 { xs = 0 - x }
+  var xe = mw
+  if x + mw > fw { xe = fw - x }
+  var yy = 0
+  while yy < mh {
+    let py = y + yy
+    if py >= 0 and py < fh {
+      var xx = xs
+      let row = b + 16 + (py * fw + x) * 4
+      let mrow = m + 16 + yy * mw * st
+      while xx < xe {
+        let v = mem_get8(mrow + xx * st)
+        if v > 0 { rt_pix_blend_at(row + xx * 4, c, (v * a + 127) / 255) }
+        xx = xx + 1
+      }
+    }
+    yy = yy + 1
+  }
+  return NULL
+}
+// pixel_blob(px, fw, cx, cy, r, c, a): a soft round light, alpha a at its centre falling as (1 - d²/r²)² to nothing at r, in whole numbers
+// as EGX's raster.draw_blob: q = 1024 - d²*1024/r², k = (q*q/1024)*a/1024. A nebula's cloud the size of the window: one call.
+fn rt_b_pixel_blob(b, fwv, cxv, cyv, rv, cv, av) {
+  let total = rt_pix_buf(b, "pixel_blob")
+  let fw = rt_pix_num(fwv, "pixel_blob: the frame's width")
+  if fw <= 0 { rt_fail("pixel_blob: the frame's width is 1 or more") }
+  let fh = total / fw
+  let cx = rt_pix_num(cxv, "pixel_blob: x")
+  let cy = rt_pix_num(cyv, "pixel_blob: y")
+  let r = rt_pix_num(rv, "pixel_blob: the radius")
+  let c = rt_pix_num(cv, "pixel_blob: the colour") & 16777215
+  let a = rt_pix_alpha(av, "pixel_blob: the alpha")
+  if r <= 0 or a == 0 { return NULL }
+  let r2 = r * r
+  var y = cy - r
+  if y < 0 { y = 0 }
+  var y1 = cy + r
+  if y1 > fh { y1 = fh }
+  var x0 = cx - r
+  if x0 < 0 { x0 = 0 }
+  var x1 = cx + r
+  if x1 > fw { x1 = fw }
+  while y < y1 {
+    let dy = y - cy
+    let dy2 = dy * dy
+    if dy2 < r2 {
+      var x = x0
+      let row = b + 16 + y * fw * 4
+      while x < x1 {
+        let dx = x - cx
+        let d2 = dx * dx + dy2
+        if d2 < r2 {
+          let q = 1024 - d2 * 1024 / r2
+          let k = (q * q / 1024) * a / 1024
+          if k > 0 { rt_pix_blend_at(row + x * 4, c, k) }
+        }
+        x = x + 1
+      }
+    }
+    y = y + 1
+  }
+  return NULL
+}
+// pixel_radial_row(px, i, n, x, lx, dyy, of, c0, c1, a): n pixels from pixel i, the first at column x, coloured by EGX's radial fill: for
+// each, t = (2x + 1 - lx)² + dyy held at of, each channel (c0*(of - t) + c1*t + of/2) / of (col.mix), blended at a (written whole at 255).
+// A lit panel's inside: one call a row, not one a pixel.
+fn rt_b_pixel_radial_row(b, iv, nv, xv, lxv, dyyv, ofv, c0v, c1v, av) {
+  let total = rt_pix_buf(b, "pixel_radial_row")
+  let i = rt_pix_num(iv, "pixel_radial_row: the first pixel")
+  let n = rt_pix_num(nv, "pixel_radial_row: the count")
+  if i < 0 or n < 0 or i + n > total { rt_fail("pixel_radial_row: outside the pixels") }
+  let x = rt_pix_num(xv, "pixel_radial_row: x")
+  let lx = rt_pix_num(lxv, "pixel_radial_row: the light's x")
+  let dyy = rt_pix_num(dyyv, "pixel_radial_row: the row's squared distance")
+  let of = rt_pix_num(ofv, "pixel_radial_row: the far distance")
+  if of < 1 or dyy < 0 { rt_fail("pixel_radial_row: the far distance is 1 or more, the row's distance 0 or more") }
+  let c0 = rt_pix_num(c0v, "pixel_radial_row: the near colour") & 16777215
+  let c1 = rt_pix_num(c1v, "pixel_radial_row: the far colour") & 16777215
+  let a = rt_pix_alpha(av, "pixel_radial_row: the alpha")
+  if a == 0 { return NULL }
+  let r0 = (c0 >> 16) & 255
+  let g0 = (c0 >> 8) & 255
+  let b0 = c0 & 255
+  let r1 = (c1 >> 16) & 255
+  let g1 = (c1 >> 8) & 255
+  let b1 = c1 & 255
+  let half = of / 2
+  var p = b + 16 + i * 4
+  var k = 0
+  while k < n {
+    let dx = (x + k) * 2 + 1 - lx
+    var t = dx * dx + dyy
+    if t > of { t = of }
+    let u = of - t
+    let rr = (r0 * u + r1 * t + half) / of
+    let gg = (g0 * u + g1 * t + half) / of
+    let bb = (b0 * u + b1 * t + half) / of
+    rt_pix_blend_at(p, (rr << 16) | (gg << 8) | bb, a)
+    p = p + 4
+    k = k + 1
+  }
+  return NULL
+}
+// EGX's geom.sd_round_box, in 1/16 px: the signed distance from (px, py) to a rounded box centred (cx, cy), half-size (hx, hy), corner r;
+// the root exact (floor), by Newton's method in whole numbers, as geom.isqrt's corrected float guess gives
+fn rt_pix_isqrt(n) {
+  if n < 2 { return n }
+  var r = n
+  var y = (r + 1) / 2
+  while y < r {
+    r = y
+    y = (r + n / r) / 2
+  }
+  return r
+}
+fn rt_pix_sd(px, py, cx, cy, hx, hy, r) {
+  var ax = px - cx
+  if ax < 0 { ax = 0 - ax }
+  var ay = py - cy
+  if ay < 0 { ay = 0 - ay }
+  let qx = ax - (hx - r)
+  let qy = ay - (hy - r)
+  var ox = qx
+  if ox < 0 { ox = 0 }
+  var oy = qy
+  if oy < 0 { oy = 0 }
+  var outside = oy
+  if ox > 0 and oy > 0 { outside = rt_pix_isqrt(ox * ox + oy * oy) } else if ox > 0 { outside = ox }
+  var m = qx
+  if qy > m { m = qy }
+  if m > 0 { m = 0 }
+  return outside + m - r
+}
+fn rt_pix_cover(d) {
+  var t = 8 - d
+  if t < 0 { t = 0 }
+  if t > 16 { t = 16 }
+  return (t * 255 + 8) / 16
+}
+fn rt_pix_scale(a, b) { return (a * b + 127) / 255 }
+// pixel_shadow(px, fw, x, y, w, h, r16, dx, dy, blur, c, a, opacity): EGX's raster.draw_shadow whole: the box moved by (dx, dy), its edge
+// softened over blur px (smoothstep 3u² − 2u³ centred on the edge; a hard edge's cover at blur 0), painted only outside the box itself,
+// at alpha a, then the item's opacity; inside the box past its corners nothing is worked out. The same numbers as EGX's loop.
+fn rt_b_pixel_shadow(b, fwv, xv, yv, wv, hv, r16v, dxv, dyv, blv, cv, av, opv) {
+  let total = rt_pix_buf(b, "pixel_shadow")
+  let fw = rt_pix_num(fwv, "pixel_shadow: the frame's width")
+  if fw <= 0 { rt_fail("pixel_shadow: the frame's width is 1 or more") }
+  let fh = total / fw
+  let x = rt_pix_num(xv, "pixel_shadow: x")
+  let y = rt_pix_num(yv, "pixel_shadow: y")
+  let w = rt_pix_num(wv, "pixel_shadow: the width")
+  let h = rt_pix_num(hv, "pixel_shadow: the height")
+  let r16 = rt_pix_num(r16v, "pixel_shadow: the corner")
+  let sdx = rt_pix_num(dxv, "pixel_shadow: dx")
+  let sdy = rt_pix_num(dyv, "pixel_shadow: dy")
+  let blur = rt_pix_num(blv, "pixel_shadow: the blur")
+  let c = rt_pix_num(cv, "pixel_shadow: the colour") & 16777215
+  let sa = rt_pix_alpha(av, "pixel_shadow: the alpha")
+  let op = rt_pix_alpha(opv, "pixel_shadow: the opacity")
+  if w <= 0 or h <= 0 or blur < 0 or sa == 0 or op == 0 { return NULL }
+  let pad = blur + 1
+  var x0 = x
+  if x + sdx < x0 { x0 = x + sdx }
+  x0 = x0 - pad
+  if x0 < 0 { x0 = 0 }
+  var x1 = x + w
+  if x + w + sdx > x1 { x1 = x + w + sdx }
+  x1 = x1 + pad
+  if x1 > fw { x1 = fw }
+  var y0 = y
+  if y + sdy < y0 { y0 = y + sdy }
+  y0 = y0 - pad
+  if y0 < 0 { y0 = 0 }
+  var y1 = y + h
+  if y + h + sdy > y1 { y1 = y + h + sdy }
+  y1 = y1 + pad
+  if y1 > fh { y1 = fh }
+  let hx = w * 8
+  let hy = h * 8
+  let cx = (2 * x + w) * 8
+  let cy = (2 * y + h) * 8
+  let b16 = blur * 16
+  let b3 = b16 * b16 * b16
+  let rr = (r16 + 15) / 16 + 1
+  var py = y0
+  while py < y1 {
+    var sx0 = x1
+    var sx1 = x1
+    if py >= y + rr and py < y + h - rr {
+      sx0 = x + 1
+      if sx0 < x0 { sx0 = x0 }
+      sx1 = x + w - 1
+      if sx1 > x1 { sx1 = x1 }
+      if sx1 < sx0 { sx1 = sx0 }
+    }
+    var px = x0
+    while px < x1 {
+      if px == sx0 { px = sx1 }
+      if px < x1 {
+        let ds = rt_pix_sd(px * 16 + 8, py * 16 + 8, cx + sdx * 16, cy + sdy * 16, hx, hy, r16)
+        var k = 0
+        if b16 == 0 { k = rt_pix_cover(ds) } else {
+          var t = b16 / 2 - ds
+          if t < 0 { t = 0 }
+          if t > b16 { t = b16 }
+          k = (t * t * (3 * b16 - 2 * t) * 255 + b3 / 2) / b3
+        }
+        if k > 0 {
+          let own = rt_pix_cover(rt_pix_sd(px * 16 + 8, py * 16 + 8, cx, cy, hx, hy, r16))
+          let kk = rt_pix_scale(rt_pix_scale(rt_pix_scale(k, 255 - own), sa), op)
+          if kk > 0 { rt_pix_blend_at(b + 16 + (py * fw + px) * 4, c, kk) }
+        }
+        px = px + 1
+      }
+    }
+    py = py + 1
+  }
+  return NULL
+}
 fn rt_b_pixel_get(b, iv) {
   let total = rt_pix_buf(b, "pixel_get")
   let i = rt_pix_num(iv, "pixel_get: the pixel")

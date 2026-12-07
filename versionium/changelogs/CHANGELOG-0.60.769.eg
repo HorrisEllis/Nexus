@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.769: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-769-2026-12-06-pixel-built-ins : section id "changelog.0.60.769.s-0-60-769-2026-12-06-pixel-built-ins" uuid "c0769a01-0769-4c69-9a69-2026120607690" {
+  # 0.60.769 — 2026-12-06 — Four pixel built-ins in Emerge's runtime; EGX's frames faster, the same pixels
+  James, 2026-12-06: "okay. so its rendered. optimize as much as possible. like can you make any ui element covered with anything gone."
+
+  - emerge/emerge/lang/native/rt.eg: pixel_mask (a colour through a mask: a glyph, or a kept blurred shadow), pixel_blob (a soft round
+    light), pixel_radial_row (a row of EGX's radial fill), pixel_shadow (EGX's box shadow whole, with an exact whole square root). Each
+    is refused by name outside its buffer or with an alpha outside 0..255. codegen.eg registers them; rt_text.eg regenerated.
+  - The compiler reaches its fixed point at stage 3 (stage 4 equals stage 3, byte for byte). bin/emerge.exe and bin/emerge (Linux)
+    installed with their lineage and sha256.
+  - EGX (its own repository, LEDGER L-100): tests/native.eg checks each built-in against the loop it replaces, pixel for pixel, over a
+    busy background, and a scene drawn with what is covered skipped against the same scene drawn whole: 19 of 19. The opened seal, a
+    frame without start-up: 1529 ms with the first three, 904 ms with all four; closed: 181 ms. Live wants 33 ms: not there yet.
+  - Coder's part: the code. The request: his.
+}
