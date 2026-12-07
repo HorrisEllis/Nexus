@@ -371,3 +371,22 @@ Guardian's own code, plus the lib crossings above.
 # To build under GD5a: Guardian's listener completes a job from Clear Glass's downloads manager and its .response node (read by Clear Glass's
 # route, never its files, §5.15); Clear Glass's own listener feeds the downloads to its DOM mutator and the element engine's node anchor, so a
 # reply is caught where it lands. First: find why the listener fails today (its failure filed with its cause), then the two reads.
+
+# ADDENDUM 2026-12-07 — GD1 expanded: RAID moved out of Cortex (his)
+# James, 2026-12-07, after every model wake was refused because Cortex hung (its /health gave no answer in 20 s; COS asks RAID's
+# /api/raid/approve-tool on Cortex with a 15 s limit, so the 3b never woke): "Cortex? Maybe we need to decouple it next?" · "And why not have
+# raid use ideariums." · then, choosing hosting over the framework reading: "can you get it moved?"
+# This reverses GD_D0's host, not its rule: still one RAID, reached never loaded; its process becomes RAID's own (raid.cos already names
+# Idearium's server, :4800, "its process today"), not Cortex's.
+# Found 2026-12-07, what the move must carry (the coder's reading, to confirm by the build):
+#  - the routes in cortex/boot.js: /api/raid/approve-tool, decide, feedback, status, health, tunables, queue, input, addresses, resolve,
+#    contracts, gate-before, routing, route/fit (Idearium and COS call several of these on Cortex by name: cos/manager/server.js _raid,
+#    cos/manager/cli.js, cos/manager/hub.js, raid/idearium/api/index.js);
+#  - raid/reasoning/index.js loads Cortex's files (cortex/contract, cortex/memory/jaa-db for recordDecision's raid_decisions table): two
+#    processes loading it would be two RAIDs writing one store. Its decisions go to Cortex by route (Cortex the book keeper), or to RAID's
+#    own raid/data;
+#  - lib/raid-port.js _port(): Cortex's port becomes RAID's own;
+#  - its in-memory health, weights and field (_raidHealth, _field) move with it, written to disk (the 2026-11-14 persistence law).
+# Today Idearium (:4800) is declared in COS, not running; starting it, and restarting Cortex, are his acts in COS.
+# Order: (1) raid-port reaches RAID's own process, Cortex as fallback while it is moved; (2) approve-tool, decide, feedback served there;
+# (3) recordDecision by Cortex's route; (4) the rest of the routes; (5) Cortex's copies removed. Each its own release.
