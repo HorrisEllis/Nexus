@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.760: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-760-2026-12-06-pillar-is-the-registry : section id "changelog.0.60.760.s-0-60-760-2026-12-06-pillar-is-the-registry" uuid "c0760a01-0760-4c60-9a60-2026120607600" {
+  # 0.60.760 — 2026-12-06 — Pillar is the registry; the glue mapped to Emerge's compiler
+  James, 2026-12-06: "i restarted cos. push and commit. both." · "pillasr is the regiosatry" · "thats the glue that holds the components
+  together. the compiler one. which enforces each eg file uses it. a event.ledger.eg. so each primitive or component that has a behavior needs
+  to map to an event. anything component that executes. maps the relationship."
+
+  - raid/pipeline/genesis-compartment.eg: the registry names Pillar (pillar/contracts/contracts.eg) and keeps only which of the idea's
+    components use each primitive; Pillar's meaning, takes and gives are no longer copied. A primitive Pillar lacks is marked a gap.
+  - raid/pipeline/test/genesis-compartment.test.eg: 4 passed.
+  - emerge/emerge/spec/emerge.adaptive.spec AD15d: his event-ledger words, as its next thread (each behaviour an event and its relationship,
+    enforced by the compiler; WARP 2 links, no event gate, per AD20). Not built.
+  - docs/2026-12-06-copilot-builds-handoff.eg: his words of the turn; held with why: flattening emerge/emerge/lang/cie (about 45 live files and
+    the compiler's embedded copies: the refactor tool's work), the Looking Glass screen (his sentence was cut off), the full map (after the glue).
+  - 0.60.754-759 pushed to GitHub from his machine.
+  - Coder's part: the code. Pillar as the registry and the event ledger are his.
+}

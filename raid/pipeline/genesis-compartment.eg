@@ -10,7 +10,7 @@
 //   picks(slots, table)            → { picks, why } "always", then each row whose slot the answers filled (its "when" words narrowing it)
 //   adapt(component, slots)        → the component as the idea makes it: the forms its answers filled (the core: kernel, engine, runtime)
 //   shape(component)               → the component's file: its kind, what it does, its primitives, and each primitive's takes as an empty field
-//   registry(c)                    → { components (each with its Pillar primitives bundled), hooks, wires, primitives (each with used_by) }
+//   registry(c)                    → { components (each with its Pillar primitive ids), hooks, wires, primitives: { registry: Pillar, used } }
 //   interaction_contract(c, reg)   → { roads, hash }  the hash over the canonical form (CIE-EG ECF)
 //   chain(c, contract)             → { ok, entries, head, verified }  the causal chain ledger, hash-chained, checked by ledger.eg verify
 //   file_of(c, x)                  → the component's file; the core's tracks its components and modules; crf-cie-eg's holds the three above
@@ -96,6 +96,10 @@ let ZERO = "0000000000000000000000000000000000000000000000000000000000000000"
 
 fn _sha24(s: string): string = slice(hex(sha256(s)), 0, 24)
 
+// 2026-12-06, his: "pillasr is the regiosatry". Pillar holds each primitive (its meaning, takes, gives, fails); the registry names Pillar and
+// keeps only what Pillar cannot know: which of the idea's components use each primitive. A primitive Pillar does not have is a gap, said.
+let PILLAR = "pillar/contracts/contracts.eg"
+
 fn registry(c: map): map {
   var comps = []
   var hooks = []
@@ -103,14 +107,13 @@ fn registry(c: map): map {
   for x in c.components {
     var bundled = []
     for q in x.primitives {
-      let k = P.contract(q)
-      var meaning = "not in Pillar's contracts: a gap"
-      var takes = []
-      var gives = []
-      if k != null { meaning = k.meaning; takes = keys(k.takes); gives = keys(k.gives) }
-      bundled = push(bundled, { id: q, meaning: meaning, takes: takes, gives: gives })
+      bundled = push(bundled, q)
       let hit = filter(prims, fn(p) = p.id == q)
-      if len(hit) == 0 { prims = push(prims, { id: q, meaning: meaning, used_by: [x.name] }) }
+      if len(hit) == 0 {
+        var p = { id: q, used_by: [x.name] }
+        if P.contract(q) == null { p.gap = "not in Pillar" }
+        prims = push(prims, p)
+      }
       else {
         var i = 0
         while i < len(prims) {
@@ -128,12 +131,12 @@ fn registry(c: map): map {
     let wid = d + "->" + x.name
     wires = push(wires, { id: wid, from: d, to: x.name, uuid: "genesis-wire-" + _sha24(c.idea + "/" + wid) })
   } }
-  return { components: comps, hooks: hooks, wires: wires, primitives: prims }
+  return { components: comps, hooks: hooks, wires: wires, primitives: { registry: PILLAR, used: prims } }
 }
 
 fn interaction_contract(c: map, reg: map): map {
   let roads = sort(map(reg.wires, fn(w) = w.id))
-  let canon = L.ecf({ idea: c.idea, roads: roads, components: map(reg.components, fn(x) = { id: x.id, primitives: map(x.primitives, fn(p) = p.id) }) })
+  let canon = L.ecf({ idea: c.idea, roads: roads, components: map(reg.components, fn(x) = { id: x.id, primitives: x.primitives }) })
   return { roads: roads, hash: hex(sha256(canon)) }
 }
 

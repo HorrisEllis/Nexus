@@ -125,6 +125,23 @@ field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a0
     shows the compartment on a screen yet; that is the next ask to settle.
   - 3750: COS now holds copilot itself (pid 9240, by boot, state degraded). It runs the old chat code until COS restarts it: his act, in COS.
     A test chat on 47160 with the new code reached RAID, which answered "RAID took too long" (/api/raid/input); not traced yet.
+  - 0.60.759 (pushed): the idea's crf-cie-eg holds the registry (world.eg's shape), the causal chain ledger (ledger.eg, verified) and the
+    interaction contract; core.eg tracks its components and modules. 0.60.760: Pillar is the registry (his "pillasr is the regiosatry").
+  - His, 2026-12-06, after 0.60.759, verbatim: "i restarted cos. push and commit. both. then it can map data directories, config files, types,
+    ui elements, all of the relationships and dependancies. full map. commands, etc. anything, data kept in the database3" · "pillasr is the
+    regiosatry" · "no nested folders, can youy clean it up emerge/lang/cie/." · on the screen: "use looking glass to make the, per" (cut off)
+    · on "replacement to utf-16": "thats the glue that holds the components together. the compiler one. which enforces each eg file uses it.
+    a event.ledger.eg. so each primitive or component that has a behavior needs to map to an event. anything component that executes. maps
+    the relationship." · "i'm not sure how to login to git." (git push works on his machine: 0.60.754-759 went up.)
+  - Where each lives, not done yet:
+    the glue: Emerge's compiler already writes a build's lineage (AD15b) and crosses every module through CRF-CIE-EG's field (AD15d); its
+      not_yet is exactly his ask: each behaviour (a component's in hook, a handler) mapped to an event and its relationship, in an event
+      ledger per build (emerge/emerge/spec/emerge.adaptive.spec AD15d). The next thread. Mind AD20: no event gate or dispatch; cause and
+      effect as WARP 2 links (his).
+    the full map (data dirs, configs, types, UI elements, commands, into the database): after the glue, read from the same ledger.
+    nested folders: emerge/emerge/lang/cie is used by about 45 live files and the native compiler's embedded copies; a move is the refactor
+      tool's (RF0-RF2) with emerge.exe rebuilt to its fixed point, not a hand move. Held.
+    the screen: Looking Glass is EmergentGraphics (D:/Projects/1-Active/EmergentGraphics); his sentence was cut at "per". Held until said.
 }
 
 field h-4-rules : section id "handoff.2026-12-06.rules" uuid "h1206a04-1206-4a04-9a04-2026120600004" {

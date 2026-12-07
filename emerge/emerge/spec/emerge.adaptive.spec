@@ -364,6 +364,12 @@ spec:
         exact point of failure is kept as a ledger entry, not a log (§7.8), and the build fails with no program. No name of the old event layer.
       proof: "a diamond of uses crosses; causes form a tree under the build; a use of a module not yet in is refused, said; a module without a hash is refused; a refused build's lineage ends at build.refused and still verifies; the compiler builds itself through it (40 modules, 3 caused by the build: main, runtime, prelude)"
       not_yet: "parse and check errors as ledger entries (they stop the compiler before a ledger exists); each primitive's interaction contract read from the field (his 'each component and primitive would understand how to interact automatically'); the field kept and queried after the build (debug, timeline)"
+      expanded_2026_12_06_the_event_ledger: >-
+        His, 2026-12-06, verbatim, asked what "replacement to utf-16" means: "thats the glue that holds the components together. the compiler
+        one. which enforces each eg file uses it. a event.ledger.eg. so each primitive or component that has a behavior needs to map to an
+        event. anything component that executes. maps the relationship." Open, the next thread: every module's behaviours (a component's in
+        hooks, its handlers) each mapped to an event and its relationship in the build's ledger, enforced by the compiler as the lineage is.
+        Per AD20 (his): no event gate or dispatch; each event a cause and its effect, as WARP 2 links. Not built.
     AD15e_the_canvas_draws_a_builds_lineage:
       status: "BUILT 2026-12-06 (0.60.749): emerge/emerge/lang/native/lineage_view.eg draws a build's lineage (no script: HTML and SVG); lineage_view_main.eg is bin/lineage-view.exe; COS serves it at /api/cos/view/eg/lineages and /api/cos/view/eg/view; the canvas's More menu › Open a build's lineage (Emerge) opens it in the node screen; lineage_view.test.eg 4/4 natively; seen live in COS's canvas (the compiler's own 40 modules; a refused test build red at its module)"
       james: '"also i want to the canvas to make this visual" · "canvas first if it lets me use it also. so its more dynamic and fluid but more stable?" · "it has lineage already but yes/ like the open canvas feature. yes make it eg aware" · "like the canvas is to remove as much need for code as possible . make it as simple as possible to code, debug, edit, cause effect chains. track lineage, etc./" (2026-12-06)'

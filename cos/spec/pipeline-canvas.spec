@@ -542,3 +542,8 @@ spec:
 #                 hash-chained by ledger.eg and checked by its verify. Text outside ledger.eg's subset is held, said why, never normalised.
 #   file_of(c, x) → core.eg gets tracks { components, modules (its forms), registry: crf-cie-eg.eg }; crf-cie-eg.eg holds the three above.
 # Test 4 passed. Water: 5 components, 9 primitives registered, 7 entries, verified again after reading the file back.
+
+# ── ADDENDUM 2026-12-06 (0.60.760) — Pillar is the registry (his) ──
+# James: "pillasr is the regiosatry". registry(c).primitives is now { registry: "pillar/contracts/contracts.eg", used: [{ id, used_by[, gap] }] };
+# components carry their primitive ids only. Pillar's meaning, takes and gives are read from Pillar, never copied. A primitive Pillar lacks is
+# marked gap. Test 4 passed.

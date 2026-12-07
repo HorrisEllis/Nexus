@@ -32,9 +32,11 @@ test "only the needed components, each shaped by its Pillar primitives; the DAG 
 test "crf-cie-eg registers each component with its primitives, chains them causally, and the core tracks them" {
   let c = C.make(".", "track how much water i drink each day", { routing: "typing commands" })
   let cli = filter(c.registry.components, fn(x) = x.id == "cli")[0]
-  expect len(filter(cli.primitives, fn(p) = p.id == "pillar:transition" and len(p.takes) > 0)) == 1, json(cli)
-  let ident = filter(c.registry.primitives, fn(p) = p.id == "pillar:identity")[0]
-  expect ident.used_by contains "core", json(ident)
+  expect cli.primitives contains "pillar:transition", json(cli)
+  // his, 2026-12-06: "pillasr is the regiosatry": the registry names Pillar and keeps only who uses each primitive
+  expect c.registry.primitives.registry == "pillar/contracts/contracts.eg", json(c.registry.primitives)
+  let ident = filter(c.registry.primitives.used, fn(p) = p.id == "pillar:identity")[0]
+  expect ident.used_by contains "core" and not has(ident, "gap"), json(ident)
   expect c.registry.wires[0].id == "core->crf-cie-eg", json(c.registry.wires)
   expect c.contract.roads == ["core->crf-cie-eg", "crf-cie-eg->cli"] and len(c.contract.hash) == 64, json(c.contract)
   expect c.ledger.ok and c.ledger.verified.ok, json(c.ledger)
