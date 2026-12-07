@@ -1,0 +1,55 @@
+// raid/copilot/chat/build.intent — the build intent: any of these words or phrases, said any way, starts a build in the chat (RAID analyses
+// it, Emerge builds it step by step, asking when it does not know). One per line; edit freely, nothing is fixed in code. Read on every message.
+// James Brooks, 2026-12-06: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." ·
+// "okay so you say lets build a project. or i have an idea. or i want to spec something. or i want to brainstorm." · "okay but nothing hardcoded."
+build
+make
+create
+design
+designs
+generate
+develop
+draft
+put together
+ui
+ux
+interface
+screen
+screens
+graphics
+graphic
+emergentgraphics
+emergent graphics
+egx
+looking glass
+layout
+page
+editor
+app
+application
+applications
+program
+tool
+canvas
+project
+idea
+ideas
+spec
+specs
+specify
+brainstorm
+brainstorming
+plan
+window
+panel
+mockup
+prototype
+i want a
+i need a
+i want an
+i need an
+i would like
+give me
+get me
+can you make
+could you make

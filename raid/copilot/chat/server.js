@@ -231,15 +231,14 @@ const egCli = (cmd, q) => { const r = _spawnSync(process.execPath, [EG, 'run', '
   const o = String(r.stdout || ''); const at = o.lastIndexOf('\n{'); try { return JSON.parse(at >= 0 ? o.slice(at + 1) : o); } catch (_) { return { ok: false, why: (o || r.stderr || 'no answer').slice(-400) }; } };
 const egStart = (words, name, round) => { const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
 // 2026-12-06 — his: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." The intent,
-// as data (edit the words here): any of its words, said any way, means the build; nothing to remember
-const INTENTS = [
-  { id: 'build', means: 'make something he can see or use: RAID analyses it, Emerge builds it gate by gate with EmergentGraphics',
-    words: ['build', 'make', 'create', 'design', 'designs', 'generate', 'develop', 'draft', 'put together', 'ui', 'ux', 'interface', 'screen', 'screens',
-      'graphics', 'graphic', 'emergentgraphics', 'emergent graphics', 'egx', 'looking glass', 'layout', 'page', 'editor', 'app', 'application', 'applications', 'program', 'tool', 'canvas', 'window', 'panel', 'mockup', 'prototype'],
-    lead: /^\s*(i\s+(want|need|would like)|give me|get me|can you (make|do|get)|could you (make|do))\b/i }
-];
+// its words live in build.intent beside this file, never here
+const INTENTS = [{ id: 'build', means: 'make something he can see or use: RAID analyses it, Emerge builds it step by step' }];
+// his: "okay but nothing hardcoded." The words are read from raid/copilot/chat/build.intent on every message (one per line, // a comment);
+// the list above is used only if that file cannot be read, and that is said in the log
+const intentWords = () => { try { return fs.readFileSync(path.join(__dirname, 'build.intent'), 'utf8').split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith('//')); }
+  catch (e) { console.warn('build.intent could not be read (' + e.message + '): no build intent until it can be'); return []; } };   // nothing built in: his "hardcoded has to earn its place"
 const intentOf = (text) => { const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
-  return INTENTS.find((it) => it.lead.test(text) || it.words.some((w) => t.includes(' ' + w + ' '))) || null; };
+  return intentWords().some((w) => t.includes(' ' + w.replace(/[^a-z0-9 ]+/g, ' ').trim() + ' ')) ? INTENTS[0] : null; };
 const WANTS_BUILT = { test: (text) => !!intentOf(text) };
 const okName = (n) => /^[a-z0-9-]{3,40}$/i.test(String(n || ''));
 async function buildRoute(req, res, send) {
@@ -306,7 +305,10 @@ async function handle(req, res) {
     if (rt.named) { const said = `Got it — ${rt.named.name} is ${nameOf(rt.named.id).split(' · ')[0]}. Say "talk to ${rt.named.name}" or /${rt.named.name.toLowerCase()}.`; keep({ id: null, at: Date.now(), text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); }
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
     // 2026-12-06 — his: "It can ask if it doesn't know." While a build is asking him something, what he says next is his answer, in his words
-    { const lastB = [...turns()].reverse().find((t) => t.build); if (lastB && rt.agent === 'nexus') { const st = egCli('run-status', { name: lastB.build });
+    // the build that is asking is found from the builds' own run files (newest first), not from the chat's turns: a "try again" round has no turn
+    const asking = (() => { try { return fs.readdirSync(REQS).map((d) => ({ d, f: path.join(REQS, d, 'run.eg') })).filter((x) => fs.existsSync(x.f))
+      .map((x) => ({ ...x, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at).slice(0, 20).find((x) => /\n\s*state = "asking"/.test(fs.readFileSync(x.f, 'utf8'))); } catch (_) { return null; } })();
+    { const lastB = asking ? { build: asking.d } : null; if (lastB && rt.agent === 'nexus') { const st = egCli('run-status', { name: lastB.build });
       if (st && st.state === 'asking') { const a = egCli('run-answer', { name: lastB.build, text: rt.text }); if (a && a.ok) { egStart(st.words, lastB.build, st.round || 1);
         const said = 'Thanks! Carrying on.'; keep({ id: null, at: Date.now(), text: rt.text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); } } } }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};

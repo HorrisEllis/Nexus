@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.753: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-753-2026-12-06-kinds-and-fields-from-the-chat : section id "changelog.0.60.753.s-0-60-753-2026-12-06-kinds-and-fields-from-the-chat" uuid "c0753a01-0753-4c53-9a53-2026120607530" {
+  # 0.60.753 — 2026-12-06 — A request in the chat maps to an Emerge kind and is written field by field, each field gated
+  James, 2026-12-06: "okay so you say lets build a project. or i have an idea. or i want to spec something. or i want to brainstorm." ·
+  "okay but nothing hardcoded." · "axioms dude" · "no intents are mapped to kinds right?" · "do it. the fields and kinds" · "i think it timed
+  out." · "where it says parts, replace it with primitives"
+
+  - raid/pipeline/intents.eg (new, a field file he edits): five intents (screen, project, idea, service, test), each its words, its Emerge
+    kind and its fields. The project's "parts" field is now "primitives" (his words).
+  - raid/pipeline/kind-build.eg (new): kind_of picks the intent whose words the request holds most of; field fills one field, gated (not
+    empty, not UNKNOWN, not the request said back, not another field repeated); a field not known stays "gap: not known yet", never invented;
+    write saves <intent>.<kind>.eg and checks it reads back whole.
+  - raid/pipeline/run.eg: after the toolkit step, a request with a kind of fields runs one step per field ("Writing the <field>"), then
+    "Saving the finished <intent>"; a screen goes on the old path.
+  - raid/copilot/chat/build.intent (new): the chat's build words, one per line; nothing in server.js.
+  - raid/copilot/chat/server.js: an answer goes to the build that is asking, found from the runs' own run.eg files (newest first), not the
+    chat's turns; before, "its like cos ui" started a new build because a "try again" round has no turn.
+  - raid/copilot/chat/index.html: the finished compartment shows what Nexus worked out, the request file, the checks, the red team.
+  - Proof: run bmxcfghy6, "i want to spec a project that tracks how much water i drink each day", asked him one question in the chat,
+    passed every field step and saved project.system.eg (8 fields filled, 5 kept as gaps), waiting for his verdict.
+  - Coder's part: the code. The intents, the kinds' fields and every call are his.
+}

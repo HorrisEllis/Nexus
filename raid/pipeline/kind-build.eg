@@ -1,0 +1,97 @@
+// raid/pipeline/kind-build.eg — his words mapped to an Emerge kind and its fields (raid/pipeline/intents.eg, editable), each field filled as its
+// own step and gated, the output one field file of that kind. James Brooks, 2026-12-06: "no intents are mapped to kinds right?" · "do it. the
+// fields and kinds" · "okay but nothing hardcoded." · "axioms dude". Nothing here names a kind or a field: the map does.
+//   kind_of(words)              → the intent whose words the request holds most of (said which, and why); none: { none: true }
+//   field(dir, it, f, o)        → one field filled from what is known, gated (not empty, not UNKNOWN, not the request said back, not another field's words)
+//   write(dir, it)              → dir/<name>.<kind>.eg, the kind's field file, read back whole (its gate)
+use "./store.eg" as S
+use "./work.eg" as W
+use "./redteam.eg" as T
+
+let MAP = "raid/pipeline/intents.eg"
+
+fn _norm(t: string): string {
+  var s = " "
+  for w in split(lower(t), " ") { s = s + trim(replace(replace(replace(replace(w, ",", ""), ".", ""), "!", ""), "?", "")) + " " }
+  return s
+}
+
+fn kind_of(words: string): map {
+  let m = S.load(MAP)
+  let t = _norm(words)
+  var best = null
+  var score = 0
+  for it in m.intents {
+    var n = 0
+    for w in it.words { if find_text(t, " " + lower(w) + " ") >= 0 { n = n + 1 } }
+    if n > score { score = n; best = it }
+  }
+  if best == null { return { none: true, why: "no intent in " + MAP + " holds any word of the request" } }
+  var out = best
+  out.score = score
+  return out
+}
+
+fn _known(dir: string): string {
+  let d = S.load(dir + "/request.dag")
+  var s = "The request: " + d.nodes["end"].what + "\n"
+  let t = get(get(d, "questions", {}), "end", null)
+  if t != null { for r in t.rows { if r.status == "answered" { s = s + "- " + replace(r.aspect, "_", " ") + ": " + str(r.answers[len(r.answers) - 1].text) + "\n" } } }
+  let g = get(d, "generated", null)
+  if g != null { for f in get(g, "failure_modes", []) { s = s + "- could go wrong: " + f + "\n" } }
+  return s
+}
+
+fn _sofar(dir: string): map {
+  if path_exists(dir + "/fields.eg") { return S.load(dir + "/fields.eg") }
+  return { fields: {} }
+}
+
+fn field(dir: string, it: map, f: string, o: map): map {
+  let known = _known(dir)
+  var have = _sofar(dir)
+  var fs = have.fields
+  let d = S.load(dir + "/request.dag")
+  let req = d.nodes["end"].what
+  let words = "You fill one field of a " + it.name + " (an Emerge " + it.kind + "), from what is known below. Write only the field's value, one to three plain lines. If it cannot be known from this, answer exactly UNKNOWN.\n\n" + known + "\nThe field: " + replace(f, "_", " ") + "\nIts value:"
+  var why = ""
+  var n = 0
+  while n < len(o.ladder) {
+    let s = W.say(o.door, o.ladder[n], dir, words + why)
+    n = n + 1
+    if s.why != null { return { ok: false, why: s.why } }
+    let v = trim(s.text)
+    var bad = ""
+    if v == "" { bad = "it was empty" }
+    else if find_text(upper(v), "UNKNOWN") >= 0 { bad = "unknown" }
+    else if T.overlap(v, req) >= 0.9 { bad = "it said the request back" }
+    else { for k in keys(fs) { if bad == "" and T.overlap(v, str(fs[k])) >= 0.8 { bad = "it repeated the " + replace(k, "_", " ") } } }
+    if bad == "" {
+      fs[f] = v
+      have.fields = fs
+      S.save(dir + "/fields.eg", "fields", have)
+      return { ok: true, field: f, value: v, by: o.ladder[n - 1] }
+    }
+    if bad == "unknown" { n = len(o.ladder) }
+    else { why = "\nAn earlier answer was refused: " + bad + ". Say something new about this field only." }
+  }
+  // not known: a gap, kept and said, never invented
+  fs[f] = "gap: not known yet"
+  have.fields = fs
+  S.save(dir + "/fields.eg", "fields", have)
+  return { ok: true, field: f, value: "gap: not known yet", gap: true }
+}
+
+fn write(dir: string, it: map): map {
+  let fs = _sofar(dir).fields
+  let d = S.load(dir + "/request.dag")
+  let out = dir + "/" + it.name + "." + it.kind + ".eg"
+  var v = { kind: it.kind, intent: it.name, request: d.nodes["end"].what }
+  for k in keys(fs) { v[k] = fs[k] }
+  S.save(out, it.kind, v)
+  let back = S.load(out)
+  let missing = filter(it.fields, fn(f) = not has(back, f))
+  if len(missing) > 0 { return { ok: false, why: "the file did not read back whole: missing " + join(missing, ", ") } }
+  let gaps = filter(it.fields, fn(f) = str(back[f]) == "gap: not known yet")
+  return { ok: true, source: out, kind: it.kind, fields: len(it.fields), gaps: gaps }
+}

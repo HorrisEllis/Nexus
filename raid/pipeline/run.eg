@@ -13,6 +13,7 @@ use "./generate.eg" as G
 use "./ui-build.eg" as U
 use "./redteam.eg" as T
 use "./questions.eg" as Q
+use "./kind-build.eg" as K
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -114,6 +115,28 @@ fn start(root: string, name: string, words: string, o: map): map {
     run = _set(run, "toolkit", "", "running", "", null); _save(dir, run)
     run = _step(dir, run, "toolkit", "", G.generate(root, dir + "/request.dag", o.door, o.ladder[0], 5))
     if run.state == "held" { return run }
+  }
+  // 2026-12-06, his: "no intents are mapped to kinds right?" · "do it. the fields and kinds": the request's kind, from the editable map
+  // (raid/pipeline/intents.eg); a kind with fields is filled field by field, each its own step and check; a screen goes on below
+  let it = K.kind_of(run.words)
+  if not get(it, "none", false) and len(it.fields) > 0 {
+    run.kind = it.kind
+    for f in it.fields {
+      let id = "fd-" + f
+      if not _done(run, id) {
+        let label = "Writing the " + replace(f, "_", " ")
+        run = _set(run, id, label, "running", "", null); _save(dir, run)
+        run = _step(dir, run, id, label, K.field(dir, it, f, o))
+        if run.state == "held" { return run }
+      }
+    }
+    run = _set(run, "output", "Saving the finished " + it.name, "running", "", null); _save(dir, run)
+    run = _step(dir, run, "output", "Saving the finished " + it.name, K.write(dir, it))
+    if run.state == "held" { return run }
+    run.state = "waiting for his verdict"
+    run.ended = str(now_ms())
+    _save(dir, run)
+    return run
   }
   if not _done(run, "plan") {
     run = _set(run, "plan", "", "running", "", null); _save(dir, run)

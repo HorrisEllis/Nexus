@@ -19,7 +19,7 @@
   button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 14px var(--font); cursor: pointer; } button[disabled] { opacity: .4; }
   .wait { color: var(--nx-muted); font-style: italic; }
   .bcanvas { margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line-soft, #222a38); }
-  .bhead { font: 12px var(--mono, monospace); color: var(--nx-muted); margin-bottom: 8px; }
+  .bhead { font: 12px var(--mono, monospace); color: var(--nx-muted); margin-bottom: 8px; cursor: pointer; } .bhead::after { content: '  · open'; color: #38bdf8; }
   .bflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .bstep { width: 150px; padding: 8px; border-radius: 10px; border: 1px solid #2a3142; background: #121722; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
   .bstep b { font-weight: 500; color: var(--nx-bright, #fff); } .bstep small { opacity: .7; } .bstep img { max-width: 100%; border-radius: 4px; image-rendering: pixelated; }
@@ -87,6 +87,9 @@ async function drawBuilds() {
   }
 }
 setInterval(drawBuilds, 2000);
+// open any build's compartment at any time, mid-way too: click its header
+document.addEventListener('click', async (e) => { const h = e.target.closest('.bhead'); if (!h) return; const b = h.parentElement.dataset.build;
+  const st = await (await fetch('/build/' + encodeURIComponent(b), { cache: 'no-store' })).json(); if (st && st.steps) compartment(b, st); });
 const modal = document.createElement('div'); modal.className = 'bmodal'; document.body.appendChild(modal);
 function offer(b, st) { modal.innerHTML = `<div class="bbox"><b>It's ready!</b><p>You asked for: ${esc(st.words)}</p><p>Want to see it?</p><div class="brow"><button id="bopen">Show me</button><button id="blater" class="bghost">Later</button></div></div>`;
   modal.style.display = 'grid'; $('blater').onclick = () => { modal.style.display = 'none'; }; $('bopen').onclick = () => compartment(b, st); }
@@ -94,10 +97,17 @@ async function compartment(b, st) {
   const out = (st.steps.find((s) => s.id === 'output') || {}).out || {}, red = (st.steps.find((s) => s.id === 'redteam') || {}).out || {};
   let src = ''; try { src = out.source ? await (await fetch(fileUrl(b, out.source))).text() : ''; } catch (_) {}
   let rt = ''; try { rt = await (await fetch(fileUrl(b, `raid/data/requests/${b}/redteam.eg`))).text(); } catch (_) {}
+  // 2026-12-06 — his: "that means nothing unless i can do it and see it": what Nexus worked out (the answers, the genesis slots, the outcomes,
+  // the failure modes made checks, the gaps) is the request's own file, shown here whole
+  let dag = ''; try { dag = await (await fetch(fileUrl(b, `raid/data/requests/${b}/request.dag`))).text(); } catch (_) {}
+  const pick = (re) => [...dag.matchAll(re)].map((m) => m[1].replace(/\\"/g, '"'));
+  const answers = pick(/text = "([^"\\]*(?:\\.[^"\\]*)*)"/g).filter((t) => !/^unknown$/i.test(t)).slice(0, 40);
   const gates = st.steps.map((s) => `<li class="${esc(s.status)}">${esc(s.label)} — ${esc(s.status)}</li>`).join('');
   modal.innerHTML = `<div class="bbox wide"><div class="brow sp"><b>Here's what Nexus made</b><button id="bx" class="bghost">Close</button></div>
     <p>You asked for: ${esc(st.words)}</p>
     ${out.image ? `<img class="bshot" src="${fileUrl(b, out.image)}">` : ''}
+    <details open><summary>What Nexus worked out (${answers.length} answers)</summary><ul>${answers.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
+    <details><summary>Everything it knows about your request (the request's file)</summary><pre>${esc(dag.slice(0, 40000))}</pre></details>
     <details open><summary>Checks it passed: ${st.steps.filter((s) => s.status === 'passed').length} of ${st.steps.length}</summary><ul class="bgates">${gates}</ul></details>
     <details><summary>When I tried to break it: ${red.fails || 0} problems found and fixed, ${red.holds || 0} held up, ${red.merged || 0} were the same problem twice</summary><pre>${esc(rt)}</pre></details>
     <details><summary>The file it made (${esc(String(out.source || 'screen.eg').split('/').pop())})</summary><pre>${esc(src.slice(0, 20000))}</pre></details>

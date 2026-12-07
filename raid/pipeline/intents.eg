@@ -1,0 +1,33 @@
+field intents : intents id "intents.intents-eg" uuid "e8892025-aff6-47db-8aa1-91859cf2c35c" {
+  about = "his words mapped to an Emerge kind (emerge/kinds/<kind>.eg) and the fields Nexus fills for it; edit freely. James Brooks, 2026-12-06: no intents are mapped to kinds right? - do it. the fields and kinds"
+  field intents-1 : intents id "intents.intents-eg.intents-1" uuid "fdcdd20f-e0bd-474d-8c58-212334219d37" {
+    name = "screen"
+    kind = "scene"
+    words = ["ui", "ux", "screen", "interface", "graphics", "emergentgraphics", "egx", "layout", "page", "canvas", "window", "panel", "mockup", "design"]
+    fields = []
+  }
+  field intents-2 : intents id "intents.intents-eg.intents-2" uuid "357a298a-df7b-420a-8230-0ada66334409" {
+    name = "project"
+    kind = "system"
+    words = ["project", "application", "app", "program", "tool", "editor", "spec", "specify", "specs"]
+    fields = ["what_it_is", "purpose", "who_uses_it", "what_it_does", "what_it_is_becoming", "runs_on", "folder", "primitives", "inputs", "outputs", "must_never", "done_when"]
+  }
+  field intents-3 : intents id "intents.intents-eg.intents-3" uuid "17121561-1bcd-43bf-8a2c-71c64c152874" {
+    name = "idea"
+    kind = "section"
+    words = ["idea", "ideas", "brainstorm", "brainstorming", "plan"]
+    fields = ["the_idea", "why_it_matters", "who_it_is_for", "possible_outcomes", "what_could_go_wrong", "open_questions", "first_step"]
+  }
+  field intents-4 : intents id "intents.intents-eg.intents-4" uuid "b4df2045-8213-4dd0-8f3f-63746b35b8e5" {
+    name = "service"
+    kind = "service"
+    words = ["service", "server", "background", "daemon"]
+    fields = ["what_it_does", "what_it_runs", "when_it_starts", "when_it_stops", "what_it_keeps", "how_it_fails"]
+  }
+  field intents-5 : intents id "intents.intents-eg.intents-5" uuid "cce0d891-b63b-46fe-82a6-2e0f1a1ff9a6" {
+    name = "test"
+    kind = "test"
+    words = ["test", "tests", "check", "verify"]
+    fields = ["what_it_tests", "given", "when", "then", "how_it_fails"]
+  }
+}
