@@ -168,7 +168,9 @@ fn start(root: string, name: string, words: string, o: map): map {
     var why = ""
     if len(c.unknown) > 0 { why = "not in genesis: " + join(c.unknown, ", ") }
     if len(c.components) == 0 { why = "nothing was picked from genesis" }
-    run = _step(dir, run, "compartment", "", { ok: why == "", why: why, components: len(c.components), layers: len(c.layers), picks: c.picks })
+    // names and wires too, so a screen (Idearium's canvas, in the chat) draws what the idea is made of without reading the compartment's file
+    run = _step(dir, run, "compartment", "", { ok: why == "", why: why, components: len(c.components), layers: len(c.layers), picks: c.picks,
+      names: map(c.components, fn(x) = x.name), wires: map(c.registry.wires, fn(w) = { from: w.from, to: w.to }) })
     if run.state == "held" { return run }
   }
   // the spec is his to approve; nothing goes to the pipeline before his yes

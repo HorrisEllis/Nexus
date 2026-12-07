@@ -29,6 +29,8 @@ const ACTIONS = {
   'dock.lineage': { label: 'Show provenance and lineage', icon: 'ledger', kbd: 'L', group: 'Panels', run: () => openPanel('lineage') },
   // 2026-12-06 (AD15e) — his: "yes make it eg aware": a build's lineage, as Emerge drew it, in the node screen
   'eg.lineage':   { label: 'Open a build’s lineage (Emerge)', icon: 'ledger', group: 'Emerge', run: () => openEgLineage() },
+  // 2026-12-06 — his: "actually cos is fine since it is up constantly": Copilot's builds on this canvas, read only (node-screen.js openCopilotBuild)
+  'copilot.build': { label: 'Open a Copilot build', icon: 'ledger', group: 'Copilot', run: () => openCopilotBuild() },
   'step.add':     { label: 'Add a step…', icon: 'plus', kbd: 'A', group: 'Edit', run: () => setTimeout(() => menu(catMenu('after'), null, { search: true, palette: true, placeholder: S.sel ? 'Add a step after the selected one' : 'Add a step at the end' }), 0) },
   'step.beside':  { label: 'Add a parallel branch…', icon: 'gate', group: 'Edit', off: () => !(S.sel && S.sel.t === 'step') ? 'Select a step first.' : null, run: () => setTimeout(() => menu(catMenu('beside'), null, { search: true, palette: true, placeholder: 'A step beside the selected one (same inputs)' }), 0) },
   'step.if':      { label: 'Add an If… after it', icon: 'gate', group: 'Edit', off: () => !catOf('condition') ? 'No condition step in the catalogue.' : null, run: () => addStep('condition', 'after') },
@@ -55,11 +57,11 @@ const save = () => { store.set('dock', [...S.open]); store.set('folded', [...S.f
 const openPanel = (id) => { S.open.add(id); S.folded.delete(id); save(); dock(); rail(); };
 const MENUS = {
   run: ['run.start', 'run.pause', 'run.continue', '-', 'run.retry', 'run.model', '-', 'run.cancel'],
-  more: ['pipe.new', 'pipe.dup', 'pipe.export', 'pipe.erv', 'pipe.copyId', '-', 'dock.pipe', 'dock.lib', 'dock.lineage', 'eg.lineage', 'dock.cli', '-', 'view.fit', 'view.max', 'dock.all', 'dock.none'],
+  more: ['pipe.new', 'pipe.dup', 'pipe.export', 'pipe.erv', 'pipe.copyId', '-', 'dock.pipe', 'dock.lib', 'dock.lineage', 'eg.lineage', 'copilot.build', 'dock.cli', '-', 'view.fit', 'view.max', 'dock.all', 'dock.none'],
   step: ['step.inspect', 'gate.editIt', '-', 'step.add', 'step.beside', 'step.if', '-', 'step.dup', 'step.del', '-', 'run.retry', 'step.runTo', 'step.skip', '-', 'step.copyId'],
   gate: ['gate.editIt', '-', 'step.add', 'step.if', '-', 'run.retry', 'step.copyId'],
   draft: ['pipe.save', 'pipe.discard'],
-  canvas: ['step.add', 'dock.lib', '-', 'view.fit', 'view.in', 'view.out', 'view.max', '-', 'dock.pipe', 'dock.lineage', 'eg.lineage', 'dock.cli', '-', 'run.start'],
+  canvas: ['step.add', 'dock.lib', '-', 'view.fit', 'view.in', 'view.out', 'view.max', '-', 'dock.pipe', 'dock.lineage', 'eg.lineage', 'copilot.build', 'dock.cli', '-', 'run.start'],
   call: ['call.pin', 'call.live', 'call.copy', 'call.context', 'call.replay', '-', 'call.think', 'call.wrap', 'call.all', '-', 'view.max', 'dock.cli'],
 };
 const lbl = (a) => typeof a.label === 'function' ? a.label() : a.label;

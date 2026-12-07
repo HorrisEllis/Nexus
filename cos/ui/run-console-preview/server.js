@@ -163,6 +163,12 @@ async function handle2(q, r, u) {
       if (said) { r.statusCode = 500; return json(r, { ok: false, error: 'lineage-view: ' + said.trim() }); } }
     r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(html));
   }
+  // 2026-12-06 — James: "okay now with copilot it uses the canvas thats in the canvas tan in idearium for the canvas and visual element" · "no dont
+  // couple" · "actually cos is fine since it is up constantly". Copilot's builds on this canvas, read only, each answer Copilot's own (its /build
+  // route, RAID's run underneath): nothing here starts, steers or stores a build, so either side can be swapped.
+  if (u.pathname === '/copilot/builds') { const x = await get(3750, '/build', 8000); return json(r, x || { ok: false, error: 'Copilot did not answer on 3750' }); }
+  if (u.pathname === '/copilot/build') { const n = String(u.searchParams.get('name') || ''); if (!/^[a-z0-9-]{3,40}$/i.test(n)) return json(r, { ok: false, error: 'no such build' });
+    const x = await get(3750, '/build/' + encodeURIComponent(n), 15000); return json(r, x || { ok: false, error: 'Copilot did not answer on 3750' }); }
   if (u.pathname === '/lineage-preview') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(__dirname, 'lineage-preview.html'))); }
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');

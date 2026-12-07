@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.763: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-763-2026-12-06-copilot-builds-on-the-canvas : section id "changelog.0.60.763.s-0-60-763-2026-12-06-copilot-builds-on-the-canvas" uuid "c0763a01-0763-4c63-9a63-2026120607630" {
+  # 0.60.763 — 2026-12-06 — Copilot's builds on COS's canvas, read only
+  James, 2026-12-06: "now have it use the canvas i said. you know the one in idearium in the canvas tab" · "no dont couple" · "its in idearium i already said that" · "actually cos is fine since it is up constantly"
+
+  - cos/ui/run-console-preview/server.js: /api/cos/view/copilot/builds and /api/cos/view/copilot/build?name=, each asking Copilot's own /build
+    route on 3750. Nothing here starts, steers or stores a build; either side can be swapped.
+  - cos/ui/automation/pages/node-screen.js: openCopilotBuild. The node screen lists Copilot's runs, newest first, and draws the chosen one: each
+    step coloured by how it went and why it was held, the question it waits on (answered in Copilot's chat), the parts it picked from genesis
+    with their wires, and the toolkit's what-ifs. It reads again every 4 s while open on that run.
+  - cos/ui/automation/pages/menu.js: "Open a Copilot build", in the canvas menu, the More menu and Ctrl K.
+  - raid/pipeline/run.eg: the compartment step's out gains names and wires, so a screen draws the idea's parts without reading its files.
+    Runs from before this release show the parts without wires.
+  - Checked live: in the canvas (7797/automation, Ctrl K → Open a Copilot build), the water run bmxco6wd0 drew with six passed steps and plan
+    held: "the engine model-huihui-ai-qwen2-5-coder-abliterate-7b did not answer on 10060 within 3 minutes of COS waking it".
+  - Not yet: the wires on a new run (needs a run after this release); a click on a part to open its file.
+  - Coder's part: the code. The canvas, its place in COS, and keeping the two uncoupled are his.
+}

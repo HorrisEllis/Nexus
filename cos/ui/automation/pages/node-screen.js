@@ -179,3 +179,36 @@ async function openEgLineage(rel) { S.nodeScreen = null; S.stepScreen = null; le
     + (ls.length ? ls.map((x) => `<div class="ns-h" data-ns="eg" data-v="${esc(x.path)}" title="${esc(x.path)}" style="cursor:pointer;${x.path === cur ? 'color:var(--sky)' : ''}">${esc(name(x.path))}<div class="ns-k" style="text-transform:none;letter-spacing:0">${esc(x.path.split('/').slice(0, -1).join('/'))} · ${esc(ago(x.at))}</div></div>`).join('') : '<div class="dk-empty">None found under emerge/.</div>')
     + `</div><div class="ns-col" style="padding:0">${cur ? `<iframe title="Lineage" src="/api/cos/view/eg/view?path=${encodeURIComponent(cur)}" style="border:0;width:100%;height:100%;background:var(--bg)"></iframe>` : ''}</div></div>`;
   el.className = 'open'; }
+// 2026-12-06 — Copilot's builds on this canvas. James: "okay now with copilot it uses the canvas thats in the canvas tan in idearium for the canvas and
+// visual element" · "no dont couple" · "actually cos is fine since it is up constantly". Read only: the node screen lists Copilot's runs (newest
+// first, through /api/cos/view/copilot/builds, which asks Copilot's own /build) and draws the chosen one: each step coloured by how it went, the
+// question it waits on (answered in Copilot's chat, not here), and the parts it picked from genesis with their wires. Nothing here starts or
+// steers a build. It reads again every 4 s while it is open on that run.
+const CB_C = { passed: 'var(--ok)', running: 'var(--sky)', asking: 'var(--amber)', held: 'var(--amber)', failed: 'var(--coral)', refused: 'var(--coral)' };
+function cbParts(st) { const o = (st && st.out) || {}, names = o.names || o.picks || [], wires = o.wires || [];
+  if (!names.length) return ''; const w = 150, gap = 40, W = names.length * (w + gap) + gap, at = (n) => gap + names.indexOf(n) * (w + gap) + w / 2;
+  const arcs = wires.filter((x) => names.includes(x.from) && names.includes(x.to)).map((x) => { const a = at(x.from), b = at(x.to), h = 30 + Math.abs(b - a) / 6;
+    return `<path d="M${a} 70 C${a} ${70 - h} ${b} ${70 - h} ${b} 70" fill="none" stroke="var(--violet)" stroke-width="1.4" marker-end="url(#cbA)"><title>${esc(x.from)} → ${esc(x.to)}</title></path>`; }).join('');
+  const boxes = names.map((n) => `<rect x="${at(n) - w / 2}" y="70" width="${w}" height="34" rx="6" fill="var(--bg2)" stroke="var(--edge)"/><text x="${at(n)}" y="92" text-anchor="middle" fill="var(--bright)" font-size="12" font-family="var(--mono)">${esc(n)}</text>`).join('');
+  return `<h4 style="margin:18px 0 6px">Parts it picked from genesis${wires.length ? ' and how they are wired' : ''}</h4><svg viewBox="0 0 ${W} 120" style="width:100%;max-width:${W}px;height:auto"><defs><marker id="cbA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--violet)"/></marker></defs>${arcs}${boxes}</svg>`; }
+async function openCopilotBuild(name) { S.nodeScreen = null; S.stepScreen = null; let el = $('nodescreen'); if (!el) { el = document.createElement('div'); el.id = 'nodescreen'; document.body.appendChild(el); }
+  el.onclick = (e) => { const x = e.target.closest('[data-ns]'); if (!x) return; e.preventDefault(); if (x.dataset.ns === 'close') { el.dataset.cb = ''; closeNode(); } else if (x.dataset.ns === 'cb') openCopilotBuild(x.dataset.v); };
+  if (el.className !== 'open' || !el.dataset.cb) { el.innerHTML = '<div class="ns-head"><div><div class="ns-k">Copilot · a build</div><div class="ns-name">Reading…</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>'; el.className = 'open'; }
+  let ls = [], b = null, said = '';
+  try { const r = await (await fetch('/api/cos/view/copilot/builds')).json(); if (r.ok === false) said = r.error; ls = r.runs || []; } catch (e) { said = e.message; }
+  const cur = name || (ls[0] && ls[0].name) || null;
+  if (!said && cur) { try { b = await (await fetch('/api/cos/view/copilot/build?name=' + encodeURIComponent(cur))).json(); if (b && b.ok === false) { said = b.error; b = null; } } catch (e) { said = e.message; } }
+  el.dataset.cb = cur || '';
+  const steps = (b && b.steps) || [], comp = steps.find((s) => s.id === 'compartment'), ask = b && b.ask;
+  el.innerHTML = `<div class="ns-head"><div><div class="ns-k">Copilot · a build, as it goes (read only)</div><div class="ns-name">${b ? esc(b.words || cur) : esc(said || 'Copilot has no builds yet')}</div></div><button class="ns-x" data-ns="close">× Close (Esc)</button></div>`
+    + `<div class="ns-body" style="grid-template-columns:240px 1fr"><div class="ns-col"><h4>Builds (newest first)</h4>`
+    + (ls.length ? ls.map((x) => `<div class="ns-h" data-ns="cb" data-v="${esc(x.name)}" style="cursor:pointer;${x.name === cur ? 'color:var(--sky)' : ''}">${esc(x.name)}<div class="ns-k" style="text-transform:none;letter-spacing:0">${esc(ago(x.at))}</div></div>`).join('') : `<div class="dk-empty">${said ? esc(said) : 'None yet. Ask Copilot to build something in its chat.'}</div>`)
+    + `</div><div class="ns-col" style="overflow:auto">`
+    + (b ? `<div class="ns-k" style="text-transform:none;letter-spacing:0;margin-bottom:10px">${esc(b.state || '')}${b.idea && b.idea.uuid ? ' · in Idearium as ' + esc(b.idea.uuid) : ''}${b.approved && b.approved.yes ? ' · you said “' + esc(b.approved.said || 'yes') + '”' : ''}</div>`
+      + (ask ? `<div style="border:1px solid var(--amber);border-radius:6px;padding:8px 10px;margin-bottom:12px"><div class="ns-k" style="color:var(--amber)">Waiting on you, in Copilot's chat</div>${esc(ask.question || '')}${(ask.choices || []).length ? '<div class="ns-k" style="text-transform:none;letter-spacing:0">' + ask.choices.map(esc).join(' · ') + '</div>' : ''}</div>` : '')
+      + `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">` + steps.map((s, i) => `${i ? '<span style="align-self:center;color:var(--text3)">→</span>' : ''}<div title="${esc(s.why || '')}" style="border:1px solid ${CB_C[s.status] || 'var(--edge)'};border-left-width:4px;border-radius:6px;padding:6px 10px;min-width:130px;background:var(--bg2)"><div class="ns-k" style="color:${CB_C[s.status] || 'var(--text2)'}">${esc(s.id)} · ${esc(s.status || '')}</div><div style="font-size:12px">${esc(s.label || '')}</div>${s.why ? `<div class="ns-k" style="text-transform:none;letter-spacing:0;color:var(--coral)">${esc(s.why)}</div>` : ''}</div>`).join('') + `</div>`
+      + cbParts(comp)
+      + (((steps.find((s) => s.id === 'toolkit') || {}).out || {}).outcomes || []).slice(0, 6).map((o, i) => `${i ? '' : '<h4 style="margin:18px 0 6px">What could go wrong (the toolkit)</h4>'}<div style="font-size:12px;margin:3px 0;color:var(--text2)">· ${esc(o)}</div>`).join('')
+      : '') + `</div></div>`;
+  el.className = 'open';
+  if (cur) setTimeout(() => { const e2 = $('nodescreen'); if (e2 && e2.className === 'open' && e2.dataset.cb === cur && !S.nodeScreen && !S.stepScreen) openCopilotBuild(cur); }, 4000); }
