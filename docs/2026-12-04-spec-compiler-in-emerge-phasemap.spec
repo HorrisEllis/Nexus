@@ -449,3 +449,27 @@ spec:
     james: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like genesis.compartment.eg"
     built: "raid/pipeline/genesis-compartment.eg + genesis-picks.eg (editable): the filled genesis slots bring their components; genesis.eg takes what they depend on; <request>/genesis.compartment.eg (kind compartment). Called by request.eg open() and run.eg's gated compartment step."
     reading_to_confirm: "\"a cos compartment type maybe\": written as kind compartment (emerge/kinds/compartment.eg) with of: genesis; a kind of its own (genesis.compartment) is his call"
+
+# ── ADDENDUM 2026-12-07 (after 0.60.770) — his end state mapped onto SE (nothing built) ──
+# His, 2026-12-07: "I want the end state using the genesis comaprtment as the example and building the idea from that is the end state. dag is
+# executable and independant. pre-req is the onditinoss for the onditions. recursively decompose until the modle can handle it.. those are the
+# primitives kinds. the end state compartmnet needs to have the contract as the end state inside of it already. needs to know the os, the
+# interface, also using warp. also having this wired into ideairum." · "What's missing is the decompose-until-a-3b-can-do-it step and the wiring
+# between these four. <-- this" · "and everything else that gets the 3b coding any system. expanding the gates and steps also"
+# Where each part already lives (read 2026-12-07):
+#   - the genesis compartment: raid/pipeline/genesis-compartment.eg (0.60.758–760; the idea's components, its Pillar registry, the
+#     interaction contract, the causal chain ledger), built on emerge/kinds/spec/genesis.eg (the idea mapped onto genesis, its DAG by layer).
+#   - the run, gate by gate: raid/pipeline/run.eg (idea, intent, answer, compartment, approve, toolkit, output | plan, redteam, compose, output).
+#   - the kinds: raid/pipeline/intents.eg (words to kinds); the primitives: Pillar (pillar/contracts/contracts.eg).
+#   - the 3b writing Emerge: EMB2 (kind_pick, the grammar per temperature, 0.60.766–767); the door routes and reloads (PG4, 0.60.768).
+#   - Idearium: IH6 (ideas to builds: Copilot logs to Idearium first).
+# What his words add, by phase (each expands its phase; none is a new one):
+#   - SE3_contract_and_end_state: the end-state contract written INTO the genesis compartment when it is made, not beside it.
+#   - SE6_the_dag_and_prerequisites: the DAG executable on its own (each node runnable from its file, no caller needed); a node's
+#     prerequisites are conditions, each itself a node with its own conditions ("pre-req is the conditions for the conditions"); decomposed
+#     recursively by edges until a node fits the 3b (its size and kind within what the 3b has passed before: EMB2's ledger), the leaves
+#     being kinds over Pillar primitives.
+#   - SE7_a_gate_on_every_edge: the gates and steps expanded: each leaf's gate, and each join back up the tree.
+#   - SE10_the_gaps_to_the_agents: each leaf handed to the 3b through the door, retried smaller on a fail (PC8's rung).
+#   - SE2_identity_context_intent: the context the 3b gets names the OS, the interface (EGX's interaction field), and WARP (CF1).
+# Order, from depends_on: SE3 and SE6 first (the compartment holds its end state; the tree under it), then SE7, then SE10.
