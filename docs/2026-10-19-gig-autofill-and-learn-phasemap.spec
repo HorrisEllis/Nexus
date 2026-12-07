@@ -295,3 +295,6 @@ James, 2026-11-01: "Radios and checkboxes. Can we add that to autofill?"
 #  JA8 tracking: each application a node with its contact (opportunity contacts, 0.60.281), its date and its state (sent, answered, interview,
 #      no), so follow-ups are asked for by date; read in Clear Glass and in the chat.
 #  JA9 his URLs: the boards and his profiles (GitHub, LinkedIn, Upwork, Contra) as Clear Glass bookmarks in one folder, which JA6 reads as its list.
+# JA9's list (his, 2026-12-07): "linkedin. indeed. upwork." Also his, the same message: "my mentor said to find what people are selling and learn
+# it ... or be a really direct neish. like he said he was a service for hosting winnery sites. like i want to start my own business" — so JA6
+# also records what sells (a listing's service and price, counted by kind), to show which service to learn or offer; his niche is his to choose.
