@@ -32,6 +32,43 @@ fn kind_of(words: string): map {
   return out
 }
 
+// 2026-12-06, his: "yeah and it made a ui element not a browser." · "yes do that" (to: when no word matches, the 3b picks the kind under a
+// grammar). A request whose words the map does not hold fell through to a screen. Now the 3b picks one of the map's own names, held by a
+// grammar built from them, so it can answer nothing else; a name added to the map is a choice at once. Kept in dir/kind.pick: a resumed run
+// does not ask again.
+fn _pick_grammar(m: map): string {
+  var alts = []
+  for it in m.intents { alts = alts + ["\"" + it.name + "\""] }
+  return "root ::= " + join(alts, " | ")
+}
+
+fn kind_pick(dir: string, words: string, o: map): map {
+  let found = kind_of(words)
+  if not get(found, "none", false) { return found }
+  if path_exists(dir + "/kind.pick") { return S.load(dir + "/kind.pick") }
+  let m = S.load(MAP)
+  var menu = ""
+  for it in m.intents {
+    var fs = "no fields: it is drawn"
+    if len(it.fields) > 0 { fs = "fields: " + join(it.fields, ", ") }
+    menu = menu + "- " + it.name + " (an Emerge " + it.kind + "; " + fs + ")\n"
+  }
+  let words2 = "Which kind of thing is being asked for? Pick the one name that fits what it is, not how it looks.\n\n" + _known(dir) + "\nThe kinds:\n" + menu + "\nAnswer with one name."
+  let s = W.say_held(o.door, o.ladder[0], words2, _pick_grammar(m), 0.1)
+  if s.why != null { return { none: true, why: s.why } }
+  for it in m.intents {
+    if it.name == trim(s.text) {
+      var out = it
+      out.score = 0
+      out.picked_by = o.ladder[0]
+      out.why = "no word of the request is in " + MAP + "; " + o.ladder[0] + " picked " + it.name + " under a grammar of the map's names"
+      S.save(dir + "/kind.pick", "kind-pick", out)
+      return out
+    }
+  }
+  return { none: true, why: o.ladder[0] + " answered " + s.text + ", not one of the map's names" }
+}
+
 fn _known(dir: string): string {
   let d = S.load(dir + "/request.dag")
   var s = "The request: " + d.nodes["end"].what + "\n"

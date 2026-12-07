@@ -1032,3 +1032,22 @@ addendum_2026_11_29_method_ladder:
 # EMB2 expanded: a grammar (GBNF) goes through inference to llama-server, which blocks every token that cannot follow; the plan (raid/pipeline/
 # ui-build.eg) is the 3b's only, tried at each temperature, each try gated and kept in plan.tries for the learning. Proven: under a buttons-only
 # grammar, asked for text, the 3b wrote buttons. His water run's plan: three 3b tries, all passed. Open: odds read from the model, the learning.
+
+# ── ADDENDUM 2026-12-06 (0.60.767) — the kind of a request the map's words miss is picked by the 3b, under a grammar (his) ──
+# James, 2026-12-06, on his build "lets build a browser engine. that uses a adaptive contraint field to hold the shape", which drew a
+# note-taking screen: "yeah and it made a ui element not a browser." · "yes do that" (to: the 3b picks the kind under a grammar).
+# Found: "browser" and "engine" are in no intent's words in raid/pipeline/intents.eg, and a request the map's words miss fell through to
+# the screen path. EMB2 expanded: raid/pipeline/kind-build.eg kind_pick(dir, words, o): a match by words stands as before; with none, the
+# 3b is asked which kind it is (what it is, not how it looks), with what is known of the request, and held by a grammar built from the
+# map's own names (root ::= "screen" | "project" | …), so it can answer nothing else and a name added to the map is a choice at once.
+# The pick is kept in <run>/kind.pick, so a resumed run does not ask again. run.eg calls kind_pick in place of kind_of.
+# Checked (raid/pipeline/test/kind-pick.test.eg, 3 of 3): his browser engine run, copied, was picked as "project" by the 3b.
+#
+# modules:
+#   - id: MOD-RAID-KIND-PICK
+#     name: kind-pick-test
+#     path: raid/pipeline/test/kind-pick.test.eg
+#     phase: EMB2_ollama_writes_emerge_for_the_pipeline
+#     depends_on: []
+#     description: the grammar names every kind in the map and nothing else; a matched request is not asked; a browser engine is
+#       picked by the 3b (needs the door at :3749 and a copy of a run at raid/data/requests/bmxcskw86-kt; skipped without them).

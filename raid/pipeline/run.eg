@@ -196,7 +196,7 @@ fn start(root: string, name: string, words: string, o: map): map {
   }
   // 2026-12-06, his: "no intents are mapped to kinds right?" · "do it. the fields and kinds": the request's kind, from the editable map
   // (raid/pipeline/intents.eg); a kind with fields is filled field by field, each its own step and check; a screen goes on below
-  let it = K.kind_of(run.words)
+  let it = K.kind_pick(dir, run.words, o)   // 2026-12-06, his "it made a ui element not a browser": no match → the 3b picks, under a grammar
   if not get(it, "none", false) and len(it.fields) > 0 {
     run.kind = it.kind
     for f in it.fields {

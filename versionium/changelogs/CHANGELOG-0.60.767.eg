@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.767: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-767-2026-12-06-the-3b-picks-the-kind : section id "changelog.0.60.767.s-0-60-767-2026-12-06-the-3b-picks-the-kind" uuid "c0767a01-0767-4c67-9a67-2026120607670" {
+  # 0.60.767 — 2026-12-06 — A request the kind map misses is no longer a screen by default
+  James, 2026-12-06, on his build "lets build a browser engine. that uses a adaptive contraint field to hold the shape", which drew a note-taking screen: "yeah and it made a ui element not a browser." · "yes do that"
+
+  - Found: "browser" and "engine" are in no intent's words in raid/pipeline/intents.eg; a request the words miss fell through to the screen path.
+  - raid/pipeline/kind-build.eg: kind_pick. A match by words stands as before. With none, the 3b is asked which kind the request is (what it
+    is, not how it looks), with what is known of it, held by a grammar built from the map's own names, so it can answer nothing else. A name
+    added to the map is a choice at once; nothing is hard-coded. The pick is kept in the run's kind.pick, so a resumed run does not ask again.
+  - raid/pipeline/run.eg: calls kind_pick in place of kind_of.
+  - Checked: raid/pipeline/test/kind-pick.test.eg, 3 of 3. His browser engine run, copied: the 3b picked "project".
+  - Not yet: his run bmxcskw86 itself was not re-run; a new build of it goes the project way (its fields, then the finished project file).
+  - Coder's part: the code. The call: his.
+}

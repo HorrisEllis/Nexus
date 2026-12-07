@@ -1,0 +1,28 @@
+// raid/pipeline/test/kind-pick.test.eg — MOD-RAID-KIND-PICK. eg test raid/pipeline/test/kind-pick.test.eg
+// James, 2026-12-06: "yeah and it made a ui element not a browser." · "yes do that": a request the map's words miss is picked by the 3b
+// under a grammar of the map's names. Part one runs offline (the grammar, a matched request); part two needs the door (:3749) and a copy
+// of a run at raid/data/requests/bmxcskw86-kt, and is skipped without them.
+use "../kind-build.eg" as K
+use "../store.eg" as S
+
+test "the grammar names every kind in the map and nothing else" {
+  let g = K._pick_grammar(S.load("raid/pipeline/intents.eg"))
+  expect find_text(g, "\"screen\"") >= 0, g
+  expect find_text(g, "\"project\"") >= 0, g
+  expect find_text(g, "\"test\"") >= 0, g
+  expect find_text(g, "browser") < 0, g
+}
+
+test "a request the map's words hold is not asked" {
+  let it = K.kind_pick("raid/data/requests/none", "make a screen for my notes", { door: "http://127.0.0.1:1", ladder: ["none"] })
+  expect it.name == "screen", json(it)
+}
+
+test "a browser engine is picked by the 3b, not dropped to a screen" {
+  let dir = "raid/data/requests/bmxcskw86-kt"
+  if not path_exists(dir + "/request.dag") { return }
+  let it = K.kind_pick(dir, "lets build a browser engine. that uses a adaptive contraint field to hold the shape", { door: "http://127.0.0.1:3749", ladder: ["huihui_ai/qwen2.5-coder-abliterate:3b"] })
+  print(str(it.name) + " · " + str(get(it, "why", "")))
+  expect not get(it, "none", false), json(it)
+  expect path_exists(dir + "/kind.pick"), "failed"
+}
