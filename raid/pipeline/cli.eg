@@ -31,6 +31,7 @@ use "./attempt.eg" as attempt
 use "./ui-step.eg" as uistep
 use "./ui-build.eg" as uibuild
 use "./run.eg" as runner
+use "./branches.eg" as branches
 
 wire box.BoxShape.answer -> "box.answer"
 var last = null
@@ -341,7 +342,8 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
   let q = input()
   let name = str(get(q, "name", ""))
   if name == "" or find_text(name, "/") >= 0 or find_text(name, "..") >= 0 { print(json({ ok: false, why: "a run's name is one plain word" })) }
-  else if cmd == "run-status" { print(json(runner.status("raid/data/requests/" + name))) }
+  // 2026-12-06, his: "with branches. what ifs for my framework. if thens for contraint and bad out comes." The run, with its branches for the canvas
+  else if cmd == "run-status" { var st = runner.status("raid/data/requests/" + name); if get(st, "ok", true) != false { st.branches = branches.for_run("raid/data/requests/" + name) }; print(json(st)) }
   else if cmd == "run-answer" { print(json(runner.answer_ask("raid/data/requests/" + name, str(get(q, "text", ""))))) }
   else if cmd == "run-verdict" { print(json(runner.verdict("raid/data/requests/" + name, get(q, "yes", false) == true, str(get(q, "why", ""))))) }
   else {

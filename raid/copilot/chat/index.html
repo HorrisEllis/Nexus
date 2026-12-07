@@ -22,6 +22,7 @@
   .bhead { font: 12px var(--mono, monospace); color: var(--nx-muted); margin-bottom: 8px; cursor: pointer; } .bhead::after { content: '  · open'; color: #38bdf8; }
   .bflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .bstep { width: 150px; padding: 8px; border-radius: 10px; border: 1px solid #2a3142; background: #121722; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .bbar { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; } .bbar a { color: #38bdf8; } .bretry { padding: 4px 10px; border-radius: 8px; border: 1px solid #f87171; background: #1f1416; color: #fecaca; cursor: pointer; font-size: 12px; }
   .bstep b { font-weight: 500; color: var(--nx-bright, #fff); } .bstep small { opacity: .7; } .bstep img { max-width: 100%; border-radius: 4px; image-rendering: pixelated; }
   .bstep.passed { border-color: #22c55e; } .bstep.running { border-color: #38bdf8; animation: bp 1.2s infinite; } .bstep.held { border-color: #f87171; } .bstep.waiting { opacity: .45; }
   @keyframes bp { 50% { box-shadow: 0 0 0 3px rgba(56,189,248,.25); } }
@@ -33,6 +34,11 @@
   .bbox.wide { width: min(820px, 94vw); } .bbox pre { white-space: pre-wrap; font-size: 11px; max-height: 320px; overflow: auto; background: #0e121b; padding: 8px; border-radius: 8px; }
   .brow { display: flex; gap: 8px; margin-top: 10px; } .brow.sp { justify-content: space-between; align-items: center; margin-top: 0; }
   .bghost { background: none; border-color: #2a3142; } .bshot { max-width: 100%; border-radius: 8px; margin: 8px 0; image-rendering: pixelated; }
+  .bfork { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 4px 0 8px 22px; padding-left: 12px; border-left: 2px solid #334155; }
+  .bfork h4 { margin: 0; font: 500 11px var(--font); color: #94a3b8; } .bcol { display: flex; flex-direction: column; gap: 5px; }
+  .bbr { position: relative; padding: 6px 8px; border-radius: 8px; border: 1px solid #2a3142; background: #121722; font-size: 11.5px; }
+  .bbr::before { content: ''; position: absolute; left: -14px; top: 50%; width: 12px; border-top: 2px solid #334155; }
+  .bbr i { font-style: normal; color: #94a3b8; } .bbr.whatif { border-color: #38bdf8; } .bbr.holds { border-color: #22c55e; } .bbr.fails { border-color: #f97316; } .bbr.held { border-color: #f87171; } .bbr.untried { border-style: dashed; }
   .bgates li.passed { color: #86efac; } .bgates li.held { color: #fca5a5; } .bgates li.waiting { opacity: .5; }
 </style>
 </head>
@@ -68,7 +74,15 @@ const GATES = { intent: 'Did I understand what you want?', answer: 'Do I know en
   output: 'Is the finished file saved and working?' };
 const gateOf = (id) => GATES[id] || (String(id).startsWith('el-') || String(id).startsWith('f') ? 'Does this part work and show its words?' : 'Did it pass?');
 const SAYS = { running: 'working on it', passed: 'done', held: 'stuck', waiting: 'next', asking: 'asking you' };
-const fileUrl = (b, p) => `/build/${encodeURIComponent(b)}/file?p=${encodeURIComponent(p)}`;
+// 2026-12-06 — his: "with branches. what ifs for my framework. if thens for contraint and bad out comes." The branches come from RAID's run
+// (raid/pipeline/branches.eg): each what-if, and each if-then with what happened when Nexus tried to break it
+const TRIED = { holds: '✓ it holds up', fails: '✗ it broke, fixed by adding', held: '? no one could tell', untried: 'not tried yet', '': '' };
+function fork(bs) { if (!bs.length) return '';
+  const w = bs.filter((x) => x.kind === 'what-if'), t = bs.filter((x) => x.kind === 'if-then');
+  const box = (x, cls, lead) => `<div class="bbr ${cls}" title="${esc(x.why || '')}"><i>${lead}</i> ${esc(x.if)}${x.then ? ` <i>then</i> ${esc(x.then)}` : ''}${x.kind === 'if-then' ? `<br><small>${esc(TRIED[x.verdict] || x.verdict)}${x.verdict === 'fails' && x.fix ? ' ' + esc(x.fix) : ''}</small>` : ''}</div>`;
+  return `<div class="bfork"><div class="bcol"><h4>What if… (good outcomes)</h4>${w.map((x) => box(x, 'whatif', 'What if')).join('') || '<small>none</small>'}</div>`
+    + `<div class="bcol"><h4>If… then… (limits and bad outcomes)</h4>${t.map((x) => box(x, x.verdict || 'untried', 'If')).join('') || '<small>none</small>'}</div></div>`; }
+const fileUrl = (b, p) =>`/build/${encodeURIComponent(b)}/file?p=${encodeURIComponent(p)}`;
 async function drawBuilds() {
   for (const el of document.querySelectorAll('.bcanvas')) { const b = el.dataset.build; if (el.dataset.final) continue;
     let st; try { st = await (await fetch('/build/' + encodeURIComponent(b), { cache: 'no-store' })).json(); } catch (_) { continue; }
@@ -80,12 +94,23 @@ async function drawBuilds() {
     el.querySelector('.bflow').innerHTML = st.steps.map((s) => { const img = s.out && s.out.image ? `<img src="${fileUrl(b, s.out.image)}">` : '';
       const g = gateOf(s.id), gs = s.status === 'passed' ? 'passed' : s.status === 'held' ? 'held' : 'waiting';
       return `<div class="bstep ${esc(s.status)}" title="${esc(s.why || s.status)}"><b>${esc(s.label)}</b><small>${esc(SAYS[s.status] || s.status)}</small>${img}</div>`
-        + `<div class="bgate ${gs}" title="${esc(s.why || g)}"><span>◆ check</span><small>${esc(g)}</small><small>${gs === 'passed' ? '✓ yes' : gs === 'held' ? '✗ not yet: ' + esc(String(s.why || '').slice(0, 120)) : '…'}</small></div>`; }).join('');
+        + `<div class="bgate ${gs}" title="${esc(s.why || g)}"><span>◆ check</span><small>${esc(g)}</small><small>${gs === 'passed' ? '✓ yes' : gs === 'held' ? '✗ not yet: ' + esc(String(s.why || '').slice(0, 120)) : '…'}</small></div>`
+        + (s.id === 'toolkit' ? fork(st.branches || []) : ''); }).join('');
     if (['accepted', 'to run again'].includes(st.state)) el.dataset.final = '1';
     if (st.state === 'waiting for his verdict' && !localStorage.getItem('nxbuild.asked.' + b)) { localStorage.setItem('nxbuild.asked.' + b, '1'); offer(b, st); }
     if (st.state === 'held') el.dataset.final = '1';
+    // 2026-12-06 — his: "needs a retry button why wouldn't there be?" · "have copilot give a url for the canvas. to load the pipeline canvas as
+    // evidence." · "with the persistent data per gate. we can revisit." Retry goes on from the last passed check, from what each check kept on
+    // disk; the link opens this build on COS's canvas (the one Idearium's Canvas tab shows)
+    let bar = el.querySelector('.bbar'); if (!bar) { bar = document.createElement('div'); bar.className = 'bbar'; el.appendChild(bar); }
+    const canvas = 'http://127.0.0.1:7797/automation/#copilot-build=' + encodeURIComponent(b);
+    bar.innerHTML = `<a href="${canvas}" target="_blank" rel="noopener">Open it on the canvas ↗</a>`
+      + (st.state === 'held' ? ` <button class="bretry" data-build="${esc(b)}">↻ Retry from where it stopped</button>` : '');
   }
 }
+document.addEventListener('click', async (e) => { const r = e.target.closest('.bretry'); if (!r) return; r.disabled = true; r.textContent = 'Retrying…';
+  const b = r.dataset.build, x = await (await fetch('/build/' + encodeURIComponent(b) + '/retry', { method: 'POST' })).json().catch(() => ({ ok: false }));
+  const el = r.closest('.bcanvas'); if (x.ok && el) { delete el.dataset.final; el.querySelector('.bhead').textContent = 'Making it…'; r.remove(); } else { r.disabled = false; r.textContent = '↻ Retry from where it stopped'; } });
 setInterval(drawBuilds, 2000);
 // open any build's compartment at any time, mid-way too: click its header
 document.addEventListener('click', async (e) => { const h = e.target.closest('.bhead'); if (!h) return; const b = h.parentElement.dataset.build;

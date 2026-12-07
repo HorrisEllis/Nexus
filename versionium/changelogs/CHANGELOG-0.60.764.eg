@@ -1,0 +1,29 @@
+// CHANGELOG-0.60.764: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-764-2026-12-06-a-router-a-retry-and-the-canvas-link : section id "changelog.0.60.764.s-0-60-764-2026-12-06-a-router-a-retry-and-the-canvas-link" uuid "c0764a01-0764-4c64-9a64-2026120607640" {
+  # 0.60.764 — 2026-12-06 — A model that is silent is routed past; a stuck build has Retry; each build links to the canvas
+  James, 2026-12-06: "okay, needs to load another model no reason to get stuck like that" · "should be a router not a ladder" · "needs a retry button why wouldn't there be?" · "have copilot give a url for the canvas. to load the pipeline canvas as evidence." · "with the persistent data per gate. we can revisit." · "what the fuck is a door? like constraints, errors, etc is not an answer. nexus figures it out" · "okay copilot needs to always start. not optional."
+
+  - inference/door.eg: reroute. When a model hits its wall (it cannot be woken, does not answer within its wake time, or refuses), the
+    intent's `then` decides: "another model" sends the job on, to a model already up first, else the smallest not yet tried; each model
+    passed over is kept on the job (passed_over). "ask me", or no model left, fails it as before. door.exe rebuilt by inference's declare.
+  - inference/settings.eg: each intent's `then` defaults to "another model" (was "ask me", which nothing read). His to change in
+    inference's Intent routing.
+  - raid/pipeline/ui-build.eg: the plan goes on to the next model when one is silent, and names each silent one if all are.
+  - raid/copilot/chat/server.js: POST /build/<name>/retry starts the same run again; run.eg goes on from its last passed check, from what
+    each check kept on disk. The run's status is read again only when its files change.
+  - raid/copilot/chat/index.html: under each build, "Open it on the canvas ↗" (127.0.0.1:7797/automation/#copilot-build=<name>) and, when it
+    is stuck, "↻ Retry from where it stopped". The toolkit's what-ifs and if-thens drawn as branches (raid/pipeline/branches.eg, test 2/2).
+  - cos/ui/automation/pages/boot.js: the canvas opens #copilot-build=<name> on load.
+  - raid/idearium/ui/index.html: the Canvas tab (PC33), the pipeline canvas inside Idearium.
+  - raid/pipeline/cli.eg, generate.eg: run-status carries the branches; the toolkit asks for what-ifs and if-thens in his words.
+  - Copilot always on: its start setting in COS was changed from on demand to always on (03:08 UTC); COS's boot starts it.
+  - raid/pipeline/work.eg: a model that does not reply is said in plain words (its name, "could not be loaded or did not reply").
+  - Checked live, end to end: his water run bmxco6wd0 (Retry, twice). The first retry: the 3b answered "- kind: text" (the format's word, no
+    words), the 7b and DeepSeek could not load (0.3 GB of 16 GB free), and the router passed the job on by itself. The second: every step
+    passed, idea → output, screen.exe built and drawn: a title, "Start Tracking", an input for litres. The plan was the 7b's, not the 3b's;
+    the elements took 1, 2 and 4 tries; the red team attacked nothing (no if-thens came from the toolkit).
+  - Not yet: the canvas link works on his PC only (the tunnel serves Copilot's chat, not the canvas); wiring builds into Idearium's
+    proposal in the code tab.
+  - Coder's part: the code. The router, retry from the kept checks, the canvas as evidence and Copilot always on are his.
+}

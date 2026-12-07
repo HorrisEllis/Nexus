@@ -1,0 +1,57 @@
+// raid/pipeline/branches.eg — a run's branches for the canvas: what-ifs from his framework (the toolkit's outcomes) and if-thens for the
+// constraints and bad outcomes (the toolkit's failure modes), each if-then with what the red team found when it attacked it.
+// James Brooks, 2026-12-06: "its in raid do it.  with branches. what ifs for my framework. if thens for contraint and bad out comes."
+// Spec: raid/pipeline/spec/branches.spec MOD-RAID-BRANCHES. Test: raid/pipeline/test/branches.test.eg.
+//   parse(text, lead)         → { if, then } the words after "what if" / "if", split at "then"; no "then" leaves then empty
+//   of(generated, redteam)    → [{ from, kind: "what-if" | "if-then", if, then, verdict, why, fix }] verdict: holds, fails, held or untried
+//   for_run(dir)              → of(), read from the run's request.dag and redteam.eg; [] before the toolkit step has run
+use "./store.eg" as S
+
+fn _cut(t: string, lead: string): string {
+  let x = trim(t)
+  if find_text(lower(x), lead) == 0 { return trim(slice(x, len(lead), len(x))) }
+  return x
+}
+
+fn parse(text: string, lead: string): map {
+  let t = _cut(text, lead)
+  let low = lower(t)
+  var at = find_text(low, ", then ")
+  var cutlen = 7
+  if at < 0 { at = find_text(low, " then "); cutlen = 6 }
+  if at < 0 { return { if: t, then: "" } }
+  var th = trim(slice(t, at + cutlen, len(t)))
+  if len(th) > 0 and slice(th, len(th) - 1, len(th)) == "." { th = slice(th, 0, len(th) - 1) }
+  return { if: trim(replace(slice(t, 0, at), ",", "")), then: th }
+}
+
+fn _found(red: map, mode: string): map {
+  let rs = filter(get(red, "results", []), fn(r) = r.mode == mode)
+  if len(rs) > 0 { return { verdict: rs[0].verdict, why: get(rs[0], "why", ""), fix: get(rs[0], "fix", "") } }
+  // a mode merged into an earlier one has that one's verdict
+  let ms = filter(get(red, "merged", []), fn(m) = m.mode == mode)
+  if len(ms) > 0 { return _found(red, ms[0].into) }
+  return { verdict: "untried", why: "", fix: "" }
+}
+
+fn of(generated: map, red: map): list {
+  var out = []
+  for o in get(generated, "outcomes", []) {
+    let p = parse(o, "what if ")
+    out = push(out, { from: "toolkit", kind: "what-if", if: p.if, then: p.then, verdict: "", why: "", fix: "" })
+  }
+  for f in get(generated, "failure_modes", []) {
+    let p = parse(f, "if ")
+    let v = _found(red, f)
+    out = push(out, { from: "redteam", kind: "if-then", if: p.if, then: p.then, verdict: v.verdict, why: v.why, fix: v.fix })
+  }
+  return out
+}
+
+fn for_run(dir: string): list {
+  if not path_exists(dir + "/request.dag") { return [] }
+  let d = S.load(dir + "/request.dag")
+  var red = {}
+  if path_exists(dir + "/redteam.eg") { red = S.load(dir + "/redteam.eg") }
+  return of(get(d, "generated", {}), red)
+}

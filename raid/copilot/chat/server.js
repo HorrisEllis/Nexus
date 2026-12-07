@@ -229,6 +229,11 @@ const { spawn: _spawn, spawnSync: _spawnSync } = require('child_process');
 const EG = path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), REQS = path.join(ROOT, 'raid', 'data', 'requests');
 const egCli = (cmd, q) => { const r = _spawnSync(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', cmd, encodeURIComponent(JSON.stringify(q))], { cwd: ROOT, encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 26 });
   const o = String(r.stdout || ''); const at = o.lastIndexOf('\n{'); try { return JSON.parse(at >= 0 ? o.slice(at + 1) : o); } catch (_) { return { ok: false, why: (o || r.stderr || 'no answer').slice(-400) }; } };
+// 2026-12-06 — a run's status is read again only when its files change: each open canvas asks every 2 s, and each Emerge read (~0.9 s) held the
+// whole server (COS marked copilot degraded, 7–30 s a page). The run's files are the truth; this only remembers the last answer for them
+const _st = new Map();
+const runStatus = (name) => { const dir = path.join(REQS, name), stamp = ['run.eg', 'request.dag', 'redteam.eg'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { return 0; } }).join('/');
+  const c = _st.get(name); if (c && c.stamp === stamp) return c.st; const st = egCli('run-status', { name }); _st.set(name, { stamp, st }); return st; };
 const egStart = (words, name, round) => { const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
 // 2026-12-06 — his: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." The intent,
 // its words live in build.intent beside this file, never here
@@ -252,10 +257,16 @@ async function buildRoute(req, res, send) {
   if (parts[2] === 'file') { const f = path.resolve(ROOT, String(u.searchParams.get('p') || '')); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
     const ext = path.extname(f).toLowerCase(); return send(ext === '.bmp' ? 'image/bmp' : ext === '.png' ? 'image/png' : 'text/plain; charset=utf-8', fs.readFileSync(f)); }
   if (parts[2] === 'verdict' && req.method === 'POST') { const b = await body(); const v = egCli('run-verdict', { name, yes: b.yes === true, why: String(b.why || '') });
-    if (b.yes !== true) { const st = egCli('run-status', { name }); const base = name.replace(/-r\d+$/, ''), round = (Number((/-r(\d+)$/.exec(name) || [])[1]) || 1) + 1, n = `${base}-r${round}`;
-      const why = String(b.why || '').trim(); egStart(String(st.words || '') + (why ? `\nLast time it was not acceptable: ${why}` : ''), n, round); return json({ ...v, again: n }); }
+    if (b.yes !== true) { const st = runStatus(name); const base = name.replace(/-r\d+$/, ''), round = (Number((/-r(\d+)$/.exec(name) || [])[1]) || 1) + 1, n = `${base}-r${round}`;
+      const why = String(b.why || '').trim(); egStart(String(st.words || '') + (why ? `\nLast time it was not acceptable: ${why}` : ''), n, round);
+      keep({ id: null, at: Date.now(), text: why ? `No, try again: ${why}` : 'No, try again', reply: 'Running it again with what you said.', by: 'Nexus', build: n }); return json({ ...v, again: n }); }
     return json(v); }
-  const st = egCli('run-status', { name }); return json(st);
+  // 2026-12-06 — his: "needs a retry button why wouldn't there be?" · "with the persistent data per gate. we can revisit." The same run started
+  // again: RAID's run.eg goes on from its last passed check, from what each check kept on disk; nothing done is done again
+  if (parts[2] === 'retry' && req.method === 'POST') { const st = runStatus(name); if (!st || !st.words) return json({ ok: false, why: 'no such run' });
+    if (!['held', 'to run again'].includes(st.state)) return json({ ok: false, why: 'it is not stuck: ' + st.state });
+    egStart(String(st.words), name, Number(st.round) || 1); _st.delete(name); return json({ ok: true, name }); }
+  const st = runStatus(name); return json(st);
 }
 async function handle(req, res) {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
@@ -306,11 +317,17 @@ async function handle(req, res) {
     if (rt.switched && !rt.text) { keep({ id: null, at: Date.now(), text, reply: `You're talking to ${nameOf(rt.agent)} now.`, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: `You're talking to ${nameOf(rt.agent)} now.`, replyBy: 'Nexus', agent: rt.agent })); }
     // 2026-12-06 — his: "It can ask if it doesn't know." While a build is asking him something, what he says next is his answer, in his words
     // the build that is asking is found from the builds' own run files (newest first), not from the chat's turns: a "try again" round has no turn
+    // 2026-12-06 — only the newest build may take his next words as its answer: an older build left asking swallowed "hello" and a new request
     const asking = (() => { try { return fs.readdirSync(REQS).map((d) => ({ d, f: path.join(REQS, d, 'run.eg') })).filter((x) => fs.existsSync(x.f))
-      .map((x) => ({ ...x, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at).slice(0, 20).find((x) => /\n\s*state = "asking"/.test(fs.readFileSync(x.f, 'utf8'))); } catch (_) { return null; } })();
-    { const lastB = asking ? { build: asking.d } : null; if (lastB && rt.agent === 'nexus') { const st = egCli('run-status', { name: lastB.build });
+      .map((x) => ({ ...x, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at).slice(0, 1).find((x) => /\n\s*state = "asking"/.test(fs.readFileSync(x.f, 'utf8'))); } catch (_) { return null; } })();
+    // and only when the chat's last turn was about that build (its start, an answer to it, or its try-again round): talk since then is new talk
+    const lastTurn = (() => { try { const ls = fs.readFileSync(TURNS, 'utf8').trim().split('\n'); return JSON.parse(ls[ls.length - 1]); } catch (_) { return null; } })();
+    const baseOf = (n) => String(n || '').replace(/-r\d+$/, '');
+    const about = lastTurn && (lastTurn.build || lastTurn.answers);
+    if (asking && !(about && baseOf(about) === baseOf(asking.d))) asking.stale = true;
+    { const lastB = asking ? { build: asking.d } : null; if (lastB && !asking.stale && rt.agent === 'nexus') { const st = runStatus(lastB.build);
       if (st && st.state === 'asking') { const a = egCli('run-answer', { name: lastB.build, text: rt.text }); if (a && a.ok) { egStart(st.words, lastB.build, st.round || 1);
-        const said = 'Thanks! Carrying on.'; keep({ id: null, at: Date.now(), text: rt.text, reply: said, by: 'Nexus' }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); } } } }
+        const said = 'Thanks! Carrying on.'; keep({ id: null, at: Date.now(), text: rt.text, reply: said, by: 'Nexus', answers: lastB.build }); return send('application/json', JSON.stringify({ ok: true, reply: said, replyBy: 'Nexus' })); } } } }
     const r = await call('POST', '/api/raid/input', { text: rt.text, by: 'person', from: 'chat' }); const x = (r && (r.input || r)) || {};
     // 2026-12-06 — his: "not a button" · "copilot is any person": asked in plain words to make something, Nexus builds it (RAID's run, in Emerge)
     if (rt.agent === 'nexus' && WANTS_BUILT.test(rt.text)) { const n = 'b' + Date.now().toString(36); egStart(rt.text, n, 1);

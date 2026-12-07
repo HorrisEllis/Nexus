@@ -1078,7 +1078,8 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
          row (#repo-subnav). This bar is always Welcome + Repos. -->
 
     <button class="tab-btn" data-view="repo" onclick="setView('repo')"><span class="tab-icon">🗂</span>Repos<span class="tab-badge" id="repo-count-badge"></span></button>
-    <!-- §0.39.284 W4 — James: "the create and build tabs should be removed from the repos and moved back to the main
+    <!-- PC33, 2026-12-06 — James: "idearium has all the ui tools just add the cavnas to idearium". The pipeline canvas, whole, as Idearium's tab -->
+    <button class="tab-btn" data-view="canvas" onclick="setView('canvas')"><span class="tab-icon">◈</span>Canvas</button>    <!-- §0.39.284 W4 — James: "the create and build tabs should be removed from the repos and moved back to the main
          navbar." They sit here again (0.39.271 N1 had moved them into the open repo's tab row). With a repo open they
          act on it (the "← back to the repo" bar returns to it); Build opens with the repo's own build flow first. -->
     <div class="tab-group" data-group="create">
@@ -1263,6 +1264,10 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
     </section>
 
     <!-- ══════════ REPOSITORY LIBRARY / FILE BROWSER / IDE ══════════ -->
+    <!-- PC33, 2026-12-06: the pipeline canvas inside Idearium; it loads only when the tab is opened (lazy) -->
+    <section class="view" id="view-canvas" style="padding:0;height:calc(100vh - 110px)">
+      <iframe src="http://127.0.0.1:7797/automation/" loading="lazy" title="Pipeline canvas" style="width:100%;height:100%;border:0;display:block;background:#0b0f17"></iframe>
+    </section>
     <section class="view" id="view-repo">
       <div class="ph">
         <button class="tb-btn repo-back-btn" id="repo-back-btn" style="display:none" onclick="exitRepoDetail()">← All repos</button>

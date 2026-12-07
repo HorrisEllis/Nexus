@@ -114,3 +114,10 @@ build_order: [PG5, PG1, PG2, PG3, PG4]
     depends_on: []
     does: >
       His 2026-11-26: "all the ollama hacks upstream with the highest leverage." The model server runs llama-server; its own features, each a setting per model with its effect measured: (1) grammar-constrained output (GBNF): the model can only write valid Emerge, so a small model stops failing on syntax; (2) speculative decoding: the 3b drafts, the 7b checks, faster with the same answers; (3) prompt and slot caching: a hat's fixed part is computed once and reused; (4) KV cache quantization (q8_0) and flash attention: more context in the same memory; (5) parallel slots: several calls at once on one loaded model; (6) logit bias and stop sequences per hat. Measured with the benchmark per model (time, tokens per second, pass rate) before and after each.
+
+# ── ADDENDUM 2026-12-06 (0.60.764) — a router, not a ladder (his) ──
+# James: "okay, needs to load another model no reason to get stuck like that" · "should be a router not a ladder" · "what the fuck is a door? like constraints, errors, etc is not an answer. nexus figures it out"
+# inference/door.eg reroute: a job whose model hits its wall (not woken, no answer in its wake time, refused) is sent on by the intent's
+# `then` (settings.eg; default now "another model"): a model already up first, else the smallest not yet tried; each one passed over kept on
+# the job. Shown live 2026-12-06: the 7b did not load (0.3 GB free) and the job went on without failing the build. Open: he said "always 3b";
+# the plan took the 7b on the second retry. Next, his: autocorrect that blocks syntax that cannot go together, and learning the relations.

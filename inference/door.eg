@@ -135,6 +135,41 @@ fn fail(j, why) {
   return answer_held(x)
 }
 
+/** a model hit its wall: the intent's `then` says what next (inference › Intent routing, his to change). "another model" routes the job to a
+ *  model not yet tried, one already up first (no wake to wait on), else the next in the store; "ask me", or none left, fails it as before.
+ *  James, 2026-12-06: "okay, needs to load another model no reason to get stuck like that" · "should be a router not a ladder" */
+fn reroute(st, j, why) {
+  let s = S.merge(st.defaults, S.overrides(I.FILE))
+  var hat = "copilot"
+  if j.hat != null and has(s.intents, j.hat) { hat = j.hat }
+  let then = str(get(s.intents[hat], "then", "ask me"))
+  if then != "another model" { return fail(j, why) }
+  var x = j
+  let tried = get(x, "tried", []) + [x.model]
+  var next = ""
+  for n in st.names { if next == "" and has(s.models, n) and not (tried contains n) and E.up(s.models[n].port) { next = n } }
+  // none up: the smallest not yet tried, the fastest to wake (his, 2026-11-20: "the smaller we can get llms in ollama coding the better")
+  if next == "" {
+    var least = -1
+    for m in st.models {
+      if has(s.models, m.name) and not (tried contains m.name) and (least < 0 or m.bytes < least) {
+        least = m.bytes
+        next = m.name
+      }
+    }
+  }
+  if next == "" { return fail(x, why + "; routed through " + join(tried, ", ") + " and no other model is left") }
+  print("inference: " + x.id + " " + why + "; routed to " + next + " (the " + hat + " intent's then: another model)")
+  x.tried = tried
+  x.passed_over = get(x, "passed_over", []) + [x.model + ": " + why]
+  x.asked = next
+  x.model = null
+  x.status = "queued"
+  x.woke = 0
+  J.keep(x)
+  return x
+}
+
 /** a job moved one step on: queued → waking → running → complete or failed */
 fn advance(st, j) {
   let now = now_ms()
@@ -158,7 +193,7 @@ fn advance(st, j) {
         }
       }
       let w = E.wake(st.cos, x.process)
-      if not w.ok { return fail(x, "the engine for " + x.model + " is asleep and could not be woken: " + w.why) }
+      if not w.ok { return reroute(st, x, "the engine for " + x.model + " is asleep and could not be woken: " + w.why) }
       x.woke = now
       print("inference: " + x.id + " woke " + x.process + " through COS")
     }
@@ -168,11 +203,11 @@ fn advance(st, j) {
     if now - x.checked < 2000 { return x }
     x.checked = now
     if not E.up(x.port) {
-      if x.woke > 0 and now - x.woke > WAKE_MS { return fail(x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
+      if x.woke > 0 and now - x.woke > WAKE_MS { return reroute(st, x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
       return x
     }
     let h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature)
-    if h == null { return fail(x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
+    if h == null { return reroute(st, x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
     x.h = h
     x.raw = ""
     x.status = "running"

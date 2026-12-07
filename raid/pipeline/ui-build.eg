@@ -60,18 +60,24 @@ fn plan(dir: string, o: map): map {
   let words = "You plan one screen of the request below as its elements, top to bottom. One element per line, each line \"- kind: its words\". The kinds: text (words shown), button (its label), input (its placeholder). Nothing else.\n\n" + _idea(dir) + "\nThe elements:"
   var why = ""
   var n = 0
+  // 2026-12-06 — James: "okay, needs to load another model no reason to get stuck like that". A model that does not answer is passed over for
+  // the next on the ladder, said in the run; only when every model is silent or refused is the plan held
+  var silent = []
   for model in o.ladder {
     n = n + 1
     let s = W.say(o.door, model, dir, words + why)
-    if s.why != null { return { ok: false, why: s.why } }
-    let e = elements_of(s.text)
-    if len(e.elements) >= 2 {
-      S.save(dir + "/ui.plan", "plan", { by: "model:" + model, elements: e.elements, refused: e.refused })
-      return { ok: true, elements: e.elements, refused: e.refused, by: model }
+    if s.why != null { silent = silent + [model + ": " + s.why] } else {
+      let e = elements_of(s.text)
+      if len(e.elements) >= 2 {
+        S.save(dir + "/ui.plan", "plan", { by: "model:" + model, elements: e.elements, refused: e.refused, passed_over: silent })
+        return { ok: true, elements: e.elements, refused: e.refused, by: model, passed_over: silent }
+      }
+      why = "\nAn earlier plan was refused: fewer than two elements of a known kind. Write each as \"- text: …\", \"- button: …\" or \"- input: …\"."
     }
-    why = "\nAn earlier plan was refused: fewer than two elements of a known kind. Write each as \"- text: …\", \"- button: …\" or \"- input: …\"."
   }
-  return { ok: false, why: "no plan of two or more known elements after " + str(n) + " models: a gap, held" }
+  var said = ""
+  if len(silent) > 0 { said = "; did not answer: " + join(silent, " | ") }
+  return { ok: false, why: "no plan of two or more known elements after " + str(n) + " models" + said + ": a gap, held" }
 }
 
 /** one url-encoded inline query, as the run's script step passes it (no file between the steps) */

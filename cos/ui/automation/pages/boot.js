@@ -41,3 +41,7 @@ addEventListener('mousedown', (e) => { if (MENU && !e.target.closest('.menu') &&
 addEventListener('resize', () => { S.vp = null; S.sig = ''; work(); });
 try { COS.page('automation'); } catch (_) {}
 draw(); loadCat(); tick().then(() => S.pid && loadBase(S.pid)); setInterval(tick, 2000);
+// 2026-12-06 — his: "have copilot give a url for the canvas. to load the pipeline canvas as evidence." Copilot's chat links each build here as
+// #copilot-build=<name>; the canvas opens it on load and when the link changes
+const openFromHash = () => { const m = /copilot-build=([a-z0-9-]{3,40})/i.exec(location.hash || ''); if (m) openCopilotBuild(m[1]); };
+addEventListener('hashchange', openFromHash); openFromHash();

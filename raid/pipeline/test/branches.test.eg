@@ -1,0 +1,23 @@
+// raid/pipeline/test/branches.test.eg — MOD-RAID-BRANCHES. eg test raid/pipeline/test/branches.test.eg
+// James, 2026-12-06: "with branches. what ifs for my framework. if thens for contraint and bad out comes."
+use "../branches.eg" as B
+
+test "a what-if and an if-then split at then; words with no then keep them all" {
+  let w = B.parse("What if it reminds you each hour, then you drink more.", "what if ")
+  expect w.if == "it reminds you each hour" and w.then == "you drink more", json(w)
+  let i = B.parse("If the phone is offline then the count is lost", "if ")
+  expect i.if == "the phone is offline" and i.then == "the count is lost", json(i)
+  let n = B.parse("The user might find the font too small.", "if ")
+  expect n.if == "The user might find the font too small." and n.then == "", json(n)
+}
+
+test "every outcome is a what-if, every failure mode an if-then with the red team's verdict; a merged mode takes the one it joined" {
+  let g = { outcomes: ["what if it syncs, then it works on two phones"], failure_modes: ["if offline then the count is lost", "if offline the count is gone", "if the font is small then it is hard to read"] }
+  let red = { results: [{ mode: "if offline then the count is lost", verdict: "fails", why: "no save", fix: "text: saved on the phone" }], merged: [{ mode: "if offline the count is gone", into: "if offline then the count is lost" }] }
+  let bs = B.of(g, red)
+  expect len(bs) == 4, json(bs)
+  expect bs[0].kind == "what-if" and bs[0].then == "it works on two phones", json(bs[0])
+  expect bs[1].kind == "if-then" and bs[1].verdict == "fails" and bs[1].fix == "text: saved on the phone", json(bs[1])
+  expect bs[2].verdict == "fails", json(bs[2])
+  expect bs[3].verdict == "untried", json(bs[3])
+}

@@ -13,9 +13,11 @@ use "./store.eg" as S
 
 let TOOLKIT = "docs/innovation-toolkit.framework"
 
+// 2026-12-06, his: "with branches. what ifs for my framework. if thens for contraint and bad out comes." Each outcome is a what-if and each
+// failure mode an if-then, so raid/pipeline/branches.eg can draw them as branches on the canvas
 let KINDS = [
-  { kind: "outcomes", steps: ["outside-box", "sandbox"], ask: "possible outcomes: what it could become when it works" },
-  { kind: "failure_modes", steps: ["hostile"], ask: "possible failure modes: how it could fail or let its user down, silently or not" },
+  { kind: "outcomes", steps: ["outside-box", "sandbox"], ask: "what ifs: possible outcomes, what it could become when it works, each written as: what if <something>, then <what it becomes>" },
+  { kind: "failure_modes", steps: ["hostile"], ask: "if thens: constraints and bad outcomes, how it could fail or let its user down, silently or not, each written as: if <the constraint or condition>, then <the bad outcome>" },
   { kind: "gaps", steps: ["gap", "constraints"], ask: "gaps: what is still unknown about it that must be asked, each as one question" }
 ]
 

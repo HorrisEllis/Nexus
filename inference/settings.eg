@@ -57,7 +57,7 @@ fn defaults(models: list, engine: string, store: string): map {
     engines: [{ id: "llama-server", paths: [engine], use: "every model" }, { id: "ollama", address: "http://127.0.0.1:11434", use: "when plugin 1 cannot run the model" }],
     stores: [store],
     models: ms,
-    intents: { coding: { first: "", wall: "", then: "ask me" }, spec: { first: "", wall: "", then: "ask me" }, reason: { first: "", wall: "", then: "ask me" }, debug: { first: "", wall: "", then: "ask me" }, copilot: { first: copilot_first, wall: "", then: "ask me" } },
+    intents: { coding: { first: "", wall: "", then: "another model" }, spec: { first: "", wall: "", then: "another model" }, reason: { first: "", wall: "", then: "another model" }, debug: { first: "", wall: "", then: "another model" }, copilot: { first: copilot_first, wall: "", then: "another model" } },
     modes: [{ name: "3b swarm", when: "pieces waiting for the 3b", needs_mb: 2500 }, { name: "16b solo", when: "a wall in the queue", needs_mb: 11500 }],
     queue: { first_token_s: 300, answer_s: 900, retries: 2, orphan: "stop it, free its model", batch: 1 },
     ladder: { wall: "the breakdown exhausted", depth: "no limit", temperatures: [0.1, 0.5, 0.9], each_wall: "a row and a request to fix it" },
