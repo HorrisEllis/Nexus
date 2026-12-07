@@ -142,6 +142,20 @@ field h-3b-later : section id "handoff.2026-12-06.later" uuid "h1206a05-1206-4a0
     nested folders: emerge/emerge/lang/cie is used by about 45 live files and the native compiler's embedded copies; a move is the refactor
       tool's (RF0-RF2) with emerge.exe rebuilt to its fixed point, not a hand move. Held.
     the screen: Looking Glass is EmergentGraphics (D:/Projects/1-Active/EmergentGraphics); his sentence was cut at "per". Held until said.
+  - His, 2026-12-06, later, verbatim: "use looking glass to make the ui. top layer of the core.eg? ripple gate in between cause and effect like
+    each gate is a ripple? it should be a relation field to exist in the relationship between things." · "can you get copilot to be able to
+    have it build ideas. like have it log to idearium first. like it specs but then it needs to send to the pipeline once i approve it." ·
+    "hook in copilot first for the ideas" (done 0.60.761) · "i need to be able to open idearium without clearglass. like locally not needing
+    it to be online." · "update looking glass with the new emerge changes and continue the layer seperation." · "copilot needs full access to
+    clearglass. via cli commands." · on the picker's autofill targets: "yes in the per site settings."
+  - His, 2026-12-06, after COS was started again, verbatim: "with cos ui, this needs one source of truth. like the sidebar. the resouce
+    settings, the overview need to all read one source of truth. also copilot needs to be listed in inference. idearium needs to not be a
+    system anymore. like i want ideas and notes merged into one place and have a huge idea system for idearium for all my ideas i constantly."
+    · "no i have no way to open the ui. up or not. ... like give me a way to open idearium" · "like it logs the idea in idearium before
+    anything."
+    Found the same hour: COS's /api/cos/systems had idearium up on 4800 (its page answered after 13 s cold, then fast), copilot degraded while
+    starting, then serving on 3750. Idearium's page: http://127.0.0.1:4800/ ; nothing outside the machine yet (system.anonymousservers.info is
+    still his ask).
 }
 
 field h-4-rules : section id "handoff.2026-12-06.rules" uuid "h1206a04-1206-4a04-9a04-2026120600004" {
