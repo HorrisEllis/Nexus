@@ -514,3 +514,15 @@ spec:
 #              gated: held when a pick is not in genesis or nothing was picked
 #   measured: the water request (bmxcfghy6, "typing commands") picks 14, which take 30 of genesis's 71 components in 6 layers, none unknown
 #   open: the rows of genesis-picks.eg are the coder's first reading, his to change; COS opening the compartment as a miniworld is not built
+# ── ADDENDUM 2026-12-06 (0.60.757) — MOD-RAID-GENESIS-COMPARTMENT: Emerge components shaped by Pillar, not genesis's JS files (his) ──────────
+# James, 2026-12-06: ".eg file for the core. crf-cie-eg is how the parts connect they branch from here the the crf-cie-eg, tracks lineage, event
+# legdger, output if needed, a database.eg kind" · "then a .eg spec for the entire idea specced out from whats needed from pillar. dag determens
+# what it wants FROM PILLAR." · "hooks into the cos service until we have our own os." · "cli.eg is a component." · "each component is its own
+# file, shaped by its primites."
+#   superseded (0.60.756, kept): the table brought genesis.spec's JS skeleton files (server.js, cli.js, lib/*.js).
+#   now: genesis-picks.eg lists components (core, crf-cie-eg, output, database, service, cli), each { kind, file, depends, primitives };
+#        "always" = core and crf-cie-eg; the others branch from crf-cie-eg. shape(c) → its fields = its Pillar primitives' takes, empty.
+#        write() → <dir>/components/<file> each, <dir>/idea.spec.eg (components, layers, edges, pillar: each primitive once in DAG order with
+#        its meaning and the component that first wants it), <dir>/genesis.compartment.eg.
+#   measured: the water request → core, crf-cie-eg, then output, database, cli (3 layers); 9 Pillar primitives wanted; none unknown. Test 2 passed.
+#   new kind: emerge/kinds/database.eg (his name). Kinds and primitives per component are the coder's first reading, his to change.
