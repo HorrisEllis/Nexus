@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.761: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-761-2026-12-06-the-idea-first : section id "changelog.0.60.761.s-0-60-761-2026-12-06-the-idea-first" uuid "c0761a01-0761-4c61-9a61-2026120607610" {
+  # 0.60.761 — 2026-12-06 — Copilot's ideas go to Idearium first; the idea is the end state; his OK sends the spec to the pipeline
+  James, 2026-12-06: "hook in copilot first for the ideas" · "like have it log to idearium first. like it specs but then it needs to send to the pipeline once i approve it." · "just like i can build the uis or applications. i want an idea to set the end state." · "i need to be able to access idearium also"
+
+  - raid/pipeline/run.eg: a new first step, "idea", logs the request in Idearium through its own door (POST /api/ideas) and keeps the idea's
+    uuid as the run's end state, in the run and in request.contract. A new step after the spec, "approve", asks him in the chat; his yes sends
+    it on to the pipeline (toolkit, plan, build), anything else holds it with his words. It uses the chat's existing asking flow: no new UI code.
+  - raid/pipeline/test/run-idea.test.eg (new): 3 passed (his yes and no read; his answer kept; with Idearium down the idea step says why).
+  - docs/2026-11-14-idea-hub-phasemap.spec IH6: expanded. cos/spec/pipeline-canvas.spec: addendum.
+  - Found while testing: the COS Windows service is stopped, so Copilot (3750), Idearium (4800), RAID (3748) and COS (7799) are not
+    answering. Until COS runs, a build holds at its first step, "Idearium did not answer". Not run live.
+  - Coder's part: the code. The idea as the end state and the approval before the pipeline are his.
+}

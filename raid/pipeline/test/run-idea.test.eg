@@ -1,0 +1,27 @@
+// raid/pipeline/test/run-idea.test.eg — the idea first, his OK before the pipeline (raid/pipeline/run.eg). eg test raid/pipeline/test/run-idea.test.eg
+// James Brooks, 2026-12-06: "hook in copilot first for the ideas" · "like have it log to idearium first. like it specs but then it needs to send
+// to the pipeline once i approve it." · "i want an idea to set the end state."
+use "../run.eg" as R
+use "../store.eg" as S
+
+test "his words read as a yes or a no" {
+  expect R._approves("yes") and R._approves("Yes, build it") and R._approves("ok") and R._approves("go")
+  expect not R._approves("not yet") and not R._approves("no") and not R._approves("yesterday i said")
+}
+
+test "his answer to the spec is kept in the run; the run goes on only after it" {
+  let dir = "raid/data/requests/test-run-idea"
+  make_dir(dir)
+  S.save(dir + "/run.eg", "run", { name: "test-run-idea", words: "x", state: "asking", steps: [], ask: { node: "approve", id: "approve", question: "Send it?", choices: ["yes", "not yet"] } })
+  let a = R.answer_ask(dir, "not yet, change the colour")
+  expect a.ok and a.approved == false, json(a)
+  let r = R.status(dir)
+  expect r.state == "running" and r.ask == null and r.approved.yes == false and r.approved.said == "not yet, change the colour", json(r)
+  S.save(dir + "/run.eg", "run", { name: "test-run-idea", words: "x", state: "asking", steps: [], ask: { node: "approve", id: "approve", question: "Send it?", choices: ["yes", "not yet"] } })
+  expect R.answer_ask(dir, "yes").approved == true
+}
+
+test "with Idearium not answering, the idea is not logged and says why" {
+  let li = R._log_idea("track how much water i drink")
+  if li.ok { expect len(li.uuid) > 0, json(li) } else { expect find_text(li.why, "Idearium") >= 0, json(li) }
+}

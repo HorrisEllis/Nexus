@@ -547,3 +547,9 @@ spec:
 # James: "pillasr is the regiosatry". registry(c).primitives is now { registry: "pillar/contracts/contracts.eg", used: [{ id, used_by[, gap] }] };
 # components carry their primitive ids only. Pillar's meaning, takes and gives are read from Pillar, never copied. A primitive Pillar lacks is
 # marked gap. Test 4 passed.
+
+# ── ADDENDUM 2026-12-06 (0.60.761) — the idea first, his OK before the pipeline (his) ──
+# James: "hook in copilot first for the ideas" · "like have it log to idearium first. like it specs but then it needs to send to the pipeline once i approve it." · "i want an idea to set the end state."
+# raid/pipeline/run.eg: two steps. "idea" (first): the words logged in Idearium (POST :4800/api/ideas), the uuid kept as run.idea and in
+# request.contract (the end state); held, said why, when Idearium does not answer. "approve" (after compartment): run.ask { node: "approve" },
+# answered in his words through the chat's asking flow (no new UI code); yes goes on, anything else is held with his words. Test 3/3.

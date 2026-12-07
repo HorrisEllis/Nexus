@@ -78,6 +78,13 @@ phases:
     does: "Any entry can become an idea (/api/ideas), an idea a spec, a spec a build in Idearium — each step linked back to the words it came from, with forks (Perspect's idea chain)."
     files: [idearium/api/index.js, idearium/ui/void.html]
     gate: "An entry turned into an idea, then a spec; the spec names the entry it came from, and the entry shows what was built on it."
+    expanded_2026_12_06_copilot_first: >-
+      His, 2026-12-06, verbatim: "hook in copilot first for the ideas" · "like have it log to idearium first. like it specs but then it needs to
+      send to the pipeline once i approve it." · "just like i can build the uis or applications. i want an idea to set the end state." BUILT 0.60.761
+      in raid/pipeline/run.eg: a build asked for in Copilot's chat is first logged in Idearium (POST /api/ideas, tags copilot and build); the idea
+      (its uuid) is the run's end state, kept in the run and in request.contract; after the spec (the genesis compartment, idea.spec.eg) the run
+      asks him in the chat, and only his yes goes on to the pipeline (a no is held with his words). Test raid/pipeline/test/run-idea.test.eg 3/3.
+      Not yet: the idea's page in Idearium showing its run, and its phase moved as the run passes.
 
 explicitly_not_decided:
   - "Where the private ledgers live: MASTERMIND's vault, a private repo, or both (he asked about a private repo, 2026-11-14)."
