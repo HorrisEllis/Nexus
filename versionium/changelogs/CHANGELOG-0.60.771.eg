@@ -8,7 +8,9 @@ field s-0-60-771-2026-12-07-clear-glass-for-the-3b : section id "changelog.0.60.
     lifeline (Guardian) got them.
   - raid/copilot/chat/server.js reply(): for Nexus and the local model, Co-pilot's /api/prompt is asked first with the local model and
     only Clear Glass's own tools (clear_glass_browser, clear_glass_command_index, clear_glass_automation), up to 6 tool rounds, with no
-    approval step. No text back: RAID's queue and the model server answer as before.
+    approval step. No text back: RAID's queue and the model server answer as before. The model is told when to reach for it, his words:
+    "just: open website.com" · "or he uses it when looking for proof. or if i tell him to apply for jobs or anything to do with jobs and
+    freelancing, and stuff" · "not \"in clearglass\"". A message naming a website skips the front door, which asked what an unknown name was.
   - A JS change, his call over Emerge ("i feel emerge will be to expensive"). Parses; live once Copilot restarts (his act in COS).
   - Coder's part: the code. The request: his.
 }

@@ -19,6 +19,11 @@ const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.wri
 if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
 // the tools the local model gets (0.60.771): Clear Glass's own, few enough to fit a 3b's window
 const CLEAR_GLASS_TOOLS = ['clear_glass_browser', 'clear_glass_command_index', 'clear_glass_automation'];
+// when the model reaches for it, his words (2026-12-07): "just: open website.com" · "or he uses it when looking for proof. or if i tell him to
+// apply for jobs or anything to do with jobs and freelancing, and stuff" · "not \"in clearglass\""
+const CLEAR_GLASS_WHEN = 'You have a real web browser (the clear_glass tools). Use it yourself, without being told which tool: when James says to open a site ' +
+  '("open website.com" means open it and say what is there), when you need proof or a fact from the web, and for anything to do with jobs, ' +
+  'freelancing or applying for work (search, read listings, fill applications). He never has to say "browser" or "Clear Glass".\n\n';
 const AGENTS = [{ id: 'nexus', label: 'Nexus', note: 'every Nexus tool; local model, then the lifeline' }, { id: 'local', label: 'Local model', note: 'the model server only' },
   { id: 'chatgpt', label: 'ChatGPT', note: 'through Guardian' }, { id: 'claude', label: 'Claude', note: 'through Guardian' }, { id: 'gemini', label: 'Gemini', note: 'through Guardian' }];
 const agentOf = (word) => { const w = String(word || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); const names = readJson(NAMES, {}); if (names[w]) return names[w]; return AGENTS.some((a) => a.id === w) ? w : (w || null); };
@@ -73,7 +78,10 @@ async function frontDoor(text) {
   return r && r.ok ? r : { error: (r && r.error) || 'RAID gave no reading' };
 }
 async function reply(agent, text, inputId) {
-  if (agent === 'nexus' || agent === 'local') {
+  // 0.60.771 — a message naming a website (a URL or a domain) goes past the front door to the model and its browser: a site is not something
+  // Nexus has to recognise first (his "just: open website.com")
+  const names_a_site = /https?:\/\/|\b[a-z0-9-]+\.(com|org|net|io|ai|dev|co|app|info|me|us|uk|gov|edu)\b/i.test(text);
+  if ((agent === 'nexus' || agent === 'local') && !names_a_site) {
     const fd = await frontDoor(text);
     if (fd && !fd.error) {
       const by = 'Nexus · the front door (WARP 2)';
@@ -120,7 +128,7 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   // The local model had no tools at all (the whole list overflows its window). It now gets Clear Glass's own tools, only those so they fit,
   // and they run without asking him. No text back: the paths below answer as before.
   if (agent === 'nexus' || agent === 'local') {
-    const r = await NX.post('copilot', '/api/prompt', { prompt, backend: 'ollama', model: chosen, tools: { scope: CLEAR_GLASS_TOOLS, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+    const r = await NX.post('copilot', '/api/prompt', { prompt: CLEAR_GLASS_WHEN + prompt, backend: 'ollama', model: chosen, tools: { scope: CLEAR_GLASS_TOOLS, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
     if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: `Nexus · ${shortModel(chosen)} · Clear Glass` };
     last = r;
   }
