@@ -44,7 +44,10 @@ function siteOf(domain) {
 }
 // AC10 c — James, 2026-11-22: "Once source of truth." · 2026-11-23: "everything uses its relative profile as a source of truth". A provider's session is
 // its account's profile jar. CG_ONE_JAR=0 goes back to the old per-provider jars, which are never changed by this.
-const oneJarOn = () => process.env.CG_ONE_JAR !== '0';
+// 2026-12-06, James (newer wins, §8.8): "can we migrate back to that cookie store? at least for the backed". The profile jars were empty (20 KB)
+// while the old provider jars (persist:ncp-<provider>) still hold his logins, last written 2026-11-23, the day this switch went on. So the
+// one jar is now off unless CG_ONE_JAR=1: providers, sign-in windows and the mesh run in the old per-provider jars again. Nothing is deleted.
+const oneJarOn = () => process.env.CG_ONE_JAR === '1';
 const jarOf = (session, partition) => (!partition || partition === 'default' ? session.defaultSession : session.fromPartition(partition));
 /** a profile's jar holds every site's login: nothing may clear it whole. A clear must name one origin. */
 function guardJar(ses) {

@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.766: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-766-2026-12-06-back-to-the-old-cookie-jars : section id "changelog.0.60.766.s-0-60-766-2026-12-06-back-to-the-old-cookie-jars" uuid "c0766a01-0766-4c66-9a66-2026120607660" {
+  # 0.60.766 — 2026-12-06 — The backend goes back to the old cookie jars
+  James, 2026-12-06: "i cant even get into my email." · "any of my accounts." · "IT WORKED BEFORE. im confused" · "can we migrate back to that cookie store? at least for the backed"
+
+  - Found: since AC10 c (0.60.640, 2026-11-23) a provider's session was its profile's jar. Both profile jars are empty (20 KB). The old
+    provider jars still hold logins: ncp-chatgpt 68 KB, ncp-gemini 48 KB, ncp-claude 40 KB, ncp-perplexity 36 KB, all last written
+    2026-11-23, the day the switch went on. The default store (491 KB) holds the normal tabs' logins and the Firefox import.
+  - clear-glass/src/cookies/session-hub.js: the one jar is now off unless CG_ONE_JAR=1 (it was on unless CG_ONE_JAR=0). Provider tabs,
+    sign-in windows, account switching and the mesh run in persist:ncp-<provider> and the mesh jars again; normal tabs stay on the default
+    store. Nothing is deleted or copied: the profile jars are kept as they are.
+  - Why in code: COS's session hook starts Clear Glass with cmd and args only, so CG_ONE_JAR=0 in clear-glass/compartment.eg would not reach it.
+  - Not yet checked live: Clear Glass and the COS window (which hosts the session hook that starts it) were both down at release. Open the
+    COS window; Clear Glass starts on demand.
+  - Found, not fixed: ErosmancerOS exits with code 1 ("exited 5 times in 2 minutes") because body-parser, accepts and array-flatten are
+    missing from nexus/node_modules; Express needs them. A full npm install would restore them but also rewrites electron and removes the
+    idearium link, so it was not run.
+  - Coder's part: the code. The call to go back: his.
+}

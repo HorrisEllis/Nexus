@@ -494,3 +494,15 @@ phases_addendum_2026_11_22:
 # ── ADDENDUM 2026-12-05 (0.60.728) — AC11: the ☆ dialog defaults to this page's login ──
 # James, 2026-12-05: "i want bookmark when linking to an account default to the current pages logins or accounts." The ☆ dialog lists the
 # profiles' accounts for this site first and a new bookmark takes the one signed in; it opens in this window (a window per profile: AC10 c).
+
+# ── ADDENDUM 2026-12-06 (0.60.766) — AC10 c turned off by default: the backend goes back to the old provider jars ──
+# James, 2026-12-06, with ErosmancerOS disconnected on screen, after "i cant even get into my email" · "any of my accounts" · "IT WORKED
+# BEFORE. im confused": "can we migrate back to that cookie store? at least for the backed". His newer word wins over 2026-11-23's
+# "everything uses its relative profile as a source of truth" (§8.8). Found on disk: both profile jars (profile-60775520…, profile-919e0b3b…)
+# are empty (20 KB), while the old provider jars still hold logins (ncp-chatgpt 68 KB, ncp-gemini 48 KB, ncp-claude 40 KB, ncp-perplexity
+# 36 KB), last written 2026-11-23, the day AC10 c went on. src/cookies/session-hub.js oneJarOn() is now off unless CG_ONE_JAR=1 (it was on
+# unless CG_ONE_JAR=0): provider tabs, sign-in windows, account switching and the mesh run in persist:ncp-<provider> and their mesh jars
+# again; normal tabs stay on the default store. No jar is deleted or copied; AC10 c's profile jars stay as they are. The session hook does
+# not pass a declaration's env, so the default is flipped in code rather than CG_ONE_JAR=0 set in clear-glass/compartment.eg.
+# Not yet: checked live (Clear Glass and the COS window that hosts the session hook were both down at release). Separately, ErosmancerOS
+# exits with code 1 because body-parser, accepts and array-flatten are missing from node_modules (Express needs them): open.
