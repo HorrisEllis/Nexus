@@ -526,3 +526,7 @@ spec:
 #        its meaning and the component that first wants it), <dir>/genesis.compartment.eg.
 #   measured: the water request → core, crf-cie-eg, then output, database, cli (3 layers); 9 Pillar primitives wanted; none unknown. Test 2 passed.
 #   new kind: emerge/kinds/database.eg (his name). Kinds and primitives per component are the coder's first reading, his to change.
+# ── ADDENDUM 2026-12-06 (0.60.758) — the core adapts: kernel, engine or runtime (his) ──
+# James: "like it can be an engine/kernal/runtime" · "crf-cie-eg.eg is the replacement to utf-16". adapt(component, slots) → the forms the
+# answers filled (core.kernel, core.engine, core.runtime) and their primitives joined; shape() writes "is". His UTF-16 words are kept on the
+# crf-cie-eg row verbatim; what they change is asked. Test 3 passed; water: core is kernel, engine and runtime.

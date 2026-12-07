@@ -6,8 +6,23 @@ field picks : picks id "picks.genesis-picks-eg" uuid "709b1011-e9bb-4b62-83ad-b1
     kind = "system"
     file = "core.eg"
     depends = []
-    primitives = ["pillar:identity", "pillar:field", "pillar:constraint"]
-    does = "the idea's core"
+    primitives = ["pillar:identity", "pillar:field"]
+    does = "the idea's core; it can be an engine, a kernel or a runtime (his, 2026-12-06: like it can be an engine/kernal/runtime)"
+    field forms-1 : forms id "picks.genesis-picks-eg.components-1.forms-1" uuid "d0322753-e4b5-4a70-8ba2-b260493bcd16" {
+      as = "kernel"
+      slot = "core.kernel"
+      primitives = ["pillar:constraint", "pillar:gate"]
+    }
+    field forms-2 : forms id "picks.genesis-picks-eg.components-1.forms-2" uuid "be69f34d-5d13-4b36-86ea-75b1d55694c6" {
+      as = "engine"
+      slot = "core.engine"
+      primitives = ["pillar:transition"]
+    }
+    field forms-3 : forms id "picks.genesis-picks-eg.components-1.forms-3" uuid "b1d4f1d4-1aed-47ff-8049-c788d78895fe" {
+      as = "runtime"
+      slot = "core.runtime"
+      primitives = ["pillar:history", "pillar:observation"]
+    }
   }
   field components-2 : components id "picks.genesis-picks-eg.components-2" uuid "a0078a14-597f-41d3-8b24-337892627e0c" {
     name = "crf-cie-eg"
@@ -15,7 +30,7 @@ field picks : picks id "picks.genesis-picks-eg" uuid "709b1011-e9bb-4b62-83ad-b1
     file = "crf-cie-eg.eg"
     depends = ["core"]
     primitives = ["pillar:link", "pillar:event", "pillar:gate", "pillar:history"]
-    does = "how the parts connect: they branch from here; it tracks lineage and the event ledger"
+    does = "how the parts connect: they branch from here; it tracks lineage and the event ledger. His, 2026-12-06: crf-cie-eg.eg is the replacement to utf-16"
   }
   field components-3 : components id "picks.genesis-picks-eg.components-3" uuid "a12120eb-4cef-4c67-8576-0cbed873c997" {
     name = "output"

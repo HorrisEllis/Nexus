@@ -26,3 +26,12 @@ test "only the needed components, each shaped by its Pillar primitives; the DAG 
   let s = C.shape({ name: "cli", kind: "hook", primitives: ["pillar:transition"], depends: [] })
   expect has(s.fields, "changes") and s.fields.changes == null and has(s.fields, "source"), json(s.fields)
 }
+
+test "the core is a kernel, an engine or a runtime as the idea's answers say; their primitives join its own" {
+  let c = { name: "core", kind: "system", file: "core.eg", depends: [], primitives: ["pillar:identity"], forms: [
+    { as: "kernel", slot: "core.kernel", primitives: ["pillar:gate"] }, { as: "engine", slot: "core.engine", primitives: ["pillar:transition"] } ] }
+  let a = C.adapt(c, { "core.engine": "counts the water" })
+  expect a.is == ["engine"] and a.primitives == ["pillar:identity", "pillar:transition"], json(a)
+  let b = C.adapt(c, {})
+  expect b.is == [] and b.primitives == ["pillar:identity"], json(b)
+}

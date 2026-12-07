@@ -8,6 +8,7 @@
 // "each component is its own file, shaped by its primites. we can change the shape depending on what the idea is like adapt to the idea."
 // Spec: cos/spec/pipeline-canvas.spec MOD-RAID-GENESIS-COMPARTMENT. Test: raid/pipeline/test/genesis-compartment.test.eg.
 //   picks(slots, table)            → { picks, why } "always", then each row whose slot the answers filled (its "when" words narrowing it)
+//   adapt(component, slots)        → the component as the idea makes it: the forms its answers filled (the core: kernel, engine, runtime)
 //   shape(component)               → the component's file: its kind, what it does, its primitives, and each primitive's takes as an empty field
 //   make(root, words, slots)       → { kind, of, idea, slots, picks, why, components, layers, edges, pillar, unknown }
 //   write(root, dir, words, slots) → <dir>/genesis.compartment.eg, <dir>/components/<file> each, <dir>/idea.spec.eg; the compartment returned
@@ -57,19 +58,34 @@ fn _needed(table: map, names: list): map {
   return { components: filter(all, fn(c) = seen contains c.name), unknown: unknown }
 }
 
+/** 2026-12-06, his: "like it can be an engine/kernal/runtime". A component with forms takes the ones the idea's answers filled (genesis's core:
+ *  kernel, engine, runtime): it is those, and their primitives join its own; with none filled it is only its own */
+fn adapt(c: map, slots: map): map {
+  var x = { name: c.name, kind: c.kind, file: c.file, depends: c.depends, does: get(c, "does", ""), primitives: c.primitives, is: [] }
+  for f in get(c, "forms", []) {
+    let v = get(slots, f.slot, null)
+    if v != null and str(v) != "" {
+      x.is = push(x.is, f.as)
+      for q in f.primitives { if not (x.primitives contains q) { x.primitives = push(x.primitives, q) } }
+    }
+  }
+  return x
+}
+
 fn shape(c: map): map {
   var fields = {}
   for p in c.primitives {
     let k = P.contract(p)
     if k != null { for f in keys(k.takes) { if not has(fields, f) { fields[f] = null } } }
   }
-  return { name: c.name, kind: c.kind, does: get(c, "does", ""), primitives: c.primitives, depends: c.depends, fields: fields }
+  return { name: c.name, kind: c.kind, is: get(c, "is", []), does: get(c, "does", ""), primitives: c.primitives, depends: c.depends, fields: fields }
 }
 
 fn make(root: string, words: string, slots: map): map {
   let t = S.load(root + "/" + TABLE)
   let p = picks(slots, t)
-  let n = _needed(t, p.picks)
+  let n0 = _needed(t, p.picks)
+  let n = { components: map(n0.components, fn(c) = adapt(c, slots)), unknown: n0.unknown }
   // the DAG over the components (genesis.eg's layers and edges, read as { path, id, depends })
   let nodes = map(n.components, fn(c) = { path: c.file, id: c.name, depends: c.depends })
   let ls = G.layers(nodes)
@@ -87,18 +103,14 @@ fn make(root: string, words: string, slots: map): map {
     }
   }
   return { kind: "compartment", of: "genesis", idea: words, slots: slots, picks: p.picks, why: p.why,
-    components: map(n.components, fn(c) = { name: c.name, kind: c.kind, file: c.file, depends: c.depends, primitives: c.primitives }),
+    components: n.components,
     layers: ls, edges: G.edges(nodes), pillar: pillar, unknown: n.unknown }
 }
 
 fn write(root: string, dir: string, words: string, slots: map): map {
   let c = make(root, words, slots)
-  let t = S.load(root + "/" + TABLE)
   make_dir(dir + "/components")
-  for x in c.components {
-    let full = filter(get(t, "components", []), fn(y) = y.name == x.name)
-    S.save(dir + "/components/" + x.file, x.kind, shape(full[0]))
-  }
+  for x in c.components { S.save(dir + "/components/" + x.file, x.kind, shape(x)) }
   S.save(dir + "/idea.spec.eg", "spec", { idea: words, components: c.components, layers: c.layers, edges: c.edges, pillar: c.pillar, slots: slots })
   S.save(dir + "/genesis.compartment.eg", "compartment", c)
   return c

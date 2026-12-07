@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.758: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-758-2026-12-06-the-core-adapts : section id "changelog.0.60.758.s-0-60-758-2026-12-06-the-core-adapts" uuid "c0758a01-0758-4c58-9a58-2026120607580" {
+  # 0.60.758 — 2026-12-06 — The idea's core is a kernel, an engine or a runtime, as its answers say
+  James, 2026-12-06: "like it can be an engine/kernal/runtime" · "crf-cie-eg.eg is the replacement to utf-16"
+
+  - raid/pipeline/genesis-picks.eg: the core has three forms, genesis's own (kernel: start-up and the rules it enforces; engine: the one job it
+    does; runtime: what it remembers), each with the framework slot that brings it (core.kernel, core.engine, core.runtime) and its Pillar
+    primitives (kernel: constraint, gate; engine: transition; runtime: history, observation). The core keeps identity and field always.
+  - raid/pipeline/genesis-compartment.eg: adapt(component, slots): a component is the forms its answers filled, their primitives joined to its
+    own, so core.eg's shape changes with the idea. "is" is written into the component's file.
+  - CRF-CIE-EG's row carries his words verbatim: "crf-cie-eg.eg is the replacement to utf-16". What that changes in the file (an encoding, its
+    primitives) is not read into it: asked.
+  - Measured: the water request answered all three core questions, so its core is kernel, engine and runtime; 9 Pillar primitives in DAG
+    order, none unknown. Test: 3 passed.
+  - Coder's part: the code; which primitives each form takes is the coder's first reading, his to change.
+}
