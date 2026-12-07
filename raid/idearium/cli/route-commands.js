@@ -1588,6 +1588,19 @@ export const SPEC = [
     need: (a) => (a.args.length < 2 ? '<url> <fieldKey>' : null),
     req: (a) => { const url = /^[a-z]+:\/\//i.test(a.args[0]) ? a.args[0] : `https://${a.args[0]}/`; return { system: 'clear-glass', method: 'POST', path: '/cli/autofill/forget', body: { url, fieldKey: a.args.slice(1).join(' ') } }; },
     print: (d, a, h) => console.log(d.ok ? h.c.mint(`  ${d.origin}: forgot "${d.fieldKey}"`) : h.c.amber(`  ${d.error}`)) },
+  // §0.60.762 — James, 2026-12-06: "create autofill target ... linked to the bookmark/account" · "wire copilot up while you're at it": the
+  // elements he made targets with the picker, per site, and their links to an account or a bookmark
+  { key: 'autofill.targets', repo: false, usage: 'autofill targets [<url>]', about: 'the autofill targets made with the element picker, per site: uuid, element, its link, account and bookmark',
+    req: (a) => ({ system: 'clear-glass', method: 'GET', path: `/cli/autofill/targets${a.args[0] ? `?url=${encodeURIComponent(/^[a-z]+:\/\//i.test(a.args[0]) ? a.args[0] : `https://${a.args[0]}/`)}` : ''}` }),
+    print: (d, a, h) => { const l = d.targets || []; if (!l.length) return console.log(h.c.dim('  no targets yet: pick an element, then + AUTOFILL TARGET')); for (const t of l) console.log(`  ${t.uuid.slice(0, 8)}  ${t.label || t.tag || ''}  ${t.selector || t.xpath}\n    ${t.url}${t.account ? `  account ${t.account}` : ''}${t.bookmark ? `  bookmark ${t.bookmark}` : ''}`); } },
+  { key: 'autofill.targets.link', repo: false, usage: 'autofill targets link <url> <uuid> [--account <id>] [--bookmark <id>]', about: 'link an autofill target to an account or a bookmark',
+    need: (a) => (a.args.length < 2 ? '<url> <uuid>' : null),
+    req: (a) => { const url = /^[a-z]+:\/\//i.test(a.args[0]) ? a.args[0] : `https://${a.args[0]}/`; return { system: 'clear-glass', method: 'POST', path: '/cli/autofill/targets/link', body: { url, uuid: a.args[1], ...(a.flags.account !== undefined ? { account: a.flags.account } : {}), ...(a.flags.bookmark !== undefined ? { bookmark: a.flags.bookmark } : {}) } }; },
+    print: (d, a, h) => console.log(d.ok ? h.c.mint(`  ${d.target.uuid.slice(0, 8)} linked${d.target.account ? ` · account ${d.target.account}` : ''}${d.target.bookmark ? ` · bookmark ${d.target.bookmark}` : ''}`) : h.c.amber(`  ${d.error}`)) },
+  { key: 'autofill.targets.forget', repo: false, usage: 'autofill targets forget <url> <uuid>', about: 'forget one autofill target on one site',
+    need: (a) => (a.args.length < 2 ? '<url> <uuid>' : null),
+    req: (a) => { const url = /^[a-z]+:\/\//i.test(a.args[0]) ? a.args[0] : `https://${a.args[0]}/`; return { system: 'clear-glass', method: 'POST', path: '/cli/autofill/targets/forget', body: { url, uuid: a.args[1] } }; },
+    print: (d, a, h) => console.log(d.ok ? h.c.mint(`  forgot ${d.uuid.slice(0, 8)}`) : h.c.amber(`  ${d.error}`)) },
   // §AT2 0.60.256 — James, 2026-10-26: "i want to be able to import and export the data." The autofill data as one .autofill file
   // (clear-glass/src/autofill/transfer.js): profiles, the fields learned per site, the last gig. An import merges; undo puts back what it replaced.
   { key: 'autofill.export', repo: false, usage: 'autofill export [--out <file.autofill>]', about: 'the autofill data as one .autofill file (YAML): profiles, the fields learned per site, the last gig; --out writes it, else it is printed',

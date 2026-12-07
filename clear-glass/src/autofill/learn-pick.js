@@ -26,7 +26,7 @@ const { FIELD_TYPES, EXTRA_FIELDS } = require('./store.js');
 const M = require('./matcher.js');
 
 const MODULE_ID = 'clear-glass.autofill.learn-pick';
-const VERSION = '1.2.0';   // 1.2.0 (0.60.232 JA5): the macro · 1.1.0 (0.60.231 JA4): list / forget
+const VERSION = '1.3.0';   // 1.3.0 (0.60.762): autofill targets · 1.2.0 (0.60.232 JA5): the macro · 1.1.0 (0.60.231 JA4): list / forget
 const NOT_TEXT = new Set(['submit', 'button', 'hidden', 'checkbox', 'radio', 'file', 'image', 'reset']);   // the same exclusion matchFields makes
 const FIELD_TYPE_SET = new Set([...Object.values(FIELD_TYPES), ...Object.values(EXTRA_FIELDS), 'linkedin', 'portfolio', 'cover-letter']);
 
@@ -239,4 +239,62 @@ async function pickAndLearn({ wc, dom, autofillStore, siteSettings, fieldType, a
   return out;
 }
 
-module.exports = { MODULE_ID, VERSION, FIELD_TYPE_SET, SELECTOR_PREFIX, isFillable, needsPick, chooseKey, saveLearned, listLearned, forgetLearned, pickScript, resolveScript, selectorScript, macroName, macroFor, saveMacro, pickAndLearn };
+/**
+ * §0.60.762 — the autofill target. James, 2026-12-06: "i need you to replace it create autofill target which then lets me create a uuid for the
+ * dom element with the option to have it linked to the bookmark/account. it generates a url for the bookmark, and runs the macro to inject the
+ * node anchor with the dom mutator as a target for the jobs sent to clearglass. that way we can use anysite." · "yes in the per site settings."
+ * · "do it and wire copilot up while you're at it. so it can break down websites and understand them" · "yes edit what you have to".
+ * A target is kept per site (site-settings key autofill.targets: { <uuid>: target }), its url the page's own with #cg-target=<uuid>, so a
+ * bookmark or a job opens the page at it. Linking to an account or a bookmark is a field of the target, set from the picker or by Copilot.
+ *   saveTarget(siteSettings, url, t)                    → { ok, target } | { ok:false, error }
+ *   listTargets(siteSettings, url?)                     → [target] one site, or every site
+ *   linkTarget(siteSettings, url, uuid, { account, bookmark }) → { ok, target } | { ok:false, error }
+ *   forgetTarget(siteSettings, url, uuid)               → { ok, uuid } | { ok:false, error }
+ * Not yet: the macro that, opening a target url, puts the node anchor on the element through the DOM mutator.
+ */
+const TARGETS_KEY = 'autofill.targets';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function targetUrl(page, uuid) { let u = String(page || ''); const h = u.indexOf('#'); if (h >= 0) u = u.slice(0, h); return `${u}#cg-target=${uuid}`; }
+function saveTarget(siteSettings, url, t = {}) {
+  if (!siteSettings) return { ok: false, error: 'siteSettings unavailable' };
+  if (!url) return { ok: false, error: 'no page url' };
+  const uuid = String(t.uuid || '').trim().toLowerCase();
+  if (!UUID_RE.test(uuid)) return { ok: false, error: 'a target needs a uuid' };
+  if (!t.selector && !t.xpath) return { ok: false, error: 'a target needs the element: a selector or an xpath' };
+  const all = { ...(siteSettings.get(url, TARGETS_KEY) || {}) };
+  const target = { uuid, url: targetUrl(url, uuid), page: String(url), selector: t.selector || null, xpath: t.xpath || null, label: t.label ? String(t.label).slice(0, 120) : null,
+    tag: t.tag || null, text: String(t.text || '').slice(0, 300), account: t.account || null, bookmark: t.bookmark || null, at: +t.ts || Date.now() };
+  all[uuid] = target;
+  if (!siteSettings.set(url, TARGETS_KEY, all)) return { ok: false, error: `could not save for ${url}` };
+  return { ok: true, target };
+}
+function listTargets(siteSettings, url = null) {
+  if (!siteSettings) return [];
+  const origins = url ? [url] : (siteSettings.listOrigins ? siteSettings.listOrigins() : []);
+  const out = [];
+  for (const o of origins) for (const t of Object.values(siteSettings.get(o, TARGETS_KEY) || {})) out.push(t);
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+function linkTarget(siteSettings, url, uuid, { account, bookmark } = {}) {
+  if (!siteSettings) return { ok: false, error: 'siteSettings unavailable' };
+  const all = { ...(siteSettings.get(url, TARGETS_KEY) || {}) };
+  const t = all[String(uuid || '').toLowerCase()];
+  if (!t) return { ok: false, error: `no target ${uuid} on ${url}` };
+  if (account !== undefined) t.account = account || null;
+  if (bookmark !== undefined) t.bookmark = bookmark || null;
+  all[t.uuid] = t;
+  siteSettings.set(url, TARGETS_KEY, all);
+  return { ok: true, target: t };
+}
+function forgetTarget(siteSettings, url, uuid) {
+  if (!siteSettings) return { ok: false, error: 'siteSettings unavailable' };
+  const all = { ...(siteSettings.get(url, TARGETS_KEY) || {}) };
+  const k = String(uuid || '').toLowerCase();
+  if (!all[k]) return { ok: false, error: `no target ${uuid} on ${url}` };
+  delete all[k];
+  if (Object.keys(all).length) siteSettings.set(url, TARGETS_KEY, all); else siteSettings.deleteKey(url, TARGETS_KEY);
+  return { ok: true, uuid: k };
+}
+
+module.exports = { MODULE_ID, VERSION, FIELD_TYPE_SET, SELECTOR_PREFIX, isFillable, needsPick, chooseKey, saveLearned, listLearned, forgetLearned, pickScript, resolveScript, selectorScript, macroName, macroFor, saveMacro, pickAndLearn,
+  TARGETS_KEY, targetUrl, saveTarget, listTargets, linkTarget, forgetTarget };

@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.762: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-762-2026-12-06-the-autofill-target : section id "changelog.0.60.762.s-0-60-762-2026-12-06-the-autofill-target" uuid "c0762a01-0762-4c62-9a62-2026120607620" {
+  # 0.60.762 — 2026-12-06 — The element picker makes autofill targets, kept per site; Copilot can read and link them
+  James, 2026-12-06: "send to claude code isn't the button. i need you to replace it create autofill target which then lets me create a uuid for the dom element with the option to have it linked to the bookmark/account." · "yes in the per site settings." · "do it and wire copilot up while you're at it. so it can break down websites and understand them" · "yes edit what you have to"
+
+  - clear-glass/renderer/guardian-picker.js: "→ CLAUDE CODE" is now "+ AUTOFILL TARGET". It gives the element a uuid and sends it to Clear Glass;
+    the element still goes to the agents as a pick (idearium picks).
+  - clear-glass/src/autofill/learn-pick.js 1.3.0: saveTarget, listTargets, linkTarget, forgetTarget. A target is kept in the site's settings
+    (autofill.targets), with a url that is the page's own plus #cg-target=<uuid>, and an account and a bookmark it can be linked to.
+  - clear-glass/src/ipc/bridge.js: the picker's dom.target.create saved; GET /cli/autofill/targets, POST /cli/autofill/targets/link and
+    /targets/forget, for Copilot and every agent.
+  - raid/idearium/cli/route-commands.js: autofill targets, autofill targets link, autofill targets forget.
+  - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec JA3: expanded.
+  - Checked: the four files parse (node --check). Not run live: Clear Glass runs the old code until it is restarted in COS.
+  - Not yet: the picker sometimes not opening; the macro that opens a target url and anchors the node with the DOM mutator; choosing the
+    account or bookmark in the picker and in the site settings screen; Copilot breaking down a whole site.
+  - Coder's part: the code (JavaScript, his "yes edit what you have to"). The autofill target, its uuid, its links and its home in the
+    per-site settings are his.
+}

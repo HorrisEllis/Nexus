@@ -728,6 +728,21 @@ class IpcBridge {
       const r = await this._autofillForget(req.query?.url || req.body?.url, req.query?.fieldKey || req.body?.fieldKey);
       res.status(r.ok ? 200 : (this.siteSettings ? 404 : 503)).json(r);
     };
+    // §0.60.762 — his "create autofill target" · "wire copilot up while you're at it": the targets per site, for Copilot and every agent
+    // (GET /cli/autofill/targets?url, POST /cli/autofill/targets/link { url, uuid, account, bookmark }, POST /cli/autofill/targets/forget { url, uuid })
+    const _lp = () => require('../autofill/learn-pick.js');
+    this.app.get('/cli/autofill/targets', (req, res) => {
+      if (!this.siteSettings) return res.status(503).json({ error: 'siteSettings unavailable' });
+      res.json({ ok: true, targets: _lp().listTargets(this.siteSettings, req.query?.url || null) });
+    });
+    this.app.post('/cli/autofill/targets/link', (req, res) => {
+      const b = req.body || {}; const r = _lp().linkTarget(this.siteSettings, b.url, b.uuid, { account: b.account, bookmark: b.bookmark });
+      res.status(r.ok ? 200 : 404).json(r);
+    });
+    this.app.post('/cli/autofill/targets/forget', (req, res) => {
+      const b = req.body || {}; const r = _lp().forgetTarget(this.siteSettings, b.url, b.uuid);
+      res.status(r.ok ? 200 : 404).json(r);
+    });
     this.app.post('/cli/autofill/gig/takeback', async (req, res) => { const r = await this._gigTakeBack(req.body || {}); res.status(r.ok ? 200 : 400).json(r); });   // TB1
     this.app.delete('/cli/autofill/learned', forget);
     this.app.post('/cli/autofill/forget', forget);
@@ -2101,6 +2116,14 @@ class IpcBridge {
     this._guardianListenerTargets = this._guardianListenerTargets || new Map();
 
     ipcMain.on('dom:event', (e, d) => {
+      // §0.60.762 — his "create autofill target": the picker's element, kept per site with its uuid (learn-pick.js saveTarget)
+      if (d && d.type === 'dom.target.create') {
+        let url = d.url || null; try { url = e.sender.getURL() || url; } catch (_) {}
+        const r = require('../autofill/learn-pick.js').saveTarget(this.siteSettings, url, d);
+        try { this.postEvent?.('autofill.target.' + (r.ok ? 'created' : 'refused'), r.ok ? { ...r.target, ts: Date.now() } : { error: r.error, url, ts: Date.now() }); } catch (_) {}
+        try { e.sender.send('dom:target-saved', r); } catch (_) {}
+        return;
+      }
       if (d && typeof d.type === 'string' && d.type.startsWith('plugin:')) {
         // §NEW 2026-08-24 — generic forwarding for ANY plugin's in-page
         // script, not a passwords-specific special case. A plugin's

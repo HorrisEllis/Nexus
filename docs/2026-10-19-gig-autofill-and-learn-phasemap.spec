@@ -116,6 +116,20 @@ spec:
         one field on the page, stable keys preferred by selector-check.js's looksGenerated), saved through the one JA2 save path, and
         the page is filled again with the new learned map. Cancel or a refused pick saves nothing and says why.
       proof: "pure: needsPick lists unplaced types and unmatched fields; chooseKey prefers a stable unique key, refuses one shared by two fields; pickAndLearn with a fake tab: a pick saves + refills, a cancel saves nothing, a button pick is refused"
+      expanded_2026_12_06_the_autofill_target: >-
+        His, 2026-12-06, verbatim: "the element picker needs to be fixed. like it doesn't open sometimes. sometimes it does and send to claude
+        code isn't the button. i need you to replace it create autofill target which then lets me create a uuid for the dom element with the
+        option to have it linked to the bookmark/account. it generates a url for the bookmark, and runs the macro to inject the node anchor with
+        the dom mutator as a target for the jobs sent to clearglass. that way we can use anysite." · "yes in the per site settings." · "do it and
+        wire copilot up while you're at it. so it can break down websites and understand them" · "yes edit what you have to". BUILT 0.60.762:
+        the picker's "→ CLAUDE CODE" is "+ AUTOFILL TARGET": a uuid for the element, kept per site (site-settings autofill.targets, learn-pick.js
+        saveTarget/listTargets/linkTarget/forgetTarget), its url the page's own with #cg-target=<uuid>; still sent to the agents as a pick.
+        Copilot and every agent: GET /cli/autofill/targets, POST /cli/autofill/targets/link { account, bookmark }, /targets/forget, and the
+        command rows autofill targets, autofill targets link, autofill targets forget. Not yet: the picker sometimes not opening (not traced);
+        the macro that opens a target url and anchors the node through the DOM mutator; choosing the account or bookmark in the picker itself
+        and in the per-site settings screen; Copilot breaking down a whole site. Checked: node --check on the four files; not run live (Clear
+        Glass runs the old code until COS restarts it).
+      files_added_2026_12_06: [clear-glass/renderer/guardian-picker.js]
     JA4_the_learn_loop_ui:
       status: DONE (0.60.231)
       depends_on: [JA3_the_picker_on_a_miss]

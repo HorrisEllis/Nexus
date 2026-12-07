@@ -283,7 +283,7 @@
         <div id="__g-ct-id-row"><div id="__g-ct-id">—</div><button id="__g-ct-regen" title="Regenerate ID">↻</button></div>
       </div>
       <div id="__g-popup-actions" class="__g-callto-only">
-        <button class="gf-btn" id="__g-btn-agent" title="Hand this element (selector, text, page) to Claude Code and the agents — they read it with: idearium picks">→ CLAUDE CODE</button>
+        <button class="gf-btn" id="__g-btn-agent" title="Make this element an autofill target: a uuid kept in this site's settings, with a link that opens the page at it, for jobs, bookmarks and Copilot">＋ AUTOFILL TARGET</button>
         <button class="gf-btn" id="__g-btn-copy" title="Copy the selector">⧉ COPY</button>
         <button class="gf-btn" id="__g-btn-listen">⦿ LISTEN</button>
         <button class="gf-btn" id="__g-btn-pick">RE-PICK</button>
@@ -1329,16 +1329,26 @@
   // element needs buttons that wre usefull." → CLAUDE CODE hands the element to Clear Glass (dom:event dom.pick.sent), which
   // keeps the last picks (src/page/attention.js) at GET :7702/cli/picks; Claude Code and every agent read them with
   // `idearium picks`. The element's own text and a slice of its HTML go with it, so the agent sees what he pointed at.
+  // 2026-12-06 (0.60.762) — James: "send to claude code isn't the button. i need you to replace it create autofill target which then lets me
+  // create a uuid for the dom element with the option to have it linked to the bookmark/account." · "yes in the per site settings." The element
+  // gets a uuid here; Clear Glass keeps it in this site's settings (src/autofill/learn-pick.js saveTarget) with a link that opens the page at it.
+  // It still goes to the agents as a pick too (idearium picks), so Copilot sees what he pointed at.
+  const _uuid = () => { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (_) {}
+    const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
   document.getElementById('__g-btn-agent').addEventListener('click', () => {
     if (!_currentFp) return;
     const elx = _currentEl || null;
     let rect = null; try { const r = elx && elx.getBoundingClientRect(); if (r) rect = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; } catch (_) {}
     const label = (document.getElementById('__g-ct-label').value || '').trim();
-    const sent = { type: 'dom.pick.sent', selector: _currentFp.selector, xpath: _currentFp.xpath, url: window.location.href, title: document.title, label: label || null,
-      tag: elx ? elx.tagName.toLowerCase() : null, text: elx ? String(elx.innerText || elx.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600) : '',
-      html: elx ? String(elx.outerHTML || '').slice(0, 2000) : '', rect, ts: Date.now() };
-    try { window.__cg?.send('dom:event', sent); showToast('→ sent to Claude Code — read it with: idearium picks', 'ok'); }
-    catch (e2) { showToast('⚠ could not reach Clear Glass: ' + String(e2.message || e2).slice(0, 40), 'warn'); return; }
+    const uuid = _uuid();
+    const base = { selector: _currentFp.selector, xpath: _currentFp.xpath, url: window.location.href, title: document.title, label: label || null,
+      tag: elx ? elx.tagName.toLowerCase() : null, text: elx ? String(elx.innerText || elx.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600) : '', rect, ts: Date.now() };
+    try {
+      window.__cg?.send('dom:event', { type: 'dom.target.create', uuid, ...base });
+      window.__cg?.send('dom:event', { type: 'dom.pick.sent', target: uuid, html: elx ? String(elx.outerHTML || '').slice(0, 2000) : '', ...base });
+      showToast('＋ autofill target ' + uuid.slice(0, 8) + ' kept in this site’s settings', 'ok');
+    } catch (e2) { showToast('⚠ could not reach Clear Glass: ' + String(e2.message || e2).slice(0, 40), 'warn'); return; }
     closeCalltoPopup(true);
   });
   document.getElementById('__g-btn-copy').addEventListener('click', () => {
