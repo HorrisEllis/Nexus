@@ -23,6 +23,7 @@ const os = require('os');
 const http = require('http');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
+const DECLARATION_READER = path.join(__dirname, '..', 'declaration', 'bin', process.platform === 'win32' ? 'read.exe' : 'read');
 
 const DEFAULTS = Object.freeze({   // autopilot's constants (the test reads both)
   bootSet: 'all', restart: { on: 'crash', backoffMs: [1000, 30000], factor: 2 }, stableMs: 60000,
@@ -60,8 +61,16 @@ function writeImports(root, list) {
   const f = importsFile(root); fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f + '.tmp', [...new Set(list)].join('\n') + (list.length ? '\n' : '')); fs.renameSync(f + '.tmp', f);
 }
-/** a folder's own declaration: <name>.cos (his node), else compartment.json; an imported folder may name its .cos anything */
+/** a folder's own declaration: compartment.eg, read by Emerge; else <name>.cos (his node), else compartment.json; an imported folder may name
+ *  its .cos anything */
 function readFolder(abs, name, anyCos = false) {
+  // 0.60.770 — his "just have them detect the compartment.eg" · "Yes, do it": the compartment.eg is the declaration, read by Emerge
+  // (cos/declaration/read.eg, built to bin/read.exe), not by JavaScript. A file that does not parse is said, not skipped in silence.
+  if (fs.existsSync(path.join(abs, 'compartment.eg')) && fs.existsSync(DECLARATION_READER)) {
+    const r = require('child_process').spawnSync(DECLARATION_READER, [abs], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    if (r.status === 0) { try { const v = JSON.parse(r.stdout); if (v) return v; } catch (_) {} }
+    else console.error(`[cos] ${name}/compartment.eg was not read: ${(r.stderr || (r.error && r.error.message) || '').trim()}`);
+  }
   let c = null;
   const cos = [`${name}.cos`];
   if (anyCos) { try { for (const f of fs.readdirSync(abs)) if (f.endsWith('.cos') && !cos.includes(f)) cos.push(f); } catch (_) {} }

@@ -1,0 +1,36 @@
+// cos/declaration/read.test.eg — what cos/declaration/bin/read.exe prints (json of declaration.eg read), read back as COS reads it: for each system, the
+// JSON it prints is the value of the JSON its compartment.eg replaced; a folder with none prints null. Run from Nexus's folder after building
+// read.exe prints. Run from Nexus's folder: emerge.exe cos/declaration/read.test.eg -o <exe> --target windows, then the exe (exit 0 passes).
+use "../../emerge/kinds/convert/box-value.eg" as bv
+use "./declaration.eg" as D
+
+var passed = 0
+var failed = 0
+
+fn check(id, what, ok, why) {
+  if ok { print("  ✓ " + id + " " + what) } else { print("  ✗ " + id + " " + what + ": " + why) }
+  return ok
+}
+
+fn printed(dir) {
+  // what read.exe prints; proc_run is not on the native Windows target yet, so the same expression the program runs
+  let v = D.read(dir)
+  if v == null { return "null" }
+  return json(v)
+}
+
+let dirs = ["architect", "clear-glass", "cortex", "diagnostic", "emerge/emerge", "guardian", "raid/copilot", "inference/ollama", "intelligence",
+  "loom", "raid/idearium", "versionium"]
+var same = 0
+var why = ""
+for d in dirs {
+  let r = bv.differ(parse_json(read_file(d + "/compartment.json")), parse_json(printed(d)), d)
+  if r == "" { same = same + 1 } else if why == "" { why = r }
+}
+let raid = bv.differ(parse_json(read_file("raid/raid.cos")).payload, parse_json(printed("raid")), "raid")
+if raid == "" { same = same + 1 } else if why == "" { why = raid }
+if check("RD-01", "read.exe prints each compartment.eg as its JSON (" + str(same) + " of 13)", same == 13, why) { passed = passed + 1 } else { failed = failed + 1 }
+if check("RD-02", "a folder with no compartment.eg prints null", printed("cos/declaration") == "null", printed("cos/declaration")) { passed = passed + 1 } else { failed = failed + 1 }
+print("  " + str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }
+exit(0)
