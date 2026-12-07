@@ -1,0 +1,33 @@
+// docs/2026-12-07-clear-glass-in-copilot-handoff.eg — the handoff for the next session: what was found for his ask, what to build, in order.
+// Written at the end of 0.60.770 with his weekly limit at 95%. Each heading a section box, its text verbatim. There is no .md.
+
+field h-0-ask : section id "handoff.2026-12-07.ask" uuid "h1207a00-1207-4a00-9a00-2026120700000" {
+  # His ask (2026-12-07, verbatim)
+  "wgat ever you can do with thisd ammount o tokens. anything you can to get it working. oh and map clearglass into copilot completely ungated and test it."
+  Before it, the same day: "What's missing is the decompose-until-a-3b-can-do-it step and the wiring between these four. <-- this" · "and
+  everything else that gets the 3b coding any system. expanding the gates and steps also" · "it doesn't need a browser. we create a executable
+  from emergentgraphics."
+}
+
+field h-1-found : section id "handoff.2026-12-07.found" uuid "h1207a01-1207-4a01-9a01-2026120700001" {
+  # Found: why Copilot's 3b cannot use Clear Glass today
+  - raid/copilot/chat/server.js, about line 109–111: Nexus's plan is [['ollama', null, false], ['guardian', null, true]]: the local model gets
+    NO tools ("every tool's description is far more than a local model's 4096-token window"); only the lifeline (Guardian) gets them.
+    So the 3b never sees Clear Glass, and "ungated" does not yet arise: there is no road to gate.
+  - Clear Glass's commands reach Co-pilot through clear-glass/src/copilot/bridge.js (_parseCommands) and raid/copilot/tool-runtime.js
+    (tools scope "all", maxIterations 6), on the lifeline's road only.
+  - Clear Glass runs under COS (clear-glass, :7704, up). Copilot :3750 up; its model door :3749.
+}
+
+field h-2-build : section id "handoff.2026-12-07.build" uuid "h1207a02-1207-4a02-9a02-2026120700002" {
+  # To build, in order (each small; test each live through the EGX chat, scenes/chat.eg, or its agent door UDP 127.0.0.1:7796)
+  1. Clear Glass's tools for the 3b, ungated (his word): give the local model only Clear Glass's own commands (not every tool, so it fits
+     4096 tokens), run without a proposal or his approval. Where: server.js's plan for 'nexus' and 'local' (tools true, scope "clear-glass").
+     It is a JS file: his no-JS rule. He said "map clearglass into copilot completely ungated": ask once whether this edit is covered, or
+     write the tool list's choice in Emerge and have server.js read it.
+  2. Test: in the EGX chat, "open example.com in clear glass" → Clear Glass opens it, the reply says what it saw.
+  3. Then SE3 and SE6 (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec, ADDENDUM 2026-12-07): the end-state contract inside the
+     genesis compartment; the DAG decomposed until each leaf fits the 3b (EMB2's ledger says what it has passed).
+  Also open: COS reads compartment.eg from its next manager restart (his act in COS); COS's pages count one list three ways (sidebar 11,
+  Overview 12, Resources 17): one EGX screen was proposed.
+}
