@@ -553,3 +553,10 @@ spec:
 # raid/pipeline/run.eg: two steps. "idea" (first): the words logged in Idearium (POST :4800/api/ideas), the uuid kept as run.idea and in
 # request.contract (the end state); held, said why, when Idearium does not answer. "approve" (after compartment): run.ask { node: "approve" },
 # answered in his words through the chat's asking flow (no new UI code); yes goes on, anything else is held with his words. Test 3/3.
+
+# ── ADDENDUM 2026-12-06 (0.60.763) — Copilot's builds on this canvas, read only (his) ──
+# James: "now have it use the canvas i said. you know the one in idearium in the canvas tab" · "no dont couple" · "its in idearium i already said that" · "actually cos is fine since it is up constantly"
+# The canvas Idearium's Canvas tab shows is this one (7797/automation). Open a Copilot build (menu.js copilot.build → node-screen.js
+# openCopilotBuild) lists Copilot's runs and draws one: steps by status, the ask it waits on, the genesis parts with their wires (run.eg's
+# compartment out: names, wires), the toolkit's what-ifs. Read through /api/cos/view/copilot/builds|build, which ask Copilot's /build on 3750.
+# Uncoupled: RAID's run is not a COS pipeline task; this screen only reads. Phase: OS1_every_run_on_one_surface (expanded).
