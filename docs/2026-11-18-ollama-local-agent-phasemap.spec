@@ -67,6 +67,15 @@ decisions:
       b: "Risk-weighted, his own formula applied to a chunk: Leverage = Tension x Weight x f(Slope). Reach is (a); Weight is stakes (on the bootstrap path, halts the pipeline, irreversible); Slope is how many gates flip if it fails; Tension is the measured gap between the declared boundary and the evidence, with uncertainty as sigma from repeated trials and from two models disagreeing."
     coders_recommendation: "(b). It contains (a), it uses his formula, and the third consistent failure (his three-gap rule) is the event that updates a budget. The weights are the coder's first guess and are his to set."
     axioms: [§0.1, §1.1, §14.5]
+    answered_2026_12_08: >-
+      His, 2026-12-08, after "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and
+      liminal space reader. Look at all of the intelligence system": "No just look at all of the intelligence system. Not just those. Rfr2 also.
+      You can also read the specs in the docs folder and in the intelligence folder. I mean the primitives are load bearing. Look at the leverage
+      equation. Impact." The coder's reading, to confirm: (b), on primitives. What bears load is the primitives; a primitive's rank is his
+      leverage equation, "Intent x impact = Leverage = Tension×Weight×f(Slope)" (docs/innovation-toolkit-addendum.md Section 6), its impact the
+      reach of its failure. The same rating is written three times, OPEN each: IF19 (docs/2026-11-15-the-factory-phasemap.spec, his readings
+      confirmed 2026-11-18: load, verification, confidence both ways, tension = load × (1 − confidence)), OL6 (this map) and PC27 (docs/2026-11-08-
+      pipeline-canvas-phasemap.spec, his equations each a measurement); IF21 attacks the highest first. To expand one, not write a fourth.
   OL_D3_where_the_tab_lives:
     status: PENDING — his
     depends_on: []
