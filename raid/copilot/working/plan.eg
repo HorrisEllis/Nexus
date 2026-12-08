@@ -10,6 +10,7 @@
 //   current(r)                     → the first open step, or null
 //   step_text(r)                   → only that step, its check, and what the steps before it gave (one question at a time)
 //   close_step(root, id, calls)        → the open step closed by what its tool calls gave: done (evidence) or unverified (none), with confidence
+//   close_attacked(root, id, calls, ask) → the same, its claim first attacked with his framework's attack questions (a FAILS: unverified, 0.1)
 //   summary(r)                     → every step, its state, its confidence and its evidence, for his answer
 use "../../pipeline/decompose.eg" as D
 use "./request.eg" as R
@@ -79,7 +80,18 @@ fn step_text(r: map): string {
   return t + "Use the tools to do it, then say in one line what came back.\n"
 }
 
-fn close_step(root: string, id: string, calls: list): map {
+fn close_step(root: string, id: string, calls: list): map = close_attacked(root, id, calls, null)
+
+/** the claim a step makes when it closes: what it did, and the check it was to meet */
+fn step_claim(s: map): string {
+  if get(s, "check", "") == "" { return s.what + " is done" }
+  return s.what + " is done: " + s.check
+}
+
+/** the open step closed by its tool calls, and, when it has evidence and a model is given (ask), attacked first with his framework's attack
+ *  questions (James, 2026-12-07: "thats what the evidence question and hostile attacks are for also the confidence score"; L1
+ *  expanded_2026_12_08_the_attack_on_each_step). A FAILS leaves the step unverified at 0.1 with its reason, never taken as done. */
+fn close_attacked(root: string, id: string, calls: list, ask: any): map {
   var r = R.load(root, id)
   if r == null { raise("plan: no compartment " + R.safe(id)) }
   let s = current(r)
@@ -91,14 +103,22 @@ fn close_step(root: string, id: string, calls: list): map {
     if get(c, "ok", false) != true { co = push(co, str(get(c, "tool", "")) + ": " + R.clip(get(c, "error", ""), 200)) }
   }
   let has = len(ev) > 0
+  let evidence = join(ev, " · ")
+  // the attack: only a step with evidence has a claim to attack; without a model it is not asked, and the step says so
+  var at = { attacks: [], holds: 0, fails: 0, why: null }
+  if has and ask != null { at = D.attack(D.load_framework(root + FRAMEWORK), ask, s.what, step_claim(s), R.clip(evidence, 900)) }
   var steps = []
   for p in r.plan {
     var q = p
     if p.n == s.n {
-      q.evidence = join(ev, " · ")
+      q.evidence = evidence
       q.counter = join(co, " · ")
-      q.confidence = D.confidence(has, len(co) > 0, 0, 0, 0)
-      if has { q.state = "done" } else { q.state = "unverified" }
+      q.attacks = at.attacks
+      q.confidence = D.confidence(has, len(co) > 0, at.holds, at.fails, len(at.attacks))
+      if has and at.fails == 0 { q.state = "done" } else { q.state = "unverified" }
+      if has and ask == null { q.attack_why = "not attacked: no model was given to ask" }
+      if at.why != null { q.attack_why = "not attacked: " + str(at.why) }
+      if at.fails > 0 { q.attack_why = join(map(filter(at.attacks, fn(x) = x.verdict == "fails"), fn(x) = x.why), " · ") }
     }
     steps = push(steps, q)
   }
@@ -111,6 +131,9 @@ fn summary(r: map): string {
   for p in get(r, "plan", []) {
     var l = str(p.n) + ". " + p.what + ": " + p.state
     if p.state != "open" { l = l + " (confidence " + str(get(p, "confidence", 0)) + ")" }
+    let ats = get(p, "attacks", [])
+    if len(ats) > 0 { l = l + " · attacked: " + join(map(ats, fn(x) = x.verdict), ", ") }
+    if get(p, "attack_why", "") != "" { l = l + " · " + R.clip(p.attack_why, 200) }
     if get(p, "evidence", "") != "" { l = l + " — " + R.clip(p.evidence, 200) }
     lines = push(lines, l)
   }

@@ -246,14 +246,22 @@ fn claim(fw: map, ask: any, step: string, question: string, answer: string): map
   let has = not _none(ev)
   if not has { ev = "" }
   if _none(co) { co = "" }
-  // his hostile attack: a FAILS sinks the claim; an answer that says the claim back is a skip, kept as no verdict (redteam.eg's rule)
-  let said = replace(replace(answer, "\n", " "), " | ", " ")
+  let at = attack(fw, ask, step, answer, ev)
+  if at.why != null { return { evidence: ev, counter: co, attacks: at.attacks, confidence: 0, verified: false, why: at.why } }
+  let conf = confidence(has, co != "", at.holds, at.fails, len(at.attacks))
+  return { evidence: ev, counter: co, attacks: at.attacks, confidence: conf, verified: has and at.fails == 0, why: null }
+}
+
+/** his hostile attack of one claim, each of his framework's attack questions asked: a FAILS sinks the claim; an answer that says the claim back
+ *  is a skip, kept as no verdict (redteam.eg's rule). Shared by the pipeline's claims and Copilot's steps (L1, 2026-12-08). */
+fn attack(fw: map, ask: any, step: string, said_claim: string, evidence: string): map {
+  let said = replace(replace(said_claim, "\n", " "), " | ", " ")
   var attacks = []
   var holds = 0
   var fails = 0
   for q in _of(fw, "attack") {
-    let a = ask(attack_prompt(step, answer, ev, q.ask))
-    if a.why != null { return { evidence: ev, counter: co, attacks: attacks, confidence: 0, verified: false, why: a.why } }
+    let a = ask(attack_prompt(step, said_claim, evidence, q.ask))
+    if a.why != null { return { attacks: attacks, holds: holds, fails: fails, why: a.why } }
     let t = trim(a.text)
     let u = upper(slice(t, 0, 6))
     let why = trim(slice(t, 6, len(t)))
@@ -262,8 +270,7 @@ fn claim(fw: map, ask: any, step: string, question: string, answer: string): map
     if u == "FAILS:" and RT.overlap(why, said) < 0.8 { v = "fails"; fails = fails + 1 }
     attacks = push(attacks, { ask: q.ask, verdict: v, why: why })
   }
-  let conf = confidence(has, co != "", holds, fails, len(attacks))
-  return { evidence: ev, counter: co, attacks: attacks, confidence: conf, verified: has and fails == 0, why: null }
+  return { attacks: attacks, holds: holds, fails: fails, why: null }
 }
 
 fn _whats(dag: map, ids: list): list = map(ids, fn(i) = dag.nodes[i].what)

@@ -1,0 +1,26 @@
+// CHANGELOG-0.60.781: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-781-2026-12-08-the-attack-on-each-step : section id "changelog.0.60.781.s-0-60-781-2026-12-08-the-attack-on-each-step" uuid "d1fae604-9031-4bad-8f88-2026120807810" {
+  # 0.60.781 — 2026-12-08 — the hostile attack on each Copilot step's claim
+  James, 2026-12-07: "thats what the evidence question and hostile attacks are for also the confidence score" · 2026-12-08: "Yes, build it"
+
+  - raid/pipeline/decompose.eg attack() (new, shared): his framework file's attack questions asked of one claim, HOLDS or FAILS held to the
+    grammar, an answer that says the claim back a skip. The pipeline's claim() now calls it (decompose.test.eg 18/18, unchanged).
+  - raid/copilot/working/plan.eg close_attacked() (new): a step with evidence is attacked before it closes; its claim is "<step> is done:
+    <its check>", what backs it the tools' own answers. A FAILS leaves it unverified at 0.1 with the reason kept, never taken as done; all
+    holding adds 0.2 (decompose.eg confidence). No evidence: nothing to attack. No model given: not attacked, and the step says so.
+    close_step() is close_attacked() with no model. summary() shows each step's verdicts and its reason.
+  - raid/copilot/working/cli.eg next: given door and model, asks the attack through the model door. raid/copilot/chat/server.js passes them.
+  - Live, the chain on the 3b (qwen2.5-coder 3b, 115 s, the attack about 85 s of it), "open example.com, read the page title, then list the
+    links on it", the result as measured:
+    - step 1, open example.com (the page did load: Example Domain): FAILS on "Where could this fail silently": "could be that the page does
+      not load due to a network issue". A failure that might happen was taken as one that did: a proven step left unverified, 0.1.
+    - step 2, read the page title, backed only by the link list (no title in it): HOLDS, HOLDS, 0.8. The attack missed what it is for.
+    - step 3, list the links (Learn more): HOLDS, HOLDS, 0.8. Right.
+    The mechanism runs; the 3b is not yet a sound judge, in both directions. What a FAILS must show (what the evidence shows, or what could
+    happen) is his to say; the prompts were not tuned to the run.
+  - Tests: plan.test.eg 13/13 (3 new: his attack word for word on the claim and its evidence; a FAILS unverified at 0.1 with its reason;
+    a skip, no evidence, no model); working.test.eg 11/11; every raid/pipeline test file green.
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_08_the_attack_on_each_step.
+  - Coder's part: the code. The attack, its questions and the confidence: his.
+}

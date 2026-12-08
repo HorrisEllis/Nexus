@@ -110,3 +110,52 @@ test "a line broken at the grammar's length is not a step (live, Copilot's chain
   expect s[2].what == "list the links on it"
   expect len(PL.from_answer("2 tabs open | both show\nclose one | one is left", "tidy the browser")) == 2, "a piece may begin with a number"
 }
+
+// L1 expanded_2026_12_08_the_attack_on_each_step: a step's claim is attacked with his framework's attack questions before it closes
+fn says(answer: string): any = fn(w) = { text: answer, why: null }
+fn page_text(): list = [{ tool: "clear_glass_browser", args: "\{\}", ok: true, error: "", result: "This domain is for use in documentation examples without needing permission." }]
+fn two_steps(id: string): map {
+  fresh(id, "open example.com, then read the page title")
+  return PL.plan(SCRATCH, id, says("open example.com | the page loads\nread the page title | the title shows"))
+}
+// holds only when the prompt is his attack, on the step's claim, with the tool's own answer as what backs it
+fn attacked(ok: bool): map {
+  if ok { return { text: "HOLDS: the page answered with its own words", why: null } }
+  return { text: "FAILS: the prompt was not the attack", why: null }
+}
+fn strict(w: string): bool = find_text(w, "Attack this claim, hostile") >= 0 and find_text(w, "open example.com is done: the page loads") >= 0 and find_text(w, "documentation examples") >= 0
+
+test "the attack is his, word for word, on the step's claim and what backs it" {
+  two_steps("attack-1")
+  let r = PL.close_attacked(SCRATCH, "attack-1", page_text(), fn(w) = attacked(strict(w)))
+  expect len(r.plan[0].attacks) == 2, "his two attack questions, each asked once"
+  expect r.plan[0].attacks[0].ask == "What is the weakest assumption?"
+  expect find_text(r.plan[0].attacks[1].ask, "fail silently") >= 0
+  expect r.plan[0].attacks[0].verdict == "holds"
+  expect r.plan[0].state == "done"
+  expect r.plan[0].confidence == 0.8, "evidence, and every attack holds"
+}
+
+test "a FAILS leaves the step unverified at 0.1, its reason kept, never taken as done (0.60.780's run 3)" {
+  two_steps("attack-2")
+  PL.close_attacked(SCRATCH, "attack-2", page_text(), says("HOLDS: the page answered"))
+  let r = PL.close_attacked(SCRATCH, "attack-2", page_text(), says("FAILS: the text came back, not the title; nothing shows a title was read"))
+  expect r.plan[1].state == "unverified"
+  expect r.plan[1].confidence == 0.1
+  expect find_text(r.plan[1].attack_why, "not the title") >= 0
+  expect find_text(PL.summary(r), "attacked: fails, fails") >= 0
+}
+
+test "an attack that says the claim back is a skip; no evidence is not attacked; no model is said" {
+  two_steps("attack-3")
+  let r = PL.close_attacked(SCRATCH, "attack-3", page_text(), says("HOLDS: open example.com is done the page loads"))
+  expect r.plan[0].attacks[0].verdict == "skipped"
+  expect r.plan[0].confidence == 0.6, "a skip adds nothing"
+  let r2 = PL.close_attacked(SCRATCH, "attack-3", [{ tool: "clear_glass_browser", args: "\{\}", ok: false, error: "timeout", result: "" }], says("HOLDS: it was read"))
+  expect len(r2.plan[1].attacks) == 0, "nothing to attack"
+  expect r2.plan[1].state == "unverified"
+  two_steps("attack-4")
+  let r3 = PL.close_step(SCRATCH, "attack-4", page_text())
+  expect r3.plan[0].state == "done"
+  expect find_text(r3.plan[0].attack_why, "no model") >= 0
+}

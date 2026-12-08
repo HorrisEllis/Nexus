@@ -153,10 +153,11 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
           if (answered) return { text: String(r.text).trim(), by };
           last = r; break;
         }
-        const nx = await working('next', { id: rid, steps });
+        // 0.60.781 — with door and model, each step's claim is attacked (his framework's attack questions) before it closes
+        const nx = await working('next', { id: rid, steps, door: 'http://127.0.0.1:3749', model: chosen }, 150000);
         if (!nx || !nx.ok) { last = { ok: false, error: (nx && nx.error) || 'working memory: no answer' }; break; }
         if (nx.done || k === 5) {
-          const said = `Done one step at a time, each step's evidence what the tools gave back:\n${nx.summary}`;
+          const said = `Done one step at a time, each step's evidence what the tools gave back, each claim attacked:\n${nx.summary}`;
           await working('end', { id: rid, steps: [], answer: said, ok: true });
           return { text: said, by: by + ' · step by step' };
         }

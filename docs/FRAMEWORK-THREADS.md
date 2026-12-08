@@ -894,3 +894,18 @@ the reading of his words into those phases, and the predictions below.
 - P3: the same core, unchanged, takes a second project of a different kind (not a system: e.g. a page) without a change to emerge.eg.
 - P4: the lineage of the first seed reads back whole from its own ledger, seed to end state, with no row the pipeline did not write.
 Failure is kept: if P1 or P2 do not hold, the core is too large or its primitives are wrong, and that is what gets measured next.
+
+## T25 — "hostile attacks are for": his attack on each Copilot step's claim, executed 2026-12-08, its prediction failed on the 3b
+His words: "thats what the evidence question and hostile attacks are for also the confidence score" (2026-12-07) · "Yes, build it"
+(2026-12-08).
+
+**Executed.** 0.60.781: each Copilot step with evidence is attacked before it closes, with his framework file's attack questions word for
+word ("What is the weakest assumption?" · "Where could this fail silently — the failure mode nobody sees coming?"), HOLDS or FAILS, held
+to a grammar; his Fidelity worked out from it (raid/pipeline/decompose.eg attack(), confidence(); raid/copilot/working/plan.eg).
+
+**Prediction (the coder's, registered before the run):** the attack sinks a step whose evidence does not answer its check, and lets a
+proven step stand.
+**Result, one live run on the 3b (115 s): failed.** The proven step (the page opened: Example Domain) was sunk by a might-happen ("could be a
+network issue"); the step whose evidence did not answer it (the title, backed by links) held twice; the third held, rightly. The mechanism
+held; a 3b as the judge did not. Open, his: what a FAILS must show (what the evidence shows, or what could happen); then measured again.
+Evidence: docs/BENCHMARKS.md 2026-12-08 row; raid/copilot/data/compartments/proof-chain-1796747510137 (local).

@@ -167,6 +167,22 @@ stages:
         reads a body only by its Content-Length.
       files: [raid/copilot/server.js]
       depends_on: [SE6_the_dag_and_prerequisites]
+    expanded_2026_12_08_the_attack_on_each_step:
+      his: >-
+        "thats what the evidence question and hostile attacks are for also the confidence score" (2026-12-07) · "Yes, build it" (2026-12-08,
+        to the coder's "Shall I build the hostile attack on each step's claim next?")
+      found: >-
+        0.60.780's live chain: a step was "done" when any tool call gave something back, not when what came back answers the step's check
+        (run 1: a step made of a broken line's tail was "done" on the page's text; run 3: "read the page title" was "done" on the page's text).
+      does: >-
+        Each Copilot step that has evidence is attacked before it closes, with his framework file's attack questions word for word (the same
+        as the pipeline's claims: decompose.eg attack(), shared, the pipeline's claim() now calls it): the claim is "<step> is done: <its
+        check>", what backs it the tools' answers. HOLDS or FAILS, held to the grammar; an answer that says the claim back is a skip. A FAILS
+        leaves the step unverified at 0.1 with its reason, never taken as done; all holding adds 0.2 (decompose.eg confidence, his Fidelity).
+        A step with no evidence is not attacked (nothing to attack: unverified as before). The attack is asked through the model door when
+        cli.eg next is given door and model (the chat passes them); without them the step closes as in 0.60.780, said.
+      files: [raid/pipeline/decompose.eg, raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js]
+      depends_on: [SE6_the_dag_and_prerequisites]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
