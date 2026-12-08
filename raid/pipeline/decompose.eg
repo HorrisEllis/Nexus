@@ -217,7 +217,12 @@ fn clean(pieces: list, step: string): list {
     // 2026-12-07, through the model door (its chat endpoint): "I'll break down the step \"open example.com\" into smaller pieces. Here are…"
     // came back in the grammar's shape. The model talking about the task is not a piece of it.
     let talk = slice(w, 0, 2) == "i " or slice(w, 0, 3) == "i'" or slice(w, 0, 4) == "here" or find_text(w, "break down") >= 0 or find_text(w, "breakdown") >= 0 or find_text(w, "let's") >= 0 or find_text(w, "still needed") >= 0 or find_text(w, "representable") >= 0 or find_text(w, "pieces") >= 0
-    if not said_back and not twice and not copied and not talk { out = push(out, p) }
+    // 2026-12-08, Copilot's chain on the 3b: a check ran past the grammar's line length and went on in the next lines ("\" is visible. The
+    // links' \"href\" attribute …"), each taken as a step and then marked done on the browser's evidence. A piece begins with a word: a line
+    // that begins with anything else is the tail of the line before it.
+    let c0 = slice(trim(p.what), 0, 1)
+    let broken = c0 == "" or (lower(c0) == upper(c0) and find_text("0123456789", c0) < 0)
+    if not said_back and not twice and not copied and not talk and not broken { out = push(out, p) }
   }
   return out
 }

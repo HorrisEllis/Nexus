@@ -1,0 +1,40 @@
+// CHANGELOG-0.60.780: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-780-2026-12-08-the-chain-end-to-end : section id "changelog.0.60.780.s-0-60-780-2026-12-08-the-chain-end-to-end" uuid "d1fae604-9031-4bad-8f88-2026120807800" {
+  # 0.60.780 — 2026-12-08 — Copilot's chain end to end: his plan, one step at a time, each step's evidence from Clear Glass, without the desktop
+  James, 2026-12-07: "can you do it. then prove any of this works end to ebd" · "no clearglass is cli based.\" · "the desktop should have
+  nothing to do with it" · 2026-12-08: "Yes, do it"
+
+  - Clear Glass without the desktop (2026-12-07, committed then, released here): clear_glass_browser drives Clear Glass's engine through
+    clear-glass/src/driver/glass.js, offscreen, one page kept, closed when idle; the desktop app is not used. On Windows, Electron's main
+    process gets no piped stdin, so the glass host quit before its first command: it now takes commands on a local socket (glass-host/main.js
+    serves 127.0.0.1, glass.js connects).
+  - Corrected, the coder's reading of 2026-12-07: Copilot's tool loop never called the old ollama-bridge; it already posts to the inference
+    door. Two faults in raid/copilot/server.js stopped it: its _fetch sent the body chunked (no Content-Length) and the door reads a body only
+    by its length (400 "the body is not JSON", no job made); then the poll took that refusal as a job id and polled /api/jobs/[object Object]
+    for 300 s, saying nothing. Now the length is sent, and a refused or failed job ends the loop as failed, in the door's own words.
+  - raid/copilot/tool-runtime.js: only the tools in scope are described (toolGuide(scope): 644 characters for the browser, not 35,000; the
+    whole guide made 8,456 tokens, past the 3b's 8,192); the call format is said to a local model too (only the browser agents were told it,
+    so the 3b wrote the command out as text); a fenced tool block with no name, when one tool is in scope, is that tool.
+  - raid/pipeline/decompose.eg clean(): a line that begins with anything but a word is the tail of the line before it, not a step (the 3b's
+    check ran past the grammar's length into two more lines; both became steps and one was marked done on unrelated evidence).
+  - Live, the chain (plan → Copilot's tool loop → the door → the 3b → Clear Glass → evidence), "open example.com, read the page title, then
+    list the links on it":
+    - run 1: 30 s; every step called the browser itself; steps 1-3 done with the browser's own answers (Example Domain; one link, Learn
+      more), confidence 0.6 each; the plan also held two tails of a broken line, one marked done on evidence that was not its own.
+    - run 2 (the tail guard): 15 s, three clean steps; the 3b wrote two tool blocks with no name, skipped, those steps said unverified
+      (0.2), never taken as done; step 3 done (0.6).
+    - run 3 (the nameless block read): 21 s, 3/3 done, but read(mode: title) gave back the page's text: the glass engine read any mode
+      it did not know as text. Now read has a title mode, and an unknown mode is refused by name; the tool's description and its action
+      list say only what the engine does (the old one promised sign-ins that persist and actions only the desktop had).
+    - run 4: 44 s, 3/3 done on the browser's own answers: Example Domain (0.6); the title "Example Domain" from the title mode, with a
+      call on a selector not on the page counted as counter evidence (0.4, his confidence rule working on its own); one link, Learn more
+      (0.6).
+  - Open: a step is "done" when any tool call gave something back; whether the evidence answers the step's check is the hostile attack on
+    each step's claim (the next slice). The door does not read a chunked body (inference/door.eg:33), said for inference's map.
+  - Tests: plan.test.eg 10/10; decompose.test.eg 18/18; working.test.eg 11/11; every raid/pipeline test file green;
+    test-copilot-tool-runtime.js 12/12; test-tool-guide.js 7/7.
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_07_clear_glass_without_the_desktop,
+    expanded_2026_12_08_copilot_reaches_the_door.
+  - Coder's part: the tracing and the fixes. The method (one step at a time, evidence, confidence) and the call to keep the desktop out: his.
+}

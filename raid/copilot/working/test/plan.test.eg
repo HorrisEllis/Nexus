@@ -102,3 +102,11 @@ test "the model talking about the task is not a step (live through the model doo
   let s2 = PL.from_answer("open example.com | it opens\nread the page title | its title shows\nis still needed. Here's the breakdown of the next step: list the links on it | they are listed. This is still a bit complex, so let's break it down further:", "open example.com, read the page title, then list the links on it")
   expect len(s2) == 2, "live, 2026-12-07: the breakdown talk is not a step"
 }
+test "a line broken at the grammar's length is not a step (live, Copilot's chain, 2026-12-08)" {
+  // the 3b's answer word for word: the third check ran past the line's length and went on in the next two lines
+  let a = "open example.com | the page loads\nread the page title | the title appears in the browser\nlist the links on it | the links are listed in the browser or console. The page is fully loaded.\n\" is visible. The links' \"href\" attribute is visible | the links are clickable\n\" attribute is visible. The \"a\" | the \"a\" tags are visible"
+  let s = PL.from_answer(a, "open example.com, read the page title, then list the links on it")
+  expect len(s) == 3, "the two tails are not steps"
+  expect s[2].what == "list the links on it"
+  expect len(PL.from_answer("2 tabs open | both show\nclose one | one is left", "tidy the browser")) == 2, "a piece may begin with a number"
+}

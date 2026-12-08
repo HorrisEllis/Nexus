@@ -137,6 +137,8 @@ stages:
         (his persistence rule). "When its needed": his own first question decides, not a list of words. New file raid/copilot/working/plan.eg;
         cli.eg begin plans, new command next records a step and hands the next; the chat server loops begin, then next until done.
       first_slice: "one level of pieces per request; each piece expanded again when it holds (his 'expand it from there') is the next slice, with the hostile attack on each step's claim"
+      depends_on: [SE6_the_dag_and_prerequisites]
+      files: [raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js, raid/pipeline/decompose.eg]
     expanded_2026_12_07_clear_glass_without_the_desktop:
       his: '"no clearglass is cli based.\" · "the desktop should have nothing to do with it" (2026-12-07, after the coder started the Clear Glass desktop app so Copilot''s browser tool could reach its wire on :7704)'
       found: >-
@@ -148,9 +150,23 @@ stages:
         only Linux), one page kept for the agent between its calls, closed when idle. open, page, read, wait, click, fill, type, press, select,
         eval, back, forward, reload, screenshot, close. The desktop app is not used. The coder's reading of "cli based" as glass.js is his to
         correct; the sign-ins of the old hidden page (persist:automation) do not carry over: each launch has its own fresh profile (a gap, said).
-      files: [lib/agent-tools/tools/clear-glass/browser-automation.js, clear-glass/src/driver/glass.js]
+      files: [lib/agent-tools/tools/clear-glass/browser-automation.js, clear-glass/src/driver/glass.js, clear-glass/src/driver/glass-host/main.js]
+    expanded_2026_12_08_copilot_reaches_the_door:
+      his: '"Yes, do it" (2026-12-08, to the coder''s "Shall I point Copilot''s tool loop at the inference door''s tool route?")'
+      found: >-
+        The coder's reading of 2026-12-07 was wrong and is corrected here (§0.0, kept in BENCHMARKS, not rewritten): Copilot's tool loop never
+        called the old ollama-bridge. It already posts to the inference door (OL_URL, :3749 /api/jobs) and polls /api/jobs/:id; the door's
+        /api/jobs/tools is a 501 (the bridge's loop not yet in Emerge) and is not needed: the loop is Copilot's own. Two faults, both in
+        raid/copilot/server.js: (1) its _fetch writes the body with no Content-Length, so Node sends it chunked, and the door does not read a
+        chunked body: 400 "the body is not JSON", no job made (every other Copilot caller, analysis.js and lifeline's, sets the length, which
+        is why they ran); (2) _pollOllamaJobHeadless took the refusal itself as the job id (jobRef?.jobId || jobRef) and polled
+        /api/jobs/[object Object] for its whole wait: the 300 s timeouts, with nothing said (§1.2).
+      does: >-
+        _fetch sends Content-Length; a dispatch the door refuses ends the tool loop as failed, with the door's own words, at once. The door
+        reading a chunked body (HTTP/1.1 asks it of every server) is the door's gap, said here, for inference's map: inference/door.eg:33
+        reads a body only by its Content-Length.
+      files: [raid/copilot/server.js]
       depends_on: [SE6_the_dag_and_prerequisites]
-      files: [raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js, raid/pipeline/decompose.eg]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

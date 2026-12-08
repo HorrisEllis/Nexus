@@ -113,7 +113,10 @@ function makeOllamaCallModel(dispatch, pollJob, opts = {}) {
   const callModel = async function callModel(messages, toolSchemas) {
     // Flatten the running message list: system+user+prior tool results become
     // the context; the latest user/tool content is the live prompt.
-    const system = opts.composed ? '' : (messages.find(m => m.role === 'system')?.content || '');
+    // 0.60.780 — the call format is said on this path too: only the browser-agent path (makeNcpCallModel) said it, so a local model was
+    // never told how to call a tool and wrote the command out as text (Copilot's chain, 2026-12-08: "clear_glass_browser tool act navigate …")
+    const _sys = messages.find(m => m.role === 'system')?.content || '';
+    const system = opts.composed ? '' : (_sys + (toolSchemas && toolSchemas.length ? '\n\n' + _toolInstructions(toolSchemas, { guide: true }) : ''));
     const firstUser = String((messages.find(m => m.role === 'user') || {}).content || '');
     if (WS && !ws) ws = WS.create({ question: opts.question || firstUser.slice(-600), checklist: opts.checklist || null, meta: { agentId: opts.agentId || null, sessionId: opts.sessionId || null } });
     if (WS) _feed(messages);
@@ -142,6 +145,8 @@ function makeOllamaCallModel(dispatch, pollJob, opts = {}) {
     });
 
     const final = await pollJob(jobRef);
+    // 0.60.780 — a job the door refused or that failed ends the loop as failed, with its words (runToolLoop's response.failed), never as an answer
+    if (final && final.failed && final.error) return { text: final.text || '', failed: true, error: final.error };
     // Normalize: a job result may carry toolCalls (ollama tool_calls) or just text.
     const toolCalls = _extractToolCalls(final);
     const text = final.text || final.result || '';
@@ -223,6 +228,9 @@ function _findToolCalls(text, known = null) {
   const calls = [], spans = [];
   const knownSet = known && known.length ? new Set(known) : null;
   const take = (obj, from, to, fenced) => {
+    // 0.60.780 — a fenced ```tool block with no name, when only one tool is in scope, can only be that tool (the 3b, Copilot's chain
+    // 2026-12-08: ```tool {"action":"open","url":"https://example.com"} ```, skipped, the step left unverified)
+    if (obj && typeof obj === 'object' && !obj.name && fenced && knownSet && knownSet.size === 1) obj = { name: [...knownSet][0], arguments: obj.arguments && typeof obj.arguments === 'object' ? obj.arguments : obj };
     if (!obj || typeof obj.name !== 'string' || !obj.name) return false;
     if (!fenced && !knownSet) return false;                 // bare JSON needs a known tool list to be trusted
     if (knownSet && !knownSet.has(obj.name)) return false;
@@ -592,7 +600,7 @@ async function runViaAgent(agent, dispatchToAgent, userPrompt, opts = {}) {
     opts.identity ? `${opts.identity}\nYou are running as ${agent}. You have tools; use them to read files, run diagnostics, query memory, and act on the system.`
       : `You are the NEXUS co-pilot, currently running as ${agent}. You have tools; use them to read files, run diagnostics, query memory, and act on the system.`,
     'ALWAYS look for a tool that can fulfill the request before answering from memory or escalating. Prefer a tool over a guess.',
-    (() => { try { return 'YOUR TOOLS (how and when to use them):\n' + require('../../lib/agent-tools/tool-guide').toolGuide(); } catch { return ''; } })(),
+    (() => { try { return 'YOUR TOOLS (how and when to use them):\n' + require('../../lib/agent-tools/tool-guide').toolGuide(opts.toolScope); } catch { return ''; } })(),   // 0.60.780 — the scope only
     opts.personaPrompt ? `\nYOUR CURRENT PERSONA (this hat):\n${opts.personaPrompt}` : '',
     opts.memory ? `\nWHAT YOU REMEMBER ABOUT THIS USER AND SYSTEM:\n${opts.memory}` : '',
     opts.streamDigest ? `\nLIVE SYSTEM STREAM (most recent events):\n${opts.streamDigest}` : '',
@@ -642,7 +650,8 @@ async function run(o = {}) {
     o.identity ? `${o.identity}\nYou have tools; use them to read files, run diagnostics, query memory, and act on the system.`   // 0.39.257
       : 'You are the NEXUS co-pilot. You have tools; use them to read files, run diagnostics, query memory, and act on the system.',
     'ALWAYS look for a tool that can fulfill the request before answering from memory or escalating. Prefer a tool over a guess.',
-    (() => { try { return 'YOUR TOOLS (how and when to use them):\n' + require('../../lib/agent-tools/tool-guide').toolGuide(); } catch { return ''; } })(),
+    // 0.60.780 — only the tools in scope are described (toolGuide(names)): all of them are ~9k tokens, past a 3b's 8k window
+    (() => { try { return 'YOUR TOOLS (how and when to use them):\n' + require('../../lib/agent-tools/tool-guide').toolGuide(o.toolScope); } catch { return ''; } })(),
     o.memory ? `\nWHAT YOU REMEMBER ABOUT THIS USER AND SYSTEM:\n${o.memory}` : '',
     o.streamDigest ? `\nLIVE SYSTEM STREAM (most recent events):\n${o.streamDigest}` : '',
   ].filter(Boolean).join('\n');

@@ -321,7 +321,9 @@ async function _fetch(url, opts = {}) {
       hostname: u.hostname, port: u.port || 80,
       path: u.pathname + (u.search || ''),
       method: opts.method || 'GET',
-      headers: { 'Content-Type':'application/json', ...(opts.headers||{}) },
+      // 0.60.780 — the length is sent: without it Node writes the body chunked, and the inference door does not read a chunked body
+      // (400 "the body is not JSON"), so no tool-loop job was ever made (L1 expanded_2026_12_08_copilot_reaches_the_door).
+      headers: { 'Content-Type':'application/json', ...(opts.body ? { 'Content-Length': Buffer.byteLength(JSON.stringify(opts.body)) } : {}), ...(opts.headers||{}) },
       timeout: opts.timeout || 5000,
     }, r => {
       let d = '';
@@ -844,6 +846,10 @@ const OLLAMA_JOB_MAX_WAIT_S = parseInt(process.env.COPILOT_OLLAMA_MAX_WAIT_S || 
 // §0.39.356 LS2 — opts.onPartial({ jobId, model, delta, fullLen, thinkingLen }): what the model wrote since the last poll
 // (the bridge's job.partial, LS1), every 500 ms while it writes — the caller shows the model writing. Without it, as before.
 async function _pollOllamaJobHeadless(jobRef, opts = {}) {
+  // 0.60.780 — a refused dispatch (an object with no jobId) ends here, failed, in the door's own words; it was polled as /api/jobs/[object Object]
+  // for the whole wait, the 300 s timeouts with nothing said (§1.2).
+  if (jobRef && typeof jobRef === 'object' && !jobRef.jobId) return { text: '', modelUsed: 'ollama', failed: true, error: 'the inference door refused the job: ' + String(jobRef.error || JSON.stringify(jobRef)).slice(0, 300), toolCalls: null };
+  if (typeof jobRef === 'string' && !/^job-/.test(jobRef)) return { text: '', modelUsed: 'ollama', failed: true, error: 'the inference door answered with no job: ' + jobRef.slice(0, 300), toolCalls: null };
   const jobId = jobRef?.jobId || jobRef;
   if (!jobId) return { text: '', toolCalls: null };
   const MAX_WAIT = OLLAMA_JOB_MAX_WAIT_S;
@@ -869,7 +875,7 @@ async function _pollOllamaJobHeadless(jobRef, opts = {}) {
         return { text: job.result || lastText, modelUsed: job.model || 'ollama',
           toolCalls: job.tool_calls || job.toolCalls || null };
       }
-      if (job.status === 'failed') return { text: lastText, modelUsed: 'ollama', failed: true, toolCalls: null };
+      if (job.status === 'failed') return { text: lastText, modelUsed: 'ollama', failed: true, error: job.error ? 'the model job failed: ' + String(job.error).slice(0, 300) : null, toolCalls: null };   // 0.60.780 — its words
     } catch (_) {}
   }
   return { text: lastText, modelUsed: 'ollama', timedOut: true, toolCalls: null };
