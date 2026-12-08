@@ -300,6 +300,18 @@ spec:
             the framework file lists the attack questions, so he adds the other eight by editing it.
           depends_on: [SE6_the_dag_and_prerequisites]
           files: [raid/pipeline/decompose.eg, raid/pipeline/frameworks/decompose.framework.eg, raid/pipeline/test/decompose.test.eg, raid/pipeline/redteam.eg]
+        one_question_then_the_smallest_outcome:
+          his: '"we can do one question at a time. then we can build the smallest minimal outcome. then we can expand it from there." · "that should work across domains. systems. etc." · "like that should cut down on ram." · "yes i want evidence. i want it coding, building uis. applications. solving problems, etc" (2026-12-07)'
+          reading: >-
+            The coder's reading, his to correct: (1) each model call carries one question about one step and nothing else, the rest read from
+            disk, so the context stays small; (2) the first thing built is the smallest outcome that works end to end and is checked; (3) every
+            expansion is the next question asked against that working outcome, so it grows from something proven. Across domains because the
+            questions never name the domain; only the evidence does: code is run against its test (EMB2_ollama_writes_emerge_for_the_pipeline,
+            docs/2026-10-17-pieces-not-order-phasemap.spec), a UI is read in Clear Glass, a problem's facts come from a search or a page.
+            RAM: a small prompt needs a small context window, and the KV cache grows with it; a prediction, to be measured on the 3b (the
+            same run at -c 8192 and at the smallest window that holds one question).
+          status: OPEN
+          depends_on: [SE6_the_dag_and_prerequisites]
 
     SE7_a_gate_on_every_edge:
       status: OPEN
