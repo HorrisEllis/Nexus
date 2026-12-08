@@ -1,0 +1,69 @@
+// intelligence/test/rating.test.eg — every primitive rated, ranked by his leverage equation (IF19 expanded_2026_12_08_ranked_by_his_leverage_equation).
+// IF19's proof: "a fixture graph of primitives gives each its load, verification, both confidences and tension, by hand-checkable numbers; the
+// heaviest least-verified one ranks first". James, 2026-12-08: "I mean the primitives are load bearing. Look at the leverage equation. Impact."
+use "../primitives/rating.eg" as RA
+use "../primitives/graph.eg" as G
+
+// a rests under b and c; b under d
+let FIX = { nodes: {
+  a: { deps: [], tests: ["a.test.eg"] },
+  b: { deps: ["a"], tests: ["b.test.eg"] },
+  c: { deps: ["a"], tests: [] },
+  d: { deps: ["b"], tests: ["d.test.eg"] } } }
+let VER = { a: 0.5, b: 0.75, c: 0, d: 0.75 }
+
+fn row(r: map, p: string): map = filter(r.primitives, fn(x) = x.primitive == p)[0]
+
+test "load is what rests on it directly; impact how far its failure reaches" {
+  let r = RA.rate(FIX, VER, {})
+  expect row(r, "a").load == 2
+  expect row(r, "a").impact == 3, "b, c and d all rest on a"
+  expect row(r, "b").impact == 1
+  expect row(r, "d").impact == 0
+  expect row(r, "d").rests_on == 2
+}
+
+test "confidence both ways, apart: the weakest link over what it rests on, and the product" {
+  let r = RA.rate(FIX, VER, {})
+  expect row(r, "b").confidence == 0.5, "b passes its test, but rests on a, only tested"
+  expect row(r, "b").confidence_product == 0.375
+  expect row(r, "d").confidence_product == 0.281
+  expect row(r, "c").confidence == 0
+}
+
+test "tension = impact × (1 − confidence); the heaviest least-verified ranks first" {
+  let r = RA.rate(FIX, VER, {})
+  expect row(r, "a").tension == 1.5
+  expect row(r, "b").tension == 0.5
+  expect r.primitives[0].primitive == "a"
+  expect r.primitives[1].primitive == "b"
+  expect r.primitives[0].leverage == 1.5, "one run: no slope, f = 1"
+  expect r.not_measured contains "urgency", "what is not measured is said, never filled in"
+}
+
+test "the slope across runs amplifies leverage, by his f(slope)" {
+  let r = RA.rate(FIX, VER, { a: [0.25, 0.5] })
+  expect row(r, "a").slope == 0.125
+  expect row(r, "a").f == 1.125
+  expect row(r, "a").leverage == 1.688
+}
+
+test "the graph is read from the code's own use lines; tests apart, each counted on what it uses" {
+  let root = "intelligence/data/test-rating"
+  if path_exists(root) { remove_path(root) }
+  make_dir(root + "/m/sub")
+  write_file(root + "/m/a.eg", "fn one(): num = 1\n")
+  write_file(root + "/m/sub/b.eg", "use \"../a.eg\" as A\nfn two(): num = A.one() + 1\n")
+  write_file(root + "/m/c.eg", "use \"./a.eg\" as A\nuse \"./sub/b.eg\" as B\n")
+  write_file(root + "/m/sub/b.test.eg", "use \"./b.eg\" as B\n")
+  let g = G.read(root, "m")
+  expect len(keys(g.nodes)) == 3, "the test file is not a primitive"
+  expect g.nodes["m/sub/b.eg"].deps == ["m/a.eg"]
+  expect len(g.nodes["m/c.eg"].deps) == 2
+  expect g.nodes["m/sub/b.eg"].tests == ["m/sub/b.test.eg"]
+  expect G.resolve("x/y", "../z.eg") == "x/z.eg"
+  let r = RA.rate(g, {}, {})
+  expect r.primitives[0].primitive == "m/a.eg"
+  expect r.primitives[0].impact == 2
+  remove_path(root)
+}

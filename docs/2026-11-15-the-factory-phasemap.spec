@@ -253,6 +253,31 @@ phases:
       contract in Pillar (Emerge), read by the build, the canvas and the intelligence system. The metrics per system and per agent come from
       the same records (agent-record's outcomes, the run rows).
     proof: "a fixture graph of primitives gives each its load, verification, both confidences and tension, by hand-checkable numbers; the heaviest least-verified one ranks first"
+    expanded_2026_12_08_ranked_by_his_leverage_equation:
+      his: >-
+        "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and liminal space reader.
+        Look at all of the intelligence system" · "No just look at all of the intelligence system. Not just those. Rfr2 also. You can also read
+        the specs in the docs folder and in the intelligence folder. I mean the primitives are load bearing. Look at the leverage equation.
+        Impact." · "Yes, build it" (2026-12-08; OL_D2 answered, docs/2026-11-18-ollama-local-agent-phasemap.spec)
+      does: >-
+        Built in Emerge, in Intelligence (it means; the others measure), one file each: intelligence/equations.eg his equations as pure
+        functions (Section 6: Leverage = Tension × Weight × f(Slope), f amplifying up to a threshold then inverting, PC41's reading with its
+        placeholder threshold 1, his to set; Intent × impact = Leverage; the weakest link and the product); intelligence/primitives/graph.eg
+        what rests on what, read from the code's own use lines; intelligence/primitives/rating.eg the rating; intelligence/primitives/cli.eg
+        rate a folder, each run kept so a slope is read across runs. Per primitive: load (direct fan-in), impact (how far its failure reaches:
+        everything that rests on it, transitively), verification (none 0 · a test reaches it 0.5 · that test passes 0.75 · attacked and held 1),
+        confidence both ways shown apart (the weakest link over what it rests on; the product along it), IF19's tension = impact × (1 −
+        confidence) (his Section 6 read as Tension = 1 − confidence, the contrast with fully verified, × Weight = impact), slope = the change
+        of its confidence across runs, leverage = tension × f(|slope|). Ranked by leverage, the heaviest least-verified first (IF21 attacks in
+        that order).
+      coders_readings_to_confirm: >-
+        A primitive is a module of primitives in this first slice (one .eg file), not yet each function: the use lines are what the code
+        declares; a function-level graph needs calls read. Tension and Weight as above; |slope| as the steepness (his "the closer you get to
+        unstable, the steeper the slope"); the threshold 1. Urgency, stakes, discomfort and Novel Leverage's tolerance (certainty + structure)
+        are not measured yet: said on every rating, never filled in. RFR2's causal descendants and the compound engine's hop energy measure
+        the impact of events, not of code; joined when a primitive's failures are events (IF21).
+      files: [intelligence/equations.eg, intelligence/primitives/graph.eg, intelligence/primitives/rating.eg, intelligence/primitives/cli.eg, intelligence/test/equations.test.eg, intelligence/test/rating.test.eg]
+      depends_on: [IF15_nexus_reviews_deterministically]
   IF20_gaps_filled_like_a_torrent:
     status: OPEN
     depends_on: [IF19_a_structural_rating_for_every_primitive, IF13_ollama_writes_the_code]

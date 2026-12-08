@@ -1,0 +1,83 @@
+// intelligence/primitives/graph.eg — what rests on what, read from the code's own use lines (IF19 expanded_2026_12_08_ranked_by_his_leverage_equation,
+// docs/2026-11-15-the-factory-phasemap.spec). James, 2026-12-08: "I mean the primitives are load bearing." In this first slice a primitive is a
+// module of primitives (one .eg file); a function-level graph needs its calls read (the coder's reading, said on every rating).
+//   uses(text, from)      → the paths a file's use lines name, resolved against the file's own folder
+//   resolve(dir, rel)     → a relative path joined to a folder, "." and ".." taken out
+//   files(root, dir)      → every .eg file under the folder (paths from root), tests apart
+//   read(root, dir)       → { nodes: { path: { deps: [paths it uses], tests: [test files that use it] } } }, only the folder's own files as nodes
+
+fn _parent(p: string): string {
+  let parts = split(p, "/")
+  if len(parts) <= 1 { return "" }
+  return join(slice(parts, 0, len(parts) - 1), "/")
+}
+
+fn resolve(dir: string, rel: string): string {
+  var out = []
+  var whole = rel
+  if dir != "" { whole = dir + "/" + rel }
+  for part in split(whole, "/") {
+    if part == ".." and len(out) > 0 { out = slice(out, 0, len(out) - 1) }
+    if part != "" and part != "." and part != ".." { out = push(out, part) }
+  }
+  return join(out, "/")
+}
+
+fn uses(text: string, from: string): list {
+  var out = []
+  for line in split(replace(text, "\r\n", "\n"), "\n") {
+    let l = trim(line)
+    if slice(l, 0, 5) == "use \"" {
+      let rest = slice(l, 5, len(l))
+      let q = find_text(rest, "\"")
+      if q > 0 { out = push(out, resolve(_parent(from), slice(rest, 0, q))) }
+    }
+  }
+  return out
+}
+
+fn _is_test(p: string): bool = find_text(p, ".test.eg") >= 0
+
+fn _walk(root: string, dir: string): list {
+  var out = []
+  let full = root + "/" + dir
+  if not path_exists(full) { return out }
+  for name in list_dir(full) {
+    let p = dir + "/" + name
+    if slice(name, len(name) - 3, len(name)) == ".eg" { out = push(out, p) }
+    else if is_dir(root + "/" + p) and name != "data" and name != "eg-build" and name != "node_modules" { for q in _walk(root, p) { out = push(out, q) } }
+  }
+  return out
+}
+
+fn files(root: string, dir: string): map {
+  let all = _walk(root, dir)
+  return { code: filter(all, fn(p) = not _is_test(p)), tests: filter(all, fn(p) = _is_test(p)) }
+}
+
+fn read(root: string, dir: string): map = read_all(root, [dir])
+
+/** several folders as one graph, so the load that crosses between them is counted (Copilot's plan.eg rests on the pipeline's decompose.eg) */
+fn read_all(root: string, dirs: list): map {
+  var fs = { code: [], tests: [] }
+  for d in dirs {
+    let one = files(root, d)
+    for p in one.code { fs.code = push(fs.code, p) }
+    for t in one.tests { fs.tests = push(fs.tests, t) }
+  }
+  var nodes = {}
+  for p in fs.code { nodes[p] = { deps: [], tests: [] } }
+  for p in fs.code {
+    let n = nodes[p]
+    nodes[p] = { deps: filter(unique(uses(read_file(root + "/" + p), p)), fn(d) = has(nodes, d) and d != p), tests: n.tests }
+  }
+  for t in fs.tests {
+    for d in unique(uses(read_file(root + "/" + t), t)) {
+      if has(nodes, d) {
+        let n = nodes[d]
+        nodes[d] = { deps: n.deps, tests: push(n.tests, t) }
+      }
+    }
+  }
+  return { nodes: nodes }
+}

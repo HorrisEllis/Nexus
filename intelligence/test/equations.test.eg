@@ -1,0 +1,31 @@
+// intelligence/test/equations.test.eg — his equations, each by hand-checkable numbers (IF19 expanded_2026_12_08_ranked_by_his_leverage_equation)
+use "../equations.eg" as E
+
+test "f(slope) amplifies up to the threshold, then inverts, never below 0 (his Section 6; PC41's reading, threshold 1)" {
+  expect E.f_slope(0, 1) == 1
+  expect E.f_slope(0.5, 1) == 1.5
+  expect E.f_slope(1, 1) == 2, "the peak, at the threshold"
+  expect E.f_slope(1.5, 1) == 1.5, "past it, the same distance down"
+  expect E.f_slope(4, 1) == 0, "too steep: nothing extracted"
+}
+
+test "Leverage = Tension × Weight × f(Slope); Novel Leverage = that − (certainty + structure)" {
+  expect E.leverage(2, 3, 1.5) == 9
+  expect E.leverage(0, 3, 2) == 0, "no tension, no leverage"
+  expect E.novel(9, 1, 2) == 6
+}
+
+test "confidence the weakest link and the product, apart; nothing claimed is no confidence" {
+  expect E.weakest([0.9, 0.4, 0.7]) == 0.4
+  expect E.product([0.5, 0.5]) == 0.25
+  expect E.weakest([]) == 0
+  expect E.product([]) == 0
+}
+
+test "the slope of a series, least squares; one point has none; steepness is its size" {
+  expect E.slope([1, 2, 3]) == 1
+  expect E.slope([0.25, 0.5, 0.5]) == 0.125
+  expect E.slope([5]) == 0
+  expect E.steepness(0 - 0.3) == 0.3
+  expect E.round3(1.68751) == 1.688
+}

@@ -1,0 +1,76 @@
+// intelligence/primitives/cli.eg — rate a folder's primitives, one command line: eg run intelligence/primitives/cli.eg rate <inline JSON>
+// (IF19 expanded_2026_12_08_ranked_by_his_leverage_equation, docs/2026-11-15-the-factory-phasemap.spec). James, 2026-12-08: "I mean the
+// primitives are load bearing. Look at the leverage equation. Impact." · "Yes, build it"
+//   rate { dir | dirs, root?, top?, tests? } → { ok, dir, primitives: [the top, ranked], count, not_measured, threshold, run }
+//     each test file that uses a primitive is run (tests: false skips it, and verification is "a test reaches it" at most); each run's
+//     confidences are kept, so the next run has a slope (intelligence/data/primitive-ratings/<dir>.eg)
+use "./graph.eg" as G
+use "./rating.eg" as RA
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+let a = args()
+var cmd = "help"
+if len(a) > 0 { cmd = a[0] }
+let KEPT = "intelligence/data/primitive-ratings"
+
+fn _safe(s: string): string = replace(replace(s, "/", "_"), ":", "_")
+
+fn _load(root: string, dir: string): map {
+  let p = root + "/" + KEPT + "/" + _safe(dir) + ".eg"
+  if not path_exists(p) { return { runs: 0, history: {} } }
+  let b = box.parse(read_file(p), [])
+  if not b.ok { return { runs: 0, history: {} } }
+  // kept as a list of { primitive, series }: a path is not a name a field file can hold as a key
+  let v = bv.as_value(b.boxes[0])
+  var h = {}
+  for e in get(v, "series", []) { h[e.primitive] = e.confidences }
+  return { runs: get(v, "runs", 0), history: h }
+}
+
+fn _passes(root: string, t: string): bool {
+  let r = proc_run("node", [root + "/emerge/emerge/lang/eg.js", "test", root + "/" + t])
+  return r.code == 0 and find_text(r.out, " 0 failed") >= 0
+}
+
+if cmd == "rate" {
+  let q = parse_json(a[1])
+  let root = str(get(q, "root", "."))
+  // dirs: several folders rated as one graph (the load that crosses them counted); dir: one
+  var dirs = get(q, "dirs", [])
+  if len(dirs) == 0 { dirs = [str(q.dir)] }
+  let dir = join(dirs, "+")
+  let g = G.read_all(root, dirs)
+  // verification from what ran: a test reaches it 0.5; every test reaching it passes 0.75 (attacked and held, 1, comes from IF21)
+  var ran = {}
+  var verified = {}
+  for p in keys(g.nodes) {
+    let ts = g.nodes[p].tests
+    if len(ts) > 0 {
+      var all = get(q, "tests", true) == true
+      for t in ts {
+        if get(q, "tests", true) == true {
+          if not has(ran, t) { ran[t] = _passes(root, t) }
+          if not ran[t] { all = false }
+        }
+      }
+      if all { verified[p] = RA.PASSES } else { verified[p] = RA.TESTED }
+    }
+  }
+  let kept = _load(root, dir)
+  let r = RA.rate(g, verified, get(kept, "history", {}))
+  var history = get(kept, "history", {})
+  for row in r.primitives {
+    var h = get(history, row.primitive, [])
+    history[row.primitive] = push(h, row.confidence)
+  }
+  if not path_exists(root + "/" + KEPT) { make_dir(root + "/" + KEPT) }
+  let run = num(get(kept, "runs", 0)) + 1
+  write_file(root + "/" + KEPT + "/" + _safe(dir) + ".eg", box.write([bv.as_box("primitive-rating", "primitive-rating", "intelligence.primitive-rating." + _safe(dir), { dir: dir, runs: run, at: str(now_ms()), series: map(keys(history), fn(k) = { primitive: k, confidences: history[k] }) })]))
+  let top = num(get(q, "top", 10))
+  print(json({ ok: true, dir: dir, count: len(r.primitives), tests_run: len(keys(ran)), primitives: slice(r.primitives, 0, top), not_measured: r.not_measured, threshold: r.threshold, run: run }))
+}
+else {
+  eprint("unknown command \"" + cmd + "\": the command is rate <inline JSON>")
+  exit(1)
+}

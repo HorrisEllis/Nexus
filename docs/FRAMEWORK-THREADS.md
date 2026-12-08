@@ -923,3 +923,28 @@ T25, 2026-12-08, the attack by meaning (his: "That's probably the point. Don't f
 - Live: the 3b calibrated at 0.83 (5 of 6) in 33 s. The chain, 76 s: all three real steps were judged right, and the proven page-open step held for the first time (0.8).
 - Bias named: the known cases and the wordings are the coder's, and the cases were drawn from the same probes that chose the change. One run.
 - Open: the slope over the calibration runs, and the ranking by liminal and the gap hunter, through Intelligence (down).
+
+## T26 — "the primitives are load bearing. Look at the leverage equation. Impact.": his Section 6 as code, executed 2026-12-08
+His words, 2026-12-08: "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and liminal space reader. Look at all of the intelligence system" · "I mean the primitives are load bearing. Look at the leverage equation. Impact." · "Yes, build it".
+
+**Executed (0.60.785).** His Section 6 equations are pure Emerge functions (intelligence/equations.eg):
+- Leverage = Tension × Weight × f(Slope), where f amplifies up to a threshold, then inverts (PC41's reading, threshold 1, his to set)
+- Novel Leverage = that − (certainty + structure)
+- confidence two ways, the weakest link and the product
+
+Each primitive is rated from the code's own use lines and from the tests that ran (intelligence/primitives/):
+- load and impact
+- confidence both ways
+- tension = impact × (1 − confidence)
+- slope across kept runs
+- leverage
+
+**Prediction (the coder's, registered before the first real run):** the ranking puts at the top a module that much rests on and that nothing verifies, not the most-used module that is tested.
+
+**Result, one run over raid/pipeline + raid/copilot/working + intelligence (50 modules, 26 test files run, 4 s): held.**
+- raid/pipeline/work.eg ranks first, at leverage 11: 11 modules rest on it and no test reaches it. It is the model door every ask goes through.
+- generate.eg (8) and redteam.eg (7) come next, both untested.
+- store.eg, which has the most resting on it (15), ranks below them at 3.75, because it is tested.
+- Seen only by the weakest link: decompose.eg, the attack code of 0.60.781–784, passes its own tests (0.75) but its confidence is 0, because it rests on untested modules.
+
+**Bias named:** the coder made the prediction and judged it; the verification levels and the reading of Tension and Weight are the coder's. Urgency, stakes, discomfort and tolerance are not measured. A primitive is a module here, not yet a function. The slope needs runs across changes; both runs today gave 0.

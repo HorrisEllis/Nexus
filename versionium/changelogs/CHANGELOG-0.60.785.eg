@@ -1,0 +1,30 @@
+// CHANGELOG-0.60.785: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-785-2026-12-08-the-primitives-ranked-by-his-leverage-equation : section id "changelog.0.60.785.s-0-60-785-2026-12-08-the-primitives-ranked-by-his-leverage-equation" uuid "d1fae604-9031-4bad-8f88-2026120807850" {
+  # 0.60.785 — 2026-12-08 — the primitives ranked by his leverage equation (IF19)
+  James, 2026-12-08: "No just look at all of the intelligence system. Not just those. Rfr2 also. You can also read the specs in the docs folder and in the intelligence folder. I mean the primitives are load bearing. Look at the leverage equation. Impact." · "Yes, build it"
+
+  - Read first: his toolkit's Section 6 ("Intent x impact = Leverage = Tension×Weight×f(Slope)"; f(slope) amplifies to a threshold, then
+    inverts; Novel Leverage = that − tolerance); Intelligence's specs and parts (the compound engine's hop energy, RFR2's causality and its
+    stubbed bottlenecks, the telemetry slope engine, synthesis's leverage of gaps, friction.js's slope that only amplifies, the weakest-link
+    confidence); the same rating written three times (IF19, OL6, PC27). His answer recorded on OL_D2 (0.60.784's map commit); IF19 expanded,
+    not a fourth phase.
+  - intelligence/equations.eg (new, Emerge): f_slope (PC41's reading, threshold 1, his to set), leverage, novel, weakest, product, slope
+    (least squares), steepness.
+  - intelligence/primitives/graph.eg (new): what rests on what, from the code's own use lines; several folders as one graph.
+  - intelligence/primitives/rating.eg (new): per primitive load, impact (everything resting on it, transitively), verification (a test
+    reaches it 0.5, passes 0.75, attacked and held 1), confidence both ways apart, tension = impact × (1 − confidence), slope across runs,
+    leverage = Tension × Weight × f(|Slope|); ranked, the heaviest least-verified first. What is not measured is said on every rating.
+  - intelligence/primitives/cli.eg (new): rate { dir | dirs }; the tests that reach each primitive are run; each run kept
+    (intelligence/data/primitive-ratings/) so the next has a slope.
+  - First run, raid/pipeline + raid/copilot/working + intelligence: 50 modules, 26 test files, 4 s. raid/pipeline/work.eg first (leverage 11:
+    the model door, untested, 11 resting on it), generate.eg 8, redteam.eg 7, decompose.eg 5 (its own tests pass; it rests on untested
+    modules, so its weakest link is 0); store.eg, the most loaded (15), 3.75 because it is tested. The coder's prediction, registered first
+    (T26), held.
+  - Not yet, said: a primitive is a module here, not each function (calls are not read); urgency, stakes, discomfort and tolerance are not
+    measured; impact is structural, not yet RFR2's causal descendants or the compound engine's energy of a primitive's failures (IF21 makes
+    them events); the slope needs runs across changes (both today 0); friction.js's slope still only amplifies.
+  - Tests: intelligence/test/equations.test.eg 4/4, rating.test.eg 5/5 (new).
+  - Map: docs/2026-11-15-the-factory-phasemap.spec IF19 expanded_2026_12_08_ranked_by_his_leverage_equation.
+  - Coder's part: the reading of Tension and Weight, the verification levels, the code. The equation, and what bears load: his.
+}

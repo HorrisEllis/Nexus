@@ -1,0 +1,83 @@
+// intelligence/primitives/rating.eg — every primitive rated by how load bearing it is, ranked by his leverage equation (IF19
+// expanded_2026_12_08_ranked_by_his_leverage_equation, docs/2026-11-15-the-factory-phasemap.spec). Computed, never asked of a model (IF19).
+// James, 2026-12-08: "I mean the primitives are load bearing. Look at the leverage equation. Impact." · "Yes, build it"
+// Per primitive:
+//   load        how many rest on it directly (fan-in)
+//   impact      how far its failure reaches: everything that rests on it, transitively
+//   rests_on    what it rests on, transitively
+//   verification none 0 · a test reaches it 0.5 · that test passes 0.75 · attacked and held 1 (given by the caller, from what ran)
+//   confidence  both ways, shown apart: the weakest link over itself and what it rests on (his 2026-11-29 rule; the one used), and the product
+//   tension     IF19's load × (1 − confidence), with load read as impact: his Section 6 Tension (1 − confidence, the contrast with fully verified)
+//               × Weight (impact, what its failure would take down) — the coder's reading, his to correct
+//   slope       the change of its confidence across the kept runs; f = f_slope(|slope|) (equations.eg)
+//   leverage    Tension × Weight × f(Slope)
+//   rate(graph, verified, history) → { primitives: [ranked, the highest leverage first], not_measured, threshold }
+use "../equations.eg" as E
+
+let NONE = 0
+let TESTED = 0.5
+let PASSES = 0.75
+let HELD = 1
+let NOT_MEASURED = ["urgency", "stakes", "discomfort", "Novel Leverage's tolerance (certainty + structure)"]
+
+fn dependents(graph: map): map {
+  var out = {}
+  for p in keys(graph.nodes) { out[p] = [] }
+  for p in keys(graph.nodes) {
+    for d in graph.nodes[p].deps { if has(out, d) { out[d] = push(out[d], p) } }
+  }
+  return out
+}
+
+/** everything reachable from p along edges (p itself left out) */
+fn reach(edges: map, p: string): list {
+  var seen = {}
+  var queue = get(edges, p, [])
+  var out = []
+  var i = 0
+  while i < len(queue) {
+    let q = queue[i]
+    i = i + 1
+    if q != p and not has(seen, q) {
+      seen[q] = true
+      out = push(out, q)
+      for n in get(edges, q, []) { queue = push(queue, n) }
+    }
+  }
+  return out
+}
+
+fn _deps(graph: map): map {
+  var out = {}
+  for p in keys(graph.nodes) { out[p] = graph.nodes[p].deps }
+  return out
+}
+
+fn rate(graph: map, verified: map, history: map): map {
+  let up = dependents(graph)
+  let down = _deps(graph)
+  var rows = []
+  for p in keys(graph.nodes) {
+    let below = reach(down, p)
+    let impact = len(reach(up, p))
+    var vs = [get(verified, p, NONE)]
+    for d in below { vs = push(vs, get(verified, d, NONE)) }
+    let weakest = E.weakest(vs)
+    let product = E.product(vs)
+    var series = []
+    for c in get(history, p, []) { series = push(series, c) }
+    series = push(series, weakest)
+    let s = E.slope(series)
+    let f = E.f_slope(E.steepness(s), E.THRESHOLD)
+    let tension = impact * (1 - weakest)
+    rows = push(rows, {
+      primitive: p, load: len(up[p]), impact: impact, rests_on: len(below),
+      verification: get(verified, p, NONE), tests: len(graph.nodes[p].tests),
+      confidence: E.round3(weakest), confidence_product: E.round3(product),
+      tension: E.round3(tension), slope: E.round3(s), runs: len(series), f: E.round3(f),
+      leverage: E.round3(E.leverage(1 - weakest, impact, f))
+    })
+  }
+  let ranked = sort_by(rows, fn(r) = 0 - (r.leverage * 100000 + r.impact))
+  return { primitives: ranked, not_measured: NOT_MEASURED, threshold: E.THRESHOLD }
+}
