@@ -15,6 +15,8 @@ use "./redteam.eg" as T
 use "./questions.eg" as Q
 use "./kind-build.eg" as K
 use "./genesis-compartment.eg" as GC
+use "./backward.eg" as B
+use "./decompose.eg" as DC
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -119,7 +121,7 @@ fn start(root: string, name: string, words: string, o: map): map {
   var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }
   if path_exists(dir + "/run.eg") { run = S.load(dir + "/run.eg"); run.state = "running" }
   else {
-    for s in [["idea", "Logging your idea in Idearium"], ["intent", "Understanding what you want"], ["answer", "Working out the details"], ["compartment", "Picking what it needs from genesis"], ["approve", "Waiting for your OK to build it"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
+    for s in [["idea", "Logging your idea in Idearium"], ["intent", "Understanding what you want"], ["decompose", "Breaking it into pieces the 3b can do"], ["answer", "Working out the details"], ["compartment", "Picking what it needs from genesis"], ["approve", "Waiting for your OK to build it"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
       run = _set(run, s[0], s[1], "waiting", "", null)
     }
   }
@@ -143,6 +145,22 @@ fn start(root: string, name: string, words: string, o: map): map {
       ct.idea = run.idea
       S.save(dir + "/request.contract", "contract", ct)
     }
+  }
+  // 2026-12-07, his: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or of
+  // the nexts end state" · "would make anything achievable in thoery to the 3b." Every open node broken down by his two questions until the
+  // smallest model can do it (raid/pipeline/decompose.eg, SE6); each answer saved as it comes; the contract's gates follow the new DAG
+  if not _done(run, "decompose") {
+    run = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, run)
+    let df = dir + "/request.dag"
+    let dr = DC.run(S.load(df), fn(w) = W.say(o.door, o.ladder[0], dir, w), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d))
+    if path_exists(dir + "/request.contract") {
+      var dct = S.load(dir + "/request.contract")
+      dct.gates = B.as_contract_dag(dr.dag)
+      S.save(dir + "/request.contract", "contract", dct)
+    }
+    run = _step(dir, run, "decompose", "Breaking it into pieces the 3b can do", { ok: dr.why == null, why: dr.why, asked: dr.asked, pieces: dr.pieces,
+      percents: dr.percents, units: dr.units, gaps: dr.gaps, open: dr.open, nodes: len(keys(dr.dag.nodes)) })
+    if run.state == "held" { return run }
   }
   if not _done(run, "answer") {
     run = _set(run, "answer", "", "running", "", null); _save(dir, run)

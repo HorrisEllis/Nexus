@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.774: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-774-2026-12-07-his-two-questions : section id "changelog.0.60.774.s-0-60-774-2026-12-07-his-two-questions" uuid "b9d8c4e2-7e1f-4f8b-8d66-2026120707740" {
+  # 0.60.774 — 2026-12-07 — His two questions break any step down until the 3b can do it
+  James, 2026-12-07: "thats why it needs to break down smaller steps. \"what is the smallest representable piece of this step?\"" · "yes, that
+  works at each level. back up question. What is even 1% of the solution or of the nexts end state or anything, then it could map out one percent
+  at a time in thoery. also out of emerge right?" · "okay add the questions. right now. also that would be agnostic, would make anything
+  achievable in thoery to the 3b."
+
+  - raid/pipeline/decompose.eg (Emerge): every open node of a request's DAG is asked his first question, word for word; two or more pieces
+    become nodes it needs (backward.eg propose, WARP 2's causal layer refusing a cycle), each with how to check it is done. Nothing usable:
+    his backup question; its 1% becomes a node and the question is asked again of what is left, naming what is already broken out, one percent
+    at a time. A step already that small is the unit; neither question breaking it down is a gap, said, never a loop. It reads words and edges
+    only, never what kind of thing a step is (agnostic, his word). The model is passed in (work.eg say, through the model door).
+  - raid/pipeline/run.eg: a new step after the DAG is grown, "Breaking it into pieces the 3b can do"; every answer saved to request.dag as it
+    comes; the contract's gates follow the broken-down DAG.
+  - test/decompose.test.eg 9/9 (first run); backward.test.eg 4/4 unchanged.
+  - Found while testing it live: the model door had no models (every Copilot job failing, "the hat copilot has no first model on this PC").
+    inference/data/settings.json pointed its store and engine at the old folder (D:/Backups/Downloads/nexus-0.60.356/nexus/), gone since the
+    move to D:/Emergence/Nexus. Repointed (machine data, not committed; the old file kept as settings.before-2026-12-07.json). The door reads
+    it on start: inference restarts in COS (his), which also swaps in door.next.exe from 0.60.768. Then the live run against the 3b.
+  - Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE6 expanded_2026_12_07 (the_backup_question).
+  - Coder's part: the code. The questions and the method: his.
+}

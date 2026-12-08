@@ -1,0 +1,88 @@
+// raid/pipeline/test/decompose.test.eg — his two questions break any step down until the smallest model can do it (SE6 expanded_2026_12_07).
+// The model is a stand-in here (ask is passed in), so what is checked is the decomposer, not a model's mood.
+use "../decompose.eg" as D
+use "../backward.eg" as B
+
+fn nosave(d: map): any = null
+
+test "his questions, word for word" {
+  expect D.FIRST == "what is the smallest representable piece of this step?"
+  expect D.BACKUP == "What is even 1% of the solution or of the next end state?"
+  expect find_text(D.prompt_for("x", "y", D.FIRST, []), D.FIRST) >= 0
+}
+
+test "an answer's lines are pieces, each with its check; numbering and bullets taken off" {
+  let p = D.parse("1. open the site | the page title shows\n- read the listings | at least one listing read\n\n* save them")
+  expect len(p.pieces) == 3
+  expect p.pieces[0].what == "open the site"
+  expect p.pieces[0].pass_when == "the page title shows"
+  expect p.pieces[2].pass_when == null
+  expect D.parse("UNIT").unit == true
+  expect len(D.parse("UNKNOWN").pieces) == 0
+}
+
+test "the first question breaks a step into pieces; each piece is a node the step needs" {
+  let d0 = B.start("find three freelance gigs that fit him", null)
+  let ask = fn(w) = { text: "search the gig sites | a results page is open\nread each listing | three listings read\nkeep the three that fit | three saved", why: null }
+  let r = D.one(d0, "end", ask)
+  expect r.how == "pieces"
+  expect len(r.dag.nodes["end"].needs) == 3
+}
+
+test "a step already that small is the unit, never asked again" {
+  let d0 = B.start("open example.com", null)
+  let r = D.one(d0, "end", fn(w) = { text: "UNIT", why: null })
+  expect r.how == "unit"
+  expect len(B.open_of(r.dag)) == 0
+}
+
+test "when the first question gives nothing, the backup maps 1% and asks again of what is left" {
+  let d0 = B.start("build a browser engine", null)
+  // the first question: nothing usable; the backup: one piece each time
+  let ask = fn(w) = if_text(find_text(w, "1%") >= 0, "parse one HTML tag | a tag becomes a node", "UNKNOWN")
+  let r1 = D.one(d0, "end", ask)
+  expect r1.how == "percent"
+  expect len(r1.dag.nodes["end"].needs) == 1
+  expect r1.dag.nodes["end"].asked == false, "still open: the next 1% is asked next"
+  expect r1.dag.nodes["end"].percents == 1
+}
+
+test "the next ask after a percent goes straight to the backup, naming what is already broken out" {
+  let d0 = B.start("build a browser engine", null)
+  var seen = []
+  let r1 = D.one(d0, "end", fn(w) = if_text(find_text(w, "1%") >= 0, "parse one HTML tag | a tag becomes a node", "UNKNOWN"))
+  let r2 = D.one(r1.dag, "end", fn(w) = if_text(find_text(w, "parse one HTML tag") >= 0 and find_text(w, "1%") >= 0, "lay out one box | a box has a size", "UNKNOWN"))
+  expect r2.how == "percent"
+  expect len(r2.dag.nodes["end"].needs) == 2
+}
+
+test "run breaks the whole tree down, level by level, until every node is the unit" {
+  let d0 = B.start("find three freelance gigs", null)
+  // the end breaks into two pieces; each piece is then small enough
+  let ask = fn(w) = if_text(find_text(w, "The step: find three freelance gigs") >= 0, "search the gig sites | results open\nkeep three that fit | three saved", "UNIT")
+  let r = D.run(d0, ask, 10, nosave)
+  expect r.pieces == 1
+  expect r.units == 2
+  expect r.open == 0
+  expect r.why == null
+}
+
+test "a model that cannot be reached stops the run and says so; nothing is lost" {
+  let d0 = B.start("x y z", null)
+  let r = D.run(d0, fn(w) = { text: "", why: "the 3b could not be loaded" }, 5, nosave)
+  expect r.why == "the 3b could not be loaded"
+  expect r.open == 1
+}
+
+test "neither question breaking it down is a gap, said, never a loop" {
+  let d0 = B.start("x y z", null)
+  let r = D.run(d0, fn(w) = { text: "UNKNOWN", why: null }, 20, nosave)
+  expect r.gaps == 1
+  expect r.asked == 1
+  expect r.dag.nodes["end"].gap == "neither question broke it down"
+}
+
+fn if_text(c: bool, a: string, b: string): map {
+  if c { return { text: a, why: null } }
+  return { text: b, why: null }
+}

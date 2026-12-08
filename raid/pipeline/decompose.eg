@@ -1,0 +1,108 @@
+// raid/pipeline/decompose.eg — every open step broken down until the smallest model can do it, by his two questions, word for word (SE6
+// expanded_2026_12_07, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec; UD24's unit).
+// James Brooks, 2026-12-07: "thats why it needs to break down smaller steps. \"what is the smallest representable piece of this step?\"" ·
+// "yes, that works at each level. back up question. What is even 1% of the solution or of the nexts end state or anything, then it could map out
+// one percent at a time in thoery." · "also that would be agnostic, would make anything achievable in thoery to the 3b."
+// Agnostic: it reads a step's words and its edges, never what kind of thing it is. A node the first question cannot break gets the second; its
+// 1% becomes a node and the question is asked again of what is left, one percent at a time. A step already that small is the unit.
+//   FIRST, BACKUP                       his questions
+//   prompt_for(step, end, question, done) → the words the model gets
+//   parse(text)                         → { unit, pieces: [{ what, pass_when }] }
+//   one(dag, id, ask)                   → { dag, how, why }   one node asked: "pieces" | "percent" | "unit" | "gap"
+//   run(dag, ask, max, save)            → { dag, asked, pieces, percents, units, gaps, open, why }   save(dag) after every answer
+// ask(words) → { text, why }: the model, passed in (work.eg say through the model door), so nothing here names a model or a port.
+use "./backward.eg" as B
+
+let FIRST = "what is the smallest representable piece of this step?"
+let BACKUP = "What is even 1% of the solution or of the next end state?"
+let MAX_PIECES = 5
+let MAX_PERCENTS = 8
+
+fn prompt_for(step: string, end: string, question: string, done: list): string {
+  var d = ""
+  if len(done) > 0 { d = "Already broken out of it:\n" + join(map(done, fn(x) = "- " + x), "\n") + "\n" }
+  var how = "Answer with 2 to 5 lines, one piece each, written as: piece | how to check it is done"
+  if question == BACKUP { how = "Answer with exactly 1 line, written as: piece | how to check it is done (the 1%, not already broken out)" }
+  return "You break work into pieces a small model can do, one at a time.\nThe whole it serves: " + end + "\nThe step: " + step + "\n" + d +
+    "Question: " + question + "\n" + how + ". If the step is already one small action that one check can confirm, answer exactly UNIT. If you cannot tell, answer exactly UNKNOWN.\nAnswer:"
+}
+
+fn _bare(line: string): string {
+  var t = trim(line)
+  var go = true
+  while go and len(t) > 0 {
+    go = false
+    let c = slice(t, 0, 1)
+    if c == "-" or c == "*" or c == "•" or c == "." or c == ")" or index_of("0123456789", c) >= 0 { t = trim(slice(t, 1, len(t))); go = true }
+  }
+  return t
+}
+
+fn parse(text: string): map {
+  let t = trim(text)
+  if slice(upper(t), 0, 4) == "UNIT" { return { unit: true, pieces: [] } }
+  var pieces = []
+  for l in split(replace(t, "\r", ""), "\n") {
+    let b = _bare(l)
+    if len(b) >= 3 and find_text(upper(b), "UNKNOWN") < 0 and len(pieces) < MAX_PIECES {
+      let bar = find_text(b, "|")
+      if bar > 0 { pieces = push(pieces, { what: trim(slice(b, 0, bar)), pass_when: trim(slice(b, bar + 1, len(b))) }) }
+      else { pieces = push(pieces, { what: b, pass_when: null }) }
+    }
+  }
+  return { unit: false, pieces: filter(pieces, fn(p) = len(p.what) >= 3) }
+}
+
+fn _whats(dag: map, ids: list): list = map(ids, fn(i) = dag.nodes[i].what)
+
+fn _mark(dag: map, id: string, fields: map): map {
+  var d = dag
+  var n = d.nodes[id]
+  for k in keys(fields) { n[k] = fields[k] }
+  d.nodes[id] = n
+  return d
+}
+
+fn one(dag: map, id: string, ask: any): map {
+  let n = dag.nodes[id]
+  let end = dag.nodes["end"].what
+  let percents = num(get(n, "percents", 0))
+  // the first question, unless this node is already being mapped a percent at a time
+  if percents == 0 {
+    let a = ask(prompt_for(n.what, end, FIRST, _whats(dag, n.needs)))
+    if a.why != null { return { dag: dag, how: "fault", why: a.why } }
+    let p = parse(a.text)
+    if p.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "first" }), how: "unit", why: null } }
+    if len(p.pieces) >= 2 { return { dag: _mark(B.propose(dag, id, p.pieces, []).dag, id, { by: "first" }), how: "pieces", why: null } }
+  }
+  // the backup: 1% of it, then asked again of what is left
+  let b = ask(prompt_for(n.what, end, BACKUP, _whats(dag, n.needs)))
+  if b.why != null { return { dag: dag, how: "fault", why: b.why } }
+  let q = parse(b.text)
+  if q.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "backup" }), how: "unit", why: null } }
+  if len(q.pieces) == 0 { return { dag: _mark(dag, id, { asked: true, gap: "neither question broke it down" }), how: "gap", why: null } }
+  let pr = B.propose(dag, id, [q.pieces[0]], [])
+  if len(pr.added) == 0 { return { dag: _mark(pr.dag, id, { asked: true, gap: "its next 1% was already broken out" }), how: "gap", why: null } }
+  // still open while percents remain: the next ask maps the next 1%
+  return { dag: _mark(pr.dag, id, { percents: percents + 1, asked: percents + 1 >= MAX_PERCENTS, by: "backup" }), how: "percent", why: null }
+}
+
+fn run(dag: map, ask: any, max: num, save: any): map {
+  var d = dag
+  var asked = 0
+  var counts = { pieces: 0, percent: 0, unit: 0, gap: 0 }
+  var why = null
+  var open = B.open_of(d)
+  while len(open) > 0 and asked < max and why == null {
+    let r = one(d, open[0], ask)
+    if r.why != null { why = r.why }
+    else {
+      d = r.dag
+      counts[r.how] = counts[r.how] + 1
+      save(d)
+    }
+    asked = asked + 1
+    open = B.open_of(d)
+  }
+  return { dag: d, asked: asked, pieces: counts.pieces, percents: counts.percent, units: counts.unit, gaps: counts.gap, open: len(open), why: why }
+}

@@ -251,7 +251,7 @@ spec:
           smallest model fills it (UD24's unit, §3.5). The request's compartment holds the map, the executable DAG and the end-state contract
           (SE3); each gate is a compartment of its own, and what a gate finds builds the request's database or index (his 2026-12-02 law: the
           database is the working memory). Copilot's request compartments (0.60.772, raid/copilot/working/) are where it starts.
-        status: "MAPPED 2026-12-07; not built"
+        status: "BUILT 0.60.774 (raid/pipeline/decompose.eg, 9/9; a step in run.eg); the live run against the 3b waits on inference's restart"
         the_backup_question:
           his: '"yes, that works at each level. back up question. What is even 1% of the solution or of the nexts end state or anything, then it could map out one percent at a time in thoery. also out of emerge right?" (2026-12-07)'
           does: >-
