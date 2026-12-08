@@ -283,6 +283,23 @@ spec:
             unverified claims). Each answer is held to a grammar (his 2026-12-06 autocorrect); the whole is never offered UNIT; each question
             has its own example; run.eg asks through say_held. Built 0.60.777. Found: the checks are often the 3b's guesses, and evidence is
             always NONE because the model has no source; evidence must come from a tool (a search, a page through Clear Glass). Open.
+        the_hostile_attack_and_the_confidence_score:
+          his: '"thats what the evidence question and hostile attacks are for also the confidence score" (2026-12-07, said of the 3b''s guesses stated as facts)'
+          uses: >-
+            His hostile attack, already built for screens (raid/pipeline/redteam.eg, his 2026-12-06 "use the adversarial system to red team or
+            hostile attack"; its skip check redteam.overlap reused), and his toolkit's Section 10 Hostile Verification questions, word for word
+            (docs/innovation-toolkit-addendum.md: "What is the weakest assumption?" · "Where could this fail silently — the failure mode nobody
+            sees coming?"). The confidence score is his toolkit's Fidelity (docs/innovation-toolkit.framework Part 6: "Fidelity = signal clarity
+            (confidence the info reflects reality)" · "Fidelity is the filter").
+          does: >-
+            A new role in the framework, attack: each of its questions is asked of every claim after its evidence and counter evidence, held to
+            a grammar of one line, HOLDS: <why it still stands> or FAILS: <how it breaks>. An answer that repeats the claim back is a skip, kept
+            as no verdict. Each claim gets a confidence score from 0 to 1, worked out, never asked of the model: 0.2 for the model's word alone,
+            +0.4 with evidence, -0.2 with counter evidence, +0.2 when every attack holds; any attack that FAILS caps it at 0.1 and leaves the claim
+            unverified. The coder's reading of the weights and of which two of his ten Section 10 questions are the default is his to correct;
+            the framework file lists the attack questions, so he adds the other eight by editing it.
+          depends_on: [SE6_the_dag_and_prerequisites]
+          files: [raid/pipeline/decompose.eg, raid/pipeline/frameworks/decompose.framework.eg, raid/pipeline/test/decompose.test.eg, raid/pipeline/redteam.eg]
 
     SE7_a_gate_on_every_edge:
       status: OPEN

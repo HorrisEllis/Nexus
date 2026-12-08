@@ -21,6 +21,7 @@
 // ask(words) → { text, why }: the model, passed in (work.eg say through the model door), so nothing here names a model or a port.
 use "./backward.eg" as B
 use "./store.eg" as S
+use "./redteam.eg" as RT
 
 let FIRST = "what is the smallest representable piece of this step?"
 let BACKUP = "What is even 1% of the solution or of the next end state?"
@@ -29,6 +30,9 @@ let POSSIBLE = "What would make this possible?"
 let KNOW = "what do i need to know in order to begin this step?"
 let EVIDENCE = "what is your evidence to support that claim?"
 let COUNTER = "what is your counter evidence?"
+// his toolkit, Section 10 Hostile Verification (docs/innovation-toolkit-addendum.md), word for word; the other eight are his to add in the file
+let WEAKEST = "What is the weakest assumption?"
+let SILENT = "Where could this fail silently — the failure mode nobody sees coming?"
 let MAX_PIECES = 5
 let MAX_PERCENTS = 8
 let MAX_FRAME = 3
@@ -41,7 +45,9 @@ let DEFAULT = { name: "decompose", claims_for: ["pieces", "percent", "prerequisi
   { id: "smallest", role: "pieces", ask: FIRST },
   { id: "percent", role: "percent", ask: BACKUP },
   { id: "evidence", role: "claims", ask: EVIDENCE },
-  { id: "counter", role: "claims", ask: COUNTER }] }
+  { id: "counter", role: "claims", ask: COUNTER },
+  { id: "weakest", role: "attack", ask: WEAKEST },
+  { id: "silent", role: "attack", ask: SILENT }] }
 
 /** a framework file (a field file) as a map; the default when it is not there */
 fn load_framework(path: string): map {
@@ -105,6 +111,28 @@ fn claim_prompt(step: string, question: string, answer: string, ask_it: string):
     "\nQuestion: " + ask_it + "\nAnswer in 1 or 2 lines. If you have none, answer exactly NONE.\nAnswer:"
 }
 
+/** his hostile attack of one claim: one line, HOLDS or FAILS (James, 2026-12-07: "thats what the evidence question and hostile attacks are for
+ *  also the confidence score") */
+fn attack_prompt(step: string, answer: string, evidence: string, question: string): string {
+  var ev = "none given"
+  if evidence != "" { ev = evidence }
+  return "Attack this claim, hostile. Truth under hostility; do not be kind to it.\nThe step: " + step + "\nThe claim made about it: " + answer +
+    "\nWhat backs it: " + ev + "\nQuestion: " + question + "\nWrite one line. If that weak point breaks the claim, write FAILS: then how it breaks. " +
+    "If the claim still stands, write HOLDS: then why.\nAnswer:"
+}
+
+/** his toolkit's Fidelity, "confidence the info reflects reality", worked out from what the claim has, never asked of the model.
+ *  The weights are the coder's reading, his to correct (SE6 the_hostile_attack_and_the_confidence_score). */
+fn confidence(evidence: bool, counter: bool, holds: num, fails: num, attacks: num): num {
+  var c = 0.2
+  if evidence { c = c + 0.4 }
+  if counter { c = c - 0.2 }
+  if attacks > 0 and holds == attacks { c = c + 0.2 }
+  if fails > 0 and c > 0.1 { c = 0.1 }
+  if c < 0 { c = 0 }
+  return floor(c * 100 + 0.5) / 100
+}
+
 // 2026-12-07, found in the first live run on the 3b (231 s, 8 asks): it wrote "piece 1" and "how to check it is done: …" on separate lines,
 // echoed the template's labels and ran on. His 2026-12-06 answer, already built (work.eg say_held): "with autocorrect it blocks incorrect
 // syntax. like two words that cant go together" — each answer is held to a grammar the engine enforces word by word.
@@ -114,10 +142,12 @@ let G_LINES_WHOLE = "root ::= \"UNKNOWN\" | line line line? line? line?\n" + G_I
 let G_ONE = "root ::= \"UNIT\" | \"UNKNOWN\" | line\n" + G_ITEM
 let G_ONE_WHOLE = "root ::= \"UNKNOWN\" | line\n" + G_ITEM
 let G_CLAIM = "root ::= \"NONE\" | [^\\n] [^\\n]\{2,200\}\n"
+let G_ATTACK = "root ::= (\"HOLDS: \" | \"FAILS: \") [^\\n] [^\\n]\{2,160\}\n"
 
 /** the grammar an answer to these words is held to (the caller passes it to the engine; a stand-in model ignores it).
  *  UNIT is allowed only where the words offer it, so the whole can never come back as one action. */
 fn grammar_for(words: string): string {
+  if find_text(words, "Attack this claim, hostile") >= 0 { return G_ATTACK }
   if find_text(words, "If you have none, answer exactly NONE") >= 0 { return G_CLAIM }
   let unit = find_text(words, "write UNIT") >= 0
   if find_text(words, "Write exactly 1 line") >= 0 {
@@ -162,7 +192,7 @@ fn _none(t: string): bool {
 /** his evidence questions of one answer: { evidence, counter, verified, why } */
 fn claim(fw: map, ask: any, step: string, question: string, answer: string): map {
   let qs = _of(fw, "claims")
-  if len(qs) == 0 { return { evidence: "", counter: "", verified: true, why: null } }
+  if len(qs) == 0 and len(_of(fw, "attack")) == 0 { return { evidence: "", counter: "", attacks: [], confidence: 0.2, verified: true, why: null } }
   var ev = ""
   var co = ""
   for q in qs {
@@ -174,7 +204,24 @@ fn claim(fw: map, ask: any, step: string, question: string, answer: string): map
   let has = not _none(ev)
   if not has { ev = "" }
   if _none(co) { co = "" }
-  return { evidence: ev, counter: co, verified: has, why: null }
+  // his hostile attack: a FAILS sinks the claim; an answer that says the claim back is a skip, kept as no verdict (redteam.eg's rule)
+  let said = replace(replace(answer, "\n", " "), " | ", " ")
+  var attacks = []
+  var holds = 0
+  var fails = 0
+  for q in _of(fw, "attack") {
+    let a = ask(attack_prompt(step, answer, ev, q.ask))
+    if a.why != null { return { evidence: ev, counter: co, attacks: attacks, confidence: 0, verified: false, why: a.why } }
+    let t = trim(a.text)
+    let u = upper(slice(t, 0, 6))
+    let why = trim(slice(t, 6, len(t)))
+    var v = "skipped"
+    if u == "HOLDS:" and RT.overlap(why, said) < 0.8 { v = "holds"; holds = holds + 1 }
+    if u == "FAILS:" and RT.overlap(why, said) < 0.8 { v = "fails"; fails = fails + 1 }
+    attacks = push(attacks, { ask: q.ask, verdict: v, why: why })
+  }
+  let conf = confidence(has, co != "", holds, fails, len(attacks))
+  return { evidence: ev, counter: co, attacks: attacks, confidence: conf, verified: has and fails == 0, why: null }
 }
 
 fn _whats(dag: map, ids: list): list = map(ids, fn(i) = dag.nodes[i].what)
@@ -193,7 +240,7 @@ fn _keep_claim(fw: map, ask: any, dag: map, id: string, role: string, question: 
   let c = claim(fw, ask, dag.nodes[id].what, question, answer)
   if c.why != null { return { dag: dag, why: c.why } }
   let n = dag.nodes[id]
-  let cs = push(get(n, "claims", []), { role: role, answer: answer, evidence: c.evidence, counter: c.counter, verified: c.verified })
+  let cs = push(get(n, "claims", []), { role: role, answer: answer, evidence: c.evidence, counter: c.counter, attacks: c.attacks, confidence: c.confidence, verified: c.verified })
   var f = { claims: cs }
   if not c.verified { f["unverified"] = num(get(n, "unverified", 0)) + 1 }
   return { dag: _mark(dag, id, f), why: null }

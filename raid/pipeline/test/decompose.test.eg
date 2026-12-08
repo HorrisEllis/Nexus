@@ -6,7 +6,7 @@ use "../backward.eg" as B
 fn nosave(d: map): any = null
 let FW = { decompose: D.DEFAULT }
 /** a framework without the claims questions, for the tests about the breakdown alone */
-let PLAIN = { decompose: { name: "decompose", claims_for: [], questions: filter(D.DEFAULT.questions, fn(q) = q.role != "claims") } }
+let PLAIN = { decompose: { name: "decompose", claims_for: [], questions: filter(D.DEFAULT.questions, fn(q) = q.role != "claims" and q.role != "attack") } }
 
 fn if_text(c: bool, a: string, b: string): map {
   if c { return { text: a, why: null } }
@@ -21,6 +21,8 @@ test "his questions, word for word, in the framework file he edits" {
   expect D.KNOW == "what do i need to know in order to begin this step?"
   expect D.EVIDENCE == "what is your evidence to support that claim?"
   expect D.COUNTER == "what is your counter evidence?"
+  expect D.WEAKEST == "What is the weakest assumption?"
+  expect D.SILENT == "Where could this fail silently — the failure mode nobody sees coming?"
   let f = D.load_framework("raid/pipeline/frameworks/decompose.framework.eg")
   expect len(f.questions) == len(D.DEFAULT.questions)
   expect map(f.questions, fn(q) = q.ask) == map(D.DEFAULT.questions, fn(q) = q.ask), "the file and the default ask the same"
@@ -151,4 +153,51 @@ test "a step can name its own framework (per gate); its questions are asked inst
   var seen = ""
   let r = D.one(d0, "end", fn(w) = if_text(find_text(w, "what does the market pay") >= 0, "UNIT", "UNKNOWN"), fws)
   expect r.how == "unit"
+}
+
+/** a stand-in model for the attack tests: pieces for the breakdown, the given evidence, and the given attack verdict */
+fn attacker(w: string, ev: string, verdict: string): map {
+  if find_text(w, "Attack this claim, hostile") >= 0 { return { text: verdict, why: null } }
+  if find_text(w, "evidence to support") >= 0 { return { text: ev, why: null } }
+  if find_text(w, "counter evidence") >= 0 { return { text: "NONE", why: null } }
+  if find_text(w, "smallest representable") >= 0 { return { text: "search the gig sites | results open\nkeep three that fit | three saved", why: null } }
+  return { text: "NONE", why: null }
+}
+
+test "his hostile attack: every claim is attacked after its evidence, and an attack that holds raises its confidence" {
+  let d0 = B.start("find three freelance gigs", null)
+  let r = D.one(d0, "end", fn(w) = attacker(w, "gig sites list jobs by search", "HOLDS: job boards are public and searchable"), FW)
+  let c = r.dag.nodes["end"].claims[0]
+  expect len(c.attacks) == 2, "his two Section 10 questions"
+  expect c.attacks[0].verdict == "holds"
+  expect c.verified == true
+  expect c.confidence == 0.8
+}
+
+test "an attack that FAILS sinks the claim: unverified, its confidence capped low, whatever its evidence" {
+  let d0 = B.start("find three freelance gigs", null)
+  let r = D.one(d0, "end", fn(w) = attacker(w, "gig sites list jobs by search", "FAILS: most gig sites hide jobs until you sign in"), FW)
+  let c = r.dag.nodes["end"].claims[0]
+  expect c.attacks[0].verdict == "fails"
+  expect c.attacks[0].why == "most gig sites hide jobs until you sign in"
+  expect c.verified == false
+  expect c.confidence == 0.1
+  expect r.dag.nodes["end"].unverified == 1
+}
+
+test "a guess with no evidence keeps the confidence of the model's word alone; an attack that says the claim back is a skip" {
+  let d0 = B.start("find three freelance gigs", null)
+  let r = D.one(d0, "end", fn(w) = attacker(w, "NONE", "HOLDS: search the gig sites, keep three that fit"), FW)
+  let c = r.dag.nodes["end"].claims[0]
+  expect c.attacks[0].verdict == "skipped"
+  expect c.verified == false
+  expect c.confidence == 0.2
+}
+
+test "the confidence score is worked out, never asked of the model" {
+  expect D.confidence(true, false, 2, 0, 2) == 0.8
+  expect D.confidence(true, true, 2, 0, 2) == 0.6
+  expect D.confidence(false, false, 0, 0, 2) == 0.2
+  expect D.confidence(true, false, 1, 1, 2) == 0.1
+  expect D.grammar_for(D.attack_prompt("a step", "a claim", "", D.WEAKEST)) == D.G_ATTACK
 }

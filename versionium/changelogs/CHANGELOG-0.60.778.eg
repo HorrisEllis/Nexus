@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.778: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-778-2026-12-07-hostile-attack-and-confidence : section id "changelog.0.60.778.s-0-60-778-2026-12-07-hostile-attack-and-confidence" uuid "d1fae604-9031-4bad-8f88-2026120707780" {
+  # 0.60.778 — 2026-12-07 — Every claim attacked, hostile, and scored for confidence
+  James, 2026-12-07, said of the 3b's guesses stated as facts: "thats what the evidence question and hostile attacks are for also the confidence score"
+
+  - Found in Nexus first: his hostile attack, built for screens (raid/pipeline/redteam.eg, his 2026-12-06); his toolkit's Section 10 Hostile
+    Verification questions (docs/innovation-toolkit-addendum.md); the confidence score is his toolkit's Fidelity ("confidence the info reflects
+    reality", docs/innovation-toolkit.framework Part 6). Nothing in the pipeline scored confidence before.
+  - raid/pipeline/decompose.eg: a new role, attack. Each claim, after its evidence and counter evidence, is asked his "What is the weakest
+    assumption?" and "Where could this fail silently — the failure mode nobody sees coming?", one line each, held to a grammar: HOLDS: or FAILS:.
+    An answer that says the claim back is a skip (redteam.eg's overlap, reused). confidence(): 0.2 for the model's word, +0.4 evidence, -0.2
+    counter evidence, +0.2 when every attack holds, capped at 0.1 by any FAILS, which also leaves the claim unverified.
+  - raid/pipeline/frameworks/decompose.framework.eg: the two attack questions; his other eight Section 10 questions can be added there.
+  - Live, the 3b, 31 s, 3 asks: 6 attacks, 6 FAILS, each naming a real weak point ("fails silently when James' skills and interests do not align
+    with the gig descriptions"); every guessed claim at 0.1.
+  - Not yet shown: that a claim with real evidence survives. In one run every attack failed, so whether the 3b ever says HOLDS is open. It needs
+    evidence from a tool (a search, a page through Clear Glass) to test.
+  - Readings to confirm (his): the weights, and which two of his ten questions are the default.
+  - Tests: decompose.test.eg 18/18 (4 new).
+  - Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE6 the_hostile_attack_and_the_confidence_score.
+  - Coder's part: the code and the weights. The questions, the attack and the score: his.
+}

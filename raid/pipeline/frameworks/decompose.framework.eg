@@ -5,7 +5,9 @@
 // James Brooks, 2026-12-07: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or
 // of the nexts end state" · "what constraint or problem would make this impossible? also: What would make this possible?" · "what do i need to
 // know in order to begin this step" · "what is your evidence to support that claim. what is your counter evidence?> this can be frameworks. or
-// per gate or what ever" (SE6 expanded_2026_12_07, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec)
+// per gate or what ever" · "thats what the evidence question and hostile attacks are for also the confidence score" (SE6 expanded_2026_12_07,
+// docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). attack: asked of every claim after its evidence, HOLDS or FAILS; his toolkit's
+// Section 10 has eight more questions (docs/innovation-toolkit-addendum.md) to add here as role "attack" if he wants them asked.
 field framework : framework id "framework.decompose-framework-eg" uuid "1e4b3ed5-5151-4b36-8ae9-44db0360b6af" {
   name = "decompose"
   claims_for = ["pieces", "percent", "prerequisites"]
@@ -43,5 +45,15 @@ field framework : framework id "framework.decompose-framework-eg" uuid "1e4b3ed5
     id = "counter"
     role = "claims"
     ask = "what is your counter evidence?"
+  }
+  field questions-8 : questions id "framework.decompose-framework-eg.questions-8" uuid "01a253b4-942d-7101-8721-1496b8b5ab4c" {
+    id = "weakest"
+    role = "attack"
+    ask = "What is the weakest assumption?"
+  }
+  field questions-9 : questions id "framework.decompose-framework-eg.questions-9" uuid "01a253b4-943d-79c2-ac79-f9e5ed2bcb70" {
+    id = "silent"
+    role = "attack"
+    ask = "Where could this fail silently — the failure mode nobody sees coming?"
   }
 }
