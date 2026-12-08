@@ -95,3 +95,8 @@ test "not pieces, refused before any is kept: the request said back, a step said
   expect gigs[1].check == "the links are saved in a list."
   expect len(PL.from_answer("Find three gigs | three found\nSave their links | links saved\nUNIT | Copilot confirms the links are saved", "find three freelance web scraping gigs and save their links")) == 2, "UNIT is never a step"
 }
+test "the model talking about the task is not a step (live through the model door, 2026-12-07)" {
+  let s = PL.from_answer("I'll break down the step \"open example.com\" into smaller pieces. Here are the smallest representable pieces of | and how they can be confirmed as done:\nConnect to the internet | it is connected\nSend a request | a reply comes back", "open example.com")
+  expect len(s) == 2
+  expect s[0].what == "Connect to the internet"
+}

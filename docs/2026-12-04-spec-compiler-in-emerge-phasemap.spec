@@ -312,6 +312,17 @@ spec:
             same run at -c 8192 and at the smallest window that holds one question).
           status: OPEN
           depends_on: [SE6_the_dag_and_prerequisites]
+        structural_borrowing_and_cross_domain_verification:
+          his: '"also structural borring across domains, cross domain verificino" (2026-12-07, said while Copilot''s framework was being proven end to end)'
+          reading: >-
+            The coder's reading, his to correct: his cross-domain synthesis (docs/innovation-toolkit*.md; CLAUDE.md 2026-11-04: an idea carried from
+            one field into another) as two framework roles. Borrow: "what already solves this same structure in another domain?" — the step's
+            shape (inputs, the change, the check) matched to one proven elsewhere (in Nexus first: its crystals, its kinds, its tools' compartments),
+            its pieces borrowed instead of guessed. Verify across domains: the borrowed structure's known failure modes and checks become the
+            step's hostile attacks and its evidence to look for; a claim that holds in its own domain and in the one it was borrowed from scores
+            higher than one checked once. Not built.
+          status: OPEN
+          depends_on: [SE6_the_dag_and_prerequisites]
 
     SE7_a_gate_on_every_edge:
       status: OPEN

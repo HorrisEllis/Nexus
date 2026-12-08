@@ -214,7 +214,10 @@ fn clean(pieces: list, step: string): list {
     let twice = len(filter(out, fn(o) = cover(o.what, p.what) >= 0.8 and cover(p.what, o.what) >= 0.8)) > 0
     let w = lower(trim(replace(p.what, ".", "")))
     let copied = (EXAMPLES contains w) and cover(step, w) < 0.5
-    if not said_back and not twice and not copied { out = push(out, p) }
+    // 2026-12-07, through the model door (its chat endpoint): "I'll break down the step \"open example.com\" into smaller pieces. Here are…"
+    // came back in the grammar's shape. The model talking about the task is not a piece of it.
+    let talk = slice(w, 0, 2) == "i " or slice(w, 0, 3) == "i'" or slice(w, 0, 4) == "here" or find_text(w, "break down") >= 0 or find_text(w, "representable") >= 0 or find_text(w, "pieces") >= 0
+    if not said_back and not twice and not copied and not talk { out = push(out, p) }
   }
   return out
 }
