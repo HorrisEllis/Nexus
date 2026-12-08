@@ -252,6 +252,13 @@ spec:
           (SE3); each gate is a compartment of its own, and what a gate finds builds the request's database or index (his 2026-12-02 law: the
           database is the working memory). Copilot's request compartments (0.60.772, raid/copilot/working/) are where it starts.
         status: "MAPPED 2026-12-07; not built"
+        the_backup_question:
+          his: '"yes, that works at each level. back up question. What is even 1% of the solution or of the nexts end state or anything, then it could map out one percent at a time in thoery. also out of emerge right?" (2026-12-07)'
+          does: >-
+            When the first question gives nothing a gate can check, the decomposer asks his second, word for word: "What is even 1% of the
+            solution or of the next end state?" The 1% is a node with its gate; once it passes, the question is asked again of what is left,
+            so the whole is mapped one percent at a time, each percent on disk. Both questions at every level; written in Emerge, as the rest
+            of the pipeline (§17.13).
 
     SE7_a_gate_on_every_edge:
       status: OPEN
