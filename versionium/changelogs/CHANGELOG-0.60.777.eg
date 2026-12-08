@@ -1,0 +1,27 @@
+// CHANGELOG-0.60.777: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-777-2026-12-07-his-framework-live-on-the-3b : section id "changelog.0.60.777.s-0-60-777-2026-12-07-his-framework-live-on-the-3b" uuid "d1fae604-9031-4bad-8f88-2026120707770" {
+  # 0.60.777 — 2026-12-07 — His questions run live on the 3b, each answer held to a grammar
+  James, 2026-12-07: "what can it do. lets get some value and test this end to end."
+
+  - Three live runs of his framework on the 3b (llama-server on a spare port, the model door's store not yet reloaded), on the goal "find
+    three freelance web scraping gigs that James can do with Clear Glass, and draft a short reply to each client":
+    - run 1, 231 s, 8 asks: the format broke (a piece and its check on separate lines, the template's labels echoed, run-on "``` NONE").
+    - run 2, 8.8 s: held to a grammar (his 2026-12-06 "with autocorrect it blocks incorrect syntax"), it answered UNIT for the whole goal, and
+      copied the field names and the one example into its knowledge answers.
+    - run 3, 72 s, 8 asks: a three-level tree, 22 open steps, three things to know per step with where to find them (e.g. "Which sites post
+      scraping jobs | a web search"), 8 claims, all unverified.
+  - raid/pipeline/decompose.eg:
+    - the whole is never offered UNIT, and its grammar has no UNIT (G_LINES_WHOLE, G_ONE_WHOLE); grammar_for allows UNIT only where the words
+      offer it;
+    - each question's instruction says in plain words what goes on each side of " | " and shows an example of its own;
+    - a claim answered "NONE. The question asks…" is kept as no evidence (empty), not as its run-on.
+  - raid/pipeline/run.eg: the decompose step asks through W.say_held with DC.grammar_for and temperature 0.
+  - What the run shows, said plainly: the breakdown is usable; the checks are often the 3b's guesses stated as facts ("Clear Glass has a
+    database of gig descriptions"), and evidence is always NONE because the 3b has no source to look at. Both are marked unverified, which is
+    his question doing its job. Evidence has to come from a tool (a search, a page read through Clear Glass), not from the model.
+  - Still seen: one piece echoed the question ("Determine the smallest representable piece"); "draft a short reply" appeared at two levels.
+  - Tests: decompose.test.eg 14/14; all 21 pipeline test files green.
+  - Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE6 (expanded_2026_12_07_the_smallest_representable_piece).
+  - Coder's part: the grammar, the prompts and the runs. The questions and the method: his.
+}

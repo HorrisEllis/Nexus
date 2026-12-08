@@ -71,21 +71,23 @@ fn _ask_of(fw: map, role: string): string {
   return qs[0].ask
 }
 
+// 2026-12-07, the second live run: the 3b copied the field names ("what must be known | …") and the one shared example. Each role says what
+// goes on each side of " | " in plain words and shows an example of its own; nothing it could copy as a label.
 fn _how(role: string): string {
-  if role == "percent" { return "Answer with exactly 1 line, written as: piece | how to check it is done (the 1%, not already broken out)" }
-  if role == "constraints" { return "Answer with 1 to 3 lines, one each, written as: the constraint or problem | how to check it is not in the way. If nothing would, answer exactly NONE" }
-  if role == "prerequisites" { return "Answer with 1 to 3 lines, one each, written as: what must be true first | how to check it is true. If nothing is needed first, answer exactly NONE" }
-  if role == "knowledge" { return "Answer with 1 to 3 lines, one each, written as: what must be known | where it can be found. If nothing, answer exactly NONE" }
-  return "Answer with 2 to 5 lines, one piece each, written as: piece | how to check it is done"
+  if role == "percent" { return "Write exactly 1 line: the first small piece of it, then \" | \", then how you would see that piece is done. Example: open one job site | its search page is showing" }
+  if role == "constraints" { return "Write 1 to 3 lines. Each line: something that would stop it, then \" | \", then how to check that it is not in the way. Example: no account on the site | signed in to the site. If nothing would stop it, write NONE" }
+  if role == "prerequisites" { return "Write 1 to 3 lines. Each line: something that has to be true first, then \" | \", then how to check it is true. Example: a profile listing his skills | the profile page is published. If nothing is needed first, write NONE" }
+  if role == "knowledge" { return "Write 1 to 3 lines. Each line: a fact needed before starting, then \" | \", then where that fact is found. Example: which sites post scraping jobs | a web search. If nothing, write NONE" }
+  return "Write 2 to 5 lines, one smaller piece of it per line. Each line: the piece, then \" | \", then how you would see that piece is done. Example: open one job site | its search page is showing"
 }
-
 fn prompt_role(step: string, end: string, question: string, role: string, done: list): string {
   var d = ""
   if len(done) > 0 { d = "Already broken out of it:\n" + join(map(done, fn(x) = "- " + x), "\n") + "\n" }
   var tail = ""
-  if role == "pieces" or role == "percent" { tail = " If the step is already one small action that one check can confirm, answer exactly UNIT." }
+  // 2026-12-07, the second live run: the 3b answered UNIT for the whole goal. The whole is never one small action, so it is not offered UNIT.
+  if (role == "pieces" or role == "percent") and step != end { tail = " If the step is already one small action that one check can confirm, write UNIT." }
   return "You break work into pieces a small model can do, one at a time.\nThe whole it serves: " + end + "\nThe step: " + step + "\n" + d +
-    "Question: " + question + "\n" + _how(role) + "." + tail + " If you cannot tell, answer exactly UNKNOWN.\nAnswer:"
+    "Question: " + question + "\n" + _how(role) + "." + tail + " If you cannot tell, write UNKNOWN.\nAnswer:\n"
 }
 
 /** kept for the earlier callers: the role read from which of his questions it is */
@@ -103,6 +105,28 @@ fn claim_prompt(step: string, question: string, answer: string, ask_it: string):
     "\nQuestion: " + ask_it + "\nAnswer in 1 or 2 lines. If you have none, answer exactly NONE.\nAnswer:"
 }
 
+// 2026-12-07, found in the first live run on the 3b (231 s, 8 asks): it wrote "piece 1" and "how to check it is done: …" on separate lines,
+// echoed the template's labels and ran on. His 2026-12-06 answer, already built (work.eg say_held): "with autocorrect it blocks incorrect
+// syntax. like two words that cant go together" — each answer is held to a grammar the engine enforces word by word.
+let G_ITEM = "line ::= item \" | \" item \"\\n\"\nitem ::= [^|\\n] [^|\\n]\{2,110\}\n"
+let G_LINES = "root ::= \"UNIT\" | \"NONE\" | \"UNKNOWN\" | line line? line? line? line?\n" + G_ITEM
+let G_LINES_WHOLE = "root ::= \"UNKNOWN\" | line line line? line? line?\n" + G_ITEM
+let G_ONE = "root ::= \"UNIT\" | \"UNKNOWN\" | line\n" + G_ITEM
+let G_ONE_WHOLE = "root ::= \"UNKNOWN\" | line\n" + G_ITEM
+let G_CLAIM = "root ::= \"NONE\" | [^\\n] [^\\n]\{2,200\}\n"
+
+/** the grammar an answer to these words is held to (the caller passes it to the engine; a stand-in model ignores it).
+ *  UNIT is allowed only where the words offer it, so the whole can never come back as one action. */
+fn grammar_for(words: string): string {
+  if find_text(words, "If you have none, answer exactly NONE") >= 0 { return G_CLAIM }
+  let unit = find_text(words, "write UNIT") >= 0
+  if find_text(words, "Write exactly 1 line") >= 0 {
+    if unit { return G_ONE }
+    return G_ONE_WHOLE
+  }
+  if unit or find_text(words, "write NONE") >= 0 { return G_LINES }
+  return G_LINES_WHOLE
+}
 fn _bare(line: string): string {
   var t = trim(line)
   var go = true
@@ -146,7 +170,11 @@ fn claim(fw: map, ask: any, step: string, question: string, answer: string): map
     if a.why != null { return { evidence: ev, counter: co, verified: false, why: a.why } }
     if q.ask == COUNTER or q.id == "counter" { co = trim(a.text) } else { ev = trim(a.text) }
   }
-  return { evidence: ev, counter: co, verified: not _none(ev), why: null }
+  // 2026-12-07, third live run: the 3b wrote "NONE. The question asks for evidence…" — a NONE is kept as no evidence, not as its run-on.
+  let has = not _none(ev)
+  if not has { ev = "" }
+  if _none(co) { co = "" }
+  return { evidence: ev, counter: co, verified: has, why: null }
 }
 
 fn _whats(dag: map, ids: list): list = map(ids, fn(i) = dag.nodes[i].what)

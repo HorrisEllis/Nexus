@@ -153,7 +153,7 @@ fn start(root: string, name: string, words: string, o: map): map {
     run = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, run)
     let df = dir + "/request.dag"
     // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
-    let dr = DC.run(S.load(df), fn(w) = W.say(o.door, o.ladder[0], dir, w), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
+    let dr = DC.run(S.load(df), fn(w) = W.say_held(o.door, o.ladder[0], w, DC.grammar_for(w), 0), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
     if path_exists(dir + "/request.contract") {
       var dct = S.load(dir + "/request.contract")
       dct.gates = B.as_contract_dag(dr.dag)

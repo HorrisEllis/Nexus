@@ -276,6 +276,13 @@ spec:
             unknown is gaps"). A step may name its own framework (per gate); another framework is another file in the folder. The contract's gates
             carry guards, knows and claims. Built 0.60.776 (14/14). The coder's reading, his to correct: the evidence questions are asked of the
             answers that change the DAG (pieces, the 1%, prerequisites), not of constraints or knowledge, to keep a 3b's calls per step down.
+        the_framework_live_on_the_3b:
+          his: '"what can it do. lets get some value and test this end to end." (2026-12-07)'
+          does: >-
+            Run live on the 3b three times (231 s broken format; 8.8 s the whole answered UNIT; 72 s a three-level tree, 22 open steps, 8
+            unverified claims). Each answer is held to a grammar (his 2026-12-06 autocorrect); the whole is never offered UNIT; each question
+            has its own example; run.eg asks through say_held. Built 0.60.777. Found: the checks are often the 3b's guesses, and evidence is
+            always NONE because the model has no source; evidence must come from a tool (a search, a page through Clear Glass). Open.
 
     SE7_a_gate_on_every_edge:
       status: OPEN
