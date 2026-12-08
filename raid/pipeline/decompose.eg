@@ -1,38 +1,106 @@
-// raid/pipeline/decompose.eg — every open step broken down until the smallest model can do it, by his two questions, word for word (SE6
+// raid/pipeline/decompose.eg — every open step broken down until the smallest model can do it, by his questions, word for word (SE6
 // expanded_2026_12_07, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec; UD24's unit).
 // James Brooks, 2026-12-07: "thats why it needs to break down smaller steps. \"what is the smallest representable piece of this step?\"" ·
 // "yes, that works at each level. back up question. What is even 1% of the solution or of the nexts end state or anything, then it could map out
-// one percent at a time in thoery." · "also that would be agnostic, would make anything achievable in thoery to the 3b."
-// Agnostic: it reads a step's words and its edges, never what kind of thing it is. A node the first question cannot break gets the second; its
-// 1% becomes a node and the question is asked again of what is left, one percent at a time. A step already that small is the unit.
-//   FIRST, BACKUP                       his questions
-//   prompt_for(step, end, question, done) → the words the model gets
-//   parse(text)                         → { unit, pieces: [{ what, pass_when }] }
-//   one(dag, id, ask)                   → { dag, how, why }   one node asked: "pieces" | "percent" | "unit" | "gap"
-//   run(dag, ask, max, save)            → { dag, asked, pieces, percents, units, gaps, open, why }   save(dag) after every answer
+// one percent at a time in thoery." · "also that would be agnostic, would make anything achievable in thoery to the 3b." · "what constraint or
+// problem would make this impossible? also: What would make this possible?" · "what do i need to know in order to begin this step" · "also like
+// what is your evidence to support that claim. what is your counter evidence?> this can be frameworks. or per gate or what ever"
+//
+// The questions are a framework (raid/pipeline/frameworks/<name>.framework.eg, a field file he edits): each question has a role, which says
+// what its answers do. A node may name its own framework (per gate); the rest use the default. Agnostic: it reads a step's words and its
+// edges, never what kind of thing it is.
+//   roles, once per node, before it is broken down (framing):
+//     constraints    what would make it impossible: kept on the node, in the contract as its gate's guards
+//     prerequisites  what would make it possible: the steps it needs first, broken down like any other
+//     knowledge      what must be known to begin it: kept on the node as what its gate must hold before it starts
+//   roles that break it down:
+//     pieces         two or more pieces become the steps it needs; a step already that small is the unit
+//     percent        when pieces gave nothing: its 1% becomes a step, asked again of what is left, one percent at a time
+//   claims           asked of every answer whose role the framework lists in claims_for: its evidence and its counter evidence, kept with it;
+//                    no evidence is an unverified claim, said on the node, never taken as known (his 2026-12-02: "all unknown is gaps")
 // ask(words) → { text, why }: the model, passed in (work.eg say through the model door), so nothing here names a model or a port.
 use "./backward.eg" as B
+use "./store.eg" as S
 
 let FIRST = "what is the smallest representable piece of this step?"
 let BACKUP = "What is even 1% of the solution or of the next end state?"
-// 2026-12-07, his: "what constraint or problem would make this impossible?" · "also: What would make this possible?" Asked of every node before
-// it is broken down: what would stop it is kept on it as its constraints (what its gate guards); what would make it possible becomes the
-// steps that must pass before it (his "pre-req is the onditinoss for the onditions"), broken down like any other
 let IMPOSSIBLE = "what constraint or problem would make this impossible?"
 let POSSIBLE = "What would make this possible?"
-let MAX_FRAME = 3
+let KNOW = "what do i need to know in order to begin this step?"
+let EVIDENCE = "what is your evidence to support that claim?"
+let COUNTER = "what is your counter evidence?"
 let MAX_PIECES = 5
 let MAX_PERCENTS = 8
+let MAX_FRAME = 3
 
-fn prompt_for(step: string, end: string, question: string, done: list): string {
+/** his questions as the default framework, the same as raid/pipeline/frameworks/decompose.framework.eg (a test holds them equal) */
+let DEFAULT = { name: "decompose", claims_for: ["pieces", "percent", "prerequisites"], questions: [
+  { id: "impossible", role: "constraints", ask: IMPOSSIBLE },
+  { id: "possible", role: "prerequisites", ask: POSSIBLE },
+  { id: "know", role: "knowledge", ask: KNOW },
+  { id: "smallest", role: "pieces", ask: FIRST },
+  { id: "percent", role: "percent", ask: BACKUP },
+  { id: "evidence", role: "claims", ask: EVIDENCE },
+  { id: "counter", role: "claims", ask: COUNTER }] }
+
+/** a framework file (a field file) as a map; the default when it is not there */
+fn load_framework(path: string): map {
+  if not path_exists(path) { return DEFAULT }
+  return S.load(path)
+}
+
+/** every framework in a folder, by name; the default always among them */
+fn frameworks(dir: string): map {
+  var out = {}
+  out["decompose"] = DEFAULT
+  if path_exists(dir) {
+    for f in list_dir(dir) {
+      if slice(f, len(f) - 13, len(f)) == ".framework.eg" {
+        let fw = load_framework(dir + "/" + f)
+        out[str(get(fw, "name", slice(f, 0, len(f) - 13)))] = fw
+      }
+    }
+  }
+  return out
+}
+
+fn _of(fw: map, role: string): list = filter(get(fw, "questions", []), fn(q) = q.role == role)
+fn _ask_of(fw: map, role: string): string {
+  let qs = _of(fw, role)
+  if len(qs) == 0 { return "" }
+  return qs[0].ask
+}
+
+fn _how(role: string): string {
+  if role == "percent" { return "Answer with exactly 1 line, written as: piece | how to check it is done (the 1%, not already broken out)" }
+  if role == "constraints" { return "Answer with 1 to 3 lines, one each, written as: the constraint or problem | how to check it is not in the way. If nothing would, answer exactly NONE" }
+  if role == "prerequisites" { return "Answer with 1 to 3 lines, one each, written as: what must be true first | how to check it is true. If nothing is needed first, answer exactly NONE" }
+  if role == "knowledge" { return "Answer with 1 to 3 lines, one each, written as: what must be known | where it can be found. If nothing, answer exactly NONE" }
+  return "Answer with 2 to 5 lines, one piece each, written as: piece | how to check it is done"
+}
+
+fn prompt_role(step: string, end: string, question: string, role: string, done: list): string {
   var d = ""
   if len(done) > 0 { d = "Already broken out of it:\n" + join(map(done, fn(x) = "- " + x), "\n") + "\n" }
-  var how = "Answer with 2 to 5 lines, one piece each, written as: piece | how to check it is done"
-  if question == BACKUP { how = "Answer with exactly 1 line, written as: piece | how to check it is done (the 1%, not already broken out)" }
-  if question == IMPOSSIBLE { how = "Answer with 1 to 3 lines, one each, written as: the constraint or problem | how to check it is not in the way. If nothing would, answer exactly NONE" }
-  if question == POSSIBLE { how = "Answer with 1 to 3 lines, one each, written as: what must be true first | how to check it is true. If nothing is needed first, answer exactly NONE" }
+  var tail = ""
+  if role == "pieces" or role == "percent" { tail = " If the step is already one small action that one check can confirm, answer exactly UNIT." }
   return "You break work into pieces a small model can do, one at a time.\nThe whole it serves: " + end + "\nThe step: " + step + "\n" + d +
-    "Question: " + question + "\n" + how + ". If the step is already one small action that one check can confirm, answer exactly UNIT. If you cannot tell, answer exactly UNKNOWN.\nAnswer:"
+    "Question: " + question + "\n" + _how(role) + "." + tail + " If you cannot tell, answer exactly UNKNOWN.\nAnswer:"
+}
+
+/** kept for the earlier callers: the role read from which of his questions it is */
+fn prompt_for(step: string, end: string, question: string, done: list): string {
+  var role = "pieces"
+  if question == BACKUP { role = "percent" }
+  if question == IMPOSSIBLE { role = "constraints" }
+  if question == POSSIBLE { role = "prerequisites" }
+  if question == KNOW { role = "knowledge" }
+  return prompt_role(step, end, question, role, done)
+}
+
+fn claim_prompt(step: string, question: string, answer: string, ask_it: string): string {
+  return "You answered a question about one step of the work.\nThe step: " + step + "\nThe question: " + question + "\nYour answer: " + answer +
+    "\nQuestion: " + ask_it + "\nAnswer in 1 or 2 lines. If you have none, answer exactly NONE.\nAnswer:"
 }
 
 fn _bare(line: string): string {
@@ -62,6 +130,25 @@ fn parse(text: string): map {
   return { unit: false, pieces: filter(pieces, fn(p) = len(p.what) >= 3) }
 }
 
+fn _none(t: string): bool {
+  let u = upper(trim(t))
+  return u == "" or slice(u, 0, 4) == "NONE" or find_text(u, "UNKNOWN") >= 0
+}
+
+/** his evidence questions of one answer: { evidence, counter, verified, why } */
+fn claim(fw: map, ask: any, step: string, question: string, answer: string): map {
+  let qs = _of(fw, "claims")
+  if len(qs) == 0 { return { evidence: "", counter: "", verified: true, why: null } }
+  var ev = ""
+  var co = ""
+  for q in qs {
+    let a = ask(claim_prompt(step, question, answer, q.ask))
+    if a.why != null { return { evidence: ev, counter: co, verified: false, why: a.why } }
+    if q.ask == COUNTER or q.id == "counter" { co = trim(a.text) } else { ev = trim(a.text) }
+  }
+  return { evidence: ev, counter: co, verified: not _none(ev), why: null }
+}
+
 fn _whats(dag: map, ids: list): list = map(ids, fn(i) = dag.nodes[i].what)
 
 fn _mark(dag: map, id: string, fields: map): map {
@@ -72,66 +159,100 @@ fn _mark(dag: map, id: string, fields: map): map {
   return d
 }
 
-/** his framing questions, once per node: its constraints kept on it; what makes it possible added as the steps it needs first (asked stays as
- *  it was, so the node is still broken down after) */
-fn frame(dag: map, id: string, ask: any): map {
+/** one claim checked and kept on the node; unverified said, never taken as known */
+fn _keep_claim(fw: map, ask: any, dag: map, id: string, role: string, question: string, answer: string): map {
+  if not (get(fw, "claims_for", []) contains role) { return { dag: dag, why: null } }
+  let c = claim(fw, ask, dag.nodes[id].what, question, answer)
+  if c.why != null { return { dag: dag, why: c.why } }
+  let n = dag.nodes[id]
+  let cs = push(get(n, "claims", []), { role: role, answer: answer, evidence: c.evidence, counter: c.counter, verified: c.verified })
+  var f = { claims: cs }
+  if not c.verified { f["unverified"] = num(get(n, "unverified", 0)) + 1 }
+  return { dag: _mark(dag, id, f), why: null }
+}
+
+fn _fw_of(dag: map, id: string, fws: map): map {
+  let name = str(get(dag.nodes[id], "framework", "decompose"))
+  if has(fws, name) { return fws[name] }
+  return DEFAULT
+}
+
+/** his framing questions, once per node: constraints and what must be known kept on it; what makes it possible added as the steps it needs
+ *  first (asked stays as it was, so the node is still broken down after) */
+fn frame(dag: map, id: string, ask: any, fw: map): map {
   let n = dag.nodes[id]
   let end = dag.nodes["end"].what
-  let a = ask(prompt_for(n.what, end, IMPOSSIBLE, []))
-  if a.why != null { return { dag: dag, why: a.why } }
-  let cons = slice(parse(a.text).pieces, 0, MAX_FRAME)
-  let b = ask(prompt_for(n.what, end, POSSIBLE, []))
-  if b.why != null { return { dag: dag, why: b.why } }
-  let pre = slice(parse(b.text).pieces, 0, MAX_FRAME)
   var d = dag
-  var ids = []
-  if len(pre) > 0 {
-    let pr = B.propose(d, id, pre, [])
-    d = pr.dag
-    ids = pr.added
+  var cons = []
+  var know = []
+  var pre_ids = []
+  for q in filter(get(fw, "questions", []), fn(x) = x.role == "constraints" or x.role == "prerequisites" or x.role == "knowledge") {
+    let a = ask(prompt_role(n.what, end, q.ask, q.role, []))
+    if a.why != null { return { dag: dag, why: a.why } }
+    let xs = slice(parse(a.text).pieces, 0, MAX_FRAME)
+    if q.role == "constraints" { cons = cons + map(xs, fn(c) = { what: c.what, check: c.pass_when }) }
+    if q.role == "knowledge" { know = know + map(xs, fn(c) = { what: c.what, where: c.pass_when }) }
+    if q.role == "prerequisites" and len(xs) > 0 {
+      let pr = B.propose(d, id, xs, [])
+      d = _mark(pr.dag, id, { asked: n.asked })
+      pre_ids = pre_ids + pr.added
+      let kc = _keep_claim(fw, ask, d, id, "prerequisites", q.ask, trim(a.text))
+      if kc.why != null { return { dag: dag, why: kc.why } }
+      d = kc.dag
+    }
   }
-  d = _mark(d, id, { framed: true, asked: n.asked, constraints: map(cons, fn(c) = { what: c.what, check: c.pass_when }), prerequisites: ids })
+  d = _mark(d, id, { framed: true, asked: n.asked, constraints: cons, knowledge: know, prerequisites: pre_ids })
   return { dag: d, why: null }
 }
 
-fn one(start: map, id: string, ask: any): map {
+fn one(start: map, id: string, ask: any, fws: map): map {
   var dag = start
+  let fw = _fw_of(dag, id, fws)
   if not get(dag.nodes[id], "framed", false) {
-    let fr = frame(dag, id, ask)
-    if fr.why != null { return { dag: dag, how: "fault", why: fr.why } }
+    let fr = frame(dag, id, ask, fw)
+    if fr.why != null { return { dag: start, how: "fault", why: fr.why } }
     dag = fr.dag
   }
   let n = dag.nodes[id]
   let end = dag.nodes["end"].what
   let percents = num(get(n, "percents", 0))
-  // the first question, unless this node is already being mapped a percent at a time
-  if percents == 0 {
-    let a = ask(prompt_for(n.what, end, FIRST, _whats(dag, n.needs)))
-    if a.why != null { return { dag: dag, how: "fault", why: a.why } }
+  // the breaking question, unless this node is already being mapped a percent at a time
+  let first = _ask_of(fw, "pieces")
+  if percents == 0 and first != "" {
+    let a = ask(prompt_role(n.what, end, first, "pieces", _whats(dag, n.needs)))
+    if a.why != null { return { dag: start, how: "fault", why: a.why } }
     let p = parse(a.text)
     if p.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "first" }), how: "unit", why: null } }
-    if len(p.pieces) >= 2 { return { dag: _mark(B.propose(dag, id, p.pieces, []).dag, id, { by: "first" }), how: "pieces", why: null } }
+    if len(p.pieces) >= 2 {
+      let kc = _keep_claim(fw, ask, _mark(B.propose(dag, id, p.pieces, []).dag, id, { by: "first" }), id, "pieces", first, trim(a.text))
+      if kc.why != null { return { dag: start, how: "fault", why: kc.why } }
+      return { dag: kc.dag, how: "pieces", why: null }
+    }
   }
   // the backup: 1% of it, then asked again of what is left
-  let b = ask(prompt_for(n.what, end, BACKUP, _whats(dag, n.needs)))
-  if b.why != null { return { dag: dag, how: "fault", why: b.why } }
+  let backup = _ask_of(fw, "percent")
+  if backup == "" { return { dag: _mark(dag, id, { asked: true, gap: "the framework has no backup question and the first broke nothing" }), how: "gap", why: null } }
+  let b = ask(prompt_role(n.what, end, backup, "percent", _whats(dag, n.needs)))
+  if b.why != null { return { dag: start, how: "fault", why: b.why } }
   let q = parse(b.text)
   if q.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "backup" }), how: "unit", why: null } }
   if len(q.pieces) == 0 { return { dag: _mark(dag, id, { asked: true, gap: "neither question broke it down" }), how: "gap", why: null } }
   let pr = B.propose(dag, id, [q.pieces[0]], [])
   if len(pr.added) == 0 { return { dag: _mark(pr.dag, id, { asked: true, gap: "its next 1% was already broken out" }), how: "gap", why: null } }
+  let kc = _keep_claim(fw, ask, pr.dag, id, "percent", backup, trim(b.text))
+  if kc.why != null { return { dag: start, how: "fault", why: kc.why } }
   // still open while percents remain: the next ask maps the next 1%
-  return { dag: _mark(pr.dag, id, { percents: percents + 1, asked: percents + 1 >= MAX_PERCENTS, by: "backup" }), how: "percent", why: null }
+  return { dag: _mark(kc.dag, id, { percents: percents + 1, asked: percents + 1 >= MAX_PERCENTS, by: "backup" }), how: "percent", why: null }
 }
 
-fn run(dag: map, ask: any, max: num, save: any): map {
+fn run(dag: map, ask: any, max: num, save: any, fws: map): map {
   var d = dag
   var asked = 0
   var counts = { pieces: 0, percent: 0, unit: 0, gap: 0 }
   var why = null
   var open = B.open_of(d)
   while len(open) > 0 and asked < max and why == null {
-    let r = one(d, open[0], ask)
+    let r = one(d, open[0], ask, fws)
     if r.why != null { why = r.why }
     else {
       d = r.dag
@@ -141,5 +262,6 @@ fn run(dag: map, ask: any, max: num, save: any): map {
     asked = asked + 1
     open = B.open_of(d)
   }
-  return { dag: d, asked: asked, pieces: counts.pieces, percents: counts.percent, units: counts.unit, gaps: counts.gap, open: len(open), why: why }
+  let unverified = len(filter(values(d.nodes), fn(n) = num(get(n, "unverified", 0)) > 0))
+  return { dag: d, asked: asked, pieces: counts.pieces, percents: counts.percent, units: counts.unit, gaps: counts.gap, open: len(open), unverified: unverified, why: why }
 }

@@ -11,7 +11,7 @@
 //   propose(dag, node_id, conditions, known) → { dag, added, reused, refused }   conditions: [{ what, pass_when?, unit? }]; known: [{ id, what }]
 //   open_of(dag) → list            the nodes still to ask (not a unit, not asked yet)
 //   ready_of(dag, met) → list      the nodes whose needs are all met and are not met themselves: what to build now
-//   as_contract_dag(dag) → list    RAID's template's dag nodes: { id, needs, pass_when, does, guards }
+//   as_contract_dag(dag) → list    RAID's template's dag nodes: { id, needs, pass_when, does, guards, knows, claims }
 use "../../emerge/emerge/field/field.eg" as F
 use "../../emerge/emerge/field/causal.eg" as C
 
@@ -87,4 +87,4 @@ fn ready_of(dag: map, met: list): list {
 }
 
 // 2026-12-07 (0.60.775): guards, what his question "what constraint or problem would make this impossible?" found for the node (decompose.eg)
-fn as_contract_dag(dag: map): list = map(values(dag.nodes), fn(n) = { id: n.id, needs: n.needs, pass_when: n.pass_when, does: n.what, type: "task", guards: get(n, "constraints", []) })
+fn as_contract_dag(dag: map): list = map(values(dag.nodes), fn(n) = { id: n.id, needs: n.needs, pass_when: n.pass_when, does: n.what, type: "task", guards: get(n, "constraints", []), knows: get(n, "knowledge", []), claims: get(n, "claims", []) })

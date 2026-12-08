@@ -152,14 +152,15 @@ fn start(root: string, name: string, words: string, o: map): map {
   if not _done(run, "decompose") {
     run = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, run)
     let df = dir + "/request.dag"
-    let dr = DC.run(S.load(df), fn(w) = W.say(o.door, o.ladder[0], dir, w), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d))
+    // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
+    let dr = DC.run(S.load(df), fn(w) = W.say(o.door, o.ladder[0], dir, w), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
     if path_exists(dir + "/request.contract") {
       var dct = S.load(dir + "/request.contract")
       dct.gates = B.as_contract_dag(dr.dag)
       S.save(dir + "/request.contract", "contract", dct)
     }
     run = _step(dir, run, "decompose", "Breaking it into pieces the 3b can do", { ok: dr.why == null, why: dr.why, asked: dr.asked, pieces: dr.pieces,
-      percents: dr.percents, units: dr.units, gaps: dr.gaps, open: dr.open, nodes: len(keys(dr.dag.nodes)) })
+      percents: dr.percents, units: dr.units, gaps: dr.gaps, open: dr.open, unverified: dr.unverified, nodes: len(keys(dr.dag.nodes)) })
     if run.state == "held" { return run }
   }
   if not _done(run, "answer") {

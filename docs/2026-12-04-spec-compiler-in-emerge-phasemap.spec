@@ -266,6 +266,16 @@ spec:
             how to check it is not in the way; they go into the contract as the gate's guards. What would make it possible becomes the steps the
             node needs first (his "pre-req is the onditinoss for the onditions"), broken down like any other. Built 0.60.775 (decompose.eg
             frame, 13/13).
+        the_questions_as_a_framework:
+          his: '"what do i need to know in order to begin this step" · "also like what is your evidence to support that claim. what is your counter evidence?> this can be frameworks. or per gate or what ever" (2026-12-07)'
+          does: >-
+            His questions are one framework, a field file he edits (raid/pipeline/frameworks/decompose.framework.eg), each question with a role:
+            constraints, prerequisites and knowledge asked once per step first; pieces then percent break it down; claims (his evidence and
+            counter-evidence questions) asked of every answer whose role is in claims_for. What must be known to begin is kept on the step with
+            where to find it; an answer with no evidence is an unverified claim, said on the step, never taken as known (his 2026-12-02: "all
+            unknown is gaps"). A step may name its own framework (per gate); another framework is another file in the folder. The contract's gates
+            carry guards, knows and claims. Built 0.60.776 (14/14). The coder's reading, his to correct: the evidence questions are asked of the
+            answers that change the DAG (pieces, the 1%, prerequisites), not of constraints or knowledge, to keep a 3b's calls per step down.
 
     SE7_a_gate_on_every_edge:
       status: OPEN

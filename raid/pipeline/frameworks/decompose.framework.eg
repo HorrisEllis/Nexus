@@ -1,0 +1,47 @@
+// raid/pipeline/frameworks/decompose.framework.eg — his questions for breaking any step down until the 3b can do it. Edit freely: a question's
+// words are asked as written; its role says what its answers do (constraints, prerequisites, knowledge: once per step, first; pieces, then
+// percent: the breakdown; claims: asked of every answer whose role is in claims_for). Another framework is another file in this folder with its
+// own name; a step that names it ("framework") is asked its questions instead (per gate). Read by raid/pipeline/decompose.eg.
+// James Brooks, 2026-12-07: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or
+// of the nexts end state" · "what constraint or problem would make this impossible? also: What would make this possible?" · "what do i need to
+// know in order to begin this step" · "what is your evidence to support that claim. what is your counter evidence?> this can be frameworks. or
+// per gate or what ever" (SE6 expanded_2026_12_07, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec)
+field framework : framework id "framework.decompose-framework-eg" uuid "1e4b3ed5-5151-4b36-8ae9-44db0360b6af" {
+  name = "decompose"
+  claims_for = ["pieces", "percent", "prerequisites"]
+  field questions-1 : questions id "framework.decompose-framework-eg.questions-1" uuid "039f3551-e60a-4372-876f-d60fc31e7e3d" {
+    id = "impossible"
+    role = "constraints"
+    ask = "what constraint or problem would make this impossible?"
+  }
+  field questions-2 : questions id "framework.decompose-framework-eg.questions-2" uuid "4c029ec1-6981-420f-83d6-87221976fdc1" {
+    id = "possible"
+    role = "prerequisites"
+    ask = "What would make this possible?"
+  }
+  field questions-3 : questions id "framework.decompose-framework-eg.questions-3" uuid "88e0e7d9-d013-4fb6-8198-f5c22c4f1ccf" {
+    id = "know"
+    role = "knowledge"
+    ask = "what do i need to know in order to begin this step?"
+  }
+  field questions-4 : questions id "framework.decompose-framework-eg.questions-4" uuid "b16b2ff6-d924-4ecf-8437-e9064bd5b5df" {
+    id = "smallest"
+    role = "pieces"
+    ask = "what is the smallest representable piece of this step?"
+  }
+  field questions-5 : questions id "framework.decompose-framework-eg.questions-5" uuid "96ae5728-9f67-4244-83a7-856691290edb" {
+    id = "percent"
+    role = "percent"
+    ask = "What is even 1% of the solution or of the next end state?"
+  }
+  field questions-6 : questions id "framework.decompose-framework-eg.questions-6" uuid "4273df15-f769-48cf-8252-9971454aa1db" {
+    id = "evidence"
+    role = "claims"
+    ask = "what is your evidence to support that claim?"
+  }
+  field questions-7 : questions id "framework.decompose-framework-eg.questions-7" uuid "3ba2b50e-11a6-45d4-81de-ed53c060c5ef" {
+    id = "counter"
+    role = "claims"
+    ask = "what is your counter evidence?"
+  }
+}

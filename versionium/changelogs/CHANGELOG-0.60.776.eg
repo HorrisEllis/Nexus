@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.776: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-776-2026-12-07-his-questions-are-a-framework : section id "changelog.0.60.776.s-0-60-776-2026-12-07-his-questions-are-a-framework" uuid "d1fae604-9031-4bad-8f88-2026120707760" {
+  # 0.60.776 — 2026-12-07 — His questions are a framework he edits, per gate; every answer carries its evidence and counter evidence
+  James, 2026-12-07: "what do i need to know in order to begin this step" · "also like what is your evidence to support that claim. what is your
+  counter evidence?> this can be frameworks. or per gate or what ever"
+
+  - raid/pipeline/frameworks/decompose.framework.eg: all seven of his questions, word for word, each with a role, in Emerge's field format (no
+    JSON); he edits it; another framework is another file in the folder, and a step that names one is asked its questions (per gate).
+  - raid/pipeline/decompose.eg reads its questions from the framework. New: "what do i need to know in order to begin this step?" kept on the
+    step with where to find it; "what is your evidence to support that claim?" and "what is your counter evidence?" asked of every answer that
+    changes the DAG, kept with it; no evidence is an unverified claim, said on the step and counted in the run.
+  - The contract's gates carry guards (constraints), knows and claims; run.eg passes the frameworks folder in.
+  - Tests: decompose.test.eg 14/14 (rewritten for the framework, 5 new); backward.test.eg 4/4.
+  - Still to run live: the model door restarts in COS to read its fixed store (0.60.774).
+  - Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE6 expanded_2026_12_07 (the_questions_as_a_framework).
+  - Coder's part: the code, and one reading said there to confirm. The questions and the method: his.
+}
