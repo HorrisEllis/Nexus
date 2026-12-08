@@ -194,6 +194,13 @@ stages:
           evidence does not show is not a FAILS. Held deterministically too: a FAILS whose reason only says what could happen (could, might,
           may, possibly, potentially, perhaps, if) is kept as "speculative", no verdict. Both the pipeline's claims and Copilot's steps (one
           attack(), decompose.eg). Coder's reading, his to correct: the hedge words as the test of "could happen".
+      expanded_2026_12_08_a_larger_judge:
+        his: '"Yes, try a larger judge" (2026-12-08, after 0.60.782: the 3b judged 2 of 3 steps right, a proven step failed as "not shown")'
+        does: >-
+          cli.eg next takes judge: the model the attack is asked of, apart from the model doing the step (default: the same). The chat keeps
+          one model until the run says otherwise (his call). Measured on the same chain with huihui_ai/qwen2.5-coder-abliterate:7b as the judge;
+          the door keeps one model on the card (engine.eg sleep, PG4), so each step's attack swaps the engines, and the cost is said.
+        files: [raid/copilot/working/cli.eg]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.783: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-783-2026-12-08-a-larger-judge : section id "changelog.0.60.783.s-0-60-783-2026-12-08-a-larger-judge" uuid "d1fae604-9031-4bad-8f88-2026120807830" {
+  # 0.60.783 — 2026-12-08 — a larger judge, tried: the attack's model apart from the step's
+  James, 2026-12-08: "Yes, try a larger judge"
+
+  - raid/copilot/working/cli.eg next takes judge: the model the attack is asked of, apart from the model doing the step (the same by
+    default). The chat keeps one model: the run below does not make the case for a second.
+  - The door keeps one model on the card (engine.eg sleep, PG4): with the 7b as judge, each step's attack swaps the engines.
+  - Measured, huihui_ai/qwen2.5-coder-abliterate:7b as the judge (big by the door's settings: 8 layers on the card, the rest in RAM):
+    - waking it: 384 s for an unheld one-line ask (it ignored "say only" and wrote ~700 tokens); one held attack once loaded: 12 s. That
+      attack, on the proven page-open step, was "FAILS: The response does not indicate any errors…": a reason that backs the claim, under
+      the wrong verdict word. The grammar asks the verdict first, before any reason: a reading to test, not a finding.
+    - the chain, 225 s: free memory fell under 10%, Copilot's model queue held its job (its OOM guard), Copilot dropped the chain's
+      connection, and the browser page it kept was lost. Step 1 (the page opened: Example Domain): FAILS, "does not provide any
+      information about the user's interaction", unverified 0.1: wrong, as the 3b's was. Step 2: not run (the dropped connection).
+      Step 3: the browser read an empty page ([]) while the 3b doing the step said "Learn more"; the 7b's attack FAILS it twice, 0.1:
+      the right verdict (the step's own model claimed what its tool did not give), for reasons beside the point.
+  - So far, one run each: the 3b judged 2 of 3 right (0.60.782); the 7b 1 of 2, at four times the time, and it put Copilot under. A
+    larger model on this card is not the fix; the verdict-first grammar is the next thing to test.
+  - Tests: working.test.eg 11/11; plan.test.eg 16/16 (unchanged).
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_08_a_larger_judge.
+  - Coder's part: the judge parameter and the measurement. The call to try it: his.
+}

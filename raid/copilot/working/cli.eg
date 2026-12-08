@@ -5,7 +5,7 @@
 // memory" (L1 expanded_2026_12_07, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
 //   begin { id, words, top?, budget?, root? } → { ok, id, tools: [names], text }     the request's compartment opened, its tools picked
 //   end   { id, steps: [{ tool, args, ok, error, result }], answer, ok, root? } → { ok, id, state, steps }   each call kept, the request closed
-//   next  { id, steps: [...], root?, door?, model? } → { ok, id, done, text, step, summary }   the open step closed by its tool calls (its evidence),
+//   next  { id, steps: [...], root?, door?, model?, judge? } → { ok, id, done, text, step, summary }   the open step closed by its tool calls (its evidence),
 //         its claim attacked first when door and model are given; the next handed
 //   tools { root? } → { ok, tools: [{ name, does, when }] }
 // begin with door and model also plans (plan.eg): his first question asked of his words once; the answer's step is in "step", its text in "text".
@@ -65,7 +65,9 @@ else if cmd == "next" {
   // with door and model, the step's claim is attacked first, through the model door, held to the grammar (L1 expanded_2026_12_08_the_attack_on_each_step)
   let door = str(get(q, "door", ""))
   var r = null
-  if door != "" { r = PL.close_attacked(root, id, calls, fn(w) = W.say_held(door, str(q.model), w, D.grammar_for(w), 0)) } else { r = PL.close_step(root, id, calls) }
+  // judge: the model the attack is asked of, apart from the one doing the step (L1 expanded_2026_12_08_a_larger_judge); the same by default
+  let judge = str(get(q, "judge", get(q, "model", "")))
+  if door != "" { r = PL.close_attacked(root, id, calls, fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0)) } else { r = PL.close_step(root, id, calls) }
   let s = PL.current(r)
   print(json({ ok: true, id: r.id, done: s == null, step: s, text: PL.step_text(r), summary: PL.summary(r) }))
 }

@@ -911,3 +911,5 @@ held; a 3b as the judge did not. Open, his: what a FAILS must show (what the evi
 Evidence: docs/BENCHMARKS.md 2026-12-08 row; raid/copilot/data/compartments/proof-chain-1796747510137 (local).
 
 T25, 2026-12-08, after his decision ("What the evidence shows"): 0.60.782, one run each: 1 of 3 right before, 2 of 3 after the rule and clean evidence. Still failed on one proven step (too strict). Open: whether a larger judge, or more runs, hold it.
+
+T25, 2026-12-08, a larger judge (his "Yes, try a larger judge"): the qwen 7b judged 1 of 2 right in 225 s and pushed the machine under 10% free memory; the 3b 2 of 3. Size is not what fails; next measured: the verdict word first, before any reason.
