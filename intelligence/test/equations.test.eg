@@ -29,3 +29,12 @@ test "the slope of a series, least squares; one point has none; steepness is its
   expect E.steepness(0 - 0.3) == 0.3
   expect E.round3(1.68751) == 1.688
 }
+
+test "tension built from weight, and a power Emerge does not have (his: \"wouldn't t build from w? So squared or a bit less\")" {
+  expect E.power(3, 2) == 9
+  expect E.round3(E.power(4, 0.5)) == 2
+  expect E.round3(E.power(3, 1.5)) == 5.196
+  expect E.power(0, 2) == 0
+  expect E.tension(3, 0.5, 2) == 1.5
+  expect E.leverage(E.tension(3, 0.5, 2), 3, 1) == 4.5, "weight² × (1 − confidence)"
+}

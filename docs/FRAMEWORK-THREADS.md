@@ -948,3 +948,8 @@ Each primitive is rated from the code's own use lines and from the tests that ra
 - Seen only by the weakest link: decompose.eg, the attack code of 0.60.781–784, passes its own tests (0.75) but its confidence is 0, because it rests on untested modules.
 
 **Bias named:** the coder made the prediction and judged it; the verification levels and the reading of Tension and Weight are the coder's. Urgency, stakes, discomfort and tolerance are not measured. A primitive is a module here, not yet a function. The slope needs runs across changes; both runs today gave 0.
+
+T26, 2026-12-08, his correction ("Compound and ripple. Also wouldn't t build from w? So squared or a bit less"), executed in 0.60.786:
+- Tension is now built from Weight, so Leverage = Weight^k × (1 − confidence) × f, with k = 2 by default. Each failure is also read as compound and ripple (hops, and ripple, wave or tidal).
+- The top primitive held under both k = 2 and k = 1.5 (work.eg). The order below it depends on k: at 2, a heavily used tested module (store.eg) rises above lighter untested ones.
+- Open: which k ranks the breaks first. That gets measured once IF21 attacks the modules in this order.

@@ -1,0 +1,26 @@
+// CHANGELOG-0.60.786: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-786-2026-12-08-tension-builds-from-weight-compound-and-ripple : section id "changelog.0.60.786.s-0-60-786-2026-12-08-tension-builds-from-weight-compound-and-ripple" uuid "d1fae604-9031-4bad-8f88-2026120807860" {
+  # 0.60.786 — 2026-12-08 — tension builds from weight; each primitive's failure as compound and ripple
+  James, 2026-12-08: "Compound and ripple. Also wouldn't t build from w? So squared or a bit less"
+
+  - intelligence/equations.eg: tension(weight, confidence, k) = weight^(k−1) × (1 − confidence), so Leverage = Tension × Weight × f(Slope) =
+    Weight^k × (1 − confidence) × f; k = 2 (his "squared"); "or a bit less" read two ways, both kept (the coder's readings, to confirm):
+    (1 − confidence) and f already bring it under W², and k is a setting under 2 to test on the data. 0.60.785 had Tension = 1 − confidence,
+    Weight counted once. power(x, k): Emerge has no pow (an Emerge gap, found here): the whole part by multiplying, the fraction by square roots.
+  - intelligence/primitives/rating.eg: each primitive's failure read as Intelligence's compound engine reads an event's
+    (intelligence/causal/compound.js): hops (how many it takes down at one hop, two, …: the observed branching), its class by the engine's
+    THRESHOLDS (tidal at a spread of 6 or more, wave at 2, ripple at 1, none at 0; copied with the source named: Emerge cannot require
+    JavaScript and Intelligence's route is down), and the systems it reaches (the first folder of each path). rate_k(…, k); cli.eg takes k.
+  - Run, raid/pipeline + raid/copilot/working + intelligence (50 modules):
+    - k = 2: work.eg 121 (hops 8, 1, 2; tidal; untested), generate.eg 64, store.eg 56.25 (impact 15, tested, up from 5th), redteam.eg 49,
+      questions.eg 42.25, backward.eg 30.25, decompose.eg 25 (wave).
+    - k = 1.5: work.eg 36.48, generate.eg 22.63, redteam.eg 18.52, store.eg 14.52: the untested stay above the tested heavy ones.
+    The power decides whether a heavily used, tested module outranks a less used, untested one: his to set, or to measure (which order
+    finds the breaks first, IF21).
+  - Not yet, said: every system reached reads "raid" (raid/pipeline and raid/copilot share a first folder), so no failure here crosses
+    systems; a primitive is a module, not each function; urgency, stakes, discomfort and tolerance unmeasured.
+  - Tests: equations.test.eg 5/5 (1 new), rating.test.eg 7/7 (2 new).
+  - Map: docs/2026-11-15-the-factory-phasemap.spec IF19 expanded_2026_12_08_tension_builds_from_weight_and_the_compound.
+  - Coder's part: the two readings of "a bit less", power(), the code. Tension from Weight, and compound and ripple: his.
+}

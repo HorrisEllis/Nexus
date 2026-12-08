@@ -278,6 +278,19 @@ phases:
         the impact of events, not of code; joined when a primitive's failures are events (IF21).
       files: [intelligence/equations.eg, intelligence/primitives/graph.eg, intelligence/primitives/rating.eg, intelligence/primitives/cli.eg, intelligence/test/equations.test.eg, intelligence/test/rating.test.eg]
       depends_on: [IF15_nexus_reviews_deterministically]
+      expanded_2026_12_08_tension_builds_from_weight_and_the_compound:
+        his: '"Compound and ripple. Also wouldn''t t build from w? So squared or a bit less" (2026-12-08, to 0.60.785''s rating)'
+        does: >-
+          (1) Tension builds from Weight: Tension = Weight × (1 − confidence) (IF19's load × (1 − confidence)), so Leverage = Tension × Weight
+          × f(Slope) = Weight^k × (1 − confidence) × f, k = 2 by default: his "squared"; "or a bit less" read two ways, both kept: (1 −
+          confidence) and f already bring it under W², and k is a setting (between 1 and 2) to be tested on the data, his to set (the coder's
+          readings, to confirm). 0.60.785 had Tension = 1 − confidence and counted Weight once. (2) Compound and ripple: a primitive's failure
+          read the way Intelligence's compound engine reads an event's (intelligence/causal/compound.js): its spread hop by hop (how many it
+          takes down at one hop, two, …: the observed branching, magnitude × branching^N), its depth, the systems it reaches (the first folder
+          of each path), and its class by the engine's own thresholds (THRESHOLDS: tidal at a spread of 6 or more, wave at 2 or more, ripple
+          below), copied with the source named, since Emerge cannot require JavaScript and Intelligence's route is down.
+        files: [intelligence/equations.eg, intelligence/primitives/rating.eg, intelligence/test/equations.test.eg, intelligence/test/rating.test.eg]
+        depends_on: [IF19_a_structural_rating_for_every_primitive]
   IF20_gaps_filled_like_a_torrent:
     status: OPEN
     depends_on: [IF19_a_structural_rating_for_every_primitive, IF13_ollama_writes_the_code]

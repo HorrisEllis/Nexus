@@ -8,6 +8,8 @@
 // An equation is a claim: tested, not trusted (PC27). The readings marked "coder's" are his to correct.
 //   f_slope(s, t)                 → 1 + s up to the threshold t, then 1 + t − (s − t), never below 0 (PC41's reading; t is his, 1 the placeholder)
 //   leverage(tension, weight, f)  → Tension × Weight × f(Slope)
+//   tension(weight, c, k)         → Tension built from Weight: weight^(k−1) × (1 − c), so the leverage is weight^k × (1 − c) × f (k = 2)
+//   power(x, k)                   → x^k (Emerge has no pow)
 //   novel(leverage, certainty, structure) → leverage − (certainty + structure)
 //   weakest(xs) / product(xs)     → the weakest link (min; empty 0: no claims, no confidence) / the compounded product (empty 0)
 //   slope(series)                 → the least-squares change per step of a series (fewer than two points: 0)
@@ -23,6 +25,31 @@ fn f_slope(s: num, t: num): num {
 }
 
 fn leverage(tension: num, weight: num, f: num): num = tension * weight * f
+
+/** Tension built from Weight (James, 2026-12-08: "wouldn't t build from w? So squared or a bit less"): Weight × (1 − confidence), so
+ *  Leverage = Tension × Weight × f = Weight² × (1 − confidence) × f; with the exponent k, Weight^k (k = 2 his "squared"; under 2 "a bit less",
+ *  a setting to test, his to set). tension(w, c, k) = w^(k−1) × (1 − c), so leverage(tension, w, f) = w^k × (1 − c) × f. */
+let K = 2
+fn tension(weight: num, confidence: num, k: num): num = power(weight, k - 1) * (1 - confidence)
+
+/** x^k for x ≥ 0, k ≥ 0: Emerge has no pow (a gap, said in 0.60.786); the whole part by multiplying, the fraction by square roots, bit by bit */
+fn power(x: num, k: num): num {
+  if x == 0 { if k == 0 { return 1 } else { return 0 } }
+  var out = 1
+  var whole = floor(k)
+  var i = 0
+  while i < whole { out = out * x; i = i + 1 }
+  var frac = k - whole
+  var root = x
+  var bit = 0
+  while bit < 20 and frac > 0 {
+    root = sqrt(root)
+    frac = frac * 2
+    if frac >= 1 { out = out * root; frac = frac - 1 }
+    bit = bit + 1
+  }
+  return out
+}
 
 fn novel(lev: num, certainty: num, structure: num): num = lev - (certainty + structure)
 

@@ -31,13 +31,14 @@ test "confidence both ways, apart: the weakest link over what it rests on, and t
   expect row(r, "c").confidence == 0
 }
 
-test "tension = impact × (1 − confidence); the heaviest least-verified ranks first" {
+test "tension builds from weight: impact × (1 − confidence); leverage = weight² × (1 − confidence) × f; the heaviest least-verified first" {
   let r = RA.rate(FIX, VER, {})
   expect row(r, "a").tension == 1.5
   expect row(r, "b").tension == 0.5
   expect r.primitives[0].primitive == "a"
   expect r.primitives[1].primitive == "b"
-  expect r.primitives[0].leverage == 1.5, "one run: no slope, f = 1"
+  expect r.primitives[0].leverage == 4.5, "3² × (1 − 0.5) × 1: one run, no slope, f = 1"
+  expect row(r, "b").leverage == 0.5
   expect r.not_measured contains "urgency", "what is not measured is said, never filled in"
 }
 
@@ -45,7 +46,24 @@ test "the slope across runs amplifies leverage, by his f(slope)" {
   let r = RA.rate(FIX, VER, { a: [0.25, 0.5] })
   expect row(r, "a").slope == 0.125
   expect row(r, "a").f == 1.125
-  expect row(r, "a").leverage == 1.688
+  expect row(r, "a").leverage == 5.063
+}
+
+test "or a bit less: the power on weight is a setting (his \"squared or a bit less\")" {
+  let r = RA.rate_k(FIX, VER, {}, 1.5)
+  expect r.k == 1.5
+  expect row(r, "a").tension == 0.866, "3^0.5 × 0.5"
+  expect row(r, "a").leverage == 2.598, "3^1.5 × 0.5"
+}
+
+test "compound and ripple: its failure spread hop by hop, classed as the compound engine classes an event (his: \"Compound and ripple\")" {
+  let r = RA.rate(FIX, VER, {})
+  expect row(r, "a").hops == [2, 1], "b and c at one hop, d at two"
+  expect row(r, "a").compound == "wave", "a spread of 3"
+  expect row(r, "b").compound == "ripple"
+  expect row(r, "d").compound == "none"
+  expect RA.compound(6) == "tidal"
+  expect len(row(r, "a").systems) == 4, "each fixture path is its own first folder"
 }
 
 test "the graph is read from the code's own use lines; tests apart, each counted on what it uses" {

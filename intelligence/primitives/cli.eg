@@ -1,7 +1,7 @@
 // intelligence/primitives/cli.eg — rate a folder's primitives, one command line: eg run intelligence/primitives/cli.eg rate <inline JSON>
 // (IF19 expanded_2026_12_08_ranked_by_his_leverage_equation, docs/2026-11-15-the-factory-phasemap.spec). James, 2026-12-08: "I mean the
 // primitives are load bearing. Look at the leverage equation. Impact." · "Yes, build it"
-//   rate { dir | dirs, root?, top?, tests? } → { ok, dir, primitives: [the top, ranked], count, not_measured, threshold, run }
+//   rate { dir | dirs, root?, top?, tests?, k? }   k: the power on Weight (2, his "squared"; under 2 "a bit less") → { ok, dir, primitives: [the top, ranked], count, not_measured, threshold, run }
 //     each test file that uses a primitive is run (tests: false skips it, and verification is "a test reaches it" at most); each run's
 //     confidences are kept, so the next run has a slope (intelligence/data/primitive-ratings/<dir>.eg)
 use "./graph.eg" as G
@@ -58,7 +58,7 @@ if cmd == "rate" {
     }
   }
   let kept = _load(root, dir)
-  let r = RA.rate(g, verified, get(kept, "history", {}))
+  let r = RA.rate_k(g, verified, get(kept, "history", {}), num(get(q, "k", 2)))
   var history = get(kept, "history", {})
   for row in r.primitives {
     var h = get(history, row.primitive, [])
@@ -68,7 +68,7 @@ if cmd == "rate" {
   let run = num(get(kept, "runs", 0)) + 1
   write_file(root + "/" + KEPT + "/" + _safe(dir) + ".eg", box.write([bv.as_box("primitive-rating", "primitive-rating", "intelligence.primitive-rating." + _safe(dir), { dir: dir, runs: run, at: str(now_ms()), series: map(keys(history), fn(k) = { primitive: k, confidences: history[k] }) })]))
   let top = num(get(q, "top", 10))
-  print(json({ ok: true, dir: dir, count: len(r.primitives), tests_run: len(keys(ran)), primitives: slice(r.primitives, 0, top), not_measured: r.not_measured, threshold: r.threshold, run: run }))
+  print(json({ ok: true, dir: dir, count: len(r.primitives), tests_run: len(keys(ran)), primitives: slice(r.primitives, 0, top), not_measured: r.not_measured, threshold: r.threshold, k: r.k, run: run }))
 }
 else {
   eprint("unknown command \"" + cmd + "\": the command is rate <inline JSON>")
