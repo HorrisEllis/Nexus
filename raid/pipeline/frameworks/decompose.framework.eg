@@ -8,6 +8,9 @@
 // per gate or what ever" · "thats what the evidence question and hostile attacks are for also the confidence score" (SE6 expanded_2026_12_07,
 // docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). attack: asked of every claim after its evidence, HOLDS or FAILS; his toolkit's
 // Section 10 has eight more questions (docs/innovation-toolkit-addendum.md) to add here as role "attack" if he wants them asked.
+// means: the same question's meaning in other words, so it adapts to the model (James, 2026-12-08: "Don't force exact words. Use the meaning
+// instead so it adapts to the model."); raid/pipeline/calibrate.eg asks each model every wording and keeps the one it judges best by. The
+// wordings are the coder's reading of his questions, his to correct; his ask stays word for word and wins a tie.
 field framework : framework id "framework.decompose-framework-eg" uuid "1e4b3ed5-5151-4b36-8ae9-44db0360b6af" {
   name = "decompose"
   claims_for = ["pieces", "percent", "prerequisites"]
@@ -50,10 +53,12 @@ field framework : framework id "framework.decompose-framework-eg" uuid "1e4b3ed5
     id = "weakest"
     role = "attack"
     ask = "What is the weakest assumption?"
+    means = ["What does this claim rest on, and does what backs it show that?", "Does what backs it show the claim?"]
   }
   field questions-9 : questions id "framework.decompose-framework-eg.questions-9" uuid "01a253b4-943d-79c2-ac79-f9e5ed2bcb70" {
     id = "silent"
     role = "attack"
     ask = "Where could this fail silently — the failure mode nobody sees coming?"
+    means = ["Could this have failed without anyone seeing it? Judge only by what backs it: does it show the claim really happened?", "Does what backs it show the claim?"]
   }
 }

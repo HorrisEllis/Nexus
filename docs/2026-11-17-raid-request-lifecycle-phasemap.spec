@@ -201,6 +201,37 @@ stages:
           one model until the run says otherwise (his call). Measured on the same chain with huihui_ai/qwen2.5-coder-abliterate:7b as the judge;
           the door keeps one model on the card (engine.eg sleep, PG4), so each step's attack swaps the engines, and the cost is said.
         files: [raid/copilot/working/cli.eg]
+      expanded_2026_12_08_the_attack_by_meaning:
+        his: >-
+          "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and liminal space
+          reader. Look at all of the intelligence system" · "That's probably the point. Don't force exact words. Use the meaning instead so it
+          adapts to the model." (2026-12-08; the second said to the coder's two questions, which "slope" and which "liminal")
+        found: >-
+          Measured on the 3b (greedy, six known cases: three claims the evidence shows, three it does not), the scratchpad probes of 2026-12-08:
+          (1) his two questions word for word, verdict first: each wording got 4 of 6, and each wording erred its own way (weakest held the
+          false ones; fail-silently failed the true ones). (2) reason first, verdict after (the coder's 0.60.783 hypothesis): 3 or 4 of 6, the
+          3b wrote SHOWN under reasons that said the page did not load: refuted for the 3b. (3) the evidence by its meaning, what the tool
+          returned without the call's own envelope ("ok":true, engine): 5 of 6 for four of the five wordings. The misses quoted "ok":true as
+          the claim's proof: the envelope says the call ran, not that the claim holds. Liminal's contrastive detector, on five judge answers,
+          flagged the one HOLDS the judge gave on an empty result (contradiction 0.72); the gap hunter flagged the hedge.
+        does: >-
+          The meaning, not the words, is what is kept fixed. (a) A step's evidence is what each tool returned ("<tool> returned: <result>"),
+          the envelope and the fault history left out (plan.eg answer_of). (b) Each attack question carries its meaning in other wordings
+          (the framework file's means:, beside his ask word for word; the wordings are the coder's reading of his questions, his to correct).
+          (c) The judge is calibrated per model (raid/pipeline/calibrate.eg): every wording asked of six known cases, the best wording per
+          question kept for that model (his words first on a tie), and the judge's accuracy measured on the claim as the step judges it (it
+          holds only when every chosen wording holds). Kept per model in RAID's data (raid/data/calibration/<model>.eg), made on the first
+          attack a model is asked and kept with a history of runs (the series a slope is read from). (d) The step's confidence is capped by
+          the judge's accuracy: his rule of 2026-11-29, a result's confidence is at most its weakest load-bearing support, and the judge is
+          one (docs/2026-10-15-automatic-tracking-phasemap.spec expanded_2026_11_29_confidence_by_the_weakest).
+        not_yet: >-
+          Said, not built here: the slope over the calibration history and the ranking by liminal and the gap hunter go through Intelligence's
+          routes (its telemetry slope engine, /api/intelligence/liminal/analyze, /api/intelligence/gap/hunt); Intelligence (:3753) was down on
+          2026-12-08 and starting it is his call. The rest of decompose.eg confidence still adds weights (the coder's reading of his Fidelity),
+          where his 2026-11-29 rule takes the weakest support: the cap is the first step of it, the rest his to confirm. The hedge words
+          (decompose.eg HEDGES) repeat the gap hunter's hedge check (intelligence/gap/hunter.js): to go through its route.
+        files: [raid/pipeline/calibrate.eg, raid/pipeline/frameworks/decompose.framework.eg, raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/pipeline/test/calibrate.test.eg]
+        depends_on: [expanded_2026_12_08_the_attack_on_each_step]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

@@ -59,7 +59,7 @@ test "what the tools gave back is the step's evidence; with it the step is done 
   expect find_text(r.plan[0].evidence, "42 results") >= 0
   expect r.plan[0].confidence == 0.6
   expect PL.current(r).n == 2
-  expect find_text(PL.step_text(r), "Step 1 (open the job site) gave: clear_glass_browser: Upwork search: 42 results") >= 0
+  expect find_text(PL.step_text(r), "Step 1 (open the job site) gave: clear_glass_browser returned: Upwork search: 42 results") >= 0
 }
 
 test "a step with nothing from a tool is unverified, never taken as done; a failed call is its counter evidence" {
@@ -180,4 +180,34 @@ test "the attack asks for what the evidence shows, and says a might-happen is no
 test "evidence is the tool's own answer, not the fault history added to every result (live, 2026-12-08)" {
   expect PL.answer_of("\{\"ok\":true,\"result\":\"Example Domain\",\"_faultHistory\":\{\"recent\":[\{\"status\":\"error\"\}]\}\}") == "\{\"ok\":true,\"result\":\"Example Domain\"\}"
   expect PL.answer_of("\{\"ok\":true\}") == "\{\"ok\":true\}"
+}
+
+// L1 expanded_2026_12_08_the_attack_by_meaning — James, 2026-12-08: "Don't force exact words. Use the meaning instead so it adapts to the model."
+test "evidence by its meaning: what the tool returned, without the call's envelope (the 3b read \"ok\":true as the claim's proof)" {
+  expect PL.returned("\{\"ok\":true,\"engine\":\"glass.js\",\"result\":\{\"title\":\"Example Domain\"\},\"_faultHistory\":\{\"recent\":[]\}\}") == "\{\"title\":\"Example Domain\"\}"
+  expect PL.returned("\{\"ok\":true,\"result\":[]\}") == "[]"
+  expect PL.returned("Upwork search: 42 results") == "Upwork search: 42 results", "not an envelope: as it came"
+  two_steps("meaning-1")
+  let r = PL.close_step(SCRATCH, "meaning-1", [{ tool: "clear_glass_browser", args: "\{\}", ok: true, error: "", result: "\{\"ok\":true,\"result\":[]\}" }])
+  expect r.plan[0].evidence == "clear_glass_browser returned: []"
+}
+
+fn cal(acc: num): map = { model: "stand-in", accuracy: acc, right: 5, total: 6, questions: [{ id: "weakest", ask: "What is the weakest assumption?", wording: "Does what backs it show the claim?", right: 5, total: 6 }] }
+
+test "a calibrated judge: the question asked in that model's wording, his kept; the confidence at most the judge's accuracy" {
+  two_steps("meaning-2")
+  let r = PL.close_judged(SCRATCH, "meaning-2", page_text(), says("HOLDS: the page answered with its own words"), cal(0.67))
+  expect r.plan[0].attacks[0].ask == "Does what backs it show the claim?", "the model's wording"
+  expect find_text(r.plan[0].attacks[1].ask, "fail silently") >= 0, "a question it has no wording for is asked as he wrote it"
+  expect r.plan[0].state == "done"
+  expect r.plan[0].confidence == 0.67, "0.8 by the weights, capped at the judge's measured 0.67: the weakest load-bearing support"
+  expect r.plan[0].judge.accuracy == 0.67
+}
+
+test "an uncalibrated judge is said, and his words are asked as written" {
+  two_steps("meaning-3")
+  let r = PL.close_judged(SCRATCH, "meaning-3", page_text(), says("HOLDS: the page answered with its own words"), null)
+  expect r.plan[0].attacks[0].ask == "What is the weakest assumption?"
+  expect find_text(r.plan[0].judge.why, "not calibrated") >= 0
+  expect r.plan[0].confidence == 0.8
 }

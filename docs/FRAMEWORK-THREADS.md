@@ -913,3 +913,13 @@ Evidence: docs/BENCHMARKS.md 2026-12-08 row; raid/copilot/data/compartments/proo
 T25, 2026-12-08, after his decision ("What the evidence shows"): 0.60.782, one run each: 1 of 3 right before, 2 of 3 after the rule and clean evidence. Still failed on one proven step (too strict). Open: whether a larger judge, or more runs, hold it.
 
 T25, 2026-12-08, a larger judge (his "Yes, try a larger judge"): the qwen 7b judged 1 of 2 right in 225 s and pushed the machine under 10% free memory; the 3b 2 of 3. Size is not what fails; next measured: the verdict word first, before any reason.
+
+T25, 2026-12-08, the attack by meaning (his: "That's probably the point. Don't force exact words. Use the meaning instead so it adapts to the model."). **Executed**, 0.60.784.
+- The coder's prediction of 0.60.783 (the verdict word first is what fails): **failed**. With the reason first, the 3b judged 3 or 4 of 6 known cases, and it wrote SHOWN under reasons that said the page did not load.
+- What the probes showed instead (greedy, six known cases, three true, three false):
+  - his words, as written: each wording got 4 of 6, and each wording erred its own way;
+  - the evidence by its meaning (what the tool returned, without its "ok":true envelope): 5 of 6, for four of the five wordings.
+- Built: the judge is calibrated per model. Every wording of each question is asked on the known cases, and the best wording is kept for that model. The step's confidence is capped by the judge's accuracy (his 2026-11-29 weakest load-bearing rule).
+- Live: the 3b calibrated at 0.83 (5 of 6) in 33 s. The chain, 76 s: all three real steps were judged right, and the proven page-open step held for the first time (0.8).
+- Bias named: the known cases and the wordings are the coder's, and the cases were drawn from the same probes that chose the change. One run.
+- Open: the slope over the calibration runs, and the ranking by liminal and the gap hunter, through Intelligence (down).

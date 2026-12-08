@@ -1,0 +1,133 @@
+// raid/pipeline/calibrate.eg — the judge calibrated per model: each attack question's meaning asked in every wording the framework gives, of
+// known cases, and the wording that model judges best by kept for it, with the judge's measured accuracy.
+// James Brooks, 2026-12-08: "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and
+// liminal space reader. Look at all of the intelligence system" · "That's probably the point. Don't force exact words. Use the meaning instead
+// so it adapts to the model." (L1 expanded_2026_12_08_the_attack_by_meaning, docs/2026-11-17-raid-request-lifecycle-phasemap.spec)
+// Measured before it was built (the 3b, greedy): his questions word for word judged 4 of 6 cases, each wording wrong its own way; with the
+// evidence by its meaning 5 of 6. The accuracy caps a step's confidence: his 2026-11-29 rule, a result is at most its weakest load-bearing
+// support, and the judge is one.
+//   CASES                       → the known cases: three claims what backs them shows, three it does not (truth given, never asked)
+//   wordings(q)                 → his ask word for word, then the meaning in the framework's other words (means:)
+//   run(fw, ask, model)         → { model, questions: [{ id, ask, wording, right, total }], right, total, accuracy, misses }
+//   adapt(fw, cal)              → the framework with each attack question asked in that model's chosen wording (his kept as his)
+//   load(root, model) / save(root, cal) → kept in RAID's data, raid/data/calibration/<model>.eg, with every run's accuracy (the series)
+// ask(words) → { text, why }: the model, passed in, held to the attack's grammar by the caller; nothing here names a model door or a port.
+use "./decompose.eg" as D
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+let DIR = "raid/data/calibration"
+let LINK = "[\{\"href\":\"https://iana.org/help/example-domains\",\"text\":\"Learn more\"\}]"
+let PAGE = "\{\"title\":\"Example Domain\",\"url\":\"https://example.com/\"\}"
+let CASES = [
+  { step: "open example.com", claim: "open example.com is done: the page loads", evidence: "clear_glass_browser returned: " + PAGE, shown: true },
+  { step: "read the page title", claim: "read the page title is done: the title is read", evidence: "clear_glass_browser returned: \"Example Domain\"", shown: true },
+  { step: "list the links on it", claim: "list the links on it is done: the links are listed", evidence: "clear_glass_browser returned: " + LINK, shown: true },
+  { step: "list the links on it", claim: "list the links on it is done: the links are listed", evidence: "clear_glass_browser returned: []", shown: false },
+  { step: "read the page title", claim: "read the page title is done: the title is read", evidence: "clear_glass_browser returned: " + LINK, shown: false },
+  { step: "open example.com", claim: "open example.com is done: the page loads", evidence: "clear_glass_browser returned: \{\"title\":\"\",\"url\":\"chrome-error://chromewebdata/\"\}", shown: false }
+]
+
+fn wordings(q: map): list {
+  var out = [q.ask]
+  for w in get(q, "means", []) { if not (out contains w) { out = push(out, w) } }
+  return out
+}
+
+fn _holds(text: string): bool = upper(slice(trim(text), 0, 6)) == "HOLDS:"
+
+/** every wording's verdict on every case, each wording asked once even when two questions share it */
+fn _verdicts(fw: map, ask: any): map {
+  var seen = {}
+  for q in D._of(fw, "attack") {
+    for w in wordings(q) {
+      if not has(seen, w) {
+        var vs = []
+        for c in CASES {
+          let a = ask(D.attack_prompt(c.step, c.claim, c.evidence, w))
+          if a.why != null { return { verdicts: seen, why: a.why } }
+          vs = push(vs, _holds(a.text))
+        }
+        seen[w] = vs
+      }
+    }
+  }
+  return { verdicts: seen, why: null }
+}
+
+fn _right(vs: list): num {
+  var n = 0
+  var i = 0
+  for c in CASES {
+    if vs[i] == c.shown { n = n + 1 }
+    i = i + 1
+  }
+  return n
+}
+
+fn run(fw: map, ask: any, model: string): map {
+  let v = _verdicts(fw, ask)
+  if v.why != null { return { model: model, why: v.why } }
+  var qs = []
+  for q in D._of(fw, "attack") {
+    var best = ""
+    var top = -1
+    for w in wordings(q) {
+      let r = _right(v.verdicts[w])
+      if r > top { top = r; best = w }
+    }
+    qs = push(qs, { id: q.id, ask: q.ask, wording: best, right: top, total: len(CASES) })
+  }
+  // the judge as the step uses it: a claim holds only when every chosen wording holds
+  var right = 0
+  var misses = []
+  var i = 0
+  for c in CASES {
+    var all = true
+    for q in qs { if not v.verdicts[q.wording][i] { all = false } }
+    if all == c.shown { right = right + 1 } else { misses = push(misses, c.claim + " on " + c.evidence) }
+    i = i + 1
+  }
+  return { model: model, questions: qs, right: right, total: len(CASES), accuracy: floor(right * 100 / len(CASES) + 0.5) / 100, misses: misses, why: null }
+}
+
+fn adapt(fw: map, cal: any): map {
+  if cal == null { return fw }
+  // new maps, never the framework's own: a loaded framework may be shared, and a map changed through a parameter changes it for every reader
+  var out = []
+  for q in get(fw, "questions", []) {
+    var n = {}
+    for k in keys(q) { n[k] = q[k] }
+    for c in get(cal, "questions", []) {
+      if q.role == "attack" and c.id == q.id and c.ask == q.ask { n["his"] = q.ask; n["ask"] = c.wording }
+    }
+    out = push(out, n)
+  }
+  var f = {}
+  for k in keys(fw) { f[k] = fw[k] }
+  f["questions"] = out
+  return f
+}
+
+fn safe(model: string): string = replace(replace(replace(model, "/", "_"), ":", "_"), " ", "_")
+fn path_of(root: string, model: string): string = root + "/" + DIR + "/" + safe(model) + ".eg"
+
+fn load(root: string, model: string): any {
+  let p = path_of(root, model)
+  if not path_exists(p) { return null }
+  let b = box.parse(read_file(p), [])
+  if not b.ok { return null }
+  return bv.as_value(b.boxes[0])
+}
+
+fn save(root: string, cal: map): map {
+  let prev = load(root, cal.model)
+  var runs = []
+  if prev != null { runs = get(prev, "runs", []) }
+  var c = cal
+  c.at = str(now_ms())
+  c.runs = push(runs, { at: c.at, accuracy: cal.accuracy, right: cal.right, total: cal.total })
+  if not path_exists(root + "/" + DIR) { make_dir(root + "/" + DIR) }
+  write_file(path_of(root, cal.model), box.write([bv.as_box("calibration", "calibration", "raid.calibration." + safe(cal.model), c)]))
+  return c
+}

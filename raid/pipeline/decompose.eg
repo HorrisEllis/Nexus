@@ -46,8 +46,8 @@ let DEFAULT = { name: "decompose", claims_for: ["pieces", "percent", "prerequisi
   { id: "percent", role: "percent", ask: BACKUP },
   { id: "evidence", role: "claims", ask: EVIDENCE },
   { id: "counter", role: "claims", ask: COUNTER },
-  { id: "weakest", role: "attack", ask: WEAKEST },
-  { id: "silent", role: "attack", ask: SILENT }] }
+  { id: "weakest", role: "attack", ask: WEAKEST, means: ["What does this claim rest on, and does what backs it show that?", "Does what backs it show the claim?"] },
+  { id: "silent", role: "attack", ask: SILENT, means: ["Could this have failed without anyone seeing it? Judge only by what backs it: does it show the claim really happened?", "Does what backs it show the claim?"] }] }
 
 /** a framework file (a field file) as a map; the default when it is not there */
 fn load_framework(path: string): map {

@@ -1,0 +1,37 @@
+// CHANGELOG-0.60.784: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-784-2026-12-08-the-attack-by-meaning : section id "changelog.0.60.784.s-0-60-784-2026-12-08-the-attack-by-meaning" uuid "d1fae604-9031-4bad-8f88-2026120807840" {
+  # 0.60.784 — 2026-12-08 — the attack by meaning: the judge calibrated per model, its accuracy the cap
+  James, 2026-12-08: "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and liminal space reader. Look at all of the intelligence system" · "That's probably the point. Don't force exact words. Use the meaning instead so it adapts to the model."
+
+  - Measured first (the 3b, greedy, six known cases: three claims the evidence shows, three it does not; scratchpad probes):
+    - his two attack questions word for word, the verdict first: 4 of 6 for each wording, each wrong its own way (weakest held the false
+      ones; fail-silently failed the true ones). The 0.60.783 probe of ten cases: the question set the verdict, not the evidence.
+    - reason first, verdict after (the coder's hypothesis of 0.60.783): 3 or 4 of 6; the 3b wrote SHOWN under reasons that said the page
+      did not load. Refuted for the 3b.
+    - the evidence by its meaning, what the tool returned without the call's envelope: 5 of 6 for four of five wordings. The misses had
+      quoted "ok":true as the claim's proof; it says the call ran, not that the claim holds.
+    - Intelligence's readers on five judge answers (its modules directly: Intelligence :3753 was down): liminal's contrastive detector
+      flagged the one HOLDS given on an empty result (contradiction 0.72); the gap hunter flagged the hedge; neither flagged the two wrong
+      FAILS; no false flags.
+  - raid/copilot/working/plan.eg returned(): a step's evidence is "<tool> returned: <result>", the envelope and the fault history out.
+  - raid/pipeline/frameworks/decompose.framework.eg (and decompose.eg DEFAULT): each attack question carries means:, its meaning in other
+    words; his ask stays word for word and wins a tie. The wordings are the coder's reading, his to correct.
+  - raid/pipeline/calibrate.eg (new): every wording asked of six known cases; per question the wording that model judges best by kept; the
+    judge's accuracy measured as the step judges (a claim holds only when every chosen wording holds). Kept per model in RAID's data
+    (raid/data/calibration/<model>.eg) with every run (the series a slope is read from).
+  - plan.eg close_judged(): the attack asked in the model's wordings; the step's confidence at most the judge's accuracy (his 2026-11-29
+    rule: a result is at most its weakest load-bearing support). Uncalibrated: his words as written, and the step says so.
+  - cli.eg next calibrates the judge on its first attack and keeps it; cli.eg calibrate runs it again.
+  - Live: the 3b calibrated in 33 s at 0.83 (5 of 6; weakest kept his words, fail-silently took the meaning wording; the miss: a title
+    claimed on links). The chain, 76 s: open example.com holds, holds, 0.8 (the proven step held for the first time); the title holds, holds,
+    0.6 (two failed calls its counter evidence); the links holds, holds, 0.8; a fourth "step", a broken line of the plan, failed. 3 of 3
+    real steps judged right.
+  - Not built, said: the slope over the calibration runs and the ranking by liminal and the gap hunter go through Intelligence's routes,
+    and Intelligence is down (starting it is his call). The rest of decompose.eg confidence still adds weights; his 2026-11-29 rule takes the
+    weakest support, the cap the first step of it, the rest his to confirm. decompose.eg's hedge words repeat the gap hunter's check. The
+    plan let a broken line through as step 4.
+  - Tests: calibrate.test.eg 5/5 (new); plan.test.eg 19/19 (3 new); decompose 18/18; working 11/11; every raid/pipeline test green.
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_08_the_attack_by_meaning.
+  - Coder's part: the probes, the wordings, the known cases, the code. The direction (the meaning, not the words; adapt to the model): his.
+}

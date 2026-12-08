@@ -1,0 +1,64 @@
+// raid/pipeline/test/calibrate.test.eg — the judge calibrated per model (L1 expanded_2026_12_08_the_attack_by_meaning). The model is a stand-in
+// (ask is passed in): what is checked is the calibration, not a model. James, 2026-12-08: "Use the meaning instead so it adapts to the model."
+use "../calibrate.eg" as C
+use "../decompose.eg" as D
+
+let SCRATCH = "raid/data/test-calibrate"
+
+// a stand-in that judges well only when asked in the plain wording; asked his words it holds everything (the rubber stamp the 3b showed)
+fn plain_judge(w: string): map {
+  if find_text(w, "Question: Does what backs it show the claim?") < 0 { return { text: "HOLDS: it is backed", why: null } }
+  if find_text(w, "returned: []") >= 0 or find_text(w, "chrome-error") >= 0 or (find_text(w, "title is read") >= 0 and find_text(w, "Learn more") >= 0) {
+    return { text: "FAILS: what came back does not show it", why: null }
+  }
+  return { text: "HOLDS: what came back shows it", why: null }
+}
+
+test "the known cases: as many the evidence shows as it does not" {
+  expect len(filter(C.CASES, fn(c) = c.shown)) == 3
+  expect len(filter(C.CASES, fn(c) = not c.shown)) == 3
+}
+
+test "his words first, then the meaning in other words, each once" {
+  let q = D._of(D.DEFAULT, "attack")[0]
+  let ws = C.wordings(q)
+  expect ws[0] == "What is the weakest assumption?"
+  expect ws contains "Does what backs it show the claim?"
+  expect len(C.wordings({ ask: "a", means: ["b", "a", "b"] })) == 2
+}
+
+test "each question keeps the wording the model judges best by; a rubber stamp scores what chance gives" {
+  let c = C.run(D.DEFAULT, plain_judge, "stand-in")
+  expect c.why == null
+  expect c.questions[0].wording == "Does what backs it show the claim?"
+  expect c.questions[0].right == 6
+  expect c.accuracy == 1
+  let stamp = C.run(D.DEFAULT, fn(w) = { text: "HOLDS: yes", why: null }, "stamp")
+  expect stamp.accuracy == 0.5, "holding everything is right only on the half that are true"
+  expect stamp.questions[0].wording == "What is the weakest assumption?", "on a tie, his words"
+  expect len(stamp.misses) == 3
+}
+
+test "the adapted framework asks the model's wording and keeps his" {
+  let c = C.run(D.DEFAULT, plain_judge, "stand-in")
+  let f = C.adapt(D.DEFAULT, c)
+  let a = D._of(f, "attack")
+  expect a[0].ask == "Does what backs it show the claim?"
+  expect a[0].his == "What is the weakest assumption?"
+  expect C.adapt(D.DEFAULT, null) == D.DEFAULT
+}
+
+test "kept per model with every run (the series a slope is read from); a model that cannot be reached is said" {
+  if path_exists(SCRATCH) { remove_path(SCRATCH) }
+  let c = C.run(D.DEFAULT, plain_judge, "huihui_ai/model:3b")
+  C.save(SCRATCH, c)
+  let s = C.save(SCRATCH, c)
+  expect len(s.runs) == 2
+  let back = C.load(SCRATCH, "huihui_ai/model:3b")
+  expect back.accuracy == 1
+  expect len(back.runs) == 2
+  expect C.load(SCRATCH, "none") == null
+  let down = C.run(D.DEFAULT, fn(w) = { text: "", why: "the door is down" }, "x")
+  expect down.why == "the door is down"
+  remove_path(SCRATCH)
+}

@@ -13,6 +13,7 @@
 //   close_attacked(root, id, calls, ask) → the same, its claim first attacked with his framework's attack questions (a FAILS: unverified, 0.1)
 //   summary(r)                     → every step, its state, its confidence and its evidence, for his answer
 use "../../pipeline/decompose.eg" as D
+use "../../pipeline/calibrate.eg" as C
 use "./request.eg" as R
 
 let WHOLE = "what James asked Copilot for"
@@ -90,6 +91,16 @@ fn answer_of(result: string): string {
   return slice(result, 0, k) + "\}"
 }
 
+/** what a tool returned, by its meaning: the result alone, without the call's envelope ("ok":true says the call ran, not that the claim
+ *  holds; 2026-12-08, the 3b quoted it as a claim's proof: 4 of 6 known cases judged right with it, 5 of 6 without). James, 2026-12-08:
+ *  "Don't force exact words. Use the meaning instead so it adapts to the model." (L1 expanded_2026_12_08_the_attack_by_meaning) */
+fn returned(result: string): string {
+  let a = answer_of(result)
+  let k = find_text(a, "\"result\":")
+  if k < 0 { return a }
+  return slice(a, k + 9, len(a) - 1)
+}
+
 /** the claim a step makes when it closes: what it did, and the check it was to meet */
 fn step_claim(s: map): string {
   if get(s, "check", "") == "" { return s.what + " is done" }
@@ -99,7 +110,12 @@ fn step_claim(s: map): string {
 /** the open step closed by its tool calls, and, when it has evidence and a model is given (ask), attacked first with his framework's attack
  *  questions (James, 2026-12-07: "thats what the evidence question and hostile attacks are for also the confidence score"; L1
  *  expanded_2026_12_08_the_attack_on_each_step). A FAILS leaves the step unverified at 0.1 with its reason, never taken as done. */
-fn close_attacked(root: string, id: string, calls: list, ask: any): map {
+fn close_attacked(root: string, id: string, calls: list, ask: any): map = close_judged(root, id, calls, ask, null)
+
+/** close_attacked with the judge's calibration (raid/pipeline/calibrate.eg): each attack question asked in the wording that model judges best
+ *  by, and the step's confidence at most the judge's measured accuracy (his 2026-11-29 rule: a result is at most its weakest load-bearing
+ *  support). cal null: his words as written, and the step says its judge is not calibrated. */
+fn close_judged(root: string, id: string, calls: list, ask: any, cal: any): map {
   var r = R.load(root, id)
   if r == null { raise("plan: no compartment " + R.safe(id)) }
   let s = current(r)
@@ -107,14 +123,14 @@ fn close_attacked(root: string, id: string, calls: list, ask: any): map {
   var ev = []
   var co = []
   for c in calls {
-    if get(c, "ok", false) == true and str(get(c, "result", "")) != "" { ev = push(ev, str(get(c, "tool", "")) + ": " + R.clip(answer_of(str(get(c, "result", ""))), 300)) }
+    if get(c, "ok", false) == true and str(get(c, "result", "")) != "" { ev = push(ev, str(get(c, "tool", "")) + " returned: " + R.clip(returned(str(get(c, "result", ""))), 300)) }
     if get(c, "ok", false) != true { co = push(co, str(get(c, "tool", "")) + ": " + R.clip(get(c, "error", ""), 200)) }
   }
   let has = len(ev) > 0
   let evidence = join(ev, " · ")
   // the attack: only a step with evidence has a claim to attack; without a model it is not asked, and the step says so
   var at = { attacks: [], holds: 0, fails: 0, why: null }
-  if has and ask != null { at = D.attack(D.load_framework(root + FRAMEWORK), ask, s.what, step_claim(s), R.clip(evidence, 900)) }
+  if has and ask != null { at = D.attack(C.adapt(D.load_framework(root + FRAMEWORK), cal), ask, s.what, step_claim(s), R.clip(evidence, 900)) }
   var steps = []
   for p in r.plan {
     var q = p
@@ -122,7 +138,13 @@ fn close_attacked(root: string, id: string, calls: list, ask: any): map {
       q.evidence = evidence
       q.counter = join(co, " · ")
       q.attacks = at.attacks
-      q.confidence = D.confidence(has, len(co) > 0, at.holds, at.fails, len(at.attacks))
+      var conf = D.confidence(has, len(co) > 0, at.holds, at.fails, len(at.attacks))
+      if len(at.attacks) > 0 and cal != null {
+        q.judge = { model: cal.model, accuracy: cal.accuracy, right: cal.right, total: cal.total }
+        if conf > cal.accuracy { conf = cal.accuracy }
+      }
+      if len(at.attacks) > 0 and cal == null { q.judge = { why: "not calibrated: his words as written, the confidence not capped by a measured judge" } }
+      q.confidence = conf
       if has and at.fails == 0 { q.state = "done" } else { q.state = "unverified" }
       if has and ask == null { q.attack_why = "not attacked: no model was given to ask" }
       if at.why != null { q.attack_why = "not attacked: " + str(at.why) }

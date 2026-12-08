@@ -7,6 +7,8 @@
 //   end   { id, steps: [{ tool, args, ok, error, result }], answer, ok, root? } → { ok, id, state, steps }   each call kept, the request closed
 //   next  { id, steps: [...], root?, door?, model?, judge? } → { ok, id, done, text, step, summary }   the open step closed by its tool calls (its evidence),
 //         its claim attacked first when door and model are given; the next handed
+//         the judge calibrated on its first attack and kept (raid/pipeline/calibrate.eg); the step's confidence at most its measured accuracy
+//   calibrate { door, model | judge, root? } → { ok, model, accuracy, right, total, questions, misses, runs }   the judge calibrated again
 //   tools { root? } → { ok, tools: [{ name, does, when }] }
 // begin with door and model also plans (plan.eg): his first question asked of his words once; the answer's step is in "step", its text in "text".
 use "./tool.eg" as T
@@ -15,6 +17,7 @@ use "./prompt.eg" as P
 use "./plan.eg" as PL
 use "../../pipeline/work.eg" as W
 use "../../pipeline/decompose.eg" as D
+use "../../pipeline/calibrate.eg" as C
 
 let a = args()
 var cmd = "help"
@@ -67,15 +70,34 @@ else if cmd == "next" {
   var r = null
   // judge: the model the attack is asked of, apart from the one doing the step (L1 expanded_2026_12_08_a_larger_judge); the same by default
   let judge = str(get(q, "judge", get(q, "model", "")))
-  if door != "" { r = PL.close_attacked(root, id, calls, fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0)) } else { r = PL.close_step(root, id, calls) }
+  // the judge calibrated per model, on its first attack, then kept (L1 expanded_2026_12_08_the_attack_by_meaning; James, 2026-12-08: "Use the
+  // meaning instead so it adapts to the model.")
+  if door != "" {
+    let ask = fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0)
+    var cal = C.load(root, judge)
+    if cal == null {
+      let c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), ask, judge)
+      if c.why == null { cal = C.save(root, c) }
+    }
+    r = PL.close_judged(root, id, calls, ask, cal)
+  } else { r = PL.close_step(root, id, calls) }
   let s = PL.current(r)
   print(json({ ok: true, id: r.id, done: s == null, step: s, text: PL.step_text(r), summary: PL.summary(r) }))
+}
+else if cmd == "calibrate" {
+  // the judge calibrated again, on demand: each run kept with the ones before (the series)
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let judge = str(get(q, "judge", get(q, "model", "")))
+  let door = str(q.door)
+  let c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0), judge)
+  if c.why != null { print(json({ ok: false, why: c.why })) } else { let s = C.save(root, c); print(json({ ok: true, model: judge, accuracy: s.accuracy, right: s.right, total: s.total, questions: s.questions, misses: s.misses, runs: len(s.runs) })) }
 }
 else if cmd == "tools" {
   let q = input()
   print(json({ ok: true, tools: map(T.all(str(get(q, "root", "."))), fn(t) = { name: t.name, does: get(t, "does", ""), when: get(t, "when", []) }) }))
 }
 else {
-  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, tools (each <inline JSON>)")
+  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, calibrate, tools (each <inline JSON>)")
   exit(1)
 }
