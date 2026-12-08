@@ -68,10 +68,10 @@ async function handle(msg) {
   } catch (e) { out({ id, error: e.message || String(e) }); }
 }
 
-app.whenReady().then(() => {
+// one JSON command per line, from whichever channel carries them
+function reader() {
   let buf = '';
-  process.stdin.setEncoding('utf8');
-  process.stdin.on('data', (c) => {
+  return (c) => {
     buf += c;
     let i;
     while ((i = buf.indexOf('\n')) >= 0) {
@@ -80,7 +80,21 @@ app.whenReady().then(() => {
       let msg; try { msg = JSON.parse(line); } catch (_) { continue; }
       handle(msg);
     }
-  });
+  };
+}
+
+app.whenReady().then(() => {
+  // 0.60.780 — found 2026-12-07 proving Copilot's browser without the desktop (James: "the desktop should have nothing to do with it"):
+  // on Windows, Electron's main process gets no piped stdin (it ends at once, no data), so the host quit before its first command. There
+  // the commands come on a local socket the host names in its ready line; the host lives until that socket closes. Elsewhere: stdin, as before.
+  if (process.platform === 'win32') {
+    const net = require('net');
+    const srv = net.createServer((sock) => { sock.setEncoding('utf8'); sock.on('data', reader()); sock.on('close', () => app.exit(0)); sock.on('error', () => app.exit(0)); });
+    srv.listen(0, '127.0.0.1', () => out({ ready: true, port: srv.address().port, electron: process.versions.electron, chrome: process.versions.chrome }));
+    return;
+  }
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', reader());
   process.stdin.on('end', () => app.exit(0));
   out({ ready: true, electron: process.versions.electron, chrome: process.versions.chrome });
 });

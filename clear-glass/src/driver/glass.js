@@ -75,10 +75,12 @@ function glassTransport(bin) {
   if (headless) args.unshift('--ozone-platform=headless', '--disable-gpu');
   // §0.60.158 — a fresh profile per launch, as the Chromium transport already has: no page state carries from one run to the next
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'glass-host-'));
-  const env = { ...process.env, GLASS_OFFSCREEN: headless ? '1' : '', GLASS_PROFILE: profile };
+  // 0.60.780 — James, 2026-12-07: "the desktop should have nothing to do with it": an agent's pages render offscreen on any platform when asked (GLASS_OFFSCREEN=1)
+  const env = { ...process.env, GLASS_OFFSCREEN: (headless || process.env.GLASS_OFFSCREEN === '1') ? '1' : '', GLASS_PROFILE: profile };
   delete env.ELECTRON_RUN_AS_NODE;
   const child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], env });
-  const pending = new Map(); let seq = 0; let buf = ''; let stderr = '';
+  const pending = new Map(); let seq = 0; let buf = ''; let stderr = ''; let sock = null;
+  const write = (o) => (sock || child.stdin).write(JSON.stringify(o) + '\n');
   let readyResolve, readyReject; const ready = new Promise((a, b) => { readyResolve = a; readyReject = b; });
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (c) => {
@@ -87,7 +89,8 @@ function glassTransport(bin) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1);
       if (!line.startsWith('§G ')) continue;
       let m; try { m = JSON.parse(line.slice(3)); } catch (_) { continue; }
-      if (m.ready) { readyResolve(m); continue; }
+      // 0.60.780 — on Windows the host names a local socket for its commands (Electron's main process gets no piped stdin there)
+      if (m.ready) { if (m.port) { sock = require('net').connect(m.port, '127.0.0.1', () => readyResolve(m)); sock.on('error', (e) => readyReject(e)); } else readyResolve(m); continue; }
       if (m.event) { events.emit('event', m.event); continue; }
       const p = pending.get(m.id); if (!p) continue; pending.delete(m.id);
       m.error ? p.reject(new Error(m.error)) : p.resolve(m.result);
@@ -100,13 +103,13 @@ function glassTransport(bin) {
     for (const p of pending.values()) p.reject(new Error('Clear Glass host exited'));
     pending.clear();
   });
-  const call = (o) => new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject }); child.stdin.write(JSON.stringify({ id, ...o }) + '\n'); });
+  const call = (o) => new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject }); write({ id, ...o }); });
   return {
     kind: 'clear-glass', ready, events,
     open: async (w, h) => (await call({ op: 'open', width: w, height: h })).page,
     send: (page, method, params) => call({ op: 'cdp', page, method, params }),
     close: (page) => call({ op: 'close', page }),
-    quit: () => new Promise((r) => { child.once('exit', r); try { child.stdin.write(JSON.stringify({ op: 'quit' }) + '\n'); child.stdin.end(); } catch (_) {} setTimeout(() => { try { child.kill('SIGKILL'); } catch (_) {} r(); }, 3000).unref(); }),
+    quit: () => new Promise((r) => { child.once('exit', r); try { write({ op: 'quit' }); if (sock) sock.end(); child.stdin.end(); } catch (_) {} setTimeout(() => { try { child.kill('SIGKILL'); } catch (_) {} r(); }, 3000).unref(); }),
   };
 }
 

@@ -137,6 +137,18 @@ stages:
         (his persistence rule). "When its needed": his own first question decides, not a list of words. New file raid/copilot/working/plan.eg;
         cli.eg begin plans, new command next records a step and hands the next; the chat server loops begin, then next until done.
       first_slice: "one level of pieces per request; each piece expanded again when it holds (his 'expand it from there') is the next slice, with the hostile attack on each step's claim"
+    expanded_2026_12_07_clear_glass_without_the_desktop:
+      his: '"no clearglass is cli based.\" · "the desktop should have nothing to do with it" (2026-12-07, after the coder started the Clear Glass desktop app so Copilot''s browser tool could reach its wire on :7704)'
+      found: >-
+        clear_glass_browser (lib/agent-tools/tools/clear-glass/browser-automation.js) sent every action to POST /automation/step on the desktop
+        app's wire (:7704): with the desktop closed, Copilot had no browser. Clear Glass's engine is also driven from the command line by
+        clear-glass/src/driver/glass.js (its own Electron host, glass-host/main.js; what the UI tests use, never Playwright).
+      does: >-
+        clear_glass_browser drives Clear Glass's engine through glass.js, offscreen (no window; GLASS_OFFSCREEN honoured on every platform, not
+        only Linux), one page kept for the agent between its calls, closed when idle. open, page, read, wait, click, fill, type, press, select,
+        eval, back, forward, reload, screenshot, close. The desktop app is not used. The coder's reading of "cli based" as glass.js is his to
+        correct; the sign-ins of the old hidden page (persist:automation) do not carry over: each launch has its own fresh profile (a gap, said).
+      files: [lib/agent-tools/tools/clear-glass/browser-automation.js, clear-glass/src/driver/glass.js]
       depends_on: [SE6_the_dag_and_prerequisites]
       files: [raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js, raid/pipeline/decompose.eg]
   L2_the_dag_of_what_is_needed:
