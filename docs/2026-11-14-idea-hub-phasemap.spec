@@ -53,6 +53,14 @@ phases:
     does: "He types entries in the Void (chat-shaped); each is a node (author, time, text, tags), versioned, never edited in place; an AI reply only when he asks, stored as its own node with its provider named."
     files: [idearium/ui/void.html, idearium/lib/void.js, idearium/api/index.js]
     gate: "An entry written, Idearium restarted, the entry read back unchanged with its author and time; an edit makes a new version, the old one still readable."
+    expanded_2026_12_07_the_hub_screen:
+      his: '"we need the idea hub in idearium, merged with the ideas and notes tab features, like an enterprise gRAde idea tracking system." (2026-12-07)'
+      does: >-
+        Idearium's Ideas tab gets the hub view: his ideas only (repo-ingest rows set aside), each with where it came from, the date he said it
+        and what it became (seed, specced, built; the map's status), searchable, newest first; his notes of kind idea, decision and quote shown
+        in the same list. The Ideas tab and the Notes tab stay; the hub is one view over both. Enterprise grade, in order after this slice:
+        status lifecycle, owners and links (Perspect's chain, IH6), history per idea (Versionium, IH2), export.
+      files: [raid/idearium/ui/js/app.js, raid/idearium/ui/index.html]
   IH2_backed_up:
     depends_on: [IH1_journal_in_the_void]
     does: "Every journal node goes to Versionium as a change (only the change); a restore brings back any day."
@@ -63,6 +71,22 @@ phases:
     does: "One door brings in what already exists: the Idea Hub doc's table, a Claude or ChatGPT data export, Notion pages, Open Loops' loops, Guardian's transcripts. Each item keeps its source and date; duplicates are recognised, not doubled."
     files: [idearium/lib/void.js, idearium/api/index.js]
     gate: "The same export imported twice gives no duplicates; every imported item names where it came from."
+    expanded_2026_12_07_every_idea_he_already_said:
+      his: >-
+        "we need the idea hub in idearium, merged with the ideas and notes tab features, like an enterprise gRAde idea tracking system. which
+        would hold all my ideas. that way it would also be proof for the framework" · "get it working please. we need to get nexus outputting
+        value as soon as possible." (2026-12-07)
+      found: >-
+        Idearium's ideas (/api/ideas) held 226 rows on 2026-12-07: 221 were repo-ingest rows ("Repo: raid-contract-…"), 5 his. Notes
+        (/api/notes) held 0. His ideas live verbatim and dated in 272 phasemap origins, 98 session-ledger lines, 172 chat turns and 967
+        changelogs; nothing gathers them. idea.create stamps every idea "now" and source "api", so an import would lose when he said it.
+      does: >-
+        The first sources are Nexus's own records of his words, starting with every phasemap's origin (his idea, dated, verbatim; what became of
+        it is the map's status). Each comes in through Idearium's own door (POST /api/ideas) with its source, the date he said it and a ref
+        (phasemap:<file>); a ref already in is returned, never doubled (IH_D1). Then the session ledger's his_words, the chat turns, the
+        Idea Hub doc, exports. Emerge: raid/idearium/hub/ (origins.eg, import.eg, test/). idea.create keeps source, said and ref (a change to
+        the route that exists, not a new door).
+      axioms: "§8.6 (reuse: Idearium's ideas store and route), §5.9 (Idearium owns his ideas; the importer reads docs, writes through Idearium's route), IH_D1 (said once), IH_D3 (authorship kept)"
   IH4_continue_anywhere:
     depends_on: [IH1_journal_in_the_void, IH3_import_once]
     does: "From any entry or transcript: 'continue in <provider>'. Cortex recalls the relevant past, the prompt carries it (shown to him before it is sent), Guardian dispatches; the reply lands back in the journal."

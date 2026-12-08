@@ -347,7 +347,7 @@ async function loadAll() {
 // {uuid,text,tags,ts,promoted}), sourced from the real idearium_brainstorms
 // JAA table now, not the browser.
 async function loadBrainstorms() { try { BRAINSTORMS = (await api('/api/brainstorms')).brainstorms || []; renderBrainstorms(); updateStats(); } catch(e){ console.warn('[idearium] loadBrainstorms failed:', e.message); } }
-async function loadIdeas()    { try { IDEAS = (await api('/api/ideas')).ideas || []; renderIdeaList(); if(SELECTED){const i=IDEAS.find(x=>x.uuid===SELECTED); if(i) renderDetail(i);} } catch(e){ console.warn('[idearium] loadIdeas failed:', e.message); toast('failed to load ideas: '+e.message,'err'); } }
+async function loadIdeas()    { try { IDEAS = (await api('/api/ideas')).ideas || []; await loadHubNotes(); renderIdeaList(); if(SELECTED){const i=IDEAS.find(x=>x.uuid===SELECTED); if(i) renderDetail(i);} } catch(e){ console.warn('[idearium] loadIdeas failed:', e.message); toast('failed to load ideas: '+e.message,'err'); } }
 async function loadGaps()     { try { GAPS  = (await api('/api/gaps')).gaps  || []; renderIdeaList(); } catch(e){ console.warn('[idearium] loadGaps failed:', e.message); } }
 // §BUG FIXED 2026-07-15 — loadIdeas() re-renders the open idea detail panel
 // on every refresh (see the line above); loadSpecs() never did the same for
@@ -630,10 +630,22 @@ function sortBy(s, btn) {
   renderIdeaList();
 }
 
+// 0.60.773 (IH1 expanded_2026_12_07) — the hub view. James, 2026-12-07: "we need the idea hub in idearium, merged with the ideas and notes tab
+// features, like an enterprise gRAde idea tracking system. which would hold all my ideas". His ideas only (repo-ingest rows set aside), newest
+// said first, each with where it came from, when he said it and what it became; his notes of kind idea, decision and quote in the same list.
+let HUB = true, HUB_NOTES = [];
+async function loadHubNotes() { try { HUB_NOTES = ((await api('/api/notes?scope=all')).notes || []).filter(n => ['idea', 'decision', 'quote'].includes(n.kind)); } catch (_) { HUB_NOTES = []; } }
+function hubOn(btn) { HUB = !HUB; if (btn) btn.classList.toggle('active', HUB); loadHubNotes().then(renderIdeaList); }
+const hubSaid = (i) => i.said || i.createdAt || 0;
 function getFilteredIdeas() {
   const q = (document.getElementById('search').value||'').toLowerCase();
   let pool = IDEAS.filter(i => i.phase !== 'archived' && !ideaRepoOf(i.uuid));   // 0.39.263 — a spec's idea lives in its repo
-  if (q) pool = pool.filter(i => (i.text||'').toLowerCase().includes(q) || (i.tags||[]).some(t=>t.toLowerCase().includes(q)));
+  if (HUB) {
+    pool = pool.filter(i => i.source !== 'repo-ingest');
+    pool = pool.concat(HUB_NOTES.map(n => ({ uuid: 'note-' + n.id, text: n.body || n.text || '', tags: n.tags || [], phase: n.kind, source: 'note', said: n.createdAt || n.at || 0, became: n.status || '', _note: true })));
+  }
+  if (q) pool = pool.filter(i => (i.text||'').toLowerCase().includes(q) || (i.tags||[]).some(t=>t.toLowerCase().includes(q)) || String(i.became||'').toLowerCase().includes(q));
+  if (HUB && CURRENT_SORT === 'tension') return pool.sort((a, b) => hubSaid(b) - hubSaid(a));
   return pool.sort((a,b) => {
     if (CURRENT_SORT==='tension') return (b.tension||0)-(a.tension||0);
     if (CURRENT_SORT==='updated') return (b.updatedAt||0)-(a.updatedAt||0);
@@ -658,7 +670,7 @@ function renderIdeaList() {
     const tClass = tension > 0.7 ? 't-high' : tension > 0.4 ? 't-med' : 'low';
     const openGaps = GAPS.filter(g=>g.status==='open'&&(g.between||[idea.uuid]).includes(idea.uuid));
     card.className = `idea-card ${tClass} ${idea.phase}${idea._local?' local':''}${SELECTED===idea.uuid?' selected':''}`;
-    card.onclick = () => selectIdea(idea.uuid);
+    if (!idea._note) card.onclick = () => selectIdea(idea.uuid);
     const tagsHtml = (idea.tags||[]).map(t=>`<span class="ic-tag">#${t}</span>`).join('');
     const gapsHtml = openGaps.length ? `<span class="ic-gap">◆ ${openGaps.length} gap${openGaps.length>1?'s':''}</span>` : '';
     const tColor = tension>0.7?'var(--coral)':tension>0.4?'var(--amber)':'var(--mint)';
@@ -678,6 +690,7 @@ function renderIdeaList() {
         <span class="tension-pct" style="color:${tColor}">${Math.round(tension*100)}%</span>
         <div class="stab-mini">${stabHtml}</div>
       </div>
+      ${HUB ? `<div class="ic-meta" style="font-family:var(--mono);font-size:9px;color:var(--text3)">${escapeHtml(idea.source||'api')} · said ${hubSaid(idea) ? new Date(hubSaid(idea)).toISOString().slice(0,10) : '?'}${idea.became ? ' · became: ' + escapeHtml(String(idea.became).slice(0,80)) : ''}</div>` : ''}
       <div class="ic-meta">${gapsHtml}${tagsHtml}<span class="ic-uuid">${(idea.uuid||'').slice(0,8)}</span></div>
     `;
     list.appendChild(card);

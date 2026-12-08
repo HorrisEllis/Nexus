@@ -1214,6 +1214,7 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
         <div class="left">
           <div class="toolbar">
             <input class="search-input" id="search" placeholder="search ideas..." oninput="renderIdeaList()">
+            <button class="mode-btn active" title="the Idea Hub: your ideas and notes only, newest said first (IH1)" onclick="hubOn(this)">hub</button>
             <button class="mode-btn active" onclick="sortBy('tension',this)">tension ↓</button>
             <button class="mode-btn" onclick="sortBy('updated',this)">recent</button>
             <button class="mode-btn" onclick="sortBy('name',this)">a-z</button>

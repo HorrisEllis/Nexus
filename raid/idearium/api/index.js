@@ -4878,7 +4878,14 @@ async function handle(req, res, route, query, body) {
     case 'idea.create': {
       const { text, tags, compartment } = body;
       if (!text) return err(res, 400, 'text required');
-      const ev = os.emit('idearium.idea.create', { text, tags: tags||[], compartment: compartment||null, source: 'api' });
+      // 0.60.773 (IH3 expanded_2026_12_07) — James, 2026-12-07: "the idea hub in idearium ... which would hold all my ideas". An import keeps
+      // where the idea came from (source), when he said it (said, ms) and its ref; a ref already in is returned, never doubled (IH_D1: said once)
+      const ref = typeof body.ref === 'string' && body.ref.trim() ? body.ref.trim() : null;
+      if (ref) { const had = os.db.ideas.find((x) => x.ref === ref); if (had) return ok(res, { idea: had, existed: true }); }
+      const source = typeof body.source === 'string' && body.source.trim() ? body.source.trim().slice(0, 80) : 'api';
+      const said = Number.isFinite(Number(body.said)) && Number(body.said) > 0 ? Number(body.said) : null;
+      const became = typeof body.became === 'string' && body.became.trim() ? body.became.trim().slice(0, 120) : null;   // what it became (an imported map's status)
+      const ev = os.emit('idearium.idea.create', { text, tags: tags||[], compartment: compartment||null, source, said, ref, became });
       const idea = os.db.ideas[os.db.ideas.length - 1];
       // Mirror to orchestrator ledger (fire-and-forget)
       import('http').then(({ default: http }) => {

@@ -1,0 +1,33 @@
+// raid/idearium/hub/cli.eg — the Idea Hub's import, one command line: eg run raid/idearium/hub/cli.eg <command> [inline JSON]
+// Every answer is one line of JSON on stdout. James Brooks, 2026-12-07: "the idea hub in idearium ... which would hold all my ideas" (IH3).
+//   origins { root? }                 → { ok, count, dated, entries: [{ ref, date, title }] }   what would come in (nothing sent)
+//   import  { root?, base?, limit? }  → { ok, added, existed, failed, why? }                     every origin through Idearium's route
+use "./origins.eg" as O
+use "./import.eg" as I
+
+let a = args()
+var cmd = "help"
+if len(a) > 0 { cmd = a[0] }
+fn input(): map {
+  if len(a) < 2 { return {} }
+  return parse_json(a[1])
+}
+
+if cmd == "origins" {
+  let q = input()
+  let xs = O.all(str(get(q, "root", ".")))
+  print(json({ ok: true, count: len(xs), dated: len(filter(xs, fn(e) = e.said > 0)), entries: map(xs, fn(e) = { ref: e.ref, date: e.date, title: e.title }) }))
+}
+else if cmd == "import" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  var xs = O.all(root)
+  let lim = num(get(q, "limit", 0))
+  if lim > 0 and lim < len(xs) { xs = slice(xs, 0, lim) }
+  make_dir(root + "/raid/idearium/data")
+  print(json(I.run(str(get(q, "base", "http://127.0.0.1:4800")), xs, root + "/raid/idearium/data/hub-import.body")))
+}
+else {
+  eprint("unknown command \"" + cmd + "\": the commands are origins, import")
+  exit(1)
+}

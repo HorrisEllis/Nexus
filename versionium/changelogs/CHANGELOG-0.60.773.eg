@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.773: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-773-2026-12-07-the-idea-hub : section id "changelog.0.60.773.s-0-60-773-2026-12-07-the-idea-hub" uuid "a8c7b3f1-6d0e-4e7a-9c55-2026120707730" {
+  # 0.60.773 — 2026-12-07 — The Idea Hub: every idea he already said, in Idearium, with when and what it became
+  James, 2026-12-07: "we need the idea hub in idearium, merged with the ideas and notes tab features, like an enterprise gRAde idea tracking
+  system. which would hold all my ideas. that way it would also be proof for the framework" · "get it working please. we need to get nexus
+  outputting value as soon as possible." · "thats why it needs to break down smaller steps. \"what is the smallest representable piece of this
+  step?\""
+
+  - Found: Idearium's ideas held 226 rows, 221 of them repo-ingest rows and 5 his; notes 0. His ideas live verbatim and dated in 272 phasemap
+    origins (210 have one), 98 session-ledger lines, 172 chat turns, 967 changelogs. idea.create stamped every idea "now" and "api".
+  - The import (IH3): every phasemap origin as one of his ideas, through Idearium's own route, with its source, the date he said it, its
+    ref and what it became (the map's status); a ref already in comes back, never doubled. Emerge: raid/idearium/hub/ (origins.eg, import.eg,
+    cli.eg), test/origins.test.eg 7/7; 210 ideas found, every one dated (September 17, October 144, November 47, December 2).
+  - idea.create keeps source, said, ref and became (raid/idearium/api/index.js, raid/idearium/index.js: the route and gate that exist).
+  - The hub view (IH1): Idearium's Ideas tab, "hub" on by default: his ideas only, newest said first, each with where it came from, the date
+    he said it and what it became; his notes of kind idea, decision and quote in the same list; search reaches what it became too.
+  - SE6 expanded: his question is the decomposer's, word for word, at every node; each gate a compartment that builds the database or index.
+  - Not yet live: Idearium restarts in COS to serve the new route and screen; then the import runs (it stops on its first answer if the
+    route is still the old one, so nothing is written undated).
+  - Maps: docs/2026-11-14-idea-hub-phasemap.spec IH3, IH1 expanded_2026_12_07; docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE6.
+  - Coder's part: the code. The hub, its purpose as proof, and the question: his.
+}

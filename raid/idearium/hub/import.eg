@@ -1,0 +1,34 @@
+// raid/idearium/hub/import.eg — the hub's one door in (IH3): each entry goes through Idearium's own route (POST /api/ideas) with its source,
+// the date he said it and its ref; a ref already in comes back as it was, never doubled (IH_D1: said once).
+// James Brooks, 2026-12-07: "which would hold all my ideas. that way it would also be proof for the framework" (IH3 expanded_2026_12_07).
+//   post_one(base, e, tmp)      → { ok, existed, uuid, why }       one entry; the body goes by file so his words cross unchanged
+//   run(base, entries, tmp)   → { ok, added, existed, failed, why } stops at the first answer that drops the ref (an Idearium not yet restarted)
+
+fn post_one(base: string, e: map, tmp: string): map {
+  write_file(tmp, json({ text: e.text, tags: e.tags, source: e.source, said: e.said, ref: e.ref, became: get(e, "status", "") }))
+  let r = proc_run("curl", ["-s", "-m", "20", base + "/api/ideas", "-H", "content-type: application/json", "--data-binary", "@" + tmp])
+  if r.code != 0 or find_text(r.out, "\"uuid\"") < 0 { return { ok: false, why: "Idearium did not answer at " + base + ": " + slice(r.out, 0, 160) } }
+  let v = parse_json(r.out)
+  var idea = get(v, "idea", null)
+  if idea == null { idea = get(get(v, "data", {}), "idea", null) }
+  if idea == null { return { ok: false, why: "Idearium answered without an idea: " + slice(r.out, 0, 160) } }
+  var existed = get(v, "existed", false) == true
+  if not existed { existed = get(get(v, "data", {}), "existed", false) == true }
+  if str(get(idea, "ref", "")) != e.ref { return { ok: false, dropped: true, uuid: str(idea.uuid), why: "Idearium kept the idea but not its ref or date: it is running code from before 0.60.773 (restart Idearium in COS, then import again)" } }
+  return { ok: true, existed: existed, uuid: str(idea.uuid) }
+}
+
+fn run(base: string, entries: list, tmp: string): map {
+  var added = 0
+  var existed = 0
+  var failed = []
+  for e in entries {
+    let s = post_one(base, e, tmp)
+    if get(s, "dropped", false) == true { return { ok: false, added: added, existed: existed, failed: failed, why: s.why, stray: s.uuid } }
+    if not s.ok { failed = push(failed, { ref: e.ref, why: s.why }) }
+    else if s.existed { existed = existed + 1 }
+    else { added = added + 1 }
+  }
+  if path_exists(tmp) { remove_path(tmp) }
+  return { ok: len(failed) == 0, added: added, existed: existed, failed: failed }
+}

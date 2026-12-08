@@ -1,0 +1,42 @@
+// raid/idearium/hub/test/origins.test.eg — his ideas read from the phasemaps' origins (IH3 expanded_2026_12_07).
+use "../origins.eg" as O
+
+test "a one-line origin is his words, the quotes taken off" {
+  let t = "id: x\norigin: \"James, 2026-11-05: \\\"bookmarks with ability to bind macros.\\\"\"\nstatus: OPEN\n"
+  expect O.origin_of(t) == "James, 2026-11-05: \"bookmarks with ability to bind macros.\""
+}
+
+test "a block origin is every line indented under it, joined" {
+  let t = "origin: >-\n  James, 2026-11-14: \"im going to lose this idea.\" ·\n  \"i need a hub.\"\n\nstatus: \"MAPPED\"\n"
+  expect O.origin_of(t) == "James, 2026-11-14: \"im going to lose this idea.\" · \"i need a hub.\""
+}
+
+test "an origin under meta is found too, and stops where meta goes on" {
+  let t = "spec:\n  meta:\n    origin: >\n      James: \"components made separately\"\n      second line\n    version: 0.1\n"
+  expect O.origin_of(t) == "James: \"components made separately\" second line"
+}
+
+test "a phase's own origin deep inside is not the map's" {
+  expect O.origin_of("phases:\n  P1:\n        origin: not this one\n") == ""
+}
+
+test "the date he said it: the first date in his words, else the file's; noon UTC" {
+  expect O.date_in("James, 2026-11-14: x") == "2026-11-14"
+  expect O.said_ms("1970-01-01") == 43200000
+  expect O.said_ms("2026-12-07") == 1796644800000
+  let e = O.entry("docs/2026-10-02-spatial-void-phasemap.spec", "origin: \"his words without a date\"\n")
+  expect e.date == "2026-10-02"
+  expect e.ref == "phasemap:2026-10-02-spatial-void-phasemap.spec"
+  expect e.title == "spatial void"
+}
+
+test "a map with no origin gives no entry" {
+  expect O.entry("docs/x-phasemap.spec", "spec:\n  meta:\n    name: x\n") == null
+}
+
+test "every phasemap in Nexus with an origin becomes an entry, each with a date" {
+  let xs = O.all(".")
+  expect len(xs) >= 200
+  expect len(filter(xs, fn(e) = e.said > 0)) == len(xs)
+  expect len(filter(xs, fn(e) = e.ref == "phasemap:2026-11-14-idea-hub-phasemap.spec")) == 1
+}

@@ -240,6 +240,18 @@ spec:
         chunking chunks recursively, or fractal decomposition recursively", docs/2026-10-02-fractal-graph-any-size-agent-phasemap.spec)
         and the rung's "a step that fails becomes smaller steps" (PC8). This phase reads edges, never kinds of content, so one decomposer
         serves all of them.
+      expanded_2026_12_07_the_smallest_representable_piece:
+        his: >-
+          "thats why it needs to break down smaller steps. \"what is the smallest representable piece of this step?\"" · "yes but the
+          compartment would have the map. the dag executable. the end state contract. each gate could be compartment,each gate builds the
+          database or the index" (2026-12-07, after 0.60.772 gave Copilot compartments and the coder named a 3b getting steps wrong as the limit)
+        does: >-
+          His question is the decomposer's, word for word, asked of every node that is not yet the unit: "what is the smallest representable
+          piece of this step?" Its answers are the node's children (backward.eg propose); asked again of each until one gate checks it and the
+          smallest model fills it (UD24's unit, §3.5). The request's compartment holds the map, the executable DAG and the end-state contract
+          (SE3); each gate is a compartment of its own, and what a gate finds builds the request's database or index (his 2026-12-02 law: the
+          database is the working memory). Copilot's request compartments (0.60.772, raid/copilot/working/) are where it starts.
+        status: "MAPPED 2026-12-07; not built"
 
     SE7_a_gate_on_every_edge:
       status: OPEN

@@ -634,7 +634,7 @@ export class IdeaOS {
 class IdeaCreateGate extends Gate {
   constructor(os) { super('idearium.idea.create'); this.os = os; }
   transform(event, stream) {
-    const { text, tags = [], compartment = null, source = 'cli', causedBy = null, void: voidState = null } = event.data;
+    const { text, tags = [], compartment = null, source = 'cli', causedBy = null, void: voidState = null, said = null, ref = null, became = null } = event.data;
     if (!text || text.trim().length < 3) {
       stream.emit(new Event('idearium.error', { op: 'idea.create', reason: 'text must be ≥3 chars' }));
       return;
@@ -652,6 +652,10 @@ class IdeaCreateGate extends Gate {
     };
     // §0.39.295 V3 — an idea born in the spatial void keeps the dials it was born at (idearium/lib/void.js shapes it)
     if (voidState && typeof voidState === 'object') idea.void = voidState;
+    // 0.60.773 (IH3) — an imported idea keeps when he said it and its ref (the hub's "said once" check)
+    if (said) idea.said = said;
+    if (ref) idea.ref = ref;
+    if (became) idea.became = became;
     this.os.db.ideas.push(idea);
     saveDB(this.os.db, ['ideas']);
     _latticeAdd(uuid, text, tags);
