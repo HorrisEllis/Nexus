@@ -2,6 +2,7 @@
 // (L1 expanded_2026_12_07_copilot_works_his_framework). The model is a stand-in (ask is passed in): what is checked is the plan, not a model.
 use "../plan.eg" as PL
 use "../request.eg" as R
+use "../../../pipeline/decompose.eg" as D
 
 let SCRATCH = "raid/copilot/data/test-plan"
 
@@ -158,4 +159,25 @@ test "an attack that says the claim back is a skip; no evidence is not attacked;
   let r3 = PL.close_step(SCRATCH, "attack-4", page_text())
   expect r3.plan[0].state == "done"
   expect find_text(r3.plan[0].attack_why, "no model") >= 0
+}
+test "a FAILS must be what the evidence shows; a might-happen is speculative, no verdict (James, 2026-12-08: \"What the evidence shows\")" {
+  two_steps("attack-5")
+  // 0.60.781's live run, word for word: a proven step sunk on what could happen
+  let r = PL.close_attacked(SCRATCH, "attack-5", page_text(), says("FAILS: The failure mode of nobody seeing coming could be that the page does not load due to a network issue or a server timeout"))
+  expect r.plan[0].attacks[0].verdict == "speculative"
+  expect r.plan[0].state == "done", "a might-happen does not sink a step its evidence shows"
+  expect r.plan[0].confidence == 0.6, "nor does it hold: no bonus"
+  let r2 = PL.close_attacked(SCRATCH, "attack-5", page_text(), says("FAILS: what came back is the page's text; no title is in it"))
+  expect r2.plan[1].state == "unverified", "what the evidence shows sinks it"
+}
+
+test "the attack asks for what the evidence shows, and says a might-happen is not a FAILS" {
+  let w = D.attack_prompt("read the page title", "read the page title is done", "links: Learn more", D.WEAKEST)
+  expect find_text(w, "then what in it shows that") >= 0
+  expect find_text(w, "Something that could happen but is not shown in what backs it is not a FAILS") >= 0
+}
+
+test "evidence is the tool's own answer, not the fault history added to every result (live, 2026-12-08)" {
+  expect PL.answer_of("\{\"ok\":true,\"result\":\"Example Domain\",\"_faultHistory\":\{\"recent\":[\{\"status\":\"error\"\}]\}\}") == "\{\"ok\":true,\"result\":\"Example Domain\"\}"
+  expect PL.answer_of("\{\"ok\":true\}") == "\{\"ok\":true\}"
 }

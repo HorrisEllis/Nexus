@@ -117,8 +117,18 @@ fn attack_prompt(step: string, answer: string, evidence: string, question: strin
   var ev = "none given"
   if evidence != "" { ev = evidence }
   return "Attack this claim, hostile. Truth under hostility; do not be kind to it.\nThe step: " + step + "\nThe claim made about it: " + answer +
-    "\nWhat backs it: " + ev + "\nQuestion: " + question + "\nWrite one line. If that weak point breaks the claim, write FAILS: then how it breaks. " +
-    "If the claim still stands, write HOLDS: then why.\nAnswer:"
+    "\nWhat backs it: " + ev + "\nQuestion: " + question + "\nWrite one line. If what backs it shows the claim is wrong, or does not show the " +
+    "claim at all, write FAILS: then what in it shows that. Something that could happen but is not shown in what backs it is not a FAILS. " +
+    "If what backs it shows the claim, write HOLDS: then what in it shows that.\nAnswer:"
+}
+
+// James, 2026-12-08, asked whether a FAILS needs what the evidence shows or may name what could happen: "What the evidence shows". A FAILS
+// that only says what could happen is kept as "speculative", no verdict (0.60.781's live run: a proven step sunk on "could be a network
+// issue"). The hedge words are the coder's reading of "could happen", his to correct (L1 decision_2026_12_08_a_fails_is_what_the_evidence_shows).
+let HEDGES = ["could", "might", "may ", "possibly", "potentially", "perhaps", "if "]
+fn speculative(why: string): bool {
+  let w = " " + lower(why) + " "
+  return len(filter(HEDGES, fn(h) = find_text(w, " " + h) >= 0)) > 0
 }
 
 /** his toolkit's Fidelity, "confidence the info reflects reality", worked out from what the claim has, never asked of the model.
@@ -267,7 +277,8 @@ fn attack(fw: map, ask: any, step: string, said_claim: string, evidence: string)
     let why = trim(slice(t, 6, len(t)))
     var v = "skipped"
     if u == "HOLDS:" and RT.overlap(why, said) < 0.8 { v = "holds"; holds = holds + 1 }
-    if u == "FAILS:" and RT.overlap(why, said) < 0.8 { v = "fails"; fails = fails + 1 }
+    if u == "FAILS:" and RT.overlap(why, said) < 0.8 and speculative(why) { v = "speculative" }
+    if u == "FAILS:" and RT.overlap(why, said) < 0.8 and not speculative(why) { v = "fails"; fails = fails + 1 }
     attacks = push(attacks, { ask: q.ask, verdict: v, why: why })
   }
   return { attacks: attacks, holds: holds, fails: fails, why: null }

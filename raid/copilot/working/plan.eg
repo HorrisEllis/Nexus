@@ -82,6 +82,14 @@ fn step_text(r: map): string {
 
 fn close_step(root: string, id: string, calls: list): map = close_attacked(root, id, calls, null)
 
+/** what a tool gave back, as evidence: its own answer, without the fault history agent-tools adds to every result (advisory, the tool's past
+ *  errors; 2026-12-08's live run: the 3b read its "status":"error" rows as this step's evidence and failed a proven step) */
+fn answer_of(result: string): string {
+  let k = find_text(result, ",\"_faultHistory\":")
+  if k < 0 { return result }
+  return slice(result, 0, k) + "\}"
+}
+
 /** the claim a step makes when it closes: what it did, and the check it was to meet */
 fn step_claim(s: map): string {
   if get(s, "check", "") == "" { return s.what + " is done" }
@@ -99,7 +107,7 @@ fn close_attacked(root: string, id: string, calls: list, ask: any): map {
   var ev = []
   var co = []
   for c in calls {
-    if get(c, "ok", false) == true and str(get(c, "result", "")) != "" { ev = push(ev, str(get(c, "tool", "")) + ": " + R.clip(get(c, "result", ""), 300)) }
+    if get(c, "ok", false) == true and str(get(c, "result", "")) != "" { ev = push(ev, str(get(c, "tool", "")) + ": " + R.clip(answer_of(str(get(c, "result", ""))), 300)) }
     if get(c, "ok", false) != true { co = push(co, str(get(c, "tool", "")) + ": " + R.clip(get(c, "error", ""), 200)) }
   }
   let has = len(ev) > 0

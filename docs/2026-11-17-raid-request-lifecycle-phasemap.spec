@@ -183,6 +183,17 @@ stages:
         cli.eg next is given door and model (the chat passes them); without them the step closes as in 0.60.780, said.
       files: [raid/pipeline/decompose.eg, raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js]
       depends_on: [SE6_the_dag_and_prerequisites]
+      decision_2026_12_08_a_fails_is_what_the_evidence_shows:
+        his: '"What the evidence shows" (2026-12-08, asked: "Should a FAILS need what the evidence shows, or may it name what could happen?")'
+        context: >-
+          0.60.781's live run: the 3b sank a proven step (the page opened) on "could be a network issue" (a might-happen), and let a step
+          backed only by the link list hold as "read the page title". The options were: a FAILS must point at what the evidence shows (his
+          choice), or it may name what could happen.
+        chosen: >-
+          A FAILS must say what in the evidence shows the claim wrong or unshown. The attack prompt says so, and says a might-happen that the
+          evidence does not show is not a FAILS. Held deterministically too: a FAILS whose reason only says what could happen (could, might,
+          may, possibly, potentially, perhaps, if) is kept as "speculative", no verdict. Both the pipeline's claims and Copilot's steps (one
+          attack(), decompose.eg). Coder's reading, his to correct: the hedge words as the test of "could happen".
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

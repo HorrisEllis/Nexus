@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.782: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-782-2026-12-08-a-fails-is-what-the-evidence-shows : section id "changelog.0.60.782.s-0-60-782-2026-12-08-a-fails-is-what-the-evidence-shows" uuid "d1fae604-9031-4bad-8f88-2026120807820" {
+  # 0.60.782 — 2026-12-08 — a FAILS is what the evidence shows (his decision)
+  James, 2026-12-08, asked "Should a FAILS need what the evidence shows, or may it name what could happen?": "What the evidence shows"
+
+  - raid/pipeline/decompose.eg attack_prompt: a FAILS says what in what backs the claim shows it wrong or unshown; a HOLDS says what in it
+    shows the claim; "Something that could happen but is not shown in what backs it is not a FAILS." attack(): a FAILS that only says what
+    could happen (could, might, may, possibly, potentially, perhaps, if: the coder's reading of "could happen", his to correct) is kept as
+    "speculative", no verdict. One attack for the pipeline's claims and Copilot's steps.
+  - raid/copilot/working/plan.eg answer_of(): a step's evidence is the tool's own answer, without the fault history agent-tools adds to
+    every result (the tool's past errors, advisory): the 3b read its "status":"error" rows as the step's evidence.
+  - Live, the chain on the 3b, the same request ("open example.com, read the page title, then list the links on it"):
+    - 0.60.781, before: 1 of 3 judged right (a proven step sunk on "could be a network issue"; a title step backed by links held).
+    - with the rule, fault history still in: 51 s, 1 of 3: the might-happen gone, but proven steps failed as "not shown".
+    - with the evidence clean: 31 s, 2 of 3: the title (Example Domain) holds twice, 0.8; the links done, 0.6; "open example.com" still
+      fails on "fail silently": a title and a URL were not read as showing "the page loads". Too strict, but a reading of the evidence.
+  - Tests: plan.test.eg 16/16 (3 new: a might-happen is speculative and does not sink a step, what the evidence shows does; the prompt
+    says his rule; evidence without the fault history); decompose.test.eg 18/18; working.test.eg 11/11; every raid/pipeline test green.
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_08_the_attack_on_each_step,
+    decision_2026_12_08_a_fails_is_what_the_evidence_shows.
+  - Coder's part: the code and the hedge-word reading. The rule: his.
+}

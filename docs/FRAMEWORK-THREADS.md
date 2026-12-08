@@ -909,3 +909,5 @@ proven step stand.
 network issue"); the step whose evidence did not answer it (the title, backed by links) held twice; the third held, rightly. The mechanism
 held; a 3b as the judge did not. Open, his: what a FAILS must show (what the evidence shows, or what could happen); then measured again.
 Evidence: docs/BENCHMARKS.md 2026-12-08 row; raid/copilot/data/compartments/proof-chain-1796747510137 (local).
+
+T25, 2026-12-08, after his decision ("What the evidence shows"): 0.60.782, one run each: 1 of 3 right before, 2 of 3 after the rule and clean evidence. Still failed on one proven step (too strict). Open: whether a larger judge, or more runs, hold it.
