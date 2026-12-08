@@ -17,13 +17,18 @@ const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
 if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
-// the tools the local model gets (0.60.771): Clear Glass's own, few enough to fit a 3b's window
-const CLEAR_GLASS_TOOLS = ['clear_glass_browser', 'clear_glass_command_index', 'clear_glass_automation'];
-// when the model reaches for it, his words (2026-12-07): "just: open website.com" · "or he uses it when looking for proof. or if i tell him to
-// apply for jobs or anything to do with jobs and freelancing, and stuff" · "not \"in clearglass\""
-const CLEAR_GLASS_WHEN = 'You have a real web browser (the clear_glass tools). Use it yourself, without being told which tool: when James says to open a site ' +
-  '("open website.com" means open it and say what is there), when you need proof or a fact from the web, and for anything to do with jobs, ' +
-  'freelancing or applying for work (search, read listings, fill applications). He never has to say "browser" or "Clear Glass".\n\n';
+// 0.60.772 — Copilot works in compartments (L1 expanded_2026_12_07, docs/2026-11-17-raid-request-lifecycle-phasemap.spec). James, 2026-12-07:
+// "the compartment per request, like anything copilot uses compartments for each tool. anything for copilot from copilto uses compartments for an
+// working memory". Emerge keeps them (raid/copilot/working/cli.eg): each tool's compartment (raid/copilot/compartments/tools/<tool>/: when to
+// reach for it, in his words; what it did lately) and each request's (raid/copilot/data/compartments/<request>/: his words, every tool call, the
+// answer). This only asks it, without blocking the chat. 0.60.771's fixed Clear Glass list and its text moved into the tools' compartments.
+const working = (cmd, q) => new Promise((resolve) => {
+  const c = require('child_process').spawn(process.execPath, [path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', 'raid/copilot/working/cli.eg', cmd, JSON.stringify(q)], { cwd: ROOT, windowsHide: true });
+  let out = '', err = ''; c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; });
+  const t = setTimeout(() => { try { c.kill(); } catch (_) {} }, 30000);
+  c.on('close', () => { clearTimeout(t); try { resolve(JSON.parse(out.trim().split('\n').pop())); } catch (_) { resolve({ ok: false, error: 'working memory: ' + (err.trim() || out.trim() || 'no answer').slice(0, 300) }); } });
+  c.on('error', (e) => { clearTimeout(t); resolve({ ok: false, error: 'working memory: ' + e.message }); });
+});
 const AGENTS = [{ id: 'nexus', label: 'Nexus', note: 'every Nexus tool; local model, then the lifeline' }, { id: 'local', label: 'Local model', note: 'the model server only' },
   { id: 'chatgpt', label: 'ChatGPT', note: 'through Guardian' }, { id: 'claude', label: 'Claude', note: 'through Guardian' }, { id: 'gemini', label: 'Gemini', note: 'through Guardian' }];
 const agentOf = (word) => { const w = String(word || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); const names = readJson(NAMES, {}); if (names[w]) return names[w]; return AGENTS.some((a) => a.id === w) ? w : (w || null); };
@@ -125,12 +130,22 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   if (plan.some(([b]) => b === 'ollama')) { await NX.post('cos', '/api/cos/systems/ollama-bridge/touch', { by: 'rule:chat' }, { timeout: 15000 }).catch(() => null);
     for (let i = 0; i < 15; i++) { if (await NX.get('ollama-bridge', '/health', { timeout: 3000, noWake: true }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 2000)); } }
   // 0.60.771 — James, 2026-12-07: "map clearglass into copilot completely ungated and test it" · "yes do it. i feel emerge will be to expensive."
-  // The local model had no tools at all (the whole list overflows its window). It now gets Clear Glass's own tools, only those so they fit,
-  // and they run without asking him. No text back: the paths below answer as before.
+  // The local model had no tools at all (the whole list overflows its window).
+  // 0.60.772 — "copilot gets full access." · "anything copilot uses compartments for each tool. anything for copilot from copilto uses
+  // compartments for an working memory". The request opens its compartment; the tools whose compartments match his words are handed to the
+  // model (so any tool can be reached and the prompt still fits), with the request's working memory; they run without asking him; every call
+  // and the answer are kept in the compartment. No text back: the paths below answer as before.
   if (agent === 'nexus' || agent === 'local') {
-    const r = await NX.post('copilot', '/api/prompt', { prompt: CLEAR_GLASS_WHEN + prompt, backend: 'ollama', model: chosen, tools: { scope: CLEAR_GLASS_TOOLS, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
-    if (r && r.ok !== false && String(r.text || '').trim()) return { text: String(r.text).trim(), by: `Nexus · ${shortModel(chosen)} · Clear Glass` };
-    last = r;
+    const rid = inputId || ('chat-' + Date.now());
+    const w = await working('begin', { id: rid, words: text });
+    if (w && w.ok && w.tools.length) {
+      const r = await NX.post('copilot', '/api/prompt', { prompt: w.text + prompt, backend: 'ollama', model: chosen, tools: { scope: w.tools, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+      const answered = !!(r && r.ok !== false && String(r.text || '').trim());
+      const steps = ((r && r.toolCallLog) || []).filter((t) => !t.scopeRejected).map((t) => ({ tool: t.name, args: typeof t.arguments === 'string' ? t.arguments : JSON.stringify(t.arguments || {}), ok: !!t.ok, error: t.error || '', result: t.result || '' }));
+      await working('end', { id: rid, steps, answer: answered ? String(r.text).trim() : String((r && r.error) || 'no answer'), ok: answered });
+      if (answered) return { text: String(r.text).trim(), by: `Nexus · ${shortModel(chosen)} · ${w.tools.join(', ')}` };
+      last = r;
+    } else if (w && !w.ok) last = { ok: false, error: w.error };
   }
   // 2026-11-30 — James: "the chat reliable. i want to use nexus. so far over the entire 7 months, copilot has regressed, and barely been helpful".
   // Found: every answer went through Co-pilot (/api/prompt), and Co-pilot was not running, so even the 3b never answered. Nexus and the local

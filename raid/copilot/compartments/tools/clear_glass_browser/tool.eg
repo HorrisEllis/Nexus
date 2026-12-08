@@ -1,0 +1,14 @@
+// raid/copilot/compartments/tools/clear_glass_browser/tool.eg — this tool's compartment: what it is for, when Copilot reaches for it, how to call
+// it. Read by raid/copilot/working/tool.eg; what the tool did lately is beside it in uses.eg. Edit freely: the words are the picker.
+// James Brooks, 2026-12-07: "anything copilot uses compartments for each tool. anything for copilot from copilto uses compartments for an working
+// memory" · "just: open website.com" · "or he uses it when looking for proof. or if i tell him to apply for jobs or anything to do with jobs and
+// freelancing, and stuff" · "not \"in clearglass\"" (L1 expanded_2026_12_07, docs/2026-11-17-raid-request-lifecycle-phasemap.spec)
+
+field tool : tool id "copilot.tool.clear_glass_browser" uuid "03749239-45e0-4d8f-8621-06590d7e6bc9" {
+  name = "clear_glass_browser"
+  system = "clear-glass"
+  does = "a real web page in Clear Glass, one action at a time: open a site, read it, click, fill, submit"
+  when = ["open", "website", "site", "page", "url", "browse", "search", "google", "look up", "lookup", "find", "read", "proof", "source", "check", "job", "jobs", "apply", "application", "freelance", "freelancing", "fiverr", "upwork", "indeed", "linkedin", "listing", "gig", "sign in", "login", ".com", ".org", ".net", ".io", "http"]
+  how = "open: {action: \"open\", url: \"https://site.com\"} then {action: \"page\"} to read its URL, title and text; read: {action: \"read\", mode: \"text\", selector: \"main\"}; click / fill / submit with a selector (CSS, \"text=Sign in\", \"label=Email\")"
+  first = true
+}

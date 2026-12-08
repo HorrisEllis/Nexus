@@ -2622,8 +2622,11 @@ const server = http.createServer(async (req, res) => {
               dispatch: (convo, sysContext, o) => _dispatchToOllama(convo, sysContext, { ...o, intent: 'tool-loop', requestId, sessionId, model: olModel, raw: composed }),
               pollJob: onStream ? _streamingPoll(onStream) : _pollOllamaJobHeadless });
           }
+          // 0.60.772 — what each call gave back, cut short: the chat keeps it in the request's compartment (Copilot's working memory; James,
+          // 2026-12-07: "anything for copilot from copilto uses compartments for an working memory")
+          const _gave = (x) => { if (x == null) return null; let s; try { s = typeof x === 'string' ? x : JSON.stringify(x); } catch (_) { s = String(x); } return s.length > 1200 ? s.slice(0, 1200) + '…' : s; };
           const toolCallLog = (loop.toolCallLog || []).map(t => ({ name: t.name, arguments: t.arguments, iteration: t.iteration, scopeRejected: !!t.scopeRejected,
-            ok: !(t.result && t.result.error), error: t.result && t.result.error ? String(t.result.error).slice(0, 300) : null }));
+            ok: !(t.result && t.result.error), error: t.result && t.result.error ? String(t.result.error).slice(0, 300) : null, result: t.result && !t.result.error ? _gave(t.result) : null }));
           const toolsInfo = { scope: scope ? scope.length : 'all', iterations: loop.iterations, calls: toolCallLog.length };
           if (loop.failed) { json(res, 502, { ok: false, error: loop.error, ...(loop.toolErrors ? { toolErrors: true } : {}), jobId: loop.jobId || null, toolCallLog, tools: toolsInfo, requestId }); return; }
           json(res, 200, { ok: true, text: loop.text, ...(loop.workset ? { workset: loop.workset } : {}), provider_used: body.backend === 'guardian' ? (body.agent || 'guardian') : 'ollama',

@@ -102,6 +102,26 @@ stages:
         open: >-
           Uploads from Copilot or the conversation into a request's compartment (a route to add, then Copilot's side); the mental models as a
           database, the agent's three-layer memory (EMB8 expanded_2026_12_02_the_gate_is_the_context), with the gates as the work area.
+    expanded_2026_12_07_copilot_works_in_compartments:
+      his: >-
+        "everything uses the gates." · "no. copilot gets full access." · "no wait. the compartment per request, like anything copilot uses
+        compartments for each tool. anything for copilot from copilto uses compartments for an working memory" · "yes. that would make it immensely
+        capable right? then each task, action, or what ever could use the workflow also" (2026-12-07)
+      found: >-
+        0.60.771 gave the chat's local model Clear Glass's three tools straight through Co-pilot's tool loop (raid/copilot/chat/server.js): no
+        compartment, no memory of what a tool did, every tool's description in every prompt. The whole tool list does not fit a 3b's 4096 tokens,
+        which is why it had none before.
+      does: >-
+        Every chat request to Nexus or the local model opens its own compartment (raid/copilot/data/compartments/<request>/request.eg): his words,
+        each tool call made for it (tool, arguments, ok, what came back) and the answer, kept on disk until the request is answered (his
+        persistence rule). Every tool Copilot uses has its own compartment (raid/copilot/compartments/tools/<tool>/tool.eg: what it does, when to
+        reach for it in his words, how to call it; uses.eg: what it did lately). Per request, only the tools whose compartments match his words go
+        to the model, so every tool can be reached and each prompt still fits a 3b (full access, no approval asked); the request's compartment is
+        the model's working memory, read back into the prompt, so a reload (PG4, the door's 60 s) carries it again. Emerge: raid/copilot/working/
+        (tool.eg, request.eg, prompt.eg, cli.eg, test/). The chat's server only calls it.
+      first_slice: "Clear Glass's three tools (clear_glass_browser, clear_glass_command_index, clear_glass_automation); then every other tool gets its compartment"
+      next: "each task or action run as a workflow (his: 'each task, action, or what ever could use the workflow also'): clear_glass_automation's workflows and COS's pipeline, read from the request's compartment"
+      axioms: "§3.5 (smallest unit, each its own file), §5.18 (the gate is the file), §5.9 (each system owns its data: Copilot's compartments are Copilot's), §8.6 (reuse: Co-pilot's tool loop, Emerge's field files)"
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

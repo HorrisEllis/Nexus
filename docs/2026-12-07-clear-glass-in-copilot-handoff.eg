@@ -37,3 +37,15 @@ field h-3-done : section id "handoff.2026-12-07.done" uuid "h1207a03-1207-4a03-9
   His: "yes do it. i feel emerge will be to expensive." Step 1 built in JS: raid/copilot/chat/server.js reply() asks Co-pilot's /api/prompt
   first, local model, tools scope CLEAR_GLASS_TOOLS, no approval. Step 2 (the live test) waits on Copilot's restart in COS.
 }
+
+field h-4-compartments : section id "handoff.2026-12-07.compartments" uuid "h1207a04-1207-4a04-9a04-2026120700004" {
+  # Superseded the same day by 0.60.772: Copilot works in compartments
+  His: "no wait. the compartment per request, like anything copilot uses compartments for each tool. anything for copilot from copilto uses
+  compartments for an working memory" · "yes. that would make it immensely capable right? then each task, action, or what ever could use the
+  workflow also". 0.60.771's fixed list is gone: each tool has its compartment (raid/copilot/compartments/tools/<tool>/), each request its own
+  (raid/copilot/data/compartments/<request>/), Emerge keeps them (raid/copilot/working/, 11/11). Next, in order:
+  1. Live: Copilot restarted in COS (his), Clear Glass up; "open example.com" in the chat; the request's compartment read after.
+  2. Every other tool gets its compartment (lib/agent-tools' list; one tool.eg each, his words for when).
+  3. Each task or action run as a workflow from the request's compartment (clear_glass_automation, COS's pipeline).
+  4. Then SE3 and SE6 as above.
+}

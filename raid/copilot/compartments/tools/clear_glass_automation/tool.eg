@@ -1,0 +1,11 @@
+// raid/copilot/compartments/tools/clear_glass_automation/tool.eg — this tool's compartment (see clear_glass_browser/tool.eg for the shape).
+// James Brooks, 2026-12-07: "then each task, action, or what ever could use the workflow also" (L1 expanded_2026_12_07, its next:).
+
+field tool : tool id "copilot.tool.clear_glass_automation" uuid "b5265113-2a42-4367-a260-d5fd557b9f04" {
+  name = "clear_glass_automation"
+  system = "clear-glass"
+  does = "Clear Glass's workflows: list, read, run, schedule, or make one from steps, so a task repeats without being asked again"
+  when = ["workflow", "workflows", "automate", "automation", "repeat", "every day", "daily", "schedule", "scheduled", "run again", "each time", "steps", "task", "tasks"]
+  how = "{action: \"list\"}; {action: \"run\", name: \"the workflow\"}; {action: \"catalogue\"} for the step types; {action: \"create\", name, steps: [...]}"
+  first = false
+}

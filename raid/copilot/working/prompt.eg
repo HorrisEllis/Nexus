@@ -1,0 +1,17 @@
+// raid/copilot/working/prompt.eg — what the model reads first: the tools handed to it (from their compartments) and its working memory (this
+// request's compartment, then the last one's). Small on purpose: it has to fit a 3b's window beside the tools' own guide.
+// James Brooks, 2026-12-07: "anything for copilot from copilto uses compartments for an working memory" (L1 expanded_2026_12_07).
+//   section(tools, mine, prev) → the text; mine and prev are memory() strings ("" when none)
+
+fn _tool_line(t: map): string = "- " + str(t.name) + ": " + str(get(t, "does", "")) + ". How: " + str(get(t, "how", ""))
+
+fn section(tools: list, mine: string, prev: string): string {
+  var out = ""
+  if len(tools) > 0 {
+    out = "Your tools for this request (each has its own compartment; use them yourself, no one has to approve, and he never has to name them):\n" +
+      join(map(tools, fn(t) = _tool_line(t)), "\n") + "\n\n"
+  }
+  if len(prev) > 0 { out = out + "Your last request's compartment (working memory; use it when he refers back):\n" + prev + "\n\n" }
+  if len(mine) > 0 { out = out + "This request's compartment (working memory; what is done is done, go on from it):\n" + mine + "\n\n" }
+  return out
+}

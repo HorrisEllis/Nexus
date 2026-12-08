@@ -1,0 +1,102 @@
+// raid/copilot/working/test/working.test.eg — Copilot's compartments: each tool's, each request's (L1 expanded_2026_12_07).
+use "../tool.eg" as T
+use "../request.eg" as R
+use "../prompt.eg" as P
+
+let ROOT = "."
+let SCRATCH = "raid/copilot/data/test-working"
+
+fn tools(): list = T.all(ROOT)
+
+test "every Clear Glass tool has its compartment, read from its file" {
+  let names = map(tools(), fn(t) = t.name)
+  expect find_text(join(names, ","), "clear_glass_browser") >= 0
+  expect find_text(join(names, ","), "clear_glass_command_index") >= 0
+  expect find_text(join(names, ","), "clear_glass_automation") >= 0
+}
+
+test "his words pick the tool, without naming it: open website.com reaches the browser" {
+  let p = T.pick(tools(), "open example.com", 3)
+  expect len(p) >= 1
+  expect p[0].name == "clear_glass_browser"
+}
+
+test "jobs and freelancing reach the browser; a workflow reaches automation" {
+  expect T.pick(tools(), "find me freelancing gigs", 3)[0].name == "clear_glass_browser"
+  expect T.pick(tools(), "make that a workflow that runs every day", 3)[0].name == "clear_glass_automation"
+}
+
+test "a word counts at the start of his words only: tab is not in establish" {
+  let t = { name: "x", when: ["tab"] }
+  expect T.score(t, "establish it") == 0
+  expect T.score(t, "open a tab") == 1
+}
+
+test "nothing matching still hands the model the tool marked first (full access, never none)" {
+  let p = T.pick(tools(), "hello there", 3)
+  expect len(p) == 1
+  expect p[0].name == "clear_glass_browser"
+}
+
+test "a request's compartment keeps every step on disk and reads back as working memory" {
+  if path_exists(SCRATCH) { remove_path(SCRATCH) }
+  let root = SCRATCH
+  make_dir(root + "/raid/copilot/data/compartments")
+  let r0 = R.open(root, "req-1", "open example.com", ["clear_glass_browser"])
+  expect r0.state == "open"
+  expect len(r0.steps) == 0
+  R.step(root, "req-1", { tool: "clear_glass_browser", args: "\{\"action\":\"open\",\"url\":\"https://example.com\"\}", ok: true, result: "Example Domain\nThis domain is for use in examples." })
+  let r1 = R.load(root, "req-1")
+  expect len(r1.steps) == 1
+  expect find_text(r1.steps[0].result, "Example Domain") >= 0
+  let mem = R.memory(r1, 2400)
+  expect find_text(mem, "His words: open example.com") >= 0
+  expect find_text(mem, "1. clear_glass_browser") >= 0
+  let r2 = R.close(root, "req-1", "It is the Example Domain page.", true)
+  expect r2.state == "answered"
+}
+
+test "a retry goes on from what is on disk; the next request sees the last one" {
+  let root = SCRATCH
+  let again = R.open(root, "req-1", "open example.com", ["clear_glass_browser"])
+  expect len(again.steps) == 1, "the step done before the retry is still there"
+  R.open(root, "req-2", "now read the links", [])
+  let prev = R.last(root, "req-2")
+  expect prev.id == "req-1"
+  remove_path(SCRATCH)
+}
+
+test "the working memory keeps the newest steps when it is over budget" {
+  var r = { id: "x", words: "w", steps: [] }
+  var i = 1
+  while i <= 30 { r.steps = push(r.steps, { n: i, tool: "t", args: "a", ok: true, result: "step result number " + str(i) }); i = i + 1 }
+  let m = R.memory(r, 300)
+  expect len(m) <= 300
+  expect find_text(m, "number 30") >= 0
+  expect find_text(m, "number 1 ") < 0
+}
+
+test "the prompt names the tools from their compartments and both memories" {
+  let s = P.section(T.pick(tools(), "open example.com", 3), "His words: now", "His words: before")
+  expect find_text(s, "clear_glass_browser") >= 0
+  expect find_text(s, "last request's compartment") >= 0
+  expect find_text(s, "This request's compartment") >= 0
+}
+
+test "a tool's arguments with braces and quotes read back from disk unchanged" {
+  let root = SCRATCH + "-braces"
+  if path_exists(root) { remove_path(root) }
+  R.open(root, "b", "w", [])
+  let args = "\{\"action\":\"open\",\"url\":\"https://x.com\"\}"
+  R.step(root, "b", { tool: "t", args: args, ok: true, result: "a \"quoted\" page" })
+  R.step(root, "b", { tool: "t", args: "second", ok: false, error: "x" })
+  let r = R.load(root, "b")
+  expect r.steps[0].args == args
+  expect r.steps[0].result == "a \"quoted\" page"
+  expect len(r.steps) == 2
+  remove_path(root)
+}
+
+test "an id is made safe as a folder name" {
+  expect R.safe("input/../x y") == "input____x_y"
+}

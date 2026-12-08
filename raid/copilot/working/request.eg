@@ -1,0 +1,119 @@
+// raid/copilot/working/request.eg — a request's compartment: Copilot's working memory for one thing he asked, on disk until it is answered.
+// raid/copilot/data/compartments/<request>/request.eg holds his words, the tools handed to the model, every tool call made for it (tool,
+// arguments, ok, what came back) and the answer. A reload or a retry reads it back; the next request sees the last one's.
+// James Brooks, 2026-12-07: "the compartment per request, like anything copilot uses compartments for each tool. anything for copilot from
+// copilto uses compartments for an working memory" (L1 expanded_2026_12_07); his 2026-11-14 law: "persistence is non negiatiable until the
+// contract has been fullfilled".
+//   open(root, id, words, tools)   → the request (made, or read back when it is already on disk: a retry goes on from it)
+//   step(root, id, s)              → one tool call added: { tool, args, ok, error, result }
+//   close(root, id, answer, ok)    → answered (or failed, said why); the compartment stays
+//   load(root, id)                 → the request, or null
+//   last(root, except)             → the newest other request, or null
+//   memory(r, budget)              → the request as working memory, for the model to read; at most budget characters, the newest kept
+use "../../../emerge/kinds/core/box.eg" as box
+use "../../../emerge/kinds/convert/box-value.eg" as bv
+
+let DIR = "raid/copilot/data/compartments"
+
+/** an id safe as a folder name: letters, digits, - and _ */
+fn safe(id: string): string {
+  var out = ""
+  for c in split(str(id), "") {
+    if index_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_", c) >= 0 { out = out + c } else { out = out + "_" }
+  }
+  if len(out) == 0 { return "request" }
+  return out
+}
+
+/** one line, at most n characters: what a tool gave back can be a page */
+fn clip(s: any, n: num): string {
+  var t = str(s)
+  for c in ["\r\n", "\n", "\r", "\t"] { t = replace(t, c, " ") }
+  if len(t) > n { return slice(t, 0, n) + "…" }
+  return t
+}
+
+fn folder(root: string, id: string): string = root + "/" + DIR + "/" + safe(id)
+
+fn load(root: string, id: string): any {
+  let f = folder(root, id) + "/request.eg"
+  if not path_exists(f) { return null }
+  let p = box.parse(read_file(f), [])
+  if not p.ok { raise("request: " + f + " is not a field file: " + str(p.why)) }
+  var r = bv.as_value(p.boxes[0])
+  if get(r, "steps", null) == null { r.steps = [] }
+  return r
+}
+
+fn _save(root: string, r: map): map {
+  let d = folder(root, r.id)
+  make_dir(d)
+  write_file(d + "/request.eg", box.write([bv.as_box("request", "request", "copilot.request." + safe(r.id), r)]))
+  return r
+}
+
+fn open(root: string, id: string, words: string, tools: list): map {
+  let had = load(root, id)
+  if had != null {
+    var r = had
+    r.tools = tools
+    r.state = "open"
+    r.resumed = str(now_ms())
+    return _save(root, r)
+  }
+  return _save(root, { id: safe(id), words: words, opened: str(now_ms()), state: "open", tools: tools, steps: [] })
+}
+
+fn step(root: string, id: string, s: map): map {
+  var r = load(root, id)
+  if r == null { raise("request: no compartment " + safe(id) + " to add a step to") }
+  r.steps = push(r.steps, { n: len(r.steps) + 1, tool: str(get(s, "tool", "")), args: clip(get(s, "args", ""), 400), ok: get(s, "ok", false) == true,
+    error: clip(get(s, "error", ""), 300), result: clip(get(s, "result", ""), 1200), at: str(now_ms()) })
+  return _save(root, r)
+}
+
+fn close(root: string, id: string, answer: string, ok: bool): map {
+  var r = load(root, id)
+  if r == null { raise("request: no compartment " + safe(id) + " to close") }
+  r.answer = clip(answer, 2000)
+  if ok { r.state = "answered" } else { r.state = "failed" }
+  r.closed = str(now_ms())
+  return _save(root, r)
+}
+
+fn last(root: string, except: string): any {
+  let d = root + "/" + DIR
+  if not path_exists(d) { return null }
+  var best = null
+  var at = -1
+  for n in list_dir(d) {
+    if n != safe(except) and path_exists(d + "/" + n + "/request.eg") {
+      let r = load(root, n)
+      let t = num(get(r, "opened", "0"))
+      if t > at { best = r; at = t }
+    }
+  }
+  return best
+}
+
+fn memory(r: map, budget: num): string {
+  var head = "His words: " + clip(r.words, 600)
+  if get(r, "answer", null) != null { head = head + "\nAnswered: " + clip(r.answer, 400) }
+  var lines = []
+  for s in r.steps {
+    var l = str(s.n) + ". " + s.tool + " " + s.args
+    if s.ok { l = l + " → " + s.result } else { l = l + " → failed: " + s.error }
+    lines = push(lines, l)
+  }
+  // the newest steps kept when it is over budget (the header counted, so the cut below never takes the newest step)
+  let label = "\nDone so far:\n"
+  var body = join(lines, "\n")
+  while len(head) + len(label) + len(body) > budget and len(lines) > 0 {
+    lines = slice(lines, 1, len(lines))
+    body = "(earlier steps on disk)\n" + join(lines, "\n")
+  }
+  var out = head
+  if len(lines) > 0 { out = out + label + body }
+  if len(out) > budget { out = slice(out, 0, budget) }
+  return out
+}

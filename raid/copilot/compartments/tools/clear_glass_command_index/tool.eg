@@ -1,0 +1,11 @@
+// raid/copilot/compartments/tools/clear_glass_command_index/tool.eg — this tool's compartment (see clear_glass_browser/tool.eg for the shape).
+// James Brooks, 2026-12-07: "anything copilot uses compartments for each tool" (L1 expanded_2026_12_07).
+
+field tool : tool id "copilot.tool.clear_glass_command_index" uuid "b0dacc81-b82e-43d6-92c8-434def2a07e3" {
+  name = "clear_glass_command_index"
+  system = "clear-glass"
+  does = "every command Clear Glass serves, found and run by path: macros, userscripts, autofill, tabs, settings"
+  when = ["clear glass", "clearglass", "macro", "macros", "userscript", "userscripts", "autofill", "tab", "tabs", "setting", "settings", "command", "commands", "resume", "portfolio"]
+  how = "find: {action: \"discover\", query: \"macro\"}; run: {action: \"call\", method: \"POST\", path: \"/the/path\", body: {}}"
+  first = false
+}
