@@ -122,6 +122,7 @@ fn rate_k(graph: map, verified: map, history: map, k: num): map {
       leverage: E.round3(E.leverage(tension, impact, f))
     })
   }
-  let ranked = sort_by(rows, fn(r) = 0 - (r.leverage * 100000 + r.impact))
+  // his order (2026-12-08): "Highest leverage primitive first. If the highest leverage primitive with the lowest metric of confidence first."
+  let ranked = sort_by(rows, fn(r) = 0 - r.leverage * 10000000 + r.confidence * 1000 - r.impact)
   return { primitives: ranked, not_measured: NOT_MEASURED, threshold: E.THRESHOLD, k: k }
 }

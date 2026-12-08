@@ -1,0 +1,53 @@
+// intelligence/test/attack.test.eg — the primitives attacked in his order (IF21 expanded_2026_12_08_highest_leverage_lowest_confidence_first).
+// James, 2026-12-08: "Highest leverage primitive first. If the highest leverage primitive with the lowest metric of confidence first."
+// IF21's proof: "the heaviest primitive is attacked first; a planted contract break is caught and opens a gap with its tension"
+use "../primitives/rating.eg" as RA
+use "../primitives/attack.eg" as AT
+
+// a rests under b and c; b under d. a has no test; b's test is planted to fail; d's passes
+let FIX = { nodes: {
+  a: { deps: [], tests: [] },
+  b: { deps: ["a"], tests: ["b.test.eg"] },
+  c: { deps: ["a"], tests: [] },
+  d: { deps: ["b"], tests: ["d.test.eg"] } } }
+fn runs(t: string): map = { ok: t != "b.test.eg", out: "" }
+
+test "equal leverage: the lowest confidence first (his order), even over the one more rests on" {
+  // x: 2 rest on it, confidence 0.5 → 2² × 0.5 = 2; y: 4 rest on it, confidence 0.875 → 4² × 0.125 = 2
+  let g = { nodes: { x: { deps: [], tests: [] }, y: { deps: [], tests: [] },
+    x1: { deps: ["x"], tests: [] }, x2: { deps: ["x"], tests: [] },
+    y1: { deps: ["y"], tests: [] }, y2: { deps: ["y"], tests: [] }, y3: { deps: ["y"], tests: [] }, y4: { deps: ["y"], tests: [] } } }
+  let r = RA.rate(g, { x: 0.5, y: 0.875 }, {})
+  expect r.primitives[0].leverage == 2
+  expect r.primitives[1].leverage == 2
+  expect r.primitives[0].primitive == "x", "the less sure first"
+  expect r.primitives[1].primitive == "y"
+}
+test "the heaviest least-verified is attacked first; no test exercising it is a gap with its tension" {
+  let r = RA.rate(FIX, { b: 0.5, d: 0.75 }, {})
+  let res = AT.attack(r, FIX, 5, runs)
+  expect res.attacked[0].primitive == "a"
+  expect res.attacked[0].verdict == "gap"
+  expect res.attacked[0].tension == 3, "3 rest on it, nothing shows it sound"
+  expect find_text(res.attacked[0].why, "no test exercises it") >= 0
+}
+
+test "a planted break is caught, a gap naming the failing test; leverage 0 is not attacked" {
+  let r = RA.rate(FIX, { b: 0.5, d: 0.75 }, {})
+  let res = AT.attack(r, FIX, 5, runs)
+  let b = filter(res.attacked, fn(x) = x.primitive == "b")[0]
+  expect b.verdict == "breaks"
+  expect find_text(b.why, "b.test.eg") >= 0
+  expect len(filter(res.attacked, fn(x) = x.primitive == "d")) == 0, "nothing rests on d: no leverage, not attacked"
+  expect len(res.gaps) == 2
+}
+
+test "passing tests are kept as passing, not as held: the model tier is said" {
+  let g = { nodes: { p: { deps: [], tests: ["p.test.eg"] }, q: { deps: ["p"], tests: [] } } }
+  let r = RA.rate(g, { p: 0.75 }, {})
+  let res = AT.attack(r, g, 1, runs)
+  expect res.attacked[0].verdict == "passes"
+  expect find_text(res.attacked[0].why, "not yet attacked by a model") >= 0
+  expect len(res.gaps) == 0
+  expect len(AT.attack(r, g, 0, runs).attacked) == 0, "top 0 attacks none"
+}

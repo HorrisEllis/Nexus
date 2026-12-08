@@ -314,6 +314,21 @@ phases:
       must agree: his IF-05), cross-domain verification (the same contract met in another domain's terms). A primitive that holds rises in
       verification; one that breaks opens a gap (IF20). The intelligence system reads the results as sigma (deviation) and delta (gap).
     proof: "the heaviest primitive is attacked first; a planted contract break is caught and opens a gap with its tension"
+    expanded_2026_12_08_highest_leverage_lowest_confidence_first:
+      his: >-
+        "This is all intuition and a dude who failed prealgebra. The highest leverage, yes. Highest leverage primitive first. If the highest
+        leverage primitive with the lowest metric of confidence first." (2026-12-08, asked which power on Weight and whether the attack goes to
+        the highest-leverage primitive first)
+      does: >-
+        The order is his: the highest leverage first, and among equal leverage the lowest confidence first (rating.eg). k stays 2, his
+        "squared"; he did not choose another. intelligence/primitives/attack.eg attacks in that order, the first tier deterministic (IF15:
+        a check before any model): a primitive no test exercises is not taken as sound, it opens a gap with its tension and leverage (IF20's
+        torrent fills it); one whose tests fail breaks, a gap naming the failing test; one whose tests pass is kept as passing, and stays at
+        0.75 until a hostile attack holds. The hostile attack by a model (his framework's attack questions, the calibrated judge of 0.60.784)
+        is RAID's (raid/pipeline/decompose.eg): Intelligence reaches it by RAID's route or CLI, not its files (§5.9), and none exists yet:
+        said, the next slice. Each attack kept (intelligence/data/primitive-attacks/), so a gap is not lost and the rating can read "held".
+      files: [intelligence/primitives/rating.eg, intelligence/primitives/attack.eg, intelligence/primitives/cli.eg, intelligence/test/attack.test.eg, intelligence/test/rating.test.eg]
+      depends_on: [IF19_a_structural_rating_for_every_primitive]
   IF22_every_step_tries_another_agent:
     status: OPEN
     depends_on: []

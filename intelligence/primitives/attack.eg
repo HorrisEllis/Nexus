@@ -1,0 +1,44 @@
+// intelligence/primitives/attack.eg — the primitives attacked in his order: the highest leverage first, the lowest confidence first among equals
+// (IF21 expanded_2026_12_08_highest_leverage_lowest_confidence_first, docs/2026-11-15-the-factory-phasemap.spec). James, 2026-11-18: "Like
+// attacking the most load bearing pillar first." · 2026-12-08: "Highest leverage primitive first. If the highest leverage primitive with the
+// lowest metric of confidence first."
+// The first tier is deterministic (IF15: a check before any model):
+//   gap       no test exercises it: not taken as sound; a gap with its tension and leverage, for IF20's torrent to fill
+//   breaks    a test that exercises it fails: a gap naming the test
+//   passes    every test that exercises it passes: kept at 0.75 until a hostile attack holds (the model tier: RAID's, by its route, not yet)
+//   attack(rating, graph, top, run_test) → { attacked: [{ primitive, rank, leverage, confidence, tension, verdict, why, tests }], gaps }
+// run_test(test path) → { ok, out }: passed in (the CLI runs Emerge's test runner; a test hands a stand-in), so nothing here starts a process.
+
+fn one(row: map, rank: num, tests: list, run_test: any): map {
+  var r = { primitive: row.primitive, rank: rank, leverage: row.leverage, confidence: row.confidence, tension: row.tension, compound: get(row, "compound", ""), tests: tests }
+  if len(tests) == 0 {
+    r.verdict = "gap"
+    r.why = "no test exercises it: " + str(row.impact) + " rest on it, and nothing shows it does what it says"
+    return r
+  }
+  var failed = []
+  for t in tests {
+    let x = run_test(t)
+    if not x.ok { failed = push(failed, t) }
+  }
+  if len(failed) > 0 {
+    r.verdict = "breaks"
+    r.why = "a test that exercises it fails: " + join(failed, ", ")
+    return r
+  }
+  r.verdict = "passes"
+  r.why = "every test that exercises it passes (" + str(len(tests)) + "); not yet attacked by a model: that tier is RAID's, by its route"
+  return r
+}
+
+fn attack(rating: map, graph: map, top: num, run_test: any): map {
+  var out = []
+  var rank = 1
+  for row in rating.primitives {
+    if rank <= top and row.leverage > 0 {
+      out = push(out, one(row, rank, graph.nodes[row.primitive].tests, run_test))
+      rank = rank + 1
+    }
+  }
+  return { attacked: out, gaps: filter(out, fn(x) = x.verdict != "passes") }
+}

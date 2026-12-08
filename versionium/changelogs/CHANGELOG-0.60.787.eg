@@ -1,0 +1,22 @@
+// CHANGELOG-0.60.787: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-787-2026-12-08-highest-leverage-lowest-confidence-first : section id "changelog.0.60.787.s-0-60-787-2026-12-08-highest-leverage-lowest-confidence-first" uuid "d1fae604-9031-4bad-8f88-2026120807870" {
+  # 0.60.787 — 2026-12-08 — the primitives attacked in his order: highest leverage, lowest confidence first (IF21)
+  James, 2026-12-08: "This is all intuition and a dude who failed prealgebra. The highest leverage, yes. Highest leverage primitive first. If the highest leverage primitive with the lowest metric of confidence first."
+
+  - intelligence/primitives/rating.eg: the order is his: the highest leverage first; among equal leverage the lowest confidence first,
+    even over the one more rests on (a test: 2² × 0.5 and 4² × 0.125 both 2, the less sure first). k stays 2, his "squared".
+  - intelligence/primitives/attack.eg (new): attacks in that order, the deterministic tier first (IF15): no test exercises it → a gap with
+    its tension and leverage; a test that exercises it fails → breaks, a gap naming the test; every test passes → passes, kept at 0.75 (not
+    "held"). A primitive with leverage 0 (nothing rests on it) is not attacked.
+  - intelligence/primitives/cli.eg attack { dirs, top }: rated, then attacked; each attack kept (intelligence/data/primitive-attacks/).
+  - Run, the top 8 of raid/pipeline + raid/copilot/working + intelligence, 5 s: three gaps, each a tidal-class primitive no test exercises:
+    raid/pipeline/work.eg (121, 11 rest on it: the model door), generate.eg (64), redteam.eg (49). store.eg, questions.eg, backward.eg,
+    decompose.eg, branches.eg pass their tests.
+  - Not yet, said: the model tier (his framework's hostile attack, the calibrated judge of 0.60.784) is RAID's code
+    (raid/pipeline/decompose.eg); Intelligence reaches it by RAID's route or CLI, not its files (§5.9), and none exists yet. Filling the
+    gaps is IF20's torrent. A primitive is a module, not each function.
+  - Tests: attack.test.eg 4/4 (new); rating 7/7; equations 5/5.
+  - Map: docs/2026-11-15-the-factory-phasemap.spec IF21 expanded_2026_12_08_highest_leverage_lowest_confidence_first.
+  - Coder's part: the tiers and the code. The order: his.
+}

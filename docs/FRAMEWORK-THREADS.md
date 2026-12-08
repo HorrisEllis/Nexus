@@ -953,3 +953,8 @@ T26, 2026-12-08, his correction ("Compound and ripple. Also wouldn't t build fro
 - Tension is now built from Weight, so Leverage = Weight^k × (1 − confidence) × f, with k = 2 by default. Each failure is also read as compound and ripple (hops, and ripple, wave or tidal).
 - The top primitive held under both k = 2 and k = 1.5 (work.eg). The order below it depends on k: at 2, a heavily used tested module (store.eg) rises above lighter untested ones.
 - Open: which k ranks the breaks first. That gets measured once IF21 attacks the modules in this order.
+
+T26, 2026-12-08, his order ("Highest leverage primitive first. If the highest leverage primitive with the lowest metric of confidence first."), executed in 0.60.787:
+- The primitives are attacked in that order, deterministic checks first.
+- The top three are the load-bearing primitives that nothing tests, now open gaps: work.eg, generate.eg, redteam.eg.
+- Open: does fixing in this order find more breaks per fix than another order? That gets measured as IF20 fills these gaps.

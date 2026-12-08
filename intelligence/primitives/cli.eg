@@ -4,8 +4,11 @@
 //   rate { dir | dirs, root?, top?, tests?, k? }   k: the power on Weight (2, his "squared"; under 2 "a bit less") → { ok, dir, primitives: [the top, ranked], count, not_measured, threshold, run }
 //     each test file that uses a primitive is run (tests: false skips it, and verification is "a test reaches it" at most); each run's
 //     confidences are kept, so the next run has a slope (intelligence/data/primitive-ratings/<dir>.eg)
+//   attack { dir | dirs, root?, top?, k? } → { ok, dir, attacked, gaps }   rated, then the top attacked in his order (highest leverage, lowest
+//     confidence first), the deterministic tier (IF21); each attack kept (intelligence/data/primitive-attacks/<dir>.eg)
 use "./graph.eg" as G
 use "./rating.eg" as RA
+use "./attack.eg" as AT
 use "../../emerge/kinds/core/box.eg" as box
 use "../../emerge/kinds/convert/box-value.eg" as bv
 
@@ -33,8 +36,10 @@ fn _passes(root: string, t: string): bool {
   return r.code == 0 and find_text(r.out, " 0 failed") >= 0
 }
 
-if cmd == "rate" {
-  let q = parse_json(a[1])
+let ATTACKS = "intelligence/data/primitive-attacks"
+
+/** rate the folders: the graph, the verification from the tests that ran, the slope from the kept runs; the run kept */
+fn rate(q: map): map {
   let root = str(get(q, "root", "."))
   // dirs: several folders rated as one graph (the load that crosses them counted); dir: one
   var dirs = get(q, "dirs", [])
@@ -67,10 +72,25 @@ if cmd == "rate" {
   if not path_exists(root + "/" + KEPT) { make_dir(root + "/" + KEPT) }
   let run = num(get(kept, "runs", 0)) + 1
   write_file(root + "/" + KEPT + "/" + _safe(dir) + ".eg", box.write([bv.as_box("primitive-rating", "primitive-rating", "intelligence.primitive-rating." + _safe(dir), { dir: dir, runs: run, at: str(now_ms()), series: map(keys(history), fn(k) = { primitive: k, confidences: history[k] }) })]))
-  let top = num(get(q, "top", 10))
-  print(json({ ok: true, dir: dir, count: len(r.primitives), tests_run: len(keys(ran)), primitives: slice(r.primitives, 0, top), not_measured: r.not_measured, threshold: r.threshold, k: r.k, run: run }))
+  return { root: root, dir: dir, graph: g, rating: r, ran: ran, run: run }
+}
+
+if cmd == "rate" {
+  let x = rate(parse_json(a[1]))
+  let top = num(get(parse_json(a[1]), "top", 10))
+  print(json({ ok: true, dir: x.dir, count: len(x.rating.primitives), tests_run: len(keys(x.ran)), primitives: slice(x.rating.primitives, 0, top), not_measured: x.rating.not_measured, threshold: x.rating.threshold, k: x.rating.k, run: x.run }))
+}
+else if cmd == "attack" {
+  let q = parse_json(a[1])
+  let x = rate(q)
+  let root = x.root
+  // the tests already ran while rating: their outcomes reused, a test not yet run is run now
+  let res = AT.attack(x.rating, x.graph, num(get(q, "top", 5)), fn(t) = { ok: get(x.ran, t, false) == true or (not has(x.ran, t) and _passes(root, t)), out: "" })
+  if not path_exists(root + "/" + ATTACKS) { make_dir(root + "/" + ATTACKS) }
+  write_file(root + "/" + ATTACKS + "/" + _safe(x.dir) + ".eg", box.write([bv.as_box("primitive-attacks", "primitive-attacks", "intelligence.primitive-attacks." + _safe(x.dir), { dir: x.dir, at: str(now_ms()), attacked: res.attacked })]))
+  print(json({ ok: true, dir: x.dir, k: x.rating.k, attacked: res.attacked, gaps: len(res.gaps) }))
 }
 else {
-  eprint("unknown command \"" + cmd + "\": the command is rate <inline JSON>")
+  eprint("unknown command \"" + cmd + "\": the commands are rate, attack (each <inline JSON>)")
   exit(1)
 }
