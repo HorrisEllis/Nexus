@@ -5,10 +5,15 @@
 // memory" (L1 expanded_2026_12_07, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
 //   begin { id, words, top?, budget?, root? } → { ok, id, tools: [names], text }     the request's compartment opened, its tools picked
 //   end   { id, steps: [{ tool, args, ok, error, result }], answer, ok, root? } → { ok, id, state, steps }   each call kept, the request closed
+//   next  { id, steps: [...], root? } → { ok, id, done, text, step, summary }   the open step closed by its tool calls (its evidence); the next handed
 //   tools { root? } → { ok, tools: [{ name, does, when }] }
+// begin with door and model also plans (plan.eg): his first question asked of his words once; the answer's step is in "step", its text in "text".
 use "./tool.eg" as T
 use "./request.eg" as R
 use "./prompt.eg" as P
+use "./plan.eg" as PL
+use "../../pipeline/work.eg" as W
+use "../../pipeline/decompose.eg" as D
 
 let a = args()
 var cmd = "help"
@@ -30,7 +35,11 @@ if cmd == "begin" {
   if lr != null { prev = R.memory(lr, budget / 2) }
   var mine = ""
   if len(r.steps) > 0 or get(r, "resumed", null) != null { mine = R.memory(r, budget) }
-  print(json({ ok: true, id: r.id, tools: names, text: P.section(picked, mine, prev) }))
+  // his framework, when it is needed: asked once per request, through the model door, held to the grammar
+  var planned = r
+  let door = str(get(q, "door", ""))
+  if door != "" and len(names) > 0 { planned = PL.plan(root, str(q.id), fn(w) = W.say_held(door, str(q.model), w, D.grammar_for(w), 0)) }
+  print(json({ ok: true, id: r.id, tools: names, step: PL.current(planned), plan_why: get(planned, "plan_why", null), text: P.section(picked, mine, prev) + PL.step_text(planned) }))
 }
 else if cmd == "end" {
   let q = input()
@@ -43,11 +52,24 @@ else if cmd == "end" {
   let r = R.close(root, id, str(get(q, "answer", "")), get(q, "ok", false) == true)
   print(json({ ok: true, id: r.id, state: r.state, steps: len(r.steps) }))
 }
+else if cmd == "next" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let id = str(q.id)
+  let calls = get(q, "steps", [])
+  for s in calls {
+    R.step(root, id, s)
+    T.used(root, str(get(s, "tool", "")), { request: R.safe(id), args: R.clip(get(s, "args", ""), 200), ok: get(s, "ok", false) == true, at: str(now_ms()) }, 20)
+  }
+  let r = PL.close_step(root, id, calls)
+  let s = PL.current(r)
+  print(json({ ok: true, id: r.id, done: s == null, step: s, text: PL.step_text(r), summary: PL.summary(r) }))
+}
 else if cmd == "tools" {
   let q = input()
   print(json({ ok: true, tools: map(T.all(str(get(q, "root", "."))), fn(t) = { name: t.name, does: get(t, "does", ""), when: get(t, "when", []) }) }))
 }
 else {
-  eprint("unknown command \"" + cmd + "\": the commands are begin, end, tools (each <inline JSON>)")
+  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, tools (each <inline JSON>)")
   exit(1)
 }

@@ -22,10 +22,10 @@ if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
 // working memory". Emerge keeps them (raid/copilot/working/cli.eg): each tool's compartment (raid/copilot/compartments/tools/<tool>/: when to
 // reach for it, in his words; what it did lately) and each request's (raid/copilot/data/compartments/<request>/: his words, every tool call, the
 // answer). This only asks it, without blocking the chat. 0.60.771's fixed Clear Glass list and its text moved into the tools' compartments.
-const working = (cmd, q) => new Promise((resolve) => {
+const working = (cmd, q, ms = 30000) => new Promise((resolve) => {
   const c = require('child_process').spawn(process.execPath, [path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', 'raid/copilot/working/cli.eg', cmd, JSON.stringify(q)], { cwd: ROOT, windowsHide: true });
   let out = '', err = ''; c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; });
-  const t = setTimeout(() => { try { c.kill(); } catch (_) {} }, 30000);
+  const t = setTimeout(() => { try { c.kill(); } catch (_) {} }, ms);
   c.on('close', () => { clearTimeout(t); try { resolve(JSON.parse(out.trim().split('\n').pop())); } catch (_) { resolve({ ok: false, error: 'working memory: ' + (err.trim() || out.trim() || 'no answer').slice(0, 300) }); } });
   c.on('error', (e) => { clearTimeout(t); resolve({ ok: false, error: 'working memory: ' + e.message }); });
 });
@@ -137,16 +137,32 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   // and the answer are kept in the compartment. No text back: the paths below answer as before.
   if (agent === 'nexus' || agent === 'local') {
     const rid = inputId || ('chat-' + Date.now());
-    const w = await working('begin', { id: rid, words: text });
+    // 0.60.779 — James, 2026-12-07: "we can do one question at a time. then we can build the smallest minimal outcome. then we can expand it
+    // from there." · "i want copilot to work that way for everything. each layer, each step, everything when its needed." begin also asks his
+    // first question of his words (raid/copilot/working/plan.eg, through the model door); when it is more than one small action, each piece is
+    // handed to the model one step at a time, and what the tools gave back is that step's evidence (next). One step: as before.
+    const w = await working('begin', { id: rid, words: text, door: 'http://127.0.0.1:3749', model: chosen }, 150000);
     if (w && w.ok && w.tools.length) {
-      const r = await NX.post('copilot', '/api/prompt', { prompt: w.text + prompt, backend: 'ollama', model: chosen, tools: { scope: w.tools, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
-      const answered = !!(r && r.ok !== false && String(r.text || '').trim());
-      const steps = ((r && r.toolCallLog) || []).filter((t) => !t.scopeRejected).map((t) => ({ tool: t.name, args: typeof t.arguments === 'string' ? t.arguments : JSON.stringify(t.arguments || {}), ok: !!t.ok, error: t.error || '', result: t.result || '' }));
-      await working('end', { id: rid, steps, answer: answered ? String(r.text).trim() : String((r && r.error) || 'no answer'), ok: answered });
-      if (answered) return { text: String(r.text).trim(), by: `Nexus · ${shortModel(chosen)} · ${w.tools.join(', ')}` };
-      last = r;
-    } else if (w && !w.ok) last = { ok: false, error: w.error };
-  }
+      let cur = w.text; const by = `Nexus · ${shortModel(chosen)} · ${w.tools.join(', ')}`;
+      for (let k = 0; k < 6; k++) {
+        const r = await NX.post('copilot', '/api/prompt', { prompt: cur + prompt, backend: 'ollama', model: chosen, tools: { scope: w.tools, maxIterations: 6 }, sessionId: 'cos-chat', timeoutMs: 200000 }, { timeout: 300000 }).catch((e) => ({ ok: false, error: 'Co-pilot: ' + e.message }));
+        const answered = !!(r && r.ok !== false && String(r.text || '').trim());
+        const steps = ((r && r.toolCallLog) || []).filter((t) => !t.scopeRejected).map((t) => ({ tool: t.name, args: typeof t.arguments === 'string' ? t.arguments : JSON.stringify(t.arguments || {}), ok: !!t.ok, error: t.error || '', result: t.result || '' }));
+        if (!w.step) {
+          await working('end', { id: rid, steps, answer: answered ? String(r.text).trim() : String((r && r.error) || 'no answer'), ok: answered });
+          if (answered) return { text: String(r.text).trim(), by };
+          last = r; break;
+        }
+        const nx = await working('next', { id: rid, steps });
+        if (!nx || !nx.ok) { last = { ok: false, error: (nx && nx.error) || 'working memory: no answer' }; break; }
+        if (nx.done || k === 5) {
+          const said = `Done one step at a time, each step's evidence what the tools gave back:\n${nx.summary}`;
+          await working('end', { id: rid, steps: [], answer: said, ok: true });
+          return { text: said, by: by + ' · step by step' };
+        }
+        cur = w.text.split('\nThis request is done one step at a time.')[0] + nx.text;
+      }
+    } else if (w && !w.ok) last = { ok: false, error: w.error };  }
   // 2026-11-30 — James: "the chat reliable. i want to use nexus. so far over the entire 7 months, copilot has regressed, and barely been helpful".
   // Found: every answer went through Co-pilot (/api/prompt), and Co-pilot was not running, so even the 3b never answered. Nexus and the local
   // model now ask the model server directly (POST /api/jobs, owner copilot.chat, session cos-chat: /live streams it); Co-pilot stays after it

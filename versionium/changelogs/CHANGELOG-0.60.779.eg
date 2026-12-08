@@ -1,0 +1,30 @@
+// CHANGELOG-0.60.779: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-779-2026-12-07-copilot-works-his-framework : section id "changelog.0.60.779.s-0-60-779-2026-12-07-copilot-works-his-framework" uuid "d1fae604-9031-4bad-8f88-2026120707790" {
+  # 0.60.779 — 2026-12-07 — Copilot works his framework: one step at a time, each step's evidence what its tools gave back
+  James, 2026-12-07: "we can do one question at a time. then we can build the smallest minimal outcome. then we can expand it from there." ·
+  "its only as useful as its most accurate data." · "i want copilot to work that way for everything. each layer, each step, everything when its
+  needed."
+
+  - raid/copilot/working/plan.eg (new): every request is asked his first question from his framework file, once, through the model door, held
+    to the grammar. UNIT, or fewer than two pieces, means it is not needed and the request runs as one step, as before. Otherwise the pieces
+    are a plan kept in the request's compartment; the model is handed one step, its check and what earlier steps gave, nothing else. What the
+    tools gave back is the step's evidence, a failed call its counter evidence, its confidence worked out (decompose.eg confidence); a step
+    with nothing back is unverified, never taken as done. A reload goes on from the first open step.
+  - raid/copilot/working/cli.eg: begin plans when given the door and model; new command next closes the open step with its tool calls and hands
+    the next. request.eg: save.
+  - raid/copilot/chat/server.js: the chat loops begin, then next, until the plan is done (at most 6 steps), and answers with every step, its
+    state, its confidence and its evidence.
+  - raid/pipeline/decompose.eg: clean() refuses what is not a piece, deterministically, before any is kept: the step said back (nearly all its
+    words), a step said twice, the prompt's example copied word for word, a keyword (UNIT) as a step; a check run on into a keyword is cut.
+    The breakdown example is now from another task ("making tea: boil the water | it is bubbling"): the job-site example had pulled the
+    weather request into job-site steps.
+  - Live on the 3b (test engine; the door's store still waits on its restart), 5 requests, about 1 s each, three tries of the prompts:
+    - try 1: the weather became job-site steps (the example copied); the test fix was the request said back five times.
+    - try 3: open example.com, the weather and the test fix run as one step; the gig search gets 2 steps, the invoice app 5.
+  - Not yet run: the chat itself end to end (needs the door's restart, Copilot and Clear Glass); the hostile attack on each step's claim and
+    each piece expanded again (his "expand it from there") are the next slice.
+  - Tests: plan.test.eg 8/8 (new); working.test.eg 11/11; decompose.test.eg 18/18; every pipeline test file green.
+  - Map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1 expanded_2026_12_07_copilot_works_his_framework.
+  - Coder's part: the code and the guards. The method: his.
+}

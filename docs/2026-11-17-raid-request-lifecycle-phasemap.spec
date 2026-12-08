@@ -122,6 +122,23 @@ stages:
       first_slice: "Clear Glass's three tools (clear_glass_browser, clear_glass_command_index, clear_glass_automation); then every other tool gets its compartment"
       next: "each task or action run as a workflow (his: 'each task, action, or what ever could use the workflow also'): clear_glass_automation's workflows and COS's pipeline, read from the request's compartment"
       axioms: "§3.5 (smallest unit, each its own file), §5.18 (the gate is the file), §5.9 (each system owns its data: Copilot's compartments are Copilot's), §8.6 (reuse: Co-pilot's tool loop, Emerge's field files)"
+    expanded_2026_12_07_copilot_works_his_framework:
+      his: >-
+        "we can do one question at a time. then we can build the smallest minimal outcome. then we can expand it from there." · "its only as
+        useful as its most accurate data." · "i want copilot to work that way for everything. each layer, each step, everything when its
+        needed." (2026-12-07)
+      does: >-
+        Copilot's request compartment gets a plan, by his framework (raid/pipeline/decompose.eg, its questions read from his framework file):
+        his words are asked "what is the smallest representable piece of this step?" once, held to the grammar. UNIT means it is not needed:
+        the request runs as before, one step. Otherwise each piece is a step of the plan, kept in the compartment, and the model is handed one
+        step at a time, with only that step, its check and what earlier steps gave (one question at a time, a small prompt). What the tools
+        gave back for a step is its evidence, a failed call its counter evidence; the step's confidence is worked out (decompose.eg
+        confidence, his Fidelity); a step with no evidence is said unverified, never taken as done. A reload goes on from the first open step
+        (his persistence rule). "When its needed": his own first question decides, not a list of words. New file raid/copilot/working/plan.eg;
+        cli.eg begin plans, new command next records a step and hands the next; the chat server loops begin, then next until done.
+      first_slice: "one level of pieces per request; each piece expanded again when it holds (his 'expand it from there') is the next slice, with the hostile attack on each step's claim"
+      depends_on: [SE6_the_dag_and_prerequisites]
+      files: [raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/copilot/chat/server.js, raid/pipeline/decompose.eg]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

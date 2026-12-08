@@ -1,0 +1,118 @@
+// raid/copilot/working/plan.eg — Copilot works his framework: a request is asked his first question, and when it is more than one small action
+// its pieces become a plan kept in the request's compartment, handed to the model one step at a time; what the tools gave back is each step's
+// evidence, its confidence worked out, a step with none said unverified. James Brooks, 2026-12-07: "we can do one question at a time. then we
+// can build the smallest minimal outcome. then we can expand it from there." · "its only as useful as its most accurate data." · "i want
+// copilot to work that way for everything. each layer, each step, everything when its needed." (L1 expanded_2026_12_07_copilot_works_his_framework)
+// "When its needed": his own question decides. UNIT, or an answer with fewer than two pieces, is not a plan: the request runs as one step.
+//   question(root, words)          → the words to ask (his framework file's pieces question, held by D.grammar_for)
+//   from_answer(text, words)            → the plan's steps [{ n, what, check, state }], or [] when it is not needed
+//   plan(root, id, ask)            → the request with its plan (asked once; a reload reads it back, never asks again)
+//   current(r)                     → the first open step, or null
+//   step_text(r)                   → only that step, its check, and what the steps before it gave (one question at a time)
+//   close_step(root, id, calls)        → the open step closed by what its tool calls gave: done (evidence) or unverified (none), with confidence
+//   summary(r)                     → every step, its state, its confidence and its evidence, for his answer
+use "../../pipeline/decompose.eg" as D
+use "./request.eg" as R
+
+let WHOLE = "what James asked Copilot for"
+let FRAMEWORK = "/raid/pipeline/frameworks/decompose.framework.eg"
+let MAX_STEPS = 5
+
+fn question(root: string, words: string): string {
+  var q = D.FIRST
+  let qs = filter(get(D.load_framework(root + FRAMEWORK), "questions", []), fn(x) = x.role == "pieces")
+  if len(qs) > 0 { q = str(qs[0].ask) }
+  return D.prompt_role(words, WHOLE, q, "pieces", [])
+}
+
+fn from_answer(text: string, words: string): list {
+  let p = D.parse(text)
+  if p.unit { return [] }
+  var out = []
+  for x in D.clean(p.pieces, words) {
+    if len(out) < MAX_STEPS {
+      var c = ""
+      if x.pass_when != null { c = str(x.pass_when) }
+      out = push(out, { n: len(out) + 1, what: str(x.what), check: c, state: "open" })
+    }
+  }
+  if len(out) < 2 { return [] }
+  return out
+}
+
+fn plan(root: string, id: string, ask: any): map {
+  var r = R.load(root, id)
+  if r == null { raise("plan: no compartment " + R.safe(id)) }
+  if get(r, "planned", "") != "" { return r }
+  let a = ask(question(root, r.words))
+  if a.why != null {
+    r.planned = "no"
+    r.plan_why = "the plan was not asked: " + str(a.why)
+    return R.save(root, r)
+  }
+  let steps = from_answer(a.text, r.words)
+  if len(steps) == 0 { r.planned = "no" } else {
+    r.planned = "yes"
+    r.plan = steps
+  }
+  return R.save(root, r)
+}
+
+fn current(r: map): any {
+  for s in get(r, "plan", []) { if s.state == "open" { return s } }
+  return null
+}
+
+fn step_text(r: map): string {
+  let s = current(r)
+  if s == null { return "" }
+  let all = get(r, "plan", [])
+  var t = "\nThis request is done one step at a time. Do only step " + str(s.n) + " of " + str(len(all)) + ": " + s.what + "\n"
+  if s.check != "" { t = t + "It is done when: " + s.check + "\n" }
+  for p in all {
+    if p.state != "open" {
+      var g = "nothing came back from a tool (unverified)"
+      if get(p, "evidence", "") != "" { g = R.clip(p.evidence, 300) }
+      t = t + "Step " + str(p.n) + " (" + p.what + ") gave: " + g + "\n"
+    }
+  }
+  return t + "Use the tools to do it, then say in one line what came back.\n"
+}
+
+fn close_step(root: string, id: string, calls: list): map {
+  var r = R.load(root, id)
+  if r == null { raise("plan: no compartment " + R.safe(id)) }
+  let s = current(r)
+  if s == null { return r }
+  var ev = []
+  var co = []
+  for c in calls {
+    if get(c, "ok", false) == true and str(get(c, "result", "")) != "" { ev = push(ev, str(get(c, "tool", "")) + ": " + R.clip(get(c, "result", ""), 300)) }
+    if get(c, "ok", false) != true { co = push(co, str(get(c, "tool", "")) + ": " + R.clip(get(c, "error", ""), 200)) }
+  }
+  let has = len(ev) > 0
+  var steps = []
+  for p in r.plan {
+    var q = p
+    if p.n == s.n {
+      q.evidence = join(ev, " · ")
+      q.counter = join(co, " · ")
+      q.confidence = D.confidence(has, len(co) > 0, 0, 0, 0)
+      if has { q.state = "done" } else { q.state = "unverified" }
+    }
+    steps = push(steps, q)
+  }
+  r.plan = steps
+  return R.save(root, r)
+}
+
+fn summary(r: map): string {
+  var lines = []
+  for p in get(r, "plan", []) {
+    var l = str(p.n) + ". " + p.what + ": " + p.state
+    if p.state != "open" { l = l + " (confidence " + str(get(p, "confidence", 0)) + ")" }
+    if get(p, "evidence", "") != "" { l = l + " — " + R.clip(p.evidence, 200) }
+    lines = push(lines, l)
+  }
+  return join(lines, "\n")
+}

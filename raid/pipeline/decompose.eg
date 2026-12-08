@@ -80,11 +80,11 @@ fn _ask_of(fw: map, role: string): string {
 // 2026-12-07, the second live run: the 3b copied the field names ("what must be known | …") and the one shared example. Each role says what
 // goes on each side of " | " in plain words and shows an example of its own; nothing it could copy as a label.
 fn _how(role: string): string {
-  if role == "percent" { return "Write exactly 1 line: the first small piece of it, then \" | \", then how you would see that piece is done. Example: open one job site | its search page is showing" }
+  if role == "percent" { return "Write exactly 1 line: the first small piece of it, then \" | \", then how you would see that piece is done. An example from another task, making tea: boil the water | it is bubbling" }
   if role == "constraints" { return "Write 1 to 3 lines. Each line: something that would stop it, then \" | \", then how to check that it is not in the way. Example: no account on the site | signed in to the site. If nothing would stop it, write NONE" }
   if role == "prerequisites" { return "Write 1 to 3 lines. Each line: something that has to be true first, then \" | \", then how to check it is true. Example: a profile listing his skills | the profile page is published. If nothing is needed first, write NONE" }
   if role == "knowledge" { return "Write 1 to 3 lines. Each line: a fact needed before starting, then \" | \", then where that fact is found. Example: which sites post scraping jobs | a web search. If nothing, write NONE" }
-  return "Write 2 to 5 lines, one smaller piece of it per line. Each line: the piece, then \" | \", then how you would see that piece is done. Example: open one job site | its search page is showing"
+  return "Write 2 to 5 lines, one smaller piece of it per line. Each line: the piece, then \" | \", then how you would see that piece is done. An example from another task, making tea: boil the water | it is bubbling. Another, for a web page: open the page | its title shows"
 }
 fn prompt_role(step: string, end: string, question: string, role: string, done: list): string {
   var d = ""
@@ -177,13 +177,47 @@ fn parse(text: string): map {
     let b = _bare(l)
     if len(b) >= 3 and find_text(upper(b), "UNKNOWN") < 0 and len(pieces) < MAX_PIECES {
       let bar = find_text(b, "|")
-      if bar > 0 { pieces = push(pieces, { what: trim(slice(b, 0, bar)), pass_when: trim(slice(b, bar + 1, len(b))) }) }
+      if bar > 0 { pieces = push(pieces, { what: trim(slice(b, 0, bar)), pass_when: _tail_off(trim(slice(b, bar + 1, len(b)))) }) }
       else { pieces = push(pieces, { what: b, pass_when: null }) }
     }
   }
-  return { unit: false, pieces: filter(pieces, fn(p) = len(p.what) >= 3) }
+  // a keyword is never a piece (live, 2026-12-07: "3. UNIT | Copilot confirms the links are saved")
+  return { unit: false, pieces: filter(pieces, fn(p) = len(p.what) >= 3 and not (["UNIT", "NONE", "UNKNOWN"] contains upper(trim(p.what)))) }
 }
 
+/** a check the 3b ran on into a keyword ("the links are saved in a list. UNIT") keeps only the check */
+fn _tail_off(c: string): string {
+  var t = trim(c)
+  for k in [" UNIT", " UNKNOWN", " NONE"] { if len(t) > len(k) and upper(slice(t, len(t) - len(k), len(t))) == k { t = trim(slice(t, 0, len(t) - len(k))) } }
+  return t
+}
+
+// 2026-12-07, Copilot's plans on the 3b: "what is the weather in portland" came back as the prompt's own example ("open one job site"), and
+// "fix the failing test in raid/pipeline" as the request said back five times. Neither is a piece: refused here, deterministically, before any
+// is kept (his "its only as useful as its most accurate data").
+let EXAMPLES = ["boil the water", "open the page", "open one job site", "no account on the site", "a profile listing his skills", "which sites post scraping jobs"]
+
+/** how much of b's words a holds (words of four letters or more): 1 when a says all of b */
+fn cover(a: string, b: string): num {
+  var wb = []
+  for w in split(lower(b), " ") { let x = trim(replace(replace(w, ".", ""), ",", "")); if len(x) > 3 and not (wb contains x) { wb = push(wb, x) } }
+  if len(wb) == 0 { return 0 }
+  let la = lower(a)
+  return len(filter(wb, fn(w) = find_text(la, w) >= 0)) / len(wb)
+}
+
+/** pieces that are real: not the step said back (nearly all its words), not one said twice, not the prompt's example copied word for word */
+fn clean(pieces: list, step: string): list {
+  var out = []
+  for p in pieces {
+    let said_back = cover(p.what, step) >= 0.8
+    let twice = len(filter(out, fn(o) = cover(o.what, p.what) >= 0.8 and cover(p.what, o.what) >= 0.8)) > 0
+    let w = lower(trim(replace(p.what, ".", "")))
+    let copied = (EXAMPLES contains w) and cover(step, w) < 0.5
+    if not said_back and not twice and not copied { out = push(out, p) }
+  }
+  return out
+}
 fn _none(t: string): bool {
   let u = upper(trim(t))
   return u == "" or slice(u, 0, 4) == "NONE" or find_text(u, "UNKNOWN") >= 0
@@ -296,7 +330,8 @@ fn one(start: map, id: string, ask: any, fws: map): map {
   if percents == 0 and first != "" {
     let a = ask(prompt_role(n.what, end, first, "pieces", _whats(dag, n.needs)))
     if a.why != null { return { dag: start, how: "fault", why: a.why } }
-    let p = parse(a.text)
+    let p0 = parse(a.text)
+    let p = { unit: p0.unit, pieces: clean(p0.pieces, n.what) }
     if p.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "first" }), how: "unit", why: null } }
     if len(p.pieces) >= 2 {
       let kc = _keep_claim(fw, ask, _mark(B.propose(dag, id, p.pieces, []).dag, id, { by: "first" }), id, "pieces", first, trim(a.text))
@@ -309,7 +344,8 @@ fn one(start: map, id: string, ask: any, fws: map): map {
   if backup == "" { return { dag: _mark(dag, id, { asked: true, gap: "the framework has no backup question and the first broke nothing" }), how: "gap", why: null } }
   let b = ask(prompt_role(n.what, end, backup, "percent", _whats(dag, n.needs)))
   if b.why != null { return { dag: start, how: "fault", why: b.why } }
-  let q = parse(b.text)
+  let q0 = parse(b.text)
+  let q = { unit: q0.unit, pieces: clean(q0.pieces, n.what) }
   if q.unit { return { dag: _mark(dag, id, { unit: true, asked: true, by: "backup" }), how: "unit", why: null } }
   if len(q.pieces) == 0 { return { dag: _mark(dag, id, { asked: true, gap: "neither question broke it down" }), how: "gap", why: null } }
   let pr = B.propose(dag, id, [q.pieces[0]], [])

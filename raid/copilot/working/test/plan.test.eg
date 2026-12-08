@@ -1,0 +1,97 @@
+// raid/copilot/working/test/plan.test.eg — Copilot works his framework, one step at a time, each step's evidence what its tools gave back
+// (L1 expanded_2026_12_07_copilot_works_his_framework). The model is a stand-in (ask is passed in): what is checked is the plan, not a model.
+use "../plan.eg" as PL
+use "../request.eg" as R
+
+let SCRATCH = "raid/copilot/data/test-plan"
+
+fn fresh(id: string, words: string): map {
+  if path_exists(SCRATCH + "/" + R.DIR + "/" + id) { remove_path(SCRATCH + "/" + R.DIR + "/" + id) }
+  return R.open(SCRATCH, id, words, ["clear_glass_browser"])
+}
+
+fn two(w: string): map = { text: "open the job site | its search page is showing\nsearch for scraping gigs | a list of gigs shows", why: null }
+
+test "his first question is asked of his words, word for word" {
+  let w = PL.question(".", "find me three scraping gigs")
+  expect find_text(w, "what is the smallest representable piece of this step?") >= 0
+  expect find_text(w, "find me three scraping gigs") >= 0
+  expect find_text(w, "write UNIT") >= 0, "a request may be one small action: then no plan is needed"
+}
+
+test "when it is needed: UNIT or one piece is no plan; two pieces are" {
+  let w = "find me three scraping gigs"
+  expect len(PL.from_answer("UNIT", w)) == 0
+  expect len(PL.from_answer("open example.com | the page shows", w)) == 0
+  let s = PL.from_answer("open the job site | its search page is showing\nsearch for scraping gigs | a list of gigs shows", w)
+  expect len(s) == 2
+  expect s[0].what == "open the job site"
+  expect s[0].check == "its search page is showing"
+  expect s[1].state == "open"
+}
+
+test "the plan is kept in the request's compartment and asked once; a reload reads it back" {
+  fresh("plan-1", "find me three scraping gigs")
+  let r = PL.plan(SCRATCH, "plan-1", two)
+  expect r.planned == "yes"
+  expect len(r.plan) == 2
+  var asked = 0
+  let again = PL.plan(SCRATCH, "plan-1", fn(w) = { text: "UNIT", why: null })
+  expect len(again.plan) == 2, "never asked again"
+  expect PL.current(again).n == 1
+}
+
+test "the model is handed one step at a time, with its check" {
+  fresh("plan-2", "find me three scraping gigs")
+  let r = PL.plan(SCRATCH, "plan-2", two)
+  let t = PL.step_text(r)
+  expect find_text(t, "Do only step 1 of 2: open the job site") >= 0
+  expect find_text(t, "It is done when: its search page is showing") >= 0
+  expect find_text(t, "search for scraping gigs") < 0, "the next step is not handed yet"
+}
+
+test "what the tools gave back is the step's evidence; with it the step is done and its confidence rises" {
+  fresh("plan-3", "find me three scraping gigs")
+  PL.plan(SCRATCH, "plan-3", two)
+  let r = PL.close_step(SCRATCH, "plan-3", [{ tool: "clear_glass_browser", args: "\{\}", ok: true, error: "", result: "Upwork search: 42 results for web scraping" }])
+  expect r.plan[0].state == "done"
+  expect find_text(r.plan[0].evidence, "42 results") >= 0
+  expect r.plan[0].confidence == 0.6
+  expect PL.current(r).n == 2
+  expect find_text(PL.step_text(r), "Step 1 (open the job site) gave: clear_glass_browser: Upwork search: 42 results") >= 0
+}
+
+test "a step with nothing from a tool is unverified, never taken as done; a failed call is its counter evidence" {
+  fresh("plan-4", "find me three scraping gigs")
+  PL.plan(SCRATCH, "plan-4", two)
+  let r = PL.close_step(SCRATCH, "plan-4", [{ tool: "clear_glass_browser", args: "\{\}", ok: false, error: "Clear Glass is not running", result: "" }])
+  expect r.plan[0].state == "unverified"
+  expect r.plan[0].confidence == 0
+  expect find_text(r.plan[0].counter, "not running") >= 0
+  let s = PL.summary(r)
+  expect find_text(s, "1. open the job site: unverified (confidence 0)") >= 0
+  expect find_text(s, "2. search for scraping gigs: open") >= 0
+}
+
+test "a model that cannot be reached plans nothing, said, and the request runs as one step" {
+  fresh("plan-5", "find me three scraping gigs")
+  let r = PL.plan(SCRATCH, "plan-5", fn(w) = { text: "", why: "the model door did not answer" })
+  expect r.planned == "no"
+  expect find_text(r.plan_why, "did not answer") >= 0
+  expect PL.current(r) == null
+  expect PL.step_text(r) == ""
+  remove_path(SCRATCH)
+}
+
+test "not pieces, refused before any is kept: the request said back, a step said twice, the prompt's example copied, a keyword run on" {
+  let fix = "fix the failing test in raid/pipeline"
+  expect len(PL.from_answer("fix the failing test in raid/pipeline | it shows\nfix the failing test in raid/pipeline | its error shows", fix)) == 0
+  let wx = "what is the weather in portland"
+  expect len(PL.from_answer("open one job site | its search page is showing\ncheck job search results | all jobs are listed", wx)) == 0, "the example copied, and one piece left is no plan"
+  // the 3b's answer from the live run, word for word
+  let gigs = PL.from_answer("1. Open one job site | its search page is showing.\n2. Find three freelance web scraping gigs | their links are saved.\n3. Confirm the links are saved | the links are saved in a list. UNIT", "find three freelance web scraping gigs and save their links")
+  expect len(gigs) == 2, "the example copied is dropped; the two real pieces stay"
+  expect gigs[0].what == "Find three freelance web scraping gigs"
+  expect gigs[1].check == "the links are saved in a list."
+  expect len(PL.from_answer("Find three gigs | three found\nSave their links | links saved\nUNIT | Copilot confirms the links are saved", "find three freelance web scraping gigs and save their links")) == 2, "UNIT is never a step"
+}

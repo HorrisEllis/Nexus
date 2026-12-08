@@ -7,6 +7,7 @@
 //   open(root, id, words, tools)   → the request (made, or read back when it is already on disk: a retry goes on from it)
 //   step(root, id, s)              → one tool call added: { tool, args, ok, error, result }
 //   close(root, id, answer, ok)    → answered (or failed, said why); the compartment stays
+//   save(root, r)                  → the request written back whole
 //   load(root, id)                 → the request, or null
 //   last(root, except)             → the newest other request, or null
 //   memory(r, budget)              → the request as working memory, for the model to read; at most budget characters, the newest kept
@@ -51,6 +52,9 @@ fn _save(root: string, r: map): map {
   write_file(d + "/request.eg", box.write([bv.as_box("request", "request", "copilot.request." + safe(r.id), r)]))
   return r
 }
+
+/** the request written back whole (the plan, raid/copilot/working/plan.eg, keeps its steps on it) */
+fn save(root: string, r: map): map = _save(root, r)
 
 fn open(root: string, id: string, words: string, tools: list): map {
   let had = load(root, id)
