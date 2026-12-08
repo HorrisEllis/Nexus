@@ -82,6 +82,44 @@ test "neither question breaking it down is a gap, said, never a loop" {
   expect r.dag.nodes["end"].gap == "neither question broke it down"
 }
 
+test "his framing questions, word for word" {
+  expect D.IMPOSSIBLE == "what constraint or problem would make this impossible?"
+  expect D.POSSIBLE == "What would make this possible?"
+}
+
+test "what would make it impossible is kept on the step as its constraints, with their checks" {
+  let d0 = B.start("apply to a gig on upwork", null)
+  let ask = fn(w) = if_text(find_text(w, "impossible") >= 0, "no upwork account | signed in to upwork\nno connects left | connects above zero", "NONE")
+  let r = D.frame(d0, "end", ask)
+  expect r.why == null
+  let n = r.dag.nodes["end"]
+  expect len(n.constraints) == 2
+  expect n.constraints[0].what == "no upwork account"
+  expect n.constraints[1].check == "connects above zero"
+  expect n.framed == true
+  expect len(n.needs) == 0, "NONE for what makes it possible adds nothing"
+}
+
+test "what would make it possible becomes the steps it needs first, broken down like any other" {
+  let d0 = B.start("apply to a gig on upwork", null)
+  let ask = fn(w) = if_text(find_text(w, "make this possible") >= 0, "a profile with his skills | the profile is published", "NONE")
+  let r = D.frame(d0, "end", ask)
+  let n = r.dag.nodes["end"]
+  expect len(n.prerequisites) == 1
+  expect len(n.needs) == 1
+  expect n.asked == false, "still to be broken down after"
+  expect B.open_of(r.dag) contains n.prerequisites[0]
+}
+
+test "a node is framed once, then broken down" {
+  let d0 = B.start("open example.com", null)
+  var calls = 0
+  let r = D.run(d0, fn(w) = if_text(find_text(w, "smallest representable") >= 0, "UNIT", "NONE"), 5, nosave)
+  expect r.units == 1
+  expect r.dag.nodes["end"].framed == true
+  expect r.open == 0
+}
+
 fn if_text(c: bool, a: string, b: string): map {
   if c { return { text: a, why: null } }
   return { text: b, why: null }

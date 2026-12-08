@@ -259,6 +259,13 @@ spec:
             solution or of the next end state?" The 1% is a node with its gate; once it passes, the question is asked again of what is left,
             so the whole is mapped one percent at a time, each percent on disk. Both questions at every level; written in Emerge, as the rest
             of the pipeline (§17.13).
+        the_framing_questions:
+          his: '"what constraint or problem would make this impossible? also: What would make this possible?" (2026-12-07)'
+          does: >-
+            Asked of every node once, before it is broken down. What would make it impossible is kept on the node as its constraints, each with
+            how to check it is not in the way; they go into the contract as the gate's guards. What would make it possible becomes the steps the
+            node needs first (his "pre-req is the onditinoss for the onditions"), broken down like any other. Built 0.60.775 (decompose.eg
+            frame, 13/13).
 
     SE7_a_gate_on_every_edge:
       status: OPEN
