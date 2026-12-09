@@ -379,3 +379,34 @@ the rest (PC7: run again until the end state holds); Section 11 is somatic — t
     { "id": "hostile", "section": "Section 10 — Hostile verification", "does": "Attack it before integrating: the weakest assumption, what holds the most weight, where it could fail silently, the opposite. Integrate only what survives.", "takes": ["idea", "hypothesis", "contract"], "gives": ["output"], "after": ["outside-mind", "sandbox", "constraints"] }
   ] }
 ```
+
+## ADDENDUM 2026-12-09 — The instrument: a baseline, its invariants, its tension points (his)
+James, 2026-12-09: "we can use it as a predictive algorithm. cancer research. reverse aging from a baseline establish from multi datapoins.
+like reverse sigmas converging. idea scoring. it can measure anything from something else. reverse engineering. its completely agnostic. this
+should be included in the framework." Earlier the same day, choosing its band: "the calculated average from invariants" · "using the tension
+points from anomolies or contradiction, to inform. this is anonmomly detection. its agnostic. can be used for an unbelievable amount".
+Before that, 2026-11-07: "the baseline is the sum of both peaks. The tension points, are the baseline or if it dips is the point with the most
+tension" · "oscillations are a part of nature" (Rhythm and Polarity).
+
+The method (his; the wording of the steps is the coder's, his to correct):
+- Establish the baseline from the thing's own datapoints, many of them: where its two poles meet (the sum of both peaks), and its own swing.
+  No fixed scale; nothing hardcoded; the same rhythm at any size reads the same.
+- The band is what its peaks hold to: their average plus their own widest spread (the invariants). Inside the band is deviation (sigma);
+  past it is a gap (delta), its depth the tension.
+- Tension points are kept, never discarded: an anomaly or a contradiction informs (Part 4, tension as fuel). One that keeps holding means
+  the baseline itself moved (a new regime); one that does not is the gap to work on.
+- Measure anything from something else: the baseline of one thing is the scale another is read against (relational; Section 14).
+- Reverse sigmas converging (the coder's reading, to confirm): set the target baseline first, from the datapoints of the state wanted (the
+  end state, Section 2), and read the present against it; the work is the sigmas converging toward zero, and the tension points say where
+  they will not. Run backward, it is reverse engineering: from the outcome's baseline to the conditions that hold it (Section 4).
+- Predictive: a rhythm learned is a rhythm projected; where the next turning point should fall, and how far a reading may go before it is a
+  gap, are known before it arrives.
+
+Where he names it may serve (his ideas, as directions, not results): prediction; cancer research; reversing aging against a baseline
+established from many datapoints; idea scoring; reverse engineering; anything measured from something else. Nothing here claims a result in
+any of those fields; each would be its own end state, tested against its own data (Section 10, hostile verification).
+
+Where it lives in Nexus (the proof of concept): emerge/emerge/field/wave.eg (the one instrument: baseline, band from invariants, sigma,
+delta, tension, tension points), used by WARP 2's field (causal.eg, synth.eg), RAID's regimes (raid/reasoning/regime.eg), Intelligence's CFR
+(intelligence/cfr/measure.eg) and the pulse (emerge/kinds/pulse.eg). Tested on COS's own ledger, 2026-12-09: of 1,960 freezes, 2.4% flagged as
+gaps (the mean crest flagged 17.4%), its top gaps real incidents.

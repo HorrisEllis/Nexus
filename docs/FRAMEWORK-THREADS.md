@@ -967,3 +967,5 @@ T4, 2026-12-08, his "none of them should be hardcoded", executed in 0.60.788 (sl
 T4, 2026-12-09, his layers ("c but what about raid since it's the reasoning system?" · "this is an autonomous system."), executed in 0.60.789 (slice 2):
 - regime.eg learns RFR2's regimes from the signal's own rhythm. Each setting says which layer it came from.
 - Prediction, registered before it's measured: on the observe ledger's recorded runs, the learned regimes flag fewer false "degraded" than the fixed 3σ rule while catching the same real failures. Open until observe moves onto regime.eg.
+
+- 2026-12-09 (0.60.801) — the instrument (baseline, band from invariants, tension points) added to the framework at his word. Executed, not conceptual: wave.eg tested on COS's ledger (freezes 17.4% -> 2.4% flagged). His named applications (prediction, cancer research, reverse aging, idea scoring, reverse engineering) are untested directions; none has a prediction registered yet.
