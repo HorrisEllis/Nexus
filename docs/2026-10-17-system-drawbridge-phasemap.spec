@@ -949,3 +949,16 @@ stays the ratchet; the wall is the proof.
   # RAID: the canvas is a system of its own (sovereign, §5.9–§5.16), built in Emerge, on CRF-CIE-EG's core, owned by neither. Emerge, RAID's
   # pipeline, branching, debugging, ideas and every other part of Nexus run through it as kinds; none of them holds it. Its home (its own
   # folder and repository, EAS_D11's rule; Eravos v2) is his to name.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32 corrected: the canvas is built in Looking Glass (EmergentGraphics), not a system of its own ──
+  # James, 2026-12-09: "its not a system per se. its built in looking glass. no electron. each layer of the ui can interact with the canvas.
+  # like the ui in looking glass, look at the spec." · "also like one component is meant to be made up its primitives. those encoded by
+  # crf-cie-eg to map it all." · "okay get copilot to try to build this end to end."
+  # Correcting the addendum above ("a system of its own"): the canvas is built in Looking Glass, EmergentGraphics' repository, on its spec:
+  # egx.spec §2.2 (layers a runtime operation, added and removed live, none named in the engine) and §2.3 (layers isolated, talking only by
+  # typed messages on the event bus, the interaction contract), so each UI layer interacts with the canvas through the bus; EGX's own plan
+  # already holds it: docs/eravos-v2-emerge-looking-glass.eg EL8 ("ERAVOS UI on Looking Glass: canvas, windows, wires, timeline, piano roll as
+  # typed data") and C1 ("the canvas rebuilt in Emerge on Looking Glass, bottom up"), EL9 (Electron dropped). Each component is made of its
+  # primitives, each encoded by CRF-CIE-EG, so the whole is mapped.
+  # Sent through Copilot the same day (his "get copilot to try to build this end to end"): build bmxgbkyxz (raid/data/requests/), waiting on
+  # his yes to its spec.
