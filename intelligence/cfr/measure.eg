@@ -72,3 +72,14 @@ fn delta(intervals: list, interval: num, sizes: list, size: num, prev_size: num)
   if not ms and not mi { said = "not measured: too little of its own rhythm yet" } else if not opened { said = "inside its own bands" }
   return { tension: tension, friction: friction, slope: slope, gap: opened, measured: ms or mi, why: said }
 }
+
+// collapse(coherences, c) → { collapsed, measured, depth, why }
+//   The field's coherence read against its own history, the dip way: a collapse is coherence past the band its troughs hold (wave.eg since
+//   0.60.800), not under a fixed 0.25. James, 2026-12-08: "none of them should be hardcoded". Until it has a rhythm (three troughs: a steady
+//   fall from where it started is not yet a band to fall out of; tried first without, a boot entry read as a collapse), no collapse
+//   is claimed, said (never a guess).
+fn collapse(coherences: list, c: num): map {
+  if not learnable(coherences) or len(W.peaks(coherences).troughs) < 3 { return { collapsed: false, measured: false, depth: 0, why: "coherence has no rhythm of its own yet (three troughs): no collapse claimed" } }
+  let m = W.measure(coherences, c, "dip")
+  return { collapsed: m.gap, measured: true, depth: squash(m.tension), why: "coherence " + m.why }
+}

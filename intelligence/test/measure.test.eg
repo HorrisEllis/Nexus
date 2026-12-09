@@ -35,3 +35,17 @@ test "the same rhythm at any scale gives the same score (no fixed scale)" {
   let b = M.sigma(map(beats(), fn(v) = v * 1000), 300000, map(sizes(), fn(v) = v * 1000), 40000)
   expect a.score == b.score and a.score > 0.5, str(a) + " " + str(b)
 }
+
+// 2026-12-09 (0.60.805) — the collapse threshold 0.25 gone: coherence read against its own band, the dip way.
+test "collapse: coherence past the band its own troughs hold, not under a fixed 0.25" {
+  let steady = [0.6, 0.64, 0.6, 0.56, 0.6, 0.64, 0.6, 0.56, 0.6, 0.64, 0.6, 0.56, 0.6, 0.64, 0.6, 0.56, 0.6]
+  expect M.collapse(steady, 0.5).collapsed, "0.5 is far below where this field's coherence ever dips"
+  expect M.collapse(steady, 0.57).collapsed == false, "0.57 is inside its own band"
+  let low = [0.2, 0.24, 0.2, 0.16, 0.2, 0.24, 0.2, 0.16, 0.2, 0.24, 0.2, 0.16, 0.2, 0.24, 0.2, 0.16, 0.2]
+  expect M.collapse(low, 0.2).collapsed == false, "a field that lives near 0.2 is not collapsed at 0.2 (the fixed 0.25 said it was)"
+  expect M.collapse([0.6, 0.6], 0.1).measured == false, "too little to learn from: no collapse claimed"
+}
+
+test "no rhythm, no collapse: a field still settling from its start is not collapsing (a boot entry once read as one)" {
+  expect M.collapse([0.6, 0.58, 0.56, 0.55, 0.53], 0.5).measured == false, "a steady fall with no troughs yet claims nothing"
+}

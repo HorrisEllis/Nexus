@@ -362,3 +362,13 @@ spec:
 # lib/cfr/sigma.js, intelligence/cfr/delta.js. Still fixed, said: CFR_COLLAPSE_THRESHOLD 0.25 and the field's own dimensions (field.js), the
 # routes' query defaults (0.3, 0.4). Open, his: where a band's edge sits (warp/spec/warp-2.spec ADDENDUM 0.60.791). Intelligence is down;
 # its restart (COS) picks this up.
+
+# ── ADDENDUM 2026-12-09 (0.60.805) — the collapse threshold learned (E1, his order step 1) ──
+# James, 2026-12-08: "none of them should be hardcoded" · 2026-12-09: "I want movement and not to have to keep telling you what everything does. I fucking hate redundancy when it's uneeded." CFR_COLLAPSE_THRESHOLD (0.25) is gone from intelligence/cfr/ledger.js:
+# a collapse is the field's coherence past the band its own troughs hold (intelligence/cfr/measure.eg collapse, on wave.eg), read against the
+# coherence history the ledger keeps (maxHistory). No collapse is claimed before coherence has three troughs: tried first without, a boot
+# entry read as a collapse. The status route says collapseThreshold null. Tests: measure 7/7; C0 collapse anchor 3/3 (its third-emit rule
+# was the constant's; now the anchor is exactly one of the test's own entries, and the learned rule caught a real slow decline in its priming
+# rhythm). Still fixed, said: field.js's event nudge table, its damping toward 0.5 and computeRegime's thresholds (the regime is RAID's to
+# name, E2). Found, not from this change (they fail on the commit before): test-dynamic-tension's 'source-a has real data' (3 readings are too
+# few to learn from since 0.60.791) and test-guardian-cfr-consolidation's GCC-003 (an archived original missing).

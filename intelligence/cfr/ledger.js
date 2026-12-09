@@ -78,8 +78,9 @@ function _getCompoundModule() {
 // ── Gap threshold constants ───────────────────────────────────────────────────
 // Superseded 2026-12-09 (0.60.791), kept as words (§0.3): SIGMA_GAP_THRESHOLD 0.70 (the 'sigma.spike' gap goes: a gap is delta's, his
 // 2026-11-07) and DELTA_TENSION_THRESHOLD 0.75 (a delta gap is now a value past its type's own band, measure.eg). CFR_COLLAPSE_THRESHOLD
-// stays until the field's own dimensions are learned (field.js, the next slice), said.
-const CFR_COLLAPSE_THRESHOLD = 0.25; // coherence below this → emit gap
+// went 2026-12-09 (0.60.805): a collapse is coherence past the band its own troughs hold (measure.eg collapse), read against the field's
+// coherence history (the ledger's own memory bound, maxHistory).
+// was: const CFR_COLLAPSE_THRESHOLD = 0.25; // coherence below this → emit gap
 
 function createCFRLedger({
   ledgerDir,
@@ -105,6 +106,7 @@ function createCFRLedger({
   let _history        = [];
   let _sseClients     = new Set();
   let _stats          = {};
+  let _coherences     = [];   // the field's coherence, entry by entry: what a collapse is read against (0.60.805)
   let _baseline       = {};
   let _lastByType     = {};
 
@@ -304,10 +306,14 @@ function createCFRLedger({
 
   // ── Gap emission ─────────────────────────────────────────────────────────────
   function _checkGaps(entry) {
-    if (!onGap) return;
-
     const t = Math.max(entry.delta?.tension ?? 0, entry.delta?.friction ?? 0);
     const c = entry.cfr?.coherence ?? 1;
+    // 0.60.805: the collapse is read against the coherence before this entry, then this entry joins that history (bounded by maxHistory)
+    const M = _getMeasure();
+    const fell = M ? _plain(M.collapse(_coherences, c)) : { collapsed: false, measured: false, depth: 0, why: 'the instrument is not built' };
+    _coherences.push(c);
+    if (_coherences.length > maxHistory) _coherences.shift();
+    if (!onGap) return;
 
     // A gap is delta's (his, 2026-11-07): a value past its type's own band. The 'sigma.spike' gap is gone (superseded, §0.3).
     if (entry.delta?.gap === true) {
@@ -319,12 +325,13 @@ function createCFRLedger({
       });
     }
 
-    if (c <= CFR_COLLAPSE_THRESHOLD) {
+    // 2026-12-09 (0.60.805): a collapse is coherence past the band its own troughs hold, not under a fixed 0.25 (measure.eg collapse)
+    if (fell.collapsed === true) {
       onGap({
         type:     'cfr.collapse',
-        severity: 1 - c,
+        severity: fell.depth,
         entry,
-        message:  `CFR coherence collapsed to ${c.toFixed(2)} (regime: ${entry.cfr?.regime})`,
+        message:  `CFR ${fell.why} (regime: ${entry.cfr?.regime})`,
       });
     }
   }
@@ -445,7 +452,7 @@ function createCFRLedger({
         historySize: _history.length,
         sigmaThreshold:   null,   // 2026-12-09: none; a gap is a value past its type's own band (measure.eg)
         gapRule:          'past its own band (learned per event type)',
-        collapseThreshold: CFR_COLLAPSE_THRESHOLD,
+        collapseThreshold: null,  // 2026-12-09: none; coherence past its own band (measure.eg collapse)
       });
       return true;
     }

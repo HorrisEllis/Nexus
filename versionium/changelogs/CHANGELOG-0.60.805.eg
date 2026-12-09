@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.805: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-805-2026-12-09-collapse-learned : section id "changelog.0.60.805.s-0-60-805-2026-12-09-collapse-learned" uuid "d1fae604-9031-4bad-8f88-2026120908050" {
+  # 0.60.805 — 2026-12-09 — CFR's collapse learned, the fixed 0.25 gone (E1)
+  James, 2026-12-09: "I want movement and not to have to keep telling you what everything does. I fucking hate redundancy when it's uneeded."
+
+  - intelligence/cfr/measure.eg collapse: coherence past the band its own troughs hold; nothing claimed before three troughs. Tests 7/7.
+  - intelligence/cfr/ledger.js: CFR_COLLAPSE_THRESHOLD gone (kept as words); the ledger keeps the field's coherence history.
+  - tests/modules/test-c0-cfr-collapse-anchor.test.js: its rule was the constant's; it now primes a rhythm and anchors to its own entries. 3/3.
+  - Still fixed, said: field.js's nudges, damping, regime thresholds. Two failing tests found that fail before this change too.
+}

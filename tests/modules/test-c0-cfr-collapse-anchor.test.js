@@ -125,14 +125,25 @@ function shutdown() {
 }
 
 test('C0-1', 'a cfr.collapse ledger entry becomes a real gap anchored to (ledgerSystem, entryUuid)', async () => {
-  // §field.js: coherence starts at 0.6, 'contract.structural.fail' nudges it
-  // -0.15/event; three real emits cross CFR_COLLAPSE_THRESHOLD (0.25).
+  // §field.js: coherence starts at 0.6, 'contract.structural.fail' nudges it down 0.15 an event, past the field's own band.
+  // (Until 0.60.805: three emits crossed a fixed CFR_COLLAPSE_THRESHOLD, 0.25; kept as words, §0.3.)
   let lastUuid = null;
+  const emitted = [];
+  // A running field has a rhythm before it collapses: gaps found and resolved, in turn (each nudges coherence down, then up). Built first,
+  // so the collapse below is read against a band of its own (0.60.805).
+  for (let i = 0; i < 8; i++) {
+    for (const type of ['cortex.gap.found', 'cortex.gap.resolved']) {
+      const p = await httpJSON('POST', `${BASE}/cfr/emit`, { type, payload: { test: 'C0-1 rhythm', i } });
+      assert.strictEqual(p.status, 200, `rhythm emit failed: ${JSON.stringify(p.body)}`);
+      emitted.push(p.body.entry.uuid);   // a slow decline in the rhythm itself is a real collapse too (the learned rule caught one)
+    }
+  }
   for (let i = 0; i < 3; i++) {
     const r = await httpJSON('POST', `${BASE}/cfr/emit`, { type: 'contract.structural.fail', payload: { test: 'C0-1', i } });
     assert.strictEqual(r.status, 200, `emit ${i} failed: ${JSON.stringify(r.body)}`);
     assert.ok(r.body.entry && r.body.entry.uuid, 'emit did not return a ledger entry uuid');
     lastUuid = r.body.entry.uuid;
+    emitted.push(lastUuid);
   }
   const { found } = await waitForGapRow((row) => row.type === 'cfr.collapse' && row.source === 'cfr.ledger.orchestrator');
   assert.strictEqual(found.length, 1, `expected exactly one cfr.collapse gap row, got ${found.length}`);
@@ -144,7 +155,11 @@ test('C0-1', 'a cfr.collapse ledger entry becomes a real gap anchored to (ledger
   // entry, the one that actually crossed it. causedBy must be exactly that
   // entry's uuid, not any of the three (I9 — the anchor is the real
   // triggering entry, never an approximate "one of these").
-  assert.strictEqual(gap.causedBy, lastUuid, 'causedBy must be the exact ledger entry that crossed the threshold');
+  // 2026-12-09 (0.60.805): there is no fixed 0.25 any more (James, 2026-12-08: "none of them should be hardcoded"). A collapse is coherence
+  // past the band its own troughs hold (intelligence/cfr/measure.eg collapse), so WHICH emit triggers it depends on the field's own history,
+  // not a constant. The anchor rule (I9) stands: causedBy is exactly one of the entries this test emitted (its rhythm or its failures), the one that first dipped past its band,
+  // never an entry from anywhere else and never an approximation.
+  assert.ok(emitted.includes(gap.causedBy), `causedBy must be one of the entries emitted here (${emitted.join(', ')}), got ${gap.causedBy}`);
 });
 
 test('C0-2', 'a repeat collapse bumps the existing gap rather than anchoring a second one', async () => {

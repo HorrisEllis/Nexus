@@ -9,6 +9,7 @@ module.exports = function load($) {
   $.fn("axis", 2, v_axis);
   $.fn("sigma", 4, v_sigma);
   $.fn("delta", 5, v_delta);
+  $.fn("collapse", 2, v_collapse);
   $.at(16, F);
   const v_W = $.use("../../emerge/emerge/field/wave.eg", "W", __filename.replace(/\.js$/, '.eg'));
   function v_magnitude(v_x) {
@@ -153,6 +154,20 @@ module.exports = function load($) {
     return $.ty($.map(["tension", v_tension, "friction", v_friction, "slope", v_slope, "gap", v_opened, "measured", $.or(v_ms, () => v_mi), "why", v_said]), "map", false, "return value of delta");
     return $.ty(null, "map", false, "return value of delta");
   }
+  function v_collapse(v_coherences, v_c) {
+    v_coherences = $.ty(v_coherences, "list", false, "parameter coherences of collapse");
+    v_c = $.ty(v_c, "num", false, "parameter c of collapse");
+    $.at(82, F);
+    if ($.truth($.or($.not($.call(v_learnable, [v_coherences])), () => $.cmp("<", $.call($.b["len"], [$.get($.call($.get(v_W, "peaks"), [v_coherences]), "troughs")]), 3)), "if")) {
+      $.at(82, F);
+      return $.ty($.map(["collapsed", false, "measured", false, "depth", 0, "why", $.str(["coherence has no rhythm of its own yet (three troughs): no collapse claimed"])]), "map", false, "return value of collapse");
+    }
+    $.at(83, F);
+    let v_m = $.call($.get(v_W, "measure"), [v_coherences, v_c, $.str(["dip"])]);
+    $.at(84, F);
+    return $.ty($.map(["collapsed", $.get(v_m, "gap"), "measured", true, "depth", $.call(v_squash, [$.get(v_m, "tension")]), "why", $.add($.str(["coherence "]), $.get(v_m, "why"))]), "map", false, "return value of collapse");
+    return $.ty(null, "map", false, "return value of collapse");
+  }
   return Object.assign(Object.create(null), {
     "magnitude": v_magnitude,
     "squash": v_squash,
@@ -161,6 +176,7 @@ module.exports = function load($) {
     "axis": v_axis,
     "sigma": v_sigma,
     "delta": v_delta,
+    "collapse": v_collapse,
   });
 };
 if (require.main === module) {
