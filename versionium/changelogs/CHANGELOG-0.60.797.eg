@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.797: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-797-2026-12-09-ideas-become-specs-become-phases : section id "changelog.0.60.797.s-0-60-797-2026-12-09-ideas-become-specs-become-phases" uuid "d1fae604-9031-4bad-8f88-2026120907970" {
+  # 0.60.797 — 2026-12-09 — ideas become specs, specs become phases, sorted by domain (his scaffolding)
+  James, 2026-12-09: "like phases and specs. ideas become specs. specs become phases with pre-requisits and dependancies. sorted by domains for each conditions."
+
+  - docs/end-state.framework ADDENDUM 2026-12-09: his scaffolding, in his order: the end state and one step back; minimum vs optimal; by
+    domain; needs, desires, dreams; variables and problems; solutions and sub-solutions as phases with prerequisites and dependencies;
+    continuity as proof. Method only: his document's personal content stays out of the repository.
+  - IH6 expanded: idea → spec → phases → conditions by domain on the canvas.
+}
