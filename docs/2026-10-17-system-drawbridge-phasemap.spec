@@ -871,3 +871,32 @@ stays the ratchet; the wall is the proof.
   #   every piece of its UI is a disposable component, swapped while it runs (EGX's compose pattern, L-104/L-105); every component carries the
   #   core, so each system's canvas is the same core with its own additions. Once it edits text, the repositories are converted (encode.exe
   #   tree) and UTF-8 is only what an outside tool asks for.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32 expanded: the new canvas is the core; the Field from Eravos; kinds added from a file ──
+  # James, 2026-12-09: "don't need the ide yet. that will ne the new canvas build with the emerge core. then it will support everything emerge
+  # can do. the fields, kinds, boxes, all of it. it can read and understand new additions automatically. like if we add in the canvas a way of
+  # reading documents with the eg file extension it can understand how to read and adapt to the kind." · "emergentgraphics is the compiler i
+  # feel like. the ui editor and application framework, should it be seperate?" · "like kinds can be added from a new file. like how adding a
+  # zip in eravos adds the tool. i want it compatable from both sides. like modules aren't static. editable build surface with the canvas. add
+  # and remove modules, kinds change them anything like in eragvos." · "the core is the canvas. anything added builds from it." · "the canvas
+  # would have a editor that can edit itself? field in eravos canvas. look in eravos canvas. with emergent graphics we have a completely fluid
+  # ui system" · pointing to his repository: "https://github.com/HorrisEllis/Eravos-Canvas" · "we are building a new canvas. .then each
+  # component in the ui can be broken down into its primitives, with each core is the field that defines behavior, like the identity of the
+  # component."
+  # Read (the coder, from his repository at 5767a88, read only): Eravos's kernel knows no domain (kernel.js: "The kernel never learns what any
+  # domain is"); a dropped .zip installs a pack, any other file goes to the first handler an installed domain registered (intake.js); the
+  # Field (tools/core/field/field.js, his "Rename it Field", 2026-11-13) is a domain-free surface whose whole picture comes from the KIND that
+  # is open: a kind gives layers(doc) with fields, get, set, draw, and optionally tools, actions, stations; addKind checks it and names each
+  # problem. His rule there: "the constraint field only adds (an option, off by default)".
+  # DB32, expanded (his order, the IDE later, the canvas first):
+  # - the canvas is Emerge's core and nothing else; everything on it is an addition, its own file, and the core imports none (DB31 (d)).
+  # - a kind arrives as a file, as a zip adds a tool in Eravos: the canvas reads Emerge's own kinds (emerge/kinds/*.eg, boxes, fields) and adapts
+  #   to each, so a new .eg document is understood by the kind it declares; compatible both ways (an Eravos kind and an Emerge kind each
+  #   read by the other's surface, through one kind contract).
+  # - modules are not static: added, removed and changed on the canvas while it runs (hot-swapped, as EGX's components are composed).
+  # - the Field is the canvas's editor, and it edits itself: the Field is one more kind, opened in the Field.
+  # - every UI component breaks down into its primitives; at each component's core is its field, which defines its behaviour: the field is
+  #   the component's identity (CRF-CIE-EG's constraint relational field, crf.eg, per component).
+  # - EmergentGraphics draws it: the coder's answer to his question, to confirm: three parts, kept apart: the canvas (the core, in Emerge),
+  #   the editor (the Field, an addition on the canvas), and EGX (the graphics compiler and application framework: scenes to frames,
+  #   components composed), which the canvas and every addition draw through and which depends on neither. EGX stays its own repository.

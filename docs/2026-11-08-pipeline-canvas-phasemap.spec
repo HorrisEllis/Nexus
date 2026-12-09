@@ -3511,3 +3511,16 @@ phases_addendum_2026_12_05_one_door:
 # PC2 (a method per step and per gate, built 0.60.614: raid/automation/method.eg) set per step. Expanded: RAID's own reasoning (its
 # routing, decisions and contract reading, raid/reasoning, today JavaScript) runs the framework chosen for the request, from the same
 # methods, so the reasoning is swappable like any step. Reading to confirm: chosen per request, per project, or both.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — PC2 expanded: RAID's reasoning by framework, per intent, per domain, with Copilot's keywords ──
+  # James, 2026-12-09: "like i want as much of raid modular also. frameworks to change its reasoning. like fully editable configurable, for
+  # each intent, for each domain, with its respective keywords for copilot." (with, the same day: "i want raid to be able to run different
+  # frameworks for its reasoning.")
+  # What exists (read, not rebuilt): raid/pipeline/intents.eg (each intent: name, kind, words, fields; his "edit freely"); raid/pipeline/
+  # domains/*.domain (8 domains, each naming its default frameworks: "any other .framework may be named instead"); raid/pipeline/framework.eg
+  # (a .framework with steps compiles to a pipeline, nested at any depth) and frameworks/. The gap: an intent names no domain and no
+  # framework; a domain names no keywords; Copilot's own intents are seven, in JavaScript (raid/copilot/intents.js), not read from intents.eg;
+  # the .domain files are JSON (his rule for Emerge: "no .json files. only nodes").
+  # PC2, expanded: every intent box in intents.eg names its domain and its framework (editable, one field each); every domain is a box with
+  # its keywords and frameworks; Copilot reads its intents and keywords from those boxes, so adding an intent, a domain or a framework is a
+  # new box, a new file, with no code changed; RAID runs the framework the request's intent and domain name.
