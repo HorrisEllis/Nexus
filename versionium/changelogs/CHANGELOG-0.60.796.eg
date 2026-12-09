@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.796: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-796-2026-12-09-the-canvas-for-everything-not-done : section id "changelog.0.60.796.s-0-60-796-2026-12-09-the-canvas-for-everything-not-done" uuid "d1fae604-9031-4bad-8f88-2026120907960" {
+  # 0.60.796 — 2026-12-09 — the canvas keeps everything not yet done, with the pipeline's AI behind it (mapped)
+  James, 2026-12-09: "the cavnas is the visual canvas for all of nexus. that waywe keep track of everything. ideas. tasks. projects. decisions. development cycles. could also eventaully be for appointment tracking, responsbilities, anything thats not completed yet. with full ai assistance using the pipeline"
+
+  - PC_D10 widened, PC4 expanded (docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09): ideas and end states, tasks, gaps,
+    projects, decisions, development cycles, later appointments and responsibilities, each drawn from the store that owns it.
+  - One rule: anything not completed is an open loop on the canvas until its end state's conditions hold; each can be run by the pipeline.
+  - Mapped, not built. The work's E6 is its first slice.
+}

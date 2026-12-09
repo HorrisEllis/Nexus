@@ -3481,3 +3481,15 @@ phases_addendum_2026_12_05_one_door:
 # attempt, its gate and its verdict, a step of a run on the canvas. The coder's reading of how, to confirm: the engine's own runs are the
 # record (no second ledger), and RAID's side of RQ7 (the next slice of the work) is the first thing built this way. In the work pipeline:
 # raid-side now reads "run as a pipeline"; emerge-coding added. His to order: where Emerge's coding through the pipeline sits in his order.
+
+# ── ADDENDUM 2026-12-09 — the canvas is where everything not yet done is kept, with the pipeline's AI behind it (his) ──
+# James, 2026-12-09, after the work became six end states (0.60.795): "the cavnas is the visual canvas for all of nexus. that waywe keep track of
+# everything. ideas. tasks. projects. decisions. development cycles. could also eventaully be for appointment tracking, responsbilities,
+# anything thats not completed yet. with full ai assistance using the pipeline". Confirms and widens PC_D10 (one canvas, the visual surface)
+# and the 2026-12-04 "one visual canvas for everything". What the canvas draws, each from the store that owns it (sovereignty: the canvas
+# reads, the owner writes): ideas and their end states with checklists (Idearium, IH1/IH6, lib/end-state.js); tasks and gaps (the work
+# pipeline, lib/intent-flow.js); projects (Idearium's repos); decisions (repo notes kind decision, the maps' decisions:); development cycles
+# (releases, the phase ledger, Versionium); later appointments and responsibilities (Open Loops' commitment.upcoming, IH10). One rule for all:
+# anything not completed is an open loop on the canvas until its end state's conditions hold. AI assistance is the pipeline: each open loop
+# can be run (RAID reasons, the agents work, each step on the canvas, PC16 ADDENDUM 2026-12-09). Mapped, not built; "eventaully" read as
+# after his order of 2026-12-09 (RAID/WARP/Intelligence, CRF-CIE-EG, boundaries) unless he places it sooner. The work's E6 is its first slice.
