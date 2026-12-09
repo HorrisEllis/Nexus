@@ -1,0 +1,96 @@
+// raid/pipeline/test/timelines.test.eg — PC47: versions side by side, all kept, compared on one end-state test, deviation measured with his
+// sigma and delta (wave.eg). His 2026-12-09: "like we can branch for alternate timelines. different versions. measure deviations. find
+// anomolies. benchmark." · "yes. think of the amount of things you can do with that." eg test raid/pipeline/test/timelines.test.eg
+use "../timelines.eg" as TL
+use "../branch.eg" as BR
+use "../store.eg" as S
+
+fn _dir(name) {
+  make_dir("data")
+  let d = "data/test-tl-" + name + "-" + str(now_ms())
+  make_dir(d)
+  return d
+}
+
+test "two versions of one piece: both run, both kept, judged by the same test" {
+  let d = _dir("two")
+  let vs = TL.fork(d, "plan", "compose", [{ name: "short", way: 3 }, { name: "long", way: 30 }])
+  expect len(vs) == 2
+  let rs = TL.run(d, map(vs, fn(v) = v.id), fn(w) = w * 2, fn(out) = { passed: out <= 10, measures: { size: out } })
+  expect len(rs) == 2
+  expect rs[0].result.passed == true
+  expect rs[1].result.passed == false
+  let c = TL.compare(d, map(vs, fn(v) = v.id), {})
+  expect c.passed == [vs[0].id]
+  expect c.best == vs[0].id
+  expect len(filter(BR.all(d), fn(b) = b.status == "open")) == 2
+  remove_path(d)
+}
+
+test "deviation measured against the line's own baseline; past its band is an anomaly" {
+  let d = _dir("dev")
+  let vs = TL.fork(d, "run", "output", [{ name: "steady", way: 11 }, { name: "odd", way: 40 }])
+  TL.run(d, map(vs, fn(v) = v.id), fn(w) = w, fn(out) = { passed: true, measures: { ms: out } })
+  let c = TL.compare(d, map(vs, fn(v) = v.id), { ms: [10, 12, 9, 11, 10, 12] })
+  expect c.versions[0].measures.ms.anomaly == false
+  expect c.versions[1].measures.ms.anomaly == true
+  expect c.versions[1].measures.ms.from_line == 28
+  expect len(c.anomalies) == 1
+  expect c.anomalies[0].id == vs[1].id
+  remove_path(d)
+}
+
+test "below three values there is no baseline: said, never guessed" {
+  let d = _dir("few")
+  let vs = TL.fork(d, "run", "output", [{ name: "a", way: 5 }])
+  TL.run(d, [vs[0].id], fn(w) = w, fn(out) = { passed: true, measures: { ms: out } })
+  let m = TL.compare(d, [vs[0].id], { ms: [4, 6] }).versions[0].measures.ms
+  expect m.sigma == null
+  expect m.anomaly == false
+  expect find_text(m.why, "three make an invariant") >= 0
+  remove_path(d)
+}
+
+test "his pick becomes the line; the other stays, aside, nothing deleted" {
+  let d = _dir("keep")
+  let vs = TL.fork(d, "plan", "compose", [{ name: "a", way: 1 }, { name: "b", way: 2 }])
+  let k = TL.keep(d, vs[1].id, "it reads better")
+  expect k.line == vs[1].id
+  expect k.back == { node: "plan", gate: "compose" }
+  let all = BR.all(d)
+  expect len(all) == 2
+  expect all[1].line == true
+  expect find_text(all[0].aside, "it reads better") >= 0
+  remove_path(d)
+}
+
+// a real end-state test: EmergentGraphics' own checker (egx-check.exe), the gate RAID's screens are built against, on two versions of the
+// tally counter's number (the element the tally run held on); each version a scene written as a job, each judged by the same check
+test "real: two versions of the tally counter's number through EmergentGraphics' check" {
+  let egx = "D:/Emergence/Projects/1-Active/EmergentGraphics/build/egx-check.exe"
+  if path_exists(egx) {
+    let d = _dir("egx")
+    let vs = TL.fork(d, "bmxgepbda", "el-e1", [{ name: "small", way: 20 }, { name: "big", way: 48 }])
+    let runner = fn(h) {
+      let job = d + "/v" + str(h) + ".job"
+      let scene = { egx: 1, background: [24, 24, 28], size: { w: 480, h: 72 }, root: { id: "root", type: "group", w: 480, h: 72, layout: { dir: "col", gap: 4, pad: 8 },
+        children: [{ id: "e1", type: "text", text: "0", w: 200, h: h }] } }
+      S.save(job, "job", { scene: scene, expect: ["0"], out: d + "/v" + str(h) + ".bmp" })
+      return job
+    }
+    let judge = fn(job) {
+      let t0 = now_ms()
+      let r = proc_run(egx, [job])
+      let at = find_text(r.out, "\{\"ok\"")
+      var ok = false
+      if at >= 0 { ok = parse_json(slice(r.out, at, len(r.out))).ok == true }
+      return { passed: ok, measures: { ms: now_ms() - t0 } }
+    }
+    let rs = TL.run(d, map(vs, fn(v) = v.id), runner, judge)
+    expect len(rs) == 2
+    let c = TL.compare(d, map(vs, fn(v) = v.id), {})
+    print("egx versions passed: " + json(c.passed) + " of " + json(map(vs, fn(v) = v.id)))
+    expect len(c.versions) == 2
+    remove_path(d)
+  }
+}

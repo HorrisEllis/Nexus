@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.825: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-825-2026-12-09-versions-side-by-side : section id "changelog.0.60.825.s-0-60-825-2026-12-09-versions-side-by-side" uuid "d1fae604-9031-4bad-8f88-2026120908250" {
+  # 0.60.825 — 2026-12-09 — Versions side by side, deviation measured
+  James, 2026-12-09: "yes. think of the amount of things you can do with that. how much problems that could solve."
+  Before it, the same day: "like we can branch for alternate timelines. different versions. measure deviations. find anomolies. benchmark."
+
+  - raid/pipeline/timelines.eg: one piece, several ways, each its own branch (kind timeline). All run, all kept, every one judged by the same end-state test. Agnostic: a way is anything (a model, a prompt, a design, a plan, a choice); the runner does it, the test judges it, the measures are any numbers.
+  - Deviation and anomalies with his own instrument, already in Emerge: wave.eg's sigma (how far from the line's own baseline) and delta (past the band its own peaks hold). An anomaly is a delta past the band. Under three values on the line, no baseline: said, never guessed (his "Three = an invariant").
+  - When one version passes, it is named; when several pass, the choice is his. His pick becomes the line and returns to the gate; the others stay beside it, nothing deleted.
+  - Proven: timelines 5/5. One is real: two versions of the tally counter's number (the element the tally run held on), each written as a scene, both judged by EmergentGraphics' own check; both passed, both kept. Every raid/pipeline suite passes.
+  - Not yet: the run opening versions by itself (a held step tried two ways at once); the canvas drawing the versions and their deviation; the whatif compartment for simulations and counterfactuals (PC35).
+}

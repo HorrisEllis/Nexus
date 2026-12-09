@@ -3586,3 +3586,12 @@ phases_addendum_2026_12_05_one_door:
 # branch → the run stops and run.branch.next says what. Proof: section0.test.eg 7/7.
 # Open, the coder's order to confirm: reuse and rule applied; two branches of one piece side by side, the deviation measured (PC47); the
 # whatif compartment for simulations and counterfactuals (PC35).
+
+# ── ADDENDUM 2026-12-09 (0.60.825) — PC47 slice a built: versions side by side, deviation measured (his) ──
+# James, 2026-12-09: "yes. think of the amount of things you can do with that. how much problems that could solve."
+# Built: raid/pipeline/timelines.eg — fork (a branch per way, kind timeline), run (runner, judge; all kept), measure/compare (wave.eg's sigma
+# and delta against the line's own values; an anomaly a delta past the band; below three values no baseline, said), keep (his pick the line,
+# the others aside). Proof (the phase's): raid/pipeline/test/timelines.test.eg 5/5, one real: two versions of the tally counter's number
+# through egx-check.exe, both passed, both kept. Not the canvas yet (the phase's "the canvas shows which passed").
+# Decisions: §11.5 every measure against its own baseline; his "Three = an invariant"; §5.18 the gate is the file; nothing deleted (§0.3).
+# Open: the run opens versions itself at a held step; the canvas draws them; PC35's whatif compartment.

@@ -1,0 +1,96 @@
+// raid/pipeline/timelines.eg — versions side by side: one piece, several ways, each its own branch, all run, all kept, compared on the same
+// end-state test, each one's deviation measured (PC47_branches_as_alternative_timelines, docs/2026-11-08-pipeline-canvas-phasemap.spec).
+// James Brooks, 2026-12-04 (PC47): "branches for alternative timelines, ideas, fallbacks and solutions" · 2026-12-09: "like we can branch for
+// alternate timelines. different versions. measure deviations. find anomolies. benchmark. yes like mental simulations. counterfactuals.
+// choices. miniworlds, projects that stem from another, potential avenue. immense amount branches can do" · "yes. think of the amount of
+// things you can do with that. how much problems that could solve."
+// Agnostic: a way is anything (a model, a prompt, a design, a plan, a choice); the runner does it, the test judges it, the measures are any
+// numbers the test gives back. Nothing here knows a domain. The instrument is his, already in Emerge: wave.eg's sigma (deviation from the
+// line's own baseline) and delta (the gap past the band its own peaks hold); an anomaly is a delta past that band. Below three values on the
+// line there is no baseline (his "Three = an invariant (not a fact)"): said, never guessed.
+//   fork(dir, parent, gate, ways)              → the branches opened, one per way ({ name, way }), kind "timeline", each noting its way
+//   run(dir, ids, runner, judge)               → each branch run: runner(way) → output; judge(output) → { passed, measures: { name: num } };
+//                                                 kept on its branch (result); none deleted, none closed
+//   measure(results, line)                     → per version, per measure: { x, from_line, sigma, delta, anomaly, why }; line: { <measure>:
+//                                                 [the line's own earlier values] }; below three, baseline null and said
+//   compare(dir, ids, line)                    → { versions: [{ id, name, passed, measures }], passed: [ids], best: id or null, anomalies }
+//   keep(dir, id, why)                         → his pick becomes the line (the branch met, "kept as the line"); the others stay, aside
+use "./branch.eg" as BR
+use "../../emerge/emerge/field/wave.eg" as W
+
+fn fork(dir: string, parent: string, gate: string, ways: list): list {
+  var out = []
+  for w in ways {
+    let b = BR.open(dir, parent, gate, "a version: " + str(w.name), "timeline")
+    BR.note(dir, b.id, "name", str(w.name))
+    out = push(out, BR.note(dir, b.id, "way", w.way).branch)
+  }
+  return out
+}
+
+fn _branch(dir: string, id: string): any {
+  let xs = filter(BR.all(dir), fn(b) = b.id == id)
+  if len(xs) == 0 { return null }
+  return xs[0]
+}
+
+fn run(dir: string, ids: list, runner: any, judge: any): list {
+  var out = []
+  for id in ids {
+    let b = _branch(dir, id)
+    if b != null {
+      let started = now_ms()
+      let output = runner(b.way)
+      let t = judge(output)
+      var ms = get(t, "measures", {})
+      let res = { output: output, passed: get(t, "passed", false) == true, measures: ms, why: str(get(t, "why", "")), ms: now_ms() - started, at: str(now_ms()) }
+      out = push(out, BR.note(dir, id, "result", res).branch)
+    }
+  }
+  return out
+}
+
+fn _one(values: list, x: num): map {
+  if len(values) < 3 {
+    return { x: x, from_line: null, sigma: null, delta: null, anomaly: false, why: "no baseline yet: the line has " + str(len(values)) + " value(s), three make an invariant" }
+  }
+  let m = W.measure(values, x, "both")
+  return { x: x, from_line: x - values[len(values) - 1], sigma: m.sigma, delta: m.delta, anomaly: m.gap, why: m.why }
+}
+
+fn measure(results: list, line: map): list {
+  var out = []
+  for r in results {
+    var ms = {}
+    for k in keys(r.measures) { ms[k] = _one(get(line, k, []), num(r.measures[k])) }
+    out = push(out, { id: r.id, name: r.name, passed: r.passed, measures: ms })
+  }
+  return out
+}
+
+fn compare(dir: string, ids: list, line: map): map {
+  var rs = []
+  for id in ids {
+    let b = _branch(dir, id)
+    if b != null and get(b, "result", null) != null { rs = push(rs, { id: b.id, name: b.name, passed: b.result.passed, measures: b.result.measures }) }
+  }
+  let vs = measure(rs, line)
+  let passed = map(filter(vs, fn(v) = v.passed), fn(v) = v.id)
+  var anomalies = []
+  for v in vs { for k in keys(v.measures) { if v.measures[k].anomaly { anomalies = push(anomalies, { id: v.id, measure: k, why: v.measures[k].why }) } } }
+  // best: the one version that passed when only one did; when several did, his pick (keep), never the coder's ranking
+  var best = null
+  if len(passed) == 1 { best = passed[0] }
+  return { versions: vs, passed: passed, best: best, anomalies: anomalies }
+}
+
+fn keep(dir: string, id: string, why: string): map {
+  let b = _branch(dir, id)
+  if b == null { return { ok: false, why: "no version " + id } }
+  let m = BR.met(dir, id, "kept as the line: " + why)
+  BR.note(dir, id, "line", true)
+  for o in filter(BR.all(dir), fn(x) = x.kind == "timeline" and x.gate == b.gate and x.parent == b.parent and x.id != id) {
+    BR.note(dir, o.id, "aside", "kept beside the line, " + id + " chosen: " + why)
+  }
+  return { ok: true, line: id, back: m.back }
+}
