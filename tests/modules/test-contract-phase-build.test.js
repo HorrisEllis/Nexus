@@ -39,7 +39,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   // ── the real pipeline ──
-  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot-files.js'));
   const commits = [];
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) { const id = `vtm-${commits.length + 1}`; commits.push(body); return { body: { commit: { commitId: id, branch: body.branch || 'x', wall: Date.now() } } }; }
@@ -49,7 +49,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     if (q.url.startsWith('/api/versionium/history')) return { body: { commits: [] } };
     return { status: 404, body: { error: 'stub' } };
   }, require(path.join(ROOT, 'lib/nexus-client.js')).resolve('versionium').port);
-  const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
+  const api = await import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
 
   let made = null;
@@ -95,7 +95,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const injects = await RI.fromReply({ layer: a.layer, repo: a.repo, hat: null, text, repoDir: a.repoDir });
     return { ok: true, text, injects, provider: 'ollama', providerUsed: 'ollama', elapsedMs: 5 };
   };
-  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId);
   const settle = async (runId) => { for (let i = 0; i < 120; i++) { const rs = runRows(runId); if (rs.some(r => /^contract-(complete|incomplete)$/.test(r.state)) || rs.some(r => ['failed', 'plan-failed'].includes(r.state) && !r.chunk)) return rs; await wait(150); } return runRows(runId); };
   const build = async (extra = {}) => { const b = await R('POST', `/api/repos/${repoUuid}/phases/build`, { map, phase: ph.key, backend: 'ollama', rebuild: true, ...extra }); assert.strictEqual(b.status, 200, JSON.stringify(b.json).slice(0, 400)); return settle((b.json.data || b.json).runId); };
@@ -199,8 +199,8 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(g.status, 200, JSON.stringify(g.json).slice(0, 300));
     const au = (g.json.data || g.json).audit;
     assert.ok(au && au.bricks.length === 2 && au.complete, JSON.stringify(au).slice(0, 400));
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8').includes("key: 'repo.contract'"));
-    assert.ok(/contract audit —/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8').includes("key: 'repo.contract'"));
+    assert.ok(/contract audit —/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8')));
   });
 
   // 0.60.75 GW3 — James: "each contract tracked through the system using the event ledger, tagging and each gate". The
@@ -221,7 +221,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const ats = tr.steps.map(s => s.at || 0); assert.deepStrictEqual(ats, [...ats].sort((x, y) => x - y), 'oldest first');
     for (const h of tr.holes) assert.ok(tr.bricks.some(b => b.id === h.gate) && h.what, JSON.stringify(h));
     assert.ok(d.lines.length === tr.steps.length || d.lines.length === 200);
-    assert.ok(/ppTrace/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')), 'the Plan panel has the trace button');
+    assert.ok(/ppTrace/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8')), 'the Plan panel has the trace button');
     // §GW2 0.60.77 — a brick's own run (the baton) is in the trace: written here as the repo agent writes it, keyed by the brick
     process.env.RUN_STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-runstate-'));
     const RSb = require(path.join(ROOT, 'lib/run-state.js'));
@@ -250,7 +250,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const plan = await R('GET', `/api/repos/${repoUuid}/plan?map=${encodeURIComponent(map)}`);
     const st = ((plan.json.data || plan.json).steps || []).find(x => x.key === ph.key);
     assert.ok(st && st.cost && st.cost.calls === c.calls, `the Plan shows the same count: ${JSON.stringify(st && st.cost)}`);
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8').includes("key: 'repo.cost'") && /agents: \$\{escapeHtml\(s\.cost\.line\)\}/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8').includes("key: 'repo.cost'") && /agents: \$\{escapeHtml\(s\.cost\.line\)\}/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8')));
     assert.strictEqual(c.calls, dispatchedTotal, `every dispatch the agent saw is counted once, no more: counted ${c.calls}, dispatched ${dispatchedTotal}`);
     // the failed attempt says who failed (0.60.27: with no ladder it was recorded with no provider)
     assert.ok(db.loadTable('idearium_phase_runs').filter(r => r.phase === ph.key && r.state === 'failed' && r.rung == null && /-c\d+-failed$/.test(r.uuid)).every(r => r.provider), 'every failed coder call names its agent');
@@ -278,7 +278,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const plan = await R('GET', `/api/repos/${repoUuid}/plan?map=${encodeURIComponent(map)}`);
     const st = ((plan.json.data || plan.json).steps || []).find(x => x.key === ph.key);
     assert.ok(st && st.ledger.some(l => l.derived) && st.ledger.some(l => l.ready && /without a model/.test(l.ready.line)), 'the Plan shows the readiness and the derived plan');
-    const UI = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
+    const UI = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(/ready: \$\{escapeHtml\(l\.ready\.line\)\}/.test(UI) && /planned without a model/.test(UI));
   });
 
@@ -322,7 +322,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   delete process.env.GUARDIAN_URL;
   await new Promise(x => fakeGuardian.close(x));
 
-  const PV = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+  const PV = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
   if (!PV.includes("key: 'providers.ready'")) { failed++; console.log('  ✗ the providers.ready command row is missing'); }
 
   RA.dispatch = realDispatch;

@@ -50,7 +50,7 @@ test('NF-01', 'a root_findings entry is a finding; a phase stays a phase', () =>
 });
 
 test('NF-02', 'the roadmap carries kind finding', async () => {
-  const R = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+  const R = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap.js'));
   const rm = R.buildRoadmap({ projectId: 't', maps: [{ path: 'docs/t-phasemap.spec', text: MAP }] });
   const rf = rm.phases.find(p => p.phase_key === 'RF1_the_store_is_shared');
   assert.ok(rf, 'the finding is still listed (no count changes)');
@@ -73,9 +73,9 @@ test('NF-04', 'the real 09-05 map: RF2 is a finding', () => {
 });
 
 test('NF-05', 'wired: the build refuses NOT_A_PHASE; the card labels a finding', () => {
-  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
   assert.ok(/node\.kind === 'decision' \|\| node\.kind === 'finding'[\s\S]{0,200}NOT_A_PHASE/.test(api));
-  assert.ok(/p\.kind === 'finding'/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8')));
+  assert.ok(/p\.kind === 'finding'/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8')));
 });
 
 Promise.all(pending).then(() => {

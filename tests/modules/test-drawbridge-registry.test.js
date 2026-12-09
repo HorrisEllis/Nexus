@@ -49,12 +49,12 @@ test('SR-06 loom reads intelligence\'s and versionium\'s registries (found missi
   assert.ok(SR.registryOf('intelligence').declared.routes > 0);
 });
 test('SR-07 the routes are served and the command row reaches them', async () => {
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return [await api._route('GET', '/api/system/registry'), await api._route('GET', '/api/system/registry/cortex'), await api._route('GET', '/api/system/registry/nope')]; });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/pipeline/idearium/api/index.js')); return [await api._route('GET', '/api/system/registry'), await api._route('GET', '/api/system/registry/cortex'), await api._route('GET', '/api/system/registry/nope')]; });
   const d0 = g[0].json.data || g[0].json, d1 = g[1].json.data || g[1].json;
   assert.strictEqual(g[0].status, 200); assert.ok(d0.systems.length > 10);
   assert.strictEqual(g[1].status, 200); assert.strictEqual(d1.system, 'cortex');
   assert.strictEqual(g[2].status, 404);
-  const rc = require('../../raid/idearium/cli/route-commands.js');
+  const rc = require('../../raid/pipeline/idearium/cli/route-commands.js');
   const row = (rc.SPEC || rc.ROWS || rc).find(r => r.key === 'system.registry');
   assert.strictEqual(row.req({ args: [] , flags: {} }).path, '/api/system/registry');
   assert.strictEqual(row.req({ args: ['cortex'], flags: {} }).path, '/api/system/registry/cortex');

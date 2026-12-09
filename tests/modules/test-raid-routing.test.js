@@ -43,7 +43,7 @@ async function main() {
     assert.strictEqual(RR.importPolicy({ mode: 'chain' }, { force: true }).imported, 1, 'force replaces');
   });
 
-  const C = await import('../../raid/idearium/lib/config.js');
+  const C = await import('../../raid/pipeline/idearium/lib/config.js');
   const pushed = [];
   C.setRaidRoutingPusher(async (b) => { pushed.push(b); return { ok: true }; });
 

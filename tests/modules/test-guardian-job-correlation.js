@@ -159,7 +159,7 @@ async function main() {
     /\[guardian\] job complete[\s\S]{0,200}chat=/.test(GS));
 
   // The agent config moved to Settings → Agents.
-  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   check('Settings has a per-repo Agents section', APP.includes('repo-agents-section') && APP.includes('renderRepoAgentSettings'));
   check('renderRepoSettings renders it for the current repo', /renderRepoAgentSettings\(repo\)/.test(APP));
   const agentTab = extractFn(APP, 'renderRepoAgent');

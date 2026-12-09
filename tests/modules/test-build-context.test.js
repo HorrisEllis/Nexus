@@ -128,7 +128,7 @@ test('BC-007', 'never throws; nothing to say → empty text', () => {
 });
 
 test('BC-008', 'the chunk build sends it through the editable build blocks, beside the prompt, and says what was sent', () => {
-  const src = fs.readFileSync(path.join(__dirname, '../../raid/idearium/api/index.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/api/index.js'), 'utf8');
   const build = src.slice(src.indexOf("case 'speceng.build':"), src.indexOf("case 'speceng.chunk.complete':"));
   assert.ok(/require\('\.\.\/\.\.\/lib\/build-context\.js'\)\.pack\(\{ manifest, chunk, repo, repoDir, buildsOn: !chunk\.file \}\)/.test(build));
   assert.ok(build.includes("PB.enabledBuild(PB.getBlocks(who.repoUuid || null))"), 'only enabled build blocks are searched');
@@ -137,7 +137,7 @@ test('BC-008', 'the chunk build sends it through the editable build blocks, besi
   assert.ok(!/memory = \[buildCtx\.text/.test(build), 'nothing is prepended around the blocks');
   assert.ok(/console\.warn\(`\[idearium\/api\] speceng\.build .*context source\(s\) failed/.test(build), '§1.2 a failed source is said');
   assert.ok(build.includes('buildContext: memoryInfo ?'), 'the completion event says what was sent');
-  const tax = require('../../raid/idearium/event-taxonomy.cjs');
+  const tax = require('../../raid/pipeline/idearium/event-taxonomy.cjs');
   const ev = Object.values(tax.EVENTS || tax).find(e => e && Array.isArray(e.payloadShape) && e.payloadShape.includes('detectionComposite'));
   assert.ok(ev && ev.payloadShape.includes('buildContext'), 'E14: the event declares buildContext');
 });
@@ -162,7 +162,7 @@ test('BC-012', 'the build blocks: on by default, editable, only the enabled ones
 });
 
 test('BC-013', 'the build persona is the repo\'s persona block as edited — off sends none', () => {
-  const src = fs.readFileSync(path.join(__dirname, '../../raid/idearium/api/index.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/api/index.js'), 'utf8');
   const fn = src.slice(src.indexOf('function _personaAsEdited'), src.indexOf('function _buildIdentity'));
   assert.ok(/if \(!b\.enabled\) return '';/.test(fn) && /split\('\{persona\}'\)\.join\(generated\)/.test(fn), fn);
   assert.ok(/personaPrompt: _personaAsEdited\(repo,/.test(src), '_buildIdentity wears it');
@@ -194,7 +194,7 @@ test('BC-010', 'rankFiles: a file the purpose NAMES first, then shared words; in
 test('BC-011', 'the file prompt: the most relevant files in full, EVERY other lower file by interface — none silently dropped', async () => {
   const { pathToFileURL } = require('url');
   process.env.IDEARIUM_DATA_DIR = tmp('bc-id-');
-  const se = await import(pathToFileURL(path.join(__dirname, '../../raid/idearium/spec-engine/index.js')).href);
+  const se = await import(pathToFileURL(path.join(__dirname, '../../raid/pipeline/idearium/spec-engine/index.js')).href);
   const files = [{ path: 'src/engine/transport.js', layer: 'engine', purpose: 'plays the song using state and clock' }];
   for (let i = 0; i < 16; i++) files.push({ path: `src/kernel/part${i}.js`, layer: 'kernel', purpose: `helper ${i}` });
   files.push({ path: 'src/kernel/state.js', layer: 'kernel', purpose: 'the song state' }, { path: 'src/kernel/clock.js', layer: 'kernel', purpose: 'the clock' });

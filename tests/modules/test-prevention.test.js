@@ -54,7 +54,7 @@ const S = (free) => ({ system: { freeMemPct: free, usedMemPct: 1 - free } });
 
   // the wiring: every heavy job asks first
   const AP = fs.readFileSync(path.join(ROOT, 'lib', 'nexus', 'autopilot.retired-0.60.330.js'), 'utf8'), CG = fs.readFileSync(path.join(ROOT, 'clear-glass/src/main/index.js'), 'utf8');
-  const ID = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8'), OF = fs.readFileSync(path.join(ROOT, 'raid/reasoning/officiator.js'), 'utf8');
+  const ID = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8'), OF = fs.readFileSync(path.join(ROOT, 'raid/reasoning/officiator.js'), 'utf8');
   const ES = fs.readFileSync(path.join(ROOT, 'cortex/self-heal/escalation.js'), 'utf8'), OS = fs.readFileSync(path.join(ROOT, 'inference/ollama/server.js'), 'utf8');
   check('PV-06 the heavy jobs ask before they start: the loom refresh (and skips a fresh registry), the self-sync, the officiator, Eros and the hidden pre-warm; Ollama unloads idle; FAILURE_MODE writes a prevention',
     /_refreshLoomRegistryWhenAllowed/.test(AP) && /LOOM_REFRESH_MAX_AGE_MS/.test(AP) && !/function start\(\) \{\n  _refreshLoomRegistry\(\);/.test(AP)
@@ -65,11 +65,11 @@ const S = (free) => ({ system: { freeMemPct: free, usedMemPct: 1 - free } });
   // the route, command and Settings line
   try {
     P.record('memory_pressure', { level: 'critical', why: 'route test', by: 'test' });
-    const api = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href);
+    const api = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href);
     let g; await quiet(async () => { g = await api._route('GET', '/api/system/lean'); });
     const d = g.json.data || g.json;
     let c; await quiet(async () => { c = await api._route('POST', '/api/system/prevention/clear', { cls: 'memory_pressure' }); });
-    const UI = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8'), CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+    const UI = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8'), CMD = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
     check('PV-07 Idearium shows what is being prevented and whether heavy work may run; a person can clear it (route, command, Settings → Lean mode)',
       g.status === 200 && (d.prevention || []).some(x => x.cls === 'memory_pressure' && x.why === 'route test') && d.heavy && typeof d.heavy.ok === 'boolean'
       && c.status === 200 && !P.active('memory_pressure') && /data-prev-clear/.test(UI) && CMD.includes("key: 'system.prevention'"), JSON.stringify({ s: g.status, d: d.prevention, c: c.status }));

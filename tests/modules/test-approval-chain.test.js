@@ -63,12 +63,12 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const sent = []; const realPD = NC.postDurable;
   NC.postDurable = async (system, p, body) => { sent.push({ system, path: p, body }); return { ok: true, buffered: false }; };
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RV = require(path.join(ROOT, 'lib/repo-versions.js'));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   const AL = require(path.join(ROOT, 'lib/activity-log/compartment.js'));
-  const DB = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/db.js')).href);
+  const DB = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/lib/db.js')).href);
   const repoUuid = await quiet(async () => {
     const w = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Approval Grove' })).json.workshop;
     await R('POST', `/api/workshop/${w.uuid}`, { sections: [{ id: 'purpose', body: 'A grove of approvals.' }] });
@@ -112,7 +112,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     assert.deepStrictEqual(RI.takeGateEntries('guardian'), [], 'taken once');
     RI.returnGateEntries('guardian', took);
     assert.deepStrictEqual(RI.takeGateEntries('guardian').map(e => e.inject), ['g0', 'g1'], 'back when the sync commit fails');
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/const changes = RIq\.takeGateEntries\(system\);/.test(src) && /if \(!r\.ok\) \{ RIq\.returnGateEntries\(system, changes\);/.test(src), 'the sync commit takes and returns them');
   });
 
@@ -124,7 +124,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     assert.ok(j.rows[0].ts >= j.rows[j.rows.length - 1].ts, 'newest first');
     const all = (await R('GET', `/api/repos/${repoUuid}/changelog?all=1`)).json;
     assert.ok(all.rows.some(r => !r.entries.length), '--all keeps the plain commits');
-    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'repo.changelog');
     const out = []; const l = console.log; console.log = (s) => out.push(String(s));
     const id = (s) => s; try { row.print(j, { repo: { name: 'grove' }, flags: {} }, { c: { amber: id, dim: id, gray: id, mint: id, coral: id } }); } finally { console.log = l; }
@@ -144,7 +144,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(vc.payload.commitId, approvedCommit);
     const o = (await R('GET', '/api/ledger/out')).json;
     assert.ok(o.sent >= 2 && o.failed === 0, JSON.stringify(o));
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(!/await _emitLedger\(/.test(src), 'never awaited by the step it reports');
     assert.ok(/_emitLedger\('idearium\.phase\.run\.started', \{ runId, repoUuid: repo\.uuid, map, phase, title: node\.title \|\| null, startedBy: base\.startedBy/.test(src), 'a run says who started it on the ledger too');
   });
@@ -154,7 +154,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   await test('APC-06', 'the drawer\'s Versions view: each commit\'s change-log line, approved and reverted (Clear Glass)', async () => {
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apc-ui-'));
-    const css = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/css/repo-tasks.css'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/css/repo-tasks.css'), 'utf8');
     const snaps = { snapshots: [
       { commitId: 'c2', ts: 2, message: 'GR1_loud_b · src/a.js: make b loud (+2 −1) — approved by james', provenance: { files: [{ path: 'src/a.js', op: 'write' }], changelog: [
         { title: 'GR1_loud_b · src/a.js: make b loud (+2 −1) — approved by james', status: 'applied', run: 'run-apc', startedBy: { who: 'agent:listener' }, inject: 'i1' }] } },
@@ -168,7 +168,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const _rtEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   async function api(p) { return p.endsWith('/snapshots') ? ${JSON.stringify(snaps)} : {}; }
 </script>
-<script src="${pathToFileURL(path.join(ROOT, 'raid/idearium/ui/js/repo-drawer-views.js')).href}"></script>
+<script src="${pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/ui/js/repo-drawer-views.js')).href}"></script>
 </body></html>`);
     const browser = await glass.chromium.launch();
     try {

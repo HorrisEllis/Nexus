@@ -18,7 +18,7 @@ async function test(id, desc, fn) {
 }
 
 async function main() {
-  const snap = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/snapshot.js')).href);
+  const snap = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot.js')).href);
 
   await test('SO-01', 'SD0 — a dropped versionium connection is tried again while it comes back, and said', async () => {
     let n = 0; const retries = [];
@@ -113,7 +113,7 @@ async function main() {
   });
 
   await test('SO-08', '0.58.0 — the plan needs no spec path when the repo has exactly one spec; with several, the error lists them', async () => {
-    const BS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/build-surface.js')).href);
+    const BS = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/build-surface.js')).href);
     const os = require('os');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-')); fs.mkdirSync(path.join(dir, 'spec'));
     fs.writeFileSync(path.join(dir, 'spec', 'a.spec'), 'x'); fs.writeFileSync(path.join(dir, 'spec', 'b.spec'), 'y');

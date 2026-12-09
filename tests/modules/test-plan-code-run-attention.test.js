@@ -56,7 +56,7 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
     check('PC-08 the coder\'s brief: one file, exact exports, imports with what was really written, numbered steps, the addressed fence', /Write ONE file: lib\/cached-store\.js/.test(brief.message) && /cachedRead — cachedRead\(key\) -> value/.test(brief.message) && /really exports: read, write/.test(brief.message) && /1\. look in the cache/.test(brief.message) && /```js lib\/cached-store\.js/.test(brief.message) && brief.message.length <= 2400, brief.message);
     const cc = PP.checkChunk('function cachedRead(k) {}\nmodule.exports = { other };', p1.plan, 'lib/cached-store.js');
     check('PC-09 a file that came back without its planned export is caught', !cc.ok && cc.missing.join() === 'cachedRead');
-    check('PC-10 phases.js exportsOf is the same implementation', /require\('\.\.\/\.\.\/lib\/phase-plan\.js'\)\.exportsOf/.test(src('raid/idearium/repo/phases.js')));
+    check('PC-10 phases.js exportsOf is the same implementation', /require\('\.\.\/\.\.\/lib\/phase-plan\.js'\)\.exportsOf/.test(src('raid/pipeline/idearium/repo/phases.js')));
     const prompt = PP.planPrompt({ phaseKey: 'P1', body: 'P1: build it', intent: 'cache reads', files: ['lib/cached-store.js'], registry, system: 'core', atlas: '### core\nshared code', loom: ['core.x | lib'], reuse: PP.reuseCandidates(registry, 'read the store through the cache'), lessons: '- coder ollama:q landed 3 of 4' });
     check('PC-11 the planner reads first: code, atlas, spec, loom — in that order — and is given each', /READ FIRST, IN THIS ORDER.*\(1\) the code.*\(2\) the atlas.*\(3\) the spec.*\(4\) the loom map/s.test(prompt) && /THE ATLAS/.test(prompt) && /THE LOOM MAP/.test(prompt) && /REUSE FIRST/.test(prompt) && /EARLIER PLANNED BUILDS/.test(prompt) && /"system" is "core"/.test(prompt));
     check('PC-21 in a nexus-system repo the planner slots components the template way: registry entry + nodes, handoffs not requires, a module when big enough', /registry-components\.js entry/.test(PP.planPrompt({ phaseKey: 'X', skeleton: true })) && /a handoff/.test(PP.planPrompt({ phaseKey: 'X', skeleton: true })) && !/nexus-system template/.test(PP.planPrompt({ phaseKey: 'X' })));
@@ -76,13 +76,13 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
     // 2026-11-18 — James: "30b for mapping and complex reasoning": a named Ollama model plans; a bare "ollama" still cannot
     const big = 'ollama:huihui_ai/qwen3-coder-abliterated:30b';
     check('PC-16b a named Ollama model plans', PR.planMode(PR.policyFrom({ planner: big }), { rungs }).planner === big && !PR.planMode(PR.policyFrom({ planner: 'ollama' }), { rungs: [rungs[1]] }).plan);
-    check('PC-16c the build calls a named Ollama planner on its model', /model: String\(planner\)\.slice\('ollama:'\.length\)/.test(src('raid/idearium/api/index.js')));
+    check('PC-16c the build calls a named Ollama planner on its model', /model: String\(planner\)\.slice\('ollama:'\.length\)/.test(src('raid/pipeline/idearium/api/index.js')));
     // 2026-11-18 OL5a — James: "no 30b for all of its steps per pipeline or request. then unload. like chunks for a torrent file."
     const ps = PR.passes([{ provider: 'ollama:deepseek-coder-v2:16b', base: 'ollama', model: 'deepseek-coder-v2:16b' }, { provider: 'ollama:q30', base: 'ollama', model: 'q30' }, { provider: 'gemini', base: 'gemini' }]);
     check('OL5a-1 one pass per rung; each Ollama model unloaded after its pass; batch on by default, off by setting',
       ps.length === 3 && ps[0].unload === 'deepseek-coder-v2:16b' && ps[1].unload === 'q30' && ps[2].unload === null && PR.policyFrom({}).batchByModel === true && PR.policyFrom({ batch_by_model: 'off' }).batchByModel === false);
     check('OL5a-2 the same model twice in a row is not unloaded between', PR.passes([{ provider: 'ollama:a', base: 'ollama', model: 'a' }, { provider: 'ollama:a', base: 'ollama', model: 'a' }])[0].unload === null);
-    const API5a = src('raid/idearium/api/index.js');
+    const API5a = src('raid/pipeline/idearium/api/index.js');
     check('OL5a-3 the build runs passes, retries only what is pending, unloads after each pass and the planner before coding',
       /for \(const ps of PRt\.passes\(rungs\)\)/.test(API5a) && /_tryFile\(i, \[ps\.rung\]\)/.test(API5a) && /if \(ps\.unload\) await _unload/.test(API5a) && /pdp\.model !== _firstCoder\) await _unload\(pdp\.model/.test(API5a) && /'\/api\/models\/unload'/.test(API5a));
     check('OL5a-4 the Ollama system serves POST /api/models/unload (keep_alive 0)', /pathname === '\/api\/models\/unload'/.test(src('inference/ollama/routes/models.js')) && /unloadNow/.test(src('inference/ollama/lib/idle-unload.js')));
@@ -94,10 +94,10 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
       && RMa.fitsModel({ model: 'd', bytes: 8.9e9, sample: smpA }).fits === false);
     check('OL4a-2 RAID decides and says it; Idearium asks RAID and says when it could not',
       /'\/api\/raid\/route\/fit'/.test(src('cortex/boot.js')) && /\[raid\] route: /.test(src('cortex/boot.js')) && /bus\.emit\('raid\.route\.fit'/.test(src('cortex/boot.js'))
-      && /'\/api\/raid\/route\/fit'/.test(src('raid/idearium/api/index.js')) && /RAID's last rule \(\$\{_lastRule\}\) decided here/.test(src('raid/idearium/api/index.js')) && /raid-fit-rule\.json/.test(src('raid/idearium/api/index.js')));
+      && /'\/api\/raid\/route\/fit'/.test(src('raid/pipeline/idearium/api/index.js')) && /RAID's last rule \(\$\{_lastRule\}\) decided here/.test(src('raid/pipeline/idearium/api/index.js')) && /raid-fit-rule\.json/.test(src('raid/pipeline/idearium/api/index.js')));
     check('PC-17 the coder ladder puts Ollama first', PR.coderRungs(rungs).map(r => r.provider).join() === 'ollama:qwen2.5-coder:3b,claude,chatgpt');
-    const cfg = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
-    const cfgText = src('raid/idearium/lib/config-core.cjs');
+    const cfg = require(path.join(ROOT, 'raid/pipeline/idearium/lib/config-core.cjs'));
+    const cfgText = src('raid/pipeline/idearium/lib/config-core.cjs');
     check('PC-18 routing.plan_code, planner, plan_attempts, chunk_phases and ladder_learn are declared config', ['plan_code:', 'planner:', 'plan_attempts:', 'chunk_phases:', 'ladder_learn:'].every(k => cfgText.includes(k)) && !!cfg);
     const PL = require(path.join(ROOT, 'lib/plan-learning.js'));
     const runs = [
@@ -171,17 +171,17 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
     check('GA-09 Clear Glass\'s bridge serves POST /providers/:id/attention', /\/providers\/:id\/attention/.test(src('clear-glass/src/ipc/bridge.js')));
 
     // ── WR: wiring ────────────────────────────────────────────────────────────
-    const API = src('raid/idearium/api/index.js');
+    const API = src('raid/pipeline/idearium/api/index.js');
     check('WR-01 the phase build plans when planMode says so, Ollama-first coders, a verified export per file, and the plan\'s conditions prove it',
       /PRt\.planMode\(policy/.test(API) && /planning\.plan \? runPlanned\(\)/.test(API) && /PRt\.coderRungs\(rungs\)/.test(API) && /PP\.checkChunk\(code, plan, file\)/.test(API) && /generated && Array\.isArray\(generated\.conditions\)/.test(API));
     check('WR-02 the planner is grounded: atlas, loom map, reuse, lessons; the system voted, not the first file\'s owner',
       /PP\.atlasSection\(/.test(API) && /PP\.loomSlice\(/.test(API) && /PP\.reuseCandidates\(/.test(API) && /PL\.lessons\(/.test(API) && /targetSystem\(\{ files: node\.files/.test(API) && !/map\(f => SYS\.ownerOf\(String\(f\)\.split\(\/\[\\s\(\]\/\)\[0\]\)\)\.find\(Boolean\)/.test(API));
     check('WR-03 play/pause/rewind routes; a paused repo\'s spec is neither queued nor built; a phase attempt waits',
       /'repo\.run\.control'/.test(API) && /api','repos',    ':uuid','run',':op'/.test(API) && /REPO_PAUSED/.test(API) && /isPaused\(rr\.uuid\)\) continue/.test(API) && /RSx\.wait\(target\.uuid\)/.test(API));
-    const PPN = src('raid/idearium/ui/js/plan-panel.js'), RCT = src('raid/idearium/ui/js/repo-card-time.js');
+    const PPN = src('raid/pipeline/idearium/ui/js/plan-panel.js'), RCT = src('raid/pipeline/idearium/ui/js/repo-card-time.js');
     check('WR-04 the Plan panel has ⌫ clear done (with restore) and ▶ ⏸ ⏮; the repo card has the run bar and ⏮ per version',
       /planClearDone\(\)/.test(PPN) && /planRestoreDone\(\)/.test(PPN) && /ppRunLoad\(\)/.test(PPN) && /function rcRunBar/.test(RCT) && /rcRun\('\$\{uuid\}','rewind','\$\{_rcEsc\(c\.commitId\)\}'\)/.test(RCT));
-    check('WR-05 the routing settings show Plan, then code', /data-rt-pc/.test(src('raid/idearium/ui/settings.html')));
+    check('WR-05 the routing settings show Plan, then code', /data-rt-pc/.test(src('raid/pipeline/idearium/ui/settings.html')));
   } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
   console.log(`\n${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);

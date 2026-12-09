@@ -43,7 +43,7 @@ const MAP = `phases:
 const ans = (o) => JSON.stringify({ phases: [o] });
 
 (async () => {
-  const PM = await import(path.join(ROOT, 'raid/idearium/repo/phase-mapping.js'));
+  const PM = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/phase-mapping.js'));
   const PF = require(path.join(ROOT, 'lib/phase-files.js'));
   const files = new Set(['lib/store.js']), dirs = new Set(['lib']);
   const env = { exists: (p) => files.has(p), dirExists: (d) => dirs.has(d) };
@@ -85,7 +85,7 @@ const ans = (o) => JSON.stringify({ phases: [o] });
   });
 
   await test('AM-03', 'the real router: mapped by the agent past DG2, asked once; an agent that cannot map it → NO_GRAPH naming why', async () => {
-    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -106,7 +106,7 @@ const ans = (o) => JSON.stringify({ phases: [o] });
       const b = await quiet(() => api._route('POST', `/api/repos/${u}/phases/build`, { map: 'docs/n-phasemap.spec', phase: 'N1_vague' }));
       assert.notStrictEqual(b.json.detail && b.json.detail.code, 'NO_GRAPH', `past DG2: ${JSON.stringify(b.json).slice(0, 300)}`);
       assert.strictEqual(asked, 1);
-      const kept = JSON.parse(fs.readFileSync(path.join(process.env.IDEARIUM_DATA_DIR || path.join(ROOT, 'raid/idearium/data'), 'phase-mapping', `${u}.agent-maps.json`), 'utf8'));
+      const kept = JSON.parse(fs.readFileSync(path.join(process.env.IDEARIUM_DATA_DIR || path.join(ROOT, 'raid/pipeline/idearium/data'), 'phase-mapping', `${u}.agent-maps.json`), 'utf8'));
       assert.deepStrictEqual(kept['docs/n-phasemap.spec::N1_vague'].files.map(f => f.path), ['lib/search.js']);
       const b2 = await quiet(() => api._route('POST', `/api/repos/${u}/phases/build`, { map: 'docs/n-phasemap.spec', phase: 'N1_vague' }));
       assert.notStrictEqual(b2.json.detail && b2.json.detail.code, 'NO_GRAPH');
@@ -122,10 +122,10 @@ const ans = (o) => JSON.stringify({ phases: [o] });
   });
 
   await test('AM-04', 'the run says it: the plan history carries mappedBy (and rebuild), the Plan panel shows them', async () => {
-    const BP = await import(path.join(ROOT, 'raid/idearium/repo/build-plan.js'));
+    const BP = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/build-plan.js'));
     const h = BP.historyOf([{ runId: 'r1', ts: 1, state: 'building', rebuild: true, mappedBy: { by: 'agent:x', files: ['lib/a.js'], dependsOn: ['m::P0_x'], asked: true } }, { runId: 'r1', ts: 2, state: 'proven' }]);
     assert.strictEqual(h.runs[0].rebuild, true); assert.strictEqual(h.runs[0].mappedBy.by, 'agent:x');
-    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.ok(/r\.mappedBy \?[\s\S]{0,400}mapped by/.test(pp) && /r\.rebuild \?[\s\S]{0,300}built again on request/.test(pp));
   });
 

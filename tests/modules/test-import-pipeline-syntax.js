@@ -40,7 +40,7 @@ function t(name, fn) {
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-syntax-'));
 
 (async () => {
-  const { runImportPipeline } = await import('../../raid/idearium/repo/import-pipeline.js');
+  const { runImportPipeline } = await import('../../raid/pipeline/idearium/repo/import-pipeline.js');
 
   /** run the REAL pipeline over a one-file repo and return that file's index row */
   function statusOf(name, content) {

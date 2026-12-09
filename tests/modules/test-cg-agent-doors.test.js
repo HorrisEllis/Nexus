@@ -159,7 +159,7 @@ function fakeClearGlass() {
   });
 
   await test('AD-05', 'the command rows exist and every path they call is served', async () => {
-    const SPEC = require('../../raid/idearium/cli/route-commands.js').SPEC;
+    const SPEC = require('../../raid/pipeline/idearium/cli/route-commands.js').SPEC;
     const by = Object.fromEntries(SPEC.map(r => [r.key, r]));
     const a = (args = [], flags = {}) => ({ args, flags });
     for (const [key, args] of [['autofill.profiles', []], ['autofill.detect', []], ['autofill.fill', []], ['gig.fill', ['node', 'scrapers']], ['gig.detect', []], ['macro.list', []], ['macro.show', ['m1']], ['macro.run', ['apply', 'micro1', 'email=j@x.com']], ['macro.record', ['m1']], ['macro.stop', []]]) {

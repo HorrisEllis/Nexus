@@ -89,7 +89,7 @@ check('RA-16 an unknown size is tried, said so', (() => { const r = RM.fitsModel
   check('RA-23 an exact name is unchanged; an unknown one too', MI.pick(names[1], names) === names[1] && MI.pick('nope', names) === 'nope');
 
   // ── wired where it acts ──
-  const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const idx = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
   check('RA-24 the phase build checks fitsModel before an Ollama rung and records the skip', /fitsModel\(\{ model: rg\.model, bytes: om\.sizes/.test(idx) && /state: 'skipped', memorySkip: true/.test(idx) && /trigger: 'no-memory'/.test(idx));
   const disp = fs.readFileSync(path.join(ROOT, 'inference/ollama/lib/dispatch.js'), 'utf8');
   check('RA-25 the bridge resolves the model and defers background intents while foreground work runs', /MI\.resolve\(model\)/.test(disp) && /BACKGROUND_INTENTS\.has\(job\.intent\)/.test(disp));

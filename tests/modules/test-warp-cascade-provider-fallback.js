@@ -99,7 +99,7 @@ async function run() {
   });
 
   test('WCF-007', 'warp-build-dispatch.js threads opts.preferAgent into the record as preferredProvider', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../../raid/idearium/spec-engine/warp-build-dispatch.js'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/spec-engine/warp-build-dispatch.js'), 'utf8');
     assert.ok(/preferredProvider:\s*opts\.preferAgent/.test(src));
   });
 

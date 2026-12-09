@@ -64,7 +64,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     PR.breaker.reset();
 
     // ── PR-1x the walk ──
-    const { dispatchChunkWithVerification } = await import(path.join(ROOT, 'raid/idearium/spec-engine/chunk-dispatch.js'));
+    const { dispatchChunkWithVerification } = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/chunk-dispatch.js'));
     const good = 'The integration layer exposes one route and one event. Every consumer reads the registry first, then calls the contract. Failures are reported loudly on the bus with the provider named. This section is complete and ends cleanly.';
     const calls = [];
     const fn = async (prompt, o) => { calls.push(o.preferAgent || o.agent); if (o.preferAgent === 'claude') return { ok: true, text: good, agent: 'claude' }; return { ok: false, error: o.preferAgent === 'ollama' ? 'connect ECONNREFUSED 127.0.0.1:3749' : 'reply was empty' }; };
@@ -108,7 +108,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
 
     // ── PR-2x API, config, wiring ──
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     let g = await api._route('GET', '/api/routing');
     for (let i = 0; i < 20 && g.status !== 200; i++) { await new Promise(x => setTimeout(x, 250)); g = await api._route('GET', '/api/routing'); }
     const gd = g.json.data || g.json;
@@ -119,13 +119,13 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     check('PR-22 POST /api/config routing.mode=local-first → the plan follows (ollama first)', s.status === 200 && pl.status === 200 && pd.mode === 'local-first' && pd.route[0].provider === 'ollama', JSON.stringify(pd).slice(0, 200));
     await api._route('POST', '/api/config', { key: 'routing.mode', value: 'learned' });
     check('PR-23 an unknown block is a 404 naming the blocks', (await api._route('GET', '/api/routing/plan?block=nope')).status === 404);
-    const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     // §CT1 0.39.347 — the route is planned at copilot's door (/api/route); the local plan() stays as the fallback when copilot is down
     check('PR-24 speceng.build plans the route (copilot\'s door, the local plan as its fallback) and keeps it on the chunk (no hard-coded chatgpt → gemini hop)', /COPILOT_URL\}\/api\/route`, \{ kind: _PR\.jobTypeOf\(chunk\), preferAgent, block:/.test(idx) && /_PR\.plan\(\{ preferAgent, block: _blk, chunk, policy: routingPolicy \}\)/.test(idx) && /se\.recordChunkRoute\(params\.uuid, chunk\.uuid, result\.route\)/.test(idx)
       && !/fallbackAgent = body\.fallbackAgent \|\| \(preferAgent === 'chatgpt' \? 'gemini' : null\)/.test(idx));
     const lr = await api._route('GET', '/api/routing/learned');
     check('PR-26 GET /api/routing/learned: what each provider:model has done per chunk type', lr.status === 200 && (lr.json.data || lr.json).learned && (lr.json.data || lr.json).learned['build:integration'], JSON.stringify(lr.json).slice(0, 200));
-    const st = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+    const st = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
     check('PR-25 the settings console has Routing & fallback, reading /api/routing and saving routing.*', /async function renderRouting\(\)/.test(st) && /api\('\/api\/routing'\)/.test(st) && /key: `routing\.\$\{key\}`/.test(st));
   } catch (e) { fail++; console.log(`  ✗ crashed: ${e.stack}`); }
   console.log(`\n  ${pass} passed, ${fail} failed\n`);

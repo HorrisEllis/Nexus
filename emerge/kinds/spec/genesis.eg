@@ -1,5 +1,5 @@
 // emerge/kinds/spec/genesis.eg — an idea mapped onto the genesis template: only the components the idea needs, with what they depend on, and
-// the DAG layer by layer from each component's relationships. Genesis is the one template (raid/idearium/spec-engine/templates/genesis.spec);
+// the DAG layer by layer from each component's relationships. Genesis is the one template (raid/pipeline/idearium/spec-engine/templates/genesis.spec);
 // nothing here copies it. Deterministic, no model.
 // James Brooks, 2026-12-06: "we have a genesis template. i didnt ask for a new one." · "like the system has to map the idea onto a spec and
 // integrate the relevant components. not every component gets copies only onces needed for the idea." · "dag from every layer from the

@@ -41,7 +41,7 @@ function fixture(port) {
 
 (async () => {
   console.log('\ntest-proof-run — the delivery checker (0.39.302 PR1)');
-  const P = await import(path.join(ROOT, 'raid/idearium/repo/proof-run.js'));
+  const P = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/proof-run.js'));
 
   await test('PR-01', 'conditions are made whole or named invalid — never dropped', async () => {
     assert.strictEqual(P.normalizeConditions([]).ok, false);
@@ -140,14 +140,14 @@ function fixture(port) {
   });
 
   await test('PR-07', 'wired into idearium: routes with CAPS, the CLI, loom and the event contract', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const s of ["'repo.deliver.check'", "'repo.deliver.last'", "'repo.deliver.conditions'", "['api','repos',    ':uuid','deliver','check']", "case 'repo.deliver.check':", "'idearium.proof-run.settled'"]) assert.ok(api.includes(s), s);
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     assert.ok(cli.includes("'deliver.check'") && cli.includes("'deliver.conditions'"));
-    const tax = require(path.join(ROOT, 'raid/idearium/event-taxonomy.cjs'));
+    const tax = require(path.join(ROOT, 'raid/pipeline/idearium/event-taxonomy.cjs'));
     assert.ok(tax.IDEARIUM_PROOF_RUN_SETTLED && require(path.join(ROOT, 'lib/event-taxonomy-pattern.js')).validateTaxonomy(tax).ok);
     const map = fs.readFileSync(path.join(ROOT, 'loom/maps/one-idearium-map.js'), 'utf8');
-    assert.ok(map.includes("I('raid/idearium/repo/proof-run.js')"));
+    assert.ok(map.includes("I('raid/pipeline/idearium/repo/proof-run.js')"));
   });
 
   fs.rmSync(dir, { recursive: true, force: true });

@@ -100,7 +100,7 @@ async function main() {
     assert.deepStrictEqual(out.queue.map(q => q.content.trim()).filter(c => /Overview/.test(c)), ['## Overview\nA', '## Overview\nC']);
   });
 
-  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
 
   await test('SL-06', 'importSpec: sections by the headings, fidelity, one file per section, agent import', () => {
     const conv = SL.convert(byTitle('RHEON STUDIO'));
@@ -117,8 +117,8 @@ async function main() {
   });
 
   await test('SL-07', 'importLibrary: ideas + specs, the zip and originals kept, idempotent', async () => {
-    const { importLibrary, listLibrary } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/spec-library-import.js')).href);
-    const { getIdeaOS } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/core/index.js')).href);
+    const { importLibrary, listLibrary } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/lib/spec-library-import.js')).href);
+    const { getIdeaOS } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/core/index.js')).href);
     const os = getIdeaOS();
     const dry = await importLibrary({ buf: lib, name: 'specs.zip', dryRun: true, se, os });
     assert.strictEqual(dry.added.length, r.docs.length); assert.strictEqual(listLibrary().length, 0, 'a dry run writes nothing');
@@ -147,23 +147,23 @@ async function main() {
   });
 
   await test('SL-08', 'the surfaces: API, page, CLI, Welcome', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.match(api, /\['PUT',\s*\['api','spec-library','import'\],\s*'spec-library\.import'\]/);
     assert.match(api, /\['GET',\s*\['api','spec-library'\],\s*'spec-library\.list'\]/);
     assert.match(api, /route\.action !== 'spec-library\.import'/, 'the zip is read raw, never parsed as JSON');
     assert.match(api, /cleanUrl === '\/spec-library\.html'/);
-    assert.ok(fs.existsSync(path.join(ROOT, 'raid/idearium/ui/spec-library.html')));
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/spec-library.html'), 'utf8'), /\/api\/spec-library\/import\?name=/);
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    assert.ok(fs.existsSync(path.join(ROOT, 'raid/pipeline/idearium/ui/spec-library.html')));
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/spec-library.html'), 'utf8'), /\/api\/spec-library\/import\?name=/);
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     assert.match(cli, /async 'spec-library\.import'/); assert.match(cli, /async 'spec-library\.list'/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8'), /onclick="openSpecLibrary\(\)"/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8'), /function openSpecLibrary\(\)/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8'), /onclick="openSpecLibrary\(\)"/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8'), /function openSpecLibrary\(\)/);
   });
 
   await test('SL-09', 'toPipeline: a repo with a real .spec file, the same idea, idempotent', async () => {
-    const LI = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/lib/spec-library-import.js')).href);
-    const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/index.js')).href);
-    const { getIdeaOS } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/core/index.js')).href);
+    const LI = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/lib/spec-library-import.js')).href);
+    const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js')).href);
+    const { getIdeaOS } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/core/index.js')).href);
     const yaml = require('js-yaml');
     const os = getIdeaOS();
     const layer = new RepoLayer({ ideaOS: os, specEngine: se });
@@ -214,15 +214,15 @@ async function main() {
   });
 
   await test('SL-10', 'the surfaces: route, CLI, page button, main window', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.match(api, /\['POST',\s*\['api','spec-library',':key','to-repo'\],\s*'spec-library\.to-repo'\]/);
     assert.match(api, /'spec-library\.to-repo':\s*CAPS\.WRITE_IDEAS/);
     assert.match(api, /promote: \(specUuid\) => _promoteSpecToRepo\(os, se, specUuid, mode\)/, 'the same promotion every spec takes');
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     assert.match(cli, /async 'spec-library\.to-repo'/); assert.match(cli, /\/api\/spec-library\/\$\{encodeURIComponent\(key\)\}\/to-repo/);
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/spec-library.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/spec-library.html'), 'utf8');
     assert.match(page, /class="pipe"/); assert.match(page, /type: 'nexus:repo\.open'/);
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     assert.match(app, /nexus:\(repo\\\.open\|workshop\\\.open\)/); assert.match(app, /const mine = \[_specLibraryWin, _workshopWin, _voidWin, _architectWin, archFrame && archFrame\.contentWindow\]/); assert.match(app, /!mine\.includes\(ev\.source\)/, 'only from a window idearium opened');
   });
 

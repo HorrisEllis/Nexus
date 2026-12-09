@@ -74,7 +74,7 @@ test('T-005', 'LOOM: the registry authority now declares its own capabilities (w
 });
 
 test('T-006', 'IDEARIUM: 43 components exported as ESM {COMPONENTS} are now visible via the canonical normalizer', () => {
-  const rc = require(path.join(ROOT, 'raid', 'idearium', 'registry-components.js'));
+  const rc = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'registry-components.js'));
   // it exports { COMPONENTS } — a third shape no ad-hoc reader caught
   assert.ok(Array.isArray(rc.COMPONENTS), 'idearium exports COMPONENTS');
   const comps = norm(rc);

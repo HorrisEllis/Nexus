@@ -137,14 +137,14 @@ function onB(code) {
   });
 
   await test('the API and UI: routes, SSH key by alias, out-of-process ops, pulled project files brought into the repo', () => {
-    const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
+    const API = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'), 'utf8');
     for (const a of ['cos.remote.list', 'cos.remote.add', 'cos.remote.remove', 'cos.remote.status', 'cos.remote.push', 'cos.remote.pull', 'cos.remote.browse', 'cos.remote.clone']) assert.ok(API.includes(`'${a}'`), a);
     const i = API.indexOf("case 'cos.remote.list':"), block = API.slice(i, i + 9000);
     assert.ok(/const op = action\.split\('\.'\)\.pop\(\);\s*\n\s*const r = await CR\.runIsolated\(op, \{ compartment: comp\.id, remote: remote\.name, keyPath, force: !!body\.force \}\)/.test(block), 'status/push/pull run out of process');
     assert.ok(/CR\.runIsolated\('browse'/.test(block) && /CR\.runIsolated\('pull', \{ location: body\.location/.test(block) && /resolveSshKey\(\{ compartmentName: comp\.id, alias: remote\.keyAlias \}\)/.test(block));
     assert.ok(/_importFolderAsRepo\(\{ dir: r\.project\.dir/.test(block) && /mountPath\(r\.compartmentId, \{ path: im\.matDir, role: 'project' \}\)/.test(block), 'a pulled project becomes a repo, mounted so it travels next time');
     assert.ok(/_applyChangedFilesToRepo\(/.test(block), 'a pull that changed the project folder updates the repo');
-    const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+    const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
     for (const f of ['cosRemoteAdd', 'cosRemotePush', 'cosRemotePull', 'cosRemoteStatus', 'openCosRemoteBrowse', 'cosRemoteClone']) assert.ok(APP.includes(`function ${f}(`), f);
   });
 

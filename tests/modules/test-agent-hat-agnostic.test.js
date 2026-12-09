@@ -135,7 +135,7 @@ async function main() {
     assert.strictEqual(providersFor({ preferredProvider: 'mistral' })[0], 'ollama');
     const calls = [];
     const fakeAs = { buildChunkWithAgent: async (prompt, o) => { calls.push(o); return { ok: true, text: 'content for ' + prompt.slice(0, 10) }; } };
-    const { createWarpChunkDispatch } = await import('../../raid/idearium/spec-engine/warp-build-dispatch.js');
+    const { createWarpChunkDispatch } = await import('../../raid/pipeline/idearium/spec-engine/warp-build-dispatch.js');
     const dispatch = createWarpChunkDispatch(fakeAs, {});
     const r = await dispatch('unique prompt ' + Date.now(), { preferAgent: 'copilot', hat: HAT, model: 'm:3b', chunkTitle: 't' });
     assert.strictEqual(r.ok, true, r.error);
@@ -164,7 +164,7 @@ async function main() {
   });
 
   await test('H-009', 'per-chunk agent: a hand pick is pinned and normalised, "" un-pins, unknown names are refused', async () => {
-    const se = await import('../../raid/idearium/spec-engine/index.js');
+    const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
     const m = se.createSpec({ name: 'hat-pin-demo', description: 'd' });
     const c = m.chunks[0];
     const a = se.setChunkAgent(m.uuid, c.uuid, 'Mistral');
@@ -177,7 +177,7 @@ async function main() {
   });
 
   await test('H-010', 'a spec with no repo is built wearing the_builder; the provider is left to the chunk', async () => {
-    const api = await import('../../raid/idearium/api/index.js');
+    const api = await import('../../raid/pipeline/idearium/api/index.js');
     const who = api._buildIdentity('not-a-repo-spec');
     assert.strictEqual(who.repoUuid, null);
     assert.strictEqual(who.hatSource, 'builder');

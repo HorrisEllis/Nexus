@@ -122,12 +122,12 @@ const IM1 = [
   });
 
   await test('FD-06', 'GET /api/repos/:uuid/flight and /flight/:runId through the real router; the repo.flight row', async () => {
-    const api = await quiet(() => import('../../raid/idearium/api/index.js'));
+    const api = await quiet(() => import('../../raid/pipeline/idearium/api/index.js'));
     let made = null;
     for (let i = 0; i < 40; i++) { made = await quiet(() => api._route('POST', '/api/repos', { name: 'fd-fixture', bare: true, source: 'create' })); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
     const uuid = made.json.repo.uuid;
     // the same table the phase build writes (idearium/lib/db.js, which idearium/api reads with loadTable)
-    const DB = await import('../../raid/idearium/lib/db.js');
+    const DB = await import('../../raid/pipeline/idearium/lib/db.js');
     for (const r of IM1) DB.appendRow('idearium_phase_runs', { ...r, repoUuid: uuid });
     const list = await quiet(() => api._route('GET', `/api/repos/${uuid}/flight`));
     assert.strictEqual(list.status, 200, JSON.stringify(list.json).slice(0, 300));
@@ -139,7 +139,7 @@ const IM1 = [
     assert.strictEqual(one.status, 200); assert.strictEqual(o.flight.verdict, 'stuck'); assert.ok(o.lines[0].startsWith('STUCK'));
     const miss = await quiet(() => api._route('GET', `/api/repos/${uuid}/flight/nope`));
     assert.strictEqual(miss.status, 404);
-    const R = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const R = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const spec = Array.isArray(R) ? R : (R.SPEC || R.ROUTES || []);
     const row = spec.find(x => x.key === 'repo.flight');
     assert.ok(row, 'repo.flight row');
@@ -172,7 +172,7 @@ const IM1 = [
     const two = [{ runId: 'phrun-a', phase: 'N1', map: 'docs/a-phasemap.spec', startedAt: 2000 }, { runId: 'phrun-b', phase: 'N1', map: 'docs/b-phasemap.spec', startedAt: 1000 }];
     assert.strictEqual(FD.latestBuild(two, 'N1', 'docs/b-phasemap.spec').runId, 'phrun-b');
     assert.strictEqual(FD.latestBuild(two, 'N1').runId, 'phrun-a', 'no map: the newest, as before');
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.match(src, /f = FD\.latestBuild\(uuids\.flatMap/, 'the landed route uses it');
   });
 
@@ -195,7 +195,7 @@ const IM1 = [
     let browser = null;
     try { browser = await glass.chromium.launch(); } catch (e) { console.log(`  - FD-07 SKIPPED: Clear Glass's engine (${eng.kind}) could not start (${e.message.split('\n')[0]})`); skipped++; }
     if (browser) {
-      const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+      const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
       const f = FD.flight(IM1);
       const listed = { runId: f.runId, phase: f.phase, verdict: f.verdict, why: f.why, landed: false, ended: true, attempts: f.attempts, wallMs: f.wallMs, ladder: f.ladder.map(a => a.agent), calls: f.cost.calls, wasted: f.wasted, friction: f.friction, tension: null };
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ui-'));

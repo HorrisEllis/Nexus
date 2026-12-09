@@ -49,7 +49,7 @@ function gapMeter() {
 }
 
 (async () => {
-  const IP = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js')).href);
+  const IP = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/import-pipeline.js')).href);
   const libFiles = listJs(path.join(ROOT, 'lib')).map(f => `lib/${f}`);
   const small = libFiles.slice(0, 40);
 

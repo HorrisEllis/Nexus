@@ -125,13 +125,13 @@ const BK = { ok: true, snapshot: 'test-backup-0001', created: true, files: 3 }; 
     assert.strictEqual((await tool.execute({ action: 'apply' })).needsConfirm, true, 'the tool will not apply without confirm');
     const seedSrc = fs.readFileSync(path.join(ROOT, 'lib/hat-seed.js'), 'utf8');
     assert.match(seedSrc, /'nexus\.update\.tool',\n\s*\],/); assert.match(seedSrc, /'0\.60\.252': \['nexus\.update\.tool'\]/);
-    const SPEC = require('../../raid/idearium/cli/route-commands.js').SPEC; const by = Object.fromEntries(SPEC.map(r => [r.key, r]));
+    const SPEC = require('../../raid/pipeline/idearium/cli/route-commands.js').SPEC; const by = Object.fromEntries(SPEC.map(r => [r.key, r]));
     for (const k of ['update', 'update.apply', 'update.rollback', 'update.history']) assert.ok(by[k], k);
     assert.ok(by['update.apply'].personOnly() && by['update.rollback'].personOnly(), 'an agent through nexus.command is refused');
     assert.strictEqual(by['update'].req({ args: [], flags: { 'no-fetch': true } }).path, '/api/update?fetch=0');
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const r of ["['GET',    ['api','update'], 'update.check']", "['POST',   ['api','update','apply'], 'update.apply']", "['POST',   ['api','update','restart'], 'update.restart']", "'update.apply': CAPS.ADMIN", "cleanUrl === '/update.html'"]) assert.ok(api.includes(r), r);
-    assert.ok(fs.existsSync(path.join(ROOT, 'raid/idearium/ui/update.html')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'raid/pipeline/idearium/ui/update.html')));
     const V = require('../../clear-glass/src/copilot/verbs.js');
     assert.deepStrictEqual(V.updateIntent('is there an update?'), { kind: 'update' }); assert.strictEqual(V.updateIntent('update the readme'), null);
     assert.match(V.describeJob({ kind: 'update' }, { ok: true, current: '0.1.0', latest: '0.1.1', behind: 1, releases: [{ version: '0.1.1', quote: 'make it update itself' }], plan: { blocks: [] } }), /0\.1\.0 → 0\.1\.1.*\n0\.1\.1 — "make it update itself"/);
@@ -144,7 +144,7 @@ const BK = { ok: true, snapshot: 'test-backup-0001', created: true, files: 3 }; 
   await test('UP-08', 'the Updates page in Clear Glass over the real backend: his words, Update, Roll back, history', async () => {
     const ui = path.join(tmp, 'ui-install'); G(tmp, 'clone', '-q', '--branch', 'main', origin, ui); G(ui, 'reset', '-q', '--hard', 'HEAD~1');
     const http = require('http');
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/update.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/update.html'), 'utf8');
     const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
     const srv = http.createServer((req, res) => {
       let raw = ''; req.on('data', c => { raw += c; }); req.on('end', () => {

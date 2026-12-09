@@ -85,7 +85,7 @@ const paths = (r) => r.files.map(f => f.path);
     assert.ok(d.some(x => x.on === 'A4_module_name' && x.file === 'src/ledger-store.js'), JSON.stringify(d));
   });
   await test('MA-07', 'automatic in any project: the Phases view carries the mapping, and a phase added later is announced as new', async () => {
-    const PH = await import(path.join(ROOT, 'raid/idearium/repo/phases.js'));
+    const PH = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/phases.js'));
     const repo = { uuid: 'fixture', name: 'fixture', files: [{ path: 'docs/app-phasemap.spec' }] };
     const seenFile = path.join(TMP, 'seen.json');
     const v1 = PH.managerView({ repo, repoDir: TMP, seenFile });

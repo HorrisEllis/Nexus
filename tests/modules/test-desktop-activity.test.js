@@ -81,7 +81,7 @@ async function test(id, desc, fn) {
   });
 
   await test('DA-05', "the repo's setup route makes it a 'setup' task (provision lines as steps)", () => {
-    const bs = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/build-surface.js'), 'utf8');
+    const bs = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/build-surface.js'), 'utf8');
     assert.ok(/RAct\.begin\(\{ repoUuid: uuid, kind: 'setup'/.test(bs) && /RAct\.note\(task, e\.msg, e\.stderr\)/.test(bs) && /setup-job\.js'\)\.start\(\{[^}]*onEvent \}\)/.test(bs));
     // the same shape, driven: a setup task with its steps and its end
     const t = RAct.begin({ repoUuid: repo.uuid, kind: 'setup', message: 'set up the desktop — desktop', provider: 'cos · testenv' });

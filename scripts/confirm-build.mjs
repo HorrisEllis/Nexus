@@ -9,7 +9,7 @@ const PORT = 4800;
 const post = (p, b0) => new Promise(r => { const b = JSON.stringify(b0||{}); const rq = http.request({ hostname:'127.0.0.1', port:PORT, path:p, method:'POST', headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(b)} }, s => { let d=''; s.on('data',c=>d+=c); s.on('end',()=>r({ code:s.statusCode, body:JSON.parse(d||'{}') })); }); rq.on('error',e=>r({code:0,body:{error:e.message}})); rq.write(b); rq.end(); });
 const get = (p) => new Promise(r => http.get({ hostname:'127.0.0.1', port:PORT, path:p }, s => { let d=''; s.on('data',c=>d+=c); s.on('end',()=>r({ code:s.statusCode, body:(()=>{try{return JSON.parse(d)}catch{return d}})() })); }).on('error',e=>r({code:0,body:e.message})));
 
-const srv = spawn('node', ['raid/idearium/api/index.js'], { cwd: process.cwd(), stdio: 'ignore' });
+const srv = spawn('node', ['raid/pipeline/idearium/api/index.js'], { cwd: process.cwd(), stdio: 'ignore' });
 let pass = 0, fail = 0;
 const check = (name, cond, detail='') => { if (cond) { pass++; console.log(`  \u2713 ${name}`); } else { fail++; console.log(`  \u2717 ${name}  ${detail}`); } };
 

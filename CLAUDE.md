@@ -20,7 +20,7 @@ and the service manager and stuff. thats what it all depends on is cos being sta
 need to upgrade the spec compiler to use the new primitives, to spec emerge code instead. that way we can map first then each primitive be chunked
 like emerge does automatically." · "like i dont want things to get burried." So: (1) Emerge → the service manager → COS's service (CA9 a, b, c;
 AD2, AD9, AD11, AD12), COS stable and optimised; (2) the pipeline working with Emerge (RAID's process itself a .pipeline he edits: the gap in
-docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (raid/idearium/spec-engine/spec-compiler) upgraded to
+docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (raid/pipeline/idearium/spec-engine/spec-compiler) upgraded to
 the new primitives, speccing Emerge code: map first, then each primitive chunked automatically. His ideas of 2026-12-04 (a spec of every part:
 identity, context, intent; editable design and build axioms; human endpoints simple and powerful) are in docs/2026-11-14-idea-hub-phasemap.spec.
 Also his, the same day: "yes we need to also continue looking glass and update it after we finish emerge." Looking Glass,
@@ -43,7 +43,9 @@ Where Emerge rests on a borrowed standard, say so and ask: Emerge is his.
 "I'm not adding ideas. Im building the architecture. I'm using end state first." · "It's agnostic in almost every sense" · "I'm saying these
 are emergent ideas. I give you. I use first principles to build bottom up, each layer building on the last. Compounding." · on what it is for:
 "Build the life I want. A business selling ideas." · "You mean like a planned out idea from start to finish with hostile attacked data." ·
-"That's what we're doing dude. It's what we've been doing".
+"That's what we're doing dude. It's what we've been doing". · 2026-12-09: "the end-state is agnostic. ideas. systems. outcomes. problem
+solving. strategy, planning, risk assessment, possible paths. anything." So an end state is never only code or a system: the pipeline takes
+any of these as its end state and works backward from it the same way.
 Read his messages this way: the end state sets the direction (top down); first principles build up from the bottom, each layer on the last;
 the ideas emerge where the two meet. A new thing he says is not scope creep or a new task to slot in: it is the next layer surfacing, a
 condition the end state needs, visible only because the layer under it now exists (2026-12-09 traced it: the instrument → the band from
@@ -102,13 +104,13 @@ hostile verification, graded honestly; Nexus is the first idea run through it.
 
 ## How work is done
 - **Phased only.** Map before build (§3.3) and reuse before build (§8.6). Every phase has `depends_on:` (`[]` when none), `files:` and its
-  graph before code: `node raid/idearium/spec-engine/phase-specs.cjs <map>`.
+  graph before code: `node raid/pipeline/idearium/spec-engine/phase-specs.cjs <map>`.
 - **Phases expand, they are not written again.** Run `phase-ledger.cjs covers <files…> --does "…"` first.
-- **Always log in the ledger,** in the same commit: `node raid/idearium/spec-engine/phase-ledger.cjs log <phase> <written|expanded|built|closed|note>
+- **Always log in the ledger,** in the same commit: `node raid/pipeline/idearium/spec-engine/phase-ledger.cjs log <phase> <written|expanded|built|closed|note>
   "<why>" --version <x.y.z>`.
 - **No non-Emerge code** unless the contract or the project names it (§17.13); a missing capability is built into Emerge. No new JS unless it
   replaces JS (his, 2026-11-07): new checks are written in Emerge.
-- **Order of delivery:** backend → API route → command row (`raid/idearium/cli/route-commands.js`) → UI.
+- **Order of delivery:** backend → API route → command row (`raid/pipeline/idearium/cli/route-commands.js`) → UI.
 - **UI is tested in Clear Glass** (`clear-glass/src/driver/glass.js`), never Playwright.
 - **Every release:** a version line in `lib/version.js` (with VERSION and package.json) that opens with his words; a changelog in
   `versionium/changelogs/`; an `## ADDENDUM` in the spec or map that owns the change; a row in docs/BENCHMARKS.md for Emerge work (wall time,

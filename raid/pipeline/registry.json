@@ -140,7 +140,7 @@
       "lang": "emerge",
       "hooks": { "in": ["grow", "step"], "out": ["answer"] },
       "about": "2026-12-06, his: \"no its the same system do it reads the phase maps from itse;f\" · \"each condition has is broken down into dependancies. and worked on one by one.\" The end-state's conditions from Nexus's own phase maps (words weighed by rarity, a named phase id taken outright), each phase's from its depends_on; step grows the run by the next unit: build, ledger, step again",
-      "run": "the end-state pipeline (raid/idearium/pipelines/end-state.pipeline): raid/pipeline/cli.eg step <url-encoded JSON>"
+      "run": "the end-state pipeline (raid/pipeline/idearium/pipelines/end-state.pipeline): raid/pipeline/cli.eg step <url-encoded JSON>"
     },
     {
       "id": "raid.pipeline.questions",

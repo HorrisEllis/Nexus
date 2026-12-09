@@ -32,7 +32,7 @@ fn _add(out: map, root: string, mp: string, lines: list, ledger: string): map {
 }
 
 fn index(root: string): map {
-  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
+  let ledger = read_file(root + "/raid/pipeline/idearium/phases/LEDGER.jsonl")
   var out = {}
   for name in list_dir(root + "/docs") {
     let n = len(name)

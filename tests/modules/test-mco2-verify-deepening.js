@@ -68,8 +68,8 @@ for (const [rel, content] of Object.entries(FILES)) {
 }
 
 (async () => {
-  const pipeline = await import('../../raid/idearium/repo/import-pipeline.js');
-  const verifyLazy = await import('../../raid/idearium/repo/verify-lazy.js');
+  const pipeline = await import('../../raid/pipeline/idearium/repo/import-pipeline.js');
+  const verifyLazy = await import('../../raid/pipeline/idearium/repo/verify-lazy.js');
   const workQueue = require('../../lib/work-queue.js');
 
   const repo = { uuid: 'mco2-test-repo', files: Object.keys(FILES).map(p => ({ path: p })) };

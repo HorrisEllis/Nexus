@@ -46,14 +46,14 @@ async function run() {
   check('SH-09 drop (the step failed outright) reports no absences', SH.drop(dropped) === true && !GF.openGaps().some(g => g.type === 'absent.test.dropped.files') && SH.settle(dropped.id, {}).ok === false);
 
   // ── SH-1x the first adopter: idearium's manage action ──
-  const BS = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'build-surface.js'));
+  const BS = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'build-surface.js'));
   const rows = [];
   const mkDeps = (res) => ({
     getRepoLayer: () => ({ get: () => ({ uuid: 'r-shadow', name: 'shadow-repo' }), readTextFile: () => ({ content: 'const a = 1;\n' }) }),
     repoDir: () => '/tmp/nowhere',
     snapshot: async () => ({ ok: true, data: { commitId: 'c1' } }),
     appendRow: (t, row) => rows.push(row), emit: () => {},
-    require: (p) => p.endsWith('repo-agent.js') ? { dispatch: async () => res } : require(path.join(ROOT, 'raid', 'idearium', 'api', p)),
+    require: (p) => p.endsWith('repo-agent.js') ? { dispatch: async () => res } : require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', p)),
   });
   // a reply that rewrote a different file and not the one asked for
   const r1 = await BS.manage(mkDeps({ ok: true, text: 'x', injects: { injects: [{ path: 'src/other.js' }], refused: [], unresolved: [] } }), 'r-shadow', { path: 'src/kernel/state.js', action: 'rebuild' });
@@ -73,7 +73,7 @@ async function run() {
   check('SH-14 a failed dispatch drops its shadow (the failure is already recorded; no absence reported)', SH.open().length === before && !GF.openGaps().some(g => g.type === 'absent.manage.debug.files'));
 
   // ── SH-2x phase builds (idearium/api/index.js _phaseBuild — structural, as test-one-idearium-phases-nodes P3 reads it) ──
-  const api = require('fs').readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const api = require('fs').readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
   const pb = api.slice(api.indexOf('async function _phaseBuild('), api.indexOf('async function _reviewDraft('));   // _phaseBuild alone (the N23 review follows it)
   check('SH-20 a phase build declares its shadow from the files the phase names, before the agent is asked',
     pb.indexOf("SH.declare({ step: 'phase.build', expects: { files }") > 0 && /makeAttempt\(\{ msg: message, files: expectFiles \}\)/.test(pb)   /* §0.39.361 SB51 — the files of this request: all of them, or the chunk's one */ && pb.indexOf('SH.declare(') < pb.indexOf('RA.dispatch(') && /\(node\.files \|\| \[\]\)\.map\(f => String\(f\)\.split/.test(pb));

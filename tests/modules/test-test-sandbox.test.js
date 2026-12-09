@@ -21,9 +21,9 @@ const STORE_KEYS = Object.keys(SB.STORES);
 if (process.argv[2] === '--child') {
   (async () => {
     const out = { sandbox: null, dirs: {} };
-    const se = await import(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'index.js'));
+    const se = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'spec-engine', 'index.js'));
     const spec = se.createSpec({ name: `sandbox-probe-${Date.now()}`, type: 'component' });
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     const layer = api.getRepoLayer();
     let rec = null;
     for (let i = 0; i < 20; i++) {
@@ -74,7 +74,7 @@ check('no production entry point is taken for a test process', misread.length ==
 check('clear-glass (electron ".") is not a test process', !SB.isTestProcess(path.join(ROOT, '.'), {}));
 check('a script outside the repo with no marker is not a test process', !SB.isTestProcess(path.join(os.tmpdir(), 'x.js'), {}));
 for (const t of ['tests/modules/test-repo-inject.js', 'tests/modules/idearium-phase-sync.test.mjs',
-  'raid/idearium/test/e2e-pipeline.test.js', 'cos/test/anything.js', 'tests/verify-ncp-agents.js']) {
+  'raid/pipeline/idearium/test/e2e-pipeline.test.js', 'cos/test/anything.js', 'tests/verify-ncp-agents.js']) {
   check(`${t} is a test process`, SB.isTestProcess(path.join(ROOT, t), {}));
 }
 check('a runner\'s marker makes any child a test process', SB.isTestProcess(path.join(os.tmpdir(), 'x.js'), { NEXUS_TEST_SANDBOX: '/x' }));
@@ -83,7 +83,7 @@ check('a runner\'s marker makes any child a test process', SB.isTestProcess(path
 const cleanEnv = { ...process.env };
 delete cleanEnv.NEXUS_TEST_SANDBOX; delete cleanEnv.NEXUS_TEST_RUN_DEPTH;
 for (const k of STORE_KEYS) delete cleanEnv[k];
-const REAL_IDEARIUM = path.join(ROOT, 'raid', 'idearium', 'data');
+const REAL_IDEARIUM = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'data');
 const REAL_JAA = path.join(ROOT, 'data', 'cortex', 'memory');
 const REAL_LEDGER = path.join(ROOT, 'data', 'idearium');
 const _sizes = () => new Map([REAL_IDEARIUM, REAL_JAA, REAL_LEDGER].flatMap(_walk).map(f => [f, fs.statSync(f).size]));
@@ -102,13 +102,13 @@ check('the sandbox was removed when the probe exited', !!R.sandbox && !fs.exists
 
 // ── 3. production is unchanged ──
 const prod = spawnSync(process.execPath, ['-e',
-  `const d=require(${JSON.stringify(path.join(ROOT, 'raid', 'idearium', 'lib', 'data-dir.cjs'))});process.stdout.write(JSON.stringify({dir:d.ideariumDataDir(),real:d.REAL_DEFAULT,sb:process.env.NEXUS_TEST_SANDBOX||null}))`],
+  `const d=require(${JSON.stringify(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'data-dir.cjs'))});process.stdout.write(JSON.stringify({dir:d.ideariumDataDir(),real:d.REAL_DEFAULT,sb:process.env.NEXUS_TEST_SANDBOX||null}))`],
   { cwd: ROOT, env: cleanEnv, encoding: 'utf8' });
 let P = {}; try { P = JSON.parse(prod.stdout); } catch (_) {}
 check('a production process still gets idearium/data, no sandbox', P.dir === P.real && P.real === REAL_IDEARIUM && P.sb === null, prod.stdout || prod.stderr);
 
 // ── 4. no second resolver can reappear ──
-const IDEA_FILES = _walk(path.join(ROOT, 'raid', 'idearium')).filter(f => /\.(c|m)?js$/.test(f) && !/node_modules|[\\/]test[\\/]|[\\/]data[\\/]/.test(f) && !f.endsWith('data-dir.cjs'));
+const IDEA_FILES = _walk(path.join(ROOT, 'raid', 'pipeline', 'idearium')).filter(f => /\.(c|m)?js$/.test(f) && !/node_modules|[\\/]test[\\/]|[\\/]data[\\/]/.test(f) && !f.endsWith('data-dir.cjs'));
 const stray = IDEA_FILES.filter(f => { const s = fs.readFileSync(f, 'utf8'); return /IDEARIUM_DATA_DIR\s*\|\||'\.\.',\s*'data'/.test(s.replace(/^\s*(\/\/|\*).*$/gm, '')); });
 check('every idearium data path goes through idearium/lib/data-dir.cjs', stray.length === 0, stray.map(f => path.relative(ROOT, f)).join(', '));
 const RUNALL = fs.readFileSync(path.join(ROOT, 'tests', 'modules', 'run-all.js'), 'utf8');
@@ -116,7 +116,7 @@ check('run-all gives every suite its own sandbox', /test-sandbox\.js'\)\.childEn
 check('autopilot\'s boot vitals check and container test run are sandboxed', (AUTOPILOT.match(/test-sandbox\.js'\)\.childEnv\(/g) || []).length === 2);
 check('the vitals check is no longer killed at 30s', /VITALS_TIMEOUT_MS = 180000/.test(AUTOPILOT));
 const PROD_ENTRY = /(idearium\/api\/index\.js|'idearium', 'api'|cortex\/boot|guardian\/server|orchestrator\/orchestrator|copilot\/server|loom\/server|versionium\/server|intelligence\/server|architect\/service|nexus\/autopilot)/;
-const TEST_FILES = ['tests', path.join('raid', 'idearium', 'test'), path.join('cos', 'test')].flatMap(d => _walk(path.join(ROOT, d)))
+const TEST_FILES = ['tests', path.join('raid', 'pipeline', 'idearium', 'test'), path.join('cos', 'test')].flatMap(d => _walk(path.join(ROOT, d)))
   .filter(f => /\.(c|m)?js$/.test(f) && !/node_modules/.test(f) && f !== __filename);
 const unguarded = TEST_FILES.filter(f => { const s = fs.readFileSync(f, 'utf8'); return /spawn|fork|exec(File)?(Sync)?\(/.test(s) && PROD_ENTRY.test(s) && !s.includes('test-sandbox.js'); });
 check('every test that starts a NEXUS process puts it in a sandbox first', unguarded.length === 0, unguarded.map(f => path.relative(ROOT, f)).join(', '));

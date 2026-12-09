@@ -200,7 +200,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
   });
 
   await test('PL-05', 'the commands: through Clear Glass\'s door; the checklist printed', async () => {
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = (k) => SPEC.find(r => r.key === k);
     assert.deepStrictEqual(row('pipeline.list').req({ args: [], flags: {} }), { system: 'clear-glass', method: 'GET', path: '/automation/pipelines' });
     assert.deepStrictEqual(row('pipeline.run').req({ args: ['p1'], flags: { wait: true } }), { system: 'clear-glass', method: 'POST', path: '/automation/pipelines/p1/run?wait=1', body: {}, timeoutMs: 30 * 60000 });

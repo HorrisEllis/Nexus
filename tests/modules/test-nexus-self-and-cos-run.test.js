@@ -234,7 +234,7 @@ async function main() {
 
   // ── FD-0xx feed ──────────────────────────────────────────────────────────
   await test('FD-001', 'the Agent feed shows one reply when a job is streamed by two readers (the tripled reply)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     const fn = src.match(/function _agentFeedIn\(p\) \{[\s\S]*?\n\}/)[0];
     const state = { rows: [] };
     const ctx = { AGENT_FEED_MAX: 200, CURRENT_API_REPO: null, _agentFeedState: () => state, _agentFeedPaint: () => {} };
@@ -256,7 +256,7 @@ async function main() {
 
   // ── RP-0xx repos, idea, debug ────────────────────────────────────────────
   await test('RP-001', "addPhase writes a phase loom's parser reads back, with its dependency", async () => {
-    const R = await import('../../raid/idearium/repo/roadmap.js');
+    const R = await import('../../raid/pipeline/idearium/repo/roadmap.js');
     const a = R.addPhase({ title: 'Index the vocabulary' });
     const b = R.addPhase({ text: a.text, title: 'Expand canvas events', dependsOn: [a.id] });
     const rm = R.buildRoadmap({ projectId: 'x', maps: [{ path: 'roadmap-phasemap.spec', text: b.text }] });
@@ -265,7 +265,7 @@ async function main() {
   });
 
   await test('RP-001b', 'addPhase into a Nexus map (phases: at the top, ids at 2) writes a sibling phase, not a field of the one before (2026-11-15)', async () => {
-    const R = await import('../../raid/idearium/repo/roadmap.js');
+    const R = await import('../../raid/pipeline/idearium/repo/roadmap.js');
     const y = require('js-yaml');
     const text = 'origin:\n  date: 2026-11-13\nphases:\n  HR0_the_map:\n    status: DONE\n    depends_on: []\n    files: [a.spec]\n    does: "the map"\n';
     const a = R.addPhase({ text, mapName: 'x-phasemap', title: 'his request', prefix: 'HR' });
@@ -275,8 +275,8 @@ async function main() {
   });
 
   await test('RP-002', "a new repo starts 'specced', and the idea it came from becomes its idea", async () => {
-    const se = await import('../../raid/idearium/spec-engine/index.js');
-    const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+    const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
+    const { RepoLayer } = await import('../../raid/pipeline/idearium/repo/index.js');
     const ideas = [{ uuid: 'idea-1', text: 'grow a canvas', phase: 'seed', tags: [] }];
     const rl = new RepoLayer({ specEngine: se, ideaOS: { db: { ideas } } });
     const r = rl.ingest({ name: 'rp-002', files: [{ path: 'a.js', content: 'x=1\n' }], ideaUuid: 'idea-1' });
@@ -289,8 +289,8 @@ async function main() {
   });
 
   await test('RP-003', 'an immutable repo refuses writes, deletes and forks through RepoLayer', async () => {
-    const se = await import('../../raid/idearium/spec-engine/index.js');
-    const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+    const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
+    const { RepoLayer } = await import('../../raid/pipeline/idearium/repo/index.js');
     const rl = new RepoLayer({ specEngine: se });
     const r = rl.ingest({ name: 'rp-003', files: [{ path: 'a.js', content: 'x=1\n' }] });
     rl.annotate(r.repo.uuid, { immutable: true, nexusSelf: { role: 'system', system: 'guardian' } });

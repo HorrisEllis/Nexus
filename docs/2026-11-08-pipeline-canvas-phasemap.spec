@@ -2023,7 +2023,19 @@ phases_addendum_2026_11_24_model_server:
       "the bridge moves to inference/bridge/" (kept, §0.3). Guardian's DOM listener is the failure to fix in its move, not carry. Not built.
   PC26_lineage_is_the_canvas:
     status: OPEN
-    expanded_2026_12_06_a_builds_lineage_eg_aware: >-
+    expanded_2026_12_09_every_deviation_a_branch: >-
+      His words (2026-12-09): "and the canvas will record each contract. the lineage, the decisions. each constraint is either solved which
+      would continue linearly, or worked around which would branch. anything that deviates from the original path, is a branch. that keeps it
+      agnostic. emerge already has what ifs, compartments, if thens for counterfactuals. compartments for mental simulations." · then: "pipeline
+      and automation workflow. workflow are the steps. the pipeline is the direction or vector right? and emerge has branches." (the same as
+      his 2026-12-06 decision, PC49: the pipeline end to end, the direction; the workflow the steps with intelligent gates).
+      So the canvas records, per contract: its lineage and each decision. Each constraint met on the way is either solved (the path continues
+      straight on) or worked around (a branch). Anything that leaves the original path is a branch, whatever the end state's kind (agnostic,
+      his same day: "ideas. systems. outcomes. problem solving. strategy, planning, risk assessment, possible paths. anything."). Emerge's own
+      parts carry it, nothing new: whatif forks (each test already runs in one) and if-thens for the counterfactuals, compartments for the
+      mental simulations (a branch tried in its own compartment before it is taken). raid/pipeline/branches.eg already draws a run's what-ifs
+      and if-thens for the canvas; it records them, not yet as the run's branches off the original path. Found: its header names a spec,
+      raid/pipeline/spec/branches.spec (MOD-RAID-BRANCHES), that does not exist.    expanded_2026_12_06_a_builds_lineage_eg_aware: >-
       His words (2026-12-06): "it has lineage already but yes/ like the open canvas feature. yes make it eg aware" · "like the canvas is to
       remove as much need for code as possible . make it as simple as possible to code, debug, edit, cause effect chains. track lineage, etc./"
       Built 0.60.749 (emerge.adaptive.spec AD15e): the canvas opens what Emerge draws. More menu (and the canvas's right-click menu) › Open a

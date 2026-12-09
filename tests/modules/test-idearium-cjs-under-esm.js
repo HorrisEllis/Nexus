@@ -24,13 +24,13 @@ function test(id, desc, fn) {
 }
 
 test('ICU-001', 'event-ledger.cjs loads via plain require() with real exports, not an empty/error stub', () => {
-  delete require.cache[require.resolve('../../raid/idearium/lib/event-ledger.cjs')];
-  const m = require('../../raid/idearium/lib/event-ledger.cjs');
+  delete require.cache[require.resolve('../../raid/pipeline/idearium/lib/event-ledger.cjs')];
+  const m = require('../../raid/pipeline/idearium/lib/event-ledger.cjs');
   assert.deepStrictEqual(Object.keys(m), ['createEventLedger']);
 });
 
 test('ICU-002', 'event-ledger.cjs is FUNCTIONAL, not just loadable — createEventLedger returns a real API', () => {
-  const { createEventLedger } = require('../../raid/idearium/lib/event-ledger.cjs');
+  const { createEventLedger } = require('../../raid/pipeline/idearium/lib/event-ledger.cjs');
   const fs = require('fs'), os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'event-ledger-test-'));
   const ledger = createEventLedger({ ledgerDir: dir, systemId: 'test-system' });
@@ -40,8 +40,8 @@ test('ICU-002', 'event-ledger.cjs is FUNCTIONAL, not just loadable — createEve
 });
 
 test('ICU-003', 'spec-container.cjs loads via plain require() with real exports', () => {
-  delete require.cache[require.resolve('../../raid/idearium/lib/spec-container.cjs')];
-  const m = require('../../raid/idearium/lib/spec-container.cjs');
+  delete require.cache[require.resolve('../../raid/pipeline/idearium/lib/spec-container.cjs')];
+  const m = require('../../raid/pipeline/idearium/lib/spec-container.cjs');
   assert.ok('verifyAndDecode' in m && typeof m.verifyAndDecode === 'function');
   assert.ok('readHeader' in m && typeof m.readHeader === 'function');
 });
@@ -55,7 +55,7 @@ test('ICU-004', "orchestrator/lib/sigma-writer.js's require path points at .cjs,
 
 test('ICU-005', "idearium/repo/watcher.js's require path points at .cjs, not the old broken .js path", () => {
   const fs = require('fs');
-  const src = fs.readFileSync(path.join(__dirname, '../../raid/idearium/repo/watcher.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/repo/watcher.js'), 'utf8');
   assert.ok(/require\(['"]\.\.\/\.\.\/idearium\/lib\/spec-container\.cjs['"]\)/.test(src),
     'watcher.js must require spec-container.cjs explicitly');
 });
@@ -68,7 +68,7 @@ test('ICU-006', 'the old .js paths no longer exist — renamed, not duplicated (
 
 test('ICU-007', 'REGRESSION GUARD: no other file under idearium/ has the same bug pattern (real CJS syntax, zero import/export, still a bare .js) — scanned, not assumed clean', () => {
   const fs = require('fs');
-  const root = path.join(__dirname, '../../raid/idearium');
+  const root = path.join(__dirname, '../../raid/pipeline/idearium');
   const offenders = [];
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

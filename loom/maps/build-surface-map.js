@@ -64,8 +64,8 @@ const FILES = [
   ['lib/project-split.js', I('lib/project-split.js'), [I('lib/adapters/contract.js')]],
   ['lib/project-convert.js', I('lib/project-convert.js'), [I('lib/adapters/contract.js'), I('lib/project-spine.js'), I('lib/spec-from-markdown.js'), I('lib/phasemap-parse.js'), I('lib/phase-dag.js')]],
   ['lib/intent-flow.js', I('lib/intent-flow.js'), [I('lib/project-spine.js'), I('lib/code-intel/text.js')]],
-  ['raid/idearium/ui/js/repo-spine.js', I('raid/idearium/ui/js/repo-spine.js'), ['nexus.idearium.api', I('raid/idearium/ui/js/repo-intent.js')]],   // a browser script: HTTP
-  ['raid/idearium/ui/js/repo-intent.js', I('raid/idearium/ui/js/repo-intent.js'), ['nexus.idearium.api']],
+  ['raid/pipeline/idearium/ui/js/repo-spine.js', I('raid/pipeline/idearium/ui/js/repo-spine.js'), ['nexus.idearium.api', I('raid/pipeline/idearium/ui/js/repo-intent.js')]],   // a browser script: HTTP
+  ['raid/pipeline/idearium/ui/js/repo-intent.js', I('raid/pipeline/idearium/ui/js/repo-intent.js'), ['nexus.idearium.api']],
   // 0.60.286 GM — James: "make a full menu with check boxes, adn drop downs if applicable"
   ['clear-glass/src/autofill/gig-menu.js', I('clear-glass/src/autofill/gig-menu.js'), []],
   ['clear-glass/renderer/gig-menu.js', I('clear-glass/renderer/gig-menu.js'), [I('clear-glass/renderer/gig-panel.js')]],   // window.CgGigPanel, cg.autofill.gigMenu/gigFill over IPC
@@ -102,12 +102,12 @@ const FILES = [
   ['cos/testenv/environment.js', I('cos/testenv/environment.js'), [
     I('cos/testenv/detect.js'),                                 // require('./detect.js') — plan(), describe()
   ]],
-  ['raid/idearium/repo/file-state.js', I('raid/idearium/repo/file-state.js'), []],
+  ['raid/pipeline/idearium/repo/file-state.js', I('raid/pipeline/idearium/repo/file-state.js'), []],
   // 0.60.29 PM — every phase mapped to its files and dependencies
   ['lib/phase-files.js', I('lib/phase-files.js'), [
     I('loom/scanners/phasemap-map.js'),                         // require — parsePhasemapText, the one phase parser
   ]],
-  ['raid/idearium/repo/phase-mapping.js', I('raid/idearium/repo/phase-mapping.js'), [
+  ['raid/pipeline/idearium/repo/phase-mapping.js', I('raid/pipeline/idearium/repo/phase-mapping.js'), [
     I('lib/phase-files.js'),                                    // createRequire — candidates, brief, parseAnswer, score, depsFor, applyTo
   ]],
   // 0.60.65 MP1/MP2 — every phase mapped by Nexus with no model: files with evidence, requires, consumers, specs, waits-on
@@ -141,7 +141,7 @@ const FILES = [
   ['lib/phase-graph.js', I('lib/phase-graph.js'), [
     I('lib/system-boundary.js'),                              // require (lazy) — systems() and readBaseline(): the census's own rule
   ]],
-  ['raid/idearium/ui/js/phase-graph-view.js', I('raid/idearium/ui/js/phase-graph-view.js'), [I('raid/idearium/api/index.js')]],   // HTTP GET /api/repos/:uuid/phases/graph
+  ['raid/pipeline/idearium/ui/js/phase-graph-view.js', I('raid/pipeline/idearium/ui/js/phase-graph-view.js'), [I('raid/pipeline/idearium/api/index.js')]],   // HTTP GET /api/repos/:uuid/phases/graph
   // §0.60.162 — James, 2026-10-19: "yes it should all be persistent." The pipeline's units as node-export types (.phase .graph .gate)
   ['lib/pipeline-nodes.js', I('lib/pipeline-nodes.js'), [
     I('lib/node-export.js'),                                  // require — wrap/validate/toYaml the envelope, and KNOWN_TYPES
@@ -167,7 +167,7 @@ const FILES = [
     I('lib/nexus-client.js'),                                 // require (lazy) — postDurable('cortex', '/api/failure-modes'): by route
   ]],
   ['diagnostic/lib/causality.js', I('diagnostic/lib/causality.js'), []],   // fs/path only: reads every system's ledger files
-  ['raid/idearium/ui/js/debug-failures.js', I('raid/idearium/ui/js/debug-failures.js'), [I('raid/idearium/api/index.js')]],   // HTTP GET /api/repos/:uuid/failure-modes(/:id)
+  ['raid/pipeline/idearium/ui/js/debug-failures.js', I('raid/pipeline/idearium/ui/js/debug-failures.js'), [I('raid/pipeline/idearium/api/index.js')]],   // HTTP GET /api/repos/:uuid/failure-modes(/:id)
   // §FR6 0.60.144 — each run read whole: ladder, cost, faults, wasted, friction, tension, verdict (docs/2026-10-16-repo-carve-phasemap.spec)
   ['lib/flight-data.js', I('lib/flight-data.js'), [
     I('lib/run-watch.js'),                                    // require — runsOf / isFinal: the run and whether it ended
@@ -189,7 +189,7 @@ const FILES = [
   ]],
   // 0.60.74 COSA10 — James: "i figure cos could be helpfui for managing my projects so im not so overwhelmed." Pure: its readers
   // (notes counts, roadmap, last activity) are passed in by idearium/api projects.overview
-  ['raid/idearium/lib/projects.cjs', I('raid/idearium/lib/projects.cjs'), []],
+  ['raid/pipeline/idearium/lib/projects.cjs', I('raid/pipeline/idearium/lib/projects.cjs'), []],
   // 0.60.73 WB1/WB2 — James chose option 1: WARP around the agent the ladder and RAID already chose (cache, axiom gate, retain)
   ['lib/warp-rung.js', I('lib/warp-rung.js'), [
     I('lib/seam/adapters/warp-cascade.js'),                     // require — createWarpDispatch (unifiedDispatch, one provider, one attempt)
@@ -203,11 +203,11 @@ const FILES = [
   ['lib/phase-cost.js', I('lib/phase-cost.js'), [
     I('lib/run-watch.js'),                                      // require('./run-watch.js') — runsOf groups the rows by run
   ]],
-  ['raid/idearium/repo/deviation.js', I('raid/idearium/repo/deviation.js'), []],
-  ['raid/idearium/repo/spec-plan.js', I('raid/idearium/repo/spec-plan.js'), [
+  ['raid/pipeline/idearium/repo/deviation.js', I('raid/pipeline/idearium/repo/deviation.js'), []],
+  ['raid/pipeline/idearium/repo/spec-plan.js', I('raid/pipeline/idearium/repo/spec-plan.js'), [
     I('loom/scanners/phasemap-map.js'),                         // parsePhasemapText — the one phasemap parser
   ]],
-  ['raid/idearium/repo/build-plan.js', I('raid/idearium/repo/build-plan.js'), [
+  ['raid/pipeline/idearium/repo/build-plan.js', I('raid/pipeline/idearium/repo/build-plan.js'), [
     I('lib/run-watch.js'), I('lib/phase-plan.js'),              // §0.60.123 PP1/PP2 createRequire — runsOf/isFinal (an open run), depsOf (what a piece uses)
   ]],
   // §0.60.153 — the README's generated half (every system, module and file; every phase; the data; Idearium; every release)
@@ -227,13 +227,13 @@ const FILES = [
   [I('guardian/lib/dispatcher.js'), I('lib/raid-port.js'), '§GD1 — browser-job approval through the port, fails closed'],
   // §0.60.248 BX2 — idearium/lib/flow-sources.js: BrainOS's FlowGraph gathered server-side. Composes phase-dag + run-state + the repo's
   // phases view + Clear Glass's mesh (:7704), each best-effort. Consumed by idearium/api (GET …/flow, /api/flow/mesh).
-  ['raid/idearium/lib/flow-sources.js', I('raid/idearium/lib/flow-sources.js'), [I('lib/phase-dag.js'), I('lib/run-state.js'), I('raid/idearium/repo/phases.js')]],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/lib/flow-sources.js'), '§BX2 — repo.flow / flow.mesh handlers call flowFor()/mesh() (dynamic import, ESM)'],
+  ['raid/pipeline/idearium/lib/flow-sources.js', I('raid/pipeline/idearium/lib/flow-sources.js'), [I('lib/phase-dag.js'), I('lib/run-state.js'), I('raid/pipeline/idearium/repo/phases.js')]],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/lib/flow-sources.js'), '§BX2 — repo.flow / flow.mesh handlers call flowFor()/mesh() (dynamic import, ESM)'],
   // §0.60.249 AU1 — lib/automation-registry.js: one neutral door over the six automation sources (copilot, ollama, lib, clear-glass,
   // idearium, brainos). Pure + DI (no static cross-system require); the transport to Clear Glass's engine (:7704) is a runtime port,
   // the declared convention, not a static crossing. Consumed by idearium/api (GET /api/automation, POST /api/automation/run).
   ['lib/automation-registry.js', I('lib/automation-registry.js'), [I('lib/node-schemas/schema.macro')]],   // lib's own contribution: the automation node TYPES it reads in-process
-  [I('raid/idearium/api/index.js'), I('lib/automation-registry.js'), '§AU1 — automation.list / automation.run handlers call list()/run(); clear-glass engine reached by runtime port :7704'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/automation-registry.js'), '§AU1 — automation.list / automation.run handlers call list()/run(); clear-glass engine reached by runtime port :7704'],
   // §0.60.256 AE1 — the automation engine is CORE (lib/automation/): used by ≥2 systems (Clear Glass's browser automation AND the
   // orchestrator's platform orchestration), so it is the kernel's. Each system runs its OWN instance from core — sovereign, each
   // on its own, no system→system crossing. The engine is DI (receives hooks, reaches no system). nodes.js is core too.
@@ -243,19 +243,19 @@ const FILES = [
   [I('clear-glass/src/mesh/agent-mesh.js'), I('lib/automation/engine.js'), '§AE1 — Clear Glass runs its OWN engine instance from core for browser automation (local, standalone); its namespace is brainos'],
   ['orchestrator/automation/index.js', I('orchestrator/automation/index.js'), [I('lib/automation/engine.js'), I('lib/automation/routes.js'), I('lib/raid-port.js')]],   // the orchestrator's OWN instance; §AE3 agent steps RAID-decide then dispatch to Guardian by port
   [I('orchestrator/orchestrator.js'), I('orchestrator/automation/index.js'), '§AE1/AE3 — the :9000 server mounts the orchestrator engine door (/automation/*)'],
-  [I('raid/idearium/api/index.js'), I('lib/context-stream.js'), '0.60.156 makeAttempt: the stream note per gate; POST /api/context/find, /api/repos/:uuid/context/find'],
-  [I('raid/idearium/api/index.js'), I('lib/context-sources.js'), '0.60.156 GET /api/context/sources'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/context-stream.js'), '0.60.156 makeAttempt: the stream note per gate; POST /api/context/find, /api/repos/:uuid/context/find'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/context-sources.js'), '0.60.156 GET /api/context/sources'],
   // §0.60.157 GM4 — the node lattice: every data node of every system, edges typed; read by route, never the files
   ['lib/node-edges.js', I('lib/node-edges.js'), [I('lib/node-export.js')]],   // importFromFile — each node read from its file
   ['intelligence/lattice/node-lattice.js', I('intelligence/lattice/node-lattice.js'), [I('lib/nexus-client.js')]],   // Idearium's GET /api/system/nodes(/:system?edges=1)
   [I('orchestrator/orchestrator.js'), I('orchestrator/cos-ui-door.js'), '0.60.352 MG34 GET /api/cos-ui/status, POST /api/cos-ui/start'],
   [I('lib/nexus-update.js'), I('lib/nexus-client.js'), '0.60.363 UP13 applyBacked asks Idearium POST /api/nexus-self/backup before every update (the store is Idearium\'s)'],
-  [I('raid/idearium/api/index.js'), I('lib/nexus-self/store.js'), '0.60.363 UP13 _updateBackup: the whole tree snapshotted in Idearium\'s process'],
-  [I('raid/idearium/api/index.js'), I('lib/versionium-record.js'), '0.60.363 UP13 the backup recorded in Versionium (kind nexus.backup)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/nexus-self/store.js'), '0.60.363 UP13 _updateBackup: the whole tree snapshotted in Idearium\'s process'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/versionium-record.js'), '0.60.363 UP13 the backup recorded in Versionium (kind nexus.backup)'],
   [I('lib/ui/tv-shell/index.html'), I('orchestrator/orchestrator.js'), '0.60.360 TV4 the overview COS tile: GET /api/cos-ui/status (TV_D1)'],
   [I('lib/ui/tv-shell/channels/cos/cos.js'), I('orchestrator/orchestrator.js'), '0.60.352 MG34 GET /api/cos-ui/status, POST /api/cos-ui/start (TV_D1)'],
   [I('lib/ui/tv-shell/menu.js'), I('orchestrator/orchestrator.js'), '0.60.352 UP10 ⇪ UPDATE: GET /api/update/check, POST /api/update/apply (TV_D1)'],
-  [I('orchestrator/orchestrator.js'), I('raid/idearium/api/index.js'), '0.60.352 UP10 /api/update/{check,apply} → Idearium GET /api/update, POST /api/update/apply, by route (the one place the tree changes)'],
+  [I('orchestrator/orchestrator.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.352 UP10 /api/update/{check,apply} → Idearium GET /api/update, POST /api/update/apply, by route (the one place the tree changes)'],
   [I('lib/ui/tv-shell/channels/tension/tension.js'), I('orchestrator/orchestrator.js'), '0.60.351 CI8 GET /api/tension-field/tension (TV_D1: the TV asks only :9000)'],
   [I('orchestrator/orchestrator.js'), I('intelligence/routes.js'), '0.60.351 CI8 /api/tension-field/{tension,friction} → Intelligence GET /api/intelligence/{tension,friction}, by route'],
   [I('intelligence/routes.js'), I('intelligence/friction.js'), '0.60.350 CI7 GET /api/intelligence/tension → tensionOf(Diagnostic /friction, Cortex /api/gaps/tension)'],
@@ -263,7 +263,7 @@ const FILES = [
   [I('loom/server.js'), I('intelligence/routes.js'), '0.60.346 CI6 Loom /api/friction and /api/tension ask GET /api/intelligence/{friction,tension} (Diagnostic the said fallback)'],
   [I('cortex/boot.js'), I('cortex/self-heal/fault-taxonomy.js'), '0.60.350 CI7 GET /api/gaps/tension → tensionBySystem(open gaps)'],
   [I('intelligence/routes.js'), I('intelligence/lattice/node-lattice.js'), '0.60.157 POST /api/intelligence/lattice/neighbours · GET /api/intelligence/lattice/nodes'],
-  [I('raid/idearium/api/index.js'), I('lib/node-edges.js'), '0.60.157 GET /api/system/nodes/:system?edges=1'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/node-edges.js'), '0.60.157 GET /api/system/nodes/:system?edges=1'],
   // §0.60.157 QA1 — four more catalogue checks run (the gating census, layer 1)
   ['lib/checks/ck-231-half-states.js', I('lib/checks/ck-231-half-states.js'), [I('lib/run-watch.js')]],   // stalled/runsOf — one definition of ended
   ['lib/checks/ck-237-verifiable.js', I('lib/checks/ck-237-verifiable.js'), [I('lib/node-export.js')]],
@@ -282,43 +282,43 @@ const FILES = [
   // §0.60.125 DG1 — a phase is not built while what it depends on is open
   ['lib/phase-deps-gate.js', I('lib/phase-deps-gate.js'), []],   // require('js-yaml') only
   // §0.60.124 SW1 — the import pipeline in its own thread (the self-sync no longer holds idearium)
-  ['raid/idearium/repo/import-pipeline-worker.js', I('raid/idearium/repo/import-pipeline-worker.js'), [I('raid/idearium/repo/import-pipeline.js')]],   // import { runImportPipeline }
+  ['raid/pipeline/idearium/repo/import-pipeline-worker.js', I('raid/pipeline/idearium/repo/import-pipeline-worker.js'), [I('raid/pipeline/idearium/repo/import-pipeline.js')]],   // import { runImportPipeline }
   // §0.60.123 MP — a failure mode that happened becomes a prevention; heavy work asks before it starts
   ['lib/prevention.js', I('lib/prevention.js'), [I('lib/resource-monitor.js'), I('lib/test-sandbox.js')]],   // heavyAllowedHere → shared monitor; fileOf → sandbox.ensure
   ['inference/ollama/lib/idle-unload.js', I('inference/ollama/lib/idle-unload.js'), [I('inference/ollama/lib/model-inventory.js'), I('lib/prevention.js')]],
-  ['raid/idearium/api/build-surface.js', I('raid/idearium/api/build-surface.js'), [
-    I('raid/idearium/repo/file-state.js'), I('raid/idearium/repo/deviation.js'), I('raid/idearium/repo/spec-plan.js'), I('raid/idearium/repo/build-plan.js'),
-    I('raid/idearium/repo/snapshot-files.js'), I('raid/idearium/repo/snapshot.js'), I('raid/idearium/repo/phases.js'),   // import()
+  ['raid/pipeline/idearium/api/build-surface.js', I('raid/pipeline/idearium/api/build-surface.js'), [
+    I('raid/pipeline/idearium/repo/file-state.js'), I('raid/pipeline/idearium/repo/deviation.js'), I('raid/pipeline/idearium/repo/spec-plan.js'), I('raid/pipeline/idearium/repo/build-plan.js'),
+    I('raid/pipeline/idearium/repo/snapshot-files.js'), I('raid/pipeline/idearium/repo/snapshot.js'), I('raid/pipeline/idearium/repo/phases.js'),   // import()
     I('cos/testenv/environment.js'), I('cos/testenv/index.js'), I('cos/testenv/setup-job.js'), I('lib/repo-agent.js'),   // deps.require
   ]],
-  ['raid/idearium/ui/js/file-manage.js', I('raid/idearium/ui/js/file-manage.js'), [I('raid/idearium/api/index.js')]],        // HTTP files/state, manage, code/search
-  ['raid/idearium/ui/js/repo-environment.js', I('raid/idearium/ui/js/repo-environment.js'), [I('raid/idearium/api/index.js')]], // HTTP environment[/setup]
-  ['raid/idearium/ui/js/plan-panel.js', I('raid/idearium/ui/js/plan-panel.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/work-surface.js')]],   // + §CT5 wsLoad/wsPaint, wsOpenInCode          // HTTP plan, phases/runs, spec/plan
-  ['raid/idearium/ui/js/window-chrome.js', I('raid/idearium/ui/js/window-chrome.js'), [I('clear-glass/src/preload/compartment-window.js')]],   // window.nexusWindow
+  ['raid/pipeline/idearium/ui/js/file-manage.js', I('raid/pipeline/idearium/ui/js/file-manage.js'), [I('raid/pipeline/idearium/api/index.js')]],        // HTTP files/state, manage, code/search
+  ['raid/pipeline/idearium/ui/js/repo-environment.js', I('raid/pipeline/idearium/ui/js/repo-environment.js'), [I('raid/pipeline/idearium/api/index.js')]], // HTTP environment[/setup]
+  ['raid/pipeline/idearium/ui/js/plan-panel.js', I('raid/pipeline/idearium/ui/js/plan-panel.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/work-surface.js')]],   // + §CT5 wsLoad/wsPaint, wsOpenInCode          // HTTP plan, phases/runs, spec/plan
+  ['raid/pipeline/idearium/ui/js/window-chrome.js', I('raid/pipeline/idearium/ui/js/window-chrome.js'), [I('clear-glass/src/preload/compartment-window.js')]],   // window.nexusWindow
   // §0.39.349 CT3 — the Code tab as the work surface: HTTP code/*, worksurface, files/state, agent/route, agent/prompt;
   // file-manage.js's file states (loadFileStates, fileStateMark, pendingOnlyFiles); work-surface.js's cards (_wsCard, WSURF)
   // §0.49.0 RS3/RS9 — the spec as blocks (lib/spec-document.js) and the thread (idearium/repo/thread.js, a pure
   // projection handed the document reader and the parser by idearium/api)
   ['lib/spec-document.js', I('lib/spec-document.js'), []],
-  ['raid/idearium/repo/thread.js', I('raid/idearium/repo/thread.js'), []],
+  ['raid/pipeline/idearium/repo/thread.js', I('raid/pipeline/idearium/repo/thread.js'), []],
   // §0.52.0 HP2 — runs left in flight by a process that is gone are said interrupted (pure; idearium/api runs it at boot)
-  ['raid/idearium/repo/run-reconcile.js', I('raid/idearium/repo/run-reconcile.js'), []],
+  ['raid/pipeline/idearium/repo/run-reconcile.js', I('raid/pipeline/idearium/repo/run-reconcile.js'), []],
   // §0.50.0 RS10 — the Phases tab on the thread: HTTP phases, thread, plan; plan-panel.js (_gateBar, _ledgerHtml, openPlanPanel); work-surface.js (wsOpenInCode)
-  ['raid/idearium/ui/js/phases.js', I('raid/idearium/ui/js/phases.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/plan-panel.js'), I('raid/idearium/ui/js/work-surface.js')]],
-  ['raid/idearium/ui/js/projects.js', I('raid/idearium/ui/js/projects.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/app.js')]],   // §0.60.74 COSA10 HTTP my-projects; enterRepoDetail/selectApiRepo, escapeHtml, api
+  ['raid/pipeline/idearium/ui/js/phases.js', I('raid/pipeline/idearium/ui/js/phases.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/plan-panel.js'), I('raid/pipeline/idearium/ui/js/work-surface.js')]],
+  ['raid/pipeline/idearium/ui/js/projects.js', I('raid/pipeline/idearium/ui/js/projects.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/app.js')]],   // §0.60.74 COSA10 HTTP my-projects; enterRepoDetail/selectApiRepo, escapeHtml, api
   // §0.39.350 CT4 — Settings → Models: HTTP ollama/check, ollama/check/ask; idearium/api runs lib/ollama-check.js
   ['lib/ollama-check.js', I('lib/ollama-check.js'), []],
-  ['raid/idearium/ui/js/ollama-check.js', I('raid/idearium/ui/js/ollama-check.js'), [I('raid/idearium/api/index.js')]],
+  ['raid/pipeline/idearium/ui/js/ollama-check.js', I('raid/pipeline/idearium/ui/js/ollama-check.js'), [I('raid/pipeline/idearium/api/index.js')]],
   // §0.56.0 SD1 — versions and rewind on the repo's box: HTTP snapshots, desktop, desktop/checkpoints, desktop/:op;
   // app.js previewRepoRestore (the real restore preview); repo-tasks.js rtRewind
-  ['raid/idearium/ui/js/repo-card-time.js', I('raid/idearium/ui/js/repo-card-time.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/repo-tasks.js')]],
+  ['raid/pipeline/idearium/ui/js/repo-card-time.js', I('raid/pipeline/idearium/ui/js/repo-card-time.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/repo-tasks.js')]],
   // §0.57.0 OP0–OP3 — one options shape for every system: lib/options.js (pure: fs only), guardian its first system
   // (guardian/options.js, read by dispatcher, ask, ncp-handler, job-retry, dispatch-ladder, wake-loop; served at /api/options)
   ['lib/options.js', I('lib/options.js'), []],
   ['guardian/options.js', I('guardian/options.js'), [I('lib/options.js')]],
   // §0.58.0 IA0–IA4 — who may act on Idearium: idearium/lib/access.cjs (keys, sessions, the gate; fs + crypto + data-dir),
   // the fetch guard every Idearium page loads first, the sign-in page, Clear Glass's sign-in from its password vault
-  ['raid/idearium/lib/access.cjs', I('raid/idearium/lib/access.cjs'), [I('raid/idearium/lib/data-dir.cjs')]],
+  ['raid/pipeline/idearium/lib/access.cjs', I('raid/pipeline/idearium/lib/access.cjs'), [I('raid/pipeline/idearium/lib/data-dir.cjs')]],
   // §0.59.0 FN1–FN3 — the interaction field as commands, Nexus Nerve seeing it: Clear Glass's per-window attention record
   // (pure; fed from the bus by main/index.js, served at /cli/attention by ipc/agent-routes.js)
   ['clear-glass/src/page/attention.js', I('clear-glass/src/page/attention.js'), []],
@@ -332,18 +332,18 @@ const FILES = [
   // §0.59.3 the Fiverr panel in the browser: cg.autofill.gig / gigFill / gigToIdearium (preload → ipc/bridge.js → src/autofill/gig.js; Idearium through lib/nexus-client)
   // §0.59.4 a Guardian listener runs the Nexus commands it hears, through the one command tool
   // §0.59.5 a watched chat page talks to Nexus: main/index.js attaches it to every web-contents; it runs through lib/listener-commands.js
-  ['clear-glass/src/page/nexus-chat.js', I('clear-glass/src/page/nexus-chat.js'), [I('lib/listener-commands.js'), I('raid/idearium/cli/route-commands.js')]],
+  ['clear-glass/src/page/nexus-chat.js', I('clear-glass/src/page/nexus-chat.js'), [I('lib/listener-commands.js'), I('raid/pipeline/idearium/cli/route-commands.js')]],
   ['lib/listener-commands.js', I('lib/listener-commands.js'), [I('lib/agent-tools/tools/nexus/command.js')]],
   // §0.59.11 TN4 talk to Nexus in plain words: the pane (bridge) and /api/prompt (server) → nexus-ask → the rows' ASK words → the command tool
   // §0.59.12 the agent's own nexus> tools: log, file, grep read here (route-commands.js `local` rows); glass open → Clear Glass /cli/open → openOrFocus
   ['lib/nexus-read.js', I('lib/nexus-read.js'), []],
-  ['raid/copilot/lib/nexus-ask.js', I('raid/copilot/lib/nexus-ask.js'), [I('raid/idearium/cli/route-commands.js'), I('lib/agent-tools/tools/nexus/command.js')]],
+  ['raid/copilot/lib/nexus-ask.js', I('raid/copilot/lib/nexus-ask.js'), [I('raid/pipeline/idearium/cli/route-commands.js'), I('lib/agent-tools/tools/nexus/command.js')]],
   ['clear-glass/renderer/gig-panel.js', I('clear-glass/renderer/gig-panel.js'), [I('clear-glass/src/preload/index.js')]],
-  ['raid/idearium/ui/js/access-guard.js', I('raid/idearium/ui/js/access-guard.js'), [I('raid/idearium/api/index.js')]],   // a 401 naming /login.html
-  ['raid/idearium/ui/login.html', I('raid/idearium/ui/login.html'), [I('raid/idearium/api/index.js')]],                   // HTTP access/me, access/login
-  ['clear-glass/src/accounts/idearium-login.js', I('clear-glass/src/accounts/idearium-login.js'), [I('clear-glass/src/passwords/vault.js'), I('raid/idearium/api/index.js')]],   // vault.get(origin); HTTP POST access/login
-  ['raid/idearium/ui/js/code-surface.js', I('raid/idearium/ui/js/code-surface.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/file-manage.js'), I('raid/idearium/ui/js/work-surface.js'), I('raid/idearium/ui/js/plan-panel.js')]],   // §CT5 openPlanPanel, _gateBar
-  ['raid/idearium/ui/js/code-tab-panels.js', I('raid/idearium/ui/js/code-tab-panels.js'), [I('raid/idearium/api/index.js'), I('raid/idearium/ui/js/code-surface.js'), I('raid/idearium/ui/js/file-manage.js'), I('raid/idearium/ui/js/repo-tasks.js'), I('raid/idearium/ui/js/repo-drawer-views.js')]],   // §0.60.82 CE6 · CE7 · CE9: …/file, …/code/assist, …/runs, …/agent/history; openManagePanel; rtView mounted in the Code tab
+  ['raid/pipeline/idearium/ui/js/access-guard.js', I('raid/pipeline/idearium/ui/js/access-guard.js'), [I('raid/pipeline/idearium/api/index.js')]],   // a 401 naming /login.html
+  ['raid/pipeline/idearium/ui/login.html', I('raid/pipeline/idearium/ui/login.html'), [I('raid/pipeline/idearium/api/index.js')]],                   // HTTP access/me, access/login
+  ['clear-glass/src/accounts/idearium-login.js', I('clear-glass/src/accounts/idearium-login.js'), [I('clear-glass/src/passwords/vault.js'), I('raid/pipeline/idearium/api/index.js')]],   // vault.get(origin); HTTP POST access/login
+  ['raid/pipeline/idearium/ui/js/code-surface.js', I('raid/pipeline/idearium/ui/js/code-surface.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/file-manage.js'), I('raid/pipeline/idearium/ui/js/work-surface.js'), I('raid/pipeline/idearium/ui/js/plan-panel.js')]],   // §CT5 openPlanPanel, _gateBar
+  ['raid/pipeline/idearium/ui/js/code-tab-panels.js', I('raid/pipeline/idearium/ui/js/code-tab-panels.js'), [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/ui/js/code-surface.js'), I('raid/pipeline/idearium/ui/js/file-manage.js'), I('raid/pipeline/idearium/ui/js/repo-tasks.js'), I('raid/pipeline/idearium/ui/js/repo-drawer-views.js')]],   // §0.60.82 CE6 · CE7 · CE9: …/file, …/code/assist, …/runs, …/agent/history; openManagePanel; rtView mounted in the Code tab
   // 0.60.244 SV0 — the phasemap parser is core's: moved verbatim out of loom's scanner (2 crossings designed out, none baselined)
   ['lib/phasemap-parse.js', I('lib/phasemap-parse.js'), [I('lib/nexus-self/systems.js')]],   // require — NS: the 15 and their terms
 ];
@@ -351,126 +351,126 @@ const FILES = [
 // Consumers the scanner sees as files but not these edges: [consumer id, dependency id, where].
 const CONSUMERS = [
   [I('lib/repo-inject.js'), I('versionium/lib/merge3.js'), '§FR3 0.60.117 revert({ merge }): undo a change keeping later edits (lazy require in _revertMerged)'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§FR3 0.60.117 the repo.undo row → POST /api/repos/:uuid/injects/:id/revert'],
-  [I('raid/idearium/api/index.js'), I('lib/phase-graph.js'), '§DG2 0.60.147 _phaseBuild refuses NO_GRAPH and writes the graph before the build; repo.phases.graph: GET /api/repos/:uuid/phases/graph'],
-  [I('raid/idearium/api/index.js'), I('lib/pipeline-nodes.js'), '§0.60.162 _phaseBuild writes the graph and its phase as .graph/.phase nodes at the DG2 point (require, §1.2 non-fatal)'],
-  [I('raid/idearium/api/index.js'), I('lib/project-registry.js'), '§CR1 0.60.164 on contract-complete, wireBuilt stores every built file in the project component store with resolved edges (the spine)'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§DG2 0.60.147 the repo.phase-graph row → GET /api/repos/:uuid/phases/graph'],
-  [I('raid/idearium/ui/js/phases.js'), I('raid/idearium/ui/js/phase-graph-view.js'), '§DG2 0.60.147 the detail pane → pgSlot(p): the dependency graph section'],
-  [I('raid/idearium/ui/js/plan-panel.js'), I('raid/idearium/api/index.js'), '§DG2 0.60.147 phaseBuildPost: NO_GRAPH held with its remedy, never offered "anyway"'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§FR3 0.60.117 the repo.undo row → POST /api/repos/:uuid/injects/:id/revert'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/phase-graph.js'), '§DG2 0.60.147 _phaseBuild refuses NO_GRAPH and writes the graph before the build; repo.phases.graph: GET /api/repos/:uuid/phases/graph'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/pipeline-nodes.js'), '§0.60.162 _phaseBuild writes the graph and its phase as .graph/.phase nodes at the DG2 point (require, §1.2 non-fatal)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/project-registry.js'), '§CR1 0.60.164 on contract-complete, wireBuilt stores every built file in the project component store with resolved edges (the spine)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§DG2 0.60.147 the repo.phase-graph row → GET /api/repos/:uuid/phases/graph'],
+  [I('raid/pipeline/idearium/ui/js/phases.js'), I('raid/pipeline/idearium/ui/js/phase-graph-view.js'), '§DG2 0.60.147 the detail pane → pgSlot(p): the dependency graph section'],
+  [I('raid/pipeline/idearium/ui/js/plan-panel.js'), I('raid/pipeline/idearium/api/index.js'), '§DG2 0.60.147 phaseBuildPost: NO_GRAPH held with its remedy, never offered "anyway"'],
   [I('cortex/self-heal/index.js'), I('cortex/self-heal/failure-intake.js'), '§FMR2 0.60.146 _enterFailureMode writes through write(): one insert into failure_modes'],
   [I('cortex/boot.js'), I('cortex/self-heal/failure-intake.js'), '§FMR2 0.60.146 POST /api/failure-modes record(); GET list(); GET /:id get()'],
   [I('cortex/boot.js'), I('cortex/self-heal/failure-report.js'), '§FMR3 0.60.146 GET /api/failure-modes/:id/report — report(), lines()'],
   [I('cortex/boot.js'), I('lib/nerve/index.js'), '§FMR2 0.60.146 the view stamped on a new failure: getSnapshot() windows (view, never evidence)'],
   [I('lib/cos-run.js'), I('lib/failure-post.js'), '§FMR2 0.60.146 a failed COS run → post(fromCosRun()) with its compact debug report'],
-  [I('raid/idearium/api/index.js'), I('lib/failure-post.js'), '§FMR2 0.60.146 appendRow: a phase run ending unlanded → post(fromPhaseRun(row, flight))'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/failure-post.js'), '§FMR2 0.60.146 appendRow: a phase run ending unlanded → post(fromPhaseRun(row, flight))'],
   [I('lib/failure-post.js'), I('cortex/boot.js'), '§FMR2 0.60.146 HTTP POST /api/failure-modes (lib/nexus-client.js postDurable; buffered when cortex is down)'],
-  [I('raid/idearium/api/index.js'), I('cortex/boot.js'), '§FMR3 0.60.146 repo.failures / repo.failure.get → HTTP GET cortex /api/failure-modes(/:id/report)'],
-  [I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/debug-failures.js'), '§FMR3 0.60.146 renderRepoDebug → dfMount(el, repo): the failure modes section'],
+  [I('raid/pipeline/idearium/api/index.js'), I('cortex/boot.js'), '§FMR3 0.60.146 repo.failures / repo.failure.get → HTTP GET cortex /api/failure-modes(/:id/report)'],
+  [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/debug-failures.js'), '§FMR3 0.60.146 renderRepoDebug → dfMount(el, repo): the failure modes section'],
   [I('diagnostic/nexus-diagnostic.js'), I('diagnostic/lib/causality.js'), '§FMR0 0.60.146 GET /causality — measure(), compare() with the high-water mark'],
-  [I('raid/idearium/cli/route-commands.js'), I('cortex/boot.js'), '§FMR3 0.60.146 failure.list / failure.show → HTTP cortex /api/failure-modes(/:id/report)'],
-  [I('raid/idearium/cli/route-commands.js'), I('diagnostic/nexus-diagnostic.js'), '§FMR0 0.60.146 system.causality → HTTP diagnostic GET /causality'],
-  [I('raid/idearium/api/index.js'), I('intelligence/routes.js'), '§0.60.146 repo.flight: CFR delta by route — POST /api/intelligence/cfr/delta through lib/nexus-client.js (the drawbridge, not a require)'],
-  [I('raid/idearium/api/index.js'), I('lib/flight-data.js'), '§FR6 0.60.144 repo.flight / repo.flight.get: GET /api/repos/:uuid/flight(/:runId) — the phase-run rows read as flights'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§FR6 0.60.144 the repo.flight row → GET /api/repos/:uuid/flight(/:runId)'],
-  [I('raid/idearium/api/index.js'), I('lib/change-record.js'), '§FR1 0.60.114 repo.changes / repo.change.get: GET /api/repos/:uuid/changes(/:id) — the inject joined with activity, runs, versions'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('cortex/boot.js'), '§FMR3 0.60.146 failure.list / failure.show → HTTP cortex /api/failure-modes(/:id/report)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('diagnostic/nexus-diagnostic.js'), '§FMR0 0.60.146 system.causality → HTTP diagnostic GET /causality'],
+  [I('raid/pipeline/idearium/api/index.js'), I('intelligence/routes.js'), '§0.60.146 repo.flight: CFR delta by route — POST /api/intelligence/cfr/delta through lib/nexus-client.js (the drawbridge, not a require)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/flight-data.js'), '§FR6 0.60.144 repo.flight / repo.flight.get: GET /api/repos/:uuid/flight(/:runId) — the phase-run rows read as flights'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§FR6 0.60.144 the repo.flight row → GET /api/repos/:uuid/flight(/:runId)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/change-record.js'), '§FR1 0.60.114 repo.changes / repo.change.get: GET /api/repos/:uuid/changes(/:id) — the inject joined with activity, runs, versions'],
   [I('lib/repo-inject.js'), I('lib/repo-activity.js'), '§FR1 0.60.114 propose() keeps the task it was written in (current())'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§FR1 0.60.114 the repo.record row → GET /api/repos/:uuid/changes(/:id)'],
-  [I('raid/idearium/ui/js/code-tab-panels.js'), I('raid/idearium/api/index.js'), '§FR1 0.60.114 the Code tab changes panel — HTTP GET /api/repos/:uuid/changes(/:id)'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-carve.js'), '§CV1 0.60.112 repo.carve: POST /api/repos/carve — plan, build, then repo.ingest with Nexus as parent'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-notes.js'), '§CV1 0.60.112 repo.carve writes his words (quote) and the carve (decision) as notes on the new repo'],
-  [I('raid/idearium/api/index.js'), I('lib/release-version.js'), '§CV1 0.60.112 repo.carve records the Nexus version and commit it was carved at'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§CV1 0.60.112 the repo.carve row → POST /api/repos/carve'],
-  [I('raid/idearium/ui/js/projects.js'), I('raid/idearium/api/index.js'), '§CV1 0.60.112 My projects → Branch from Nexus — HTTP POST /api/repos/carve (Preview, Create)'],
-  [I('raid/idearium/ui/js/code-tab-panels.js'), I('raid/idearium/api/index.js'), '§FN4 0.60.95 cxWorkLoad — HTTP POST /api/repos/:uuid/funnel: the Code tab work panel'],
-  [I('raid/idearium/api/index.js'), I('lib/work-funnel.js'), '§FN1 0.60.95 repo.code.assist runs _funnelFor before the agent edits the picked lines'],
-  [I('raid/idearium/api/index.js'), I('lib/work-funnel.js'), '§FN0 0.60.94 repo.funnel: POST /api/repos/:uuid/funnel — the four answers for a request'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§FN0 0.60.94 the repo.funnel row → POST /api/repos/:uuid/funnel'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§FR1 0.60.114 the repo.record row → GET /api/repos/:uuid/changes(/:id)'],
+  [I('raid/pipeline/idearium/ui/js/code-tab-panels.js'), I('raid/pipeline/idearium/api/index.js'), '§FR1 0.60.114 the Code tab changes panel — HTTP GET /api/repos/:uuid/changes(/:id)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-carve.js'), '§CV1 0.60.112 repo.carve: POST /api/repos/carve — plan, build, then repo.ingest with Nexus as parent'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-notes.js'), '§CV1 0.60.112 repo.carve writes his words (quote) and the carve (decision) as notes on the new repo'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/release-version.js'), '§CV1 0.60.112 repo.carve records the Nexus version and commit it was carved at'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§CV1 0.60.112 the repo.carve row → POST /api/repos/carve'],
+  [I('raid/pipeline/idearium/ui/js/projects.js'), I('raid/pipeline/idearium/api/index.js'), '§CV1 0.60.112 My projects → Branch from Nexus — HTTP POST /api/repos/carve (Preview, Create)'],
+  [I('raid/pipeline/idearium/ui/js/code-tab-panels.js'), I('raid/pipeline/idearium/api/index.js'), '§FN4 0.60.95 cxWorkLoad — HTTP POST /api/repos/:uuid/funnel: the Code tab work panel'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/work-funnel.js'), '§FN1 0.60.95 repo.code.assist runs _funnelFor before the agent edits the picked lines'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/work-funnel.js'), '§FN0 0.60.94 repo.funnel: POST /api/repos/:uuid/funnel — the four answers for a request'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§FN0 0.60.94 the repo.funnel row → POST /api/repos/:uuid/funnel'],
   [I('raid/reasoning/officiator.js'), I('raid/reasoning/index.js'), '§RT1 0.60.78 decideForContract candidates walked; recordOutcome on an answer (never on a silence)'],
   [I('cortex/boot.js'), I('raid/reasoning/officiator.js'), '§RT1 0.60.78 GET /api/raid/officiator (parked) · POST /api/raid/officiator/unpark'],
-  [I('raid/idearium/api/index.js'), I('cortex/boot.js'), '§RT1 0.60.78 HTTP raid.held / raid.held.unpark → cortex /api/raid/officiator'],
-  [I('raid/idearium/ui/js/projects.js'), I('raid/idearium/api/index.js'), '§RT1 0.60.78 HTTP GET /api/raid/held, POST /api/raid/held/unpark — the RAID intake line in My projects'],
-  [I('raid/idearium/api/index.js'), I('lib/phase-plan.js'), '§GW24 0.60.76 PP.contextNote — the dependencies\' code ranked and cut to the budget'],
-  [I('raid/idearium/api/index.js'), I('raid/reasoning/contract-gates.js'), '§GW24 0.60.76 Boundaries.budget — the first agent\'s learned size sets the brick\'s context budget'],
-  [I('raid/idearium/api/index.js'), I('raid/reasoning/contract-trace.js'), '§GW3 0.60.75 repo.phases.contract ?trace=1 — trace(), lines()'],
-  [I('raid/idearium/api/index.js'), I('raid/reasoning/contract-intake.js'), '§GW3 0.60.75 ?trace=1 — listQueue(): RAID\'s row for the run'],
-  [I('raid/idearium/ui/js/plan-panel.js'), I('raid/idearium/api/index.js'), '§GW3 0.60.75 ppTrace — HTTP GET /phases/contract?trace=1'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/lib/projects.cjs'), '§COSA10 0.60.74 projects.overview: GET /api/my-projects'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-notes.js'), '§COSA10 0.60.74 projects.overview notesOf → counts()'],
-  [I('raid/idearium/api/index.js'), I('lib/activity-log/compartment.js'), '§COSA10 0.60.74 projects.overview activityOf → list(u, {limit:1})'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/repo/roadmap.js'), '§COSA10 0.60.74 projects.overview phasesOf → buildRoadmap'],
-  [I('raid/idearium/ui/js/projects.js'), I('raid/idearium/api/index.js'), '§COSA10 0.60.74 HTTP GET /api/my-projects — the My projects button'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '§COSA10 0.60.74 the projects row → GET /api/my-projects'],
-  [I('raid/idearium/api/index.js'), I('lib/warp-rung.js'), '§WB1 0.60.73 WR.wrap: phase build (gate), planner (cache), proof repair (gate), draft review (gate)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('cortex/boot.js'), '§RT1 0.60.78 HTTP raid.held / raid.held.unpark → cortex /api/raid/officiator'],
+  [I('raid/pipeline/idearium/ui/js/projects.js'), I('raid/pipeline/idearium/api/index.js'), '§RT1 0.60.78 HTTP GET /api/raid/held, POST /api/raid/held/unpark — the RAID intake line in My projects'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/phase-plan.js'), '§GW24 0.60.76 PP.contextNote — the dependencies\' code ranked and cut to the budget'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/reasoning/contract-gates.js'), '§GW24 0.60.76 Boundaries.budget — the first agent\'s learned size sets the brick\'s context budget'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/reasoning/contract-trace.js'), '§GW3 0.60.75 repo.phases.contract ?trace=1 — trace(), lines()'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/reasoning/contract-intake.js'), '§GW3 0.60.75 ?trace=1 — listQueue(): RAID\'s row for the run'],
+  [I('raid/pipeline/idearium/ui/js/plan-panel.js'), I('raid/pipeline/idearium/api/index.js'), '§GW3 0.60.75 ppTrace — HTTP GET /phases/contract?trace=1'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/lib/projects.cjs'), '§COSA10 0.60.74 projects.overview: GET /api/my-projects'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-notes.js'), '§COSA10 0.60.74 projects.overview notesOf → counts()'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/activity-log/compartment.js'), '§COSA10 0.60.74 projects.overview activityOf → list(u, {limit:1})'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/repo/roadmap.js'), '§COSA10 0.60.74 projects.overview phasesOf → buildRoadmap'],
+  [I('raid/pipeline/idearium/ui/js/projects.js'), I('raid/pipeline/idearium/api/index.js'), '§COSA10 0.60.74 HTTP GET /api/my-projects — the My projects button'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '§COSA10 0.60.74 the projects row → GET /api/my-projects'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/warp-rung.js'), '§WB1 0.60.73 WR.wrap: phase build (gate), planner (cache), proof repair (gate), draft review (gate)'],
   [I('raid/reasoning/officiator.js'), I('lib/warp-rung.js'), '§WB2 0.60.73 _synthesizeCore: cache mode, a reply that does not parse as a contract fails the hard axiom'],
   [I('raid/reasoning/contract-intake.js'), I('lib/warp-rung.js'), '§WB2 0.60.73 _realAgentExecutor: cache mode, a retry is fresh'],
   [I('lib/build-paths.js'), I('lib/warp-rung.js'), '§WB1 0.60.73 the census counts a call inside WR.wrap as WARP (read as text, not required)'],
   [I('clear-glass/src/copilot/bridge.js'), I('lib/claude-code-backend.js'), '§0.59.14 _callClaudeCode → ask(): Claude Code as a co-pilot backend'],
-  [I('raid/idearium/cli/route-commands.js'), I('lib/nexus-read.js'), '§0.59.12 the log / file / grep rows (local)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('lib/nexus-read.js'), '§0.59.12 the log / file / grep rows (local)'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/main/index.js'), '§0.59.12 /cli/open → openOrFocus()'],
   [I('scripts/generate-atlases.js'), I('lib/atlas-generate.js'), '§0.59.12 syncReadme(): README.md ← docs/atlases/nexus-atlas.md'],
   [I('clear-glass/src/copilot/bridge.js'), I('raid/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 send(): plain words that mean a Nexus command, before the model'],
   [I('raid/copilot/server.js'), I('raid/copilot/lib/nexus-ask.js'), '§0.59.11 TN3 /api/prompt: after nexus-awareness, for every other channel'],
-  [I('lib/agent-tools/tools/nexus/command.js'), I('raid/idearium/cli/route-commands.js'), '§0.59.11 TN1 renderText — the row\'s printer as plain text'],
+  [I('lib/agent-tools/tools/nexus/command.js'), I('raid/pipeline/idearium/cli/route-commands.js'), '§0.59.11 TN1 renderText — the row\'s printer as plain text'],
   [I('guardian/lib/dispatcher.js'), I('guardian/options.js'), '§OP1 jobs.pickup_ms, completion_idle_ms, empty_reply_grace_ms, resume_grace_ms'],
   [I('guardian/ask.js'), I('guardian/options.js'), '§OP1 jobs.no_tab_ms, economy_wait_ms, ask.default_timeout_ms'],
   [I('guardian/lib/ncp-handler.js'), I('guardian/options.js'), '§OP1 jobs.empty_reply_grace_ms, max_response_chars'],
   [I('guardian/lib/job-retry.js'), I('guardian/options.js'), '§OP1 retry.max_attempts, first_wait_ms, busy_first_wait_ms'],
   [I('guardian/server.js'), I('guardian/options.js'), '§OP1 GET/POST /api/options'],
-  [I('raid/idearium/api/index.js'), I('guardian/server.js'), '§OP2 HTTP /api/systems/:system/options → the system\'s /api/options'],
+  [I('raid/pipeline/idearium/api/index.js'), I('guardian/server.js'), '§OP2 HTTP /api/systems/:system/options → the system\'s /api/options'],
   [I('clear-glass/src/page/page-session.js'), I('clear-glass/src/page/blocks.js'), '§0.60.175 PM5 map() reads pageScript() in the window and normalize()s it'],
   [I('clear-glass/src/page/page-session.js'), I('clear-glass/src/page/page-map.js'), '§0.60.175 PM5 chunk / synthesize / find / search / toMarkdown / toJSON'],
   [I('clear-glass/src/driver/index.js'), I('clear-glass/src/page/page-session.js'), '§0.60.175 PM5 pageMap/pageFind/pageChunks/pageScrape/pageOutcome; pageMutated → poke (PM7)'],
   [I('clear-glass/src/driver/index.js'), I('clear-glass/src/page/page-memory.js'), '§0.60.175 PM5 shared() — the per-site memory the session learns into'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/driver/index.js'), '§0.60.175 PM7 bus dom.mutations → driver.pageMutated(agentId) (the observer dom/archaeology.js injects)'],
   [I('lib/nerve-ollama-bridge.js'), I('lib/nerve/index.js'), '§0.60.175 PM6 getSnapshot() windows[].focus.page → the feel pushed to Ollama\'s standing context'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/agent-routes.js'), '§0.60.175 PM5 HTTP POST /cli/driver (pageMap, pageFind, pageChunks, pageScrape, pageOutcome) — `idearium page …`'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/agent-routes.js'), '§0.60.175 PM5 HTTP POST /cli/driver (pageMap, pageFind, pageChunks, pageScrape, pageOutcome) — `idearium page …`'],
   [I('clear-glass/src/page/blocks.js'), I('clear-glass/src/page/semantic-tree.js'), '§0.60.174 PM1 pageScript() is semantic-tree.pageScript({ content: true }) — one address rule for blocks and the tree'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/page/attention.js'), '§FN2 bus.on(\'*\') → attention.note(type, data)'],
   [I('clear-glass/src/ipc/agent-routes.js'), I('clear-glass/src/page/attention.js'), '§FN2 GET /cli/attention → shared().windows()'],
   [I('lib/nerve/index.js'), I('clear-glass/src/ipc/agent-routes.js'), '§FN2 HTTP GET :7702/cli/attention → each window\'s focus in the snapshot'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/agent-routes.js'), '§FN1 HTTP POST :7702/cli/driver (field, fieldOff, at, spotlight, pointer) · GET /cli/attention'],
-  [I('raid/idearium/cli/route-commands.js'), I('cortex/boot.js'), '§FN2 HTTP GET /nerve/snapshot (`idearium nerve`)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/agent-routes.js'), '§FN1 HTTP POST :7702/cli/driver (field, fieldOff, at, spotlight, pointer) · GET /cli/attention'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('cortex/boot.js'), '§FN2 HTTP GET /nerve/snapshot (`idearium nerve`)'],
   [I('lib/ui/tv-shell/nerve/nerve.js'), I('guardian/server.js'), '§FN3 HTTP /api/guardian/nerve/snapshot windows[].focus → the HUD and the browser node ring'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/lib/access.cjs'), '§IA0 decide() before every route (ROUTE_CAP); §IA1 /api/access/* — login, keys, revoke'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/lib/access.cjs'), '§IA0 decide() before every route (ROUTE_CAP); §IA1 /api/access/* — login, keys, revoke'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/accounts/idearium-login.js'), '§IA4 signIn({vault: passwordVault, cookies: session.defaultSession.cookies}) at start'],
-  [I('raid/idearium/ui/settings.html'), I('raid/idearium/api/index.js'), '§IA3 Settings → Access: HTTP access/me, access/keys, config access.*'],
+  [I('raid/pipeline/idearium/ui/settings.html'), I('raid/pipeline/idearium/api/index.js'), '§IA3 Settings → Access: HTTP access/me, access/keys, config access.*'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/main/compartment-window.js'), 'web-contents-created → attach(); registerIpc(ipcMain, BrowserWindow)'],
   [I('clear-glass/src/copilot/bridge.js'), I('clear-glass/src/copilot/verbs.js'), '_parseCommands, send() browseIntent'],
   [I('guardian/server.js'), I('guardian/lib/provider-login.js'), 'POST/GET /api/provider/login'],
   [I('guardian/lib/dispatcher.js'), I('guardian/lib/provider-login.js'), 'queue reason for a provider behind a login wall'],
   [I('guardian/userscript-chat-stream.js'), I('guardian/server.js'), 'watchLogin → HTTP POST :7820/api/provider/login'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/api/build-surface.js'), '11 build-surface routes, _deviationAfter'],
-  [I('raid/idearium/ui/js/living-spec.js'), I('raid/idearium/api/index.js'), 'HTTP spec/plan, spec/build, deviation'],
-  [I('raid/idearium/api/index.js'), I('lib/ollama-check.js'), '§CT4 ollama.check, ollama.check.ask (_require)'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/repo/thread.js'), '§RS9 repo.thread (await import)'],
-  [I('raid/idearium/api/index.js'), I('lib/spec-document.js'), '§RS9 repo.thread — the document reader handed to thread()'],
-  [I('raid/idearium/repo/spec-plan.js'), I('lib/spec-document.js'), '§RS9 derivePlan / planPrompt cut by the blocks; BOOKKEEPING'],
-  [I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/code-surface.js'), '§CT5 the SSE handler → codeSurfaceOnEvent; renderRepoCode for the Code subtab'],
-  [I('raid/idearium/ui/js/code-surface.js'), I('raid/idearium/ui/js/code-tab-panels.js'), '§0.60.81 CE6 tree filter/add/delete, edit mode, Manage; CE7 _cxLinesHtml; CE9 cxPanelsHtml / cxAfterPaint'],
-  [I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/code-surface.js'), '§0.60.81 CE6 setRepoSubtab(files) → code; openApiRepoFile → csOpen (the Files tab merged)'],
-  [I('raid/idearium/ui/js/file-manage.js'), I('raid/idearium/ui/js/code-surface.js'), '§0.60.81 CE6/CV1 Manage reads the Code tab\'s file and lines (CS); its rail is the file timeline (…/history, …/file/versions, …/versions/diff, …/versions/restore-file)'],
-  [I('raid/idearium/ui/js/repo-drawer-views.js'), I('raid/idearium/ui/js/repo-tasks.js'), '§0.60.81 CE9 _rtEl: the views draw into the Code tab mount when it is on screen'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/repo/run-reconcile.js'), '§HP2 _reconcileRuns at boot (interruptedRows)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/api/build-surface.js'), '11 build-surface routes, _deviationAfter'],
+  [I('raid/pipeline/idearium/ui/js/living-spec.js'), I('raid/pipeline/idearium/api/index.js'), 'HTTP spec/plan, spec/build, deviation'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/ollama-check.js'), '§CT4 ollama.check, ollama.check.ask (_require)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/repo/thread.js'), '§RS9 repo.thread (await import)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/spec-document.js'), '§RS9 repo.thread — the document reader handed to thread()'],
+  [I('raid/pipeline/idearium/repo/spec-plan.js'), I('lib/spec-document.js'), '§RS9 derivePlan / planPrompt cut by the blocks; BOOKKEEPING'],
+  [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/code-surface.js'), '§CT5 the SSE handler → codeSurfaceOnEvent; renderRepoCode for the Code subtab'],
+  [I('raid/pipeline/idearium/ui/js/code-surface.js'), I('raid/pipeline/idearium/ui/js/code-tab-panels.js'), '§0.60.81 CE6 tree filter/add/delete, edit mode, Manage; CE7 _cxLinesHtml; CE9 cxPanelsHtml / cxAfterPaint'],
+  [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/code-surface.js'), '§0.60.81 CE6 setRepoSubtab(files) → code; openApiRepoFile → csOpen (the Files tab merged)'],
+  [I('raid/pipeline/idearium/ui/js/file-manage.js'), I('raid/pipeline/idearium/ui/js/code-surface.js'), '§0.60.81 CE6/CV1 Manage reads the Code tab\'s file and lines (CS); its rail is the file timeline (…/history, …/file/versions, …/versions/diff, …/versions/restore-file)'],
+  [I('raid/pipeline/idearium/ui/js/repo-drawer-views.js'), I('raid/pipeline/idearium/ui/js/repo-tasks.js'), '§0.60.81 CE9 _rtEl: the views draw into the Code tab mount when it is on screen'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/repo/run-reconcile.js'), '§HP2 _reconcileRuns at boot (interruptedRows)'],
   // 0.60.26 — what lean mode holds is stopped on purpose: the callers read it before retrying or loading a model
   [I('orchestrator/orchestrator.js'), I('lib/lean-mode.js'), '0.60.26 gap-relay isHeld: no reconnect to a held diagnostic'],
   [I('cortex/boot.js'), I('lib/lean-mode.js'), '0.60.26 _intelligenceHeld: no relay to a held intelligence'],
   [I('raid/copilot/adversarial.js'), I('lib/lean-mode.js'), '0.60.26 run(): the probe is held while lean is on'],
   [I('guardian/lib/dispatcher.js'), I('inference/ollama/lib/model-inventory.js'), '0.60.26 deepseek → Ollama only with an installed model'],
   [I('guardian/lib/dispatcher.js'), I('guardian/lib/provider-routing.js'), '0.60.26 deepseekLocal(names, want)'],
-  [I('raid/idearium/api/index.js'), I('lib/phase-cost.js'), '0.60.27 AG1a GET /phases/cost (_require)'],
-  [I('raid/idearium/repo/build-plan.js'), I('lib/phase-cost.js'), '0.60.27 AG1a each Plan step carries its cost (createRequire)'],
-  [I('raid/idearium/api/index.js'), I('lib/economy/tokens.js'), '0.60.27 AG1a _tokEst: tokens estimated on each call row'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/phase-cost.js'), '0.60.27 AG1a GET /phases/cost (_require)'],
+  [I('raid/pipeline/idearium/repo/build-plan.js'), I('lib/phase-cost.js'), '0.60.27 AG1a each Plan step carries its cost (createRequire)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/economy/tokens.js'), '0.60.27 AG1a _tokEst: tokens estimated on each call row'],
   [I('guardian/server.js'), I('guardian/lib/provider-ready.js'), '0.60.28 PF1 GET /api/providers/ready (readiness)'],
-  [I('raid/idearium/api/index.js'), I('lib/run-ready.js'), '0.60.28 PF1 _phaseBuild: apply(rungs, ready, { planner })'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/run-ready.js'), '0.60.28 PF1 _phaseBuild: apply(rungs, ready, { planner })'],
   [I('lib/agent-providers.js'), I('guardian/server.js'), '0.60.28 PF1 guardianReady(): HTTP GET :7820/api/providers/ready'],
-  [I('raid/idearium/api/index.js'), I('lib/phase-plan.js'), '0.60.28 PF2 derivePlan when no planner is ready or it failed'],
-  [I('raid/idearium/api/index.js'), I('raid/idearium/repo/phase-mapping.js'), '0.60.29 PM POST/GET /phases/map (await import) — runMapping'],
-  [I('raid/idearium/ui/js/phases.js'), I('raid/idearium/api/index.js'), '0.60.29 PM HTTP POST/GET /api/repos/:uuid/phases/map — the Phases tab button'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/phase-plan.js'), '0.60.28 PF2 derivePlan when no planner is ready or it failed'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/repo/phase-mapping.js'), '0.60.29 PM POST/GET /phases/map (await import) — runMapping'],
+  [I('raid/pipeline/idearium/ui/js/phases.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.29 PM HTTP POST/GET /api/repos/:uuid/phases/map — the Phases tab button'],
   // §0.60.123 MP — who records a prevention, and who asks heavyAllowed before heavy work
   [I('lib/resource-monitor.js'), I('lib/prevention.js'), '0.60.123 MP a critical transition records memory_pressure (lazy require)'],
   [I('cortex/self-heal/escalation.js'), I('lib/prevention.js'), '0.60.123 MP justEnteredFailureMode → record(faultClass)'],
-  [I('raid/idearium/api/index.js'), I('lib/prevention.js'), '0.60.123 MP _guardedSync heavyAllowedHere; GET /system/lean prevention; POST /system/prevention/clear'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/prevention.js'), '0.60.123 MP _guardedSync heavyAllowedHere; GET /system/lean prevention; POST /system/prevention/clear'],
   [I('clear-glass/src/main/index.js'), I('lib/prevention.js'), '0.60.123 MP Eros and the NCP prewarm held under prevention'],
   [I('raid/reasoning/officiator.js'), I('lib/prevention.js'), '0.60.123 MP the tick asks heavyAllowedHere'],
   [I('lib/nexus/autopilot.js'), I('lib/prevention.js'), '0.60.123 MP the loom refresh waits for heavyAllowed'],   // until 0.60.330; since MG17 core-duties' (cos-testenv-map)
@@ -478,51 +478,51 @@ const CONSUMERS = [
   [I('raid/reasoning/worker.js'), I('lib/prevention.js'), 'SD20 0.60.203 the drain waits on heavyAllowedHere(raid-worker)'],
   [I('raid/reasoning/officiator.js'), I('raid/reasoning/contract-intake.js'), 'SD20 0.60.203 listQueue: sameGoal (no second contract for one goal) and failStreak (its own failing contracts hold synthesis)'],
   [I('raid/reasoning/officiator.js'), I('lib/intake.js'), 'SD20 0.60.203 markOfficiated(dropId, { duplicateOf })'],
-  [I('raid/idearium/api/index.js'), I('lib/pipeline-routing.js'), 'SD20 0.60.203 _phaseBuild pinnedLadder: Settings pins Ollama → the pin, then the chain\'s agents'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-inject.js'), 'SD20 0.60.203 _phaseBuild expectPhase(target, { phase, files }) — released when the run ends'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/pipeline-routing.js'), 'SD20 0.60.203 _phaseBuild pinnedLadder: Settings pins Ollama → the pin, then the chain\'s agents'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-inject.js'), 'SD20 0.60.203 _phaseBuild expectPhase(target, { phase, files }) — released when the run ends'],
   [I('lib/code-edit.js'), I('lib/repo-inject.js'), 'SD20 0.60.203 commit: RI.outOfPhase holds an agent\'s off-phase file as a proposal'],
   // SD21 0.60.205 — what his run log showed
   [I('raid/copilot/adversarial.js'), I('lib/nexus-client.js'), 'SD21 0.60.205 L1 _probeModelFits: GET ollama /api/models (active, sizes, loaded)'],
   [I('raid/copilot/adversarial.js'), I('lib/resource-monitor.js'), 'SD21 0.60.205 L1 fitsModel before the probe loads its model'],
   [I('guardian/server.js'), I('guardian/lib/provider-login.js'), 'SD21 0.60.205 L2 _releaseBehindWall: releasableBehindWall(job) — a build job leaves a sign-in wall'],
   // SD22 0.60.206 — a wrapped repo lifts to its root
-  [I('raid/idearium/api/index.js'), I('raid/idearium/repo/lift-root.js'), 'SD22 0.60.206 GET/POST /api/repos/:uuid/lift-root → liftRoot(layer, uuid, { apply })'],
-  [I('raid/idearium/repo/lift-root.js'), I('raid/idearium/repo/index.js'), 'SD22 0.60.206 layer.moveFile (root copies to .nexus/archive/lift-root first) + one refresh'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), 'SD22 0.60.206 repo lift-root <repo> [--apply]'],
-  [I('raid/idearium/ui/js/phases.js'), I('raid/idearium/api/index.js'), 'SD22 0.60.206 _phLiftOffer / phLiftRoot: the offer above the phases'],
-  [I('raid/idearium/ui/js/repo-environment.js'), I('raid/idearium/api/index.js'), 'SD22 0.60.206 envLiftRoot beside the missing-files line'],
+  [I('raid/pipeline/idearium/api/index.js'), I('raid/pipeline/idearium/repo/lift-root.js'), 'SD22 0.60.206 GET/POST /api/repos/:uuid/lift-root → liftRoot(layer, uuid, { apply })'],
+  [I('raid/pipeline/idearium/repo/lift-root.js'), I('raid/pipeline/idearium/repo/index.js'), 'SD22 0.60.206 layer.moveFile (root copies to .nexus/archive/lift-root first) + one refresh'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), 'SD22 0.60.206 repo lift-root <repo> [--apply]'],
+  [I('raid/pipeline/idearium/ui/js/phases.js'), I('raid/pipeline/idearium/api/index.js'), 'SD22 0.60.206 _phLiftOffer / phLiftRoot: the offer above the phases'],
+  [I('raid/pipeline/idearium/ui/js/repo-environment.js'), I('raid/pipeline/idearium/api/index.js'), 'SD22 0.60.206 envLiftRoot beside the missing-files line'],
   [I('inference/ollama/server.js'), I('inference/ollama/lib/idle-unload.js'), '0.60.123 MP startIdleUnload after listen (keep_alive:0 on idle)'],
-  [I('raid/idearium/repo/import-pipeline.js'), I('raid/idearium/repo/import-pipeline-worker.js'), '0.60.124 SW1 runImportPipelineOffThread — new Worker(new URL(./import-pipeline-worker.js))'],
-  [I('raid/idearium/repo/nexus-self.js'), I('raid/idearium/repo/import-pipeline.js'), '0.60.124 SW1 _syncSystem + parent: await runImportPipelineOffThread'],
+  [I('raid/pipeline/idearium/repo/import-pipeline.js'), I('raid/pipeline/idearium/repo/import-pipeline-worker.js'), '0.60.124 SW1 runImportPipelineOffThread — new Worker(new URL(./import-pipeline-worker.js))'],
+  [I('raid/pipeline/idearium/repo/nexus-self.js'), I('raid/pipeline/idearium/repo/import-pipeline.js'), '0.60.124 SW1 _syncSystem + parent: await runImportPipelineOffThread'],
   [I('lib/work-journal.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.146 read(): GET :7701/cli/downloads/ledgers/:chatKey — a linked reply\'s text from Clear Glass\'s chat ledger, through its route (the drawbridge), never its code'],
   [I('guardian/server.js'), I('guardian/lib/ncp-handler.js'), '0.60.146 /events _FEED_KEYS: thinking, thinkingLen, chatId, turn pass through (the thinking had been dropped since 0.60.142)'],
-  [I('raid/idearium/api/index.js'), I('lib/gate-context.js'), '0.60.145 TL2a makeAttempt: note(context) in the message; reuse() before dispatch (judged by the run log); handled() after; GET agent/feed?gate= context'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/gate-context.js'), '0.60.145 TL2a makeAttempt: note(context) in the message; reuse() before dispatch (judged by the run log); handled() after; GET agent/feed?gate= context'],
   [I('lib/gate-context.js'), I('clear-glass/src/downloads/artifact-chat-index.js'), '0.60.145 TL2a through repo-agent findLate/adoptLate: the reply read from Clear Glass\'s Responses index'],
   [I('lib/repo-agent.js'), I('lib/repo-activity.js'), '0.60.144 TL1c RAct.run({ brick }): the task carries its contract gate'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-activity.js'), '0.60.144 TL1c feed() returns the task a frame belongs to (by its job first); its brick goes to the journal'],
-  [I('raid/idearium/api/index.js'), I('lib/work-journal.js'), '0.60.143 TL1b _journal: guardian onFeed + POST agent/stream record each frame; GET agent/feed list/get'],
-  [I('raid/idearium/ui/js/app.js'), I('raid/idearium/api/index.js'), '0.60.143 TL1b _agentFeedRestore: GET /api/repos/:uuid/agent/feed (the newest job, its timeline)'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '0.60.143 TL1b repo feed → GET /api/repos/:uuid/agent/feed'],
-  [I('raid/idearium/ui/js/code-surface.js'), I('raid/idearium/ui/js/work-surface.js'), '0.60.142 LV2 Code › changes and the open file: _wsFormingHtml, wsFormingFileHtml (live, from the feed)'],
-  [I('raid/idearium/ui/js/code-surface.js'), I('raid/idearium/ui/js/app.js'), '0.60.142 LV2 agentLiveHtml in Code › changes: the agent writing and thinking'],
-  [I('raid/idearium/ui/js/code-dock.js'), I('raid/idearium/ui/js/plan-panel.js'), '0.60.142 LV3 the Plan docked as the column\'s first panel (#plan-panel moved in; PLANP.popout, planDockToggle)'],
-  [I('raid/idearium/api/index.js'), I('lib/test-first.js'), '0.60.141 TF2 runPlanned: brief → validate → shape before the contract; note() on every code brief'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-inject.js'), '0.60.141 TF2 the test written first lands as a proposal (source.role test-writer)'],
-  [I('raid/idearium/ui/settings.html'), I('raid/idearium/api/index.js'), '0.60.141 TF2 POST /api/config routing.test_first (require | prefer | off)'],
-  [I('raid/idearium/api/index.js'), I('lib/phase-deps-gate.js'), '0.60.125 DG1 _phaseBuild: openDeps → 409 DEPS_OPEN unless anyway'],
-  [I('raid/idearium/ui/js/phases.js'), I('raid/idearium/ui/js/plan-panel.js'), '0.60.125 DG1 phaseBuildPost — the one door for every ▶ build'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-activity.js'), '0.60.144 TL1c feed() returns the task a frame belongs to (by its job first); its brick goes to the journal'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/work-journal.js'), '0.60.143 TL1b _journal: guardian onFeed + POST agent/stream record each frame; GET agent/feed list/get'],
+  [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.143 TL1b _agentFeedRestore: GET /api/repos/:uuid/agent/feed (the newest job, its timeline)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.143 TL1b repo feed → GET /api/repos/:uuid/agent/feed'],
+  [I('raid/pipeline/idearium/ui/js/code-surface.js'), I('raid/pipeline/idearium/ui/js/work-surface.js'), '0.60.142 LV2 Code › changes and the open file: _wsFormingHtml, wsFormingFileHtml (live, from the feed)'],
+  [I('raid/pipeline/idearium/ui/js/code-surface.js'), I('raid/pipeline/idearium/ui/js/app.js'), '0.60.142 LV2 agentLiveHtml in Code › changes: the agent writing and thinking'],
+  [I('raid/pipeline/idearium/ui/js/code-dock.js'), I('raid/pipeline/idearium/ui/js/plan-panel.js'), '0.60.142 LV3 the Plan docked as the column\'s first panel (#plan-panel moved in; PLANP.popout, planDockToggle)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/test-first.js'), '0.60.141 TF2 runPlanned: brief → validate → shape before the contract; note() on every code brief'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-inject.js'), '0.60.141 TF2 the test written first lands as a proposal (source.role test-writer)'],
+  [I('raid/pipeline/idearium/ui/settings.html'), I('raid/pipeline/idearium/api/index.js'), '0.60.141 TF2 POST /api/config routing.test_first (require | prefer | off)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/phase-deps-gate.js'), '0.60.125 DG1 _phaseBuild: openDeps → 409 DEPS_OPEN unless anyway'],
+  [I('raid/pipeline/idearium/ui/js/phases.js'), I('raid/pipeline/idearium/ui/js/plan-panel.js'), '0.60.125 DG1 phaseBuildPost — the one door for every ▶ build'],
   [I('guardian/server.js'), I('guardian/lib/provider-login.js'), '0.60.124 SW2 flushQueuedJobs asks holdsJobs(provider); a reported sign-in flushes'],
   [I('lib/phase-dag.js'), I('lib/phasemap-parse.js'), '0.60.244 SV0 _parse and parsePhasemap: the parser is core\'s (was loom/scanners/phasemap-map.js, an upward crossing)'],
-  [I('raid/idearium/repo/roadmap-import.js'), I('lib/phasemap-parse.js'), '0.60.244 SV0 an imported roadmap parsed by core\'s parser (was loom\'s, a crossing into loom)'],
+  [I('raid/pipeline/idearium/repo/roadmap-import.js'), I('lib/phasemap-parse.js'), '0.60.244 SV0 an imported roadmap parsed by core\'s parser (was loom\'s, a crossing into loom)'],
   [I('loom/scanners/phasemap-map.js'), I('lib/phasemap-parse.js'), '0.60.244 SV0 loom re-exports parsePhasemapText, isPhasemapFile, NS, SYSTEMS from core'],
-  [I('raid/idearium/api/index.js'), I('cos/testenv/index.js'), '0.60.244 SV0 runTarget handed to verify-first (VF.check runTarget:) through the door idearium already crosses'],
+  [I('raid/pipeline/idearium/api/index.js'), I('cos/testenv/index.js'), '0.60.244 SV0 runTarget handed to verify-first (VF.check runTarget:) through the door idearium already crosses'],
   [I('cos/testenv/index.js'), I('cos/testenv/run-target.js'), '0.60.244 SV0 the runTarget getter (lazy: run-target.js requires index.js)'],
-  [I('raid/idearium/api/index.js'), I('lib/system-boundary.js'), '0.60.250 SV1 GET /api/system/tables → tables(): the shared store\'s writers and readers per table'],
-  [I('raid/idearium/ui/settings.html'), I('raid/idearium/api/index.js'), '0.60.250 SV1 the Sovereignty card: GET /api/system/tables?system=<it>'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/system-boundary.js'), '0.60.250 SV1 GET /api/system/tables → tables(): the shared store\'s writers and readers per table'],
+  [I('raid/pipeline/idearium/ui/settings.html'), I('raid/pipeline/idearium/api/index.js'), '0.60.250 SV1 the Sovereignty card: GET /api/system/tables?system=<it>'],
   [I('lib/opportunity/index.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP2 capture()/prepare() → captureFor(opp, page): the job page\'s contacts'],
   [I('raid/copilot/routes/opportunity.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP3 GET|POST /api/opportunity/contacts, PUT /:id, POST /:id/archive (through O.contacts)'],
   [I('lib/agent-tools/tools/opportunity/opportunity.js'), I('lib/opportunity/contacts.js'), '0.60.281 AP3 contacts / contact_add / contact_edit / contact_archive'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/copilot/routes/opportunity.js'), '0.60.281 AP3 opp.contacts / opp.contact rows → copilot /api/opportunity/contacts (nexus-client)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/copilot/routes/opportunity.js'), '0.60.281 AP3 opp.contacts / opp.contact rows → copilot /api/opportunity/contacts (nexus-client)'],
   [I('clear-glass/src/ipc/bridge.js'), I('raid/copilot/routes/opportunity.js'), '0.60.281 AP4 _opportunityCall: HTTP :3750 /api/opportunity/(status|list|contacts…), an allowlist (§5.15)'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/net/step.js'), '0.60.281 SN1 this.netStep → netStep(service, host, ensureBridge, fetchVia, pluginOn) handed to driver.netStep'],
   [I('clear-glass/src/driver/index.js'), I('clear-glass/src/net/step.js'), '0.60.281 SN1 _net(): the driver action net calls the netStep the bridge handed in'],
@@ -539,10 +539,10 @@ const CONSUMERS = [
   [I('lib/automation/task-node.js'), I('lib/automation/cron.js'), '0.60.348 OC1 validateTask: schedule.cron → cron.parse (its why on a bad field)'],
   [I('lib/automation/task-node.js'), I('lib/versionium-record.js'), '0.60.348 OC1 saveTask / archiveTask → record({ kind: orchestration.task.* }) (§17.12)'],
   [I('lib/repo-procedures.js'), I('lib/automation/pipeline.js'), '0.60.354 PD1 a check step → gateOpen(contains|equals|matches|notEmpty, an earlier step’s output) (lazy)'],
-  [I('raid/idearium/api/index.js'), I('lib/repo-procedures.js'), '0.60.354 PD1 /api/procedures, /:id, /:id/run → library, fromLibrary, runSteps (idearium/procedures)'],
-  [I('raid/idearium/api/index.js'), I('lib/agent-tools/tools/nexus/command.js'), '0.60.354 PD1 a library procedure’s nexus.command step → command.execute (no yes) | runAsPerson (after his yes)'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '0.60.354 PD1 procedure list | show | run rows → /api/procedures*'],
-  [I('raid/idearium/cli/route-commands.js'), I('lib/automation/routes.js'), '0.60.284 PL3 pipeline.* rows → Clear Glass :7704 /automation/pipelines*'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/repo-procedures.js'), '0.60.354 PD1 /api/procedures, /:id, /:id/run → library, fromLibrary, runSteps (idearium/procedures)'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/agent-tools/tools/nexus/command.js'), '0.60.354 PD1 a library procedure’s nexus.command step → command.execute (no yes) | runAsPerson (after his yes)'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.354 PD1 procedure list | show | run rows → /api/procedures*'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('lib/automation/routes.js'), '0.60.284 PL3 pipeline.* rows → Clear Glass :7704 /automation/pipelines*'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/autofill/gig-pages.js'), '0.60.283 _gigTags: tagInputScript / tagShownScript (each tag gated)'],
   [I('lib/repo-agent.js'), I('lib/repo-history-nodes.js'), '0.60.285 HN2 _log → record(row, { text, message, toolCalls, model }): every exchange as nodes (lazy require)'],
   ['nexus.idearium.api', I('lib/repo-history-nodes.js'), '0.60.285 HN3 repo.history-nodes / repo.history-nodes.backfill — GET /api/repos/:uuid/history-nodes, POST …/backfill'],

@@ -31,11 +31,11 @@ test('SH-03 a system short of genesis names each missing role and the file it wa
   fs.rmSync(root, { recursive: true, force: true });
 });
 test('SH-04 the route and the command', async () => {
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return [await api._route('GET', '/api/system/shape'), await api._route('GET', '/api/system/shape?system=diagnostic')]; });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/pipeline/idearium/api/index.js')); return [await api._route('GET', '/api/system/shape'), await api._route('GET', '/api/system/shape?system=diagnostic')]; });
   const all = g[0].json.data || g[0].json, one = g[1].json.data || g[1].json;
   assert.strictEqual(g[0].status, 200); assert.ok(all.matches.includes('diagnostic'));
   assert.strictEqual(g[1].status, 200); assert.strictEqual(one.matches, true);
-  const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
+  const { SPEC } = require('../../raid/pipeline/idearium/cli/route-commands.js');
   assert.strictEqual(SPEC.find(x => x.key === 'system.shape').req({ args: ['cortex'], flags: {} }).path, '/api/system/shape?system=cortex');
 });
 

@@ -106,15 +106,15 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: ['ignore', 'pipe
   });
 
   await test('RV-05', 'Idearium says it: /api/version, beside the logo, Settings, `version`, import and export', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes("['GET',    ['api','version'],") && api.includes("case 'system.version'"));
     assert.ok(/version: zipVersion/.test(api) && (api.match(/_zipVersion\(/g) || []).length >= 3, 'both zip imports record the version');
     assert.ok(api.includes('filename="${zipName}.zip"') && api.includes('`${safeName}/VERSION`'), 'the export names and stamps its zip');
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/index.js'), 'utf8').includes("'sourceVersion'"), 'the repo keeps it');
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js'), 'utf8').includes("'sourceVersion'"), 'the repo keeps it');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8');
     assert.ok(ui.includes('id="nexus-version"') && ui.includes("fetch('/api/version')"));
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8').includes('Nexus ${esc(NEXUS_VER)}'));
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8').includes("key: 'system.version'"));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8').includes('Nexus ${esc(NEXUS_VER)}'));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8').includes("key: 'system.version'"));
     assert.strictEqual(CC.get('CK-253').runnable, 'runner');
   });
 

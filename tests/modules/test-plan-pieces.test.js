@@ -24,7 +24,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -87,7 +87,7 @@ function harness(planJson) {
 }
 
 (async () => {
-  const BP = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/build-plan.js')).href);
+  const BP = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/build-plan.js')).href);
 
   await test('PP-01', 'piecesOf / historyOf: a piece per planned file, its state, attempts, agent, uses; whole phase; history by run', async () => {
     const closed = ROWS.slice(0, 6);   // run-1 only: final (proven)
@@ -132,7 +132,7 @@ function harness(planJson) {
   });
 
   await test('PP-04', 'the repo.plan command row: agents read the pieces and the log through nexus.command', async () => {
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'repo.plan');
     assert.ok(row, 'repo.plan is a row');
     assert.deepStrictEqual(row.req({ repo: { uuid: 'u1' }, args: [], flags: {} }), { method: 'GET', path: '/api/repos/u1/plan' });

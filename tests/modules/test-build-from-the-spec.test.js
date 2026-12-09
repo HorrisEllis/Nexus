@@ -33,8 +33,8 @@ const META_ECHO = '## Meta & Identity\n\n### 1.2 Failure Modes\n\n- **Component 
   '### 2.1 JAA Writes\n\n- **Component Creation:** created.\n\n- **comp_id:** `idearium.spec-engine`\n- **seam_id:** `idearium.spec-engine:v1:chunk:x:meta`';
 
 async function main() {
-  const se = (await imp('raid/idearium/spec-engine/index.js')).default;
-  const cfg = await imp('raid/idearium/lib/config.js');
+  const se = (await imp('raid/pipeline/idearium/spec-engine/index.js')).default;
+  const cfg = await imp('raid/pipeline/idearium/lib/config.js');
   const chunkOf = (m, id) => m.chunks.find(c => c.sectionId === id);
 
   await test('BS-01', 'SB1 the standing templates frame every new spec by default', async () => {
@@ -142,7 +142,7 @@ async function main() {
 
   // ── the real router ──
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await imp('raid/idearium/api/index.js');
+  const api = await imp('raid/pipeline/idearium/api/index.js');
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
 
   await test('BS-04', 'the workshop\'s save: a repo whose spec is described and written by his words', async () => {

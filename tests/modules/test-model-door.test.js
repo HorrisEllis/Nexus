@@ -80,9 +80,9 @@ const policy = PR.policyFrom({ mode: 'learned', chain: 'ollama,gemini', ollama_m
     process.env.COPILOT_URL = `http://127.0.0.1:${srv.address().port}`;
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
     const quiet = async (fn) => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; } };
-    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
     // the routing policy the pages use, set the way he would in Settings
-    const { setConfig } = await import(path.join(ROOT, 'raid/idearium/lib/config.js'));
+    const { setConfig } = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/config.js'));
     quiet(() => { setConfig('routing.mode', 'learned'); setConfig('routing.chain', 'ollama,gemini'); setConfig('routing.ollama_models', 'small:3b,big:7b'); setConfig('repos.default_provider', 'ollama'); });
     const r = await api._agentAskForTest('a new idea', { channel: 'idearium-void', sessionId: 'void-1' });
     await new Promise(r2 => setTimeout(r2, 100));
@@ -96,7 +96,7 @@ const policy = PR.policyFrom({ mode: 'learned', chain: 'ollama,gemini', ollama_m
   });
 
   await test('MD-05', 'the build\'s route walk reports each hop to the door, no second breaker', async () => {
-    const { dispatchChunkWithVerification } = await import(path.join(ROOT, 'raid/idearium/spec-engine/chunk-dispatch.js'));
+    const { dispatchChunkWithVerification } = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/chunk-dispatch.js'));
     const good = 'The integration layer exposes one route and one event. Every consumer reads the registry first, then calls the contract. Failures are reported loudly on the bus with the provider named. This section is complete and ends cleanly.';
     const fn = async (prompt, o) => (o.model === 'big:7b' ? { ok: true, text: good, agent: 'ollama' } : { ok: false, error: 'the reply was truncated mid_sentence' });
     const reports = [];
@@ -174,7 +174,7 @@ const policy = PR.policyFrom({ mode: 'learned', chain: 'ollama,gemini', ollama_m
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
     delete require.cache[require.resolve(path.join(ROOT, 'lib/repo-agent.js'))];
     process.env.COPILOT_URL = `http://127.0.0.1:${srv.address().port}`;
-    const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
+    const api = await import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'));
     const chunk = { realPath: 'src/a.js', route: [{ provider: 'ollama:small:3b', outcome: 'failed' }, { provider: 'ollama:big:7b', outcome: 'ok' }] };
     const by = api._verdictForTest(chunk, 'build:core', false, 'test-failed', '1 failing');
     assert.strictEqual(api._verdictForTest({ route: [] }, 'build:core', true), null, 'nothing built it: no verdict');

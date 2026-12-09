@@ -41,7 +41,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
   });
 
   process.env.IDEARIUM_PORT = String(await freePort());
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   // a repo made the way James makes one: an idea in the workshop, saved — with one part left blank
   const w0 = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Orchard Ledger' })).json.workshop;
@@ -58,7 +58,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
   await quiet(() => RV.flush(U));
   await R('POST', `/api/repos/${U}/injects`, { path: 'src/rows.js', content: 'module.exports = { rows: 12 };\n' });   // a proposal waiting
   const Tape = require(path.join(ROOT, 'inference/ollama/lib/tape.js'));
-  Tape.record({ caller: 'raid/idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write src/trees.js' }, options: { seed: 7 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 30, eval_duration: 1e9 }, ms: 1200 });
+  Tape.record({ caller: 'raid/pipeline/idearium/agent-suite', op: 'generate', model: 'qwen2.5-coder:3b', req: { prompt: 'write src/trees.js' }, options: { seed: 7 }, res: { text: 'module.exports = {};' }, raw: { eval_count: 30, eval_duration: 1e9 }, ms: 1200 });
 
   await quiet(() => api.startAPI());
   await new Promise(r => setTimeout(r, 600));

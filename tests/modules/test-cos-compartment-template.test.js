@@ -21,7 +21,7 @@ test('CT-01 every system\'s compartment intent is one COS accepts: an end state 
   }
 });
 test('CT-02 the same compartments nexus-self makes (nexus-self-<system> under nexus-self), not a second set', () => {
-  const src = fs.readFileSync(path.join(REPO, 'raid/idearium/repo/nexus-self.js'), 'utf8');
+  const src = fs.readFileSync(path.join(REPO, 'raid/pipeline/idearium/repo/nexus-self.js'), 'utf8');
   assert.ok(src.includes(`PARENT_COMPARTMENT = '${T.PARENT}'`) && /compName = \(system\) => `\$\{PARENT_COMPARTMENT\}-\$\{system\}`/.test(src));
   const m = T.compartmentFor('cortex');
   assert.deepStrictEqual([m.cos.name, m.cos.parent], ['nexus-self-cortex', 'nexus-self']);
@@ -57,7 +57,7 @@ test('CT-06 loom serves it: the routes, declared in loom\'s registry; the comman
   assert.ok(srv.includes("p === '/api/compartments/apply'") && srv.includes("p.startsWith('/api/compartments/')") && srv.includes("p === '/api/compartments'"));
   const reg = require('../../loom/registry-components.js');
   for (const [m, p] of [['GET', '/api/compartments'], ['GET', '/api/compartments/:system'], ['POST', '/api/compartments/apply']]) assert.ok(reg.some(r => r.route.method === m && r.route.path === p), `${m} ${p}`);
-  const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
+  const { SPEC } = require('../../raid/pipeline/idearium/cli/route-commands.js');
   const row = SPEC.find(r => r.key === 'system.compartment');
   assert.deepStrictEqual(row.req({ args: ['cortex'], flags: {} }), { system: 'loom', method: 'GET', path: '/api/compartments/cortex' });
   assert.strictEqual(row.req({ args: [], flags: { apply: true } }).method, 'POST');

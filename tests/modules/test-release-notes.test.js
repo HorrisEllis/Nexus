@@ -127,9 +127,9 @@ put('later.js', 'later'); const cAfter = commit('a change after the last release
   });
 
   await test('RN2-05', 'wired: the route, the commands, npm run changes', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/\['GET',\s+\['api','releases','changes'\],\s+'releases\.changes'\]/.test(api) && /case 'releases\.changes'/.test(api));
-    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'system.changes');
     assert.ok(row && /since=0\.60\.47/.test(row.req({ flags: { since: '0.60.47' }, args: [] }).path));
     const rel = SPEC.find(r => r.key === 'system.releases');
@@ -150,7 +150,7 @@ put('later.js', 'later'); const cAfter = commit('a change after the last release
     const calls = [];
     w.api = async (p) => { calls.push(p); return { releases, current: '0.60.3' }; };
     w.toast = () => {};
-    w.eval(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-releases.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/repo-releases.js'), 'utf8'));
     await w.renderReleases({ uuid: 'nx', nexusSelf: { role: 'parent' } });
     const text = () => w.document.getElementById('rel-index').textContent;
     assert.ok(/releases \(3\)/.test(text()) && /running 0\.60\.3/.test(text()) && /sync \(1 without commits\)/.test(text()), text());
@@ -161,7 +161,7 @@ put('later.js', 'later'); const cAfter = commit('a change after the last release
     assert.ok(/releases \(1\) · touching guardian/.test(text()) && /v0\.60\.2/.test(text()) && !/v0\.60\.3/.test(text()), text());
     await w.renderReleases({ uuid: 'repo-1' });
     assert.strictEqual(calls.filter(c => c !== '/api/versionium/pending').pop(), '/api/repos/repo-1/releases', 'an ordinary repo reads its own');   // 0.60.278 VE5 — the view also asks what waits for Versionium
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8');
     assert.ok(/id="rel-index"/.test(app) && /renderReleases\(repo\)/.test(app) && /js\/repo-releases\.js/.test(html));
   });
 

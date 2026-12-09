@@ -7,11 +7,11 @@ intent: null
 summary: 19 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796823522019
+exported_at: 1796824294836
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823522019
-lastSeenAt: 1796823522019
+firstSeenAt: 1796824294836
+lastSeenAt: 1796824294836
 fingerprint: null
 payload:
   for: DB28_every_crossing_measured_versioned_reversible
@@ -144,7 +144,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 23
+    layer: 24
     deps:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
     dependents:
@@ -186,12 +186,18 @@ payload:
     blockedBy:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
     unlocks: []
-    conflicts: []
+    conflicts:
+      - with: docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+        files:
+          - emerge/emerge/lang/cie/crf.eg
     dangling: []
     lines:
-      - layer 23 · ON THE CRITICAL PATH · blocked by DB27_crf_cie_eg_is_each_systems_core
+      - layer 24 · ON THE CRITICAL PATH · blocked by DB27_crf_cie_eg_is_each_systems_core
       - 'depends on (1): DB27_crf_cie_eg_is_each_systems_core · all upstream 31'
       - 'needed by (1): DB29_components_core_modules_additive_through_the_regression_gate'
+      - >-
+        same files as DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag with no
+        order between them: emerge/emerge/lang/cie/crf.eg
     edges:
       - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
         kind: declared

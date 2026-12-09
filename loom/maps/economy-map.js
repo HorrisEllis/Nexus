@@ -33,7 +33,7 @@ const FILES = [
   ['guardian/lib/economy-guard.js', I('guardian/lib/economy-guard.js'), [
     I('lib/economy/gate.js'), I('lib/economy/ledger.js'), I('lib/economy/store.js'), I('lib/economy/tokens.js'),
   ]],
-  ['raid/idearium/ui/settings.html', I('raid/idearium/ui/settings.html'), [I('raid/idearium/api/index.js')]],   // HTTP /api/economy*
+  ['raid/pipeline/idearium/ui/settings.html', I('raid/pipeline/idearium/ui/settings.html'), [I('raid/pipeline/idearium/api/index.js')]],   // HTTP /api/economy*
   // §AT1 0.60.256 — James, 2026-10-26: "i want to be able to import and export the data." The autofill data as one .autofill file
   ['clear-glass/src/autofill/inline.js', I('clear-glass/src/autofill/inline.js'), [I('clear-glass/src/autofill/matcher.js')]],   // §AF3 0.60.263
   ['lib/agent-tools/tools/nexus/recall.js', I('lib/agent-tools/tools/nexus/recall.js'), [I('lib/chat-ledger-client.js'), I('lib/nexus-read.js')]],   // §RC1 0.60.261
@@ -66,7 +66,7 @@ const CONSUMERS = [
   [I('lib/seam/adapters/warp-cascade.js'), I('lib/economy/ledger.js'), '_learnedOrder: build records'],
   [I('lib/seam/adapters/warp-cascade.js'), I('lib/economy/gate.js'), '_learnedOrder: only providers the gate allows'],
   [I('lib/seam/adapters/warp-cascade.js'), I('lib/economy/router.js'), '_learnedOrder: choose("build", …)'],
-  [I('raid/idearium/api/index.js'), I('guardian/server.js'), 'economy.get / economy.set / economy.view → HTTP :7820/api/economy*'],
+  [I('raid/pipeline/idearium/api/index.js'), I('guardian/server.js'), 'economy.get / economy.set / economy.view → HTTP :7820/api/economy*'],
   [I('lib/automation/engine.js'), I('clear-glass/src/driver/index.js'), "_erosInput → browserFn → driver.exec pointer via 'eros'"],
   [I('clear-glass/renderer/settings/sections/eros.js'), I('clear-glass/src/main/index.js'), 'HTTP /eros/tabs|nodes|execute|replay (workbench)'],
   // §GA1 0.60.161 — the co-pilot fills the Fiverr gig editor through the engine (James: "need help with the autofill for fiverr")
@@ -80,7 +80,7 @@ const CONSUMERS = [
   [I('clear-glass/src/main/index.js'), I('clear-glass/erosmancer/erosmancer-os/src/api/server.ts'), '_proxyEros: /eros/* → /api/*'],
   // §JA3 0.60.230 — the element picker on a missed autofill field (James: "have the element picker popup for me to select the element")
   [I('clear-glass/src/copilot/bridge.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.230 autofill.pick -> /cli/autofill/pick (_autofillPick)'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.230 autofill pick|learn rows -> HTTP :7702 /cli/autofill/pick|learn'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.230 autofill pick|learn rows -> HTTP :7702 /cli/autofill/pick|learn'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/autofill/learn-pick.js'), '_autofillPick -> pickAndLearn; /cli/autofill/learn -> saveLearned (one save path)'],
   [I('clear-glass/src/autofill/learn-pick.js'), I('clear-glass/renderer/guardian-picker.js'), 'pickScript: the Guardian picker source run in the tab, field mode (pickField)'],
   [I('clear-glass/src/autofill/matcher.js'), I('clear-glass/src/autofill/learn-pick.js'), 'fillFields/detectFields -> needsPick (lazy require: learn-pick requires matcher)'],
@@ -97,16 +97,16 @@ const CONSUMERS = [
   [I('lib/agent-tools/tools/autofill/autofill-manage.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.251 AD1 autofill_manage -> /cli/autofill/* (profiles, detect, fill, gig, pick, learn, learned, forget)'],
   [I('clear-glass/src/copilot/bridge.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.251 AD3 autofill.profiles|detect|fill, macro.list|get|run|create|delete|record.* -> /cli/autofill/*, /cli/macros*'],
   [I('clear-glass/src/copilot/bridge.js'), I('clear-glass/src/copilot/verbs.js'), '0.60.251 AD3 send(): fillIntent / pickIntent / recordIntent, isGigEditor, describeJob — before the model'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.251 AD4 autofill profiles|detect|fill, gig fill|detect, macro list|show|run|record|stop rows -> HTTP :7702'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.251 AD4 autofill profiles|detect|fill, gig fill|detect, macro list|show|run|record|stop rows -> HTTP :7702'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/macros/live-recording.js'), '0.60.251 AD2 _macroRecord: one LiveRecorder for IPC macros:record* and /cli/macros/record/*'],
   // §UP 0.60.252 — James, 2026-10-25: "can we make a tool for the copilot (remmber copilot is meant to be a hat.) like a update tool using github?"
   [I('lib/nexus-update.js'), I('lib/release-version.js'), '0.60.252 UP1 _releasesBetween: lineOf/quoteOf on origin\'s lib/version.js — his words per release (the parsers are lib\'s since 0.60.277)'],
   [I('lib/agent-tools/tools/nexus/update.js'), I('lib/nexus-update.js'), '0.60.252 UP4 nexus.update.tool check|history|apply|rollback'],
   [I('lib/agent-tools/index.js'), I('lib/agent-tools/tools/nexus/update.js'), '0.60.252 UP4 registerTool(nexus.update.tool)'],
   [I('lib/hat-seed.js'), I('lib/agent-tools/tools/nexus/update.js'), '0.60.252 UP4 the_clearglass_operator toolScope + SEED_ADDITIONS 0.60.252'],
-  [I('raid/idearium/api/index.js'), I('lib/nexus-update.js'), '0.60.252 UP3 /api/update, /api/update/apply|rollback|history; /api/update/restart → autopilot /control/:name/restart'],
-  [I('raid/idearium/cli/route-commands.js'), I('raid/idearium/api/index.js'), '0.60.252 UP3 update | update apply|rollback|history rows → /api/update*'],
-  [I('raid/idearium/ui/update.html'), I('raid/idearium/api/index.js'), '0.60.252 UP4 the Updates page: fetch /api/update*'],
+  [I('raid/pipeline/idearium/api/index.js'), I('lib/nexus-update.js'), '0.60.252 UP3 /api/update, /api/update/apply|rollback|history; /api/update/restart → autopilot /control/:name/restart'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('raid/pipeline/idearium/api/index.js'), '0.60.252 UP3 update | update apply|rollback|history rows → /api/update*'],
+  [I('raid/pipeline/idearium/ui/update.html'), I('raid/pipeline/idearium/api/index.js'), '0.60.252 UP4 the Updates page: fetch /api/update*'],
   // §ER 0.60.253 — James, 2026-10-25: "can you hook erosmanceros into snowflake, accounts manager, and the dom mutator."
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/eros/tab-match.js'), '0.60.253 ER1 resolveTab: the agent\'s own page (url+title, a marker on a tie) — no first-tab guess'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/erosmancer/erosmancer-os/src/api/server.ts'), '0.60.253 ER2 /api/input {profile} (the account\'s pace), /api/behavior/profile, /api/evaluate (the tie-break)'],
@@ -114,7 +114,7 @@ const CONSUMERS = [
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/options/store.js'), '0.60.253 ER2 getAccount(id).erosProfile — an acct-<id> window moves at its account\'s pace'],
   [I('clear-glass/src/dom/archaeology.js'), I('clear-glass/src/driver/index.js'), '0.60.253 ER3 dom.erosInput = driver.erosInput: handleMutate via eros types the value through ErosmancerOS'],
   [I('clear-glass/renderer/settings/sections/accounts.js'), I('clear-glass/src/preload/index.js'), '0.60.253 ER4 cg.accounts.update {erosProfile} (each account\'s Eros pace)'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.253 ER4 eros open|tabs|pace rows → /cli/eros/open, /cli/eros/tabs, PUT /cli/accounts/:id'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.253 ER4 eros open|tabs|pace rows → /cli/eros/open, /cli/eros/tabs, PUT /cli/accounts/:id'],
   // §HC 0.60.260 — James, 2026-10-26: "i can't get passed this. can you help?"
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/contexts/human-check.js'), '0.60.260 HC2 _humanCheck after a tab loads; _identityBeforeLoad for a remembered site'],
   [I('clear-glass/src/main/index.js'), I('clear-glass/src/contexts/manager.js'), '0.60.260 HC2 useEngineIdentity / contextForSession; the hostile hook asks mode engine on a challenge'],
@@ -132,7 +132,7 @@ const CONSUMERS = [
   [I('clear-glass/src/autofill/transfer.js'), I('clear-glass/src/site-settings/store.js'), '0.60.256 AT1 the learned fields: getAllForOrigin/set/deleteKey (passed in)'],
   [I('clear-glass/renderer/settings/sections/autofill.js'), I('clear-glass/src/preload/index.js'), '0.60.256 AT3 cg.autofill.exportAll / importAll / importUndo / gigTemplate (Your autofill data)'],
   [I('clear-glass/src/preload/index.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.256 AT2 IPC autofill:export | autofill:import | autofill:import:undo'],
-  [I('raid/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.256 AT2 autofill export [--out] | autofill import <file>|undo rows -> HTTP :7702'],
+  [I('raid/pipeline/idearium/cli/route-commands.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.256 AT2 autofill export [--out] | autofill import <file>|undo rows -> HTTP :7702'],
   [I('lib/agent-tools/tools/autofill/autofill-manage.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.256 AT2 autofill_manage export | import | importUndo -> /cli/autofill/export|import|import/undo'],
   [I('clear-glass/src/copilot/bridge.js'), I('clear-glass/src/ipc/bridge.js'), '0.60.256 AT2 autofill.export | autofill.import (undo) -> /cli/autofill/*'],
   [I('clear-glass/src/ipc/bridge.js'), I('clear-glass/src/autofill/gig.js'), '0.60.256 AT4 gigFilename: every gig file written ends in .gig'],

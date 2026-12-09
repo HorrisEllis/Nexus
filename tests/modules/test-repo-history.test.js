@@ -144,12 +144,12 @@ function walk(dir, rel = '') {
     const n2 = IC.toNotes(repo, await IC.run({ repo: { uuid: repo, sourceFileCount: 7 }, dir }));
     check('IC-05 run again: a fixed check closes its note (done, kept), the rest are updated, none duplicated', n2.done === 1 && n2.added === 0 && mine().find(n => n.tags.includes('ck-001')).status === 'done' && mine().length === 5, JSON.stringify(n2));
 
-    const API = src('raid/idearium/api/index.js'), CMD = src('raid/idearium/cli/route-commands.js'), APP = src('raid/idearium/ui/js/app.js');
+    const API = src('raid/pipeline/idearium/api/index.js'), CMD = src('raid/pipeline/idearium/cli/route-commands.js'), APP = src('raid/pipeline/idearium/ui/js/app.js');
     check('WR-01 routes: versions, diff, tree, restore-file, history import, integrity (read, and write as notes); checks run on every import',
       ['repo.versions.index', 'repo.versions.diff', 'repo.versions.tree', 'repo.versions.restoreFile', 'repo.history.import', 'repo.integrity', 'repo.integrity.notes'].every(k => API.includes(`'${k}'],`)) && /IC\.toNotes\(repoUuid, r\)/.test(API));
     check('WR-02 every agent has them: repo versions (now the whole index), repo diff, repo restore-file, repo history-import, repo integrity',
       ['repo.versions', 'repo.diff', 'repo.restore-file', 'repo.history-import', 'repo.integrity'].every(k => CMD.includes(`key: '${k}'`)) && /\/api\/repos\/\$\{a\.repo\.uuid\}\/versions`/.test(CMD));
-    const RV = src('raid/idearium/ui/js/repo-versions.js'), HTML = src('raid/idearium/ui/index.html');
+    const RV = src('raid/pipeline/idearium/ui/js/repo-versions.js'), HTML = src('raid/pipeline/idearium/ui/index.html');
     check('WR-03 the Versionium tab: the index with kind filters, compare any two, import history; mounted in the tab, its script loaded, the Debug tab runs the checks',
       /function renderVersionIndex/.test(RV) && /function compareVersions/.test(RV) && /function importRepoHistory/.test(RV) && /id="ver-index"/.test(APP) && /renderVersionIndex\(forUuid\)/.test(APP)
       && /js\/repo-versions\.js/.test(HTML) && /runIntegrity\(CURRENT_API_REPO\.uuid\)/.test(APP));

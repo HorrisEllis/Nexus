@@ -200,7 +200,7 @@ async function main() {
   });
 
   // a real repo on disk through the real pipeline
-  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/import-pipeline.js'));
   const repoDir = path.join(TMP, 'repo');
   const FILES = {
     'src/math.js': "'use strict';\n/** Adds two numbers. */\nfunction add(a, b) {\n  return a + b;\n}\n\n/** Multiplies two numbers. */\nfunction mul(a, b) {\n  return a * b;\n}\n\nmodule.exports = { add, mul };\n",
@@ -361,7 +361,7 @@ async function main() {
   await t('CI-601', 'idearium/ and lib/code-intel: no unforced cut mid-statement, no doc split from its declaration, nothing over the cap', () => {
     const L = require(path.join(ROOT, 'lib/languages.js'));
     const files = [];
-    (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['node_modules', 'data', 'output'].includes(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(c?js|mjs)$/.test(e.name)) files.push(p); } })(path.join(ROOT, 'raid', 'idearium'));
+    (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['node_modules', 'data', 'output'].includes(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(c?js|mjs)$/.test(e.name)) files.push(p); } })(path.join(ROOT, 'raid', 'pipeline', 'idearium'));
     files.push(...fs.readdirSync(path.join(ROOT, 'lib/code-intel')).map(f => path.join(ROOT, 'lib/code-intel', f)));
     let chunks = 0, dirty = 0, orphan = 0, over = 0;
     for (const f of files) {

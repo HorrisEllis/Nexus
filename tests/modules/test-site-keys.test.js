@@ -59,7 +59,7 @@ document.querySelectorAll('.dd').forEach(function(dd){ dd.addEventListener('clic
     assert.ok(/async function _runSiteKey\(contents, b, accel\)/.test(main) && /SK\.markScript\(sel\)/.test(main) && /did not run: \$\{e\.message\}/.test(main));
     for (const ch of ['siteKeys:list', 'siteKeys:set', 'siteKeys:remove']) assert.ok(bridge.includes(`'${ch}'`) && pre.includes(`'${ch}'`), ch);
     assert.ok(/'\/cli\/site-keys'/.test(bridge) && /'\/cli\/site-keys\/remove'/.test(bridge));
-    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'glass.keys');
     assert.deepStrictEqual(row.req({ args: ['https://www.fiverr.com'], flags: {} }), { system: 'clear-glass', method: 'GET', path: '/cli/site-keys?url=https%3A%2F%2Fwww.fiverr.com' });
     assert.deepStrictEqual(row.req({ args: ['bind', 'https://www.fiverr.com', 'Alt+6', 'choose'], flags: { selector: '//x', option: '6' } }).body.binding, { do: 'choose', selector: '//x', option: '6', key: undefined, macro: undefined, label: undefined, part: undefined });   // 2026-10-30 GF4: --part passed through

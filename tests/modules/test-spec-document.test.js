@@ -32,7 +32,7 @@ function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.stack ? e.stack.split('\n').slice(0, 4).join('\n    ') : e.message}`); failed++; }
 }
 
-const GEN = fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/templates/genesis.spec'), 'utf8');
+const GEN = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/genesis.spec'), 'utf8');
 const EG = [
   '// a tiny emerge spec',
   'version 1.0.0',

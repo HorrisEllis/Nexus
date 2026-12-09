@@ -171,7 +171,7 @@ const guardianFiles = (text, { agentId = AGENT, prompt, jobId = `job-${Math.rand
     });
 
     // ── the Agent tab's watcher, extracted verbatim from app.js ───────────
-    const APP = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const APP = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     const a = APP.indexOf('const AGENT_LATE_POLL_MS'), b = APP.indexOf('\n// §AGENT-DETAIL');
     const watcherSrc = APP.slice(a, b).replace('const AGENT_LATE_POLL_MS = 5000;', 'const AGENT_LATE_POLL_MS = 5;');
     function runWatcher({ findSeq, adoptReply }) {
@@ -228,8 +228,8 @@ const guardianFiles = (text, { agentId = AGENT, prompt, jobId = `job-${Math.rand
     });
 
     await test('LR-15', 'idearium exposes find (GET, read-only) and adopt (POST) on /api/repos/:uuid/agent/late', async () => {
-      const API = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
-      const REG = fs.readFileSync(path.join(ROOT, 'raid/idearium/registry-components.js'), 'utf8');
+      const API = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
+      const REG = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/registry-components.js'), 'utf8');
       assert.ok(/\['GET',\s+\['api','repos',\s+':uuid','agent','late'\],\s+'repo\.agent\.late\.find'\]/.test(API));
       assert.ok(/\['POST',\s+\['api','repos',\s+':uuid','agent','late'\],\s+'repo\.agent\.late\.adopt'\]/.test(API));
       assert.ok(/case 'repo\.agent\.late\.find':[\s\S]{0,400}RA\.findLate\(/.test(API));

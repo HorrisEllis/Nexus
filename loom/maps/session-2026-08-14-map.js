@@ -102,12 +102,12 @@ const FILES = [
   // flush-lock infinite-retry bug in this file. Zero real internal
   // dependencies of its own (only fs/path).
   ['guardian/jaa-store.js', 'nexus.guardian.jaa-store', 'guardian', []],
-  ['raid/idearium/config.js', 'nexus.idearium.config', 'idearium', []],
+  ['raid/pipeline/idearium/config.js', 'nexus.idearium.config', 'idearium', []],
   ['architect/config.js', 'nexus.architect.config', 'architect', []],
   ['architect/service.js', 'nexus.architect.service', 'architect', ['nexus.architect.config']],
   ['lib/emerge/config.js', 'nexus.emerge.config', 'emerge', []],
   ['lib/emerge/emerge-ide.js', 'nexus.emerge.emerge-ide', 'emerge', ['nexus.emerge.config']],
-  ['raid/idearium/api/index.js', 'nexus.idearium.api', 'raid/idearium/api', ['nexus.idearium.config']],
+  ['raid/pipeline/idearium/api/index.js', 'nexus.idearium.api', 'raid/pipeline/idearium/api', ['nexus.idearium.config']],
   ['guardian/server.js', 'nexus.guardian.server', 'guardian', ['nexus.guardian.config']],
   ['guardian/api-dispatch.js', 'nexus.guardian.api-dispatch', 'guardian', ['nexus.intelligence.liminal']],
   ['cortex/config.js', 'nexus.cortex.config', 'cortex', []],

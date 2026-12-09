@@ -219,7 +219,7 @@ async function specFlow(name, buf) {
   const NX = require(path.join(ROOT, 'lib', 'nexus-client.js')), slug = String(name).toLowerCase().replace(/\.spec$/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 50);
   const dir = path.join(D, 'uploads', 'spec-' + slug); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, path.basename(name)); fs.writeFileSync(file, buf);
   const rel = path.relative(ROOT, file).split(path.sep).join('/'), text = buf.toString('utf8');
-  let rows; try { rows = require(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'phase-specs.cjs')).derive({ map: rel, mapsDir: dir }); } catch (e) { return { error: `I couldn't read its phases: ${e.message}` }; }
+  let rows; try { rows = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'spec-engine', 'phase-specs.cjs')).derive({ map: rel, mapsDir: dir }); } catch (e) { return { error: `I couldn't read its phases: ${e.message}` }; }
   if (!rows.length) return { error: "I couldn't find any phases in it. A phase map lists its phases with their files and depends_on." };
   const ids = new Set(rows.map((r) => r.phase)), todo = rows.filter((r) => !r.done);
   const list = rows.map((r) => { const p = (r.phaseEnv && r.phaseEnv.payload) || {}; return { phase: r.phase, done: !!r.done, deps: (p.depends_on || []).filter((d) => ids.has(d)), files: p.files || [], end: endStates(text, r.phase) }; });

@@ -96,8 +96,8 @@ async function main() {
   process.env.OLLAMA_PORT = String(ollama.address().port);
 
   // the code spec + its repo + its COS compartment, made in this sandbox before the server reads it
-  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
-  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/index.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
+  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js')).href);
   const manifest = se.createFileTreeSpec({ name: 'sum-demo', description: 'adds two numbers', agent: 'ollama',
     plan: { planSource: 'test', files: [
       { path: 'package.json', layer: 'runtime', purpose: 'the package' },
@@ -119,7 +119,7 @@ async function main() {
   // the store debounces its writes; the server is another process and reads the disk — flush before it starts
   assert.strictEqual(require(path.join(ROOT, 'cortex/memory/jaa-db.js')).jaaDB.flush(), true);
 
-  const child = spawn(process.execPath, ['raid/idearium/api/index.js'], { cwd: ROOT, env: { ...process.env, IDEARIUM_PORT: String(PORT), IDEARIUM_PROVE_CHUNK_WAIT_MS: '60000' } });
+  const child = spawn(process.execPath, ['raid/pipeline/idearium/api/index.js'], { cwd: ROOT, env: { ...process.env, IDEARIUM_PORT: String(PORT), IDEARIUM_PROVE_CHUNK_WAIT_MS: '60000' } });
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   const stop = () => { try { child.kill('SIGKILL'); } catch (_) {} try { ollama.close(); } catch (_) {} };
   try {

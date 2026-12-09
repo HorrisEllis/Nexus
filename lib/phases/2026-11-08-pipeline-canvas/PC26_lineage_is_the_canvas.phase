@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+context: pipeline phase PC26_lineage_is_the_canvas of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC26_lineage_is_the_canvas (ui) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539504
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539504
+lastSeenAt: 1796825539504
+fingerprint: null
+payload:
+  id: PC26_lineage_is_the_canvas
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: ui
+  status: OPEN
+  files:
+    - raid/pipeline/branches.eg
+    - docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 89b95bed62a5df3d

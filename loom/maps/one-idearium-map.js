@@ -17,20 +17,20 @@ const I = (rel) => idFor(rel);
 
 // [file, id, requires (ids)] — each edge names why it is real
 const FILES = [
-  ['raid/idearium/repo/phases.js', I('raid/idearium/repo/phases.js'), [
-    I('raid/idearium/repo/roadmap.js'),            // collectPhasemaps, buildRoadmap, isPhasemapPath
+  ['raid/pipeline/idearium/repo/phases.js', I('raid/pipeline/idearium/repo/phases.js'), [
+    I('raid/pipeline/idearium/repo/roadmap.js'),            // collectPhasemaps, buildRoadmap, isPhasemapPath
     I('lib/nexus-self/store.js'),             // head(), loadSnapshot(), filesOf(), getBlob() — NEXUS's phasemaps
     I('lib/nexus-self/systems.js'),           // systemForLoomTag() — a system's own phases
     I('loom/scanners/phasemap-map.js'),       // parsePhasemapText() — the one phase parser
     I('lib/phase-map-auto.js'),               // 0.60.65 MP2 — forMaps(), newKeys(), specsOfNexus(): every phase mapped in managerView
   ]],
-  ['raid/idearium/repo/living-spec.js', I('raid/idearium/repo/living-spec.js'), [
-    I('raid/idearium/repo/nexus-self.js'),         // specsFor(), fileText() — a nexus system's spec/ from the immutable base
+  ['raid/pipeline/idearium/repo/living-spec.js', I('raid/pipeline/idearium/repo/living-spec.js'), [
+    I('raid/pipeline/idearium/repo/nexus-self.js'),         // specsFor(), fileText() — a nexus system's spec/ from the immutable base
     I('lib/nexus-self/systems.js'),           // names(), get() — each system's primary spec
   ]],
   ['lib/cos-debug-report.js', I('lib/cos-debug-report.js'), []],
   // 0.60.199 SD17 — a project's own roadmap imported as a phasemap; checked by loom's own parser before it is returned
-  ['raid/idearium/repo/roadmap-import.js', I('raid/idearium/repo/roadmap-import.js'), [
+  ['raid/pipeline/idearium/repo/roadmap-import.js', I('raid/pipeline/idearium/repo/roadmap-import.js'), [
     I('loom/scanners/phasemap-map.js'),       // parsePhasemapText() — the import must read back the same (createRequire)
   ]],
   ['lib/system-nodes.js', I('lib/system-nodes.js'), [
@@ -47,79 +47,79 @@ const FILES = [
 // scanned files the scanner gave no export hook, and the two command-index extractors, which are registered
 // under their comp_ids (nexus.guardian.command-index, nexus.ollama.command-index), not path ids, with no hooks.
 const BOUNDARY_EXPORTS = [
-  I('raid/idearium/repo/phases.js'), I('raid/idearium/repo/living-spec.js'), I('lib/cos-debug-report.js'),
-  I('raid/idearium/repo/roadmap-import.js'),   // 0.60.199 SD17 — reached only by await import() from idearium/api
+  I('raid/pipeline/idearium/repo/phases.js'), I('raid/pipeline/idearium/repo/living-spec.js'), I('lib/cos-debug-report.js'),
+  I('raid/pipeline/idearium/repo/roadmap-import.js'),   // 0.60.199 SD17 — reached only by await import() from idearium/api
   'nexus.idearium.repo.roadmap', 'nexus.idearium.repo.nexus-self', 'nexus.lib.repo-agent-node',
   'nexus.guardian.command-index', 'nexus.ollama.command-index',
   // §0.39.283 N30 — cli/import-history.js is run as a child process, never require()d, so nothing gave it an export hook
   I('lib/cli/import-history.js'), I('lib/history-import-job.js'),
   // §0.39.284 W3 — the work surface is reached only by `await import()` from idearium/api (index.js, build-surface.js)
-  I('raid/idearium/repo/work-surface.js'), I('raid/idearium/repo/architecture.js'),
+  I('raid/pipeline/idearium/repo/work-surface.js'), I('raid/pipeline/idearium/repo/architecture.js'),
   // §0.39.286 RG1 — the routing policy, reached through createRequire from ESM (idearium/api, chunk-dispatch, the CLI)
   I('lib/pipeline-routing.js'),
   // §0.39.290 IL1 — reached only by await import() / createRequire
-  I('raid/idearium/lib/spec-library-import.js'),   // lib/spec-library.js gets its export hook from the scanner (a literal require)
+  I('raid/pipeline/idearium/lib/spec-library-import.js'),   // lib/spec-library.js gets its export hook from the scanner (a literal require)
   // §0.39.294 SW1 — the spec workshop: no longer here (0.39.295) — idearium/lib/void.js imports it with a literal import,
   // so the scanner gives it its export hook; declaring it here too was a duplicate (loom.unique-id)
   // §0.39.295 — the spatial void, reached only by await import() from idearium/api
-  I('raid/idearium/lib/void.js'),
+  I('raid/pipeline/idearium/lib/void.js'),
   // §0.39.298 AR2 — the Architect, reached only by await import() from idearium/api
-  I('raid/idearium/lib/architect.js'),
+  I('raid/pipeline/idearium/lib/architect.js'),
   // §0.39.302 PR1 — the delivery checker, reached only by await import() from idearium/api
-  I('raid/idearium/repo/proof-run.js'),
+  I('raid/pipeline/idearium/repo/proof-run.js'),
 ];
 
 // Consumers that are HAND-MAPPED elsewhere (the scanner skips them): [consumer id, dependency id, where].
 const CONSUMERS = [
-  ['nexus.idearium.api', I('raid/idearium/repo/proof-run.js'),  'idearium/api/index.js repo.deliver.* — the delivery checker (await import)'],
-  ['nexus.idearium.api', I('raid/idearium/repo/phases.js'),      'idearium/api/index.js repo.phases.* (await import)'],
-  ['nexus.idearium.api', I('raid/idearium/repo/roadmap-import.js'), 'idearium/api/index.js repo.roadmaps / repo.roadmaps.import — findRoadmaps, importRoadmap (await import); written by _phaseWrite'],
-  ['nexus.idearium.api', I('raid/idearium/repo/living-spec.js'), 'idearium/api/index.js repo.living-spec (await import)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/proof-run.js'),  'idearium/api/index.js repo.deliver.* — the delivery checker (await import)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/phases.js'),      'idearium/api/index.js repo.phases.* (await import)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/roadmap-import.js'), 'idearium/api/index.js repo.roadmaps / repo.roadmaps.import — findRoadmaps, importRoadmap (await import); written by _phaseWrite'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/living-spec.js'), 'idearium/api/index.js repo.living-spec (await import)'],
   ['nexus.idearium.api', I('lib/cos-debug-report.js'),      'idearium/api/index.js repo.run — failures keep their compact debug report'],
   ['nexus.idearium.api', I('lib/nexus-self/apply.js'),      'idearium/api/index.js _phaseWrite — a nexus phase edit goes through the apply gate'],
   // §0.39.335 SB35 — before every agent send: wait for the repo's running sync, read the directory that holds the index
-  ['nexus.idearium.api', I('raid/idearium/repo/nexus-self.js'), 'idearium/api/index.js _ensureIndexed — syncing(uuid) (await import); runImportPipeline when no index'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/nexus-self.js'), 'idearium/api/index.js _ensureIndexed — syncing(uuid) (await import); runImportPipeline when no index'],
   // §0.39.283 N30 — the archive drop box: idearium runs the import as a background job, the job spawns the CLI
   ['nexus.idearium.api', I('lib/history-import-job.js'),    'idearium/api/index.js history.import.* — start/status/upload behind /archive-import.html'],
   [I('lib/history-import-job.js'), I('lib/cli/import-history.js'), 'lib/history-import-job.js start() — spawn(node cli/import-history.js --jsonl --list), a real edge the scanner cannot see'],
   // §0.39.284 W3 — the work surface: GET /api/repos/:uuid/worksurface, and each plan run's toolsBrief
-  ['nexus.idearium.api', I('raid/idearium/repo/work-surface.js'), 'idearium/api/index.js repo.worksurface + build-surface.js specPlan toolsBrief (await import)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/work-surface.js'), 'idearium/api/index.js repo.worksurface + build-surface.js specPlan toolsBrief (await import)'],
   // §0.39.284 W7 — the repo's component registry + wiring map (GET|POST /api/repos/:uuid/architecture), over lib/code-intel
-  ['nexus.idearium.api', I('raid/idearium/repo/architecture.js'), 'idearium/api/index.js repo.architecture (await import)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/repo/architecture.js'), 'idearium/api/index.js repo.architecture (await import)'],
   // §0.39.286 RG — routing and fallback: the API plans each chunk's route, chunk-dispatch walks it, the CLI shows it
   ['nexus.idearium.api', I('lib/pipeline-routing.js'), 'idearium/api/index.js _routingPolicy, routing.show/plan/breaker.reset, speceng.build plan()'],
-  [I('raid/idearium/spec-engine/chunk-dispatch.js'), I('lib/pipeline-routing.js'), 'idearium/spec-engine/chunk-dispatch.js _walkRoute + _dispatchChunkOnce (_req) — classify, breaker, shouldFallback'],
+  [I('raid/pipeline/idearium/spec-engine/chunk-dispatch.js'), I('lib/pipeline-routing.js'), 'idearium/spec-engine/chunk-dispatch.js _walkRoute + _dispatchChunkOnce (_req) — classify, breaker, shouldFallback'],
   // §0.39.288 PF2/PF5 — nexus-self is handed the engine and the repo layer (injected, never imported), so the scanner sees neither edge
-  ['nexus.idearium.repo.nexus-self', I('raid/idearium/spec-engine/index.js'), 'idearium/repo/nexus-self.js syncSystem — updateIngestedSpecAsync, ingestFilesAsSpecAsync on the injected engine'],
+  ['nexus.idearium.repo.nexus-self', I('raid/pipeline/idearium/spec-engine/index.js'), 'idearium/repo/nexus-self.js syncSystem — updateIngestedSpecAsync, ingestFilesAsSpecAsync on the injected engine'],
   // §0.39.291 PV1–PV3 — verify + prove: the API reaches the verifier by _require; agent-suite reaches the hardened Ollama
   // client by _require (createRequire) — edges the scanner cannot see
   ['nexus.idearium.api', I('lib/build-verify.js'), 'idearium/api/index.js repo.verify / repo.prove (_verifyRepo, _proveLoop) — verify + repairText'],
-  [I('raid/idearium/agent-suite/index.js'), I('inference/ollama/lib/ollama-client.js'), 'idearium/agent-suite/index.js generateWithOllama — callOllamaRaw (streamed, idle timeout, think:false, continuation)'],
+  [I('raid/pipeline/idearium/agent-suite/index.js'), I('inference/ollama/lib/ollama-client.js'), 'idearium/agent-suite/index.js generateWithOllama — callOllamaRaw (streamed, idle timeout, think:false, continuation)'],
   // §0.39.290 IL1 — the spec library: the API and the CLI reach the importer by await import(); it reaches the scanner by createRequire
-  ['nexus.idearium.api', I('raid/idearium/lib/spec-library-import.js'), 'idearium/api/index.js spec-library.import / spec-library.list / spec-library.to-repo (await import; to-repo hands in _promoteSpecToRepo + RepoLayer.writeFile)'],
-  [I('raid/idearium/cli/index.js'), I('raid/idearium/lib/spec-library-import.js'), 'idearium/cli/index.js spec-library.import (no server) / spec-library.list (await import)'],
-  [I('raid/idearium/lib/spec-library-import.js'), I('lib/spec-library.js'), 'idearium/lib/spec-library-import.js importLibrary — scan + convert (createRequire)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/lib/spec-library-import.js'), 'idearium/api/index.js spec-library.import / spec-library.list / spec-library.to-repo (await import; to-repo hands in _promoteSpecToRepo + RepoLayer.writeFile)'],
+  [I('raid/pipeline/idearium/cli/index.js'), I('raid/pipeline/idearium/lib/spec-library-import.js'), 'idearium/cli/index.js spec-library.import (no server) / spec-library.list (await import)'],
+  [I('raid/pipeline/idearium/lib/spec-library-import.js'), I('lib/spec-library.js'), 'idearium/lib/spec-library-import.js importLibrary — scan + convert (createRequire)'],
   // §0.39.294 SW1 — the spec workshop: the API owns its store and repos, hands it the agent (setAsk → copilot /api/prompt
   // through lib/repo-agent.js's default provider) and saves through the library's pipeline for a library document
   // §0.39.298 AR2 / §0.39.299 — the Architect: the API owns its store and the agent; reuse candidates come from loom's
   // registry (read as a file) and the component store (_require — an edge the scanner cannot see)
-  ['nexus.idearium.api', I('raid/idearium/lib/architect.js'), 'idearium/api/index.js architect.* (_architect: await import, setAsk) — makeSession, makeIndex, analyse, editComponent, draft, decide, archText, fromArchText'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/lib/architect.js'), 'idearium/api/index.js architect.* (_architect: await import, setAsk) — makeSession, makeIndex, analyse, editComponent, draft, decide, archText, fromArchText'],
   ['nexus.idearium.api', I('lib/component-store.js'), 'idearium/api/index.js _architectIndex + the build path — storeDir / find / put / markFailed (_require)'],
-  ['nexus.idearium.api', I('raid/idearium/lib/workshop.js'), 'idearium/api/index.js workshop.* (_workshop: await import, setAsk)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/lib/workshop.js'), 'idearium/api/index.js workshop.* (_workshop: await import, setAsk)'],
   ['nexus.idearium.api', I('lib/repo-agent.js'), 'idearium/api/index.js _workshop ask — defaultProvider / routeFor / COPILOT_URL (_require)'],
   // §0.39.305 SB1–SB3 (docs/2026-10-05-build-from-the-spec-phasemap.spec) — his words reach the spec on every workshop
   // save (the engine is handed over by _specEngineReady, an edge the scanner cannot see); the section prompt reads the
   // earlier sections through the spec digest by _require (createRequire) — also unseen
-  ['nexus.idearium.api', I('raid/idearium/spec-engine/index.js'), 'idearium/api/index.js workshop.save — setAuthorWords(repo.specUuid, sections) on the ready engine'],
-  [I('raid/idearium/spec-engine/index.js'), I('lib/spec-digest.js'), 'idearium/spec-engine/index.js _buildChunkPromptBase — the earlier sections as bounded excerpts, meta and his own left out (_require)'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/spec-engine/index.js'), 'idearium/api/index.js workshop.save — setAuthorWords(repo.specUuid, sections) on the ready engine'],
+  [I('raid/pipeline/idearium/spec-engine/index.js'), I('lib/spec-digest.js'), 'idearium/spec-engine/index.js _buildChunkPromptBase — the earlier sections as bounded excerpts, meta and his own left out (_require)'],
   // §0.39.308 — the hat is created with the repo: the repo layer forges it at ingest (createRequire — unseen by the scanner)
-  [I('raid/idearium/repo/index.js'), I('lib/repo-hat.js'), 'idearium/repo/index.js RepoLayer.ingest — ensureRepoHat when the repo has a compartment (createRequire)'],
+  [I('raid/pipeline/idearium/repo/index.js'), I('lib/repo-hat.js'), 'idearium/repo/index.js RepoLayer.ingest — ensureRepoHat when the repo has a compartment (createRequire)'],
   // §0.39.309 SB12 — the registry block drives the build: the section prompt asks for its components list, codegen plans
   // from it, verify checks the built repo against it (all by _require)
-  [I('raid/idearium/spec-engine/index.js'), I('lib/registry-plan.js'), 'idearium/spec-engine/index.js _buildChunkPromptBase — REGISTRY_FORMAT on the registry section (_require)'],
+  [I('raid/pipeline/idearium/spec-engine/index.js'), I('lib/registry-plan.js'), 'idearium/spec-engine/index.js _buildChunkPromptBase — REGISTRY_FORMAT on the registry section (_require)'],
   ['nexus.idearium.api', I('lib/registry-plan.js'), 'idearium/api/index.js speceng.codegen (parseRegistry, toPlan) + _verifyRepo (checklist) — _require'],
   // §0.39.295 — the spatial void: the API owns the ideas, the echoes table and the agent (_agentAsk); void.js shapes it
-  ['nexus.idearium.api', I('raid/idearium/lib/void.js'), 'idearium/api/index.js void.* (await import) — echoPrompt, makeEcho, take, shapeVoid, glow'],
+  ['nexus.idearium.api', I('raid/pipeline/idearium/lib/void.js'), 'idearium/api/index.js void.* (await import) — echoPrompt, makeEcho, take, shapeVoid, glow'],
   // §0.39.289 CT1 — a cut reply is finished: chunk-dispatch reaches the continuation through createRequire (_req)
   [I('inference/ollama/lib/ollama-client.js'), I('lib/reply-continuation.js'), 'ollama/lib/ollama-client.js callOllamaRaw — a reply stopped at num_predict (or in an open fence) is continued and stitched (require inside the function)'],
   // §0.44.0 OR1–OR3 (docs/2026-10-07-ollama-recorder-phasemap.spec) — every Ollama call a frame on the tape; the cassette
@@ -127,8 +127,8 @@ const CONSUMERS = [
   [I('inference/ollama/ollama-runtime.js'), I('inference/ollama/lib/tape.js'), 'ollama/ollama-runtime.js streamGenerate — the same tape at the streaming door (require inside the function)'],
   [I('loom/agent-suite/index.js'), I('inference/ollama/lib/ollama-client.js'), 'loom/agent-suite/index.js generateWithOllama — callOllamaRaw first (OR1 the one door); direct HTTP only standalone'],
   [I('inference/ollama/lib/tape.js'), I('lib/repo-activity.js'), 'ollama/lib/tape.js _task — current(): the run, task and hat a frame belongs to'],
-  [I('raid/idearium/spec-engine/chunk-dispatch.js'), I('lib/reply-continuation.js'), 'idearium/spec-engine/chunk-dispatch.js _dispatchChunkOnce — looksCut/complete before the detector judges'],
-  ['nexus.idearium.repo.nexus-self', I('raid/idearium/repo/index.js'), 'idearium/repo/nexus-self.js syncSystem — rl.specUpdatedInPlace / replaceSpec / purgeSpecsOf on the injected repo layer'],
+  [I('raid/pipeline/idearium/spec-engine/chunk-dispatch.js'), I('lib/reply-continuation.js'), 'idearium/spec-engine/chunk-dispatch.js _dispatchChunkOnce — looksCut/complete before the detector judges'],
+  ['nexus.idearium.repo.nexus-self', I('raid/pipeline/idearium/repo/index.js'), 'idearium/repo/nexus-self.js syncSystem — rl.specUpdatedInPlace / replaceSpec / purgeSpecsOf on the injected repo layer'],
 ];
 // the job requires only node built-ins, so the scanner gave it no import hook for the spawn wire to land on
 const BOUNDARY_IMPORTS = [I('lib/history-import-job.js')];

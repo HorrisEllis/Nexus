@@ -19,7 +19,7 @@ const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -93,8 +93,8 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
   // ── LS-03 idearium ──
   process.env.COPILOT_URL = 'http://127.0.0.1:9';
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
-  const { getIdeaOS } = await import(path.join(ROOT, 'raid/idearium/core/index.js'));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
+  const { getIdeaOS } = await import(path.join(ROOT, 'raid/pipeline/idearium/core/index.js'));
   await test('LS-03', 'POST …/agent/stream goes out as idearium.repo.agent.feed in the guardian shape, SSE only', async () => {
     const L = api.getRepoLayer();
     let made = null;
@@ -116,7 +116,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
     assert.strictEqual((await api._route('POST', `/api/repos/${u}/agent/stream`, { event: 'nope', jobId: 'j' })).status, 400);
     assert.strictEqual((await api._route('POST', `/api/repos/${u}/agent/stream`, { event: 'chunk' })).status, 400, 'a job is required');
     assert.strictEqual((await api._route('POST', '/api/repos/nope-ls/agent/stream', { event: 'chunk', jobId: 'j' })).status, 404);
-    const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'raid/idearium/interaction-contract.json'), 'utf8'));
+    const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/interaction-contract.json'), 'utf8'));
     assert.ok(JSON.stringify(C).includes('"/api/repos/:uuid/agent/stream"'), 'in the contract');
   });
 

@@ -738,6 +738,22 @@ stays the ratchet; the wall is the proof.
         says whether a change made it better or worse. (d) Reversibility: any component or the whole system played back from the event ledger
         to an earlier version.
       gate_out: "a component changed, run, measured against its own baseline, kept as a delta, and reversed from the ledger, in one system"
+      expanded_2026_12_09_the_spec_is_the_core_each_change_an_addendum:
+        his: >-
+          "need to expand the specs with addendums each time we expand. just like emerge. the spec is the core, each addition is a new
+          addendum. like a new branch. changes to the core have to be verified and tested before implementation. but it can be used at every
+          layer, for each process, for any request. even for fixing itself or expanding nexus. thats why mapping first is vital, snapshots,
+          versionium. crf-cie-eg can you build it. like we need each change logged in a ledger inside of each system, a new version, that
+          needs to corralate with the specs addendum. and snapshot and version in versionium. emerge will now track lineage, relationships,
+          events, changes, iterations, etc. which is huge but you need to build that into the core." (2026-12-09)
+        reading: >-
+          One rule for every layer and every request, Nexus fixing or growing itself included: a spec is a core, and every addition is an
+          addendum to it, a branch off the core (PC26's branch, here for specs). A change to a core is verified and tested before it is
+          applied (DB29's regression gate). Every change is one record in the changed system's own ledger (CRF-CIE-EG's, inside the system),
+          carrying: the new version, the addendum it answers (spec and addendum id), what changed (the delta, DB28 b), and the snapshot taken
+          for it in Versionium. The four must agree, or the change is refused: no change without an addendum, no addendum without its change.
+          Lineage, relationships, events, changes and iterations are then all read from that one ledger, in the core of every system.
+        gate_out: "a change in one system: its ledger entry names the version, the spec addendum and the Versionium snapshot; a change with no addendum is refused"
     DB29_components_core_modules_additive_through_the_regression_gate:
       status: MAPPED
       depends_on: [DB27_crf_cie_eg_is_each_systems_core, DB28_every_crossing_measured_versioned_reversible]
@@ -756,3 +772,26 @@ stays the ratchet; the wall is the proof.
         (components, contract, events, relationships, each crossing's deviation, each version) and draws it on the canvas, where he manages the
         systems: what each owns, what is added as a module, what a change did. It reads by asking each system's core, never its files.
       gate_out: "the canvas shows every system's components, interactions and their deviation from what the cores say, and a change made there passes the regression gate"
+    DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag:
+      status: MAPPED
+      his: "i want this done. what if we make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through it. · the compiler does this. maybe have flags or options to enable these as features. (2026-12-09)"
+      depends_on: [DB27_crf_cie_eg_is_each_systems_core]
+      files: [emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/eg.js, emerge/emerge/lang/core/primitives.eg, emerge/emerge/spec/crf-cie-eg.spec]
+      does: >-
+        (a) The encoder is modular and open-ended: each form CRF-CIE-EG encodes to and from (its own bytes; UTF-8, UTF-16 at the edges, per the
+        2026-12-09 addendum's contract) is a module, and a new one is added, never edited in. (b) The encoder is versioned, and the compiler
+        carries it: a program written for an older Emerge, run or built, is brought up to the current encoder by the compiler, each upgrade a
+        step kept with its version, so old programs keep working and are moved forward as they pass through. (c) The core's features are
+        options the compiler enables: the ledger, the deviation (DB28 a), the deltas and versions (DB28 b), reversal (DB28 d), the regression
+        gate (DB29), each a flag or a declared option of the system's core, so a system turns on what it needs and a feature lands once, in
+        the compiler, for every system.
+      gate_out: "an older program runs and builds through the current compiler, upgraded and recorded; a system's core built with and without a feature flag, both run"
+      expanded_2026_12_09_each_aspect_a_module:
+        his: "also yes we make each aspect a module: cfr-cie-eg each a module we can edit, change, manage, upgrade or remove using the compiler. (2026-12-09, the same hour)"
+        reading: >-
+          (c) widened, his: not only the features but every aspect of CRF-CIE-EG is a module: the component registry, the interaction
+          contract, the event gate, the ledger, the encoder and each encoded form, the constraint field, the observer, the deviation, the
+          deltas, reversal and the regression gate. Each is one module the compiler can edit, change, manage, upgrade or remove: a system's
+          core is the modules it declares, and the compiler builds it from them. So the encoder upgrade in (b) is one case of a module upgraded
+          by the compiler, and the flags of (c) are modules on or off.
+        gate_out: "one aspect of CRF-CIE-EG added, upgraded and removed through the compiler, a system built with and without it, every step in the ledger"

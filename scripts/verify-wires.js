@@ -31,7 +31,7 @@ const SURFACE_FILES = {
   guardian:     ['guardian/server.js'],
   cortex:       ['cortex/boot.js'],
   orchestrator: ['orchestrator/orchestrator.js'],
-  idearium:     ['raid/idearium/api/index.js'],
+  idearium:     ['raid/pipeline/idearium/api/index.js'],
   copilot:      ['raid/copilot/server.js'],
   architect:    ['architect/service.js'],
   ollama:       ['inference/ollama/server.js'],

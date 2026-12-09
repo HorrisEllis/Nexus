@@ -163,7 +163,7 @@ const BRIDGE = 'snowflake 192.0.2.3:80 FINGERPRINT fingerprint=X url=https://bro
     const r2 = await tool.execute({ action: 'bogus' }); assert.ok(/unknown action/.test(r2.error)); process.env.CLEARGL_IPC_PORT = old;
   });
   await test('NR-24 the `net` command: reads open to agents, changes personOnly, requests map to /cli/net/*', async () => {
-    const { SPEC } = await import(path.join(ROOT, 'raid/idearium/cli/route-commands.js')); const row = SPEC.find(r => r.key === 'net'); assert.ok(row);
+    const { SPEC } = await import(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')); const row = SPEC.find(r => r.key === 'net'); assert.ok(row);
     const A = (args, flags = {}) => ({ args, flags });
     for (const v of ['add', 'rm', 'default', 'start', 'stop', 'bridge', 'paths']) assert.ok(row.personOnly(A([v])), v);
     for (const v of ['status', 'routes', 'resolve', 'detect', 'test']) assert.strictEqual(row.personOnly(A([v])), null, v);

@@ -37,7 +37,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
   const comp = cb.getCompartment(id);
   check('MI-03 a real change (read-only → writable) still persists and the lists follow', changed.ok && !changed.unchanged && flushes >= 1 && comp.fs.writable.includes(dir) && !comp.fs.readonly.includes(dir));
   flushes = 0;
-  const NS = await import(path.join(ROOT, 'raid', 'idearium', 'repo', 'nexus-self.js'));
+  const NS = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'repo', 'nexus-self.js'));
   NS.ensureCompartments();                       // first time: creates the nexus compartments and mounts their dirs
   const firstFlushes = flushes; flushes = 0;
   const t0 = Date.now(); NS.ensureCompartments(); const ms = Date.now() - t0;

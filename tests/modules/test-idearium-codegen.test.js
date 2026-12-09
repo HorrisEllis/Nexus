@@ -32,8 +32,8 @@ async function test(desc, fn) {
   catch (e) { console.error(`  ✗ ${desc}\n    ${e.message}`); failed++; }
 }
 const { specDigest } = require(path.join(ROOT, 'lib', 'spec-digest.js'));
-const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
-const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+const API = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'), 'utf8');
+const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
 
 (async () => {
   console.log('\n  idearium — generate code from a finished spec');
@@ -56,7 +56,7 @@ const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app
   });
 
   await test('a finished spec becomes a linked code spec: one chunk per planned file, the spec in every file prompt', async () => {
-    const se = await import(path.join(ROOT, 'raid', 'idearium', 'spec-engine', 'index.js'));
+    const se = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'spec-engine', 'index.js'));
     const doc = se.createSpec({ name: 'tool-test', description: 'tests run_closed_loop' });
     for (const c of doc.chunks) se.completeChunk(doc.uuid, c.uuid, `${c.sectionId} content: the ${c.sectionId} of tool-test.`);
     const done = se.loadSpec(doc.uuid);

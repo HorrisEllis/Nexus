@@ -135,7 +135,7 @@ const CALL_H = "'use strict';\nconst a = require('./a.js');\nmodule.exports = { 
   await test('TB-05', 'POST code/promote: 409 with the batch when it regresses; the real route handler', async () => {
     const dir = fixture(), layer = layerOver(dir);
     const ids = await stageBatch(layer, [{ path: 'lib/b.js', content: CALL_H }]);
-    const { handleCode } = await import('../../raid/idearium/repo/code-api.js');
+    const { handleCode } = await import('../../raid/pipeline/idearium/repo/code-api.js');
     const r = await quiet(() => handleCode({ method: 'POST', op: 'promote', layer, repo, uuid: repo.uuid, dir, query: {}, body: { injects: ids } }));
     assert.strictEqual(r.status, 409, JSON.stringify(r).slice(0, 300));
     assert.strictEqual(r.body.batch.regressions, 1);

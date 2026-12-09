@@ -86,7 +86,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 
   await test('OR-05', 'the one door: no module outside the client calls /api/generate except the standalone fallbacks (said in place)', async () => {
     const hits = [];
-    for (const f of ['raid/idearium/agent-suite/index.js', 'loom/agent-suite/index.js']) {
+    for (const f of ['raid/pipeline/idearium/agent-suite/index.js', 'loom/agent-suite/index.js']) {
       const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
       const iDoor = src.indexOf('inference/ollama/lib/ollama-client.js'), iDirect = src.indexOf("path: '/api/generate'");
       if (iDirect >= 0 && !(iDoor >= 0 && iDoor < iDirect)) hits.push(f);

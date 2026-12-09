@@ -177,7 +177,7 @@ async function main() {
   const autoVm = await R.run({ repo: { uuid: 'r' }, repoDir, mode: 'test', compartment: { id: `rr-${Date.now()}` }, _caps: { vm: { ok: true, baseImage: img }, process: { ok: true } }, _qemu, _spawn });
   check('auto with a VM: runs in the VM', autoVm.ok && autoVm.backend === 'vm' && autoVm.runs[0].passed, JSON.stringify(autoVm.errors || autoVm.backendReason));
 
-  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'), 'utf8');
   check('Idearium exposes COS test-env capabilities', /case 'repo\.run\.capabilities'[\s\S]{0,120}testenv/.test(API));
 
   fs.rmSync(tmp, { recursive: true, force: true });

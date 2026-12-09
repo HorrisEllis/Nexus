@@ -118,12 +118,12 @@ const oks = (kind, provider, n) => Array.from({ length: n }, () => ({ jobType: k
   await test('RE-08', 'wired: copilot passes readiness; the command, the API and the Routing page show it', () => {
     const srv = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
     assert.ok(/guardianReady\(\{ url: GD_URL \}\)/.test(srv) && /tabs, ready \}\)/.test(srv), 'copilot asks guardian who is ready');
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes('out.door = '), 'route.assess returns the door\'s route');
-    const CMD = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const CMD = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = (CMD.SPEC || CMD.ROUTES || CMD).find ? (CMD.SPEC || CMD.ROUTES || CMD).find(x => x.key === 'route.assess') : null;
     assert.ok(row && /--tools/.test(row.usage), 'route assess takes --tools/--tokens');
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
     assert.ok(ui.includes('id="rt-try"') && ui.includes("post('/api/route/assess'"), 'the Routing page: Try a route');
   });
 

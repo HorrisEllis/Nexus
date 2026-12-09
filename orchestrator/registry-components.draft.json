@@ -256,7 +256,7 @@
         },
         {
           "from": "orchestrator/lib/sigma-writer.js",
-          "to": "raid/idearium/lib/event-ledger.cjs",
+          "to": "raid/pipeline/idearium/lib/event-ledger.cjs",
           "system": "idearium"
         },
         {

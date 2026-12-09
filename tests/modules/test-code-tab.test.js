@@ -38,7 +38,7 @@ const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -116,7 +116,7 @@ function harness() {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   process.env.COPILOT_URL = `http://127.0.0.1:${srv.address().port}`;
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const L = api.getRepoLayer();
   let made = null;

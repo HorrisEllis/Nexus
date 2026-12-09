@@ -194,7 +194,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
         climbs === 2 && (rx.failed || []).includes(gx.id) && Lx.payload.state.gates[gx.id].attempts === 2, JSON.stringify({ climbs, failed: rx.failed, st: Lx.payload.state.gates[gx.id] }));
     } finally { C.Boundaries.record = realRecord; }
 
-    const CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+    const CMD = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
     check('EA-10 every agent has the audit: contract.audit is a command row', CMD.includes("key: 'contract.audit'"));
   } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
   finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} }

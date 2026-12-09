@@ -52,9 +52,9 @@ function main() {
   check('lib/version.js\'s services[\'clear-glass\'] matches', new RegExp(`'clear-glass':'${CGR}'`).test(VERSION_JS));
 
   // ── idearium: four real sync points ───────────────────────────────────
-  const ID_PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'package.json'), 'utf8'));
-  const ID_SPEC = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'spec', 'idearium.spec'), 'utf8');
-  const ID_INDEX = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'index.js'), 'utf8');
+  const ID_PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'package.json'), 'utf8'));
+  const ID_SPEC = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'spec', 'idearium.spec'), 'utf8');
+  const ID_INDEX = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'index.js'), 'utf8');
 
   const IDV = ID_PKG.version, IDR = IDV.replace(/\./g, '\\.');
   check(`idearium/package.json reads a real semver (${IDV})`, /^\d+\.\d+\.\d+$/.test(IDV));
@@ -63,7 +63,7 @@ function main() {
     // new routes'), which cannot survive the next bump. Requires what it names: the version and a
     // stated reason (the release and whether it is a PATCH or MINOR) on the same line.
     new RegExp(`version:\\s*${IDR}\\s+#\\s*§0\\.39\\.\\d+ \\((PATCH|MINOR)[^)]*\\)\\s*\\S`).test(ID_SPEC));
-  check('raid/idearium/index.js\'s VERSION export matches', new RegExp(`export const VERSION\\s*=\\s*'${IDR}'`).test(ID_INDEX));
+  check('raid/pipeline/idearium/index.js's VERSION export matches', new RegExp(`export const VERSION\\s*=\\s*'${IDR}'`).test(ID_INDEX));
   check('lib/version.js\'s services.idearium matches', new RegExp(`idearium:\\s*'${IDR}'`).test(VERSION_JS));
 
   // ── registry-components.js: the real new entries ──────────────────────

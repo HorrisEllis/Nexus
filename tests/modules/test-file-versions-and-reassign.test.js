@@ -20,7 +20,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
   console.log('\ntest-file-versions-and-reassign\n');
   try {
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -34,11 +34,11 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     check('FV-01 routed: unknown repo 404, no path 400', nf.status === 404 && np.status === 400, JSON.stringify([nf.status, np.status]));
     const down = await api._route('GET', `/api/repos/${u}/file/versions?path=src%2Fa.js`);
     check('FV-02 Versionium unreachable → 502 with the reason', down.status === 502, JSON.stringify(down.json).slice(0, 160));
-    const js = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/file-versions.js'), 'utf8');
+    const js = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/file-versions.js'), 'utf8');
     check('FV-03 the page loads file-versions.js; the modal uses the theme tokens, no hard-coded panel colour',
-      /<script src="js\/file-versions\.js"><\/script>/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8')) && /var\(--nx-panel\)/.test(js) && !/#0d1220/.test(js));
+      /<script src="js\/file-versions\.js"><\/script>/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8')) && /var\(--nx-panel\)/.test(js) && !/#0d1220/.test(js));
 
-    const SE = await import(path.join(ROOT, 'raid/idearium/spec-engine/index.js'));
+    const SE = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js'));
     const m = SE.createSpec({ name: `ra-${Date.now()}`, description: '## one\nx\n## two\ny\n' });
     const man = SE.loadSpec(m.uuid || m.specUuid || (m.manifest && m.manifest.uuid));
     const [c1, c2] = man.chunks;

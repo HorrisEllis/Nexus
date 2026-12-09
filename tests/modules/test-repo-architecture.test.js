@@ -31,7 +31,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
   console.log('\ntest-repo-architecture\n');
   try {
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     const L = api.getRepoLayer();
     const R = 're' + 'quire';   // fixture code: keep loom's own source scanner from reading these as NEXUS edges
     const files = [
@@ -76,7 +76,7 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     const idForLeft = C['src/leftover.js'] && C['src/leftover.js'].id;
     const wr = await api._route('POST', `/api/repos/${u}/architecture`, {});
     const doc = L.readTextFile(u, 'ARCHITECTURE.json');
-    check('AR-06 POST writes ARCHITECTURE.json into the repo — the architecture doc, with its provenance', wr.status === 200 && doc && /"schema": "nexus.architecture\/1"/.test(doc.content) && /"generatedBy": "raid\/idearium\/repo\/architecture.js"/.test(doc.content), JSON.stringify(wr.json).slice(0, 200));
+    check('AR-06 POST writes ARCHITECTURE.json into the repo — the architecture doc, with its provenance', wr.status === 200 && doc && /"schema": "nexus.architecture\/1"/.test(doc.content) && /"generatedBy": "raid\/pipeline\/idearium\/repo\/architecture\.js"/.test(doc.content), JSON.stringify(wr.json).slice(0, 200));
     const ev = (a.events || []).find(e => e.name === 'node.added');
     check('AR-08 routes, CLI commands and events read from the code; the event wires its emitter to its consumer',
       (a.routes || []).some(r => r.method === 'GET' && r.path === '/api/nodes' && r.file === 'src/api/server.js') && (a.routes || []).some(r => r.method === 'POST')
@@ -106,16 +106,16 @@ function check(n, c, d = '') { if (c) { pass++; console.log(`  ✓ ${n}`); } els
     check('AR-10 a second write leaves unchanged nodes alone; a removed file\'s nodes move to nodes/_archive/, never deleted',
       n2 && n2.written === 0 && n2.unchanged === nd.nodes.total && n3 && n3.archived >= 1 && !rd(`nodes/component/${leftId}.component`) && !!rd(`nodes/_archive/component/${leftId}.component`),
       JSON.stringify({ n2, n3 }));
-    const se = await import(path.join(ROOT, 'raid/idearium/spec-engine/index.js'));
+    const se = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js'));
     const blocks = se.SPEC_SECTIONS.map(b => b.id);
     const sp = se.createSpec({ name: `arch-reg-${Date.now()}`, description: 'x' });
     const man = se.loadSpec(sp.uuid || sp.specUuid || (sp.manifest && sp.manifest.uuid));
     const rc = man.chunks.find(c => c.sectionId === 'registry');
     check('AR-11 the template\'s 11th block is registry, after build_order, and its chunk waits on build_order', blocks.length === 11 && blocks[10] === 'registry'
       && blocks.indexOf('build_order') < 10 && rc && rc.dependsOn.join() === 'build_order' && man.chunks.length === 11, JSON.stringify({ blocks, dep: rc && rc.dependsOn }));
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     check('AR-07 the Architect tab renders the registry and the wiring map first', /async function renderRepoRegistry\(repo\)/.test(app) && /\/api\/repos\/\$\{repo\.uuid\}\/architecture/.test(app)
-      && /id="repo-arch-registry"/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8')));
+      && /id="repo-arch-registry"/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8')));
   } catch (e) { fail++; console.log(`  ✗ crashed: ${e.stack}`); }
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exitCode = fail ? 1 : 0;

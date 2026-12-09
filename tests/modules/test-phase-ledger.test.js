@@ -17,7 +17,7 @@ require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const L = require(path.join(ROOT, 'raid/idearium/spec-engine/phase-ledger.cjs'));
+const L = require(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/phase-ledger.cjs'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }
 const quiet = async (fn) => { const l = console.log, w = console.warn, e = console.error; console.log = () => {}; console.warn = () => {}; console.error = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; console.error = e; } };
@@ -61,7 +61,7 @@ function fixture() {
     assert.ok(rows.some(r => r.id === 'SL11_the_phase_ledger_and_its_gate'));
     const reused = L.duplicates(rows).map(d => d.id); assert.ok(reused.includes('TB1') && reused.includes('PF1'), 'TB1 and PF1 listed (SL11 proof)');
     const exact = L.exactDuplicates(rows); assert.ok(exact.length > 0 && exact.every(d => d.maps.length > 1));
-    const led = L.ledger({ root: ROOT }); assert.strictEqual(led.total, rows.length); assert.strictEqual(led.file, 'raid/idearium/phases/LEDGER.jsonl');
+    const led = L.ledger({ root: ROOT }); assert.strictEqual(led.total, rows.length); assert.strictEqual(led.file, 'raid/pipeline/idearium/phases/LEDGER.jsonl');
   });
 
   await test('PL-02', 'the gate: a shared file or the same intent names the phase to expand; unrelated work finds nothing', () => {
@@ -91,7 +91,7 @@ function fixture() {
 
   await test('PL-04', 'through Idearium\'s real API: ledger, history, covers; a bad log refused, nothing written', async () => {
     const before = fs.existsSync(path.join(ROOT, L.LEDGER_REL)) ? fs.readFileSync(path.join(ROOT, L.LEDGER_REL), 'utf8') : null;
-    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
     const g = await quiet(() => api._route('GET', '/api/phases/ledger?limit=5'));
     assert.strictEqual(g.status, 200, JSON.stringify(g.json).slice(0, 200)); assert.ok(g.json.total > 2000 && Array.isArray(g.json.exactDuplicates) && Array.isArray(g.json.recent));
     const h = await quiet(() => api._route('GET', '/api/phases/ledger/history?phase=SL11_the_phase_ledger_and_its_gate')); assert.strictEqual(h.status, 200); assert.ok(Array.isArray(h.json.history));
@@ -102,7 +102,7 @@ function fixture() {
   });
 
   await test('PL-05', 'the command rows: phases ledger | log | history | covers', () => {
-    const R = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC; const row = (k) => R.find(r => r.key === k);
+    const R = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).SPEC; const row = (k) => R.find(r => r.key === k);
     assert.deepStrictEqual(row('phases.ledger').req({ args: [], flags: { system: 'cos' } }), { method: 'GET', path: '/api/phases/ledger?system=cos&limit=20' });
     assert.deepStrictEqual(row('phases.log').req({ args: ['SL11_x', 'built', 'it', 'answers'], flags: { version: '0.60.419' } }).body, { phase: 'SL11_x', event: 'built', why: 'it answers', by: 'person', version: '0.60.419', map: null });
     assert.strictEqual(row('phases.log').need({ args: ['SL11_x'] }), '<phase> <event> "<why>"');
@@ -111,13 +111,13 @@ function fixture() {
   });
 
   await test('PL-06', 'the Phases tab: the Ledger view, its log form, the latest events, the duplicate ids; the detail\'s ledger', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8');
     assert.match(src, /\['ledger', 'ledger'\]/); assert.match(src, /PHASES\.view === 'ledger'\) body = _phLedger\(\)/);
     assert.match(src, /<div class="ph-d-sec">ledger<\/div><div class="ph2-files" id="ph-ledger-hist"/);
     assert.match(src, /`;\n  setTimeout\(_phLedgerHistory, 0\);/, 'filled after the paint, outside the template');
     const posts = [];
     const ctx = vm.createContext({ console, setTimeout: () => 0, localStorage: { getItem: () => null, setItem() {} }, document: { getElementById: () => null, querySelector: () => null },
-      escapeHtml: (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'), api: async (p, o) => { posts.push([p, o && o.body]); return { ok: true, total: 3, maps: 2, done: 1, open: 2, logged: 1, file: 'raid/idearium/phases/LEDGER.jsonl', exactDuplicates: [{ id: 'A1', maps: ['a', 'b'] }], recent: [{ at: '2026-11-06T10:00:00.000Z', event: 'built', phase: 'SL11_x', by: 'coder', why: 'it answers', version: '0.60.419' }] }; } });
+      escapeHtml: (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'), api: async (p, o) => { posts.push([p, o && o.body]); return { ok: true, total: 3, maps: 2, done: 1, open: 2, logged: 1, file: 'raid/pipeline/idearium/phases/LEDGER.jsonl', exactDuplicates: [{ id: 'A1', maps: ['a', 'b'] }], recent: [{ at: '2026-11-06T10:00:00.000Z', event: 'built', phase: 'SL11_x', by: 'coder', why: 'it answers', version: '0.60.419' }] }; } });
     vm.runInContext(src + '\n;globalThis.__P = PHASES; globalThis.__L = _phLedger; globalThis.__load = phLedgerLoad;', ctx);
     assert.match(ctx.__L(), /reading the ledger/);
     await ctx.__load(); const html = ctx.__L();

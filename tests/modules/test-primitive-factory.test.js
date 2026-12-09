@@ -20,7 +20,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-'));
 process.env.NEXUS_COMPONENTS_DIR = path.join(tmp, 'store');   // never the real store
-const T = require(path.join(ROOT, 'raid/idearium/lib/primitive-tests.cjs'));
+const T = require(path.join(ROOT, 'raid/pipeline/idearium/lib/primitive-tests.cjs'));
 const CS = require(path.join(ROOT, 'lib/component-store.js'));
 const PD = require(path.join(ROOT, 'lib/project-decompose.js'));
 let passed = 0, failed = 0;
@@ -86,7 +86,7 @@ function project(name) {
 
   await test('PF-04', 'through Idearium\'s real API: decompose { dir, test } marks the store; ?verified=1 lists the primitives', async () => {
     const r = project('p2');
-    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
     const d = await quiet(() => api._route('POST', '/api/components/decompose', { dir: r, project: 'p2', test: true, timeoutMs: 3000 }));
     assert.strictEqual(d.status, 200, JSON.stringify(d.json).slice(0, 300));
     assert.deepStrictEqual([d.json.tested.stats.tests, d.json.tested.stats.passed, d.json.tested.stats.verified], [4, 1, 1]);
@@ -105,10 +105,10 @@ function project(name) {
   });
 
   await test('PF-06', 'the command rows and the drop panel', () => {
-    const R = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC; const row = (k) => R.find(r => r.key === k);
+    const R = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).SPEC; const row = (k) => R.find(r => r.key === k);
     assert.deepStrictEqual(row('components.decompose').req({ args: ['/x'], flags: { test: true, timeout: '5000' } }).body, { dir: '/x', test: true, timeoutMs: 5000 });
     assert.strictEqual(row('components').req({ args: [], flags: { verified: true } }).path, '/api/components?verified=1&');
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/components-panel.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/components-panel.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8');
     assert.match(html, /id="cmp-test" checked/); assert.match(html, /id="cmp-verified"/);
     assert.match(ui, /\.\.\.\(test \? \{ test: true \} : \{\}\)/); assert.match(ui, /\?verified=1/); assert.match(ui, /verified primitive\(s\)/);
   });

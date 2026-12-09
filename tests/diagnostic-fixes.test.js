@@ -26,8 +26,8 @@ test('F1: orchestrator uses nexusBus not _bus for spec-drift', () =>
 
 // Fix 2: idearium contract path
 test('F2: idearium contract path is ./schemas not ../schemas', () =>
-  read('raid/idearium/index.js').includes("join(__dir, 'schemas/interaction-contract.json')") &&
-  !read('raid/idearium/index.js').includes("join(__dir, '../schemas/interaction-contract.json')"));
+  read('raid/pipeline/idearium/index.js').includes("join(__dir, 'schemas/interaction-contract.json')") &&
+  !read('raid/pipeline/idearium/index.js').includes("join(__dir, '../schemas/interaction-contract.json')"));
 
 // Fix 3: self-heal apply_disabled
 test('F3a: self-heal uses apply_disabled status', () =>
@@ -119,7 +119,7 @@ test('F8: the direct probe still runs as a real fallback if the registry has not
 
 // Syntax checks
 const { spawnSync } = require('child_process');
-const files = ['orchestrator/orchestrator.js','raid/idearium/index.js','cortex/self-heal/index.js',
+const files = ['orchestrator/orchestrator.js','raid/pipeline/idearium/index.js','cortex/self-heal/index.js',
   'architect/service.js','lib/cli/boot-systems.js','diagnostic/nexus-diagnostic.js'];
 for (const f of files) {
   test(`SYNTAX: ${f}`, () =>

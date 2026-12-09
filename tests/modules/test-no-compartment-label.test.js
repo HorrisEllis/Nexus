@@ -20,7 +20,7 @@ function walk(d) {
     }
   }
 }
-for (const d of ['clear-glass/renderer', 'clear-glass/src', 'raid/idearium/ui']) walk(path.join(ROOT, d));
+for (const d of ['clear-glass/renderer', 'clear-glass/src', 'raid/pipeline/idearium/ui']) walk(path.join(ROOT, d));
 console.log('\ntest-no-compartment-label\n');
 if (hits.length) { console.log(`  ✗ NL-01 no "compartment · …" label is drawn anywhere — found:\n    ${hits.join('\n    ')}`); console.log('\n0 passed, 1 failed'); process.exit(1); }
 console.log('  ✓ NL-01 no "compartment · …" label is drawn anywhere (Clear Glass renderer + src, Idearium UI)');

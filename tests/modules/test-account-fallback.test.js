@@ -36,11 +36,11 @@ try {
   check('AF-06 wired: the dispatcher reads the tab\'s usage limit, falls back, fails a spent chain as rate-limit; a missing tab is opened in Clear Glass',
     /u\.limited === true/.test(d) && /accountRouting\.fallback\(job, routed\)/.test(d) && /errorClass: 'rate-limit'/.test(d) && /cgStartProvider\(p\)/.test(a));
   const srv = fs.readFileSync(path.join(ROOT, 'guardian/server.js'), 'utf8');
-  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
-  const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
+  const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
   check('AF-07 one place to set it: guardian serves the chain, Idearium passes it through, Settings orders it, every agent has the command',
     /'\/api\/accounts\/chain' && method === 'POST'/.test(srv) && /\['api','accounts','chain'\]/.test(api) && /id="acct-card"/.test(ui) && /acct-save/.test(ui)
-    && fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8').includes("key: 'accounts.chain'"));
+    && fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8').includes("key: 'accounts.chain'"));
   r.flush();
 } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
 finally { fs.rmSync(tmp, { recursive: true, force: true }); }

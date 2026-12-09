@@ -71,7 +71,7 @@ async function main() {
       { component: 'mixer', path: 'lib/mixer.js', commands: ['mix'], uses: ['fx'] }, { component: 'fx', path: 'lib/fx.js', commands: ['apply'] },
     ]), date: '2026-10-06' });
     assert.strictEqual(e.phasemap.path, 'docs/2026-10-06-audio-mixing-phasemap.spec');
-    const { buildRoadmap, isPhasemapPath } = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+    const { buildRoadmap, isPhasemapPath } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap.js'));
     assert.ok(isPhasemapPath(e.phasemap.path), 'its name is a phasemap the repo collects');
     const rm = buildRoadmap({ projectId: 'p', maps: [{ path: e.phasemap.path, text: e.phasemap.text }] });
     assert.deepStrictEqual(rm.warnings, []);
@@ -83,7 +83,7 @@ async function main() {
   });
 
   // ── through the API ──
-  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot-files.js'));
   const commits = [];
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) { const id = `vtm-${commits.length + 1}`; commits.push(body); return { body: { commit: { commitId: id, branch: body.branch || 'x', wall: Date.now() } } }; }
@@ -93,9 +93,9 @@ async function main() {
     if (q.url.startsWith('/api/versionium/history')) return { body: { commits: [] } };
     return { status: 404, body: { error: 'stub' } };
   }, require(path.join(ROOT, 'lib/nexus-client.js')).resolve('versionium').port);   // Versionium is always reached at its configured port
-  const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
+  const api = await import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
-  const se = await import(path.join(ROOT, 'raid/idearium/spec-engine/index.js'));
+  const se = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js'));
 
   let made = null;
   for (let i = 0; i < 20; i++) { made = await R('POST', '/api/spec-engine/specs', { name: `expand-probe-${Date.now()}`, type: 'system', description: 'a probe system' }); if (made.status !== 503) break; await new Promise(x => setTimeout(x, 250)); }
@@ -133,7 +133,7 @@ async function main() {
     const pend = m.chunks.filter(c => c.status === 'pending').map(c => c.realPath).sort();
     assert.deepStrictEqual(pend, ['lib/notes.js', 'lib/search.js', 'tests/notes.test.js', 'tests/search.test.js']);
     assert.strictEqual(m.slotOpen, false); assert.notStrictEqual(m.status, 'complete'); assert.ok(m.progress < 100);
-    const PH = await import(path.join(ROOT, 'raid/idearium/repo/phases.js'));
+    const PH = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/phases.js'));
     const view = PH.managerView({ repo: L.get(repoUuid), repoDir: L.get(repoUuid).materializeDir || L.materialize(repoUuid).dir, runs: [] });
     const mine = view.phases.filter(p => p.map === d.phasemap.path).map(p => p.phase_key);
     assert.deepStrictEqual(mine.sort(), d.phasemap.phases.map(p => p.id).sort(), JSON.stringify(view.phases.map(p => p.map)).slice(0, 300));
@@ -169,12 +169,12 @@ async function main() {
 
   await test('EX-06', 'wired: the Phases tab expands; the Files and Code tabs grey an uncoded file (U)', async () => {
     const fs = require('fs');
-    const ph = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
-    const fm = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/file-manage.js'), 'utf8');
+    const ph = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8');
+    const fm = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/file-manage.js'), 'utf8');
     assert.match(ph, /api\(`\/api\/repos\/\$\{uuid\}\/expand`/); assert.match(ph, /onclick="phasesExpandOpen\(\)"/);
     assert.match(fm, /uncoded: 'U'/); assert.match(fm, /s\.state === 'uncoded'/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8'), /\.tree-node\.file\.fs-row-uncoded\{opacity:\.45/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/css/code-surface.css'), 'utf8'), /\.cs-file\.fs-row-uncoded\{opacity:\.45/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8'), /\.tree-node\.file\.fs-row-uncoded\{opacity:\.45/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/css/code-surface.css'), 'utf8'), /\.cs-file\.fs-row-uncoded\{opacity:\.45/);
   });
 
   if (vers.listening) vers.close();

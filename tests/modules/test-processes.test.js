@@ -122,7 +122,7 @@ function world() {
     if (typeof reg.invoke === 'function') { const r = await reg.invoke('processes:end', [{ wcId: 1 }], {}).catch(e => ({ error: e.message })); assert.ok(r && (r.error || r.ok === false), JSON.stringify(r)); }
     const bridge = require('fs').readFileSync(CG('src/ipc/bridge.js'), 'utf8');
     assert.match(bridge, /app\.post\('\/cli\/processes\/end', \(req, res\) => res\.status\(403\)/);
-    const { SPEC } = await import(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = await import(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     for (const k of ['site', 'glass.processes', 'glass.activity']) assert.ok(SPEC.find(x => x.key === k), `command ${k}`);
     const site = SPEC.find(x => x.key === 'site');
     assert.match(site.personOnly({ args: ['shop.example', 'set', 'driver.allowed', 'true'] }), /limits what agents may do/);

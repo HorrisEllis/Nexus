@@ -85,7 +85,7 @@ const ISSUES_MD = [
 
 (async () => {
   console.log('\n⬡  roadmap import — a project continues from where it is\n');
-  const RIm = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/roadmap-import.js')).href);
+  const RIm = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap-import.js')).href);
   const L = require(path.join(ROOT, 'loom/scanners/phasemap-map.js'));
   const DAG = require(path.join(ROOT, 'lib/phase-dag.js'));
 
@@ -124,7 +124,7 @@ const ISSUES_MD = [
     assert.throws(() => RIm.importRoadmap({ json: '{"phases": []}' }), /neither file names a phase/);
   });
 
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   await test('RI-03', 'through the API: found → imported into the repo → its phases read → imported; again 409; replace imports again', async () => {
     const uuid = await quiet(async () => {
@@ -152,12 +152,12 @@ const ISSUES_MD = [
   });
 
   await test('RI-04', 'every door: two command rows reach the routes; the Phases tab offers it', () => {
-    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     const a = { args: [], flags: {}, repo: { uuid: 'u1', name: 'mm' } };
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.roadmaps').req(a), { method: 'GET', path: '/api/repos/u1/roadmaps' });
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.roadmap-import').req({ ...a, args: ['phasemap'], flags: { replace: true } }), { method: 'POST', path: '/api/repos/u1/roadmaps/import', body: { dir: 'phasemap', replace: true } });
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8');
     assert.ok(/api\(`\/api\/repos\/\$\{forUuid\}\/roadmaps`/.test(ui) && /roadmap not imported yet/.test(ui) && /this project brought its own roadmap/.test(ui) && /async function phImportRoadmap/.test(ui));
   });
 
@@ -165,7 +165,7 @@ const ISSUES_MD = [
     const os = require('os');
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here — the browser check did not run'); return; }
-    const UI = path.join(ROOT, 'raid/idearium/ui');
+    const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ri-ui-'));
     fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"></head><body>
 <div id="repo-subtab-phases" style="height:900px"></div>

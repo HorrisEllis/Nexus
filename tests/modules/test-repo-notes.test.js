@@ -42,7 +42,7 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
     let empty = null; try { N.add({ body: '   ' }); } catch (err) { empty = err; }
     check('RN-08 an unknown kind and an empty note are refused with why', bad && bad.status === 400 && /kind must be/.test(bad.message) && empty && empty.status === 400);
 
-    const API = src('raid/idearium/api/index.js'), CMD = src('raid/idearium/cli/route-commands.js'), UI = src('raid/idearium/ui/index.html'), APP = src('raid/idearium/ui/js/app.js');
+    const API = src('raid/pipeline/idearium/api/index.js'), CMD = src('raid/pipeline/idearium/cli/route-commands.js'), UI = src('raid/pipeline/idearium/ui/index.html'), APP = src('raid/pipeline/idearium/ui/js/app.js');
     check('WR-01 routes: a repo\'s notes (GET/POST), every note (GET), a note on no repo (POST), change one (PATCH)',
       /'repo\.notes'\]/.test(API) && /'repo\.notes\.add'\]/.test(API) && /'notes\.list'\]/.test(API) && /'notes\.add'\]/.test(API) && /\['PATCH',\s+\['api','notes',':id'\]/.test(API));
     check('WR-02 every agent has them: repo notes, repo note, notes, note, note done', ['repo.notes', 'repo.note', 'notes', 'note', 'note.done'].every(k => CMD.includes(`key: '${k}'`)));

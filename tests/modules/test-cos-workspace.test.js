@@ -106,7 +106,7 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
     clearInterval(iv);
     assert.ok(r.ok, JSON.stringify(r));
     assert.ok(ticks >= 20, `the timer fired ${ticks} times while git ran (several 250 ms calls)`);
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.match(api, /await cosBridge\.branchWorkspaceAsync\(\{ originDir: _repoDiskDir\(_origin\.uuid\), name: manifest\.name \}\)/);
   });
 
@@ -172,7 +172,7 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
     assert.match(sh, /printf '%s:%s\\n' "\$U" 'it'\\''s' \| chpasswd/);
     assert.deepStrictEqual(P.desktopLogin(null, {}), { user: 'nexus', password: 'nexus' }, 'the generic default the atlas lists');
     assert.throws(() => P.desktopLogin({ user: 'Bad User' }), /not a valid login name/);
-    const cfg = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
+    const cfg = require(path.join(ROOT, 'raid/pipeline/idearium/lib/config-core.cjs'));
     const schema = cfg.SCHEMA || cfg.schema || cfg.CONFIG_SCHEMA;
     if (schema && schema.desktop) assert.ok(schema.desktop.user && schema.desktop.password, 'desktop.user / desktop.password are settings');
   });
@@ -238,7 +238,7 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
     W.stopDesktop('c-dk3'); W.stopDesktop('c-dk2');
     // 6. the setup job lets the desktop through; the wizard offers it, on by default
     assert.match(fs.readFileSync(path.join(ROOT, 'cos/testenv/setup-job.js'), 'utf8'), /\(go\|ruby\|php\|rust\|desktop\)/);
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     assert.match(app, /extras: \['desktop'\] \}/); assert.match(app, /class="vm-setup-extra" value="desktop"/);
   });
 
@@ -268,7 +268,7 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
     s = W.desktopStatus('c-whpx');
     assert.deepStrictEqual([s.state, s.exitCode], ['stopped', 1]);
     assert.match(s.error, /could not open disk/);
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/desktop.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/desktop.html'), 'utf8');
     assert.match(page, /async function whyUnreachable\(\)/, 'the viewer asks why instead of only saying unreachable');
   });
 
@@ -289,7 +289,7 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
     const t0 = real.buildQemuArgs({ ...base, accelerator: 'tcg' }, 'comp-w', 'n').args;
     assert.ok(t0.includes('tcg,tb-size=512'), 'a bigger translation cache under software');
     assert.ok(t0.includes('usb-tablet'), 'the absolute pointer (0.60.12) is still there');
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/desktop.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/desktop.html'), 'utf8');
     assert.match(page, /id="ssh"/); assert.match(page, /--head-h/); assert.match(page, /ResizeObserver\(sizeHead\)/);
   });
 
@@ -336,19 +336,19 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio
   });
 
   await t('WS-23', 'idearium: the Code button makes a branch (worktree + child compartment) unless told not to; desktop routes; the viewer page', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.match(api, /cosBridge\.branchWorkspaceAsync\(\{ originDir: _repoDiskDir\(_origin\.uuid\), name: manifest\.name \}\)/);
     assert.match(api, /_origin && body\.branch !== false && _mode !== 'copy'/);
     assert.match(api, /process\.env\.IDEARIUM_CODE_REPO_MODE \|\| .*getIdeariumValue\('repos\.code_repo_mode'\)/);
     assert.match(api, /parentId: parent/);
     assert.match(api, /materializeDir: branchInfo\.dir, branchOf: _origin\.uuid, branch: branchInfo\.branch/);
     for (const r of ["'repo.desktop.status'", "'repo.desktop.start'", "'repo.desktop.stop'", "'repo.branches'"]) assert.ok(api.includes(r), r);
-    const layer = fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/index.js'), 'utf8');
+    const layer = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js'), 'utf8');
     assert.match(layer, /materializeDir: materializeDir \|\| \(materializeBaseDir/);
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/desktop.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/desktop.html'), 'utf8');
     assert.match(page, /@novnc\/novnc@1\.4\.0\/core\/rfb\.js/);
     assert.match(page, /\/api\/repos\/\$\{encodeURIComponent\(repo\)\}\/desktop/);
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     assert.match(ui, /function openRepoDesktop\(repoUuid\)/);
   });
 

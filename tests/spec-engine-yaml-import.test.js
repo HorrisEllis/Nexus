@@ -43,7 +43,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const SPEC_ENGINE_URL = pathToFileURL(path.join(__dirname, '..', 'raid', 'idearium', 'spec-engine', 'index.js')).href;
+const SPEC_ENGINE_URL = pathToFileURL(path.join(__dirname, '..', 'raid', 'pipeline', 'idearium', 'spec-engine', 'index.js')).href;
 
 function main() {
   const script = `

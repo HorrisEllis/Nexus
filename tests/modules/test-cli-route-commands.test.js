@@ -14,7 +14,7 @@ const http = require('http');
 const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const CLI = path.join(ROOT, 'raid/idearium/cli/index.js');
+const CLI = path.join(ROOT, 'raid/pipeline/idearium/cli/index.js');
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {
@@ -43,7 +43,7 @@ process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }
 (async () => {
   console.log('\n⬡  EVERY CAPABILITY A COMMAND — the real CLI against the real API\n');
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => api._route(m, p, b);
   const repoUuid = await quiet(async () => {
     const w = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Command Garden' })).json.workshop;
@@ -60,7 +60,7 @@ process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }
 
   await test('CL-01', '`idearium help` lists every table command with what it does', async () => {
     const r = await cli(['help'], env);
-    const SPEC = (await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+    const SPEC = (await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
     for (const row of SPEC) assert.ok(r.out.includes(row.usage.split(' ').slice(1).join(' ').slice(0, 30)) && r.out.includes(row.about.slice(0, 30)), `help misses ${row.key}`);
   });
 

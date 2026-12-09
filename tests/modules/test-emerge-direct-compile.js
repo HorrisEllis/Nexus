@@ -65,7 +65,7 @@ async function run() {
   // 2026-11-07 CIE8 (his CIE_D7, "yeah move it"): the compiler he said to keep lives on in Idearium; Emerge's copy is archived.
   // Was: "emerge/compiler/ itself is untouched" (kept, §0.3).
   test('EM-006', 'the spec compiler is kept, in Idearium (moved from emerge/compiler, his CIE_D7), and Emerge\'s copy is archived', () => {
-    assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'raid', 'idearium', 'spec-engine', 'spec-compiler', 'compiler', 'pipeline.js')));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'raid', 'pipeline', 'idearium', 'spec-engine', 'spec-compiler', 'compiler', 'pipeline.js')));
     assert.ok(fs.existsSync(path.join(__dirname, '..', '..', '_archive', '2026-11-07-emerge-spec-compiler-moved', 'compiler', 'pipeline.js')));
   });
 

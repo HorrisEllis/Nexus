@@ -25,8 +25,8 @@ async function test(id, desc, fn) {
 
 (async () => {
   console.log('\n⬡  genesis-sandboxed — a fork of genesis\n');
-  const fork = read('raid/idearium/spec-engine/templates/genesis-sandboxed.spec');
-  const genesis = read('raid/idearium/spec-engine/templates/genesis.spec');
+  const fork = read('raid/pipeline/idearium/spec-engine/templates/genesis-sandboxed.spec');
+  const genesis = read('raid/pipeline/idearium/spec-engine/templates/genesis.spec');
 
   await test('GSB-01', 'the fork names the genesis version it forks, and genesis is still at it', () => {
     const named = fork.match(/^fork_of genesis (\S+)$/m);
@@ -36,8 +36,8 @@ async function test(id, desc, fn) {
   });
 
   await test('GSB-02', 'its catalog checks clean; it carries only its additions', async () => {
-    const { dispatch } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/manifest/commands.js')).href);
-    const r = dispatch(['check', path.join(ROOT, 'raid/idearium/spec-engine/templates/genesis-sandboxed.spec')], {});
+    const { dispatch } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/manifest/commands.js')).href);
+    const r = dispatch(['check', path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/genesis-sandboxed.spec')], {});
     assert.ok(r.result.ok && !r.result.violations.length, JSON.stringify(r.result.violations));
     assert.strictEqual(r.result.manifest.count, 6);
     assert.ok(!/catalog GENESIS_FILE_TREE/.test(fork) && !/^domain "registry"/m.test(fork), 'no copy of genesis inside the fork');
@@ -58,7 +58,7 @@ async function test(id, desc, fn) {
   });
 
   await test('GSB-04', 'a template: listed, seeded as genesis then the fork', () => {
-    const T = require(path.join(ROOT, 'raid/idearium/spec-engine/templates.js'));
+    const T = require(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates.js'));
     const t = T.listTemplates().find(x => x.id === 'genesis-sandboxed');
     assert.ok(t && t.kind === 'system' && t.hasSeed, JSON.stringify(t));
     const seed = T.readSeed('genesis-sandboxed');

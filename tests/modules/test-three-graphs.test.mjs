@@ -39,8 +39,8 @@ let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log(`  ✓ ${name}`); } catch (e) { fail++; console.log(`  ✗ ${name}\n      ${e.message}`); } };
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(repoDir, f), 'utf8')); } catch { return null; } };
 
-const pipeline = await import('../../raid/idearium/repo/import-pipeline.js');
-const verifyLazy = await import('../../raid/idearium/repo/verify-lazy.js');
+const pipeline = await import('../../raid/pipeline/idearium/repo/import-pipeline.js');
+const verifyLazy = await import('../../raid/pipeline/idearium/repo/verify-lazy.js');
 const workQueue = require('../../lib/work-queue.js');
 const events = [];
 const result = pipeline.runImportPipeline({ uuid: 'three-graphs-repo', files: Object.keys(FILES).map(p => ({ path: p })) }, repoDir, { onEvent: e => events.push(e.type) });
@@ -110,11 +110,11 @@ await t('TG-10 a repo with no catalog .spec says not_applicable, never fakes a g
 });
 
 await t('TG-11 API: /graphs and /graph/spec are routed; UI reads /graphs and knows the spec stage', () => {
-  const api = fs.readFileSync(new URL('../../raid/idearium/api/index.js', import.meta.url), 'utf8');
+  const api = fs.readFileSync(new URL('../../raid/pipeline/idearium/api/index.js', import.meta.url), 'utf8');
   assert.match(api, /\['api','repos',\s*':uuid','graphs'\],\s*'repo\.graphs'\]/);
   assert.match(api, /\['api','repos',\s*':uuid','graph','spec'\],\s*'repo\.graph\.spec'\]/);
   assert.match(api, /case 'repo\.graphs':/); assert.match(api, /case 'repo\.graph\.spec':/);
-  const ui = fs.readFileSync(new URL('../../raid/idearium/ui/js/app.js', import.meta.url), 'utf8');
+  const ui = fs.readFileSync(new URL('../../raid/pipeline/idearium/ui/js/app.js', import.meta.url), 'utf8');
   assert.match(ui, /\/api\/repos\/\$\{repo\.uuid\}\/graphs/); assert.match(ui, /'spec:graph:complete'/);
 });
 

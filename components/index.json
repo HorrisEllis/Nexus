@@ -20,7 +20,7 @@
   "nexus-idearium.idearium.lib.autocorrect": {
    "id": "nexus-idearium.idearium.lib.autocorrect",
    "project": "nexus-idearium",
-   "path": "raid/idearium/lib/autocorrect.eg",
+   "path": "raid/pipeline/idearium/lib/autocorrect.eg",
    "latest": "1.0.0",
    "versions": {
     "1.0.0": {

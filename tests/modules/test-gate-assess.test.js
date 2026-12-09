@@ -117,7 +117,7 @@ const run = (p, executors, onEvent = () => {}) => CG.schedule(p, { root: tmp, ex
   }));
 
   await test('GA-05', 'wired: Idearium hands the gate its code view and the brief carries the dependencies\' code', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes('assessing: { read: codeOf }'));
     // §0.60.158 — the signature grew (feedback, 0.60.105's retry note); the pin is on what this test is about: the gate and its assessment
     assert.ok(/const dispatch = async \(hops, \{ gate, assessment = null(, [^}]*)? \}\) => \{/.test(api));

@@ -35,7 +35,7 @@ const fake = ({ branch = 'feat', dirty = '', gh = true } = {}) => { const calls 
     const b = fake({ dirty: ' M x.js' }); const r = open({ run: b.run }); assert.ok(!r.ok && /uncommitted/.test(r.error) && !b.calls.some(c => /push|stash/.test(c)));
   });
   await test('GP-04', 'the row is in the one command table, run locally', async () => {
-    const { SPEC } = await import('file:///' + path.join(ROOT, 'raid/idearium/cli/route-commands.js').replace(/\\/g, '/'));
+    const { SPEC } = await import('file:///' + path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js').replace(/\\/g, '/'));
     const row = SPEC.find(r => r.key === 'pr.open'); assert.ok(row && typeof row.local === 'function' && !row.personOnly);
   });
   console.log(`\n  ${passed} passed, ${failed} failed`);

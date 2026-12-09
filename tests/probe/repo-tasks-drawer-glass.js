@@ -35,7 +35,7 @@ ${fs.readFileSync(ROOT + '/idearium/ui/js/app.js', 'utf8').match(/function escap
     const j = (o, s = 200) => { r.writeHead(s, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); };
     const u = new URL(q.url, 'http://x');
     if (u.pathname === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page); }
-    if (u.pathname.startsWith('/ui/')) { const f = path.join(ROOT, 'raid', 'idearium', u.pathname); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
+    if (u.pathname.startsWith('/ui/')) { const f = path.join(ROOT, 'raid', 'pipeline', 'idearium', u.pathname); r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'application/javascript' }); return r.end(fs.readFileSync(f)); }
     if (u.pathname === `/api/repos/${U}/tasks`) return j({ ok: true, ...RAct.list(U, { limit: 120 }) });
     if (u.pathname === `/api/repos/${U}/activity`) {
       const p = Object.fromEntries(u.searchParams);

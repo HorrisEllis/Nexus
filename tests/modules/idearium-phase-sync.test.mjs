@@ -16,7 +16,7 @@
 // really does flip manifest.status to 'complete' — the exact condition
 // _syncPhaseFromManifest checks before emitting the phase-advance events.
 import assert from 'assert';
-const m = await import('../../raid/idearium/spec-engine/index.js');
+const m = await import('../../raid/pipeline/idearium/spec-engine/index.js');
 
 let passed = 0, failed = 0;
 const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} ${name}`); } else { failed++; console.log(`  ✗ ${id} ${name}`); } };

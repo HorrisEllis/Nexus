@@ -33,7 +33,7 @@ const SPEC = ['spec:', '  meta:', '    name: kernel', '  primitives:', '    Port
     NEXUS_INJECT_DIR: path.join(SB, 'inject'), NEXUS_DATA_ROOT: path.join(SB, 'data'), COPILOT_INJECTION_DIR: path.join(SB, 'cinj'),
     NEXUS_VERSIONIUM_URL: 'http://127.0.0.1:9' };
   delete env.NEXUS_TEST_SANDBOX;
-  const id = spawn(process.execPath, [path.join(P.ROOT, 'raid/idearium/api/index.js')], { env, stdio: 'ignore' });
+  const id = spawn(process.execPath, [path.join(P.ROOT, 'raid/pipeline/idearium/api/index.js')], { env, stdio: 'ignore' });
   const base = `http://127.0.0.1:${port}`;
   const J = async (m, p, b) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }); return r.json(); };
   let b;

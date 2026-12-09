@@ -8,7 +8,7 @@
     "kind": "virtual",
     "id": "repo.nexus.idearium",
     "scope": [
-      "raid/idearium/",
+      "raid/pipeline/idearium/",
       "data/idearium/"
     ],
     "versionLine": "4.35.0",
@@ -19,7 +19,7 @@
     "axioms": []
   },
   "runtime": {
-    "entry": "raid/idearium/api/index.js",
+    "entry": "raid/pipeline/idearium/api/index.js",
     "entryExists": true,
     "port": 4800,
     "phase": 3,
@@ -30,7 +30,7 @@
       "name": "idearium",
       "cmd": "node",
       "args": [
-        "raid/idearium/api/index.js"
+        "raid/pipeline/idearium/api/index.js"
       ],
       "phase": 3,
       "healthUrl": "http://127.0.0.1:4800/health",
@@ -39,7 +39,7 @@
       "boundary": {
         "mode": "audit",
         "allow": [
-          "{{root}}/raid/idearium/",
+          "{{root}}/raid/pipeline/idearium/",
           "{{root}}/lib/",
           "{{root}}/node_modules/"
         ],
@@ -81,10 +81,10 @@
   },
   "data": {
     "dataDir": "data/idearium",
-    "ledgerDir": "raid/idearium/data/ledger",
-    "nodeIndexDir": "raid/idearium/data/node-index"
+    "ledgerDir": "raid/pipeline/idearium/data/ledger",
+    "nodeIndexDir": "raid/pipeline/idearium/data/node-index"
   },
-  "spec": "raid/idearium/spec/",
+  "spec": "raid/pipeline/idearium/spec/",
   "dependsOn": {
     "ollama": 3,
     "intelligence": 4,

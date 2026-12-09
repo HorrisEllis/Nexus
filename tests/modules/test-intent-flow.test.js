@@ -96,8 +96,8 @@ const files = () => Object.entries(FILES).map(([p, c]) => ({ path: p, content: c
 
   let api = null, uuid = null;
   await test('IF-03', 'the route over an imported repo writes the contract RAID loads; the repo do row and its follow', async () => {
-    api = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href);
-    await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+    api = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href);
+    await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
     const Zip = require(path.join(ROOT, 'lib/zip.js')); const z = new Zip(); for (const [p, c] of Object.entries(FILES)) z.addFile(`shop-proj/${p}`, Buffer.from(c));
     let made = null;
     for (let i = 0; i < 40; i++) { made = await quiet(() => api._route('POST', '/api/repos/import', { name: 'if-shop', filename: 'shop.zip', contentBase64: z.toBuffer().toString('base64') })); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
@@ -110,7 +110,7 @@ const files = () => Object.entries(FILES).map(([p, c]) => ({ path: p, content: c
     const text = api.getRepoLayer().readTextFile(uuid, w.json.written).content;
     const tmp = path.join(_data, 'c.contract'); fs.writeFileSync(tmp, text);
     const L = CG.load(tmp); assert.strictEqual(L.v, 2); assert.deepStrictEqual(CG.validate(L.payload), []);
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = SPEC.find(x => x.key === 'repo.do');
     assert.deepStrictEqual(row.req({ repo: { uuid: 'u' }, args: ['add', 'x'], flags: { answer: ['done-when=it shows', 'where=a.js'], write: true } }).body, { text: 'add x', answers: { 'done-when': 'it shows', where: 'a.js' }, write: true });
     const said = []; const log = console.log; console.log = (m) => said.push(String(m));
@@ -123,7 +123,7 @@ const files = () => Object.entries(FILES).map(([p, c]) => ({ path: p, content: c
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('  - IF-04 SKIPPED: Clear Glass has no engine here'); return; }
     assert.ok(uuid, 'IF-03 made the repo');
-    const http = require('http'); const UI = path.join(ROOT, 'raid/idearium/ui');
+    const http = require('http'); const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
     const HTML = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="box"></div>
       <script>async function api(p,o={},t){const r=await fetch(p,{headers:{'Content-Type':'application/json'},...o});const d=await r.json();if(!r.ok||d.ok===false){throw new Error(d.error||'failed')}return d}</script>
       <script src="/js/repo-intent.js"></script><script>renderIntent(document.getElementById('box'),{uuid:'${uuid}'})</script></body></html>`;

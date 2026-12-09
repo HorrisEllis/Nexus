@@ -53,7 +53,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   // ── the real pipeline ──
-  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot-files.js'));
   const commits = [];
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) { const id = `vtm-${commits.length + 1}`; commits.push(body); return { body: { commit: { commitId: id, branch: body.branch || 'x', wall: Date.now() } } }; }
@@ -63,7 +63,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     if (q.url.startsWith('/api/versionium/history')) return { body: { commits: [] } };
     return { status: 404, body: { error: 'stub' } };
   }, require(path.join(ROOT, 'lib/nexus-client.js')).resolve('versionium').port);
-  const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
+  const api = await import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   // §BR1 0.60.38 — this suite guards the one-file-at-a-time path, which is now kept only behind routing.contract_build:
   // off (every other build is bricks, through RAID — test-contract-phase-build CP-10). Pinned, so it keeps guarding it.
@@ -103,7 +103,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
     return { ok: true, text, injects, provider: 'ollama', providerUsed: 'ollama', elapsedMs: 5 };
   };
 
-  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId);
   const settle = async (runId, done) => { for (let i = 0; i < 80; i++) { const rs = runRows(runId); if (done(rs)) return rs; await wait(150); } return runRows(runId); };
 

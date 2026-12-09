@@ -15,7 +15,7 @@ let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.stack}`); failed++; } }
 
 (async () => {
-  const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+  const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
   const row = (k) => RC.SPEC.find(r => r.key === k);
 
   await test('NA-01', 'TN1: a row\'s own printer, as plain text — no colour codes, the terminal\'s words; console is restored', async () => {

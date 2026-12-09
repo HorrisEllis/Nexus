@@ -26,7 +26,7 @@ const { tensionOf } = require(path.join(ROOT, 'intelligence/friction.js'));
     assert.ok(/GET\('intelligence', `\/api\/intelligence\/\$\{what\}`/.test(b) && /503/.test(b) && /intelligence did not answer/.test(b), b);
   });
   await test('TC-02', 'the command row calls the orchestrator', async () => {
-    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = SPEC.find(r => r.key === 'tension');
     assert.deepStrictEqual(row.req({ args: [], flags: {} }), { system: 'orchestrator', method: 'GET', path: '/api/tension-field/tension' });
     assert.strictEqual(row.req({ args: ['friction'], flags: {} }).path, '/api/tension-field/friction');

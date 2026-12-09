@@ -121,7 +121,7 @@ async function run() {
   }
 
   // ── _agentDetail, extracted verbatim from app.js ───────────────────────────
-  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   const esc = extractFn(APP, 'escapeHtml');
   const det = new Function(`${esc}; ${extractFn(APP, '_agentDetail')}; return _agentDetail;`)();
 

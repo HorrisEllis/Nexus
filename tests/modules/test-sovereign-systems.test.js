@@ -89,10 +89,10 @@ test('SV-08 the census: which systems are sovereign, and each blocker named (dat
   assert.ok(r.sovereign.includes('components') && !r.sovereign.includes('sentinel') && !r.sovereign.includes('nexus-healer'), 'nexus-healer and sentinel are no systems of their own now');
   const one = SB.sovereignty({ root: REPO, system: 'versionium' }).systems[0];
   assert.ok(!one.sovereign && one.list && one.list.data.length === one.blockers.data, JSON.stringify(one.blockers));
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return api._route('GET', '/api/system/sovereign?system=components'); });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/pipeline/idearium/api/index.js')); return api._route('GET', '/api/system/sovereign?system=components'); });
   const d = g.json.data || g.json;
   assert.strictEqual(g.status, 200); assert.strictEqual(d.systems[0].sovereign, true);
-  const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
+  const { SPEC } = require('../../raid/pipeline/idearium/cli/route-commands.js');
   assert.strictEqual(SPEC.find(x => x.key === 'system.sovereign').req({ args: ['cos'], flags: {} }).path, '/api/system/sovereign?system=cos');
 });
 
@@ -135,9 +135,9 @@ test('SV-10 the table census: writers and readers per table, the owner the evide
   assert.deepStrictEqual([by.core_only.status, by.core_only.owner], ['only core writes', null]);
   assert.ok(!by.ghost, 'a call in a comment is not counted');
   assert.strictEqual(SB.tables({ root, system: 'b' }).tables.length, 2);
-  const { SPEC } = require('../../raid/idearium/cli/route-commands.js');
+  const { SPEC } = require('../../raid/pipeline/idearium/cli/route-commands.js');
   assert.strictEqual(SPEC.find(x => x.key === 'system.tables').req({ args: ['loom'], flags: {} }).path, '/api/system/tables?system=loom');
-  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/idearium/api/index.js')); return api._route('GET', '/api/system/tables?system=loom'); });
+  const g = await quiet(async () => { const api = await import(path.join(REPO, 'raid/pipeline/idearium/api/index.js')); return api._route('GET', '/api/system/tables?system=loom'); });
   const d = g.json.data || g.json;
   assert.strictEqual(g.status, 200); assert.ok(d.ok && Array.isArray(d.tables) && d.summary.tables > 0, JSON.stringify(d).slice(0, 200));
 });

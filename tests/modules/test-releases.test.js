@@ -131,10 +131,10 @@ const quiet = async (fn) => { const w = console.warn, l = console.log; console.w
   });
 
   await test('RL-05', "wired: Idearium's routes and the commands", () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const a of ['repo.releases.list', 'repo.releases.create', 'releases.list', 'releases.sync']) assert.ok(api.includes(`'${a}'],`) || api.includes(`'${a}'],    `) || new RegExp(`\\['(GET|POST)',.*'${a.replace(/\./g, '\\.')}'\\]`).test(api), `${a} is routed`);
     assert.ok(api.includes("case 'repo.releases.list': case 'repo.releases.create':"));
-    const T = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const T = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const rows = T.SPEC || T.COMMANDS || T.default || T;
     const keys = (Array.isArray(rows) ? rows : Object.values(rows).find(Array.isArray) || []).map(r => r.key);
     assert.ok(keys.includes('repo.releases') && keys.includes('system.releases'), keys.slice(0, 5).join(','));

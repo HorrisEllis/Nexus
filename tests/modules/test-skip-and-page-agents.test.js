@@ -15,8 +15,8 @@ let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.message}`); failed++; } }
 (async () => {
   console.log('\n⬡  skip buttons and his agents per page (AC7, AC5)\n');
-  const SD = await import(path.join(ROOT, 'raid/idearium/lib/step-defaults.js'));
-  const PA = await import(path.join(ROOT, 'raid/idearium/lib/page-agents.js'));
+  const SD = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/step-defaults.js'));
+  const PA = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/page-agents.js'));
   await test('SK-01', 'only empty sections filled, each marked; his text untouched', () => {
     const d = SD.defaultsFor('workshop.sections', { session: { sections: [{ id: 'a', title: 'Purpose', body: '' }, { id: 'b', title: 'Mine', body: 'his words' }, { id: 'c', title: 'Build order', body: '  ' }] } });
     assert.deepStrictEqual(d.values.sections.map(x => x.id), ['a', 'c']);
@@ -38,8 +38,8 @@ async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}
     PA.set({ void: 'learned' }); assert.strictEqual(PA.routeFirst('page:void'), null);
   });
   await test('PA-02', 'wired: route, button, plan skip, rows, and his choice first in _agentAsk', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8'), ws = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/workshop.js'), 'utf8');
-    const html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/workshop.html'), 'utf8'), rc = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8'), ws = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/workshop.js'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/workshop.html'), 'utf8'), rc = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(/'workshop\.skip'\]/.test(api) && /case 'workshop\.skip'/.test(api) && /'settings\.page-agents'\]/.test(api));
     assert.ok(/routeFirst\(jobType\)/.test(api) && /his choice for this page/.test(api));
     assert.ok(/id="skipBtn"/.test(html) && /\/skip`/.test(ws) && /SKIP — PLAN FROM THE SPEC NOW/.test(ws));

@@ -57,8 +57,8 @@ const criticalFiles = [
   'guardian/server.js', 'guardian/agents/co-pilot/index.js',
   'cortex/cortex.js', 'cortex/self-heal/index.js', 'cortex/self-heal/escalation.js',
   'intelligence/index.js',
-  'raid/idearium/spec-engine/spec-compiler/compiler/pipeline.js', 'raid/idearium/spec-engine/spec-compiler/compiler/emit.js',
-  'raid/idearium/spec-engine/spec-compiler/compiler/reply-engine.js', 'raid/idearium/spec-engine/spec-compiler/compiler/t2-gate.js',
+  'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/pipeline.js', 'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/emit.js',
+  'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/reply-engine.js', 'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js',
   'bridge/causal/expectation.js', 'bridge/causal/graph.js',
   'lib/component-registry.js', 'lib/grammar-engine.js',
   'lib/blueprint.js', 'lib/autonomous-loop.js',
@@ -66,7 +66,7 @@ const criticalFiles = [
   'lib/user-model.js', 'lib/descriptor-projector.js', 'lib/cli-map.js',
   'intelligence/causal/anomaly.js',
   'lib/cfr/sigma.js', 'lib/cfr/ledger.js', 'lib/cfr/graph.js',
-  'raid/idearium/index.js', 'architect/service.js',
+  'raid/pipeline/idearium/index.js', 'architect/service.js',
   'lib/ui/home/index.html', 'ui/emerge-ide.html',
   '.mcp.json', 'docs/mcp.spec', 'docs/mcp-claude-desktop-config.json',
 ];
@@ -81,14 +81,14 @@ const jsFiles = [
   'guardian/server.js', 'guardian/agents/co-pilot/index.js',
   'cortex/self-heal/index.js', 'cortex/self-heal/escalation.js',
   'intelligence/index.js',
-  'raid/idearium/spec-engine/spec-compiler/compiler/t2-gate.js', 'raid/idearium/spec-engine/spec-compiler/compiler/pipeline.js',
+  'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js', 'raid/pipeline/idearium/spec-engine/spec-compiler/compiler/pipeline.js',
   'bridge/causal/expectation.js',
   'lib/component-registry.js', 'lib/grammar-engine.js',
   'lib/blueprint.js', 'lib/autonomous-loop.js', 'lib/hot-loader.js',
   'lib/mcp-server.js', 'lib/mcp-stdio.js', 'lib/user-model.js',
   'lib/descriptor-projector.js', 'lib/cli-map.js',
   'intelligence/causal/anomaly.js', 'lib/cfr/sigma.js',
-  'raid/idearium/index.js', 'architect/service.js',
+  'raid/pipeline/idearium/index.js', 'architect/service.js',
 ];
 
 jsFiles.forEach(f => t(`syntax: ${f}`, () => exists(f) ? syntaxOk(f) : 'MISSING'));
@@ -107,8 +107,8 @@ t('guardian has /autonomous/run (Phase 13)', () => read('guardian/server.js').in
 t('copilot has build intent', () => read('guardian/agents/co-pilot/index.js').includes("intent:'build'"));
 t('copilot has token-first _tryDataAnswer', () => read('guardian/agents/co-pilot/index.js').includes('_tryDataAnswer'));
 t('copilot grammar engine wired', () => read('guardian/agents/co-pilot/index.js').includes('_ensureGrammar'));
-t('t2-gate imports pipeline', () => read('raid/idearium/spec-engine/spec-compiler/compiler/t2-gate.js').includes("require('./pipeline')"));
-t('t2-gate posts to guardian /command', () => read('raid/idearium/spec-engine/spec-compiler/compiler/t2-gate.js').includes("'/command'"));
+t('t2-gate imports pipeline', () => read('raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js').includes("require('./pipeline')"));
+t('t2-gate posts to guardian /command', () => read('raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js').includes("'/command'"));
 t('expectation engine wires anomaly engine', () => read('bridge/causal/expectation.js').includes("require('../../intelligence/causal/anomaly')"));
 t('escalation has wireAnomalyTrigger (Phase 71.4)', () => read('cortex/self-heal/escalation.js').includes('wireAnomalyTrigger'));
 t('component-registry seeds DESCRIPTOR_FIELDS (Phase 40)', () => read('lib/component-registry.js').includes('DESCRIPTOR_FIELDS'));

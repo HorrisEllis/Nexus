@@ -196,8 +196,8 @@ const plainFiles = () => Object.entries(FILES).map(([p, c]) => ({ path: p.replac
   });
 
   await test('PS-07', 'the door: import the zip, then spine, convert, split, refactor, finish through the real router; the commands', async () => {
-    const api = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href);
-    await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+    const api = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href);
+    await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
     let made = null;
     for (let i = 0; i < 40; i++) { made = await quiet(() => api._route('POST', '/api/repos/import', { name: 'ps-proj', filename: 'proj.zip', contentBase64: zipBuf.toString('base64') })); if (made.json && (made.json.repo || (made.json.data && made.json.data.repo))) break; await new Promise(r => setTimeout(r, 100)); }
     const repo = made.json.repo || made.json.data.repo; assert.ok(repo && repo.uuid, JSON.stringify(made.json).slice(0, 300));
@@ -225,7 +225,7 @@ const plainFiles = () => Object.entries(FILES).map(([p, c]) => ({ path: p.replac
     assert.ok(spine.components.some(c => c.path === 'kernel/words.js') && spine.wires.some(w => w.fromPath === 'kernel.js' && w.toPath === 'kernel/counter.js'), 'the pieces are wired into the spine');
     const fin = D(await quiet(() => api._route('GET', `/api/repos/${u}/finish`)));
     assert.ok(fin.items.find(i => i.id === 'spine').done && fin.items.find(i => i.id === 'docs').done && fin.items.find(i => i.id === 'plans').done, JSON.stringify(fin.items));
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = (k) => SPEC.find(x => x.key === k);
     assert.deepStrictEqual(row('repo.split').req({ repo: { uuid: 'r' }, args: ['a/b.js'], flags: { apply: true } }), { method: 'POST', path: '/api/repos/r/split', body: { path: 'a/b.js', by: 'auto', apply: true, testCmd: null }, timeoutMs: 600000 });
     assert.deepStrictEqual(row('repo.refactor').req({ repo: { uuid: 'r' }, args: ['move', 'x.js', 'y/'], flags: {} }), { method: 'POST', path: '/api/repos/r/refactor', body: { op: 'move', id: 'x.js', to: 'y/', name: undefined, apply: false }, timeoutMs: 120000 });
@@ -238,7 +238,7 @@ const plainFiles = () => Object.entries(FILES).map(([p, c]) => ({ path: p.replac
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('  - PS-08 SKIPPED: Clear Glass has no engine here'); return; }
     assert.ok(S._uuid, 'PS-07 made the repo');
-    const http = require('http'); const UI = path.join(ROOT, 'raid/idearium/ui');
+    const http = require('http'); const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
     const HTML = `<!doctype html><html><head><link rel="stylesheet" href="/css/repo-spine.css"></head><body><div id="repo-subtab-finish"></div>
       <script>const API_BASE=''; window.toast=(m)=>{document.body.dataset.toast=m};
       async function api(p,o={},t){const r=await fetch(p,{headers:{'Content-Type':'application/json'},...o});const d=await r.json();if(!r.ok||d.ok===false){const e=new Error(d.error||'failed');e.data=d.detail||d;throw e}return d}</script>

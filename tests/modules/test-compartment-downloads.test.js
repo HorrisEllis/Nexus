@@ -147,7 +147,7 @@ console.log('\ntest-compartment-downloads — magnets caught, downloads quaranti
     const main = fs.readFileSync(CG('src/main/index.js'), 'utf8');
     assert.ok(/if \(Compartment\) \{[\s\S]{0,400}ensureQuarantine[\s\S]{0,200}\.attach\(session\.fromPartition\(partition\), partition\)/.test(main), 'compartments get the quarantine');
     assert.ok(/\} else if \(downloads\) \{/.test(main), 'and not the ordinary downloads adapter');
-    const { SPEC } = await import(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = await import(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'net'); const A = (args) => ({ args, flags: {} });
     assert.strictEqual(row.personOnly(A(['quarantine'])), null);
     for (const v of ['release', 'discard', 'handoff', 'on-disconnect', 'qbit']) assert.ok(row.personOnly(A([v, 'x'])), v);

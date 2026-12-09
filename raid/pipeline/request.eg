@@ -13,7 +13,7 @@ use "./questions.eg" as Q
 use "./store.eg" as S
 
 use "./genesis-compartment.eg" as GC
-let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
+let GENESIS = "raid/pipeline/idearium/spec-engine/templates/genesis.spec"
 
 // 2026-12-06, his: "like it is a system to slot ideas into. its agnostic. 153 way too mucj". Only what cannot be worked out is asked, the
 // fewest questions, in plain words, choices where there can be; a default (DEFAULTS) is answered for him, never asked. Everything else

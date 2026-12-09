@@ -102,8 +102,8 @@ async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}
     const b = fs.readFileSync(path.join(ROOT, 'clear-glass/src/ipc/bridge.js'), 'utf8');
     for (const r of ["this.app.get('/cli/eros/options'", "this.app.post('/cli/eros/options'", "this.app.get('/cli/eros/threats'"]) assert.ok(b.includes(r), r);
     assert.match(b, /const runStep = async \(\{ action, data = \{\} \}\) => \{\n\s+await handOver\(\);/);
-    const rows = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
-    const all = JSON.stringify(Object.keys(rows)) + fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+    const rows = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
+    const all = JSON.stringify(Object.keys(rows)) + fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
     for (const k of ["key: 'eros.options'", "key: 'eros.set'", "key: 'eros.threats'"]) assert.ok(all.includes(k), k);
     const changed = execSync('git status --porcelain -- clear-glass/erosmancer/erosmancer-os/src', { cwd: ROOT, encoding: 'utf8' }).trim();
     assert.strictEqual(changed, '', `ErosmancerOS's source was changed: ${changed}`);

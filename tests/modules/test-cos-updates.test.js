@@ -166,7 +166,7 @@ const supOf = () => { const restarted = []; return { restarted, list: () => ['gu
     assert.match(src, /p === '\/api\/cos\/update\/restart'\) \{ if \(!body\.by\) return send\(res, 400[^\n]*if \(\/\^agent:\/\.test\(String\(body\.by\)\)\) return send\(res, 403/);
     const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'cos/manager/contract.json'), 'utf8'));
     assert.ok(C.routes.some(r => r.method === 'POST' && r.path === '/api/cos/update/restart'));
-    const row = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'cos.act');
+    const row = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'cos.act');
     assert.deepStrictEqual(row.req({ args: ['restart', 'cos'], flags: {} }), { method: 'POST', path: '/api/cos/update/restart', body: { by: 'person', what: 'cos' } });
     assert.ok(row.personOnly({ args: ['restart', 'cos'] })); assert.strictEqual(row.personOnly({ args: ['restart', 'guardian'] }), null);
     assert.strictEqual(row.req({ args: ['restart', 'guardian'], flags: {} }).path, '/api/cos/systems/guardian/restart', 'a system\'s restart unchanged');

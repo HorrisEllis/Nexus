@@ -29,7 +29,7 @@ function check(name, cond, detail) {
 
 (async () => {
   console.log('\ntest-clear-idearium\n');
-  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   const NAME = `inject-test-${Date.now()}`;
   let rec = null;

@@ -33,7 +33,7 @@ async function test(id, name, fn) {
 const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
 async function main() {
-  const WS = await imp('raid/idearium/lib/workshop.js');
+  const WS = await imp('raid/pipeline/idearium/lib/workshop.js');
 
   await test('WS-01', 'a session: sections, edit, add, remove (kept), restore', () => {
     assert.ok(WS.makeSession({ title: '' }).error, 'a title is required');
@@ -118,9 +118,9 @@ async function main() {
 
   // ── the real router ──
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await imp('raid/idearium/api/index.js');
+  const api = await imp('raid/pipeline/idearium/api/index.js');
   const R = (m, p, b) => api._route(m, p, b);
-  const { getIdeaOS } = await imp('raid/idearium/core/index.js');
+  const { getIdeaOS } = await imp('raid/pipeline/idearium/core/index.js');
   const os = getIdeaOS();
 
   await test('WS-05', 'the router: from an idea → feed → decide → save into a new repo → reopen from its Spec field', async () => {
@@ -171,8 +171,8 @@ async function main() {
 
   await test('WS-06', 'from the spec library: saved into the document\'s own repo', async () => {
     const Zip = require(path.join(ROOT, 'lib/zip.js'));
-    const LI = await imp('raid/idearium/lib/spec-library-import.js');
-    const se = await imp('raid/idearium/spec-engine/index.js');
+    const LI = await imp('raid/pipeline/idearium/lib/spec-library-import.js');
+    const se = await imp('raid/pipeline/idearium/spec-engine/index.js');
     const MD = '# TIDE CLOCK\n\nA clock that tells the tide.\n\n## Face\nRound.\n\n## Data\nLocal tables.\n';
     const r = await LI.importLibrary({ buf: Zip.create([{ path: 'TIDE-CLOCK.md', data: Buffer.from(MD) }]), name: 't.zip', se, os });
     assert.strictEqual(r.failed.length, 0, JSON.stringify(r.failed));
@@ -193,7 +193,7 @@ async function main() {
   });
 
   await test('WS-07', 'the surfaces', () => {
-    const A = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const A = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const [m, segs, act] of [['GET', "'api','workshop'", 'workshop.list'], ['POST', "'api','workshop'", 'workshop.create'], ['POST', "'api','workshop',':id','feed'", 'workshop.feed'],
       ['POST', "'api','workshop',':id','proposal',':pid'", 'workshop.decide'], ['POST', "'api','workshop',':id','save'", 'workshop.save']]) {
       assert.ok(new RegExp(`\\['${m}',\\s*\\[${segs.replace(/[[\]()]/g, '\\$&')}\\],\\s*'${act.replace('.', '\\.')}'\\]`).test(A), `${m} ${segs}`);
@@ -205,7 +205,7 @@ async function main() {
     // in its own pages" · "no lowercase. and make sure its enterprise grade")
     // 0.39.354 WS7 supersedes WS4's "no sky" (James: "emerge. like we talked about. animated, alive, like void"): the page is
     // workshop.html + js/workshop.js; the sky is back. WS6: REACH left the workshop. The full checks: test-workshop-full.
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/workshop.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/workshop.js'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/workshop.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/workshop.js'), 'utf8');
     assert.match(page, /js\/window-chrome\.js/); assert.match(page, /href="css\/void-theme\.css"/, 'the Void\'s palette, shared'); assert.match(page, /js\/void-sky\.js/, '0.39.354 WS7: in the Void\'s sky');
     assert.match(page, /<title>THE SPEC WORKSHOP<\/title>/); assert.match(page, /data-title="THE SPEC WORKSHOP"/);
     for (const k of ['section', 'open-loops', 'questions']) assert.ok(page.includes(`data-k="${k}"`), k);
@@ -217,13 +217,13 @@ async function main() {
     for (const st of ['OPENING THE WORKSHOP', 'THE WORKSHOP IS UNREACHABLE']) assert.ok(page.includes(st), st);
     assert.match(page, /const AGENT_MS = 330000/); assert.match(page, /maxlength="20000"/);
     assert.ok(!/id="reach"|id="newReach"/.test(page), 'WS6: REACH left the workshop');
-    const theme = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/css/void-theme.css'), 'utf8');
+    const theme = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/css/void-theme.css'), 'utf8');
     assert.match(theme, /html \{ text-transform: uppercase; \}/); assert.match(theme, /url\(\.\.\/fonts\/bebas-neue-400\.woff2\)/);
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     assert.match(app, /function openWorkshop\(/); assert.match(app, /openWorkshop\('repo:\$\{repo\.uuid\}'\)/, 'the Spec tab'); assert.match(app, /openWorkshop\('idea:\$\{idea\.uuid\}'\)/, 'an idea');
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8'), /onclick="openWorkshop\(\)"[^>]*>SPEC WORKSHOP</, '0.39.300 UI1: the welcome action, in capitals');
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/spec-library.html'), 'utf8'), /nexus:workshop\.open/);
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8'), /onclick="openWorkshop\(\)"[^>]*>SPEC WORKSHOP</, '0.39.300 UI1: the welcome action, in capitals');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/spec-library.html'), 'utf8'), /nexus:workshop\.open/);
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     for (const c of ['list', 'new', 'show', 'write', 'ambition', 'feed', 'accept', 'dismiss', 'save']) assert.match(cli, new RegExp(`async 'workshop\\.${c}'`));
   });
 

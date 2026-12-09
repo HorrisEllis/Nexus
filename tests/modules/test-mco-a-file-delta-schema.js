@@ -50,7 +50,7 @@ test('MCOA-002', 'a real file_delta row round-trips through the sovereign store 
 
   const row = {
     uuid: 'fd-mcoa-0001',
-    file_path: 'raid/idearium/ui/index.html',
+    file_path: 'raid/pipeline/idearium/ui/index.html',
     commit_ref: commit.uuid,
     diff: '@@ -1 +1 @@\n-old\n+new\n',
     bytes_saved: 412,

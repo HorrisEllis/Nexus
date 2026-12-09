@@ -36,7 +36,7 @@ async function test(id, name, fn) {
 const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
 async function main() {
-  const AR = await imp('raid/idearium/lib/architect.js');
+  const AR = await imp('raid/pipeline/idearium/lib/architect.js');
   const CS = require(path.join(ROOT, 'lib/component-store.js'));
   const registry = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'loom/data/registry.json'), 'utf8')).component);
   const build = (extra = []) => AR.makeIndex({ registry, stored: extra });
@@ -175,7 +175,7 @@ async function main() {
 
   // ── the real router ──
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-  const api = await imp('raid/idearium/api/index.js');
+  const api = await imp('raid/pipeline/idearium/api/index.js');
   const R = (m, p, b) => api._route(m, p, b);
 
   await test('AR-06', 'the router: workshop → architecture → saved beside the spec; one per spec; read back', async () => {
@@ -199,7 +199,7 @@ async function main() {
     const reg = await R('GET', '/api/architect/registry?q=spec%20engine');
     assert.strictEqual(reg.status, 200); assert.ok(reg.json.results.some(r => /spec-engine/.test(r.id)));
     // draft with a stand-in agent
-    const AR2 = await imp('raid/idearium/lib/architect.js');
+    const AR2 = await imp('raid/pipeline/idearium/lib/architect.js');
     AR2.setAsk(async () => ({ ok: true, text: '- id: sun-clock\n  name: Sun clock\n  layer: engine\n  depends_on: [bed-store]\n', by: 'stand-in' }));
     const d = await R('POST', `/api/architect/${a.uuid}/draft`, {});
     assert.strictEqual(d.status, 200, JSON.stringify(d.json)); assert.strictEqual(d.json.added.length, 1);
@@ -236,7 +236,7 @@ async function main() {
   });
 
   await test('AR-07', 'the surfaces', () => {
-    const A = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const A = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const [m, segs, act] of [['GET', "'api','architect'", 'architect.list'], ['POST', "'api','architect'", 'architect.create'], ['GET', "'api','architect','registry'", 'architect.registry'],
       ['GET', "'api','architect',':id'", 'architect.show'], ['POST', "'api','architect',':id'", 'architect.update'], ['POST', "'api','architect',':id','draft'", 'architect.draft'],
       ['POST', "'api','architect',':id','proposal',':pid'", 'architect.decide'], ['POST', "'api','architect',':id','save'", 'architect.save']]) {
@@ -245,7 +245,7 @@ async function main() {
     }
     assert.match(A, /cleanUrl === '\/architect\.html'/);
     assert.match(A, /channel: 'idearium-architect'/, 'the same copilot route the repo agents use');
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/_archive/architect-0.60.18.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/_archive/architect-0.60.18.html'), 'utf8');
     assert.match(page, /js\/window-chrome\.js/); assert.match(page, /href="css\/void-theme\.css"/, 'the Void\'s look, shared'); assert.match(page, /src="js\/void-sky\.js"/);
     assert.match(page, /<title>THE ARCHITECT<\/title>/); assert.match(page, /data-title="THE ARCHITECT"/);
     const tips = [...page.matchAll(/title="([^"$]*)"/g)].map(m => m[1]).filter(t => /[a-z]/.test(t));
@@ -254,14 +254,14 @@ async function main() {
     assert.ok(!/\bprompt\(|\bconfirm\(/.test(code), 'no browser prompt()/confirm() — they speak lowercase');
     for (const st of ['OPENING THE ARCHITECT', 'THE ARCHITECT IS UNREACHABLE', 'REUSE', 'NEW', 'GAP']) assert.ok(page.includes(st), st);
     assert.match(page, /const AGENT_MS = 330000/);
-    const wpage = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/workshop.js'), 'utf8');   // 0.39.354 WS7 — the page's script is its own file
+    const wpage = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/workshop.js'), 'utf8');   // 0.39.354 WS7 — the page's script is its own file
     assert.ok(!/architect\.html\?from=workshop:/.test(wpage), '0.60.18 — the workshop no longer opens the archived Architect page');
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     for (const c of ['list', 'new', 'show', 'add', 'draft', 'accept', 'dismiss', 'save']) assert.match(cli, new RegExp(`async 'architect\\.${c}'`));
   });
 
   await test('AR-08', 'the one canvas: layout bottom-up, crossings cut, places kept; both Architects on it', () => {
-    require(path.join(ROOT, 'raid/idearium/ui/js/arch-canvas.js'));
+    require(path.join(ROOT, 'raid/pipeline/idearium/ui/js/arch-canvas.js'));
     const C = globalThis.ArchCanvas;
     const bands = [{ key: 'data' }, { key: 'engine' }, { key: 'service' }];
     const nodes = [{ id: 'a', band: 'data' }, { id: 'b', band: 'data' }, { id: 'c', band: 'engine' }, { id: 'd', band: 'engine' }, { id: 'e', band: 'service' }];
@@ -294,20 +294,20 @@ async function main() {
     AR.editComponent(s, { id: 'bed-store', x: null, y: null });
     assert.ok(!('x' in s.components[0]), 'null unpins'); void before;
     // the surfaces
-    const page = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/_archive/architect-0.60.18.html'), 'utf8');
+    const page = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/_archive/architect-0.60.18.html'), 'utf8');
     assert.match(page, /src="js\/arch-canvas\.js"/); assert.match(page, /href="css\/arch-canvas\.css"/); assert.match(page, /ArchCanvas\.mount\(\$\('map'\), \{\s*linkable: true/);
     assert.match(page, /onLink: \(from, to\) => link\(from, to\)/, 'a handle dropped on a card is a dependency');
-    const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/index.html'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/index.html'), 'utf8');
     // 0.60.18 — James: "can you delete this architecture afrom idearium?" — the page is archived, nothing in idearium opens it
     assert.ok(!/data-src="architect\.html"/.test(idx) && !/setView\('architect-build'\)/.test(idx), 'the Architect page left Build ▾ (archived)');
     assert.ok(!/data-src="\.\.\/architect\/arch-builder\.html"/.test(idx), 'not the data-less arch-builder');
     assert.match(idx, /<script src="js\/arch-canvas\.js"><\/script>/); assert.match(idx, /href="css\/arch-canvas\.css"/);
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     assert.match(app, /ARCHREG\.canvas = ArchCanvas\.mount\(document\.getElementById\('ra-map'\)/, 'the repo tab mounts the same canvas');
     assert.ok(!/function _archSvg\(/.test(app), 'the column SVG is gone');
-    const canvas = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/arch-canvas.js'), 'utf8');
+    const canvas = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/arch-canvas.js'), 'utf8');
     assert.match(canvas, /Stripped from MASTERMIND's nexus-canvas\.js/);
-    const css = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/css/arch-canvas.css'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/css/arch-canvas.css'), 'utf8');
     assert.ok(!/^\s*(html|body)\b/m.test(css), 'scoped: nothing page-wide, so the repo tab cannot leak into idearium');
     for (const f of [page, idx]) { const tips = [...f.matchAll(/class="ax[^"]*"[^>]*title="([^"$]*)"/g)].map(m => m[1]).filter(t => /[a-z]/.test(t)); assert.deepStrictEqual(tips, [], 'no lowercase tooltip on the canvas shell'); }
     const tipsApp = [...app.slice(app.indexOf('const ARCHREG')).slice(0, 20000).matchAll(/title="([^"$]*)"/g)].map(m => m[1]).filter(t => /[a-z]/.test(t));

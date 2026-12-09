@@ -42,13 +42,13 @@ const runNode = (dir, args) => spawnSync(process.execPath, args, { cwd: dir, enc
   console.log('\ntest-system-skeleton\n');
   try {
     // SK-01
-    const { parseCatalog } = await import(path.join(ROOT, 'raid/idearium/spec-engine/manifest/parse-catalog.js'));
-    const { dispatch } = await import(path.join(ROOT, 'raid/idearium/spec-engine/manifest/commands.js'));
-    const G = path.join(ROOT, 'raid/idearium/spec-engine/templates/genesis.spec');
+    const { parseCatalog } = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/manifest/parse-catalog.js'));
+    const { dispatch } = await import(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/manifest/commands.js'));
+    const G = path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/genesis.spec');
     const cat = parseCatalog(fs.readFileSync(G, 'utf8')).map(e => e.path).sort();
     const arch = NS.files().map(f => f.path.replace(/\{\{slug\}\}/g, '<system>')).sort();
     const mc = dispatch(['check', G], {});
-    const archived = fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/templates/_archive/genesis-1.3.0.spec'), 'utf8');
+    const archived = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/_archive/genesis-1.3.0.spec'), 'utf8');
     const GC = require(path.join(ROOT, 'cos/archetype/genesis-catalog.js'));
     check('SK-01 genesis 1.4.0\'s catalog is the archetype, file for file, depends from the real require()s (regenerated = as written); wiring clean; 1.3.0 archived whole',
       JSON.stringify(cat) === JSON.stringify(arch) && GC.inSpec() === GC.catalogText() && !mc.code && /wiring is clean/.test(mc.out.join(' ')) && parseCatalog(archived).length === 42,
@@ -140,7 +140,7 @@ const runNode = (dir, args) => spawnSync(process.execPath, args, { cwd: dir, enc
 
     // SK-08
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     let r = null;
     const warn = console.warn; console.warn = () => {};
     try { for (let i = 0; i < 20; i++) { r = await api._route('POST', '/api/spec-engine/specs', { name: `skeleton-${Date.now()}`, type: 'system', description: 'a recipe box' }); if (r.status !== 503) break; await new Promise(x => setTimeout(x, 250)); } }

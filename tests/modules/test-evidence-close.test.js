@@ -75,7 +75,7 @@ function tree() { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ec-')); for (
   });
 
   await test('EC-03', 'apply: written through the writer; a refusal keeps it open, said', async () => {
-    const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/roadmap.js')).href);
+    const { setPhaseStatus } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap.js')).href);
     let text = 'phases:\n  E1_good:\n    status: OPEN\n    depends_on: []\n    files: [lib/good.js]\n';
     const writer = async (repo, { phase, status, note }) => { text = setPhaseStatus({ text, mapName: 'm', phaseId: phase, status, note }).text; return { ok: true }; };
     const r = await PC.byEvidence({ phases: PHASES.slice(0, 1), root: dir, dryRun: false, setStatus: writer });
@@ -86,7 +86,7 @@ function tree() { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ec-')); for (
   });
 
   { const l = console.log; console.log = (...a) => { if (!/^\[[\w./-]+\]/.test(String(a[0]))) l(...a); }; }   // the API's background logs would miscount the runner
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   await test('EC-04', 'the real API on a repo: the dry run lists it; apply closes it in the map and keeps the record; every door', async () => {
     const uuid = await quiet(async () => {
@@ -108,16 +108,16 @@ function tree() { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ec-')); for (
     assert.strictEqual(cl.closes[0].kind, 'evidence');
     const again = (await R('POST', `/api/repos/${uuid}/phases/evidence`, {})).json;
     assert.strictEqual(again.checked, 0, 'closed now: nothing left to check');
-    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.evidence').req({ args: [], flags: { apply: true, limit: '5' }, repo: { uuid: 'u1' } }), { method: 'POST', path: '/api/repos/u1/phases/evidence', body: { apply: true, limit: 5 } });
-    assert.ok(/function _phEvidenceRail/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8')));
+    assert.ok(/function _phEvidenceRail/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8')));
   });
 
   await test('EC-05', 'in Clear Glass: the rail runs the dry run and lists what would close; close asks first', async () => {
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here — the browser check did not run'); return; }
-    const UI = path.join(ROOT, 'raid/idearium/ui');
+    const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
     const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ec-ui-'));
     const M = 'docs/e-phasemap.spec';
     const DATA = { scope: { label: 'e', source: 'repo' }, editVia: 'repo-layer', warnings: [], maps: [{ path: M, meta: { name: 'e' }, summary: { total: 1 } }],

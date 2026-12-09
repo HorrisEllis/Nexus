@@ -26,8 +26,8 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
-const APP  = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'index.html'), 'utf8');
+const APP  = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
 
 let pass = 0, fail = 0;
 function check(name, cond, detail = '') {
@@ -128,7 +128,7 @@ for (const [fnName, expected] of [
 // ── 4. The wired actions point at routes that actually exist ──────────────────
 // Guards against a button that calls an endpoint nobody built — the exact
 // failure this whole change was written to avoid for Run.
-const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
+const API = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'), 'utf8');
 check("Branch's endpoint (repo.fork) is a real registered route", API.includes("'repo.fork'"));
 check("Diagnose's verification endpoint is a real registered route", API.includes("'repo.verification'"));
 check("Diagnose's scan endpoint is a real registered route", API.includes("'repo.scan'"));

@@ -93,7 +93,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
 
   await test('LG-04', 'the command row builds the route', async () => {
     const { pathToFileURL } = require('url');
-    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = SPEC.find((x) => x.key === 'cos.pipeline-ledger');
     assert.ok(row, 'the row exists');
     const req = row.req({ args: ['abc'], flags: { q: 'drift', limit: '5' } });

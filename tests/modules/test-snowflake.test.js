@@ -162,7 +162,7 @@ console.log('\ntest-snowflake — Snowflake end to end: detect, bridge lines, th
     for (const r of ['/cli/net/bridge/find', '/cli/net/bridge/builtin', '/cli/net/bridge/use', '/cli/net/https-only', '/cli/net/check']) {
       assert.ok(ui.includes(r), `UI ${r}`); assert.ok(fs.readFileSync(CG('src/ipc/bridge.js'), 'utf8').includes(`'${r}'`), `route ${r}`);
     }
-    const { SPEC } = await import(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = await import(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'net'); const A = (args) => ({ args, flags: {} });
     for (const v of ['bridges', 'check']) assert.strictEqual(row.personOnly(A([v])), null, v);
     for (const v of ['use', 'https-only', 'builtin']) assert.ok(row.personOnly(A([v, '1'])), v);
@@ -216,7 +216,7 @@ console.log('\ntest-snowflake — Snowflake end to end: detect, bridge lines, th
     const rm = P.settings({ op: 'set', key: 'hostlists', value: { id: 'added by hand\u0000transport', remove: true } }).data;
     assert.ok(/1 rule removed/.test(rm.note) && !one.routes().rules.some(x => x.note === 'list:added by hand'));
     P.settings({ op: 'set', key: 'via', value: 'transport' });
-    const row = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC.find(x => x.key === 'net');
+    const row = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).SPEC.find(x => x.key === 'net');
     assert.ok(row.personOnly({ args: ['import'] }) && row.personOnly({ args: ['unlist'] }) && !row.personOnly({ args: ['lists'] }), 'changing routes stays his');
     const mf = JSON.parse(fs.readFileSync(CG('plugins/snowflake/manifest.json'), 'utf8')); assert.ok(mf.contributes.settings && mf.settingsSection === 'network');
   });

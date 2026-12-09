@@ -67,7 +67,7 @@ async function readOnly(parsed) {
   if (READ_ALLOW.has(parsed.command)) return null;
   const { pathToFileURL } = require('url');
   const path = require('path');
-  const { SPEC } = await import(pathToFileURL(path.join(__dirname, '..', '..', '..', 'raid', 'idearium', 'cli', 'route-commands.js')).href);
+  const { SPEC } = await import(pathToFileURL(path.join(__dirname, '..', '..', '..', 'raid', 'pipeline', 'idearium', 'cli', 'route-commands.js')).href);
   const row = SPEC.find(r => r.key.replace('.', ' ') === parsed.command);
   if (!row) return null;   // the tool says it does not exist
   if (row.local) return null;   // 0.59.12 — log, file, grep: read-only by construction (lib/nexus-read.js)

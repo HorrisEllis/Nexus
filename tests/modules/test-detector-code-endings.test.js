@@ -18,7 +18,7 @@ check('DC-01 a fenced code reply (closed ```) is complete', !Detector.truncation
 check('DC-02 bare code ending in } or ; is complete', !Detector.truncation(fn, p).truncated && !Detector.truncation(fn + '\nmodule.exports = { addNode };', p).truncated);
 check('DC-03 prose cut off mid-sentence is still caught', Detector.truncation('The graph module adds nodes and then it goes on to', p).reason === 'mid_sentence_end');
 check('DC-04 an unclosed fence followed by prose is still caught', Detector.truncation('```js\n' + fn + '\n```\nand then the next part', p).truncated);
-const cd = fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/chunk-dispatch.js'), 'utf8');
+const cd = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/chunk-dispatch.js'), 'utf8');
 check('DC-05 the cap failure names the last check (detection.summary)', /last check: \$\{comp\.detection\.summary\}/.test(cd));
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

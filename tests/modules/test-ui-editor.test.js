@@ -12,7 +12,7 @@
  */
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
-const ROOT = path.join(__dirname, '../..'), UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const ROOT = path.join(__dirname, '../..'), UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${String(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }
 const ctx = { module: { exports: {} } }; vm.createContext(ctx);

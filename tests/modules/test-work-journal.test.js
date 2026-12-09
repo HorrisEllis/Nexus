@@ -28,7 +28,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'raid/idearium/ui');
+const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
 process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
 
 let passed = 0, failed = 0, skipped = 0;
@@ -85,7 +85,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
 
   let listed = null, one = null, RU = null, RAPI = null, gated = null;
   await test('WJ-02', 'the real router: Ollama frames journaled; GET agent/feed lists and reads one; guardian\'s door; the command', async () => {
-    const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+    const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -106,10 +106,10 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
     assert.strictEqual(g.status, 200); assert.strictEqual(g.json.job.timeline.length, 3);
     assert.strictEqual((await quiet(() => api._route('GET', `/api/repos/${u}/agent/feed?job=nope`))).status, 404);
     listed = l.json; one = g.json;
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/task = _repoActivity\(\)\.feed\(fp\);[^\n]*\n\s*_journal\(fp, task\);/.test(src), 'guardian\'s feed door (lib/guardian-stream.cjs onFeed) journals each frame, with its task');
     RU = u; RAPI = api;
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'repo.feed');
     assert.strictEqual(row.req({ repo: { uuid: 'u' }, args: ['oj-1'], flags: {} }).path, '/api/repos/u/agent/feed?job=oj-1');
     assert.strictEqual(RC.SPEC.filter(r => r.key === 'repo.feed').length, 1, 'one row');
@@ -156,7 +156,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
     assert.strictEqual(RAct.feed({ repoUuid: RU, event: 'chunk', jobId: 'gA', text: 'a' }).brick, 'm::P2::b1.a.js', 'a later frame of job A is still gate A');
     RAct.end(tA, { ok: true }); RAct.end(tB, { ok: true });
     gated = { job: { ...WJ.get(RU, 'gj-2', { timeline: true }), thinking: 'The census needs a command row.', thinkingLen: 31 }, gates: g.json };
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     assert.strictEqual(RC.SPEC.find(r => r.key === 'repo.feed').req({ repo: { uuid: 'u' }, args: [], flags: { gate: brick } }).path, `/api/repos/u/agent/feed?gate=${encodeURIComponent(brick)}`);
   });
 

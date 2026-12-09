@@ -1,0 +1,22 @@
+// raid/pipeline/idearium/refactor/test/rewrite.test.eg — the two forms RAID4 found the tool missed (2026-12-09): a folder written as quoted
+// pieces, and a path inside a pattern. eg test raid/pipeline/idearium/refactor/test/rewrite.test.eg (run from the repository root)
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable"
+use "../rewrite.eg" as RW
+
+let mv = [{ from: "raid/idearium", to: "raid/pipeline/idearium" }]
+
+test "a folder written as pieces moves to its new pieces, same quotes and spacing" {
+  expect RW.pieces("path.join(ROOT, 'raid', 'idearium', 'ui')", mv) == "path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui')"
+  expect RW.pieces("join(R, \"raid\",\"idearium\")", mv) == "join(R, \"raid\",\"pipeline\",\"idearium\")"
+}
+
+test "a line already in the new place, or naming one piece alone, is left as it is" {
+  expect RW.pieces("path.join(ROOT, 'raid', 'pipeline', 'idearium')", mv) == "path.join(ROOT, 'raid', 'pipeline', 'idearium')"
+  expect RW.pieces("x('idearium')", [{ from: "idearium", to: "raid/idearium" }]) == "x('idearium')"
+}
+
+test "a path inside a pattern keeps its escapes" {
+  let m2 = [{ from: "raid/pipeline/idearium/refactor", to: "raid/pipeline/idearium/refactor2" }]
+  let r = RW.target(".", "raid\\/pipeline\\/idearium\\/refactor\\/move.eg", "tests/x.js", "tests/x.js", m2)
+  expect r == "raid\\/pipeline\\/idearium\\/refactor2\\/move.eg"
+}

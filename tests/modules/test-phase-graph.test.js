@@ -96,7 +96,7 @@ phases:
 
   let api = null, u = null;
   await test('PG-03', 'the real router: no graph → 409 NO_GRAPH with the remedy, no run, anyway does not pass it; a graph passes; the route', async () => {
-    api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+    api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
     const L = api.getRepoLayer();
     let made = null;
     for (let i = 0; i < 20; i++) {
@@ -128,10 +128,10 @@ phases:
 
   await test('PG-04', 'the command row; the one build door refuses NO_GRAPH and never offers "anyway" for it', async () => {
     const { pathToFileURL } = require('url');
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'repo.phase-graph');
     assert.deepStrictEqual(row.req({ repo: { uuid: 'u' }, args: ['IM1'], flags: { map: 'docs/x.spec' } }), { method: 'GET', path: '/api/repos/u/phases/graph?phase=IM1&map=docs%2Fx.spec' });
-    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8');
     const door = pp.slice(pp.indexOf('async function phaseBuildPost'), pp.indexOf('async function planBuild'));
     assert.ok(/code === 'NO_GRAPH'\) throw _noGraphHeld\(e\)/.test(door), 'NO_GRAPH is thrown with its reason');
     assert.ok(/function _noGraphHeld\(e\)[^\n]*x\.held = true/.test(pp), 'held, with the missing pieces and the remedy');
@@ -158,7 +158,7 @@ phases:
     if (p === '/api/repos/r1/phases/graph?phase=P1&map=m.spec') return { graph: ${JSON.stringify(ready)}, lines: ${JSON.stringify(PG.lines(ready))} };
     if (p === '/api/repos/r1/phases/graph?phase=P2&map=m.spec') return { graph: ${JSON.stringify(none)}, lines: ${JSON.stringify(PG.lines(none))} };
     throw new Error('unexpected ' + p); }
-</script><script src="${pathToFileURL(path.join(ROOT, 'raid/idearium/ui/js/phase-graph-view.js')).href}"></script></body></html>`);
+</script><script src="${pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phase-graph-view.js')).href}"></script></body></html>`);
       try {
         const page = await browser.newPage();
         const errors = []; page.on('pageerror', e => errors.push(e.message));

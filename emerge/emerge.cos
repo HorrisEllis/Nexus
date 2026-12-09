@@ -460,8 +460,8 @@ payload:
       bench/build-data/raid-view/lab-phone.png: 13f98eda9b329e177d4a1eca460d2e112851f8ef059d2de4f018daa063849131
       bench/build-data/raid-view/raid-lab-view.html: 51117039504fdb7f99cf804bee8a159ec0a172691c621f5f00d3b3dbad6249b2
       bench/build-data/raid-view/raid-lab-view.jpg: 1532ab318cbc8997436e5efb7869bd797ad33f73da6b30dc894804cb4e978330
-      bench/build-data/raid-view/serve.js: 3637d7d96bab8db8ddb2f958cf07b373d5eea87a0372ac5eac73f1677e553efe
-      bench/build-data/small-proof.js: a67cd2f6d411b782d6eee87d29832904d69fc5654f5586560acefa2271e6ad14
+      bench/build-data/raid-view/serve.js: ed5cbe872fcd9d49a500af1899bc288e5bbad5af3fd2bfe6306b45fa793e6bff
+      bench/build-data/small-proof.js: 112486c170488fce5169c67684775471e3a02e16bef502ab0f003292bfc9a9ac
       bench/build-data/small/autocorrect.eg: 37baa395891da477a9040b4e64d1e231943389919a4823b385ab9ac1ee31a50a
       bench/build-data/small/passed.json: 34ea221af5342fb81954b6503bb8a7796b3aeaadbcf1ae560fb91fd595aba50e
       bench/build-data/small/piece.eg: 0e463b22057a68044804cae6b1835426de79e3f30837b73c29df0d662907eefb
@@ -1181,7 +1181,7 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/crf-cie-eg.spec: 2df415d7fd2518e8007b78cbaa9caca5757c661bb0569457407f584fe05e31ae
+      emerge/spec/crf-cie-eg.spec: cd48d7e6ea312c074bbb9a0142edde2af90cc1876e656b6dc1139014585188cf
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
       emerge/spec/emerge.adaptive.spec: 0e42e6670ad44b2febd4d23ce277f816bd542bcdcae499d35243da66ae136c60
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
@@ -1190,7 +1190,7 @@ payload:
       emerge/spec/emerge.spec: 400e575daf30aef13f0e3533cffec73574cd2073162ed027a7b0cb16b3f1709b
       emerge/spec/learn.spec: 5c8c7cac46202f07da01ac633c7f1cffb0be16913f292aec1b56faaf9df3dab5
       emerge/spec/say.spec: 7f17496fa8456580ed8f6f662e6aecf5d1c047436937c916d958736af535d82d
-      emerge/spec/spec-kind.spec: 53c7fcdf114ac469e32be49e64866fe846287d1d2dcb7ddc487a5ff4fe4b6399
+      emerge/spec/spec-kind.spec: 7c9d9b8f8e31cffbb182633839ce3d0d10a893a88be31c9ff7ae5ee774e2f4d2
       emerge/template/nexus-system.template.json: 0f3c413e0a8c753745a0de4b2148873a8c32765164fd3133b5afe7957e3684b8
       emerge/test/core.test.js: ad5ab8278ac6286beb8fca7d1e19b24f8f095a900b016d8ad95af878bb64d935
       emerge/test/debug.test.js: 134084ce638d0c122e60cbef2f391035925acacfd97baa74902faa403586b9c6
@@ -1229,8 +1229,8 @@ payload:
       kinds/schema.eg: 770b4c11c92779f8e70eeac069da21bf5f75891a5eb30877d55e6d435699b98f
       kinds/section.eg: adb6da0814b711c10e50d329cd9d22d46fd2e1563ec467dab2a1de9da6dd2999
       kinds/service.eg: 2be89d25fd6451a68175edd5a99b3f2c396600994d0299a6cab4161659b50674
-      kinds/spec/genesis.eg: 499e9a84cf01e2fa5fae542a907d1f117db81c5a1ccca542520988ec91b16d65
-      kinds/spec/tests/genesis.eg: fa52c200f1fa7ab3bdb31fc109491653a1ed14edcf3d22db1a713977f239cde7
+      kinds/spec/genesis.eg: dae84596d1770a5544cd503dc8fda9aed2190b1abed704d60e29211b8dcbb7ef
+      kinds/spec/tests/genesis.eg: b21e4fd2ec8d00a4e15241e3776b043febb3f392f66b008c8a48cb07be957196
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
       kinds/systems.eg: 52a24b36e1ed21a4b45c96893c72c6ebca9854ae7591bd4f698513f0bd8c31b7
       kinds/test.eg: 6f8e9b171603e4ed23cfb7d935055c497613ed2e0c9e017806abc3519d1a7a1f
@@ -1261,12 +1261,20 @@ payload:
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-579a25f18ba2e73f.graph: 365ed44933ef1d28b3e79172a79987821af0ff75ac35aab8f643e9547fdc3b67
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-bb1edf7c6fc5cf89.graph: 6734be7fff28662642e76b3bcfccee7d9c372f7b895eb0ef9d413d0dd0861f93
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB7_code_frames-f622630b97d358d5.graph: 6bbcfa4d2aba0ecc749d59b896e1dc25374ffe3ff251311283643e04a3618dea
+      phases/2026-10-17-system-drawbridge/DB0a_still_open.phase: f0255de9c0906dc956b74900fb35c467f19bcb7bc9652698089aafe7bf49a64d
+      phases/2026-10-17-system-drawbridge/DB0b_reading.phase: b9f6de952dd2b2a27aa4e403daa05880ddce2f874058ffa7ea81cdc76924ad46
       phases/2026-10-17-system-drawbridge/DB27_crf_cie_eg_is_each_systems_core.phase: 61ef7e0aa319fff341e62d65201cba1da25ab1d538ed2a990d00349351b32749
       phases/2026-10-17-system-drawbridge/DB28_every_crossing_measured_versioned_reversible.phase: 70eb3439af5286e911cc59fb461bce86b833b09f56e84ff0c393f6c8b5dcd8cd
       phases/2026-10-17-system-drawbridge/DB29_components_core_modules_additive_through_the_regression_gate.phase: c4553e751c78c78d9d48b14def73e25617374128bc0d948941ca00cd102e8b8b
-      phases/2026-10-17-system-drawbridge/graph/DB27_crf_cie_eg_is_each_systems_core-6f810c93a78ebc67.graph: 6f031c9640b294ee52408ea44622c15f6137722534fed3bdb5d8ea9b8c624fd2
-      phases/2026-10-17-system-drawbridge/graph/DB28_every_crossing_measured_versioned_reversible-304dae66441530e3.graph: 931e1d61508de8a4f9799d57eb651522d9e426c39cc5d0bb4dd06b85b5a5d49a
-      phases/2026-10-17-system-drawbridge/graph/DB29_components_core_modules_additive_through_the_regression_gate-6c8cf411b44ae2bc.graph: c8af325544c18e47eb5979c26bddbfc3e1ef5c7f6aa50cd388bb15d98c191a24
+      phases/2026-10-17-system-drawbridge/DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag.phase: e9c9ec2835351acc63c3358d8fffc0da170cd54d518140182bab544f8d13a6f9
+      phases/2026-10-17-system-drawbridge/P33_slices.phase: b24d6011af24d6bd918c1c84ad01429b1cda4651bfa54cb97e578c469d57d0f3
+      phases/2026-10-17-system-drawbridge/graph/DB0a_still_open-c850c4ed5b9cba3f.graph: 7c472112e038c34545fe00746767231d5c599dcce9c4f7d8161e739abbf6b6d3
+      phases/2026-10-17-system-drawbridge/graph/DB0b_reading-33012a35bf1f82ac.graph: 9ddcdfc1207ca5296f51f7439de1f330b3d27aea25c5ebfae797bfc1f227d4f1
+      phases/2026-10-17-system-drawbridge/graph/DB27_crf_cie_eg_is_each_systems_core-6f810c93a78ebc67.graph: c4e1f19c9314b0dc6dcbf4181fa0190b09f52095ae69e784336020807e91f183
+      phases/2026-10-17-system-drawbridge/graph/DB28_every_crossing_measured_versioned_reversible-304dae66441530e3.graph: 94cba8128b1909a5aed9af80f304f2ba4f517eb684157e6c6888490e9b854e38
+      phases/2026-10-17-system-drawbridge/graph/DB29_components_core_modules_additive_through_the_regression_gate-6c8cf411b44ae2bc.graph: a6d36d2cca564d7bfa4f95871e014874321723cd9e18097adcf3cca95aae3a58
+      phases/2026-10-17-system-drawbridge/graph/DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag-da5c3691f7440f0c.graph: dda84295f700793c5634b5bd92109ff9fbb934c8ee70c0a56fd7d52e959f0ffe
+      phases/2026-10-17-system-drawbridge/graph/P33_slices-175c69cb48638ad2.graph: c3e2c064a175deac07bfff3eb60ae5066c2e84ad88fccbaf1eb9db310955818f
       phases/2026-10-31-emerge-as-a-system/EAS4a_L0_evaluate.phase: 56625f30bc93e53c2d659c7b692e7ad13995404b13d00d466f37f805eecb4d70
       phases/2026-10-31-emerge-as-a-system/EAS4b_L1_compile.phase: 27e5dec4abb700a78548cbf346e1498219e46fa2f4abc5455a2a51d566393e92
       phases/2026-10-31-emerge-as-a-system/EAS4c_L2_build.phase: 29a37991e8d819875a2d94be3964bc85aead13afefb5612f0ef1e1d037fd439f

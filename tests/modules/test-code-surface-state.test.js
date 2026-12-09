@@ -23,7 +23,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -68,7 +68,7 @@ function harness() {
 }
 
 (async () => {
-  const SS = require(path.join(ROOT, 'raid/idearium/lib/surface-state.cjs'));
+  const SS = require(path.join(ROOT, 'raid/pipeline/idearium/lib/surface-state.cjs'));
 
   await test('SS-01', 'set / get; a new file clears the old lines and chunk; a bad range is refused; rev counts; who is kept', async () => {
     const u = `ss01-${Date.now()}`;
@@ -86,7 +86,7 @@ function harness() {
 
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
   process.env.COPILOT_URL = 'http://127.0.0.1:9';
-  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
   const L = api.getRepoLayer();
   let made = null;
   for (let i = 0; i < 20; i++) {
@@ -113,7 +113,7 @@ function harness() {
   });
 
   await test('SS-03', 'the CLI rows: code open --lines, code select a b / --chunk / --clear; code surface prints it', async () => {
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = (k) => RC.SPEC.find(x => x.key === k);
     const repo = { uuid: 'r9', name: 'r' };
     assert.deepStrictEqual(row('code.open').req({ repo, args: ['src/a.js'], flags: { lines: '12-40' } }), { method: 'PUT', path: '/api/repos/r9/surface', body: { open: 'src/a.js', sel: { from: 12, to: 40 }, by: 'cli' } });

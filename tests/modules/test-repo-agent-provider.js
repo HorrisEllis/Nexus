@@ -23,7 +23,7 @@ async function main() {
   const RH = require(path.join(ROOT, 'lib', 'repo-hat.js'));
   const RI = require(path.join(ROOT, 'lib', 'repo-inject.js'));
   const MEM = require(path.join(ROOT, 'lib', 'repo-hat-memory.js'));
-  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
 
   // ── the provider list is guardian's own userscripts ──
@@ -50,7 +50,7 @@ async function main() {
   // to a real, named guardian agent, same as any explicitly-set one.
   // §0.39.282 — the global default (repos.default_provider) is ollama now. The fallback when that setting is CLEARED is
   // still guardian's first agent — these cases exercise that fallback, so they clear the source first.
-  const core0 = require('../../raid/idearium/lib/config-core.cjs');
+  const core0 = require('../../raid/pipeline/idearium/lib/config-core.cjs');
   check('repos.default_provider defaults to ollama (James: "Ollama should be default")', core0.resolve('repos.default_provider').def.default === 'ollama');
   RA.setDefaultProviderSource(null);
   check('with the global default cleared, the fallback is a real guardian agent (chatgpt), not auto', RA.getProvider(U) === 'chatgpt' && RA.defaultProvider() === 'chatgpt');
@@ -153,7 +153,7 @@ async function main() {
     MEM.clear(U); RA.clearHistory(U); srv.close();
   }
 
-  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
   // §DEFAULT-GUARDIAN 2026-09-21 — the flat <select id="agent-provider"> is
   // now a switch (guardian on/off) + a guardian-agent dropdown.
   // §THREE-WAY 0.39.253 — the guardian on/off checkbox is gone; the three-way switch replaces it everywhere.
@@ -190,9 +190,9 @@ async function main() {
     RAx.setDefaultProviderSource(() => 'no-such-provider');
     check('a stale global default falls back to a live provider, never an unknown one', RAx.providers().includes(RAx.getProvider(fresh)));
     RAx.setDefaultProviderSource(null);
-    const core = require('../../raid/idearium/lib/config-core.cjs');
+    const core = require('../../raid/pipeline/idearium/lib/config-core.cjs');
     check('repos.default_provider is a real config key the settings console lists', core.resolve('repos.default_provider').def.type === 'string');
-    check('idearium registers the source at boot', /setDefaultProviderSource\(\(\) => \{ try \{ return getIdeariumValue\('repos\.default_provider'\)/.test(fs.readFileSync(path.join(__dirname, '../../raid/idearium/api/index.js'), 'utf8')));
+    check('idearium registers the source at boot', /setDefaultProviderSource\(\(\) => \{ try \{ return getIdeariumValue\('repos\.default_provider'\)/.test(fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/api/index.js'), 'utf8')));
   }
   { // §0.39.307 — James: "i cant click guardian on the agent tab." With ollama as the global default, the guardian click
     // resolved to ollama and the switch snapped back.

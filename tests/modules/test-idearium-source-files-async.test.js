@@ -7,7 +7,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), crypto = r
 let passed = 0, failed = 0;
 async function test(d, fn) { try { await fn(); console.log(`  ✓ ${d}`); passed++; } catch (e) { console.error(`  ✗ ${d}\n    ${e.message}`); failed++; } }
 (async () => {
-  const sf = await import('../../raid/idearium/repo/source-files.js');
+  const sf = await import('../../raid/pipeline/idearium/repo/source-files.js');
   const mk = (n) => Array.from({ length: n }, (_, i) => { const buf = Buffer.from(`file ${i}\n`); return { path: `d${i % 7}/f${i}.txt`, buffer: buf, sha256: crypto.createHash('sha256').update(buf).digest('hex') }; });
   await test('writes the same manifest as the sync writer', async () => {
     const a = fs.mkdtempSync(path.join(os.tmpdir(), 'sfa-')), b = fs.mkdtempSync(path.join(os.tmpdir(), 'sfs-'));
@@ -38,7 +38,7 @@ async function test(d, fn) { try { await fn(); console.log(`  ✓ ${d}`); passed
     assert.strictEqual(fs.readFileSync(path.join(d, files[5].path), 'utf8'), 'file 5\n');
   });
   await test('nexus-self sync uses the async writer', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../../raid/idearium/repo/nexus-self.js'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '../../raid/pipeline/idearium/repo/nexus-self.js'), 'utf8');
     assert.ok(/await rl\.writeSourcesAsync\(repoUuid, realFiles\)/.test(src));
   });
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

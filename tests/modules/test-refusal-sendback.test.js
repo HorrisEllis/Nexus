@@ -32,7 +32,7 @@ const BROKEN = TITLE.replace("'Input must be a string'", "'title: expected strin
 
 (async () => {
   console.log('\n⬡  a refusal goes back to its agent\n');
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   const repoUuid = await quiet(async () => {
@@ -74,7 +74,7 @@ const BROKEN = TITLE.replace("'Input must be a string'", "'title: expected strin
   await test('RS-03', 'in Clear Glass: five identical errors are one toast ×5; a long one shows its first line, the whole on hover', async () => {
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here'); return; }
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     const fn = app.match(/function toast\(msg, type='ok'\) \{[\s\S]*?\n\}\n/)[0];
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-ui-'));
     fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><body><div id="toast-area"></div><script>${fn}</script></body></html>`);

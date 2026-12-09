@@ -582,3 +582,10 @@ order: >-
 # ── ADDENDUM 2026-12-09 — L9: RAID's reasoning, choices and lineage run through a pipeline (his) ──
 # James, 2026-12-09: "raid should run through it for its reasoning, choices and lineage." RAID decides (L9) as a run of a pipeline the canvas
 # draws: each choice a step, caused by the one before. Mapped in docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09 (PC16).
+
+  # ── ADDENDUM 2026-12-09 (0.60.811) — the end state is agnostic (his) ─────────────────────────────────────────────────────────────
+  # James, 2026-12-09: "the end-state is agnostic. ideas. systems. outcomes. problem solving. strategy, planning, risk assessment, possible
+  # paths. anything."  So L3 (the contract is the end state) holds for any kind of end state, not only code or a system: an outcome, a
+  # problem solved, a strategy, a plan, a risk assessed, the possible paths. The pipeline works backward from any of them the same way
+  # (L2 the DAG of what is needed; the judge of 0.60.808 on each step). What differs by kind is what counts as evidence at the end, named
+  # in each contract, never assumed by the pipeline.

@@ -28,7 +28,7 @@ const project = (files) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ap
 
 (async () => {
   console.log('\n⬡  any project\'s tests\n');
-  const P = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/proof-run.js')).href);
+  const P = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/proof-run.js')).href);
 
   await test('AP-01', 'the way is read from what the project holds; first match wins; none is null', () => {
     const cases = [

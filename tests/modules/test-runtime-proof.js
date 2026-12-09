@@ -18,12 +18,12 @@ async function t(name, fn) {
 }
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
-  const rp = await import(path.join(ROOT, 'raid/idearium/repo/runtime-proof.js'));
-  const lazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/import-pipeline.js'));
+  const rp = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/runtime-proof.js'));
+  const lazy = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/verify-lazy.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rproof-t-'));
-  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository'); const made = [];
+  const NODE_DIR = path.join(ROOT, 'raid/pipeline/idearium/data/nodes/repository'); const made = [];
 
   async function makeRepo(name, files) {
     const dir = path.join(tmp, name); made.push(name);
@@ -135,7 +135,7 @@ async function t(name, fn) {
 
   console.log('\n── wiring ───────────────────────────────────────────────');
   await t('proof.json survives materialize (it is in the PRESERVE set), and isTestPath is L6\'s own', () => {
-    assert.ok(/'proof\.json'/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/repo/index.js'), 'utf8')));
+    assert.ok(/'proof\.json'/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js'), 'utf8')));
     assert.strictEqual(typeof lazy.isTestPath, 'function'); assert.ok(lazy.isTestPath('tests/a.test.js') && !lazy.isTestPath('src/a.js'));
   });
 

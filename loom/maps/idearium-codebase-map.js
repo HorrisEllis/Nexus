@@ -21,8 +21,8 @@ const I = (rel) => idFor(rel);
 // [file, id, requires (ids)] — each edge names why it is real
 const FILES = [
   // 0.60.335 AC5/AC7 — his agent per page; skip buttons (idearium/spec/agent-control.spec); idearium/api/index.js imports both
-  ['raid/idearium/lib/step-defaults.js', I('raid/idearium/lib/step-defaults.js'), []],
-  ['raid/idearium/lib/page-agents.js', I('raid/idearium/lib/page-agents.js'), [I('raid/idearium/lib/data-dir.cjs')]],
+  ['raid/pipeline/idearium/lib/step-defaults.js', I('raid/pipeline/idearium/lib/step-defaults.js'), []],
+  ['raid/pipeline/idearium/lib/page-agents.js', I('raid/pipeline/idearium/lib/page-agents.js'), [I('raid/pipeline/idearium/lib/data-dir.cjs')]],
   ['lib/code-intel/structure.js', I('lib/code-intel/structure.js'), []],
   ['lib/code-intel/decls.js', I('lib/code-intel/decls.js'), []],
   ['lib/code-intel/text.js', I('lib/code-intel/text.js'), []],
@@ -48,8 +48,8 @@ const FILES = [
     I('lib/code-intel/structure.js'),         // diagnose — brace balance where no checker exists
     I('lib/repo-inject.js'),                  // commit — list/propose/edit/apply/revert/reject/currentOf (passed in as RI)
   ]],
-  ['raid/idearium/repo/code-api.js', I('raid/idearium/repo/code-api.js'), [
-    I('raid/idearium/repo/import-pipeline.js'),    // ensureIntel — index a repo that has no cards yet
+  ['raid/pipeline/idearium/repo/code-api.js', I('raid/pipeline/idearium/repo/code-api.js'), [
+    I('raid/pipeline/idearium/repo/import-pipeline.js'),    // ensureIntel — index a repo that has no cards yet
     I('lib/code-intel/index.js'),             // every read: overview/tree/query/grepRepo/card/outline/definition/load
     I('lib/code-edit.js'),                    // every write: current/planEdits/unifiedDiff/diagnose/commit
     I('lib/repo-inject.js'),                  // modeFor, list, the trail every write goes through
@@ -60,7 +60,7 @@ const FILES = [
   ]],
   ['lib/agent-tools/tools/idearium/code.js', I('lib/agent-tools/tools/idearium/code.js'), [
     I('lib/agent-tools/naming.js'),           // toolName('idearium', 'code_*')
-    I('raid/idearium/api/index.js'),               // HTTP: :4800 /api/repos/:uuid/code/* and /injects/:id/revert|reject
+    I('raid/pipeline/idearium/api/index.js'),               // HTTP: :4800 /api/repos/:uuid/code/* and /injects/:id/revert|reject
   ]],
 ];
 
@@ -70,7 +70,7 @@ const BOUNDARY_EXPORTS = ['nexus.idearium.api'];
 
 // Consumers that are HAND-MAPPED elsewhere (the scanner skips them): [consumer id, dependency id, where].
 const CONSUMERS = [
-  ['nexus.idearium.api',    I('raid/idearium/repo/code-api.js'),              'idearium/api/index.js repo.code → handleCode (await import)'],
+  ['nexus.idearium.api',    I('raid/pipeline/idearium/repo/code-api.js'),              'idearium/api/index.js repo.code → handleCode (await import)'],
   // NOT declared: lib/agent-tools/index.js → the code tools (it registers all eleven). That consumer has no component in
   // the registry on a fresh bootstrap of 0.39.272 (its own `nexus.lib.agent-tools.export` is already in the STILL
   // UNRESOLVED list), so a wire into it can only be rejected. Stated here instead of adding a wire that cannot land;

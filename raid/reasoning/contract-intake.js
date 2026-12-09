@@ -1021,7 +1021,7 @@ async function processNext(executor) {
  * reason — matched, not invented.
  */
 async function submitIdeariumChunk(manifest, chunk) {
-  const se = await import('../idearium/spec-engine/index.js');
+  const se = await import('../pipeline/idearium/spec-engine/index.js');
   const specEngine = se.default || se;
   const content = specEngine.buildChunkPrompt(manifest, chunk);
   return submitContract({

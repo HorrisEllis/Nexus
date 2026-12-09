@@ -20,7 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
-const se = await import('../../raid/idearium/spec-engine/index.js');
+const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
 
 let passed = 0, failed = 0;
 const assert = (cond, name, detail = '') => {
@@ -51,13 +51,13 @@ assert(pending === manifest.chunks.length - 1,
 
 // ── Link 3: chunk -> physical artifact on disk ───────────────────────────────
 // §1.1 — do not trust `status: complete`. Go look.
-// SPECS_ROOT is `raid/idearium/data/specs` (spec-engine/index.js:45) — NOT
+// SPECS_ROOT is `raid/pipeline/idearium/data/specs` (spec-engine/index.js:45) — NOT
 // `data/idearium/specs`. Verified by reading the constant, after this test
 // first failed against my assumed path. The code was right; the guess wasn't.
 // §0.39.282 — spec-engine now asks idearium/lib/data-dir.cjs (2026-09-25), which the test sandbox points at a temp
 // root; this line still looked under idearium/data and failed L3/L4 though the files were written. Ask the same place.
 const { createRequire } = await import('module');
-const specDir = path.join(createRequire(import.meta.url)('../../raid/idearium/lib/data-dir.cjs').ideariumDataDir(), 'specs', manifest.uuid);
+const specDir = path.join(createRequire(import.meta.url)('../../raid/pipeline/idearium/lib/data-dir.cjs').ideariumDataDir(), 'specs', manifest.uuid);
 const dirExists = fs.existsSync(specDir);
 assert(dirExists, 'L3 spec directory exists on disk', specDir);
 
@@ -92,7 +92,7 @@ try {
 
 // ── Link 5: archive -> repo compartment ──────────────────────────────────────
 try {
-  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const { RepoLayer } = await import('../../raid/pipeline/idearium/repo/index.js');
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'idearium-repo-'));
   const repo = new RepoLayer({ root: tmpRoot });
   assert(typeof repo.ingest === 'function', 'L5 repo exposes ingest()');

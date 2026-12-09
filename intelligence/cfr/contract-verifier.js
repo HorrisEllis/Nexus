@@ -275,7 +275,7 @@ function loadContracts(rootDir) {
   const PATHS = {
     guardian:     path.join(rootDir, 'guardian/interaction-contract.json'),
     cortex:       path.join(rootDir, 'cortex/interaction-contract.json'),
-    idearium:     path.join(rootDir, 'raid/idearium/interaction-contract.json'),
+    idearium:     path.join(rootDir, 'raid/pipeline/idearium/interaction-contract.json'),
     orchestrator: path.join(rootDir, 'orchestrator', 'orchestrator-contract.json'),
   };
   const contracts = {};

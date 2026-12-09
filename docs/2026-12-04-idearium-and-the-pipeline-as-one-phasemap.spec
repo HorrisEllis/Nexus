@@ -261,3 +261,12 @@ spec:
         (c) Idearium's tables move from Cortex's store into RAID's own data (one writer, RAID). COS supervises RAID as one subsystem.
       gate_out: "nothing in raid/ calls 127.0.0.1:4800; raid/idearium is raid/pipeline/idearium; RAID's ideas are in RAID's data"
       proof: "a Copilot request runs end to end through the pipeline with RAID's ideas logged by direct call; the pipeline, Idearium and RAID tests pass from the new paths"
+
+  # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────
+  # James, 2026-12-09: "i want this done." raid/idearium is raid/pipeline/idearium, moved by the refactor tool (plan raid4: 387 files edited,
+  # 1 folder moved, proven by 7 tests, undoable). 36 lines it left for a person, done by hand (22 in code; the rest history, kept as written).
+  # Found after, by running the 275 test files the move touched against the code before it: 7 passed before and failed after. Two causes,
+  # both the tool's, both fixed in the tool (rewrite.eg; refactor/test/rewrite.test.eg 3/3): a folder written as quoted pieces
+  # (path.join(ROOT, 'raid', 'idearium')) was only seen beside __dirname (86 files, including COS's build step, the boot list and the release
+  # script); a path inside a pattern (raid\/idearium\/x) lost its escapes. After the fixes all 7 pass, or fail as they did before.
+  # Open: (b) RAID entered through its own core, the pipeline calling Idearium directly (DB27); (c) Idearium's ideas in RAID's own data.

@@ -95,7 +95,7 @@ const GOOD_TEST = "'use strict';\nconst assert = require('node:assert');\nconst 
   });
 
   // ── TF-03/TF-04: the real build (only the model stubbed) ──
-  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot-files.js'));
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) return { body: { commit: { commitId: `vtm-${Date.now()}`, branch: body.branch || 'x', wall: Date.now() } } };
     if (q.url.startsWith('/api/versionium/files/limits')) return { body: { maxRequestBytes: 50e6, maxFileBytes: 20e6, maxFiles: 100000 } };
@@ -104,7 +104,7 @@ const GOOD_TEST = "'use strict';\nconst assert = require('node:assert');\nconst 
     if (q.url.startsWith('/api/versionium/history')) return { body: { commits: [] } };
     return { status: 404, body: { error: 'stub' } };
   }, require(path.join(ROOT, 'lib/nexus-client.js')).resolve('versionium').port);
-  const api = await import(path.join(ROOT, 'raid/idearium/api/index.js'));
+  const api = await import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   let made = null;
   for (let i = 0; i < 20; i++) { made = await R('POST', '/api/spec-engine/specs', { name: `tf-probe-${Date.now()}`, type: 'system', description: 'a probe system' }); if (made.status !== 503) break; await wait(250); }
@@ -142,7 +142,7 @@ const GOOD_TEST = "'use strict';\nconst assert = require('node:assert');\nconst 
     const text = `\`\`\`js ${file}\n${code}\`\`\`\n`;
     return { ok: true, text, injects: await RI.fromReply({ layer: a.layer, repo: a.repo, hat: null, text, repoDir: a.repoDir }), provider: 'ollama', providerUsed: 'ollama', elapsedMs: 5 };
   };
-  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId);
   const settle = async (runId) => { for (let i = 0; i < 160; i++) { const rs = runRows(runId); if (rs.some(r => /^contract-(complete|incomplete)$/.test(r.state)) || rs.some(r => ['failed', 'plan-failed'].includes(r.state) && !r.chunk)) return rs; await wait(150); } return runRows(runId); };
   const build = async (extra = {}) => { const b = await R('POST', `/api/repos/${repoUuid}/phases/build`, { map, phase: ph.key, backend: 'ollama', ...extra }); assert.strictEqual(b.status, 200, JSON.stringify(b.json).slice(0, 400)); return settle((b.json.data || b.json).runId); };
@@ -188,10 +188,10 @@ const GOOD_TEST = "'use strict';\nconst assert = require('node:assert');\nconst 
   });
 
   await test('TF-05', 'a person and an agent reach the same switch: Settings → Routing, and `system routing test_first <require|prefer|off>`', async () => {
-    const html = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
     assert.ok(/routing\.test_first[\s\S]{0,800}\['require', 'prefer', 'off'\][\s\S]{0,200}data-rt-tf/.test(html) && /data-rt-tf[\s\S]{0,120}rtSet\('test_first'/.test(html));
     const { pathToFileURL } = require('url');
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = RC.SPEC.find(r => r.key === 'system.routing');
     assert.deepStrictEqual(row.req({ args: ['test_first', 'prefer'], flags: {} }).body, { key: 'routing.test_first', value: 'prefer', actor: 'command' });
     const set = await R('POST', '/api/config', row.req({ args: ['test_first', 'prefer'], flags: {} }).body);

@@ -38,7 +38,7 @@ async function handle(msg) {
   try {
     if (op === 'open') {
       const win = new BrowserWindow({
-        width: msg.width || 1280, height: msg.height || 800, show: true, paintWhenInitiallyHidden: true,
+        width: msg.width || 1280, height: msg.height || 800, show: process.env.GLASS_OFFSCREEN !== '1', paintWhenInitiallyHidden: true,   // 0.60.811: never on his desktop unless GLASS_SHOW=1
         webPreferences: { offscreen: process.env.GLASS_OFFSCREEN === '1', backgroundThrottling: false, sandbox: true, contextIsolation: true },
       });
       const page = 'p' + (++seq);

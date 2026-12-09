@@ -39,7 +39,7 @@ async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}
     assert.ok(R.tailLog('lib/version.js').error, 'only logs');
   });
   await test('NR-04', 'from a watched chat: file / grep / log run; glass open is allowed; a write is still refused; the answer may be long', async () => {
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const keys = RC.SPEC.map(r => r.key.replace('.', ' '));
     for (const c of ['glass open', 'log', 'file', 'grep']) assert.ok(keys.includes(c), c);
     assert.strictEqual(await NC.readOnly({ command: 'file', args: ['x'], flags: {} }), null);

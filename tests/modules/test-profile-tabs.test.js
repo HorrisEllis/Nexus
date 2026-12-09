@@ -206,11 +206,11 @@ function dispatcherFor(r, { accountRouting, openProfile = null } = {}) {
     const cg = fs.readFileSync(path.join(ROOT, 'clear-glass/src/main/index.js'), 'utf8');
     assert.ok(cg.includes("'/providers/:id/profile'") && cg.includes("'/providers/:id/profiles'"), 'Clear Glass routes');
     assert.ok(/opts\.partition \|\| \(typeof this\.jarFor === 'function' && this\.jarFor\(providerId\)\) \|\| `persist:ncp-\$\{providerId\}`/.test(fs.readFileSync(path.join(ROOT, 'clear-glass/src/providers/host.js'), 'utf8')), 'ProviderHost takes the profile session');
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes("['api','accounts','profiles']"));
-    const CMD = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+    const CMD = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
     assert.ok(CMD.includes("key: 'accounts.profiles'"));
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
     assert.ok(ui.includes('id="acct-tabs"') && ui.includes("api('/api/accounts/profiles')"));
   });
 

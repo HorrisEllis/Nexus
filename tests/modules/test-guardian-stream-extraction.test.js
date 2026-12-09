@@ -60,15 +60,15 @@ function fakeGuardianJobsServer(jobs) {
 }
 
 async function main() {
-  const { reconcileInFlightChunks } = require(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'));
+  const { reconcileInFlightChunks } = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'));
 
   await test('a code chunk (real extension, one clean fenced block) is properly extracted before completeChunk', async () => {
     const { server, port } = await fakeGuardianJobsServer([
       { id: 'job-1', status: 'complete', responseText: 'Here you go:\n\n```javascript\nfunction add(a,b){return a+b;}\n```\n\nLet me know if you need anything else!' },
     ]);
     process.env.GUARDIAN_PORT = String(port);
-    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'))];
-    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'));
+    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'))];
+    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'));
     const se = fakeSpecEngine([{ uuid: 'c1', sectionId: 'add-fn', status: 'building', jobId: 'job-1', realPath: 'lib/add.js' }]);
     await reconcile(se);
     server.close();
@@ -83,8 +83,8 @@ async function main() {
       { id: 'job-2', status: 'complete', responseText: 'I looked at this and I think the function should just add the two numbers together.' },
     ]);
     process.env.GUARDIAN_PORT = String(port);
-    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'))];
-    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'));
+    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'))];
+    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'));
     const se = fakeSpecEngine([{ uuid: 'c2', sectionId: 'add-fn', status: 'building', jobId: 'job-2', realPath: 'lib/add.js' }]);
     await reconcile(se);
     server.close();
@@ -98,8 +98,8 @@ async function main() {
       { id: 'job-3', status: 'complete', responseText: 'This system exists to answer real user questions accurately and helpfully, with no fenced code anywhere in this reply.' },
     ]);
     process.env.GUARDIAN_PORT = String(port);
-    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'))];
-    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'));
+    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'))];
+    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'));
     const se = fakeSpecEngine([{ uuid: 'c3', sectionId: 'purpose', status: 'building', jobId: 'job-3', realPath: null }]);
     await reconcile(se);
     server.close();
@@ -114,8 +114,8 @@ async function main() {
       { id: 'job-4', status: 'complete', responseText: 'Real README prose, no fences, written directly as markdown content.' },
     ]);
     process.env.GUARDIAN_PORT = String(port);
-    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'))];
-    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'idearium', 'lib', 'guardian-stream.cjs'));
+    delete require.cache[require.resolve(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'))];
+    const { reconcileInFlightChunks: reconcile } = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'guardian-stream.cjs'));
     const se = fakeSpecEngine([{ uuid: 'c4', sectionId: 'readme', status: 'building', jobId: 'job-4', realPath: 'README.md' }]);
     await reconcile(se);
     server.close();

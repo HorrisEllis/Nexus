@@ -110,7 +110,7 @@ async function main() {
   });
 
   await test('RC-07', 'chunk dispatch: a cut reply is finished by the same agent before the detector judges it', async () => {
-    const CD = await import(pathToFileURL(path.join(__dirname, '../../raid/idearium/spec-engine/chunk-dispatch.js')).href);
+    const CD = await import(pathToFileURL(path.join(__dirname, '../../raid/pipeline/idearium/spec-engine/chunk-dispatch.js')).href);
     const body = 'export function total(items) {\n  let sum = 0;\n  for (const it of items) sum += it.price * it.qty;\n';
     const prompts = [];
     const dispatchFn = async (p) => {

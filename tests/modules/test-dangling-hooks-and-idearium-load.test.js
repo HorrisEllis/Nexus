@@ -169,15 +169,15 @@ async function main() {
       const { FILES } = sm.scanTree();
       const leaked = FILES.filter(f => f[0].startsWith('idearium/repo/repos/'));
       assert.strictEqual(leaked.length, 0, `mapped as Nexus source: ${leaked.slice(0, 3).map(f => f[0]).join(', ')}`);
-      assert.ok(FILES.some(f => f[0] === 'raid/idearium/repo/index.js'), 'the real idearium/repo code is still scanned');
+      assert.ok(FILES.some(f => f[0] === 'raid/pipeline/idearium/repo/index.js'), 'the real idearium/repo code is still scanned');
     } finally {
       if (made) fs.rmSync(path.join(ROOT, 'idearium/repo/repos/__dh201_probe__'), { recursive: true, force: true });
     }
   });
 
   // ── IM-0xx RepoLayer.materialize ────────────────────────────────────────
-  const se = await import('../../raid/idearium/spec-engine/index.js');
-  const { RepoLayer } = await import('../../raid/idearium/repo/index.js');
+  const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
+  const { RepoLayer } = await import('../../raid/pipeline/idearium/repo/index.js');
   const mkFiles = (n) => Array.from({ length: n }, (_, i) => ({
     path: `mm9/d${i % 13}/f-${i}.js`,
     content: `// file ${i}\n` + 'const line = 1;\n'.repeat(60 + (i % 7) * 30),
@@ -221,7 +221,7 @@ async function main() {
   });
 
   // ── UI-0xx idearium health ──────────────────────────────────────────────
-  const appSrc = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
   const fnSrc = appSrc.match(/async function _ideariumAlive\(base\) \{[\s\S]*?\n\}/);
 
   async function alive(status, body) {

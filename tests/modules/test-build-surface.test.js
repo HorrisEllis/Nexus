@@ -24,10 +24,10 @@ async function t(id, name, fn) {
 
 (async () => {
   console.log('\n  test-build-surface.test.js');
-  const FS = await import(path.join(ROOT, 'raid/idearium/repo/file-state.js'));
-  const DV = await import(path.join(ROOT, 'raid/idearium/repo/deviation.js'));
-  const SP = await import(path.join(ROOT, 'raid/idearium/repo/spec-plan.js'));
-  const BP = await import(path.join(ROOT, 'raid/idearium/repo/build-plan.js'));
+  const FS = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/file-state.js'));
+  const DV = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/deviation.js'));
+  const SP = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/spec-plan.js'));
+  const BP = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/build-plan.js'));
   const ENV = require(path.join(ROOT, 'cos/testenv/environment.js'));
 
   await t('BS2-01', 'every state: committed, modified, new, deleted; a proposal-only file is listed as pending (greyed); proposals and staged batches marked', () => {

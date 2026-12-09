@@ -26,7 +26,7 @@ const MAX_QUESTION = 240;   // a question, not a pasted page — longer prose go
 
 let _spec = null;
 async function _table() {
-  if (!_spec) _spec = (await import(pathToFileURL(path.join(__dirname, '..', '..', '..', 'raid', 'idearium', 'cli', 'route-commands.js')).href)).SPEC;
+  if (!_spec) _spec = (await import(pathToFileURL(path.join(__dirname, '..', '..', '..', 'raid', 'pipeline', 'idearium', 'cli', 'route-commands.js')).href)).SPEC;
   return _spec;
 }
 

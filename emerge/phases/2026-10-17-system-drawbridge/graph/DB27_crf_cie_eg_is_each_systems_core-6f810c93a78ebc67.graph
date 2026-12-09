@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796823522017
+exported_at: 1796824294833
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823522017
-lastSeenAt: 1796823522017
+firstSeenAt: 1796824294833
+lastSeenAt: 1796824294833
 fingerprint: null
 payload:
   for: DB27_crf_cie_eg_is_each_systems_core
@@ -113,13 +113,14 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 22
+    layer: 23
     deps:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
     dependents:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB30_architect_manages_the_architecture_on_the_canvas
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
     upstream:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB10_shadow_and_negative_space_at_the_drawbridge
@@ -155,22 +156,26 @@ payload:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB30_architect_manages_the_architecture_on_the_canvas
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
     blockedBy:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
     unlocks:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB30_architect_manages_the_architecture_on_the_canvas
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
     conflicts: []
     dangling: []
     lines:
-      - layer 22 · ON THE CRITICAL PATH · blocked by DB26_the_ui_floats_on_the_registry
+      - layer 23 · ON THE CRITICAL PATH · blocked by DB26_the_ui_floats_on_the_registry
       - 'depends on (1): DB26_the_ui_floats_on_the_registry · all upstream 30'
       - >-
-        needed by (3): DB28_every_crossing_measured_versioned_reversible,
+        needed by (4): DB28_every_crossing_measured_versioned_reversible,
         DB29_components_core_modules_additive_through_the_regression_gate,
-        DB30_architect_manages_the_architecture_on_the_canvas · finishing it unlocks
+        DB30_architect_manages_the_architecture_on_the_canvas,
+        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag · finishing it unlocks
         DB28_every_crossing_measured_versioned_reversible,
-        DB30_architect_manages_the_architecture_on_the_canvas
+        DB30_architect_manages_the_architecture_on_the_canvas,
+        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
     edges:
       - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
         kind: declared

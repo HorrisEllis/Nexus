@@ -825,7 +825,7 @@ const UI_SYSTEMS = ['cortex','guardian','idearium','emerge','orchestrator'];
 const SYSTEM_LOCAL_UI_DIRS = [
   // guardian UI absorbed into main nexus UI — no separate guardian/ui
   { system:'cortex',       dir: path.join(ROOT,'cortex','ui') },
-  { system:'idearium',     dir: path.join(ROOT,'raid', 'idearium','ui') },
+  { system:'idearium',     dir: path.join(ROOT,'raid', 'pipeline', 'idearium','ui') },
   { system:'nexus',        dir: path.join(ROOT, 'lib', 'ui') },
   { system:'emerge',       dir: path.join(ROOT, 'lib', 'ui') },        // emerge IDE ui lives at root ui/
   { system:'orchestrator', dir: path.join(ROOT, 'lib', 'ui', 'orchestrator') },
@@ -1328,7 +1328,7 @@ if (M==='GET' && u.pathname==='/nexus-bus/sse') {
     }
     // §0.39.271 R1 (docs/2026-09-27-one-idearium-phases-living-spec-nodes-phasemap.spec) —
     // James's screenshot: ":9000 → route not found: GET /idearium/". The TV shell is
-    // served at "/", so its relative '../raid/idearium/' resolves to /idearium/, a
+    // served at "/", so its relative '../raid/pipeline/idearium/' resolves to /idearium/, a
     // DIRECTORY — the two file checks above never match a directory. A top-level
     // segment that names a UI directory (under ui/, or a system UI served under
     // /ui/<name>/ above: idearium, architect) is redirected to /ui/<path>, where the

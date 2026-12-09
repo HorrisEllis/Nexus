@@ -99,9 +99,9 @@ async function main() {
     assert.ok(onDiskAt <= 6000, `first flush after ${onDiskAt} ms`);
   });
 
-  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
-  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/index.js')).href);
-  const NS = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/nexus-self.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
+  const { RepoLayer } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/index.js')).href);
+  const NS = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/nexus-self.js')).href);
   const rl = new RepoLayer({ specEngine: se });
   const live = fs.mkdtempSync(path.join(TMP, 'live-'));
   for (const [f, t] of Object.entries(FILES)) { fs.mkdirSync(path.dirname(path.join(live, 'lib', f)), { recursive: true }); fs.writeFileSync(path.join(live, 'lib', f), t); }
@@ -143,7 +143,7 @@ async function main() {
 
   const ollama = await fakeOllama();
   const env = { ...process.env, IDEARIUM_PORT: String(PORT), OLLAMA_HOST: `127.0.0.1:${ollama.address().port}`, OLLAMA_PORT: String(ollama.address().port), NEXUS_SELF_AUTOSYNC: '0' };
-  const child = spawn(process.execPath, ['raid/idearium/api/index.js'], { cwd: ROOT, env });
+  const child = spawn(process.execPath, ['raid/pipeline/idearium/api/index.js'], { cwd: ROOT, env });
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   try {
     await waitReady(child);

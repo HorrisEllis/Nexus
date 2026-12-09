@@ -76,7 +76,9 @@ function glassTransport(bin) {
   // §0.60.158 — a fresh profile per launch, as the Chromium transport already has: no page state carries from one run to the next
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'glass-host-'));
   // 0.60.780 — James, 2026-12-07: "the desktop should have nothing to do with it": an agent's pages render offscreen on any platform when asked (GLASS_OFFSCREEN=1)
-  const env = { ...process.env, GLASS_OFFSCREEN: (headless || process.env.GLASS_OFFSCREEN === '1') ? '1' : '', GLASS_PROFILE: profile };
+  // 0.60.811 — James, 2026-12-09, test windows popping up on his desktop: "why are windows opening on my pc for clearglass." Offscreen is the
+  // default on every platform; a window is shown only when GLASS_SHOW=1 is set on purpose.
+  const env = { ...process.env, GLASS_OFFSCREEN: (headless || process.env.GLASS_SHOW !== '1') ? '1' : '', GLASS_PROFILE: profile };
   delete env.ELECTRON_RUN_AS_NODE;
   const child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], env });
   const pending = new Map(); let seq = 0; let buf = ''; let stderr = ''; let sock = null;

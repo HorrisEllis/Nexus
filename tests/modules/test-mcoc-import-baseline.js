@@ -26,17 +26,17 @@ async function t(name, fn) {
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
-  const verifyLazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
-  const snap = await import(path.join(ROOT, 'raid/idearium/repo/snapshot.js'));
-  const base = await import(path.join(ROOT, 'raid/idearium/repo/import-baseline.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/import-pipeline.js'));
+  const verifyLazy = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/verify-lazy.js'));
+  const snap = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot.js'));
+  const base = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/import-baseline.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
   const engine = require(path.join(ROOT, 'versionium/lib/engine.js'));
   const files = require(path.join(ROOT, 'versionium/lib/files.js'));
   const { jaaDB } = require(path.join(ROOT, 'versionium/lib/store.js'));
-  const core = require(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'));
+  const core = require(path.join(ROOT, 'raid/pipeline/idearium/lib/config-core.cjs'));
 
-  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository');
+  const NODE_DIR = path.join(ROOT, 'raid/pipeline/idearium/data/nodes/repository');
   const uuids = []; const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mcoc-repo-'));
   const big = (tag) => Array.from({ length: 40 }, (_, i) => `const ${tag}${i} = ${i}; // a reasonably long line of source text\n`).join('');
   async function makeRepo(name, fileMap) {
@@ -88,7 +88,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     assert.strictEqual(rec.testState.available, false); assert.strictEqual(rec.testState.status, 'pending');
   });
   await t('an IMPORTED repo\'s source-layer files (a binary that is not in repo.files) are captured in the baseline', async () => {
-    const sourceFiles = await import(path.join(ROOT, 'raid/idearium/repo/source-files.js'));
+    const sourceFiles = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/source-files.js'));
     const dir = path.join(tmpRoot, 'mcoc-src'); uuids.push('mcoc-src');
     const bin = Buffer.from([0, 1, 2, 250, 255, 0, 7]);
     const w = sourceFiles.writeSourceFiles(dir, [
@@ -130,7 +130,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   console.log('\n── source-layer single-file primitives (real) ───────────');
-  const sfm = await import(path.join(ROOT, 'raid/idearium/repo/source-files.js'));
+  const sfm = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/source-files.js'));
   const sdir = path.join(tmpRoot, 'src-prim');
   const initial = [{ path: 'a.txt', buffer: Buffer.from('one\n') }, { path: 'b.bin', buffer: Buffer.from([0, 1, 2]), binary: true }, { path: 'c.txt', buffer: Buffer.from('three\n') }];
   sfm.writeSourceFiles(sdir, initial);
@@ -239,7 +239,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   console.log('\n── wiring (structural — the routes are exercised over HTTP) ──');
-  const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
   const caseBody = (name) => { const i = api.indexOf(`case '${name}': {`); return api.slice(i, api.indexOf("\n    case '", i + 10)); };
   await t('archive import, project import and chunk run each call the baseline hook, never awaited', () => {
     for (const [c, reason] of [['repo.import-archive', 'import-archive'], ['project-import.finalize', 'project-import'], ['repo.chunk.run', 'chunk-run']]) {

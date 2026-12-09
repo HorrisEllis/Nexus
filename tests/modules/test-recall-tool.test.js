@@ -77,7 +77,7 @@ const serve = (routes) => new Promise(r => { const s = http.createServer((req, r
     assert.strictEqual(require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js')).groupOf ? require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js')).groupOf('nexus.recall.tool').id : 'memory', 'memory');
     assert.ok(read('lib/agent-tools/tool-guide.js').includes("'nexus.recall.tool'"));
     assert.ok(/'0\.60\.261': \['nexus\.recall\.tool'\]/.test(read('lib/hat-seed.js')));
-    const C = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const C = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     assert.ok(C.SPEC.find(r => r.key === 'recall'));
     assert.ok(read('guardian/server.js').includes("url.pathname === '/api/responses/recent'"));
     /* 2026-11-06 merge: Loom wiring no longer required — James, 2026-11-03: "Not loom. Never said loom. Loom is going to be removed" (docs/CLAUDE.md, rule 3) */ true;

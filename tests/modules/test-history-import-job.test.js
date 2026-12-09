@@ -65,7 +65,7 @@ async function until(HJ, ms = 60000) { const t0 = Date.now(); let st; do { await
     check('HJ-13 nothing given: said so', HJ.start({ into: INTO }).result.error === 'nothing to import — drop zips or give a folder');
 
     // ── HJ-2x idearium's real router ──
-    const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+    const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
     const g = await api._route('GET', '/api/history/import');
     check('HJ-20 GET /api/history/import answers the job status', g.status === 200 && g.json.ok && 'state' in (g.json.data || g.json));
     const p = await api._route('POST', '/api/history/import', { paths: [paths[0]], dryRun: true });
@@ -74,12 +74,12 @@ async function until(HJ, ms = 60000) { const t0 = Date.now(); let st; do { await
     await until(HJ);
     const e = await api._route('POST', '/api/history/import', { paths: [path.join(TMP, 'missing.zip')] });
     check('HJ-22 a bad start is a 400 with the reason', e.status === 400 && /not found on this machine/.test(e.json.error));
-    const pageRoute = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const pageRoute = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     check('HJ-23 idearium serves the page and streams uploads (the upload skips the JSON body reader)', /cleanUrl === '\/archive-import\.html'/.test(pageRoute) && /route\.action !== 'history\.import\.upload'/.test(pageRoute)
-      && fs.existsSync(path.join(ROOT, 'raid/idearium/ui/archive-import.html')));
+      && fs.existsSync(path.join(ROOT, 'raid/pipeline/idearium/ui/archive-import.html')));
 
     // ── HJ-3x the command ──
-    const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
     const re = new RegExp(app.match(/const ARCHIVE_IMPORT_INTENT = \/(.+)\/i;/)[1].replace(/\\\\/g, '\\'), 'i');
     check('HJ-30 idearium CLI: /import-archives (and /archives) open the drop box; /help lists it', /case 'import-archives': case 'archives': case 'archive':/.test(app) && /\/import-archives\s+drop your NEXUS release zips/.test(app));
     check('HJ-31 plain words open it too — and ordinary coding prompts do not', re.test('import my archives') && re.test('can you load the nexus zips') && !re.test('import the history module into x.js') && !re.test('explain this archive format'));

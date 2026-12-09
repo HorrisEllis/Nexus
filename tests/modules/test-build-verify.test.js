@@ -86,7 +86,7 @@ async function main() {
     assert.match(d.checks.tests.why, /not installed here/);
   });
 
-  const se = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/spec-engine/index.js')).href);
+  const se = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/index.js')).href);
   await test('BV-07', 'markForRepair + the repair block + repairHistory', async () => {
     const m = se.createFileTreeSpec({ name: 'bv-sum', plan: { files: [{ path: 'lib/sum.js', layer: 'kernel', purpose: 'sum' }, { path: 'test/sum.test.js', layer: 'test' }] } });
     const c = m.chunks.find(x => x.realPath === 'lib/sum.js');
@@ -130,11 +130,11 @@ async function main() {
     assert.strictEqual(Detector.truncation('```js\nconst a = 1;\n', Detector.profile(prompt, { kind: 'file' })).reason, 'code_fence_not_closed');
     assert.strictEqual(Detector.truncation('   ', Detector.profile(prompt, { kind: 'file' })).reason, 'empty');
     // §0.39.307 — a document section is now judged as a 'section' (it was null); a file chunk is still a 'file'
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/spec-engine/chunk-dispatch.js'), 'utf8'), /kind:\s*chunk\.realPath \? 'file' : \(chunk\.sectionId \? 'section' : null\)/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/spec-engine/chunk-dispatch.js'), 'utf8'), /kind:\s*chunk\.realPath \? 'file' : \(chunk\.sectionId \? 'section' : null\)/);
   });
 
   await test('BV-10', 'the build path: fence → code on both paths; repairs skip reuse; Ollama via the hardened client; flush', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     const build = api.slice(api.indexOf("case 'speceng.build':"), api.indexOf("case 'speceng.chunk.fail':"));
     assert.match(build, /if \(!body\.noReuse && !chunk\.repair\) \{/);
     assert.match(build, /if \(!body\.noReuse && !chunk\.repair && chunk\.realPath\) \{/);
@@ -142,7 +142,7 @@ async function main() {
     assert.match(build.slice(build.indexOf("case 'speceng.chunk.complete':")), /_fileContentFromReply\(pre, content\)/);
     // the normaliser itself, lifted out of the module and run
     const src = api.slice(api.indexOf('function _fileContentFromReply('), api.indexOf('function _storeBuilt('));
-    const fn = new Function('path', '_require', `${src}; return _fileContentFromReply;`)(path, (p) => require(path.join(ROOT, 'raid/idearium/api', p)));
+    const fn = new Function('path', '_require', `${src}; return _fileContentFromReply;`)(path, (p) => require(path.join(ROOT, 'raid/pipeline/idearium/api', p)));
     assert.deepStrictEqual(fn({ realPath: 'package.json' }, '```json\n{"a":1}\n```'), { ok: true, content: '{"a":1}\n' });
     assert.deepStrictEqual(fn({ realPath: 'src/a.js' }, 'Here you go:\n```js\nconst a = 1;\n```\nDone.'), { ok: true, content: 'const a = 1;\n' });
     assert.strictEqual(fn({ realPath: 'src/a.js' }, '```js\nconst a = ').ok, false, 'an unclosed fence is never written');
@@ -150,19 +150,19 @@ async function main() {
     const keep = '# Title\n\n```js\nx()\n```\n';
     assert.deepStrictEqual(fn({ realPath: 'README.md' }, keep), { ok: true, content: keep }, 'a README keeps its own fences');
     assert.deepStrictEqual(fn({ sectionId: 'purpose' }, '```x```'), { ok: true, content: '```x```' }, 'a prose section is untouched');
-    const as = fs.readFileSync(path.join(ROOT, 'raid/idearium/agent-suite/index.js'), 'utf8');
-    assert.match(as.slice(as.indexOf('export async function generateWithOllama')), /OC\.callOllamaRaw\(model, prompt, null, Math\.min\(timeoutMs, 120000\), 'raid\/idearium\/agent-suite', \{ system, temperature: 0\.3 \}\)/);
+    const as = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/agent-suite/index.js'), 'utf8');
+    assert.match(as.slice(as.indexOf('export async function generateWithOllama')), /OC\.callOllamaRaw\(model, prompt, null, Math\.min\(timeoutMs, 120000\), 'raid\/pipeline\/idearium\/agent-suite', \{ system, temperature: 0\.3 \}\)/);
     assert.strictEqual(typeof require('../../cortex/memory/jaa-db.js').jaaDB.flush, 'function');
   });
 
   await test('BV-11', 'the surfaces: routes, CLI, the Plan panel', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     for (const r of ["['POST',   ['api','repos',    ':uuid','verify'],                'repo.verify']", "['POST',   ['api','repos',    ':uuid','prove'],                 'repo.prove']",
       "['GET',    ['api','repos',    ':uuid','prove'],                 'repo.prove.status']", "['POST',   ['api','repos',    ':uuid','prove','cancel'],        'repo.prove.cancel']"]) assert.ok(api.includes(r), r);
     assert.match(api, /_buildingSpecs\.add\(repo\.specUuid\)/, 'the queue never builds a spec a proof run is building');
-    const cli = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/index.js'), 'utf8');
+    const cli = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/index.js'), 'utf8');
     assert.match(cli, /async 'verify'\(os/); assert.match(cli, /async 'prove'\(os/);
-    const pp = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8');
+    const pp = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8');
     assert.match(pp, /\$\{_planProof\(\)\}/); assert.match(pp, /\/api\/repos\/\$\{repo\.uuid\}\/verify/); assert.match(pp, /\/api\/repos\/\$\{repo\.uuid\}\/prove/);
     assert.match(pp, /prove\\\.\|verify/, 'the panel repaints on prove/verify events');
   });

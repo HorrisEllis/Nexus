@@ -22,7 +22,7 @@ async function main() {
   const RA = require(path.join(ROOT, 'lib', 'repo-agent.js'));
   const RS = require(path.join(ROOT, 'lib', 'run-state.js'));
   const bus = require(path.join(ROOT, 'lib', 'nexus', 'nexus-bus.js'));
-  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   const seen = []; for (const t of ['run.started', 'run.resumed', 'run.finished', 'run.lost', 'run.fallback']) bus.on(t, () => seen.push(t));
 

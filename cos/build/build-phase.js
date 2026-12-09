@@ -82,7 +82,7 @@ const primitiveVocab = () => {
   const items = [];
   try { const s = fs.readFileSync(path.join(ROOT, 'pillar', 'contracts', 'contracts.eg'), 'utf8'); const re = /id: "pillar:([a-z]+)"[\s\S]{0,400}?meaning: "([^"]{0,200})/g; let m;
     while ((m = re.exec(s))) items.push({ id: 'pillar:' + m[1], kind: 'pillar', title: m[1], text: m[2] }); } catch (_) {}
-  try { const s = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'lib', 'gaps.eg'), 'utf8'), b = /let BUILTINS = \[([^\]]+)\]/.exec(s);
+  try { const s = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'lib', 'gaps.eg'), 'utf8'), b = /let BUILTINS = \[([^\]]+)\]/.exec(s);
     for (const n of (b ? b[1].match(/"([a-z_0-9]+)"/g) || [] : []).map((x) => x.slice(1, -1))) if (n.includes('_') || ['json', 'sha256', 'hex', 'utf8', 'split', 'join', 'keys', 'values', 'sqrt', 'floor'].includes(n)) items.push({ id: 'emerge:' + n, kind: 'emerge', title: n, text: '' }); } catch (_) {}
   const walk = (d, depth) => { if (depth > 5) return; let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch (_) { return; }
     for (const e of es) { if (e.isDirectory()) { if (!/^(node_modules|data|phases|_archive|\.git|eg-build|test|tests|build|bench)$/.test(e.name)) walk(path.join(d, e.name), depth + 1); }

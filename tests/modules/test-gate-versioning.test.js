@@ -129,11 +129,11 @@ function fakeVersions() {
   }));
 
   await test('GV-06', 'wired: Idearium gives RAID the versioning; route, command and Plan show it', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/p\.state\.baseCommit = p\.state\.baseCommit \|\| commitId/.test(api) && /RHx\.restoreFile\(_vcall, target\.uuid, toCommit/.test(api) && /RIx\.reject\(/.test(api) && /causedBy: runId, versioning,/.test(api));
     assert.ok(/if \(query\.gate\)/.test(api) && /CG\.compare\(L\.payload/.test(api));
-    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8').includes('[--gate id]'));
-    assert.ok(/passed at \$\{String\(b\.commit\)/.test(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/plan-panel.js'), 'utf8')));
+    assert.ok(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8').includes('[--gate id]'));
+    assert.ok(/passed at \$\{String\(b\.commit\)/.test(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/plan-panel.js'), 'utf8')));
   });
 
   fs.rmSync(tmp, { recursive: true, force: true });

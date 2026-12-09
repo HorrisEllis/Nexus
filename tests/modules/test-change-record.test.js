@@ -107,9 +107,9 @@ const NEW = 'const a = 2;\nconst b = 3;\nmodule.exports = { a, b };\n';
     assert.ok(CR.lines(none).some(l => /^checked: not tested: this repo has no folder/.test(l)));
   });
 
-  const api = await import('../../raid/idearium/api/index.js');
+  const api = await import('../../raid/pipeline/idearium/api/index.js');
   await test('CR-05', 'GET /api/repos/:uuid/changes and /changes/:id answer through the real router; the command row', async () => {
-    await import('../../raid/idearium/spec-engine/index.js');
+    await import('../../raid/pipeline/idearium/spec-engine/index.js');
     let made = null;
     for (let i = 0; i < 40; i++) { made = await api._route('POST', '/api/repos', { name: 'cr-fixture', bare: true, source: 'create' }); if (made.json && made.json.repo) break; await new Promise(r => setTimeout(r, 100)); }
     const uuid = made.json.repo.uuid;
@@ -125,7 +125,7 @@ const NEW = 'const a = 2;\nconst b = 3;\nmodule.exports = { a, b };\n';
     assert.deepStrictEqual(o.change.what.lines, { added: 1, removed: 0 }, 'a new file: every line added');
     assert.ok(Array.isArray(o.lines) && o.lines.length);
     assert.strictEqual((await api._route('GET', `/api/repos/${uuid}/changes/nope`)).status, 404);
-    const rc = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const rc = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const rows = rc.SPEC || rc.ROWS || rc; const row = rows.find(x => x.key === 'repo.record');
     // found building this: 'repo.changes' was taken (the proposals row) and the second was silently shadowed — keys are unique
     const seen = new Map(), dup = []; for (const x of rows) { if (seen.has(x.key)) dup.push(x.key); seen.set(x.key, 1); }
@@ -142,7 +142,7 @@ const NEW = 'const a = 2;\nconst b = 3;\nmodule.exports = { a, b };\n';
     let browser = null;
     try { browser = await glass.chromium.launch(); } catch (e) { console.log(`  - CR-06 SKIPPED: Clear Glass's engine (${eng.kind}) could not start (${e.message.split('\n')[0]})`); skipped++; }
     if (browser) {
-      const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+      const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cr-ui-'));
       fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="panel"></div><script>
   const CALLS = []; const CURRENT_API_REPO = { uuid: 'r1' };

@@ -15,7 +15,7 @@ function fakeRes() { const r = { code: 0, body: null, writeHead(c) { r.code = c;
 
 (async () => {
   console.log('\n⬡  CM3 — commands first\n');
-  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
   const row = (k) => SPEC.find(r => r.key === k);
 
   await test('CM3-01', 'the rows exist: repo phasemap, repo phase (runs | build), repo versions, store, ollama tape — and their requests', async () => {

@@ -43,12 +43,12 @@ async function test(id, desc, fn) {
     assert.strictEqual(c.wrapper, null);
     const d = extractZipToFiles({ ...opts, stripWrapper: false, buf: zipOf([['mm9/main.js', 'x']]) });
     assert.deepStrictEqual([d.wrapper, d.realFiles[0].path], [null, 'mm9/main.js'], 'off unless asked');
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.strictEqual((api.match(/stripWrapper:\s+true/g) || []).length, 2, 'project-import.finalize and repo.import-archive');
   });
 
   await test('MR-02', 'nine roadmap-named files: counted, the empty ones left out and said, the JSON-backed one primary', async () => {
-    const RIm = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/roadmap-import.js')).href);
+    const RIm = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap-import.js')).href);
     const files = {
       'phasemap/phases.json': JSON.stringify({ phases: [{ id: 'P0', name: 'ground' }, { id: 'P1', name: 'substrate' }] }),
       'phasemap/PHASEMAP.md': '## P0 — GROUND\n',
@@ -61,7 +61,7 @@ async function test(id, desc, fn) {
   });
 
   await test('MR-03', 'no test script: proof runs the project\'s own runner and says which; no runner either: said', async () => {
-    const P = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/proof-run.js')).href);
+    const P = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/proof-run.js')).href);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mr03-'));
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'mastermind', scripts: { start: 'electron .' } }));
     fs.mkdirSync(path.join(dir, 'tests'));

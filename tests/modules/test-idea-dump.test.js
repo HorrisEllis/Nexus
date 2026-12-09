@@ -12,8 +12,8 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.stack}`); failed++; } }
 (async () => {
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
-  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
+  const { SPEC } = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
   const row = SPEC.find(r => r.key === 'dump');
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   await test('ID-01', 'one idea from the command lands in the Void verbatim', async () => {

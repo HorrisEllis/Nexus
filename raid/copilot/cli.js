@@ -357,7 +357,7 @@ async function exec(input) {
       '/cockpit':  'lib/cockpit/cli.js',
       '/forge':    'lib/cockpit/cli.js',
       '/cortex':   'cortex/cortex.js',
-      '/idearium': 'raid/idearium/cli/index.js',
+      '/idearium': 'raid/pipeline/idearium/cli/index.js',
       '/nexus':    'lib/cli/nexus.js',       // utility commands: status, jobs, watch, gaps, snr, tag, ...
       '/copilot':  'raid/copilot/cli.js',
       '/cp':       'raid/copilot/cli.js',

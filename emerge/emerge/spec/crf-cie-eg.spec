@@ -1948,3 +1948,8 @@ spec:
 # ledger become each system's core, replacing server.js (DB27); the deviation (wave.eg) and the deltas join the core, so every crossing is a
 # benchmark, every change a version, every version compared with the last, and any state reversible from the ledger (DB28); components one
 # file each, additions modules, through the regression gate (DB29); Architect manages it on the canvas (DB30).
+
+# ── ADDENDUM 2026-12-09 (0.60.811) — the encoder open-ended, carried by the compiler; the core's features by flag (his) ──
+# James, 2026-12-09: "i want this done. what if we make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through it. · the compiler does this. maybe have flags or options to enable these as features." Mapped: DB31 (docs/2026-10-17-system-drawbridge-phasemap.spec): each encoded form a module, added never edited;
+# the encoder versioned and the compiler upgrading older programs as they pass through it, each upgrade kept; the ledger, deviation, deltas,
+# reversal and the regression gate as options the compiler enables per system.

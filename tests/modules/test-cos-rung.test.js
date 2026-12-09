@@ -83,7 +83,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   });
 
   await test('ER-05', 'wired into ▶ build: new JS files only, not when off, before the ladder; proposed and stored verified; Emerge only by its command line', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     const hook = src.indexOf("if (!gate.parent && policy.emergeFirst !== 'off' && /\\.[cm]?js$/.test(f) && vfr && vfr.verdict === 'missing' && order.length)");
     const ladder = src.indexOf('const out = await PRt.climb({ rungs: order, policy,', hook);
     assert.ok(hook > 0 && ladder > hook, 'the Emerge rung runs before the JavaScript ladder');
@@ -98,10 +98,10 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   await test('ER-06', 'the setting: policy, config, screen, command', () => {
     const P = require(path.join(ROOT, 'lib/pipeline-routing.js'));
     assert.strictEqual(P.DEFAULTS.emergeFirst, 'prefer'); assert.strictEqual(P.policyFrom({ emerge_first: 'off' }).emergeFirst, 'off'); assert.strictEqual(P.policyFrom({}).emergeFirst, 'prefer');
-    assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/lib/config-core.cjs'), 'utf8'), /emerge_first:\s+\{ default: 'prefer', enum: \['prefer', 'off'\]/);
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/settings.html'), 'utf8');
+    assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/lib/config-core.cjs'), 'utf8'), /emerge_first:\s+\{ default: 'prefer', enum: \['prefer', 'off'\]/);
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/settings.html'), 'utf8');
     assert.match(ui, /routing\.emerge_first/); assert.match(ui, /rtSet\('emerge_first', b\.dataset\.rtEw\)/);
-    const row = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'system.routing');
+    const row = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).SPEC.find(r => r.key === 'system.routing');
     assert.deepStrictEqual(row.req({ args: ['emerge_first', 'off'], flags: {} }).body, { key: 'routing.emerge_first', value: 'off', actor: 'command' });
   });
 
@@ -227,8 +227,8 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
   await test('ER-11', 'a plan without a model names a new file\'s exports from the phase\'s own words (0.60.617, his "Everything chunked, decomposed"): the skeleton the rung fills', () => {
     const P = require(path.join(ROOT, 'lib', 'phase-plan.js'));
     const does = 'A pure module: autocorrect(body: string) -> { body: string, fixes: list } rewrites what a small model wrote';
-    const r = P.derivePlan({ phaseKey: 'EMB3', does, files: ['raid/idearium/lib/autocorrect.js', 'raid/idearium/lib/test/autocorrect.test.js'], codeOf: () => null });
-    const src = r.plan.files.find(f => f.path === 'raid/idearium/lib/autocorrect.js'), t = r.plan.files.find(f => f.path.endsWith('.test.js'));
+    const r = P.derivePlan({ phaseKey: 'EMB3', does, files: ['raid/pipeline/idearium/lib/autocorrect.js', 'raid/pipeline/idearium/lib/test/autocorrect.test.js'], codeOf: () => null });
+    const src = r.plan.files.find(f => f.path === 'raid/pipeline/idearium/lib/autocorrect.js'), t = r.plan.files.find(f => f.path.endsWith('.test.js'));
     assert.deepStrictEqual(src.exports.map(e => e.signature), ['autocorrect(body: string) -> { body: string, fixes: list }']);
     assert.ok(R.skeletonOf(src.exports), 'the rung can write its skeleton from it');
     assert.strictEqual(t.exports.length, 0, 'the test file is not given the module\'s exports');
@@ -254,7 +254,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     for (const [k, v] of Object.entries(r2.files)) { fs.mkdirSync(path.dirname(path.join(dir, k)), { recursive: true }); fs.writeFileSync(path.join(dir, k), v); }
     const m2 = await import(pathToFileURL(path.join(dir, 'lib', 'wrapit.js')).href);
     assert.deepStrictEqual(m2.wrapit('a'), { body: 'a', fixes: [] }, 'a returned map is a plain object');
-    assert.strictEqual(R.moduleTypeOf(ROOT, 'raid/idearium/lib/autocorrect.js'), 'module');
+    assert.strictEqual(R.moduleTypeOf(ROOT, 'raid/pipeline/idearium/lib/autocorrect.js'), 'module');
     assert.strictEqual(R.moduleTypeOf(ROOT, 'lib/x.js'), 'commonjs');
   });
 

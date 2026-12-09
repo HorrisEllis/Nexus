@@ -52,7 +52,7 @@ let passed = 0, failed = 0;
 const t = (id, name, cond) => { if (cond) { passed++; console.log(`  ✓ ${id} ${name}`); } else { failed++; console.log(`  ✗ ${id} ${name}`); } };
 
 async function main() {
-  const child = spawn('node', ['raid/idearium/api/index.js'], {
+  const child = spawn('node', ['raid/pipeline/idearium/api/index.js'], {
     cwd: path.join(__dirname, '..', '..'),
     env: { ...process.env, IDEARIUM_PORT: String(PORT) },
   });

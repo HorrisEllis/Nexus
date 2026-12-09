@@ -60,7 +60,7 @@ fs.writeFileSync(path.join(root, 'node_modules', 'x', 'data', 'event_log.jsonl')
     assert.ok(contract.routes.some(r => r.path === '/causality' && r.method === 'GET'));
     delete require.cache[require.resolve('../registry-components.js')];
     assert.ok(require('../registry-components.js').some(c => c.route.path === '/causality'));
-    const R = require('../../raid/idearium/cli/route-commands.js'); const spec = Array.isArray(R) ? R : (R.SPEC || []);
+    const R = require('../../raid/pipeline/idearium/cli/route-commands.js'); const spec = Array.isArray(R) ? R : (R.SPEC || []);
     const row = spec.find(x => x.key === 'system.causality');
     assert.deepStrictEqual(row.req({ args: ['guardian'], flags: {} }), { system: 'diagnostic', method: 'GET', path: '/causality?system=guardian' });
     const port = 17000 + Math.floor(Math.random() * 800);

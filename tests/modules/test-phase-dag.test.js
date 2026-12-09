@@ -100,12 +100,12 @@ test('DAG-07', "Nexus's own phasemaps build fast and every phase has a slice", (
 });
 
 test('DAG-08', 'wired into the build, the graph, a route and a command', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
   assert.ok(/code: 'DAG_INVALID'/.test(src) && /probs\.length && !anyway/.test(src), 'the build refuses an invalid DAG unless anyway');
   assert.ok(src.indexOf("code: 'DAG_INVALID'") < src.indexOf("code: 'NO_GRAPH'"), 'checked before the per-phase graph');
   assert.ok(src.includes('phaseGraph.dag = dagSlice'), 'the slice is written with the graph');
   assert.ok(src.includes("'repo.phases.dag'],") && src.includes("case 'repo.phases.dag':"), 'route');
-  const cmd = fs.readFileSync(path.join(ROOT, 'raid/idearium/cli/route-commands.js'), 'utf8');
+  const cmd = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'), 'utf8');
   assert.ok(cmd.includes("key: 'repo.phases.dag'"), 'command');
 });
 

@@ -21,7 +21,7 @@ const path = require('path');
 const http = require('http');
 const assert = require('assert');
 const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -30,9 +30,9 @@ async function test(id, desc, fn) {
 }
 
 (async () => {
-  const WS = await import(path.join(ROOT, 'raid/idearium/lib/workshop.js'));
-  const SP = await import(path.join(ROOT, 'raid/idearium/repo/spec-plan.js'));
-  const TH = await import(path.join(ROOT, 'raid/idearium/repo/thread.js'));
+  const WS = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/workshop.js'));
+  const SP = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/spec-plan.js'));
+  const TH = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/thread.js'));
   const D = require(path.join(ROOT, 'lib/spec-document.js'));
   const P = require(path.join(ROOT, 'loom/scanners/phasemap-map.js'));
   const yaml = require('js-yaml');

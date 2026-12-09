@@ -3,7 +3,7 @@
 // from each component"
 use "../genesis.eg" as G
 
-let GENESIS = "raid/idearium/spec-engine/templates/genesis.spec"
+let GENESIS = "raid/pipeline/idearium/spec-engine/templates/genesis.spec"
 
 test "genesis is read whole: its roots, laws, domains, files and baselines" {
   let g = G.read(read_file(GENESIS))

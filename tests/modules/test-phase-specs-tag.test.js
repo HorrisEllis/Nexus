@@ -51,7 +51,7 @@ async function test(id, desc, fn) {
   });
 
   await test('PT-04', 'Idearium\'s roadmap keeps the specs on its phase nodes', async () => {
-    const { buildRoadmap } = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+    const { buildRoadmap } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap.js'));
     const r = buildRoadmap({ projectId: 'p', maps: [{ path: MAP, text }] });
     const n = (r.phases || []).find(x => x.phase_key === 'SF3_collect_the_spec');
     assert.ok(n, 'SF3 not on the roadmap');

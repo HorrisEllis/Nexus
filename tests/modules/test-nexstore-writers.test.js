@@ -31,7 +31,7 @@ test('WR-01', 'every writer in the tree has a type, a reason, or is listed as ow
   const cat = yaml.load(fs.readFileSync(path.join(ROOT, 'docs/nexstore-type-catalogue.yaml'), 'utf8'));
   const names = new Set(cat.types.map(t => t.name));
   for (const w of c.writers.filter(x => x.status === 'typed')) assert.ok(names.has(w.type) || /^schema\./.test(w.type), `${w.key} → ${w.type} is catalogued`);
-  const ideariumTables = c.writers.filter(w => w.file.startsWith('raid/idearium/') && (w.call === 'syncTable' || w.call === 'appendRow') && w.file !== 'raid/idearium/lib/db.js');
+  const ideariumTables = c.writers.filter(w => w.file.startsWith('raid/pipeline/idearium/') && (w.call === 'syncTable' || w.call === 'appendRow') && w.file !== 'raid/pipeline/idearium/lib/db.js');
   assert.ok(ideariumTables.length >= 20 && ideariumTables.every(w => w.status !== 'owed' && w.status !== 'new'), 'every idearium table writer is typed or reasoned');
   const reg = yaml.load(fs.readFileSync(path.join(ROOT, W.REGISTER), 'utf8'));
   assert.ok(c.stats.owed <= reg.register.stats.owed, `owed writers do not grow (${c.stats.owed} ≤ ${reg.register.stats.owed})`);

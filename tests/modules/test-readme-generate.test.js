@@ -51,7 +51,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
     assert.ok(atlas.includes(`Every release note in the tree, ${notes.length} of them`), 'every release note');
     assert.ok(/James: "/.test(atlas.slice(atlas.indexOf('### Every release, in his words'))), 'his words, in the history');
     for (const k of ['### The data structure', 'the stores ·', 'the JAA tables ·', 'the node types ·', 'the ledgers and records ·', '### All the Idearium work', 'the routes ·', 'the command rows ·']) assert.ok(atlas.includes(k), k);
-    const routes = (fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8').match(/\[\s*'(GET|POST|PUT|DELETE|PATCH)'\s*,\s*\[[^\]]*\]\s*,\s*'[a-z][a-z0-9.]*'\s*\]/gi) || []).length;
+    const routes = (fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8').match(/\[\s*'(GET|POST|PUT|DELETE|PATCH)'\s*,\s*\[[^\]]*\]\s*,\s*'[a-z][a-z0-9.]*'\s*\]/gi) || []).length;
     assert.ok(routes > 300 && new RegExp(`the routes · \\d+`).test(atlas), `${routes} route tuples`);
   });
 
@@ -67,7 +67,7 @@ function done() { console.log(`\n  ${passed} passed, ${failed} failed${skipped ?
   // ── RG-03 the page, in Clear Glass ──
   const ctx = { escapeHtml: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), console, API_REPOS: [], document: {}, window: {} };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/nexus-atlas.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/nexus-atlas.js'), 'utf8'), ctx);
   const sec = atlas.slice(atlas.indexOf('<!-- generated:readme:system:loom:start -->'), atlas.indexOf('<!-- generated:readme:system:loom:end -->'));
   const html = ctx.nxMarkdown(sec);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-ui-'));

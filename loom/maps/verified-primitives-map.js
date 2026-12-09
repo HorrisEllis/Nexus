@@ -24,42 +24,42 @@ const I = (rel) => idFor(rel);
 
 // [file, id, requires (ids)] — each edge names why it is real
 const FILES = [
-  ['raid/idearium/ui/js/repo-settings.js', I('raid/idearium/ui/js/repo-settings.js'), [
-    I('raid/idearium/ui/js/app.js'),                 // renderRepoAgentSettings, openSettingsConsole, openRepoDesktop, API_BASE
-    I('raid/idearium/ui/js/agent-blocks.js'),        // renderAgentBlocks — the Prompt category
-    I('raid/idearium/ui/js/repo-environment.js'),    // renderRepoEnvironment — the Environment category
-    I('raid/idearium/api/index.js'),                 // HTTP: settings.html?repo=…&tab=…&embed=1&single=1 (served by idearium)
+  ['raid/pipeline/idearium/ui/js/repo-settings.js', I('raid/pipeline/idearium/ui/js/repo-settings.js'), [
+    I('raid/pipeline/idearium/ui/js/app.js'),                 // renderRepoAgentSettings, openSettingsConsole, openRepoDesktop, API_BASE
+    I('raid/pipeline/idearium/ui/js/agent-blocks.js'),        // renderAgentBlocks — the Prompt category
+    I('raid/pipeline/idearium/ui/js/repo-environment.js'),    // renderRepoEnvironment — the Environment category
+    I('raid/pipeline/idearium/api/index.js'),                 // HTTP: settings.html?repo=…&tab=…&embed=1&single=1 (served by idearium)
   ]],
   // §0.39.340 DK2 (docs/2026-10-01-idearium-agent-ready-master-phasemap.spec) — the desktop setup popup
-  ['raid/idearium/ui/js/desktop-setup.js', I('raid/idearium/ui/js/desktop-setup.js'), [
-    I('raid/idearium/ui/js/app.js'),                 // api, escapeHtml, openRepoDesktop (page globals)
-    I('raid/idearium/api/index.js'),                 // HTTP: /api/config, /api/repos/:uuid/environment[/setup], /api/cos/testenv
+  ['raid/pipeline/idearium/ui/js/desktop-setup.js', I('raid/pipeline/idearium/ui/js/desktop-setup.js'), [
+    I('raid/pipeline/idearium/ui/js/app.js'),                 // api, escapeHtml, openRepoDesktop (page globals)
+    I('raid/pipeline/idearium/api/index.js'),                 // HTTP: /api/config, /api/repos/:uuid/environment[/setup], /api/cos/testenv
   ]],
   // §0.39.354 WS7 (docs/2026-10-02-workshop-codex-rewind-phasemap.spec) — the full workshop's page script (ui/workshop.html)
-  ['raid/idearium/ui/js/workshop.js', I('raid/idearium/ui/js/workshop.js'), [
-    I('raid/idearium/api/index.js'),                 // HTTP: /api/workshop[/sources|/:id[/feed|/save|/proposal/:pid]], /api/repos/:uuid/spec/plan, …/spec/build, …/plan
-    I('raid/idearium/ui/js/app.js'),                 // window.opener.postMessage nexus:repo.open → app.js's message listener (subtab spec | phases)
+  ['raid/pipeline/idearium/ui/js/workshop.js', I('raid/pipeline/idearium/ui/js/workshop.js'), [
+    I('raid/pipeline/idearium/api/index.js'),                 // HTTP: /api/workshop[/sources|/:id[/feed|/save|/proposal/:pid]], /api/repos/:uuid/spec/plan, …/spec/build, …/plan
+    I('raid/pipeline/idearium/ui/js/app.js'),                 // window.opener.postMessage nexus:repo.open → app.js's message listener (subtab spec | phases)
   ]],
   // §0.39.357 RS5 (docs/2026-10-05-spec-workshop-rebuild-phasemap.spec) — the workshop's new-spec picker
-  ['raid/idearium/ui/js/template-picker.js', I('raid/idearium/ui/js/template-picker.js'), [
-    I('raid/idearium/api/index.js'),                 // HTTP: GET /api/workshop/templates, POST /api/workshop/templates/:tid/remove
+  ['raid/pipeline/idearium/ui/js/template-picker.js', I('raid/pipeline/idearium/ui/js/template-picker.js'), [
+    I('raid/pipeline/idearium/api/index.js'),                 // HTTP: GET /api/workshop/templates, POST /api/workshop/templates/:tid/remove
   ]],
 ];
 
 // Consumers the scanner sees as files but not these edges: [consumer id, dependency id, where].
 const CONSUMERS = [
-  [I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/repo-settings.js'), 'renderRepoSubtab → renderRepoSettings(CURRENT_API_REPO)'],
-  [I('raid/idearium/ui/js/repo-environment.js'), I('raid/idearium/ui/js/desktop-setup.js'), 'envSetup → openDesktopSetup(repo) (§0.39.340 DK2)'],
-  [I('raid/idearium/ui/js/repo-settings.js'), I('raid/idearium/ui/js/desktop-setup.js'), 'the Desktop category\'s ⚙ set up desktop → openDesktopSetup (§0.39.340 DK2)'],
-  [I('raid/idearium/ui/js/repo-settings.js'), I('raid/idearium/ui/js/ollama-check.js'), 'the Models category → renderOllamaCheck (§0.39.350 CT4)'],
-  [I('raid/idearium/ui/js/workshop.js'), I('raid/idearium/ui/js/template-picker.js'), 'showStart → window.TemplatePicker({ api, onCreate, onSource }) (§0.39.357 RS5)'],
+  [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/repo-settings.js'), 'renderRepoSubtab → renderRepoSettings(CURRENT_API_REPO)'],
+  [I('raid/pipeline/idearium/ui/js/repo-environment.js'), I('raid/pipeline/idearium/ui/js/desktop-setup.js'), 'envSetup → openDesktopSetup(repo) (§0.39.340 DK2)'],
+  [I('raid/pipeline/idearium/ui/js/repo-settings.js'), I('raid/pipeline/idearium/ui/js/desktop-setup.js'), 'the Desktop category\'s ⚙ set up desktop → openDesktopSetup (§0.39.340 DK2)'],
+  [I('raid/pipeline/idearium/ui/js/repo-settings.js'), I('raid/pipeline/idearium/ui/js/ollama-check.js'), 'the Models category → renderOllamaCheck (§0.39.350 CT4)'],
+  [I('raid/pipeline/idearium/ui/js/workshop.js'), I('raid/pipeline/idearium/ui/js/template-picker.js'), 'showStart → window.TemplatePicker({ api, onCreate, onSource }) (§0.39.357 RS5)'],
 ];
 
 // idearium's page scripts are scanned components with no static require edges, so the scanner gives app.js and
 // agent-blocks.js no hooks and every wire to or from them was hard-rejected (loom.wire-endpoints-exist) — measured on a
 // from-scratch bootstrap of 0.39.310. Their boundary hooks are declared here, once.
-const BOUNDARY_EXPORTS = [I('raid/idearium/ui/js/app.js'), I('raid/idearium/ui/js/agent-blocks.js')];
-const BOUNDARY_IMPORTS = [I('raid/idearium/ui/js/app.js')];
+const BOUNDARY_EXPORTS = [I('raid/pipeline/idearium/ui/js/app.js'), I('raid/pipeline/idearium/ui/js/agent-blocks.js')];
+const BOUNDARY_IMPORTS = [I('raid/pipeline/idearium/ui/js/app.js')];
 
 function mapVerifiedPrimitives(driver) {
   const results = { components: [], hooks: [], wires: [], failures: [] };

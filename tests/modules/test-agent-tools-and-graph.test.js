@@ -141,7 +141,7 @@ function makeRepo() {
 
   // ── C. repo-agent through idearium's real repo layer ─────────────────────
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
-  const api = await import(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'));
+  const api = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'));
   const layer = api.getRepoLayer();
   let repoRec = null;
   for (let i = 0; i < 20; i++) {
@@ -225,7 +225,7 @@ function makeRepo() {
   }
 
   // ── D. the Agent tab and copilot wiring ──────────────────────────────────
-  const app = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/app.js'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/app.js'), 'utf8');
   const grab = (re, what) => { const m = app.match(re); if (!m) throw new Error(`no ${what} in app.js`); return m[0]; };
   const ui = new Function(`${grab(/^const AGENT_CLI_HELP = \[[\s\S]*?\]\.join\('\\n'\);$/m, 'AGENT_CLI_HELP')}
     ${grab(/^const AGENT_CLI_ALIASES = .*$/m, 'ALIASES')}

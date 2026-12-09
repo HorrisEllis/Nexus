@@ -40,7 +40,7 @@ process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }
   console.log('\n⬡  ACTIVITY LOG — one durable row per thing that happened in a repo\n');
   process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
   const quiet = console.log; console.log = () => {};
-  const api = await imp('raid/idearium/api/index.js');
+  const api = await imp('raid/pipeline/idearium/api/index.js');
   const R = (m, p, b) => api._route(m, p, b);
   const w = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Ledger Lane' })).json.workshop;
   await R('POST', `/api/workshop/${w.uuid}`, { sections: [{ id: 'purpose', body: 'A tiny ledger.' }] });

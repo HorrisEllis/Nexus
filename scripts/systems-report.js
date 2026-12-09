@@ -32,11 +32,11 @@ const specPaths = new Set();
 for (const s of all.filter(p => /\.spec$/.test(p) && !/-phasemap\.spec$/.test(p) && !/(^|\/)(_archive|data)\//.test(p))) for (const m of read(s).matchAll(/^\s+path:\s*["']?([\w./-]+\.(?:c?js|mjs))/gm)) specPaths.add(m[1]);
 
 // 4) a person and an agent — Idearium's routes, called by a screen (its UI, Clear Glass's renderer) and by a command row
-const api = read('raid/idearium/api/index.js');
+const api = read('raid/pipeline/idearium/api/index.js');
 const routes = [...api.matchAll(/\[\s*'(GET|POST|PUT|PATCH|DELETE)'\s*,\s*\[([^\]]*)\]\s*,\s*'([^']+)'\s*\]/g)].map(m => ({ method: m[1], segs: m[2].split(',').map(s => s.trim().replace(/^'|'$/g, '')), action: m[3] }));
 const callsIn = (files) => { const out = []; for (const f of files) for (const m of read(f).matchAll(/['"`](\/api\/[^'"`?\s]*)/g)) out.push(m[1].replace(/\$\{[^}]*\}/g, ':x').split('/').filter(Boolean)); return out; };
 const uiCalls = callsIn(all.filter(p => /^(idearium\/ui\/|clear-glass\/renderer\/)/.test(p) && /\.(js|html)$/.test(p)));
-const cmdCalls = callsIn(['raid/idearium/cli/route-commands.js']);
+const cmdCalls = callsIn(['raid/pipeline/idearium/cli/route-commands.js']);
 const hit = (r, calls) => calls.some(c => c.length === r.segs.length && r.segs.every((s, i) => s.startsWith(':') || c[i] === ':x' || c[i] === s || c[i].startsWith(':')));
 const routeRows = routes.map(r => ({ ...r, ui: hit(r, uiCalls), cmd: hit(r, cmdCalls) }));
 

@@ -54,7 +54,7 @@ function onB(code) {
 
 (async () => {
   console.log('\n  compartment remotes — through the idearium API');
-  const api = spawn(process.execPath, [path.join(ROOT, 'raid', 'idearium', 'api', 'index.js')], { env: { ...process.env, IDEARIUM_PORT: String(PORT), NEXUS_SUPERVISED: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const api = spawn(process.execPath, [path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js')], { env: { ...process.env, IDEARIUM_PORT: String(PORT), NEXUS_SUPERVISED: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; api.stdout.on('data', d => { log += d; }); api.stderr.on('data', d => { log += d; });
   const stop = () => { try { api.kill(); } catch (_) {} };
   try {

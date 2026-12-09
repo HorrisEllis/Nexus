@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+context: >-
+  pipeline phase DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796823668132
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823668132
+lastSeenAt: 1796823668132
+fingerprint: null
+payload:
+  id: DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/cie/crf.eg
+    - emerge/emerge/lang/eg.js
+    - emerge/emerge/lang/core/primitives.eg
+    - emerge/emerge/spec/crf-cie-eg.spec
+  depends_on:
+    - DB27_crf_cie_eg_is_each_systems_core
+  blocks: []
+  spec: null
+  graph: da5c3691f7440f0c

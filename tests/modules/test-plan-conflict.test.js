@@ -105,7 +105,7 @@ const FROZEN = "'use strict';\nconst assert = require('assert');\nconst { title 
     assert.strictEqual(PC.decide({ plan: SP5, tests, rows: [ask, a1.row], repoUuid: 'r1', phase: 'OTHER' }).conflicts.length, 1);
   });
 
-  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
 
   await test('AQ-03', 'the build\'s helper reads only the tests that name a planned file (and the test written first)', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aq3-'));
@@ -121,7 +121,7 @@ const FROZEN = "'use strict';\nconst assert = require('assert');\nconst { title 
   });
 
   // ── AQ-04..06: the real build route (only Versionium and the model stubbed — the harness of test-test-first) ──
-  const { treeHashOf } = await import(path.join(ROOT, 'raid/idearium/repo/snapshot-files.js'));
+  const { treeHashOf } = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/snapshot-files.js'));
   const vers = await listen((q, body) => {
     if (q.url.startsWith('/api/versionium/commit')) return { body: { commit: { commitId: `vaq-${Date.now()}`, branch: body.branch || 'x', wall: Date.now() } } };
     if (q.url.startsWith('/api/versionium/files/limits')) return { body: { maxRequestBytes: 50e6, maxFileBytes: 20e6, maxFiles: 100000 } };
@@ -164,7 +164,7 @@ const FROZEN = "'use strict';\nconst assert = require('assert');\nconst { title 
   };
   // the frozen test: calls add with one argument
   api.getRepoLayer().writeFile(repoUuid, 'tests/frozen-aq.test.js', `const notes = require('../${ph ? ph.files[0] : 'lib/notes.js'}');\nrequire('assert').ok(notes.add({ text: 'a' }).ok);\n`, { preserveWhitespace: true });
-  const db = await import(path.join(ROOT, 'raid/idearium/lib/db.js'));
+  const db = await import(path.join(ROOT, 'raid/pipeline/idearium/lib/db.js'));
   const runRows = (runId) => db.loadTable('idearium_phase_runs').filter(r => r.runId === runId || r.buildRunId === runId);
   const settle = async (runId) => { for (let i = 0; i < 200; i++) { const rs = runRows(runId); if (rs.some(r => /^contract-(complete|incomplete)$/.test(r.state) || r.state === 'needs-you') || rs.some(r => ['failed', 'plan-failed'].includes(r.state) && !r.chunk)) return rs; await wait(150); } return runRows(runId); };
   const build = async (extra = {}) => { const b = await R('POST', `/api/repos/${repoUuid}/phases/build`, { map, phase: ph.key, backend: 'ollama', replan: true, ...extra }); assert.strictEqual(b.status, 200, JSON.stringify(b.json).slice(0, 400)); return settle((b.json.data || b.json).runId); };
@@ -235,12 +235,12 @@ const FROZEN = "'use strict';\nconst assert = require('assert');\nconst { title 
     assert.deepStrictEqual(RW.economyHeld(old), [], 'and not a hold to retry');
     assert.deepStrictEqual(require(path.join(ROOT, 'lib/phase-faults.js')).faultsOf({ state: 'needs-you', phase: 'SP5_title', runId: 'r1' }), [], 'not a fault');
     assert.strictEqual(require(path.join(ROOT, 'lib/failure-post.js')).phaseRunFailed({ state: 'needs-you' }), false, 'not a failure mode');
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8');
     assert.ok(/function _phAskHtml[\s\S]{0,1800}phasesAsk\('[^']*','signature'\)[\s\S]{0,900}phasesAsk\('[^']*','skip'\)[\s\S]{0,700}phasesAsk\('[^']*','test'\)/.test(ui), 'the three answers are on the phase');
     assert.ok(/\$\{_phAsksOf\(p\)\.map\(_phAskHtml\)\.join\(''\)\}/.test(ui) && /⚑ needs you/.test(ui), 'the card flags it and the detail pane asks');
     assert.ok(/asks\/\$\{encodeURIComponent\(askUuid\)\}\/answer/.test(ui) && /'needs-you': 'var\(--amber\)'/.test(ui));
     assert.strictEqual((ui.match(/phaseBuildPost\(/g) || []).length, 2, 'no new build door (DG1)');
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/_cfg\('routing\.plan_test_conflict', 'ask'\) !== 'off'/.test(src), 'routing.plan_test_conflict: ask (default) · off');
   });
 

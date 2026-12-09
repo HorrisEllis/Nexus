@@ -67,7 +67,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const realPort = cfg.ports.versionium; cfg.ports.versionium = vers.address().port;
   process.env.COPILOT_URL = `http://127.0.0.1:${copilot.address().port}`;
 
-  const api = await quiet(() => import(path.join(ROOT, 'raid/idearium/api/index.js')));
+  const api = await quiet(() => import(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')));
   const L = api.getRepoLayer();
   const RI = require(path.join(ROOT, 'lib/repo-inject.js'));
   const RV = require(path.join(ROOT, 'lib/repo-versions.js'));
@@ -188,7 +188,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   await test('CX-08', 'the commands build their requests', async () => {
-    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href);
+    const RC = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     const row = (k) => RC.SPEC.find(x => x.key === k);
     const repo = { uuid: 'r9' };
     assert.deepStrictEqual(row('code.edit').req({ repo, args: ['a.js', '2', '3'], flags: { with: 'x', expect: 'y' } }).body, { path: 'a.js', by: 'cli', edits: [{ from: '2', to: '3', replacement: 'x', expect: 'y' }] });

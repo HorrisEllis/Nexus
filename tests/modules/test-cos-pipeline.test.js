@@ -244,7 +244,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       sup.start('tester', { by: 'test' });   // a ledger row: "tester start"
       await wait(async () => (await runsOf(onLedger)).length >= 1);
       assert.strictEqual((await req(M, 'POST', '/api/cos/automation/events', { name: 'x.y', by: 'agent:copilot' })).status, 403);
-      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
       assert.ok(SPEC.find(s => s.key === 'cos.event').personOnly());
     });
 
@@ -360,7 +360,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       assert.strictEqual(raidFile.payload.outcome.from, PH.key);
       assert.strictEqual((await req(M, 'POST', '/api/cos/pipeline/build-next', { repo: 'nx', by: 'agent:copilot' })).status, 403);
       // Idearium's real route: a real phase, whole
-      const api = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href);
+      const api = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href);
       const o = await api._route('GET', '/api/phases/one?key=' + encodeURIComponent('docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state'), {});
       const body = o.json || o.body || o; assert.ok(body.ok !== false, JSON.stringify(body).slice(0, 300));
       assert.strictEqual(body.id, 'PC7_iterate_to_the_end_state'); assert.match(String(body.proof), /stand-in project/); assert.ok(body.files.length > 0);
@@ -403,7 +403,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       const bad = await req(M, 'POST', '/api/cos/pipeline/from-erv', { text: require('js-yaml').dump(erv('')), by: 'person' });
       assert.strictEqual(bad.status, 422); assert.match(bad.body.error, /names nothing/);
       assert.strictEqual((await req(M, 'POST', '/api/cos/pipeline/from-erv', { text, by: 'agent:copilot' })).status, 403);
-      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
       assert.ok(SPEC.some(s => s.key === 'cos.pipeline-from-erv'));
     });
 
@@ -415,10 +415,10 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       const id = (c.pipeline || c).id;
       const r = await P.run(id, { wait: true }); assert.strictEqual(r.ok, false); assert.deepStrictEqual(r.needs, ['phase']); assert.match(r.error, /give vars\.phase first/);
       assert.deepStrictEqual(P.needs(P.get(id), { phase: 'PC4' }), [], 'given, nothing is needed');
-      const y = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'raid/idearium/pipelines/idearium-build.pipeline'), 'utf8'));
+      const y = require('js-yaml').load(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/pipelines/idearium-build.pipeline'), 'utf8'));
       assert.strictEqual(y.payload.vars.repo, 'nexus', 'Idearium\'s build pipeline names Nexus\'s own repo');
       assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/plan.eg'), 'utf8'), /if r == "" \{ return "nexus" \}/);
-      assert.match(fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8'), /m\.params\.uuid === 'nexus'/, 'Idearium reads "nexus" as its parent repo');
+      assert.match(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8'), /m\.params\.uuid === 'nexus'/, 'Idearium reads "nexus" as its parent repo');
     });
 
     await T('CP-07', 'an engine with no gate host refuses a typed gate, said; command rows for agents and copilot', async () => {
@@ -426,7 +426,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       const P = new Pipelines(new AutomationEngine({}), { dir: path.join(tmp, 'bare') });
       const c = P.create({ name: 'bare', tasks: [{ id: 'a', step: SET('x'), gate: { type: 'check' } }] }); assert.ok(c.ok, JSON.stringify(c));
       const r = await P.run((c.pipeline || c).id, { wait: true }); assert.match(r.run.tasks.a.gate.why, /this engine has no gate types/);
-      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
       for (const k of ['cos.gate-types', 'cos.gate-try', 'cos.request', 'cos.requests', 'cos.request-show', 'cos.request-resume']) assert.ok(SPEC.some(s => s.key === k), k);
       assert.ok(SPEC.find(s => s.key === 'cos.request').personOnly() && SPEC.find(s => s.key === 'cos.request-resume').personOnly(), 'an agent proposes; running is his');
     });
@@ -446,7 +446,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
       assert.strictEqual(typeof three.steps.b.wait_mean_ms, 'number', 'the wait after the step it waits on has its own baseline');
       assert.ok(three.latestRun && Array.isArray(three.latestRun.decisions));
       const bad = await req(M, 'GET', '/api/cos/pipeline/baseline'); assert.strictEqual(bad.status, 400);
-      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
       assert.ok(SPEC.some(s => s.key === 'cos.pipeline-baseline'), 'a command row, for agents and copilot');
     });
     await T('CP-20', 'PC8 slice b: a failed run retried from its request\'s files: what was met is not run again; from a step, it and the steps after it; an agent\'s retry is a 403', async () => {
@@ -480,7 +480,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
         const rd = (await req(M, 'GET', '/api/cos/pipeline/ready')).body; assert.ok(rd.ok && rd.phases[0].id === PH.id, 'the phases that can be built now, for the run form: ' + JSON.stringify(rd));
         const contract = J(path.join(ROOT, 'cos/manager/contract.json'));
         for (const r of ['/api/cos/pipeline/runs/:id/retry', '/api/cos/automation/pipeline-runs/:id/pause', '/api/cos/automation/pipeline-runs/:id/continue']) assert.ok(contract.routes.some(x => x.path === r), r + ' declared');
-        const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/idearium/cli/route-commands.js')).href)).SPEC;
+        const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href)).SPEC;
         assert.ok(SPEC.some(s => s.key === 'cos.pipeline-retry'), 'a command row');
       } finally { flaky.close(); }
     });

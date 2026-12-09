@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796823522021
+exported_at: 1796824294838
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823522021
-lastSeenAt: 1796823522021
+firstSeenAt: 1796824294838
+lastSeenAt: 1796824294838
 fingerprint: null
 payload:
   for: DB29_components_core_modules_additive_through_the_regression_gate
@@ -35,7 +35,7 @@ payload:
   crossings: []
   ready: true
   dag:
-    layer: 24
+    layer: 25
     deps:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
@@ -82,7 +82,7 @@ payload:
     dangling: []
     lines:
       - >-
-        layer 24 · ON THE CRITICAL PATH · blocked by DB27_crf_cie_eg_is_each_systems_core,
+        layer 25 · ON THE CRITICAL PATH · blocked by DB27_crf_cie_eg_is_each_systems_core,
         DB28_every_crossing_measured_versioned_reversible
       - >-
         depends on (2): DB27_crf_cie_eg_is_each_systems_core,

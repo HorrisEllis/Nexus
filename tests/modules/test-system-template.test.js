@@ -16,7 +16,7 @@ const path = require('path');
 const yaml = require('js-yaml');
 
 const ROOT = path.join(__dirname, '../..');
-const T = path.join(ROOT, 'raid/idearium/spec-engine/templates/architecture-spec.template.yaml');
+const T = path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/architecture-spec.template.yaml');
 let passed = 0, failed = 0;
 function test(id, name, fn) {
   try { fn(); console.log(`  ✓ ${id} ${name}`); passed++; }
@@ -55,13 +55,13 @@ test('ST-03', 'the rules carry what he said', () => {
 });
 
 test('ST-04', 'the previous templates are archived whole', () => {
-  const a = path.join(ROOT, 'raid/idearium/spec-engine/templates/_archive');
+  const a = path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/_archive');
   assert.match(fs.readFileSync(path.join(a, 'architecture-spec.template.0.39.312.yaml'), 'utf8'), /^# ARCHIVED 2026-10-05 \(0\.39\.314\)/);
   assert.match(fs.readFileSync(path.join(a, 'architecture-spec.template.pre-0.39.312.yaml'), 'utf8'), /^# ARCHIVED 2026-10-05/);
 });
 
 test('ST-05', 'the registry and its node schemas: each node type the registry points at has a schema, and they agree', () => {
-  const dir = path.join(ROOT, 'raid/idearium/spec-engine/templates/system/schemas');
+  const dir = path.join(ROOT, 'raid/pipeline/idearium/spec-engine/templates/system/schemas');
   const want = ['component', 'capability', 'command', 'event', 'route', 'hook', 'wire', 'bundle'];
   const schemas = {};
   for (const ty of want) {

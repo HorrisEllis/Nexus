@@ -24,8 +24,8 @@ async function test(id, desc, fn) {
 }
 
 async function main() {
-  const se = await import('../../raid/idearium/spec-engine/index.js');
-  const { _startBuildQueuePoller, _buildingSpecs } = await import('../../raid/idearium/api/index.js');
+  const se = await import('../../raid/pipeline/idearium/spec-engine/index.js');
+  const { _startBuildQueuePoller, _buildingSpecs } = await import('../../raid/pipeline/idearium/api/index.js');
   const raid = require('../../raid/reasoning');
 
   await test('T-001', "RAID approves a 'chat' dispatch whose top-level source is 'idearium'", () => {

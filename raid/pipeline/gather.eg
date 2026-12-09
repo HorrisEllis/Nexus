@@ -59,8 +59,8 @@ fn gather(root, dir, ph) {
       open = push(open, f)
     }
   }
-  // the phase ledger is Idearium's, inside RAID since 0.60.703 (raid/idearium/phases); found 2026-12-06 when RQ2 was planned again (ENOENT)
-  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
+  // the phase ledger is Idearium's, inside RAID since 0.60.703 (raid/pipeline/idearium/phases); found 2026-12-06 when RQ2 was planned again (ENOENT)
+  let ledger = read_file(root + "/raid/pipeline/idearium/phases/LEDGER.jsonl")
   let where = PH.find(root, ph.depends_on)
   var deps = []
   for d in ph.depends_on {
@@ -85,7 +85,7 @@ fn gather(root, dir, ph) {
 fn ready(root, mp) {
   if not path_exists(root + "/" + mp) { return { ok: false, why: "no map at " + mp } }
   let text = read_file(root + "/" + mp)
-  let ledger = read_file(root + "/raid/idearium/phases/LEDGER.jsonl")
+  let ledger = read_file(root + "/raid/pipeline/idearium/phases/LEDGER.jsonl")
   var out = []
   var waiting = 0
   for line in split(text, "\n") {

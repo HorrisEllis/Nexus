@@ -14,7 +14,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
 
 (async () => {
   process.env.IDEARIUM_PORT = String(await freePort());
-  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+  const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
   const R = (m, p, b) => quiet(() => api._route(m, p, b));
   const w0 = (await R('POST', '/api/workshop', { from: { kind: 'blank' }, title: 'Orchard Ledger' })).json.workshop;
   await R('POST', `/api/workshop/${w0.uuid}`, { sections: [{ id: 'purpose', body: 'Track every tree in an orchard.' }] });

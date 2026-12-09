@@ -3,7 +3,7 @@
   "namespace": "nexus-idearium",
   "name": "idearium.lib.autocorrect",
   "version": "1.0.0",
-  "path": "raid/idearium/lib/autocorrect.eg",
+  "path": "raid/pipeline/idearium/lib/autocorrect.eg",
   "file": "autocorrect.eg",
   "sha256": "ae6d6316a591384d1a1d851515c87f4d752d5a6f52364f94dbd51df94c024a09",
   "bytes": 1057,
@@ -25,7 +25,7 @@
     "state": "verified",
     "tests": [
       {
-        "test": "raid/idearium/lib/test/autocorrect.test.js",
+        "test": "raid/pipeline/idearium/lib/test/autocorrect.test.js",
         "ok": true,
         "why": "its expectation passed (1 checks)",
         "ms": 399

@@ -38,12 +38,12 @@ function check(desc, cond, detail = '') {
 
 async function main() {
   // ── the real gate this feature was built on top of, not a new one ────
-  const CA = await import(path.join(ROOT, 'raid', 'idearium', 'copilot-adapter', 'index.js'));
+  const CA = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'copilot-adapter', 'index.js'));
   check('the copilot-adapter gate is already connected (a real backend is registered)', CA.default.isConnected() === true);
   check('an unconnected gate would refuse honestly, not fabricate a suggestion — checked against the gate\'s own contract', typeof CA.default.suggest === 'function');
 
   // ── the real table behavior brainstorm.promote's text override relies on ──
-  const { getIdeaOS } = await import(path.join(ROOT, 'raid', 'idearium', 'core', 'index.js'));
+  const { getIdeaOS } = await import(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'core', 'index.js'));
   const os_ = getIdeaOS();
   // Use the real idea-create event path directly (what brainstorm.promote
   // itself calls) rather than reimplementing the route's HTTP layer —
@@ -54,15 +54,15 @@ async function main() {
   check('the emit returns a real event id', !!ev.uuid);
 
   // ── structural: the route accepts an optional text override ─────────
-  const API = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'api', 'index.js'), 'utf8');
+  const API = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'api', 'index.js'), 'utf8');
   const promoteRoute = API.slice(API.indexOf("case 'brainstorm.promote'"), API.indexOf("case 'idea.show'"));
   check('brainstorm.promote accepts an optional text override', /typeof body\.text === 'string' && body\.text\.trim\(\)/.test(promoteRoute));
   check('given an override, the STORED row is updated before promoting — never left diverging from what was actually promoted', /b\.text = body\.text\.trim\(\)/.test(promoteRoute));
   check('with no override, the original behavior is unchanged — b.text stays whatever was stored', /os\.emit\('idearium\.idea\.create', \{ text: b\.text/.test(promoteRoute));
 
   // ── structural: the UI wiring ─────────────────────────────────────────
-  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
-  const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html'), 'utf8');
+  const APP = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'js', 'app.js'), 'utf8');
+  const HTML = fs.readFileSync(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'index.html'), 'utf8');
 
   check('the capture row has a real "assist" button wired to the real function', /id="brain-assist-btn"/.test(HTML) && /onclick="assistBrainstormDraft\(\)"/.test(HTML));
   check('every saved, not-yet-promoted card gets its own "refine" action', /assistBrainstormCard\('\$\{b\.uuid\}'\)/.test(APP));

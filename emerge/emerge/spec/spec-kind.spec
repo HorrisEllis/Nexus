@@ -25,7 +25,7 @@ modules:
       - "edges(components) → [{ from, to }]"
       - "map_idea(g, idea, picks) → { idea, from, components, layers, edges, added, unknown }"
     gate_pipeline:
-      - "genesis is read, never copied: the template stays raid/idearium/spec-engine/templates/genesis.spec"
+      - "genesis is read, never copied: the template stays raid/pipeline/idearium/spec-engine/templates/genesis.spec"
       - "only the picked components and their depends closure are taken; a pick genesis does not have is returned as unknown, never invented"
     behavioral_contracts:
       - "config.js alone takes 2 components in 2 layers (it and what it depends on)"

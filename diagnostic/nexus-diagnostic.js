@@ -119,7 +119,7 @@ const SYSTEMS = {
   // §LEDGER-FIX: paths now match flat JSONL written by ledger-writer + jaaDB
   guardian:    { port: 7820, dataDir: 'guardian/data',    healthPath: '/health',   label: 'Guardian' },   // 0.60.208 DL3: guardian's own folder
   cortex:      { port: 3748, dataDir: 'cortex/data',      healthPath: '/health', label: 'Cortex' },
-  idearium:    { port: 4800, dataDir: 'raid/idearium/data',    healthPath: '/health', label: 'Idearium' },   // DL3 2026-12-01: idearium's own folder
+  idearium:    { port: 4800, dataDir: 'raid/pipeline/idearium/data',    healthPath: '/health', label: 'Idearium' },   // DL3 2026-12-01: idearium's own folder
   orchestrator:{ port: 9000, dataDir: 'orchestrator/data',healthPath: '/health',   label: 'Orchestrator' },
   // §RETIRED 2026-09-06 — emerge is no longer a standalone process
   // (see PULSE_ALL_2026-09-06 in the phasemap): copilot/module-
@@ -1583,7 +1583,7 @@ function startService() {
     const REQUIRED_FILES = {
       guardian:  ['guardian/server.js','guardian/userscript-claude.js','guardian/userscript-chatgpt.js'],
       cortex:    ['cortex/boot.js','raid/reasoning/index.js','cortex/memory/jaa-db.js'],
-      idearium:  ['raid/idearium/api/index.js'],
+      idearium:  ['raid/pipeline/idearium/api/index.js'],
       lib:       ['lib/ess.js','lib/ico.js','lib/baseline.js','lib/queue.js','lib/ncp.js'],
     };
     for (const [group, files] of Object.entries(REQUIRED_FILES)) {
@@ -2574,7 +2574,7 @@ const _REGISTRY_PATHS = {
   architect:    path.join(ROOT, 'architect/registry-components.js'),
   emerge:       path.join(ROOT, 'emerge', 'emerge', 'ide-registry.js'),
   copilot:      path.join(ROOT, 'raid/copilot/registry-components.js'),
-  idearium:     path.join(ROOT, 'raid/idearium/registry-components.js'),
+  idearium:     path.join(ROOT, 'raid/pipeline/idearium/registry-components.js'),
   ollama:       path.join(ROOT, 'inference/ollama/registry-components.js'),
   'clear-glass':path.join(ROOT, 'clear-glass/registry-components.js'),
 };

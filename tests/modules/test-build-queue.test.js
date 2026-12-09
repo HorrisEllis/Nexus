@@ -129,21 +129,21 @@ const FLIGHTS = [1, 2, 3].map(i => ({ key: K('A10_held'), verdict: 'timeout', la
   });
 
   await test('BQ-04', 'every door: two routes, two command rows, the Phases rail', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/\['api','phases','next'\],\s*'phases\.next'/.test(api) && /\['api','repos',':uuid','phases','next'\],\s*'repo\.phases\.next'/.test(api));
     assert.ok(/'phases\.next': CAPS\.READ_IDEAS/.test(api));
-    const C = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const C = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const rows = (Array.isArray(C) ? C : C.SPEC || Object.values(C).find(Array.isArray));
     assert.deepStrictEqual(rows.find(r => r.key === 'phases.next').req({ args: [], flags: { limit: '5', group: 'no-files' } }), { method: 'GET', path: '/api/phases/next?limit=5&group=no-files' });
     assert.deepStrictEqual(rows.find(r => r.key === 'repo.next').req({ args: [], flags: {}, repo: { uuid: 'u1' } }), { method: 'GET', path: '/api/repos/u1/phases/next?limit=20' });
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/phases.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/phases.js'), 'utf8');
     assert.ok(/\/phases\/next\?limit=8/.test(ui) && /can be built now/.test(ui) && /function _phNextRail/.test(ui));
   });
 
   const quiet = async (fn) => { const l = console.log, w = console.warn, e = console.error; console.log = () => {}; console.warn = () => {}; console.error = () => {}; try { return await fn(); } finally { console.log = l; console.warn = w; console.error = e; } };
   await test('BQ-06', "through the real API: GET /api/phases/next over Nexus's maps, with the census; ?group= filters", async () => {
     { const l = console.log; console.log = (...a) => { if (!/^\[[\w./-]+\]/.test(String(a[0]))) l(...a); }; }   // the API's own background logs ([idearium.spec-engine] …) would miscount the runner
-    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href));
+    const api = await quiet(() => import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href));
     const r = await quiet(() => api._route('GET', '/api/phases/next?limit=5'));
     assert.strictEqual(r.status, 200, JSON.stringify(r.json).slice(0, 300));
     assert.ok(r.json.queue.length <= 5 && r.json.counts.open > 0 && Array.isArray(r.json.lines));
@@ -157,7 +157,7 @@ const FLIGHTS = [1, 2, 3].map(i => ({ key: K('A10_held'), verdict: 'timeout', la
     const os = require('os');
     const glass = require(path.join(ROOT, 'clear-glass/src/driver/glass.js'));
     if (!glass.engine()) { console.log('    - SKIPPED: Clear Glass has no engine here — the browser check did not run'); return; }
-    const UI = path.join(ROOT, 'raid/idearium/ui');
+    const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-ui-'));
     const NEXT = { counts: { open: 4, queue: 1, byGroup: { 'no-files': 2, 'deps-open': 1 } }, queue: [{ key: 'docs/x-phasemap.spec::A1_ready_first', map: 'docs/x-phasemap.spec', id: 'A1_ready_first', layer: 1, unlocks: 3, files: ['lib/b.js'], why: 'ready' }], blocked: [] };
     fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"></head><body>

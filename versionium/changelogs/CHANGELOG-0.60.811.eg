@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.811: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-811-2026-12-09-idearium-the-pipelines : section id "changelog.0.60.811.s-0-60-811-2026-12-09-idearium-the-pipelines" uuid "d1fae604-9031-4bad-8f88-2026120908110" {
+  # 0.60.811 — 2026-12-09 — Idearium moved into the pipeline; Clear Glass off his desktop; the change ledger mapped
+  James, 2026-12-09: "i want this done." · "why are windows opening on my pc for clearglass." · "the end-state is agnostic. ideas. systems. outcomes. problem solving. strategy, planning, risk assessment, possible paths. anything." · "need to expand the specs with addendums each time we expand. just like emerge. the spec is the core, each addition is a new addendum."
+
+  - RAID4 (a): raid/idearium is now raid/pipeline/idearium, moved by the refactor tool (387 files edited, proven by tests, undoable). Every path to it updated, the commands in CLAUDE.md included.
+  - The refactor tool learned two forms it missed: a folder written as quoted pieces, and a path inside a pattern (rewrite.eg, test 3/3). Found by testing the 275 touched test files before and after the move: 7 broke, all 7 fixed.
+  - Clear Glass renders off screen by default on every platform; a window shows only when GLASS_SHOW=1 is set on purpose. Proven: a UI test ran 9/9 with no window on the desktop.
+  - Mapped, his words: DB31 the encoder open-ended and every aspect of CRF-CIE-EG a module the compiler adds, upgrades or removes; DB28 each change one entry in the system's own ledger with its version, its spec addendum and its Versionium snapshot; PC26 every deviation from the path a branch on the canvas; the end state agnostic (RAID's lifecycle map, CLAUDE.md).
+}

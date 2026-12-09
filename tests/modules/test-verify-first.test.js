@@ -138,7 +138,7 @@ function repo({ code = TITLE_OK, test = TEST } = {}) {
   });
 
   await test('VF-05', 'the build is wired: verify-first, the brief, gemini preference, an existing test reused', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     const iVF = src.indexOf("VF.check({ root: _root, file, plan, testPath: _tp, runTarget:"), iClimb = src.indexOf('attempt: makeAttempt({ msg: _msg');
     assert.ok(iVF > 0 && iClimb > iVF, 'verify-first runs before the coder ladder');
     assert.ok(/if \(vf\.verdict === 'pass'\) \{[\s\S]{0,300}continue;/.test(src), 'a passing file is not sent to an agent');
@@ -160,7 +160,7 @@ function repo({ code = TITLE_OK, test = TEST } = {}) {
     assert.deepStrictEqual(r.moved.map(m => m.from).sort(), ['Gemini said tests', 'tests/sp5-title.']);
     assert.ok(!fs.existsSync(path.join(d, 'Gemini said tests')) && fs.existsSync(path.join(d, 'tests', 'sp5-title.test.js')), 'the real test stays');
     assert.ok(fs.existsSync(path.join(d, r.moved[0].to)), 'archived, not deleted');
-    const src = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(src.includes("repairTree(_diskDir)"), 'a phase build repairs its repo first');
   });
 

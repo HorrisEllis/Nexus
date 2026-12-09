@@ -50,9 +50,9 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
   });
 
   await test('CH-03', 'wired: the route and the command', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/\['GET',\s+\['api','releases','changelog'\],\s+'releases\.changelog'\]/.test(api) && /case 'releases\.changelog'/.test(api) && /'releases\.changelog': CAPS\.READ_IDEAS/.test(api));
-    const { SPEC } = require(path.join(ROOT, 'raid/idearium/cli/route-commands.js'));
+    const { SPEC } = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = SPEC.find(r => r.key === 'system.changelog');
     assert.strictEqual(row.req({ flags: {}, args: ['0.60.273'] }).path, '/api/releases/changelog?version=0.60.273');
     assert.strictEqual(row.req({ flags: {}, args: [] }).path, '/api/releases/changelog');
@@ -66,7 +66,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     const calls = [];
     w.api = async (p) => { calls.push(p); if (p.startsWith('/api/releases/changelog')) return { version: '0.60.273', text: '# 0.60.273 — accessibility per site' }; return { releases, current: '0.60.273' }; };
     w.toast = () => {};
-    w.eval(fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-releases.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/repo-releases.js'), 'utf8'));
     await w.renderReleases({ uuid: 'nx', nexusSelf: { role: 'parent' } });
     w.openRelease('0.60.273');
     const el = w.document.getElementById('rel-index');

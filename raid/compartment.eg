@@ -10,12 +10,12 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
     name = "raid"
     label = "RAID"
     dir = "raid"
-    spec = "raid/idearium/spec/"
+    spec = "raid/pipeline/idearium/spec/"
     sharedLibRequires = 538
     field repo : repo id "compartment.raid.payload.repo" uuid "d6b66ad7-e064-4efc-8e40-565faac9d0c9" {
       kind = "virtual"
       id = "repo.nexus.idearium"
-      scope = ["raid/idearium/", "data/idearium/"]
+      scope = ["raid/pipeline/idearium/", "data/idearium/"]
       versionLine = "4.35.0"
       versionNote = "from lib/version.js modules"
     }
@@ -24,7 +24,7 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
       axioms = []
     }
     field runtime : runtime id "compartment.raid.payload.runtime" uuid "f4cedcd1-c34d-403a-8c2e-5019506f9ecf" {
-      entry = "raid/idearium/api/index.js"
+      entry = "raid/pipeline/idearium/api/index.js"
       entryExists = true
       port = 4800
       phase = 3
@@ -34,7 +34,7 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
       field process : process id "compartment.raid.payload.runtime.process" uuid "83e1e06a-1d17-4e6b-82f1-53ece35e55c1" {
         name = "idearium"
         cmd = "node"
-        args = ["raid/idearium/api/index.js"]
+        args = ["raid/pipeline/idearium/api/index.js"]
         phase = 3
         healthUrl = "http://127.0.0.1:4800/health"
         heartbeat = "idearium"
@@ -42,7 +42,7 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
         maxOldSpaceMB = 1024
         field boundary : boundary id "compartment.raid.payload.runtime.process.boundary" uuid "447cc5d1-8f0c-4842-815c-d63f043393d6" {
           mode = "audit"
-          allow = ["{{root}}/raid/idearium/", "{{root}}/lib/", "{{root}}/node_modules/"]
+          allow = ["{{root}}/raid/pipeline/idearium/", "{{root}}/lib/", "{{root}}/node_modules/"]
           about = "idearium's wall, declared by idearium (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('idearium'); audit: 31 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
         }
         field ui : ui id "compartment.raid.payload.runtime.process.ui" uuid "1c168ce6-82d3-4ca3-897f-10e233923260" {
@@ -72,8 +72,8 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
     }
     field data : data id "compartment.raid.payload.data" uuid "877a81ff-11b9-450c-81bd-079b989ad93e" {
       dataDir = "data/idearium"
-      ledgerDir = "raid/idearium/data/ledger"
-      nodeIndexDir = "raid/idearium/data/node-index"
+      ledgerDir = "raid/pipeline/idearium/data/ledger"
+      nodeIndexDir = "raid/pipeline/idearium/data/node-index"
     }
     field dependsOn : dependsOn id "compartment.raid.payload.dependsOn" uuid "b1b460ce-deb1-470b-8773-0439da4907f0" {
       ollama = 3

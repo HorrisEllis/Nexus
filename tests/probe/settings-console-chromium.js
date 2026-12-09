@@ -8,7 +8,7 @@
  */
 const { start } = require('./_glass-probe.js');
 const P = start();
-const PAGE = P.read('raid/idearium/ui/settings.html');
+const PAGE = P.read('raid/pipeline/idearium/ui/settings.html');
 
 const CONSOLE = { ok: true, providers: ['copilot', 'ollama', 'claude'], toolScopes: ['harness', 'all', 'project'], blind: [],
   config: { configFile: 'idearium.config.json', configFileExists: false, keys: [

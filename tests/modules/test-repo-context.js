@@ -21,9 +21,9 @@ async function t(name, fn) {
 }
 
 (async () => {
-  const pipeline = await import(path.join(ROOT, 'raid/idearium/repo/import-pipeline.js'));
-  const proofMod = await import(path.join(ROOT, 'raid/idearium/repo/runtime-proof.js'));
-  const lazy = await import(path.join(ROOT, 'raid/idearium/repo/verify-lazy.js'));
+  const pipeline = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/import-pipeline.js'));
+  const proofMod = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/runtime-proof.js'));
+  const lazy = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/verify-lazy.js'));
   const workQueue = require(path.join(ROOT, 'lib/work-queue.js'));
 
   // stub copilot: records every prompt and /api/agent/switch call
@@ -42,7 +42,7 @@ async function t(name, fn) {
   process.env.COPILOT_URL = `http://127.0.0.1:${srv.address().port}`;
   const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
   const RC = require(path.join(ROOT, 'lib/repo-context.js'));
-  const NODE_DIR = path.join(ROOT, 'raid/idearium/data/nodes/repository'); const made = [];
+  const NODE_DIR = path.join(ROOT, 'raid/pipeline/idearium/data/nodes/repository'); const made = [];
 
   const fn = (name, body, comment) => `${comment ? `// ${comment}\n` : ''}function ${name}(a) {\n  const v = ${body};\n  return v;\n}\n\n`;
   async function makeRepo(name, files) {

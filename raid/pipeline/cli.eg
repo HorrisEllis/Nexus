@@ -208,7 +208,7 @@ else if cmd == "deps" {   // PC33 (3): { key } → each dependency, met or not, 
   let q = input()
   let ph = phase.of(".", str(get(q, "key", "")))
   if not ph.ok { print(json(ph)) } else {
-    let led = read_file("raid/idearium/phases/LEDGER.jsonl")
+    let led = read_file("raid/pipeline/idearium/phases/LEDGER.jsonl")
     let w = phase.find(".", ph.depends_on)
     let ds = map(ph.depends_on, fn(d) = gather.met(".", led, d, get(w, d, null)))
     print(json({ ok: true, key: ph.key, deps: ds, met: all(ds, fn(d) = d.met) }))

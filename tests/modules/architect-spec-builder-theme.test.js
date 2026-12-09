@@ -33,7 +33,7 @@ function check(desc, cond, detail = '') {
 
 async function main() {
   const HTML_PATH = path.join(ROOT, 'architect', 'src', 'ui', 'spec-builder.html');
-  const IDEARIUM_HTML_PATH = path.join(ROOT, 'raid', 'idearium', 'ui', 'index.html');
+  const IDEARIUM_HTML_PATH = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui', 'index.html');
   const SB = fs.readFileSync(HTML_PATH, 'utf8');
   const IDEA_HTML = fs.readFileSync(IDEARIUM_HTML_PATH, 'utf8');
 

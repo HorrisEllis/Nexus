@@ -27,7 +27,7 @@ async function t(name, fn) {
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const rm = await import(path.join(ROOT, 'raid/idearium/repo/roadmap.js'));
+  const rm = await import(path.join(ROOT, 'raid/pipeline/idearium/repo/roadmap.js'));
   const loom = require(path.join(ROOT, 'loom/scanners/phasemap-map.js'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moceui-'));
 
@@ -72,7 +72,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     return res(200, { ok: true, repoUuid: repo.uuid, change: { map: b.map, phase: b.phase, after: b.status }, skipped: c.skipped, roadmap: rm.buildRoadmap({ projectId: repo.uuid, maps: c.maps }) });
   };
 
-  const UI = path.join(ROOT, 'raid/idearium/ui');
+  const UI = path.join(ROOT, 'raid/pipeline/idearium/ui');
   const dom = new JSDOM(fs.readFileSync(path.join(UI, 'index.html'), 'utf8'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost:4800/ui/index.html' });
   const { window } = dom;
   window.fetch = fakeFetch; window.EventSource = function () { this.close = () => {}; this.addEventListener = () => {}; };

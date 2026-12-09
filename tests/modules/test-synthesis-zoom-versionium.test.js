@@ -38,13 +38,13 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 async function main() {
   await test('SZ-01', 'versionium down is said, never a crash; versionium says an outage once and a taken port plainly', async () => {
     process.env.NEXUS_VERSIONIUM_URL = 'http://127.0.0.1:9';
-    const api = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/api/index.js')).href);
+    const api = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/api/index.js')).href);
     for (const [m, p] of [['GET', '/api/snapshots'], ['GET', '/api/snapshots/nope'], ['POST', '/api/snapshots'], ['GET', '/api/snapshots/a/diff/b'], ['POST', '/api/snapshots/nope/restore']]) {
       const r = await api._route(m, p, {});
       assert.strictEqual(r.status, 502, `${m} ${p} → ${r.status} ${JSON.stringify(r.json)}`);
       assert.match(r.json.error, /versionium unreachable/);
     }
-    const idx = read('raid/idearium/index.js');
+    const idx = read('raid/pipeline/idearium/index.js');
     assert.match(idx, /const vx = \{\s*get: \(p, o\) => nx\.get\('versionium', p, o\)\.catch\(_vxErr\)/, 'one adapter turns the throw into { error }');
     assert.ok(!/nx\.(get|post)\('versionium',\s*`/.test(idx.replace(/const vx = \{[\s\S]*?\};/, '')), 'every snapshot call goes through it');
     const srv = read('versionium/server.js');
@@ -61,7 +61,7 @@ async function main() {
   });
 
   await test('SZ-02', 'the pipeline together: Void → Workshop → Architect, the old builder retired, the Architect without a repo', () => {
-    const idx = read('raid/idearium/ui/index.html'), app = read('raid/idearium/ui/js/app.js');
+    const idx = read('raid/pipeline/idearium/ui/index.html'), app = read('raid/pipeline/idearium/ui/js/app.js');
     const create = idx.slice(idx.indexOf('data-group="create"'), idx.indexOf('data-group="build"'));
     const order = ['openVoid()', 'openWorkshop()'].map(x => create.indexOf(x));
     assert.ok(order.every(i => i > 0) && order[0] < order[1], `Create ▾ in pipeline order ${order}`);
@@ -71,11 +71,11 @@ async function main() {
     assert.ok(!/setView\('spec-wizard'\)/.test(idx), 'no surface opens the retired builder');
     assert.match(app, /const nestViews = \['brainstorm', 'ideas', 'spec-wizard'\]/, 'the Architect is not a repo\'s view (Eravos deleted 0.60.82)');
     assert.match(app, /function openArchitect\(\) \{ toast\('the Architect page was removed \(archived\)/);
-    for (const f of ['raid/idearium/ui/_archive/architect-0.60.18.html', 'raid/idearium/ui/js/workshop.js']) assert.match(read(f), /location\.href = 'void\.html'/, `${f} reaches the Void`);
+    for (const f of ['raid/pipeline/idearium/ui/_archive/architect-0.60.18.html', 'raid/pipeline/idearium/ui/js/workshop.js']) assert.match(read(f), /location\.href = 'void\.html'/, `${f} reaches the Void`);
   });
 
   await test('SZ-03', 'the increments: systems by level, components inside, wires summed', () => {
-    require(path.join(ROOT, 'raid/idearium/ui/js/arch-canvas.js'));
+    require(path.join(ROOT, 'raid/pipeline/idearium/ui/js/arch-canvas.js'));
     const C = globalThis.ArchCanvas;
     const L0 = C.groupLevels(['a', 'b', 'c', 'd'], [{ from: 'c', to: 'b' }, { from: 'b', to: 'a' }, { from: 'a', to: 'b' }, { from: 'd', to: 'c' }]);
     assert.strictEqual(L0.level.a, L0.level.b, 'a cycle shares one level'); assert.ok(L0.level.c > L0.level.b && L0.level.d > L0.level.c);
@@ -90,11 +90,11 @@ async function main() {
     for (const n of nodes) { const b = box(n.group), p = G.pos[n.id]; assert.ok(p.x >= b.x && p.y >= b.y && p.x < b.x + b.w && p.y < b.y + b.h, `${n.id} inside ${n.group}`); }
     assert.deepStrictEqual(G.gEdges.find(e => e.from === 'cos' && e.to === 'lib'), { from: 'cos', to: 'lib', count: 2 }, 'the wires between systems summed');
     assert.ok(!G.gEdges.find(e => e.from === 'lib' && e.to === 'lib'), 'a system\'s own wires stay inside it');
-    const src = read('raid/idearium/ui/js/arch-canvas.js');
+    const src = read('raid/pipeline/idearium/ui/js/arch-canvas.js');
     for (const k of ['step, goLevel, openGroup', "label: 'SYSTEMS'", "label: 'COMPONENTS'", "label: 'DETAIL'", "if (e.key === '1') return goLevel('systems')"]) assert.ok(src.includes(k), k);
-    const app = read('raid/idearium/ui/js/app.js');
+    const app = read('raid/pipeline/idearium/ui/js/app.js');
     assert.match(app, /function _archSystemOf\(files\)/); assert.match(app, /ARCHREG\.canvas\.setGraph\(\{ nodes, edges: uniq, bands, groups \}/);
-    assert.match(app, /data-ralvl="systems"/); assert.match(read('raid/idearium/ui/css/arch-canvas.css'), /\.ac\.ac-lvl-systems \.ac-node \{ display: none; \}/);
+    assert.match(app, /data-ralvl="systems"/); assert.match(read('raid/pipeline/idearium/ui/css/arch-canvas.css'), /\.ac\.ac-lvl-systems \.ac-node \{ display: none; \}/);
   });
 
   const SE = require(path.join(ROOT, 'intelligence/synthesis/engine.js'));
@@ -178,7 +178,7 @@ async function main() {
     const reg = require(path.join(ROOT, 'intelligence/registry-components.js'));
     assert.strictEqual(reg.filter(c => /^intelligence\.synthesis/.test(c.id)).length, 7);
     for (const f of ['get-api-intelligence-synthesis', 'post-api-intelligence-synthesis-run', 'post-api-intelligence-synthesis-ingest', 'get-api-intelligence-synthesis-fill']) assert.ok(fs.existsSync(path.join(ROOT, 'intelligence/commands', `${f}.command`)), f);
-    assert.match(read('raid/idearium/api/index.js'), /_nexusClient\.post\('intelligence', '\/api\/intelligence\/synthesis\/ingest', \{ system: 'architect', gaps: all \}/);
+    assert.match(read('raid/pipeline/idearium/api/index.js'), /_nexusClient\.post\('intelligence', '\/api\/intelligence\/synthesis\/ingest', \{ system: 'architect', gaps: all \}/);
     delete process.env.INTELLIGENCE_SYNTHESIS_DIR;
   });
 

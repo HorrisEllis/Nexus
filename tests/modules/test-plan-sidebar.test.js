@@ -23,7 +23,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '../..');
-const UI = path.join(ROOT, 'raid', 'idearium', 'ui');
+const UI = path.join(ROOT, 'raid', 'pipeline', 'idearium', 'ui');
 
 let passed = 0, failed = 0, skipped = 0;
 async function test(id, desc, fn) {
@@ -93,10 +93,10 @@ function harness() {
   });
 
   await test('PS-02', 'the build records it: context on the building row; buildPlan passes it to the step ledger', async () => {
-    const api = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/state: 'building', snapshot: commitId, statusNote, promptChars: message\.length,\s*context: _contextOf\(rungs\[0\] && rungs\[0\]\.base\)/.test(api));
     assert.ok(/id: 'request'[\s\S]{0,200}id: 'mapped'[\s\S]{0,200}id: 'charter'[\s\S]{0,200}id: 'lessons'[\s\S]{0,200}id: 'note'/.test(api), 'the five parts, as sent');
-    const BP = await import(pathToFileURL(path.join(ROOT, 'raid/idearium/repo/build-plan.js')).href);
+    const BP = await import(pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/repo/build-plan.js')).href);
     const ctx = { parts: [{ id: 'request', label: 'phase request', tokens: 9, share: 1 }], used: 9, window: null, free: null, pct: null };
     const plan = BP.buildPlan({ phases: [{ phase_key: 'P1', map: 'm', title: 'one', status: 'active' }], runs: [{ map: 'm', phase: 'P1', runId: 'r', state: 'building', ts: Date.now(), context: ctx }] });
     assert.deepStrictEqual(plan.steps[0].ledger[0].context, ctx);

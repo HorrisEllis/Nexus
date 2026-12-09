@@ -145,11 +145,11 @@ function qemu(sockPath) {
   });
 
   await test('VC-07', 'wired: the routes, the checkpointer, the drawer\'s rewind', () => {
-    const idx = fs.readFileSync(path.join(ROOT, 'raid/idearium/api/index.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(/\['api','repos',    ':uuid','desktop',':op'\],  'repo\.desktop\.control'\]/.test(idx) && /case 'repo\.desktop\.control': \{/.test(idx));
     assert.ok(/RAct\.setCheckpointer\(async/.test(idx) && /desktop\.checkpoint_before/.test(idx));
     assert.ok(/kind = op === 'checkpoint' \? 'checkpoint\.saved' : op === 'rewind' \? 'checkpoint\.restored'/.test(idx), "the person's desktop acts are log rows");
-    const ui = fs.readFileSync(path.join(ROOT, 'raid/idearium/ui/js/repo-tasks.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/repo-tasks.js'), 'utf8');
     assert.ok(/async function rtRewind\(tag\b/.test(ui) && /desktop\/rewind/.test(ui) && /rewind the desktop to before this/.test(ui));
   });
 
