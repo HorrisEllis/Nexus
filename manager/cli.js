@@ -188,11 +188,11 @@ function createCli({ restartCos = null, sup, resources = null, config = null, no
           const door = require('./automation-door.js');
           const call = async (method, url, body) => { const r = await door.handle({ method, url: '/automation' + url, body: body || {} }); if (!r || r.status >= 400) throw new Error((r && r.body && r.body.error) || `${method} ${url}: ${r ? r.status : 'no answer'}`); return r.body; };
           const sub = a[0] || 'workflows';
-          if (sub === 'workflows') { const r = await call('GET', '/workflows'); if (!r.workflows.length) L.push('no workflows yet'); for (const w of r.workflows) L.push(`${pad(w.status, 9)}${pad(w.id.slice(0, 8), 10)}${w.name}${w.nextRunAt ? ' · next ' + new Date(w.nextRunAt).toISOString().slice(0, 16).replace('T', ' ') : ''}`); }
+          if (sub === 'workflows') { const r = await call('GET', '/workflows'); if (!r.workflows.length) L.push('no workflows yet'); for (const w of r.workflows) L.push(`${pad(w.status, 9)}${pad(w.id.slice(0, 8), 10)}${w.name}${w.nextRunAt ? ' · next ' + require('./when.js').local(w.nextRunAt).slice(0, 16) : ''}`); }
           else if (sub === 'run') { need(2, row[1]); const r = await call('POST', `/workflows/${encodeURIComponent(a[1])}/run`, { by }); L.push(r.ok === false ? `refused: ${r.error}` : `ran ${a[1]}: ${r.status || 'started'}`); }
           else if (sub === 'step') { need(2, row[1]); const cfg = {}; for (const kv of a.slice(2)) { const i = kv.indexOf('='); if (i > 0) cfg[kv.slice(0, i)] = kv.slice(i + 1); } const r = await call('POST', '/step', { step: { type: a[1], config: cfg } }); L.push(JSON.stringify(r)); }
           else if (sub === 'active') { const r = await call('GET', '/active'); if (!r.runs.length) L.push('nothing running'); for (const x of r.runs) L.push(`${x.workflowName || x.workflowId} · step ${x.step || '?'}`); }
-          else if (sub === 'log') { const r = await call('GET', `/log?limit=${Number(a[1]) || 20}`); for (const e of r.log) L.push(`${new Date(e.ts || e.at || Date.now()).toISOString().slice(11, 19)} ${e.msg || e.message || JSON.stringify(e)}`); if (!r.log.length) L.push('the log is empty'); }
+          else if (sub === 'log') { const r = await call('GET', `/log?limit=${Number(a[1]) || 20}`); for (const e of r.log) L.push(`${require('./when.js').clock(e.ts || e.at || Date.now())} ${e.msg || e.message || JSON.stringify(e)}`); if (!r.log.length) L.push('the log is empty'); }
           else if (sub === 'catalogue') { const r = await call('GET', '/catalogue'); for (const s of r.catalogue) L.push(`${pad(s.type, 18)}${s.label}`); }
           else if (sub === 'nodes') { const r = await call('GET', '/nodes'); L.push(`nodes in ${r.dir}`); for (const n of (r.nodes || r.files || [])) L.push(`  ${n.file || n.name || JSON.stringify(n)}`); }
           else if (sub === 'export') { need(2, row[1]); const r = await call('GET', `/workflows/${encodeURIComponent(a[1])}/export`); L.push(JSON.stringify(r)); }
@@ -256,7 +256,7 @@ function createCli({ restartCos = null, sup, resources = null, config = null, no
           if (!notices) throw new Error('no bell in this manager');
           if (a[0] === 'read') { const r = notices.read({ all: true }); L.push(`${r.read} marked read`); break; }
           const ns = notices.list({ unread: a[0] !== 'all', limit: 40 }); if (!ns.length) L.push('nothing unread');
-          for (const n of ns) L.push(`${n.read ? ' ' : '•'} ${pad(n.level, 6)}${pad(n.kind, 8)}${new Date(n.at).toISOString().slice(5, 16).replace('T', ' ')}  ${n.title}${n.body ? ` — ${n.body.slice(0, 120)}` : ''}`); break;
+          for (const n of ns) L.push(`${n.read ? ' ' : '•'} ${pad(n.level, 6)}${pad(n.kind, 8)}${require('./when.js').local(n.at).slice(5, 16)}  ${n.title}${n.body ? ` — ${n.body.slice(0, 120)}` : ''}`); break;
         }
         case 'proposals': { if (!proposals) throw new Error('no proposals'); const ps = proposals.list({ open: a[0] !== 'all' }); if (!ps.length) L.push('nothing held'); for (const p of ps) L.push(`${pad(p.id, 18)}${pad(p.status, 9)}${p.by} · ${p.verb} ${p.target} — ${p.why}`); break; }
         case 'take': { need(1, row[1]); const r = proposals.take(a[0], { by }); L.push(`${a[0]}: ${r.proposal.status}${r.proposal.error ? ` — ${r.proposal.error}` : ''}`); break; }

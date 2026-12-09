@@ -163,7 +163,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     if (s.missedSince) { write('pulse-recovered', name, `beat again after ${Math.round((now - s.missedSince) / 1000)} s of silence`); s.missedSince = null; }
     if (s.beatTimer) clearTimeout(s.beatTimer);
     s.beatTimer = setTimeout(() => { s.beatTimer = null; if (!s.proc || s.missedSince) return;   // stopped: asleep, not missed
-      s.missedSince = Date.now(); write('pulse-missed', name, `no beat for ${Math.round((every * 1.5 + 5000) / 1000)} s (last at ${new Date(now).toISOString()}); the process is still there (pid ${s.pid})`); }, every * 1.5 + 5000);
+      s.missedSince = Date.now(); write('pulse-missed', name, `no beat for ${Math.round((every * 1.5 + 5000) / 1000)} s (last at ${require('./when.js').local(now)}); the process is still there (pid ${s.pid})`); }, every * 1.5 + 5000);
     if (s.beatTimer.unref) s.beatTimer.unref();
     for (const w of (s.beatWaiters || []).splice(0)) w(true);
     return { known: true, name };
@@ -315,7 +315,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       if (!ok) write('adopted-busy', n, `pid ${r.pid} is alive but its health does not answer at ${d.healthUrl}: adopted as degraded (busy is not dead), its health waited for`, { by, pid: r.pid });
       s.proc = _adopted(n, r.pid); s.pid = r.pid; s.state = ok ? 'up' : 'degraded'; if (!ok) _waitUp(s, s.proc, d); s.startedAt = r.startedAt || Date.now(); s.by = by; s.lastActivity = Date.now();   // 2026-11-25: with no last use, an adopted on-demand system was never idled out (DeepSeek held its memory for hours)
       for (const kind of ['out', 'err']) { const f = path.join(LOGS, `${n}.${kind}.log`); let end = 0; try { end = fs.statSync(f).size; } catch (_) {} _tail(s, n, kind, f, end); }
-      write('adopted', n, `adopted pid ${r.pid}, left running by manager ${node.payload.manager} (${new Date(node.at).toISOString()}): not started again`, { by, pid: r.pid }); got.push(n); reportRaid('adopt', n, by, { pid: r.pid, why: `left running by the previous manager ${node.payload.manager}` });
+      write('adopted', n, `adopted pid ${r.pid}, left running by manager ${node.payload.manager} (${require('./when.js').local(node.at)}): not started again`, { by, pid: r.pid }); got.push(n); reportRaid('adopt', n, by, { pid: r.pid, why: `left running by the previous manager ${node.payload.manager}` });
     }
     _saveState(); return got;
   }
@@ -386,7 +386,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   function spawnNow(name, by) {
     const s = S.get(name), d = eff(s.decl);
-    if (s.circuit.open) { write('refused', name, `circuit open since ${new Date(s.circuit.openedAt).toISOString()}: ${s.circuit.why} — reset it to start`, { by }); return false; }
+    if (s.circuit.open) { write('refused', name, `circuit open since ${require('./when.js').local(s.circuit.openedAt)}: ${s.circuit.why} — reset it to start`, { by }); return false; }
     const floor = d.critical ? P.criticalHaltPct : (d.haltPctOverride != null ? d.haltPctOverride : P.memoryHaltPct);
     const free = freeMemPct(); memoryObserve(free);
     const mj = memoryJudge(free, floor);   // CP6a 0.60.501: the floor judged against this machine's baseline

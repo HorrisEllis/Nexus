@@ -58,7 +58,7 @@ function intentLines(comp, store) {
     eff.conditions.forEach((c, i) => lines.push(`       ${mark(st && st.conditions, i)} ${c.says}${c.inherited ? `  (from ${c.inherited})` : ''}`));
   }
   if (eff.axioms.length) { lines.push('     axioms:'); eff.axioms.forEach(a => lines.push(`       ◆ ${a}`)); }
-  if (st) lines.push(`     checked:     ${new Date(st.ts).toISOString()}`);
+  if (st) lines.push(`     checked:     ${require('../../manager/when.js').local(st.ts)}`);
   return lines;
 }
 

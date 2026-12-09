@@ -58,11 +58,11 @@ function showStatus(host, name, flags = {}, out = {}) {
 
   const proc     = getProcess(comp.id);
   const icon     = STATE_ICON[comp.state] || '?';
-  const created  = comp.createdAt   ? new Date(comp.createdAt).toISOString()   : '—';
-  const updated  = comp.updatedAt   ? new Date(comp.updatedAt).toISOString()   : '—';
-  const snapshot = comp.snapshotAt  ? new Date(comp.snapshotAt).toISOString()  : 'never';
-  const started  = comp.lastStartAt ? new Date(comp.lastStartAt).toISOString() : 'never';
-  const stopped  = comp.lastStopAt  ? new Date(comp.lastStopAt).toISOString()  : 'never';
+  const created  = comp.createdAt   ? require('../../manager/when.js').local(comp.createdAt)   : '—';
+  const updated  = comp.updatedAt   ? require('../../manager/when.js').local(comp.updatedAt)   : '—';
+  const snapshot = comp.snapshotAt  ? require('../../manager/when.js').local(comp.snapshotAt)  : 'never';
+  const started  = comp.lastStartAt ? require('../../manager/when.js').local(comp.lastStartAt) : 'never';
+  const stopped  = comp.lastStopAt  ? require('../../manager/when.js').local(comp.lastStopAt)  : 'never';
 
   const lines = [
     '',
