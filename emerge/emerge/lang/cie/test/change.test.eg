@@ -98,3 +98,16 @@ test "a system leaves out what it names in data/changes/skip: its build output, 
   remove_path(sys)
   remove_path(other)
 }
+
+use "../encoder.eg" as E
+test "a version is written in CRF-CIE-EG, its cause named, and still read back (MOD-ENCODER)" {
+  let sys = fresh("crf")
+  C.baseline(sys, "test", "first")
+  let r = E.read_text(sys + "/data/changes/versions/1")
+  expect r.ok == true
+  expect r.form == "crf-cie-eg"
+  expect r.relations[0].kind == "cause"
+  expect find_text(r.relations[0].value, "version 1") >= 0
+  expect has(C.version_files(sys, 1), "lib/a.eg") == true
+  remove_path(sys)
+}

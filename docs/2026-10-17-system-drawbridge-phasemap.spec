@@ -851,3 +851,7 @@ stays the ratchet; the wall is the proof.
   # pass (its L-104). Open: the runtime's string held as CRF-CIE-EG in memory; files written in CRF-CIE-EG (his: on disk, or UTF-8 for GitHub
   # and models); each text's relations as WARP 2 links (his "should we build warp 2 into emerge?", to confirm); (b) the compiler carrying a
   # later version; (c) the aspects as modules on or off per project.
+
+  # ── ADDENDUM 2026-12-09 (0.60.815) — DB31 (a) second slice: Emerge's own writes in CRF-CIE-EG, each naming its cause (his "get it done.") ──
+  # crf-cie-eg.spec 0.60.815: write_text/read_text/cause; the compiler carries the encoder; change-ledger versions and EGX's build written in
+  # CRF-CIE-EG. Open, his: ledger version 2 (hashes over CRF-CIE-EG's own bytes, version 1 kept) before the runtime holds strings as code points.

@@ -84,3 +84,20 @@ fn cross(path, body) {
   LF.write_entry(path, e)
   return e
 }
+
+// MOD-ENCODER, the write side (his 2026-12-09: "continue it. get it done." · "this is meant to track the lineage, the relationships between
+// components and primitives, track the cause and effect of the events in the ledger"): what Emerge writes for itself is written in its own
+// form, carrying its relations; each relation of kind "cause" names what caused the text (a hash, an entry, a file), so a text read back
+// says what made it. UTF-8 is written only where an edge declared it (write_file: editors, git, browsers, models, the Node systems).
+//   write_text(path, text, relations)  → the bytes written (CRF-CIE-EG)
+//   read_text(path)                    → read(b) of the file: its form, text and relations
+//   cause(of)                          → { kind: "cause", value: of }   one relation naming what caused a text
+fn cause(of) = { kind: "cause", value: str(of) }
+
+fn write_text(path, text, relations) {
+  let b = C.encode(points_of(text), relations)
+  write_bytes(path, b)
+  return b
+}
+
+fn read_text(path) = read(read_bytes(path))

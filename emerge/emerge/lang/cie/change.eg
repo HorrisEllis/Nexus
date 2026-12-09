@@ -26,6 +26,8 @@
 //   check(sys)                                → ledger.eg's verify of the whole chain
 use "./ledger.eg" as L
 use "./ledger_file.eg" as LF
+// MOD-ENCODER: a version is written in CRF-CIE-EG, its cause the version of this system it records (the asks stay UTF-8: Versionium reads them)
+use "./encoder.eg" as E
 
 let SKIP = ["node_modules", ".git", "_archive", "data"]
 
@@ -125,7 +127,7 @@ fn _ask(sys, n, files_hash) {
 
 fn _settle(sys, n, now_files) {
   let text = json(now_files)
-  write_file(home(sys) + "/versions/" + str(n), text)
+  E.write_text(home(sys) + "/versions/" + str(n), text, [E.cause("change-ledger " + str(sys) + " version " + str(n))])
   return hex(sha256(bytes(text)))
 }
 

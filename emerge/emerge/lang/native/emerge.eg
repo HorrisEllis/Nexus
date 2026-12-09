@@ -24,6 +24,12 @@ use "./json_text.eg" as json_text
 use "./observe_text.eg" as observe_text
 use "./debug_text.eg" as debug_text
 use "./primitives_text.eg" as primitives_text
+// MOD-ENCODER: CRF-CIE-EG's encoder and its forms, carried so every program writes and reads Emerge's own form (regenerate: embed.eg
+// ../cie/encoder.eg encoder_text.eg; the same for form_crf.eg, form_utf8.eg, form_utf16.eg)
+use "./encoder_text.eg" as encoder_text
+use "./form_crf_text.eg" as form_crf_text
+use "./form_utf8_text.eg" as form_utf8_text
+use "./form_utf16_text.eg" as form_utf16_text
 // CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
 // corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
 // carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
@@ -43,6 +49,9 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // the ledger on disk (CIE-EG 4.8, MOD-LEDGER-FILE), carried so every program keeps its event ledger, failures included (P2). His, 2026-12-04:
   // "each exe would have the event ledger like cie-eg." · 2026-12-05: "cie-eg is meant for all of this." (regenerate: embed.eg ../cie/ledger_file.eg ledger_file_text.eg)
   "<cie>/ledger_file.eg": ledger_file_text.TEXT,
+  // CRF-CIE-EG's own form for text and the forms at its edge (MOD-ENCODER; his 2026-12-09: "continue it. get it done.")
+  "<cie>/encoder.eg": encoder_text.TEXT, "<cie>/form_crf.eg": form_crf_text.TEXT, "<cie>/form_utf8.eg": form_utf8_text.TEXT,
+  "<cie>/form_utf16.eg": form_utf16_text.TEXT,
   // his own box format (emerge/kinds/core/box.eg, A_D5), carried so a program anywhere reads and writes .eg boxes; no JSON (his, 2026-12-02)
   "<emerge>/box.eg": box_text.TEXT }
 // The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.

@@ -2015,3 +2015,26 @@ spec:
 # CIE11, no new JS). His "the compiler can convert encoding languages to ours" is the open encoder: each other encoding one form at the edge.
 # His "build warp 2 into emerge": WARP 2 is in Emerge (field/warp.eg) and the compiler links each module's cause with it (AD15d); the step
 # read from his words (to confirm): each text's relations become WARP 2 links, its cause (the text or crossing it came from) to its effect.
+
+# ── ADDENDUM 2026-12-09 (0.60.815) — MOD-ENCODER, the write side: Emerge's own writes in CRF-CIE-EG, each carrying its cause; the compiler carries the encoder (his) ──
+# James, 2026-12-09: "so continue it. get it done." · "this is meant to track the lineage, the relationships between components and
+# primitives, track the cause and effect of the events in the ledger, the interaction contract to understand the relational field" · "it
+# doesn;t need to track relationships, dependancies, debug, gates for each edge, etc" (of a small model working inside Emerge) · and, sent
+# back, the coder's question "Should I start on the next piece, the runtime holding text as CRF-CIE-EG in memory?" (read as his yes).
+# Built: encoder.eg write_text, read_text, cause (a relation of kind "cause" naming what made a text); the compiler carries the encoder and
+# its forms (<cie>/encoder.eg, <cie>/form_crf.eg, <cie>/form_utf8.eg, <cie>/form_utf16.eg), so any program writes and reads CRF-CIE-EG
+# without reaching into Emerge's folders. Moved to CRF-CIE-EG: the change ledger's versions (cause: the system's version) and
+# EmergentGraphics' build (each component file caused by its source and its hash; components.eg by the compose; builtin.eg by its scene and
+# face). Edges kept UTF-8, by the 2026-12-09 encoding addendum's list (models, browsers, git hosts, editors) and the Node systems: the
+# Versionium asks, lineage_view's HTML, atlas and markdown output, source files people and models edit (open.eg, handler src), COS's
+# session state. Not moved this slice, said: the kinds' handler cache (it is also built outside the native compiler).
+# Proven: change 6/6 (a version is CRF-CIE-EG, its cause named, read back); encoder 9/9; the compiler at its fixed point (stage 1); EGX's
+# compose writes CRF-CIE-EG and its 17 programs build byte-identical, its suites and frames pass (L-105).
+# The step left, with its cost (said to him, his call): inside a running program a string is still held as UTF-8 bytes, and bytes(s) and
+# sha256(s) read those bytes. Every ledger hash is computed over them (ledger.eg hash_entry: ecf's bytes), so changing what a string is in
+# memory changes every hash: every chain on disk (RAID's, Emerge's, EGX's change ledgers, every program's lineage) would stop verifying
+# unless the ledger carries a version and keeps today's rule as version 1 for the entries already written (nothing lost, §0.3), with the new
+# rule for new entries. The coder's recommendation: ledger version 2, hashing CRF-CIE-EG's own canonical bytes, version 1 kept as a module
+# and read by it; then the runtime's string held as code points. His "track the lineage ... cause and effect" is met where text crosses a
+# file (each text names its cause) and in the build (lineage, relationships, AD15d); a string inside a running program carrying its cause
+# is the further reading, to confirm.
