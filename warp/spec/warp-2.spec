@@ -582,4 +582,4 @@ spec:
 #   canvas blocks (a socket's candidates = narrow's space for that node) and to RAID's kind_pick (one → no 3b call; few → the grammar from the
 #   ranked candidates only); (c) Emerge's parser takes a multi-statement anonymous fn only at statement level, not inside a call or a map:
 #   found while writing the test, said here, not changed.
-# Native proof (0.60.820): emerge.exe (0.60.819, stage 3 86e82e40…) builds narrow.test.eg for Windows → 9 passed, 0 failed.
+# Native proof (0.60.829): emerge.exe (0.60.819, stage 3 86e82e40…) builds narrow.test.eg for Windows → 9 passed, 0 failed.

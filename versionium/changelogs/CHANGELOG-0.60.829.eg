@@ -1,7 +1,7 @@
-// CHANGELOG-0.60.820: each heading a section box, its text verbatim. Edit this file; there is no .md.
+// CHANGELOG-0.60.829: each heading a section box, its text verbatim. Edit this file; there is no .md.
 
-field s-0-60-820-2026-12-09-warp-2-narrowing : section id "changelog.0.60.820.s-0-60-820-2026-12-09-warp-2-narrowing" uuid "70ca074c-f5e7-4610-9433-374f8caa625f" {
-  # 0.60.820 — 2026-12-09 — WARP 2's narrowing: the autocomplete; .condition, its .dag and the .task mapped
+field s-0-60-820-2026-12-09-warp-2-narrowing : section id "changelog.0.60.829.s-0-60-820-2026-12-09-warp-2-narrowing" uuid "70ca074c-f5e7-4610-9433-374f8caa625f" {
+  # 0.60.829 — 2026-12-09 — WARP 2's narrowing: the autocomplete; .condition, its .dag and the .task mapped
   James, 2026-12-09: "i am trying to make coding it as simple as possible. thats what the encoder is for, compiler and the autocomplete. warp 2." ·
   "what about .condition. which maps to a domain. .condition leading to the endstate ... .dag for each .condition? then it wouldn't be linear. yes
   then .tasks become an executable file." · "do it"
