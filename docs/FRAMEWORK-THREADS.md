@@ -977,3 +977,28 @@ T4, 2026-12-09, his layers ("c but what about raid since it's the reasoning syst
   band. P2: the calls the invariants band flags fail more often than the calls the mean crest (the edge before 0.60.800) flags; that is, its
   gaps are truer. Fails if either ratio is under its bar on the pooled calls. To be run as raid/experiments/model-calls.eg; the result is kept
   here whichever way it falls.
+
+## T27 — "use my framework to work on desired outcomes": his toolkit on "tiny 3Bs coding full systems", 2026-12-09 (conceptual)
+His words, 2026-12-09: "like tiny 3bs i want coding full systems." · "i am trying to make coding it as simple as possible. thats what the
+encoder is for, compiler and the autocomplete. warp 2." · "use my framework to work on desired outcomes." · "so it would predict each word to the next?"
+Conceptual: it shaped the plan; nothing has run.
+- Priming: the end state is anyone's idea becoming a whole working system, coded by a 3B and verified. The invariant: a 3B is weak over
+  length and knowledge, and fair at short, local, constrained choices.
+- Gap: the compiler knows what is valid next (Emerge's grammar, the names in scope, the type expected), and what is still owed (WARP 2's
+  open expectations from the spec). The 3B is told neither. Today it gets a prompt and a fixed shape (decompose.eg grammar_for, work.eg
+  say_held: the model server blocks, word by word, what a fixed GBNF does not allow).
+- Constraints, to bedrock: small context; errors compound with length; the compiler is deterministic; every unit has a spec line.
+- Reframe (the coder's import, to judge): a crossword. Constraints propagate until most squares are forced, and only the real choices are
+  left to guess. The process is the steal: Emerge fills every forced word itself, and the model chooses only where more than one word fits.
+- Leverage: one primitive, the compiler's set of words allowed next at a point, serves three uses. It is the autocomplete for a person,
+  the grammar for the 3B, and the acceptance check. WARP 2's open expectation narrows it to what the spec still owes.
+- Hostile: the weakest assumption is that the set is small. Where a name, a string or a number is new, it is open, and there a valid word
+  can still be wrong in meaning; tests and expectations catch that, the grammar cannot. Too narrow a set blocks the right word, a silent
+  failure, so every block is counted. The model door takes a grammar per call, not a set per word: a set per word needs the server's
+  per-word hook, or one grammar written per unit.
+- Predictions, registered before any run (the coder's; a result can reach grade B at most):
+  - P1: on Emerge's own compiler sources, read word by word, at least 30% of words have exactly one allowed word at their point. Emerge
+    writes those without a model.
+  - P2: on the bench's units, a 3B held to the per-unit grammar from the allowed set passes the checker on the first try more often than
+    held to today's fixed shapes.
+  Each fails if under its bar. Evidence: open.
