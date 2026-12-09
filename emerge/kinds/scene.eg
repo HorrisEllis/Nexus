@@ -9,8 +9,8 @@ field scene : kind id "kind.scene" uuid "d12622c5-b4d8-4627-b6b6-feb027d17e1e" {
   body = "fields"
   runs = true
   does = "a UI field, drawn by EmergentGraphics: opening it plays the file in EGX's player, live; --build opens it in EGX's builder"
-  player = "D:/Projects/1-Active/EmergentGraphics/build/egx.exe"
-  source = "D:/Projects/1-Active/EmergentGraphics"
+  player = "D:/Emergence/Projects/1-Active/EmergentGraphics/build/egx.exe"
+  source = "D:/Emergence/Projects/1-Active/EmergentGraphics"
 
   field handler : code id "kind.scene.handler" uuid "7fddbbce-2b27-4a3f-8ed9-0b4a23ee7445" {
     // emerge/kinds/scene.eg — the scene kind's handler (AD3): the file handed to EGX's player, with what was asked of the player (--build,

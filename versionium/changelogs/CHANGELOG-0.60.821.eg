@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.821: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-821-2026-12-09-the-run-follows-its-graph : section id "changelog.0.60.821.s-0-60-821-2026-12-09-the-run-follows-its-graph" uuid "d1fae604-9031-4bad-8f88-2026120908210" {
+  # 0.60.821 — 2026-12-09 — RAID's run follows its graph
+  James, 2026-12-09: "yes. also look at the other graphs" (to: make RAID's run follow the .task graph)
+
+  - RAID's run is no longer a fixed line in code. Its order is a file he can edit, raid/pipeline/frameworks/run.framework: each step a task, what it takes and gives the conditions. RAID runs whatever is ready; reorder, add or remove a step there and the run follows. A step RAID does not know how to do is held and said, never skipped.
+  - The run's one fork is now a branch in the graph: the kind step gives "fields" (a thing filled field by field) or "screen" (planned, made part by part, attacked, composed), and only the steps on the branch it gave run.
+  - A run part way through goes on from its last passed step, read from its own file, as before.
+  - A run whose steps stopped moving for 30 minutes reads as stopped, with why, not running.
+  - The other graphs, read: the request's own DAG of conditions (backward.eg, decompose.eg, grow.eg), the pipeline map before a run (runmap.eg), a phase map's phases as tasks (tasks.eg). run.framework sits one level above them: the decompose and answer steps grow the request's DAG.
+  - Found: the tally counter run (bmxgepbda) was not dead. It was held after nine tries, each "the check crashed:" with nothing after it. EmergentGraphics had moved from D:/Projects to D:/Emergence/Projects; the check was not there. Every model try was wasted on a missing gate. Now: the folder is named once in cli.eg; a missing check holds at once and says where it looked, asking no model; a crash says its exit code. The tenth try's job, checked by hand at the new folder, passes.
+  - Proven: run-graph 5/5 (the order, resuming, the branch, stopped runs, a missing check); tasks 5/5, run-idea 3/3, decompose 18/18, runs 7/7, gate 13/13.
+  - Not yet: the tally run started again (his click in Copilot); steps from spec modules, workflows, macros and tests as tasks; the canvas drawing run.framework (DB32).
+}

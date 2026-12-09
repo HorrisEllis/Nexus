@@ -17,6 +17,7 @@
 //   ready(g)                 → the open tasks whose needs are all met, in id order
 //   layers(g)                → the open tasks in the order they can run, each layer only after the layers before it
 //   done(g, id)              → g with that task done and every condition it gives met
+//   gave(g, id, given)       → g with that task done and only what it gave met (a branch), every give when given is null
 //   write(dir, g)            → one file per node, <id>.condition and <id>.task, each a field of its kind (emerge/kinds/core/box.eg)
 use "./phase.eg" as P
 use "../../emerge/kinds/core/box.eg" as box
@@ -141,7 +142,9 @@ fn _copy(m) {
   return out
 }
 
-fn done(g, id) {
+/** g with task id done, meeting <id>.done and what it gave (a list of condition ids), or every condition it gives when gave is null:
+ *  a step that branches gives only the branch it took (run.framework's kind) */
+fn gave(g, id, given) {
   var tasks = {}
   for k in keys(g.tasks) { tasks[k] = _copy(g.tasks[k]) }
   var conds = {}
@@ -149,7 +152,9 @@ fn done(g, id) {
   var t = tasks[id]
   t.status = "done"
   tasks[id] = t
-  for c in t.gives {
+  var meets = t.gives
+  if given != null { meets = push(given, id + ".done") }
+  for c in meets {
     if has(conds, c) {
       var x = conds[c]
       // a condition is met once any task gives it: what exists, exists. A task that takes and gives the same condition refines it, after
@@ -160,6 +165,8 @@ fn done(g, id) {
   }
   return { conditions: conds, tasks: tasks }
 }
+
+fn done(g, id) = gave(g, id, null)
 
 fn layers(g) {
   var cur = g

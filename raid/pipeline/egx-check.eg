@@ -2,9 +2,9 @@
 // every text the screen must show. Run from EGX's repository root (its fonts): egx-check <job file> ; the job: a field file { scene, expect: [texts], out }.
 // Prints { ok, why } — why, in EGX's own words, is the failure mode the next try is given. James Brooks, 2026-12-06: "uses egx to build the
 // ui. can you test that?" · "like i want to see if they can build it."
-use "D:/Projects/1-Active/EmergentGraphics/egx/core/scene.eg" as sc
-use "D:/Projects/1-Active/EmergentGraphics/egx/core/render.eg" as rn
-use "D:/Projects/1-Active/EmergentGraphics/egx/core/bmp.eg" as bmp
+use "D:/Emergence/Projects/1-Active/EmergentGraphics/egx/core/scene.eg" as sc
+use "D:/Emergence/Projects/1-Active/EmergentGraphics/egx/core/render.eg" as rn
+use "D:/Emergence/Projects/1-Active/EmergentGraphics/egx/core/bmp.eg" as bmp
 use "D:/Backups/Downloads/nexus-0.60.356/nexus/raid/pipeline/store.eg" as S
 
 let job = S.load(args()[0])

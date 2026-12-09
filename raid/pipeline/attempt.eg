@@ -29,11 +29,14 @@ fn _earlier(branches: list): string {
   return s
 }
 
+// found 2026-12-09: the tally run held after nine tries, each "the check crashed: " with nothing after it; egx-check.exe was not at the
+// folder named (EmergentGraphics had moved). A check that is not there, or ends without its answer, says which and how, never blank
 fn _check(check: list, job_file: string): map {
+  if not path_exists(check[0]) { return { ok: false, why: "the check is not there: " + check[0] + " (has its folder moved?)", missing: true } }
   let r = proc_run(check[0], slice(check, 1, len(check)) + [job_file])
   let o = trim(r.out)
   let at = find_text(o, "\{\"ok\"")
-  if at < 0 { return { ok: false, why: "the check crashed: " + slice(o, 0, 300) } }
+  if at < 0 { return { ok: false, why: "the check crashed (exit " + str(r.code) + "): " + slice(o, 0, 300) } }
   return parse_json(slice(o, at, len(o)))
 }
 
@@ -69,6 +72,12 @@ fn _constraints_text(rules: list): string {
 // o: { dir, task, check, ladder, climb, max, door, wants, wrap?, constraints? } — wrap: a scene whose root's children take the reply (one
 // element built alone, gate by gate); without it the reply is the whole scene. constraints: the constraint field's file.
 fn run(o: map): map {
+  // no model is asked while the gate itself is missing: no try could pass it
+  var gate = "(none named)"
+  if len(o.check) > 0 { gate = str(o.check[0]) }
+  if len(o.check) == 0 or not path_exists(gate) {
+    return { passed: false, held: "the check is not there: " + gate + " (has its folder moved?)", tries: 0, branches: [] }
+  }
   make_dir(o.dir)
   let cfile = str(get(o, "constraints", ""))
   var rules = constraints_load(cfile)

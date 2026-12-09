@@ -1,0 +1,64 @@
+// raid/pipeline/test/run-graph.test.eg — RAID's run follows run.framework as a graph, not a fixed line (his 2026-12-09: "build the .condition and
+// .task nodes." · "yes. also look at the other graphs"). eg test raid/pipeline/test/run-graph.test.eg (from the repository's folder)
+use "../run.eg" as RN
+use "../tasks.eg" as TK
+
+fn order(g) {
+  var out = []
+  for l in TK.layers(g) { for id in l { out = push(out, id) } }
+  return out
+}
+
+fn pos(xs, x) {
+  var i = 0
+  while i < len(xs) {
+    if xs[i] == x { return i }
+    i = i + 1
+  }
+  return -1
+}
+
+test "run.framework holds: every step reachable, nothing waits on itself, the idea first" {
+  let g = RN.graph_of(".", { steps: [] })
+  expect TK.problems(g) == []
+  expect TK.ready(g) == ["run.idea"]
+  let o = order(g)
+  expect pos(o, "run.idea") < pos(o, "run.intent")
+  expect pos(o, "run.approve") < pos(o, "run.toolkit")
+  expect pos(o, "run.redteam") < pos(o, "run.refix")
+}
+
+test "a run already part way goes on from its last passed step" {
+  let run = { steps: [{ id: "idea", status: "passed", out: { ok: true } }, { id: "intent", status: "passed", out: { ok: true } }] }
+  expect TK.ready(RN.graph_of(".", run)) == ["run.decompose"]
+}
+
+test "the kind step branches: what it gave decides which steps run" {
+  var steps = []
+  for id in ["idea", "intent", "decompose", "answer", "compartment", "approve", "toolkit"] { steps = push(steps, { id: id, status: "passed", out: { ok: true } }) }
+  let fields = RN.graph_of(".", { steps: push(steps, { id: "kind", status: "passed", out: { ok: true, gave: ["kind-fields"] } }) })
+  expect TK.ready(fields) == ["run.fields"]
+  let screen = RN.graph_of(".", { steps: push(steps, { id: "kind", status: "passed", out: { ok: true, gave: ["kind-screen"] } }) })
+  expect TK.ready(screen) == ["run.plan"]
+}
+
+test "a run whose steps stopped moving reads as stopped, not running" {
+  let dir = "data/test-run-graph-" + str(now_ms())
+  make_dir("data")
+  make_dir(dir)
+  RN._save(dir, { name: "t", words: "w", state: "running", steps: [{ id: "idea", status: "running", at: str(now_ms() - 3600000) }] })
+  let s = RN.status(dir)
+  expect s.state == "stopped"
+  RN._save(dir, { name: "t", words: "w", state: "running", steps: [{ id: "idea", status: "running", at: str(now_ms()) }] })
+  expect RN.status(dir).state == "running"
+  remove_path(dir)
+}
+
+use "../attempt.eg" as AT
+
+test "a gate whose check is not there holds at once, says where, and asks no model" {
+  let r = AT.run({ dir: "data/test-attempt-missing", task: "t", check: ["D:/nowhere/egx-check.exe"], ladder: ["m"], climb: 3, max: 9, door: "http://127.0.0.1:1", wants: ["0"] })
+  expect r.passed == false
+  expect r.tries == 0
+  expect find_text(r.held, "D:/nowhere/egx-check.exe") >= 0
+}

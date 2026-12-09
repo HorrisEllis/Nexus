@@ -3,7 +3,7 @@
 // end using copilot. let me use copilot and the idearium ui and canvas." · "have the pipeline do it while you add it to the canvas so i can see
 // it pass end to end" · "it also needs to show me the output at the end inside of the contract compartment. prompt me with a popup to open it
 // and then ask it its acceptable or if it should run again." · "intent" · ".eg is the output".
-//   start(root, name, words, o)  → the run, every step in order; dir/run.eg after each; ends waiting for his verdict
+//   start(root, name, words, o)  → the run, its steps in the order run.framework gives them (a graph: whatever is ready runs); dir/run.eg after each; ends waiting for his verdict
 //   status(dir)                  → the run's field file as a value
 //   verdict(dir, yes, why)       → his verdict kept in the run and the contract: accepted, or run again (the caller starts it again)
 use "./store.eg" as S
@@ -18,6 +18,8 @@ use "./kind-build.eg" as K
 use "./genesis-compartment.eg" as GC
 use "./backward.eg" as B
 use "./decompose.eg" as DC
+use "./framework.eg" as FW
+use "./tasks.eg" as TK
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -47,9 +49,23 @@ fn _step(dir: string, run: map, id: string, label: string, r: map): map {
   return x
 }
 
+// a run whose process ended mid-step still says "running" in its file (found 2026-12-09: the tally counter, stopped at "Making the text"
+// at 09:46, read as running hours later). Nothing marks a step while a model answers, so no step moving for this long means nothing is running
+// it; status says so, and start() goes on from the last passed step. The file is left as it is.
+let STALE_MS = 1800000
+
 fn status(dir: string): map {
   if not path_exists(dir + "/run.eg") { return { ok: false, why: "no run at " + dir } }
-  return S.load(dir + "/run.eg")
+  var r = S.load(dir + "/run.eg")
+  if r.state == "running" {
+    var last = 0
+    for s in r.steps { if num(get(s, "at", "0")) > last { last = num(get(s, "at", "0")) } }
+    if last > 0 and now_ms() - last > STALE_MS {
+      r.state = "stopped"
+      r.why = "no step has moved for " + str(floor((now_ms() - last) / 60000)) + " minutes: what was running it ended. Start it again to go on from the last passed step."
+    }
+  }
+  return r
 }
 
 fn _done(run: map, id: string): bool = len(filter(run.steps, fn(s) = s.id == id and s.status == "passed")) > 0
@@ -115,157 +131,233 @@ fn answer_ask(dir: string, text: string): map {
   return { ok: true }
 }
 
+// ── the run follows its graph (his 2026-12-09: "build the .condition and .task nodes." · "yes. also look at the other graphs") ──────────
+// The order is data: raid/pipeline/frameworks/run.framework, each step a task whose takes and gives are conditions (tasks.eg). start() runs
+// whatever is ready, in id order when several are; a step RAID does not know is held, said. Each step below is what it always did, moved
+// into its own function, unchanged: { run, stop, gave } (stop: the run waits, held or asking; gave: which of its gives it gave, null for all).
+
+fn _go(run: map): map = { run: run, stop: run.state == "held" or run.state == "asking", gave: null }
+
+fn _do_idea(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "idea", "Logging your idea in Idearium", "running", "", null); _save(dir, r)
+  let li = _log_idea(r.words)
+  if li.ok { r.idea = { uuid: li.uuid, text: r.words, in: li.at } }
+  return _go(_step(dir, r, "idea", "Logging your idea in Idearium", li))
+}
+
+fn _do_intent(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "intent", "", "running", "", null); _save(dir, r)
+  r = _step(dir, r, "intent", "", R.open(root, r.words, dir, 3, 0.4))
+  if r.state == "held" { return _go(r) }
+  // the contract's end state is the idea
+  if path_exists(dir + "/request.contract") and get(r, "idea", null) != null {
+    var ct = S.load(dir + "/request.contract")
+    ct.idea = r.idea
+    S.save(dir + "/request.contract", "contract", ct)
+  }
+  return _go(r)
+}
+
+// 2026-12-07, his: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or of
+// the nexts end state" · "would make anything achievable in thoery to the 3b." Every open node broken down by his two questions until the
+// smallest model can do it (raid/pipeline/decompose.eg, SE6); each answer saved as it comes; the contract's gates follow the new DAG
+fn _do_decompose(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, r)
+  let df = dir + "/request.dag"
+  // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
+  let dr = DC.run(S.load(df), fn(w) = W.say_held(o.door, o.ladder[0], w, DC.grammar_for(w), 0), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
+  if path_exists(dir + "/request.contract") {
+    var dct = S.load(dir + "/request.contract")
+    dct.gates = B.as_contract_dag(dr.dag)
+    S.save(dir + "/request.contract", "contract", dct)
+  }
+  return _go(_step(dir, r, "decompose", "Breaking it into pieces the 3b can do", { ok: dr.why == null, why: dr.why, asked: dr.asked, pieces: dr.pieces,
+    percents: dr.percents, units: dr.units, gaps: dr.gaps, open: dr.open, unverified: dr.unverified, nodes: len(keys(dr.dag.nodes)) }))
+}
+
+fn _do_answer(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "answer", "", "running", "", null); _save(dir, r)
+  let wk = W.work(dir + "/request.dag", o.door, o.ladder[0], 1000)
+  if not wk.ok { return _go(_step(dir, r, "answer", "", wk)) }
+  let ask = _to_ask(dir)
+  if ask != null {
+    r = _set(r, "answer", "", "asking", "asking you: " + ask.question, null)
+    r.state = "asking"
+    r.ask = ask
+    _save(dir, r)
+    return _go(r)
+  }
+  // what he skipped, Nexus fills (his 2026-12-09: "it can think for itself. gaps are filled in if they are skipped"), kept as Nexus's
+  let fl = W.fill(dir + "/request.dag", o.door, o.ladder[0], 1000)
+  if not fl.ok { return _go(_step(dir, r, "answer", "", { ok: false, why: fl.why })) }
+  var out = wk
+  out.filled = fl.filled
+  out.not_filled = fl.left
+  return _go(_step(dir, r, "answer", "", out))
+}
+
+// 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only
+// the genesis components his filled slots bring; held when a pick is not in genesis or nothing was picked
+fn _do_compartment(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "compartment", "", "running", "", null); _save(dir, r)
+  let dd = S.load(dir + "/request.dag")
+  let c = GC.write(root, dir, r.words, R.fill_framework(get(dd.questions, "end", { rows: [] }), R.framework_steps(root)))
+  var why = ""
+  if len(c.unknown) > 0 { why = "not in genesis: " + join(c.unknown, ", ") }
+  if len(c.components) == 0 { why = "nothing was picked from genesis" }
+  // names and wires too, so a screen (Idearium's canvas, in the chat) draws what the idea is made of without reading the compartment's file
+  return _go(_step(dir, r, "compartment", "", { ok: why == "", why: why, components: len(c.components), layers: len(c.layers), picks: c.picks,
+    names: map(c.components, fn(x) = x.name), wires: map(c.registry.wires, fn(w) = { from: w.from, to: w.to }) }))
+}
+
+// the spec is his to approve; nothing goes to the pipeline before his yes
+fn _do_approve(root: string, dir: string, run: map, o: map): map {
+  var r = run
+  let ap = get(r, "approved", null)
+  if ap == null {
+    var names = []
+    if path_exists(dir + "/genesis.compartment.eg") { names = map(S.load(dir + "/genesis.compartment.eg").components, fn(x) = x.name) }
+    let q = "Your idea is specced (" + join(names, ", ") + "; the spec is idea.spec.eg). Send it to the pipeline and build it?"
+    r = _set(r, "approve", "Waiting for your OK to build it", "asking", "asking you: " + q, null)
+    r.state = "asking"
+    r.ask = { node: "approve", id: "approve", question: q, choices: ["yes", "not yet"] }
+    _save(dir, r)
+    return _go(r)
+  }
+  if ap.yes { return _go(_step(dir, r, "approve", "Waiting for your OK to build it", { ok: true, by: "person", said: ap.said })) }
+  return _go(_step(dir, r, "approve", "Waiting for your OK to build it", { ok: false, why: "you said: " + ap.said }))
+}
+
+fn _do_toolkit(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "toolkit", "", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "toolkit", "", G.generate(root, dir + "/request.dag", o.door, o.ladder[0], 5)))
+}
+
+// 2026-12-06, his: "no intents are mapped to kinds right?" · "do it. the fields and kinds": the request's kind, from the editable map
+// (raid/pipeline/intents.eg); a kind with fields is filled field by field (it gives kind-fields), a screen goes on through the plan (kind-screen)
+fn _do_kind(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "kind", "Working out what kind of thing it is", "running", "", null); _save(dir, r)
+  let it = K.kind_pick(dir, r.words, o)   // 2026-12-06, his "it made a ui element not a browser": no match → the 3b picks, under a grammar
+  var gave = ["kind-screen"]
+  if not get(it, "none", false) and len(it.fields) > 0 {
+    gave = ["kind-fields"]
+    r.kind = it.kind
+    r.picked = it
+  }
+  r = _step(dir, r, "kind", "Working out what kind of thing it is", { ok: true, kind: get(it, "kind", ""), gave: gave })
+  var g = _go(r)
+  g.gave = gave
+  return g
+}
+
+fn _do_fields(root: string, dir: string, run: map, o: map): map {
+  var r = run
+  let it = r.picked
+  for f in it.fields {
+    let id = "fd-" + f
+    if not _done(r, id) {
+      let label = "Writing the " + replace(f, "_", " ")
+      r = _set(r, id, label, "running", "", null); _save(dir, r)
+      r = _step(dir, r, id, label, K.field(dir, it, f, o))
+      if r.state == "held" { return _go(r) }
+    }
+  }
+  r = _set(r, "fields", "Saving the finished " + it.name, "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "fields", "Saving the finished " + it.name, K.write(dir, it)))
+}
+
+fn _do_plan(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "plan", "", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "plan", "", U.plan(dir, o)))
+}
+
+// one step per element, each its own gate (EGX); made again after the attack (refix), so the fixes are built
+fn _do_elements(root: string, dir: string, run: map, o: map, id: string): map {
+  var r = _elements(dir, run, o)
+  if r.state == "held" { return _go(r) }
+  return _go(_step(dir, r, id, "", { ok: true }))
+}
+
+fn _do_redteam(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "redteam", "Trying to break it, then fixing it", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "redteam", "Trying to break it, then fixing it", T.attack(root, dir, o)))
+}
+
+fn _do_compose(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "compose", "Putting it all together", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "compose", "Putting it all together", U.compose(dir, o)))
+}
+
+fn _do_output(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "output", "Saving the finished file", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "output", "Saving the finished file", U.compile(dir, o)))
+}
+
+/** the step RAID knows by this id, run; one it does not know is held, said, never skipped */
+fn _do(id: string, root: string, dir: string, run: map, o: map): map {
+  if id == "idea" { return _do_idea(root, dir, run, o) }
+  if id == "intent" { return _do_intent(root, dir, run, o) }
+  if id == "decompose" { return _do_decompose(root, dir, run, o) }
+  if id == "answer" { return _do_answer(root, dir, run, o) }
+  if id == "compartment" { return _do_compartment(root, dir, run, o) }
+  if id == "approve" { return _do_approve(root, dir, run, o) }
+  if id == "toolkit" { return _do_toolkit(root, dir, run, o) }
+  if id == "kind" { return _do_kind(root, dir, run, o) }
+  if id == "fields" { return _do_fields(root, dir, run, o) }
+  if id == "plan" { return _do_plan(root, dir, run, o) }
+  if id == "elements" or id == "refix" { return _do_elements(root, dir, run, o, id) }
+  if id == "redteam" { return _do_redteam(root, dir, run, o) }
+  if id == "compose" { return _do_compose(root, dir, run, o) }
+  if id == "output" { return _do_output(root, dir, run, o) }
+  return _go(_step(dir, run, id, id, { ok: false, why: "run.framework names a step RAID does not know how to do: " + id }))
+}
+
+/** the run's graph: run.framework's steps as tasks, every step this run already passed marked done with what it gave */
+fn graph_of(root: string, run: map): map {
+  let fw = FW.block_of(read_file(root + "/raid/pipeline/frameworks/run.framework"))
+  var g = TK.from_framework(fw, "finished")
+  for s in run.steps {
+    if s.status == "passed" and has(g.tasks, "run." + s.id) {
+      var gave = null
+      if s.out != null and type_of(s.out) == "map" and get(s.out, "gave", null) != null { gave = map(s.out.gave, fn(x) = "has." + x) }
+      g = TK.gave(g, "run." + s.id, gave)
+    }
+  }
+  return g
+}
+
 fn start(root: string, name: string, words: string, o: map): map {
   let dir = "raid/data/requests/" + name
   make_dir(dir)
   // a run already on disk goes on from its last passed gate (persistence: nothing lives only in memory)
   var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }
+  let fw = FW.block_of(read_file(root + "/raid/pipeline/frameworks/run.framework"))
   if path_exists(dir + "/run.eg") { run = S.load(dir + "/run.eg"); run.state = "running" }
   else {
-    for s in [["idea", "Logging your idea in Idearium"], ["intent", "Understanding what you want"], ["decompose", "Breaking it into pieces the 3b can do"], ["answer", "Working out the details"], ["compartment", "Picking what it needs from genesis"], ["approve", "Waiting for your OK to build it"], ["toolkit", "Thinking about what could go wrong"], ["plan", "Planning it"]] {
-      run = _set(run, s[0], s[1], "waiting", "", null)
-    }
+    for s in fw.steps { run = _set(run, s.id, s.does, "waiting", "", null) }
   }
   _save(dir, run)
-
-  // the idea first, in Idearium: it is the end state
-  if not _done(run, "idea") {
-    run = _set(run, "idea", "Logging your idea in Idearium", "running", "", null); _save(dir, run)
-    let li = _log_idea(run.words)
-    if li.ok { run.idea = { uuid: li.uuid, text: run.words, in: li.at } }
-    run = _step(dir, run, "idea", "Logging your idea in Idearium", li)
-    if run.state == "held" { return run }
+  var g = graph_of(root, run)
+  let bad = TK.problems(g)
+  if len(bad) > 0 { return _go(_step(dir, run, "framework", "Reading the run's order", { ok: false, why: "run.framework does not hold: " + join(bad, "; ") })).run }
+  var ready = TK.ready(g)
+  while len(ready) > 0 {
+    let id = slice(ready[0], 4, len(ready[0]))
+    let res = _do(id, root, dir, run, o)
+    run = res.run
+    if res.stop { return run }
+    var gave = null
+    if res.gave != null { gave = map(res.gave, fn(x) = "has." + x) }
+    g = TK.gave(g, ready[0], gave)
+    ready = TK.ready(g)
   }
-  if not _done(run, "intent") {
-    run = _set(run, "intent", "", "running", "", null); _save(dir, run)
-    run = _step(dir, run, "intent", "", R.open(root, run.words, dir, 3, 0.4))
-    if run.state == "held" { return run }
-    // the contract's end state is the idea
-    if path_exists(dir + "/request.contract") and get(run, "idea", null) != null {
-      var ct = S.load(dir + "/request.contract")
-      ct.idea = run.idea
-      S.save(dir + "/request.contract", "contract", ct)
-    }
-  }
-  // 2026-12-07, his: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or of
-  // the nexts end state" · "would make anything achievable in thoery to the 3b." Every open node broken down by his two questions until the
-  // smallest model can do it (raid/pipeline/decompose.eg, SE6); each answer saved as it comes; the contract's gates follow the new DAG
-  if not _done(run, "decompose") {
-    run = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, run)
-    let df = dir + "/request.dag"
-    // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
-    let dr = DC.run(S.load(df), fn(w) = W.say_held(o.door, o.ladder[0], w, DC.grammar_for(w), 0), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
-    if path_exists(dir + "/request.contract") {
-      var dct = S.load(dir + "/request.contract")
-      dct.gates = B.as_contract_dag(dr.dag)
-      S.save(dir + "/request.contract", "contract", dct)
-    }
-    run = _step(dir, run, "decompose", "Breaking it into pieces the 3b can do", { ok: dr.why == null, why: dr.why, asked: dr.asked, pieces: dr.pieces,
-      percents: dr.percents, units: dr.units, gaps: dr.gaps, open: dr.open, unverified: dr.unverified, nodes: len(keys(dr.dag.nodes)) })
-    if run.state == "held" { return run }
-  }
-  if not _done(run, "answer") {
-    run = _set(run, "answer", "", "running", "", null); _save(dir, run)
-    let wk = W.work(dir + "/request.dag", o.door, o.ladder[0], 1000)
-    if not wk.ok { run = _step(dir, run, "answer", "", wk); return run }
-    let ask = _to_ask(dir)
-    if ask != null {
-      run = _set(run, "answer", "", "asking", "asking you: " + ask.question, null)
-      run.state = "asking"
-      run.ask = ask
-      _save(dir, run)
-      return run
-    }
-    // what he skipped, Nexus fills (his 2026-12-09: "it can think for itself. gaps are filled in if they are skipped"), kept as Nexus's
-    let fl = W.fill(dir + "/request.dag", o.door, o.ladder[0], 1000)
-    if not fl.ok { run = _step(dir, run, "answer", "", { ok: false, why: fl.why }); return run }
-    var out = wk
-    out.filled = fl.filled
-    out.not_filled = fl.left
-    run = _step(dir, run, "answer", "", out)
-  }
-  if run.state == "held" { return run }
-  // 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only
-  // the genesis components his filled slots bring; held when a pick is not in genesis or nothing was picked
-  if not _done(run, "compartment") {
-    run = _set(run, "compartment", "", "running", "", null); _save(dir, run)
-    let dd = S.load(dir + "/request.dag")
-    let c = GC.write(root, dir, run.words, R.fill_framework(get(dd.questions, "end", { rows: [] }), R.framework_steps(root)))
-    var why = ""
-    if len(c.unknown) > 0 { why = "not in genesis: " + join(c.unknown, ", ") }
-    if len(c.components) == 0 { why = "nothing was picked from genesis" }
-    // names and wires too, so a screen (Idearium's canvas, in the chat) draws what the idea is made of without reading the compartment's file
-    run = _step(dir, run, "compartment", "", { ok: why == "", why: why, components: len(c.components), layers: len(c.layers), picks: c.picks,
-      names: map(c.components, fn(x) = x.name), wires: map(c.registry.wires, fn(w) = { from: w.from, to: w.to }) })
-    if run.state == "held" { return run }
-  }
-  // the spec is his to approve; nothing goes to the pipeline before his yes
-  if not _done(run, "approve") {
-    let ap = get(run, "approved", null)
-    if ap == null {
-      var names = []
-      if path_exists(dir + "/genesis.compartment.eg") { names = map(S.load(dir + "/genesis.compartment.eg").components, fn(x) = x.name) }
-      let q = "Your idea is specced (" + join(names, ", ") + "; the spec is idea.spec.eg). Send it to the pipeline and build it?"
-      run = _set(run, "approve", "Waiting for your OK to build it", "asking", "asking you: " + q, null)
-      run.state = "asking"
-      run.ask = { node: "approve", id: "approve", question: q, choices: ["yes", "not yet"] }
-      _save(dir, run)
-      return run
-    }
-    if ap.yes { run = _step(dir, run, "approve", "Waiting for your OK to build it", { ok: true, by: "person", said: ap.said }) }
-    else { run = _step(dir, run, "approve", "Waiting for your OK to build it", { ok: false, why: "you said: " + ap.said }); return run }
-  }
-  if not _done(run, "toolkit") {
-    run = _set(run, "toolkit", "", "running", "", null); _save(dir, run)
-    run = _step(dir, run, "toolkit", "", G.generate(root, dir + "/request.dag", o.door, o.ladder[0], 5))
-    if run.state == "held" { return run }
-  }
-  // 2026-12-06, his: "no intents are mapped to kinds right?" · "do it. the fields and kinds": the request's kind, from the editable map
-  // (raid/pipeline/intents.eg); a kind with fields is filled field by field, each its own step and check; a screen goes on below
-  let it = K.kind_pick(dir, run.words, o)   // 2026-12-06, his "it made a ui element not a browser": no match → the 3b picks, under a grammar
-  if not get(it, "none", false) and len(it.fields) > 0 {
-    run.kind = it.kind
-    for f in it.fields {
-      let id = "fd-" + f
-      if not _done(run, id) {
-        let label = "Writing the " + replace(f, "_", " ")
-        run = _set(run, id, label, "running", "", null); _save(dir, run)
-        run = _step(dir, run, id, label, K.field(dir, it, f, o))
-        if run.state == "held" { return run }
-      }
-    }
-    run = _set(run, "output", "Saving the finished " + it.name, "running", "", null); _save(dir, run)
-    run = _step(dir, run, "output", "Saving the finished " + it.name, K.write(dir, it))
-    if run.state == "held" { return run }
+  if has(g.conditions, "has.finished") and g.conditions["has.finished"].met {
     run.state = "waiting for his verdict"
     run.ended = str(now_ms())
     _save(dir, run)
     return run
   }
-  if not _done(run, "plan") {
-    run = _set(run, "plan", "", "running", "", null); _save(dir, run)
-    run = _step(dir, run, "plan", "", U.plan(dir, o))
-    if run.state == "held" { return run }
-  }
-
-  // one step per element, each its own gate (EGX); then the failure modes attacked, the fixes built; then compose; then the .eg written
-  run = _elements(dir, run, o)
-  if run.state == "held" { return run }
-  run = _set(run, "redteam", "Trying to break it, then fixing it", "running", "", null); _save(dir, run)
-  run = _step(dir, run, "redteam", "Trying to break it, then fixing it", T.attack(root, dir, o))
-  if run.state == "held" { return run }
-  run = _elements(dir, run, o)
-  if run.state == "held" { return run }
-  run = _set(run, "compose", "Putting it all together", "running", "", null); _save(dir, run)
-  run = _step(dir, run, "compose", "Putting it all together", U.compose(dir, o))
-  if run.state == "held" { return run }
-  run = _set(run, "output", "Saving the finished file", "running", "", null); _save(dir, run)
-  run = _step(dir, run, "output", "Saving the finished file", U.compile(dir, o))
-  if run.state == "held" { return run }
-  run.state = "waiting for his verdict"
-  run.ended = str(now_ms())
-  _save(dir, run)
-  return run
+  return _go(_step(dir, run, "framework", "Reading the run's order", { ok: false, why: "nothing left can run and it is not finished: run.framework leaves a step waiting on what no step gave" })).run
 }
 
 fn _elements(dir: string, run: map, o: map): map {

@@ -1,0 +1,36 @@
+# THE RUN — how RAID takes one request from his words to the finished thing (raid/pipeline/run.eg reads this file each time)
+# James Brooks, 2026-12-09: "what about .condition. which maps to a domain. .condition leading to the endstate, which has a corrosponding list of
+# pre-requisits per conditions. basically needs or dependancies. .dag for each .condition? then it wouldn't be linear. yes then .tasks become an
+# executable file. with its .dag." · "build the .condition and .task nodes." · "yes. also look at the other graphs" (make RAID's run follow it)
+# · earlier, 2026-12-09: "hardcoded has to earn its place" · "each step in the framework is an editable workflow."
+#
+# Each step below is a task (emerge/kinds/task.eg); what it takes are the conditions it needs, what it gives the conditions it meets
+# (raid/pipeline/tasks.eg from_framework). RAID runs whatever is ready, in id order when several are, never a fixed line: reorder, add or
+# remove a step here and the run follows. A step's id names the step RAID knows how to do (run.eg's steps); a step RAID does not know is held,
+# said, never skipped. A step that can branch gives more than one condition and says which it gave: "kind" gives has.kind-fields when the
+# request's kind is filled field by field (a screen-less thing), has.kind-screen when it is a screen; only the steps that take what it gave run.
+#
+# The other graphs this one works beside (read 2026-12-09): the request's own DAG of conditions (request.dag: backward.eg from the end state,
+# decompose.eg down to the smallest piece, grow.eg from the phase maps), which the decompose and answer steps grow; the pipeline map before a
+# pipeline runs (runmap.eg); a phase map's phases as tasks (tasks.eg from_phases). This file is the run's own order, one level above those.
+
+```json framework-steps
+{ "id": "run", "name": "The run", "status": "draft", "agent": "raid", "author": "James Brooks",
+  "steps": [
+    { "id": "idea", "does": "Logging your idea in Idearium", "takes": [], "gives": ["idea"] },
+    { "id": "intent", "does": "Understanding what you want", "takes": ["idea"], "gives": ["contract", "dag"] },
+    { "id": "decompose", "does": "Breaking it into pieces the 3b can do", "takes": ["dag"], "gives": ["pieces"] },
+    { "id": "answer", "does": "Working out the details", "takes": ["pieces"], "gives": ["answers"] },
+    { "id": "compartment", "does": "Picking what it needs from genesis", "takes": ["answers"], "gives": ["compartment"] },
+    { "id": "approve", "does": "Waiting for your OK to build it", "takes": ["compartment"], "gives": ["approval"] },
+    { "id": "toolkit", "does": "Thinking about what could go wrong", "takes": ["approval"], "gives": ["risks"] },
+    { "id": "kind", "does": "Working out what kind of thing it is", "takes": ["risks"], "gives": ["kind-fields", "kind-screen"] },
+    { "id": "fields", "does": "Writing it field by field", "takes": ["kind-fields"], "gives": ["finished"] },
+    { "id": "plan", "does": "Planning it", "takes": ["kind-screen"], "gives": ["plan"] },
+    { "id": "elements", "does": "Making each part", "takes": ["plan"], "gives": ["elements"] },
+    { "id": "redteam", "does": "Trying to break it, then fixing it", "takes": ["elements"], "gives": ["attacked"] },
+    { "id": "refix", "does": "Making each part again after the attack", "takes": ["attacked"], "gives": ["fixed"] },
+    { "id": "compose", "does": "Putting it all together", "takes": ["fixed"], "gives": ["composed"] },
+    { "id": "output", "does": "Saving the finished file", "takes": ["composed"], "gives": ["finished"] }
+  ] }
+```

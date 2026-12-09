@@ -44,6 +44,9 @@ fn push_each(a: list, b: list): list {
 }
 
 /** %XX back to its character, for printable ASCII; any other byte is kept as written (Emerge has no chr: a gap) */
+// EmergentGraphics, the gate for every screen the pipeline builds; moved from D:/Projects to D:/Emergence/Projects on 2026-12-09 (found: the
+// tally run held, "the check crashed", nine tries, because egx-check.exe was not at the old folder). Here once; a request may name another.
+let EGX = "D:/Emergence/Projects/1-Active/EmergentGraphics"
 let ASCII = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz\{|\}~"
 fn url_decode(s: string): string {
   let hex = "0123456789ABCDEF"
@@ -329,7 +332,7 @@ else if cmd == "build-ui" {
   let steps = request.framework_steps(".")
   let st = filter(steps, fn(s) = s.id == str(get(q, "step", "where")))
   if len(st) == 0 { print(json({ ok: false, why: "no step " + str(get(q, "step", "")) + " in the end-state framework" })) } else {
-    let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+    let egx = str(get(q, "egx", EGX))
     let check = [egx + "/build/egx-check.exe"]
     let ladder = get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"])
     let r = attempt.run({ dir: str(get(q, "dir", "raid/data/ui/" + st[0].id)), task: uistep.task_for(st[0]), check: check, ladder: ladder, climb: get(q, "climb", 3), max: get(q, "max", 9), door: str(get(q, "door", "http://127.0.0.1:3749")), wants: uistep.expect_for(st[0]) })
@@ -347,7 +350,7 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
   else if cmd == "run-answer" { print(json(runner.answer_ask("raid/data/requests/" + name, str(get(q, "text", ""))))) }
   else if cmd == "run-verdict" { print(json(runner.verdict("raid/data/requests/" + name, get(q, "yes", false) == true, str(get(q, "why", ""))))) }
   else {
-    let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+    let egx = str(get(q, "egx", EGX))
     let o = {
       door: str(get(q, "door", "http://127.0.0.1:3749")),
       ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
@@ -364,7 +367,7 @@ else if cmd == "ui-plan" or cmd == "ui-element" or cmd == "ui-compose" or cmd ==
   // would be like compile." { dir, id?, ladder?, climb?, max?, door?, egx?, compiler? } → ui-build.eg: the plan (and the run's next steps, one
   // per element, then compose, then compile, as branches), one element, the composed screen, or the compiled screen
   let q = input()
-  let egx = str(get(q, "egx", "D:/Projects/1-Active/EmergentGraphics"))
+  let egx = str(get(q, "egx", EGX))
   let o = {
     door: str(get(q, "door", "http://127.0.0.1:3749")),
     ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),

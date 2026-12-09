@@ -690,3 +690,15 @@ order: >-
 # task gives it, not when every giver is done, or it waits on itself; (2) Emerge maps are shared, so marking a task done copies its graph.
 # Not yet, said: tasks from a spec's modules (MOD-…), a workflow's steps, macros, tests; RAID's run (run.eg) reading the graph instead of its
 # fixed order; the canvas drawing it (DB32).
+
+# ── ADDENDUM 2026-12-09 (0.60.821) — L9: the run follows its graph (his) ──
+# James, 2026-12-09: "yes. also look at the other graphs" — to the question: make RAID's run follow the .task graph next?
+# Built: raid/pipeline/frameworks/run.framework is the run's order (15 steps, each a task; takes/gives the conditions; the kind step a branch:
+# kind-fields → fields, kind-screen → plan → elements → redteam → refix → compose → output). run.eg start() reads it each time and runs
+# whatever tasks.eg's ready() gives; each step's body moved unchanged into its own _do_<id>; an unknown step is held, said. tasks.eg gave(g, id,
+# given): a branch meets only what it gave. status(): a run with no step moving for 30 min reads stopped.
+# The other graphs, where each stands: the request's DAG (backward.eg/decompose.eg/grow.eg) is grown by the decompose and answer steps;
+# runmap.eg maps a pipeline before it runs; tasks.eg from_phases reads a map's phases. run.framework is the level above.
+# Found: bmxgepbda held after nine tries on a missing gate (EGX moved to D:/Emergence/Projects); attempt.eg now holds at once on a missing check.
+# Decisions: §3.3 map before build (the framework file is the map); §5.18 the gate is the file; "hardcoded has to earn its place" (his, 2026-12-09).
+# Open: start the tally run again (his click); spec modules, workflows, macros, tests as tasks; the canvas draws run.framework (DB32).
