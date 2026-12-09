@@ -89,6 +89,40 @@ fn with_phases(root: string, words: string): string {
   return out
 }
 
+// ── eg say first (his, 2026-12-09: "integrate eg say. like i want to take an idea, have it spec it from the end state, then build it piece
+// by pices"). say writes Emerge from his words with no model (emerge/emerge/lang/say/say.eg); what it does not know is a gap, never guessed,
+// and the gaps are RAID's question to him. What say writes is judged by Emerge: the file is checked and its own test run.
+
+/** say's reading of his words: { ok, name, source, node, gaps: [{ what, say }], kind } */
+fn said(root: string, words: string): map {
+  let r = proc_run("node", [root + "/emerge/emerge/lang/eg.js", "run", root + "/emerge/emerge/lang/say/say.eg", "say", words])
+  let lines = split(trim(r.out), "\n")
+  if r.code != 0 or len(lines) == 0 { return { ok: false, name: "", source: "", node: "", gaps: [], kind: null, why: "say did not answer: " + trim(r.out + " " + str(get(r, "err", ""))) } }
+  let j = parse_json(lines[len(lines) - 1])
+  let m = get(j, "meaning", {})
+  return { ok: j.ok == true, name: str(j.name), source: str(j.source), node: str(j.node), gaps: get(m, "gaps", []), kind: get(m, "kind", null), why: null }
+}
+
+/** say's gaps as one question to him, with the shape say reads, so he can answer in his own words */
+fn say_question(s: map): string {
+  var ws = []
+  for g in s.gaps { ws = push(ws, str(get(g, "what", "")) + " (" + str(get(g, "say", "")) + ")") }
+  return "eg say can write this with no model if it knows: " + join(ws, "; ") + ". Say it again in your words, the way say reads (like: a component called Tally with taps. when a press arrives add 1 to taps. never negative. log it. test first), or say skip."
+}
+
+/** what say wrote, saved in the run's folder (<name>.eg, <name>.node) and judged: Emerge runs the file's own test */
+fn write_said(root: string, dir: string, s: map): map {
+  let f = dir + "/" + s.name + ".eg"
+  write_file(f, s.source)
+  if s.node != "" { write_file(dir + "/" + s.name + ".node", s.node) }
+  let t = proc_run("node", [root + "/emerge/emerge/lang/eg.js", "test", f])
+  let out = trim(t.out + " " + str(get(t, "err", "")))
+  var from = len(out) - 400
+  if from < 0 { from = 0 }
+  if t.code == 0 { return { ok: true, file: f, why: null, test: slice(out, from, len(out)) } }
+  return { ok: false, file: f, why: "its test did not pass: " + slice(out, from, len(out)), test: slice(out, from, len(out)) }
+}
+
 fn _open(status: string): bool {
   let w = lower(_strip(trim(str(status)), "\"'"))
   for d in ["done", "built", "closed", "shipped", "complete", "superseded", "retired", "folded", "later"] {
@@ -174,6 +208,22 @@ test "an engine run is judged by its build, check and test steps" {
   expect judged({ status: "ok", work: { steps: [{ id: "build", status: "done" }, { id: "X1_a:test", status: "done" }] } }).ok
   expect not judged({ status: "ok", work: { steps: [{ id: "X1_a:test", status: "failed", error: "2 failed" }] } }).ok
   expect not judged({ status: "failed", error: "stopped", work: { steps: [] } }).ok
+}
+
+test "say writes his words as Emerge with no model, and the test it wrote passes" {
+  let s = said(".", "a component called Tally with taps. when a press arrives add 1 to taps. never negative. log it. test first")
+  expect s.ok
+  expect s.name == "tally"
+  make_dir("raid/data/test-say")
+  let w = write_said(".", "raid/data/test-say", s)
+  expect w.ok
+}
+
+test "words say does not know are its question, never guessed" {
+  let s = said(".", "make a tally counter that shows the count")
+  expect not s.ok
+  expect len(s.gaps) > 0
+  expect find_text(say_question(s), "say skip") >= 0
 }
 
 test "a status that says done is not open" {

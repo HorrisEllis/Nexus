@@ -195,6 +195,15 @@ fn answer_ask(dir: string, text: string): map {
     _save(dir, run)
     return { ok: true, approved: run.approved.yes }
   }
+  if a.node == "say" {
+    let lw = lower(trim(text))
+    if lw == "skip" or find_text(lw, "not sure") >= 0 or find_text(lw, "don't know") >= 0 or find_text(lw, "dont know") >= 0 { run.say_skipped = true }
+    else { run.say_words = trim(text) }
+    run.ask = null
+    run.state = "running"
+    _save(dir, run)
+    return { ok: true }
+  }
   var d = S.load(dir + "/request.dag")
   var qs = d.questions
   let low = lower(trim(text))
@@ -325,6 +334,28 @@ fn _do_kind(root: string, dir: string, run: map, o: map): map {
     gc.gave = ["kind-code"]
     return gc
   }
+  // 2026-12-09, his: "integrate eg say. like i want to take an idea, have it spec it from the end state, then build it piece by pices":
+  // say first, no model. Written whole: the say branch saves and tests it. Gaps: asked of him once, his answer added to his words and read
+  // again; "skip" goes on as before (the kinds map, then the fields or the screen)
+  if not get(r, "say_skipped", false) {
+    let sw = str(get(r, "say_words", r.words))
+    let sd = BS.said(root, sw)
+    if sd.ok {
+      r.said = sd
+      r = _step(dir, r, "kind", "Working out what kind of thing it is", { ok: true, kind: "say", name: sd.name, gave: ["kind-say"] })
+      var gs = _go(r)
+      gs.gave = ["kind-say"]
+      return gs
+    }
+    if sd.why == null and len(sd.gaps) > 0 {
+      let q = BS.say_question(sd)
+      r = _set(r, "kind", "Working out what kind of thing it is", "asking", "asking you: " + q, null)
+      r.state = "asking"
+      r.ask = { node: "say", id: "say", question: q, choices: ["skip"] }
+      _save(dir, r)
+      return _go(r)
+    }
+  }
   let it = K.kind_pick(dir, r.words, o)   // 2026-12-06, his "it made a ui element not a browser": no match → the 3b picks, under a grammar
   var gave = ["kind-screen"]
   if not get(it, "none", false) and len(it.fields) > 0 {
@@ -376,6 +407,12 @@ fn _do_build(root: string, dir: string, run: map, o: map): map {
   return _go(_step(dir, r, "build", "Building it in the pipeline", { ok: true, built: r.build.keys }))
 }
 
+// what eg say wrote, saved in the run's folder and judged by its own test (Emerge runs it); no model
+fn _do_say(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "say", "Writing it with eg say (no model) and testing it", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "say", "Writing it with eg say (no model) and testing it", BS.write_said(root, dir, r.said)))
+}
+
 fn _do_plan(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "plan", "", "running", "", null); _save(dir, r)
   return _go(_step(dir, r, "plan", "", U.plan(dir, o)))
@@ -416,6 +453,7 @@ fn _do(id: string, root: string, dir: string, run: map, o: map): map {
   if id == "fields" { return _do_fields(root, dir, run, o) }
   if id == "plan" { return _do_plan(root, dir, run, o) }
   if id == "build" { return _do_build(root, dir, run, o) }
+  if id == "say" { return _do_say(root, dir, run, o) }
   if id == "elements" or id == "refix" { return _do_elements(root, dir, run, o, id) }
   if id == "redteam" { return _do_redteam(root, dir, run, o) }
   if id == "compose" { return _do_compose(root, dir, run, o) }
