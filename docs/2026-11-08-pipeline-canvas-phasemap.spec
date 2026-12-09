@@ -3530,3 +3530,7 @@ phases_addendum_2026_12_05_one_door:
   # with it, combine and synthesize new components like you can in eravos." · "emerge only. no js." · "this is going to also be eravos v2."
   # PC4 (the box kinds on the canvas) and PC8 (operate a pipeline) are met on the new canvas, Eravos v2 in Emerge (DB32), not on COS's
   # JavaScript canvas; this map's pipeline semantics (dag, steps, gates, node files) stay and are what the new canvas runs.
+
+# ── ADDENDUM 2026-12-09 — the 2026-12-04 gap ("RAID's own process editable by hand") taken up on his word: L9 expanded ──
+# James, 2026-12-09: "each step in the pipeline should be a editable workflow. each step in the framework." Mapped as L9's expansion in
+# docs/2026-11-17-raid-request-lifecycle-phasemap.spec (same day); the canvas that edits each workflow is EmergentGraphics/canvas.spec.

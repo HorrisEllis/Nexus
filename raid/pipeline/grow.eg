@@ -72,9 +72,13 @@ fn grow(root: string, dag: map, top: num, floor: num): map {
   let all = index(root)
   var d = dag
   var rounds = 0
-  while rounds < 40 and len(B.open_of(d)) > 0 {
+  // 2026-12-09, his: "gaps use deductive reasoning. like if its a browser, than it would need to map out what a browser needs minimum":
+  // a node the maps hold nothing for is left open (not marked asked), so the break-down (decompose.eg) works out what it needs at
+  // minimum; before, it was closed with no conditions and the canvas idea was never broken down (run bmxgbkyxz: 1 node)
+  var tried = []
+  while rounds < 40 and len(filter(B.open_of(d), fn(x) = not (tried contains x))) > 0 {
     rounds = rounds + 1
-    for nid in B.open_of(d) {
+    for nid in filter(B.open_of(d), fn(x) = not (tried contains x)) {
       let n = d.nodes[nid]
       var conds = []
       if has(all, n.what) {
@@ -103,7 +107,7 @@ fn grow(root: string, dag: map, top: num, floor: num): map {
         let best = slice(sort_by(scored, fn(x) = 0 - x.s), 0, top)
         conds = map(named, fn(x) = _cond(all, x)) + map(filter(best, fn(x) = not (named contains x.id)), fn(x) = _cond(all, x.id))
       }
-      d = B.propose(d, nid, conds, []).dag
+      if len(conds) == 0 { tried = push(tried, nid) } else { d = B.propose(d, nid, conds, []).dag }
     }
   }
   return { dag: d, rounds: rounds, open: B.open_of(d), built: filter(keys(d.nodes), fn(k) = has(all, d.nodes[k].what) and all[d.nodes[k].what].built) }

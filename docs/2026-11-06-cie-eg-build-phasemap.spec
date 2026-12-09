@@ -814,3 +814,20 @@ James, 2026-11-13, told process control was next: "Next."
 # 879; observe 9, 728; the server, kernel, IDE and codegen-v2 files ~1,900; tests ~930); package.json still runs every suite through node.
 # CRF-CIE-EG made what it is (DB31 (a)-(c), drawbridge map) goes with it, his "making crf-cie-eg the way it is changes the whole game".
 # Then EAS_D11: Emerge its own repository.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.818) — CIE_D5 brought forward: coding Emerge made simple by the encoder, the compiler, the autocomplete and WARP 2 (his) ──
+# James, 2026-12-09, answering "Should I bring WARP 2 into the core as part of finishing Emerge?": "i am trying to make coding it as simple as
+# possible. thats what the encoder is for, compiler and the autocomplete. warp 2." (Idearium idea 714cc216.)
+# Read (the coder's reading, to confirm): yes, WARP 2 goes into the core as part of finishing Emerge, not after it, because the four together
+# are what makes Emerge simple to code in. What each one is, measured 2026-12-09:
+# - the encoder (CRF-CIE-EG): built (0.60.814–0.60.816).
+# - the compiler: built, and WARP 2 is already inside it: each build's module causes are WARP 2 links (lang/native/relationships.eg via
+#   lineage.eg: no cycle, no diamond).
+# - WARP 2 in the core: not yet. The encoder's causes (encoder.eg cause()) and the change ledger's entries are plain relations, not WARP 2
+#   links; DB31 (a)'s open item "each text's relations as WARP 2 links". To build: every written text's cause and every ledger entry a WARP 2
+#   link (field/warp.eg link), refused without its cause, so the code, its history and its relations are one causal record.
+# - the autocomplete: exists only in JavaScript (lang/ide.js: "autocomplete from the language", EW4 re-read 2026-10-30). To build: the same in
+#   Emerge, from the compiler's own knowledge (its names, kinds, the field's relations, WARP 2's causes), as part of retiring the JavaScript
+#   (CIE11); the IDE itself is the canvas's later (canvas.spec §8).
+# The order inside "finish emerge" (the coder's, his to change): CIE9 → CIE10 → CIE13 → CIE14 (WARP 2 in the core; the autocomplete in Emerge)
+# → CIE12 → CIE11.

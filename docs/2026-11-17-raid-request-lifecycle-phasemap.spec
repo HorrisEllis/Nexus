@@ -589,3 +589,25 @@ order: >-
   # problem solved, a strategy, a plan, a risk assessed, the possible paths. The pipeline works backward from any of them the same way
   # (L2 the DAG of what is needed; the judge of 0.60.808 on each step). What differs by kind is what counts as evidence at the end, named
   # in each contract, never assumed by the pipeline.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.818) — L9 expanded: the end-state first is a framework, not a pipeline; each of its steps an editable workflow (his) ──
+# James, 2026-12-09: "the end state first isn't meant to be a pipeline its a framework. its meant to be agnostic. like anything can be an end
+# state. its emergence. reverse engineering the conditions to achieve the end state. its systems thinking and emergent thinking. like each step
+# in the pipeline should be a editable workflow. each step in the framework." (Idearium idea e45cbc99.) This is the word the 2026-12-04 gap
+# waited for (docs/2026-11-08-pipeline-canvas-phasemap.spec: "RAID's own process editable by hand, no new code … on his word").
+# What is there (read 2026-12-09):
+# - docs/end-state.framework: the questions are editable; RAID reads it each time (his, 2026-12-06).
+# - raid/pipeline/frameworks/decompose.framework.eg: the break-down's own questions, editable.
+# - raid/pipeline/run.eg: the steps themselves (idea → intent → decompose → answer → compartment → approve → toolkit → plan) are fixed in code.
+#   That is the pipeline he says it is not.
+# L9, expanded (the coder's reading, to confirm): the framework is the file, and the runner knows no steps. run.eg reads the framework's steps
+# from a file, in order. Each step names the workflow it runs, a .pipeline node file he edits on the canvas (canvas.spec §8 run), and what it
+# takes and gives. A step is added, removed, reordered or swapped by editing files, with no code (his 2026-12-04 "so i can edit it manually
+# without writing new code"). Agnostic by construction: the runner never learns what an end state is, so an idea, a system, a strategy, a risk
+# or a plan each run the same way, working backward from the end state to the conditions that produce it.
+# Evidence the fixed steps bite (run canvas-spec-3, 2026-12-09). raid/pipeline/grow.eg changed so the maps' search leaves a node it found
+# nothing for open, instead of closing it with no conditions. Before: the end node was never broken down (bmxgbkyxz: 1 node). After: 42 nodes,
+# 10 pieces, 24 asked. But the break-down came out as clicks ("Click on the \"Add\" button", "Drag a primitive onto the canvas"), not as the
+# components and primitives a canvas needs at minimum. His deduction ("if its a browser, than it would need … an ipc, an engine, a way to
+# resolve dns") is a step the framework should hold as an editable workflow, not code to add to decompose.eg.
+# Order: after Emerge is finished (his "finish emerge. then i want the pipeline working end to end. bottom up.").
