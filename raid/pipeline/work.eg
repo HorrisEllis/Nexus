@@ -109,3 +109,43 @@ fn pick_line(choices: list): string {
   if len(choices) == 0 { return "" }
   return "\nAnswer with exactly one of: " + join(choices, " | ")
 }
+
+// 2026-12-09, his: "it can think for itself. gaps are filled in if they are skipped. this is meant to be for anyone to be able to use and
+// understand." A question he skips (questions.eg pass_over: "a gap Nexus fills") is filled here: the model is asked for its best answer from
+// everything now known of the piece (his other answers included), not allowed to say UNKNOWN; the answer is kept as Nexus's, by
+// "nexus-fill:<model>", so anyone reading the spec sees it was Nexus's thinking, not his words. An empty answer, or one that only says the
+// piece back, is not kept: the gap stays and is said.
+fn fill_prompt(what: string, known: map, question: string, choices: list): string {
+  var k = ""
+  for a in keys(known) { k = k + "- " + a + ": " + join(map(known[a], fn(x) = str(x)), "; ") + "\n" }
+  return "You fill in one detail of a plan that the person chose to leave to you. Give your best, sensible answer in one or two short lines, from what is known; do not say you are unsure.\nThe piece: " + what + "\nKnown about it:\n" + k + "Question: " + question + pick_line(choices) + "\nAnswer:"
+}
+
+fn fill(file: string, door: string, model: string, max: num): map {
+  var d = S.load(file)
+  var qs = d.questions
+  var filled = 0
+  var left = []
+  var n = 0
+  var fault = null
+  for nid in keys(qs) {
+    for r in qs[nid].rows {
+      if r.status == "skipped" and n < max and fault == null {
+        n = n + 1
+        let s = say(door, model, _dir(file), fill_prompt(d.nodes[nid].what, Q.known(qs[nid], nid), replace(r.question, "@what", "it"), get(r, "choices", [])))
+        if s.why != null { fault = s.why }
+        else {
+          let c = chosen(s.text, get(r, "choices", []))
+          if trim(c) == "" or T.overlap(c, d.nodes[nid].what) >= 0.9 { left = push(left, r.question) }
+          else {
+            qs[nid] = Q.answer(qs[nid], r.id, c, "nexus-fill:" + model, str(now_ms()), [])
+            filled = filled + 1
+            d.questions = qs
+            S.save(file, "dag", d)
+          }
+        }
+      }
+    }
+  }
+  return { ok: fault == null, filled: filled, left: left, why: fault }
+}

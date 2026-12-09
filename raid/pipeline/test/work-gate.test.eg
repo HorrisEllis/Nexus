@@ -19,3 +19,25 @@ test "a real answer is kept" {
   expect W.not_known("Windows", IDEA) == false
   expect W.not_known("people making music and tools, and anyone building with Emerge", IDEA) == false
 }
+
+use "../questions.eg" as Q
+use "../store.eg" as S
+
+test "a question he skipped is not asked again and is left for Nexus to fill, marked as skipped" {
+  var t = Q.table("end", IDEA, [{ aspect: "who", ask: "Who is it for?" }])
+  t = Q.pass_over(t, t.rows[0].id, "person")
+  expect t.rows[0].status == "skipped"
+  expect Q.next_question(t) == null
+  expect len(Q.gaps(t)) == 1
+}
+
+test "fill with no skipped question asks no model and fills nothing" {
+  let f = "work-gate-fill.dag"
+  var t = Q.table("end", IDEA, [{ aspect: "who", ask: "Who is it for?" }])
+  t = Q.answer(t, t.rows[0].id, "anyone", "person", "1", [])
+  S.save(f, "dag", { nodes: { end: { id: "end", what: IDEA } }, questions: { end: t } })
+  let r = W.fill(f, "http://127.0.0.1:1", "none", 10)
+  expect r.ok == true
+  expect r.filled == 0
+  remove_path(f)
+}

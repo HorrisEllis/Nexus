@@ -175,7 +175,13 @@ fn start(root: string, name: string, words: string, o: map): map {
       _save(dir, run)
       return run
     }
-    run = _step(dir, run, "answer", "", wk)
+    // what he skipped, Nexus fills (his 2026-12-09: "it can think for itself. gaps are filled in if they are skipped"), kept as Nexus's
+    let fl = W.fill(dir + "/request.dag", o.door, o.ladder[0], 1000)
+    if not fl.ok { run = _step(dir, run, "answer", "", { ok: false, why: fl.why }); return run }
+    var out = wk
+    out.filled = fl.filled
+    out.not_filled = fl.left
+    run = _step(dir, run, "answer", "", out)
   }
   if run.state == "held" { return run }
   // 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only

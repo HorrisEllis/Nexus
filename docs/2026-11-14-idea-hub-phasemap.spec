@@ -404,3 +404,7 @@ addendum_2026_11_29:
   # genesis), 0.60.761 (Copilot's idea to Idearium first, the idea the end state, his OK before the pipeline). Found and fixed: work.eg kept
   # a model's "not sure" and its idea-said-back as answers, so he was asked nothing (run bmxgbkyxz). Open, his: whether questions about his
   # idea go to him before any model answers them.
+
+  # ── ADDENDUM 2026-12-09 (0.60.818) — IH6: what he skips, Nexus fills ──
+  # James, 2026-12-09: "it can think for itself. gaps are filled in if they are skipped. this is meant to be for anyone to be able to use and
+  # understand." work.eg fill: a skipped question answered by the model from everything known, kept as Nexus's (nexus-fill:<model>).

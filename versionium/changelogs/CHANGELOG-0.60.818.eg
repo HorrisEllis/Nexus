@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.818: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-818-2026-12-09-skipped-is-filled : section id "changelog.0.60.818.s-0-60-818-2026-12-09-skipped-is-filled" uuid "08a60475-b726-4ddf-9a49-910d3b8223e5" {
+  # 0.60.818 — 2026-12-09 — what he skips, Nexus fills
+  James, 2026-12-09: "it can think for itself. gaps are filled in if they are skipped. this is meant to be for anyone to be able to use and understand." · "the code, the systems, and the ui are all meant to be completely bridged together by nature."
+
+  - Found: a skipped question was marked "a gap Nexus fills" (questions.eg, his "don't force an answer"), but nothing filled it.
+  - raid/pipeline/work.eg fill: each skipped question is answered by the model from everything now known of the idea, his other answers included, and kept as Nexus's (by "nexus-fill:<model>"), so anyone reading the spec sees whose it is. An empty answer or the idea said back is not kept; the gap stays and is named.
+  - raid/pipeline/run.eg: the answer step fills what was skipped before the spec.
+  - Proof: work-gate 5/5, run-idea 3/3; canvas-spec-2 live: three questions skipped, all three filled (who: anyone; how you use it: it runs by itself; remote: remote desktop), then the spec asked for his OK.
+  - Still: the spec's components are genesis's four basic ones (core, crf-cie-eg, output, database) for this idea.
+}
