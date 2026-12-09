@@ -1,0 +1,87 @@
+// raid/pipeline/build/test/stream.test.eg — EMB11's examples (2026-12-03). eg test cos/build/test/stream.test.eg
+use "../stream.eg" as S
+
+test "learn_line: the one rewrite between two lines" {
+  let a = S.learn_line("x = a && b", "x = a and b")
+  expect a.before == "&&" and a.after == "and", str(a)
+  let q = S.learn_line("let s = 'a'", "let s = \"a\"")
+  expect q.before == "'" and q.after == "\"", str(q)
+  expect S.learn_line("same", "same") == null
+  let b = S.learn_line("if !x \{", "if not x \{")
+  expect b.before == "!" and b.after == "not ", str(b)
+}
+
+test "repair_of: only when one line changed" {
+  let r = S.repair_of("var x = 1\nif a && b \{ x = 2 \}\nreturn x", "var x = 1\nif a and b \{ x = 2 \}\nreturn x")
+  expect r.before == "&&", str(r)
+  expect S.repair_of("a\nb", "c\nd") == null
+  expect S.repair_of("a", "a\nb") == null
+}
+
+test "fold and promoted: three made and none broken" {
+  let three = [{ kind: "repair", before: "&&", after: "and" }, { kind: "pass" }, { kind: "repair", before: "&&", after: "and" }, { kind: "repair", before: "&&", after: "and" }]
+  let rules = S.fold(three)
+  expect len(rules) == 1 and rules[0].made == 3, str(rules)
+  expect len(S.promoted(rules)) == 1
+  expect len(S.promoted(S.fold(slice(three, 0, 3)))) == 0
+  expect len(S.promoted(S.fold(push(three, { kind: "broke", before: "&&", after: "and" })))) == 0
+}
+
+test "apply_rules: outside double quotes only" {
+  let rules = [{ before: "&&", after: "and" }]
+  expect S.apply_rules("if a && b \{ x \}", rules) == "if a and b \{ x \}"
+  expect S.apply_rules("say \"a && b\"", rules) == "say \"a && b\""
+  expect S.apply_rules("a && \"b && c\" && d", rules) == "a and \"b && c\" and d"
+}
+
+test "first_hit and used_by name the rule a line breaks" {
+  let rules = [{ before: "&&", after: "and" }, { before: "'", after: "\"" }]
+  expect S.first_hit("let s = 'a'", rules).before == "'"
+  expect S.first_hit("let s = \"a\"", rules) == null
+  expect len(S.used_by("a && 'b'", rules)) == 2
+}
+
+test "brief_lines: the most made first, at most n" {
+  let rules = [{ before: "'", after: "\"", made: 4, broke: 0 }, { before: "&&", after: "and", made: 7, broke: 0 }, { before: "then", after: "\{", made: 3, broke: 0 }]
+  let b = S.brief_lines(rules, 2)
+  expect len(b) == 2 and b[0] == "write and , never &&", str(b)
+}
+
+test "apply_rules: a word rule changes whole words only" {
+  let rules = [{ before: "let", after: "var" }]
+  expect S.apply_rules("let outlet = 1", rules) == "var outlet = 1"
+}
+
+test "repairs_of: each refused line gone from the body that compiled, against its nearest line" {
+  let r = S.repairs_of("let n = 0\nlet s = 'a'\nwhile n < 3 \{ n = n + 1 \}\nreturn s", "var total = 0\nvar n = 0\nlet s = \"a\"\nwhile n < 3 \{ n = n + 1 \}\nreturn s")
+  expect len(r) == 2, str(r)
+  expect r[0].before == "let" and r[0].after == "var", str(r)
+  expect r[1].before == "'" and r[1].after == "\"", str(r)
+  // a new body's content is noise ("1" → "x * 7"): counted once, never promoted; his three-gap rule tells a habit from chance
+  var recs = []
+  for x in S.repairs_of("return 1", "var x = 2\nreturn x * 7") { recs = push(recs, { kind: "repair", before: x.before, after: x.after }) }
+  expect len(S.promoted(S.fold(recs))) == 0
+}
+
+test "fold counts pieces, not tries; syntax_only keeps how it is written, not what it is about" {
+  let tries = [{ kind: "repair", before: ";", after: "", piece: "a" }, { kind: "repair", before: ";", after: "", piece: "a" }, { kind: "repair", before: ";", after: "", piece: "a" }]
+  expect S.fold(tries)[0].made == 1
+  expect S.fold(push(push(tries, { kind: "repair", before: ";", after: "", piece: "b" }), { kind: "repair", before: ";", after: "", piece: "c" }))[0].made == 3
+  expect S.syntax_only({ before: "let", after: "var" }) and S.syntax_only({ before: ";", after: "" }) and S.syntax_only({ before: "&&", after: "and" })
+  expect not S.syntax_only({ before: "out", after: "lineage" }) and not S.syntax_only({ before: "var ", after: "let new_" })
+}
+
+test "promoted: of two rules that undo each other, only the more made" {
+  let rules = [{ before: "let", after: "var", made: 6, broke: 0 }, { before: "var", after: "let", made: 3, broke: 0 }]
+  let p = S.promoted(rules)
+  expect len(p) == 1 and p[0].before == "let", str(p)
+}
+
+test "repairs_said: only what the compiler named" {
+  let refused = "let r = 0\nr = r + 1;\nreturn r"
+  let passed = "var r = 0\nr = r + 1\nreturn r"
+  let r = S.repairs_said(refused, passed, "main.eg:4:3: error: \"r\" is a let — only a var can be assigned")
+  expect len(r) == 1 and r[0].before == "let", str(r)
+  expect len(S.repairs_said(refused, passed, "main.eg:4:3: error: \"mechanical\" is not defined")) == 0
+  expect S.named_by("error: unexpected character \"'\"", { before: "'", after: "\"" })
+}

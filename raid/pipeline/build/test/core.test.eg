@@ -1,0 +1,32 @@
+// raid/pipeline/build/test/core.test.eg — the coding core in COS (PC33 slice 1): autocorrect (EMB3), regress (EMB14), hints. eg test cos/build/test/core.test.eg
+// The autocorrect cases are idearium/lib/test/autocorrect.test.js's, carried into Emerge (§17.13).
+use "../../../../emerge/emerge/lang/core/autocorrect.eg" as A
+use "../regress.eg" as R
+use "../hints.eg" as H
+
+test "autocorrect: a habit with one fix never costs a try" {
+  expect A.autocorrect("let x = 1").body == "let x = 1"
+  expect len(A.autocorrect("let x = 1").fixes) == 0
+  expect A.autocorrect("if !x \{ y \}").body == "if not x \{ y \}"
+  expect A.autocorrect("a != b").body == "a != b"
+  expect A.autocorrect("a && b").body == "a and b"
+  expect A.autocorrect("a || b").body == "a or b"
+  expect A.autocorrect("a === b").body == "a == b"
+  expect A.autocorrect("a !== b").body == "a != b"
+  expect A.autocorrect("let x = 1;").body == "let x = 1"
+  expect A.autocorrect("a && !b;").body == "a and not b"
+  expect len(A.autocorrect("a && !b;").fixes) == 3
+  expect A.autocorrect("say \"a && b\"").body == "say \"a && b\""
+}
+
+test "regress: a try is kept only if it drops nothing the best held and holds more" {
+  expect R.keep({ held: ["a"], score: 1 }, { held: ["a", "b"], score: 2 }) == true
+  expect R.keep({ held: ["a", "b"], score: 2 }, { held: ["b", "c"], score: 2 }) == false
+  expect R.dropped({ held: ["a", "b"], score: 2 }, { held: ["b", "c"], score: 2 }) == ["a"]
+}
+
+test "hints: the kind of an expected value, in words" {
+  expect H.kind_of(9) == "a number"
+  expect H.kind_of("x") == "a string"
+  expect H.kind_of(true) == "true or false"
+}

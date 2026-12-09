@@ -1,0 +1,31 @@
+// raid/pipeline/build/test/ways.test.eg — the next way past a gap and the methods that solved it. eg test cos/build/test/ways.test.eg
+// James, 2026-12-02: "yes and i want the method listed when they solve a problem with my framework methods, a agent tool or a system."
+use "../ways.eg" as W
+
+let WAYS = [
+  { id: "reframe", kind: "framework", ref: "innovation-toolkit:reframe", what: "his reframe on the stuck piece" },
+  { id: "fresh-plan", kind: "model", what: "planned again from nothing" },
+  { id: "top-model", kind: "model", ref: "qwen2.5-coder:3b", what: "the strongest 3b builds every piece" }
+]
+
+test "the next way is the first not tried, never the same twice; none left is null" {
+  expect W.next_way(WAYS, []).id == "reframe"
+  expect W.next_way(WAYS, ["reframe"]).id == "fresh-plan"
+  expect W.next_way(WAYS, ["reframe", "fresh-plan", "top-model"]) == null
+}
+
+test "a way is checked: its kind, and a framework way names its step" {
+  expect len(W.way_problems(WAYS[0])) == 0
+  expect W.way_problems({ id: "x", kind: "luck" }) == ["way x: kind is one of framework, tool, system, model"]
+  expect W.way_problems({ id: "y", kind: "framework", ref: "reframe" }) == ["way y: a framework way names <framework>:<step>"]
+}
+
+test "the methods that solved it: the way, the tools, the systems, the models, each once" {
+  let ms = W.methods_of(WAYS[0], ["read_file", "search_code", "read_file"], ["raid"], ["qwen2.5-coder:3b"])
+  expect len(ms) == 5
+  expect ms[0].kind == "framework" and ms[0].ref == "innovation-toolkit:reframe"
+  expect ms[1].ref == "read_file" and ms[2].ref == "search_code"
+  expect ms[3].kind == "system" and ms[4].kind == "model"
+  expect W.said(ms) == "solved by framework innovation-toolkit:reframe, tool read_file, tool search_code, system raid, model qwen2.5-coder:3b"
+  expect W.said([]) == "solved, no method named"
+}

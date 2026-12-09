@@ -1,0 +1,88 @@
+// raid/pipeline/build/notes.eg — the gate's clipboard: mental notes a build keeps on its gate, each with a status, so it holds more than a model's context
+// and understands why it failed before it tries again (EMB8, his 2026-12-02).
+// James Brooks, 2026-12-02: "we need it to build end to end. when it fails, it needs to understand why, the conditions and how to fix it. use
+// mental models like a clipboard for mental notes so it can hold more context, save it in the gate so it can reference each one and mark them
+// with a status maybe? like it should be fixing itself, using the intelligence system if it needs to, and the diagnostic system. like if it
+// doesn't know or can't figure it out, or needs something more like a tool or capability needs to use my framework and raid to problem solve"
+// Pure, no model, no I/O (build-phase.js keeps the clipboard as a node file beside the gate).
+//   clipboard(gate)                  → { gate, notes: [], seq: 0 }
+//   jot(c, n)                        → { clip, note }   n: { kind, text, source?, refs? }   kind: condition | cause | fix | idea | question | need | lesson
+//   mark(c, id, status, why)         → { clip, ok, why }   status: open | trying | held | resolved | dropped (every change kept on the note)
+//   open_notes(c), notes_of(c, kind)
+//   understand(why)                  → { kind, condition, fix, by, spends_a_way }: what a failure says, read by known patterns, first
+//       kind: environment (the machine), system (a Nexus system not answering), time (it ran out of time), build (the work itself),
+//             unknown (nothing known matches: the diagnostic system, then Intelligence, then his framework through RAID are asked, in order)
+//       spends_a_way: only a build failure moves to the next way; a condition is fixed and the SAME way is tried again
+//   after_failure(c, why)            → { clip, understood }: the failure read, its condition and its fix jotted, each with its source
+//   for_prompt(c, max)               → the open notes as lines, causes and conditions first: what the next try is told
+
+let STATUSES = ["open", "trying", "held", "resolved", "dropped"]
+
+fn clipboard(gate: string): map = { gate: gate, notes: [], seq: 0 }
+
+fn jot(c: map, n: map): map {
+  let id = c.gate + "#" + str(c.seq + 1)
+  let note = { id: id, kind: get(n, "kind", "idea"), text: str(get(n, "text", "")), source: get(n, "source", "build"), refs: get(n, "refs", []),
+               status: "open", history: [{ status: "open", why: "jotted" }] }
+  return { clip: { gate: c.gate, notes: push(c.notes, note), seq: c.seq + 1 }, note: note }
+}
+
+fn mark(c: map, id: string, status: string, why: string): map {
+  if index_of(STATUSES, status) < 0 { return { clip: c, ok: false, why: status + " is not a status (" + join(STATUSES, ", ") + ")" } }
+  if find(c.notes, fn(n) = n.id == id) == null { return { clip: c, ok: false, why: "no note " + id + " on " + c.gate } }
+  var ns = []
+  for n in c.notes {
+    if n.id != id { ns = push(ns, n) } else {
+      var m = clone(n)
+      m.status = status
+      m.history = push(n.history, { status: status, why: why })
+      ns = push(ns, m)
+    }
+  }
+  return { clip: { gate: c.gate, notes: ns, seq: c.seq }, ok: true, why: id + " is " + status + ": " + why }
+}
+
+fn open_notes(c: map): list = filter(c.notes, fn(n) = n.status == "open" or n.status == "trying")
+fn notes_of(c: map, kind: string): list = filter(c.notes, fn(n) = n.kind == kind)
+
+fn has_any(text: string, words: list): bool = find(words, fn(w) = find_text(text, w) >= 0) != null
+
+fn understand(why: any): map {
+  let w = lower(str(why ?? ""))
+  if has_any(w, ["gb free", "waits for room", "out of memory", "enomem", "not enough memory", "heap out of"]) {
+    return { kind: "environment", condition: "the machine has too little free memory for a build", fix: "wait for memory, or stop a model server that is not in use, then try the same way again", by: "cos", spends_a_way: false }
+  }
+  if has_any(w, ["did not give", "econnrefused", "not answering", "socket hang up", "is down", "no route", "connect etimedout"]) {
+    return { kind: "system", condition: "a Nexus system the build needs did not answer", fix: "start that system through COS (its supervisor), check it answers, then try the same way again", by: "cos", spends_a_way: false }
+  }
+  if has_any(w, ["took longer than", "timed out", "timeout"]) {
+    return { kind: "time", condition: "the step ran out of time", fix: "give it more time or a smaller piece (break it down), then try again", by: "pipeline", spends_a_way: false }
+  }
+  if has_any(w, ["made no progress", "does not compile", "refused", "expect", "failed", "not defined", "examples"]) {
+    return { kind: "build", condition: "the work itself did not pass its gate", fix: "the next way past the gap: his framework's next step, then a stronger reader or model", by: "build", spends_a_way: true }
+  }
+  if w == "" or w == "no error text" {
+    return { kind: "unknown", condition: "the failure said nothing", fix: "ask the diagnostic system what was happening at that time, then Intelligence for the cause; if neither knows, his framework through RAID", by: "diagnostic", spends_a_way: false }
+  }
+  return { kind: "unknown", condition: "nothing known matches: " + slice(w, 0, 160), fix: "ask the diagnostic system, then Intelligence; if neither knows, his framework through RAID plans what is missing (a tool, a capability)", by: "diagnostic", spends_a_way: false }
+}
+
+fn after_failure(c: map, why: any): map {
+  let u = understand(why)
+  let a = jot(c, { kind: "condition", text: u.condition + " (" + slice(str(why ?? ""), 0, 200) + ")", source: "the failure" })
+  let b = jot(a.clip, { kind: "fix", text: u.fix, source: u.by, refs: [a.note.id] })
+  return { clip: b.clip, understood: u }
+}
+
+fn rank(n: map): num {
+  if n.kind == "cause" { return 0 }
+  if n.kind == "condition" { return 1 }
+  if n.kind == "fix" { return 2 }
+  if n.kind == "lesson" { return 3 }
+  return 4
+}
+
+fn for_prompt(c: map, max: num): list {
+  let ns = sort_by(open_notes(c), fn(n) = rank(n))
+  return map(slice(ns, 0, max), fn(n) = "[" + n.kind + ", " + n.status + "] " + n.text)
+}

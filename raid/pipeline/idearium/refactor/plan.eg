@@ -62,6 +62,9 @@ fn plan(root, moves, dirs) {
 
 /** an edit the move does not need: its file stays and what it now points at is not inside any folder that moves (his 2026-12-04: "also it
  *  was green. should not have been") */
+/** a folder as code writes it in quoted pieces: raid/data/build → 'raid', 'data', 'build' */
+fn pieces_of(d) = "'" + join(split(P.norm(d), "/"), "', '") + "'"
+
 fn stray(p) {
   var out = []
   for e in p.edits {
@@ -71,6 +74,11 @@ fn stray(p) {
         if slice(t, 0, 2) == "./" or slice(t, 0, 3) == "../" { t = P.join_to(P.dir_of(e.to_file), t) }
         var into = false
         for m in p.moves { if P.inside(t, m.to) { into = true } }
+        // a folder written as quoted pieces: the edited line is the whole line, not a path; it holds the move when it names the new folder's
+        // pieces (2026-12-09, found moving cos/data/build: every such line outside the moving folder was called stray)
+        if not into and slice(l.from, 0, 8) == "(pieces)" {
+          for m in p.moves { if find_text(l.to, pieces_of(m.to)) >= 0 { into = true } }
+        }
         if not into { out = push(out, e.file + ":" + str(l.line) + " " + l.from + " -> " + l.to) }
       }
     }

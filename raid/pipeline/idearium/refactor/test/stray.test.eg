@@ -1,0 +1,24 @@
+// refactor: what a plan calls stray (plan.eg stray). James Brooks, 2026-12-09: "can you merge it with the pipeline? cos is the superviser."
+// Found moving cos/build and cos/data/build into the pipeline: a line that names the moving folder in quoted pieces, outside it, was stray.
+use "../plan.eg" as PL
+
+fn plan_of(from, to) = { moves: [{ from: "raid/data/build", to: "raid/data/build" }], edits: [{ file: "cos/ui/x/server.js", to_file: "cos/ui/x/server.js", lines: [{ line: 1, from: from, to: to }] }], left: [] }
+
+test "a line naming the new folder in quoted pieces holds the move: not stray" {
+  let p = plan_of("(pieces) const B = path.join(ROOT, 'raid', 'data', 'build');", "const B = path.join(ROOT, 'raid', 'data', 'build');")
+  expect len(PL.stray(p)) == 0, str(PL.stray(p))
+}
+
+test "a line that does not name it is still stray" {
+  let p = plan_of("(pieces) const v = ['runs', 'raid', 'pipeline', 'build'];", "const v = ['runs', 'raid', 'pipeline', 'build'];")
+  expect len(PL.stray(p)) == 1, str(PL.stray(p))
+}
+
+test "a path edit outside every move is stray" {
+  let p = plan_of("../a/b.js", "../c/d.js")
+  expect len(PL.stray(p)) == 1, str(PL.stray(p))
+}
+
+test "the pieces of a folder" {
+  expect PL.pieces_of("raid/data/build") == "'raid', 'data', 'build'"
+}

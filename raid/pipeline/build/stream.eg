@@ -1,0 +1,259 @@
+// raid/pipeline/build/stream.eg — EMB11, the stream up (docs/2026-10-17-pieces-not-order-phasemap.spec, expanded_2026_12_03_the_stream_upstream).
+// James, 2026-12-03: "why not create a continious data stream upstream from the outputs. that way it propogates downward." ·
+// "im saying it will have better downstream effects. good idea?" · "what about feedback loops into both streams for iterate improement".
+// Every output of a build goes up as a line (a refusal, a repair, a pass, a rule that broke a body); a repair becomes a rule only on his
+// three-gap rule (three refused bodies made to compile by the same change, none broken); rules come down before the compiler and in the brief.
+// Pure: the rung (cos/build/rung.cjs) carries the lines to cos/data/build/upstream.stream and back.
+use "../../../emerge/emerge/lang/core/autocorrect.eg" as A
+
+let WORDCH = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+
+// is_word(s: string) -> bool — s is made only of letters, digits and _ (a rule on such a word changes whole words only: let, never outlet)
+fn is_word(s: any): any {
+  if len(s) == 0 { return false }
+  var i = 0
+  while i < len(s) {
+    if not (WORDCH contains s[i]) { return false }
+    i = i + 1
+  }
+  return true
+}
+
+// rewrite(p: string, r: map) -> string — one rule on text with no quotes: whole words for a word, every occurrence otherwise
+fn rewrite(p: any, r: any): any {
+  if is_word(r.before) { return A.rename_word(p, r.before, r.after) }
+  return join(split(p, r.before), r.after)
+}
+
+// the smallest change between two strings: what is left after their common start and common end
+fn changed_part(a: any, b: any): map {
+  var p = 0
+  while p < len(a) and p < len(b) and a[p] == b[p] { p = p + 1 }
+  var s = 0
+  while s < len(a) - p and s < len(b) - p and a[len(a) - 1 - s] == b[len(b) - 1 - s] { s = s + 1 }
+  return { before: slice(a, p, len(a) - s), after: slice(b, p, len(b) - s) }
+}
+
+// learn_line(a: string, b: string) -> map or null — the one rewrite that turns line a into line b: the shortest x and y, taken from the start
+// of the changed part, such that every x in it becoming y gives b's part ("'a'" to "\"a\"" is "'" to "\""); null when a == b or none is short
+fn learn_line(a: any, b: any): any {
+  if a == b { return null }
+  let d = changed_part(a, b)
+  let pa = d.before
+  let pb = d.after
+  if len(pa) == 0 or len(pa) > 12 or len(pb) > 12 { return null }
+  var i = 1
+  while i <= len(pa) {
+    let x = slice(pa, 0, i)
+    var j = 0
+    while j <= len(pb) {
+      let y = slice(pb, 0, j)
+      if join(split(pa, x), y) == pb { return { before: x, after: y } }
+      j = j + 1
+    }
+    i = i + 1
+  }
+  return null
+}
+
+// repair_of(refused: string, passed: string) -> map or null — learn_line of the one line that changed, when the two bodies differ in exactly
+// one line (a new body written from scratch teaches nothing about the old one's mistake)
+fn repair_of(refused: any, passed: any): any {
+  let a = split(refused, "\n")
+  let b = split(passed, "\n")
+  if len(a) != len(b) { return null }
+  var at = -1
+  var i = 0
+  while i < len(a) {
+    if trim(a[i]) != trim(b[i]) {
+      if at >= 0 { return null }
+      at = i
+    }
+    i = i + 1
+  }
+  if at < 0 { return null }
+  let r = learn_line(trim(a[at]), trim(b[at]))
+  if r == null or not syntax_only(r) { return null }
+  return r
+}
+
+// near(line: string, lines: list) -> string or null — the line of lines that keeps the most of line (common start and end), at least half of it
+fn near(line: any, lines: list): any {
+  var best = null
+  var kept = 0
+  for l in lines {
+    let d = changed_part(line, l)
+    let k = len(line) - len(d.before)
+    if k > kept { kept = k
+      best = l }
+  }
+  if kept * 2 < len(line) { return null }
+  return best
+}
+
+// repairs_of(refused: string, passed: string) -> list — for each line of the refused body that the body that compiled no longer has, its nearest
+// line there and the one rewrite between them (learn_line); each rewrite once. 2026-12-03: of 1,464 refused-then-compiled pairs on disk only 8
+// changed one line (the models rewrite the whole body), so a repair is read line by line, and his three-gap rule filters what is chance
+fn repairs_of(refused: any, passed: any): list {
+  var b = []
+  for l in split(passed, "\n") { b = push(b, trim(l)) }
+  var out = []
+  for l in split(refused, "\n") {
+    let t = trim(l)
+    if len(t) > 0 and not (t in b) {
+      let m = near(t, b)
+      if m != null {
+        let r = learn_line(t, m)
+        if r != null and syntax_only(r) {
+          var seen = false
+          for x in out { if x.before == r.before and x.after == r.after { seen = true } }
+          if not seen { out = push(out, r) }
+        }
+      }
+    }
+  }
+  return out
+}
+
+// fold(records: list) -> list — the rules the stream holds: each distinct before-to-after with how many refused bodies it made compile
+// (kind "repair") and how many compiling bodies it broke (kind "broke"); other kinds pass through uncounted
+// named_by(said: string, r: map) -> bool — the compiler's words name what the rewrite changes: its "before" quoted or as a word ("is a let" for
+// let → var; unexpected character "'" for ' → "). 2026-12-03, the count from the .gap files: ";" removed 33 times and never once what the
+// compiler refused; "} else " removed 3 times after refusals of "state", "not" and "mechanical": a rewrite of the whole body, not a repair
+fn named_by(said: any, r: any): any {
+  let b = trim(r.before)
+  if len(b) == 0 { return false }
+  if is_word(b) { return said contains ("\"" + b + "\"") or said contains (" " + b + " ") or said contains (" " + b + ",") or said ends_with (" " + b) }
+  return said contains b
+}
+
+// repairs_said(refused: string, passed: string, said: string) -> list — repairs_of, only those the compiler's words named
+fn repairs_said(refused: any, passed: any, said: any): list {
+  var out = []
+  for r in repairs_of(refused, passed) { if named_by(said, r) { out = push(out, r) } }
+  return out
+}
+
+// made counts the distinct pieces a rule repaired (a record with no piece counts alone): three tries of one piece are one gap, not three
+// (2026-12-03, the count from the .gap files: one piece's 157 tries made "var " → "let new_" look like an invariant)
+fn fold(records: list): list {
+  var rules = []
+  for r in records {
+    let k = get(r, "kind", "")
+    if k == "repair" or k == "broke" {
+      let pc = str(get(r, "piece", ""))
+      var found = false
+      var out = []
+      for x in rules {
+        if x.before == r.before and x.after == r.after {
+          found = true
+          var y = { before: x.before, after: x.after, made: x.made, broke: x.broke, pieces: x.pieces }
+          if k == "repair" {
+            if pc == "" or not (pc in x.pieces) {
+              y.made = y.made + 1
+              if pc != "" { y.pieces = push(x.pieces, pc) }
+            }
+          } else { y.broke = y.broke + 1 }
+          out = push(out, y)
+        } else { out = push(out, x) }
+      }
+      if not found {
+        var n = { before: r.before, after: r.after, made: 0, broke: 0, pieces: [] }
+        if k == "repair" {
+          n.made = 1
+          if pc != "" { n.pieces = [pc] }
+        } else { n.broke = 1 }
+        out = push(out, n)
+      }
+      rules = out
+    }
+  }
+  return rules
+}
+
+// the words a rewrite may add or remove and still be about how Emerge is written, not what a body is about (Emerge's own, and the other
+// languages' the models bring: then, const, function, mut ...)
+let SYNTAX_WORDS = ["let", "var", "fn", "return", "if", "else", "while", "for", "in", "and", "or", "not", "true", "false", "null", "then", "do", "end", "elif", "def", "function", "const", "mut", "new", "is", "none", "None", "True", "False", "nil", "elseif", "begin"]
+
+// names_in(s: string) -> list — the words of s that are not syntax words (the names a rewrite would add or remove)
+fn names_in(s: any): list {
+  var out = []
+  var run = ""
+  var i = 0
+  while i <= len(s) {
+    if i < len(s) and WORDCH contains s[i] { run = run + s[i] } else {
+      if run != "" and not (run in SYNTAX_WORDS) and not (WORDCH contains run[0] and "0123456789" contains run[0]) { out = push(out, run) }
+      run = ""
+    }
+    i = i + 1
+  }
+  return out
+}
+
+// syntax_only(r: map) -> bool — the rewrite adds or removes no name: "let" → "var", ";" → "", "&&" → "and" are; "out" → "lineage" is not
+fn syntax_only(r: any): any {
+  return join(names_in(r.before), " ") == join(names_in(r.after), " ")
+}
+
+// promoted(rules: list) -> list — his three-gap rule: one is an anomaly, two a coincidence, three an invariant; a rule that broke a body is out
+fn promoted(rules: list): list {
+  var out = []
+  for r in rules {
+    // its reverse made as often or more: the two undo each other (2026-12-03, the .gap count: let → var 6, var → let 3); the more made one wins
+    var undone = false
+    for x in rules { if x.before == r.after and x.after == r.before and x.made >= r.made { undone = true } }
+    if r.made >= 3 and r.broke == 0 and not undone { out = push(out, r) }
+  }
+  return out
+}
+
+// apply_rules(t: string, rules: list) -> string — each rule, every before becoming after, only outside double quotes
+fn apply_rules(t: any, rules: list): any {
+  let parts = split(t, "\"")
+  var out = []
+  var i = 0
+  while i < len(parts) {
+    var p = parts[i]
+    if i % 2 == 0 {
+      for r in rules { p = rewrite(p, r) }
+    }
+    out = push(out, p)
+    i = i + 1
+  }
+  return join(out, "\"")
+}
+
+// used_by(t: string, rules: list) -> list — the rules that change t (outside double quotes): the ones to credit or blame for what follows
+fn used_by(t: any, rules: list): list {
+  var out = []
+  for r in rules {
+    if apply_rules(t, [r]) != t { out = push(out, r) }
+  }
+  return out
+}
+
+// first_hit(line: string, rules: list) -> map or null — the first rule this line breaks (the mid-answer stop, EMB11 d)
+fn first_hit(line: any, rules: list): any {
+  for r in rules {
+    if apply_rules(line, [r]) != line { return r }
+  }
+  return null
+}
+
+// brief_lines(rules: list, n: num) -> list — at most n "write X, never Y" lines, the most made first
+fn brief_lines(rules: list, n: num): list {
+  var left = rules
+  var out = []
+  while len(out) < n and len(left) > 0 {
+    var best = left[0]
+    for r in left { if r.made > best.made { best = r } }
+    out = push(out, "write " + best.after + " , never " + best.before)
+    var rest = []
+    var gone = false
+    for r in left {
+      if not gone and r.before == best.before and r.after == best.after { gone = true } else { rest = push(rest, r) }
+    }
+    left = rest
+  }
+  return out
+}

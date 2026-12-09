@@ -1,0 +1,37 @@
+// raid/pipeline/build/test/context.test.eg — what enters a model's prompt within its budget. eg test cos/build/test/context.test.eg
+use "../context.eg" as X
+
+test "relevance: the share of an item's words the piece holds" {
+  expect X.relevance("read file lineage", "lineage of rows by parent, read the file") == 1
+  expect X.relevance("send email", "lineage of rows by parent") == 0
+}
+
+test "fit: required first, then by relevance while it fits; the rest kept by reference with why" {
+  let brief = join(map(range(0, 100), fn(i) { return "word" }), " ")
+  let items = [
+    { id: "brief", required: true, text: brief },
+    { id: "read_file", relevance: 0.9, text: "read a file" },
+    { id: "big", relevance: 0.8, text: join(map(range(0, 4000), fn(i) { return "abcd" }), " ") },
+    { id: "email", relevance: 0.1, text: "send email" }
+  ]
+  let r = X.fit(items, 4096, 1024, 0.3)
+  expect r.budget == 3072
+  expect r.take == ["brief", "read_file"]
+  expect r.fits == true
+  expect find(r.kept, fn(k) { return k.id == "big" }).why == "over the budget"
+  expect find(r.kept, fn(k) { return k.id == "email" }).why == "irrelevant to this piece"
+}
+
+test "a tool counted by its measured size" {
+  let r = X.fit([{ id: "brief", required: true, text: "abcd" }, { id: "read_file", relevance: 1, tokens: 410 }, { id: "file_tree", relevance: 0.5, tokens: 420 }], 1500, 1024, 0)
+  expect r.take == ["brief", "read_file"]
+  expect r.kept[0].why == "over the budget"
+}
+
+test "digest: the newest distinct facts that fit; the rest stays on the surface" {
+  let es = [{ tool: "read_file", said: "old fact\nmore" }, { tool: "search_files", said: "lineage used in 3 files" }, { tool: "search_files", said: "lineage used in 3 files" }]
+  let d = X.digest(es, 100)
+  expect d.facts == 2 and d.of == 3
+  expect d.text == "search_files: lineage used in 3 files\nread_file: old fact"
+  expect X.digest(es, 3).facts == 0
+}

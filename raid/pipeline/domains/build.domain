@@ -18,8 +18,8 @@
   ],
   "carriedBy": [
     "cos/pipeline/plan.eg",
-    "cos/build/emerge-build.js",
-    "cos/build/steps.eg"
+    "raid/pipeline/build/emerge-build.js",
+    "raid/pipeline/build/steps.eg"
   ],
   "madeBy": "shipped",
   "gatesAre": "fields over the entries they see (the constraint field), each gate kind its own .gatetype file",

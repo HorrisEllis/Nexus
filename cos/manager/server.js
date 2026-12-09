@@ -578,7 +578,7 @@ function createServer(sup, opts = {}) {
           throw new Error('the Ollama job did not finish in 15 minutes');
         };
         const EXT = require('../../lib/expectation-tests.js'), plan = q.plan || null, repoRoot = q.root ? String(q.root) : root;
-        const rung = require('../build/rung.cjs').createRung({ root, maxTries: Number(q.maxTries) || 3, model: first, method: q.method || null,
+        const rung = require('../../raid/pipeline/build/rung.cjs').createRung({ root, maxTries: Number(q.maxTries) || 3, model: first, method: q.method || null,
           ...(names.length ? { ladder: names.map((n) => ({ name: n, ask: (message, { gap } = {}) => askModel(message, n, gap) })) } : {}),
           ask: (message, { gap } = {}) => askModel(message, first, gap),
           expect: async ({ files }) => {
@@ -605,7 +605,7 @@ function createServer(sup, opts = {}) {
       // the lab view, 2026-11-23 — James: "I have no way to look at any of this" · "i need to see pipeline" · "just need this building. not losing the meaning".
       // One read of what COS holds: RAID's requests, the builds and each piece's outcome (cos/data/build), the issues graded in the proof, the systems.
       if (m === 'GET' && p === '/api/cos/lab') {
-        const fsx = require('fs'), dir = path.join(root, 'cos', 'data', 'build'), builds = [];
+        const fsx = require('fs'), dir = path.join(root, 'raid', 'data', 'build'), builds = [];
         for (const f of (fsx.existsSync(dir) ? fsx.readdirSync(dir) : []).filter((x) => x.endsWith('.jsonl'))) { let l = []; try { l = fsx.readFileSync(path.join(dir, f), 'utf8').trim().split('\n').map((x) => { try { return JSON.parse(x); } catch (_) { return null; } }).filter(Boolean); } catch (_) {} if (!l.length) continue;
           const st = l.map((x) => x.state), last = l[l.length - 1], pc = [...l].reverse().find((x) => x.state === 'pieces' && Array.isArray(x.pieces));
           builds.push({ run: f.replace(/\.jsonl$/, ''), phase: last.phase, at: l[0].ts, ms: last.ts - l[0].ts, calls: st.filter((x) => x === 'gap-asked').length, passed: st.includes('examples-passed'), landed: st.includes('landed'), end: last.state, steps: st.filter((x, i) => x !== st[i - 1]).join(' > ').slice(0, 240), pieces: pc ? pc.pieces : [] }); }

@@ -102,7 +102,7 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
     });
 
     await T('CP-21', 'PC33 slice 1: the coding core in COS (gaps, autocorrect, hints, regress), its tests green, served on COS\'s drawbridge (cos/cli.eg)', () => {
-      for (const [f, n] of [['cos/build/test/gaps.test.eg', 24], ['cos/build/test/core.test.eg', 9]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
+      for (const [f, n] of [['raid/pipeline/build/test/gaps.test.eg', 24], ['raid/pipeline/build/test/core.test.eg', 9]]) { const r = eg('test', f); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, new RegExp(`${n} passed, 0 failed`)); }
       const reg = JSON.parse(String(eg('run', 'cos/cli.eg', 'registry').stdout).trim().split('\n').pop());
       for (const h of ['autocorrect', 'hints', 'regress', 'plateau', 'order', 'needs', 'struggle', 'lesson', 'guard', 'fix_for']) assert.ok(reg.value.hooks.some((x) => x.name === h && x.direction === 'in'), h);
       const ac = JSON.parse(String(eg('run', 'cos/cli.eg', 'autocorrect', JSON.stringify({ body: 'a && !b;' })).stdout).trim().split('\n').pop());

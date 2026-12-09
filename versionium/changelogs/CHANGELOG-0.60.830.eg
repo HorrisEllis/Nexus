@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.830: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-830-2026-12-09-the-build-is-the-pipeline-s : section id "changelog.0.60.830.s-0-60-830-2026-12-09-the-build-is-the-pipeline-s" uuid "cb64f16b-5e33-40e7-b11c-f36961708dab" {
+  # 0.60.830 — 2026-12-09 — the build that learned is the pipeline's; COS only supervises
+  James, 2026-12-09: "what happened to the build pipeline" · "like it was learning" · "all of it" · "can you merge it with the pipeline? cos is
+  the superviser. move the canvas from it to the pipeline."
+
+  - cos/build → raid/pipeline/build, cos/data/build → raid/data/build: the refactor tool (plan build-into-pipeline), 20 files edited, 2 folders
+    moved, proven by the build's 9 Emerge suites (76 tests), undoable.
+  - The refactor tool's stray check: a line naming the moving folder in quoted pieces, outside it, was always called stray. Fixed in plan.eg;
+    refactor/test/stray.test.eg 4/4; the tool's other suites pass.
+  - By hand: the repository root one level deeper in four files; two tests; build.domain. test-cos-rung 15/15; test-cos-pipeline 7 of 22, as
+    before the move.
+  - Found: the build ran 1,976 times to 2026-12-06 (1,127 pieces passed Emerge's compiler, 4 runs landed whole) and then was not called.
+  - Open: the canvas to the pipeline; RAID's coding tasks handed to this build; COS restarted onto the new path (its brick door).
+}

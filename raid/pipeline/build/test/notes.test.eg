@@ -1,0 +1,34 @@
+// raid/pipeline/build/test/notes.test.eg — the gate's clipboard. eg test cos/build/test/notes.test.eg
+// James, 2026-12-02: "when it fails, it needs to understand why, the conditions and how to fix it ... save it in the gate so it can reference
+// each one and mark them with a status"
+use "../notes.eg" as N
+
+test "a note is jotted open, marked through its statuses, and every change is kept on it" {
+  let a = N.jot(N.clipboard("RQ2"), { kind: "idea", text: "split the ledger writer from its reader" })
+  expect a.note.id == "RQ2#1" and a.note.status == "open", str(a.note)
+  let b = N.mark(a.clip, "RQ2#1", "trying", "the next attempt uses it")
+  let r = N.mark(b.clip, "RQ2#1", "resolved", "attempt 3 passed its gate")
+  expect r.ok == true and r.clip.notes[0].status == "resolved" and len(r.clip.notes[0].history) == 3, str(r.clip.notes[0])
+  expect len(N.open_notes(r.clip)) == 0, "a resolved note is no longer open"
+  expect N.mark(r.clip, "RQ2#1", "finished", "x").ok == false, "an unknown status is refused, said"
+  expect N.mark(r.clip, "RQ2#9", "held", "x").ok == false, "a missing note is said"
+}
+
+test "the failures seen on 2026-12-02 are understood: a condition is fixed and the same way tried again; only build failures spend a way" {
+  let mem = N.understand("build-phase.js exited with 1: [build-phase] RQ2 waits for room: 0 other builds running, 1.1 GB free")
+  expect mem.kind == "environment" and mem.spends_a_way == false, str(mem)
+  let sys = N.understand("build-phase.js exited with 1: Idearium did not give its queue of ready phases (GET /api/phases/next)")
+  expect sys.kind == "system" and sys.by == "cos" and sys.spends_a_way == false, str(sys)
+  let b = N.understand("RQ2_one_ledger_by_id made no progress")
+  expect b.kind == "build" and b.spends_a_way == true, str(b)
+  let u = N.understand("no error text")
+  expect u.kind == "unknown" and u.by == "diagnostic" and find_text(u.fix, "framework") >= 0, str(u)
+}
+
+test "after a failure the clipboard holds its condition and its fix, linked; the next try is told causes and conditions first" {
+  let a = N.after_failure(N.clipboard("RQ2"), "waits for room: 1.2 GB free")
+  expect len(a.clip.notes) == 2 and a.clip.notes[1].refs == [a.clip.notes[0].id], str(a.clip.notes)
+  let c = N.jot(a.clip, { kind: "cause", text: "two model servers held 3 GB" }).clip
+  let lines = N.for_prompt(c, 2)
+  expect len(lines) == 2 and find_text(lines[0], "[cause") == 0 and find_text(lines[1], "[condition") == 0, str(lines)
+}

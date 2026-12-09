@@ -20,7 +20,7 @@ process.env.EMERGE_RUNG_REPAIR = '0';   // EMB4: these tests use "!x" as a body 
 process.env.EMERGE_RUNG_TEMPLATES = '0';   // EMB7: these tests' models answer bodies; the template path has its own test (ER-13), which turns it on
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const R = require(path.join(ROOT, 'cos/build/rung.cjs'));
+const R = require(path.join(ROOT, 'raid/pipeline/build/rung.cjs'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }
 const block = (code) => '```eg\n' + code + '\n```';
@@ -89,7 +89,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     assert.ok(hook > 0 && ladder > hook, 'the Emerge rung runs before the JavaScript ladder');
     assert.ok(/if \(ew\) return ew;/.test(src.slice(hook, ladder)), 'a pass returns the brick; a fall back goes on to the ladder');
     for (const w of ["_require('../lib/emerge-rung.cjs')", "RIp.propose({", "role: 'emerge-rung'", "CSx.markTested({", "state: 'verified'", "state: res.ok ? 'emerge-passed' : 'emerge-fell-back'", 'EXT.run({ root, plan, path: f, overlays:']) assert.ok(src.includes(w), w);
-    const rung = fs.readFileSync(path.join(ROOT, 'cos/build/rung.cjs'), 'utf8');
+    const rung = fs.readFileSync(path.join(ROOT, 'raid/pipeline/build/rung.cjs'), 'utf8');
     assert.ok(!/require\([^)]*['"\/]emerge\/emerge\//.test(rung) && !/require\(path\.join\([^)]*'emerge'/.test(rung), 'never requires Emerge\'s files (its system folder, emerge/emerge)');
     // 2026-11-25: a long module goes by --source-file (Windows' command-line limit); Emerge is still reached only by its command line
     assert.match(rung, /\[CLI, cmd, \.\.\.\(tmp \? \['--source-file', tmp\] : \['--source', source\]\)/);

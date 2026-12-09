@@ -1,0 +1,129 @@
+// raid/pipeline/build/steps.eg — a gate after each step of a build: nothing goes on while a step's end state is unmet (EMB8, 2026-12-01).
+// Map: docs/2026-10-17-pieces-not-order-phasemap.spec EMB8, expanded_2026_12_01_a_gate_after_each_step.
+// James Brooks, 2026-12-01: "thats the point of the dag. idearium pipeline. like each step should be mapped out, phased, in steps, etc. like it
+// shouldn't be bline" · "continue. yes, like it shouldn't contintinue without solving soft, constraints and hard ones when applicable. iterative
+// action only" · the same day: "It should be branching off to fix anything red before moving on. Like errors or problems or constraints, should
+// be fixed before progressing."
+// Pure, no model. Each gate gives one constraint (HN7's shape: { id, kind, solved, why }); HN7's own check decides
+// (cos/automation/constraints.eg, compiled; emerge-build.js hands it these with the phase's own constraints): every hard one solved and
+// never broken, every soft one solved, before the next step starts.
+// cos/build/emerge-build.js calls it after reading the phase, after the plan, and before the examples test; a red gate names what to fix.
+
+use "./gate.eg" as G
+
+let KEYWORDS = ["fn", "if", "while", "for", "return", "and", "or", "not", "let", "var", "in", "test", "expect", "else", "use", "as", "emit", "on", "try"]
+
+fn indent(line: string): num {
+  var n = 0
+  while n < len(line) and slice(line, n, n + 1) == " " { n = n + 1 }
+  return n
+}
+
+/** how many examples the phase lists under its examples: key, read from the map's own lines (comments between them are skipped, never an end) */
+fn examples_listed(map_text: string, phase: string): num {
+  let lines = split(map_text, "\n")
+  var i = 0
+  while i < len(lines) and trim(lines[i]) != phase + ":" { i = i + 1 }
+  if i >= len(lines) { return 0 }
+  let head = indent(lines[i])
+  i = i + 1
+  var n = 0
+  var inside = false
+  var key_at = 0
+  while i < len(lines) {
+    let l = lines[i]
+    let t = trim(l)
+    if t != "" and indent(l) <= head and slice(t, 0, 1) != "#" { return n }
+    if t == "examples:" { inside = true
+      key_at = indent(l) }
+    else {
+      if inside and t != "" and slice(t, 0, 1) != "#" {
+        if slice(t, 0, 2) == "- " and indent(l) >= key_at { n = n + 1 }
+        else { if indent(l) <= key_at { inside = false } }
+      }
+    }
+    i = i + 1
+  }
+  return n
+}
+
+/** gate 1: every example the phase lists was read */
+fn read_gate(read: any, listed: any): map {
+  if listed == 0 { return { id: "read", kind: "soft", solved: true, why: "the phase lists no examples; they come from its spec or its readers" } }
+  if read == listed { return { id: "read", kind: "hard", solved: true, why: "read " + str(read) + " of " + str(listed) + " examples" } }
+  return { id: "read", kind: "hard", solved: false, why: "read " + str(read) + " of the " + str(listed) + " examples the phase lists" }
+}
+
+/** the function each example line calls first: "view([]) == {}" calls view */
+fn called_by_examples(lines: list): list {
+  var out = []
+  for l in lines {
+    let ws = G.words(str(l))
+    if len(ws) > 0 and not (out contains ws[0]) { out = push(out, ws[0]) }
+  }
+  return out
+}
+
+/** gate 2: the plan holds every function the examples call and every one the phase requires */
+fn plan_gate(planned: list, examples: list, required: list): map {
+  let want = unique(G.append_all(called_by_examples(examples), required))
+  let missing = filter(want, fn(w) { return not (planned contains w) })
+  if len(missing) == 0 { return { id: "plan", kind: "hard", solved: true, why: "the plan holds " + join(want, ", ") } }
+  return { id: "plan", kind: "hard", solved: false, why: "the plan lacks " + join(missing, ", "), missing: missing }
+}
+
+/** gate 4, before the examples test: every planned function has a piece that passed; a skeleton's empty body is never a built function
+ *  (found 2026-12-01: with no model reachable the rung said "every gap passed" and the module was four "return null") */
+fn pieces_gate(planned: list, pieces: list): map {
+  var red = []
+  for name in planned {
+    let p = find(pieces, fn(x) { return x.name == name })
+    if p == null { red = push(red, name + " (never built)") }
+    else { if p.status != "passed" { red = push(red, name + " (" + str(p.status) + ")") } }
+  }
+  if len(red) == 0 { return { id: "pieces", kind: "hard", solved: true, why: "every planned function passed: " + join(planned, ", ") } }
+  return { id: "pieces", kind: "hard", solved: false, why: str(len(red)) + " of " + str(len(planned)) + " planned functions not built: " + join(red, ", "), red: red }
+}
+
+/** the names a body calls bare (name( with no "." before it), keywords left out */
+fn bare_calls(text: string): list {
+  let parts = split(text, "(")
+  var out = []
+  var i = 0
+  while i + 1 < len(parts) {
+    let p = parts[i]
+    let ws = G.words(p)
+    if len(ws) > 0 and len(p) > 0 and G.ident_char(slice(p, len(p) - 1, len(p))) {
+      let w = ws[len(ws) - 1]
+      let before = len(p) - len(w) - 1
+      let dotted = before >= 0 and slice(p, before, before + 1) == "."
+      if not dotted and not (KEYWORDS contains w) and not (out contains w) { out = push(out, w) }
+    }
+    i = i + 1
+  }
+  return out
+}
+
+/** gate 3, before the examples test: every name a function calls is written in the module, a parameter, or known to Emerge */
+fn defined_gate(source: string, known: list): map {
+  let B = G.blocks(source)
+  let names = map(B.fns, fn(b) { return b.name })
+  var holes = []
+  var by = []
+  for b in B.fns {
+    let sig_end = index_of(b.text, ")")
+    let params = G.words(slice(b.text, index_of(b.text, "(") + 1, max(sig_end, 0)))
+    for w in bare_calls(slice(b.text, index_of(b.text, "fn " + b.name) + 3 + len(b.name), len(b.text))) {
+      if not (names contains w) and not (known contains w) and not (params contains w) and not (holes contains w) {
+        holes = push(holes, w)
+        by = push(by, b.name)
+      }
+    }
+  }
+  if len(holes) == 0 { return { id: "defined", kind: "hard", solved: true, why: "every name called is written" } }
+  var said = []
+  var i = 0
+  while i < len(holes) { said = push(said, holes[i] + " (called by " + by[i] + ")")
+    i = i + 1 }
+  return { id: "defined", kind: "hard", solved: false, why: "called but never written: " + join(said, ", "), holes: holes, by: by }
+}

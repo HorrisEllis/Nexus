@@ -2,7 +2,7 @@
 // Served by COS's own route, GET /api/cos/systems/cos/hooks and POST /api/cos/systems/cos/hook/<name>, RAID asked on each call. What a caller
 // (Idearium, a gate, an agent) may ask is read from Emerge's component registry, components(), never known ahead. PC33 slice 1, 2026-12-03.
 // James: "migrate into cos. hook into drawbridge and point idearium towards cos' drawbridge'".
-use "./build/core.eg" as core
+use "../raid/pipeline/build/core.eg" as core
 
 wire core.BuildCore.answer -> "cos.answer"
 var last = null

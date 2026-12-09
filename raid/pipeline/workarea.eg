@@ -12,7 +12,7 @@
 //   check(gate)                    → { ok, open }: a gate passes its checklist only when every row is held (context) or waits on a gate before it
 // A gate: { id, label, depends_on, rows: [{ id, need, from: "context" | "gate:<id>" | "him", required }] }, mapped by plan.eg before anything runs.
 // Relevance is context.eg's (the share of a row's words an item holds): a first measure, to be replaced by the gap field or RAID's SNR (his to choose).
-use "../../cos/build/context.eg" as C
+use "./build/context.eg" as C
 
 let MAX_PER_ROW = 5
 

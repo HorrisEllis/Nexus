@@ -278,3 +278,22 @@ spec:
 # start and on list (the one JS change, at the edge, no JSON file, no second writer on its Cortex table). Proof: ideas.test.eg 3/3; his two
 # ideas of the day kept; the fold's read checked by hand. Open: Idearium restarted to fold them (his click); the hub's import.eg and Copilot's
 # other idea calls moved the same way; Idearium's table itself in Emerge.
+
+# ── ADDENDUM 2026-12-09 — RAID4: COS's build is the pipeline's; COS only supervises (his) ──
+# James, 2026-12-09: "can you merge it with the pipeline? cos is the superviser. move the canvas from it to the pipeline. the canvas is meant to
+# replace the canvas with a emerge one built better for it" · before it, on the build that learned: "what happened to the build pipeline" ·
+# "like it was learning" · "look at idearium" · "all of it".
+# Found: the learning build (Idearium's Emerge rung, EMB1–EMB16, moved to cos/build on 2026-12-03, PC33) ran 1,976 builds to 2026-12-06:
+# 27,768 gaps asked, 19,547 answered, 1,127 pieces passed Emerge's compiler, 1,468 answers repaired, 103 ways and 84 methods of his toolkit
+# taken when stuck, 4 runs landed whole. From 2026-12-06 RAID's request run (run.eg) built without it, and 2026-12-09 added a third loop in
+# Emerge's core (lang/core/coding.eg). Three loops; the one that learned was not called.
+# Done (slice a): cos/build → raid/pipeline/build and its data cos/data/build → raid/data/build, by the refactor tool (plan build-into-pipeline:
+# 20 files edited, 2 folders moved, proven by the build's 9 Emerge suites, undoable). The tool's stray check was wrong for a folder written in
+# quoted pieces outside the moving folder (every such line was stray); fixed in plan.eg, refactor/test/stray.test.eg 4/4. By hand, said here
+# (§1.2): the repository root one level deeper in build-phase.js, emerge-build.js, update-electron.js, rung.cjs (the tool does not see
+# path.resolve(__dirname, '..', '..')); two tests (test-cos-rung 15/15; test-cos-pipeline 7 of 22 as before the move); build.domain's files.
+# COS keeps its door (POST /api/cos/build/brick) until COS is restarted onto the new path, then it moves to RAID's core with the rest of the
+# engine. The open question above ("whether COS's Automation tab and pipeline canvas move with the pipeline") is answered: they move to the
+# pipeline, and are replaced by the Emerge canvas (EmergentGraphics canvas.spec, its own project).
+# Open: (b) the canvas and the run previews (cos/ui/automation, pipeline-editor, canvas, run-*-preview, cockpit-raid-preview) to the pipeline;
+# (c) RAID's coding tasks handed to this build, the core's autocomplete one step in it before the model (one loop, not three).
