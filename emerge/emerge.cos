@@ -1181,7 +1181,7 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/crf-cie-eg.spec: e4eec14feac059d1b837d33865a540710466042b82d94240b1d5ce1c70ff2b25
+      emerge/spec/crf-cie-eg.spec: 2df415d7fd2518e8007b78cbaa9caca5757c661bb0569457407f584fe05e31ae
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
       emerge/spec/emerge.adaptive.spec: 0e42e6670ad44b2febd4d23ce277f816bd542bcdcae499d35243da66ae136c60
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
@@ -1247,6 +1247,12 @@ payload:
       phases/2026-10-02-emerge-field-memory-build/graph/CRF1_the_axioms_as_constraints-6b50ac38551278d5.graph: 17ea2b7310d84aaf6c10a4ad43c29e087a52ac47ac744f0e4143148e90d8c126
       phases/2026-10-02-emerge-field-memory-build/graph/MR11_rewind_the_mind-253f63ad6dbcd990.graph: a93f04a7be057ae151b0302b335d6c910addc5377c995cbdcccf0c61fa7f2f4e
       phases/2026-10-02-emerge-field-memory-build/graph/_superseded/CRF1_the_axioms_as_constraints-697fc41691bf6a2f.graph: 818f006e869aecb05e669cc3a626d7ae88af7c98f81565307cc8fe378aab75c5
+      phases/2026-10-07-versionium-releases/RN1_release_is_a_node_and_a_tag.phase: 5777d602fce2ce074928dc47773f30d7d09a0295b666284147ca86969d5ec54f
+      phases/2026-10-07-versionium-releases/RN3_releases_section.phase: b389d4e0ce5c7f163c2fcc0af1f10d43f6f891cd2c5f6938dc7eac9b1bfae73c
+      phases/2026-10-07-versionium-releases/VR7_each_system_baselined.phase: da9ac847484353b0a0cd31e6a9b3ba0eb7000fa2655e91cd7133f3c565384676
+      phases/2026-10-07-versionium-releases/graph/RN1_release_is_a_node_and_a_tag-ac55d5c78a92cf41.graph: a071459a2960f1de2855d091c344383156ded30d8c95c9a153bc4a16b2c7c6f2
+      phases/2026-10-07-versionium-releases/graph/RN3_releases_section-4141ba7fc63cd48b.graph: c49ac910dd9258c151fb508ba92f51a6422ee08890d77bdc96113e29a6070a82
+      phases/2026-10-07-versionium-releases/graph/VR7_each_system_baselined-7eea165cfadd50c1.graph: e77f3823852c8a3aa96b4013f9fa24cd7d4b6016a27c932d68e506a16ca7af6d
       phases/2026-10-17-pieces-not-order/EMB2_ollama_writes_emerge_for_the_pipeline.phase: 9a47f925d5a23563dcb0e7dc154aa90f05da0fff48eeb9b21ad3d9cb0ba098f4
       phases/2026-10-17-pieces-not-order/EMB7_code_frames.phase: 54d4debe922d7f02d4af9c89cfed6fffe9d725536556f3f2a6c38c9e67c9eef6
       phases/2026-10-17-pieces-not-order/graph/EMB2_ollama_writes_emerge_for_the_pipeline-c4317777b1671d35.graph: a0b760adade6acf4d916c14f9861c786e1b199532958960d8327a6512cd799a2
@@ -1255,6 +1261,12 @@ payload:
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-579a25f18ba2e73f.graph: 365ed44933ef1d28b3e79172a79987821af0ff75ac35aab8f643e9547fdc3b67
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB2_ollama_writes_emerge_for_the_pipeline-bb1edf7c6fc5cf89.graph: 6734be7fff28662642e76b3bcfccee7d9c372f7b895eb0ef9d413d0dd0861f93
       phases/2026-10-17-pieces-not-order/graph/_superseded/EMB7_code_frames-f622630b97d358d5.graph: 6bbcfa4d2aba0ecc749d59b896e1dc25374ffe3ff251311283643e04a3618dea
+      phases/2026-10-17-system-drawbridge/DB27_crf_cie_eg_is_each_systems_core.phase: 61ef7e0aa319fff341e62d65201cba1da25ab1d538ed2a990d00349351b32749
+      phases/2026-10-17-system-drawbridge/DB28_every_crossing_measured_versioned_reversible.phase: 70eb3439af5286e911cc59fb461bce86b833b09f56e84ff0c393f6c8b5dcd8cd
+      phases/2026-10-17-system-drawbridge/DB29_components_core_modules_additive_through_the_regression_gate.phase: c4553e751c78c78d9d48b14def73e25617374128bc0d948941ca00cd102e8b8b
+      phases/2026-10-17-system-drawbridge/graph/DB27_crf_cie_eg_is_each_systems_core-6f810c93a78ebc67.graph: 6f031c9640b294ee52408ea44622c15f6137722534fed3bdb5d8ea9b8c624fd2
+      phases/2026-10-17-system-drawbridge/graph/DB28_every_crossing_measured_versioned_reversible-304dae66441530e3.graph: 931e1d61508de8a4f9799d57eb651522d9e426c39cc5d0bb4dd06b85b5a5d49a
+      phases/2026-10-17-system-drawbridge/graph/DB29_components_core_modules_additive_through_the_regression_gate-6c8cf411b44ae2bc.graph: c8af325544c18e47eb5979c26bddbfc3e1ef5c7f6aa50cd388bb15d98c191a24
       phases/2026-10-31-emerge-as-a-system/EAS4a_L0_evaluate.phase: 56625f30bc93e53c2d659c7b692e7ad13995404b13d00d466f37f805eecb4d70
       phases/2026-10-31-emerge-as-a-system/EAS4b_L1_compile.phase: 27e5dec4abb700a78548cbf346e1498219e46fa2f4abc5455a2a51d566393e92
       phases/2026-10-31-emerge-as-a-system/EAS4c_L2_build.phase: 29a37991e8d819875a2d94be3964bc85aead13afefb5612f0ef1e1d037fd439f
@@ -1352,6 +1364,8 @@ payload:
       phases/2026-11-06-emerge-is-the-replacement/graph/_superseded/EQ2_the_benchmark_ledger-8af206da6a003a8d.graph: d86b9856fff458c9c1848625d02f443f1eaf0002e086ecee2eef26a856fa345f
       phases/2026-11-06-emerge-is-the-replacement/graph/_superseded/EQ3_reference_nodes-2b0dd331cda64f7c.graph: bc4e6870dd6935ec6f911e7108e455397dd244509389a6d7ff748427905609bc
       phases/2026-11-06-emerge-is-the-replacement/graph/_superseded/EQ4_the_emerge_guide_for_any_llm-c7f51b6789e63ed4.graph: f4da74d485fe845750e98b25fdd6d8607b3e248a43178fd73f3ffef6608f8228
+      phases/2026-11-17-raid-request-lifecycle/L14_structure_carries_the_complexity.phase: fd690a843f33eb9990b3f64e3bc6a68fdb28f0ad148d5c64f60e12bbee87d965
+      phases/2026-11-17-raid-request-lifecycle/graph/L14_structure_carries_the_complexity-de7342424a7a3db0.graph: 58f1dbba79386867bda86255bb2f2d83fc9c2ff38a7ff1ce18e78e2ce1de389a
       phases/2026-11-18-ollama-local-agent/OL14_benchmark_sweep.phase: c76e08f8eab1659fcb04915d61ce8bac76c00ee7fc1ea59025898e048fe2e169
       phases/2026-11-18-ollama-local-agent/graph/OL14_benchmark_sweep-ebbc1b4275aa43cf.graph: 406fe4c22175f8ece6f62ed51778bab3c951be0442bf34775c947df0cada308a
       phases/2026-11-18-ollama-local-agent/graph/_superseded/OL14_benchmark_sweep-64db6f1577748f01.graph: ad54136958e2ce5cb87649f827e5d9c0528bf6213fce77c78c22682faf606255
