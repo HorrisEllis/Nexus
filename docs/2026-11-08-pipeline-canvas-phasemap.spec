@@ -3623,3 +3623,22 @@ phases_addendum_2026_12_05_one_door:
 # engine/templates/genesis.spec, 1214 lines) is the end goal of 2026-11-20 (MG2). The autocomplete (emerge/emerge/lang/ide.js) lists the
 # language's own words (keywords, types, builtins and their arities); it does not predict what comes next. The WARP 2 autocomplete of
 # 2026-12-09 (encoder.eg) is said, not built. Which prediction he means is asked.
+
+# ── ADDENDUM 2026-12-09 — PC54 expanded: each gate a link in WARP 2's cause and effect chain (his) ──
+# James, 2026-12-09: "remember the intelligent gates, mental models, gates as working memory," · "like each gate can do way more than it can
+# now. a chain in the cause and effect chain using warp 2" · "like basically, can't isn't an answer. it fixes and solves the issue, branches." ·
+# "like using the autocomplete also. like no reason it can't figure it out."
+# PC54 gains, on WARP 2's ground (emerge/emerge/field/causal.eg, narrow.eg, wave.eg; nothing new where those already answer):
+#   - every gate is a node in the run's field; a gate's input from the gate before is a cause, typed when it is made (explicit), never a
+#     time-order guess (CF1's flaw)
+#   - a gate that fails is traced back along chain(): the branch fixes the first cause that did not hold, not the symptom (his "fixes and
+#     solves the issue, branches"); a cycle or diamond is refused and named, as causal.eg does
+#   - the gate is its working memory (EMB8): its tries, what each met, its best, its mental model (the what-if in its own compartment,
+#     PC35) are kept in its node and read by its next try, including the core loop's (raid/pipeline/code-piece.eg: autocomplete first)
+#   - its ways ranked by narrow.eg (U×I×F×S): one, few, or a named gap; a gap is a question to him, never "can't"
+#   - each gate measured against its own baseline (sigma, wave.eg): a deviation is an anomaly filed, and gates that hold compound
+# The coder's reading, his to correct: what PC54 already said (commands, the agent tools, context across tries, its own method) stands; this
+# adds where the gate sits (the causal chain) and how it fails (traced, branched, fixed at the cause).
+#   - CRF-CIE-EG (his, 2026-12-09: "like hook in crf-cie-eg"): each gate's node and memory (its tries, what each met, its best, its causes)
+#     kept in Emerge's own encoding (emerge/emerge/lang/cie/form_crf.eg), the way the autocomplete already keeps what it knows
+#     (emerge/data/autocomplete/known.crf, lang/core/autocomplete.eg save/load); UTF-8 only at the edge (crf-cie-eg.spec ADDENDUM 2026-12-09)

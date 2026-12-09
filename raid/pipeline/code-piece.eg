@@ -1,0 +1,39 @@
+// raid/pipeline/code-piece.eg — one function of a build, written by Emerge's own core first: the autocomplete (what it has read of Nexus's
+// Emerge, WARP 2 links, it learns), then the model held to the grammar of what can follow, the autocorrect, Emerge's parser, and his examples
+// built and run by the native compiler (raid/pipeline/coding.eg → emerge/emerge/lang/core/coding.eg). The build (raid/pipeline/build/rung.cjs)
+// asks this before the model's free answer; what passes here still goes through every check the build has.
+// James Brooks, 2026-12-09: "like using the autocomplete also. like no reason it can't figure it out." · "keep going. get it building end to
+// end. you need to have it use say."
+//   eg run raid/pipeline/code-piece.eg <file.json>   { name, params, does, examples, model, door?, tries? }
+//     → one line: { ok, text, by_autocomplete, by_model, tries, why }
+use "./coding.eg" as CO
+
+fn start_of(name: string, params: list): string = "fn " + name + "(" + join(params, ", ") + ") \{\n"
+
+fn ask_of(q: map): string {
+  var s = str(get(q, "does", ""))
+  let ex = get(q, "examples", [])
+  if len(ex) > 0 { s = s + "\nEach must hold: " + join(map(ex, fn(x) = str(x)), " · ") }
+  return s
+}
+
+test "the start is the function's own first line" {
+  expect start_of("slug", ["t"]) == "fn slug(t) \{\n"
+}
+
+test "what to write carries the examples" {
+  expect find_text(ask_of({ does: "lowercase it", examples: ["slug(\"A\") == \"a\""] }), "slug(\"A\") == \"a\"") >= 0
+}
+
+let a = args()
+if len(a) > 0 {
+  let q = parse_json(read_file(a[0]))
+  let r = CO.code(".", str(get(q, "door", "http://127.0.0.1:3749")), str(q.model), ask_of(q), start_of(q.name, get(q, "params", [])),
+    { tested: map(get(q, "examples", []), fn(x) = str(x)), tries: num(get(q, "tries", 2)) })
+  var by_ac = 0
+  var by_model = 0
+  for t in r.tries { by_ac = by_ac + t.by_autocomplete; by_model = by_model + t.by_model }
+  var why = null
+  if not r.passed and len(r.tries) > 0 { why = str(r.tries[len(r.tries) - 1].check) }
+  print(json({ ok: r.passed, text: r.text, by_autocomplete: by_ac, by_model: by_model, tries: len(r.tries), why: why }))
+}

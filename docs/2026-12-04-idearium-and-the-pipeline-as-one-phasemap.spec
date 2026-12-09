@@ -439,3 +439,11 @@ spec:
   # Open, in order: slice b, problems (a problem becomes a phase first, phase.add); slice c, the core loop in the build: say and the
   #   autocomplete first, then the model held to the core's grammar (lang/core/coding.eg), before the engine's free answer (the 3b writes
   #   JavaScript today: "t.toLowerCase()", let for var, stopped and corrected mid-answer, run cc85ffd4); EmergentGraphics in Copilot (his).
+  # ── ADDENDUM 2026-12-09 (later) — the graphs are data, kept by their owners; the canvas only draws them (his question) ──
+  # James, 2026-12-09: "EmergentGraphics why the graphs go there?" · "remember the intelligent gates, mental models, gates as working memory"
+  # Correction of the coder's line in RAID_D1 above ("the graphs to the Emerge canvas"): a graph is data and stays with its owner. Phase, spec
+  #   and DAG graphs: the pipeline (RAID, "dag and contract hub"). The learning graphs (the autocomplete's links, WARP 2's field): Emerge. The
+  #   repo graph: Idearium's repos (history: Versionium). EmergentGraphics' canvas draws them; it keeps none.
+  # Gates as working memory (his, 2026-12-02: "everything from the agent tools langs in the gate and or mental model"; EMB8 the gate is the
+  #   context): the core loop's step in the build (raid/pipeline/code-piece.eg) reads the gate's memory first (its tries, why each failed, its
+  #   best) and writes its own tries back, so the gates compound ("intelligent gates that compound").
