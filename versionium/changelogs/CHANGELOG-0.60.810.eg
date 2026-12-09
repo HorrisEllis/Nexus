@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.810: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-810-2026-12-09-the-core : section id "changelog.0.60.810.s-0-60-810-2026-12-09-the-core" uuid "d1fae604-9031-4bad-8f88-2026120908100" {
+  # 0.60.810 — 2026-12-09 — CRF-CIE-EG in each system's core; Architect manages the architecture (mapped)
+  James, 2026-12-09: "im wanting to make architect a way manage the architecture of the system. like the drawbridge becomes crf-cie-eg, in the core of each system to replace the server.js" · "should we add the devation system and deltas to crf-cie-eg.. that could benchmark and add iteration and versioning automatically. reversability from the event ledger."
+
+  - DB27: each system's core is CRF-CIE-EG (components, contract, event gate, ledger), replacing server.js; RAID first.
+  - DB28: yes to his question. Every crossing measured against its own baseline (a benchmark with nothing to write), every change a version kept as a delta, each version compared with the last, any state reversed from the ledger. VR7 lands here.
+  - DB29: components one file each, the minimal core; additions are modules; every change through the regression gate (tests and deviation) or refused.
+  - DB30: Architect is where the architecture is designed and managed, on the canvas, read from each system's core.
+}

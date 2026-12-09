@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
+context: >-
+  pipeline phase DB27_crf_cie_eg_is_each_systems_core of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB27_crf_cie_eg_is_each_systems_core (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796823522017
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823522017
+lastSeenAt: 1796823522017
+fingerprint: null
+payload:
+  id: DB27_crf_cie_eg_is_each_systems_core
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/drawbridge.eg
+    - emerge/emerge/lang/cie/crf.eg
+    - emerge/emerge/lang/cie/world.eg
+    - emerge/emerge/lang/ledger.js
+    - raid/compartment.eg
+  depends_on:
+    - DB26_the_ui_floats_on_the_registry
+  blocks: []
+  spec: null
+  graph: 6f810c93a78ebc67

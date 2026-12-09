@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+context: >-
+  pipeline phase DB29_components_core_modules_additive_through_the_regression_gate of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB29_components_core_modules_additive_through_the_regression_gate (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796823522021
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823522021
+lastSeenAt: 1796823522021
+fingerprint: null
+payload:
+  id: DB29_components_core_modules_additive_through_the_regression_gate
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/component.eg
+    - emerge/kinds/test.eg
+    - raid/pipeline/gate.eg
+  depends_on:
+    - DB27_crf_cie_eg_is_each_systems_core
+    - DB28_every_crossing_measured_versioned_reversible
+  blocks: []
+  spec: null
+  graph: 6c8cf411b44ae2bc

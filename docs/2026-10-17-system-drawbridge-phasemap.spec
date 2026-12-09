@@ -700,3 +700,59 @@ stays the ratchet; the wall is the proof.
 # mostly built in the compiler (every component's in hook already judged and written by lang/cie/world.eg; its ledger is in memory);
 # AD18 emerge.exe opening through it; AD19 each system's drawbridge here (lib/drawbridge-registry.js, <system>/registry-components.js) moved
 # into it, one system first. AXIOMS §5.16 still says "drawbridge": the axiom's wording is his to change.
+
+  # ── ADDENDUM 2026-12-09 — CRF-CIE-EG in each system's core replaces server.js; Architect manages the architecture on the canvas (his) ──
+  # James, 2026-12-09: "im wanting to make architect a way manage the architecture of the system. like the drawbridge becomes crf-cie-eg, in the core of each system to replace the server.js · that way relationships, events, components, interactions, etc  are all build in. and i want to be able to manage the systems using the canvas, also. like each systems components are a file each, which is the minimal core of its capability, then anything added is a module. any changes are additive using the regresssion gate. i am trying to use emerge to code structurally. self-correcting, devbuggable by nature, easy to maintain, should we add the devation system and deltas to crf-cie-eg.. that could benchmark and add iteration and versioning automatically. reversability from the event ledger."
+  # Asked "should we add the devation system and deltas to crf-cie-eg": the coder answered yes, said why in DB28. Stands on his same-day words:
+  # "each system needs to be soverien." · "stop using a server and start calling through each systems core, using the interaction contract
+  # for direct calling" · "cross dependancies are what lib and pillar are for" · "raid is ... the hub for contracts ... the orchastrator, cos
+  # the superviser" · and 2026-12-04: "architect should of never happened. it was/is meant to be an architectural designing and management
+  # system for this exact thing" · "idearium architect canvas was more what i meant it to be".
+  phases_2026_12_09:
+    DB27_crf_cie_eg_is_each_systems_core:
+      status: MAPPED
+      depends_on: [DB26_the_ui_floats_on_the_registry]
+      files: [emerge/kinds/drawbridge.eg, emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/cie/world.eg, emerge/emerge/lang/ledger.js, raid/compartment.eg]
+      does: >-
+        Each system's core is CRF-CIE-EG: its component registry (each component one file, the minimal core of a capability), its interaction
+        contract (what it can be asked, by direct call: an ask box judged before anything runs), its event gate and its event ledger (every
+        crossing, hash-chained, with its causal parent). This replaces the system's server.js: no port between systems; COS supervises each
+        core as a subsystem. Relationships, events, components and interactions are not added to a system, they are what its core is. One
+        system first (RAID, the hub; RAID4 makes its way in its own core).
+      gate_out: "one system answers every ask through its core with no server.js, run alone; its ledger holds every crossing"
+    DB28_every_crossing_measured_versioned_reversible:
+      status: MAPPED
+      depends_on: [DB27_crf_cie_eg_is_each_systems_core]
+      files: [emerge/emerge/lang/cie/crf.eg, emerge/emerge/field/wave.eg, emerge/emerge/lang/ledger.js, versionium/lib/files.js]
+      why_yes: >-
+        The coder's answer to his question, the reasons: the ledger already records every crossing in order with its cause, so it is already a
+        series; the instrument (wave.eg) is Emerge's own and agnostic, so measuring inside the core adds no dependency on any system; a
+        crossing's deviation from its own baseline is a benchmark that needs no benchmark suite; the deltas between versions are what VR7 maps
+        per system, and here they come from the ledger itself; reversal is the ledger played back to an earlier entry. Costs, said: each
+        crossing does a little more work (measured when built), and the ledger grows (its retention is a decision to make when built).
+      does: >-
+        CRF-CIE-EG measures and versions every crossing itself. (a) Deviation: each component's and each hook's crossings (time, size, outcome)
+        read against their own baseline by the instrument, so a benchmark and a regression signal exist for every capability without being
+        written. (b) Deltas and versions: a change to a component file is a new version of it, stored as what deviates from the previous one
+        (VR7's baseline-then-delta, here in the core), its tests run as the gate. (c) Iteration: each version's deviation compared with the last
+        says whether a change made it better or worse. (d) Reversibility: any component or the whole system played back from the event ledger
+        to an earlier version.
+      gate_out: "a component changed, run, measured against its own baseline, kept as a delta, and reversed from the ledger, in one system"
+    DB29_components_core_modules_additive_through_the_regression_gate:
+      status: MAPPED
+      depends_on: [DB27_crf_cie_eg_is_each_systems_core, DB28_every_crossing_measured_versioned_reversible]
+      files: [emerge/kinds/component.eg, emerge/kinds/test.eg, raid/pipeline/gate.eg]
+      does: >-
+        A system's components are one file each, the minimal core of its capability; anything added is a module beside them, never an edit
+        inside a core file. Every change is additive and passes the regression gate first: the component's tests, and its deviation against its
+        baseline (DB28), or it is refused with the reason, nothing written.
+      gate_out: "a change that breaks a component's tests or deviates past its band is refused; an addition that passes lands as a module"
+    DB30_architect_manages_the_architecture_on_the_canvas:
+      status: MAPPED
+      depends_on: [DB27_crf_cie_eg_is_each_systems_core]
+      files: [architect, raid/idearium/ui/js/arch-canvas.js, architect/spec/architect.spec]
+      does: >-
+        Architect is what he meant it to be (2026-12-04): where Nexus's architecture is designed and managed. It reads every system's core
+        (components, contract, events, relationships, each crossing's deviation, each version) and draws it on the canvas, where he manages the
+        systems: what each owns, what is added as a module, what a change did. It reads by asking each system's core, never its files.
+      gate_out: "the canvas shows every system's components, interactions and their deviation from what the cores say, and a change made there passes the regression gate"

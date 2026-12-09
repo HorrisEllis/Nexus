@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
+context: >-
+  pipeline phase DB28_every_crossing_measured_versioned_reversible of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB28_every_crossing_measured_versioned_reversible (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796823522019
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823522019
+lastSeenAt: 1796823522019
+fingerprint: null
+payload:
+  id: DB28_every_crossing_measured_versioned_reversible
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/cie/crf.eg
+    - emerge/emerge/field/wave.eg
+    - emerge/emerge/lang/ledger.js
+    - versionium/lib/files.js
+  depends_on:
+    - DB27_crf_cie_eg_is_each_systems_core
+  blocks: []
+  spec: null
+  graph: 304dae66441530e3

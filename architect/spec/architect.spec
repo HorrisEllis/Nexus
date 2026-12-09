@@ -142,3 +142,9 @@ spec:
       - ARCHITECTURE — live system map
       - CANVAS — visual drag-and-drop wire viewer
       - HOOKS — registered hook registry (this one IS built — see handshake.components above)
+
+  # ── ADDENDUM 2026-12-09 (0.60.810) — what Architect is (his) ──
+  # James, 2026-12-09: "im wanting to make architect a way manage the architecture of the system." · 2026-12-04: "architect should of never
+  # happened. it was/is meant to be an architectural designing and management system for this exact thing" · "idearium architect canvas was
+  # more what i meant it to be". Mapped: DB30 in docs/2026-10-17-system-drawbridge-phasemap.spec. What is here (spec builder, hook registry,
+  # blueprint scanner on :3747) is what was built, not what he meant; kept (§0.3) until DB30 replaces it.

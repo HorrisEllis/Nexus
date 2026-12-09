@@ -1941,3 +1941,10 @@ spec:
 # system runs today (server.js, its port, its routes) are what this replaces (his order step 3, strict boundaries); the first system to
 # carry it is to be chosen with him. Found the same day: a Versionium slice (VR7, docs/2026-10-07-versionium-releases-phasemap.spec) built
 # on routes and cross-folder reads, taken back before commit; re-mapped to this rule.
+
+# ── ADDENDUM 2026-12-09 (0.60.810) — CRF-CIE-EG in each system's core; every crossing measured, versioned, reversible (his) ──
+# James, 2026-12-09: "im wanting to make architect a way manage the architecture of the system. like the drawbridge becomes crf-cie-eg, in the core of each system to replace the server.js · that way relationships, events, components, interactions, etc  are all build in. and i want to be able to manage the systems using the canvas, also. like each systems components are a file each, which is the minimal core of its capability, then anything added is a module. any changes are additive using the regresssion gate. i am trying to use emerge to code structurally. self-correcting, devbuggable by nature, easy to maintain, should we add the devation system and deltas to crf-cie-eg.. that could benchmark and add iteration and versioning automatically. reversability from the event ledger."
+# Mapped in docs/2026-10-17-system-drawbridge-phasemap.spec DB27–DB30: this spec's component registry, interaction contract, event gate and
+# ledger become each system's core, replacing server.js (DB27); the deviation (wave.eg) and the deltas join the core, so every crossing is a
+# benchmark, every change a version, every version compared with the last, and any state reversible from the ledger (DB28); components one
+# file each, additions modules, through the regression gate (DB29); Architect manages it on the canvas (DB30).
