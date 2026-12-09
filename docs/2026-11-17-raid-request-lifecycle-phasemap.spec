@@ -702,3 +702,21 @@ order: >-
 # Found: bmxgepbda held after nine tries on a missing gate (EGX moved to D:/Emergence/Projects); attempt.eg now holds at once on a missing check.
 # Decisions: §3.3 map before build (the framework file is the map); §5.18 the gate is the file; "hardcoded has to earn its place" (his, 2026-12-09).
 # Open: start the tally run again (his click); spec modules, workflows, macros, tests as tasks; the canvas draws run.framework (DB32).
+
+# ── ADDENDUM 2026-12-09 (later) — L9: .condition, its .dag, the .task; every step a task (his) ──
+# James, 2026-12-09: "okay so the task needs to be one step method.eg and task.eg? why not have every step a task?" · "what about .condition.
+# which maps to a domain. .condition leading to the endstate, which has a corrosponding list of pre-requisits per conditions. basically needs or
+# dependancies. .dag for each .condition? then it wouldn't be linear. yes then .tasks become an executable file. with its .dag. one dependancy
+# with its list of conditions?" · "do it" (Idearium idea c9b5ad6f).
+# L9, expanded (the shape his; how it is read, the coder's, to confirm):
+# - the end state is the effect; each .condition is one thing that must hold for it, mapped to a domain; each .condition has its .dag: its
+#   prerequisites (needs, dependencies), each one a condition too. Cause (the idea) → the dominoes (conditions) → effect (the end state):
+#   WARP 2's shape, worked backward by backward.eg, never linear: any condition with nothing open under it can be worked, in any order.
+# - a .task is the executable file: it satisfies one dependency, carries its .dag and the conditions it serves; its method is a .framework
+#   (raid/automation/method.eg); its do is what acts (agent, workflow, macro, tool, command, build phase); the automation engine runs it,
+#   with what the engine already gives a step (reuse.eg, ladder.eg, constraints.eg, run-ledger.eg). Every step of the framework is a task.
+# - the solver between them is WARP 2's narrowing (emerge/emerge/field/narrow.eg, his, built 2026-12-09): each condition a node, its
+#   prerequisites the edges, the end state the contract; narrow leaves each node one (no model), few (ranked by his weighting; the 3b picks
+#   only among them) or gap (named, asked). That is the autocomplete and the 3b's grammar in one.
+# Order: the node types first (.condition, its .dag, .task's dag and conditions fields, in lib/node-schemas with their ledger lines, EQ5),
+# then backward.eg writing .conditions, then run.eg handing .tasks to the engine.

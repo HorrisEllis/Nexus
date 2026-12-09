@@ -561,3 +561,25 @@ spec:
 # 22–23h: 94 misses, 81 recoveries: systems not coming back); restart vs spawn rupturing 39 (2026-12-06 20h: 19 restarts, 4 spawns); stall vs
 # slow-sync rupturing 39 (2026-12-07 04h: 18 stalls, no slow call: the freezes had another cause). "state" is a word Emerge keeps; RAID's
 # reading returns doing.
+
+# ── ADDENDUM 2026-12-09 — MOD-CRF-NARROW built (the autocomplete) (his; nothing above is changed) ──
+# James, 2026-12-09: "i am trying to make coding it as simple as possible. thats what the encoder is for, compiler and the autocomplete. warp 2."
+#   · "yes and warp 2 with autocomplete. look at raid and idearium" · (to building narrow.eg against its acceptance) "yes."
+# Built: emerge/emerge/field/narrow.eg, at the path the module names. Pure, no model, no I/O, nothing above emerge/ (CIE-005).
+#   node(id, space, constraints) · edge(id, from, to, check) · contract(pulls, whole) · dag(nodes, edges)
+#   space(n) → the candidates its own boundaries admit, each refusal named
+#   narrow(d, c, o) → per node one | few | gap; values; derived; gate; rounds. Bidirectional: the contract's pulls are pulled back onto the nodes
+#     they name, then every edge is revised from both ends until nothing changes. o.pick(id, ranked) (a template or a small model) is called
+#     only for a node left at a few.
+#   admit(r, id, v) → GATE-CRF-NARROW-001: a value outside the narrowed space is refused.
+#   The system gate (GATE-CRF-NARROW-002): contract.whole(values) checked only once every node is one.
+#   weighting(u, i, f, s) = U × I × F × S (innovation toolkit) · leverage(tension, weight, f) = T × W × f, the same signature as
+#     intelligence/equations.eg; f(Slope) is handed in, so his curve keeps its one copy there.
+#   A check answers null | a reason | "?reason". Unknown is never a pass: a node left at one candidate with an unknown is a gap, not derived.
+# Proof: eg test emerge/emerge/field/test/narrow.test.eg → 9 passed, 0 failed. Acceptance met: the fixture DAG (store → format → reader, the
+#   end state "Emerge reads its own text" pulled back) derives with 0 calls to the chooser; a node left at three is ranked glass 6, ink 2, plain 1.
+# Open, his: (a) the build logic's regimes (stable, resonant, turbulent, chaotic) are not yet read from the narrowing; (b) wiring it to the
+#   canvas blocks (a socket's candidates = narrow's space for that node) and to RAID's kind_pick (one → no 3b call; few → the grammar from the
+#   ranked candidates only); (c) Emerge's parser takes a multi-statement anonymous fn only at statement level, not inside a call or a map:
+#   found while writing the test, said here, not changed.
+# Native proof (0.60.820): emerge.exe (0.60.819, stage 3 86e82e40…) builds narrow.test.eg for Windows → 9 passed, 0 failed.
