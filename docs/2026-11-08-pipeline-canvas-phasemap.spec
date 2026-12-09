@@ -3460,3 +3460,14 @@ phases_addendum_2026_12_05_one_door:
     files: [raid/idearium/ui/index.html]
     does: >-
       The request form asks for the end-state and the intent, in those words; Name, Domain, Kind and Framework are gone from it.
+
+# ── ADDENDUM 2026-12-09 (0.60.793) — the work itself is a pipeline on his canvas: stay on task, branch, pull back (his) ──
+# James, 2026-12-09: "What if you used the automation and workflow engine. That way we can stay on task, branch when we change course. So we
+# can pull back?" · "You know the visual canvas for all of this. That's kind of the point. It's my cognition. My abandonment issues, trying to
+# predict outcomes." First built step of the 2026-12-04 gap above (RAID's process as a .pipeline he edits), on what the engine already has, no
+# new code: raid/pipeline/pipelines/the-work.pipeline (synced into COS's Automation › Pipelines). Each release done is a log step naming its
+# commit; each decision of his holds at a gate (onFail: hold) until its var is set and he presses Continue; each slice of the coder's holds
+# until its var names the release that did it (the coder sets it in the file with each release); each change of course is a branch from the
+# task where it came up, held until taken (vars.take_*), so nothing is dropped and any branch can be pulled back to. Phase: PC7 (iterate to the
+# end state), expanded. Not done, said: COS refuses a sync from outside its own pages ("a write from no origin is refused"), so the first
+# import is his Sync button; the run's look on the canvas is unverified until then.

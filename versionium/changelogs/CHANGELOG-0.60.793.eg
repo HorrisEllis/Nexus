@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.793: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-793-2026-12-09-the-work-is-a-pipeline : section id "changelog.0.60.793.s-0-60-793-2026-12-09-the-work-is-a-pipeline" uuid "d1fae604-9031-4bad-8f88-2026120907930" {
+  # 0.60.793 — 2026-12-09 — the work itself is a pipeline on his canvas
+  James, 2026-12-09: "What if you used the automation and workflow engine. That way we can stay on task, branch when we change course. So we can pull back?" · "You know the visual canvas for all of this. That's kind of the point. It's my cognition. My abandonment issues, trying to predict outcomes."
+
+  - raid/pipeline/pipelines/the-work.pipeline (20 tasks): the five releases of 2026-12-08/09, each passing with its commit; his three open
+    decisions (band edge, whether his edit outranks RAID's, source files' encoding) held at gates; the coder's six slices in his order (field,
+    RAID's side, observe to RAID, spatial and baseline, then CRF-CIE-EG, then strict boundaries), each held until its release; six branches
+    kept where they came up (the sandbox, translate.eg to RAID, the model-tier attack, IF20's work.eg gap, the two tensions, the spec's gaps).
+  - No new code: the engine's log steps, task gates and onFail: hold.
+  - Not done: COS refuses a sync from outside its own pages, so it reaches the canvas when he presses Sync. Unverified until then.
+}

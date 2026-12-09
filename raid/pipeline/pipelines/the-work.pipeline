@@ -1,0 +1,175 @@
+# The work, as a pipeline on his canvas — James, 2026-12-09: "What if you used the automation and workflow engine. That way we can stay on task,
+# branch when we change course. So we can pull back?" · "You know the visual canvas for all of this. That's kind of the point. It's my cognition.
+# My abandonment issues, trying to predict outcomes."
+# His order (2026-12-09): "get done with what you were doing with raid, warp and the intelligence system. then crf-cie-rg. rebuild the core if
+# needed. then we need to start enforcing strict boundaries."
+# Each release done is a step that passes and names its commit. Each decision of his is a step that holds until its var is set (Continue).
+# Each slice of the coder's is a step that holds until its var names the release that did it (the coder sets it, in this file, with the
+# release). Each change of course is a branch from where it came up, held until he takes it (vars.take_*): nothing is dropped, every branch
+# can be pulled back to. Persistent: this file is the record; COS imports it (pipeline sync) and draws it.
+envelope: 1
+uuid: nexus-export-pipeline-the-work
+type: pipeline
+id: the-work
+context: RAID › pipelines (synced into COS's automation canvas)
+intent: >-
+  The work in his order, with his open decisions held at gates and every change of course kept as a branch he can take or pull back to.
+summary: releases done, his decisions held, the coder's slices held until done, branches parked
+system: raid
+tags:
+  - pipeline
+  - the-work
+  - his-order
+source: raid/pipeline/pipelines
+occurrences: 1
+payload:
+  id: the-work
+  format: nexus-pipeline
+  version: 1
+  name: The work (his order)
+  description: >-
+    RAID, WARP 2 and Intelligence first, then CRF-CIE-EG as Emerge's own encoding, then strict boundaries. His decisions hold at their gates:
+    set the var and press Continue. Branches are kept, held until taken.
+  vars:
+    # his decisions
+    band_edge: ''          # where a band's edge sits: a (the mean peak, now), b (the outermost peak seen), c (mean plus the peaks' own spread)
+    source_encoding: ''    # source files (.eg, specs) stored in CRF-CIE-EG, or kept UTF-8 on disk for GitHub and models
+    raid_edit_outranks: '' # his own edit outranks RAID's setting: yes / no (the coder's reading, to confirm)
+    # the coder's slices: the release that did each
+    done_field: ''
+    done_raid_side: ''
+    done_spatial_baseline: ''
+    done_observe_to_raid: ''
+    done_encoding: ''
+    done_boundaries: ''
+    # branches: set to yes to take one
+    take_sandbox: ''
+    take_translate_to_raid: ''
+    take_model_tier_attack: ''
+    take_if20_work_gap: ''
+    take_two_tensions: ''
+    take_spec_gaps: ''
+  settings:
+    parallel: 1
+  tasks:
+    # ── done: the releases of 2026-12-08/09 ──
+    - id: r788
+      label: 'Done 0.60.788 · none hardcoded, slice 1 (b81da459d)'
+      depends_on: []
+      step: { type: log, config: { message: '0.60.788 b81da459d: census 7 sigmas, 5 deltas; causal.eg sigma on wave.eg; synth.eg EDGE removed' } }
+    - id: r789
+      label: 'Done 0.60.789 · regimes learned; RAID moves the overrides (b72ff557a)'
+      depends_on: [r788]
+      step: { type: log, config: { message: '0.60.789 b72ff557a: his "this is an autonomous system."; regime.eg 7/7' } }
+    - id: r790
+      label: 'Done 0.60.790 · what a deviation means is RAID''s (cbb4064cf)'
+      depends_on: [r789]
+      step: { type: log, config: { message: '0.60.790 cbb4064cf: his "raid is the reasoning, so yes 1."; regime.eg in raid/reasoning' } }
+    - id: r791
+      label: 'Done 0.60.791 · CFR on the one instrument; eg build across folders (8271b20a1)'
+      depends_on: [r790]
+      step: { type: log, config: { message: '0.60.791 8271b20a1: measure.eg 5/5; sigma.spike and 0.70/0.75 gone; build-across 3/3' } }
+    - id: r792
+      label: 'Done 0.60.792 · the spec is crf-cie-eg.spec (7954b3c9a)'
+      depends_on: [r791]
+      step: { type: log, config: { message: '0.60.792 7954b3c9a: his "Change the name of the spec to crf-cie-eg."; 95 references follow' } }
+
+    # ── his decisions: each holds until its var is set ──
+    - id: band-edge
+      label: 'Yours · where a band''s edge sits (a mean peak · b outermost peak · c mean plus spread)'
+      depends_on: [r791]
+      step: { type: log, config: { message: 'band_edge={{vars.band_edge}}' } }
+      gate: { matches: 'band_edge=[abc]' }
+      onFail: hold
+    - id: raid-outranks
+      label: 'Yours · does your edit outrank RAID''s setting? (yes / no)'
+      depends_on: [r789]
+      step: { type: log, config: { message: 'raid_edit_outranks={{vars.raid_edit_outranks}}' } }
+      gate: { matches: 'raid_edit_outranks=(yes|no)' }
+      onFail: hold
+    - id: source-encoding
+      label: 'Yours · source files: stored in CRF-CIE-EG, or UTF-8 on disk for GitHub and models?'
+      depends_on: [r792]
+      step: { type: log, config: { message: 'source_encoding={{vars.source_encoding}}' } }
+      gate: { matches: 'source_encoding=\S' }
+      onFail: hold
+
+    # ── 1. RAID, WARP 2 and Intelligence (the coder's slices) ──
+    - id: field
+      label: 'Intelligence · the field''s own dimensions learned (field.js, CFR_COLLAPSE_THRESHOLD)'
+      depends_on: [band-edge]
+      step: { type: log, config: { message: 'done_field={{vars.done_field}}' } }
+      gate: { matches: 'done_field=0\.60\.' }
+      onFail: hold
+    - id: raid-side
+      label: 'RAID · reads regimes from the deltas; proposes, replays and applies settings (RQ7)'
+      depends_on: [band-edge, raid-outranks]
+      step: { type: log, config: { message: 'done_raid_side={{vars.done_raid_side}}' } }
+      gate: { matches: 'done_raid_side=0\.60\.' }
+      onFail: hold
+    - id: observe-to-raid
+      label: 'Emerge → RAID · the observe regimes leave Emerge (Emerge keeps the deltas)'
+      depends_on: [raid-side]
+      step: { type: log, config: { message: 'done_observe_to_raid={{vars.done_observe_to_raid}}' } }
+      gate: { matches: 'done_observe_to_raid=0\.60\.' }
+      onFail: hold
+    - id: spatial-baseline
+      label: 'Intelligence · spatial sigma and the baseline monitor on the one instrument'
+      depends_on: [band-edge]
+      step: { type: log, config: { message: 'done_spatial_baseline={{vars.done_spatial_baseline}}' } }
+      gate: { matches: 'done_spatial_baseline=0\.60\.' }
+      onFail: hold
+
+    # ── 2. CRF-CIE-EG, Emerge's own encoding ("rebuild the core if needed") ──
+    - id: encoding
+      label: 'Emerge · CRF-CIE-EG its own bytes; every boundary by its interaction contract'
+      depends_on: [field, observe-to-raid, spatial-baseline, source-encoding]
+      step: { type: log, config: { message: 'done_encoding={{vars.done_encoding}}' } }
+      gate: { matches: 'done_encoding=0\.60\.' }
+      onFail: hold
+
+    # ── 3. strict boundaries ──
+    - id: boundaries
+      label: 'All systems · strict boundaries: the ratchet reads .eg use lines, and refuses a crossing'
+      depends_on: [encoding]
+      step: { type: log, config: { message: 'done_boundaries={{vars.done_boundaries}}' } }
+      gate: { matches: 'done_boundaries=0\.60\.' }
+      onFail: hold
+
+    # ── branches: changes of course, kept where they came up; held until taken ──
+    - id: branch-sandbox
+      label: 'Branch · a stripped Nexus as a sandbox in a COS machine (RAID''s replays run there)'
+      depends_on: [r790]
+      step: { type: log, config: { message: 'take_sandbox={{vars.take_sandbox}}' } }
+      gate: { matches: 'take_sandbox=yes' }
+      onFail: hold
+    - id: branch-translate
+      label: 'Branch · translate.eg (a request''s meaning) moves to RAID? (to confirm)'
+      depends_on: [r790]
+      step: { type: log, config: { message: 'take_translate_to_raid={{vars.take_translate_to_raid}}' } }
+      gate: { matches: 'take_translate_to_raid=yes' }
+      onFail: hold
+    - id: branch-model-tier
+      label: 'Branch · the model tier of the primitive attack (0.60.787, by a RAID route)'
+      depends_on: []
+      step: { type: log, config: { message: 'take_model_tier_attack={{vars.take_model_tier_attack}}' } }
+      gate: { matches: 'take_model_tier_attack=yes' }
+      onFail: hold
+    - id: branch-if20
+      label: 'Branch · fill the work.eg gap first (IF20: the most load-bearing untested primitive)'
+      depends_on: []
+      step: { type: log, config: { message: 'take_if20_work_gap={{vars.take_if20_work_gap}}' } }
+      gate: { matches: 'take_if20_work_gap=yes' }
+      onFail: hold
+    - id: branch-tensions
+      label: 'Branch · reconcile the two tensions (WARP 2 delta/swing; IF19 load × (1 − confidence))'
+      depends_on: [r788]
+      step: { type: log, config: { message: 'take_two_tensions={{vars.take_two_tensions}}' } }
+      gate: { matches: 'take_two_tensions=yes' }
+      onFail: hold
+    - id: branch-spec-gaps
+      label: 'Branch · the 6 gaps the spec compiler reads on crf-cie-eg.spec'
+      depends_on: [r792]
+      step: { type: log, config: { message: 'take_spec_gaps={{vars.take_spec_gaps}}' } }
+      gate: { matches: 'take_spec_gaps=yes' }
+      onFail: hold
