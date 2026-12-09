@@ -55,7 +55,7 @@ async function handle(q, r) {
     // phase and when its run started (?phase=&since=); the build shown is that phase's newest from then on, or none
     const wantPhase = u.searchParams.get('phase') || null, since = Number(u.searchParams.get('since')) || 0, scoped = u.searchParams.has('phase') || u.searchParams.has('since');
     const firstOf = (B, x) => { try { const fd = fs.openSync(path.join(B, x), 'r'), buf = Buffer.alloc(600), n = fs.readSync(fd, buf, 0, 600, 0); fs.closeSync(fd); return JSON.parse(buf.slice(0, n).toString('utf8').split('\n')[0]); } catch (_) { return {}; } };
-    let build = null; try { const B = path.join(ROOT, 'cos', 'data', 'build'), f = fs.readdirSync(B).filter((x) => /^cbuild-.*\.jsonl$/.test(x)).map((x) => ({ x, t: fs.statSync(path.join(B, x)).mtimeMs })).sort((a, b) => b.t - a.t)
+    let build = null; try { const B = path.join(ROOT, 'raid', 'data', 'build'), f = fs.readdirSync(B).filter((x) => /^cbuild-.*\.jsonl$/.test(x)).map((x) => ({ x, t: fs.statSync(path.join(B, x)).mtimeMs })).sort((a, b) => b.t - a.t)
       .find((c) => { if (!scoped) return true; if (since && c.t < since) return false; if (!wantPhase) return true; const r0 = firstOf(B, c.x); return r0.phase === wantPhase && (!since || (r0.ts || c.t) >= since - 5000); });
       if (f) { const rs = fs.readFileSync(path.join(B, f.x), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return {}; } }), g = {};
         const plan = (rs.find((x) => x.state === 'planned') || {}).exports || [];
@@ -65,7 +65,7 @@ async function handle(q, r) {
         build = { run: f.x.replace(/\.jsonl$/, ''), phase: (rs[0] || {}).phase, at: f.t, last: (rs[rs.length - 1] || {}).state, gaps: Object.values(g), rows: rs.slice(-40).map((x) => ({ t: x.ts, state: x.state, gap: x.gap || null, note: head(x.note || '', 240) })) };
         // the canvas grows from the gates (James, 2026-11-24: "not deterministic, only rigid static boxes"): every gap file of this phase is a
         // gate, its parent the gap it blocks (a piece broken down hangs under the one it unblocks), its state and tries its own record's
-        try { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), ph = build.phase; let dir = null;
+        try { const T = path.join(ROOT, 'raid', 'data', 'build', 'tasks'), ph = build.phase; let dir = null;
           for (const r of fs.readdirSync(T)) { let es = []; try { es = fs.readdirSync(path.join(T, r)); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (d) { dir = path.join(T, r, d); break; } }
           if (dir) build.gates = fs.readdirSync(dir).filter((x) => x.endsWith('.gap')).map((x) => { const t = fs.readFileSync(path.join(dir, x), 'utf8');
             return { name: x.replace(/^.*#/, '').replace(/\.gap$/, ''), status: ((/^\s*status:\s*([\w-]+)/m.exec(t) || [])[1]) || 'open', blocks: ((/^\s*blocks:\s*([\w$]+)/m.exec(t) || [])[1]) || null, tries: (t.match(/^\s*said:/gm) || []).length, at: fs.statSync(path.join(dir, x)).mtimeMs, said: tail(t, 1500) }; }); } catch (_) {} } } catch (_) {}
@@ -92,7 +92,7 @@ const FP = fs.promises, tickYield = () => new Promise((res) => setImmediate(res)
 async function progressOf(u, C) {
     // 2026-11-29 — James: "why would the progress view fade? ... they are supposed to persist". Every build's ledger is read, however old (the
     // reads are asynchronous and a finished ledger is read once, then cached); ?hours is kept in the answer but no longer cuts anything.
-    const hours = Number(u.searchParams.get('hours')) || 0, since = 0, B = path.join(ROOT, 'cos', 'data', 'build');
+    const hours = Number(u.searchParams.get('hours')) || 0, since = 0, B = path.join(ROOT, 'raid', 'data', 'build');
     const ph = {}; let n = 0;   /* the disk is slow (22 s for 377 records): each record read once, again only when it grew */
     for (const f of (await FP.readdir(B)).filter((x) => /^cbuild-.*\.jsonl$/.test(x))) { let st, c = C.rec.get(f); if (++n % 20 === 0) await tickYield();
       /* a record untouched for an hour is a finished build: not asked of the disk again */
@@ -110,7 +110,7 @@ async function progressOf(u, C) {
     const NT = new Map(); const nodeOf = async (id) => { if (NT.has(id)) return NT.get(id); const f = NODES.get(id); let t = ''; try { t = f ? LF(await FP.readFile(f, 'utf8')) : ''; } catch (_) {} NT.set(id, t); return t; };
     const listOf = (t, k) => { const m = new RegExp('^  ' + k + ':(.*)$', 'm').exec(t); if (!m) return []; const inl = m[1].trim(); if (inl.startsWith('[')) return inl.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean);
       const out = []; const lines = t.slice(m.index + m[0].length).split('\n'); for (const l of lines.slice(1)) { const mm = /^    - (.*)$/.exec(l); if (!mm) break; out.push(mm[1].trim()); } return out; };
-    const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), dirOf = async (id) => { for (const r of await repoDirs()) { let es = []; try { es = await FP.readdir(r); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(r, d); } return null; };
+    const T = path.join(ROOT, 'raid', 'data', 'build', 'tasks'), dirOf = async (id) => { for (const r of await repoDirs()) { let es = []; try { es = await FP.readdir(r); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + id)); if (d) return path.join(r, d); } return null; };
     const lastSaid = (t) => { const i = t.lastIndexOf('\n      said:'); if (i < 0) return ''; const rest = t.slice(i + 12).split('\n'); let s = rest[0].trim(); if (s === '>-' || s.startsWith('|')) { s = ''; for (const l of rest.slice(1)) { if (!/^        /.test(l)) break; s += ' ' + l.trim(); } } return s.trim().replace(/^'|'$/g, ''); };
     const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));
     const PG = fresh('./progress.eg.cjs')(createRuntime({ file: 'progress.eg', loadModule: () => null })), plain = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Map ? Object.fromEntries(x) : x)));
@@ -134,7 +134,7 @@ async function progressOf(u, C) {
 // 2026-12-06 — his: "like you would open it and it would have all of the attempts, by who, what time, why it failed". The pieces' attempt records of
 // 2026-12-02 were moved to cos/data/build/tasks/_archive/<date>/ and the views read only the live folders, so a phase's history showed "no pieces saved
 // yet". Every folder a phase's pieces can be in: the live repos first (newest wins), then each archived day, newest first.
-async function repoDirs() { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks'), A = path.join(T, '_archive'), out = [];
+async function repoDirs() { const T = path.join(ROOT, 'raid', 'data', 'build', 'tasks'), A = path.join(T, '_archive'), out = [];
   for (const r of await fs.promises.readdir(T).catch(() => [])) if (r !== '_archive') out.push(path.join(T, r));
   for (const d of (await fs.promises.readdir(A).catch(() => [])).sort().reverse()) out.push(path.join(A, d));
   return out; }
@@ -173,7 +173,7 @@ async function handle2(q, r, u) {
   if (u.pathname === '/gap') {
     const ph = String(u.searchParams.get('phase') || ''), nm = String(u.searchParams.get('name') || '');
     if (!/^[\w.-]+$/.test(ph) || !/^[\w$]+$/.test(nm)) return json(r, { error: 'phase and name are required' });
-    try { const T = path.join(ROOT, 'cos', 'data', 'build', 'tasks');
+    try { const T = path.join(ROOT, 'raid', 'data', 'build', 'tasks');
       for (const repo of await repoDirs()) { let es = []; try { es = fs.readdirSync(repo); } catch (_) { continue; } const d = es.find((x) => x.endsWith('.' + ph)); if (!d) continue;
         const f = fs.readdirSync(repo + path.sep + d).find((x) => x.endsWith('#' + nm + '.gap')); if (!f) break;
         const { createRuntime } = require(path.join(ROOT, 'emerge', 'emerge', 'lang', 'runtime.js'));

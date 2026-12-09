@@ -11,7 +11,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const ROOT = arg('root', path.resolve(__dirname, '..', '..', '..')), PORT = Number(arg('port', 47136)), COS = Number(arg('cos-port', 7799));
-const BUILD = path.join(ROOT, 'cos', 'data', 'build');
+const BUILD = path.join(ROOT, 'raid', 'data', 'build');
 const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
 const rowsOf = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
 
