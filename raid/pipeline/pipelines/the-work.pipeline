@@ -39,7 +39,7 @@ payload:
     done_field: ''
     done_raid_side: ''
     done_spatial_baseline: ''
-    done_relational: ''
+    done_relational: '0.60.803'
     done_observe_to_raid: ''
     done_emerge_coding: ''
     order_emerge_coding: ''  # his: where Emerge's coding through the pipeline sits in his order

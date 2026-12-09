@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.803: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-803-2026-12-09-the-relationship-reading : section id "changelog.0.60.803.s-0-60-803-2026-12-09-the-relationship-reading" uuid "d1fae604-9031-4bad-8f88-2026120908030" {
+  # 0.60.803 — 2026-12-09 — the relationship reading built
+  James, 2026-12-09: "everything exists in relationship." · "Yes, build it"
+
+  - emerge/emerge/field/relationship.eg: a signal against a target (converging, in its own swings), between two signals (each in its own
+    swings; a break in their continuity even when each alone is inside its band; moving together then and now; drift), and across sessions
+    (learning: its swing shrinking session by session). Tests 5/5.
+  - raid/reasoning/relationship.eg: RAID names it in his rupture tracking's words: rupturing, repairing, recovering, decaying, deepening,
+    flattening, stable; decay_swings layered his > system > learned. Tests 5/5.
+  - Real test on COS's ledger (741 hours): stable about 75% of hours; ruptures where misses outran recoveries (2026-12-02), restarts made no
+    spawns (2026-12-06), freezes had no slow call behind them (2026-12-07).
+}

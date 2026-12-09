@@ -369,6 +369,32 @@ spec:
         before it; oscillatory is its swing growing three periods running (his three-gap rule). Each setting is read in layers: his edit,
         then the system's setting (which RAID moves, RQ7), then the learned value; the result says which layer it came from.
       deps: [{ name: field-wave }]
+    - id: MOD-CRF-RELATIONSHIP
+      name: field-relationship
+      uuid: nexus-emerge-field-relationship-v1-0000-2026-1209-001
+      path: emerge/emerge/field/relationship.eg
+      phase: CF1_cfr_improved_with_rfr2
+      description: >-
+        James, 2026-12-09: "not just its own baseline. tracking growth or learning." · "its rupture tracking" · "everything exists in
+        relationship." The one instrument read in relationship. against(values, target): its distance from a target in its own swings, and
+        whether its later half sits nearer than its earlier (converging: the reverse sigmas). between(a, b): each signal in its own swings,
+        their distance apart step by step is the relationship, read against its own baseline (a gap in it is a break in continuity, even when
+        each signal alone is inside its band); coupling (share of steps moved the same way) over all, then and now; drift of its baseline.
+        history(sessions): baselines session by session, how far it moved, how many sessions running its swing shrank (learning). Measures
+        only; RAID names them (MOD-CRF-RELATIONSHIP-READING).
+      deps: [{ name: field-wave }]
+    - id: MOD-CRF-RELATIONSHIP-READING
+      name: relationship-reading
+      uuid: nexus-raid-relationship-reading-v1-0000-2026-1209-001
+      path: raid/reasoning/relationship.eg
+      phase: CF1_cfr_improved_with_rfr2
+      description: >-
+        RAID names what a relationship is doing, in his rupture tracking's words (vendor/rfr2/field/relational.js): rupturing (its latest
+        step broke continuity), recovering and repairing (after a break in its later half, every step since back inside the shared baseline it
+        had before; recovering when moving together as much as before, repairing until then: "the attempt, not the resolution"; back inside a
+        band that learned the break is not repair), decaying (its baseline moved more than decay_swings, learned 1, layered his > system >
+        learned), deepening and flattening (moving together more or less now than then), stable.
+      deps: [{ name: field-relationship }, { name: field-regime-learned }]
       schema_refs: []
       exports: ["period(values) → its period in steps, or null", "spans(values, p) → its whole periods, oldest first", "setting(name, learned, layers) → { value, from }", "regime(values, way, layers) → { regime, cause, period, from, measures, why }"]
       gate_pipeline: ["GATE-CRF-EG"]
@@ -524,3 +550,14 @@ spec:
 # its continuity, repair the sigmas converging back, growth the shared baseline rising and new invariants forming between them), against its
 # own history across sessions (learning; ALK's attractor landscape: basins deepening, dissolving, merging). Emerge measures (wave.eg);
 # RAID names what a relationship is doing (regime.eg's place: rupturing, repairing, deepening). Not built; the order stands: WARP 2's step 1.
+
+# ── ADDENDUM 2026-12-09 (0.60.803) — the relationship reading built (his: "Yes, build it") ──
+# MOD-CRF-RELATIONSHIP (emerge/emerge/field/relationship.eg) and MOD-CRF-RELATIONSHIP-READING (raid/reasoning/relationship.eg) written into
+# the modules list in place (this addendum is their ledger line). Tests: relationship 5/5 (Emerge), relationship 5/5 (RAID), wave 7, regime 7.
+# Two failed designs, kept: (1) "repairing" was read when the latest step was back inside the relationship's band; a pair that flipped to
+# moving opposite read as repairing, because the band had learned the break. Repair now means every step since the last break is back inside
+# the shared baseline from before the first break. (2) Checking only the latest step was fooled by a midline crossing (both signals equal).
+# Real test, COS's ledger hour by hour (741 hours, 24-hour window): pulse-missed vs pulse-recovered stable 566 hours, rupturing 20 (2026-12-02
+# 22–23h: 94 misses, 81 recoveries: systems not coming back); restart vs spawn rupturing 39 (2026-12-06 20h: 19 restarts, 4 spawns); stall vs
+# slow-sync rupturing 39 (2026-12-07 04h: 18 stalls, no slow call: the freezes had another cause). "state" is a word Emerge keeps; RAID's
+# reading returns doing.

@@ -1,0 +1,35 @@
+// raid/reasoning/test/relationship.test.eg — RAID names a relationship's state (his rupture tracking's names).
+// James, 2026-12-09: "its rupture tracking" · "everything exists in relationship."
+use "../relationship.eg" as S
+
+
+test "two signals moving as one are stable" {
+  let a = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6]
+  expect S.reading(a, map(a, fn(v) = v * 3), {}).doing == "stable", str(S.reading(a, a, {}).why)
+}
+
+test "rupturing: the latest step breaks continuity, though each signal is inside its own band" {
+  let a = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 14]
+  let b = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 6]
+  let r = S.reading(a, b, {})
+  expect r.doing == "rupturing" and r.from.decay_swings == "learned", r.why
+}
+
+test "after a break, back inside: repairing until they move together as before" {
+  let a = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 14]
+  let b = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 6, 10, 6, 10, 14]
+  let r = S.reading(a, b, {})
+  expect r.doing == "repairing", r.doing + ": " + r.why
+}
+
+test "flattening: they stop moving together and do not come back; a band that learned the break is not repair" {
+  let a = [1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2]
+  let b = [1, 2, 3, 2, 1, 2, 3, 2, 3, 2, 1, 2, 3, 2, 1, 2]
+  let r = S.reading(a, b, {decay_swings: 1})
+  expect r.doing == "flattening", r.doing + ": " + r.why
+}
+
+test "his setting outranks the learned one" {
+  let a = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6]
+  expect S.reading(a, a, {his: {decay_swings: 5}}).from.decay_swings == "his", "his edit read first"
+}

@@ -1,0 +1,77 @@
+// raid/reasoning/relationship.eg — RAID names what a relationship is doing, from what Emerge measured between two signals
+// (emerge/emerge/field/relationship.eg; warp/spec/warp-2.spec ADDENDUM 0.60.802; phase CF1_cfr_improved_with_rfr2).
+// James Brooks, 2026-12-09: "its rupture tracking" · "everything exists in relationship." The names are his rupture tracking's
+// (vendor/rfr2/field/relational.js): "Rupture is not conflict — it's disconnection." · "Repair is not resolution. It's the attempt"; its
+// trajectory: deepening, stable, flattening, rupturing, repairing, recovering; its decay detector: slow, invisible event by event.
+// Pure and agnostic. The only number is a setting read in layers (his edit, then the system's, RAID moves it, RQ7; then learned):
+// decay_swings, how far the relationship's baseline may move before it is decay (learned: 1 of its own swings, as regime.eg's collapse).
+//   reading(a, b, layers) → { doing, measures, from, why }   ("state" is a word Emerge keeps for itself)
+//       rupturing   its latest step broke the relationship's continuity (a gap in it, each signal read in its own swings)
+//       recovering  a break in its later half, back inside the shared baseline it had before the break, moving together as much as before
+//       repairing   a break in its later half, every step since back inside the baseline it had before, not yet moving together as before
+//                   (the attempt, not the resolution). Back inside a band that learned the break is not repair: the relationship moved.
+//       decaying    its baseline moved more than decay_swings from its earlier half to its later
+//       deepening   moving together more now than then
+//       flattening  moving together less now than then
+//       stable      otherwise; insufficient_data under three steps together
+use "../../emerge/emerge/field/relationship.eg" as R
+use "../../emerge/emerge/field/wave.eg" as W
+use "./regime.eg" as G
+
+fn last_break(relation: list): any {
+  var at = null
+  var i = 3
+  while i < len(relation) {
+    if W.measure(slice(relation, 0, i), relation[i], "both").gap { at = i }
+    i = i + 1
+  }
+  return at
+}
+
+
+// the first break in its later half: what came before it is the shared baseline a repair returns to
+fn first_break(relation: list, from: num): any {
+  var i = 3
+  if from > i { i = from }
+  while i < len(relation) {
+    if W.measure(slice(relation, 0, i), relation[i], "both").gap { return i }
+    i = i + 1
+  }
+  return null
+}
+
+// every step since its last break sits back inside the shared baseline it had before its first break in the later half
+fn back_since(relation: list, br: num, fb: num): bool {
+  let old = slice(relation, 0, fb)
+  var i = br + 1
+  if i >= len(relation) { return false }
+  while i < len(relation) {
+    if W.measure(old, relation[i], "both").gap { return false }
+    i = i + 1
+  }
+  return true
+}
+fn named(doing: string, m: map, from: map, why: string): map = { doing: doing, measures: m, from: from, why: why }
+
+fn reading(a: list, b: list, layers: map): map {
+  let ds = G.setting("decay_swings", 1, layers)
+  let from = { decay_swings: ds.from }
+  let m = R.between(a, b)
+  let n = len(m.relation)
+  if n < 3 { return named("insufficient_data", m, from, m.why) }
+  if m.latest.gap { return named("rupturing", m, from, "disconnection: " + m.latest.why) }
+  let br = last_break(m.relation)
+  var back = false
+  let fb = first_break(m.relation, n / 2)
+  if br != null and fb != null { back = back_since(m.relation, br, fb) }
+  if back {
+    if m.coupling_now >= m.coupling_then {
+      return named("recovering", m, from, "a break at step " + str(br) + ", back inside its old baseline, moving together again (" + str(m.coupling_now) + " now, " + str(m.coupling_then) + " then)")
+    }
+    return named("repairing", m, from, "a break at step " + str(br) + ", back inside its old baseline, not yet moving together as before (" + str(m.coupling_now) + " now, " + str(m.coupling_then) + " then)")
+  }
+  if m.drift > ds.value { return named("decaying", m, from, "its baseline moved " + str(m.drift) + " of its own swings (decay at " + str(ds.value) + ", " + ds.from + ")") }
+  if m.coupling_now > m.coupling_then { return named("deepening", m, from, m.why) }
+  if m.coupling_now < m.coupling_then { return named("flattening", m, from, m.why) }
+  return named("stable", m, from, m.why)
+}
