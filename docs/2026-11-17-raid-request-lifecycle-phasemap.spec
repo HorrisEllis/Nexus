@@ -662,3 +662,17 @@ order: >-
 # - when the solution cannot be found, the method changes (a step's .framework swapped), or the end state does: neither is fixed.
 # - the operating system is the far end state; Nexus building Nexus is the measure (how much of it Copilot can code); the canvas is where it is
 #   done (EmergentGraphics/canvas.spec).
+
+# ── ADDENDUM 2026-12-09 (later) — L9: any end state (his) ──
+# James, 2026-12-09, during the Copilot end-to-end test: "i want to give it any end state. imagine: Help me find work. runs clearglass with
+# macros. or help me solve this problem or help me increase my bank account. or lets build this spec. like i upload a spec and tell it to build it."
+# Measured against what is there (read 2026-12-09):
+# - the chat enters the framework only on a build word (raid/copilot/chat/build.intent: build, make, create, design, ui, …); "help me find
+#   work" or "help me solve this problem" has none, so it goes to a plain chat reply, never the end-state framework. That is the gap.
+# - an uploaded spec already has a way in: the chat's "start the build" runs the last uploaded spec pipeline (server.js, lastPipeline).
+# - raid/pipeline/intents.eg already maps his words to a kind and the fields Nexus fills (screen, project, idea, service, test…), editable.
+# L9, expanded (the coder's reading, to confirm): every request is an end state and enters the framework; the intent picks which .framework
+# runs its steps (his "a module per intent", Idearium): a system's steps build and test it; a goal's steps (work found, a problem solved, money
+# grown) plan, act through the tools Nexus has (Clear Glass and its macros for the web, COS's workflows) and measure the outcome against the
+# end state. His examples are examples: each intent is a row in intents.eg and a .framework file, never code. What touches money or sends
+# anything for him stays his to approve at the step that does it (RAID's constitution: USER_AUTONOMY).
