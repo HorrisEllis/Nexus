@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.788: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-788-2026-12-08-none-hardcoded-slice-1 : section id "changelog.0.60.788.s-0-60-788-2026-12-08-none-hardcoded-slice-1" uuid "d1fae604-9031-4bad-8f88-2026120807880" {
+  # 0.60.788 — 2026-12-08 — sigma and delta: none hardcoded, slice 1 in the field (CF1)
+  James, 2026-12-08, shown every sigma and delta in Nexus side by side: "none of them should be hardcoded"
+
+  - The census (CF1 expanded_2026_12_08_none_hardcoded): 7 sigmas and 5 deltas. Only field/wave.eg, his 2026-11-07 instrument (the baseline
+    from the signal's own crests and troughs), has no fixed scale. CFR's sigma weighs words in an event's type (0.35 for "error"); CFR's delta
+    divides by 2000 bytes and 30 s; spatial, baseline and the observe regimes carry fixed thresholds and windows.
+  - emerge/emerge/field/causal.eg: its sigma, a second z-score, is now the one instrument's (wave.eg measure), kept as its alias.
+  - emerge/emerge/field/synth.eg: EDGE 1000000 is gone. A missed exact value has no band to measure it in, so it is outside, counted in
+    delta and named the cause, never a made-up number in sigma.
+  - Not yet, said: the observe regimes and windows (how a threshold is learned from the signal is his reading to give); CFR's sigma and
+    delta, spatial and baseline (JavaScript, each replaced by the instrument in .eg, the old one a tested alias).
+  - Tests: causal 4/4, synth 7/7 (one new), wave 5/5, warp 4/4, field 4/4, translate 7/7.
+  - Coder's part: the census and the code. The rule: his.
+}

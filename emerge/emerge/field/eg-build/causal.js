@@ -8,20 +8,22 @@ module.exports = function load($) {
   $.fn("chain", 2, v_chain);
   $.fn("sigma", 2, v_sigma);
   $.fn("delta", 2, v_delta);
-  $.at(13, F);
+  $.at(14, F);
   const v_F = $.use("./field.eg", "F", __filename.replace(/\.js$/, '.eg'));
   $.at(15, F);
+  const v_W = $.use("./wave.eg", "W", __filename.replace(/\.js$/, '.eg'));
+  $.at(17, F);
   let v_CAUSAL = $.list([$.str(["explicit"]), $.str(["rule"]), $.str(["adapter"])]);
   function v_causes_of(v_f, v_b) {
     v_f = $.ty(v_f, "map", false, "parameter f of causes_of");
     v_b = $.ty(v_b, "any", false, "parameter b of causes_of");
-    $.at(17, F);
+    $.at(19, F);
     return $.ty($.call($.b["map"], [$.call($.b["filter"], [$.get(v_f, "relations"), $.fn("anonymous", 1, function (v_r) {
-      $.at(17, F);
+      $.at(19, F);
       return $.and($.eq($.get(v_r, "kind"), $.str(["causes"])), () => $.eq($.get(v_r, "to"), v_b));
       return null;
     })]), $.fn("anonymous", 1, function (v_r) {
-      $.at(17, F);
+      $.at(19, F);
       return $.get(v_r, "from");
       return null;
     })]), "list", false, "return value of causes_of");
@@ -31,37 +33,37 @@ module.exports = function load($) {
     v_f = $.ty(v_f, "map", false, "parameter f of reaches");
     v_a = $.ty(v_a, "any", false, "parameter a of reaches");
     v_b = $.ty(v_b, "any", false, "parameter b of reaches");
-    $.at(20, F);
-    let v_seen = $.list([]);
-    $.at(21, F);
-    let v_todo = $.list([v_b]);
     $.at(22, F);
+    let v_seen = $.list([]);
+    $.at(23, F);
+    let v_todo = $.list([v_b]);
+    $.at(24, F);
     for (;;) {
-      $.at(22, F);
+      $.at(24, F);
       if (!$.truth($.cmp(">", $.call($.b["len"], [v_todo]), 0), "while")) break;
       {
-        $.at(23, F);
-        let v_x = $.index(v_todo, 0);
-        $.at(24, F);
-        v_todo = $.call($.b["slice"], [v_todo, 1, $.call($.b["len"], [v_todo])]);
         $.at(25, F);
+        let v_x = $.index(v_todo, 0);
+        $.at(26, F);
+        v_todo = $.call($.b["slice"], [v_todo, 1, $.call($.b["len"], [v_todo])]);
+        $.at(27, F);
         if ($.truth($.eq(v_x, v_a), "if")) {
-          $.at(25, F);
+          $.at(27, F);
           return $.ty(true, "bool", false, "return value of reaches");
         }
-        $.at(26, F);
+        $.at(28, F);
         if ($.truth($.not($.contains(v_seen, v_x)), "if")) {
-          $.at(27, F);
+          $.at(29, F);
           v_seen = $.call($.b["push"], [v_seen, v_x]);
-          $.at(28, F);
+          $.at(30, F);
           for (const v_c of $.iter($.call(v_causes_of, [v_f, v_x]), false)) {
-            $.at(28, F);
+            $.at(30, F);
             v_todo = $.call($.b["push"], [v_todo, v_c]);
           }
         }
       }
     }
-    $.at(31, F);
+    $.at(33, F);
     return $.ty(false, "bool", false, "return value of reaches");
     return $.ty(null, "bool", false, "return value of reaches");
   }
@@ -70,128 +72,100 @@ module.exports = function load($) {
     v_a = $.ty(v_a, "any", false, "parameter a of cause");
     v_b = $.ty(v_b, "any", false, "parameter b of cause");
     v_basis = $.ty(v_basis, "string", false, "parameter basis of cause");
-    $.at(35, F);
+    $.at(37, F);
     let v_why = $.str([""]);
-    $.at(36, F);
+    $.at(38, F);
     if ($.truth($.not($.contains(v_CAUSAL, v_basis)), "if")) {
-      $.at(36, F);
+      $.at(38, F);
       v_why = $.add($.add($.str(["observational, not causal: the basis "]), v_basis), $.str([" is not explicit, a rule or an adapter"]));
     } else {
-      $.at(37, F);
+      $.at(39, F);
       if ($.truth($.eq(v_a, v_b), "if")) {
-        $.at(37, F);
+        $.at(39, F);
         v_why = $.add($.add($.str(["refused: "]), $.call($.b["str"], [v_a])), $.str([" cannot cause itself"]));
       } else {
-        $.at(38, F);
+        $.at(40, F);
         if ($.truth($.call(v_reaches, [v_f, v_b, v_a]), "if")) {
-          $.at(38, F);
+          $.at(40, F);
           v_why = $.add($.add($.add($.add($.str(["refused: a cycle ("]), $.call($.b["str"], [v_b])), $.str([" already causes "])), $.call($.b["str"], [v_a])), $.str([")"]));
         } else {
-          $.at(39, F);
+          $.at(41, F);
           if ($.truth($.call(v_reaches, [v_f, v_a, v_b]), "if")) {
-            $.at(39, F);
+            $.at(41, F);
             v_why = $.add($.add($.add($.add($.str(["refused: a diamond ("]), $.call($.b["str"], [v_a])), $.str([" already causes "])), $.call($.b["str"], [v_b])), $.str([" another way)"]));
           }
         }
       }
     }
-    $.at(40, F);
+    $.at(42, F);
     let v_ok = $.eq(v_why, $.str([""]));
-    $.at(41, F);
+    $.at(43, F);
     if ($.truth(v_ok, "if")) {
-      $.at(41, F);
+      $.at(43, F);
       v_why = $.add($.add($.add($.add($.add($.call($.b["str"], [v_a]), $.str([" causes "])), $.call($.b["str"], [v_b])), $.str([" ("])), v_basis), $.str([")"]));
     }
-    $.at(42, F);
-    let v_g = $.call($.b["clone"], [v_f]);
-    $.at(43, F);
-    $.setMember(v_g, "history", $.call($.b["push"], [$.get(v_f, "history"), $.map(["kind", $.str(["cause"]), "from", v_a, "to", v_b, "basis", v_basis, "admitted", v_ok, "why", v_why])]));
     $.at(44, F);
+    let v_g = $.call($.b["clone"], [v_f]);
+    $.at(45, F);
+    $.setMember(v_g, "history", $.call($.b["push"], [$.get(v_f, "history"), $.map(["kind", $.str(["cause"]), "from", v_a, "to", v_b, "basis", v_basis, "admitted", v_ok, "why", v_why])]));
+    $.at(46, F);
     if ($.truth(v_ok, "if")) {
-      $.at(44, F);
+      $.at(46, F);
       $.setMember(v_g, "relations", $.call($.b["push"], [$.get(v_f, "relations"), $.map(["from", v_a, "to", v_b, "kind", $.str(["causes"]), "basis", v_basis])]));
     }
-    $.at(45, F);
+    $.at(47, F);
     return $.ty($.map(["field", v_g, "verdict", $.map(["admitted", v_ok, "refused", $.list([]), "gaps", $.list([]), "why", v_why])]), "map", false, "return value of cause");
     return $.ty(null, "map", false, "return value of cause");
   }
   function v_chain(v_f, v_b) {
     v_f = $.ty(v_f, "map", false, "parameter f of chain");
     v_b = $.ty(v_b, "any", false, "parameter b of chain");
-    $.at(49, F);
-    let v_out = $.list([]);
-    $.at(50, F);
-    let v_x = v_b;
     $.at(51, F);
-    let v_n = 0;
+    let v_out = $.list([]);
     $.at(52, F);
+    let v_x = v_b;
+    $.at(53, F);
+    let v_n = 0;
+    $.at(54, F);
     for (;;) {
-      $.at(52, F);
+      $.at(54, F);
       if (!$.truth($.cmp("<", v_n, 1000), "while")) break;
       {
-        $.at(53, F);
+        $.at(55, F);
         let v_cs = $.call(v_causes_of, [v_f, v_x]);
-        $.at(54, F);
+        $.at(56, F);
         if ($.truth($.eq($.call($.b["len"], [v_cs]), 0), "if")) {
-          $.at(54, F);
+          $.at(56, F);
           return $.ty(v_out, "list", false, "return value of chain");
         }
-        $.at(55, F);
-        v_out = $.call($.b["push"], [v_out, $.index(v_cs, 0)]);
-        $.at(56, F);
-        v_x = $.index(v_cs, 0);
         $.at(57, F);
+        v_out = $.call($.b["push"], [v_out, $.index(v_cs, 0)]);
+        $.at(58, F);
+        v_x = $.index(v_cs, 0);
+        $.at(59, F);
         v_n = $.add(v_n, 1);
       }
     }
-    $.at(59, F);
+    $.at(61, F);
     return $.ty(v_out, "list", false, "return value of chain");
     return $.ty(null, "list", false, "return value of chain");
   }
   function v_sigma(v_values, v_x) {
     v_values = $.ty(v_values, "list", false, "parameter values of sigma");
     v_x = $.ty(v_x, "num", false, "parameter x of sigma");
-    $.at(63, F);
-    if ($.truth($.eq($.call($.b["len"], [v_values]), 0), "if")) {
-      $.at(63, F);
-      return $.ty(0, "num", false, "return value of sigma");
-    }
     $.at(64, F);
-    let v_sum = 0;
-    $.at(65, F);
-    for (const v_v of $.iter(v_values, false)) {
-      $.at(65, F);
-      v_sum = $.add(v_sum, v_v);
-    }
-    $.at(66, F);
-    let v_mean = $.div(v_sum, $.call($.b["len"], [v_values]));
-    $.at(67, F);
-    let v_sq = 0;
-    $.at(68, F);
-    for (const v_v of $.iter(v_values, false)) {
-      $.at(68, F);
-      v_sq = $.add(v_sq, $.mul($.sub(v_v, v_mean), $.sub(v_v, v_mean)));
-    }
-    $.at(69, F);
-    let v_sd = $.call($.b["sqrt"], [$.div(v_sq, $.call($.b["len"], [v_values]))]);
-    $.at(70, F);
-    if ($.truth($.eq(v_sd, 0), "if")) {
-      $.at(70, F);
-      return $.ty(0, "num", false, "return value of sigma");
-    }
-    $.at(71, F);
-    return $.ty($.div($.sub(v_x, v_mean), v_sd), "num", false, "return value of sigma");
+    return $.ty($.get($.call($.get(v_W, "measure"), [v_values, v_x, $.str(["both"])]), "sigma"), "num", false, "return value of sigma");
     return $.ty(null, "num", false, "return value of sigma");
   }
   function v_delta(v_expected, v_actual) {
     v_expected = $.ty(v_expected, "num", false, "parameter expected of delta");
     v_actual = $.ty(v_actual, "num", false, "parameter actual of delta");
-    $.at(75, F);
+    $.at(67, F);
     if ($.truth($.cmp(">", v_actual, v_expected), "if")) {
-      $.at(75, F);
+      $.at(67, F);
       return $.ty($.sub(v_actual, v_expected), "num", false, "return value of delta");
     }
-    $.at(76, F);
+    $.at(68, F);
     return $.ty($.sub(v_expected, v_actual), "num", false, "return value of delta");
     return $.ty(null, "num", false, "return value of delta");
   }

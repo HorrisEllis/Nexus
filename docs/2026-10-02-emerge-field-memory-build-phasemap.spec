@@ -380,6 +380,21 @@ spec:
         at one, a coincidence at two, an invariant at three, and never a fact. The coder's reading, to confirm: each pattern carries that state,
         and an invariant joins the boundary of the constraint field (RF1; his "using deterministic variables, invariants, principles, or
         primitives as a boundary for the constraint field"). Thread T4, prediction T4-P4.
+      expanded_2026_12_08_none_hardcoded: >-
+        James, 2026-12-08, shown every sigma and delta in Nexus side by side: "none of them should be hardcoded". It restates his 2026-08-23
+        ("no hardcoded. dynamic updating over time") and 2026-11-07 ("Hardcoded needs to earn its place") for every one of them, not CFR's alone.
+        The census, 2026-12-08 (the 2026-11-07 count of four sigmas and two deltas had grown): sigmas in lib/cfr/sigma.js (keyword weights 0.35,
+        0.20, 0.25, 0.40, axis mix 0.5/0.3/0.2, 3σ, 30%-of-mean spread, entropy 0.7, coherence 0.3), intelligence/spatial/sigma.js (0.18, 0.45,
+        0.72, windows 4 and 8), lib/baseline.js (window 50, baseline after 20, 0.3, 0.1), emerge/emerge/observe/sigma.js + lang/cie/observe.eg
+        (primitives.eg: z_flag 3, slope_threshold 3, accel_threshold 0.5, oscillation_count 3, windows 16 and 50), field/causal.eg (a second
+        z-score), field/synth.eg (EDGE 1000000 for a missed exact value), field/wave.eg (none: the one instrument). Deltas in
+        intelligence/cfr/delta.js (2000 bytes, 500 ms, 30 s, keyword tensions), observe/delta.js (the same primitives), causal.eg, wave.eg,
+        synth.eg. Slice 1, 0.60.788, in the field: causal.eg's sigma is the one instrument's (wave.eg), kept as its alias; synth.eg's EDGE goes:
+        a missed exact value has no band to measure it in, so it is outside and counted in delta, never a made-up deviation in sigma, and it
+        names the cause before any banded miss (unbounded outweighs any measured deviation). Tests: causal 4/4, synth 7/7 (one new),
+        wave 5/5, warp 4/4, field 4/4, translate 7/7. Still hardcoded, each its own slice: the observe regimes and windows (how a
+        threshold is learned from the signal is his reading to give), CFR's sigma and delta, spatial and baseline (JavaScript: replaced by the
+        instrument in .eg, each old one a tested alias, §0.3, §17.13).
 
     RF1_relational_field:
       layer: foundation

@@ -50,6 +50,16 @@ test "a layer places a point in every field; a position nests as a point of the 
   expect g.source == "warp-2" and g.domain == "build" and find_text(g.body, "not measured") >= 0, str(g)
 }
 
+test "a missed exact value has no scale: outside and the cause, never a made-up number in sigma (James, 2026-12-08: none hardcoded)" {
+  let p = S.position(build_field(), { tries: 2, compiles: false, tests_failed: 0 })
+  expect p.inside == false and p.delta == 1 and p.cause == "compiles", str(p)
+  expect p.sigma > 0 and p.sigma < 1, "sigma is measured only where there is a band: " + str(p.sigma)
+  let j = p.by_variable[1]
+  expect j.unbounded == true and j.deviation == null, str(j)
+  let heavy = S.position(S.field("f", [S.variable("ok", true, 0, 1), S.variable("ms", 10, 1, 100)]), { ok: false, ms: 50 })
+  expect heavy.cause == "ok", "a miss with no scale outweighs any measured one: " + str(heavy.cause)
+}
+
 test "the same field and point give the same position" {
   let a = S.position(build_field(), { tries: 4, compiles: true })
   let b = S.position(build_field(), { tries: 4, compiles: true })

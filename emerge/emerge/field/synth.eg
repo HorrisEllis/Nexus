@@ -9,14 +9,16 @@
 //   layer(name)                             a layer: its fields by name, in the order they were added
 //   add_field(L, f) / remove_field(L, name) / set_weight(L, field, variable, w)   → { layer, ok, why }   (fields managed per layer)
 //   position(f, point) → { field, inside, sigma, delta, by_variable, gaps, unrequested, cause }
-//       sigma: the weighted mean deviation (0 = as declared; 1 = at the edge of the band); delta: how many variables are outside or unknown;
-//       a variable the point does not give is a gap (unknown is never a pass); keys the field never asked about are unrequested (noise);
-//       cause: the outside variable that weighs most (the largest weighted deviation names it), or null when inside.
+//       sigma: the weighted mean deviation of what has a band to measure in (0 = as declared; 1 = at the edge of the band);
+//       delta: how many variables are outside or unknown; a variable the point does not give is a gap (unknown is never a pass);
+//       a missed exact value (no band, or a band of 0) has no scale: it is outside and counted in delta, never a made-up number in sigma
+//       (James, 2026-12-08: "none of them should be hardcoded"; it replaced EDGE 1000000);
+//       keys the field never asked about are unrequested (noise);
+//       cause: the outside variable that weighs most: a missed exact value first (unbounded), by weight; then the largest weighted
+//       deviation; null when inside.
 //   place(L, point)       → each field's position, in the layer's order, and whether the point is inside every field
 //   nest(p)               → a position as a point for the parent layer: { inside, sigma, delta, gaps }
 //   as_gap(p, g)          → a gap in the gap field's report shape (lib/gap-field.js report(): type, body, source, domain, severity)
-
-let EDGE = 1000000        // the deviation of a value that misses an exact expectation (no band to measure it in)
 
 fn magnitude(x: any): any = max(x, 0 - x)
 
@@ -61,20 +63,23 @@ fn set_weight(L: map, fname: string, vname: string, w: any): map {
   return { layer: g, ok: true, why: fname + "." + vname + " weighs " + str(w) }
 }
 
-// one variable against one value: { name, value, inside, deviation, weight }; a missing value is a gap
+// one variable against one value: { name, value, inside, deviation, unbounded, weight }; a missing value is a gap;
+// a miss with no band to measure it in is unbounded: its deviation is null, not a number
 fn judge(v: map, value: any): map {
-  if value == null { return { name: v.name, value: null, inside: false, gap: true, deviation: null, weight: v.weight } }
+  if value == null { return { name: v.name, value: null, inside: false, gap: true, deviation: null, unbounded: false, weight: v.weight } }
   var dev = 0
   var ok = true
+  var unbounded = false
   if type_of(v.expected) == "num" and type_of(value) == "num" {
     let d = magnitude(value - v.expected)
     ok = d <= v.band
-    if v.band > 0 { dev = d / v.band } else if d > 0 { dev = EDGE }
+    if v.band > 0 { dev = d / v.band } else if d > 0 { unbounded = true }
   } else {
     ok = value == v.expected
-    if not ok { dev = EDGE }
+    if not ok { unbounded = true }
   }
-  return { name: v.name, value: value, inside: ok, gap: false, deviation: dev, weight: v.weight }
+  if unbounded { dev = null }
+  return { name: v.name, value: value, inside: ok, gap: false, deviation: dev, unbounded: unbounded, weight: v.weight }
 }
 
 fn position(f: map, point: map): map {
@@ -85,15 +90,23 @@ fn position(f: map, point: map): map {
   var outside = 0
   var cause = null
   var worst = -1
+  var exact = null
+  var exact_w = -1
   for n in f.order {
     let j = judge(f.variables[n], get(point, n, null))
     by = push(by, j)
     if j.gap {
       gaps = push(gaps, { field: f.name, variable: n, why: n + " was not measured: unknown is a gap, not a pass" })
       outside = outside + 1
+    } else if j.unbounded {
+      outside = outside + 1
+      if j.weight > exact_w {
+        exact_w = j.weight
+        exact = n
+      }
     } else {
       wsum = wsum + j.weight
-      dsum = dsum + j.weight * min(j.deviation, EDGE)
+      dsum = dsum + j.weight * j.deviation
       if not j.inside {
         outside = outside + 1
         if j.weight * j.deviation > worst {
@@ -103,6 +116,7 @@ fn position(f: map, point: map): map {
       }
     }
   }
+  if exact != null { cause = exact }
   if cause == null and len(gaps) > 0 { cause = gaps[0].variable }
   var sigma = 0
   if wsum > 0 { sigma = dsum / wsum }

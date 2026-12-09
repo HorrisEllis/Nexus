@@ -958,3 +958,8 @@ T26, 2026-12-08, his order ("Highest leverage primitive first. If the highest le
 - The primitives are attacked in that order, deterministic checks first.
 - The top three are the load-bearing primitives that nothing tests, now open gaps: work.eg, generate.eg, redteam.eg.
 - Open: does fixing in this order find more breaks per fix than another order? That gets measured as IF20 fills these gaps.
+
+T4, 2026-12-08, his "none of them should be hardcoded", executed in 0.60.788 (slice 1):
+- Census: 7 sigmas and 5 deltas; only wave.eg learns its scale from the signal.
+- causal.eg's sigma now aliases the one instrument; synth.eg's EDGE is gone.
+- Open: the regime thresholds learned from the signal (his reading); the JavaScript sigmas and deltas.

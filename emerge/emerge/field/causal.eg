@@ -8,9 +8,11 @@
 //   causes_of(f, b) → list                         the direct causes of b
 //   chain(f, b) → list                             b's causes back to a root, nearest first
 //   reaches(f, a, b) → bool                        a causes b, directly or through others
-//   sigma(values, x) → num                         x's deviation from the values' mean, in standard deviations (0 when they do not vary)
+//   sigma(values, x) → num                         x's deviation from the values' own baseline, in swings (0 when they do not vary): the one
+//                                                  instrument's (wave.eg), kept here as its alias. James, 2026-12-08: "none of them should be hardcoded"
 //   delta(expected, actual) → num                  a gap's distance
 use "./field.eg" as F
+use "./wave.eg" as W
 
 let CAUSAL = ["explicit", "rule", "adapter"]
 
@@ -59,17 +61,7 @@ fn chain(f: map, b: any): list {
   return out
 }
 
-fn sigma(values: list, x: num): num {
-  if len(values) == 0 { return 0 }
-  var sum = 0
-  for v in values { sum = sum + v }
-  let mean = sum / len(values)
-  var sq = 0
-  for v in values { sq = sq + (v - mean) * (v - mean) }
-  let sd = sqrt(sq / len(values))
-  if sd == 0 { return 0 }
-  return (x - mean) / sd
-}
+fn sigma(values: list, x: num): num = W.measure(values, x, "both").sigma
 
 fn delta(expected: num, actual: num): num {
   if actual > expected { return actual - expected }
