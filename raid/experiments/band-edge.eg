@@ -1,0 +1,62 @@
+// raid/experiments/band-edge.eg — his three readings of a band's edge, on COS's own record. Run from the repository root:
+//   node emerge/emerge/lang/eg.js run raid/experiments/band-edge.eg
+// James Brooks, 2026-12-09, asked where a band's edge sits: "either the sum of its peaks. the interaction points between oscillating points of
+// polarity. or the calculated average from invariants." · "test them with an actual use case" · "This is meant to help me track everything.
+// Run experiments. Prove comps". The fixture (raid/experiments/cos-signals-2026-12-09.json) is COS's ledger on his machine, numbers and times
+// only. Each reading is judged against the readings before it (a window), the way CFR reads live. Grade C: the readings were run before any
+// prediction was written (docs/PROOF-OF-COMPETENCY.md, rules of evidence).
+use "../../emerge/emerge/field/wave.eg" as W
+
+fn last_three(xs: list): list {
+  let n = len(xs)
+  if n <= 3 { return xs }
+  return slice(xs, n - 3, n)
+}
+
+// 1 the sum of its peaks: the baseline both poles set, its edge at the mean crest (what ran before 0.60.800)
+fn edge_sum_of_peaks(win: list): num {
+  let p = W.peaks(win)
+  if len(p.crests) == 0 { return max(win) }
+  return W.mean_of(p.crests)
+}
+
+// 2 the interaction points between oscillating points of polarity: each crest is where rising turns to falling; the edge runs through the latest
+fn edge_polarity(win: list): num {
+  let p = W.peaks(win)
+  if len(p.crests) == 0 { return max(win) }
+  return max(last_three(p.crests))
+}
+
+// 3 the calculated average from invariants: what its crests hold to (wave.eg since 0.60.800)
+fn edge_invariants(win: list): num = W.baseline(win).edge_hi
+
+fn run(name: string, values: list, w: num): map {
+  var a = 0
+  var b = 0
+  var c = 0
+  var i = w
+  while i < len(values) {
+    let win = slice(values, i - w, i)
+    let x = values[i]
+    if x > edge_sum_of_peaks(win) { a = a + 1 }
+    if x > edge_polarity(win) { b = b + 1 }
+    if x > edge_invariants(win) { c = c + 1 }
+    i = i + 1
+  }
+  let n = len(values) - w
+  return { name: name, readings: n, sum_of_peaks: a / n, polarity: b / n, invariants: c / n }
+}
+
+fn pct(x: num): string = str((x * 1000 - (x * 1000) % 1) / 10) + "%"
+
+fn second(pairs: list): list = map(pairs, fn(p) = p[1])
+
+fn main() {
+  let d = parse_json(read_file("raid/experiments/cos-signals-2026-12-09.json"))
+  let rows = [run("COS frozen (seconds)", second(d.stalls), 40), run("slow calls blocking COS (seconds)", second(d.slow_calls), 30), run("COS memory in use", d.memory, 20)]
+  print("share of ordinary readings each edge flags as a gap (lower is fewer false alarms)")
+  for r in rows { print(r.name + " (" + str(r.readings) + "):  sum of peaks " + pct(r.sum_of_peaks) + " · polarity points " + pct(r.polarity) + " · invariants " + pct(r.invariants)) }
+  return rows
+}
+
+main()

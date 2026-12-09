@@ -1,0 +1,40 @@
+// raid/experiments/relationship.eg — COS's signals read in relationship, hour by hour. Run from the repository root:
+//   node emerge/emerge/lang/eg.js run raid/experiments/relationship.eg
+// James Brooks, 2026-12-09: "everything exists in relationship." · "Yes, build it" · "This is meant to help me track everything. Run
+// experiments. Prove comps". Three pairs that should move together; each hour read against the 24 before it (raid/reasoning/relationship.eg).
+// What it shows: the hours a pair broke continuity though each signal alone was ordinary. Grade C (no prediction written before the run).
+use "../reasoning/relationship.eg" as S
+
+fn hour(from: num, i: num): string = str(i) + "h after the ledger began"
+
+fn walk(name: string, a: list, b: list, w: num): map {
+  var counts = {}
+  var breaks = []
+  var i = w
+  while i <= len(a) {
+    let r = S.reading(slice(a, i - w, i), slice(b, i - w, i), {})
+    counts[r.doing] = get(counts, r.doing, 0) + 1
+    if r.doing == "rupturing" { breaks = push(breaks, { at: i - 1, a: a[i - 1], b: b[i - 1] }) }
+    i = i + 1
+  }
+  return { name: name, counts: counts, breaks: breaks }
+}
+
+fn main() {
+  let h = parse_json(read_file("raid/experiments/cos-signals-2026-12-09.json")).hourly
+  let pairs = [walk("missed beats vs recoveries", h.pulse_missed, h.pulse_recovered, 24), walk("restarts vs spawns", h.restart, h.spawn, 24), walk("freezes vs slow calls", h.stall, h.slow_sync, 24)]
+  for p in pairs {
+    print(p.name + ": " + json(p.counts))
+    let n = len(p.breaks)
+    var k = 0
+    if n > 3 { k = n - 3 }
+    while k < n {
+      let x = p.breaks[k]
+      print("   break at hour " + str(x.at) + ": " + str(x.a) + " vs " + str(x.b))
+      k = k + 1
+    }
+  }
+  return pairs
+}
+
+main()

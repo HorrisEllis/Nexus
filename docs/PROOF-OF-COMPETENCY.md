@@ -2050,3 +2050,32 @@ design to one rule, and applied it recursively, while learning the vocabulary as
 - **His cognition (conceptual, not evidenced):** FRAMEWORK-THREADS T19. Building Nexus makes his implicit method explicit to him; the same
   compartment and intention structure used on his own thinking. No measurement yet; his own account is the only evidence.
 - **Bias:** the coder wrote the code, chose the node and reads the result.
+
+## 2026-12-09 — His three readings of a band's edge, tested on a real system; the instrument read in relationship
+
+**The issue.** The one instrument (emerge/emerge/field/wave.eg) set a band's edge at the average crest, so ordinary peaks above average were
+flagged as gaps: 17.3% of COS's ordinary freezes, 19.2% of its slow calls, 40% of its memory readings.
+**His solution.** James, 2026-12-09: "either the sum of its peaks. the interaction points between oscillating points of polarity. or the
+calculated average from invariants." · "test them with an actual use case" · then "using the tension points from anomolies or contradiction, to
+inform. this is anonmomly detection. its agnostic." · "everything exists in relationship."
+**Baseline → result** (COS's ledger on his machine, each reading against the ones before it; share of ordinary readings flagged):
+
+| Signal | Sum of peaks (before) | Polarity points | Invariants (chosen) |
+|---|---|---|---|
+| COS frozen, 1,921 readings | 17.3% | 9.1% | 2.3% |
+| Slow calls blocking COS, 254 | 19.2% | 10.6% | 1.5% |
+| COS memory, 220 | 40% | 20% | 14.5% |
+
+The invariants band's largest gaps were real incidents (COS frozen 248 s and 239 s on 2026-12-03). Read in relationship (his rupture
+tracking, raid/reasoning/relationship.eg; 741 hours), pairs that should move together were stable 495–566 hours and broke where no single
+signal showed it: misses outran recoveries (94 vs 81, 2026-12-02), restarts made no spawns (19 vs 4, 2026-12-06), freezes had no slow call
+behind them (18 vs 0, 2026-12-07).
+**To repeat** (from the repository root, nothing else needed; the fixture is raid/experiments/cos-signals-2026-12-09.json, numbers and
+times only):
+`node emerge/emerge/lang/eg.js run raid/experiments/band-edge.eg` (5 s) · `node emerge/emerge/lang/eg.js run raid/experiments/relationship.eg` (26 s)
+**Grade C.** No prediction was written before the runs: the edge was chosen from the results (post-hoc). It may claim "it changed this
+number", not "it proves his method". The next run has its prediction registered first (docs/FRAMEWORK-THREADS.md, 2026-12-09, model calls).
+**Bias named.** The coder exported the fixture, wrote all three edges (the reading of his first two words is the coder's), chose the windows
+(40, 30, 20 readings; 24 hours), built the instrument and judged the result. A false gap here means only "flagged above the band", not a
+labelled fault: there is no ground truth of which readings were real faults. Limits found: a pair both at zero can read as a break when one
+usually idles at zero and the other does not; a lasting level shift keeps flagging until the window catches up (RAID's to name).

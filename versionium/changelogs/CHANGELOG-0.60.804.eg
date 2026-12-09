@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.804: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-804-2026-12-09-experiments-anyone-can-run : section id "changelog.0.60.804.s-0-60-804-2026-12-09-experiments-anyone-can-run" uuid "d1fae604-9031-4bad-8f88-2026120908040" {
+  # 0.60.804 — 2026-12-09 — experiments anyone can run; the proof graded
+  James, 2026-12-09: "This is meant to help me track everything. Run experiments. Prove comps"
+
+  - raid/experiments/band-edge.eg (5 s) and relationship.eg (26 s): his three band edges and the relationship reading on a frozen fixture of
+    COS's signals (raid/experiments/cos-signals-2026-12-09.json, numbers and times only). One command each, in Emerge.
+  - docs/PROOF-OF-COMPETENCY.md: the entry, grade C (post-hoc), bias and limits named.
+  - docs/FRAMEWORK-THREADS.md: the next prediction registered before its run (model calls, ollama/data/activity.jsonl).
+}

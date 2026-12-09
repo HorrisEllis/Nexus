@@ -969,3 +969,11 @@ T4, 2026-12-09, his layers ("c but what about raid since it's the reasoning syst
 - Prediction, registered before it's measured: on the observe ledger's recorded runs, the learned regimes flag fewer false "degraded" than the fixed 3σ rule while catching the same real failures. Open until observe moves onto regime.eg.
 
 - 2026-12-09 (0.60.801) — the instrument (baseline, band from invariants, tension points) added to the framework at his word. Executed, not conceptual: wave.eg tested on COS's ledger (freezes 17.4% -> 2.4% flagged). His named applications (prediction, cancer research, reverse aging, idea scoring, reverse engineering) are untested directions; none has a prediction registered yet.
+
+- 2026-12-09 — PREDICTION REGISTERED BEFORE ANY RUN (the coder's, not his; a result can reach grade B at most). James, 2026-12-09: "This is
+  meant to help me track everything. Run experiments. Prove comps". Data: ollama/data/activity.jsonl (9,893 model calls on his machine: model,
+  ms, ok), not yet read past its first two lines. Method: each model's calls in time order, each call's duration read against the 30 calls
+  before it with wave.eg, way "both". P1: calls the invariants band flags as gaps fail (ok false) at least twice as often as calls inside the
+  band. P2: the calls the invariants band flags fail more often than the calls the mean crest (the edge before 0.60.800) flags; that is, its
+  gaps are truer. Fails if either ratio is under its bar on the pooled calls. To be run as raid/experiments/model-calls.eg; the result is kept
+  here whichever way it falls.
