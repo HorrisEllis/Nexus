@@ -3505,3 +3505,9 @@ phases_addendum_2026_12_05_one_door:
 # anything not completed is an open loop on the canvas until its end state's conditions hold. AI assistance is the pipeline: each open loop
 # can be run (RAID reasons, the agents work, each step on the canvas, PC16 ADDENDUM 2026-12-09). Mapped, not built; "eventaully" read as
 # after his order of 2026-12-09 (RAID/WARP/Intelligence, CRF-CIE-EG, boundaries) unless he places it sooner. The work's E6 is its first slice.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.813) — PC2 expanded: RAID runs different frameworks for its own reasoning (his) ──
+# James, 2026-12-09 (while 0.60.813 was being built): "crf-cie-eg is what the drawbridge was. i want raid to be able to run different frameworks for its reasoning. the relational field is what exists between nodes. the constraint field is what defines the boundary. optional flags or features per project. imagine how valuable that is. it fixes major problems with coding today and slm would have way less complexity to manage. sigmas to compare pillar components to a new request." · "hardcoding has to each its place. emerge is modular and fluid by nature. adaptive."
+# PC2 (a method per step and per gate, built 0.60.614: raid/automation/method.eg) set per step. Expanded: RAID's own reasoning (its
+# routing, decisions and contract reading, raid/reasoning, today JavaScript) runs the framework chosen for the request, from the same
+# methods, so the reasoning is swappable like any step. Reading to confirm: chosen per request, per project, or both.

@@ -225,3 +225,10 @@ order: "PIL1 → PIL2 → (PIL3, PIL4) → PIL5; PIL6 after PIL3. PIL_D2 settled
 #   pass"). Which one is right is his call, or the fix goes to the JS core in its own phase.
 # - Proof: eg test pillar/test/conform.test.eg 5/5; test-pillar-conform 3/3 (PC-03 asserts the finding); registered in run-all.js.
 # Slice b: pillar:history, run against Emerge's History and WARP's Ledger, the differences named (the phase's second acceptance).
+
+# ── ADDENDUM 2026-12-09 (after 0.60.813) — PIL5 expanded: sigmas compare Pillar's components to a new request (his) ──
+# James, 2026-12-09 (while 0.60.813 was being built): "crf-cie-eg is what the drawbridge was. i want raid to be able to run different frameworks for its reasoning. the relational field is what exists between nodes. the constraint field is what defines the boundary. optional flags or features per project. imagine how valuable that is. it fixes major problems with coding today and slm would have way less complexity to manage. sigmas to compare pillar components to a new request." · "hardcoding has to each its place. emerge is modular and fluid by nature. adaptive."
+# Before anything is built for a request, its shape is measured against each Pillar component's by their deviation (the instrument,
+# emerge/emerge/field/wave.eg, sigma against each one's own baseline, AXIOMS §11.5): the nearest within its band is reused, a near one is
+# extended as a module, none near means a new component. Reuse before build (§8.6) measured, not guessed. Files to add when built:
+# pillar/, emerge/emerge/field/wave.eg.

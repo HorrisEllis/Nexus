@@ -1982,3 +1982,14 @@ spec:
 # surface (drawbridge map DB31_gate_widened_egx_the_test_surface): baselined, rebuilt by this compiler, its build in its own ledger.
 # Not in this slice, said: the encoder replacing UTF-8 (DB31 (a)), the compiler upgrading older programs (b), the other aspects as modules
 # on or off (c).
+
+# ── ADDENDUM 2026-12-09 (after 0.60.813) — the two fields by his definition; features optional per project (his) ──
+# James, 2026-12-09 (while 0.60.813 was being built): "crf-cie-eg is what the drawbridge was. i want raid to be able to run different frameworks for its reasoning. the relational field is what exists between nodes. the constraint field is what defines the boundary. optional flags or features per project. imagine how valuable that is. it fixes major problems with coding today and slm would have way less complexity to manage. sigmas to compare pillar components to a new request." · "hardcoding has to each its place. emerge is modular and fluid by nature. adaptive."
+# His definitions, his names (AXIOMS §16.8), read into this spec as written: the relational field is what exists between nodes; the
+# constraint field is what defines the boundary. crf.eg already joins them (a gate between nodes holds the constraints that bound it); the
+# words above are the definition every later part of this spec is read against. "crf-cie-eg is what the drawbridge was" confirms 0.60.799.
+# Optional per project, not only per system (DB31 (c) widened, drawbridge map): a project turns on the CRF-CIE-EG features it needs (the
+# change ledger, the build record, the deviation, reversal, the regression gate, each encoded form), the rest is not built in. The coder's
+# reading of why it matters, to confirm: what a small model has to hold for a project is only what that project turned on.
+# "hardcoding has to each its place" read as his 2026-10-05 rule "hardcoded has to earn its place": the compiler's core keeps only what
+# every program needs; the rest is a module, on by the project's choice.

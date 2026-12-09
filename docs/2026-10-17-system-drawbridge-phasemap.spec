@@ -837,3 +837,10 @@ stays the ratchet; the wall is the proof.
         missing pieces and what waits on them shown. An edit on the canvas is an ask through the owning module, so it lands in RAID's change
         ledger. cos/ui/automation (32 files, the same count as raid/automation) is compared first and removed if a leftover copy.
       gate_out: "raid/canvas draws a pipeline and a workflow from their own modules; a node edited on it lands as a change in RAID's ledger; cos/ui/canvas retired"
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.813) — DB31 (c) per project (his) ──
+  # James, 2026-12-09 (while 0.60.813 was being built): "crf-cie-eg is what the drawbridge was. i want raid to be able to run different frameworks for its reasoning. the relational field is what exists between nodes. the constraint field is what defines the boundary. optional flags or features per project. imagine how valuable that is. it fixes major problems with coding today and slm would have way less complexity to manage. sigmas to compare pillar components to a new request." · "hardcoding has to each its place. emerge is modular and fluid by nature. adaptive."
+  # DB31 expanded: the features of CRF-CIE-EG are optional per project, not only per system: a project (a system, a repository, an
+  # application such as EGX) declares the ones it turns on, and the compiler builds in only those. 0.60.813's --no-changes and each
+  # system's data/changes/skip are the first two; the declaration a project keeps is to build (where it lives in a project: to confirm).
+  # The fields by his definition (crf-cie-eg.spec, after 0.60.813): relational, what exists between nodes; constraint, what defines the boundary.
