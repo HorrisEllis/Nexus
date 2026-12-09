@@ -23,6 +23,7 @@ use "./tasks.eg" as TK
 use "./branch.eg" as BR
 use "./section0.eg" as SZ
 use "./idearium/ideas.eg" as IDEAS
+use "./build-step.eg" as BS
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -313,6 +314,17 @@ fn _do_toolkit(root: string, dir: string, run: map, o: map): map {
 // (raid/pipeline/intents.eg); a kind with fields is filled field by field (it gives kind-fields), a screen goes on through the plan (kind-screen)
 fn _do_kind(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "kind", "Working out what kind of thing it is", "running", "", null); _save(dir, r)
+  // 2026-12-09, his: "it needs to be able to build from my specs, phases, problems in nexyus": words that name his phases or maps are code,
+  // built by the pipeline (the build step); nothing is guessed: only what exists in his maps counts (build-step.eg named)
+  let nd = BS.named(root, r.words)
+  let ks = BS.keys(root, nd)
+  if len(ks) > 0 {
+    r.build = { keys: ks, phases: nd.phases, maps: nd.maps }
+    r = _step(dir, r, "kind", "Working out what kind of thing it is", { ok: true, kind: "code", builds: ks, gave: ["kind-code"] })
+    var gc = _go(r)
+    gc.gave = ["kind-code"]
+    return gc
+  }
   let it = K.kind_pick(dir, r.words, o)   // 2026-12-06, his "it made a ui element not a browser": no match → the 3b picks, under a grammar
   var gave = ["kind-screen"]
   if not get(it, "none", false) and len(it.fields) > 0 {
@@ -340,6 +352,28 @@ fn _do_fields(root: string, dir: string, run: map, o: map): map {
   }
   r = _set(r, "fields", "Saving the finished " + it.name, "running", "", null); _save(dir, r)
   return _go(_step(dir, r, "fields", "Saving the finished " + it.name, K.write(dir, it)))
+}
+
+// 2026-12-09, his: "i need nexus building itself. in the automation engine. task after task. step by step. in the pipeline" · "the pipeline
+// needs to start from raid. like with the questions and stuff." After his questions and his OK, each phase he named (a map: its open phases,
+// in order) is planned and run in the engine, one at a time, each its own step, judged by Emerge's compiler and the phase's test. The first
+// that fails holds the run, said; the ones after it wait (a phase builds on the one before).
+fn _do_build(root: string, dir: string, run: map, o: map): map {
+  var r = run
+  for k in r.build.keys {
+    let parts = split(k, "::")
+    let id = "bd-" + parts[len(parts) - 1]
+    if not _done(r, id) {
+      let label = "Building " + parts[len(parts) - 1] + " in the pipeline"
+      r = _set(r, id, label, "running", "", null); _save(dir, r)
+      var bo = clone(o)
+      bo.by = "person"
+      r = _step(dir, r, id, label, BS.build(root, k, bo))
+      if r.state == "held" { return _go(r) }
+    }
+  }
+  r = _set(r, "build", "Building it in the pipeline", "running", "", null); _save(dir, r)
+  return _go(_step(dir, r, "build", "Building it in the pipeline", { ok: true, built: r.build.keys }))
 }
 
 fn _do_plan(root: string, dir: string, run: map, o: map): map {
@@ -381,6 +415,7 @@ fn _do(id: string, root: string, dir: string, run: map, o: map): map {
   if id == "kind" { return _do_kind(root, dir, run, o) }
   if id == "fields" { return _do_fields(root, dir, run, o) }
   if id == "plan" { return _do_plan(root, dir, run, o) }
+  if id == "build" { return _do_build(root, dir, run, o) }
   if id == "elements" or id == "refix" { return _do_elements(root, dir, run, o, id) }
   if id == "redteam" { return _do_redteam(root, dir, run, o) }
   if id == "compose" { return _do_compose(root, dir, run, o) }

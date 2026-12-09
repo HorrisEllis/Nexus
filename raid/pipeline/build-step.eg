@@ -1,0 +1,166 @@
+// raid/pipeline/build-step.eg — RAID's run hands what he named to the build: his phases and his maps (specs), built in the pipeline, task after
+// task, and judged by Emerge's compiler and the phase's own test. James Brooks, 2026-12-09: "i need nexus building itself. in the automation
+// engine. task after task. step by step. in the pipeline" · "you need to have it use say." · "yes the pipeline and the end state first with the
+// quesions and judgement" · "like the pipeline needs to start from raid. like with the questions and stuff." · "like this is meant to build my
+// ideas. like it needs to be able to build from my specs, phases, problems in nexyus."
+// RAID's run asks its questions and waits for his OK first (run.framework); this step comes after, on the code branch the kind step gives.
+// The planning and the build are the pipeline's own (raid/pipeline/index.js planPhase: the phase read from its map, its context gathered,
+// the pipeline planned end state first, then run in the engine; raid/pipeline/build: say reads each piece, the gaps are its questions).
+//   named(root, words)         → { phases: [<map>::<id>], maps: [docs/…-phasemap.spec] }   what his words name that exists; nothing guessed
+//   keys(root, named)          → the phases to build, in order: each named phase, then each named map's open phases in the map's order
+//   build(root, key, o)        → { ok, key, engineRun, steps, why }   planned and run in the engine, waited for, judged
+//   judged(entry)              → { ok, why }   the engine's run passed only when it ended ok and no build, check or test step failed
+// Problems (his "problems in nexus") are slice b: a problem becomes a phase first (phase.add), then it is a phase like any other.
+use "./phase.eg" as PH
+
+let COS = "http://127.0.0.1:7799"
+
+fn _is_id(t: string): bool {
+  // a phase id: capitals, then a number, then "_" (P1_, RAID7_, PC33c2_); the reader's own shape (lib/phasemap-parse.js PHASE_RE)
+  if len(t) < 3 { return false }
+  let c = slice(t, 0, 1)
+  if find_text("ABCDEFGHIJKLMNOPQRSTUVWXYZ", c) < 0 { return false }
+  if find_text(t, "_") < 0 { return false }
+  var i = 0
+  while i < len(t) and find_text("ABCDEFGHIJKLMNOPQRSTUVWXYZ", slice(t, i, i + 1)) >= 0 { i = i + 1 }
+  return i > 0 and i < len(t) and find_text("0123456789", slice(t, i, i + 1)) >= 0
+}
+
+/** t without any of the characters cs at either end */
+fn _strip(t: string, cs: string): string {
+  var a = 0
+  var b = len(t)
+  while a < b and find_text(cs, slice(t, a, a + 1)) >= 0 { a = a + 1 }
+  while b > a and find_text(cs, slice(t, b - 1, b)) >= 0 { b = b - 1 }
+  return slice(t, a, b)
+}
+
+fn _tokens(words: string): list {
+  var out = []
+  var cur = ""
+  var i = 0
+  while i < len(words) {
+    let c = slice(words, i, i + 1)
+    if c == " " or c == "\n" or c == "\t" or c == "," or c == "\"" or c == "'" or c == "(" or c == ")" or c == ";" or c == "`" {
+      if cur != "" { out = push(out, cur) }
+      cur = ""
+    } else { cur = cur + c }
+    i = i + 1
+  }
+  if cur != "" { out = push(out, cur) }
+  return map(out, fn(t) = _strip(t, ".:"))
+}
+
+fn named(root: string, words: string): map {
+  var ids = []
+  var maps = []
+  var keys = []
+  for t in _tokens(words) {
+    let at = find_text(t, "::")
+    if at > 0 {
+      if PH.of(root, t).ok { keys = push(keys, t) }
+    } else if _is_id(t) and not (ids contains t) { ids = push(ids, t) }
+    else if len(t) > 14 and slice(t, len(t) - 14, len(t)) == "-phasemap.spec" {
+      var m = t
+      if not path_exists(root + "/" + m) and path_exists(root + "/docs/" + m) { m = "docs/" + m }
+      if path_exists(root + "/" + m) and not (maps contains m) { maps = push(maps, m) }
+    }
+  }
+  let found = PH.find(root, ids)
+  for id in ids { if has(found, id) { keys = push(keys, found[id] + "::" + id) } }
+  return { phases: keys, maps: maps }
+}
+
+fn _open(status: string): bool {
+  let w = lower(_strip(trim(str(status)), "\"'"))
+  for d in ["done", "built", "closed", "shipped", "complete", "superseded", "retired", "folded", "later"] {
+    if slice(w, 0, len(d)) == d { return false }
+  }
+  return true
+}
+
+fn keys(root: string, nd: map): list {
+  var out = nd.phases
+  for m in nd.maps {
+    for line in split(read_file(root + "/" + m), "\n") {
+      let t = trim(line)
+      if PH.indent_of(line) >= 2 and PH.indent_of(line) <= 6 and slice(t, len(t) - 1, len(t)) == ":" {
+        let id = slice(t, 0, len(t) - 1)
+        if _is_id(id) {
+          let p = PH.of(root, m + "::" + id)
+          if p.ok and _open(p.status) and not (out contains p.key) { out = push(out, p.key) }
+        }
+      }
+    }
+  }
+  return out
+}
+
+fn _curl(method: string, url: string, body: any): map {
+  var args = ["-s", "-m", "120", "-X", method, url]
+  if body != null { args = args + ["-H", "content-type: application/json", "--data-binary", json(body)] }
+  let r = proc_run("curl", args)
+  if r.code != 0 { return { ok: false, why: "curl " + str(r.code) + " " + url } }
+  return parse_json(trim(r.out))
+}
+
+fn judged(e: map): map {
+  if e.status != "ok" { return { ok: false, why: "the engine's run ended " + str(e.status) + ": " + str(get(e, "error", "")) } }
+  for s in get(get(e, "work", {}), "steps", []) {
+    let id = str(s.id)
+    let last = split(id, ":")
+    let tail = last[len(last) - 1]
+    if s.status == "failed" and (id == "build" or tail == "check" or tail == "test") {
+      return { ok: false, why: id + " failed: " + str(get(s, "error", "")) }
+    }
+  }
+  return { ok: true, why: null }
+}
+
+fn build(root: string, key: string, o: map): map {
+  let by = str(get(o, "by", "person"))
+  let p = _curl("POST", COS + "/api/cos/pipeline/plan", { key: key, run: true, by: by })
+  if not get(p, "ok", false) { return { ok: false, key: key, why: "the pipeline did not form for " + key + ": " + str(get(p, "error", get(p, "why", "no answer"))) } }
+  let pid = p.pipeline.id
+  let er = str(get(p, "engineRun", ""))
+  let wait = num(get(o, "build_wait_ms", 7200000))
+  let every = num(get(o, "build_every_ms", 30000))
+  var waited = 0
+  while waited <= wait {
+    let l = _curl("GET", COS + "/api/cos/automation/pipeline-ledger?pipelineId=" + pid + "&limit=5", null)
+    for e in get(l, "entries", []) {
+      if str(e.run) == er {
+        let j = judged(e)
+        return { ok: j.ok, key: key, pipeline: pid, engineRun: er, why: j.why, summary: get(get(e, "work", {}), "summary", ""), ms: get(e, "ms", null) }
+      }
+    }
+    sleep_ms(every)
+    waited = waited + every
+  }
+  return { ok: false, key: key, pipeline: pid, engineRun: er, why: "not finished after " + str(wait / 60000) + " minutes; the engine's run goes on (" + er + ")" }
+}
+
+test "a phase id is capitals, a number, then an underscore" {
+  expect _is_id("PC33c2_step_defaults_in_emerge")
+  expect _is_id("RAID7_one_build")
+  expect not _is_id("build")
+  expect not _is_id("PC_no_number")
+  expect not _is_id("Hello_world")
+}
+
+test "his words are split on spaces and quotes, a trailing full stop dropped" {
+  expect _tokens("build PC33c2_step_defaults_in_emerge.") == ["build", "PC33c2_step_defaults_in_emerge"]
+}
+
+test "an engine run is judged by its build, check and test steps" {
+  expect judged({ status: "ok", work: { steps: [{ id: "build", status: "done" }, { id: "X1_a:test", status: "done" }] } }).ok
+  expect not judged({ status: "ok", work: { steps: [{ id: "X1_a:test", status: "failed", error: "2 failed" }] } }).ok
+  expect not judged({ status: "failed", error: "stopped", work: { steps: [] } }).ok
+}
+
+test "a status that says done is not open" {
+  expect _open("OPEN")
+  expect _open("MAPPED")
+  expect not _open("DONE 2026-12-01")
+  expect not _open("'LATER — off the path'")
+}
