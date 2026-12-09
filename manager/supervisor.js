@@ -513,7 +513,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     return true;
   }
   function touch(name) { const s = must(name); s.lastActivity = Date.now();
-    if (!running(s) && s.decl.onDemand && !s.circuit.open && !(OUT && _claim(name, 'rule:on-demand'))) {
+    if (!running(s) && eff(s.decl).onDemand && !s.circuit.open && !(OUT && _claim(name, 'rule:on-demand'))) {
       // PG5: a wake restores, so it goes at once and is reported; a wake RAID refused before asks first
       const proofW = { why: 'a caller asked for it and it was down', onDemand: true };
       if (heldBy('wake', name)) { if (!s.raidAsking) { s.raidAsking = true; askRaid('wake', name, 'rule:on-demand', proofW).then((r) => { s.raidAsking = false; if (r.approved) { raidHeld.delete(name + ':wake'); if (!running(s)) spawnNow(name, 'rule:on-demand'); } else write('raid-refused', name, `RAID did not approve the wake: ${r.reason}`, { by: 'rule:on-demand' }); }); } }
@@ -618,7 +618,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   }
   const reaper = setInterval(() => {   // on-demand systems idle past idleMs stop
     for (const [n, s] of S) { if (s.proc && s.proc.adopted && !_alive(s.proc.pid)) onExit(n, s.proc, null, null); for (const x of (s.tails || [])) x.read(); }   // MG15
-    for (const s of S.values()) if (s.decl.onDemand && running(s) && s.state !== 'paused' && !s.raidAsking && s.lastActivity && Date.now() - s.lastActivity > P.idleMs && !(s.idleRefusedAt && Date.now() - s.idleRefusedAt < P.idleMs)) {
+    for (const s of S.values()) if (eff(s.decl).onDemand && running(s) && s.state !== 'paused' && !s.raidAsking && s.lastActivity && Date.now() - s.lastActivity > P.idleMs && !(s.idleRefusedAt && Date.now() - s.idleRefusedAt < P.idleMs)) {
       // PG5: an idle stop ends something, so RAID decides, with what was measured; refused, it stays up and is asked again after a full idle period
       const idle = Date.now() - s.lastActivity; s.raidAsking = true;
       // 2026-12-03 — James: "we need the pipeline building consistencly ... end state firsy". EMB3's build lost the Ollama bridge twice mid-run:
