@@ -1,0 +1,10 @@
+// CHANGELOG-0.60.809: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-809-2026-12-09-raid-the-hub : section id "changelog.0.60.809.s-0-60-809-2026-12-09-raid-the-hub" uuid "d1fae604-9031-4bad-8f88-2026120908090" {
+  # 0.60.809 — 2026-12-09 — RAID the hub, the pipeline its module, Idearium the pipeline's (mapped)
+  James, 2026-12-09: "the pipeline should be a module of raid i feel like. idearium a module of the pipeline." · "raid is the reasoning, routing, decision making system. the hub for contracts. basically raid is what connects the system together. its like the event bus, translator for each request. whic is why its the orchastrator, cos the superviser."
+
+  - CLAUDE.md and the Idearium-and-pipeline map: his structure recorded.
+  - RAID4 mapped: raid/idearium to raid/pipeline/idearium by the refactor tool; RAID's way in its own core, not Idearium's server; the pipeline calls Idearium directly, not over RAID's own port; Idearium's ideas out of Cortex's store into RAID's.
+  - Found: RAID starts from Idearium's server (port 4800), the pipeline calls RAID over that port to log an idea, and the ideas sit in Cortex's store.
+}

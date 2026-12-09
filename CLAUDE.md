@@ -89,6 +89,10 @@ hostile verification, graded honestly; Nexus is the first idea run through it.
   never calls another over HTTP and never reads another's folder or data; it asks through the other's drawbridge (emerge/kinds/drawbridge.eg:
   an ask box, judged by CRF-CIE-EG, answered by that system's own program, in the ledger). What two systems both need is a shared component in
   lib/ or Pillar, run by each on its own data. Every system runs alone; COS supervises the service and every subsystem.
+- **RAID is the hub; the pipeline its module; Idearium the pipeline's (his, 2026-12-09):** "the pipeline should be a module of raid i feel
+  like. idearium a module of the pipeline." · "raid is the reasoning, routing, decision making system. the hub for contracts. basically raid
+  is what connects the system together. its like the event bus, translator for each request. whic is why its the orchastrator, cos the
+  superviser." The move: RAID4 in docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec.
 - Each system owns its data, modules and commands, inside its own folder. It reaches another system only through that system's API routes and
   the CLI server, so the other can be swapped. `lib/` is not a home for what a system uses.
 - **Every system's component registry is its own: per system, sovereign, never central, and Loom is NOT it (AXIOMS §5.16).** His words: "No component registry is the spine." · "The

@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+context: >-
+  pipeline phase RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796823167173
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823167173
+lastSeenAt: 1796823167173
+fingerprint: null
+payload:
+  id: RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/compartment.eg
+    - raid/pipeline/run.eg
+    - raid/idearium/api/index.js
+    - raid/idearium/lib/db.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: a6c4ee8e2cae3980

@@ -237,3 +237,27 @@ spec:
   # folder; then Idearium → raid/idearium (RAID3 planned: 377 edits, 3788 lines left, 152 path joins outside it), RAID answering on 4800.
   # Then, his: "i want egx.exe its own compartment so then we can use as a pipeline from emerge to egx. like steps. like idea into copilot or
   # idearium, then into specces, then phases, e" (cut off; the rest to ask).
+
+  # ── ADDENDUM 2026-12-09 — RAID the hub, the pipeline its module, Idearium the pipeline's (his) ─────────────────────────────────────
+  # James, 2026-12-09: "the pipeline should be a module of raid i feel like. idearium a module of the pipeline." · "raid is the reasoning, routing, decision making system. the hub for contracts. basically raid is what connects the system together. its like the event bus, translator for each request. whic is why its the orchastrator, cos the superviser."
+  # Earlier the same day: "each system needs to be soverien." · "stop using a server and start calling through each systems core, using the
+  # interaction contract for direct calling" (CLAUDE.md, Sovereignty).
+  # So, nested: RAID (raid/) is the hub: reasoning, routing, decisions, the contracts, the event bus and the translator of each request; it is
+  # the orchestrator, COS the supervisor. The pipeline (raid/pipeline) is RAID's module; Idearium is the pipeline's module (raid/pipeline/
+  # idearium): where an idea sets a run's end state. Found against it (the coder's read): RAID's process starts from Idearium's server
+  # (raid/compartment.eg runtime entry raid/idearium/api/index.js, port 4800), so the hub's way in is its innermost module's; the pipeline
+  # calls that server over HTTP to log an idea (raid/pipeline/run.eg _log_idea), RAID calling itself; Idearium's ideas are kept in Cortex's
+  # store (raid/idearium/lib/db.js, cortex/memory/jaa-db), not RAID's. The phase below maps the move; RAID3 (Idearium into raid/) was done by
+  # the refactor tool the same way.
+    RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines:
+      status: MAPPED
+      depends_on: []
+      axioms: ["§5.9 sovereignty", "§5.16 each registry its own", "RF the refactor tool, never a script (his 2026-11-29)", "§8.8 the newer wins"]
+      files: [raid/compartment.eg, raid/idearium, raid/pipeline, raid/pipeline/run.eg, raid/idearium/api/index.js, raid/idearium/lib/db.js]
+      does: >-
+        (a) raid/idearium moves to raid/pipeline/idearium by the refactor tool, each caller moved first, every move undoable. (b) RAID's way in
+        is RAID's own core, the hub: the request comes in, is translated, routed and decided there, and the pipeline and Idearium are reached as
+        its modules by direct call, not over RAID's own port (raid/pipeline/run.eg _log_idea calls Idearium's core, not http://127.0.0.1:4800).
+        (c) Idearium's tables move from Cortex's store into RAID's own data (one writer, RAID). COS supervises RAID as one subsystem.
+      gate_out: "nothing in raid/ calls 127.0.0.1:4800; raid/idearium is raid/pipeline/idearium; RAID's ideas are in RAID's data"
+      proof: "a Copilot request runs end to end through the pipeline with RAID's ideas logged by direct call; the pipeline, Idearium and RAID tests pass from the new paths"
