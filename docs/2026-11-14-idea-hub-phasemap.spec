@@ -378,3 +378,21 @@ addendum_2026_11_29:
 # reading node kinds from .eg (PC26, AD15e's door), EGX's elements; primitives defined by schema (CIE-EG's schemas, his "remember the schemas
 # for emerge to make it simpler. like also defining the primitives"). Autonomy as built: an agent runs a pipeline with RAID's yes and its proof
 # (raid/automation/routes.js, PC29); restarting COS stays a person's act, COS reloading its own changed code with RAID's yes (code-moved).
+
+# ── ADDENDUM 2026-12-09 — the work's ledger is Idearium's idea tracker: open loops are tasks (his) ──
+# James, 2026-12-09, asked which ledger: "a ledger so we can track progress. stay on task. and note changes. that the idea track in idearium is
+# for. like open loops are tasks. that track ideas, progress, devolopment". Maps to what exists: Idearium's notes (lib/repo-notes.js, one
+# writer; kinds todo, question, decision, idea, quote; status open/done/archived, never deleted; agents write through the same routes) and the
+# hub view over them (IH1, 0.60.773). The work goes in as: each slice of his order a todo (an open loop, done when its release lands, the
+# release named), each decision of his a question, each branch an idea, each change of course a decision quoting him; all tagged the-work.
+# The work pipeline (raid/pipeline/pipelines/the-work.pipeline) stays the run on the canvas; the tracker is the ledger it is kept against.
+# Phase: IH1 (the hub), expanded. Not done, said: Idearium was down (COS state "declared") and COS refuses a start from outside its pages,
+# so the entries go in once he starts Idearium from COS.
+# James, 2026-12-09, next: "yes but each idea would be a end state mapped to tasks and gaps, pre-req- and dependandencies like checklists for
+# progress." Maps to what exists: his 2026-12-06 "i want an idea to set the end state" (IH6, BUILT 0.60.761: an idea's uuid is a run's end
+# state); lib/end-state.js (conditions frozen at declaration: the checklist); lib/intent-flow.js (intent → DAG → found → gaps → contract);
+# V8_the_void_sets_the_end_state (docs/2026-10-02-spatial-void-phasemap.spec, OPEN). So each entry is an idea that sets an end state: its
+# conditions (the checklist, ticked as releases land), its tasks (the work pipeline's steps), its gaps (his decisions), its prerequisites and
+# its dependencies on other end states. The work shaped so: six end states (E1 Intelligence measured against itself; E2 RAID reasons and
+# moves settings, every choice on the canvas; E3 CRF-CIE-EG its own encoding; E4 strict boundaries; E5 Emerge's coding through the pipeline;
+# E6 this itself). Not built: an idea's page showing its checklist and run (IH6's "Not yet", V8) — mapped, held for his order.
