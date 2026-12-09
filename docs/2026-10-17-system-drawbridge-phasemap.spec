@@ -962,3 +962,12 @@ stays the ratchet; the wall is the proof.
   # primitives, each encoded by CRF-CIE-EG, so the whole is mapped.
   # Sent through Copilot the same day (his "get copilot to try to build this end to end"): build bmxgbkyxz (raid/data/requests/), waiting on
   # his yes to its spec.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.817) — DB32: the canvas morphs to the request; the canvas edited on the canvas; the core off-limits ──
+  # James, 2026-12-09: "i want the canvas to morph to the request. looking glass. like fluidly adapt. i also want to be able to edit the canvas
+  # using the canvas. the core would be offlimits. then we build from it. like the ui isn't static." · "emerge code would be unbelievably
+  # adaptive."
+  # DB32, expanded: the canvas reshapes itself to each request, fluidly, through Looking Glass's motion (EGX's morph from one kind to another,
+  # L-09x: "show me the fluidity, i want to see it transform from one kind to another"); it is edited from inside itself (the Field opened on
+  # the canvas's own kind); its core cannot be edited there (DB31 (d): the compiler refuses a change to the core that is not its own,
+  # tested and addended, change.eg's rule), and every addition builds on it.
