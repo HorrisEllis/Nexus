@@ -297,3 +297,7 @@ spec:
 # pipeline, and are replaced by the Emerge canvas (EmergentGraphics canvas.spec, its own project).
 # Open: (b) the canvas and the run previews (cos/ui/automation, pipeline-editor, canvas, run-*-preview, cockpit-raid-preview) to the pipeline;
 # (c) RAID's coding tasks handed to this build, the core's autocomplete one step in it before the model (one loop, not three).
+# Found after (0.60.830): the automation engine runs the build through two one-line doors in its scripts folder
+# (data/orchestrator-automation/automation-scripts/build-phase.js, update-electron.js), which the refactor tool never walks (data/ is skipped,
+# and never committed). Both pointed at cos/build; repointed by hand on disk. A gap in the tool, said: a move should list the data that
+# requires code it moves.
