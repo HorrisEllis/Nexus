@@ -494,3 +494,18 @@ spec:
   # intelligence/cfr/measure.eg builds on wave.eg (Intelligence's spec, ADDENDUM 0.60.791). Its first run on a rhythm with uneven peaks found
   # that wave.eg's band edge (the MEAN of its crests and of its troughs) makes ordinary peaks above the average count as gaps (one 0.05 swings
   # over). His to decide: the edge at the mean (now), at the outermost crest and trough seen, or at the mean plus the peaks' own spread.
+
+# ── ADDENDUM 2026-12-09 (0.60.800) — the band's edge is the average from invariants; tension points inform (his) ──
+# James, 2026-12-09, asked where a band's edge sits (0.60.791's question): "either the sum of its peaks. the interaction points between
+# oscillating points of polarity. or the calculated average from invariants." · "test them with an actual use case" · "okay so verdict? also
+# using the tension points from anomolies or contradiction, to inform. this is anonmomly detection. its agnostic. can be used for an
+# unbelievable amount". Tested on COS's own ledger (cos/data/manager/ledger.jsonl, 29,565 events), each reading against the ones before it:
+# event-loop stalls (1,960): sum of peaks 17.4% flagged, polarity points 9.2%, invariants 2.4%; slow sync calls (284): 19.3 / 10.6 / 1.6%;
+# memory (240): 42.7 / 20.0 / 13.6%. Invariants' top gaps were real incidents (COS frozen 248 s and 239 s, 2026-12-03). Built in
+# emerge/emerge/field/wave.eg: the band is the held crests' mean plus their own widest spread (edge_hi), troughs likewise (edge_lo); a turning
+# point past what the ones before it held is a tension point, given back (baseline.tension_points, measure.tension_points) for RAID to read.
+# A first build kept tension points out of the band: it shrank onto its first three crests and flagged 9.9% of the stalls; taken back, every
+# point teaches the band. Learned, said: each signal must declare its way (minutes between restarts read as spike flagged nights off; as dip
+# it flags none, since bursts are this machine's norm); a level shift keeps flagging until the window catches up, which is RAID's to name
+# (regime "collapsing"). Found: COS runs git fetch/status on D:\Backups\Downloads\nexus-0.60.356\nexus for up to 22 s, blocking it.
+# MOD-CRF-WAVE's entry stands; its baseline now also returns edge_hi, edge_lo, tension_points.

@@ -21,7 +21,7 @@ test "the deepest dip past the trough carries the most tension; a gap is delta's
   let shallow = W.measure(rhythm(), 5, "dip")
   let deep = W.measure(rhythm(), 2, "dip")
   expect shallow.gap and deep.gap and deep.tension > shallow.tension, str(deep)
-  expect deep.delta == 4 and deep.tension == 1 and find_text(deep.why, "below its trough") >= 0, deep.why
+  expect deep.delta == 4 and deep.tension == 1 and find_text(deep.why, "below the band its troughs hold") >= 0, deep.why
 }
 
 test "each signal declares which way its gap runs: latency spikes, throughput dips" {
@@ -34,4 +34,24 @@ test "T4-P1's case: an ordinary event far off its own baseline opens a gap (CFR'
   let quiet = [100, 102, 99, 101, 100, 102, 99, 101]
   let m = W.measure(quiet, 112, "spike")
   expect m.gap and m.sigma > 5, str(m)
+}
+
+// 2026-12-09 — James: "the calculated average from invariants" · "using the tension points from anomolies or contradiction, to inform. this is
+// anonmomly detection. its agnostic." Tested first on COS's own ledger (stalls, slow calls, restarts, memory): the mean crest flagged 10–43% of
+// ordinary readings; the band its crests hold, 1.6–13.6%, its top gaps real incidents.
+test "an ordinary crest above the average crest is no gap: the band is what its crests hold" {
+  let noisy = [10, 13, 10, 7, 10, 15, 10, 6, 10, 14, 10, 5, 10, 13, 10, 7]
+  let b = W.baseline(noisy)
+  expect b.edge_hi == 15 and b.edge_lo == 5, str(b)
+  expect W.measure(noisy, 14.5, "both").gap == false, "14.5 sits inside what its crests held (13 to 15)"
+  expect W.measure(noisy, 17, "spike").gap == true, "17 is past every crest it held"
+}
+
+test "a peak past what the others held is a tension point, given back to inform; the band still learns from it" {
+  let spiked = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 40, 10, 6, 10, 14, 10, 6]
+  let b = W.baseline(spiked)
+  expect b.edge_hi == 40, "the band learned from every crest it saw: " + str(b)
+  expect len(b.tension_points) == 1 and b.tension_points[0].at == 40 and b.tension_points[0].pole == "crest", str(b.tension_points)
+  let m = W.measure(spiked, 41, "spike")
+  expect m.gap and len(m.tension_points) == 1, "the measure carries the tension points to whoever reads it (RAID)"
 }

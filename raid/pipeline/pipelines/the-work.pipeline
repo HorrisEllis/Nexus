@@ -32,7 +32,7 @@ payload:
     set the var and press Continue. Branches are kept, held until taken.
   vars:
     # his decisions
-    band_edge: ''          # where a band's edge sits: a (the mean peak, now), b (the outermost peak seen), c (mean plus the peaks' own spread)
+    band_edge: 'invariants' # his, 2026-12-09: "the calculated average from invariants"; tension points inform (0.60.800)
     source_encoding: ''    # source files (.eg, specs) stored in CRF-CIE-EG, or kept UTF-8 on disk for GitHub and models
     raid_edit_outranks: '' # his own edit outranks RAID's setting: yes / no (the coder's reading, to confirm)
     # the coder's slices: the release that did each
@@ -81,7 +81,7 @@ payload:
       label: 'Yours · where a band''s edge sits (a mean peak · b outermost peak · c mean plus spread)'
       depends_on: [r791]
       step: { type: log, config: { message: 'band_edge={{vars.band_edge}}' } }
-      gate: { matches: 'band_edge=[abc]' }
+      gate: { matches: 'band_edge=\S' }
       onFail: hold
     - id: raid-outranks
       label: 'Yours · does your edit outrank RAID''s setting? (yes / no)'

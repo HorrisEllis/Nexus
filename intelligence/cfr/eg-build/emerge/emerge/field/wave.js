@@ -4,171 +4,281 @@ const F = "../../emerge/emerge/field/wave.eg";
 module.exports = function load($) {
   $.fn("mean_of", 1, v_mean_of);
   $.fn("peaks", 1, v_peaks);
+  $.fn("distance", 2, v_distance);
+  $.fn("held", 2, v_held);
+  $.fn("spread_of", 2, v_spread_of);
   $.fn("baseline", 1, v_baseline);
   $.fn("measure", 3, v_measure);
   function v_mean_of(v_xs) {
     v_xs = $.ty(v_xs, "list", false, "parameter xs of mean_of");
-    $.at(21, F);
+    $.at(23, F);
     if ($.truth($.eq($.call($.b["len"], [v_xs]), 0), "if")) {
-      $.at(21, F);
+      $.at(23, F);
       return $.ty(0, "num", false, "return value of mean_of");
     }
-    $.at(22, F);
+    $.at(24, F);
     let v_s = 0;
-    $.at(23, F);
+    $.at(25, F);
     for (const v_x of $.iter(v_xs, false)) {
-      $.at(23, F);
+      $.at(25, F);
       v_s = $.add(v_s, v_x);
     }
-    $.at(24, F);
+    $.at(26, F);
     return $.ty($.div(v_s, $.call($.b["len"], [v_xs])), "num", false, "return value of mean_of");
     return $.ty(null, "num", false, "return value of mean_of");
   }
   function v_peaks(v_values) {
     v_values = $.ty(v_values, "list", false, "parameter values of peaks");
-    $.at(28, F);
-    let v_crests = $.list([]);
-    $.at(29, F);
-    let v_troughs = $.list([]);
     $.at(30, F);
-    let v_i = 1;
+    let v_crests = $.list([]);
     $.at(31, F);
-    let v_n = $.call($.b["len"], [v_values]);
+    let v_troughs = $.list([]);
     $.at(32, F);
+    let v_i = 1;
+    $.at(33, F);
+    let v_n = $.call($.b["len"], [v_values]);
+    $.at(34, F);
     for (;;) {
-      $.at(32, F);
+      $.at(34, F);
       if (!$.truth($.cmp("<", v_i, $.sub(v_n, 1)), "while")) break;
       {
-        $.at(33, F);
-        let v_a = $.index(v_values, $.sub(v_i, 1));
-        $.at(34, F);
-        let v_b = $.index(v_values, v_i);
         $.at(35, F);
-        let v_c = $.index(v_values, $.add(v_i, 1));
+        let v_a = $.index(v_values, $.sub(v_i, 1));
         $.at(36, F);
+        let v_b = $.index(v_values, v_i);
+        $.at(37, F);
+        let v_c = $.index(v_values, $.add(v_i, 1));
+        $.at(38, F);
         if ($.truth($.and($.cmp(">", v_b, v_a), () => $.cmp(">=", v_b, v_c)), "if")) {
-          $.at(36, F);
+          $.at(38, F);
           v_crests = $.call($.b["push"], [v_crests, v_b]);
         }
-        $.at(37, F);
+        $.at(39, F);
         if ($.truth($.and($.cmp("<", v_b, v_a), () => $.cmp("<=", v_b, v_c)), "if")) {
-          $.at(37, F);
+          $.at(39, F);
           v_troughs = $.call($.b["push"], [v_troughs, v_b]);
         }
-        $.at(38, F);
+        $.at(40, F);
         v_i = $.add(v_i, 1);
       }
     }
-    $.at(40, F);
+    $.at(42, F);
     return $.ty($.map(["crests", v_crests, "troughs", v_troughs]), "map", false, "return value of peaks");
     return $.ty(null, "map", false, "return value of peaks");
   }
+  function v_distance(v_a, v_b) {
+    v_a = $.ty(v_a, "num", false, "parameter a of distance");
+    v_b = $.ty(v_b, "num", false, "parameter b of distance");
+    $.at(46, F);
+    if ($.truth($.cmp(">", v_a, v_b), "if")) {
+      $.at(46, F);
+      return $.ty($.sub(v_a, v_b), "num", false, "return value of distance");
+    }
+    $.at(47, F);
+    return $.ty($.sub(v_b, v_a), "num", false, "return value of distance");
+    return $.ty(null, "num", false, "return value of distance");
+  }
+  function v_held(v_points, v_beyond) {
+    v_points = $.ty(v_points, "list", false, "parameter points of held");
+    v_beyond = $.ty(v_beyond, "any", false, "parameter beyond of held");
+    $.at(55, F);
+    let v_kept = $.list([]);
+    $.at(56, F);
+    let v_tension = $.list([]);
+    $.at(57, F);
+    for (const v_p of $.iter(v_points, false)) {
+      $.at(58, F);
+      let v_past = false;
+      $.at(59, F);
+      if ($.truth($.cmp(">=", $.call($.b["len"], [v_kept]), 3), "if")) {
+        $.at(60, F);
+        let v_m = $.call(v_mean_of, [v_kept]);
+        $.at(61, F);
+        v_past = $.call(v_beyond, [v_p, v_m, $.call(v_spread_of, [v_kept, v_m])]);
+      }
+      $.at(63, F);
+      if ($.truth(v_past, "if")) {
+        $.at(63, F);
+        v_tension = $.call($.b["push"], [v_tension, v_p]);
+      }
+      $.at(64, F);
+      v_kept = $.call($.b["push"], [v_kept, v_p]);
+    }
+    $.at(66, F);
+    return $.ty($.map(["held", v_kept, "tension", v_tension]), "map", false, "return value of held");
+    return $.ty(null, "map", false, "return value of held");
+  }
+  function v_spread_of(v_xs, v_m) {
+    v_xs = $.ty(v_xs, "list", false, "parameter xs of spread_of");
+    v_m = $.ty(v_m, "num", false, "parameter m of spread_of");
+    $.at(70, F);
+    let v_s = 0;
+    $.at(71, F);
+    for (const v_x of $.iter(v_xs, false)) {
+      $.at(71, F);
+      if ($.truth($.cmp(">", $.call(v_distance, [v_x, v_m]), v_s), "if")) {
+        $.at(71, F);
+        v_s = $.call(v_distance, [v_x, v_m]);
+      }
+    }
+    $.at(72, F);
+    return $.ty(v_s, "num", false, "return value of spread_of");
+    return $.ty(null, "num", false, "return value of spread_of");
+  }
   function v_baseline(v_values) {
     v_values = $.ty(v_values, "list", false, "parameter values of baseline");
-    $.at(44, F);
+    $.at(76, F);
     if ($.truth($.eq($.call($.b["len"], [v_values]), 0), "if")) {
-      $.at(44, F);
-      return $.ty($.map(["mid", 0, "crest", 0, "trough", 0, "swing", 0, "learned", $.str(["no values yet"])]), "map", false, "return value of baseline");
+      $.at(76, F);
+      return $.ty($.map(["mid", 0, "crest", 0, "trough", 0, "swing", 0, "edge_hi", 0, "edge_lo", 0, "tension_points", $.list([]), "learned", $.str(["no values yet"])]), "map", false, "return value of baseline");
     }
-    $.at(45, F);
+    $.at(77, F);
     let v_p = $.call(v_peaks, [v_values]);
-    $.at(46, F);
+    $.at(78, F);
+    let v_hc = $.call(v_held, [$.get(v_p, "crests"), $.fn("anonymous", 3, function (v_x, v_m, v_s) {
+      $.at(78, F);
+      return $.cmp(">", v_x, $.add(v_m, v_s));
+      return null;
+    })]);
+    $.at(79, F);
+    let v_ht = $.call(v_held, [$.get(v_p, "troughs"), $.fn("anonymous", 3, function (v_x, v_m, v_s) {
+      $.at(79, F);
+      return $.cmp("<", v_x, $.sub(v_m, v_s));
+      return null;
+    })]);
+    $.at(80, F);
     let v_crest = 0;
-    $.at(47, F);
+    $.at(81, F);
     let v_trough = 0;
-    $.at(48, F);
-    let v_learned = $.str(["from its own crests and troughs"]);
-    $.at(49, F);
-    if ($.truth($.cmp(">", $.call($.b["len"], [$.get(v_p, "crests")]), 0), "if")) {
-      $.at(49, F);
-      v_crest = $.call(v_mean_of, [$.get(v_p, "crests")]);
+    $.at(82, F);
+    let v_edge_hi = 0;
+    $.at(83, F);
+    let v_edge_lo = 0;
+    $.at(84, F);
+    let v_learned = $.str(["from its own crests and troughs, the band where they hold"]);
+    $.at(85, F);
+    if ($.truth($.cmp(">", $.call($.b["len"], [$.get(v_hc, "held")]), 0), "if")) {
+      $.at(86, F);
+      v_crest = $.call(v_mean_of, [$.get(v_hc, "held")]);
+      $.at(87, F);
+      v_edge_hi = $.add(v_crest, $.call(v_spread_of, [$.get(v_hc, "held"), v_crest]));
     } else {
-      $.at(50, F);
+      $.at(89, F);
       v_crest = $.call($.b["max"], [v_values]);
-      $.at(51, F);
+      $.at(90, F);
+      v_edge_hi = v_crest;
+      $.at(91, F);
       v_learned = $.str(["from its highest and lowest values (no turning points yet)"]);
     }
-    $.at(53, F);
-    if ($.truth($.cmp(">", $.call($.b["len"], [$.get(v_p, "troughs")]), 0), "if")) {
-      $.at(53, F);
-      v_trough = $.call(v_mean_of, [$.get(v_p, "troughs")]);
+    $.at(93, F);
+    if ($.truth($.cmp(">", $.call($.b["len"], [$.get(v_ht, "held")]), 0), "if")) {
+      $.at(94, F);
+      v_trough = $.call(v_mean_of, [$.get(v_ht, "held")]);
+      $.at(95, F);
+      v_edge_lo = $.sub(v_trough, $.call(v_spread_of, [$.get(v_ht, "held"), v_trough]));
     } else {
-      $.at(54, F);
+      $.at(97, F);
       v_trough = $.call($.b["min"], [v_values]);
-      $.at(55, F);
+      $.at(98, F);
+      v_edge_lo = v_trough;
+      $.at(99, F);
       v_learned = $.str(["from its highest and lowest values (no turning points yet)"]);
     }
-    $.at(57, F);
+    $.at(101, F);
     if ($.truth($.cmp(">", v_trough, v_crest), "if")) {
-      $.at(58, F);
+      $.at(102, F);
       let v_t = v_trough;
-      $.at(59, F);
+      $.at(103, F);
       v_trough = v_crest;
-      $.at(60, F);
+      $.at(104, F);
       v_crest = v_t;
     }
-    $.at(62, F);
-    return $.ty($.map(["mid", $.div($.add(v_crest, v_trough), 2), "crest", v_crest, "trough", v_trough, "swing", $.div($.sub(v_crest, v_trough), 2), "learned", v_learned]), "map", false, "return value of baseline");
+    $.at(106, F);
+    if ($.truth($.cmp(">", v_edge_lo, v_edge_hi), "if")) {
+      $.at(107, F);
+      let v_e = v_edge_lo;
+      $.at(108, F);
+      v_edge_lo = v_edge_hi;
+      $.at(109, F);
+      v_edge_hi = v_e;
+    }
+    $.at(111, F);
+    let v_tp = $.list([]);
+    $.at(112, F);
+    for (const v_x of $.iter($.get(v_hc, "tension"), false)) {
+      $.at(112, F);
+      v_tp = $.call($.b["push"], [v_tp, $.map(["at", v_x, "pole", $.str(["crest"]), "past", $.sub(v_x, v_edge_hi)])]);
+    }
+    $.at(113, F);
+    for (const v_x of $.iter($.get(v_ht, "tension"), false)) {
+      $.at(113, F);
+      v_tp = $.call($.b["push"], [v_tp, $.map(["at", v_x, "pole", $.str(["trough"]), "past", $.sub(v_edge_lo, v_x)])]);
+    }
+    $.at(114, F);
+    return $.ty($.map(["mid", $.div($.add(v_crest, v_trough), 2), "crest", v_crest, "trough", v_trough, "swing", $.div($.sub(v_crest, v_trough), 2), "edge_hi", v_edge_hi, "edge_lo", v_edge_lo, "tension_points", v_tp, "learned", v_learned]), "map", false, "return value of baseline");
     return $.ty(null, "map", false, "return value of baseline");
   }
   function v_measure(v_values, v_x, v_way) {
     v_values = $.ty(v_values, "list", false, "parameter values of measure");
     v_x = $.ty(v_x, "num", false, "parameter x of measure");
     v_way = $.ty(v_way, "string", false, "parameter way of measure");
-    $.at(66, F);
+    $.at(119, F);
     let v_b = $.call(v_baseline, [v_values]);
-    $.at(67, F);
+    $.at(120, F);
     let v_sigma = 0;
-    $.at(68, F);
+    $.at(121, F);
     if ($.truth($.cmp(">", $.get(v_b, "swing"), 0), "if")) {
-      $.at(68, F);
+      $.at(121, F);
       v_sigma = $.div($.sub(v_x, $.get(v_b, "mid")), $.get(v_b, "swing"));
     }
-    $.at(69, F);
+    $.at(122, F);
     let v_delta = 0;
-    $.at(70, F);
+    $.at(123, F);
     let v_pole = $.str([""]);
-    $.at(71, F);
-    if ($.truth($.and($.or($.eq(v_way, $.str(["spike"])), () => $.eq(v_way, $.str(["both"]))), () => $.cmp(">", v_x, $.get(v_b, "crest"))), "if")) {
-      $.at(72, F);
-      v_delta = $.sub(v_x, $.get(v_b, "crest"));
-      $.at(73, F);
-      v_pole = $.str(["above its crest"]);
+    $.at(124, F);
+    if ($.truth($.and($.or($.eq(v_way, $.str(["spike"])), () => $.eq(v_way, $.str(["both"]))), () => $.cmp(">", v_x, $.get(v_b, "edge_hi"))), "if")) {
+      $.at(125, F);
+      v_delta = $.sub(v_x, $.get(v_b, "edge_hi"));
+      $.at(126, F);
+      v_pole = $.str(["above the band its crests hold"]);
     }
-    $.at(75, F);
-    if ($.truth($.and($.or($.eq(v_way, $.str(["dip"])), () => $.eq(v_way, $.str(["both"]))), () => $.cmp("<", v_x, $.get(v_b, "trough"))), "if")) {
-      $.at(76, F);
-      v_delta = $.sub($.get(v_b, "trough"), v_x);
-      $.at(77, F);
-      v_pole = $.str(["below its trough"]);
+    $.at(128, F);
+    if ($.truth($.and($.or($.eq(v_way, $.str(["dip"])), () => $.eq(v_way, $.str(["both"]))), () => $.cmp("<", v_x, $.get(v_b, "edge_lo"))), "if")) {
+      $.at(129, F);
+      v_delta = $.sub($.get(v_b, "edge_lo"), v_x);
+      $.at(130, F);
+      v_pole = $.str(["below the band its troughs hold"]);
     }
-    $.at(79, F);
+    $.at(132, F);
     let v_tension = 0;
-    $.at(80, F);
+    $.at(133, F);
     if ($.truth($.and($.cmp(">", v_delta, 0), () => $.cmp(">", $.get(v_b, "swing"), 0)), "if")) {
-      $.at(80, F);
+      $.at(133, F);
       v_tension = $.div(v_delta, $.get(v_b, "swing"));
     } else {
-      $.at(80, F);
+      $.at(133, F);
       if ($.truth($.cmp(">", v_delta, 0), "if")) {
-        $.at(80, F);
+        $.at(133, F);
         v_tension = v_delta;
       }
     }
-    $.at(81, F);
-    let v_why = $.add($.add($.add($.add($.str(["inside its own band ("]), $.call($.b["str"], [$.get(v_b, "trough")])), $.str([" to "])), $.call($.b["str"], [$.get(v_b, "crest")])), $.str([")"]));
-    $.at(82, F);
+    $.at(134, F);
+    let v_why = $.add($.add($.add($.add($.str(["inside its own band ("]), $.call($.b["str"], [$.get(v_b, "edge_lo")])), $.str([" to "])), $.call($.b["str"], [$.get(v_b, "edge_hi")])), $.str([")"]));
+    $.at(135, F);
     if ($.truth($.cmp(">", v_delta, 0), "if")) {
-      $.at(82, F);
+      $.at(135, F);
       v_why = $.add($.add($.add($.add($.add($.add($.add($.call($.b["str"], [v_x]), $.str([" is "])), $.call($.b["str"], [v_delta])), $.str([" "])), v_pole), $.str([" ("])), $.call($.b["str"], [v_tension])), $.str([" swings): a gap"]));
     }
-    $.at(83, F);
-    return $.ty($.map(["x", v_x, "baseline", v_b, "sigma", v_sigma, "delta", v_delta, "tension", v_tension, "gap", $.cmp(">", v_delta, 0), "why", v_why]), "map", false, "return value of measure");
+    $.at(136, F);
+    return $.ty($.map(["x", v_x, "baseline", v_b, "sigma", v_sigma, "delta", v_delta, "tension", v_tension, "gap", $.cmp(">", v_delta, 0), "tension_points", $.get(v_b, "tension_points"), "why", v_why]), "map", false, "return value of measure");
     return $.ty(null, "map", false, "return value of measure");
   }
   return Object.assign(Object.create(null), {
     "mean_of": v_mean_of,
     "peaks": v_peaks,
+    "distance": v_distance,
+    "held": v_held,
+    "spread_of": v_spread_of,
     "baseline": v_baseline,
     "measure": v_measure,
   });

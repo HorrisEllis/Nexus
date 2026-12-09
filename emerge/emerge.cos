@@ -981,10 +981,10 @@ payload:
       emerge/field/test/synth.test.eg: f9ed79ed120c0197b2e3702849bc43a96c6910310e1b315f67957c0a0465913a
       emerge/field/test/translate.test.eg: b59944ee7f0046cfb7cc37ce009c9b0a67d392757943c21ce920234edf6b0d20
       emerge/field/test/warp.test.eg: 59806e2f0df51ab9907a9963511269d2a1b9bd341e5c4712e93fac7124a9523c
-      emerge/field/test/wave.test.eg: c9483582bf0b79488db70d979401996ea5a3290f5c9c9323e3a569228100f896
+      emerge/field/test/wave.test.eg: 7a830be757b90307c86943f9891ca1c7bb1fd1dbe6cce0ba4633e625ec00c2a8
       emerge/field/translate.eg: c1d262e85e424c30e3ce26f43411e4e468c50bdd087b3c4de7be49409958aabb
       emerge/field/warp.eg: f652f4ecf8fe5a1f05c10f7135565e75448d9d129862e6fd4e6c1294f4b85f29
-      emerge/field/wave.eg: 6b1c4f1c5e44e1acfb1b4a12644aa2e91b3361c831f38c2195ea8ead75b13805
+      emerge/field/wave.eg: 3d8d3bc8fd31bf129196f28b04b816b228846c7c81dd2b430cbc84f71b942fd6
       emerge/ide-contract.json: 0bb84515e6a3e05b12df7e682fd58e9236ec6c095d0986a8c3c5f0c2bb0ea4b2
       emerge/ide-registry.js: a13479d5eaf5b9e8b3a8504595db6d96a30f56b39c7c413e6d2e5f0479c8a9f7
       emerge/interaction-contract.json: 0579212e16f31d08b9ff922fd382609afc9a400e422843b03fb21aa84d8b62bc

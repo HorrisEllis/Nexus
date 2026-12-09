@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.800: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-800-2026-12-09-the-band-from-invariants : section id "changelog.0.60.800.s-0-60-800-2026-12-09-the-band-from-invariants" uuid "d1fae604-9031-4bad-8f88-2026120908000" {
+  # 0.60.800 — 2026-12-09 — the band's edge from invariants; tension points inform
+  James, 2026-12-09: "either the sum of its peaks. the interaction points between oscillating points of polarity. or the calculated average from invariants." · "test them with an actual use case" · "okay so verdict? also using the tension points from anomolies or contradiction, to inform. this is anonmomly detection. its agnostic. can be used for an unbelievable amount"
+
+  - His three readings tested on COS's own ledger (29,565 events): invariants flagged 1.6–2.4% of ordinary stalls and slow calls, against
+    17–19% (sum of peaks) and 9–11% (polarity points); its top gaps were real freezes (248 s, 239 s on 2026-12-03).
+  - emerge/emerge/field/wave.eg: the band is the crests' mean plus their own widest spread (edge_hi), troughs likewise (edge_lo); a turning
+    point past what the ones before it held is a tension point, given back for RAID to read. Tests: wave 7/7, causal 4, synth 7, regime 7,
+    measure 5. CFR's measure rebuilt.
+  - A first build kept tension points out of the band; on real data it shrank and flagged 9.9%; taken back.
+  - Found: COS runs git on D:\Backups\Downloads\nexus-0.60.356\nexus, blocking it up to 22 s.
+}
