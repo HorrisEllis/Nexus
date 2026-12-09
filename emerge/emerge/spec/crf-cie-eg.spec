@@ -1923,3 +1923,11 @@ spec:
 # rename still had to be followed by hand (95 files): that is the gap CRF-CIE-EG closes once it is the encoding (his order: after RAID, WARP
 # 2 and Intelligence). Found, said: the spec compiler's gap-field test reads 6 gaps on this spec (3 structural:orphaned, 3 propagation),
 # present before today (0 at 0.60.340, 6 before 0.60.788's addenda); not from the rename.
+
+# ── ADDENDUM 2026-12-09 (0.60.799) — the drawbridge's core is CRF-CIE-EG itself (his) ──
+# James, 2026-12-09: "im thinking we need to make the core .eg for the drawbridge. but that needs crf-cie-eg completed." · then, when the coder
+# placed the drawbridge's core as a step of its own: "it is the drawbridge look at it". Read again: lang/cie/crf.eg opens "CRF-CIE-EG, the
+# drawbridge" (his, 2026-12-04: "Call the drawbridge crf-cie-eg"); emerge/kinds/drawbridge.eg's every ask crosses it. So completing CRF-CIE-EG
+# (its own encoding, his order step 2) is making the drawbridge's core; there is no separate step. What is still JavaScript beside it,
+# lib/drawbridge-registry.js (DB9/DB10: a system's registry as its dependency graph, with its negative space; 8 files use it), folds into
+# CRF-CIE-EG's registry, where dependencies are recorded as it encodes (ADDENDUM 0.60.792), and is retired with it.

@@ -1,0 +1,10 @@
+// CHANGELOG-0.60.799: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-799-2026-12-09-the-drawbridge-is-crf-cie-eg : section id "changelog.0.60.799.s-0-60-799-2026-12-09-the-drawbridge-is-crf-cie-eg" uuid "d1fae604-9031-4bad-8f88-2026120907990" {
+  # 0.60.799 — 2026-12-09 — the drawbridge's core is CRF-CIE-EG itself
+  James, 2026-12-09: "im thinking we need to make the core .eg for the drawbridge. but that needs crf-cie-eg completed." · "it is the drawbridge look at it"
+
+  - No separate step: lang/cie/crf.eg is the drawbridge (his, 2026-12-04). Completing CRF-CIE-EG is making its core.
+  - lib/drawbridge-registry.js (JS, 8 users) folds into CRF-CIE-EG's registry and retires with it.
+  - the-work.pipeline's CRF-CIE-EG step says so; crf-cie-eg.spec ADDENDUM 0.60.799.
+}

@@ -136,7 +136,7 @@ payload:
 
     # ── 2. CRF-CIE-EG, Emerge's own encoding ("rebuild the core if needed") ──
     - id: encoding
-      label: 'Emerge · CRF-CIE-EG its own bytes; every boundary by its interaction contract'
+      label: 'Emerge · CRF-CIE-EG, the drawbridge (lang/cie/crf.eg): its own bytes, every boundary by its contract, the registry and its dependencies in it (lib/drawbridge-registry.js retired)'
       depends_on: [field, observe-to-raid, spatial-baseline, source-encoding]
       step: { type: log, config: { message: 'done_encoding={{vars.done_encoding}}' } }
       gate: { matches: 'done_encoding=0\.60\.' }
