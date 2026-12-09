@@ -224,7 +224,7 @@ fn _do_idea(root: string, dir: string, run: map, o: map): map {
 
 fn _do_intent(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "intent", "", "running", "", null); _save(dir, r)
-  r = _step(dir, r, "intent", "", R.open(root, r.words, dir, 3, 0.4))
+  r = _step(dir, r, "intent", "", R.open(root, BS.with_phases(root, r.words), dir, 3, 0.4))
   if r.state == "held" { return _go(r) }
   // the contract's end state is the idea
   if path_exists(dir + "/request.contract") and get(r, "idea", null) != null {

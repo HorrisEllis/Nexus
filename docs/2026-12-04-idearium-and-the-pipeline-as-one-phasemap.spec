@@ -426,3 +426,16 @@ spec:
   # The idea hub had no way in (its tile hidden since 0.39.295); the ideas count opens it now (dd2332fc7).
   # Order now: ground what Nexus already offers, end to end, tested by the coder, starting with Nexus building itself in the automation engine
   #   (the build pipelines, task after task); RAID12 (specs to sell) next, as soon as the build path is proven.
+  # ── ADDENDUM 2026-12-09 (night) — RAID7 slice a: RAID's run builds his phases and maps; Copilot end to end (his) ──
+  # James, 2026-12-09: "keep going. get it building end to end. you need to have it use say." · "yes the pipeline and the end state first with
+  # the quesions and judgement" · "like the pipeline needs to start from raid. like with the questions and stuff." · "like this is meant to
+  # build my ideas. like it needs to be able to build from my specs, phases, problems in nexyus." · "like i want all of this integrated with
+  # copilot. same with building uis. like i want emergent graphics in copilot." · "like copilot needs to build things end to end"
+  # Built (8071b0c6c): raid/pipeline/build-step.eg; run.framework's kind step gives kind-code when his words name his phases or maps, and the
+  #   build step plans and runs each in the engine (POST /api/cos/pipeline/plan, run), after RAID's questions and his OK, judged by Emerge's
+  #   compiler and the phase's own test. Copilot's "build …" starts it (raid/copilot/chat/server.js, unchanged).
+  # Found grounding it (fixed): the phase reader missed ids like PC33c2 (56e208788); the build's "figure out how" counted as a recovery, so an
+  #   unbuilt phase was logged built (51f56478c; the false line corrected in the ledger, not removed).
+  # Open, in order: slice b, problems (a problem becomes a phase first, phase.add); slice c, the core loop in the build: say and the
+  #   autocomplete first, then the model held to the core's grammar (lang/core/coding.eg), before the engine's free answer (the 3b writes
+  #   JavaScript today: "t.toLowerCase()", let for var, stopped and corrected mid-answer, run cc85ffd4); EmergentGraphics in Copilot (his).

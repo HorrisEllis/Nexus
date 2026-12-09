@@ -71,6 +71,24 @@ fn named(root: string, words: string): map {
   return { phases: keys, maps: maps }
 }
 
+/** his words with what each phase they name already says (does, proof, examples), so RAID's questions are answered from his map first and
+ *  only what the map does not say is asked of him. 2026-12-09: run bmxgovlyd asked "What is build PC33c1_covers_in_emerge for?", which the
+ *  phase's does already said. Words that name no phase come back as they were. */
+fn with_phases(root: string, words: string): string {
+  let nd = named(root, words)
+  var out = words
+  for k in nd.phases {
+    let p = PH.of(root, k)
+    if p.ok {
+      out = out + "\n\n" + p.id + " (his map " + p.map + ") does: " + str(p.does)
+      if p.proof != null and str(p.proof) != "" { out = out + "\nProof it is done: " + str(p.proof) }
+      let ex = PH.list_of(PH.field(PH.block(read_file(root + "/" + p.map), p.id), "examples"))
+      if len(ex) > 0 { out = out + "\nIts examples, each must hold: " + join(ex, " · ") }
+    }
+  }
+  return out
+}
+
 fn _open(status: string): bool {
   let w = lower(_strip(trim(str(status)), "\"'"))
   for d in ["done", "built", "closed", "shipped", "complete", "superseded", "retired", "folded", "later"] {
