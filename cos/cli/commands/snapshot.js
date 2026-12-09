@@ -54,7 +54,7 @@ function listCommand(host, compartmentName, flags = {}, out = {}) {
   const lines = [''];
   lines.push('  ' + pad('SNAP ID', 12) + '  ' + pad('CREATED', 24) + '  ' + pad('SIZE', 10));
   for (const m of metas) {
-    lines.push('  ' + pad(m.snapId, 12) + '  ' + pad(new Date(m.createdAt).toISOString(), 24) + '  ' + pad(`${m.sizeBytes}B`, 10));
+    lines.push('  ' + pad(m.snapId, 12) + '  ' + pad(require('../../manager/when.js').local(m.createdAt), 24) + '  ' + pad(`${m.sizeBytes}B`, 10));
   }
   lines.push('', `  ${metas.length} snapshot${metas.length !== 1 ? 's' : ''}`, '');
   log(lines.join('\n'));

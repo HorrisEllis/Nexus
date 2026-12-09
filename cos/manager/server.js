@@ -375,7 +375,7 @@ function createServer(sup, opts = {}) {
           if (tool === 'dependencies') { const r = await shell('npm install --no-audit --no-fund', root, 900000); if (!r.ok) throw new Error(`npm install failed: ${r.say}`); const names = await restartAll(); return { says: `dependencies installed; ${names.length} systems restarted` }; }
           if (tool === 'restart') { const names = await restartAll(); return { says: `${names.length} systems restarted` }; }
           const b = require(path.join(root, 'lib/nexus-update.js')).gitBackup({ root, why: 'Settings › Storage and data' }); if (!b.ok) throw new Error(b.error);
-          const fsx = require('fs'), stamp = new Date().toISOString().replace(/[:.]/g, '-'), dir = path.join(path.dirname(root), 'nexus-backups', stamp), folders = fsx.readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory() && !/^(\.|node_modules$|_archive$)/.test(e.name)).map(e => e.name === 'data' ? 'data' : `${e.name}/data`).filter(f => fsx.existsSync(path.join(root, f)));
+          const fsx = require('fs'), stamp = require('./when.js').stamp(Date.now()), dir = path.join(path.dirname(root), 'nexus-backups', stamp), folders = fsx.readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory() && !/^(\.|node_modules$|_archive$)/.test(e.name)).map(e => e.name === 'data' ? 'data' : `${e.name}/data`).filter(f => fsx.existsSync(path.join(root, f)));
           fsx.mkdirSync(dir, { recursive: true }); const tar = await new Promise(z => cp.execFile('tar', ['-czf', 'data.tgz', '-C', root, ...folders], { cwd: dir, timeout: 3600000, windowsHide: true, maxBuffer: 16 << 20 }, (e, o, x) => z({ code: e ? e.code : 0, say: String(x || '').trim().split('\n').pop() })));
           const size = (() => { try { return fsx.statSync(path.join(dir, 'data.tgz')).size; } catch (_) { return 0; } })(); if (!size || (tar.code !== 0 && tar.code !== 1)) throw new Error(`the data archive failed: ${tar.say}`);
           return { says: `backed up: code on ${b.branch}, data in ${dir}`, branch: b.branch, dir, bytes: size };
@@ -785,7 +785,7 @@ if (require.main === module) {
     const AN = () => { if (!_an) { const RT = require('../../emerge/emerge/lang/runtime.js'); _an = require('./eg-build/announce.js')(RT.createRuntime({ file: path.join(__dirname, 'announce.eg') })); } return _an; };
     const plain = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v)));
     const dir = path.join(path.dirname(sup.ledgerFile), 'duties'); const spans = []; let n = 0;
-    const line = (e) => { try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(path.join(dir, `${new Date(e.at).toISOString().slice(0, 10)}.jsonl`), JSON.stringify(e) + '\n'); } catch (_) { /* the next line tries again */ } };
+    const line = (e) => { try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(path.join(dir, `${require('./when.js').day(e.at)}.jsonl`), JSON.stringify(e) + '\n'); } catch (_) { /* the next line tries again */ } };
     sup.duty = (what, why, by, fn) => {
       const b = plain(AN().begin(`d${Date.now().toString(36)}${(n++).toString(36)}`, String(what || ''), String(why || ''), String(by || ''), Date.now()));
       if (!b.ok) { try { sup.record && sup.record('duty-refused', null, `a duty did not run: it does not say its ${b.missing.join(', ')} (${what || 'unnamed'})`); } catch (_) {} return undefined; }
@@ -815,7 +815,7 @@ if (require.main === module) {
       const used = process.cpuUsage(cpu0); cpu0 = process.cpuUsage(); const cpuS = (used.user + used.system) / 1e6;
       if (d > 5000) { const own = cpuS >= (d / 1000) * 0.5 ? 'COS\'s own work' : 'the machine, not COS (sleep, paging or starvation)';
         const os = require('os'); const free = Math.round(os.freemem() / 1048576);
-        try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()}); COS used ${Math.round(cpuS * 10) / 10} s of CPU in it: ${own}; ${free} MB free; ${sup.dutiesIn ? sup.dutiesIn(now - d - 1000, now) : 'duties not recorded'}`); } catch (_) {} console.log(`[cos] stall ${d} ms, cpu ${cpuS} s`); } }, 1000);
+        try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${require('./when.js').local(now)}); COS used ${Math.round(cpuS * 10) / 10} s of CPU in it: ${own}; ${free} MB free; ${sup.dutiesIn ? sup.dutiesIn(now - d - 1000, now) : 'duties not recorded'}`); } catch (_) {} console.log(`[cos] stall ${d} ms, cpu ${cpuS} s`); } }, 1000);
     if (lag.unref) lag.unref(); sup.duty("stall detector", "measures COS's event loop each second; a stall over 5 s is a ledger line naming the duties that ran in it", "boot", () => {}); })();
   let srvRef = null, uiRef = null, duties = null;
   // CE2b — COS restarts itself, after his yes: answer first, stop its systems, then come back — autopilot starts it again (exit 75), else relaunch.js

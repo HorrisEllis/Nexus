@@ -1,0 +1,14 @@
+// emerge/kinds/idea.eg — the idea kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing else
+// breaks. An idea is his, in his exact words, with when he said them and what came from it.
+// James Brooks, 2026-12-09: "needs to be an idea.eg node. with exact quotes, data and time and what came from it" · earlier the same day: "if
+// they are all one system, they wouldn't need to call idearium".
+// Fields: text (his words, exact, never cleaned up), quotes (each exact quote the idea holds, the first its text), said (ms) and said_at (the
+// date and time, UTC, emerge/emerge/lang/core/when.eg), by (who said it), source (where: chat, Copilot, a run, an import), ref (said once: an
+// idea with a ref already kept comes back as it was), tags, phase, and became (what came from it: each { what, version, at, at_iso }, appended,
+// never rewritten). Kept by Idearium's own module, raid/pipeline/idearium/ideas.eg, one file each in Idearium's data folder.
+
+field idea : kind id "kind.idea" uuid "1dea0e9a-7c2b-4d5e-9f10-2026120900ea" {
+  body = "fields"
+  runs = false
+  does = "one idea of his: his exact words and quotes, the date and time he said them, who and where, and what came from it"
+}

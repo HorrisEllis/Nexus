@@ -36,7 +36,7 @@ const STATE_ICON = {
  */
 function renderTree(map) {
   const lines = [];
-  const now   = new Date(map.generatedAt || Date.now()).toISOString();
+  const now   = require('../../manager/when.js').local(map.generatedAt || Date.now());
 
   lines.push('');
   lines.push(`  COMPARTMENT OS  v${map.version || COS_VERSION}`);

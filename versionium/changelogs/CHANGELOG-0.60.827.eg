@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.827: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-827-2026-12-09-cos-in-his-time-zone : section id "changelog.0.60.827.s-0-60-827-2026-12-09-cos-in-his-time-zone" uuid "d1fae604-9031-4bad-8f88-2026120908270" {
+  # 0.60.827 — 2026-12-09 — COS in his time zone
+  James, 2026-12-09: "also fixing the timezone in cos. im in pacific standard time"
+  Before it, the same hour: "needs to be an idea.eg node. with exact quotes, data and time and what came from it"
+
+  - Found: the machine is right (America/Los_Angeles), but COS said every time with toISOString(), which is UTC: eight hours ahead of him in its status, its supervisor's records (pulse missed, adopted, circuit open), its stall messages, its log and notices. Its day files were named by the UTC date, so after 4 pm his time a day's events went into tomorrow's file; backup folders likewise.
+  - His time zone is set once, in COS's own config (cos/nexus.config.json, timeZone: America/Los_Angeles). One way to say a time, cos/manager/when.js: local, day, stamp, clock. The zone is named, never an hour offset, so summer is PDT on its own. A zone that is not a zone is said, and the machine's is used.
+  - Changed to his time: COS's command lines (status, events, branch, compare, intent, map, snapshot, vault, log, notices, workflows), the supervisor's messages, the stall message, the day files and the backup folder names. Stored timestamps (ms, or ISO with Z) stay as records: unambiguous.
+  - Emerge had no way to say a date: emerge/emerge/lang/core/when.eg (iso, date, civil) from milliseconds, UTC, checked against known dates (a leap day included). Emerge has no time zone data yet, so it says UTC with Z: a gap, said.
+  - The idea kind (emerge/kinds/idea.eg): his exact words and quotes, the date and time he said them, who and where, and what came from it. Written; ideas.eg moves onto it next.
+  - Proven: COS's supervisor test 11 of 12; SV-08 fails on the model engines this PC declares, the same before and after this change. The formatter checked by hand: 01:00 UTC on the 10th is the 9th in Pacific; July is PDT.
+  - Not yet: COS's pages in the browser (the canvas's own times); Emerge in his zone.
+}

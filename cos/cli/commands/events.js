@@ -20,7 +20,7 @@ const { HOST } = require('../../foundation/event-contracts.js');
 // ─── Format a single event ────────────────────────────────────────────────────
 
 function formatEvent(ev, opts = {}) {
-  const ts  = new Date(ev.ts || Date.now()).toISOString();
+  const ts  = require('../../manager/when.js').local(ev.ts || Date.now());
   const seq = String(ev.seq ?? '?').padStart(6, ' ');
   const typeStr = String(ev.type || '—');
 

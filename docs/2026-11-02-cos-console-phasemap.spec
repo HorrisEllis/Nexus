@@ -697,3 +697,10 @@ phases_addendum_2026_11_22_storage:
 # Not yet live: COS reads declarations when its manager starts; restarting COS's manager is his act. The compartment.json files stay until
 # COS has run on the compartment.eg once (§0.3: archived, not deleted). Proc_run is not on the native Windows target, so read.test.eg reads
 # by the same expression read.exe runs, not by running it.
+
+# ── ADDENDUM 2026-12-09 (0.60.827) — COS speaks in his time zone (his) ──
+# James, 2026-12-09: "also fixing the timezone in cos. im in pacific standard time". Found: every time COS said was toISOString() (UTC), and
+# its day files were named by the UTC date (after 4 pm Pacific, the next day's file). Built: cos/nexus.config.json timeZone (his,
+# America/Los_Angeles), cos/manager/when.js (local, day, stamp, clock; the zone named, DST by the zone); 21 lines in the console's commands,
+# the supervisor and the manager now say his time; stored timestamps unchanged. Proof: test-cos-supervisor 11/12 (SV-08 unrelated, failing
+# before). Open: the browser pages' own times; a Settings field for the zone (it is a config line today).

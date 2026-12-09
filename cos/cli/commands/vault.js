@@ -190,7 +190,7 @@ function auditCommand(host, flags = {}, out = {}) {
 
   const lines = [''];
   for (const ev of events) {
-    const ts = new Date(ev.timestamp).toISOString();
+    const ts = require('../../manager/when.js').local(ev.timestamp);
     const detail = ev.payload.key ? `key=${ev.payload.key}` : '';
     lines.push(`  ${ts}  ${pad(ev.type, 24)} ${detail}`);
   }

@@ -1949,6 +1949,7 @@ payload:
       emerge/lang/core/prelude.eg: fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a
       emerge/lang/core/primitives.eg: 89375c0d376ddbafff5b82056d27391de6457d225d79d8afbf4b618be3706b8e
       emerge/lang/core/selftest.eg: 7a1b4f60fde76fb51565a73b189279bd4d1f3f8312e0a17d4a30b53f0c9bb56b
+      emerge/lang/core/when.eg: 01da9a67a84a14e5ea0f942720d0777abb5cfc55ec231eb8d43dd0add083ba05
       emerge/lang/eg.js: f172bb8396cc84867f19d2817f3ec924a7ace6f38bb5949ec8ebe30ca09b0296
       emerge/lang/emerge-lang.spec: 73c268cfd197ccd48a1da1dbdcd78593890a0405a14c33cede6c52a8169c3ebd
       emerge/lang/emitter.js: fc313225c77bc2203bace0b05f64f50a402162dd3d6cdf02e0897ff97392705b
@@ -2167,6 +2168,7 @@ payload:
       kinds/database.eg: 2765cb9e001fb49a980e923f11afcdccf528199a3a2842c750476e975da7ab4f
       kinds/drawbridge.eg: 15045f12cf65a1f816382b28510dade779b70acbb5956f34b4751404db549c92
       kinds/hook.eg: 0e175dc69a418ef9ec7c88760a85367ddff2f52eb5f89738b39c9b49e014a017
+      kinds/idea.eg: 0b395bff127c81ed54344ab9a48620417b194d30a12617eb99dae2a9fa503584
       kinds/job.eg: 2ced7a8cc8f198bbfc502520d77530405e7a14e11e0337147ee29bd5325093b9
       kinds/ledger.eg: c4d3ec0d14de857007c9d9a26e68f0aee8bef4d65e1fd3b825b2645bfa3bed91
       kinds/process.eg: 71f78201bdf15437ac5e4bd551883628e1bfc3e7018b31d9f5cc5bbba304a355

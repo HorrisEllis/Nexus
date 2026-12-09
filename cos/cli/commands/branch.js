@@ -44,7 +44,7 @@ function _fmtDuration(ms) {
 
 function _fmtDate(ts) {
   if (!ts) return dim('—');
-  return new Date(ts).toISOString().replace('T', ' ').slice(0, 19);
+  return require('../../manager/when.js').local(ts);
 }
 
 // ── fork ─────────────────────────────────────────────────────────────────────
