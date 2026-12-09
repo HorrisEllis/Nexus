@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
+context: >-
+  pipeline phase RAID12_the_emerge_workshop of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID12_the_emerge_workshop (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796852595781
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852595781
+lastSeenAt: 1796852595781
+fingerprint: null
+payload:
+  id: RAID12_the_emerge_workshop
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/lib/workshop.js
+    - raid/pipeline/idearium/ui/workshop.html
+    - raid/pipeline/idearium/ui/js/workshop.js
+    - raid/pipeline/idearium/ui/ui-editor.html
+    - raid/pipeline/idearium/ui/js/ui-editor.js
+  depends_on:
+    - RAID8_specs_and_maps_the_pipelines
+    - RAID10_one_set_of_screens
+  blocks: []
+  spec: null
+  graph: fc94412073e52e04

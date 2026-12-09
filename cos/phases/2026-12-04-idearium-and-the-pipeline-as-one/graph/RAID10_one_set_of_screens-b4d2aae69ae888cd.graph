@@ -7,11 +7,11 @@ intent: null
 summary: 0 node(s), 0 crossing(s) — not ready
 system: idearium
 tags: []
-exported_at: 1796852098381
+exported_at: 1796852595775
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796852098381
-lastSeenAt: 1796852098381
+firstSeenAt: 1796852595775
+lastSeenAt: 1796852595775
 fingerprint: null
 payload:
   for: RAID10_one_set_of_screens
@@ -30,6 +30,7 @@ payload:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
     dependents:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     upstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
@@ -37,6 +38,7 @@ payload:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
     downstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     blockedBy:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
@@ -51,7 +53,7 @@ payload:
       - >-
         depends on (3): RAID6_one_engine, RAID8_specs_and_maps_the_pipelines,
         RAID9_repositories_the_pipelines · all upstream 4
-      - 'needed by (1): RAID11_idearium_server_retired'
+      - 'needed by (2): RAID11_idearium_server_retired, RAID12_the_emerge_workshop'
     edges:
       - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
         kind: declared

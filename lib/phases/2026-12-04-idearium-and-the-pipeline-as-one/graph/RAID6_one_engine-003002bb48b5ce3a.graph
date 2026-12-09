@@ -7,11 +7,11 @@ intent: null
 summary: 19 node(s), 3 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796852098373
+exported_at: 1796852595761
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796852098373
-lastSeenAt: 1796852098373
+firstSeenAt: 1796852595761
+lastSeenAt: 1796852595761
 fingerprint: null
 payload:
   for: RAID6_one_engine
@@ -170,6 +170,7 @@ payload:
     downstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     blockedBy:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
     unlocks: []
@@ -184,7 +185,7 @@ payload:
     lines:
       - layer 1 · blocked by RAID5_the_census_of_idearium
       - 'depends on (1): RAID5_the_census_of_idearium'
-      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired · all downstream 3'
       - >-
         same files as IP2_the_pipeline_and_engine_into_idearium with no order between them:
         cos/manager/server.js

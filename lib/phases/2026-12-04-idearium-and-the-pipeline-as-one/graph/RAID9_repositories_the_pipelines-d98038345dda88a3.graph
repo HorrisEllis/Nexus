@@ -7,11 +7,11 @@ intent: null
 summary: 0 node(s), 0 crossing(s) — not ready
 system: idearium
 tags: []
-exported_at: 1796852098379
+exported_at: 1796852595771
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796852098379
-lastSeenAt: 1796852098379
+firstSeenAt: 1796852595771
+lastSeenAt: 1796852595771
 fingerprint: null
 payload:
   for: RAID9_repositories_the_pipelines
@@ -34,6 +34,7 @@ payload:
     downstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     blockedBy:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
     unlocks: []
@@ -42,7 +43,7 @@ payload:
     lines:
       - layer 1 · blocked by RAID5_the_census_of_idearium
       - 'depends on (1): RAID5_the_census_of_idearium'
-      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired · all downstream 3'
     edges:
       - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
         kind: declared

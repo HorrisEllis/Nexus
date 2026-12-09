@@ -7,11 +7,11 @@ intent: null
 summary: 25 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796852098370
+exported_at: 1796852595757
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796852098370
-lastSeenAt: 1796852098370
+firstSeenAt: 1796852595757
+lastSeenAt: 1796852595757
 fingerprint: null
 payload:
   for: RAID5_the_census_of_idearium
@@ -212,6 +212,7 @@ payload:
     downstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID7_one_build
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
@@ -229,6 +230,6 @@ payload:
       - 'depends on (0): —'
       - >-
         needed by (4): RAID6_one_engine, RAID7_one_build, RAID8_specs_and_maps_the_pipelines,
-        RAID9_repositories_the_pipelines · all downstream 6 · finishing it unlocks RAID6_one_engine,
+        RAID9_repositories_the_pipelines · all downstream 7 · finishing it unlocks RAID6_one_engine,
         RAID7_one_build, RAID8_specs_and_maps_the_pipelines, RAID9_repositories_the_pipelines
     edges: []

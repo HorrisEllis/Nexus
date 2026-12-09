@@ -349,6 +349,30 @@ spec:
         port; every caller of 127.0.0.1:4800 is moved; then index.js is archived and :4800 is retired.
       gate_out: "nothing in Nexus reaches 127.0.0.1:4800; every Idearium feature answers from RAID"
       proof: "the census's rows all closed; a Copilot request runs end to end with Idearium's server not running"
+  # ── ADDENDUM 2026-12-09 (later) — the go-ahead for RAID6 and RAID10; the build learns quickly; the Emerge workshop (his) ──
+  # James, 2026-12-09: "move the canvas from cos. same with the automation engine/" (the go-ahead for RAID6 and RAID10) · "like i want that
+  # build pipeline for learning. it should learn quickly" (RAID7 expanded below) · "what if we also rebuild spec workshop as a agnostic emerge
+  # workshop. like the ui builder. I want to build specs to make money. it needs to be build for emerge for planning." (RAID12) · Idearium
+  # ideas 9c5f4428, 1aa9ca15, 7c351b86. Also found the same hour: COS's wake read the raw declaration's onDemand, not his setting, so Idearium
+  # was never woken (fixed, dfb76b628).
+  # RAID7, expanded (his "it should learn quickly"; the measure the coder's, to confirm): learning speed is read from its own baseline (§11.5):
+  #   per build, the share of gaps answered first try, tries per passed piece, and the rounds until a repair becomes a rule. Today's baseline
+  #   from raid/data/build: 27,768 gaps asked, 19,547 answered, 1,127 pieces passed, 4 of 1,976 runs landed; a repair becomes a rule only on
+  #   his three-gap rule. What could make it quicker is the build's own, each measured against that baseline: what passed read into the
+  #   autocomplete at once (lang/core/coding.eg learns each pass), the narrowing leaving the model only what can fit (narrow.eg), and a lesson
+  #   carried to every build, not only the next try of the same gap.
+    RAID12_the_emerge_workshop:
+      status: MAPPED
+      depends_on: [RAID8_specs_and_maps_the_pipelines, RAID10_one_set_of_screens]
+      axioms: ["his: \"I want to build specs to make money\"", "RAID_D2 Emerge is where it builds from", "DB32 the canvas", "§3.3 map before build"]
+      files: [raid/pipeline/idearium/lib/workshop.js, raid/pipeline/idearium/ui/workshop.html, raid/pipeline/idearium/ui/js/workshop.js, raid/pipeline/idearium/ui/ui-editor.html, raid/pipeline/idearium/ui/js/ui-editor.js, raid/pipeline/idearium/spec-engine]
+      does: >-
+        The spec workshop (SW1: a spec made by hand or with the agent) and the UI editor (UE1, GrapesJS) become one agnostic Emerge workshop, on
+        the Emerge canvas: a spec is built from kinds, block by block, for planning any end state; the spec is Emerge (the spec compiler speaks
+        Emerge's primitives, the order of 2026-12-04); what is planned there is what the pipeline builds. A spec finished there is a product he
+        can sell: it carries its end state, conditions, tasks and proof.
+      gate_out: "a spec made in the workshop, from kinds, compiles as Emerge and plans a pipeline run"
+      proof: "one spec built there end to end, the plan it makes run by the pipeline; the old workshop and UI editor archived"
 
   # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────
   # James, 2026-12-09: "i want this done." raid/idearium is raid/pipeline/idearium, moved by the refactor tool (plan raid4: 387 files edited,

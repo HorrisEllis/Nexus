@@ -1,0 +1,88 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID12_the_emerge_workshop:fc94412073e52e04
+type: graph
+id: phase:RAID12_the_emerge_workshop:fc94412073e52e04
+context: dependency graph of phase RAID12_the_emerge_workshop
+intent: null
+summary: 7 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796852595781
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852595781
+lastSeenAt: 1796852595781
+fingerprint: null
+payload:
+  for: RAID12_the_emerge_workshop
+  kind: phase
+  repo: null
+  hash: fc94412073e52e04
+  nodes:
+    - path: raid/pipeline/idearium/lib/workshop.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/ui/js/ui-editor.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/ui/js/workshop.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/ui/ui-editor.html
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/ui/workshop.html
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/void.js
+      role: used-by
+      exists: true
+      system: raid
+  edges:
+    - from: raid/pipeline/idearium/api/index.js
+      to: raid/pipeline/idearium/lib/workshop.js
+      kind: requires
+    - from: raid/pipeline/idearium/lib/void.js
+      to: raid/pipeline/idearium/lib/workshop.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+    dependents: []
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by RAID8_specs_and_maps_the_pipelines, RAID10_one_set_of_screens
+      - >-
+        depends on (2): RAID8_specs_and_maps_the_pipelines, RAID10_one_set_of_screens · all upstream
+        5
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+        kind: declared
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+        kind: declared

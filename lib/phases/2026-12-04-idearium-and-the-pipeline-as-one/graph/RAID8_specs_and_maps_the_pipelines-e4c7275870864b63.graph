@@ -7,11 +7,11 @@ intent: null
 summary: 12 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796852098377
+exported_at: 1796852595768
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796852098377
-lastSeenAt: 1796852098377
+firstSeenAt: 1796852595768
+lastSeenAt: 1796852595768
 fingerprint: null
 payload:
   for: RAID8_specs_and_maps_the_pipelines
@@ -107,11 +107,13 @@ payload:
     dependents:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     upstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
     downstream:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID12_the_emerge_workshop
     blockedBy:
       - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
     unlocks: []
@@ -120,7 +122,9 @@ payload:
     lines:
       - layer 1 · blocked by RAID5_the_census_of_idearium
       - 'depends on (1): RAID5_the_census_of_idearium'
-      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+      - >-
+        needed by (3): RAID10_one_set_of_screens, RAID11_idearium_server_retired,
+        RAID12_the_emerge_workshop
     edges:
       - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
         kind: declared
