@@ -77,7 +77,9 @@ function _gitCommits(root) {
 function _changelog(root, file) {
   // its title (the first heading) and, when the version line has no quote, the changelog's own opening line from James
   try {
-    const head = fs.readFileSync(path.join(root, file), 'utf8').split('\n').slice(0, 20);
+    // 0.60.806: through Versionium's read(), so a .eg changelog gives its Markdown, not its box source
+    const m = /CHANGELOG-(\d+\.\d+\.\d+)/.exec(file), c = m ? require('./changelogs.js').read(root, m[1]) : null;
+    const head = (c ? c.text : fs.readFileSync(path.join(root, file), 'utf8')).split('\n').slice(0, 20);
     const t = head.find(l => /^#\s/.test(l));
     return { title: t ? t.replace(/^#\s*/, '').trim() : null, quote: quoteOf(head.find(l => /^\**James\b/.test(l)) || '') };
   } catch (_) { return { title: null, quote: null }; }
@@ -159,7 +161,7 @@ function syncInWorker(v, { root = ROOT, batch = 100, timeoutMs = 30 * 60000 } = 
 function released({ root = ROOT } = {}) {
   const RV = require('../../lib/release-version.js');
   const set = new Set(RV.released({ root }));
-  for (const c of require('./changelogs.js').list(root)) { const m = c.name.match(/^CHANGELOG-(\d+\.\d+\.\d+)\.md$/); if (m) set.add(m[1]); }
+  for (const c of require('./changelogs.js').list(root)) { const m = c.name.match(/^CHANGELOG-(\d+\.\d+\.\d+)\.(md|eg)$/); if (m) set.add(m[1]); }
   return [...set].sort(RV.cmp);
 }
 
@@ -167,8 +169,9 @@ function released({ root = ROOT } = {}) {
 function agreement({ root = ROOT } = {}) {
   const a = require('../../lib/release-version.js').agreement({ root });
   if (!a.version) return a;
-  const C = require('./changelogs.js'), cf = C.forVersion(root, a.version);
-  const place = { place: cf ? cf.rel : C.pathFor(a.version), says: cf ? a.version : null, ok: !!cf, why: cf ? null : 'the release has no changelog (its notes on GitHub come from it)' };
+  // 0.60.806: a .eg changelog counts, and one that renders empty does not (the release is held, never published empty)
+  const C = require('./changelogs.js'), cf = C.forVersion(root, a.version), has = !!C.read(root, a.version);
+  const place = { place: cf ? cf.rel : C.pathFor(a.version), says: has ? a.version : null, ok: has, why: has ? null : (cf ? 'the changelog renders empty' : 'the release has no changelog') + ' (its notes on GitHub come from it)' };
   const places = [...a.places, place];
   return { ...a, places, ok: places.every(p => p.ok) };
 }

@@ -24,7 +24,8 @@ const R = require(path.join(ROOT, 'lib/release-version.js'));
 
 function build({ out = path.join(ROOT, 'dist'), ref = 'HEAD', check = false, root = ROOT } = {}) {
   if (check) {
-    const a = R.agreement({ root });
+    // 0.60.806: Versionium's agreement (lib's places and the changelog, rendered non-empty), so no release is built without its notes
+    const a = require(path.join(ROOT, 'versionium/lib/nexus-releases.js')).agreement({ root });
     if (!a.ok) { const bad = a.places.filter(p => !p.ok).map(p => `${p.place}: ${p.why}`).join('; '); throw Object.assign(new Error(`versions do not agree — ${bad}`), { code: 'VERSIONS_DISAGREE' }); }
   }
   const cur = R.current({ root });

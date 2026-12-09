@@ -10,7 +10,8 @@ name: release
 on:
   push:
     branches: [main]
-    paths: ['lib/version.js', 'package.json', 'CHANGELOG-*.md']
+    # 0.60.806: a changelog added or fixed, or this file changed, also runs it, so the heal step below fills any release left empty
+    paths: ['lib/version.js', 'package.json', 'CHANGELOG-*.md', 'versionium/changelogs/**', 'versionium/lib/changelogs.js', '.github/workflows/release.yml']
   workflow_dispatch:
 
 permissions:
@@ -51,9 +52,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.v.outputs.version }}
         run: |
-          # the changelog lives in versionium/changelogs (his 2026-12-04, the release showed only "Nexus 0.60.697": "okay its missing the changelog")
-          NOTES="versionium/changelogs/CHANGELOG-$V.md"; [ -f "$NOTES" ] || NOTES="CHANGELOG-$V.md"
-          if [ -f "$NOTES" ]; then N=(--notes-file "$NOTES"); else N=(--notes "Nexus $V"); fi
+          # The notes are the release's changelog as Versionium reads it (versionium/lib/changelogs.js notes: CHANGELOG-<v>.eg rendered to
+          # Markdown by Emerge's own converter, or a .md). There is no fallback: until 0.60.806 a missing .md fell back to "Nexus <v>", and
+          # from 0.60.721 (the changelogs became .eg) to 0.60.805 every release went out empty that way. James, 2026-12-09: "the changelogs
+          # need to stop being empty on GitHub fix that before the next commit. Not a patch job. For good." No notes, no release: it fails here.
+          node versionium/lib/changelogs.js notes "$V" > dist/NOTES.md
+          N=(--notes-file dist/NOTES.md)
           # SHA256SUMS beside the zip (0.60.93): Clear Glass checks the download against it, and COS shows the version as verified
           (cd dist && sha256sum "nexus-$V.zip" > SHA256SUMS && cat SHA256SUMS)
           gh release create "v$V" "dist/nexus-$V.zip" "dist/SHA256SUMS" --title "Nexus $V" --target "$GITHUB_SHA" "${N[@]}"
@@ -61,3 +65,24 @@ jobs:
       - name: Already released
         if: steps.v.outputs.tagged == 'yes'
         run: echo "v${{ steps.v.outputs.version }} is already tagged — nothing to publish"
+
+      # 0.60.806 — every run heals: any Nexus release on GitHub whose notes are empty or only "Nexus <v>" gets its changelog, read as above.
+      # Idempotent (a release with real notes is never touched); a release with no changelog in Versionium is named, never invented.
+      - name: Fill any release left without its changelog
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name | test("^v[0-9]")) | select(((.body // "") | gsub("\\s"; "")) == "" or .body == ("Nexus " + (.tag_name | ltrimstr("v")))) | .tag_name' > empty.txt
+          echo "$(wc -l < empty.txt) release(s) without notes"
+          fixed=0; missing=0
+          while read -r T; do
+            V="${T#v}"
+            if node versionium/lib/changelogs.js notes "$V" > notes.md 2>/dev/null; then
+              gh release edit "$T" --notes-file notes.md && fixed=$((fixed+1))
+            else
+              echo "::warning::$T has no changelog in versionium/changelogs: left as it is, not invented"; missing=$((missing+1))
+            fi
+          done < empty.txt
+          echo "filled $fixed, without a changelog $missing"

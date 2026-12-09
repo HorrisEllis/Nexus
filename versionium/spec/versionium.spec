@@ -400,3 +400,20 @@ spec:
 # never re-forked; an unknown source is refused ("no such commit or branch …", reason first). engine.branches(),
 # engine.forkPoint(). Routes: POST /api/versionium/commit takes `from`; GET/POST /api/versionium/branches. First user:
 # lib/code-edit.js stage() — repo-<uuid>@staging forked from repo-<uuid>. Proven by tests/modules/test-staging-s0-s1.test.js.
+
+# ── ADDENDUM 2026-12-09 (0.60.806) — the release notes, for good ──
+# James, 2026-12-09: "the changelogs need to stop being empty on GitHub fix that before the next commit. Not a patch job. For good. I don't do duct tape repair." · and, the same message: "That's also the iteration system, regression gate and progress tracking to prevent redundancy. Build from nexus first."
+# Found: 275 of the 285 Nexus releases on GitHub had the notes "Nexus <version>" or none. Two causes, one root. The changelogs became Emerge
+# (.eg section boxes, his 2026-12-05 "no md no json") at 0.60.721, but Versionium's changelogs.js, the one place every reader asks, only
+# knew .md; so the release gate, the zip, Idearium's Releases view, the phase census and the README's release ledger all saw "no changelog",
+# and the workflow's fallback published "Nexus <v>". Older .md releases were empty too, from the same fallback when the file was not found.
+# Fixed at the source, with what Nexus has: versionium/lib/changelogs.js finds CHANGELOG-<v>.eg first (a .md for older releases) and read()
+# gives Markdown rendered by Emerge's own converter (emerge/kinds/convert/markdown.eg md, AD7), never a second renderer; empty notes are no
+# notes. The gate: nexus-releases agreement requires non-empty notes, and scripts/release-zip.js --check now uses it, so no release builds
+# without its notes. .github/workflows/release.yml: notes only from 
+ode versionium/lib/changelogs.js notes <v>, no fallback (no notes,
+# no release); a step on every run fills any release whose notes are empty or "Nexus <v>" (idempotent; a release with no changelog is named,
+# never invented). The scanners (lib/changelog-files.js, phase-census.js, context-atlas.js) and lib/readme-generate.js read .eg too.
+# Regression tests: tests/modules/test-changelogs-home.test.js CH-05 (every kind renders non-empty Markdown; the release has its own), CH-06
+# (no fallback, the heal step present); 6/6. Found, not from this change: test-readme-generate RG-01 expects 15 systems, finds 17 (fails before);
+# RG-02 holds README under 512 KiB, against "the atlas only grows" (his 2026-12-09): his call.

@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.806: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-806-2026-12-09-release-notes : section id "changelog.0.60.806.s-0-60-806-2026-12-09-release-notes" uuid "d1fae604-9031-4bad-8f88-2026120908060" {
+  # 0.60.806 — 2026-12-09 — the release notes on GitHub, for good
+  James, 2026-12-09: "the changelogs need to stop being empty on GitHub fix that before the next commit. Not a patch job. For good. I don't do duct tape repair."
+
+  - Found: 275 of 285 Nexus releases on GitHub showed only "Nexus <version>". Versionium's changelogs.js knew only .md; the changelogs are .eg since 0.60.721.
+  - versionium/lib/changelogs.js: .eg first, rendered to Markdown by Emerge's own converter (markdown.eg); empty notes are no notes.
+  - The gate: Versionium's agreement and release-zip --check hold any release without notes. The workflow has no "Nexus <v>" fallback.
+  - The heal: every release run fills any release on GitHub left without its changelog (all 275 have one).
+  - The scanners and the README's release ledger read .eg too, so the atlas's ledger counts every release again.
+  - Tests: changelogs 6/6 (CH-05, CH-06 new). RG-01 (15 systems, 17 found) fails before this change too.
+}

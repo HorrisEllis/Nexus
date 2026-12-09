@@ -28,7 +28,8 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     const all = CL.list();
     assert.ok(all.length > 400 && all.every(c => c.rel.startsWith('versionium/changelogs/')), `${all.length}`);
     const f = CL.forVersion(undefined, v);
-    assert.strictEqual(f.rel, `versionium/changelogs/CHANGELOG-${v}.md`);
+    // 0.60.806: .eg since 0.60.721 (a fixed .md here was the blind spot itself)
+    assert.ok(/^versionium\/changelogs\/CHANGELOG-[\d.]+\.(eg|md)$/.test(f.rel), f.rel);
     assert.ok(/^# /.test(CL.read(undefined, `v${v}`).text));
     const t = fs.mkdtempSync(path.join(os.tmpdir(), 'ch-old-'));
     fs.writeFileSync(path.join(t, 'CHANGELOG-0.1.2.md'), '# 0.1.2 old\n');
@@ -43,9 +44,9 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     const RV = require(path.join(ROOT, 'lib/release-version.js'));
     assert.ok(RV.released().includes(v));
     const place = require(path.join(ROOT, 'versionium/lib/nexus-releases.js')).agreement().places.find(p => /CHANGELOG/.test(p.place));   // 0.60.277 — Versionium's agreement
-    assert.deepStrictEqual([place.place, place.ok], [`versionium/changelogs/CHANGELOG-${v}.md`, true]);
+    assert.deepStrictEqual([place.place, place.ok], [CL.forVersion(ROOT, v).rel, true]);   // 0.60.806: .eg or .md
     const PC = require(path.join(ROOT, 'lib/phase-census.js'));
-    if (typeof PC.releases === 'function') assert.ok(PC.releases(ROOT).some(r => r.ref === `CHANGELOG-${v}.md`));
+    if (typeof PC.releases === 'function') assert.ok(PC.releases(ROOT).some(r => r.ref === CL.forVersion(ROOT, v).name));
   });
 
   await test('CH-03', 'wired: the route and the command', async () => {
@@ -76,6 +77,29 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     assert.strictEqual(d.querySelector('.rel-cl-text').textContent, '# 0.60.273 — accessibility per site');
     assert.strictEqual(calls.filter(c => c.startsWith('/api/releases/changelog')).length, 1, 'read once');
     assert.strictEqual(calls.find(c => c.startsWith('/api/releases/changelog')), '/api/releases/changelog?version=0.60.273');
+  });
+
+  // 0.60.806 — the regression gate for empty releases (James, 2026-12-09: "the changelogs need to stop being empty on GitHub ... For good.")
+  await test('CH-05', 'every changelog Versionium keeps, .eg or .md, gives non-empty Markdown notes; the release has its own', async () => {
+    const all = CL.list(ROOT).filter(c => c.version);
+    assert.ok(all.some(c => c.name.endsWith('.eg')), 'the .eg changelogs are listed');
+    const sample = [...all.filter(c => c.name.endsWith('.eg')).slice(-5), ...all.filter(c => c.name.endsWith('.md')).slice(-2)];
+    for (const c of sample) {
+      const t = CL.notes(ROOT, c.version);
+      assert.ok(t && t.trim().length > 20, `${c.name} renders empty`);
+      assert.ok(!/^\s*(box|field)\s+\S+\s*:\s*section\b/m.test(t), `${c.name} came out as box source, not Markdown`);
+    }
+    const cur = require(path.join(ROOT, 'lib/release-version.js')).current({ root: ROOT }).version;
+    assert.ok(CL.notes(ROOT, cur), `the current release ${cur} has no notes`);
+    const a = require(path.join(ROOT, 'versionium/lib/nexus-releases.js')).agreement({ root: ROOT });
+    assert.ok(a.places.find(p => /changelogs\//.test(p.place)).ok, 'the agreement holds the changelog');
+  });
+
+  await test('CH-06', 'the release workflow never publishes "Nexus <v>" as notes, and heals any release left empty', async () => {
+    const w = fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'utf8');
+    assert.ok(!/--notes\s+"Nexus \$V"/.test(w), 'the "Nexus <v>" fallback is back');
+    assert.ok(/versionium\/lib\/changelogs\.js notes "\$V"/.test(w), 'the notes come from Versionium');
+    assert.ok(/Fill any release left without its changelog/.test(w), 'the heal step');
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`); process.exitCode = failed ? 1 : 0;
