@@ -1,0 +1,33 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+context: >-
+  pipeline phase RAID8_specs_and_maps_the_pipelines of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID8_specs_and_maps_the_pipelines (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098377
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098377
+lastSeenAt: 1796852098377
+fingerprint: null
+payload:
+  id: RAID8_specs_and_maps_the_pipelines
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/spec-engine
+    - raid/pipeline/idearium/phases
+    - raid/pipeline/idearium/spec-engine/phase-ledger.cjs
+    - raid/pipeline/idearium/spec-engine/phase-specs.cjs
+  depends_on:
+    - RAID5_the_census_of_idearium
+  blocks: []
+  spec: null
+  graph: e4c7275870864b63

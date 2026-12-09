@@ -1,0 +1,48 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID9_repositories_the_pipelines:d98038345dda88a3
+type: graph
+id: phase:RAID9_repositories_the_pipelines:d98038345dda88a3
+context: dependency graph of phase RAID9_repositories_the_pipelines
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1796852098379
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098379
+lastSeenAt: 1796852098379
+fingerprint: null
+payload:
+  for: RAID9_repositories_the_pipelines
+  kind: phase
+  repo: null
+  hash: d98038345dda88a3
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by RAID5_the_census_of_idearium
+      - 'depends on (1): RAID5_the_census_of_idearium'
+      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+        kind: declared

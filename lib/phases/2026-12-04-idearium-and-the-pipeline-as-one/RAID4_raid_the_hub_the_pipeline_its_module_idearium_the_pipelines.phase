@@ -9,11 +9,11 @@ intent: null
 summary: RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines (?) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1796823167173
+exported_at: 1796852089953
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823167173
-lastSeenAt: 1796823167173
+firstSeenAt: 1796852089953
+lastSeenAt: 1796852089953
 fingerprint: null
 payload:
   id: RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
@@ -29,4 +29,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: a6c4ee8e2cae3980
+  graph: 3b23713c54f7c6cd

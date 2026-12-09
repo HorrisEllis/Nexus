@@ -1,0 +1,63 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines:3b23713c54f7c6cd
+type: graph
+id: phase:RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines:3b23713c54f7c6cd
+context: dependency graph of phase RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796852098367
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098367
+lastSeenAt: 1796852098367
+fingerprint: null
+payload:
+  for: RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+  kind: phase
+  repo: null
+  hash: 3b23713c54f7c6cd
+  nodes:
+    - path: raid/compartment.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/idearium/api/index.js
+      role: changes
+      exists: false
+      system: raid
+    - path: raid/idearium/lib/db.js
+      role: changes
+      exists: false
+      system: raid
+    - path: raid/pipeline/run.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts:
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+        files:
+          - raid/pipeline/run.eg
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+        files:
+          - raid/compartment.eg
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+      - 'same files as RAID6_one_engine with no order between them: raid/pipeline/run.eg'
+      - 'same files as RAID11_idearium_server_retired with no order between them: raid/compartment.eg'
+    edges: []

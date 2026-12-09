@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID7_one_build
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID7_one_build
+context: pipeline phase RAID7_one_build of docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID7_one_build (?) — 7 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098375
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098375
+lastSeenAt: 1796852098375
+fingerprint: null
+payload:
+  id: RAID7_one_build
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/lib/emerge-rung.cjs
+    - raid/pipeline/idearium/lib/gaps.eg
+    - raid/pipeline/idearium/lib/hints.eg
+    - raid/pipeline/idearium/lib/regress.eg
+    - raid/pipeline/idearium/lib/autocorrect.eg
+    - emerge/emerge/lang/core/coding.eg
+    - raid/pipeline/coding.eg
+  depends_on:
+    - RAID5_the_census_of_idearium
+  blocks: []
+  spec: null
+  graph: 63b772f063359115

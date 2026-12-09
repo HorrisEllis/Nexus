@@ -1,0 +1,136 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID7_one_build:63b772f063359115
+type: graph
+id: phase:RAID7_one_build:63b772f063359115
+context: dependency graph of phase RAID7_one_build
+intent: null
+summary: 15 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796852098375
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098375
+lastSeenAt: 1796852098375
+fingerprint: null
+payload:
+  for: RAID7_one_build
+  kind: phase
+  repo: null
+  hash: 63b772f063359115
+  nodes:
+    - path: emerge/emerge/lang/core/coding.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: raid/pipeline/coding.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/autocorrect.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/emerge-rung.cjs
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/gaps.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/hints.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/regress.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: _emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: _emerge
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-index.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-registry.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/pipeline/idearium/lib/autocorrect.eg.cjs
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/hints.eg.cjs
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/regress.eg.cjs
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: _emerge/lang/runtime.js
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: raid/pipeline/idearium/lib/autocorrect.eg.cjs
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: raid/pipeline/idearium/lib/regress.eg.cjs
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: raid/pipeline/idearium/lib/hints.eg.cjs
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: lib/node-export.js
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: lib/node-index.js
+      kind: requires
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: lib/node-registry.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/index.js
+      to: raid/pipeline/idearium/lib/emerge-rung.cjs
+      kind: requires
+  crossings:
+    - from: raid/pipeline/idearium/lib/emerge-rung.cjs
+      to: _emerge/lang/runtime.js
+      fromSystem: raid
+      toSystem: _emerge
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by RAID5_the_census_of_idearium
+      - 'depends on (1): RAID5_the_census_of_idearium'
+      - 'needed by (1): RAID11_idearium_server_retired'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+        kind: declared

@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+context: pipeline phase RAID6_one_engine of docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID6_one_engine (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098373
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098373
+lastSeenAt: 1796852098373
+fingerprint: null
+payload:
+  id: RAID6_one_engine
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - cos/manager/automation-door.js
+    - cos/manager/server.js
+    - raid/pipeline/run.eg
+    - raid/pipeline/tasks.eg
+    - emerge/kinds/task.eg
+  depends_on:
+    - RAID5_the_census_of_idearium
+  blocks: []
+  spec: null
+  graph: 003002bb48b5ce3a

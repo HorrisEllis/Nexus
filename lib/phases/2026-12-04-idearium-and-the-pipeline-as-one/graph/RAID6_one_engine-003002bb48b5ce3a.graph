@@ -1,0 +1,196 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID6_one_engine:003002bb48b5ce3a
+type: graph
+id: phase:RAID6_one_engine:003002bb48b5ce3a
+context: dependency graph of phase RAID6_one_engine
+intent: null
+summary: 19 node(s), 3 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796852098373
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098373
+lastSeenAt: 1796852098373
+fingerprint: null
+payload:
+  for: RAID6_one_engine
+  kind: phase
+  repo: null
+  hash: 003002bb48b5ce3a
+  nodes:
+    - path: cos/manager/automation-door.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: changes
+      exists: true
+      system: cos
+    - path: emerge/kinds/task.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: raid/pipeline/run.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/tasks.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: cos/manager/cli.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: tests/modules/test-orchestrator-automation.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cos/manager/autopilot-door.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/notices.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/proposals.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/system-config.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/updates.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: uses
+      exists: true
+      system: cos
+    - path: lib/raid-port.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/automation/engine.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/pipeline.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/routes.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: cos/manager/automation-door.js
+      to: raid/automation/engine.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: raid/automation/routes.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/proposals.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/usage.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/autopilot-door.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/updates.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/notices.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/system-config.js
+      kind: requires
+    - from: cos/manager/cli.js
+      to: cos/manager/automation-door.js
+      kind: requires
+    - from: tests/modules/test-orchestrator-automation.test.js
+      to: cos/manager/automation-door.js
+      kind: requires
+  crossings:
+    - from: cos/manager/automation-door.js
+      to: raid/automation/engine.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+    - from: cos/manager/automation-door.js
+      to: raid/automation/pipeline.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+    - from: cos/manager/automation-door.js
+      to: raid/automation/routes.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    unlocks: []
+    conflicts:
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+        files:
+          - cos/manager/server.js
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines
+        files:
+          - raid/pipeline/run.eg
+    dangling: []
+    lines:
+      - layer 1 · blocked by RAID5_the_census_of_idearium
+      - 'depends on (1): RAID5_the_census_of_idearium'
+      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+      - >-
+        same files as IP2_the_pipeline_and_engine_into_idearium with no order between them:
+        cos/manager/server.js
+      - >-
+        same files as RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines with no
+        order between them: raid/pipeline/run.eg
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+        kind: declared

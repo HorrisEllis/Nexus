@@ -1,0 +1,36 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+context: >-
+  pipeline phase RAID11_idearium_server_retired of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID11_idearium_server_retired (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098384
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098384
+lastSeenAt: 1796852098384
+fingerprint: null
+payload:
+  id: RAID11_idearium_server_retired
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/api/index.js
+    - raid/compartment.eg
+    - raid/copilot/chat/server.js
+  depends_on:
+    - RAID6_one_engine
+    - RAID7_one_build
+    - RAID8_specs_and_maps_the_pipelines
+    - RAID9_repositories_the_pipelines
+    - RAID10_one_set_of_screens
+  blocks: []
+  spec: null
+  graph: 842c3379f688511c

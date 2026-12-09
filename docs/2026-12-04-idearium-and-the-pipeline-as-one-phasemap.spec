@@ -262,6 +262,94 @@ spec:
       gate_out: "nothing in raid/ calls 127.0.0.1:4800; raid/idearium is raid/pipeline/idearium; RAID's ideas are in RAID's data"
       proof: "a Copilot request runs end to end through the pipeline with RAID's ideas logged by direct call; the pipeline, Idearium and RAID tests pass from the new paths"
 
+  # ── ADDENDUM 2026-12-09 — every aspect of Idearium the pipeline's, built from Emerge (his; RAID5–RAID11 written; nothing above changed) ──
+  # James, 2026-12-09: "what does idearium have left? what if we merge the pipeline. automation engine. like i want all of the idearium features
+  # for raid i feel like or the pipeline" · "yes. i want all the idearium aspects. what about merging that and also emerge as where it builds
+  # from" (Idearium idea 0619c0d3). It restates IP_D1 as decided on 2026-12-04 ("the pipeline and automation and idearium into one … make it
+  # raid") and RAID4 ("the pipeline should be a module of raid … idearium a module of the pipeline"); the newer wins (§8.8).
+  # Found today (the coder's count): Idearium is ~84,000 lines (ui 21,801 · spec-engine 14,350 · api 12,763 · lib 10,395 · repo 9,626 · cli,
+  # refactor, hub, architecture-spec ~5,400) and 1,255 phase files; there are three pipeline engines (RAID's run, the automation engine run
+  # inside COS's process, the learning build) and a fourth copy of the build in Idearium's lib.
+  # RAID_D1 (his, 2026-12-09): every aspect of Idearium is kept and becomes the pipeline's, inside RAID; none is lost (§0.3). The coder's
+  #   reading, to confirm: where this meets IP_D2 ("features … should be in other systems"), the newer wins: an aspect stays with RAID's
+  #   pipeline; only a true duplicate of what another system already does is folded into one copy, said in the census, never dropped.
+  # RAID_D2 (his, 2026-12-09): Emerge is where it builds from. Each slice moves a part by the refactor tool first (undoable, proven), then the
+  #   part's JavaScript is replaced by Emerge on the core (kinds, the drawbridge, WARP 2, narrow, the compiler), written by the pipeline's own
+  #   build (raid/pipeline/build): Nexus building Nexus, measured each slice (lines replaced; pieces the build wrote, by hand, refused) (§17.13).
+    RAID5_the_census_of_idearium:
+      status: MAPPED
+      depends_on: []
+      axioms: ["§0.3 nothing lost", "§8.6 reuse before build", "RAID_D1"]
+      files: [raid/pipeline/idearium/api/index.js, raid/pipeline/idearium/ui, raid/pipeline/idearium/spec-engine, raid/pipeline/idearium/lib, raid/pipeline/idearium/repo, raid/pipeline/idearium/cli, raid/automation, raid/pipeline/build]
+      does: >-
+        One row per feature of Idearium and per file of the automation engine: what it is, who calls it, the slice that carries it (RAID6–RAID11),
+        and what it is built from in Emerge (an existing kind, a new one, or the build to write). A duplicate (Idearium's lib copy of the build,
+        two autocorrects, two canvases) names the one copy it folds into. Extends IP0's census; does not repeat it.
+      gate_out: "every file has its slice and its Emerge base, or is a named duplicate; none unknown"
+      proof: "the census node, read by RAID6–RAID11"
+    RAID6_one_engine:
+      status: MAPPED
+      depends_on: [RAID5_the_census_of_idearium]
+      axioms: ["§5.9 sovereignty", "IP_D3 COS supervises", "RAID_D2"]
+      files: [raid/automation, cos/manager/automation-door.js, cos/manager/server.js, raid/pipeline/run.eg, raid/pipeline/tasks.eg, emerge/kinds/task.eg]
+      does: >-
+        RAID's run (run.eg, the .task graph) is the one runner. The automation engine's step kinds (workflow, macro, script, agent, cron, gate)
+        are a .task's do; its reuse, ladder, constraints and run ledger hold for every task. The engine runs as the pipeline's own, not inside
+        COS's process: COS starts, watches and restarts it. engine.js and pipeline.js are then rewritten in Emerge by the build, piece by piece.
+      gate_out: "COS requires nothing in raid/automation; a .task whose do is a workflow runs through run.eg"
+      proof: "the engine's tests pass from the pipeline; a Fiverr workflow and a build pipeline both run as tasks; COS boots without the engine"
+    RAID7_one_build:
+      status: MAPPED
+      depends_on: [RAID5_the_census_of_idearium]
+      axioms: ["§8.6", "RAID_D2", "his 2026-12-09: \"like it was learning\""]
+      files: [raid/pipeline/build, raid/pipeline/idearium/lib/emerge-rung.cjs, raid/pipeline/idearium/lib/gaps.eg, raid/pipeline/idearium/lib/hints.eg, raid/pipeline/idearium/lib/regress.eg, raid/pipeline/idearium/lib/autocorrect.eg, emerge/emerge/lang/core/coding.eg, raid/pipeline/coding.eg]
+      does: >-
+        raid/pipeline/build is the one coding loop. Idearium's copy of the rung is archived; its build button calls the pipeline's build directly.
+        The core's autocomplete and its grammar (lang/core/coding.eg) become a step of the rung before the model; RAID's coding tasks are handed
+        to it. What it learned (raid/data/build: 1,976 runs, the gap chains, ways, notes, the repair stream) keeps counting.
+      gate_out: "one rung in Nexus; RAID's coding task, Idearium's build and the engine's build step all reach it"
+      proof: "a phase built through the rung with the autocomplete writing words before the model, its passed pieces in the same stream"
+    RAID8_specs_and_maps_the_pipelines:
+      status: MAPPED
+      depends_on: [RAID5_the_census_of_idearium]
+      axioms: ["RF the refactor tool", "RAID_D2", "§3.3 map before build"]
+      files: [raid/pipeline/idearium/spec-engine, raid/pipeline/idearium/phases]
+      does: >-
+        The spec engine (phase ledger, phase graphs, spec compiler, templates) and the phase store become the pipeline's: where an end state
+        and its conditions come from. Moved by the refactor tool; then rewritten in Emerge by the build, the phase ledger first.
+      gate_out: "every phase-ledger and phase-specs call works from the new place; the spec compiler's suites pass"
+      proof: "this map's phases logged and graphed from the new place"
+    RAID9_repositories_the_pipelines:
+      status: MAPPED
+      depends_on: [RAID5_the_census_of_idearium]
+      axioms: ["RF the refactor tool", "RAID_D2", "IP_D2 ideas to repos"]
+      files: [raid/pipeline/idearium/repo]
+      does: >-
+        Repositories (import, scan, snapshot and restore, roadmap, proof run, deviation, file state, watcher) become the pipeline's: the material
+        a task works on and the proof that it held. Moved by the refactor tool; then rewritten in Emerge by the build.
+      gate_out: "a repository imports, snapshots and restores from the new place"
+      proof: "the repo suites pass from the new place; a snapshot restored byte for byte"
+    RAID10_one_set_of_screens:
+      status: MAPPED
+      depends_on: [RAID6_one_engine, RAID8_specs_and_maps_the_pipelines, RAID9_repositories_the_pipelines]
+      axioms: ["§5.9", "RAID_D1", "DB32 the canvas (EmergentGraphics canvas.spec, its own project)"]
+      files: [raid/pipeline/idearium/ui, cos/ui/automation, cos/ui/pipeline-editor, cos/ui/canvas, cos/ui/run-canvas-preview, cos/ui/run-console-preview, cos/ui/cockpit-raid-preview]
+      does: >-
+        Idearium's screens and COS's pipeline screens are one set, the pipeline's, served from RAID's own way in (RAID4 b). COS keeps only its
+        supervisor screens. They are replaced, screen by screen, by the Emerge canvas (DB32), never rewritten in JavaScript.
+      gate_out: "cos/ui holds no pipeline, canvas or run screen; each opens from RAID"
+      proof: "a pipeline opened, run and edited from RAID's screens; COS's cockpit shows only supervision"
+    RAID11_idearium_server_retired:
+      status: MAPPED
+      depends_on: [RAID6_one_engine, RAID7_one_build, RAID8_specs_and_maps_the_pipelines, RAID9_repositories_the_pipelines, RAID10_one_set_of_screens]
+      axioms: ["§5.9 direct calls through each core", "DB27 one core, two ways in", "§0.3"]
+      files: [raid/pipeline/idearium/api/index.js, raid/compartment.eg, raid/copilot/chat/server.js]
+      does: >-
+        Each of Idearium's routes is RAID's, answered by RAID's core through its drawbridge (the interaction contract), directly or on RAID's one
+        port; every caller of 127.0.0.1:4800 is moved; then index.js is archived and :4800 is retired.
+      gate_out: "nothing in Nexus reaches 127.0.0.1:4800; every Idearium feature answers from RAID"
+      proof: "the census's rows all closed; a Copilot request runs end to end with Idearium's server not running"
+
   # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────
   # James, 2026-12-09: "i want this done." raid/idearium is raid/pipeline/idearium, moved by the refactor tool (plan raid4: 387 files edited,
   # 1 folder moved, proven by 7 tests, undoable). 36 lines it left for a person, done by hand (22 in code; the rest history, kept as written).

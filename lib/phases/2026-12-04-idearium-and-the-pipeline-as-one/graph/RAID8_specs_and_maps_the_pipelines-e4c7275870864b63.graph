@@ -1,0 +1,126 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID8_specs_and_maps_the_pipelines:e4c7275870864b63
+type: graph
+id: phase:RAID8_specs_and_maps_the_pipelines:e4c7275870864b63
+context: dependency graph of phase RAID8_specs_and_maps_the_pipelines
+intent: null
+summary: 12 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796852098377
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098377
+lastSeenAt: 1796852098377
+fingerprint: null
+payload:
+  for: RAID8_specs_and_maps_the_pipelines
+  kind: phase
+  repo: null
+  hash: e4c7275870864b63
+  nodes:
+    - path: raid/pipeline/idearium/spec-engine/phase-ledger.cjs
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: lib/nexus-self/systems.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-dag.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-files.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-graph.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-map-auto.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-plan.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/pipeline-nodes.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/pipeline/idearium/spec-engine/spec-compiler/lib/compiler.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: raid/pipeline/idearium/spec-engine/spec-compiler/lib/compiler.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/phase-dag.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/phase-files.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/phase-map-auto.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/phase-graph.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/pipeline-nodes.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/phase-plan.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: raid/pipeline/idearium/spec-engine/phase-specs.cjs
+      to: lib/node-export.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/index.js
+      to: raid/pipeline/idearium/spec-engine/phase-ledger.cjs
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by RAID5_the_census_of_idearium
+      - 'depends on (1): RAID5_the_census_of_idearium'
+      - 'needed by (2): RAID10_one_set_of_screens, RAID11_idearium_server_retired'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+        kind: declared

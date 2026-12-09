@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+context: >-
+  pipeline phase RAID5_the_census_of_idearium of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID5_the_census_of_idearium (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098370
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098370
+lastSeenAt: 1796852098370
+fingerprint: null
+payload:
+  id: RAID5_the_census_of_idearium
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/api/index.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 407630bb6234e9c6

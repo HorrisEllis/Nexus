@@ -1,0 +1,38 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID10_one_set_of_screens
+context: >-
+  pipeline phase RAID10_one_set_of_screens of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: RAID10_one_set_of_screens (?) — 7 file(s)
+system: idearium
+tags: []
+exported_at: 1796852098381
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098381
+lastSeenAt: 1796852098381
+fingerprint: null
+payload:
+  id: RAID10_one_set_of_screens
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/idearium/ui
+    - cos/ui/automation
+    - cos/ui/pipeline-editor
+    - cos/ui/canvas
+    - cos/ui/run-canvas-preview
+    - cos/ui/run-console-preview
+    - cos/ui/cockpit-raid-preview
+  depends_on:
+    - RAID6_one_engine
+    - RAID8_specs_and_maps_the_pipelines
+    - RAID9_repositories_the_pipelines
+  blocks: []
+  spec: null
+  graph: b4d2aae69ae888cd
