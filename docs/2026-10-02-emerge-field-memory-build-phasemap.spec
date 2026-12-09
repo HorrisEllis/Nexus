@@ -395,6 +395,19 @@ spec:
         wave 5/5, warp 4/4, field 4/4, translate 7/7. Still hardcoded, each its own slice: the observe regimes and windows (how a
         threshold is learned from the signal is his reading to give), CFR's sigma and delta, spatial and baseline (JavaScript: replaced by the
         instrument in .eg, each old one a tested alias, §0.3, §17.13).
+      decided_2026_12_09_learned_then_overridden_by_raid: >-
+        James, 2026-12-08/09, offered how a regime threshold is set instead of fixed ((a) learned from the signal itself, (b) each system's
+        own config, (c) both: learned by default, a system can override): "c but what about raid since it's the reasoning system? just an
+        idea, what do you thin?" Then, asked whether a RAID proposal that passes its replay applies on its own or waits for his yes: "this is
+        an autonomous system." Decided, his: three layers. (1) Learned from the signal's own rhythm: its window is its own period (crest to
+        crest), degraded is past its own band, collapsing is its baseline moving more than one of its own swings between periods,
+        oscillatory is its swing growing three periods running (his three-gap rule earns the 3). (2) The system's own setting overrides the
+        learned value. (3) RAID, the reasoning system, proposes those settings with its reasons and evidence, and a proposal that passes
+        its replay applies on its own (autonomous). The coder's guardrails, said to him and not contradicted: RAID never tunes a threshold
+        that measures RAID itself (that one goes to him); the replay decides, not the reasoning (the regression gate, EMB14: kept only if it
+        catches the gaps that happened without new false ones); the reasoning stays off the hot path (it proposes after a run or at a
+        third gap). His own edit outranks RAID's (the coder's reading of USER_AUTONOMY, to confirm). Slice 2, 0.60.789: layer 1 and the
+        override order, emerge/emerge/field/regime.eg (MOD-CRF-REGIME). Layer 3 is RAID's: RQ7 in docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec.
 
     RF1_relational_field:
       layer: foundation

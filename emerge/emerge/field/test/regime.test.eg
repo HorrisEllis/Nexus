@@ -1,0 +1,49 @@
+// emerge/emerge/field/test/regime.test.eg — RFR2's regimes learned from the signal (MOD-CRF-REGIME). eg test emerge/emerge/field/test/regime.test.eg
+// James, 2026-12-08: "none of them should be hardcoded" · 2026-12-09: "this is an autonomous system."
+use "../regime.eg" as R
+
+fn rhythm(): list = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6]
+
+test "the period is learned from its own crests; too little rhythm is insufficient, said" {
+  expect R.period(rhythm()) == 4, str(R.period(rhythm()))
+  expect R.regime([1, 2, 3], "both", {}).regime == "insufficient_data"
+  expect R.regime([10, 14, 10, 6, 10, 14], "both", {}).regime == "insufficient_data", "one period is not a change"
+}
+
+test "a steady rhythm is stable, at any scale" {
+  let r = R.regime(rhythm(), "both", {})
+  expect r.regime == "stable" and r.period == 4 and r.from.period == "learned", str(r)
+  expect R.regime(map(rhythm(), fn(v) = v * 1000), "both", {}).regime == "stable", "the same rhythm at any scale"
+}
+
+test "a spike past its own band is degraded, the way its gap runs" {
+  let v = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 10, 19, 10, 6]
+  let r = R.regime(v, "spike", {})
+  expect r.regime == "degraded" and r.cause == "band", str(r)
+  expect R.regime(v, "dip", {}).regime == "stable", "a spike is no gap for a dip signal"
+}
+
+test "a baseline that moved more than one of its own swings is collapsing" {
+  let v = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 30, 34, 30, 26]
+  let r = R.regime(v, "both", {})
+  expect r.regime == "collapsing" and r.measures.swings > 1, str(r)
+}
+
+test "a swing that grows three periods running is oscillatory (his three)" {
+  let v = [10, 12, 10, 8, 10, 14, 10, 6, 10, 16, 10, 4, 10, 18, 10, 2]
+  let r = R.regime(v, "both", {})
+  expect r.regime == "oscillatory" and r.cause == "swing", str(r)
+}
+
+test "each setting in layers: his edit outranks the system's (RAID's), the system's the learned" {
+  expect R.setting("period", 4, {}).from == "learned"
+  expect R.setting("period", 4, { system: { period: 8 } }) == { value: 8, from: "system" }
+  expect R.setting("period", 4, { system: { period: 8 }, his: { period: 2 } }) == { value: 2, from: "his" }
+  let v = [10, 14, 10, 6, 10, 14, 10, 6, 10, 14, 10, 6, 30, 34, 30, 26]
+  let r = R.regime(v, "both", { system: { collapse_swings: 10 } })
+  expect r.regime != "collapsing" and r.from.collapse_swings == "system", "a system can override what collapsing means: " + str(r)
+}
+
+test "the same values and layers give the same regime" {
+  expect str(R.regime(rhythm(), "both", {})) == str(R.regime(rhythm(), "both", {}))
+}

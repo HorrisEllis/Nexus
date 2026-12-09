@@ -1,0 +1,109 @@
+// emerge/emerge/field/regime.eg — RFR2's regimes, learned from the signal's own rhythm, never a fixed threshold (MOD-CRF-REGIME, phase
+// CF1_cfr_improved_with_rfr2; warp/spec/warp-2.spec). Builds on the one instrument, wave.eg.
+// James Brooks, 2026-12-08: "none of them should be hardcoded" · "c but what about raid since it's the reasoning system? just an idea" ·
+// 2026-12-09: "this is an autonomous system." · 2026-11-07: "oscillations are a part of nature" · "One gap is an anomaly / Two gaps a
+// coincidence / Three gaps = A invariant, not fact."
+// Pure and agnostic. The only numbers: the signal's own unit (one swing) and his three. Each setting is read in layers: his edit, then the
+// system's setting (RAID moves it, RQ7), then the learned value.
+//   period(values)            its period in steps: the mean distance between its crests (rounded up), or null with fewer than two
+//   spans(values, p)          its whole periods, oldest first (a part-period at the start is left out)
+//   setting(name, learned, layers) → { value, from }     layers: { his: map, system: map } (either may be missing)
+//   regime(values, way, layers) → { regime, cause, period, from, measures, why }
+//       collapsing: the latest period's baseline moved more than collapse_swings (learned: 1) of the history's own swings
+//       oscillatory: its swing grew grow_periods (learned: 3, his) periods running
+//       degraded: a value of the latest period past the history's own band, the way its gap runs (wave.eg)
+//       stable otherwise; insufficient_data until it has a rhythm and two periods
+use "./wave.eg" as W
+
+fn magnitude(x: num): num = max(x, 0 - x)
+
+fn crests_at(values: list): list {
+  var out = []
+  var i = 1
+  let n = len(values)
+  while i < n - 1 {
+    if values[i] > values[i - 1] and values[i] >= values[i + 1] { out = push(out, i) }
+    i = i + 1
+  }
+  return out
+}
+
+fn period(values: list): any {
+  let c = crests_at(values)
+  if len(c) < 2 { return null }
+  let span = c[len(c) - 1] - c[0]
+  let k = len(c) - 1
+  var p = 1
+  while p * k < span { p = p + 1 }
+  return p
+}
+
+fn spans(values: list, p: num): list {
+  let n = len(values)
+  var k = 0
+  while (k + 1) * p <= n { k = k + 1 }
+  let start = n - k * p
+  var out = []
+  var j = 0
+  while j < k {
+    out = push(out, slice(values, start + j * p, start + (j + 1) * p))
+    j = j + 1
+  }
+  return out
+}
+
+fn setting(name: string, learned: any, layers: map): map {
+  let his = get(layers, "his", {})
+  let sys = get(layers, "system", {})
+  if has(his, name) { return { value: his[name], from: "his" } }
+  if has(sys, name) { return { value: sys[name], from: "system" } }
+  return { value: learned, from: "learned" }
+}
+
+fn result(regime: string, cause: any, p: any, from: map, measures: map, why: string): map {
+  return { regime: regime, cause: cause, period: p, from: from, measures: measures, why: why }
+}
+
+fn regime(values: list, way: string, layers: map): map {
+  let ps = setting("period", period(values), layers)
+  let cs = setting("collapse_swings", 1, layers)
+  let gs = setting("grow_periods", 3, layers)
+  let from = { period: ps.from, collapse_swings: cs.from, grow_periods: gs.from }
+  let p = ps.value
+  if p == null { return result("insufficient_data", null, null, from, {}, "no rhythm yet: it needs two crests to learn its period") }
+  let sp = spans(values, p)
+  if len(sp) < 2 { return result("insufficient_data", null, p, from, {}, "one period seen: a change needs two") }
+  let now = sp[len(sp) - 1]
+  let history = slice(values, 0, len(values) - p)
+  let hb = W.baseline(history)
+  let nb = W.baseline(now)
+  let moved = magnitude(nb.mid - hb.mid)
+  var swings = 0
+  if hb.swing > 0 { swings = moved / hb.swing }
+  var tension = 0
+  var worst = null
+  for x in now {
+    let m = W.measure(history, x, way)
+    if m.gap and m.tension > tension {
+      tension = m.tension
+      worst = m
+    }
+  }
+  var grew = 0
+  var i = 1
+  while i < len(sp) {
+    if W.baseline(sp[i]).swing > W.baseline(sp[i - 1]).swing { grew = grew + 1 } else { grew = 0 }
+    i = i + 1
+  }
+  let measures = { moved: moved, swings: swings, grew: grew, tension: tension, baseline: hb }
+  if hb.swing > 0 and swings > cs.value {
+    return result("collapsing", "baseline", p, from, measures, "its baseline moved " + str(moved) + " (" + str(swings) + " of its own swings) in its latest period")
+  }
+  if grew + 1 >= gs.value {
+    return result("oscillatory", "swing", p, from, measures, "its swing grew " + str(grew + 1) + " periods running")
+  }
+  if worst != null {
+    return result("degraded", "band", p, from, measures, worst.why)
+  }
+  return result("stable", null, p, from, measures, "inside its own band, its own rhythm (period " + str(p) + ")")
+}

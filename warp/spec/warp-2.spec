@@ -356,6 +356,26 @@ spec:
       error_paths: ["a variable whose measure fails → that point is a gap naming the variable, never a pass"]
       acceptance: ["the gap field's cases (idearium/lib/gaps.eg tests) give the same gaps through synthesise; two layers nested: the child's position read from the parent"]
 
+    - id: MOD-CRF-REGIME
+      name: field-regime-learned
+      uuid: nexus-emerge-field-regime-v1-0000-2026-1209-001
+      path: emerge/emerge/field/regime.eg
+      phase: CF1_cfr_improved_with_rfr2
+      description: >-
+        James, 2026-12-08: "none of them should be hardcoded" · "c but what about raid since it's the reasoning system?" · 2026-12-09: "this is
+        an autonomous system." RFR2's regimes (stable, degraded, oscillatory, collapsing, insufficient_data) learned from the signal's own
+        rhythm on the one instrument (wave.eg), with no fixed threshold: the window is the signal's own period (crest to crest); degraded is a
+        value past its own band; collapsing is the baseline of the latest period moving more than one of its own swings from the history
+        before it; oscillatory is its swing growing three periods running (his three-gap rule). Each setting is read in layers: his edit,
+        then the system's setting (which RAID moves, RQ7), then the learned value; the result says which layer it came from.
+      deps: [{ name: field-wave }]
+      schema_refs: []
+      exports: ["period(values) → its period in steps, or null", "spans(values, p) → its whole periods, oldest first", "setting(name, learned, layers) → { value, from }", "regime(values, way, layers) → { regime, cause, period, from, measures, why }"]
+      gate_pipeline: ["GATE-CRF-EG"]
+      behavioral_contracts: ["the same values and layers give the same regime", "the same rhythm at any scale gives the same regime", "no fixed threshold: the only numbers are the signal's own unit (one swing) and his three"]
+      error_paths: ["fewer than two crests → insufficient_data, saying it has no rhythm yet", "one period seen → insufficient_data, saying a change needs two"]
+      acceptance: ["a steady rhythm is stable; a spike past its own band is degraded; a baseline that moved more than a swing is collapsing; three growing swings are oscillatory; his edit outranks the system's, the system's the learned"]
+
     - id: MOD-CRF-CONFIG
       name: field-config-per-system
       uuid: nexus-emerge-field-config-v1-0000-2026-1202-001

@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.789: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-789-2026-12-09-regimes-learned-raid-overrides : section id "changelog.0.60.789.s-0-60-789-2026-12-09-regimes-learned-raid-overrides" uuid "d1fae604-9031-4bad-8f88-2026120907890" {
+  # 0.60.789 — 2026-12-09 — RFR2's regimes learned from the signal; a system's setting overrides; RAID moves it (CF1, RQ7)
+  James, 2026-12-08: "c but what about raid since it's the reasoning system? just an idea, what do you thin?" · 2026-12-09: "this is an autonomous system."
+
+  - Decided, his (CF1 decided_2026_12_09_learned_then_overridden_by_raid; RQ_D2 answered_2026_12_09): three layers. Learned from the
+    signal's own rhythm; the system's own setting overrides; RAID, the reasoning system, moves that setting on its own when its proposal
+    passes a replay of the recorded history. Guardrails (the coder's, said and not contradicted): never a threshold that measures RAID
+    itself; the replay decides, not the reasoning; off the hot path. His edit outranks RAID's (to confirm).
+  - emerge/emerge/field/regime.eg (new, MOD-CRF-REGIME): stable, degraded, oscillatory, collapsing, insufficient_data with no fixed
+    threshold. The window is the signal's own period (crest to crest); degraded is past its own band; collapsing is its baseline moving more
+    than one of its own swings; oscillatory is its swing growing three periods running (his three-gap rule). Each setting says the layer
+    it came from: his, system or learned.
+  - Not yet, said: RAID's side (RQ7: propose, replay, apply through the owning system's route); the observe ledger and CFR moved onto it.
+  - Tests: regime.test.eg 7/7 on the first run.
+  - Coder's part: the reading of each regime in the signal's own units, and the code. The layers and the autonomy: his.
+}

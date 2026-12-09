@@ -71,6 +71,14 @@ decisions:
       a: "Outcomes only: a weight moves when a question it ranked high turned out to change the result (its gate flipped), and back when it did not."
       b: "Outcomes and him: his edits to a weight are kept as rows and outrank the learned value until the outcomes disagree three times (his three-gap rule)."
     coders_recommendation: "(b): his edits stay his (USER_AUTONOMY), the learning is said beside them."
+    answered_2026_12_09: >-
+      James, 2026-12-08, on how sigma's and delta's thresholds are set: "c but what about raid since it's the reasoning system? just an idea,
+      what do you thin?" · 2026-12-09, asked whether RAID's proposal applies on its own once its replay passes: "this is an autonomous system."
+      So what moves them: learned from the signal, overridden by the system's setting, and RAID, the reasoning system, moves that setting on
+      its own when its proposal passes a replay of the recorded history. Neither (a) nor (b) as written: outcomes still decide (the replay),
+      but RAID proposes and nothing waits on him. The coder's guardrails, not contradicted: never a threshold that measures RAID itself (his);
+      off the hot path; his edit outranks RAID's (to confirm). The full decision: CF1 decided_2026_12_09_learned_then_overridden_by_raid in
+      docs/2026-10-02-emerge-field-memory-build-phasemap.spec.
 
 phases:
   RQ1_the_request_waits_in_raid_s_queue:
@@ -178,6 +186,11 @@ phases:
       Every weight of the metrics and the field is a row he can edit (Cortex rows, as CA6), and moves with the outcomes (RQ_D2): a question
       ranked high that changed the result raises its dimensions; one that did not lowers them. Each move is said with its evidence.
     proof: "after a run, the weights that moved name the gates that moved them; his edit outranks the learned value as RQ_D2 says"
+    expanded_2026_12_09_raid_moves_the_thresholds: >-
+      James, 2026-12-09: "this is an autonomous system." (RQ_D2 answered_2026_12_09.) RQ7 grows from the field's weights to every sigma and
+      delta threshold a system overrides (emerge/emerge/field/regime.eg's layer 2): RAID proposes a setting with its reasons and evidence,
+      replays the recorded history with it, and applies it on its own through the owning system's route when it catches the gaps that
+      happened without new false ones; otherwise it is kept as a refused proposal, said. Never a threshold that measures RAID itself.
 
 order: "RQ1, RQ2 (the request and its ledger: the frame; independent since 2026-11-29, RQ2 depends_on [], its lineage needs nothing of the queue) · RQ3 → RQ4 → RQ5 → RQ6 → RQ7 (the field), after RQ_D1 and RQ_D2 are his."
 
