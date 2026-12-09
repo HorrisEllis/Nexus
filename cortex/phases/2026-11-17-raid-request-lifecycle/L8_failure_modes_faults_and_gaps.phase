@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L8_failure_modes_faults_and_gaps
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L8_failure_modes_faults_and_gaps
+context: >-
+  pipeline phase L8_failure_modes_faults_and_gaps of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L8_failure_modes_faults_and_gaps (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859475
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859475
+lastSeenAt: 1796822859475
+fingerprint: null
+payload:
+  id: L8_failure_modes_faults_and_gaps
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - cortex/self-heal/failure-intake.js
+    - docs/2026-10-17-failure-mode-report-phasemap.spec
+    - cortex/self-heal/failure-report.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 3c71ac73e2c3b000

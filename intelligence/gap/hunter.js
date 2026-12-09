@@ -9,6 +9,16 @@ function _getLiminal() {
   return _liminal;
 }
 const { weakestLink, bottleneck } = require('../../lib/meta/confidence.js');
+let _hedgeMod = null, _hedgeErr = null;
+function _hedge() {
+  if (_hedgeMod || _hedgeErr) return _hedgeMod;
+  try {
+    const RT = require('../../emerge/emerge/lang/runtime.js');
+    const built = require('path').join(__dirname, 'eg-build', 'hedge.js');
+    _hedgeMod = require(built)(RT.createRuntime({ file: built.replace(/\.js$/, '.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) }));
+  } catch (e) { _hedgeErr = e; console.error('[gap-hunter] pillar/hedge.eg did not load; the hedge check is skipped:', e.message); }
+  return _hedgeMod;
+}
 /**
  * guardian/lib/gap-hunter.js — GapHunter v3
  * UUID: guardian-gap-hunter-v1-0000-4000-0000-000000000001
@@ -95,7 +105,10 @@ function analyze(text, opts = {}) {
   }
 
   // Hedge density
-  const hedges = (text.match(/\b(might|may|could|perhaps|possibly|seems|appears|likely|probably|generally|often|sometimes|usually|arguably|potentially)\b/gi) || []).length;
+  // 0.60.808: the hedge words are Pillar's shared component (pillar/hedge.eg, built into ./eg-build), one list with RAID's decompose, not a
+  // second copy here. If the build does not load, the hedge check is skipped and said, never guessed.
+  const _H = _hedge();
+  const hedges = _H ? _H.count(text) : 0;
   const hedgeRate = wc > 0 ? hedges / wc : 0;
   if (hedgeRate > 0.04) {
     const s = Math.min(0.85, hedgeRate * 10);

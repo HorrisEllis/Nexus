@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+context: >-
+  pipeline phase L5_no_or_i_dont_know_is_not_an_answer of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L5_no_or_i_dont_know_is_not_an_answer (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859465
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859465
+lastSeenAt: 1796822859465
+fingerprint: null
+payload:
+  id: L5_no_or_i_dont_know_is_not_an_answer
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - raid/reasoning/contract-template.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 2c4722fbfaf2d047

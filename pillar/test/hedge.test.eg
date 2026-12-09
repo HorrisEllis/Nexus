@@ -1,0 +1,7 @@
+use "../hedge.eg" as H
+test "a claim of what could happen hedges; a claim of what was shown does not" {
+  expect H.speculative("this could be a network issue"), "could"
+  expect H.speculative("the page returned an error page, not example.com") == false, "what the evidence shows"
+  expect H.count("it seems likely, perhaps") == 3, "three hedges"
+  expect H.speculative("Mayday mightily") == false, "whole words only"
+}

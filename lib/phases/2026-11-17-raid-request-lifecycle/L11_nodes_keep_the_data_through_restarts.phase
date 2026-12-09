@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L11_nodes_keep_the_data_through_restarts
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L11_nodes_keep_the_data_through_restarts
+context: >-
+  pipeline phase L11_nodes_keep_the_data_through_restarts of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L11_nodes_keep_the_data_through_restarts (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859483
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859483
+lastSeenAt: 1796822859483
+fingerprint: null
+payload:
+  id: L11_nodes_keep_the_data_through_restarts
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: BUILT in part (the rule, 2026-11-14)
+  files:
+    - lib/node-export.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 50b486b95b010b21

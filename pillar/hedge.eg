@@ -1,0 +1,24 @@
+// pillar/hedge.eg — the hedge: words that say what might be, not what is. One list, shared (Pillar: cross dependencies are shared components).
+// James Brooks, 2026-12-09: "cross dependancies are what lib and pillar are for. share components." · 2026-12-08: "What the evidence shows"
+// (a FAILS that only says what could happen is speculative). Before 0.60.808 the words were kept twice and differed: RAID's decompose.eg
+// HEDGES (could, might, may, possibly, potentially, perhaps, if) and Intelligence's gap hunter (intelligence/gap/hunter.js: might, may, could,
+// perhaps, possibly, seems, appears, likely, probably, generally, often, sometimes, usually, arguably, potentially). This is both, once; each
+// system runs it on its own text. The words are the coder's reading of "could happen", his to correct.
+//   WORDS                 the hedge words
+//   speculative(text)     → bool   the text hedges at all
+//   count(text)           → num    how many hedge words it carries (a density is the caller's, over its own word count)
+let WORDS = ["might", "may", "could", "perhaps", "possibly", "potentially", "seems", "appears", "likely", "probably", "generally", "often",
+  "sometimes", "usually", "arguably", "if"]
+
+fn _words(text: string): list {
+  var out = []
+  var cur = ""
+  for c in split(lower(text), "") {
+    if index_of("abcdefghijklmnopqrstuvwxyz'", c) >= 0 { cur = cur + c } else if cur != "" { out = push(out, cur); cur = "" }
+  }
+  if cur != "" { out = push(out, cur) }
+  return out
+}
+
+fn count(text: string): num = len(filter(_words(text), fn(w) = WORDS contains w))
+fn speculative(text: string): bool = count(text) > 0

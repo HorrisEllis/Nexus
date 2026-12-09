@@ -1,0 +1,36 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L4_nexus_first_then_outward
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L4_nexus_first_then_outward
+context: pipeline phase L4_nexus_first_then_outward of docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L4_nexus_first_then_outward (?) — 10 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859461
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859461
+lastSeenAt: 1796822859461
+fingerprint: null
+payload:
+  id: L4_nexus_first_then_outward
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - lib/context-sources.js
+    - lib/component-store.js
+    - lib/vector-memory.js
+    - lib/context-atlas.js
+    - clear-glass/src/userscripts/manager.js
+    - Compartment-OS/archetype/nexus-system/lib/commands.js
+    - cos/archetype/nexus-system/lib/commands.js
+    - intelligence/lattice/associative-lattice.js
+    - lib/agent-tools/tools/query/context-atlas.js
+    - clear-glass/src/downloads/chat-ledger.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 7574e3c4d5598122

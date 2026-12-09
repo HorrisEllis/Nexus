@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L10_gates_hold_context_and_persistence
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L10_gates_hold_context_and_persistence
+context: >-
+  pipeline phase L10_gates_hold_context_and_persistence of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L10_gates_hold_context_and_persistence (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859481
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859481
+lastSeenAt: 1796822859481
+fingerprint: null
+payload:
+  id: L10_gates_hold_context_and_persistence
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: BUILT in part
+  files:
+    - raid/reasoning/contract-gates.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: bef5aef06e8d0e66

@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+context: >-
+  pipeline phase L9_raid_decides_and_delivers of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L9_raid_decides_and_delivers (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859478
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859478
+lastSeenAt: 1796822859478
+fingerprint: null
+payload:
+  id: L9_raid_decides_and_delivers
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - copilot/lifeline.js
+    - lib/agent-reach.js
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: ab57bc62a90f8f40

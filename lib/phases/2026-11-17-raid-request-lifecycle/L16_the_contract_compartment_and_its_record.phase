@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+context: >-
+  pipeline phase L16_the_contract_compartment_and_its_record of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L16_the_contract_compartment_and_its_record (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859512
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859512
+lastSeenAt: 1796822859512
+fingerprint: null
+payload:
+  id: L16_the_contract_compartment_and_its_record
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - lib/agent-reach.js
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+    - cos/spec/pipeline.spec
+    - raid/reasoning/contract-template.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: e42bba5dcaf39004

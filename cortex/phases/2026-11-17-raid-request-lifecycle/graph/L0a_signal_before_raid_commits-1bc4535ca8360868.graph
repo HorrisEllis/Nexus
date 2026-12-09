@@ -1,0 +1,131 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L0a_signal_before_raid_commits:1bc4535ca8360868
+type: graph
+id: phase:L0a_signal_before_raid_commits:1bc4535ca8360868
+context: dependency graph of phase L0a_signal_before_raid_commits
+intent: null
+summary: 11 node(s), 3 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859493
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859493
+lastSeenAt: 1796822859493
+fingerprint: null
+payload:
+  for: L0a_signal_before_raid_commits
+  kind: phase
+  repo: null
+  hash: 1bc4535ca8360868
+  nodes:
+    - path: cortex/core/raid/snr-filter.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: intelligence/topo-kernel/snr.js
+      role: changes
+      exists: true
+      system: intelligence
+    - path: raid/reasoning/snr-filter.js
+      role: changes
+      exists: true
+      system: raid
+    - path: intelligence/topo-kernel/index.js
+      role: used-by
+      exists: true
+      system: intelligence
+    - path: lib/agent-tools/tools/governance/raid-snr.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: orchestrator/lib/request-handler.js
+      role: used-by
+      exists: true
+      system: orchestrator
+    - path: raid/reasoning/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/test-snr-filter.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: intelligence/topo-kernel/bus.js
+      role: uses
+      exists: true
+      system: intelligence
+    - path: raid/reasoning/tunables.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: intelligence/topo-kernel/snr.js
+      to: intelligence/topo-kernel/bus.js
+      kind: requires
+    - from: raid/reasoning/snr-filter.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: raid/reasoning/snr-filter.js
+      to: raid/reasoning/tunables.js
+      kind: requires
+    - from: intelligence/topo-kernel/index.js
+      to: intelligence/topo-kernel/snr.js
+      kind: requires
+    - from: lib/agent-tools/tools/governance/raid-snr.js
+      to: raid/reasoning/snr-filter.js
+      kind: requires
+    - from: orchestrator/lib/request-handler.js
+      to: raid/reasoning/snr-filter.js
+      kind: requires
+    - from: raid/reasoning/index.js
+      to: raid/reasoning/snr-filter.js
+      kind: requires
+    - from: tests/modules/test-snr-filter.js
+      to: raid/reasoning/snr-filter.js
+      kind: requires
+  crossings:
+    - from: raid/reasoning/snr-filter.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: raid
+      toSystem: cortex
+      kind: system
+      known: false
+    - from: lib/agent-tools/tools/governance/raid-snr.js
+      to: raid/reasoning/snr-filter.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+    - from: orchestrator/lib/request-handler.js
+      to: raid/reasoning/snr-filter.js
+      fromSystem: orchestrator
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    dependents: []
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    downstream: []
+    blockedBy:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by L1_the_open_loop_and_the_compartment
+      - 'depends on (1): L1_the_open_loop_and_the_compartment'
+      - 'needed by (0): —'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+        kind: inferred

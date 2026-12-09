@@ -232,6 +232,26 @@ stages:
           (decompose.eg HEDGES) repeat the gap hunter's hedge check (intelligence/gap/hunter.js): to go through its route.
         files: [raid/pipeline/calibrate.eg, raid/pipeline/frameworks/decompose.framework.eg, raid/copilot/working/plan.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/plan.test.eg, raid/pipeline/test/calibrate.test.eg]
         depends_on: [expanded_2026_12_08_the_attack_on_each_step]
+
+      expanded_2026_12_09_the_judges_slope:
+        his: >-
+          "we were fixing the judge for the building workflow" (2026-12-09) · "Need slope for load bearing assumptions." (2026-12-08) · "none
+          of them should be hardcoded" (2026-12-08) · "each system needs to be soverien." · "cross dependancies are what lib and pillar are for.
+          share components." (2026-12-09)
+        does: >-
+          The open items of expanded_2026_12_08_the_attack_by_meaning, built without a route. (a) The judge's slope: calibrated again once per
+          request (its first judged step), so its runs are a series; raid/pipeline/calibrate.eg trend() reads it with the one instrument
+          (wave.eg) inside RAID, and cap() holds a step's confidence to the lower of the judge's latest accuracy and what its runs reliably
+          hold (the lower edge of their band). (b) Confidence by the weakest support (his 2026-11-29 rule), nothing weighted by a fixed number:
+          decompose.eg confidence() is the minimum of the calls (the share that returned) and each attack question (HOLDS 1, FAILS 0, no
+          verdict 0); no evidence 0; never attacked 0 (not verified). The weights it replaced (0.2, +0.4, -0.2, +0.2, a FAILS 0.1) were the
+          coder's reading (SE6). (c) The hedge words once, in Pillar (pillar/hedge.eg): RAID's decompose uses it, Intelligence's gap hunter
+          runs it from its own build; before, two lists that differed.
+        not_yet: >-
+          The ranking by liminal (contrastive detector) is still Intelligence's own, not shared; a calibration costs one pass of the six known
+          cases per request (its time not yet measured on the live chain); the known cases are the coder's (bias, said).
+        files: [raid/pipeline/calibrate.eg, raid/pipeline/decompose.eg, raid/copilot/working/cli.eg, raid/copilot/working/plan.eg, pillar/hedge.eg, intelligence/gap/hunter.js]
+        depends_on: [expanded_2026_12_08_the_attack_by_meaning]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

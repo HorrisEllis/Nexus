@@ -1,0 +1,114 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L10_gates_hold_context_and_persistence:bef5aef06e8d0e66
+type: graph
+id: phase:L10_gates_hold_context_and_persistence:bef5aef06e8d0e66
+context: dependency graph of phase L10_gates_hold_context_and_persistence
+intent: null
+summary: 9 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859481
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859481
+lastSeenAt: 1796822859481
+fingerprint: null
+payload:
+  for: L10_gates_hold_context_and_persistence
+  kind: phase
+  repo: null
+  hash: bef5aef06e8d0e66
+  nodes:
+    - path: raid/reasoning/contract-gates.js
+      role: changes
+      exists: true
+      system: raid
+    - path: lib/checks/ck-247-decomposition.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/idearium/cli/route-commands.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-adapters.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-intake.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-template.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-v2-door.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/test-raid-input.test.js
+      role: used-by
+      exists: true
+      system: null
+  edges:
+    - from: lib/checks/ck-247-decomposition.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/idearium/api/index.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/idearium/cli/route-commands.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-adapters.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-template.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-v2-door.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: tests/modules/test-raid-input.test.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+  crossings:
+    - from: lib/checks/ck-247-decomposition.js
+      to: raid/reasoning/contract-gates.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1b_economy_in_the_dag
+    upstream: []
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1b_economy_in_the_dag
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2a_the_dag_from_primitives
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L4a_synthesize_the_overlap
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1b_economy_in_the_dag
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0
+      - 'depends on (0): —'
+      - >-
+        needed by (1): L1b_economy_in_the_dag · all downstream 4 · finishing it unlocks
+        L1b_economy_in_the_dag
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

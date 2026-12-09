@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+context: >-
+  pipeline phase L2_the_dag_of_what_is_needed of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L2_the_dag_of_what_is_needed (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859452
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859452
+lastSeenAt: 1796822859452
+fingerprint: null
+payload:
+  id: L2_the_dag_of_what_is_needed
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - lib/context-prereqs.js
+    - raid/reasoning/contract-template.js
+    - raid/reasoning/contract-intake.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 4ae6d4dee10d9ae4

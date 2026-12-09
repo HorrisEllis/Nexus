@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+context: >-
+  pipeline phase L1_the_open_loop_and_the_compartment of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L1_the_open_loop_and_the_compartment (?) — 7 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859446
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859446
+lastSeenAt: 1796822859446
+fingerprint: null
+payload:
+  id: L1_the_open_loop_and_the_compartment
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - docs/2026-10-12-request-spine-phasemap.spec
+    - cortex/core/raid/contract-intake.js
+    - lib/compartment-engine.js
+    - lib/context-prereqs.js
+    - raid/copilot/chat/server.js
+    - raid/reasoning/snr-filter.js
+    - raid/reasoning/contract-intake.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 09a5c2b0578a68b2

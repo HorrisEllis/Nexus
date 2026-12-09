@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L2a_the_dag_from_primitives
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L2a_the_dag_from_primitives
+context: pipeline phase L2a_the_dag_from_primitives of docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L2a_the_dag_from_primitives (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859502
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859502
+lastSeenAt: 1796822859502
+fingerprint: null
+payload:
+  id: L2a_the_dag_from_primitives
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - intelligence/synthesis/engine.js
+    - docs/2026-10-17-pieces-not-order-phasemap.spec
+    - raid/reasoning/contract-template.js
+    - raid/reasoning/contract-gates.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 4ef786a60c161149

@@ -1,0 +1,211 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L12_versionium_and_the_rewind_engine:bc90c90eb20bc565
+type: graph
+id: phase:L12_versionium_and_the_rewind_engine:bc90c90eb20bc565
+context: dependency graph of phase L12_versionium_and_the_rewind_engine
+intent: null
+summary: 24 node(s), 2 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859486
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859486
+lastSeenAt: 1796822859486
+fingerprint: null
+payload:
+  for: L12_versionium_and_the_rewind_engine
+  kind: phase
+  repo: null
+  hash: bc90c90eb20bc565
+  nodes:
+    - path: clear-glass/src/rewind/engine.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: cos/foundation/snapshot.js
+      role: changes
+      exists: true
+      system: cos
+    - path: lib/versionium-record.js
+      role: changes
+      exists: true
+      system: lib
+    - path: clear-glass/plugins/adblocker/index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/eros/edit.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ipc/bridge.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/options/store.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/site-settings/store.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: Compartment-OS/automation/nodes.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/automation/pipeline.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/automation/task-node.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/disk/disk.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/disk/vdisk.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/manager/add-system.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: Compartment-OS/manager/network-settings.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: cos/compartment/process-runner.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/foundation/axioms.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/foundation/constants.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/foundation/event-contracts.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/vault/crypto.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/vault/keyring.js
+      role: uses
+      exists: true
+      system: cos
+    - path: lib/nexus-client.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/test-sandbox.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/version.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/versionium-record.js
+      to: lib/test-sandbox.js
+      kind: requires
+    - from: lib/versionium-record.js
+      to: lib/version.js
+      kind: requires
+    - from: lib/versionium-record.js
+      to: lib/nexus-client.js
+      kind: requires
+    - from: clear-glass/src/rewind/engine.js
+      to: cos/vault/crypto.js
+      kind: requires
+    - from: clear-glass/src/rewind/engine.js
+      to: cos/vault/keyring.js
+      kind: requires
+    - from: cos/foundation/snapshot.js
+      to: cos/foundation/axioms.js
+      kind: requires
+    - from: cos/foundation/snapshot.js
+      to: cos/foundation/event-contracts.js
+      kind: requires
+    - from: cos/foundation/snapshot.js
+      to: cos/foundation/constants.js
+      kind: requires
+    - from: cos/foundation/snapshot.js
+      to: cos/compartment/process-runner.js
+      kind: requires
+    - from: clear-glass/plugins/adblocker/index.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: clear-glass/src/eros/edit.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: clear-glass/src/options/store.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: clear-glass/src/site-settings/store.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/automation/nodes.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/automation/pipeline.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/automation/task-node.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/disk/disk.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/disk/vdisk.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/manager/add-system.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: Compartment-OS/manager/network-settings.js
+      to: lib/versionium-record.js
+      kind: requires
+  crossings:
+    - from: clear-glass/src/rewind/engine.js
+      to: cos/vault/crypto.js
+      fromSystem: clear-glass
+      toSystem: cos
+      kind: system
+      known: false
+    - from: clear-glass/src/rewind/engine.js
+      to: cos/vault/keyring.js
+      fromSystem: clear-glass
+      toSystem: cos
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

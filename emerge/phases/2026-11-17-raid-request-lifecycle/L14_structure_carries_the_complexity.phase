@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L14_structure_carries_the_complexity
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L14_structure_carries_the_complexity
+context: >-
+  pipeline phase L14_structure_carries_the_complexity of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L14_structure_carries_the_complexity (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859491
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859491
+lastSeenAt: 1796822859491
+fingerprint: null
+payload:
+  id: L14_structure_carries_the_complexity
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: the direction
+  files:
+    - emerge/emerge/spec/crf-cie-eg.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: de7342424a7a3db0

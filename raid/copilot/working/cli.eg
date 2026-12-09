@@ -75,9 +75,10 @@ else if cmd == "next" {
   if door != "" {
     let ask = fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0)
     var cal = C.load(root, judge)
-    if cal == null {
-      let c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), ask, judge)
-      if c.why == null { cal = C.save(root, c) }
+    // 0.60.808: asked again once per request (its first judged step), so the runs are a series the judge's slope is read from
+    if C.stale(cal, R.safe(id)) {
+      var c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), ask, judge)
+      if c.why == null { c.request = R.safe(id); cal = C.save(root, c) }
     }
     r = PL.close_judged(root, id, calls, ask, cal)
   } else { r = PL.close_step(root, id, calls) }

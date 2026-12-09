@@ -15,6 +15,7 @@
 use "./decompose.eg" as D
 use "../../emerge/kinds/core/box.eg" as box
 use "../../emerge/kinds/convert/box-value.eg" as bv
+use "../../emerge/emerge/field/wave.eg" as Wv
 
 let DIR = "raid/data/calibration"
 let LINK = "[\{\"href\":\"https://iana.org/help/example-domains\",\"text\":\"Learn more\"\}]"
@@ -126,8 +127,38 @@ fn save(root: string, cal: map): map {
   if prev != null { runs = get(prev, "runs", []) }
   var c = cal
   c.at = str(now_ms())
-  c.runs = push(runs, { at: c.at, accuracy: cal.accuracy, right: cal.right, total: cal.total })
+  c.runs = push(runs, { at: c.at, accuracy: cal.accuracy, right: cal.right, total: cal.total, request: str(get(cal, "request", "")) })
   if not path_exists(root + "/" + DIR) { make_dir(root + "/" + DIR) }
   write_file(path_of(root, cal.model), box.write([bv.as_box("calibration", "calibration", "raid.calibration." + safe(cal.model), c)]))
   return c
 }
+
+// ── the judge's slope (0.60.808; L1 expanded_2026_12_09_the_judges_slope) ────────────────────────────────────────────────────────────────
+// James, 2026-12-08: "Need slope for load bearing assumptions." The judge is a load-bearing assumption of every step it closes, so its
+// calibration runs are a series, read by the one instrument (wave.eg), inside RAID: no route, no other system (his 2026-12-09: "each system
+// needs to be soverien"). What it reliably holds is the lower edge of the band its own runs hold; a run past that edge is a dip, said.
+//   trend(cal)   → { measured, latest, holds, dips, why }   fewer than three runs, or no swing: not measured, said
+//   cap(cal)     → { cap, why }   a step's confidence is at most this: the latest accuracy, and once its runs are a rhythm, no more than what they
+//                  reliably hold (his 2026-11-29 rule: a result is at most its weakest load-bearing support)
+//   stale(cal, request) → bool   calibrated for an earlier request: asked again once per request, so the series grows as the judge is used
+fn trend(cal: any): map {
+  if cal == null { return { measured: false, latest: 0, holds: 0, dips: false, why: "not calibrated" } }
+  var xs = []
+  for r in get(cal, "runs", []) { xs = push(xs, num(get(r, "accuracy", 0))) }
+  let latest = num(get(cal, "accuracy", 0))
+  if len(xs) < 3 or Wv.baseline(xs).swing <= 0 {
+    return { measured: false, latest: latest, holds: latest, dips: false, why: str(len(xs)) + " calibration run(s): too few, or too even, to read its slope" }
+  }
+  let b = Wv.baseline(xs)
+  let m = Wv.measure(slice(xs, 0, len(xs) - 1), latest, "dip")
+  return { measured: true, latest: latest, holds: b.edge_lo, dips: m.gap, why: "the judge's accuracy " + m.why }
+}
+
+fn cap(cal: any): map {
+  let t = trend(cal)
+  if not t.measured { return { cap: t.latest, why: t.why } }
+  if t.holds < t.latest { return { cap: t.holds, why: "capped at what its runs reliably hold (" + str(t.holds) + "), under its latest " + str(t.latest) + "; " + t.why } }
+  return { cap: t.latest, why: t.why }
+}
+
+fn stale(cal: any, request: string): bool = cal == null or str(get(cal, "request", "")) != request

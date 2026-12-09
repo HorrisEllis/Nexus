@@ -20,6 +20,7 @@
 //                    no evidence is an unverified claim, said on the node, never taken as known (his 2026-12-02: "all unknown is gaps")
 // ask(words) → { text, why }: the model, passed in (work.eg say through the model door), so nothing here names a model or a port.
 use "./backward.eg" as B
+use "../../pillar/hedge.eg" as Hg
 use "./store.eg" as S
 use "./redteam.eg" as RT
 
@@ -125,22 +126,22 @@ fn attack_prompt(step: string, answer: string, evidence: string, question: strin
 // James, 2026-12-08, asked whether a FAILS needs what the evidence shows or may name what could happen: "What the evidence shows". A FAILS
 // that only says what could happen is kept as "speculative", no verdict (0.60.781's live run: a proven step sunk on "could be a network
 // issue"). The hedge words are the coder's reading of "could happen", his to correct (L1 decision_2026_12_08_a_fails_is_what_the_evidence_shows).
-let HEDGES = ["could", "might", "may ", "possibly", "potentially", "perhaps", "if "]
-fn speculative(why: string): bool {
-  let w = " " + lower(why) + " "
-  return len(filter(HEDGES, fn(h) = find_text(w, " " + h) >= 0)) > 0
-}
+// 0.60.808: the hedge words are one shared component, Pillar's (pillar/hedge.eg), not a list kept here and again in the gap hunter.
+fn speculative(why: string): bool = Hg.speculative(why)
 
 /** his toolkit's Fidelity, "confidence the info reflects reality", worked out from what the claim has, never asked of the model.
- *  The weights are the coder's reading, his to correct (SE6 the_hostile_attack_and_the_confidence_score). */
-fn confidence(evidence: bool, counter: bool, holds: num, fails: num, attacks: num): num {
-  var c = 0.2
-  if evidence { c = c + 0.4 }
-  if counter { c = c - 0.2 }
-  if attacks > 0 and holds == attacks { c = c + 0.2 }
-  if fails > 0 and c > 0.1 { c = 0.1 }
-  if c < 0 { c = 0 }
-  return floor(c * 100 + 0.5) / 100
+ *  0.60.808: at most its weakest load-bearing support (his rule, 2026-11-29; L1 expanded_2026_12_09_the_judges_slope), nothing weighted by a
+ *  fixed number (his, 2026-12-08: "none of them should be hardcoded"). The supports: the calls (the share of the step's calls that returned),
+ *  and each attack question (HOLDS 1; FAILS 0; no verdict, a hedge, 0: unverified). No evidence: nothing backs it, 0. No attack asked: not
+ *  verified, 0. The judge's measured accuracy is one more support, applied where the judge is known (plan.eg, calibrate.eg cap).
+ *  The weights it replaced (0.2 base, +0.4 evidence, -0.2 counter, +0.2 all hold, a FAILS 0.1) were the coder's reading (SE6), kept as words. */
+fn confidence(ok_calls: num, bad_calls: num, holds: num, fails: num, attacks: num): num {
+  if ok_calls <= 0 { return 0 }
+  if attacks <= 0 { return 0 }
+  let calls = ok_calls / (ok_calls + bad_calls)
+  var verified = 1
+  if fails > 0 or holds < attacks { verified = 0 }
+  return floor(min(calls, verified) * 100 + 0.5) / 100
 }
 
 // 2026-12-07, found in the first live run on the 3b (231 s, 8 asks): it wrote "piece 1" and "how to check it is done: …" on separate lines,
@@ -258,7 +259,11 @@ fn claim(fw: map, ask: any, step: string, question: string, answer: string): map
   if _none(co) { co = "" }
   let at = attack(fw, ask, step, answer, ev)
   if at.why != null { return { evidence: ev, counter: co, attacks: at.attacks, confidence: 0, verified: false, why: at.why } }
-  let conf = confidence(has, co != "", at.holds, at.fails, len(at.attacks))
+  var okc = 0
+  if has { okc = 1 }
+  var badc = 0
+  if co != "" { badc = 1 }
+  let conf = confidence(okc, badc, at.holds, at.fails, len(at.attacks))
   return { evidence: ev, counter: co, attacks: at.attacks, confidence: conf, verified: has and at.fails == 0, why: null }
 }
 

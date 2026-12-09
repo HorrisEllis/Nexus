@@ -1,0 +1,84 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L13_cortex_keeps_the_books:78def15f5ddd8408
+type: graph
+id: phase:L13_cortex_keeps_the_books:78def15f5ddd8408
+context: dependency graph of phase L13_cortex_keeps_the_books
+intent: null
+summary: 5 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859489
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859489
+lastSeenAt: 1796822859489
+fingerprint: null
+payload:
+  for: L13_cortex_keeps_the_books
+  kind: phase
+  repo: null
+  hash: 78def15f5ddd8408
+  nodes:
+    - path: raid/reasoning/contract-v2-door.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: tests/modules/test-raid-input.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/reasoning/contract-gates.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/reasoning/contract-v2-door.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-v2-door.js
+      to: lib/node-export.js
+      kind: requires
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-v2-door.js
+      kind: requires
+    - from: tests/modules/test-raid-input.test.js
+      to: raid/reasoning/contract-v2-door.js
+      kind: requires
+  crossings:
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-v2-door.js
+      fromSystem: cortex
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+    dependents: []
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · ready
+      - 'depends on (1): L3_the_contract_is_the_end_state · all upstream 3'
+      - 'needed by (0): —'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+        kind: inferred

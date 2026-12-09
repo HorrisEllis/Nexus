@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1b_economy_in_the_dag
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1b_economy_in_the_dag
+context: pipeline phase L1b_economy_in_the_dag of docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L1b_economy_in_the_dag (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859499
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859499
+lastSeenAt: 1796822859499
+fingerprint: null
+payload:
+  id: L1b_economy_in_the_dag
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - cortex/core/raid/contract-gates.js
+    - raid/reasoning/contract-gates.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: ce001bdffb9e6d6f

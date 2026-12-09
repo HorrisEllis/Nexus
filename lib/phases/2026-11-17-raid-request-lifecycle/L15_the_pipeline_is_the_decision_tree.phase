@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+context: >-
+  pipeline phase L15_the_pipeline_is_the_decision_tree of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L15_the_pipeline_is_the_decision_tree (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859510
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859510
+lastSeenAt: 1796822859510
+fingerprint: null
+payload:
+  id: L15_the_pipeline_is_the_decision_tree
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - docs/2026-11-08-pipeline-canvas-phasemap.spec
+    - docs/2026-10-21-brainos-into-idearium-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 7de8a1ca6af66039

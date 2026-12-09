@@ -62,3 +62,32 @@ test "kept per model with every run (the series a slope is read from); a model t
   expect down.why == "the door is down"
   remove_path(SCRATCH)
 }
+
+// 0.60.808 — the judge's slope (James, 2026-12-08: "Need slope for load bearing assumptions.")
+fn _cal(xs: list): map {
+  var runs = []
+  for x in xs { runs = push(runs, { accuracy: x }) }
+  return { model: "m", accuracy: xs[len(xs) - 1], runs: runs }
+}
+
+test "the judge's slope: too few runs claim nothing, and the cap is its latest accuracy" {
+  let c = C.cap(_cal([0.83]))
+  expect c.cap == 0.83, c.why
+  expect C.trend(_cal([0.83])).measured == false, "one run is not a slope"
+}
+
+test "the judge's slope: a judge whose runs swing is held to what they reliably hold, not its best" {
+  let c = C.cap(_cal([0.67, 0.83, 0.67, 0.83, 0.67, 0.83]))
+  expect c.cap < 0.83, c.why
+}
+
+test "the judge's slope: a run that falls past its own band is a dip, said" {
+  let t = C.trend(_cal([0.83, 0.83, 0.67, 0.83, 0.83, 0.67, 0.83, 0.17]))
+  expect t.dips, t.why
+}
+
+test "stale: calibrated for another request is asked again; the same request is not" {
+  expect C.stale({ request: "a" }, "b"), "another request"
+  expect C.stale({ request: "a" }, "a") == false, "the same request"
+  expect C.stale(null, "a"), "never calibrated"
+}

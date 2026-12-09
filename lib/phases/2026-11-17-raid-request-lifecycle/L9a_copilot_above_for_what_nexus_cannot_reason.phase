@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L9a_copilot_above_for_what_nexus_cannot_reason
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L9a_copilot_above_for_what_nexus_cannot_reason
+context: >-
+  pipeline phase L9a_copilot_above_for_what_nexus_cannot_reason of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L9a_copilot_above_for_what_nexus_cannot_reason (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859508
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859508
+lastSeenAt: 1796822859508
+fingerprint: null
+payload:
+  id: L9a_copilot_above_for_what_nexus_cannot_reason
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - raid/copilot/assist-loop.js
+    - raid/copilot/adaptive-fulfillment.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 4af15bcf2f0a3a81

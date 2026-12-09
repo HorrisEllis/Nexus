@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1a_complexity_from_the_gap_field
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L1a_complexity_from_the_gap_field
+context: >-
+  pipeline phase L1a_complexity_from_the_gap_field of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L1a_complexity_from_the_gap_field (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859496
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859496
+lastSeenAt: 1796822859496
+fingerprint: null
+payload:
+  id: L1a_complexity_from_the_gap_field
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - lib/gap-field.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 828d9d47b4ae39c0

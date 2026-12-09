@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L12_versionium_and_the_rewind_engine
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L12_versionium_and_the_rewind_engine
+context: >-
+  pipeline phase L12_versionium_and_the_rewind_engine of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L12_versionium_and_the_rewind_engine (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859486
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859486
+lastSeenAt: 1796822859486
+fingerprint: null
+payload:
+  id: L12_versionium_and_the_rewind_engine
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: BUILT in part
+  files:
+    - lib/versionium-record.js
+    - clear-glass/src/rewind/engine.js
+    - cos/foundation/snapshot.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: bc90c90eb20bc565

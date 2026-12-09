@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.808: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-808-2026-12-09-the-judge : section id "changelog.0.60.808.s-0-60-808-2026-12-09-the-judge" uuid "d1fae604-9031-4bad-8f88-2026120908080" {
+  # 0.60.808 — 2026-12-09 — the judge of the building workflow: its slope, the weakest support, one hedge list
+  James, 2026-12-09: "we were fixing the judge for the building workflow" · 2026-12-08: "Need slope for load bearing assumptions." · "none of them should be hardcoded"
+
+  - The judge (the model that checks each step's claim) is tested again once per request; the instrument reads its runs inside RAID, and a step is trusted no more than the judge reliably holds.
+  - A step's confidence is its weakest support: the share of its calls that returned, and each check (passed 1, failed or unanswered 0). Never checked is 0. The fixed points (0.2, +0.4, -0.2, +0.2, 0.1) are gone.
+  - The hedge words (might, could, maybe...) were kept twice and differed; now one list in Pillar (pillar/hedge.eg), used by RAID and by Intelligence's gap hunter.
+  - Tests: calibrate 9/9, decompose 18/18, plan 19/19, hedge 1/1.
+}

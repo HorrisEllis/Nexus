@@ -1,0 +1,87 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L8_failure_modes_faults_and_gaps:3c71ac73e2c3b000
+type: graph
+id: phase:L8_failure_modes_faults_and_gaps:3c71ac73e2c3b000
+context: dependency graph of phase L8_failure_modes_faults_and_gaps
+intent: null
+summary: 8 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859475
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859475
+lastSeenAt: 1796822859475
+fingerprint: null
+payload:
+  for: L8_failure_modes_faults_and_gaps
+  kind: phase
+  repo: null
+  hash: 3c71ac73e2c3b000
+  nodes:
+    - path: cortex/self-heal/failure-intake.js
+      role: changes
+      exists: true
+      system: cortex
+    - path: cortex/self-heal/failure-report.js
+      role: changes
+      exists: true
+      system: cortex
+    - path: docs/2026-10-17-failure-mode-report-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/self-heal/index.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/memory/fix-map.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: cortex/self-heal/failure-mode-forensics.js
+      role: uses
+      exists: true
+      system: cortex
+  edges:
+    - from: cortex/self-heal/failure-intake.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: cortex/self-heal/failure-intake.js
+      to: cortex/self-heal/failure-mode-forensics.js
+      kind: requires
+    - from: cortex/self-heal/failure-report.js
+      to: cortex/memory/fix-map.js
+      kind: requires
+    - from: cortex/boot.js
+      to: cortex/self-heal/failure-intake.js
+      kind: requires
+    - from: cortex/self-heal/index.js
+      to: cortex/self-heal/failure-intake.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

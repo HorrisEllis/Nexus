@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L0_the_input_becomes_a_node
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L0_the_input_becomes_a_node
+context: pipeline phase L0_the_input_becomes_a_node of docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L0_the_input_becomes_a_node (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859439
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859439
+lastSeenAt: 1796822859439
+fingerprint: null
+payload:
+  id: L0_the_input_becomes_a_node
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: BUILT (slice a, 0.60.486)
+  files:
+    - cortex/core/raid/input.js
+    - docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 381094fc98675d76

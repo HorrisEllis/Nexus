@@ -1,0 +1,169 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L1a_complexity_from_the_gap_field:828d9d47b4ae39c0
+type: graph
+id: phase:L1a_complexity_from_the_gap_field:828d9d47b4ae39c0
+context: dependency graph of phase L1a_complexity_from_the_gap_field
+intent: null
+summary: 18 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859496
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859496
+lastSeenAt: 1796822859496
+fingerprint: null
+payload:
+  for: L1a_complexity_from_the_gap_field
+  kind: phase
+  repo: null
+  hash: 828d9d47b4ae39c0
+  nodes:
+    - path: lib/gap-field.js
+      role: changes
+      exists: true
+      system: lib
+    - path: Compartment-OS/manager/duties.js
+      role: used-by
+      exists: true
+      system: Compartment-OS
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/gap-finder/index.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/self-heal/index.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/tools/table-materializer.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cos/manager/duties.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: diagnostic/nexus-diagnostic.js
+      role: used-by
+      exists: true
+      system: diagnostic
+    - path: lib/agent-build-loop.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/diagnostic/system-priority.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/sandbox/self-repair.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/autonomous-repair.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/chunk-build-orchestrator.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: lib/diagnostic-causal.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/gap-priority.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/ledger-fanin/index.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/resource-monitor.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/gap-field.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: lib/gap-field.js
+      to: lib/ledger-fanin/index.js
+      kind: requires
+    - from: lib/gap-field.js
+      to: lib/resource-monitor.js
+      kind: requires
+    - from: lib/gap-field.js
+      to: lib/gap-priority.js
+      kind: requires
+    - from: lib/gap-field.js
+      to: lib/diagnostic-causal.js
+      kind: requires
+    - from: Compartment-OS/manager/duties.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: cortex/boot.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: cortex/gap-finder/index.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: cortex/self-heal/index.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: cortex/tools/table-materializer.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: cos/manager/duties.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: diagnostic/nexus-diagnostic.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: lib/agent-build-loop.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: lib/agent-tools/tools/diagnostic/system-priority.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: lib/agent-tools/tools/sandbox/self-repair.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: lib/autonomous-repair.js
+      to: lib/gap-field.js
+      kind: requires
+    - from: lib/chunk-build-orchestrator.js
+      to: lib/gap-field.js
+      kind: requires
+  crossings:
+    - from: lib/gap-field.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

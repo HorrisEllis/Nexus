@@ -1,0 +1,51 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L6_a_missing_capability_is_built:57ca3f31830c1be0
+type: graph
+id: phase:L6_a_missing_capability_is_built:57ca3f31830c1be0
+context: dependency graph of phase L6_a_missing_capability_is_built
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859468
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859468
+lastSeenAt: 1796822859468
+fingerprint: null
+payload:
+  for: L6_a_missing_capability_is_built
+  kind: phase
+  repo: null
+  hash: 57ca3f31830c1be0
+  nodes:
+    - path: docs/2026-11-08-pipeline-canvas-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    upstream: []
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (1): L9_raid_decides_and_delivers · all downstream 3 · finishing it unlocks
+        L9_raid_decides_and_delivers
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

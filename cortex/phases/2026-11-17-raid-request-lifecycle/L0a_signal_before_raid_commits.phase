@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L0a_signal_before_raid_commits
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L0a_signal_before_raid_commits
+context: >-
+  pipeline phase L0a_signal_before_raid_commits of
+  docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L0a_signal_before_raid_commits (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859493
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859493
+lastSeenAt: 1796822859493
+fingerprint: null
+payload:
+  id: L0a_signal_before_raid_commits
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - cortex/core/raid/snr-filter.js
+    - intelligence/topo-kernel/snr.js
+    - raid/reasoning/snr-filter.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 1bc4535ca8360868

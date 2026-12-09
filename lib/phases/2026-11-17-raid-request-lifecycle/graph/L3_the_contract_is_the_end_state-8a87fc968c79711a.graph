@@ -1,0 +1,111 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L3_the_contract_is_the_end_state:8a87fc968c79711a
+type: graph
+id: phase:L3_the_contract_is_the_end_state:8a87fc968c79711a
+context: dependency graph of phase L3_the_contract_is_the_end_state
+intent: null
+summary: 8 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859457
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859457
+lastSeenAt: 1796822859457
+fingerprint: null
+payload:
+  for: L3_the_contract_is_the_end_state
+  kind: phase
+  repo: null
+  hash: 8a87fc968c79711a
+  nodes:
+    - path: cortex/core/raid/contract-template.js
+      role: changes
+      exists: false
+      system: cortex
+    - path: raid/reasoning/contract-template.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-v2-door.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: raid/reasoning/input.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/test-raid-input.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/reasoning/contract-gates.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/reasoning/contract-template.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-v2-door.js
+      to: lib/node-export.js
+      kind: requires
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+    - from: raid/reasoning/input.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+    - from: tests/modules/test-raid-input.test.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+  crossings:
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-template.js
+      fromSystem: cortex
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+    dependents:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L13_cortex_keeps_the_books
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L13_cortex_keeps_the_books
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2a_the_dag_from_primitives
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L4a_synthesize_the_overlap
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+    blockedBy:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+    unlocks:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L13_cortex_keeps_the_books
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by L2_the_dag_of_what_is_needed
+      - 'depends on (1): L2_the_dag_of_what_is_needed · all upstream 2'
+      - >-
+        needed by (2): L5_no_or_i_dont_know_is_not_an_answer, L13_cortex_keeps_the_books · all
+        downstream 5 · finishing it unlocks L5_no_or_i_dont_know_is_not_an_answer,
+        L13_cortex_keeps_the_books
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2_the_dag_of_what_is_needed
+        kind: inferred

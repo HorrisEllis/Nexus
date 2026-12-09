@@ -138,10 +138,12 @@ fn close_judged(root: string, id: string, calls: list, ask: any, cal: any): map 
       q.evidence = evidence
       q.counter = join(co, " · ")
       q.attacks = at.attacks
-      var conf = D.confidence(has, len(co) > 0, at.holds, at.fails, len(at.attacks))
+      var conf = D.confidence(len(ev), len(co), at.holds, at.fails, len(at.attacks))
       if len(at.attacks) > 0 and cal != null {
-        q.judge = { model: cal.model, accuracy: cal.accuracy, right: cal.right, total: cal.total }
-        if conf > cal.accuracy { conf = cal.accuracy }
+        // 0.60.808: capped by what the judge reliably holds across its runs, not only its latest (C.cap: the slope, on wave.eg)
+        let cp = C.cap(cal)
+        q.judge = { model: cal.model, accuracy: cal.accuracy, right: cal.right, total: cal.total, cap: cp.cap, why: cp.why }
+        if conf > cp.cap { conf = cp.cap }
       }
       if len(at.attacks) > 0 and cal == null { q.judge = { why: "not calibrated: his words as written, the confidence not capped by a measured judge" } }
       q.confidence = conf

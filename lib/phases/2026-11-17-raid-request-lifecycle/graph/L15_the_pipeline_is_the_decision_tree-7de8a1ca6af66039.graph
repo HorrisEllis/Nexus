@@ -1,0 +1,56 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L15_the_pipeline_is_the_decision_tree:7de8a1ca6af66039
+type: graph
+id: phase:L15_the_pipeline_is_the_decision_tree:7de8a1ca6af66039
+context: dependency graph of phase L15_the_pipeline_is_the_decision_tree
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859510
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859510
+lastSeenAt: 1796822859510
+fingerprint: null
+payload:
+  for: L15_the_pipeline_is_the_decision_tree
+  kind: phase
+  repo: null
+  hash: 7de8a1ca6af66039
+  nodes:
+    - path: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: docs/2026-11-08-pipeline-canvas-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    dependents:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L6_a_missing_capability_is_built
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+    blockedBy:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2 · blocked by L9_raid_decides_and_delivers
+      - 'depends on (1): L9_raid_decides_and_delivers · all upstream 2'
+      - 'needed by (1): L16_the_contract_compartment_and_its_record'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L9_raid_decides_and_delivers
+        kind: inferred

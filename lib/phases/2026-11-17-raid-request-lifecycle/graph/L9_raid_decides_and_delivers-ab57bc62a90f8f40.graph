@@ -1,0 +1,65 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L9_raid_decides_and_delivers:ab57bc62a90f8f40
+type: graph
+id: phase:L9_raid_decides_and_delivers:ab57bc62a90f8f40
+context: dependency graph of phase L9_raid_decides_and_delivers
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859478
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859478
+lastSeenAt: 1796822859478
+fingerprint: null
+payload:
+  for: L9_raid_decides_and_delivers
+  kind: phase
+  repo: null
+  hash: ab57bc62a90f8f40
+  nodes:
+    - path: copilot/lifeline.js
+      role: changes
+      exists: false
+      system: copilot
+    - path: docs/2026-11-08-pipeline-canvas-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: lib/agent-reach.js
+      role: changes
+      exists: true
+      system: lib
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L6_a_missing_capability_is_built
+    dependents:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L6_a_missing_capability_is_built
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+    blockedBy:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L6_a_missing_capability_is_built
+    unlocks:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L15_the_pipeline_is_the_decision_tree
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by L6_a_missing_capability_is_built
+      - 'depends on (1): L6_a_missing_capability_is_built'
+      - >-
+        needed by (2): L15_the_pipeline_is_the_decision_tree,
+        L16_the_contract_compartment_and_its_record · finishing it unlocks
+        L15_the_pipeline_is_the_decision_tree
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L6_a_missing_capability_is_built
+        kind: inferred

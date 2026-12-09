@@ -171,7 +171,7 @@ test "his hostile attack: every claim is attacked after its evidence, and an att
   expect len(c.attacks) == 2, "his two Section 10 questions"
   expect c.attacks[0].verdict == "holds"
   expect c.verified == true
-  expect c.confidence == 0.8
+  expect c.confidence == 1, "evidence, and every attack holds: no support is weaker (0.60.808, the weakest support)"
 }
 
 test "an attack that FAILS sinks the claim: unverified, its confidence capped low, whatever its evidence" {
@@ -181,7 +181,7 @@ test "an attack that FAILS sinks the claim: unverified, its confidence capped lo
   expect c.attacks[0].verdict == "fails"
   expect c.attacks[0].why == "most gig sites hide jobs until you sign in"
   expect c.verified == false
-  expect c.confidence == 0.1
+  expect c.confidence == 0, "a FAILS is a support at 0, so the claim is at 0"
   expect r.dag.nodes["end"].unverified == 1
 }
 
@@ -191,13 +191,14 @@ test "a guess with no evidence keeps the confidence of the model's word alone; a
   let c = r.dag.nodes["end"].claims[0]
   expect c.attacks[0].verdict == "skipped"
   expect c.verified == false
-  expect c.confidence == 0.2
+  expect c.confidence == 0, "no evidence: nothing backs it"
 }
 
 test "the confidence score is worked out, never asked of the model" {
-  expect D.confidence(true, false, 2, 0, 2) == 0.8
-  expect D.confidence(true, true, 2, 0, 2) == 0.6
-  expect D.confidence(false, false, 0, 0, 2) == 0.2
-  expect D.confidence(true, false, 1, 1, 2) == 0.1
+  expect D.confidence(1, 0, 2, 0, 2) == 1, "every call returned, every attack held"
+  expect D.confidence(1, 1, 2, 0, 2) == 0.5, "half its calls failed: the calls are the weakest support"
+  expect D.confidence(0, 0, 0, 0, 2) == 0, "no evidence"
+  expect D.confidence(1, 0, 1, 1, 2) == 0, "one attack failed"
+  expect D.confidence(1, 0, 0, 0, 0) == 0, "never attacked: not verified"
   expect D.grammar_for(D.attack_prompt("a step", "a claim", "", D.WEAKEST)) == D.G_ATTACK
 }

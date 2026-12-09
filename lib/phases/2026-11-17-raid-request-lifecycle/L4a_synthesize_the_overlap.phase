@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L4a_synthesize_the_overlap
+type: phase
+id: docs_2026-11-17-raid-request-lifecycle-phasemap.spec::L4a_synthesize_the_overlap
+context: pipeline phase L4a_synthesize_the_overlap of docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+intent: null
+summary: L4a_synthesize_the_overlap (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796822859505
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859505
+lastSeenAt: 1796822859505
+fingerprint: null
+payload:
+  id: L4a_synthesize_the_overlap
+  map: docs/2026-11-17-raid-request-lifecycle-phasemap.spec
+  repo: null
+  layer: null
+  status: PARTLY
+  files:
+    - cortex/core/raid/context-synthesis.js
+    - intelligence/synthesis/engine.js
+    - raid/reasoning/context-synthesis.js
+    - lib/agent-tools/tools/query/meta-query.js
+    - lib/agent-tools/tools/query/nexus-map.js
+    - lib/agent-tools/tools/diagnostic/loom-scan.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 33b4cab43b3386e7

@@ -1,0 +1,261 @@
+envelope: 1
+uuid: nexus-export-graph-phase:L2_the_dag_of_what_is_needed:4ae6d4dee10d9ae4
+type: graph
+id: phase:L2_the_dag_of_what_is_needed:4ae6d4dee10d9ae4
+context: dependency graph of phase L2_the_dag_of_what_is_needed
+intent: null
+summary: 27 node(s), 4 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796822859452
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796822859452
+lastSeenAt: 1796822859452
+fingerprint: null
+payload:
+  for: L2_the_dag_of_what_is_needed
+  kind: phase
+  repo: null
+  hash: 4ae6d4dee10d9ae4
+  nodes:
+    - path: lib/context-prereqs.js
+      role: changes
+      exists: true
+      system: lib
+    - path: raid/reasoning/contract-intake.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/reasoning/contract-template.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cortex/self-heal/index.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: lib/agent-tools/tools/query/learn.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-agent.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/work-funnel.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/input.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/officiator.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/reasoning/worker.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: scripts/mco5-one-real-job.js
+      role: used-by
+      exists: true
+      system: null
+    - path: scripts/mco6-ic9-kill-and-restart.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-raid-input.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: intelligence/cfr/ledger.js
+      role: uses
+      exists: true
+      system: intelligence
+    - path: lib/agent-memory.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/code-intel/index.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/compartment-engine.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/context-atlas.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/contract-repo-provision.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/meta/adversary-suite.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/nexus-self/systems.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/shadow.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/reasoning/contract-gates.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/reasoning/event-taxonomy.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: lib/context-prereqs.js
+      to: lib/code-intel/index.js
+      kind: requires
+    - from: lib/context-prereqs.js
+      to: lib/context-atlas.js
+      kind: requires
+    - from: lib/context-prereqs.js
+      to: lib/agent-memory.js
+      kind: requires
+    - from: lib/context-prereqs.js
+      to: lib/shadow.js
+      kind: requires
+    - from: raid/reasoning/contract-template.js
+      to: raid/reasoning/contract-gates.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: lib/compartment-engine.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: lib/contract-repo-provision.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: intelligence/cfr/ledger.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: raid/reasoning/event-taxonomy.js
+      kind: requires
+    - from: raid/reasoning/contract-intake.js
+      to: lib/meta/adversary-suite.js
+      kind: requires
+    - from: lib/agent-tools/tools/query/learn.js
+      to: lib/context-prereqs.js
+      kind: requires
+    - from: lib/repo-agent.js
+      to: lib/context-prereqs.js
+      kind: requires
+    - from: lib/work-funnel.js
+      to: lib/context-prereqs.js
+      kind: requires
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+    - from: raid/reasoning/input.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+    - from: tests/modules/test-raid-input.test.js
+      to: raid/reasoning/contract-template.js
+      kind: requires
+    - from: cortex/self-heal/index.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+    - from: raid/idearium/api/index.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+    - from: raid/reasoning/officiator.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+    - from: raid/reasoning/worker.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+    - from: scripts/mco5-one-real-job.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+    - from: scripts/mco6-ic9-kill-and-restart.js
+      to: raid/reasoning/contract-intake.js
+      kind: requires
+  crossings:
+    - from: raid/reasoning/contract-intake.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: raid
+      toSystem: cortex
+      kind: system
+      known: false
+    - from: raid/reasoning/contract-intake.js
+      to: intelligence/cfr/ledger.js
+      fromSystem: raid
+      toSystem: intelligence
+      kind: system
+      known: false
+    - from: cortex/boot.js
+      to: raid/reasoning/contract-template.js
+      fromSystem: cortex
+      toSystem: raid
+      kind: system
+      known: false
+    - from: cortex/self-heal/index.js
+      to: raid/reasoning/contract-intake.js
+      fromSystem: cortex
+      toSystem: raid
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+    upstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    downstream:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L13_cortex_keeps_the_books
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L16_the_contract_compartment_and_its_record
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L2a_the_dag_from_primitives
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L4a_synthesize_the_overlap
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L5_no_or_i_dont_know_is_not_an_answer
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+    blockedBy:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+    unlocks:
+      - docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L3_the_contract_is_the_end_state
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by L1_the_open_loop_and_the_compartment
+      - 'depends on (1): L1_the_open_loop_and_the_compartment'
+      - >-
+        needed by (2): IP1_the_end_state_plans_the_pipeline, L3_the_contract_is_the_end_state · all
+        downstream 8 · finishing it unlocks L3_the_contract_is_the_end_state
+    edges:
+      - from: docs/2026-11-17-raid-request-lifecycle-phasemap.spec::L1_the_open_loop_and_the_compartment
+        kind: inferred
