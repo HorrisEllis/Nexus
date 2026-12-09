@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.824: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-824-2026-12-09-the-run-acts-on-the-verdict : section id "changelog.0.60.824.s-0-60-824-2026-12-09-the-run-acts-on-the-verdict" uuid "d1fae604-9031-4bad-8f88-2026120908240" {
+  # 0.60.824 — 2026-12-09 — The run acts on Section 0's verdict; what branches can do, mapped
+  James, 2026-12-09: "like we can branch for alternate timelines. different versions. measure deviations. find anomolies. benchmark. yes like mental simulations. counterfactuals. choices. miniworlds, projects that stem from another, potential avenue. immense amount branches can do"
+
+  - Logged in Idearium (23999ce5). Mapped onto PC47 (branches as alternative timelines), expanded with his words: one branch, many uses, each a kind of branch, not a new mechanism. Alternate timelines and versions run beside the line; deviations and anomalies measured against the line they left (the change ledger, sigma, CRF-CIE-EG's deltas). A benchmark is branches of one piece. Simulations, counterfactuals and choices are tried in their own compartment (Emerge's whatif, PC35's miniworlds). A project that stems from another is a branch that never returns, its parent named.
+  - The run acts on Section 0's verdict. Test (a reason that passes, like a timeout): back to the gate it left after 30 s, then 60 s, then held for him. Close (not a problem): the branch is met as closed, said. Reuse, rule and branch: the run stops and says what to do (what worked before; the one known fix; his open questions).
+  - Proven: section0 7/7 (each verdict acted on); branch 4/4; every raid/pipeline suite passes.
+  - Not yet: reuse and rule applied by themselves; the open questions asked of a model, then him; two branches of one piece side by side with the deviation measured (PC47's proof); the whatif compartment (PC35).
+}

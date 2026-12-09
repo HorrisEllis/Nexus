@@ -373,6 +373,17 @@ phases:
     proof: "a run on a piece with a missing file and an unclear word stops at step 2 with both gaps mapped; filled, it goes on"
   PC47_branches_as_alternative_timelines:
     status: OPEN
+    expanded_2026_12_09_an_immense_amount_branches_can_do: >-
+      His words (2026-12-09, after PC40a and PC40 were built): "like we can branch for alternate timelines. different versions. measure
+      deviations. find anomolies. benchmark. yes like mental simulations. counterfactuals. choices. miniworlds, projects that stem from another,
+      potential avenue. immense amount branches can do" (logged in Idearium, 23999ce5). One branch (raid/pipeline/branch.eg, PC40a), many
+      uses, each a kind of branch, none a new mechanism: an alternate timeline or version (a branch run beside the line, compared on the same
+      end-state test, this phase); deviations and anomalies (each branch measured against the line it left: the change ledger's diff and
+      sigma, DB28, CRF-CIE-EG's deviation and deltas); a benchmark (branches of one piece, each its own row against its own baseline, §11.5);
+      a mental simulation, counterfactual or choice (the branch tried in its own compartment, Emerge's whatif, before it is taken: PC35's
+      miniworlds); a project that stems from another (a branch that never returns, kept as its own line with its parent named). The coder's
+      order, to confirm: act on Section 0's verdict first (the branch a run already opens), then two branches of one piece side by side with
+      the deviation measured (this phase's proof), then the whatif compartment (PC35).
     depends_on: [PC44_pick_what_the_framework_proposes]
     files: [cos/ui/automation/index.html, cos/build/build-phase.js]
     james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
@@ -3566,3 +3577,12 @@ phases_addendum_2026_12_05_one_door:
 # mechanical (one known fix), so rule.
 # Open: act on the verdict (test → retry after a wait; rule → the fix; branch → his framework's ways); the open questions to a model, then him;
 # "what Nexus already has" from the phase maps, pieces and tools too; drift (PC40 (4), the BDA).
+
+# ── ADDENDUM 2026-12-09 (0.60.824) — the run acts on the verdict; PC47 expanded (his) ──
+# James, 2026-12-09: "like we can branch for alternate timelines. different versions. measure deviations. find anomolies. benchmark. yes like
+# mental simulations. counterfactuals. choices. miniworlds, projects that stem from another, potential avenue. immense amount branches can do"
+# PC47 expanded (see expanded_2026_12_09_an_immense_amount_branches_can_do). Built (PC40, acting on its verdict): raid/pipeline/run.eg act():
+# test → the same gate again after 30 s, 60 s, 120 s (stall.eg's waits), then held for him; close → the branch met as closed; reuse, rule,
+# branch → the run stops and run.branch.next says what. Proof: section0.test.eg 7/7.
+# Open, the coder's order to confirm: reuse and rule applied; two branches of one piece side by side, the deviation measured (PC47); the
+# whatif compartment for simulations and counterfactuals (PC35).

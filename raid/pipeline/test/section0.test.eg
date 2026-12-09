@@ -60,3 +60,39 @@ test "RAID's run: Section 0 runs before the branch is worked; its verdict is on 
   expect BR.all(d)[0].section0.verdict == "test"
   remove_path(d)
 }
+
+test "the run acts on the verdict: test goes back to the gate after a wait, then holds for him" {
+  let d = _root("act-test")
+  var run = { name: "r1", words: "w", state: "running", steps: [] }
+  run = RN._step(d, run, "toolkit", "", { ok: false, why: "the model did not answer (timed out)" })
+  var a = RN.act(d, run, [5, 7])
+  expect a.again == true
+  expect a.wait == 5
+  run = RN._step(d, a.run, "toolkit", "", { ok: false, why: "timed out again" })
+  a = RN.act(d, run, [5, 7])
+  expect a.again == true
+  expect a.wait == 7
+  run = RN._step(d, a.run, "toolkit", "", { ok: false, why: "timed out a third time" })
+  a = RN.act(d, run, [5, 7])
+  expect a.again == false
+  expect find_text(a.run.branch.next, "Held for you") >= 0
+  remove_path(d)
+}
+
+test "close, rule and branch: each said on the run, none tried again blind" {
+  let d = _root("act-rest")
+  var c = RN._step(d, { name: "r", words: "w", state: "running", steps: [] }, "elements", "", { ok: false, why: "waits for room: 1 other builds running" })
+  let ac = RN.act(d, c, [1])
+  expect ac.again == false
+  expect find_text(ac.run.branch.next, "not a problem") >= 0
+  expect BR.all(d)[0].status == "met"
+  var r = RN._step(d, { name: "r", words: "w", state: "running", steps: [] }, "output", "", { ok: false, why: "the check is not there: D:/x/egx-check.exe (has its folder moved?)" })
+  let ar = RN.act(d, r, [1])
+  expect ar.again == false
+  expect find_text(ar.run.branch.next, "one known fix") >= 0
+  var b = RN._step(d, { name: "r", words: "w", state: "running", steps: [] }, "compose", "", { ok: false, why: "the colours clash with the brand" })
+  let ab = RN.act(d, b, [1])
+  expect ab.again == false
+  expect find_text(ab.run.branch.next, "weakest load-bearing assumption") >= 0
+  remove_path(d)
+}

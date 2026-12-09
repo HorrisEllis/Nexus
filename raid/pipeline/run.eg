@@ -73,6 +73,45 @@ fn _branch_back(dir: string, run: map, id: string): map {
   return x
 }
 
+// 2026-12-09, his "yes" to acting on Section 0's verdict (PC40), then: "like we can branch for alternate timelines ... immense amount branches
+// can do" (PC47). What the run does with the branch a held gate opened, by its verdict:
+//   test   → back to the gate it left after a wait, the same step again (stall.eg's waits: 30 s, 60 s, 120 s); held for him after the last
+//   close  → not a problem: the branch is met as closed, said; the run stays where his own say or the contention left it
+//   reuse  → stops, naming what worked before; rule → stops, naming the one known fix; branch → stops, his open questions on it
+// Nothing is guessed: what the records do not settle waits on the branch.
+let WAITS = [30000, 60000, 120000]
+
+fn act(dir: string, run: map, waits: list): map {
+  var x = run
+  let br = get(x, "branch", null)
+  if br == null { return { run: x, again: false, wait: 0 } }
+  let all = filter(BR.all(dir), fn(b) = b.id == br.id)
+  if len(all) == 0 { return { run: x, again: false, wait: 0 } }
+  let b = all[0]
+  let s0 = get(b, "section0", { verdict: "branch", open: [], findings: {} })
+  var nb = br
+  if s0.verdict == "test" {
+    let n = len(b.ways)
+    if n < len(waits) {
+      nb.next = "trying " + b.gate + " again after " + str(waits[n] / 1000) + " s (" + str(n + 1) + " of " + str(len(waits)) + "): " + b.why
+      x.branch = nb
+      return { run: x, again: true, wait: waits[n] }
+    }
+    nb.next = "tried " + b.gate + " again " + str(len(waits)) + " times, still: " + b.why + ". Held for you."
+  } else if s0.verdict == "close" {
+    BR.met(dir, b.id, "closed by Section 0: not a problem (" + b.why + ")")
+    nb.next = "closed: not a problem. " + b.why
+  } else if s0.verdict == "reuse" {
+    nb.next = "this was solved before: " + s0.findings.already_have
+  } else if s0.verdict == "rule" {
+    nb.next = "one known fix: " + get(get(s0.findings, "why_each", {}), "problem_or_assumption", b.why) + " (" + b.why + ")"
+  } else {
+    nb.next = "worked on the branch; open: " + join(get(s0, "open", []), " · ")
+  }
+  x.branch = nb
+  return { run: x, again: false, wait: 0 }
+}
+
 fn _step(dir: string, run: map, id: string, label: string, r: map): map {
   var ok = get(r, "ok", false) == true
   var x = _set(run, id, label, "passed", "", r)
@@ -383,7 +422,16 @@ fn start(root: string, name: string, words: string, o: map): map {
     let id = slice(ready[0], 4, len(ready[0]))
     let res = _do(id, root, dir, run, o)
     run = res.run
-    if res.stop { return run }
+    if res.stop and run.state == "held" {
+      let a = act(dir, run, get(o, "waits", WAITS))
+      run = a.run
+      _save(dir, run)
+      if a.again {
+        sleep_ms(a.wait)
+        run.state = "running"
+        _save(dir, run)
+      } else { return run }
+    } else if res.stop { return run }
     var gave = null
     if res.gave != null { gave = map(res.gave, fn(x) = "has." + x) }
     g = TK.gave(g, ready[0], gave)
