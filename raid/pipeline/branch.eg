@@ -1,0 +1,96 @@
+// raid/pipeline/branch.eg — leave the path, solve, come back to the gate you left (PC40a_branch_fix_and_return, docs/2026-11-08-pipeline-canvas-
+// phasemap.spec). James Brooks, 2026-11-29: "it should be fixing those constraints automataclly, like taking note of the current gate, branching
+// fixing, then going back to the original gate." · "so it can circle back without drifting." · 2026-12-09: "what ifs are branches. like in the
+// emerge code. ideas. solutions. problems that need to be fixed before proceeding, branch to another branch, to solve then when its solved move
+// back to the original path. think this solves the drift issue. for ai and me lol. planning. working. coding. problem solving. expiraments."
+// Agnostic: a branch is any kind (a what-if, an idea, a solution, a problem, an experiment); the path is any work's. A branch notes the node and
+// the gate it left; a branch may branch again (its parent a branch); a met branch returns to the gate it left, never on from where it ended.
+// Each branch is its own file (persistence, his 2026-11-14): <dir>/branches/<id>.branch.
+//   branch_of(parent, gate, why)          → { parent, gate, why, end_state, status: "open" }   (PC40a's pure core, no model)
+//   tried_before(ways, way)               → true when that way was tried on the branch already (never the same way twice)
+//   next_branch(branches)                 → the first open branch, or null
+//   return_gate(b)                        → { node, gate } of a met branch, null while it is open
+//   open(dir, parent, gate, why, kind)    → the branch written: { id, kind, parent, gate, why, end_state, status, ways, at }
+//   tried(dir, id, way, worked)           → the branch with that way kept (refused when tried before)
+//   met(dir, id, how)                     → the branch met; returns { branch, back: return_gate }
+//   all(dir) · open_at(dir, gate) · path(dir, id) → the branches; the open ones that left this gate; a branch's line back to the path
+use "./store.eg" as S
+
+fn branch_of(parent: string, gate: string, why: string): map = { parent: parent, gate: gate, why: why, end_state: "met: " + why, status: "open" }
+
+fn tried_before(ways: list, way: string): bool = len(filter(ways, fn(w) = lower(trim(str(get(w, "way", "")))) == lower(trim(way)))) > 0
+
+fn next_branch(branches: list): any {
+  for b in branches { if b.status == "open" { return b } }
+  return null
+}
+
+fn return_gate(b: map): any {
+  if b.status != "met" { return null }
+  return { node: b.parent, gate: b.gate }
+}
+
+fn _folder(dir: string): string = dir + "/branches"
+
+fn _file(dir: string, id: string): string = _folder(dir) + "/" + id + ".branch"
+
+fn all(dir: string): list {
+  if not path_exists(_folder(dir)) { return [] }
+  var out = []
+  for f in sort(list_dir(_folder(dir))) {
+    if f ends_with ".branch" { out = push(out, S.load(_folder(dir) + "/" + f)) }
+  }
+  return sort_by(out, fn(b) = num(b.n))
+}
+
+fn open(dir: string, parent: string, gate: string, why: string, kind: string): map {
+  make_dir(_folder(dir))
+  let n = len(all(dir)) + 1
+  var b = branch_of(parent, gate, why)
+  b.n = n
+  b.id = "b" + str(n)
+  b.kind = kind
+  b.ways = []
+  b.at = str(now_ms())
+  S.save(_file(dir, b.id), "branch", b)
+  return b
+}
+
+fn _get(dir: string, id: string): any {
+  if not path_exists(_file(dir, id)) { return null }
+  return S.load(_file(dir, id))
+}
+
+fn tried(dir: string, id: string, way: string, worked: bool): map {
+  var b = _get(dir, id)
+  if b == null { return { ok: false, why: "no branch " + id } }
+  if tried_before(b.ways, way) { return { ok: false, why: "tried before on " + id + ": " + way, branch: b } }
+  b.ways = push(b.ways, { way: way, worked: worked, at: str(now_ms()) })
+  S.save(_file(dir, id), "branch", b)
+  return { ok: true, branch: b }
+}
+
+fn met(dir: string, id: string, how: string): map {
+  var b = _get(dir, id)
+  if b == null { return { ok: false, why: "no branch " + id } }
+  b.status = "met"
+  b.how = how
+  b.met_at = str(now_ms())
+  S.save(_file(dir, id), "branch", b)
+  return { ok: true, branch: b, back: return_gate(b) }
+}
+
+fn open_at(dir: string, gate: string): list = filter(all(dir), fn(b) = b.status == "open" and b.gate == gate)
+
+/** a branch's line back to the original path: itself, then each branch it left, up to the path's own node */
+fn path(dir: string, id: string): list {
+  var out = []
+  var at = _get(dir, id)
+  var guard = 0
+  while at != null and guard < 64 {
+    out = push(out, { id: at.id, gate: at.gate, why: at.why, status: at.status })
+    at = _get(dir, at.parent)
+    guard = guard + 1
+  }
+  return out
+}

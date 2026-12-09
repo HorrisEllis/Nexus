@@ -1,0 +1,59 @@
+// raid/pipeline/test/branch.test.eg — PC40a_branch_fix_and_return: leave the path, solve, come back to the gate you left (his 2026-11-29 and
+// 2026-12-09: "what ifs are branches ... when its solved move back to the original path"). eg test raid/pipeline/test/branch.test.eg
+use "../branch.eg" as BR
+use "../run.eg" as RN
+
+fn _dir(name) {
+  make_dir("data")
+  let d = "data/test-branch-" + name + "-" + str(now_ms())
+  make_dir(d)
+  return d
+}
+
+test "PC40a's examples, as written in the map" {
+  expect BR.branch_of("constraint_of", "compile", "reserved word: constraint") == { parent: "constraint_of", gate: "compile", why: "reserved word: constraint", end_state: "met: reserved word: constraint", status: "open" }
+  expect BR.tried_before([{ way: "rename constraint" }, { way: "split it" }], "split it") == true
+  expect BR.tried_before([{ way: "rename constraint" }], "split it") == false
+  expect BR.next_branch([{ why: "a", status: "met" }, { why: "b", status: "open" }, { why: "c", status: "open" }]) == { why: "b", status: "open" }
+  expect BR.next_branch([{ why: "a", status: "met" }]) == null
+  expect BR.return_gate({ parent: "constraint_of", gate: "compile", status: "met" }) == { node: "constraint_of", gate: "compile" }
+  expect BR.return_gate({ parent: "constraint_of", gate: "compile", status: "open" }) == null
+}
+
+test "a branch is its own file; it may branch again; its line leads back to the path" {
+  let d = _dir("files")
+  let b1 = BR.open(d, "plan", "compose", "the parts do not fit", "problem")
+  let b2 = BR.open(d, b1.id, "measure", "what if the grid were 8 wide", "what-if")
+  expect len(BR.all(d)) == 2
+  expect BR.path(d, b2.id) == [{ id: "b2", gate: "measure", why: "what if the grid were 8 wide", status: "open" }, { id: "b1", gate: "compose", why: "the parts do not fit", status: "open" }]
+  expect BR.open_at(d, "compose")[0].id == "b1"
+  remove_path(d)
+}
+
+test "never the same way twice; met returns to the gate it left" {
+  let d = _dir("ways")
+  let b = BR.open(d, "run", "output", "the file does not compile", "problem")
+  expect BR.tried(d, b.id, "rename the field", false).ok == true
+  expect BR.tried(d, b.id, "Rename the field", false).ok == false
+  let m = BR.met(d, b.id, "split the field in two")
+  expect m.back == { node: "run", gate: "output" }
+  expect BR.open_at(d, "output") == []
+  remove_path(d)
+}
+
+test "RAID's run: a held gate opens a branch, held again keeps the way, passing it returns to the path" {
+  let d = _dir("run")
+  var run = { name: "r1", words: "w", state: "running", steps: [] }
+  run = RN._step(d, run, "toolkit", "", { ok: false, why: "the model did not answer" })
+  expect run.state == "held"
+  expect run.branch.gate == "toolkit"
+  run = RN._step(d, run, "toolkit", "", { ok: false, why: "timed out" })
+  expect len(BR.all(d)) == 1
+  expect len(BR.all(d)[0].ways) == 1
+  run.state = "running"
+  run = RN._step(d, run, "toolkit", "", { ok: true })
+  expect run.branch == null
+  expect run.returned.gate == "toolkit"
+  expect BR.all(d)[0].status == "met"
+  remove_path(d)
+}

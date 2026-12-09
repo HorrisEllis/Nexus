@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.822: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-822-2026-12-09-what-ifs-are-branches : section id "changelog.0.60.822.s-0-60-822-2026-12-09-what-ifs-are-branches" uuid "d1fae604-9031-4bad-8f88-2026120908220" {
+  # 0.60.822 — 2026-12-09 — What-ifs are branches; solve, then back to the gate you left
+  James, 2026-12-09: "what ifs are branches. like in the emerge code. ideas. solutions. problems that need to be fixed before proceeding, branch to another branch, to solve then when its solved move back to the original path. think this solves the drift issue. for ai and me lol. planning. working. coding. problem solving. expiraments."
+  Earlier, 2026-11-29, the same law for builds (PC40a, his yes): "it should be fixing those constraints automataclly, like taking note of the current gate, branching fixing, then going back to the original gate." · "so it can circle back without drifting."
+
+  - Found mapped, not built: PC40a_branch_fix_and_return and PC40 (Section 0 before every branch), in the pipeline canvas map since 2026-11-29. PC40a expanded with his words today: any kind of work, any kind of branch.
+  - raid/pipeline/branch.eg: a branch is any kind (what-if, idea, solution, problem, experiment), its own file (branches/<id>.branch), noting the node and the gate it left. A branch may branch again, and its line leads back to the original path. Never the same way twice. A met branch returns to the gate it left, never on from where it ended.
+  - RAID's run uses it: a held gate opens a branch; held there again, the same branch keeps each new reason as a way tried; when the gate passes, its branches are met and the run says it is back on the path (run.returned).
+  - Proven: branch 4/4, PC40a's seven examples exactly as the map wrote them among them; every raid/pipeline suite passes.
+  - Said: PC40a's proof asks that the pipeline build it, not the coder's hand. This one was by hand.
+  - Not yet: the fix itself chosen on the branch (a model, or his framework's Section 0 first, PC40); drift measured against the end state (the BDA, PC40 (4)); toolkit what-ifs (branches.eg) opened as branches; the canvas drawing them (PC26, PC47).
+}

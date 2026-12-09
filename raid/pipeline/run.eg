@@ -20,6 +20,7 @@ use "./backward.eg" as B
 use "./decompose.eg" as DC
 use "./framework.eg" as FW
 use "./tasks.eg" as TK
+use "./branch.eg" as BR
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -41,10 +42,43 @@ fn _set(run: map, id: string, label: string, status: string, why: string, out: a
 }
 
 /** one step: marked running, done, then passed (its gate: ok) or held (said why); the run stops at a held step */
+// 2026-12-09, his: "problems that need to be fixed before proceeding, branch to another branch, to solve then when its solved move back to the
+// original path. think this solves the drift issue." (PC40a). A held gate is a branch off the run's path, its own file, noting the gate it left;
+// held again there, the same branch keeps each new reason as a way tried. When that gate passes, its branches are met and the run is back on
+// the path at the gate it left (run.eg's graph runs the held step again first: it never goes on past it).
+fn _branch_held(dir: string, run: map, id: string, why: string): map {
+  var x = run
+  let here = BR.open_at(dir, id)
+  if len(here) == 0 {
+    let b = BR.open(dir, x.name, id, why, "problem")
+    x.branch = { id: b.id, gate: id, why: why }
+  } else {
+    BR.tried(dir, here[0].id, why, false)
+    x.branch = { id: here[0].id, gate: id, why: why }
+  }
+  return x
+}
+
+fn _branch_back(dir: string, run: map, id: string): map {
+  var x = run
+  let here = BR.open_at(dir, id)
+  if len(here) == 0 { return x }
+  for b in here { BR.met(dir, b.id, "the gate passed") }
+  x.branch = null
+  x.returned = { gate: id, branches: map(here, fn(b) = b.id), at: str(now_ms()) }
+  return x
+}
+
 fn _step(dir: string, run: map, id: string, label: string, r: map): map {
   var ok = get(r, "ok", false) == true
   var x = _set(run, id, label, "passed", "", r)
-  if not ok { x = _set(run, id, label, "held", str(get(r, "why", "the gate did not pass")), r); x.state = "held" }
+  if ok { x = _branch_back(dir, x, id) }
+  else {
+    let why = str(get(r, "why", "the gate did not pass"))
+    x = _set(run, id, label, "held", why, r)
+    x.state = "held"
+    x = _branch_held(dir, x, id, why)
+  }
   _save(dir, x)
   return x
 }

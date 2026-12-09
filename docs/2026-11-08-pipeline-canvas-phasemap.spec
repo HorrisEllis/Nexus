@@ -2744,8 +2744,18 @@ phases_addendum_2026_11_24_model_server:
 
   PC40a_branch_fix_and_return:
     status: OPEN
+    expanded_2026_12_09_what_ifs_are_branches: >-
+      His words (2026-12-09): "what ifs are branches. like in the emerge code. ideas. solutions. problems that need to be fixed before
+      proceeding, branch to another branch, to solve then when its solved move back to the original path. think this solves the drift issue.
+      for ai and me lol. planning. working. coding. problem solving. expiraments." (logged in Idearium, 3b8cc0ee). The same law as 2026-11-29,
+      widened: every kind of work, not only a build's constraints (agnostic, his same day). A what-if, an idea, a solution and a problem in the
+      way are each a branch off the path, with the gate it left noted; a branch may branch again; when a branch is met the work goes back to
+      the gate it left, never on from where the branch ended (that is the drift it stops). Emerge already forks the world (whatif) and
+      branches.eg already lists a run's what-ifs and if-thens; this is the path they leave and return to. The pipeline moved into RAID
+      (RAID4), so the files are RAID's: raid/pipeline/branch.eg, its test, and RAID's run (run.eg) opening a branch at a held gate and
+      returning to it. Drift measured by the BDA (PC40 (4)) stays the next slice.
     depends_on: []
-    files: [cos/build/branch.eg, cos/build/test/branch.test.eg]
+    files: [raid/pipeline/branch.eg, raid/pipeline/test/branch.test.eg, raid/pipeline/run.eg]
     james: '"like it needs to fix the constraints, not just list them." · "it should be fixing those constraints automataclly, like taking note of the current gate, branching fixing, then going back to the original gate. does not persist without finding the solution, no repitition." (2026-11-29)'
     does: >-
       The pure core of PC40's branch-and-return, in Emerge, no model: a constraint on a node becomes a branch with the gate it left noted;
@@ -3534,3 +3544,14 @@ phases_addendum_2026_12_05_one_door:
 # ── ADDENDUM 2026-12-09 — the 2026-12-04 gap ("RAID's own process editable by hand") taken up on his word: L9 expanded ──
 # James, 2026-12-09: "each step in the pipeline should be a editable workflow. each step in the framework." Mapped as L9's expansion in
 # docs/2026-11-17-raid-request-lifecycle-phasemap.spec (same day); the canvas that edits each workflow is EmergentGraphics/canvas.spec.
+
+# ── ADDENDUM 2026-12-09 (0.60.822) — PC40a built: what-ifs are branches, back to the gate left (his) ──
+# James, 2026-12-09: "what ifs are branches. like in the emerge code. ideas. solutions. problems that need to be fixed before proceeding, branch to
+# another branch, to solve then when its solved move back to the original path. think this solves the drift issue. for ai and me lol. planning.
+# working. coding. problem solving. expiraments." Found: PC40a mapped (his yes, 2026-11-29), never built; its files were COS's, now RAID's (RAID4).
+# Built: raid/pipeline/branch.eg (PC40a's pure core exactly as its examples, plus one file per branch, a branch off a branch, path back);
+# raid/pipeline/run.eg _step: held → a branch at that gate (held again: a way tried on it); passed → its branches met, run.returned.
+# Proof: raid/pipeline/test/branch.test.eg 4/4. By hand, not by the pipeline (PC40a's proof asked the pipeline): said.
+# Decisions: §5.18 the gate is the file; his 2026-11-14 persistence (each branch a file); §3.5 its own module.
+# Open: the fix chosen on the branch (Section 0 first, PC40); the BDA's drift against the end state (PC40 (4)); branches.eg's what-ifs opened
+# as branches; the canvas draws them (PC26, PC47).
