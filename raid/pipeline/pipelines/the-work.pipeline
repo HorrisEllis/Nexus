@@ -39,6 +39,7 @@ payload:
     done_field: ''
     done_raid_side: ''
     done_spatial_baseline: ''
+    done_relational: ''
     done_observe_to_raid: ''
     done_emerge_coding: ''
     order_emerge_coding: ''  # his: where Emerge's coding through the pipeline sits in his order
@@ -76,6 +77,10 @@ payload:
       depends_on: [r791]
       step: { type: log, config: { message: '0.60.792 7954b3c9a: his "Change the name of the spec to crf-cie-eg."; 95 references follow' } }
 
+    - id: r800
+      label: 'Done 0.60.800 · the band from invariants; tension points inform (019f8cc41)'
+      depends_on: [r792]
+      step: { type: log, config: { message: '0.60.800 019f8cc41: his "the calculated average from invariants"; stalls 17.4% -> 2.4% flagged' } }
     # ── his decisions: each holds until its var is set ──
     - id: band-edge
       label: 'Yours · where a band''s edge sits (a mean peak · b outermost peak · c mean plus spread)'
@@ -127,6 +132,12 @@ payload:
       step: { type: log, config: { message: 'done_emerge_coding={{vars.done_emerge_coding}}' } }
       gate: { matches: 'done_emerge_coding=0\.60\.' }
       onFail: hold
+    - id: relational
+      label: 'WARP 2 · the instrument reads in relationship: against a target, another signal (decay, rupture, repair, growth), its history (learning)'
+      depends_on: [r800]
+      step: { type: log, config: { message: 'done_relational={{vars.done_relational}}' } }
+      gate: { matches: 'done_relational=0\.60\.' }
+      onFail: hold
     - id: spatial-baseline
       label: 'Intelligence · spatial sigma and the baseline monitor on the one instrument'
       depends_on: [band-edge]
@@ -137,7 +148,7 @@ payload:
     # ── 2. CRF-CIE-EG, Emerge's own encoding ("rebuild the core if needed") ──
     - id: encoding
       label: 'Emerge · CRF-CIE-EG, the drawbridge (lang/cie/crf.eg): its own bytes, every boundary by its contract, the registry and its dependencies in it (lib/drawbridge-registry.js retired)'
-      depends_on: [field, observe-to-raid, spatial-baseline, source-encoding]
+      depends_on: [field, observe-to-raid, spatial-baseline, relational, source-encoding]
       step: { type: log, config: { message: 'done_encoding={{vars.done_encoding}}' } }
       gate: { matches: 'done_encoding=0\.60\.' }
       onFail: hold

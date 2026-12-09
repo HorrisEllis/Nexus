@@ -509,3 +509,18 @@ spec:
 # it flags none, since bursts are this machine's norm); a level shift keeps flagging until the window catches up, which is RAID's to name
 # (regime "collapsing"). Found: COS runs git fetch/status on D:\Backups\Downloads\nexus-0.60.356\nexus for up to 22 s, blocking it.
 # MOD-CRF-WAVE's entry stands; its baseline now also returns edge_hi, edge_lo, tension_points.
+
+# ── ADDENDUM 2026-12-09 (0.60.802) — everything exists in relationship: the instrument reads between, not only within (his; mapped) ──
+# James, 2026-12-09, after the coder read only a signal against its own baseline: "not just its own baseline. tracking growth or learning. look
+# at these" (resonance-engine-v5.1.0 components; eravos-0_30.0 emergence) · "no look at eravos and emergence. its rupture tracking" ·
+# "everything exists in relationship." Continues his 2026-12-04: "the relationship between everything is the relational field. where the gates
+# would be between all nodes." What his rupture tracking does (vendor/rfr2/field/relational.js; a JS copy sits in lib/emergence/vendor/rfr2):
+# "It does not model individuals. It models the space between them." Decay (slow, invisible event by event), rupture (disconnection, not
+# conflict; six kinds), repair (the attempt, its timing, reception, depth, reciprocity), trajectory (deepening, stable, flattening, retreating,
+# rupturing, repairing, recovering), shared meaning created (growth).
+# Mapped (the coder's reading, to confirm): the instrument's one primitive is relational. measure(a, against) reads a signal against a
+# reference, and a signal's own past is only one reference: against its own past (deviation, built), against a target (convergence: the
+# reverse sigmas converging; Eravos's cfr-creator target), against another signal (their shared baseline: decay is it moving, rupture a gap in
+# its continuity, repair the sigmas converging back, growth the shared baseline rising and new invariants forming between them), against its
+# own history across sessions (learning; ALK's attractor landscape: basins deepening, dissolving, merging). Emerge measures (wave.eg);
+# RAID names what a relationship is doing (regime.eg's place: rupturing, repairing, deepening). Not built; the order stands: WARP 2's step 1.
