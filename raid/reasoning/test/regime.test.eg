@@ -1,4 +1,4 @@
-// emerge/emerge/field/test/regime.test.eg — RFR2's regimes learned from the signal (MOD-CRF-REGIME). eg test emerge/emerge/field/test/regime.test.eg
+// raid/reasoning/test/regime.test.eg — RAID's regimes learned from the signal (MOD-CRF-REGIME). eg test raid/reasoning/test/regime.test.eg
 // James, 2026-12-08: "none of them should be hardcoded" · 2026-12-09: "this is an autonomous system."
 use "../regime.eg" as R
 

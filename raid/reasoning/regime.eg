@@ -1,5 +1,5 @@
-// emerge/emerge/field/regime.eg — RFR2's regimes, learned from the signal's own rhythm, never a fixed threshold (MOD-CRF-REGIME, phase
-// CF1_cfr_improved_with_rfr2; warp/spec/warp-2.spec). Builds on the one instrument, wave.eg.
+// raid/reasoning/regime.eg — RAID reads what a deviation means: RFR2's regimes, learned from the signal's own rhythm, never a fixed threshold
+// (MOD-CRF-REGIME; phases CF1_cfr_improved_with_rfr2 and RQ7_adjustable_so_it_learns). Moved from emerge/emerge/field/ 2026-12-09: James, "emerge is just the coding language and compiler? anything that emerge owns is emerge but raid is the reasoning, so yes 1." The measures (wave.eg) stay Emerge's.
 // James Brooks, 2026-12-08: "none of them should be hardcoded" · "c but what about raid since it's the reasoning system? just an idea" ·
 // 2026-12-09: "this is an autonomous system." · 2026-11-07: "oscillations are a part of nature" · "One gap is an anomaly / Two gaps a
 // coincidence / Three gaps = A invariant, not fact."
@@ -13,7 +13,7 @@
 //       oscillatory: its swing grew grow_periods (learned: 3, his) periods running
 //       degraded: a value of the latest period past the history's own band, the way its gap runs (wave.eg)
 //       stable otherwise; insufficient_data until it has a rhythm and two periods
-use "./wave.eg" as W
+use "../../emerge/emerge/field/wave.eg" as W
 
 fn magnitude(x: num): num = max(x, 0 - x)
 
