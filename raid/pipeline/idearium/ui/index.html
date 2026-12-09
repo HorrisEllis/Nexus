@@ -1109,7 +1109,7 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
     </div>
 
     <div class="tab-spacer"></div>
-    <div class="tb-stat nest-only">ideas <span class="v sky" id="stat-ideas">—</span></div>
+    <div class="tb-stat nest-only" style="cursor:pointer" title="the Idea Hub: your ideas and notes, newest said first (IH1)" onclick="setView('ideas'); const b=document.querySelector('#view-ideas .mode-btn[onclick^=hubOn]'); if (typeof HUB!=='undefined' && !HUB) hubOn(b)">ideas <span class="v sky" id="stat-ideas">—</span></div>
     <div class="tb-stat nest-only">specs <span class="v" id="stat-specs">—</span></div>
     <button class="tab-btn tab-icon-btn" id="tab-tree-toggle" title="EXPAND ALL — every tab as one navigator tree" onclick="toggleTabTree()"><span class="tab-icon">⊞</span></button>
     <button class="tab-btn tab-icon-btn" id="tab-fullscreen" title="FULL SCREEN (SHIFT+F)" onclick="toggleFullscreen()"><span class="tab-icon">⛶</span></button>
