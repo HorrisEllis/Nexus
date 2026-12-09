@@ -30,9 +30,10 @@ fn decode(b) {
 }
 
 fn _unit(out, u) {
-  out[len(out)] = u % 256
-  out[len(out)] = idiv(u, 256)
-  return out
+  var o = out
+  o[len(o)] = u % 256
+  o[len(o)] = idiv(u, 256)
+  return o
 }
 
 fn encode(points) {

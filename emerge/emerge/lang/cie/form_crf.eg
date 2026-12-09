@@ -26,13 +26,14 @@ let M1 = 193
 fn is_form(b) = len(b) >= 2 and b[0] == M0 and b[1] == M1
 
 fn _varint(out, n) {
+  var o = out
   var v = n
   while v >= 128 {
-    out[len(out)] = 128 + v % 128
+    o[len(o)] = 128 + v % 128
     v = idiv(v, 128)
   }
-  out[len(out)] = v
-  return out
+  o[len(o)] = v
+  return o
 }
 
 fn _points(out, pts) {

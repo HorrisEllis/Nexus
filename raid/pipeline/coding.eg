@@ -1,0 +1,54 @@
+// raid/pipeline/coding.eg — RAID's part in coding Emerge: route the request to Emerge's own core and hand it the model door. The coding itself is
+// Emerge's (emerge/emerge/lang/core/coding.eg: the autocomplete with WARP 2 links that learns, the model held to what can follow, the autocorrect,
+// Emerge's own parser and the native compiler for his test). James Brooks, 2026-12-09: "yeah so connect raid to that right? have the model use
+// that. get the 3bs coding" · "what does raid have to do with it" · "raid is the reasoning, routing, decision making system" (CLAUDE.md).
+// Order: eg say first (his words written as Emerge, no model); only what it cannot write goes to the core's coding with a model.
+//   held_by(door, model)                        → the model as the core takes it: fn(words, grammar, heat) → { text, why }
+//   code(root, door, model, ask, start, o)      → the core's tries(), with what Emerge's autocomplete knows (kept at KEEP), and saved back
+//   say_first(root, sentence)                   → { ok, source, gaps }   eg say, no model
+use "../../emerge/emerge/lang/core/coding.eg" as CO
+use "../../emerge/emerge/lang/core/autocomplete.eg" as AC
+use "./work.eg" as WK
+
+let KEEP = "emerge/data/autocomplete/known.crf"
+
+fn held_by(door: string, model: string): any = fn(words, grammar, heat) = WK.say_held(door, model, words, grammar, heat)
+
+fn code(root: string, door: string, model: string, ask: string, start: string, o: map): map {
+  make_dir(root + "/emerge/data")
+  make_dir(root + "/emerge/data/autocomplete")
+  let keep = root + "/" + KEEP
+  var oo = clone(o)
+  oo.keep = keep
+  if not has(oo, "native") { oo.native = root + "/emerge/emerge/lang/native/bin/emerge.exe" }
+  return CO.tries(AC.load(keep), held_by(door, model), ask, start, oo)
+}
+
+fn say_first(root: string, sentence: string): map {
+  let r = proc_run("node", [root + "/emerge/emerge/lang/eg.js", "run", root + "/emerge/emerge/lang/say/say.eg", "say", sentence])
+  if r.code != 0 { return { ok: false, source: "", gaps: [], why: trim(r.out + " " + str(get(r, "err", ""))) } }
+  let j = parse_json(trim(r.out))
+  return { ok: j.ok, source: j.source, gaps: get(j.meaning, "gaps", []), name: j.name }
+}
+
+/** every Emerge file Nexus keeps (git's list; not the archive, not data), read into what the autocomplete knows; a file already read (same
+ *  hash) is skipped, so this only ever adds. One that Emerge's lexer refuses is said and left out. */
+fn known_of_nexus(root: string): map {
+  make_dir(root + "/emerge/data")
+  make_dir(root + "/emerge/data/autocomplete")
+  let keep = root + "/" + KEEP
+  var a = AC.load(keep)
+  let before = a.words
+  let g = proc_run("git", ["-C", root, "ls-files", "*.eg"])
+  var read = 0
+  var refused = []
+  for f in split(trim(g.out), "\n") {
+    let p = trim(f)
+    let left_out = p == "" or find_text(p, "_archive") >= 0 or find_text(p, "/data/") >= 0 or find_text(p, "_emerge/") >= 0
+    if not left_out {
+      try { a = AC.read_text(a, read_file(root + "/" + p), p); read = read + 1 } else e { refused = push(refused, p) }
+    }
+  }
+  AC.save(a, keep)
+  return { files: read, refused: refused, words: a.words, added: a.words - before, keep: keep }
+}

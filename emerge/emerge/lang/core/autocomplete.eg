@@ -1,0 +1,274 @@
+// lang/core/autocomplete.eg — the autocomplete in Emerge's core, with WARP 2 (crf-cie-eg.spec; PC35 ADDENDUM 0.60.829).
+// James Brooks, 2026-12-09: "i am trying to make coding it as simple as possible. thats what the encoder is for, compiler and the
+// autocomplete. warp 2." · "get the models to code genesis. its able to use the autocomplete to predict right?" · "yeah but with warp 2" ·
+// "also crf-cie-eg. building warp into the core"
+// Found before it (0.60.828): the editor's autocomplete (lang/ide.js) listed the language's words; nothing predicted what comes next.
+// WARP 2's atom is the link, a cause and its effect: here every word of a verified text is an effect, caused by the words before it. Read from
+// texts that already passed Emerge's check, so every word it offers is one Emerge accepted in that place (only valid words, deterministic,
+// no model). WARP 2's expectations: an opened ( [ { is an expectation held open until its closer fulfils it; the open ones are offered first.
+// Each text read is itself a WARP 2 link in the field, from its source (W.link), so what the autocomplete knows has its cause.
+// Texts come in as CRF-CIE-EG (form_crf.eg) or, for older texts, UTF-8 (form_utf8.eg), the encoder's own forms. It reads through the forms,
+// not encoder.eg, because the encoder's ledger appends with append_bytes, which only the native compiler has (his, 2026-12-09: "that needs
+// to be emerge. i want node gone").
+//   start()                                → { links, field, texts, words }   links[cause][word] = times seen
+//   read_text(a, bytes_or_text, source)    → a                     every word linked from the 1, 2 and 3 words before it
+//   words_of(text) · tokens_of(text)       → list                  Emerge's own lexer (native/front.eg): each token as written (and its kind)
+//   kind_of(a, w) · kinds_next(a, ws)      → a word's kind; the kinds that have followed the last ones (two words that cannot go together)
+//   language_of(a)                         → the language's own words read: its keywords and operators
+//   open_of(words)                         → list                  the expectations still open: the closers owed, nearest first
+//   predict(a, before, k)                  → { words: [{ word, times, share }], cause, depth, expects }
+//       before: the words written so far (list) or text; k: how many. The longest cause seen wins (3 words, then 2, then 1).
+//       expects: the closer the nearest open expectation owes, or null
+//   text_of(words)                         → the words as Emerge text (line breaks kept)
+//   passed(a, text, source) · failed(a, text, source)   → a      a try counted back in: a pass read in, a failure counted against its links
+//   save(a, path) · load(path)             what it knows, kept as CRF-CIE-EG (emerge/data/autocomplete/), read back
+//   measure(a, text)                       → { words, top1, top3, by_cause }   predicting each word of text from the ones before it
+use "../native/front.eg" as NF
+use "../cie/form_crf.eg" as CF
+use "../cie/form_utf8.eg" as U8
+use "../../field/field.eg" as FD
+use "../../field/warp.eg" as W
+
+let DEPTH = 3
+let KIND_DEPTH = 3
+fn _closers(): map {
+  var m = {}
+  m["("] = ")"
+  m["["] = "]"
+  m["\{"] = "\}"
+  return m
+}
+let CLOSER = _closers()
+
+fn start(): map = { links: {}, kinds: {}, language: {}, fails: {}, seen: {}, field: FD.field({}, []), texts: [], words: 0, passed: 0, failed: 0 }
+
+fn _word(t: map): string {
+  if t.t == "STR" { return "\"" + str(t.v) + "\"" }
+  return str(t.v)
+}
+
+/** each token as a word and its kind: a keyword or an operator is its own kind (the language's words), a name is IDENT, a number NUM, a
+ *  string STR, a line break NL */
+fn tokens_of(text: string): list {
+  var out = []
+  for t in NF.lex(text, "autocomplete") {
+    if t.t == "NL" {
+      // a line break is a word: Emerge reads a statement by its line (one, however many blank lines follow)
+      if len(out) > 0 and out[len(out) - 1].w != "\n" { out = push(out, { w: "\n", k: "NL" }) }
+    } else if t.t != "EOF" {
+      var k = t.t
+      if t.t == "KW" or t.t == "OP" { k = str(t.v) }
+      out = push(out, { w: _word(t), k: k })
+    }
+  }
+  // the lexer ends every text with a line break; one not written is not there
+  let ends = len(text) > 0 and slice(text, len(text) - 1, len(text)) == "\n"
+  if not ends and len(out) > 0 and out[len(out) - 1].k == "NL" { out = slice(out, 0, len(out) - 1) }
+  return out
+}
+
+fn words_of(text: string): list = map(tokens_of(text), fn(x) = x.w)
+
+/** a word's kind, for a word not read with its token: the language's own words are their own kind */
+fn kind_of(a: map, w: string): string {
+  if w == "\n" { return "NL" }
+  if has(a.language, w) { return w }
+  if slice(w, 0, 1) == "\"" { return "STR" }
+  if w matches "^[0-9]+(\\.[0-9]+)?$" { return "NUM" }
+  if w matches "^[a-zA-Z_][a-zA-Z0-9_]*$" { return "IDENT" }
+  return w
+}
+
+/** two words that cannot go together (his, 2026-12-06): the kinds that have followed the last kinds written, in checked Emerge */
+fn kinds_next(a: map, ws: list): list {
+  let ks = map(ws, fn(w) = kind_of(a, w))
+  var n = KIND_DEPTH
+  if n > len(ks) { n = len(ks) }
+  while n >= 1 {
+    let c = join(slice(ks, len(ks) - n, len(ks)), " ")
+    if has(a.kinds, c) { return keys(a.kinds[c]) }
+    n = n - 1
+  }
+  return []
+}
+
+/** the language's own words read so far: its keywords and operators */
+fn language_of(a: map): list = keys(a.language)
+
+fn _text(b: any): string {
+  if type_of(b) == "string" { return b }
+  if CF.is_form(b) {
+    let r = CF.decode(b)
+    if r.ok { return utf8(U8.encode(r.points)) }
+    return ""
+  }
+  return utf8(b)
+}
+
+fn _cause(ws: list, i: num, n: num): string = join(slice(ws, i - n, i), " ")
+
+fn read_text(a: map, b: any, source: string): map {
+  var at = a
+  let body = _text(b)
+  let h = hex(sha256(bytes(body)))
+  if has(at.seen, h) { return at }
+  at.seen[h] = source
+  let tk = tokens_of(body)
+  let ws = map(tk, fn(x) = x.w)
+  let ks = map(tk, fn(x) = x.k)
+  for x in tk { if x.k == x.w and x.k != "NL" { at.language[x.w] = true } }
+  var i = 0
+  while i < len(ws) {
+    var m = 1
+    while m <= KIND_DEPTH and m <= i {
+      let kc = join(slice(ks, i - m, i), " ")
+      if not has(at.kinds, kc) { at.kinds[kc] = {} }
+      var kseen = at.kinds[kc]
+      kseen[ks[i]] = get(kseen, ks[i], 0) + 1
+      m = m + 1
+    }
+    var n = 1
+    while n <= DEPTH and n <= i {
+      let c = _cause(ws, i, n)
+      if not has(at.links, c) { at.links[c] = {} }
+      var seen = at.links[c]
+      seen[ws[i]] = get(seen, ws[i], 0) + 1
+      n = n + 1
+    }
+    i = i + 1
+  }
+  // the text is a link from its source: what the autocomplete knows has its cause (WARP 2)
+  let id = "text:" + source
+  var f = W.link(at.field, null, "source:" + source, { root: true }).field
+  f = W.link(f, "source:" + source, id, { words: len(ws) }).field
+  at.field = f
+  at.texts = push(at.texts, source)
+  at.words = at.words + len(ws)
+  return at
+}
+
+fn open_of(ws: list): list {
+  var stack = []
+  for w in ws {
+    if has(CLOSER, w) { stack = push(stack, CLOSER[w]) }
+    else if len(stack) > 0 and w == stack[len(stack) - 1] { stack = slice(stack, 0, len(stack) - 1) }
+  }
+  var out = []
+  var j = len(stack) - 1
+  while j >= 0 { out = push(out, stack[j]); j = j - 1 }
+  return out
+}
+
+fn predict(a: map, before: any, k: num): map {
+  var ws = before
+  if type_of(before) == "string" {
+    ws = words_of(before)
+  }
+  let open = open_of(ws)
+  var expects = null
+  if len(open) > 0 { expects = open[0] }
+  var n = DEPTH
+  if n > len(ws) { n = len(ws) }
+  while n >= 1 {
+    let c = _cause(ws, len(ws), n)
+    if has(a.links, c) {
+      let seen = a.links[c]
+      let fails = get(a.fails, c, {})
+      // a failure counts against the link that led to it (FM1's meaning): what is left is what it has earned
+      var earned = {}
+      var total = 0
+      for w in keys(seen) {
+        let e = seen[w] - get(fails, w, 0)
+        if e > 0 { earned[w] = e; total = total + e }
+      }
+      if total > 0 {
+        let ranked = sort_by(map(keys(earned), fn(w) = { word: w, times: earned[w], share: earned[w] / total }), fn(x) = 0 - x.times)
+        return { words: slice(ranked, 0, k), cause: c, depth: n, expects: expects }
+      }
+    }
+    n = n - 1
+  }
+  return { words: [], cause: "", depth: 0, expects: expects }
+}
+
+fn measure(a: map, b: any): map {
+  let ws = words_of(_text(b))
+  var top1 = 0
+  var top3 = 0
+  var by_cause = { none: 0 }
+  by_cause["1"] = 0
+  by_cause["2"] = 0
+  by_cause["3"] = 0
+  var i = 1
+  while i < len(ws) {
+    let p = predict(a, slice(ws, 0, i), 3)
+    let guesses = map(p.words, fn(x) = x.word)
+    if len(guesses) > 0 and guesses[0] == ws[i] { top1 = top1 + 1 }
+    if guesses contains ws[i] { top3 = top3 + 1 }
+    var depth = "none"
+    if p.depth > 0 { depth = str(p.depth) }
+    if has(by_cause, depth) { by_cause[depth] = by_cause[depth] + 1 }
+    i = i + 1
+  }
+  var total = len(ws) - 1
+  if total < 1 { total = 1 }
+  return { words: len(ws), top1: top1 / total, top3: top3 / total, by_cause: by_cause }
+}
+
+/** the words as Emerge text: a line break where one was written, a space between the rest */
+fn text_of(ws: list): string {
+  var out = ""
+  for w in ws {
+    if w == "\n" { out = out + "\n" }
+    else if out == "" or slice(out, len(out) - 1, len(out)) == "\n" { out = out + w }
+    else { out = out + " " + w }
+  }
+  return out
+}
+
+// ── it learns: what it knows is kept, and every try counts back in (GL1, his 2026-12-04: "Feedback loops." · "Learning. Memory. Pattern
+// engine." · 2026-12-09: "it needs to do that. look at the graphs in idearium. also hooking in crf-cie-eg") ─────────────────────────────────
+
+/** a try that passed Emerge's check and his expectations: its words are read in, so the next prediction has it */
+fn passed(a: map, text: string, source: string): map {
+  var at = read_text(a, text, "passed:" + source)
+  at.passed = at.passed + 1
+  return at
+}
+
+/** a try that failed: each word is counted against the link (its cause, DEPTH words) that led to it */
+fn failed(a: map, text: string, source: string): map {
+  var at = a
+  let ws = words_of(text)
+  var i = 1
+  while i < len(ws) {
+    var n = DEPTH
+    if n > i { n = i }
+    let c = _cause(ws, i, n)
+    if not has(at.fails, c) { at.fails[c] = {} }
+    var f = at.fails[c]
+    f[ws[i]] = get(f, ws[i], 0) + 1
+    i = i + 1
+  }
+  at.failed = at.failed + 1
+  return at
+}
+
+/** kept as Emerge's own text (CRF-CIE-EG), its relations saying what it is; never committed (emerge/data/autocomplete/) */
+fn save(a: map, path: string): bool {
+  let body = json({ links: a.links, kinds: a.kinds, language: a.language, fails: a.fails, seen: a.seen, texts: a.texts, words: a.words, passed: a.passed, failed: a.failed })
+  write_bytes(path, CF.encode(U8.decode(bytes(body)).points, [{ kind: "of", value: "the autocomplete (GL1)" }, { kind: "texts", value: str(len(a.texts)) }]))
+  return true
+}
+
+fn load(path: string): map {
+  if not path_exists(path) { return start() }
+  let b = read_bytes(path)
+  if not CF.is_form(b) { return start() }
+  let r = CF.decode(b)
+  if not r.ok { return start() }
+  let j = parse_json(utf8(U8.encode(r.points)))
+  var a = start()
+  for k in ["links", "kinds", "language", "fails", "seen", "texts", "words", "passed", "failed"] { if has(j, k) { a[k] = j[k] } }
+  return a
+}

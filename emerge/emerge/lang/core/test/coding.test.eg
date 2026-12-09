@@ -1,0 +1,27 @@
+// the core's coding loop (lang/core/coding.eg), with the model handed in. James, 2026-12-09: "have the model use that. get the 3bs coding" ·
+// "build it into the core." No door here: the model is a function, so the loop is tested with none.
+use "../coding.eg" as C
+use "../autocomplete.eg" as AC
+
+let TEXT = "fn add(a, b) = a + b\nfn sub(a, b) = a - b\nlet x = add(1, 2)\nlet y = sub(3, 1)\n"
+
+test "a grammar for the rest of a line comes from the kind links, never empty" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let g = C.line_grammar(a, ["let", "z", "="])
+  expect len(g) > 0, str(g)
+}
+
+test "with no expectation of his, a pass only means it parses: the autocomplete alone can write what does not do the ask" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let silent = fn(words, grammar, heat) = { text: "", why: "no model here" }
+  let r = C.code(a, silent, "add two numbers", "fn add2(a, b) =", {})
+  expect r.by_model == 0, str(r)
+  expect r.passed == true and r.check == "", "it parses, nothing more was asked: " + str(r)
+}
+
+test "his expectation is what catches it: the same line fails when he says what it must do" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let silent = fn(words, grammar, heat) = { text: "", why: "no model here" }
+  let r = C.code(a, silent, "add two numbers", "fn add2(a, b) =", { tested: ["add2(1, 2) == 3"] })
+  expect r.passed != true and r.check != "", str(r)
+}

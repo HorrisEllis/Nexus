@@ -1,0 +1,78 @@
+// the autocomplete in the core, with WARP 2 (lang/core/autocomplete.eg). James, 2026-12-09: "yeah but with warp 2" · "building warp into the core"
+use "../autocomplete.eg" as AC
+use "../../cie/form_crf.eg" as CF
+use "../../cie/form_utf8.eg" as U8
+
+let A_TEXT = "fn add(a, b) = a + b\nfn sub(a, b) = a - b\nlet x = add(1, 2)\n"
+
+test "each word a link from the words before it: the longest cause seen wins" {
+  let a = AC.read_text(AC.start(), A_TEXT, "t.eg")
+  expect a.words > 10
+  let p = AC.predict(a, "fn add(a,", 3)
+  expect p.words[0].word == "b"
+  expect p.depth == 3
+  let q = AC.predict(a, "let x =", 2)
+  expect q.words[0].word == "add"
+}
+
+test "an opened bracket is an expectation held open until its closer comes" {
+  expect AC.open_of(AC.words_of("fn f(a, [b")) == ["]", ")"]
+  let a = AC.read_text(AC.start(), A_TEXT, "t.eg")
+  expect AC.predict(a, "let y = sub(3", 1).expects == ")"
+}
+
+test "the text read is a link from its source in the field (WARP 2)" {
+  let a = AC.read_text(AC.start(), A_TEXT, "t.eg")
+  expect a.texts == ["t.eg"]
+  expect a.field.nodes["text:t.eg"].words == a.words
+}
+
+test "a CRF-CIE-EG text and a UTF-8 text read the same" {
+  let crf = CF.encode(U8.decode(bytes(A_TEXT)).points, [])
+  expect CF.is_form(crf)
+  let a = AC.read_text(AC.start(), crf, "c.eg")
+  let u = AC.read_text(AC.start(), bytes(A_TEXT), "u.eg")
+  expect AC.predict(a, "fn sub(a,", 1).words[0].word == "b"
+  expect a.words == u.words
+}
+
+test "measured: predicting each word of a text from the ones before it" {
+  let a = AC.read_text(AC.start(), A_TEXT, "t.eg")
+  let m = AC.measure(a, A_TEXT)
+  expect m.top3 > 0.6
+}
+
+test "two words that cannot go together: only kinds that have followed these kinds in checked Emerge" {
+  let a = AC.read_text(AC.start(), "fn f(a, b) \{\n  if a > b \{ return a \}\n  return b\n\}\n", "k.eg")
+  let after_if_a = AC.kinds_next(a, AC.words_of("fn g(x) \{\n  if x"))
+  expect after_if_a contains ">"
+  expect not (after_if_a contains "if")
+  expect AC.kind_of(a, "return") == "return"
+  expect AC.kind_of(a, "zz") == "IDENT"
+}
+
+test "it learns: a pass read in, a failure counted against its links, a text read once" {
+  var a = AC.read_text(AC.start(), "let x = 1\nlet y = 2\n", "t.eg")
+  a = AC.read_text(a, "let x = 1\nlet y = 2\n", "again.eg")
+  expect a.texts == ["t.eg"]
+  a = AC.failed(a, "let x = 2\n", "try1")
+  a = AC.failed(a, "let x = 2\n", "try2")
+  expect AC.predict(a, "let x =", 2).words[0].word == "1"
+  a = AC.passed(a, "let x = 9\nlet x = 9\nlet x = 9\n", "try3")
+  expect a.passed == 1
+  expect AC.predict(a, "let x =", 1).words[0].word == "9"
+}
+
+test "what it knows is kept as CRF-CIE-EG and read back the same" {
+  make_dir("data")
+  let p = "data/test-autocomplete-" + str(now_ms()) + ".crf"
+  var a = AC.read_text(AC.start(), "fn f(a) = a + 1\n", "s.eg")
+  a = AC.failed(a, "fn f(a) = a - 1\n", "bad")
+  AC.save(a, p)
+  expect CF.is_form(read_bytes(p))
+  let b = AC.load(p)
+  expect b.words == a.words
+  expect b.failed == 1
+  expect AC.predict(b, "fn f(a) =", 1).words[0].word == "a"
+  remove_path(p)
+}
