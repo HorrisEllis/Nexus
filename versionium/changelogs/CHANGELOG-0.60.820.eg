@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.820: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-820-2026-12-09-condition-and-task : section id "changelog.0.60.820.s-0-60-820-2026-12-09-condition-and-task" uuid "d1fae604-9031-4bad-8f88-2026120908200" {
+  # 0.60.820 — 2026-12-09 — .condition and .task
+  James, 2026-12-09: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec"
+
+  - Two new kinds in Emerge: condition (one thing that must be true on the way to an end state: its domain, its needs, how it is checked) and task (one step: what it needs, what it meets, its method, what runs it). Opening a task runs it.
+  - RAID reads them from what Nexus holds: every phase of a map becomes a task and a condition; every step of a .framework becomes a task, its takes and gives the conditions. One graph, not a line: whatever has its needs met can run.
+  - It finds what cannot run: a need nothing gives, and a cycle.
+  - Proven on the real drawbridge map and the real end-state framework (5/5). Building it found that a step can refine what it needs (the framework's fail step), so a condition is met once anything gives it.
+}

@@ -1,0 +1,65 @@
+// raid/pipeline/test/tasks.test.eg — conditions and tasks from what Nexus holds: a real phase map, a real framework, a cycle refused.
+// eg test raid/pipeline/test/tasks.test.eg (from the repository's folder)
+// James Brooks, 2026-12-09: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec"
+use "../tasks.eg" as T
+use "../framework.eg" as F
+use "../../../emerge/kinds/core/box.eg" as box
+
+let MAP = "docs/2026-10-17-system-drawbridge-phasemap.spec"
+
+test "a phase map: every phase a task and a condition, its depends_on the task's needs" {
+  let g = T.from_phases(".", MAP)
+  expect has(g.tasks, "DB28_every_crossing_measured_versioned_reversible")
+  let t = g.tasks["DB28_every_crossing_measured_versioned_reversible"]
+  expect t.from == "phase"
+  expect t.needs == ["DB27_crf_cie_eg_is_each_systems_core.done"]
+  expect t.gives == ["DB28_every_crossing_measured_versioned_reversible.done"]
+  let c = g.conditions["DB27_crf_cie_eg_is_each_systems_core.done"]
+  expect c.domain == MAP
+  expect len(c.check) > 0
+  expect len(keys(g.tasks)) == len(keys(g.conditions))
+}
+
+test "a phase map orders itself: DB27 runs before DB28, DB28 before DB29, nothing waits on itself" {
+  let g = T.from_phases(".", MAP)
+  var at = {}
+  var n = 0
+  for l in T.layers(g) {
+    for id in l { at[id] = n }
+    n = n + 1
+  }
+  expect at["DB27_crf_cie_eg_is_each_systems_core"] < at["DB28_every_crossing_measured_versioned_reversible"]
+  expect at["DB28_every_crossing_measured_versioned_reversible"] < at["DB29_components_core_modules_additive_through_the_regression_gate"]
+}
+
+test "the end-state framework: each step a task, its takes the conditions it needs, its gives what it meets" {
+  let fw = F.block_of(read_file("raid/pipeline/frameworks/end-state.framework"))
+  let g = T.from_framework(fw, "the idea in genesis")
+  expect has(g.tasks, "end-state.purpose")
+  expect g.tasks["end-state.purpose"].gives contains "has.intent"
+  expect g.tasks["end-state.how"].needs contains "has.intent"
+  expect g.conditions["has.intent"].needs == ["end-state.purpose"]
+  expect T.problems(g) == []
+  let can_run = T.ready(g)
+  expect can_run contains "end-state.purpose"
+  expect not (can_run contains "end-state.how")
+}
+
+test "a cycle is said, never run" {
+  let g = { conditions: { "a.done": { id: "a.done", needs: ["a"], met: false }, "b.done": { id: "b.done", needs: ["b"], met: false } },
+            tasks: { a: { id: "a", needs: ["b.done"], gives: ["a.done"], status: "open" }, b: { id: "b", needs: ["a.done"], gives: ["b.done"], status: "open" } } }
+  expect T.ready(g) == []
+  expect len(T.problems(g)) == 2
+}
+
+test "each node is a file of its kind that reads back" {
+  let g = T.from_phases(".", MAP)
+  let dir = "data/test-tasks-" + str(now_ms())
+  make_dir(dir)
+  let n = T.write(dir, g)
+  expect n == len(keys(g.tasks)) + len(keys(g.conditions))
+  let p = box.parse(read_file(dir + "/DB28_every_crossing_measured_versioned_reversible.task"), [])
+  expect p.ok
+  expect p.boxes[0].kind == "task"
+  remove_path(dir)
+}

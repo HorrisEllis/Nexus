@@ -676,3 +676,17 @@ order: >-
 # grown) plan, act through the tools Nexus has (Clear Glass and its macros for the web, COS's workflows) and measure the outcome against the
 # end state. His examples are examples: each intent is a row in intents.eg and a .framework file, never code. What touches money or sends
 # anything for him stays his to approve at the step that does it (RAID's constitution: USER_AUTONOMY).
+
+# ── ADDENDUM 2026-12-09 (0.60.820) — L9: .condition and .task built (his) ──
+# James, 2026-12-09: "what about .condition. which maps to a domain. .condition leading to the endstate, which has a corrosponding list of
+# pre-requisits per conditions. basically needs or dependancies. .dag for each .condition? then it wouldn't be linear. yes then .tasks become an
+# executable file. with its .dag. one dependancy with its list of conditions?" · then: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec"
+# Built: two kinds (emerge/kinds/condition.eg, data; emerge/kinds/task.eg, runs its run field, exit 0 done) and RAID's reader
+# (raid/pipeline/tasks.eg): from_phases (every phase of a map a task, its depends_on the task's needs, a "<id>.done" condition checked by its
+# gate_out, met when built, done or closed), from_framework (every step of a .framework a task, its takes the conditions it needs, its gives the
+# ones it meets), join, ready, layers, problems (a need nothing gives; a cycle), done, write (each node its own .condition or .task file).
+# Proven: raid/pipeline/test/tasks.test.eg 5/5 on the real drawbridge map (DB27 before DB28 before DB29) and the real end-state framework.
+# Found by building it: (1) the framework's "fail" step takes the contract and gives it back (it refines it), so a condition is met once any
+# task gives it, not when every giver is done, or it waits on itself; (2) Emerge maps are shared, so marking a task done copies its graph.
+# Not yet, said: tasks from a spec's modules (MOD-…), a workflow's steps, macros, tests; RAID's run (run.eg) reading the graph instead of its
+# fixed order; the canvas drawing it (DB32).

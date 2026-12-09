@@ -1,0 +1,16 @@
+// emerge/kinds/condition.eg — the condition kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone;
+// nothing else breaks. A condition is one thing that must be true on the way to an end state: it maps to a domain, leads to the end state,
+// and carries its own prerequisites (needs: the conditions and tasks it waits on), so the work forms a DAG, not a line.
+// James Brooks, 2026-12-09: "what about .condition. which maps to a domain. .condition leading to the endstate, which has a corrosponding list
+// of pre-requisits per conditions. basically needs or dependancies. .dag for each .condition? then it wouldn't be linear." · "the end-state is
+// agnostic. ideas. systems. outcomes. problem solving. strategy, planning, risk assessment, possible paths. anything." · "build the .condition
+// and .task nodes."
+// Fields: domain (where it belongs: a map, a system, a field of work), leads_to (the end state it serves), needs (ids of the conditions and
+// tasks it waits on: its .dag), check (how it is known to be true: a gate, a test, a proof), met (true once checked; false or absent until
+// then), from and ref (what it was read from: a phase's gate, a framework step's gives, his words). Read by RAID (raid/pipeline/tasks.eg).
+
+field condition : kind id "kind.condition" uuid "c0d1e7a2-4b9f-4e31-8a6c-5d2f9b0e7c43" {
+  body = "fields"
+  runs = false
+  does = "one thing that must be true on the way to an end state: its domain, the end state it leads to, its needs (the conditions and tasks it waits on, its .dag), how it is checked, and whether it is met"
+}

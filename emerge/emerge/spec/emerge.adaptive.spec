@@ -705,3 +705,7 @@ spec:
 # file was touched.
 # Axioms: reuse before build (§8.6: crf.eg, box.eg, the ledger kind); the smallest unit first, each its own file (§3.5: drawbridge.eg,
 # hook.eg); the gate is the file (§5.18); ledgers, not logs (§7.8); sovereignty (§5.9, §5.16: EGX's box and its hooks are in its own folder).
+
+# ── ADDENDUM 2026-12-09 (0.60.820) — two kinds: condition and task (AD14; his) ──
+# James, 2026-12-09: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec" emerge/kinds/condition.eg (fields; not run) and emerge/kinds/task.eg (fields; opening it runs its run, exit 0
+# done, nothing to run refused). Each one file; delete it and the kind is gone. Read by RAID (raid/pipeline/tasks.eg; L9).

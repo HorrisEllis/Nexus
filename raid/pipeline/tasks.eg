@@ -1,0 +1,213 @@
+// raid/pipeline/tasks.eg — conditions and tasks, read from what Nexus already holds, and the DAG between them (emerge/kinds/condition.eg,
+// emerge/kinds/task.eg). Data only: nothing here runs a task; opening a .task runs it.
+// James Brooks, 2026-12-09: "what about .condition. which maps to a domain. .condition leading to the endstate, which has a corrosponding list
+// of pre-requisits per conditions. basically needs or dependancies. .dag for each .condition? then it wouldn't be linear. yes then .tasks
+// become an executable file. with its .dag. one dependancy with its list of conditions?" · "build the .condition and .task nodes. tasks can be
+// a lot. look at the phases, the spec"
+//
+// Each task gives conditions; each condition needs the tasks that give it; a task needs conditions. So one graph, never a line: any task
+// whose needs are all met can run, side by side with any other.
+//   from_phases(root, map)   → { conditions, tasks } one task per phase (from "phase"), and one condition per phase, "<id>.done", its
+//                               check the phase's gate_out (or proof), met when the phase is built, done or closed; a phase's depends_on
+//                               become its task's needs
+//   from_framework(fw, end)  → { conditions, tasks } one task per step of a .framework (framework.eg's block), its takes the conditions it
+//                               needs ("has.<type>"), its gives the ones it meets; the method is the framework itself
+//   join(a, b)               → both sets as one, a condition met in either kept met
+//   problems(g)              → what does not hold: a need nothing gives, a task that waits on itself through others (a cycle)
+//   ready(g)                 → the open tasks whose needs are all met, in id order
+//   layers(g)                → the open tasks in the order they can run, each layer only after the layers before it
+//   done(g, id)              → g with that task done and every condition it gives met
+//   write(dir, g)            → one file per node, <id>.condition and <id>.task, each a field of its kind (emerge/kinds/core/box.eg)
+use "./phase.eg" as P
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+fn _lower(s) = lower(str(s))
+
+/** a phase counts as done when its status says built, done or closed (his maps write these in any case) */
+fn finished(status) {
+  let s = _lower(status)
+  for w in ["built", "done", "closed", "complete"] { if find_text(s, w) >= 0 { return true } }
+  return false
+}
+
+/** the phase ids of a map: a line "<id>:" whose next written line is its status */
+fn phase_ids(text) {
+  let lines = split(text, "\n")
+  var out = []
+  var i = 0
+  while i < len(lines) - 1 {
+    let t = trim(lines[i])
+    if len(t) > 2 and slice(t, len(t) - 1, len(t)) == ":" and find_text(t, " ") < 0 and find_text(t, "_") > 0 {
+      var j = i + 1
+      while j < len(lines) and trim(lines[j]) == "" { j = j + 1 }
+      if j < len(lines) and slice(trim(lines[j]), 0, 7) == "status:" {
+        let id = slice(t, 0, len(t) - 1)
+        if not (out contains id) { out = push(out, id) }
+      }
+    }
+    i = i + 1
+  }
+  return out
+}
+
+fn from_phases(root, mp) {
+  let ids = phase_ids(read_file(root + "/" + mp))
+  var conds = {}
+  var tasks = {}
+  for id in ids {
+    let p = P.of(root, mp + "::" + id)
+    if p.ok {
+      var check = P.field(split(p.text, "\n"), "gate_out")
+      if check == null or check == "" { check = p.proof }
+      let met = finished(p.status)
+      var st = "open"
+      if met { st = "done" }
+      var needs = []
+      for d in p.depends_on { needs = push(needs, d + ".done") }
+      tasks[id] = { id: id, does: str(p.does ?? ""), needs: needs, gives: [id + ".done"], method: "", from: "phase", ref: mp + "::" + id,
+                    files: p.files, run: "", status: st }
+      conds[id + ".done"] = { id: id + ".done", domain: mp, leads_to: "", needs: [id], check: str(check ?? ""), met: met, from: "phase",
+                              ref: mp + "::" + id }
+    }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn from_framework(fw, end) {
+  var conds = {}
+  var tasks = {}
+  let fid = str(get(fw, "id", "framework"))
+  for s in get(fw, "steps", []) {
+    let id = fid + "." + str(s.id)
+    var needs = []
+    for t in get(s, "takes", []) { needs = push(needs, "has." + str(t)) }
+    for a in get(s, "after", []) { needs = push(needs, fid + "." + str(a) + ".done") }
+    var gives = [id + ".done"]
+    for t in get(s, "gives", []) { gives = push(gives, "has." + str(t)) }
+    tasks[id] = { id: id, does: str(get(s, "does", "")), needs: needs, gives: gives, method: fid + ".framework", from: "framework",
+                  ref: fid + "::" + str(s.id), files: [], run: "", status: "open" }
+    for g in gives {
+      var c = get(conds, g, { id: g, domain: fid, leads_to: end, needs: [], check: "", met: false, from: "framework", ref: fid })
+      c.needs = push(c.needs, id)
+      conds[g] = c
+    }
+  }
+  // a condition only taken, never given by a step, is what the request must bring: met from the start (his words, the idea)
+  for k in keys(tasks) {
+    for n in tasks[k].needs {
+      if not has(conds, n) { conds[n] = { id: n, domain: fid, leads_to: end, needs: [], check: "brought by the request", met: true, from: "framework", ref: fid } }
+    }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn join(a, b) {
+  var conds = a.conditions
+  for k in keys(b.conditions) {
+    let c = b.conditions[k]
+    if has(conds, k) {
+      var m = conds[k]
+      for n in c.needs { if not (m.needs contains n) { m.needs = push(m.needs, n) } }
+      m.met = m.met or c.met
+      conds[k] = m
+    } else { conds[k] = c }
+  }
+  var tasks = a.tasks
+  for k in keys(b.tasks) { tasks[k] = b.tasks[k] }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn _met(g, cid) = has(g.conditions, cid) and g.conditions[cid].met == true
+
+fn ready(g) {
+  var out = []
+  for id in sort(keys(g.tasks)) {
+    let t = g.tasks[id]
+    if t.status == "open" {
+      var ok = true
+      for n in t.needs { if not _met(g, n) { ok = false } }
+      if ok { out = push(out, id) }
+    }
+  }
+  return out
+}
+
+/** a node copied, so marking one graph never changes another (Emerge maps are shared, not copied: found 2026-12-09, problems() used up
+ *  the graph it was given before ready() read it) */
+fn _copy(m) {
+  var out = {}
+  for k in keys(m) { out[k] = m[k] }
+  return out
+}
+
+fn done(g, id) {
+  var tasks = {}
+  for k in keys(g.tasks) { tasks[k] = _copy(g.tasks[k]) }
+  var conds = {}
+  for k in keys(g.conditions) { conds[k] = _copy(g.conditions[k]) }
+  var t = tasks[id]
+  t.status = "done"
+  tasks[id] = t
+  for c in t.gives {
+    if has(conds, c) {
+      var x = conds[c]
+      // a condition is met once any task gives it: what exists, exists. A task that takes and gives the same condition refines it, after
+      // (found 2026-12-09 on the end-state framework: "fail" takes the contract and gives it back; "every giver done" made it wait on itself)
+      x.met = true
+      conds[c] = x
+    }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn layers(g) {
+  var cur = g
+  var out = []
+  var r = ready(cur)
+  while len(r) > 0 {
+    out = push(out, r)
+    for id in r { cur = done(cur, id) }
+    r = ready(cur)
+  }
+  return out
+}
+
+fn problems(g) {
+  var out = []
+  for id in sort(keys(g.tasks)) {
+    for n in g.tasks[id].needs {
+      if not has(g.conditions, n) { out = push(out, id + " needs " + n + ", which nothing gives and nothing has met") }
+    }
+  }
+  // what layers never reaches, with every need given by something, waits on itself
+  var reached = []
+  for l in layers(g) { for id in l { reached = push(reached, id) } }
+  for id in sort(keys(g.tasks)) {
+    let t = g.tasks[id]
+    if t.status == "open" and not (reached contains id) {
+      var given = true
+      for n in t.needs { if not has(g.conditions, n) { given = false } }
+      if given { out = push(out, id + " can never run: it waits, through others, on what it gives (a cycle) or on a task that cannot run") }
+    }
+  }
+  return out
+}
+
+fn _file(id) = replace(replace(replace(id, "/", "-"), ":", "-"), " ", "-")
+
+fn write(dir, g) {
+  if not path_exists(dir) { make_dir(dir) }
+  var n = 0
+  for k in sort(keys(g.conditions)) {
+    let c = g.conditions[k]
+    write_file(dir + "/" + _file(k) + ".condition", box.write([bv.as_box(_file(k), "condition", "condition." + _file(k), c)]))
+    n = n + 1
+  }
+  for k in sort(keys(g.tasks)) {
+    let t = g.tasks[k]
+    write_file(dir + "/" + _file(k) + ".task", box.write([bv.as_box(_file(k), "task", "task." + _file(k), t)]))
+    n = n + 1
+  }
+  return n
+}
