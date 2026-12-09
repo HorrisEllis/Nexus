@@ -1,6 +1,6 @@
 // raid/pipeline/genesis-compartment.eg — the request's compartment as RAID makes it: only the components the idea needs, each its own .eg file
 // shaped by its Pillar primitives, and one .eg spec for the whole idea naming what its DAG wants from Pillar. RAID picks the components from the
-// genesis slots the idea's answers filled (docs/end-state.framework, each step's "fills"), through an editable table (raid/pipeline/genesis-picks.eg).
+// genesis slots the idea's answers filled (raid/pipeline/frameworks/end-state.framework, each step's "fills"), through an editable table (raid/pipeline/genesis-picks.eg).
 // James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
 // genesis.compartment.eg" · ".eg file for the core. crf-cie-eg is how the parts connect they branch from here the the crf-cie-eg, tracks
 // lineage, event legdger, output if needed, a database.eg kind" · "then a .eg spec for the entire idea specced out from whats needed from

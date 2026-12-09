@@ -1,0 +1,9 @@
+// raid/pipeline/test/framework-home.test.eg — the end-state framework lives in RAID, the reasoning system, and is read from there.
+// James Brooks, 2026-12-09: "the framework in raid since its the reasoning system."
+use "../request.eg" as R
+
+test "the end-state framework is read from raid/pipeline/frameworks, its steps and its questions" {
+  let st = R.framework_steps(".")
+  expect len(st) > 10
+  expect len(R.framework_asks(".")) > 10
+}

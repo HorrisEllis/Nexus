@@ -140,8 +140,9 @@ fn _answer_all(t: map, found: list): map {
 }
 
 // 2026-12-06, his: "make a fucking framework" · "that way copilot can use it and it can be edited". The idea's questions are read from his
-// .framework (docs/end-state.framework, its ```json framework-steps block), each time, so an edit there changes what is asked
-let FRAMEWORK = "docs/end-state.framework"
+// .framework (raid/pipeline/frameworks/end-state.framework, its ```json framework-steps block), each time, so an edit there changes what is asked
+// 2026-12-09, his: "the framework in raid since its the reasoning system" (moved from docs/)
+let FRAMEWORK = "raid/pipeline/frameworks/end-state.framework"
 
 fn framework_steps(root: string): list {
   let p = root + "/" + FRAMEWORK

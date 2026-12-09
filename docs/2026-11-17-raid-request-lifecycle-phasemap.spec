@@ -611,3 +611,30 @@ order: >-
 # components and primitives a canvas needs at minimum. His deduction ("if its a browser, than it would need … an ipc, an engine, a way to
 # resolve dns") is a step the framework should hold as an editable workflow, not code to add to decompose.eg.
 # Order: after Emerge is finished (his "finish emerge. then i want the pipeline working end to end. bottom up.").
+
+# ── ADDENDUM 2026-12-09 (later) — L9 corrected by him: each step a .framework, the framework in RAID; genesis the whole system; the order ──
+# James, 2026-12-09: "autocomplete is in emerge, as emerge is the coding language. the framework in raid since its the reasoning system. no it
+# should be a .framework. like tiny 3bs i want coding full systems. genasis covers an entire system. the core would slot the idea in, and adapt
+# to the end state." · "order to fullfill the request." · on the browser in his earlier words: "okay but those are examples. don't litterally
+# list them" (Idearium idea 7c44de88).
+# Corrections to the addendum above (kept, §0.3):
+# - each step of the framework is a .framework, not a .pipeline ("no it should be a .framework"). A step can itself be a framework of steps,
+#   recursive, as he said 2026-11-09 ("its meant to be recursive and meta"); raid/pipeline/framework.eg already compiles a .framework that
+#   declares its steps (PC2 slice b), so the runner runs .frameworks through it, never a second format.
+# - the end-state framework lives in RAID, the reasoning system: moved from docs/end-state.framework to
+#   raid/pipeline/frameworks/end-state.framework (beside decompose.framework.eg); request.eg reads it there (test/framework-home.test.eg).
+# - his browser words were an example of how to reason, never content: no list of a kind's parts is written anywhere. The deduction step works
+#   a kind's minimum out from the end state each time.
+# - genesis covers an entire system: the core slots the idea into genesis and adapts to the end state, so every slot the end state needs is
+#   filled (worked out where he skipped), not the four basic components genesis-compartment.eg picks today.
+# The order to fulfil the request (his "order to fullfill the request"; bottom up, each proven before the next, §3.1; the coder's, his to change):
+#   1. Emerge finished, the language the 3B codes in: WARP 2 in the core (each written text's cause and each ledger entry a WARP 2 link);
+#      the autocomplete in Emerge (lang/ide.js's, from the compiler's own knowledge); then CIE9 → CIE10 → CIE13 → CIE14 → CIE12 → CIE11.
+#   2. The framework in RAID runs as a framework: run.eg knows no steps; it reads the end-state framework's steps, each a .framework
+#      (compiled by framework.eg), in order; a step added, removed or changed by editing a file.
+#   3. Genesis covers the whole system: the core slots the idea in and adapts to the end state; each slot the end state needs is filled, the
+#      skipped ones worked out by the deduction step (a .framework), with nothing listed by hand.
+#   4. Tiny 3Bs code it: each unit given to the smallest model with the encoder's mapped context, the autocomplete and WARP 2's causes for that
+#      unit, one primitive at a time (EMB2's rung), checked by the compiler.
+#   5. Proven end to end: a whole system idea through Copilot, from his words to a built and tested system, measured (BENCHMARKS.md).
+#   6. The canvas (EmergentGraphics/canvas.spec, DB32): every .framework of the framework edited on it.
