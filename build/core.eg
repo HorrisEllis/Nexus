@@ -3,7 +3,7 @@
 // towards cos' drawbridge'" · "idearium pipeline features need to copy to automation engine". What it offers is its hooks; every answer
 // leaves by the one out hook, answer. Pure: no model, no file; the rung asks, the core decides.
 use "./gaps.eg" as G
-use "./autocorrect.eg" as A
+use "../../emerge/emerge/lang/core/autocorrect.eg" as A
 use "./hints.eg" as H
 use "./regress.eg" as R
 
