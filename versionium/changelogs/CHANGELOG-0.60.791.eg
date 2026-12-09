@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.791: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-791-2026-12-09-cfr-on-the-one-instrument : section id "changelog.0.60.791.s-0-60-791-2026-12-09-cfr-on-the-one-instrument" uuid "d1fae604-9031-4bad-8f88-2026120907910" {
+  # 0.60.791 — 2026-12-09 — Intelligence's CFR measures on the one instrument; eg build across folders
+  James, 2026-12-09: "get done with what you were doing with raid, warp and the intelligence system. then crf-cie-rg. rebuild the core if needed. then we need to start enforcing strict boundaries." · 2026-12-08: "none of them should be hardcoded"
+
+  - intelligence/cfr/measure.eg (new, 5/5): each CFR ledger entry's sigma and delta from its event type's own rhythm (intervals, payload
+    sizes) on wave.eg. A gap is a value past its own band; too little rhythm is "not measured", never a gap.
+  - intelligence/cfr/ledger.js: records them; gaps open from delta; the 'sigma.spike' gap, SIGMA_GAP_THRESHOLD 0.70, DELTA_TENSION_THRESHOLD
+    0.75 and the 100-interval window gone (the window is the ledger's own maxHistory). Tried end to end: a 16-beat rhythm then a 5 s pause
+    opened "interval: 5000 is 4880 above its crest (244 swings): a gap".
+  - Found in that run, his to decide: the band's edge is the mean crest, so ordinary peaks above it count as gaps (one 0.05 swings over).
+  - emerge/emerge/lang/index.js: eg build no longer refuses a module outside the main file's folder (build-across.test.js 3/3; lang 168,
+    contract 8, ledger 21 unchanged). RAID's regime.eg and Intelligence's measure.eg build.
+  - Kept, unused by the ledger: lib/cfr/sigma.js, intelligence/cfr/delta.js. Still fixed: CFR_COLLAPSE_THRESHOLD and field.js's dimensions.
+  - Intelligence is down; its restart picks this up.
+}

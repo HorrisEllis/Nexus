@@ -1907,3 +1907,9 @@ spec:
 # Nexus inside its own bytes), and CRF-CIE-EG encodes to it and back, recording each crossing in its ledger. UTF-8 becomes one declared form
 # among others, not the base. For git hosts the contract can sit at git's own boundary (its clean and smudge filters), so GitHub shows readable
 # text while Nexus holds CRF-CIE-EG; which side is stored in the repository is the open question above.
+
+# ── ADDENDUM 2026-12-09 (0.60.791) — eg build across folders ──
+# Found moving regime.eg into RAID (his "raid is the reasoning, so yes 1."): eg build refused any module outside the main file's folder.
+# lang/index.js buildFile now writes every module at its path under the folder they all share, so each built file finds what it uses by the
+# same relative path as its source; when all are under the main file's folder, the output is unchanged. Test lang/test/build-across.test.js
+# 3/3; lang 168, contract 8, ledger 21 unchanged. Also found: gap is a reserved word (a variable named gap is refused).

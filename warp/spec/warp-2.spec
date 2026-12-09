@@ -489,3 +489,8 @@ spec:
   # JavaScript requires, so no .eg use line is checked for sovereignty at all (cos/build/backplan.eg uses raid/pipeline/backward.eg, a real
   # crossing, unseen); (2) eg build refuses a module outside the main file's folder, so regime.eg does not build native from RAID's folder.
   # Both open, his to order. Also open: translate.eg reads a request's meaning, which by his rule is RAID's reasoning (to confirm).
+
+  # ADDENDUM 2026-12-09 (0.60.791) — the instrument in use by Intelligence's CFR; an open question on the band's edge
+  # intelligence/cfr/measure.eg builds on wave.eg (Intelligence's spec, ADDENDUM 0.60.791). Its first run on a rhythm with uneven peaks found
+  # that wave.eg's band edge (the MEAN of its crests and of its troughs) makes ordinary peaks above the average count as gaps (one 0.05 swings
+  # over). His to decide: the edge at the mean (now), at the outermost crest and trough seen, or at the mean plus the peaks' own spread.

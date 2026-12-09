@@ -121,20 +121,27 @@ function buildFile(mainPath, outDir, opts = {}) {
     runtimeAbs = path.join(base, 'lang', 'runtime.js');
   }
   const warnings = [];
+  // 2026-12-09 (0.60.791): a module outside the main file's folder (a system using the language's own modules, e.g. RAID's regime.eg using
+  // emerge/emerge/field/wave.eg) is no longer refused. Every module is written at its path relative to the folder all of them share, so
+  // each built file finds the ones it uses by the same relative path its source did (rt.use resolves from the file). When every module is
+  // under the main file's folder, that folder is the shared one and the output is what it always was.
+  let root = graph.root;
   for (const m of graph.modules) {
-    if (path.relative(graph.root, m.abs).startsWith('..')) {
-      return { files, errors: [{ message: `${m.file || path.basename(m.abs)} lives outside the main file's folder — build writes each module beside the main one, so move it under ${path.basename(graph.root)}/`, line: 0, col: 0, file: m.file }], warnings };
+    while (path.relative(root, m.abs).startsWith('..')) {
+      const up = path.dirname(root);
+      if (up === root) return { files, errors: [{ message: `${m.file || path.basename(m.abs)} shares no folder with the main file (another drive)`, line: 0, col: 0, file: m.file }], warnings };
+      root = up;
     }
   }
   for (const m of graph.modules) {
     if (m.node) {
-      const dest = path.join(out, path.relative(graph.root, m.abs));
+      const dest = path.join(out, path.relative(root, m.abs));
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(m.abs, dest);
       files.push(dest);
       continue;
     }
-    const rel = path.relative(graph.root, m.abs).replace(/\.eg$/, '.js');
+    const rel = path.relative(root, m.abs).replace(/\.eg$/, '.js');
     const dest = path.join(out, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     let req = path.relative(path.dirname(dest), runtimeAbs).split(path.sep).join('/');

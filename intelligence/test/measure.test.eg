@@ -1,0 +1,37 @@
+// intelligence/test/measure.test.eg — CFR's sigma and delta on the one instrument (CF1). eg test intelligence/test/measure.test.eg
+// James, 2026-12-08: "none of them should be hardcoded" · 2026-11-07: "Deltas measure gaps and sigmas measure deviation"
+use "../cfr/measure.eg" as M
+
+fn beats(): list = [100, 120, 100, 80, 100, 120, 100, 80]
+fn sizes(): list = [40, 60, 40, 20, 40, 60, 40, 20]
+
+test "too little rhythm is not measured, said: no score, no gap" {
+  let s = M.sigma([100], 5000, [40], 9000)
+  expect s.measured == false and s.score == 0 and find_text(s.reason, "not measured") >= 0, str(s)
+  let d = M.delta([], 5000, [], 9000, 40)
+  expect d.measured == false and d.gap == false, str(d)
+}
+
+test "inside its own bands: nominal sigma under one half, no gap" {
+  let s = M.sigma(beats(), 110, sizes(), 50)
+  expect s.measured and s.score < 0.5 and s.reason == "nominal: inside its own band", str(s)
+  expect M.delta(beats(), 110, sizes(), 50, 40).gap == false
+}
+
+test "a slow interval past its own band is friction and a gap; a fast one is no gap the slow way" {
+  let d = M.delta(beats(), 400, sizes(), 40, 40)
+  expect d.gap and d.friction > 0.5 and find_text(d.why, "interval") >= 0, str(d)
+  expect M.delta(beats(), 10, sizes(), 40, 40).gap == false, "a quick event is not friction"
+}
+
+test "a payload far past its own band is tension and a gap; the slope is signed" {
+  let d = M.delta(beats(), 100, sizes(), 300, 40)
+  expect d.gap and d.tension > 0.5 and d.slope > 0, str(d)
+  expect M.delta(beats(), 100, sizes(), 20, 60).slope < 0, "shrinking is negative"
+}
+
+test "the same rhythm at any scale gives the same score (no fixed scale)" {
+  let a = M.sigma(beats(), 300, sizes(), 40)
+  let b = M.sigma(map(beats(), fn(v) = v * 1000), 300000, map(sizes(), fn(v) = v * 1000), 40000)
+  expect a.score == b.score and a.score > 0.5, str(a) + " " + str(b)
+}

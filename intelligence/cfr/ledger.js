@@ -35,8 +35,20 @@
 const fs   = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
-const { computeSigma } = require('../../lib/cfr/sigma');
-const { computeDelta  } = require('./delta');
+// 2026-12-09 (0.60.791, CF1) — James, 2026-12-08: "none of them should be hardcoded". sigma and delta come from intelligence/cfr/measure.eg
+// (built to eg-build/), on the one instrument: every scale is the event type's own. lib/cfr/sigma.js and ./delta.js are kept, no longer
+// used here (§0.3). Loaded once, lazily; a load failure is said, and the entry is written unmeasured rather than not at all (§1.2).
+let _measure = null, _measureErr = null;
+function _getMeasure() {
+  if (_measure || _measureErr) return _measure;
+  try {
+    const RT = require('../../emerge/emerge/lang/runtime.js');
+    const built = path.join(__dirname, 'eg-build', 'intelligence', 'cfr', 'measure.js');
+    _measure = require(built)(RT.createRuntime({ file: built.replace(/\.js$/, '.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) }));
+  } catch (e) { _measureErr = e; console.error('[cfr-ledger] measure.eg did not load; entries are written unmeasured:', e.message); }
+  return _measure;
+}
+const _plain = v => (v instanceof Map) ? Object.fromEntries([...v].map(([k, x]) => [k, _plain(x)])) : Array.isArray(v) ? v.map(_plain) : (v && typeof v === 'object' && v.constructor !== Object) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _plain(x)])) : v;
 const { createCFRField } = require('./field');
 const { CausalGraph   } = require('../../lib/cfr/graph');
 
@@ -64,9 +76,10 @@ function _getCompoundModule() {
 }
 
 // ── Gap threshold constants ───────────────────────────────────────────────────
-const SIGMA_GAP_THRESHOLD   = 0.70;  // sigma above this → emit gap
+// Superseded 2026-12-09 (0.60.791), kept as words (§0.3): SIGMA_GAP_THRESHOLD 0.70 (the 'sigma.spike' gap goes: a gap is delta's, his
+// 2026-11-07) and DELTA_TENSION_THRESHOLD 0.75 (a delta gap is now a value past its type's own band, measure.eg). CFR_COLLAPSE_THRESHOLD
+// stays until the field's own dimensions are learned (field.js, the next slice), said.
 const CFR_COLLAPSE_THRESHOLD = 0.25; // coherence below this → emit gap
-const DELTA_TENSION_THRESHOLD = 0.75; // tension above this → emit gap
 
 function createCFRLedger({
   ledgerDir,
@@ -178,8 +191,14 @@ function createCFRLedger({
     const baseline = _baseline[type] || null;
 
     // ── §LAW II: Compute before write ─────────────────────────────────────
-    const sigmaResult = computeSigma({ type, payload }, baseline, currentField, intervalMs);
-    const delta       = computeDelta(_prev, { type, payload, ts });
+    // On the type's own history (its intervals and payload sizes so far), never a fixed scale (measure.eg).
+    const size     = _sizeOf(payload);
+    const st       = _stats[type] || { intervals: [], sizes: [] };
+    const M        = _getMeasure();
+    const sigmaResult = M ? _plain(M.sigma(st.intervals || [], intervalMs, st.sizes || [], size))
+      : { score: 0, axes: { temporal: 0, size: 0 }, measured: false, reason: 'not measured: measure.eg did not load' };
+    const delta       = M ? _plain(M.delta(st.intervals || [], intervalMs, st.sizes || [], size, _prev ? _sizeOf(_prev.payload) : size))
+      : { tension: 0, friction: 0, slope: 0, gap: false, measured: false, why: 'not measured: measure.eg did not load' };
 
     // Update field AFTER computing sigma (sigma uses pre-update field)
     const cfrSnapshot = _field.update(type, sigmaResult.score);
@@ -221,7 +240,7 @@ function createCFRLedger({
     _stream?.write(JSON.stringify(entry) + '\n');
 
     // Update learning stats
-    _updateStats(type, ts);
+    _updateStats(type, ts, size);
 
     // Update causal graph
     _graph.ingest(entry);
@@ -267,9 +286,9 @@ function createCFRLedger({
     // §CAUSAL-01: only triggers on genuine sigma anomalies, never on compound
     // events themselves (compound.* types) — prevents recomputation storms.
     // §CAUSAL-02: setImmediate keeps write path synchronous — analysis never blocks.
-    const sigmaScore = entry.sigma?.score ?? 0;
+    // 2026-12-09: on a gap (past the type's own band, measure.eg), no longer on sigma >= 0.70.
     const isCompoundEvent = (entry.type || '').startsWith('compound.');
-    if (sigmaScore >= SIGMA_GAP_THRESHOLD && _compound && !isCompoundEvent) {
+    if (entry.delta?.gap === true && _compound && !isCompoundEvent) {
       setImmediate(() => {
         _compound.analyze(entry).then(result => {
           if (result.ok && result.record && result.class !== 'ripple') {
@@ -287,25 +306,16 @@ function createCFRLedger({
   function _checkGaps(entry) {
     if (!onGap) return;
 
-    const s = entry.sigma?.score ?? 0;
-    const t = entry.delta?.tension ?? 0;
+    const t = Math.max(entry.delta?.tension ?? 0, entry.delta?.friction ?? 0);
     const c = entry.cfr?.coherence ?? 1;
 
-    if (s >= SIGMA_GAP_THRESHOLD) {
-      onGap({
-        type:     'sigma.spike',
-        severity: s,
-        entry,
-        message:  `sigma ${s.toFixed(2)} on ${entry.type}: ${entry.sigma.reason}`,
-      });
-    }
-
-    if (t >= DELTA_TENSION_THRESHOLD) {
+    // A gap is delta's (his, 2026-11-07): a value past its type's own band. The 'sigma.spike' gap is gone (superseded, §0.3).
+    if (entry.delta?.gap === true) {
       onGap({
         type:     'delta.tension',
         severity: t,
         entry,
-        message:  `delta tension ${t.toFixed(2)} at ${entry.type}`,
+        message:  `delta at ${entry.type}: ${entry.delta.why}`,
       });
     }
 
@@ -320,20 +330,28 @@ function createCFRLedger({
   }
 
   // ── Baseline learning ─────────────────────────────────────────────────────
-  function _updateStats(type, ts) {
+  // The history a type's measures learn from is the ledger's own memory bound (maxHistory, its option), not a separate fixed window.
+  function _updateStats(type, ts, size = 0) {
     if (!_stats[type]) {
-      _stats[type] = { count: 0, lastTs: null, intervals: [], totalMs: 0 };
+      _stats[type] = { count: 0, lastTs: null, intervals: [], sizes: [], totalMs: 0 };
     }
     const s = _stats[type];
+    if (!s.sizes) s.sizes = [];
     s.count++;
+    s.sizes.push(size);
+    if (s.sizes.length > maxHistory) s.sizes.shift();
     if (s.lastTs !== null) {
       const interval = ts - s.lastTs;
       s.intervals.push(interval);
       s.totalMs += interval;
-      if (s.intervals.length > 100) s.intervals.shift();
+      if (s.intervals.length > maxHistory) s.intervals.shift();
       if (s.count % 10 === 0) _recomputeBaseline(type);
     }
     s.lastTs = ts;
+  }
+
+  function _sizeOf(payload) {
+    try { return JSON.stringify(payload || {}).length; } catch { return 0; }
   }
 
   function _recomputeBaseline(type) {
@@ -425,7 +443,8 @@ function createCFRLedger({
         baselines: Object.keys(_baseline).length,
         eventTypes: Object.keys(_stats).length,
         historySize: _history.length,
-        sigmaThreshold:   SIGMA_GAP_THRESHOLD,
+        sigmaThreshold:   null,   // 2026-12-09: none; a gap is a value past its type's own band (measure.eg)
+        gapRule:          'past its own band (learned per event type)',
         collapseThreshold: CFR_COLLAPSE_THRESHOLD,
       });
       return true;

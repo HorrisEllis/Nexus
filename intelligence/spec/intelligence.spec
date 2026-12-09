@@ -351,3 +351,14 @@ spec:
 # keeps the old declaration under runtime.retiredProcesses (§0.3); COS supervises, caps and restarts one system; lib/nexus-update.js restarts one
 # kernel for intelligence/. INTELLIGENCE_CONSUMER=off leaves the consumer off, said. "It'll be using the .spec" read by the coder as: the one system
 # is described by this one spec — to confirm (if it meant the queue's contracts become .spec files, that is a further phase).
+
+# ── ADDENDUM 2026-12-09 (0.60.791) — CFR's sigma and delta on the one instrument; none hardcoded (his) ──
+# James, 2026-12-08: "none of them should be hardcoded" · 2026-12-09: "get done with what you were doing with raid, warp and the intelligence
+# system." intelligence/cfr/measure.eg (new; test intelligence/test/measure.test.eg 5/5), built to intelligence/cfr/eg-build/, is what the
+# CFR ledger (intelligence/cfr/ledger.js) records for every entry: sigma = how far the entry departs from its event type's own baseline, in its
+# own swings (intervals and payload sizes), as s/(1+s); delta = tension (size past its own band), friction (interval past its own band, slow),
+# slope (size change in its own swings), and gap. Gaps open from delta (his 2026-11-07), so the 'sigma.spike' gap and SIGMA_GAP_THRESHOLD 0.70,
+# DELTA_TENSION_THRESHOLD 0.75 and the 100-interval window are gone; the compound engine runs on a gap. Kept, unused by the ledger (§0.3):
+# lib/cfr/sigma.js, intelligence/cfr/delta.js. Still fixed, said: CFR_COLLAPSE_THRESHOLD 0.25 and the field's own dimensions (field.js), the
+# routes' query defaults (0.3, 0.4). Open, his: where a band's edge sits (warp/spec/warp-2.spec ADDENDUM 0.60.791). Intelligence is down;
+# its restart (COS) picks this up.

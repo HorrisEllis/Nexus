@@ -1036,7 +1036,7 @@ payload:
       emerge/lang/examples/whatif.eg: 4aa2f0c0e624339bbe29b8a8b885928587b4cdc4fef5b5c7ecabfa67087ee3e3
       emerge/lang/his-grammar.yaml: 3ace2aac062e18ae9a98b4cc54cfb75bcd1844bef7ef5d75c43750df70a7648d
       emerge/lang/ide.js: e372892a199e92d7237555b4dee1fa84eba6f28c42c30fe2f891a3650d432338
-      emerge/lang/index.js: 752c359b07e2ad83052d100ee5f32f0ce418f1cf3df55e3dfc984bac84943709
+      emerge/lang/index.js: bc6c662bdaf3e38d106165fb3e3988f6d28eba82a0b71397e823fa89a0e46848
       emerge/lang/interpreter.js: 8562302c2eaa45a1665691b0c44ba1f2a1a8ede56a3fb062886cfc0964d4b2ca
       emerge/lang/learn/learn.eg: 6f32465e1e11d296a9ad0964918013df89d0aac028493ff8733e058f8a89611e
       emerge/lang/learn/learn.node: c414ecc57a5f2bb741477c02a8e8aea283ca04a810039158bcb75cdd1247aae5
@@ -1103,6 +1103,7 @@ payload:
       emerge/lang/say/words.eg: 98b4efade48a8c5b26c77caa5c0cf90a6d5c7558b23682c5d5d0dc39a520a092
       emerge/lang/self.eg: dea95f1b3eb78ad109fe88505b5011a546e59d325f94bf267307ad93ba6dd7f2
       emerge/lang/test/bootstrap.test.js: 5889f714c858e772149050a49c2b3db608534b5ea11c51d7a5927cd3005381bd
+      emerge/lang/test/build-across.test.js: e3f457a385618f076d164445933389c3d39a6ec49fe354398c6f2aa3f7b25c98
       emerge/lang/test/contract.test.js: edd9f2edb4919e93199175d51bcd730b685a728f43ba55363435a9f17949cae1
       emerge/lang/test/differential.test.js: daa5efb3bdcf8dded88077e0a3cbdf3ee4e26b2616a566342d60fad248392f87
       emerge/lang/test/harness.js: dad8cfe30193fc54c95b78a30617e1608c5e4d49c2ac9b241985c1e3c61f8b8c
@@ -1178,7 +1179,7 @@ payload:
       emerge/siso/StreamLog.js: 69b5eac796b87662dc84e3d36a7fc84847b644c059fd61a138c03917e72a7a2d
       emerge/siso/index.js: 67844385ebccdcbb60b09efcef466fc6b6034e46dc00131cb18884ade72a590a
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
-      emerge/spec/cie-eg.spec: 73b4a14649af7696f16f3b9ee599e471114dfd9b0e336d64df6cd6918272a519
+      emerge/spec/cie-eg.spec: 839218a3de6f0754a1f11fff410f5f5c0214166c331d9912193c003050df9f93
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
       emerge/spec/emerge.adaptive.spec: 89b726e26cc9febe6616d1ce021ceeed887e155ed2b7ef58712c35464dd9754d
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e

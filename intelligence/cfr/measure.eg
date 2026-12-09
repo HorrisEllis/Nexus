@@ -1,0 +1,74 @@
+// intelligence/cfr/measure.eg — CFR's sigma and delta for each ledger entry, on the one instrument (wave.eg), nothing fixed (CF1).
+// James Brooks, 2026-12-08: "none of them should be hardcoded" · 2026-11-07: "Its gaps. Deltas measure gaps and sigmas measure deviation" ·
+// "the baseline is the sum of both peaks" · 2026-08-23: "I want to use delta to measure the tension gaps... no hardcoded. dynamic updating
+// over time."
+// Replaces lib/cfr/sigma.js (keyword weights, 3σ, a 30%-of-mean spread, field thresholds) and intelligence/cfr/delta.js (2000 bytes, 500 ms,
+// 30 s, keyword tensions) in the ledger; both are kept, unused by it (§0.3). Every scale is the signal's own: an event type's intervals and
+// its payload sizes, as the ledger has seen them.
+//   sigma(intervals, interval, sizes, size) → { score, axes: { temporal, size }, measured, reason }
+//       axes: how far this entry departs from its type's own baseline, in its own swings (|sigma| of wave.eg)
+//       score: the larger axis, as s / (1 + s): 0 as expected, 1/2 at the edge of its own band, toward 1 beyond (the ledger's 0..1 kept)
+//   delta(intervals, interval, sizes, size, prev_size) → { tension, friction, slope, gap, measured, why }
+//       tension: how far its size goes past its own band (wave.eg tension), as t / (1 + t); friction: how far its interval goes past its own
+//       band the slow way (a spike); slope: the size's change in its own swings, as x / (1 + |x|), signed
+//       gap: either went past its own band. A gap is delta's (his 2026-11-07), so the ledger opens gaps from this, not from sigma.
+// A signal with too little to learn from (fewer than three values, or no swing) is not measured, said: never a guess, never a gap.
+use "../../emerge/emerge/field/wave.eg" as W
+
+fn magnitude(x: num): num = max(x, 0 - x)
+fn squash(s: num): num = s / (1 + s)
+fn signed(x: num): num = x / (1 + magnitude(x))
+
+fn learnable(values: list): bool = len(values) >= 3 and W.baseline(values).swing > 0
+
+fn axis(values: list, x: num): map {
+  if not learnable(values) { return { measured: false, s: 0 } }
+  return { measured: true, s: magnitude(W.measure(values, x, "both").sigma) }
+}
+
+fn sigma(intervals: list, interval: num, sizes: list, size: num): map {
+  let t = axis(intervals, interval)
+  let z = axis(sizes, size)
+  let s = max(t.s, z.s)
+  var reason = "not measured: too little of its own rhythm yet"
+  if t.measured or z.measured {
+    reason = "nominal: inside its own band"
+    if s > 1 {
+      var parts = []
+      if t.s > 1 { parts = push(parts, "interval " + str(t.s) + " swings off its own baseline") }
+      if z.s > 1 { parts = push(parts, "size " + str(z.s) + " swings off its own baseline") }
+      reason = join(parts, "; ")
+    }
+  }
+  return { score: squash(s), axes: { temporal: t.s, size: z.s }, measured: t.measured or z.measured, reason: reason }
+}
+
+fn delta(intervals: list, interval: num, sizes: list, size: num, prev_size: num): map {
+  var tension = 0
+  var friction = 0
+  var slope = 0
+  var opened = false
+  var why = []
+  let ms = learnable(sizes)
+  let mi = learnable(intervals)
+  if ms {
+    let m = W.measure(sizes, size, "both")
+    tension = squash(m.tension)
+    slope = signed((size - prev_size) / W.baseline(sizes).swing)
+    if m.gap {
+      opened = true
+      why = push(why, "size: " + m.why)
+    }
+  }
+  if mi {
+    let f = W.measure(intervals, interval, "spike")
+    friction = squash(f.tension)
+    if f.gap {
+      opened = true
+      why = push(why, "interval: " + f.why)
+    }
+  }
+  var said = join(why, "; ")
+  if not ms and not mi { said = "not measured: too little of its own rhythm yet" } else if not opened { said = "inside its own bands" }
+  return { tension: tension, friction: friction, slope: slope, gap: opened, measured: ms or mi, why: said }
+}
