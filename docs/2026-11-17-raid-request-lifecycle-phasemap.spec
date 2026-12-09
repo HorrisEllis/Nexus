@@ -720,3 +720,7 @@ order: >-
 #   only among them) or gap (named, asked). That is the autocomplete and the 3b's grammar in one.
 # Order: the node types first (.condition, its .dag, .task's dag and conditions fields, in lib/node-schemas with their ledger lines, EQ5),
 # then backward.eg writing .conditions, then run.eg handing .tasks to the engine.
+# ── NOTE 2026-12-09 (coder): the "Order" in the addendum above is stale. His: "thats done already". The .condition and .task kinds
+#   (emerge/kinds/condition.eg, task.eg), RAID's reader raid/pipeline/tasks.eg (0.60.820, c69f88e7b) and the run following its graph
+#   (raid/pipeline/frameworks/run.framework, 0.60.821) were built by another session before that addendum was written. What remains of it:
+#   narrow.eg (0.60.829) wired in as the solver over that graph.
