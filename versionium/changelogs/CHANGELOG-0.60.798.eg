@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.798: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-798-2026-12-09-the-example-taken-back : section id "changelog.0.60.798.s-0-60-798-2026-12-09-the-example-taken-back" uuid "d1fae604-9031-4bad-8f88-2026120907980" {
+  # 0.60.798 — 2026-12-09 — 0.60.797 taken back at his word
+  James, 2026-12-09: "that is an example of the pipelines reasoning. dont add it to anything. it doesn't turn into genasis, the spec is the foundation to build from as the example."
+
+  - Removed 0.60.797's addendum from docs/end-state.framework and its lines in docs/2026-11-14-idea-hub-phasemap.spec. What he showed was an
+    example of how the pipeline reasons, not a step to add.
+  - Nothing new built: the reasoning already exists. End state first with bidirectional causal chaining (raid/pipeline/backward.eg,
+    emerge/emerge/field/causal.eg, lib/intent-flow.js FA11); branching, idea generation and dialectic by his framework (open-loop.eg,
+    docs/innovation-toolkit.framework).
+}

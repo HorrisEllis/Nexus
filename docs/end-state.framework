@@ -92,20 +92,3 @@ slots should hold and what could break them. The three steps the toolkit added a
     { "id": "fail", "does": "How it could fail him (added by his toolkit's hostile verification).", "ask": "What would make it useless to you, or let you down?", "fills": "contract", "skip": true, "takes": ["contract"], "gives": ["contract"] }
   ] }
 ```
-
-## ADDENDUM 2026-12-09 — the scaffolding: an idea becomes a spec, a spec becomes phases, sorted by domain (his)
-# James, 2026-12-09: "like phases and specs. ideas become specs. specs become phases with pre-requisits and dependancies. sorted by domains for
-# each conditions." He showed his Erosmindayctic Vision as the shape (his own document; only its method is recorded here, nothing personal).
-# The method, his steps in his order, as this framework now runs after the questions above:
-#   1. The end state (long horizon), then one step back (medium horizon): reverse causal, from the outcome to what must exist before it.
-#   2. Minimum vs optimal: each condition has both; the minimum is what done means, the optimal what it can grow to.
-#   3. Separate by domain (aspects of the whole): every condition belongs to a domain.
-#   4. Break down into needs / desires / dreams.
-#   5. Then into variables / problems (what is missing or incomplete: the gaps).
-#   6. Then solutions, then sub-solutions: these are the phases, each with its prerequisites (the conditions that must exist first) and its
-#      dependencies (the phases it waits on).
-#   7. Map variables for successful tests and replicate them: "Continuity is proof of concept not a one off." A phase is done when its
-#      condition holds again, not once.
-# In Nexus: the idea (Idearium) → genesis.spec through the questions above (the spec) → phases in a map (phase-specs.cjs: depends_on,
-# prerequisites, gate), each phase tagged with its domain and its condition's minimum and optimal → the canvas draws them by domain, each
-# condition a checklist line. Steps 2–6 are new to this file; the coder's reading of where each lands, to confirm.

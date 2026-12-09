@@ -396,7 +396,3 @@ addendum_2026_11_29:
 # its dependencies on other end states. The work shaped so: six end states (E1 Intelligence measured against itself; E2 RAID reasons and
 # moves settings, every choice on the canvas; E3 CRF-CIE-EG its own encoding; E4 strict boundaries; E5 Emerge's coding through the pipeline;
 # E6 this itself). Not built: an idea's page showing its checklist and run (IH6's "Not yet", V8) — mapped, held for his order.
-# James, 2026-12-09, next: "like phases and specs. ideas become specs. specs become phases with pre-requisits and dependancies. sorted by
-# domains for each conditions." With his Erosmindayctic Vision as the shape (his private document: its method recorded in docs/end-state.framework
-# ADDENDUM 2026-12-09, its personal content kept out of the repository). So IH6's chain is: idea → spec (genesis.spec, by the end-state
-# framework) → phases with prerequisites and dependencies → each condition with its minimum and optimal, sorted by domain, on the canvas.
