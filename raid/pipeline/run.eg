@@ -21,6 +21,7 @@ use "./decompose.eg" as DC
 use "./framework.eg" as FW
 use "./tasks.eg" as TK
 use "./branch.eg" as BR
+use "./section0.eg" as SZ
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -51,7 +52,10 @@ fn _branch_held(dir: string, run: map, id: string, why: string): map {
   let here = BR.open_at(dir, id)
   if len(here) == 0 {
     let b = BR.open(dir, x.name, id, why, "problem")
-    x.branch = { id: b.id, gate: id, why: why }
+    // his Section 0 before every branch (PC40): what Nexus already has, problem or assumption; its verdict kept on the branch, and on the run
+    let s0 = SZ.gate(".", why)
+    BR.note(dir, b.id, "section0", s0)
+    x.branch = { id: b.id, gate: id, why: why, verdict: s0.verdict, open: s0.open }
   } else {
     BR.tried(dir, here[0].id, why, false)
     x.branch = { id: here[0].id, gate: id, why: why }

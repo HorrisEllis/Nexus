@@ -14,6 +14,7 @@
 //   tried(dir, id, way, worked)           → the branch with that way kept (refused when tried before)
 //   met(dir, id, how)                     → the branch met; returns { branch, back: return_gate }
 //   all(dir) · open_at(dir, gate) · path(dir, id) → the branches; the open ones that left this gate; a branch's line back to the path
+//   note(dir, id, key, value)             → the branch with one field kept (Section 0's verdict, PC40)
 use "./store.eg" as S
 
 fn branch_of(parent: string, gate: string, why: string): map = { parent: parent, gate: gate, why: why, end_state: "met: " + why, status: "open" }
@@ -93,4 +94,13 @@ fn path(dir: string, id: string): list {
     guard = guard + 1
   }
   return out
+}
+
+/** a field kept on the branch (Section 0's verdict, PC40, is written before the branch is worked) */
+fn note(dir: string, id: string, key: string, value: any): map {
+  var b = _get(dir, id)
+  if b == null { return { ok: false, why: "no branch " + id } }
+  b[key] = value
+  S.save(_file(dir, id), "branch", b)
+  return { ok: true, branch: b }
 }

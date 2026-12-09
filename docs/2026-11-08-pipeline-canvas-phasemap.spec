@@ -2788,7 +2788,7 @@ phases_addendum_2026_11_24_model_server:
       kept on disk, not something the BDA remembers.
     depends_on: []
     james: '"section 0 would, like index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)." (2026-11-29; his framework, Section 0: "Is this even a framework problem?" and Section 4''s questions)'
-    files: [cos/pipeline/section0.eg, cos/pipeline/test/section0.test.eg]
+    files: [raid/pipeline/section0.eg, raid/pipeline/test/section0.test.eg, raid/pipeline/run.eg, raid/pipeline/branch.eg]
     does: >-
       His Section 0 as the gate before any branch, in his order: index what Nexus already has (phases, pieces, tools, earlier fixes);
       question the weakest load-bearing assumption; reframe; is it a problem or an assumption; the downstream effects of the solution; the
@@ -3555,3 +3555,14 @@ phases_addendum_2026_12_05_one_door:
 # Decisions: §5.18 the gate is the file; his 2026-11-14 persistence (each branch a file); §3.5 its own module.
 # Open: the fix chosen on the branch (Section 0 first, PC40); the BDA's drift against the end state (PC40 (4)); branches.eg's what-ifs opened
 # as branches; the canvas draws them (PC26, PC47).
+
+# ── ADDENDUM 2026-12-09 (0.60.823) — PC40 built: Section 0 before every branch (his) ──
+# James, 2026-12-09: "sure" (asked: build Section 0, so the run picks a fix before it branches?). Files now RAID's (RAID4).
+# Built: raid/pipeline/section0.eg — questions() his seven in his order; verdict() exactly the map's examples; findings() answered from Nexus's
+# own records, no model (an earlier met branch in any run → reuse; contention → close; a passing reason (stall.eg's transient) → test; a thing
+# not where named → rule); every question the records cannot answer stays open on the branch. RAID's run.eg runs it as each branch opens;
+# branch.eg note() keeps the verdict on the branch file. Proof: raid/pipeline/test/section0.test.eg 5/5. By hand, not the 3b: said.
+# Coder's reading, to confirm with him: a timeout read as an assumption ("is it broken?"), so its verdict is test; a missing path read as
+# mechanical (one known fix), so rule.
+# Open: act on the verdict (test → retry after a wait; rule → the fix; branch → his framework's ways); the open questions to a model, then him;
+# "what Nexus already has" from the phase maps, pieces and tools too; drift (PC40 (4), the BDA).

@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.823: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-823-2026-12-09-section-0-before-every-branch : section id "changelog.0.60.823.s-0-60-823-2026-12-09-section-0-before-every-branch" uuid "d1fae604-9031-4bad-8f88-2026120908230" {
+  # 0.60.823 — 2026-12-09 — Section 0 before every branch
+  James, 2026-12-09: "sure" (asked: build Section 0, so the run picks a fix before it branches?)
+  His, 2026-11-29 (PC40): "section 0 would, like index what you already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom out and see the process (pipeline)."
+
+  - raid/pipeline/section0.eg: his seven questions, in his order, and the map's verdict, first that applies: something Nexus already has → reuse; not a problem → close; an assumption → test; one known fix → rule; anything else → branch.
+  - Answered from Nexus's own records, no model: an earlier branch in any request's run met for the same reason (reuse, with how it was met); contention such as "waits for room" (not a problem, found 2026-12-01); a reason that passes, such as a timeout (an assumption: test again); something not where it is named (a rule, found today: the moved EmergentGraphics).
+  - What the records cannot answer stays open on the branch, each as his question (the weakest assumption, the reframe, the downstream effects, the emergent properties, the process), never guessed.
+  - RAID's run: every branch it opens runs Section 0 first; the verdict and the open questions are on the branch file and on the run.
+  - Proven: section0 5/5 (the map's six examples among them); branch 4/4; every raid/pipeline suite passes.
+  - Not yet: the verdict acted on (test: try again after a wait; rule: the fix applied; branch: his framework generates the ways); the open questions asked of a model or of him; the phase maps, pieces and tools read for "what Nexus already has" (only the runs' branches are, today). By hand, not by the pipeline on the 3b as PC40's proof asks: said.
+}

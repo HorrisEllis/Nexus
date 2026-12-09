@@ -1,0 +1,62 @@
+// raid/pipeline/test/section0.test.eg — PC40_section_0_before_every_branch: his Section 0 before any branch (his 2026-11-29: "index what you
+// already have, question weakest load bearing assumption, reframe, check if its a problem, or an assumption ..."). eg test raid/pipeline/test/section0.test.eg
+use "../section0.eg" as SZ
+use "../branch.eg" as BR
+use "../run.eg" as RN
+
+fn _root(name) {
+  make_dir("data")
+  let d = "data/test-s0-" + name + "-" + str(now_ms())
+  make_dir(d)
+  return d
+}
+
+test "PC40's examples, as written in the map" {
+  expect SZ.verdict({ already_have: "EMB13 fits.eg" }) == "reuse"
+  expect SZ.verdict({ already_have: "", problem: false }) == "close"
+  expect SZ.verdict({ problem: true, assumption: true }) == "test"
+  expect SZ.verdict({ problem: true, mechanical: true }) == "rule"
+  expect SZ.verdict({ problem: true }) == "branch"
+  expect SZ.verdict({}) == "branch"
+}
+
+test "his seven questions, in his order" {
+  expect map(SZ.questions(), fn(q) = q.id) == ["index", "weakest", "reframe", "problem_or_assumption", "downstream", "emergent", "zoom_out"]
+}
+
+test "what the records answer is answered; the rest stays open, never guessed" {
+  let r = _root("kinds")
+  expect SZ.gate(r, "waits for room: 1 other builds running").verdict == "close"
+  expect SZ.gate(r, "the model did not answer (timed out)").verdict == "test"
+  let m = SZ.gate(r, "the check is not there: D:/Projects/egx-check.exe (has its folder moved?)")
+  expect m.verdict == "rule"
+  expect len(m.open) == 6
+  let b = SZ.gate(r, "the colours clash with the brand")
+  expect b.verdict == "branch"
+  expect len(b.open) == 7
+  remove_path(r)
+}
+
+test "an earlier fix for the same reason, in any run, is reused" {
+  let r = _root("reuse")
+  let dir = r + "/raid/data/requests/old-run"
+  make_dir(r + "/raid")
+  make_dir(r + "/raid/data")
+  make_dir(r + "/raid/data/requests")
+  make_dir(dir)
+  let x = BR.open(dir, "old-run", "compose", "the parts do not fit", "problem")
+  BR.met(dir, x.id, "gave every part the same grid")
+  let g = SZ.gate(r, "The parts do not fit")
+  expect g.verdict == "reuse"
+  expect find_text(g.findings.already_have, "gave every part the same grid") >= 0
+  remove_path(r)
+}
+
+test "RAID's run: Section 0 runs before the branch is worked; its verdict is on the branch and the run" {
+  let d = _root("run")
+  var run = { name: "r1", words: "w", state: "running", steps: [] }
+  run = RN._step(d, run, "toolkit", "", { ok: false, why: "the model did not answer (timed out)" })
+  expect run.branch.verdict == "test"
+  expect BR.all(d)[0].section0.verdict == "test"
+  remove_path(d)
+}

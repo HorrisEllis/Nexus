@@ -1,0 +1,103 @@
+// raid/pipeline/section0.eg — his Section 0, the gate before any branch (PC40_section_0_before_every_branch, docs/2026-11-08-pipeline-canvas-
+// phasemap.spec). James Brooks, 2026-11-29: "section 0 would, like index what you already have, question weakest load bearing assumption,
+// reframe, check if its a problem, or an assumption. ask what the downstream effects of the solution look like. the emergent properties, zoom
+// out and see the process (pipeline)." · his framework, Section 0: "Is this even a framework problem?" · 2026-12-01: "It should be branching
+// off to fix anything red before moving on." · 2026-12-09: "what ifs are branches ... when its solved move back to the original path".
+// Deterministic first (his 2026-10-13: "as little as possible"): what Nexus's own records answer is answered here, no model; each question
+// they cannot answer stays open on the branch, a gap (his 2026-12-02: "all unknown is gaps"), never guessed.
+//   questions()                → his seven, in his order: [{ id, ask }]
+//   verdict(findings)          → "reuse" | "close" | "test" | "rule" | "branch" (the map's rule, first that applies)
+//   earlier(root, why)         → the first met branch, in any request's run, held for the same reason: { run, id, how } or null
+//   findings(root, why)        → { already_have, problem, assumption, mechanical, answered: [ids], open: [ids], why_each: { id: text } }
+//   gate(root, why)            → { verdict, findings, open }: Section 0 run on one reason a gate was held
+use "./store.eg" as S
+use "./stall.eg" as ST
+
+fn questions(): list = [
+  { id: "index", ask: "What does Nexus already have for this?" },
+  { id: "weakest", ask: "What is the weakest load-bearing assumption?" },
+  { id: "reframe", ask: "Reframe it: what else could this be?" },
+  { id: "problem_or_assumption", ask: "Is it a problem, or an assumption?" },
+  { id: "downstream", ask: "What do the downstream effects of the solution look like?" },
+  { id: "emergent", ask: "What are the emergent properties?" },
+  { id: "zoom_out", ask: "Zoom out: what does the process (the pipeline) show?" }
+]
+
+fn verdict(f: map): string {
+  if type_of(get(f, "already_have", null)) == "string" and len(f.already_have) > 0 { return "reuse" }
+  if get(f, "problem", null) == false { return "close" }
+  if get(f, "assumption", false) == true { return "test" }
+  if get(f, "mechanical", false) == true { return "rule" }
+  return "branch"
+}
+
+fn _norm(s: any): string = lower(trim(str(s)))
+
+// found 2026-12-01 (PC40 expanded, red 3): "waits for room: 1 other builds running" was counted as a failure; contention is not a problem
+let NOT_A_PROBLEM = ["waits for room", "other builds running", "you said: not yet"]
+// a cause whose fix is the same every time: a thing that is not where it is named (found 2026-12-09: egx-check.exe after EmergentGraphics moved)
+let MECHANICAL = ["is not there", "no file", "not found", "no such file", "does not exist", "has its folder moved"]
+
+fn _any(why: string, words: list): bool {
+  let low = _norm(why)
+  return len(filter(words, fn(w) = find_text(low, w) >= 0)) > 0
+}
+
+fn earlier(root: string, why: string): any {
+  let base = root + "/raid/data/requests"
+  if not path_exists(base) { return null }
+  for run in list_dir(base) {
+    let bd = base + "/" + run + "/branches"
+    if path_exists(bd) {
+      for f in list_dir(bd) {
+        if f ends_with ".branch" {
+          let b = S.load(bd + "/" + f)
+          if b.status == "met" and _norm(b.why) == _norm(why) { return { run: run, id: b.id, how: str(get(b, "how", "")) } }
+        }
+      }
+    }
+  }
+  return null
+}
+
+fn findings(root: string, why: string): map {
+  var f = { answered: [], open: [], why_each: {} }
+  var we = {}
+  let e = earlier(root, why)
+  if e != null {
+    f.already_have = "branch " + e.id + " of run " + e.run + " met it: " + e.how
+    we["index"] = f.already_have
+    f.answered = push(f.answered, "index")
+  } else {
+    f.already_have = ""
+    // only the runs' met branches are read; the phase maps, pieces and tools are not yet (a gap, said)
+    we["index"] = "no earlier fix in any run's branches; phases, pieces and tools not read yet"
+    f.open = push(f.open, "index")
+  }
+  if _any(why, NOT_A_PROBLEM) {
+    f.problem = false
+    we["problem_or_assumption"] = "not a problem: " + why
+    f.answered = push(f.answered, "problem_or_assumption")
+  } else if ST.transient_why(why) {
+    f.problem = true
+    f.assumption = true
+    we["problem_or_assumption"] = "an assumption that it is broken: the reason is one that passes (" + why + "); test it again"
+    f.answered = push(f.answered, "problem_or_assumption")
+  } else if _any(why, MECHANICAL) {
+    f.problem = true
+    f.mechanical = true
+    we["problem_or_assumption"] = "a problem with one known fix: what is named is not where it is named"
+    f.answered = push(f.answered, "problem_or_assumption")
+  } else {
+    f.problem = true
+    f.open = push(f.open, "problem_or_assumption")
+  }
+  for q in ["weakest", "reframe", "downstream", "emergent", "zoom_out"] { f.open = push(f.open, q) }
+  f.why_each = we
+  return f
+}
+
+fn gate(root: string, why: string): map {
+  let f = findings(root, why)
+  return { verdict: verdict(f), findings: f, open: map(filter(questions(), fn(q) = f.open contains q.id), fn(q) = q.ask) }
+}
