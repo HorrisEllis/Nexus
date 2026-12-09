@@ -560,3 +560,8 @@ spec:
 # openCopilotBuild) lists Copilot's runs and draws one: steps by status, the ask it waits on, the genesis parts with their wires (run.eg's
 # compartment out: names, wires), the toolkit's what-ifs. Read through /api/cos/view/copilot/builds|build, which ask Copilot's /build on 3750.
 # Uncoupled: RAID's run is not a COS pipeline task; this screen only reads. Phase: OS1_every_run_on_one_surface (expanded).
+
+# ── ADDENDUM 2026-12-09 — answered: what "crf-cie-eg.eg is the replacement to utf-16" changes (asked 0.60.758) ──
+# James, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability" · "that wouldn't be mine
+# then would it?" · "A. it should have been that from the start. I told you emerge should be mine." CRF-CIE-EG is Emerge's own byte encoding;
+# UTF-8 an adapter at the edge. The decision and what it supersedes: emerge/emerge/spec/cie-eg.spec ADDENDUM 2026-12-09.
