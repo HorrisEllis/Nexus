@@ -6,23 +6,14 @@
 //   attack(root, dir, o)     → each kept mode: HOLDS (the screen's own words as evidence) or FAILS (the fix, one element) → dir/redteam.eg
 //                              an answer that repeats the failure mode back, or an earlier answer, is refused as skipping the problem
 use "./store.eg" as S
+use "./overlap.eg" as OV
 use "./work.eg" as W
 use "./generate.eg" as G
 use "./branches.eg" as B
 
-fn _words(t: string): list {
-  var out = []
-  for w in split(lower(t), " ") { let x = trim(w); if len(x) > 3 and not (out contains x) { out = push(out, x) } }
-  return out
-}
+fn _words(t: string): list = OV.words(t)
 
-fn overlap(a: string, b: string): num {
-  let wa = _words(a)
-  let wb = _words(b)
-  if len(wa) == 0 or len(wb) == 0 { return 0 }
-  let same = len(filter(wa, fn(w) = wb contains w))
-  return same / min(len(wa), len(wb))
-}
+fn overlap(a: string, b: string): num = OV.overlap(a, b)
 
 fn distinct(modes: list, floor: num): map {
   var kept = []

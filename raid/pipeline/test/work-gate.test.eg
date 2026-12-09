@@ -1,0 +1,21 @@
+// a model's answer that does not know, or only says the piece back, stays a gap asked of him (work.eg not_known, 2026-12-09). His: "it is
+// meant to spec it out first, where is all of the questions" · "i want to use copilot to build my ideas. thats the point"
+use "../work.eg" as W
+
+let IDEA = "build the canvas end to end. it is eravos v2, built in looking glass with emerge only, no js, no electron. the canvas is the core"
+
+test "not sure, as a choice or in words, is not an answer" {
+  expect W.not_known("not sure", IDEA) == true
+  expect W.not_known("I don't know which devices", IDEA) == true
+  expect W.not_known("UNKNOWN", IDEA) == true
+  expect W.not_known("", IDEA) == true
+}
+
+test "the idea said back is not an answer" {
+  expect W.not_known("To build the canvas end to end in Eravos v2, built in Looking Glass with emerge only, no js, no electron; the canvas is the core", IDEA) == true
+}
+
+test "a real answer is kept" {
+  expect W.not_known("Windows", IDEA) == false
+  expect W.not_known("people making music and tools, and anyone building with Emerge", IDEA) == false
+}

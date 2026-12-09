@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.817: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-817-2026-12-09-the-spec-asks-him : section id "changelog.0.60.817.s-0-60-817-2026-12-09-the-spec-asks-him" uuid "6fcf3b03-5926-4f20-8e55-bfd31664dc35" {
+  # 0.60.817 — 2026-12-09 — an idea's spec asks him what the model does not know
+  James, 2026-12-09: "it is meant to spec it out first, where is all of the questions, judging like this is somewhere" · "its meant to map ideas onto genasis as a example to reverse engineer. like using the spec as a foundation, building the idea ontop." · "like idea to spec to end state. like check the changelogs. like i want to use copilot to build my ideas. thats the point"
+
+  - Found: Copilot's build of the canvas (bmxgbkyxz) asked him none of its 26 questions. A 3b model answered 16; its answer counted as unknown only when it said "UNKNOWN", so "not sure" (a choice genesis offers) and answers that only said the idea back were kept as answers. With those, genesis picked only its four basic components and the spec came out generic.
+  - raid/pipeline/work.eg: not_known: an answer that is empty, says it does not know (UNKNOWN, not sure, don't know …; the words a field), or only says the idea back (the gate kind-build.eg already uses) stays a gap, asked of him.
+  - raid/pipeline/overlap.eg (new): the word overlap measure, moved out of redteam.eg so work.eg can use it without the two using each other.
+  - Proof: work-gate 3/3; run-idea 3/3, decompose 18/18, kind-pick 3/3. The same idea built again (canvas-spec-2) now stops and asks him: "Who is it for?", "How do you use it?", "How would you reach it remotely?"
+  - Not yet: the 3b still answers questions about his idea from his words (devices, remote, offline), some by guessing; whether those go to him first is his call. A build started outside the chat is not answered from the chat.
+}

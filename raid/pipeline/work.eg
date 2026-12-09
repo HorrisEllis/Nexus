@@ -7,6 +7,7 @@
 //   work(file, door, model, max)           → { answered, unknown, left } at most max questions, gate by gate, saved after each
 use "./questions.eg" as Q
 use "./store.eg" as S
+use "./overlap.eg" as T
 
 fn prompt(what: string, known: map, question: string, choices: list): string {
   var k = ""
@@ -47,12 +48,24 @@ fn say_held(door: string, model: string, words: string, grammar: string, tempera
   return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
 }
 
+// 2026-12-09, his: "it is meant to spec it out first, where is all of the questions" · "i want to use copilot to build my ideas. thats the
+// point". A model's answer is a gap, asked of him, when it does not know: UNKNOWN, or a choice or words that say so (genesis offers "not
+// sure" as a choice, and it was kept as an answer: run bmxgbkyxz), or when it only says the piece back (the gate kind-build.eg already uses,
+// redteam.eg overlap 0.9). Unknown stays a gap; nothing is guessed. The words are a field, edited here.
+let NOT_KNOWN = ["UNKNOWN", "NOT SURE", "UNSURE", "DON'T KNOW", "DONT KNOW", "DO NOT KNOW", "CANNOT BE KNOWN", "CAN'T BE KNOWN", "NOT KNOWN"]
+
+fn not_known(t: string, what: string): bool {
+  if trim(t) == "" { return true }
+  let u = upper(t)
+  for w in NOT_KNOWN { if find_text(u, w) >= 0 { return true } }
+  return T.overlap(t, what) >= 0.9
+}
+
 fn answer_one(door: string, model: string, dir: string, what: string, known: map, question: string, choices: list): map {
   let s = say(door, model, dir, prompt(what, known, question, choices))
   if s.why != null { return { text: "", unknown: true, why: s.why } }
-  let t = s.text
-  let c = chosen(t, choices)
-  return { text: c, unknown: c == "" or find_text(upper(c), "UNKNOWN") >= 0, why: null }
+  let c = chosen(s.text, choices)
+  return { text: c, unknown: not_known(c, what), why: null }
 }
 
 fn _dir(f: string): string {

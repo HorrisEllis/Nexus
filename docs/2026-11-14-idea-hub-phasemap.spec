@@ -396,3 +396,11 @@ addendum_2026_11_29:
 # its dependencies on other end states. The work shaped so: six end states (E1 Intelligence measured against itself; E2 RAID reasons and
 # moves settings, every choice on the canvas; E3 CRF-CIE-EG its own encoding; E4 strict boundaries; E5 Emerge's coding through the pipeline;
 # E6 this itself). Not built: an idea's page showing its checklist and run (IH6's "Not yet", V8) — mapped, held for his order.
+
+  # ── ADDENDUM 2026-12-09 (0.60.817) — IH6: the spec asks him what the model does not know ──
+  # James, 2026-12-09: "it is meant to spec it out first, where is all of the questions, judging like this is somewhere" · "like idea to spec
+  # to end state. like check the changelogs. like i want to use copilot to build my ideas. thats the point"
+  # Read in the changelogs: 0.60.753 (a request to a kind, field by field, each gated, unknown kept a gap), 0.60.755 (the idea mapped onto
+  # genesis), 0.60.761 (Copilot's idea to Idearium first, the idea the end state, his OK before the pipeline). Found and fixed: work.eg kept
+  # a model's "not sure" and its idea-said-back as answers, so he was asked nothing (run bmxgbkyxz). Open, his: whether questions about his
+  # idea go to him before any model answers them.
