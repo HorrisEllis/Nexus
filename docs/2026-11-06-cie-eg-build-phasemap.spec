@@ -805,3 +805,12 @@ James, 2026-11-13, told process control was next: "Next."
 # no .eg yet. Request: rewrite it in Emerge, its home emerge/ (it is item 3 of his 2026-12-04 order: the spec compiler on the new primitives,
 # speccing Emerge code). Open, his call: consolidating Emerge and Idearium into one system (AXIOMS 5.9 sovereignty: one system, one folder, one
 # registry), or Emerge owning the compiler while Idearium keeps its maps and UI and reaches the compiler through Emerge's routes.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.813) — all of Node out of Emerge, first (his) ──
+# James, 2026-12-09: "we need to replace all of node from emerge. also emerge, emergentgraphics, are sovereign from nexus. the goal is to have each system a repo on gitnub like they re in idearium. that way they stay seperated. once emerge is done. making crf-cie-eg the way it is changes the whole game. also makes it fuild from the ground up."
+# The open phases, in the order they unblock CIE11 (retire the interpreter): CIE9 tests in Emerge, CIE10 the door in Emerge, CIE13 native
+# system primitives, CIE14 the gaps, CIE12 Windows; then CIE11. Measured 2026-12-09 (emerge/, outside node_modules, _archive, data and
+# bench/build-data): about 120 JavaScript files, ~16,500 lines (emerge/emerge/lang 29 files 9,086 lines; field/eg-build 6, 1,331; lib 15,
+# 879; observe 9, 728; the server, kernel, IDE and codegen-v2 files ~1,900; tests ~930); package.json still runs every suite through node.
+# CRF-CIE-EG made what it is (DB31 (a)-(c), drawbridge map) goes with it, his "making crf-cie-eg the way it is changes the whole game".
+# Then EAS_D11: Emerge its own repository.

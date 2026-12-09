@@ -399,3 +399,26 @@ order: |
 # MOD-EAS-NEXUS-PLACE named lib/nexus/autopilot.js for the boot plan; since MG17 the boot plan is each compartment.json, so Emerge's runtime
 # is a Nexus overlay on its compartment.json, recorded in the lock. Loom's wires for emerge/ come from its source scanner (no hand map yet).
 # lib/emerge stays until EAS4 moves its callers to the door.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.813) — EAS_D11: Emerge and EmergentGraphics sovereign from Nexus, each its own repository (his; supersedes EAS_D6, kept) ──
+# James, 2026-12-09: "we need to replace all of node from emerge. also emerge, emergentgraphics, are sovereign from nexus. the goal is to have each system a repo on gitnub like they re in idearium. that way they stay seperated. once emerge is done. making crf-cie-eg the way it is changes the whole game. also makes it fuild from the ground up."
+# Context: shown 0.60.813 (every build in its system's ledger; EGX the test surface) and the next step (the encoder replacing UTF-8).
+# Superseded, kept (§0.3, §8.8 the newer request wins): EAS_D6, his 2026-11-05: "It should be a system in nexus. You can request. Emerge was
+# to help me learn to code. A, or migrate", which made emerge/ in Nexus the source of Emerge.
+decisions_2026_12_09:
+  EAS_D11_emerge_and_egx_sovereign_repos:
+    status: "DECIDED 2026-12-09 (his); supersedes EAS_D6"
+    james: '"also emerge, emergentgraphics, are sovereign from nexus. the goal is to have each system a repo on gitnub like they re in idearium. that way they stay seperated. once emerge is done."'
+    chosen: >-
+      Emerge and EmergentGraphics are their own systems, each its own GitHub repository, kept like any repository in Idearium, never folders
+      of Nexus. Order (his "once emerge is done"): first Node out of Emerge (CIE9, CIE10, CIE13, CIE14, CIE12, then CIE11) with CRF-CIE-EG made
+      what it is (DB31: the encoder replacing UTF-8, each aspect a module); then the separation. Nexus then holds Emerge only as what it uses:
+      a released emerge.exe at a locked version (the .cos lock, EAS3's rule, back in force), never its source; Emerge's maps, phases and
+      ledgers move with it. EmergentGraphics already is a repository (github.com/HorrisEllis/Looking-Glass, its old name) and builds with
+      emerge.exe; after the split it takes Emerge's released emerge.exe, not Nexus's copy.
+    coder_found: >-
+      What ties Emerge to Nexus today, to undo at the split: Nexus's own tools write Emerge's phase files into emerge/phases and lock it
+      (scripts/emerge-lock.js); Nexus callers reach Emerge's JavaScript (EAS4's census: lib/emerge's callers); emerge/emerge.cos names
+      github.com/HorrisEllis/emerge at f023240, the commit EAS_D6 stopped following. Whether Emerge's history since then goes into that
+      repository or a new one is his to say when the split comes.
+    still_his: "which GitHub repository Emerge continues in (HorrisEllis/emerge, or a new one); whether EGX keeps the name Looking-Glass on GitHub"
