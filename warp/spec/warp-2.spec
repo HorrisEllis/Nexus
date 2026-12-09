@@ -359,7 +359,7 @@ spec:
     - id: MOD-CRF-REGIME
       name: field-regime-learned
       uuid: nexus-emerge-field-regime-v1-0000-2026-1209-001
-      path: emerge/emerge/field/regime.eg
+      path: raid/reasoning/regime.eg   # moved from emerge/emerge/field/ 2026-12-09 (0.60.790): RAID is the reasoning (his)
       phase: CF1_cfr_improved_with_rfr2
       description: >-
         James, 2026-12-08: "none of them should be hardcoded" · "c but what about raid since it's the reasoning system?" · 2026-12-09: "this is
@@ -469,3 +469,23 @@ spec:
   # used." WARP 2 is the engine; a field is what it builds. A layer holds many fields, each added, removed and weighted on its own
   # (MOD-CRF-SYNTH's exports). Shippable: WARP 2 is to be packaged on its own, so its code depends on nothing outside Emerge and Pillar;
   # Intelligence's CFR and RFR2 are sources whose meanings move in (CF1), never runtime dependencies.
+
+  # ADDENDUM 2026-12-08 (0.60.788) — none hardcoded, slice 1 (his): James, 2026-12-08, shown every sigma and delta side by side: "none of them
+  # should be hardcoded". MOD-CRF-CAUSAL: sigma(values, x) is now the one instrument's (wave.eg measure), kept as its alias; delta unchanged.
+  # MOD-CRF-SYNTH: EDGE 1000000 removed; a missed exact value (no band, or a band of 0) is unbounded: outside, counted in delta, named the cause
+  # before any banded miss, never a number in sigma. Census and the rest: CF1 expanded_2026_12_08_none_hardcoded.
+
+  # ADDENDUM 2026-12-09 (0.60.789) — MOD-CRF-REGIME specced and built (his): James, 2026-12-08: "c but what about raid since it's the reasoning
+  # system? just an idea, what do you thin?" · 2026-12-09: "this is an autonomous system." RFR2's regimes learned from the signal (own period,
+  # own band, own swing, his three); each setting layered his > system (RAID moves it, RQ7) > learned. Written into the modules list above in
+  # place (this addendum is its ledger line; the in-place entry is the spec to rebuild, his 2026-12-09 rule below).
+
+  # ADDENDUM 2026-12-09 (0.60.790) — interpretation is RAID's; Emerge keeps the measures (his): "emerge is just the coding language and
+  # compiler? anything that emerge owns is emerge but raid is the reasoning, so yes 1." · "its in emerge. every spec should be getting addendums
+  # when a system is updated as an append ledger and a spec to rebuild." · "remember no coupling and enforce sovereignty"
+  # MOD-CRF-REGIME moved to raid/reasoning/regime.eg (its test raid/reasoning/test/regime.test.eg, 7/7). The measures (wave, synth, causal,
+  # field) stay Emerge's: pure, no state, the language (EW_D2 in docs/2026-10-24-emerge-warp-system-phasemap.spec). RAID uses wave.eg by its
+  # relative path, which the axioms count as the language, not a crossing. Found the same day, said: (1) lib/system-boundary.js reads only
+  # JavaScript requires, so no .eg use line is checked for sovereignty at all (cos/build/backplan.eg uses raid/pipeline/backward.eg, a real
+  # crossing, unseen); (2) eg build refuses a module outside the main file's folder, so regime.eg does not build native from RAID's folder.
+  # Both open, his to order. Also open: translate.eg reads a request's meaning, which by his rule is RAID's reasoning (to confirm).

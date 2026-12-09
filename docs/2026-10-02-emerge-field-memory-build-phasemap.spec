@@ -408,6 +408,10 @@ spec:
         catches the gaps that happened without new false ones); the reasoning stays off the hot path (it proposes after a run or at a
         third gap). His own edit outranks RAID's (the coder's reading of USER_AUTONOMY, to confirm). Slice 2, 0.60.789: layer 1 and the
         override order, emerge/emerge/field/regime.eg (MOD-CRF-REGIME). Layer 3 is RAID's: RQ7 in docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec.
+      moved_2026_12_09_regime_to_raid: >-
+        James, 2026-12-09: "emerge is just the coding language and compiler? anything that emerge owns is emerge but raid is the reasoning, so yes
+        1." regime.eg (what a deviation means) moved to raid/reasoning/regime.eg (0.60.790); the measures stay in Emerge. "remember no coupling and
+        enforce sovereignty": found, said in warp/spec/warp-2.spec ADDENDUM 0.60.790, the ratchet reads no .eg use lines.
 
     RF1_relational_field:
       layer: foundation

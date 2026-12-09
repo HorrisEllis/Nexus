@@ -970,17 +970,14 @@ payload:
       emerge/field/causal.eg: 7e52ecb873ef83a5cd67b39715cadde4a48e7f7dc98c1a1c3ee2a6816bd0afec
       emerge/field/eg-build/causal.js: 495bb347f14f013d065a41c0b561ddc5e592af34ee4b553e6ccd2da4d399ce90
       emerge/field/eg-build/field.js: 1665a3ad91ed363b2e276e73be95544bb55e26bb29c158f97fcdda177b16e1e3
-      emerge/field/eg-build/regime.js: 571e03c89bea81804d2e37a0b3a7f013d98bcee1675bff9f2905382903fafdd5
       emerge/field/eg-build/synth.js: 2d02c6703259c0258dbf62239269e40a43a7a1a1cb8044b026be655bb4e28849
       emerge/field/eg-build/translate.js: 2490adba18f62c6dc57f3662d069b8a8affabc6b1eb9f0d39025c64846fe7322
       emerge/field/eg-build/warp.js: 86fd5fa591a645d9a12a92effc80271100dbb6044c1c34cfa3b8e81d1815f6ec
       emerge/field/eg-build/wave.js: 0413bc63cdd80d72aa75774921eef37e4ea872445d397e8cb01b1f66f5b58463
       emerge/field/field.eg: 98c4ea36247e29c3b6182f927ac87033dfac91d2573fd6ba36151b1b0887f59e
-      emerge/field/regime.eg: b358156d633ad1fefcac466976e854550f13ee2792048b939d4b18ea17611f58
       emerge/field/synth.eg: 7488df8a7d58ba64b1abf473f1832c5c8675cdbbe71e665bd683433767f20d42
       emerge/field/test/causal.test.eg: 4bf8ebb77855fc6bb3b2075dcb4d75ca7074c16c4542c6a4a293e8840b1cca31
       emerge/field/test/field.test.eg: ebd16060deef35b7b9f572c890524f5b2a777dd4a641c999ca5f4d2a8668aeef
-      emerge/field/test/regime.test.eg: 42a7cf9609d8546a8fcc17b0efd2771c521e25de53c3c5a2931fe816913cb9d3
       emerge/field/test/synth.test.eg: f9ed79ed120c0197b2e3702849bc43a96c6910310e1b315f67957c0a0465913a
       emerge/field/test/translate.test.eg: b59944ee7f0046cfb7cc37ce009c9b0a67d392757943c21ce920234edf6b0d20
       emerge/field/test/warp.test.eg: 59806e2f0df51ab9907a9963511269d2a1b9bd341e5c4712e93fac7124a9523c
