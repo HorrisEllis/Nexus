@@ -900,3 +900,13 @@ stays the ratchet; the wall is the proof.
   # - EmergentGraphics draws it: the coder's answer to his question, to confirm: three parts, kept apart: the canvas (the core, in Emerge),
   #   the editor (the Field, an addition on the canvas), and EGX (the graphics compiler and application framework: scenes to frames,
   #   components composed), which the canvas and every addition draw through and which depends on neither. EGX stays its own repository.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32: Emerge only; the new canvas is Eravos v2; every part a node, the two fields its edges and overlaps ──
+  # James, 2026-12-09: "emerge only. no js." · "this is going to also be eravos v2." · "like it will be emerge, built in emerge, for building with
+  # emerge, on every layer. everything is a node. the constraint field defines the edges, the relationfield defines the point inbetween edges,
+  # or the overlap"
+  # DB32, expanded: the new canvas is Eravos v2, written in Emerge only, on every layer (kernel, intake, the Field, kinds, the UI through EGX);
+  # no JavaScript, Eravos v1's JS read for what it does and never ported line for line. Everything on it is a node; the constraint field
+  # (CRF-CIE-EG) defines each node's edges, its boundary; the relational field defines what lies between edges, where two nodes overlap.
+  # Kept with his earlier words the same day: "the relational field is what exists between nodes. the constraint field is what defines the
+  # boundary." Open, his: whether Eravos v2 lives in his Eravos-Canvas repository or a new one (each system its own repository, EAS_D11).
