@@ -982,3 +982,19 @@ stays the ratchet; the wall is the proof.
   # both ways, intake while running, the Field as a kind, the map file, explode); DB32 sliced (a)–(j), bottom up, no new phase ids.
   # Built after Emerge is finished and the pipeline works end to end (his order). Open, his: where Eravos v2 lives; its name; the kind
   # contract's shape; who owns the canvas's file kind.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.819) — DB27 expanded: one core, two ways in; servers too heavy for now (his) ──
+  # James, 2026-12-09 (during the Copilot end-to-end test, when Idearium, an on-demand server, was down and COS's wake did not start it):
+  # "this is basically becoming an llm, outsourcing the neural network. i want to be able to call the core, the one that replaces the
+  # server.js, via the interaction contract and call either directly or using the api/cli interface using the port. i feel the systems being
+  # servers was useful for boundaries but now its too resource heavy, at least until we sort out the rest of the refactor."
+  # DB27, expanded:
+  # - one core per system (CRF-CIE-EG: its registry, interaction contract, event gate and ledger), reached two ways onto the same contract:
+  #   directly (an ask box through the drawbridge, in the caller's process, no port) or through its API/CLI on its port, for whatever cannot
+  #   call it directly; both are judged by the same contract and land in the same ledger.
+  # - why now: a system as an always-on server cost what this test showed (Idearium 552 MB, the top consumer in COS's memory-pressure notes;
+  #   an on-demand server not woken left the build's first step held). Servers were useful for boundaries; the contract keeps the boundary.
+  # - "until we sort out the rest of the refactor": the servers stay where they are until each system's core can answer directly; none is
+  #   removed before its core answers its whole contract (gate_out above).
+  # Read (the coder's, to confirm): his "outsourcing the neural network" as Nexus doing the reasoning a model's weights do (the framework,
+  # the field, WARP 2's causes and expectations, the compiler), so the model only chooses where those leave more than one answer (T27).

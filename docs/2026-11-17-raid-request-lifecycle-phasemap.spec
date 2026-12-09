@@ -644,3 +644,21 @@ order: >-
 # Corrects the line above "no list of a kind's parts is written anywhere" (kept, §0.3): what a kind needs at minimum can be written down, as
 # data (a schema or a spec RAID reads through the framework), never in code. RAID uses the framework; the framework reads those schemas and
 # specs; adding or changing one is an edit of a file, no code. His rule of 2026-10-05 ("hardcoded has to earn its place").
+
+# ── ADDENDUM 2026-12-09 (after 0.60.819) — L9: every project built as EGX and Emerge are; cause, the dominoes between, effect (his) ──
+# James, 2026-12-09: "egx is the framework for build applications in emerge. its also a framework for building layered ui to replace electron,
+# html, its something new, look at the spec. that how i want each project. the smallest representable unit for the core component, which would
+# be either the kernal, the engine or the runtime, a mix or all three. then each layer builds from the core. just like emerge. modular from the
+# ground up. the core adapts to the end state. emerge adapts, or the end state does, if you can't innovate the solution, innovate the method,
+# there is always somethere else to look." · "cause: the idea / in between the pendulum swing: is the conditions, patterns, relationship
+# between. the dominoes. / effect: the end state" · "this is meant to code an operating system at somepoint. how much code would nexus be able
+# to code from that? like nexus building nexus. i want to be able to do this the canvas." · "test copilot end to end."
+# Mapped (the coder's reading, to confirm):
+# - every project Copilot builds has a core that is its smallest representable unit: the kernel, the engine or the runtime (genesis's three,
+#   already the end-state framework's kernel/engine/runtime steps), one, a mix, or all three; each layer is an addition, its own file, built on
+#   the core (§3.5), as EGX's layers and Emerge's modules are. The core adapts to the end state.
+# - the shape of the framework is WARP 2's: the idea is the cause (a root), the end state the effect, and what lies between, the conditions,
+#   patterns and relationships (his dominoes), are the links and expectations worked backward from the effect (backward.eg, decompose).
+# - when the solution cannot be found, the method changes (a step's .framework swapped), or the end state does: neither is fixed.
+# - the operating system is the far end state; Nexus building Nexus is the measure (how much of it Copilot can code); the canvas is where it is
+#   done (EmergentGraphics/canvas.spec).

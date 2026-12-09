@@ -1,0 +1,31 @@
+// raid/pipeline/wake.eg — a system that starts on demand, woken through COS before the pipeline gives up on it.
+// Found 2026-12-09 testing Copilot end to end (his: "test copilot end to end."): the build's first step held with "Idearium did not answer",
+// because Idearium starts on demand (COS's autopilot: "idearium (on demand)") and the pipeline called it straight, never asking COS to wake it.
+// Nexus's own client already does this for JavaScript callers (lib/nexus-client.js wake: on a refused connection, POST
+// /api/cos/systems/<id>/touch, then try again); this is the same rule for Emerge, one file (§3.5). A timeout is an answer, never a reason
+// to wake; COS down leaves the first error as it was (§1.2).
+//   refused(r)                    → bool          curl could not connect (exit 7): nothing is listening
+//   touch(system)                 → { ok, why }   COS is asked to start it
+//   call(args, system, wait_ms)   → proc_run's { code, out, err }, woken and tried again while it starts
+let COS = "http://127.0.0.1:7799"
+
+fn refused(r: map): bool = r.code == 7
+
+fn touch(system: string): map {
+  let r = proc_run("curl", ["-s", "-m", "5", "-X", "POST", COS + "/api/cos/systems/" + system + "/touch", "-H", "content-type: application/json", "--data-binary", json({ by: "raid-pipeline" })])
+  if r.code != 0 { return { ok: false, why: "COS did not answer at " + COS + " to wake " + system } }
+  return { ok: true, why: "" }
+}
+
+fn call(args: list, system: string, wait_ms: num): map {
+  var r = proc_run("curl", args)
+  if not refused(r) { return r }
+  let t = touch(system)
+  if not t.ok { return { code: r.code, out: r.out, err: t.why } }
+  let until = now_ms() + wait_ms
+  while refused(r) and now_ms() < until {
+    sleep_ms(1000)
+    r = proc_run("curl", args)
+  }
+  return r
+}

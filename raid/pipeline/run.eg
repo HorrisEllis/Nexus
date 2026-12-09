@@ -9,6 +9,7 @@
 use "./store.eg" as S
 use "./request.eg" as R
 use "./work.eg" as W
+use "./wake.eg" as WK
 use "./generate.eg" as G
 use "./ui-build.eg" as U
 use "./redteam.eg" as T
@@ -60,7 +61,7 @@ fn _done(run: map, id: string): bool = len(filter(run.steps, fn(s) = s.id == id 
 let IDEARIUM = "http://127.0.0.1:4800"
 
 fn _log_idea(words: string): map {
-  let r = proc_run("curl", ["-s", "-m", "20", IDEARIUM + "/api/ideas", "-H", "content-type: application/json", "--data-binary", json({ text: W.ascii(words), tags: ["copilot", "build"] })])
+  let r = WK.call(["-s", "-m", "20", IDEARIUM + "/api/ideas", "-H", "content-type: application/json", "--data-binary", json({ text: W.ascii(words), tags: ["copilot", "build"] })], "idearium", 40000)
   if r.code != 0 or find_text(r.out, "\"uuid\"") < 0 { return { ok: false, why: "Idearium did not answer at " + IDEARIUM + " (is COS running?) " + slice(r.out, 0, 160) } }
   let v = parse_json(r.out)
   var idea = get(v, "idea", null)
