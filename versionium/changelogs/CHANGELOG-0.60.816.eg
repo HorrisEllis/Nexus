@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.816: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-816-2026-12-09-ledger-version-2 : section id "changelog.0.60.816.s-0-60-816-2026-12-09-ledger-version-2" uuid "45cf6c86-fe07-41bc-b381-00eed8d1f768" {
+  # 0.60.816 — 2026-12-09 — the ledger's version 2, over CRF-CIE-EG's own text; old code converted automatically
+  James, 2026-12-09: "version 2. UTF-8 stays for the files people edit. no it doesn't. we can create an ide for it ourselves. we can use the canvas to make a workflow as an ide. we can use the encoder on itself. make the ui disposable and hotswappable." · "i want the old code to be able to be recompiled and converted automatically." · "each addition is a new file. nothing makes the core dependant on its additoins." · "thats how i want the canvas. each system. every component has the core." · "using emerge to build itself."
+
+  - The ledger's version 2, in its own file: an entry's hash is taken over CRF-CIE-EG's own text, not UTF-8. Version 1 is kept whole, so every entry already written still verifies; a version the ledger does not know is refused by name.
+  - Emerge's own ledgers write version 2: changes, builds, the field, encoder crossings, lineage, the kinds. Each program's world ledger stays version 1 until the JavaScript interpreter is gone.
+  - Old code is converted automatically (convert.eg, encode.exe tree): a whole folder into CRF-CIE-EG or back out, each file naming its cause, one ledger entry per conversion.
+  - Proven: ledger version 2 5/5 (native and interpreted); convert 3/3; EmergentGraphics' 86 files converted in 0.4 s, its 17 programs rebuilt from them identical, and carried back to UTF-8 identical to the originals.
+  - Mapped, his: the canvas as the IDE with disposable, hot-swappable UI and every component carrying the core (DB32); the core isolated from its additions, the compiler refusing a core with errors (DB31 (d)). The repositories are converted once that IDE edits them.
+}

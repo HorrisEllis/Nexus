@@ -18,8 +18,7 @@ field ledger : kind id "kind.ledger" uuid "63a472b9-0ada-45e2-a46f-5f28bc93dacb"
 
     fn entry(path, kind, body) {
       let o = F.open_ledger(path)
-      var e = { seq: o.head.seq + 1, kind: kind, prev: o.head.hash, body: body }
-      e.hash = L.hash_entry(e)
+      let e = L.entry(o.head.seq + 1, kind, body, o.head.hash)
       F.write_entry(path, e)
       return e.seq
     }

@@ -79,8 +79,7 @@ fn upgrade(b) {
 
 fn cross(path, body) {
   let h = LF.open_ledger(path).head
-  let core = { seq: h.seq + 1, kind: "encode.crossing", body: body, prev: h.hash }
-  let e = { seq: core.seq, kind: core.kind, body: body, prev: h.hash, hash: L.hash_entry(core) }
+  let e = L.entry(h.seq + 1, "encode.crossing", body, h.hash)
   LF.write_entry(path, e)
   return e
 }

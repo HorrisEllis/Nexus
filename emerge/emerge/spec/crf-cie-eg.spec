@@ -2038,3 +2038,30 @@ spec:
 # and read by it; then the runtime's string held as code points. His "track the lineage ... cause and effect" is met where text crosses a
 # file (each text names its cause) and in the build (lineage, relationships, AD15d); a string inside a running program carrying its cause
 # is the further reading, to confirm.
+
+# ── ADDENDUM 2026-12-09 (0.60.816) — the ledger, version 2; old code converted automatically (his) ──
+# James, 2026-12-09: "version 2. UTF-8 stays for the files people edit. no it doesn't. we can create an ide for it ourselves. we can use the
+# canvas to make a workflow as an ide. we can use the encoder on itself. make the ui disposable and hotswappable." · "i want the old code to
+# be able to be recompiled and converted automatically." · "thats what cfr-cie-eg is. thats why its modular so we can add on later. debugs
+# itself, as well as the compiler rejects core with errors. the is isolated from everything else. each addition is a new file. nothing makes
+# the core dependant on its additoins." · "thats how i want the canvas. each system. every component has the core." · "using emerge to build itself."
+# Built:
+# - lang/cie/ledger_v2.eg (its own file): SHA-256("eg.ledger.entry.v2" 0x00 ‖ prev ‖ seq u64 BE ‖ n(kind) u32 BE ‖ P(kind) ‖ n(body) u32 BE ‖
+#   P(ecf(body))), P each code point as an unsigned LEB128 varint (CRF-CIE-EG's text), so the hash no longer rests on UTF-8. ledger.eg's
+#   hash_entry reads an entry's v: none is version 1 (kept whole, every entry already written verifies), 2 is this rule, a later one is
+#   refused by name. L.entry(seq, kind, body, prev) makes a version 2 entry. Writing version 2: the change ledger, the build ledger, CRF's
+#   field ledger, the encoder's crossings, every program's lineage, the kinds' ledger. Kept at version 1, said: each program's own world
+#   ledger (world.eg), while the JavaScript interpreter must still agree with it hash for hash (native.test 'world'); it moves when the
+#   interpreter is gone (Node out, CIE9).
+# - lang/cie/convert.eg (its own file; the encoder does not depend on it): plan(dir, to) and tree(dir, to, by) convert a folder's Emerge text
+#   (.eg .spec .pipeline .contract .dag .phase .graph; never .git, node_modules, data, build, _archive) into CRF-CIE-EG or back out to an edge,
+#   each file naming its cause (its path, the form it came from, its SHA-256), the folder's crossing one version 2 entry in
+#   <dir>/data/changes/encode. encode.exe tree, encode.exe plan.
+# Proven: ledger_v2 5/5 (version 1 hashes equal to those taken before version 2; a mixed chain verifies; the version is sealed; a newer one
+# refused); convert 3/3; a copy of EGX's ledger (4 entries, version 1) takes a version 2 entry and verifies (the 0.60.815 change.exe does
+# not: it cannot read version 2, which is why the version is named); EGX's 86 tracked text files converted in 0.4 s, its 17 programs
+# rebuilt from them byte-identical to the repository's under the same compiler, carried back to UTF-8 byte-identical to the originals.
+# Not done, and why (the coder's reading; his call): the repositories themselves are not converted yet. Every tool that edits them today
+# (editors, git's diffs, the coder's own file tools, the local models) reads UTF-8, so converting now would lock him and the models out of
+# their own code until the IDE he named exists. His order read so: the IDE on the canvas first (drawbridge map DB32, expanded), then the
+# repositories converted by encode.exe tree, with git shown through the encoder.

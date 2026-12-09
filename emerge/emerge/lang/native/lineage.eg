@@ -19,10 +19,7 @@ use "./relationships.eg" as R
 
 let GENESIS = "0000000000000000000000000000000000000000000000000000000000000000"
 
-fn _entry(seq, kind, body, prev) {
-  let core = { seq: seq, kind: kind, body: body, prev: prev }
-  return { seq: seq, kind: kind, body: body, prev: prev, hash: L.hash_entry(core) }
-}
+fn _entry(seq, kind, body, prev) = L.entry(seq, kind, body, prev)
 
 /** the first refusal, from the field (relationships.eg cross) and then the causes (relationships.eg causes); null when none */
 fn refusal(modules) {

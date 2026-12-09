@@ -97,10 +97,9 @@ fn write(sys, b) {
   let body = { compiler: str(get(b, "compiler", "")), version: str(get(b, "version", "")), target: str(get(b, "target", "")),
     main: str(get(b, "main", "")), output: str(get(b, "output", "")), hash: str(get(b, "hash", "")), bytes: get(b, "bytes", 0),
     lineage: str(get(b, "lineage", "")), from_version: from_version(sys), unversioned: unversioned(sys, get(b, "modules", [])) }
-  let core = { seq: h.seq + 1, kind: "build", body: body, prev: h.hash }
-  let e = { seq: core.seq, kind: "build", body: body, prev: h.hash, hash: L.hash_entry(core) }
+  let e = L.entry(h.seq + 1, "build", body, h.hash)
   LF.write_entry(path, e)
-  if LF.open_ledger(path).count != core.seq { raise("build: {path} did not take entry {core.seq}: the build is not recorded") }
+  if LF.open_ledger(path).count != e.seq { raise("build: {path} did not take entry {e.seq}: the build is not recorded") }
   return e
 }
 

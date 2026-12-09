@@ -17,6 +17,8 @@ use "./lineage.eg" as lineage
 use "../cie/build.eg" as build_record
 use "./world_text.eg" as world_text
 use "./ledger_text.eg" as ledger_text
+// ledger version 2, its own file (crf-cie-eg.spec 0.60.816; regenerate: embed.eg ../cie/ledger_v2.eg ledger_v2_text.eg)
+use "./ledger_v2_text.eg" as ledger_v2_text
 use "./ledger_file_text.eg" as ledger_file_text
 use "./contract_text.eg" as contract_text
 use "./regex_text.eg" as regex_text
@@ -44,7 +46,7 @@ use "../../../kinds/core/box.eg" as bx
 // CIE4 slice b: lang/cie/world.eg and lang/cie/ledger.eg carried inside the compiler, as the runtime and the prelude are (regenerate:
 // eg run embed.eg ../cie/world.eg world_text.eg; the same for ledger.eg and contract.eg). A program with a compartment, a component, a contract,
 // an on handler, an emit, a send or a wire is lowered to world.eg calls (lower.eg).
-let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_text.TEXT, "<cie>/contract.eg": contract_text.TEXT, "<cie>/regex.eg": regex_text.TEXT, "<cie>/json.eg": json_text.TEXT,
+let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_text.TEXT, "<cie>/ledger_v2.eg": ledger_v2_text.TEXT, "<cie>/contract.eg": contract_text.TEXT, "<cie>/regex.eg": regex_text.TEXT, "<cie>/json.eg": json_text.TEXT,
   "<cie>/observe.eg": observe_text.TEXT, "<cie>/debug.eg": debug_text.TEXT, "<cie>/primitives.eg": primitives_text.TEXT,
   // the ledger on disk (CIE-EG 4.8, MOD-LEDGER-FILE), carried so every program keeps its event ledger, failures included (P2). His, 2026-12-04:
   // "each exe would have the event ledger like cie-eg." · 2026-12-05: "cie-eg is meant for all of this." (regenerate: embed.eg ../cie/ledger_file.eg ledger_file_text.eg)

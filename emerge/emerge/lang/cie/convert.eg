@@ -1,0 +1,73 @@
+// lang/cie/convert.eg — old code converted automatically: a whole folder of Emerge text brought into CRF-CIE-EG (or carried back out to an
+// edge), each file naming its cause, the folder's crossing one ledger entry (crf-cie-eg.spec ADDENDUM 0.60.816). An addition in its own file:
+// the encoder does not depend on it. James, 2026-12-09: "i want the old code to be able to be recompiled and converted automatically." ·
+// "each addition is a new file. nothing makes the core dependant on its additoins."
+//
+//   plan(dir, to)          → { files: [{ path, from }], skipped }   what would change; nothing written
+//   tree(dir, to, by)      → { ok, converted, kept, refused, entry }  to: "crf-cie-eg" | "utf-8" | "utf-16le"
+// A file already in the form asked for is kept as it is; a CRF-CIE-EG text of an older version is brought up (E.upgrade). A file that does
+// not read as whole text is refused by name and left untouched. The crossing lands in <dir>/data/changes/encode, version 2 (ledger_v2.eg).
+use "./encoder.eg" as E
+
+let EXT = [".eg", ".spec", ".pipeline", ".contract", ".dag", ".phase", ".graph"]
+let SKIP = [".git", "node_modules", "data", "build", "_archive"]
+
+fn _in(xs, x) {
+  for y in xs { if y == x { return true } }
+  return false
+}
+
+fn _texty(name) {
+  for x in EXT { if len(name) >= len(x) and slice(name, len(name) - len(x), len(name)) == x { return true } }
+  return false
+}
+
+fn _walk(root, d, out) {
+  var acc = out
+  var full = root
+  if d != "" { full = root + "/" + d }
+  for name in sort(list_dir(full)) {
+    var p = name
+    if d != "" { p = d + "/" + name }
+    if is_dir(full + "/" + name) {
+      if not _in(SKIP, name) { acc = _walk(root, p, acc) }
+    } else if _texty(name) {
+      acc = push(acc, p)
+    }
+  }
+  return acc
+}
+
+fn plan(dir, to) {
+  var files = []
+  var kept = 0
+  for p in _walk(dir, "", []) {
+    let r = E.read(read_bytes(dir + "/" + p))
+    if not r.ok { files = push(files, { path: p, from: "refused", why: r.refused.why }) }
+    else if r.form == to { kept += 1 }
+    else { files = push(files, { path: p, from: r.form }) }
+  }
+  return { files: files, kept: kept }
+}
+
+fn tree(dir, to, by) {
+  if not _in(E.FORMS, to) { return { ok: false, why: "no form {to}: the forms are " + join(E.FORMS, ", ") } }
+  let pl = plan(dir, to)
+  var converted = []
+  var refused = []
+  for f in pl.files {
+    if f.from == "refused" { refused = push(refused, { path: f.path, why: f.why }) }
+    else {
+      let b = read_bytes(dir + "/" + f.path)
+      let r = E.read(b)
+      var rel = []
+      if to == "crf-cie-eg" { rel = push(push(r.relations, E.cause("convert " + f.path + " from " + r.form + " sha256 " + hex(sha256(b)))), { kind: "by", value: by }) }
+      write_bytes(dir + "/" + f.path, E.write(r.points, to, rel))
+      converted = push(converted, f.path)
+    }
+  }
+  if not path_exists(dir + "/data") { make_dir(dir + "/data") }
+  if not path_exists(dir + "/data/changes") { make_dir(dir + "/data/changes") }
+  let e = E.cross(dir + "/data/changes/encode", { to: to, by: by, converted: converted, kept: pl.kept, refused: refused })
+  return { ok: len(refused) == 0, converted: len(converted), kept: pl.kept, refused: refused, entry: e.seq }
+}

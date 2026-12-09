@@ -16,6 +16,9 @@
 // NFC by construction. Anything else is refused by name, never normalized; the full NFC tables come later. lang/ledger.js holds the same
 // rule (SUBSET_EXTRA), so a program behaves the same interpreted and native (lang/test/native.test.js 'ledger').
 
+// version 2 of the hash, its own file (his 2026-12-09: "each addition is a new file")
+use "./ledger_v2.eg" as V2
+
 let ZERO = "0000000000000000000000000000000000000000000000000000000000000000"
 let TAG_ENTRY = "eg.ledger.entry.v1\0"
 
@@ -120,12 +123,24 @@ fn _hex32(h, what) {
   return from_hex(h)
 }
 
+// version 2 (ledger_v2.eg, crf-cie-eg.spec 0.60.816): an entry with v: 2 is hashed over CRF-CIE-EG's own text; one with no v is version 1,
+// as every entry written before; a later version is refused by name, never guessed
 fn hash_entry(e) {
-  let k = bytes(e.kind)
   var body = null
   if has(e, "body") { body = e.body }
+  if has(e, "v") and e.v != null {
+    if e.v == V2.V { return V2.hash(_hex32(e.prev, "prev"), e.seq, e.kind, _ecf(body, "{e.kind} body")) }
+    _refuse("entry version {e.v} is newer than this ledger reads (it reads 1 and {V2.V})")
+  }
+  let k = bytes(e.kind)
   let b = bytes(_ecf(body, "{e.kind} body"))
   return hex(sha256(bytes([bytes(TAG_ENTRY), _hex32(e.prev, "prev"), u64be(e.seq), u32be(len(k)), k, u32be(len(b)), b])))
+}
+
+/** a new entry, version 2: { v, seq, kind, prev, body, hash } (the writers of Emerge's own ledgers use this) */
+fn entry(seq, kind, body, prev) {
+  let core = { v: V2.V, seq: seq, kind: kind, body: body, prev: prev }
+  return { v: V2.V, seq: seq, kind: kind, body: body, prev: prev, hash: hash_entry(core) }
 }
 
 // ── Merkle root and proofs (4.6) ─────────────────────────────────────────────

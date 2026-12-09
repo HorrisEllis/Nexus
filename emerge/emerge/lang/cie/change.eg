@@ -113,8 +113,7 @@ fn diff(a, b) {
 
 fn _append(sys, kind, body) {
   let h = LF.open_ledger(_ledger(sys)).head
-  let core = { seq: h.seq + 1, kind: kind, body: body, prev: h.hash }
-  let e = { seq: core.seq, kind: kind, body: body, prev: h.hash, hash: L.hash_entry(core) }
+  let e = L.entry(h.seq + 1, kind, body, h.hash)
   LF.write_entry(_ledger(sys), e)
   return e
 }

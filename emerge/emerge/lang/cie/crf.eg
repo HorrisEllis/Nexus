@@ -63,8 +63,7 @@ fn state_of(g) = F.state_of(g.field)
 /** one entry appended to the ledger at path; its seq */
 fn write(path, kind, body) {
   let o = LF.open_ledger(path)
-  var e = { seq: o.head.seq + 1, kind: kind, prev: o.head.hash, body: body }
-  e.hash = L.hash_entry(e)
+  let e = L.entry(o.head.seq + 1, kind, body, o.head.hash)
   LF.write_entry(path, e)
   return e.seq
 }

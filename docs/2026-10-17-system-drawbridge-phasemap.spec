@@ -855,3 +855,19 @@ stays the ratchet; the wall is the proof.
   # ── ADDENDUM 2026-12-09 (0.60.815) — DB31 (a) second slice: Emerge's own writes in CRF-CIE-EG, each naming its cause (his "get it done.") ──
   # crf-cie-eg.spec 0.60.815: write_text/read_text/cause; the compiler carries the encoder; change-ledger versions and EGX's build written in
   # CRF-CIE-EG. Open, his: ledger version 2 (hashes over CRF-CIE-EG's own bytes, version 1 kept) before the runtime holds strings as code points.
+
+  # ── ADDENDUM 2026-12-09 (0.60.816) — DB31 (a) third slice built; DB31 (d) and DB32 expanded with his words ──
+  # James, 2026-12-09: "we can create an ide for it ourselves. we can use the canvas to make a workflow as an ide. we can use the encoder on
+  # itself. make the ui disposable and hotswappable." · "debugs itself, as well as the compiler rejects core with errors. the is isolated from
+  # everything else. each addition is a new file. nothing makes the core dependant on its additoins." · "thats how i want the canvas. each
+  # system. every component has the core." · "using emerge to build itself."
+  # DB31 (a) third slice, built: ledger version 2 (ledger_v2.eg) and convert.eg (crf-cie-eg.spec 0.60.816).
+  # DB31 (d), expanded: the core isolated. CRF-CIE-EG's core (the form, the ledger, the contract, the field) is closed to its additions:
+  #   each addition is its own file, and the core imports none of them (to be checked by the compiler, as relationships.eg checks causes);
+  #   the compiler refuses to build the core when it has errors (the checker, CIE6 b, run on the core's own modules, not only the main file),
+  #   and the core debugs itself (debug.eg's reading of its own ledger). Next slice, the coder's reading: a check that names any core module
+  #   importing an addition.
+  # DB32, expanded: the canvas is the IDE. A workflow on the canvas edits CRF-CIE-EG text through the encoder (the encoder used on itself);
+  #   every piece of its UI is a disposable component, swapped while it runs (EGX's compose pattern, L-104/L-105); every component carries the
+  #   core, so each system's canvas is the same core with its own additions. Once it edits text, the repositories are converted (encode.exe
+  #   tree) and UTF-8 is only what an outside tool asks for.

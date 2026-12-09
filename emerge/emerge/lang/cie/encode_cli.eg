@@ -6,6 +6,9 @@
 // The last line printed is the verdict as JSON; the exit code is 0 only when it is ok.
 // James Brooks, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability" · "do that now."
 use "./encoder.eg" as E
+// encode.exe tree <dir> <crf-cie-eg|utf-8|utf-16le> [by]   a whole folder converted, each file naming its cause (convert.eg, 0.60.816)
+// encode.exe plan <dir> <form>                          what tree would change; nothing written
+use "./convert.eg" as CV
 
 let a = args()
 var verdict = { ok: false, why: "usage: to-crf <in> <out> [by] | to <utf-8|utf-16le> <in> <out> | read <in>" }
@@ -34,5 +37,11 @@ if len(a) >= 2 and a[0] == "read" {
   let r = E.read(read_bytes(a[1]))
   if r.ok { verdict = { ok: true, form: r.form, version: r.version, relations: r.relations, points: len(r.points) } } else { verdict = r }
 }
+if len(a) >= 3 and a[0] == "tree" {
+  var by = "encode.exe"
+  if len(a) >= 4 { by = a[3] }
+  verdict = CV.tree(a[1], a[2], by)
+}
+if len(a) >= 3 and a[0] == "plan" { verdict = { ok: true, plan: CV.plan(a[1], a[2]) } }
 print(json(verdict))
 if not verdict.ok { exit(1) }
