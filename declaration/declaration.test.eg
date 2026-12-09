@@ -14,7 +14,7 @@ fn check(id, what, ok, why) {
 
 // every declaration: the .eg and the JSON it came from, the same value (raid's .cos node gives its payload, as the supervisor read it) (the orchestrator, retired 2026-12-06, is gone)
 let dirs = ["architect", "clear-glass", "cortex", "cos/archetype/nexus-system", "diagnostic", "emerge/emerge", "guardian", "raid/copilot",
-  "inference/ollama", "intelligence", "loom", "raid/idearium", "versionium"]
+  "inference/ollama", "intelligence", "loom", "raid/pipeline/idearium", "versionium"]
 var same = 0
 var why = ""
 for d in dirs {

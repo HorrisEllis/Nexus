@@ -20,7 +20,7 @@ const path = require('path');
 const components = require('./components/index.js');
 
 const DIR = path.join(__dirname, 'nexus-system');
-const SCHEMA_DIR = path.join(__dirname, '..', '..', 'raid', 'idearium', 'spec-engine', 'templates', 'system', 'schemas');
+const SCHEMA_DIR = path.join(__dirname, '..', '..', 'raid', 'pipeline', 'idearium', 'spec-engine', 'templates', 'system', 'schemas');
 
 function _walk(dir, base = dir) {
   const out = [];

@@ -9,11 +9,11 @@ intent: null
 summary: IP2_the_pipeline_and_engine_into_idearium (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796429615226
+exported_at: 1796823167161
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796429615226
-lastSeenAt: 1796429615226
+firstSeenAt: 1796823167161
+lastSeenAt: 1796823167161
 fingerprint: null
 payload:
   id: IP2_the_pipeline_and_engine_into_idearium
@@ -30,4 +30,4 @@ payload:
     - IP1_the_end_state_plans_the_pipeline
   blocks: []
   spec: null
-  graph: 9178495720f4b743
+  graph: 8a1c352f0fc24450

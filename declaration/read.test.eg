@@ -20,7 +20,7 @@ fn printed(dir) {
 }
 
 let dirs = ["architect", "clear-glass", "cortex", "diagnostic", "emerge/emerge", "guardian", "raid/copilot", "inference/ollama", "intelligence",
-  "loom", "raid/idearium", "versionium"]
+  "loom", "raid/pipeline/idearium", "versionium"]
 var same = 0
 var why = ""
 for d in dirs {
