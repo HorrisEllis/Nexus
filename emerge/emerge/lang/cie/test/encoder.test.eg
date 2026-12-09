@@ -109,3 +109,29 @@ test "read_file reads CRF-CIE-EG text as its text, and UTF-8 as before (the runt
   remove_path(p + ".crf")
   remove_path(p + ".txt")
 }
+
+// WARP 2 in the core (his, 2026-12-09: "okay. build in warp 2."): every text Emerge writes is a WARP 2 link from its cause
+test "a text written with no cause and no root is refused by WARP 2, and nothing is written" {
+  make_dir("data")
+  let p = "data/test-encoder-warp-" + str(now_ms())
+  var refused = ""
+  try { E.write_text(p, SAMPLE, []) } else e { refused = e.message }
+  expect find_text(refused, "has no cause and is not marked a root") >= 0
+  expect not path_exists(p)
+}
+
+test "a root is written, and a text with causes is one WARP 2 link from each" {
+  make_dir("data")
+  let p = "data/test-encoder-warp-" + str(now_ms())
+  E.write_text(p, SAMPLE, [E.root("test")])
+  expect read_file(p) == SAMPLE
+  remove_path(p)
+  let k = E.link(p, [E.cause("a"), E.cause("b")])
+  expect k.verdict.admitted
+  expect len(filter(k.field.relations, fn(r) = r.kind == "causes" and r.to == p)) == 2
+}
+
+test "a text cannot cause itself (WARP 2's causal layer)" {
+  let k = E.link("x", [E.cause("x")])
+  expect not k.verdict.admitted
+}

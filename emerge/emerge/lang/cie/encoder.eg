@@ -23,6 +23,10 @@ use "./form_utf8.eg" as U8
 use "./form_utf16.eg" as U16
 use "./ledger.eg" as L
 use "./ledger_file.eg" as LF
+// WARP 2 in the core (his, 2026-12-09: "okay. build in warp 2." · "i am trying to make coding it as simple as possible. thats what the encoder
+// is for, compiler and the autocomplete. warp 2."): every text Emerge writes is a WARP 2 link from its cause, carried by the compiler (<field>/)
+use "<field>/field.eg" as FD
+use "<field>/warp.eg" as W
 
 let FORMS = ["crf-cie-eg", "utf-8", "utf-16le"]
 let VERSION = 1
@@ -91,9 +95,31 @@ fn cross(path, body) {
 //   write_text(path, text, relations)  → the bytes written (CRF-CIE-EG)
 //   read_text(path)                    → read(b) of the file: its form, text and relations
 //   cause(of)                          → { kind: "cause", value: of }   one relation naming what caused a text
+//   root(of)                           → { kind: "root", value: of }    a text that has no cause and says so (WARP 2's root)
+//   link(path, relations)              → { field, verdict }  the text as WARP 2 links: each cause → the text; no cause and no root: refused
 fn cause(of) = { kind: "cause", value: str(of) }
+fn root(of) = { kind: "root", value: str(of) }
+
+// WARP 2 (field/warp.eg): "nothing exists without its cause except a root, marked as one"; each cause is typed explicit and checked (no cycle,
+// no diamond). A text with several causes is one link from each.
+fn link(path, relations) {
+  var f = FD.field({}, [])
+  let causes = filter(relations, fn(r) = r.kind == "cause")
+  let roots = filter(relations, fn(r) = r.kind == "root")
+  if len(causes) == 0 { return W.link(f, null, str(path), { root: len(roots) > 0 }) }
+  var last = null
+  for c in causes {
+    let k = W.link(f, c.value, str(path), {})
+    if not k.verdict.admitted { return k }
+    f = k.field
+    last = k
+  }
+  return last
+}
 
 fn write_text(path, text, relations) {
+  let k = link(path, relations)
+  if not k.verdict.admitted { raise("encoder: " + k.verdict.why) }
   let b = C.encode(points_of(text), relations)
   write_bytes(path, b)
   return b

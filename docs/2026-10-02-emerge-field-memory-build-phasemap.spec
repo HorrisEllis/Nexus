@@ -1640,3 +1640,9 @@ spec:
 # tests/modules/test-boundary-code-only.test.js, tests/modules/test-warp2.test.js. The layer itself and its four copies go once none is required.
 # The order, by his axioms (§3.5 smallest first): an event becomes a link (its cause named), a gate becomes a constraint on the field (as_gate),
 # one system at a time, COS's seven host gates first (one shape); each move its own release with its test. Then the old folders leave Nexus.
+
+# ── ADDENDUM 2026-12-09 (0.60.819) — EM2: WARP 2 in Emerge's core, first slice built (his "okay. build in warp 2.") ──
+# The compiler carries WARP 2 (<field>/warp.eg and what it stands on); every text Emerge writes is a WARP 2 link from its cause, refused
+# without one (emerge/emerge/spec/crf-cie-eg.spec ADDENDUM 0.60.819). Next slices, toward his outcome (FRAMEWORK-THREADS T27: tiny 3Bs coding
+# full systems): each ledger entry a link; the spec's expectations (WARP 2 expecting) as the words allowed next, for the 3B, the autocomplete
+# and the compiler.

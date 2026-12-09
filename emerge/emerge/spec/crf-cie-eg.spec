@@ -2065,3 +2065,14 @@ spec:
 # (editors, git's diffs, the coder's own file tools, the local models) reads UTF-8, so converting now would lock him and the models out of
 # their own code until the IDE he named exists. His order read so: the IDE on the canvas first (drawbridge map DB32, expanded), then the
 # repositories converted by encode.exe tree, with git shown through the encoder.
+
+# ── ADDENDUM 2026-12-09 (0.60.819) — WARP 2 in the core: the compiler carries it; every text Emerge writes is a link from its cause ──
+# James, 2026-12-09: "okay. build in warp 2." · "i am trying to make coding it as simple as possible. thats what the encoder is for, compiler
+# and the autocomplete. warp 2."
+# Built: lang/native/emerge.eg embeds field/field.eg, causal.eg, wave.eg and warp.eg as <field>/… (field_<m>_text.eg, regenerated with
+# embed.eg); lang/cie/encoder.eg uses <field>/warp.eg: link(path, relations) makes a text one WARP 2 link from each of its causes, root(of)
+# marks a root, and write_text refuses a text with neither before writing it. Bootstrapped once: stage 1 built with WARP 2 read from disk
+# (the old compiler did not carry it), stages 2 and 3 with it carried, byte-identical (86e82e40…). Proven: encoder 12/12, change 6/6,
+# convert 3/3, ledger v2 5/5, field 38/38, EmergentGraphics 16 suites and its frames equal to golden.
+# Open: lang/native/relationships.eg still reads WARP 2 from disk (../../field/warp.eg); it moves to <field>/warp.eg at the next rebuild.
+# Each ledger entry as a WARP 2 link, and WARP 2's expectations from the spec as the words allowed next (T27), are the next slices.

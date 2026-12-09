@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.819: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-819-2026-12-09-warp-2-in-the-core : section id "changelog.0.60.819.s-0-60-819-2026-12-09-warp-2-in-the-core" uuid "115bfe40-b059-4c7f-8295-e28f1843599b" {
+  # 0.60.819 — 2026-12-09 — WARP 2 in Emerge's core: every text Emerge writes is a link from its cause
+  James, 2026-12-09: "okay. build in warp 2." · earlier: "i am trying to make coding it as simple as possible. thats what the encoder is for, compiler and the autocomplete. warp 2." · "so it would predict each word to the next?" · "use my framework to work on desired outcomes."
+
+  - The compiler carries WARP 2: the field, its causal layer, the wave and WARP 2 itself (emerge/emerge/field/) are embedded as <field>/field.eg,
+    <field>/causal.eg, <field>/wave.eg and <field>/warp.eg, so any program, in Nexus or outside it (EmergentGraphics), uses WARP 2 natively.
+  - The encoder writes through WARP 2: write_text makes the text a WARP 2 link from each cause it names (encoder.link). A text with no cause and
+    no root is refused before anything is written ("nothing exists without its cause"); a text cannot cause itself; root(of) marks a root.
+  - Every write Emerge makes already named its cause (the change ledger's versions, EGX's compose), so nothing that ran before is refused.
+  - Proven: encoder 12/12 (3 new: no cause refused and nothing written; a root written, two causes two links; a text causing itself refused);
+    change 6/6; convert 3/3; ledger v2 5/5; WARP 2 and the field 38/38 (causal 4, field 4, relationship 5, synth 7, translate 7, warp 4, wave 7);
+    the compiler at its fixed point (stage 2 = stage 3, 86e82e40…); EmergentGraphics composed and its 16 suites built and run with it, both
+    frames equal to golden byte for byte.
+  - Next, his outcome (thread T27): WARP 2's expectations, from the spec, as what the 3B, the autocomplete and the compiler see: the words
+    allowed next at each point; P1 (at least 30% of the compiler's words forced) to be measured first, no model.
+}

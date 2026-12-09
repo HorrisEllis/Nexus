@@ -32,6 +32,12 @@ use "./encoder_text.eg" as encoder_text
 use "./form_crf_text.eg" as form_crf_text
 use "./form_utf8_text.eg" as form_utf8_text
 use "./form_utf16_text.eg" as form_utf16_text
+// WARP 2, carried so every program links what it makes to its cause (his, 2026-12-09: "okay. build in warp 2."); the field, its causal
+// layer and the wave it reads, as their own files (regenerate: embed.eg ../../field/<m>.eg field_<m>_text.eg for field, causal, wave, warp)
+use "./field_field_text.eg" as field_field_text
+use "./field_causal_text.eg" as field_causal_text
+use "./field_wave_text.eg" as field_wave_text
+use "./field_warp_text.eg" as field_warp_text
 // CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
 // corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
 // carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
@@ -54,6 +60,9 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // CRF-CIE-EG's own form for text and the forms at its edge (MOD-ENCODER; his 2026-12-09: "continue it. get it done.")
   "<cie>/encoder.eg": encoder_text.TEXT, "<cie>/form_crf.eg": form_crf_text.TEXT, "<cie>/form_utf8.eg": form_utf8_text.TEXT,
   "<cie>/form_utf16.eg": form_utf16_text.TEXT,
+  // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
+  "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
+  "<field>/warp.eg": field_warp_text.TEXT,
   // his own box format (emerge/kinds/core/box.eg, A_D5), carried so a program anywhere reads and writes .eg boxes; no JSON (his, 2026-12-02)
   "<emerge>/box.eg": box_text.TEXT }
 // The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.
