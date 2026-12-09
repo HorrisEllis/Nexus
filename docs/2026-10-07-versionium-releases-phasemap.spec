@@ -93,6 +93,37 @@ spec:
         accepting it is the commit. A commit failing never loses the write: it is said, logged, and retried at the next.
       proof: "propose → accept → one commit with only that file's delta, by and causedBy set; a 6-file Claude Code run → one commit; a revert → a commit back; history lists all three in order"
 
+    VR7_each_system_baselined:
+      systems: [versionium, lib, pillar]
+      status: "MAPPED 2026-12-09 (0.60.807). A first slice was built and taken back the same day, before any commit (his: \"no not emerge. intelligence system. so raid.\" · \"each system needs to be soverien.\" · \"no thats dependancy\"): it gave Versionium routes and had it read every system's folder and measure their changes, a server and a dependency. Kept as a diff outside the repo."
+      depends_on: [VR1_every_change_a_commit]
+      files: [versionium/lib/files.js, lib/nexus-self/systems.js, emerge/kinds/drawbridge.eg, emerge/emerge/field/wave.eg]
+      origin: >-
+        James, 2026-12-09: "versionium needs to take a overall snapshot of each system. then only snapshot each change or gate. save it on
+        disk on in memory." · "okay then we use the baseline as the previous version and the deviation to establish diff." · "That's also the
+        iteration system, regression gate and progress tracking to prevent redundancy." · "no not emerge. intelligence system. so raid." ·
+        "each system needs to be soverien." · "if i make a repo per system we can use github as cloud storage, with nexus governing and
+        automating each change and push." · "no thats dependancy" · "if we go that route we need to stop using a server and start calling
+        through each systems core, using the interaction contract for direct calling. each system has its own tools, manages its own data, and
+        can run independany of the other systems. cross dependancies are what lib and pillar are for. share components." · "nexus is the
+        system, each module a subsystem. cos is the superviser, each system hooks into the service as a subsystem. cos.exe supervises the
+        service and systems in nexus". (Read as "on disk, not in memory": persistence is non-negotiable, his 2026-11-14; the coder's reading.)
+      found: >-
+        VR1 made every change to an Idearium repo a commit with only its deltas (versionium/lib/files.js: a full copy once, then hash-verified
+        deltas). Nexus's own systems are not baselined one by one: lib/nexus-self/store.js (Idearium's data) snapshots the whole tree grouped
+        by system, no deltas, no trigger; Versionium's engine auto-commits on a fixed sigma of Cortex's field (engine.js SIGMA_THRESH, 0.7).
+        The direct-call path exists as a kind: emerge/kinds/drawbridge.eg (an ask box, judged by CRF-CIE-EG, answered by the system's own
+        program, in the ledger), not yet each system's way in.
+      does: >-
+        Each system versions itself, sovereign: the baseline-then-deviation engine (files.js's full-copy-then-delta layer, made a shared
+        component in lib/ or Pillar) runs inside each system on its own files and its own data. Its first snapshot is the whole system (the
+        overall snapshot, its baseline); each later one stores only what deviates from the previous version, taken on each change and each
+        gate, on disk. How far a change deviates from that system's own rhythm is read by the shared instrument (wave.eg) inside the same
+        system; Intelligence and RAID see it only when asked through that system's drawbridge, never by calling it or reading its data. Each
+        system's history can go to its own GitHub repository (his: GitHub as cloud storage, Nexus governing and automating each change and
+        push). Versionium's part, and whether it is the shared component, an index of what each system says, or both: to confirm with him.
+      proof: "a system run alone baselines itself, then stores one delta for one changed file with its deviation, with no server and no other system present; another system asks for it through its drawbridge and gets the answer box"
+
     VR2_history_and_diff:
       systems: [idearium, versionium]
       status: MAPPED

@@ -1,0 +1,168 @@
+envelope: 1
+uuid: nexus-export-graph-phase:VR7_each_system_baselined:7eea165cfadd50c1
+type: graph
+id: phase:VR7_each_system_baselined:7eea165cfadd50c1
+context: dependency graph of phase VR7_each_system_baselined
+intent: null
+summary: 19 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796821186249
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796821186249
+lastSeenAt: 1796821186249
+fingerprint: null
+payload:
+  for: VR7_each_system_baselined
+  kind: phase
+  repo: null
+  hash: 7eea165cfadd50c1
+  nodes:
+    - path: emerge/emerge/field/wave.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/drawbridge.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: lib/nexus-self/systems.js
+      role: changes
+      exists: true
+      system: lib
+    - path: versionium/lib/files.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: lib/architecture-migrate.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/atlas-generate.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/contract-queue.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/cos-run.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/apply.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/branch.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/change-pack.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/inject-gate.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/store.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: products/flight-recorder/lib/versions.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-versionium-repo-history.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: versionium/routes/files.js
+      role: used-by
+      exists: true
+      system: versionium
+    - path: versionium/config.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/store.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/text-diff.js
+      role: uses
+      exists: true
+      system: versionium
+  edges:
+    - from: versionium/lib/files.js
+      to: versionium/lib/store.js
+      kind: requires
+    - from: versionium/lib/files.js
+      to: versionium/config.js
+      kind: requires
+    - from: versionium/lib/files.js
+      to: versionium/lib/text-diff.js
+      kind: requires
+    - from: products/flight-recorder/lib/versions.js
+      to: versionium/lib/files.js
+      kind: requires
+    - from: tests/modules/test-versionium-repo-history.test.js
+      to: versionium/lib/files.js
+      kind: requires
+    - from: versionium/routes/files.js
+      to: versionium/lib/files.js
+      kind: requires
+    - from: lib/architecture-migrate.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/atlas-generate.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/contract-queue.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/cos-run.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/nexus-self/apply.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/nexus-self/branch.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/nexus-self/change-pack.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/nexus-self/inject-gate.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/nexus-self/store.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR1_every_change_a_commit
+    dependents: []
+    upstream:
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR1_every_change_a_commit
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts:
+      - with: docs/2026-10-07-versionium-releases-phasemap.spec::VR2_history_and_diff
+        files:
+          - versionium/lib/files.js
+    dangling: []
+    lines:
+      - layer 1 · ready
+      - 'depends on (1): VR1_every_change_a_commit'
+      - 'needed by (0): —'
+      - 'same files as VR2_history_and_diff with no order between them: versionium/lib/files.js'
+    edges:
+      - from: docs/2026-10-07-versionium-releases-phasemap.spec::VR1_every_change_a_commit
+        kind: declared

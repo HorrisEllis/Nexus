@@ -1931,3 +1931,13 @@ spec:
 # (its own encoding, his order step 2) is making the drawbridge's core; there is no separate step. What is still JavaScript beside it,
 # lib/drawbridge-registry.js (DB9/DB10: a system's registry as its dependency graph, with its negative space; 8 files use it), folds into
 # CRF-CIE-EG's registry, where dependencies are recorded as it encodes (ADDENDUM 0.60.792), and is retired with it.
+
+# ── ADDENDUM 2026-12-09 (0.60.807) — no servers between systems: the drawbridge is the only way in ──
+# James, 2026-12-09: "each system needs to be soverien." · "no thats dependancy" · "if we go that route we need to stop using a server and start calling through each systems core, using the interaction contract for direct calling. each system has its own tools, manages its own data, and can run independany of the other systems. cross dependancies are what lib and pillar are for. share components." · "nexus is the system, each module a subsystem. cos is the superviser, each system hooks into the service as a subsystem. cos.exe supervises the service and systems in nexus"
+# What this makes the drawbridge (this spec, his: "it is the drawbridge"): the only way one system reaches another. Not HTTP, not a read of
+# its folder or data: an ask box through that system's core (emerge/kinds/drawbridge.eg: judged by CRF-CIE-EG, answered by the system's own
+# program, every crossing in the ledger), under its interaction contract. Each system owns its tools and data and runs alone; what systems
+# share is a component in lib/ or Pillar, run by each on its own data; COS supervises the service and every subsystem. The servers each
+# system runs today (server.js, its port, its routes) are what this replaces (his order step 3, strict boundaries); the first system to
+# carry it is to be chosen with him. Found the same day: a Versionium slice (VR7, docs/2026-10-07-versionium-releases-phasemap.spec) built
+# on routes and cross-folder reads, taken back before commit; re-mapped to this rule.

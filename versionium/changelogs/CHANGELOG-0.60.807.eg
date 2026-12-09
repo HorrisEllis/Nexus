@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.807: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-807-2026-12-09-sovereign : section id "changelog.0.60.807.s-0-60-807-2026-12-09-sovereign" uuid "d1fae604-9031-4bad-8f88-2026120908070" {
+  # 0.60.807 — 2026-12-09 — no servers between systems; each system versions itself (mapped)
+  James, 2026-12-09: "each system needs to be soverien." · "if we go that route we need to stop using a server and start calling through each systems core, using the interaction contract for direct calling. each system has its own tools, manages its own data, and can run independany of the other systems. cross dependancies are what lib and pillar are for. share components." · "nexus is the system, each module a subsystem. cos is the superviser, each system hooks into the service as a subsystem. cos.exe supervises the service and systems in nexus"
+
+  - CLAUDE.md (Sovereignty): his rule, where every session reads it first. No HTTP and no reads of another system's data; the drawbridge is the only way in; shared code in lib/ or Pillar; COS supervises.
+  - VR7 (Versionium's releases map): each system takes its own whole snapshot as its baseline, then only what deviates on each change or gate, on disk, its deviation read inside the system; GitHub as each system's cloud copy.
+  - emerge/emerge/spec/crf-cie-eg.spec: the drawbridge is the only way one system reaches another.
+  - Taken back before commit: a first VR7 slice built on Versionium routes and on reading every system's folder (a server and a dependency).
+}

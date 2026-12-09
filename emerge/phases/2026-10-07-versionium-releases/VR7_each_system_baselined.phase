@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-07-versionium-releases-phasemap.spec::VR7_each_system_baselined
+type: phase
+id: docs_2026-10-07-versionium-releases-phasemap.spec::VR7_each_system_baselined
+context: pipeline phase VR7_each_system_baselined of docs/2026-10-07-versionium-releases-phasemap.spec
+intent: null
+summary: VR7_each_system_baselined (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796821186249
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796821186249
+lastSeenAt: 1796821186249
+fingerprint: null
+payload:
+  id: VR7_each_system_baselined
+  map: docs/2026-10-07-versionium-releases-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - versionium/lib/files.js
+    - lib/nexus-self/systems.js
+    - emerge/kinds/drawbridge.eg
+    - emerge/emerge/field/wave.eg
+  depends_on:
+    - VR1_every_change_a_commit
+  blocks: []
+  spec: null
+  graph: 7eea165cfadd50c1

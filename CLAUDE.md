@@ -81,6 +81,14 @@ hostile verification, graded honestly; Nexus is the first idea run through it.
   angle. Check this conversation's history before re-deriving a fact.
 
 ## Sovereignty (§5.9–§5.16)
+- **No servers between systems; direct calls through each system's core (his, 2026-12-09; newer than "the server.js is the process", §8.8):**
+  "each system needs to be soverien." · "if we go that route we need to stop using a server and start calling through each systems core,
+  using the interaction contract for direct calling. each system has its own tools, manages its own data, and can run independany of the
+  other systems. cross dependancies are what lib and pillar are for. share components." · "nexus is the system, each module a subsystem. cos
+  is the superviser, each system hooks into the service as a subsystem. cos.exe supervises the service and systems in nexus". So: a system
+  never calls another over HTTP and never reads another's folder or data; it asks through the other's drawbridge (emerge/kinds/drawbridge.eg:
+  an ask box, judged by CRF-CIE-EG, answered by that system's own program, in the ledger). What two systems both need is a shared component in
+  lib/ or Pillar, run by each on its own data. Every system runs alone; COS supervises the service and every subsystem.
 - Each system owns its data, modules and commands, inside its own folder. It reaches another system only through that system's API routes and
   the CLI server, so the other can be swapped. `lib/` is not a home for what a system uses.
 - **Every system's component registry is its own: per system, sovereign, never central, and Loom is NOT it (AXIOMS §5.16).** His words: "No component registry is the spine." · "The
