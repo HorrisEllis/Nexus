@@ -413,3 +413,16 @@ spec:
 # (data/orchestrator-automation/automation-scripts/build-phase.js, update-electron.js), which the refactor tool never walks (data/ is skipped,
 # and never committed). Both pointed at cos/build; repointed by hand on disk. A gap in the tool, said: a move should list the data that
 # requires code it moves.
+  # ── ADDENDUM 2026-12-09 (evening) — RAID_D1 corrected; Architect; each part a pipeline; money now; ground it end to end (his) ──
+  # James, 2026-12-09: "where is the idea hub? like way too much idearium features that should be other places. like the graphs. look at
+  # idearium. tell me what is left" · "architect stays maybe? or becomes a module in the pipeline. like its a way to manage the architecture
+  # each part of idearium is meant to be a pipeline for making ideas into projects either manually or with ui" · on RAID12: "like i need money.
+  # asap. yes like i want each." · "i want to ground anything. nexus can offer, with you testing it end to end. we need this all to work end to
+  # end. i need nexus building itself. in the automation engine. task after task. step by step. in the pipeline"
+  # RAID_D1, corrected (§8.8 the newer wins over the coder's reading above): features that are another system's job go to it (the graphs to
+  #   the Emerge canvas, Intelligence's tab to Intelligence, Versionium's to Versionium, the settings console to COS and the inference door);
+  #   what stays is ideas to projects. Each part of what stays is a pipeline that turns an idea into a project, by hand or with the UI.
+  # Architect: open, his "maybe": it stays as Idearium's, or it becomes a module of the pipeline that manages the architecture.
+  # The idea hub had no way in (its tile hidden since 0.39.295); the ideas count opens it now (dd2332fc7).
+  # Order now: ground what Nexus already offers, end to end, tested by the coder, starting with Nexus building itself in the automation engine
+  #   (the build pipelines, task after task); RAID12 (specs to sell) next, as soon as the build path is proven.
