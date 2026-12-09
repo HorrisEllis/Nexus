@@ -638,3 +638,9 @@ order: >-
 #      unit, one primitive at a time (EMB2's rung), checked by the compiler.
 #   5. Proven end to end: a whole system idea through Copilot, from his words to a built and tested system, measured (BENCHMARKS.md).
 #   6. The canvas (EmergentGraphics/canvas.spec, DB32): every .framework of the framework edited on it.
+
+# ── ADDENDUM 2026-12-09 (later still) — L9: examples are schemas or specs, never hardcoded (his) ──
+# James, 2026-12-09: "what? raid uses the framework. hardcoded has to earn its place. so the examples are schemas or specs not hard coded in."
+# Corrects the line above "no list of a kind's parts is written anywhere" (kept, §0.3): what a kind needs at minimum can be written down, as
+# data (a schema or a spec RAID reads through the framework), never in code. RAID uses the framework; the framework reads those schemas and
+# specs; adding or changing one is an edit of a file, no code. His rule of 2026-10-05 ("hardcoded has to earn its place").
