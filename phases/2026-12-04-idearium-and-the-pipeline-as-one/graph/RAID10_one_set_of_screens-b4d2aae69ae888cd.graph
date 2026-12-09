@@ -1,0 +1,61 @@
+envelope: 1
+uuid: nexus-export-graph-phase:RAID10_one_set_of_screens:b4d2aae69ae888cd
+type: graph
+id: phase:RAID10_one_set_of_screens:b4d2aae69ae888cd
+context: dependency graph of phase RAID10_one_set_of_screens
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1796852098381
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796852098381
+lastSeenAt: 1796852098381
+fingerprint: null
+payload:
+  for: RAID10_one_set_of_screens
+  kind: phase
+  repo: null
+  hash: b4d2aae69ae888cd
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID5_the_census_of_idearium
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID11_idearium_server_retired
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 2 · blocked by RAID6_one_engine, RAID8_specs_and_maps_the_pipelines,
+        RAID9_repositories_the_pipelines
+      - >-
+        depends on (3): RAID6_one_engine, RAID8_specs_and_maps_the_pipelines,
+        RAID9_repositories_the_pipelines · all upstream 4
+      - 'needed by (1): RAID11_idearium_server_retired'
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+        kind: declared
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID8_specs_and_maps_the_pipelines
+        kind: declared
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID9_repositories_the_pipelines
+        kind: declared

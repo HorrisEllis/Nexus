@@ -9,11 +9,11 @@ intent: null
 summary: IP1_the_end_state_plans_the_pipeline (?) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1796823167158
+exported_at: 1796852089937
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823167158
-lastSeenAt: 1796823167158
+firstSeenAt: 1796852089937
+lastSeenAt: 1796852089937
 fingerprint: null
 payload:
   id: IP1_the_end_state_plans_the_pipeline
@@ -32,4 +32,4 @@ payload:
     - L2_the_dag_of_what_is_needed
   blocks: []
   spec: null
-  graph: a37962b31f8a0553
+  graph: 6eda9f30f5cac2f3

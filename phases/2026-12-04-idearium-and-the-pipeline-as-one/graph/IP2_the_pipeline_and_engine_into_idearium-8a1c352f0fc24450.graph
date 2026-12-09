@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796823167161
+exported_at: 1796852098352
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823167161
-lastSeenAt: 1796823167161
+firstSeenAt: 1796852098352
+lastSeenAt: 1796852098352
 fingerprint: null
 payload:
   for: IP2_the_pipeline_and_engine_into_idearium
@@ -214,6 +214,9 @@ payload:
       - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
         files:
           - idearium/api/index.js
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::RAID6_one_engine
+        files:
+          - cos/manager/server.js
     dangling: []
     lines:
       - layer 19 · blocked by IP0_the_census_of_owners, IP1_the_end_state_plans_the_pipeline
@@ -224,6 +227,7 @@ payload:
       - >-
         same files as IP3_idearium_features_to_their_owners with no order between them:
         idearium/api/index.js
+      - 'same files as RAID6_one_engine with no order between them: cos/manager/server.js'
     edges:
       - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
         kind: declared
