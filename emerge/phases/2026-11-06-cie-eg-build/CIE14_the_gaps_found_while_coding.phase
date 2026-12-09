@@ -31,5 +31,5 @@ payload:
     - CIE4_native_components
   blocks:
     - MOD-NATIVE-SYSTEM
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 44eeaa103ba44832

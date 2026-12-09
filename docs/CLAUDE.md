@@ -515,7 +515,7 @@ Idearium's: `idearium/spec-engine/phase-ledger.cjs`, its log the committed `idea
 James, 2026-11-06, asked what CLAUDE.md should name as the focus (Fiverr's gig flow, Emerge, the phase ledger, or the primitive factory): "Emerge
 first then fiverr maybe? I’m struggling. Emerge is the highest leverage. If fiverr isn’t days of work. I can also use remote control to give you
 access." Earlier the same day, with the primitive factory: "okay lets get this done. no more distractions".
-- **First, Emerge** (docs/2026-10-31-emerge-as-a-system-phasemap.spec; emerge/emerge/spec/cie-eg.spec):
+- **First, Emerge** (docs/2026-10-31-emerge-as-a-system-phasemap.spec; emerge/emerge/spec/crf-cie-eg.spec):
   - the open CIE-EG decisions: D3's default store and D4's reading (both to confirm), then D6–D10;
   - the merged kernel (EAS_D8, his "One kernel, merged"), then the small-model benchmark on it.
 - **Then Fiverr, if it is not days of work** (his condition): FP5's test, FG4 (dropdown choose), TC3 (links as tabs), then FG5, the gig flow page by

@@ -19,7 +19,7 @@ payload:
   repo: null
   hash: 2b0dd331cda64f7c
   nodes:
-    - path: emerge/emerge/spec/cie-eg.spec
+    - path: emerge/emerge/spec/crf-cie-eg.spec
       role: changes
       exists: true
       system: emerge

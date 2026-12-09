@@ -21,7 +21,7 @@ payload:
   status: OPEN
   files:
     - emerge/lang/emerge-lang.spec
-    - emerge/spec/cie-eg.spec
+    - emerge/spec/crf-cie-eg.spec
   depends_on:
     - F0_the_kernel_spec
   blocks: []

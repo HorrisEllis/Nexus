@@ -2822,7 +2822,7 @@ fn rt_b_wrap_mul(a, b) {
 // CIE13 slice b (2026-11-13): folders, from the kernel directly. is_dir (stat), make_dir (mkdir, every folder on the way), move_path
 // (rename, the folder it goes to made first), remove_path (unlink / rmdir, all the way down; a path not there is not an error), list_dir
 // (getdents64; names in byte order; a folder not there is []). The interpreter's are lang/runtime.js's; the same answers both ways.
-// Like write_file natively, these do not add a ledger entry (the interpreter's do): said in cie-eg.spec's native differences.
+// Like write_file natively, these do not add a ledger entry (the interpreter's do): said in crf-cie-eg.spec's native differences.
 fn rt_is_dir_c(p) {
   let b = rt_bytes_new(160)
   if sys6(4, p, b + 16, 0, 0, 0) != 0 { return 0 }

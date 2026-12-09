@@ -12,7 +12,7 @@ attempts, which lowers the reported prompt counts for the Emerge reference conte
 
 Not covered yet: hidden tests (to count silently wrong programs), edit-an-existing-project tasks, repeat runs.
 
-## Chunk benchmark (cie-eg.spec §15)
+## Chunk benchmark (crf-cie-eg.spec §15)
 
 Does cutting careful handwork into minimal units, each with its boundary declared at every edge, let a smaller model
 write it? `chunks.js` runs the same job two ways with the same model and the same small syntax card:

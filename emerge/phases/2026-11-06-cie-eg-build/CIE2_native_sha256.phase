@@ -30,5 +30,5 @@ payload:
     - CIE_D3_sha256_from_the_cpu
   blocks:
     - MOD-NATIVE-SYSTEM
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 55cc24406fd6a50e

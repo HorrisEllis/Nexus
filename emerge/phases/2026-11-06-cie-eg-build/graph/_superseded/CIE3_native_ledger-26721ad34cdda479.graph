@@ -35,7 +35,7 @@ payload:
       role: changes
       exists: true
       system: null
-    - path: emerge/emerge/spec/cie-eg.spec
+    - path: emerge/emerge/spec/crf-cie-eg.spec
       role: changes
       exists: true
       system: emerge

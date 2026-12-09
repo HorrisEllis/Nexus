@@ -1,4 +1,4 @@
-// lang/cie/ledger_file.eg — the ledger on disk (CIE-EG 4.8, MOD-LEDGER-FILE, emerge/emerge/spec/cie-eg.spec). Built 2026-12-04 for the
+// lang/cie/ledger_file.eg — the ledger on disk (CIE-EG 4.8, MOD-LEDGER-FILE, emerge/emerge/spec/crf-cie-eg.spec). Built 2026-12-04 for the
 // service's ledger layer (cos-the-application CA9 b), on his "logs: ledger.eg why logs over ledgers?" and "each exe would have the event ledger
 // like cie-eg." Split from lang/cie/ledger.eg (MOD-LEDGER, the format), which it stands on and does not reopen.
 //

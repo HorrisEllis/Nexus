@@ -23,11 +23,11 @@ payload:
     - emerge/emerge/lang/test/*.js
     - emerge/emerge/test/*.js
     - emerge/emerge/tests/*.js
-    - emerge/emerge/spec/cie-eg.spec
+    - emerge/emerge/spec/crf-cie-eg.spec
   depends_on:
     - CIE5_native_test
     - CIE8_spec_compiler_in_emerge
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 0e90df642bae039d

@@ -26,5 +26,5 @@ payload:
     - EQ_D0_emerge_only
     - PIL2_contracts
   blocks: []
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 72a7ccafe575ef5f

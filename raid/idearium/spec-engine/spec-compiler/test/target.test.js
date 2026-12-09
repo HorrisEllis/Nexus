@@ -1,6 +1,6 @@
 'use strict';
 /**
- * target.test.js — §2026-10-28 compiler changes for the Nexus handoff of cie-eg.spec
+ * target.test.js — §2026-10-28 compiler changes for the Nexus handoff of crf-cie-eg.spec
  *
  *   1. kg-builder scores schemas before modules (no false BLOCKED from schema_refs)
  *   2. a schema can confirm it is complete (complete: true, every field typed)
@@ -11,7 +11,7 @@
  *   7. a spec without language or build fields behaves as before (TypeScript)
  *   8. T2 prompts and output paths follow the target language; hand-written files get a proposal beside them
  *   9. compile() returns parsedSpec, so T2 sees the spec
- *  10. cie-eg.spec itself: the expected run / defer / skip buckets
+ *  10. crf-cie-eg.spec itself: the expected run / defer / skip buckets
  */
 
 const fs   = require('fs');
@@ -153,16 +153,16 @@ test('T2 prompt for a TypeScript spec is unchanged in language', () => {
   assert(t2.buildNodePrompt({ name: 'alpha' }, spec, '', '/tmp').includes('Return ONLY valid JavaScript/TypeScript'));
 });
 
-// ── 9–10. pipeline on cie-eg.spec ────────────────────────────────────────────
-test('compile(cie-eg.spec): parsedSpec returned, buckets as planned, .eg only', async () => {
+// ── 9–10. pipeline on crf-cie-eg.spec ────────────────────────────────────────────
+test('compile(crf-cie-eg.spec): parsedSpec returned, buckets as planned, .eg only', async () => {
   const { compile } = require('../compiler/pipeline');
   const out = tmp();
-  const r = await compile(path.join(emergeCheck.emergeRoot(), 'spec', 'cie-eg.spec'), out, { skipCortex: true, skipIdearium: true, tier: 1 });
+  const r = await compile(path.join(emergeCheck.emergeRoot(), 'spec', 'crf-cie-eg.spec'), out, { skipCortex: true, skipIdearium: true, tier: 1 });
   assert(r.ok, 'compiled'); assert(r.parsedSpec && r.parsedSpec.meta.name === 'cie-eg', 'parsedSpec returned');
   const names = b => r.executionPlan[b].map(x => x.name).sort().join(',');
   // 2026-11-06 (CIE1): contract built, so it is skipped (DONE) and no longer planned to run. Was: skip 'ledger,native,observe' (§0.3).
   eq(names('skip'), 'contract,ledger,native,observe');
-  // 2026-11-06: James decided D3, D6, D7, D8 and D9 (cie-eg.spec section 12), so contract, identity, seal, store and synth are no longer
+  // 2026-11-06: James decided D3, D6, D7, D8 and D9 (crf-cie-eg.spec section 12), so contract, identity, seal, store and synth are no longer
   // deferred: they plan to run. Was: defer 'contract,identity,seal,store,synth' (kept here, §0.3).
   eq(names('defer'), '');
   eq(names('run'), 'boot,gate,identity,ledger_file,native_lang,native_system,native_tools,native_windows,registry,replay,seal,store,synth,text');

@@ -39,5 +39,5 @@ payload:
     - PG4_place_and_admit
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: ca7fb713f6744459

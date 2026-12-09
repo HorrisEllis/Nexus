@@ -8,7 +8,7 @@
  *
  *   1. The target language. meta.language_stack: [emerge] (or meta.target_runtime: [emerge.exe]) makes T0/T1 emit .eg
  *      and .test.eg files and makes T2 ask for Emerge. Before this, every spec became TypeScript (package.json,
- *      tsconfig.json, src/modules/*.ts), which for cie-eg.spec contradicts its own section 0: no JavaScript in the
+ *      tsconfig.json, src/modules/*.ts), which for crf-cie-eg.spec contradicts its own section 0: no JavaScript in the
  *      finished system. Specs without the field are unchanged: TypeScript, as before.
  *
  *   2. Build state, per module: build: { state: built | partial | not_built, blocked_by: [decision ids], file, next }.

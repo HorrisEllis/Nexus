@@ -29,10 +29,10 @@ payload:
     - emerge/emerge/lang/emitter.js
     - emerge/emerge/lang/cie/contract.eg
     - emerge/emerge/lang/test/contract.test.js
-    - emerge/emerge/spec/cie-eg.spec
+    - emerge/emerge/spec/crf-cie-eg.spec
   depends_on:
     - EAS4_callers_through_the_door
   blocks:
     - MOD-CONTRACT
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: dfdcddc0e43e337c

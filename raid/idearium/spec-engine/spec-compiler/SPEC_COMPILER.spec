@@ -218,7 +218,7 @@ spec:
         - "a dep naming nothing declared → BLACK node (specDepth 0), never a throw"
         - "cyclic depends_on → build order still total; cycle reported by the invariants engine"
 
-    # §2026-10-28 — building cie-eg.spec (and any project) from Emerge alone. Specced here before shipping, per James 2026-10-20: "everything needs
+    # §2026-10-28 — building crf-cie-eg.spec (and any project) from Emerge alone. Specced here before shipping, per James 2026-10-20: "everything needs
     # to be speccced before built, so it can be rebuilt if lost." Also amends MOD-KG-BUILDER: schemas are scored before the
     # nodes that reference them (a module with schema_refs read depth 0.0 and was reported BLOCKED as a false cycle), and a
     # schema with complete: true whose fields all have a type scores FULL (the gap-field engine's "confirm schema is

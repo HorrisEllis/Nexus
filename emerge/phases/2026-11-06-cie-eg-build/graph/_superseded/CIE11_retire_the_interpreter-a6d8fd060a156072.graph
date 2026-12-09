@@ -19,7 +19,7 @@ payload:
   repo: null
   hash: a6d8fd060a156072
   nodes:
-    - path: emerge/emerge/spec/cie-eg.spec
+    - path: emerge/emerge/spec/crf-cie-eg.spec
       role: changes
       exists: true
       system: emerge
@@ -70,7 +70,7 @@ payload:
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE13_native_system_primitives
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
     dangling: []
     lines:
       - >-
@@ -82,7 +82,7 @@ payload:
       - 'needed by (1): CIE12_windows · finishing it unlocks CIE12_windows'
       - >-
         same files as CIE13_native_system_primitives with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
         kind: declared

@@ -36,7 +36,7 @@ coding the better" · "maybe genesis can be a end goal". The coder's order for i
 
 **The order, 2026-12-09 (his):** "get done with what you were doing with raid, warp and the intelligence system. then crf-cie-rg. rebuild the
 core if needed. then we need to start enforcing strict boundaries." · "A. it should have been that from the start. I told you emerge should be
-mine." CRF-CIE-EG is Emerge's own byte encoding, UTF-8 only an adapter at the edge (emerge/emerge/spec/cie-eg.spec ADDENDUM 2026-12-09).
+mine." CRF-CIE-EG is Emerge's own byte encoding, UTF-8 only an adapter at the edge (emerge/emerge/spec/crf-cie-eg.spec ADDENDUM 2026-12-09).
 Where Emerge rests on a borrowed standard, say so and ask: Emerge is his.
 
 ## Law

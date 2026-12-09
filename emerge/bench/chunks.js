@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Chunk benchmark: can a smaller model write a piece of careful handwork when it is cut into minimal units, each with
-// its boundary declared at every edge (cie-eg.spec s15), compared with the same job as one task?
+// its boundary declared at every edge (crf-cie-eg.spec s15), compared with the same job as one task?
 //
 //   node chunks.js static                                   check every reference unit passes; prompt sizes per unit
 //   node chunks.js derive                                   rungs 1-2 with no model: synth.eg writes every unit, then test
@@ -248,7 +248,7 @@ function staticMode() {
   if (!allOk || !whole.ok) process.exitCode = 1;
 }
 
-// ---------- derive: rungs 1 and 2 with no model (cie-eg.spec 15; emerge/lang/cie/synth.eg) ----------
+// ---------- derive: rungs 1 and 2 with no model (crf-cie-eg.spec 15; emerge/lang/cie/synth.eg) ----------
 // The units' derive blocks go to synth.eg (written in Emerge). Its code is tested exactly as a model's would be: each
 // unit alone with its deps, then the assembled program against the monolith's tests. Run twice: the bytes must match.
 function deriveMode() {

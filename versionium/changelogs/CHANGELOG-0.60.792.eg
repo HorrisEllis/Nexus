@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.792: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-792-2026-12-09-the-spec-is-crf-cie-eg : section id "changelog.0.60.792.s-0-60-792-2026-12-09-the-spec-is-crf-cie-eg" uuid "d1fae604-9031-4bad-8f88-2026120907920" {
+  # 0.60.792 — 2026-12-09 — the spec is crf-cie-eg.spec
+  James, 2026-12-09: "Change the name of the spec to crf-cie-eg." · "I feel like we need to record the dependancies. No it would inherently."
+
+  - emerge/emerge/spec/cie-eg.spec renamed crf-cie-eg.spec; 95 living references follow. Records of what happened keep the old name (§0.3).
+  - His dependencies thought recorded in the spec's addendum: CRF-CIE-EG records who depends on what as it encodes; this rename, followed
+    by hand across 95 files, is the gap it closes.
+  - Found, said: the spec compiler reads 6 gaps on the spec, from before today.
+}

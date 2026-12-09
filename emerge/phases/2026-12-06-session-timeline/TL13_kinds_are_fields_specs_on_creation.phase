@@ -23,7 +23,7 @@ payload:
   status: DONE 0.60.742
   files:
     - emerge/kinds/compartment.eg
-    - emerge/emerge/spec/cie-eg.spec
+    - emerge/emerge/spec/crf-cie-eg.spec
   depends_on:
     - TL12_the_lineage_of_a_build
   blocks: []

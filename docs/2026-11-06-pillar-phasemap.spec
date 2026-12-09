@@ -30,7 +30,7 @@ decisions:
       Pillar is a standalone system (one canonical source, a stable interface, no circular dependencies, its own conformance tests); Seed is a
       versioned deterministic replay input; siso/ and warp/core's duplicates are retired only after a verified migration; semantic,
       implementation and version identity are kept apart; contracts first, then conformance, then consolidation. CIE-EG CH-Q2 and CH-Q4 as
-      recorded in emerge/emerge/spec/cie-eg.spec.
+      recorded in emerge/emerge/spec/crf-cie-eg.spec.
   PIL_D2_a_process_or_a_library:
     status: "DECIDED 2026-11-06 (his): (b) a library"
     james: '"library"'

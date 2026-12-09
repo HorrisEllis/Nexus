@@ -31,5 +31,5 @@ payload:
     - CIE_D7_the_spec_compiler_moves_to_idearium
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: d05b72eec17b8a64

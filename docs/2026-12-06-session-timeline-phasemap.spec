@@ -113,7 +113,7 @@ phases:
   TL13_kinds_are_fields_specs_on_creation:
     status: DONE 0.60.742
     depends_on: [TL12_the_lineage_of_a_build]
-    files: [emerge/kinds/compartment.eg, emerge/emerge/spec/cie-eg.spec]
+    files: [emerge/kinds/compartment.eg, emerge/emerge/spec/crf-cie-eg.spec]
     does: >
       His: "kinds should be fields also" · "specs should always be build on first creation. and updated each change." Done: 18 kinds' 29
       declarations open with field; MOD-LINEAGE specced.

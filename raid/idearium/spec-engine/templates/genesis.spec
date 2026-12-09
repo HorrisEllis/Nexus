@@ -1148,7 +1148,7 @@ catalog GENESIS_FILE_TREE {
 // What it settles against this file: the 1.6.0 note above, "CIE-EG's roads, gate and typed gaps (DB21, his) are not in the catalog yet", is
 // the gap. Every system scaffolded from genesis has one door, its interaction contract (the drawbridge, REGISTRY_IS_THE_DRAWBRIDGE), and
 // CIE-EG is what fills it: the component registry, the contract's roads, the event gate with handshake verification, the event ledger
-// (emerge/emerge/spec/cie-eg.spec, s00 "The component registry, the interaction contract and the event gate become the runtime that hosts
+// (emerge/emerge/spec/crf-cie-eg.spec, s00 "The component registry, the interaction contract and the event gate become the runtime that hosts
 // every system"). Each system owns its own door (§5.16); shared are this template and the entry schema (PL_D9).
 // Readings, the coder's, to confirm with him:
 //   - "slot in to it" read as: the door is the socket each system exposes (its contract, served by its server.js over the API and CLI), and

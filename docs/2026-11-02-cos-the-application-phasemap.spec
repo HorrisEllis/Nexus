@@ -320,7 +320,7 @@ phases_addendum_2026_11_13:
 # Supersedes CA_D9's "the host is C#" once slice c runs on his machine (CA_D9 kept, §0.3): its reason, no Windows target, is gone.
 expanded_2026_12_04_CA9:
   decisions:
-    CA_D10_localsystem_stays: '"No it''s shouldn''t run as a limited account. This is an autonomous system." (his, 2026-12-04). Every hook into it is a CIE-EG road the gate checks (cie-eg.spec s6), since a caller reaches LocalSystem.'
+    CA_D10_localsystem_stays: '"No it''s shouldn''t run as a limited account. This is an autonomous system." (his, 2026-12-04). Every hook into it is a CIE-EG road the gate checks (crf-cie-eg.spec s6), since a caller reaches LocalSystem.'
     CA_D11_one_file_of_boxes: >-
       The service is one .eg file of boxes (emerge.adaptive A_D5), each a layer with its kind, id and uuid: identity (settings), handshake
       (scm), run (process), health (probe), logs (log), children (job), stop (sequence). Each box is a CIE-EG component with in and out hooks;
@@ -376,7 +376,7 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # 2026-10-05 is that systems announce themselves ("remove the polling then. need the systems to anounce themselves", docs/2026-10-05-announce-
 # pulse-repair-phasemap.spec; PR6 "cos needs to replace polling completely with the heartbeat from each system", built 0.60.504: up at the first
 # beat, a missed beat is the only down, PR3's negative space). It wrote what happens to JSON lines in "logs" when CIE-EG already fixes the ledger
-# (emerge/emerge/spec/cie-eg.spec: "recorded on the ledger"; P2 "every refusal, mismatch, or failure becomes a typed gap entry in the ledger"), and
+# (emerge/emerge/spec/crf-cie-eg.spec: "recorded on the ledger"; P2 "every refusal, mismatch, or failure becomes a typed gap entry in the ledger"), and
 # the ledger kind exists (emerge/kinds/ledger.eg). There was no reason for logs over a ledger: the coder copied cos-svc.cs's file names. And it
 # named the layer kinds itself (probe, log, job, sequence), which CA_D11 had written as the coder's words; his "Yes" was to the layers, not to
 # names he did not give.
@@ -427,7 +427,7 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # The rework (AXIOMS §3.5 smallest unit first, §5.17 announce never poll, §7.8 ledgers, §16.8 his names; his "as simple as possible ... by hand"):
 #   - each layer kind carries its own code, used by the service through its file (use "./process.eg"): process (run, restart spacing),
 #     ledger (the record), unwind_sequence (the stop); the service keeps identity and the handshake;
-#   - the record is CIE-EG's ledger on disk, MOD-LEDGER-FILE (emerge/emerge/spec/cie-eg.spec: u32 length || canonical entry, hash-chained),
+#   - the record is CIE-EG's ledger on disk, MOD-LEDGER-FILE (emerge/emerge/spec/crf-cie-eg.spec: u32 length || canonical entry, hash-chained),
 #     built now as emerge/emerge/lang/cie/ledger_file.eg;
 #   - health by polling is removed (no probe); health returns as the beat (PR4);
 #   - kinds probe, log, job and sequence are archived (emerge/kinds/_archive/), not deleted (§0.3);

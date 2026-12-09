@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 
 if (process.platform !== 'linux' || process.arch !== 'x64') {
-  console.log('skipped: native executables are Linux x86-64 for now (the Windows target is MOD-NATIVE-WINDOWS in cie-eg.spec)');
+  console.log('skipped: native executables are Linux x86-64 for now (the Windows target is MOD-NATIVE-WINDOWS in crf-cie-eg.spec)');
   process.exit(0);
 }
 

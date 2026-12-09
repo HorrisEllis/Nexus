@@ -29,5 +29,5 @@ payload:
   depends_on: []
   blocks:
     - MOD-NATIVE-WINDOWS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 8f69de6fd3a61b36

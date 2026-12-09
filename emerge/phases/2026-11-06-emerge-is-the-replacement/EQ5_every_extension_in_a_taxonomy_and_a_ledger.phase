@@ -29,5 +29,5 @@ payload:
     - EQ_D0_emerge_only
     - EQ_D1_extensions_are_their_owners
   blocks: []
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: d37b5d73da316886

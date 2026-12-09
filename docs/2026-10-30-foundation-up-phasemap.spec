@@ -58,7 +58,7 @@ phases:
   F1_one_vocabulary:
     status: OPEN
     depends_on: [F0_the_kernel_spec]
-    files: [emerge/lang/emerge-lang.spec, emerge/spec/cie-eg.spec]
+    files: [emerge/lang/emerge-lang.spec, emerge/spec/crf-cie-eg.spec]
     does: >-
       Every name above the kernel is mapped to a primitive or to a library function built from them: the language's 14 constructs, CIE-EG's 13
       entry kinds, SISO/WARP's five, and Emergence's language spec 2.0.0 (seven roots). Duplicates are said and one name kept; the 224 terms

@@ -35,7 +35,7 @@ their date.
 | F8 | RAID runs his framework (contract = end state, DAG = conditions, compartment), with fewer tokens and better code | "im saying raid does my framework. end state first compartment. dag is the conditions. contract is the end state." (2026-11-06 17:18Z) · "how much does that save. also it would empiracally validate it." (17:23Z) | Mapped: `docs/2026-11-06-agents-build-in-his-framework-phasemap.spec`. No saving measured. The test that decides it: the same tasks, plain against framework, on three codebases (an expansion of PIL6). | **Not yet** | none until the benchmark runs |
 | F9 | One door: the registry is the bus, the contract and the bridge | "The drawbridge is the the component registry, which is also the event bus, and interaction contract and bridge into the compartment." (2026-11-03) | Census: 4,772 lines describe one set of components three ways (11 registries, 13 contracts, 8 taxonomies), run by ten central files. That proves the duplication he named. The merge is in progress. | **Proven (the problem)** · **Not yet (the merged door)** | `docs/PROOF-OF-COMPETENCY.md` 2026-11-03 and 2026-11-07, "One idea since July" |
 
-## 2. Emerge (his language: `emerge/emerge`, `cie-eg.spec`)
+## 2. Emerge (his language: `emerge/emerge`, `crf-cie-eg.spec`)
 
 | # | Claim | His words (date) | Evidence | Status | Check |
 |---|---|---|---|---|---|

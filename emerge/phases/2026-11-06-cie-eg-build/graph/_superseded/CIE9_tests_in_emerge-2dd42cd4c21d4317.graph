@@ -19,7 +19,7 @@ payload:
   repo: null
   hash: 2dd42cd4c21d4317
   nodes:
-    - path: emerge/emerge/spec/cie-eg.spec
+    - path: emerge/emerge/spec/crf-cie-eg.spec
       role: changes
       exists: true
       system: emerge
@@ -61,7 +61,7 @@ payload:
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE13_native_system_primitives
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
     dangling: []
     lines:
       - layer 9 · blocked by CIE8_spec_compiler_in_emerge
@@ -69,7 +69,7 @@ payload:
       - 'needed by (1): CIE11_retire_the_interpreter · all downstream 2'
       - >-
         same files as CIE13_native_system_primitives with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE5_native_test
         kind: declared

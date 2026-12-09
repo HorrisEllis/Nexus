@@ -27,5 +27,5 @@ payload:
     - CIE5_native_test
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 85ed52c7ab8b76a7

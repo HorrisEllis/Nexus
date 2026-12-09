@@ -3,7 +3,7 @@ spec:
     name:    utf8-decode-chunks
     version: 1.0.0
     date:    2026-10-28
-    source:  "cie-eg.spec s02_text_model.strict_decoding (2.2) and s15_chunks"
+    source:  "crf-cie-eg.spec s02_text_model.strict_decoding (2.2) and s15_chunks"
     purpose: >
       Strict UTF-8 decoding, written two ways for the chunk benchmark: as one monolith task, and as minimal units, each
       with its boundary declared at every edge. A unit sees only its own boundary and the signatures of the units it
@@ -24,7 +24,7 @@ spec:
           - "0xE0..0xEF → 3"
           - "0xF0..0xF4 → 4   (0xF5..0xFF → 0: beyond U+10FFFF)"
           - "0x80..0xBF → 0   (continuation bytes cannot start a sequence)"
-      derive:                      # rung 1 (cie-eg.spec 15): the same rules as data; synth.eg writes the code
+      derive:                      # rung 1 (crf-cie-eg.spec 15): the same rules as data; synth.eg writes the code
         form: cases
         on: b0
         cases:

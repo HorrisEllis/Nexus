@@ -75,13 +75,13 @@ payload:
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE9_tests_in_emerge
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
         files:
           - emerge/emerge/lang/native/rt.eg
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE14_the_gaps_found_while_coding
         files:
           - emerge/emerge/lang/native/rt.eg
@@ -99,13 +99,13 @@ payload:
       - 'needed by (0): —'
       - >-
         same files as CIE9_tests_in_emerge with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
       - >-
         same files as CIE10_the_door_in_emerge with no order between them:
         emerge/emerge/lang/native/rt.eg
       - >-
         same files as CIE11_retire_the_interpreter with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
       - >-
         same files as CIE14_the_gaps_found_while_coding with no order between them:
         emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg

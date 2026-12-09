@@ -30,5 +30,5 @@ payload:
     - CIE3_native_ledger
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 9dd920685c08cb26

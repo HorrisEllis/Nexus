@@ -296,7 +296,7 @@ spec:
         - "a spec with no build plan → not a plan (left out, said)"
         - "a blocked_by naming nothing known → kept as a note, not a dangling edge"
       acceptance:
-        - "Emerge's spec/cie-eg.spec becomes a phasemap with one phase per module and its open decisions; BUILDING.md becomes a spec naming build-spec.js with its exports"
+        - "Emerge's spec/crf-cie-eg.spec becomes a phasemap with one phase per module and its open decisions; BUILDING.md becomes a spec naming build-spec.js with its exports"
 
     - id: MOD-DOOR
       name: door

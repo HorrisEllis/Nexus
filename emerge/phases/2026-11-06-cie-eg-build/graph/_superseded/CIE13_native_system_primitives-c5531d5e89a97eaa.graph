@@ -23,7 +23,7 @@ payload:
       role: changes
       exists: false
       system: null
-    - path: emerge/emerge/spec/cie-eg.spec
+    - path: emerge/emerge/spec/crf-cie-eg.spec
       role: changes
       exists: true
       system: emerge
@@ -68,18 +68,18 @@ payload:
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE9_tests_in_emerge
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
         files:
           - emerge/emerge/lang/native/rt.eg
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
         files:
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE12_windows
         files:
           - emerge/emerge/lang/native/rt.eg
           - emerge/emerge/lang/native/codegen.eg
-          - emerge/emerge/spec/cie-eg.spec
+          - emerge/emerge/spec/crf-cie-eg.spec
     dangling: []
     lines:
       - layer 7 · blocked by PIL2_contracts, CIE5_native_test
@@ -89,16 +89,16 @@ payload:
       - 'needed by (0): —'
       - >-
         same files as CIE9_tests_in_emerge with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
       - >-
         same files as CIE10_the_door_in_emerge with no order between them:
         emerge/emerge/lang/native/rt.eg
       - >-
         same files as CIE11_retire_the_interpreter with no order between them:
-        emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/spec/crf-cie-eg.spec
       - >-
         same files as CIE12_windows with no order between them: emerge/emerge/lang/native/rt.eg,
-        emerge/emerge/lang/native/codegen.eg, emerge/emerge/spec/cie-eg.spec
+        emerge/emerge/lang/native/codegen.eg, emerge/emerge/spec/crf-cie-eg.spec
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
         kind: declared

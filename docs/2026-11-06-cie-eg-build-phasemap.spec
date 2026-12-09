@@ -1,6 +1,6 @@
-# docs/2026-11-06-cie-eg-build-phasemap.spec — building CIE-EG's modules (emerge/emerge/spec/cie-eg.spec), one phase per module.
-# The decisions are James's (cie-eg.spec section 12, D1–D10, all decided 2026-11-06); the cut into phases and the order are the coder's.
-# Spec: emerge/emerge/spec/cie-eg.spec. Each module's own build: entry there says what is built; a phase here says when and with what proof.
+# docs/2026-11-06-cie-eg-build-phasemap.spec — building CIE-EG's modules (emerge/emerge/spec/crf-cie-eg.spec), one phase per module.
+# The decisions are James's (crf-cie-eg.spec section 12, D1–D10, all decided 2026-11-06); the cut into phases and the order are the coder's.
+# Spec: emerge/emerge/spec/crf-cie-eg.spec. Each module's own build: entry there says what is built; a phase here says when and with what proof.
 
 origin: >-
   James, 2026-11-06, the focus: "Emerge first then fiverr maybe? I’m struggling. Emerge is the highest leverage." · on the contract (D7):
@@ -111,9 +111,9 @@ phases:
     # James, 2026-11-06 (CIE-EG D7): "New contract block". 2026-11-06, after PIL1 was merged: "Next" (the coder had offered the contract block as
     # the next step in the focus, before Pillar's contracts, PIL2, which are written in it).
     depends_on: [EAS4_callers_through_the_door]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-CONTRACT]
-    files: [emerge/emerge/lang/parser.js, emerge/emerge/lang/contract.js, emerge/emerge/lang/index.js, emerge/emerge/lang/runtime.js, emerge/emerge/lang/interpreter.js, emerge/emerge/lang/checker.js, emerge/emerge/lang/emitter.js, emerge/emerge/lang/cie/contract.eg, emerge/emerge/lang/test/contract.test.js, emerge/emerge/spec/cie-eg.spec, emerge/emerge.cos]
+    files: [emerge/emerge/lang/parser.js, emerge/emerge/lang/contract.js, emerge/emerge/lang/index.js, emerge/emerge/lang/runtime.js, emerge/emerge/lang/interpreter.js, emerge/emerge/lang/checker.js, emerge/emerge/lang/emitter.js, emerge/emerge/lang/cie/contract.eg, emerge/emerge/lang/test/contract.test.js, emerge/emerge/spec/crf-cie-eg.spec, emerge/emerge.cos]
     requires: [node]
     prerequisites: ["CIE-EG D7 decided (2026-11-06)", "Emerge's lock retaken after the change (scripts/emerge-lock.js --write)"]
     does: >-
@@ -129,7 +129,7 @@ phases:
   CIE2_native_sha256:
     status: BUILT 0.60.424
     depends_on: [CIE_D1_remove_the_javascript_now, CIE_D3_sha256_from_the_cpu]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
     files: [emerge/emerge/lang/native/x64.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/rt_text.eg, emerge/emerge/lang/test/native.test.js, emerge/emerge/lang/native/bin/emerge]
     requires: [node, "an x86-64 CPU with SHA-NI (CPUID leaf 7, EBX bit 29)"]
@@ -140,9 +140,9 @@ phases:
   CIE3_native_ledger:
     status: BUILT 0.60.425
     depends_on: [CIE2_native_sha256]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
-    files: [emerge/emerge/lang/cie/ledger.eg, emerge/emerge/lang/ledger.js, emerge/emerge/lang/test/ledger.test.js, emerge/emerge/lang/test/native.test.js, emerge/emerge/spec/cie-eg.spec]   # expanded 2026-11-06 from rt.eg/codegen.eg: the format is an Emerge module, not the raw runtime
+    files: [emerge/emerge/lang/cie/ledger.eg, emerge/emerge/lang/ledger.js, emerge/emerge/lang/test/ledger.test.js, emerge/emerge/lang/test/native.test.js, emerge/emerge/spec/crf-cie-eg.spec]   # expanded 2026-11-06 from rt.eg/codegen.eg: the format is an Emerge module, not the raw runtime
     requires: [node]
     prerequisites: []
     does: "ECF, the entry hash (domain tag, prev, seq, kind, body), genesis, checkpoints with the Merkle root, natively: the same bytes as lang/ledger.js"
@@ -154,7 +154,7 @@ phases:
   CIE4_native_components:
     status: BUILT 0.60.431
     depends_on: [CIE3_native_ledger, CIE1_the_contract_block]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
     # files: world.eg and its fixtures added 2026-11-06 (slice a); lower.eg, the embedded world and the rebuilt compiler (slice b)
     files: [emerge/emerge/lang/cie/world.eg, emerge/emerge/lang/test/world/counter.eg, emerge/emerge/lang/test/world/counter.world.eg, emerge/emerge/lang/native/front.eg, emerge/emerge/lang/native/lower.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/world_text.eg, emerge/emerge/lang/native/ledger_text.eg, emerge/emerge/lang/native/bin/emerge, emerge/emerge/lang/test/world/counter_ledger.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/test/native.test.js]
@@ -168,7 +168,7 @@ phases:
   CIE15_the_rest_of_the_language:
     status: BUILT 0.60.438
     depends_on: [CIE4_native_components]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
     files: [emerge/emerge/lang/native/front.eg, emerge/emerge/lang/native/lower.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/cie/world.eg, emerge/emerge/lang/test/native.test.js]
     requires: [node]
@@ -181,7 +181,7 @@ phases:
   CIE5_native_test:
     status: BUILT 0.60.436
     depends_on: [CIE4_native_components]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
     files: [emerge/emerge/lang/native/front.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/test/native.test.js]
     requires: [node]
@@ -192,7 +192,7 @@ phases:
   CIE6_native_check:
     status: BUILT   # 2026-11-07: slice a 0.60.440 (check.eg), slice b 0.60.441 (the compiler runs it)
     depends_on: [CIE5_native_test]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/lang/native/check.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/checker.js]
     requires: [node]
@@ -203,7 +203,7 @@ phases:
   CIE7_native_observe:
     status: BUILT   # 2026-11-07: slice a 0.60.442 (the observer), slice b 0.60.443 (the debugger); observe/cli.js (eg debug on a file) waits on CIE13
     depends_on: [CIE3_native_ledger]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/observe/index.js, emerge/emerge/observe/gaps.js, emerge/emerge/observe/debug.js, emerge/emerge/lang/native/observe.eg]
     requires: [node]
@@ -214,7 +214,7 @@ phases:
   CIE8_spec_compiler_in_emerge:
     status: BUILT 0.60.480   # 2026-11-07: moved, not ported (his CIE_D7); slices a 0.60.444, b, c, d 0.60.480
     depends_on: [CIE6_native_check, CIE_D7_the_spec_compiler_moves_to_idearium]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/compiler/kg-builder.js, emerge/emerge/compiler/pipeline.js, emerge/emerge/compiler/tier-contract.js, emerge/emerge/compiler/target.js, emerge/emerge/compiler/*.eg]
     requires: [node]
@@ -250,7 +250,7 @@ phases:
 
     # ── 2026-11-10, slices b, c and d BUILT 0.60.480. His words: "do it" (2026-11-07) · "Continue. I meant. merge other branches" (2026-11-10).
     # b: the family copied to idearium/spec-engine/spec-compiler. Its own package.json is CommonJS inside Idearium's ES modules, and its version
-    #    starts at Emerge's at the move. Proven equal: kg-builder output on all 47 registered specs, cie-eg.spec's T0/T1 compile 28 of 28 files.
+    #    starts at Emerge's at the move. Proven equal: kg-builder output on all 47 registered specs, crf-cie-eg.spec's T0/T1 compile 28 of 28 files.
     # c: Idearium serves POST /api/spec-compiler/compile|build|run|check. compiler-bridge, phase-specs and the emerge.compile action run it
     #    in-process; guardian, copilot's module-builder, lib/build-pipeline and lib/spec-collect go through Idearium's door. The first pass was
     #    lost uncommitted in a container restart and redone the same way.
@@ -262,7 +262,7 @@ phases:
   CIE9_tests_in_emerge:
     status: OPEN
     depends_on: [CIE5_native_test, CIE8_spec_compiler_in_emerge]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/lang/test/*.js, emerge/emerge/test/*.js, emerge/emerge/tests/*.js]
     requires: [node]
@@ -279,7 +279,7 @@ phases:
     expanded_2026_12_02_slice_a: >-
       James Brooks, 2026-12-02: "Replace node with emerge". Slice a (the coder's): native net_listen, net_accept, net_read (WS2_32, 127.0.0.1) and list_dir on Windows (FindFirstFileA, found missing by this slice) in rt_win.eg; emerge.exe at fixed point ba586d3a. emerge/emerge/door.eg serves GET /health, /status, /nodes/:type, /nodes/:type/:id from the node files and matches all 16 routes; a route whose command is still JavaScript answers 501 naming it and its file (lib/lang.js, lib/compiler.js, lib/handoff.js, lib/modules.js). Run beside the live door on :4911: /health, /nodes/route/<id> equal; /status, /nodes/route, /nodes/command, /nodes/component equal as sets (order: names, not load order); 18 MB flat over 200 requests against node's 73 MB. Not yet: the commands (slices b…), /contract, the handoff drain, the heartbeat bus; COS running door.exe on :4900 is his call when the commands are in.
     depends_on: [CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge, PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry, PG4_place_and_admit]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/server.js, emerge/emerge/door.eg, emerge/emerge/lang/native/rt.eg, emerge/compartment.json, inference/inference.eg, inference/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
     requires: [node, "sockets: Linux syscalls; Windows: CIE_D2's open question first"]
@@ -337,7 +337,7 @@ phases:
   CIE11_retire_the_interpreter:
     status: OPEN
     depends_on: [CIE6_native_check, CIE7_native_observe, CIE9_tests_in_emerge, CIE10_the_door_in_emerge]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
     files: [emerge/emerge/lang/*.js, emerge/emerge/lib/*.js, emerge/emerge/core/*.js, emerge/emerge/siso/*.js, emerge/emerge/*.js, _archive/emerge-js]
     requires: [node]
@@ -348,9 +348,9 @@ phases:
   CIE13_native_system_primitives:
     status: OPEN   # slice a BUILT 0.60.502 (now_ms, sleep_ms, path_exists); slice b BUILT 0.60.510 (is_dir, make_dir, list_dir, move_path, remove_path natively); slice c BUILT 0.60.512 (proc_run, proc_start, proc_wait, proc_wait_ms, proc_signal); left: watching a folder, timers, stderr, Windows, Pillar's contracts
     depends_on: [CIE_D1_remove_the_javascript_now, PIL2_contracts, CIE5_native_test]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/sys_process.eg, emerge/emerge/lang/native/sys_clock.eg,
-            emerge/emerge/lang/native/sys_file.eg, emerge/emerge/lang/test/native-sys.test.js, emerge/emerge/spec/cie-eg.spec]
+            emerge/emerge/lang/native/sys_file.eg, emerge/emerge/lang/test/native-sys.test.js, emerge/emerge/spec/crf-cie-eg.spec]
     requires: [node, "Linux syscalls (fork/execve/wait4/kill, clock_gettime, nanosleep/timerfd, getdents64/stat/inotify); Windows in CIE12 through kernel32 (CreateProcess, QueryPerformanceCounter, CreateWaitableTimer, FindFirstFile)"]
     prerequisites: ["Pillar's Process, Clock and File contracts (PIL2, expanded 2026-11-06)"]
     does: >-
@@ -366,7 +366,7 @@ phases:
       envelope; and no folder listing (CIE13's sys_file). Gap: parse_yaml (and the envelope's reader) as an Emerge builtin; until then PC1's tests feed
       JSON and a JS harness converts the tree's YAML, named as temporary.
     depends_on: [CIE_D1_remove_the_javascript_now, CIE4_native_components]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-SYSTEM]
     files: [emerge/emerge/lang/native/front.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/lower.eg, emerge/emerge/lang/parser.js, emerge/emerge/lang/test/native.test.js]
     requires: [node]
@@ -382,7 +382,7 @@ phases:
   CIE12_windows:
     status: OPEN
     depends_on: []
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-WINDOWS]
     files: [emerge/emerge/lang/native/pe.eg, emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/rt_win.eg, emerge/emerge/lang/native/rt_win_text.eg, emerge/emerge/lang/native/emerge.eg]
     expanded_2026_11_30_emerge_exe_now: >-

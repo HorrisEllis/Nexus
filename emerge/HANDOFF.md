@@ -33,7 +33,7 @@ SS-02 fails on a CRLF checkout (its patterns expect LF).
 
 # Handoff — 2026-10-31
 
-For the next session. Read this, then `emerge/spec/cie-eg.spec` section 0 (his purpose), then the spec of whatever you touch.
+For the next session. Read this, then `emerge/spec/crf-cie-eg.spec` section 0 (his purpose), then the spec of whatever you touch.
 
 ## His direction (in his words)
 

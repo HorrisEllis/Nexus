@@ -327,7 +327,7 @@ stages:
   L14_structure_carries_the_complexity:
     his: '"use the intelligence system and agent tools for complex reasoning to reduce the complexity an agent or llm needs" · "emerge is built to code from structure, which is cie-eg … same archicture as each system, reducing the friction since its compatable from the bottom up"'
     status: the direction
-    exists: "intelligence (patterns, failures, reuse, CFR); the agent tools (lib/agent-tools/); Idearium's chunker (a step too big for its model becomes chunks, PC8 2026-11-14); Emerge and CIE-EG (emerge/emerge/spec/cie-eg.spec)"
+    exists: "intelligence (patterns, failures, reuse, CFR); the agent tools (lib/agent-tools/); Idearium's chunker (a step too big for its model becomes chunks, PC8 2026-11-14); Emerge and CIE-EG (emerge/emerge/spec/crf-cie-eg.spec)"
     rule: "each stage hands the next only what it needs (the DAG node, its context by reference, its gate), so the model doing the work can be small and local"
 
   # ── ADDENDUM 2026-11-24 — his flow, each part placed against what exists (read in the files the same day) ─────────────────────────────

@@ -33,5 +33,5 @@ payload:
     - PIL2_contracts
     - CIE5_native_test
   blocks: []
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 085191b421d41c00

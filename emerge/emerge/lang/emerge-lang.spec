@@ -214,7 +214,7 @@ spec:
 # the value model (len, str, int, num, type_of, repr, index), and variadic signatures (min, max, range, join, get, slice, sort_by,
 # print) until the language has optional parameters.
 #
-# 1. The primitives fixed (DECIDED in CIE-EG §2, cie-eg.spec s02: "Strings are sequences of Unicode code points. len(s) counts code points
+# 1. The primitives fixed (DECIDED in CIE-EG §2, crf-cie-eg.spec s02: "Strings are sequences of Unicode code points. len(s) counts code points
 #    … UTF-16 appears nowhere."). The interpreter counted UTF-16 units in len, s[i], slice, split(s, ""), find_text and string < > while
 #    `for c in s` and the native compiler used code points: len("😀") was 2 interpreted and 1 native. All now count code points
 #    (lang/runtime.js cps / cpLen / cpCmp), and `matches` compiles its pattern with the u flag, so . is one code point.

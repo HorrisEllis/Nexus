@@ -435,7 +435,7 @@ spec:
   addendum_2026_12_04:
     A_D9_status: >-
       Taken up by his "including the field" (2026-12-04): what happens between boxes, and how a box adapts while it runs, is read from the
-      CIE-EG field (cie-eg.spec s13: coherence, friction, resonance, entropy; the regimes; sigma; liminal velocity_field). Built as AD11.
+      CIE-EG field (crf-cie-eg.spec s13: coherence, friction, resonance, entropy; the regimes; sigma; liminal velocity_field). Built as AD11.
       The name cfr-cie.eg is his; the file it becomes is to confirm with him when AD11 is built.
     pin_lifted_for: [AD2_boxes, AD9_emerge_exe_opens_by_kind]
     phases_written: [AD10_kinds_are_bundles, AD11_adapts_by_the_field, AD12_windows_service_handshake]

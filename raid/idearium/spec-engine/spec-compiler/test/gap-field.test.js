@@ -391,19 +391,19 @@ test('baseline: snapshot is immutable (history copy not reference)', () => {
   assertEqual(snap.history.length, histLen, 'snapshot history should not be mutated by later builds');
 });
 
-// ── 11. Integration: cie-eg.spec ────────────────────────────────────────────
+// ── 11. Integration: crf-cie-eg.spec ────────────────────────────────────────────
 
-test('gap-field: cie-eg.spec produces 0 gaps (fully specced)', () => {
+test('gap-field: crf-cie-eg.spec produces 0 gaps (fully specced)', () => {
   const yaml = require('js-yaml');
   const fs   = require('fs');
   const { normalizeSpec, sanitizeSpec } = require('../compiler/emit');
-  const raw = fs.readFileSync(require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'cie-eg.spec'), 'utf-8');
+  const raw = fs.readFileSync(require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'crf-cie-eg.spec'), 'utf-8');
   let doc; try { doc = yaml.load(raw); } catch(e) { doc = yaml.load(sanitizeSpec(raw)); }
   const { graph } = build(normalizeSpec(doc?.spec ?? doc));
   const report    = check(graph);
   const { field } = computeGapField(graph, report);
-  assertEqual(field.gapCount, 0, `cie-eg.spec should have 0 gaps, got ${field.gapCount}: ${field.gaps.map(g=>g.type+':'+g.reason).join(', ')}`);
-  assertEqual(field.totalTokenCost, 0, 'cie-eg.spec token cost should be 0');
+  assertEqual(field.gapCount, 0, `crf-cie-eg.spec should have 0 gaps, got ${field.gapCount}: ${field.gaps.map(g=>g.type+':'+g.reason).join(', ')}`);
+  assertEqual(field.totalTokenCost, 0, 'crf-cie-eg.spec token cost should be 0');
 });
 
 // ── Report ────────────────────────────────────────────────────────────────────
@@ -421,7 +421,7 @@ asyncJobs.push((async () => {
   try {
     const { compile } = require('../compiler/pipeline');
     const r = await compile(
-      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'cie-eg.spec'),
+      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'crf-cie-eg.spec'),
       require('path').join(require('os').tmpdir(), 'compile-integration-' + Date.now()),
       { skipCortex: true, tier: 1 }
     );
@@ -449,7 +449,7 @@ asyncJobs.push((async () => {
   try {
     const { compile } = require('../compiler/pipeline');
     const r = await compile(
-      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'cie-eg.spec'),
+      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'crf-cie-eg.spec'),
       require('path').join(require('os').tmpdir(), 'compile-bo-' + Date.now()),
       { skipCortex: true, tier: 1 }
     );
@@ -458,8 +458,8 @@ asyncJobs.push((async () => {
     assert('tier' in first,      'buildOrder entry missing tier');
     assert('readiness' in first, 'buildOrder entry missing readiness');
     assert('gapCount' in first,  'buildOrder entry missing gapCount');
-    // cie-eg.spec is fully specced — no gaps in buildOrder
-    assert(r.buildOrder.every(n => n.gapCount === 0), 'cie-eg.spec should have 0 gaps per node');
+    // crf-cie-eg.spec is fully specced — no gaps in buildOrder
+    assert(r.buildOrder.every(n => n.gapCount === 0), 'crf-cie-eg.spec should have 0 gaps per node');
     p++; process.stdout.write('.');
   } catch(e) { f++; console.log('\nFAIL [' + label + ']: ' + e.message); }
 })());
@@ -469,7 +469,7 @@ asyncJobs.push((async () => {
   try {
     const { compile } = require('../compiler/pipeline');
     const r = await compile(
-      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'cie-eg.spec'),
+      require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'crf-cie-eg.spec'),
       require('path').join(require('os').tmpdir(), 'compile-rec-' + Date.now()),
       { skipCortex: true, tier: 1 }
     );

@@ -48,7 +48,7 @@ function compileError(src) {
 }
 
 /** checkFile(file) → null when the file and the modules it uses check, else the first error: Emerge's own `eg check <file>`, its published
- *  command line (cie-eg.spec meta.cli), run as a process; for a file whose `use` lines need its folder (lang-check takes one source text). */
+ *  command line (crf-cie-eg.spec meta.cli), run as a process; for a file whose `use` lines need its folder (lang-check takes one source text). */
 function checkFile(file) {
   const c = cli();
   if (!c) return null;

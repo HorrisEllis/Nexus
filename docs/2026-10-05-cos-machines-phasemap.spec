@@ -218,7 +218,7 @@ spec:
       status: OPEN
       depends_on: [OS3_nexus_on_debian_minimal]
       james: '"Then we can replace the pillars slowly. I want a fully built from my architecture os" (2026-11-18)'
-      files: [emerge/emerge/spec/cie-eg.spec]
+      files: [emerge/emerge/spec/crf-cie-eg.spec]
       does: >-
         One pillar of the base OS at a time (the coder's list, to confirm with him: process supervision, the filesystem's versioning,
         networking, the window layer, the package manager) replaced by his architecture's own, written in Emerge on Pillar primitives

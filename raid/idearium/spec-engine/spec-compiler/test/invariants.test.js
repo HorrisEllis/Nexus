@@ -356,18 +356,18 @@ test('checkPropagation: returns only propagation violations', () => {
   assert(!violations.some(v => v.invariantId === 'INV-001'));
 });
 
-// ── 11. cie-eg.spec integration ─────────────────────────────────────────────
+// ── 11. crf-cie-eg.spec integration ─────────────────────────────────────────────
 
-test('INV: cie-eg.spec passes all invariants', () => {
+test('INV: crf-cie-eg.spec passes all invariants', () => {
   const yaml = require('js-yaml');
   const fs   = require('fs');
   const { normalizeSpec, sanitizeSpec } = require('../compiler/emit');
-  const raw = fs.readFileSync(require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'cie-eg.spec'), 'utf-8');
+  const raw = fs.readFileSync(require('path').join(require('../compiler/emerge-check').emergeRoot(), 'spec', 'crf-cie-eg.spec'), 'utf-8');
   let doc; try { doc = yaml.load(raw); } catch(e) { doc = yaml.load(sanitizeSpec(raw)); }
   const { graph } = build(normalizeSpec(doc?.spec ?? doc));
   const r = check(graph);
   assert(r.isValid,
-    `cie-eg.spec failed invariants: ${r.violations.map(v=>'['+v.invariantId+'] '+v.message).join('; ')}`);
+    `crf-cie-eg.spec failed invariants: ${r.violations.map(v=>'['+v.invariantId+'] '+v.message).join('; ')}`);
 });
 
 // ── Report ────────────────────────────────────────────────────────────────────

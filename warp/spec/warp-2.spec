@@ -46,7 +46,7 @@ spec:
       gap or charges violations, records history; observations never change state. WARP 2 (lib/warp/core): Link (cause → effect), Expectation
       (held open), Ledger (hash-chained, causal by construction), Engine (admit handed in; Emerge's admit since EAS4a). SISO (lib/siso): Event →
       Gate → Event. CFR (intelligence/cfr): field, graph, ledger, sigma, delta, contract-verifier; its known flaw (CF1): a 2-second temporal guess
-      counted as a cause. RFR2 (intelligence/rfr2): typed causality, clip, compress, context, enforcement. CIE-EG (emerge/emerge/spec/cie-eg.spec):
+      counted as a cause. RFR2 (intelligence/rfr2): typed causality, clip, compress, context, enforcement. CIE-EG (emerge/emerge/spec/crf-cie-eg.spec):
       the event ledger (linear seq, causal parents above), MOD-REPLAY (not built), the loop adopted (D10).
 
     constraints:

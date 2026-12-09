@@ -21,7 +21,7 @@ spec:
   #     compound → growth in proportion to itself, by a rate; ripple → a change sets off the next event; leverage / lever →
   #     a named option; what if → a whatif preview, the real state untouched; if / then / else → a conditional step.
   #   The mapping of each word to a construct is the coder's reading of his meanings, to confirm.
-  # His decisions: section 0 of cie-eg.spec (for_its_author, ai_is_additive, toward_no_ai_dependency). The design below
+  # His decisions: section 0 of crf-cie-eg.spec (for_its_author, ai_is_additive, toward_no_ai_dependency). The design below
   # (a vocabulary of his words with their evidence, a deterministic reader, teach to close a gap) is the coder's,
   # built on his toolkit's crystal-memory rule: "verify, test, crystalized."
   # ════════════════════════════════════════════════════════════════════════════

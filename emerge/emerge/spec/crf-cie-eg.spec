@@ -1,7 +1,7 @@
 spec:
 
   # ════════════════════════════════════════════════════════════════════════════
-  # cie-eg.spec
+  # crf-cie-eg.spec
   # CIE-EG Specification v0.3.1 as machine-readable YAML, read by the spec compiler (emerge/compiler).
   # Source of truth for the text: CIE-EG_Specification_v0_3_1.md (repo root). This file carries the same content:
   #   sections:        one block per section of the .md, in its order (0–13, then 12 open decisions)
@@ -644,7 +644,7 @@ spec:
       number: "14"
       title: Data types and stores
       status: PROPOSED
-      new_in: cie-eg.spec (not in the .md yet)
+      new_in: crf-cie-eg.spec (not in the .md yet)
       summary: >
         Named data types defined by schemas, grouped into stores, the way SQL has a database and table definitions.
         A schema is a reusable record type. A store is a component that holds tables of rows of those types. Every write
@@ -722,7 +722,7 @@ spec:
       number: "15"
       title: Chunks as layers
       status: PROPOSED
-      new_in: cie-eg.spec (not in the .md yet)
+      new_in: crf-cie-eg.spec (not in the .md yet)
       principle: "Boundaries clearly defined at every edge; the chunk is the minimal reducible unit that still executes."
       summary: >
         A chunk is the smallest unit that still runs and can be tested alone. It is not a position in a file or a row in a
@@ -827,7 +827,7 @@ spec:
       number: "16"
       title: The loop — one atom at every zoom
       status: PROPOSED
-      new_in: cie-eg.spec (2026-10-31; not in the .md yet)
+      new_in: crf-cie-eg.spec (2026-10-31; not in the .md yet)
       his_words:
         - "James, 2026-10-31: \"what about specs being blueprints?\""
         - "James, 2026-10-31: \"Replable code generation, without ai.\""
@@ -934,8 +934,8 @@ spec:
         - { id: D5, priority: 5, question: "NFC tables in .eg, or a restricted subset first?",          ref: "2.3",  status: DECIDED, resolution: "James, 2026-11-06: \"Restricted subset first\". Hashed text, ids and ledger bodies are limited to a stated subset at first (ASCII identifiers are trivially NFC); anything outside it is refused with a gap, never normalized silently; the full tables later. ADDENDUM 2026-11-06 (Nexus CIE3): the subset, asked of him with the readings side by side, answered \"no idea what that means\", so decided by the axioms (§1.2, determinism, TRUTH_OVER_COHERENCE): every code point below U+0300 plus – — ‘ ’ “ ” … → ─ ✓ ✗ (the punctuation the system writes itself; none decomposes or combines, checked against Python's unicodedata), enforced the same in lang/ledger.js and lang/cie/ledger.eg; he can overturn it." }
         - { id: D6, priority: 6, question: "UUID layout: standard form or prefix form?",                ref: "9",    status: DECIDED, resolution: "James, 2026-11-06: \"Standard form\" — 8-4-4-4-12 with version and variant bits set (the chain ids already are)." }
         - { id: D7, priority: 7, question: "Contract syntax: new contract block as proposed, or reuse wire only?", ref: "6.1", status: DECIDED, resolution: "James, 2026-11-06: \"New contract block\" — a contract { … } block as proposed (gates, steps, limits in one place)." }
-        - { id: D8, priority: 8, question: "Data types and stores (14): adopt, and answer DT-Q1..Q5?",  ref: "14",   status: DECIDED, note: "new in cie-eg.spec", resolution: "Adopted with DT-Q1..Q5 answered by James, 2026-11-06: schema · snapshot + ledger · one table, no indexes at first · refuse with a gap." }
-        - { id: D9, priority: 9, question: "Chunks as layers (15): adopt, and answer CH-Q1..Q3?",       ref: "15",   status: DECIDED, note: "new in cie-eg.spec; bench/chunks.js measures it", resolution: "Adopted 2026-11-06. CH-Q1 and CH-Q3 were his to pick and he delegated them: \"Pick the most effective and high leverage\". The coder picked structural edges in the contract (a row link must not change the contract hash) and code stored by hash (stable identity, stored once, provable in the ledger, one hash per verified primitive). CH-Q5 answered by doing (.eg first, 2026-10-31). CH-Q2 (edge types fixed or declarable) and CH-Q4 (known-answer vectors and who signs them off) still open." }
+        - { id: D8, priority: 8, question: "Data types and stores (14): adopt, and answer DT-Q1..Q5?",  ref: "14",   status: DECIDED, note: "new in crf-cie-eg.spec", resolution: "Adopted with DT-Q1..Q5 answered by James, 2026-11-06: schema · snapshot + ledger · one table, no indexes at first · refuse with a gap." }
+        - { id: D9, priority: 9, question: "Chunks as layers (15): adopt, and answer CH-Q1..Q3?",       ref: "15",   status: DECIDED, note: "new in crf-cie-eg.spec; bench/chunks.js measures it", resolution: "Adopted 2026-11-06. CH-Q1 and CH-Q3 were his to pick and he delegated them: \"Pick the most effective and high leverage\". The coder picked structural edges in the contract (a row link must not change the contract hash) and code stored by hash (stable identity, stored once, provable in the ledger, one hash per verified primitive). CH-Q5 answered by doing (.eg first, 2026-10-31). CH-Q2 (edge types fixed or declarable) and CH-Q4 (known-answer vectors and who signs them off) still open." }
         - { id: D10, priority: 10, question: "The loop (16): adopt, and keep or override its defaults_to_override?", ref: "16", status: DECIDED, note: "new 2026-10-31; MOD-REPLAY builds on it", resolution: "James, 2026-11-06: \"Adopt, keep defaults\" — the loop adopted with every default as stated." }
 
   # ══════════════════════════════════════════════════════════════════════════
@@ -1872,7 +1872,7 @@ spec:
 # James, 2026-12-04: "Call the drawbridge crf-cie-eg." · "CIE-EG. should no longer be CIE-EG. crf-cie-eg is what i should be hearing". What
 # this spec describes is called CRF-CIE-EG from here on (AXIOMS §16.8, his names only): the constraint relational field joined to the
 # component registry, interaction contract and event bus with its ledger (lang/cie/crf.eg; every component's ledger on disk, 0.60.715). The
-# file and folder names (cie-eg.spec, lang/cie/) are kept until he asks for them renamed.
+# file and folder names (crf-cie-eg.spec, lang/cie/) are kept until he asks for them renamed.
 
 # ADDENDUM 2026-12-06 (0.60.769) — four more pixel built-ins: a mask, a soft light, a radial row, a rounded box's glow
 # His words: "okay. so its rendered. optimize as much as possible. like can you make any ui element covered with anything gone." (EmergentGraphics'
@@ -1913,3 +1913,13 @@ spec:
 # lang/index.js buildFile now writes every module at its path under the folder they all share, so each built file finds what it uses by the
 # same relative path as its source; when all are under the main file's folder, the output is unchanged. Test lang/test/build-across.test.js
 # 3/3; lang 168, contract 8, ledger 21 unchanged. Also found: gap is a reserved word (a variable named gap is refused).
+
+# ── ADDENDUM 2026-12-09 (0.60.792) — the spec is named crf-cie-eg.spec (his); the dependencies are recorded by CRF-CIE-EG itself ──
+# James, 2026-12-09: "Change the name of the spec to crf-cie-eg." · "I feel like we need to record the dependancies. No it would inherently."
+# Renamed emerge/emerge/spec/cie-eg.spec → crf-cie-eg.spec (git keeps its history). Every living reference follows (95 files: maps, specs, code
+# comments, the spec compiler's tests); the records of what happened (changelogs, ledgers, his words, the version lines, the archive) keep the
+# old name as written, §0.3. His second thought read (the coder's, to confirm): the dependencies need no separate record, because CRF-CIE-EG
+# is the component registry, causal chain ledger and interaction contract: who depends on what is what it records as it encodes. Today a
+# rename still had to be followed by hand (95 files): that is the gap CRF-CIE-EG closes once it is the encoding (his order: after RAID, WARP
+# 2 and Intelligence). Found, said: the spec compiler's gap-field test reads 6 gaps on this spec (3 structural:orphaned, 3 propagation),
+# present before today (0 at 0.60.340, 6 before 0.60.788's addenda); not from the rename.

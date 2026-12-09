@@ -21,7 +21,7 @@ status: "FA0–FA7 built 0.60.286"
   layer's writeTextFile / moveFile (each a version); repo-carve's Node-style require resolution.
 - Not built, and planned since 2026-10-19 in docs/2026-10-19-infrastructure-spine-phasemap.spec: IN3 (the registry is the spine, for
   Nexus and built projects alike) and AD1/AD2/AD4 (the adapter contract, the JS and documents adapters).
-- Emerge's "hard-coded phasemap": spec/cie-eg.spec carries its plan inside the spec — modules[].build { state, file, blocked_by,
+- Emerge's "hard-coded phasemap": spec/crf-cie-eg.spec carries its plan inside the spec — modules[].build { state, file, blocked_by,
   existing, next } and decisions D1–D9 (status OPEN). Nexus reads plans only from *-phasemap.spec, so none of it showed.
 
 decisions:

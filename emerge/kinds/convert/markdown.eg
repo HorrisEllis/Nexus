@@ -1,7 +1,7 @@
 // emerge/kinds/convert/markdown.eg — AD7, the Markdown half (emerge.adaptive.spec): a .md document into his format and back, checked by
 // converting there and back and comparing, byte for byte. Each heading starts a section box (the kind his atlas already uses,
 // docs/atlases/nexus.atlas.eg), holding the heading and its text verbatim; what comes before the first heading is the top section.
-// A spec document goes to a .spec instead (meta, then one block per section, as cie-eg.spec carries its .md).
+// A spec document goes to a .spec instead (meta, then one block per section, as crf-cie-eg.spec carries its .md).
 // James Brooks, 2026-12-02: "i want to replace yaml?" · "yes, and we can add conveting .md files to that list." · 2026-12-05: "okay replace
 // the md files. no md files." · "first one. also the .spec for the spec file" (EmergentGraphics first).
 // Usage, from any folder:

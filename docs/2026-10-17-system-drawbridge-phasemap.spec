@@ -683,7 +683,7 @@ stays the ratchet; the wall is the proof.
 #     (§5.11) and autopilot's circuit breaker, in one mechanism.
 # Recorded as his decision (USER_AUTONOMY): DB21's schema takes CIE-EG §5 as its component level, with Nexus's hook `type` kept as an
 # optional transport field and payload shapes added to Nexus's hooks. COS's registry bus (cos-manager MG_D7) is the CIE-EG gate.
-# Readings TO CONFIRM: (1) the source of truth for the record is Emerge's (cie-eg.spec), and Nexus's loom schemas conform to it, not the
+# Readings TO CONFIRM: (1) the source of truth for the record is Emerge's (crf-cie-eg.spec), and Nexus's loom schemas conform to it, not the
 # reverse; (2) Nexus's hook `type` goes into CIE-EG upstream, or stays a Nexus extension. DB21 is still OPEN; nothing is built by this.
 
 # ── ADDENDUM 2026-11-07 — DB21 expanded: the wiring harness's reader (MOD-HARNESS-READER) ──

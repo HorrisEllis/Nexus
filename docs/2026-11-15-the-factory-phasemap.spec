@@ -164,7 +164,7 @@ phases:
   #            and its 18 templates (.phase, .graph per phase) · lib/component-store.js (347: decomposed components, deps resolved) ·
   #            lib/code-intel (cards, decls, search) · lib/context-atlas.js (specs, notes, nodes) · lib/phase-graph.js, phase-dag.js,
   #            phase-map-auto.js (the files a phase changes, who uses them) · 206 schema files in 11 systems' schemas/ · emerge's
-  #            cie-eg.spec (1,735 lines) and lang/cie (10)
+  #            crf-cie-eg.spec (1,735 lines) and lang/cie (10)
   #   code     the ladder (lib/pipeline-routing.js: ollama 3b > ollama deepseek-coder-v2:16b > agents, Claude last) · Emerge-first for a new
   #            file (routing.emerge_first, EMB1) · lib/extract-code.js · lib/semantic-variant.js
   #   review   lib/verify-first.js (an existing file checked before it is rewritten) · lib/test-first.js (a test before the code) ·

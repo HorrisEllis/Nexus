@@ -26,7 +26,7 @@ payload:
     - emerge/emerge/siso/*.js
     - emerge/emerge/*.js
     - _archive/emerge-js
-    - emerge/emerge/spec/cie-eg.spec
+    - emerge/emerge/spec/crf-cie-eg.spec
   depends_on:
     - CIE6_native_check
     - CIE7_native_observe
@@ -34,5 +34,5 @@ payload:
     - CIE10_the_door_in_emerge
   blocks:
     - MOD-NATIVE-TOOLS
-  spec: emerge/emerge/spec/cie-eg.spec
+  spec: emerge/emerge/spec/crf-cie-eg.spec
   graph: 7fd7c359b9dfa9cc

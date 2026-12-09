@@ -43,7 +43,7 @@ phases:
   EQ5_every_extension_in_a_taxonomy_and_a_ledger:
     status: OPEN
     depends_on: [EQ_D0_emerge_only, EQ_D1_extensions_are_their_owners]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [emerge/emerge/lang/cie/extensions.eg, emerge/emerge/lang/test/extensions.test.eg, emerge/emerge/extensions.eg]
     requires: [node]
     prerequisites: ["his answer to EQ_D1's reading (where each system's list lives)"]
@@ -59,7 +59,7 @@ phases:
   EQ1_the_crystal_memory:
     status: OPEN
     depends_on: [EQ_D0_emerge_only, PIL2_contracts]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [emerge/emerge/lang/cie/crystal.eg, emerge/emerge/lang/test/crystal.test.eg, lib/component-store.js]
     requires: [node]
     prerequisites: ["the primitive factory's verdicts (CS0 expanded, 0.60.420: verified · failed · untested)"]
@@ -76,7 +76,7 @@ phases:
     # expanded 2026-11-06, his "remember to take note of metrics while coding in emerge, and expanding emerge while you do": every slice of
     # Emerge work logs its metrics (below), and every gap it finds in Emerge is a phase that builds it into Emerge (§17.13).
     depends_on: [EQ_D0_emerge_only]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [docs/BENCHMARKS.md, emerge/emerge/lang/cie/bench.eg, emerge/emerge/lang/test/bench.test.eg]
     requires: [node]
     prerequisites: []
@@ -91,7 +91,7 @@ phases:
   EQ3_reference_nodes:
     status: OPEN
     depends_on: [EQ_D0_emerge_only, PIL2_contracts]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [emerge/emerge/lang/cie/reference.eg, emerge/emerge/lang/test/reference.test.eg]
     requires: [node]
     prerequisites: ["his answer to the readings below"]
@@ -108,7 +108,7 @@ phases:
   EQ4_the_emerge_guide_for_any_llm:
     status: OPEN
     depends_on: [EQ_D0_emerge_only]
-    spec: emerge/emerge/spec/cie-eg.spec
+    spec: emerge/emerge/spec/crf-cie-eg.spec
     files: [emerge/emerge/GUIDE.eg.md, emerge/emerge/lang/cie/atlas.eg, docs/atlases/emerge-atlas.md, idearium/lib/emerge-rung.cjs]
     requires: [node]
     prerequisites: []

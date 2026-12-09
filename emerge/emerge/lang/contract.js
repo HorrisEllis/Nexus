@@ -1,5 +1,5 @@
 'use strict';
-// component_id: emerge.lang.contract · spec: CIE-EG §6.1, MOD-CONTRACT (emerge/spec/cie-eg.spec) · phase CIE1 (Nexus docs/2026-11-06-cie-eg-build-phasemap.spec)
+// component_id: emerge.lang.contract · spec: CIE-EG §6.1, MOD-CONTRACT (emerge/spec/crf-cie-eg.spec) · phase CIE1 (Nexus docs/2026-11-06-cie-eg-build-phasemap.spec)
 // James, 2026-11-06 (D7): "New contract block".
 //
 // The interaction contract as data. The parser hands over what it read; this module checks it, fills the defaults, and gives the one

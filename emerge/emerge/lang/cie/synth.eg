@@ -1,4 +1,4 @@
-// synth.eg — the deterministic-first synthesizer, rungs 1 and 2 (cie-eg.spec 15, MOD-SYNTH). No model.
+// synth.eg — the deterministic-first synthesizer, rungs 1 and 2 (crf-cie-eg.spec 15, MOD-SYNTH). No model.
 // James, 2026-10-31: "Replable code generation, without ai."
 //
 //   eg run lang/cie/synth.eg <units.json> <out-dir>
