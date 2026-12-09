@@ -971,3 +971,14 @@ stays the ratchet; the wall is the proof.
   # L-09x: "show me the fluidity, i want to see it transform from one kind to another"); it is edited from inside itself (the Field opened on
   # the canvas's own kind); its core cannot be edited there (DB31 (d): the compiler refuses a change to the core that is not its own,
   # tested and addended, change.eg's rule), and every addition builds on it.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.818) — DB32 specced: EmergentGraphics canvas.spec ──
+  # James, 2026-12-09: "you need to be speccing the new canvas" · "spec it now" · "lookat the axioms in the docs with everything ive said" ·
+  # the order: "finish emerge. then i want the pipeline working end to end. bottom up."
+  # The canvas's spec is EmergentGraphics/canvas.spec (it is built in Looking Glass, so the spec lives there): his words of 2026-12-09 and
+  # 2026-11-13 in order; the axioms each rests on (§0.2, §0.3, §1.2, §2.1–§2.3, §3.1, §3.5, §5.6, §5.8, §5.10, §5.12, §5.14, §5.17, §5.18,
+  # §7.8, §10.4, §11.1, §13.2, §16.3, §16.8, §17.13); the core is Emerge's own, the canvas adds none; what a canvas needs at minimum,
+  # deduced by his method (17 components, each with its primitives, what exists and what is missing: wires, pan and zoom, the kind contract
+  # both ways, intake while running, the Field as a kind, the map file, explode); DB32 sliced (a)–(j), bottom up, no new phase ids.
+  # Built after Emerge is finished and the pipeline works end to end (his order). Open, his: where Eravos v2 lives; its name; the kind
+  # contract's shape; who owns the canvas's file kind.
