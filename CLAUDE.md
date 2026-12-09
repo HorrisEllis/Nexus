@@ -34,6 +34,11 @@ a method per step or gate), measured by the flight recorder (lib/flight-data.js)
 attempts (OL10's training ledger) are enough to train a base model for Emerge. Also his, the same day: "the smaller we can get llms in ollama
 coding the better" · "maybe genesis can be a end goal". The coder's order for it: docs/CLAUDE.md, ADDENDUM 2026-11-20.
 
+**The order, 2026-12-09 (his):** "get done with what you were doing with raid, warp and the intelligence system. then crf-cie-rg. rebuild the
+core if needed. then we need to start enforcing strict boundaries." · "A. it should have been that from the start. I told you emerge should be
+mine." CRF-CIE-EG is Emerge's own byte encoding, UTF-8 only an adapter at the edge (emerge/emerge/spec/cie-eg.spec ADDENDUM 2026-12-09).
+Where Emerge rests on a borrowed standard, say so and ask: Emerge is his.
+
 ## Law
 - **The session ledger: read it first, fill it last** (his, 2026-11-29): "everytime we end a session you fill a ledger, that way each time
   builds off the last and can be used across sesssino". Start every session by reading the last entries of `docs/SESSION-LEDGER.jsonl`

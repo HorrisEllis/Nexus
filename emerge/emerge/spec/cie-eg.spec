@@ -1888,3 +1888,22 @@ spec:
 # Every target (rt.eg, which Windows' runtime extends). Each is refused by name outside its buffer or with an alpha out of 0..255. The
 # compiler reaches its fixed point at stage 3 (new built-ins: stage 2 differs from stage 1, stage 3 equals stage 2). EGX's seal, a frame
 # without start-up, opened: 1529 ms with the first three, 904 ms with all four; closed: 181 ms (EGX LEDGER L-100).
+
+# ── ADDENDUM 2026-12-09 — CRF-CIE-EG is Emerge's own encoding; UTF-8 only at the edge (his; supersedes P4 and 2.1, kept §0.3) ──
+# James, 2026-12-09, shown the two readings of his "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards
+# compatability" ((a) CRF-CIE-EG its own bytes, UTF-8 read and written only by an adapter at the edge; (b) CRF-CIE-EG a layer over UTF-8
+# bytes, which the coder recommended): "that wouldn't be mine then would it?" · "A. it should have been that from the start. I told you emerge
+# should be mine. we need to work on that." · the order: "get done with what you were doing with raid, warp and the intelligence system. then
+# crf-cie-rg. rebuild the core if needed. then we need to start enforcing strict boundaries."
+# Superseded, kept: P4 own_the_model ("Own the model, not the byte encoding. UTF-8 at every boundary.", status ADOPTED: taken in with the
+# 2026-11-01 import, never his decision) and 2.1's "Source files, ledger bytes, hashes, keys, and external exports are UTF-8."
+# Now, his: CRF-CIE-EG is Emerge's byte encoding inside Nexus; UTF-8 is an adapter at the edge (read in, written out to what only speaks
+# UTF-8: models, browsers, git hosts, editors), so every UTF-8 file and record still reads (backwards compatibility). The coder's notes, said
+# to him: the code points stay Unicode's; what makes the encoding his is what UTF-8 cannot carry (his 2026-12-06: "its the encoder that tracks
+# the relationships"). Open, his: whether source files (.eg, specs) are stored in CRF-CIE-EG or stay UTF-8 on disk for GitHub and models.
+# Built after RAID, WARP 2 and Intelligence's open slices (his order); "rebuild the core if needed".
+# Then, the same day: "then why not use the crf-cie-eg to make it agnostic?" Read (the coder's, to confirm): the edge is not a separate UTF-8
+# layer but CRF-CIE-EG's own interaction contract. Each boundary declares the form it speaks (a model or a browser UTF-8, Windows' APIs UTF-16,
+# Nexus inside its own bytes), and CRF-CIE-EG encodes to it and back, recording each crossing in its ledger. UTF-8 becomes one declared form
+# among others, not the base. For git hosts the contract can sit at git's own boundary (its clean and smudge filters), so GitHub shows readable
+# text while Nexus holds CRF-CIE-EG; which side is stored in the repository is the open question above.
