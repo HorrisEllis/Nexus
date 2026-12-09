@@ -928,3 +928,16 @@ stays the ratchet; the wall is the proof.
   # - a project not yet in Emerge is read through the encoder and the kinds it declares; what cannot be read is named, never guessed.
   # The coder's first slice, to confirm: the compiler writes a project's map (modules, uses, causes, components, hooks, wires) as one Emerge
   #   box file beside its lineage, the data the canvas explodes; then the canvas draws it through EGX.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32: the canvas builds Emerge and codes with it in blocks; it replaces COS's pipeline canvas ──
+  # James, 2026-12-09: "like this can build emerge, and also code with it like blocks or units that make up emerge." · "the canvas is going to
+  # replace the cos one for the pipeline. so we can run workflows through it, debug with it, code with it, combine and synthesize new
+  # components like you can in eravos."
+  # DB32, expanded:
+  # - the canvas builds Emerge itself and codes with it: Emerge's units (modules, primitives, kinds, boxes) are blocks placed and wired on the
+  #   canvas, and the compiler builds what is wired (Emerge building itself, his "using emerge to build itself").
+  # - it replaces COS's pipeline canvas (docs/2026-11-08-pipeline-canvas-phasemap.spec, PC4, PC8): workflows run through it, debugged on it
+  #   (the event ledger, lineage and the field per node), coded on it.
+  # - combine and synthesize: parts wired into a new component, as Eravos's suites combine tools (suites.js: "each tool to have its
+  #   components as tools, then they all connect to the suite, but can be mixed and matched"); synthesis without a model first (lang/cie/
+  #   synth.eg, MOD-SYNTH: "Replable code generation, without ai."), a model only where the deterministic rungs stop.

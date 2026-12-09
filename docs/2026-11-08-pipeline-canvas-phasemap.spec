@@ -3524,3 +3524,9 @@ phases_addendum_2026_12_05_one_door:
   # PC2, expanded: every intent box in intents.eg names its domain and its framework (editable, one field each); every domain is a box with
   # its keywords and frameworks; Copilot reads its intents and keywords from those boxes, so adding an intent, a domain or a framework is a
   # new box, a new file, with no code changed; RAID runs the framework the request's intent and domain name.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — the pipeline's canvas moves to the new canvas (drawbridge map DB32), Emerge only ──
+  # James, 2026-12-09: "the canvas is going to replace the cos one for the pipeline. so we can run workflows through it, debug with it, code
+  # with it, combine and synthesize new components like you can in eravos." · "emerge only. no js." · "this is going to also be eravos v2."
+  # PC4 (the box kinds on the canvas) and PC8 (operate a pipeline) are met on the new canvas, Eravos v2 in Emerge (DB32), not on COS's
+  # JavaScript canvas; this map's pipeline semantics (dag, steps, gates, node files) stay and are what the new canvas runs.
