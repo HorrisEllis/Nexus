@@ -117,7 +117,10 @@ const backToRequest = (why, extra = {}) => {
   const next = way
     ? { id: `${PHASE}:attempt-${attempt + 1}`, label: `back to the request: build ${PHASE} again (attempt ${attempt + 1}, ${way.id})`, why: `${why} → ${way.what}`,
       step: { type: 'script', config: { script: 'build-phase.js', input: { ...origin, ...way.input, way: { id: way.id, kind: way.kind || 'model', ref: way.ref || null }, attempt: attempt + 1, tried: [...tried, way.id] }, timeoutMs: 3600000 } } }
-    : { id: `${PHASE}:how`, label: `figure out how: what the builder lacked for ${PHASE}, written as a phase`, why: `every way was tried (${tried.join(', ')}): ${why}`,
+    : { id: `${PHASE}:how`, label: `figure out how: what the builder lacked for ${PHASE}, written as a phase`,
+      // recovers false (2026-12-09, his: "i want to ground anything"): figuring out how ends the loop but is no build; it counted as recovery,
+      // so run fa165b17 ran evidence and ledger and logged PC33c2 "built" when nothing was built
+      recovers: false, why: `every way was tried (${tried.join(', ')}): ${why}`,
       // 2026-12-06 (PC33): written by RAID's drawbridge (raid/pipeline/cli.eg add-phase, Emerge), not Idearium's phases/add; url-encoded,
       // because a script step splits its args on spaces
       step: { type: 'script', config: { script: 'raid/pipeline/cli.eg', input: { args: 'add-phase ' + encodeURIComponent(JSON.stringify({ map: 'docs/2026-11-25-break-anything-down-phasemap.spec', prefix: 'UD',
