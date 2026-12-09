@@ -941,3 +941,11 @@ stays the ratchet; the wall is the proof.
   # - combine and synthesize: parts wired into a new component, as Eravos's suites combine tools (suites.js: "each tool to have its
   #   components as tools, then they all connect to the suite, but can be mixed and matched"); synthesis without a model first (lang/cie/
   #   synth.eg, MOD-SYNTH: "Replable code generation, without ai."), a model only where the deterministic rungs stop.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32: the canvas is its own system, not Emerge's; everything in Nexus runs through it ──
+  # James, 2026-12-09: "the canvas is independant. im going to use it for a lot of different things. like a lot. its phased out. what if for
+  # branching, debugging, ideas, like everything in nexus runs through it. it doesn't belong to emerge soley."
+  # Correcting this map's earlier "DB32 … RAID modules" reading and the 2026-12-09 addenda above where they placed the canvas inside Emerge or
+  # RAID: the canvas is a system of its own (sovereign, §5.9–§5.16), built in Emerge, on CRF-CIE-EG's core, owned by neither. Emerge, RAID's
+  # pipeline, branching, debugging, ideas and every other part of Nexus run through it as kinds; none of them holds it. Its home (its own
+  # folder and repository, EAS_D11's rule; Eravos v2) is his to name.
