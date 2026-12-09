@@ -1,0 +1,78 @@
+// lang/cie/test/change.test.eg — CRF-CIE-EG's change ledger (DB28): eg test emerge/emerge/lang/cie/test/change.test.eg (from the repository root)
+// James Brooks, 2026-12-09: "we need each change logged in a ledger inside of each system, a new version, that needs to corralate with the specs
+// addendum. and snapshot and version in versionium."
+// Each test makes its own small system under data/ (never committed) and removes it. Run natively (ledger_file.eg appends in place, a native
+// builtin): emerge.exe emerge/emerge/lang/cie/test/change.test.eg -o <exe> --test, then the exe, from the repository's folder.
+use "../change.eg" as C
+
+fn fresh(name) {
+  let sys = "data/test-change/" + name + "-" + str(now_ms())
+  make_dir("data")
+  if not path_exists("data/test-change") { make_dir("data/test-change") }
+  make_dir(sys)
+  make_dir(sys + "/spec")
+  make_dir(sys + "/lib")
+  write_file(sys + "/spec/s.spec", "spec:\n  core: one\n# ── ADDENDUM 2026-12-09 (x.1) — a thing added ──\n")
+  write_file(sys + "/lib/a.eg", "fn a() = 1\n")
+  return sys
+}
+
+let ok_tests = [{ name: "a.test.eg", passed: true }]
+
+test "nothing is recorded before the baseline, and the baseline is the whole system" {
+  let sys = fresh("base")
+  let r0 = C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "w", by: "t", tests: ok_tests })
+  expect r0.ok == false
+  let b = C.baseline(sys, "test", "first")
+  expect b.ok == true
+  expect b.version == 1
+  expect b.files == 2
+  expect C.baseline(sys, "test", "again").ok == false
+  remove_path(sys)
+}
+
+test "a change with no addendum, an addendum not in the spec, or an untested change is refused, nothing written" {
+  let sys = fresh("refuse")
+  C.baseline(sys, "test", "first")
+  write_file(sys + "/lib/a.eg", "fn a() = 2\n")
+  expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "", why: "w", by: "t", tests: ok_tests }).ok == false
+  expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.9", why: "w", by: "t", tests: ok_tests }).ok == false
+  expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "w", by: "t", tests: [] }).ok == false
+  expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "w", by: "t", tests: [{ name: "t", passed: false }] }).ok == false
+  expect len(C.history(sys)) == 1
+  remove_path(sys)
+}
+
+test "a change is a new version: its delta from the last, its addendum named, the chain verified" {
+  let sys = fresh("change")
+  C.baseline(sys, "test", "first")
+  write_file(sys + "/lib/a.eg", "fn a() = 2\n")
+  write_file(sys + "/lib/b.eg", "fn b() = 1\n")
+  let r = C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "a grows, b added", by: "t", tests: ok_tests })
+  expect r.ok == true
+  expect r.version == 2
+  expect r.delta.added == ["lib/b.eg"]
+  expect r.delta.changed == ["lib/a.eg"]
+  let h = C.history(sys)
+  expect len(h) == 2
+  expect h[1].body.addendum == "x.1"
+  expect h[1].body.versionium == "asks/2"
+  expect C.check(sys).ok == true
+  expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "again", by: "t", tests: ok_tests }).ok == false
+  remove_path(sys)
+}
+
+test "any version is restored whole from the ledger's store (reversal)" {
+  let sys = fresh("restore")
+  C.baseline(sys, "test", "first")
+  write_file(sys + "/lib/a.eg", "fn a() = 2\n")
+  C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "w", by: "t", tests: ok_tests })
+  let out = sys + "-v1"
+  make_dir(out)
+  let r = C.restore(sys, 1, out)
+  expect r.ok == true
+  expect r.files == 2
+  expect read_file(out + "/lib/a.eg") == "fn a() = 1\n"
+  remove_path(out)
+  remove_path(sys)
+}

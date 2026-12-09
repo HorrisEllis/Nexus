@@ -795,3 +795,8 @@ stays the ratchet; the wall is the proof.
           core is the modules it declares, and the compiler builds it from them. So the encoder upgrade in (b) is one case of a module upgraded
           by the compiler, and the flags of (c) are modules on or off.
         gate_out: "one aspect of CRF-CIE-EG added, upgraded and removed through the compiler, a system built with and without it, every step in the ledger"
+
+  # ── ADDENDUM 2026-12-09 (0.60.812) — DB28's first slice built: the change ledger (his "yes.") ──
+  # emerge/emerge/lang/cie/change.eg + change_cli.eg (bin/change.exe); crf-cie-eg.spec MOD-CHANGE. RAID is baselined (version 1). Open: the
+  # deviation of each crossing (DB28 a), the compiler calling it on every build (DB31), Versionium answering the asks (DB27), the canvas
+  # drawing the ledger (DB30).

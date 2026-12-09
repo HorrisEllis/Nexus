@@ -1953,3 +1953,15 @@ spec:
 # James, 2026-12-09: "i want this done. what if we make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through it. · the compiler does this. maybe have flags or options to enable these as features." Mapped: DB31 (docs/2026-10-17-system-drawbridge-phasemap.spec): each encoded form a module, added never edited;
 # the encoder versioned and the compiler upgrading older programs as they pass through it, each upgrade kept; the ledger, deviation, deltas,
 # reversal and the regression gate as options the compiler enables per system.
+
+# ── ADDENDUM 2026-12-09 (0.60.812) — MOD-CHANGE: the change ledger inside each system (DB28, built; his) ──
+# James, 2026-12-09: "crf-cie-eg can you build it. like we need each change logged in a ledger inside of each system, a new version, that needs to corralate with the specs addendum." · then: "yes."
+# Built: lang/cie/change.eg, one module of CRF-CIE-EG (DB31), and change_cli.eg (bin/change.exe, native, Windows). A system's changes live in
+# its own data/changes: the hash-chained ledger (this spec's s04 format, ledger_file.eg's file), each file's bytes stored once by SHA-256 (the
+# baseline stores all, a change only what is new: the deltas), the whole file list of every version (so any version is restored: reversal), and
+# the ask for Versionium's snapshot. The first entry is the baseline, the whole system. Every later change is refused, nothing written, unless it
+# names its spec and an ADDENDUM heading in that spec carries its key, names at least one test, and every test passed; its entry records the
+# version, the addendum, the delta (added, changed, removed) and the ask. Proven: test/change.test.eg 4/4 (native); RAID baselined (2,000
+# files, 1,999 blobs, 15 MB, 59 s, chain verified).
+# Not yet, said: Versionium reads the asks only once it carries a drawbridge (DB27); the change ledger is not yet called by the compiler on every
+# build (DB31), nor by the refactor tool or the pipeline; history is read back by parsing each entry's canonical text as JSON.

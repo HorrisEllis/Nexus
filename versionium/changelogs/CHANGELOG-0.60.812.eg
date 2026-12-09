@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.812: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-812-2026-12-09-the-change-ledger : section id "changelog.0.60.812.s-0-60-812-2026-12-09-the-change-ledger" uuid "d1fae604-9031-4bad-8f88-2026120908120" {
+  # 0.60.812 — 2026-12-09 — The change ledger, inside each system (CRF-CIE-EG)
+  James, 2026-12-09: "crf-cie-eg can you build it. like we need each change logged in a ledger inside of each system, a new version, that needs to corralate with the specs addendum." · "yes."
+
+  - CRF-CIE-EG gains the change ledger (emerge/emerge/lang/cie/change.eg), and change.exe to run it. Each system keeps its own, in its own data.
+  - The first entry is the baseline, the whole system. After that a change is a new version: what was added, changed and removed, each file kept once.
+  - A change is refused, nothing written, unless it names its spec and an addendum in it, and its tests passed.
+  - Any version can be restored whole (reversal). Each version leaves an ask for Versionium's snapshot, read once Versionium has its drawbridge.
+  - Proven: 4 tests, natively. RAID is baselined: 2,000 files, 15 MB, 59 s, the chain verified.
+}

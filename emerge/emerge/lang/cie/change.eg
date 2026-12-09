@@ -1,0 +1,193 @@
+// lang/cie/change.eg — CRF-CIE-EG's change ledger, inside each system (DB28, docs/2026-10-17-system-drawbridge-phasemap.spec,
+// expanded_2026_12_09_the_spec_is_the_core_each_change_an_addendum). One module of CRF-CIE-EG (DB31: each aspect a module).
+// James Brooks, 2026-12-09: "the spec is the core, each addition is a new addendum. like a new branch. changes to the core have to be verified
+// and tested before implementation. but it can be used at every layer, for each process, for any request. even for fixing itself or expanding
+// nexus." · "we need each change logged in a ledger inside of each system, a new version, that needs to corralate with the specs addendum. and
+// snapshot and version in versionium. emerge will now track lineage, relationships, events, changes, iterations, etc." · earlier the same day:
+// "versionium needs to take a overall snapshot of each system. then only snapshot each change or gate." · "we use the baseline as the previous
+// version and the deviation to establish diff."
+//
+// A system's changes live in its own data (sovereignty, §5.9): <system>/data/changes/
+//   ledger      the hash-chained ledger (ledger.eg's format, ledger_file.eg's file): one entry per version, kind "baseline" or "change"
+//   blobs/<sha> each file's bytes, stored once by its SHA-256: the baseline stores every file, a change only what is new (the deltas)
+//   versions/<n> the whole system at version n, path → sha (so any version is restored whole: reversal)
+//   asks/<n>    the ask for Versionium's snapshot of version n, kept in the system's own data until Versionium's drawbridge reads it
+//               (no system writes into another's folder; Versionium carries no drawbridge yet, said)
+//
+//   baseline(sys, by, why)                    → { ok, version: 1, files } the whole system, first; refused when a baseline exists
+//   add(sys, change)                          → { ok, version, delta } | { ok: false, why }
+//       change: { spec, addendum, why, by, tests: [{ name, passed }] }
+//       refused, nothing written: no baseline; no spec or addendum; the addendum not in the spec; no test, or one that did not pass (a core
+//       change is verified and tested before it lands); nothing changed since the last version
+//   diff(a, b)                                → { added, changed, removed } between two versions' files (path → sha maps)
+//   version_files(sys, n)                     → path → sha at version n, or null
+//   restore(sys, n, out)                      → { ok, files } every file of version n written under out (reversal)
+//   history(sys)                              → the entries, oldest first
+//   check(sys)                                → ledger.eg's verify of the whole chain
+use "./ledger.eg" as L
+use "./ledger_file.eg" as LF
+
+let SKIP = ["node_modules", ".git", "_archive", "data"]
+
+fn home(sys) = sys + "/data/changes"
+fn _ledger(sys) = home(sys) + "/ledger"
+
+fn _ends(s, x) = len(s) >= len(x) and slice(s, len(s) - len(x), len(s)) == x
+
+fn _walk(sys, d, out) {
+  var acc = out
+  var full = sys
+  if d != "" { full = sys + "/" + d }
+  for name in sort(list_dir(full)) {
+    var p = name
+    if d != "" { p = d + "/" + name }
+    if is_dir(full + "/" + name) {
+      var pass = false
+      for s in SKIP { if name == s { pass = true } }
+      if not pass { acc = _walk(sys, p, acc) }
+    } else {
+      acc = push(acc, p)
+    }
+  }
+  return acc
+}
+
+/** every file of the system, its own data and installed packages left out */
+fn files_of(sys) = _walk(sys, "", [])
+
+fn _make(p) {
+  if not path_exists(p) { make_dir(p) }
+}
+
+/** the file stored once by its hash; the hash returned */
+fn _keep(sys, rel) {
+  let b = read_bytes(sys + "/" + rel)
+  let h = hex(sha256(b))
+  let at = home(sys) + "/blobs/" + h
+  if not path_exists(at) { write_bytes(at, b) }
+  return h
+}
+
+fn _files_now(sys) {
+  var out = {}
+  for f in files_of(sys) { out[f] = _keep(sys, f) }
+  return out
+}
+
+fn version_files(sys, n) {
+  let p = home(sys) + "/versions/" + str(n)
+  if not path_exists(p) { return null }
+  return parse_json(read_file(p))
+}
+
+fn diff(a, b) {
+  var added = []
+  var changed = []
+  var removed = []
+  for k in sort(keys(b)) {
+    if not has(a, k) { added = push(added, k) }
+    else if a[k] != b[k] { changed = push(changed, k) }
+  }
+  for k in sort(keys(a)) { if not has(b, k) { removed = push(removed, k) } }
+  return { added: added, changed: changed, removed: removed }
+}
+
+fn _append(sys, kind, body) {
+  let h = LF.open_ledger(_ledger(sys)).head
+  let core = { seq: h.seq + 1, kind: kind, body: body, prev: h.hash }
+  let e = { seq: core.seq, kind: kind, body: body, prev: h.hash, hash: L.hash_entry(core) }
+  LF.write_entry(_ledger(sys), e)
+  return e
+}
+
+fn _ask(sys, n, files_hash) {
+  let p = home(sys) + "/asks/" + str(n)
+  write_file(p, json({ to: "versionium", ask: "snapshot", system: sys, version: n, files: "versions/" + str(n), files_hash: files_hash }))
+  return "asks/" + str(n)
+}
+
+fn _settle(sys, n, now_files) {
+  let text = json(now_files)
+  write_file(home(sys) + "/versions/" + str(n), text)
+  return hex(sha256(bytes(text)))
+}
+
+fn baseline(sys, by, why) {
+  if LF.open_ledger(_ledger(sys)).count > 0 { return { ok: false, why: "a baseline exists: every later change is recorded against it" } }
+  _make(sys + "/data")
+  _make(home(sys))
+  _make(home(sys) + "/blobs")
+  _make(home(sys) + "/versions")
+  _make(home(sys) + "/asks")
+  let now_files = _files_now(sys)
+  let fh = _settle(sys, 1, now_files)
+  let ask = _ask(sys, 1, fh)
+  _append(sys, "baseline", { version: 1, by: str(by), why: str(why), files: len(keys(now_files)), files_hash: fh, versionium: ask })
+  return { ok: true, version: 1, files: len(keys(now_files)) }
+}
+
+/** the spec holds an ADDENDUM heading naming key */
+fn addendum_in(spec, key) {
+  if spec == "" or key == "" or not path_exists(spec) { return false }
+  for line in split(read_file(spec), "\n") {
+    if find_text(line, "ADDENDUM") >= 0 and find_text(line, key) >= 0 { return true }
+  }
+  return false
+}
+
+fn _no(why) = { ok: false, why: why }
+
+fn add(sys, change) {
+  let led = LF.open_ledger(_ledger(sys))
+  if led.count == 0 { return _no("no baseline: the whole system is snapshotted first") }
+  let spec = str(get(change, "spec", ""))
+  let key = str(get(change, "addendum", ""))
+  if spec == "" or key == "" { return _no("a change names its spec and the addendum it answers") }
+  if not addendum_in(spec, key) { return _no("no ADDENDUM naming " + key + " in " + spec + ": the addendum is written before the change") }
+  let tests = get(change, "tests", [])
+  if len(tests) == 0 { return _no("a change to the core is tested before it lands: no test named") }
+  for t in tests {
+    if get(t, "passed", false) != true { return _no("test " + str(get(t, "name", "?")) + " did not pass: refused") }
+  }
+  let n = led.head.seq + 1
+  let before = version_files(sys, led.head.seq)
+  let now_files = _files_now(sys)
+  let d = diff(before, now_files)
+  if len(d.added) + len(d.changed) + len(d.removed) == 0 { return _no("nothing changed since version " + str(led.head.seq)) }
+  let fh = _settle(sys, n, now_files)
+  let ask = _ask(sys, n, fh)
+  var names = []
+  for t in tests { names = push(names, str(get(t, "name", "?"))) }
+  _append(sys, "change", { version: n, spec: spec, addendum: key, by: str(get(change, "by", "")), why: str(get(change, "why", "")),
+    tests: names, added: d.added, changed: d.changed, removed: d.removed, files_hash: fh, versionium: ask })
+  return { ok: true, version: n, delta: d }
+}
+
+fn history(sys) {
+  let p = _ledger(sys)
+  if not path_exists(p) { return [] }
+  var out = []
+  for r in LF.decode_records(read_bytes(p)).records { out = push(out, parse_json(r)) }
+  return out
+}
+
+fn check(sys) = L.verify(history(sys))
+
+fn restore(sys, n, out) {
+  let files = version_files(sys, n)
+  if files == null { return _no("no version " + str(n)) }
+  var count = 0
+  for f in sort(keys(files)) {
+    let parts = split(out + "/" + f, "/")
+    var dir = parts[0]
+    var i = 1
+    while i < len(parts) - 1 {
+      dir = dir + "/" + parts[i]
+      _make(dir)
+      i = i + 1
+    }
+    write_bytes(out + "/" + f, read_bytes(home(sys) + "/blobs/" + files[f]))
+    count = count + 1
+  }
+  return { ok: true, files: count }
+}
