@@ -123,6 +123,28 @@ fn write_said(root: string, dir: string, s: map): map {
   return { ok: false, file: f, why: "its test did not pass: " + slice(out, from, len(out)), test: slice(out, from, len(out)) }
 }
 
+// 2026-12-09, his: "like basically, can't isn't an answer. it fixes and solves the issue, branches." A phase the build could not make leaves a
+// phase of what the builder lacked (build-phase.js "figure out how", in the break-anything-down map). Those are the fixes: RAID builds them
+// on a branch, then the phase again.
+let FIXES = "docs/2026-11-25-break-anything-down-phasemap.spec"
+
+/** the open fix phases the build wrote for this phase id, in the map's order */
+fn fixes_for(root: string, id: string): list {
+  var out = []
+  if not path_exists(root + "/" + FIXES) { return out }
+  for line in split(read_file(root + "/" + FIXES), "\n") {
+    let t = trim(line)
+    if PH.indent_of(line) == 2 and slice(t, len(t) - 1, len(t)) == ":" {
+      let fid = slice(t, 0, len(t) - 1)
+      if _is_id(fid) {
+        let p = PH.of(root, FIXES + "::" + fid)
+        if p.ok and _open(p.status) and find_text(str(p.does), id + " (") >= 0 { out = push(out, p.key) }
+      }
+    }
+  }
+  return out
+}
+
 fn _open(status: string): bool {
   let w = lower(_strip(trim(str(status)), "\"'"))
   for d in ["done", "built", "closed", "shipped", "complete", "superseded", "retired", "folded", "later"] {
@@ -224,6 +246,11 @@ test "words say does not know are its question, never guessed" {
   expect not s.ok
   expect len(s.gaps) > 0
   expect find_text(say_question(s), "say skip") >= 0
+}
+
+test "the fixes for a phase are the open phases the build wrote naming it; a closed one is not a fix" {
+  expect fixes_for(".", "PC33c2_step_defaults_in_emerge") == []
+  expect fixes_for(".", "NOPE9_no_such_phase") == []
 }
 
 test "a status that says done is not open" {

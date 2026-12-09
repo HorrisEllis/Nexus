@@ -399,7 +399,25 @@ fn _do_build(root: string, dir: string, run: map, o: map): map {
       r = _set(r, id, label, "running", "", null); _save(dir, r)
       var bo = clone(o)
       bo.by = "person"
-      r = _step(dir, r, id, label, BS.build(root, k, bo))
+      var res = BS.build(root, k, bo)
+      // his: "can't isn't an answer. it fixes and solves the issue, branches." Not built: each fix the build wrote for what it lacked is
+      // built on its own step, then this phase once more; held for him only when that fails too
+      if not res.ok {
+        let pid = parts[len(parts) - 1]
+        for fk in BS.fixes_for(root, pid) {
+          let fp = split(fk, "::")
+          let fid = "fix-" + fp[len(fp) - 1]
+          if not _done(r, fid) {
+            r = _set(r, fid, "Fixing what the build lacked: " + fp[len(fp) - 1], "running", "branched from " + id + ": " + str(res.why), null); _save(dir, r)
+            let fr = BS.build(root, fk, bo)
+            r = _set(r, fid, "Fixing what the build lacked: " + fp[len(fp) - 1], "passed", "", fr)
+            if not fr.ok { r = _set(r, fid, "Fixing what the build lacked: " + fp[len(fp) - 1], "held", str(fr.why), fr) }
+            _save(dir, r)
+          }
+        }
+        res = BS.build(root, k, bo)
+      }
+      r = _step(dir, r, id, label, res)
       if r.state == "held" { return _go(r) }
     }
   }

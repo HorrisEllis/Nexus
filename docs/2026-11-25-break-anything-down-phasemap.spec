@@ -243,3 +243,9 @@ phases:
 # /api/context/find took 180 s. §5.15 rule 3 (one system's outage breaks no other). Order: RAID's approval half in COS, a request held in the
 # queue while Cortex is down, never refused (CS_D8, RQ1); the context, DAG, build and evidence steps as COS's own step kinds (UD13), Idearium
 # asked only when it answers.
+
+  UD30_found_by_the_pipeline_2026_11_26_loop_his_fix_itse:
+    status: "done 2026-12-09: its cause was the phase reader not seeing ids like PC33c2 (a letter then a digit); fixed in lib/phasemap-parse.js, 56e208788. PC33c2 runs again from its request (run cc85ffd4)"
+    depends_on: []
+    does: >
+      Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). PC33c2_step_defaults_in_emerge (docs/2026-11-08-pipeline-canvas-phasemap.spec) was not built after 13 attempts (fw-priming, fw-gap, fw-constraints, fw-reframe, fw-leverage, fw-outside-box, fw-sandbox, fw-outside-mind, fw-hostile, strong-readers, fresh-plan, top-model). The last reason: no progress at the top of the ladder (smallthinker-abliterated:3b): refused no phase PC33c2_step_defaults_in_emerge in docs/2026-11-08-pipeline-canvas-phasemap.spec. The builder gains what this names; then PC33c2_step_defaults_in_emerge is built again from its request.
