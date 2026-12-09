@@ -1051,3 +1051,7 @@ addendum_2026_11_29_method_ladder:
 #     depends_on: []
 #     description: the grammar names every kind in the map and nothing else; a matched request is not asked; a browser engine is
 #       picked by the 3b (needs the door at :3749 and a copy of a run at raid/data/requests/bmxcskw86-kt; skipped without them).
+
+# ── ADDENDUM 2026-12-09 — EMB2: Emerge's coding runs through the pipeline, explicit on the canvas (his) ──
+# James, 2026-12-09: "same with emerge with its coding. like ther canvas can make all of this explicit". Each piece, attempt, gate and verdict a
+# step of a run on the canvas. Mapped with RAID's in docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09.

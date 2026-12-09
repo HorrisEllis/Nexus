@@ -3471,3 +3471,13 @@ phases_addendum_2026_12_05_one_door:
 # task where it came up, held until taken (vars.take_*), so nothing is dropped and any branch can be pulled back to. Phase: PC7 (iterate to the
 # end state), expanded. Not done, said: COS refuses a sync from outside its own pages ("a write from no origin is refused"), so the first
 # import is his Sync button; the run's look on the canvas is unverified until then.
+
+# ── ADDENDUM 2026-12-09 — RAID's reasoning and Emerge's coding run through the pipeline, explicit on the canvas (his) ──
+# James, 2026-12-09, after the work itself became a pipeline (0.60.793): "raid should run through it for its reasoning, choices and lineage. same
+# with emerge with its coding. like ther canvas can make all of this explicit". Expands PC16 (RAID routes every interaction) from routing to
+# reasoning: each decision RAID makes (a request's reading, a regime, a threshold proposal, its replay, the apply) is a run of a pipeline, each
+# choice a step with what it read, the options, what it chose and why, each step caused by the one before (lineage), drawn by the canvas as it
+# happens. The same for Emerge's coding (EMB2 in docs/2026-10-17-pieces-not-order-phasemap.spec; the rung, PC33): each piece written, each
+# attempt, its gate and its verdict, a step of a run on the canvas. The coder's reading of how, to confirm: the engine's own runs are the
+# record (no second ledger), and RAID's side of RQ7 (the next slice of the work) is the first thing built this way. In the work pipeline:
+# raid-side now reads "run as a pipeline"; emerge-coding added. His to order: where Emerge's coding through the pipeline sits in his order.

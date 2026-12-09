@@ -40,6 +40,8 @@ payload:
     done_raid_side: ''
     done_spatial_baseline: ''
     done_observe_to_raid: ''
+    done_emerge_coding: ''
+    order_emerge_coding: ''  # his: where Emerge's coding through the pipeline sits in his order
     done_encoding: ''
     done_boundaries: ''
     # branches: set to yes to take one
@@ -102,7 +104,7 @@ payload:
       gate: { matches: 'done_field=0\.60\.' }
       onFail: hold
     - id: raid-side
-      label: 'RAID · reads regimes from the deltas; proposes, replays and applies settings (RQ7)'
+      label: 'RAID · reads regimes, proposes, replays, applies settings (RQ7), run as a pipeline: each choice a step, its lineage on the canvas'
       depends_on: [band-edge, raid-outranks]
       step: { type: log, config: { message: 'done_raid_side={{vars.done_raid_side}}' } }
       gate: { matches: 'done_raid_side=0\.60\.' }
@@ -112,6 +114,18 @@ payload:
       depends_on: [raid-side]
       step: { type: log, config: { message: 'done_observe_to_raid={{vars.done_observe_to_raid}}' } }
       gate: { matches: 'done_observe_to_raid=0\.60\.' }
+      onFail: hold
+    - id: emerge-coding-order
+      label: 'Yours · where Emerge''s coding through the pipeline sits in your order'
+      depends_on: [r792]
+      step: { type: log, config: { message: 'order_emerge_coding={{vars.order_emerge_coding}}' } }
+      gate: { matches: 'order_emerge_coding=\S' }
+      onFail: hold
+    - id: emerge-coding
+      label: 'Emerge · its coding run through the pipeline: each piece, attempt, gate and verdict a step on the canvas (EMB2)'
+      depends_on: [emerge-coding-order]
+      step: { type: log, config: { message: 'done_emerge_coding={{vars.done_emerge_coding}}' } }
+      gate: { matches: 'done_emerge_coding=0\.60\.' }
       onFail: hold
     - id: spatial-baseline
       label: 'Intelligence · spatial sigma and the baseline monitor on the one instrument'

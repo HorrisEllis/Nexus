@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.794: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-794-2026-12-09-reasoning-and-coding-through-the-pipeline : section id "changelog.0.60.794.s-0-60-794-2026-12-09-reasoning-and-coding-through-the-pipeline" uuid "d1fae604-9031-4bad-8f88-2026120907940" {
+  # 0.60.794 — 2026-12-09 — RAID's reasoning and Emerge's coding run through the pipeline (mapped)
+  James, 2026-12-09: "raid should run through it for its reasoning, choices and lineage. same with emerge with its coding. like ther canvas can make all of this explicit"
+
+  - Mapped, not built: PC16 expanded (docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09); L9 (RAID lifecycle) and EMB2
+    (Emerge's coding) addenda point to it. Each RAID decision a run: each choice a step with what it read, the options, what it chose and why,
+    caused by the one before; each Emerge piece, attempt, gate and verdict a step. The engine's own runs are the record (no second ledger).
+  - the-work.pipeline: RAID's slice now runs as a pipeline; Emerge's coding added, held behind his call on where it sits in his order.
+}

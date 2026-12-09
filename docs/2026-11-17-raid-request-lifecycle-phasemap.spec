@@ -558,3 +558,7 @@ order: >-
 # every step and retry reads it from the compartment; no step calls for context again. To build after it is mapped: the context step reads
 # the compartment; a retry never re-asks a system for context. Copilot helping him with the pipeline: its commands already read runs
 # (cos pipeline-runs, pipeline runs); the step-by-step breakdown is how the small models take any request.
+
+# ── ADDENDUM 2026-12-09 — L9: RAID's reasoning, choices and lineage run through a pipeline (his) ──
+# James, 2026-12-09: "raid should run through it for its reasoning, choices and lineage." RAID decides (L9) as a run of a pipeline the canvas
+# draws: each choice a step, caused by the one before. Mapped in docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09 (PC16).
