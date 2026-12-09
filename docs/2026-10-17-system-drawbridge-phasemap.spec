@@ -910,3 +910,21 @@ stays the ratchet; the wall is the proof.
   # (CRF-CIE-EG) defines each node's edges, its boundary; the relational field defines what lies between edges, where two nodes overlap.
   # Kept with his earlier words the same day: "the relational field is what exists between nodes. the constraint field is what defines the
   # boundary." Open, his: whether Eravos v2 lives in his Eravos-Canvas repository or a new one (each system its own repository, EAS_D11).
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.816) — DB32: each domain a kind; explode any component into its primitives; any project's wiring mapped ──
+  # James, 2026-12-09 (with a screenshot of Eravos's Field: the Ripple tool exploded on the canvas, its core wired to each of its parts):
+  # "yes the canvas is the core. like i said. then each domain would be a kind. see how you can explode tools on the canvas. i want to be able
+  # to do that per component into its primitives. break down any projects architecture and using crf-cie-eg can now map the wiring and
+  # relationships. hooks and wires."
+  # DB32, expanded:
+  # - each domain is a kind on the canvas (RAID's domains included, PC2), so opening a domain shapes the canvas to it.
+  # - explode: any component opens into its primitives on the canvas, its core (its field, its identity) wired to each part, as Eravos's Field
+  #   explodes a tool; each part explodes again, down to Emerge's primitives (core/primitives.eg).
+  # - any project's architecture broken down and its wiring mapped by CRF-CIE-EG, from what Emerge already records (read, not rebuilt):
+  #   the compiler's relationships (lang/native/relationships.eg, AD15d): every module a node through the field's gate, its uses the field's
+  #   relations (where they meet: the overlap, the relational field) and its cause a WARP 2 link; every build's lineage (lineage.eg);
+  #   the running program's components, hooks and wires (world.eg components_graph, send_in, emit_out, wires) in its event ledger. The edges
+  #   drawn are the constraint field's; what lies between them, where uses meet, the relational field's.
+  # - a project not yet in Emerge is read through the encoder and the kinds it declares; what cannot be read is named, never guessed.
+  # The coder's first slice, to confirm: the compiler writes a project's map (modules, uses, causes, components, hooks, wires) as one Emerge
+  #   box file beside its lineage, the data the canvas explodes; then the canvas draws it through EGX.
