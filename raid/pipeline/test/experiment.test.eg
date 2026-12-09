@@ -11,13 +11,13 @@ fn _dir(name) {
   return d
 }
 
-// a fixed asker: every what-if leads to one good and one bad outcome, and has one edge case
-fn ask(w) = { good: ["it works: " + w], bad: ["it breaks: " + w], edge: ["empty input for " + w] }
+// a fixed framework: every what-if leads to one good and one bad outcome, and has one edge case
+fn fixed(w) = { good: ["it works: " + w], bad: ["it breaks: " + w], edge: ["empty input for " + w] }
 
 test "a what-if grows: good outcomes one level up, bad one level down, each a what-if again" {
   let d = _dir("grow")
   X.start(d, "what if the run tried every stuck step two ways")
-  let g = X.grow(d, ask, 2)
+  let g = X.grow(d, fixed, 2)
   expect g.asked == 3
   expect g.nodes == 7
   let t = X.tree(d)
@@ -32,7 +32,7 @@ test "a what-if grows: good outcomes one level up, bad one level down, each a wh
 test "every node a branch off its parent, its line back to the first what-if" {
   let d = _dir("branches")
   X.start(d, "what if")
-  X.grow(d, ask, 2)
+  X.grow(d, fixed, 2)
   let t = X.tree(d)
   let deep = t.nodes["n7"]
   let p = BR.path(d, deep.branch)
@@ -42,10 +42,10 @@ test "every node a branch off its parent, its line back to the first what-if" {
 }
 
 test "each node tested; the failures named; each node another task" {
-  let d = _dir("judge")
+  let d = _dir("check")
   X.start(d, "what if")
-  X.grow(d, ask, 1)
-  let j = X.judge(d, fn(n) = { passed: n.side != "bad", why: n.side })
+  X.grow(d, fixed, 1)
+  let j = X.check(d, fn(n) = { passed: n.side != "bad", why: n.side })
   expect j.tested == 3
   expect X.tree(d).failed == ["n3"]
   let g = X.graph(d)
@@ -59,8 +59,8 @@ test "each node tested; the failures named; each node another task" {
 test "every step recorded in a hash-chained ledger that verifies" {
   let d = _dir("ledger")
   X.start(d, "what if")
-  X.grow(d, ask, 1)
-  X.judge(d, fn(n) = { passed: true })
+  X.grow(d, fixed, 1)
+  X.check(d, fn(n) = { passed: true })
   let h = X.history(d)
   expect map(h, fn(e) = e.kind) == ["started", "asked", "tested", "tested", "tested"]
   expect X.check_record(d).ok == true

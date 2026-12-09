@@ -41,3 +41,26 @@ test "too short is refused, said" {
   expect I.log(d, "hi", [], "chat", null, "").ok == false
   remove_path(d)
 }
+
+test "an idea node: his exact quotes, when he said it, and what came from it" {
+  let d = _dir()
+  let r = I.keep(d, "what ifs are branches. like in the emerge code.", { quotes: ["what ifs are branches.", "think this solves the drift issue."], said: 1796844600000, ref: "q-1", tags: ["branches"] })
+  expect r.ok == true
+  let i = I.all(d)[0]
+  expect i.quotes == ["what ifs are branches.", "think this solves the drift issue."]
+  expect i.said_at == "2026-12-09T19:30:00.000Z"
+  expect i.said_on == "2026-12-09"
+  expect i.by == "James Brooks"
+  I.became(d, r.uuid, "branch.eg: leave the path, solve, come back", "0.60.822")
+  I.became(d, r.uuid, "Section 0 before every branch", "0.60.823")
+  let j = I.all(d)[0]
+  expect map(j.became, fn(b) = b.version) == ["0.60.822", "0.60.823"]
+  remove_path(d)
+}
+
+test "an idea kept elsewhere keeps its uuid, so it is never shown twice" {
+  let d = _dir()
+  let r = I.keep(d, "like we can branch for alternate timelines.", { uuid: "23999ce5-15cf-4b96-b6e0-2b39e948824d" })
+  expect r.uuid == "23999ce5-15cf-4b96-b6e0-2b39e948824d"
+  remove_path(d)
+}

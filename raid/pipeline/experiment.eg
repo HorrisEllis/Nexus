@@ -3,22 +3,24 @@
 // James Brooks, 2026-12-09: "using my framework. emerge. cos. also. each step. another task. versionium. like i want to play/expirament.
 // expand, list edge cases. test. record data. what if what if, negative impact branches down, and good branches up, like good outcome, bad
 // outcome." · before it: "like we can branch for alternate timelines ... mental simulations. counterfactuals. choices. miniworlds".
-// Agnostic: the asker (his framework through a model, or anything) says what a what-if could lead to; the judge (any check) tests a node.
+// Agnostic: the framework (any .framework of his, through a model, or anything) says what a what-if could lead to; the check (any) tests a
+// node. His names (2026-12-09): framework, check, momentum; never the coder's.
 // Each node is a branch (branch.eg, kind what-if) off its parent; good children sit one level up, bad one level down, so the tree reads as
 // the space of outcomes around the first what-if. Each node is another task (tasks.eg: needs its parent asked, gives its own). Every event
 // (started, asked, tested) is an entry in a hash-chained ledger (Emerge's own ledger.eg, ledger_file.eg), so the experiment is its own record.
 //   start(dir, what_if)                 → the experiment, its root node n1
-//   grow(dir, ask, depth)               → each node not yet asked, to depth: ask(what_if) → { good: [..], bad: [..], edge: [..] }
-//   judge(dir, check)                   → each node not yet tested: check(node) → { passed, measures?, why? }
+//   grow(dir, framework, depth)         → each node not yet asked, to depth: framework(what_if) → { good: [..], bad: [..], edge: [..] }
+//   check(dir, by)                      → each node not yet tested: by(node) → { passed, measures?, why? }
 //   tree(dir)                           → { nodes, up, down, levels: { <level>: [ids] }, edge_cases, failed }
 //   graph(dir) / write_tasks(dir)       → the nodes as tasks and conditions (tasks.eg's shape), written as .task and .condition files
 //   history(dir) / check_record(dir)    → the ledger's entries; ledger.eg's verify of its chain
-//   asker(root, door, model)            → an ask that uses his framework (the toolkit's steps) through a model
+//   framework(root, door, model, file)  → his .framework (file, from root; docs/innovation-toolkit.framework when "") through a model
 use "./store.eg" as S
 use "./branch.eg" as BR
 use "./tasks.eg" as TK
 use "./work.eg" as W
 use "./generate.eg" as G
+use "./framework.eg" as FW
 use "../../emerge/emerge/lang/cie/ledger.eg" as L
 
 fn _file(dir: string): string = dir + "/experiment.eg"
@@ -57,7 +59,7 @@ fn _clean(xs: any): list {
   return filter(map(xs, fn(x) = trim(str(x))), fn(x) = len(x) > 0 and upper(x) != "NONE")
 }
 
-fn grow(dir: string, ask: any, depth: num): map {
+fn grow(dir: string, framework: any, depth: num): map {
   var x = _load(dir)
   var asked = 0
   var more = true
@@ -66,7 +68,7 @@ fn grow(dir: string, ask: any, depth: num): map {
     for id in sort(keys(x.nodes)) {
       var n = x.nodes[id]
       if not n.asked and n.depth < depth {
-        let a = ask(n.what_if)
+        let a = framework(n.what_if)
         n.edge_cases = _clean(get(a, "edge", []))
         n.asked = true
         var kids = []
@@ -90,13 +92,13 @@ fn grow(dir: string, ask: any, depth: num): map {
   return { asked: asked, nodes: len(keys(x.nodes)) }
 }
 
-fn judge(dir: string, check: any): map {
+fn check(dir: string, by: any): map {
   var x = _load(dir)
   var tested = 0
   for id in sort(keys(x.nodes)) {
     var n = x.nodes[id]
     if n.result == null {
-      let r = check(n)
+      let r = by(n)
       n.result = { passed: get(r, "passed", false) == true, measures: get(r, "measures", {}), why: str(get(r, "why", "")), at: str(now_ms()) }
       x.nodes[id] = n
       _record(dir, "tested", { node: id, passed: n.result.passed, why: n.result.why, measures: n.result.measures })
@@ -154,10 +156,13 @@ fn history(dir: string): list {
 
 fn check_record(dir: string): map = L.verify(history(dir))
 
-/** his framework through a model: the toolkit's own steps say how good outcomes, bad outcomes and edge cases are found */
-fn asker(root: string, door: string, model: string): any {
-  let steps = G.toolkit_steps(root)
-  let method = join(map(steps, fn(s) = s.section + ": " + s.does), "\n")
+/** his framework through a model: any .framework of his (his 2026-12-09: "raid should be able to use different .frameworks for its reasoning.
+ *  the less hardcoded the better"); its own steps say how good outcomes, bad outcomes and edge cases are found */
+fn framework(root: string, door: string, model: string, file: string): any {
+  var f = file
+  if f == "" { f = "docs/innovation-toolkit.framework" }
+  let steps = get(FW.block_of(read_file(root + "/" + f)) ?? {}, "steps", [])
+  let method = join(map(steps, fn(s) = str(get(s, "section", get(s, "id", ""))) + ": " + str(get(s, "does", ""))), "\n")
   return fn(what_if) {
     let base = "Use this method, by James Brooks:\n" + method + "\n\nWhat if: " + what_if + "\n"
     let good = W.say(door, model, ".", base + "List up to 3 good outcomes it could lead to, each written as a new what if. One per line, each starting with \"- \". If none, answer NONE.")

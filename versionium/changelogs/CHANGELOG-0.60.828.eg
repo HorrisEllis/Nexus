@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.828: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-828-2026-12-09-his-names-and-idea-nodes : section id "changelog.0.60.828.s-0-60-828-2026-12-09-his-names-and-idea-nodes" uuid "d1fae604-9031-4bad-8f88-2026120908280" {
+  # 0.60.828 — 2026-12-09 — his names, any framework, every idea a node
+  James, 2026-12-09: "i dread to think what an asker is" · "instead of way, i mean, momentum." · "inner-critic"
+  "raid should be able to use different .frameworks for its reasoning. the less hardcoded the better"
+  "needs to be an idea.eg node. with exact quotes, data and time and what came from it"
+  "can you swap the 3bs with abolished? i like them less bias."
+
+  - The coder's names are gone: asker → framework, judge → check, runner → momentum (raid/pipeline/experiment.eg, timelines.eg, their tests). Inner-critic: where it goes is asked, not guessed.
+  - experiment.eg's framework(root, door, model, file) takes any .framework of his (docs/innovation-toolkit.framework when none is named), read by framework.eg; nothing about his toolkit is hardcoded in it.
+  - Every idea an idea node (raid/pipeline/idearium/ideas.eg keep, became): his exact words, each quote, the date and the time when known (core/when.eg), who, where, tags, and what came from it, appended with the version. An idea kept elsewhere keeps its uuid. Idearium's fold carries the new fields.
+  - Today's ideas kept so, 19 in all, each with what came from it (the files sit in Idearium's data folder, never committed).
+  - Models: every model installed at the door is abliterated (qwen2.5-coder 3b and 7b, llama3.2 3b, smallthinker 3b, DeepSeek-Coder-V2-Lite). The one 3b row that was not, in the inference catalog, is swapped.
+  - Proven: experiment 4/4, timelines 5/5, ideas 5/5.
+  - Not yet: the end state as a phase or spec (mapped, his words kept); the models coding genesis; inner-critic's place.
+}

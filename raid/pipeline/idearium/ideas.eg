@@ -5,10 +5,13 @@
 // Each idea is a box file, <idearium>/data/ideas/<uuid>.idea, written by whoever holds the idea (RAID's run, Copilot, the hub), read by any
 // module of the same system. Idearium's running server folds the files it has not seen into its own table (index.js foldIdeaFiles, through
 // this module's cli: no second writer on its table, no JSON file). Said once: an idea with a ref already kept comes back as it was.
-//   log(dir, text, tags, source, said, ref)   → { ok, existed, uuid, file, why }   dir: Idearium's data folder
+//   keep(dir, text, o)                        → { ok, existed, uuid, file, why }   o: { quotes, said (ms), said_on, by, source, tags, ref, uuid, became }
+//   became(dir, uuid, what, version)          → what came from it, appended
+//   log(dir, text, tags, source, said, ref)   → keep(), the older call
 //   all(dir)                                  → every idea kept, oldest first
 //   by_ref(dir, ref)                          → the idea with that ref, or null
 use "../store.eg" as S
+use "../../../emerge/emerge/lang/core/when.eg" as T
 
 let HEX = "0123456789abcdef"
 
@@ -46,19 +49,42 @@ fn by_ref(dir: string, ref: string): any {
   return null
 }
 
-fn log(dir: string, text: string, tags: list, source: string, said: any, ref: string): map {
-  let t = trim(text)
-  if len(t) < 3 { return { ok: false, why: "an idea needs at least 3 characters" } }
+// 2026-12-09, his: "needs to be an idea.eg node. with exact quotes, data and time and what came from it". Each idea is a node of the idea kind
+// (emerge/kinds/idea.eg): text exact (his words, never cleaned up), quotes (each exact quote it holds, the text first), said (ms) and said_at
+// (the date and time, emerge/emerge/lang/core/when.eg, UTC) when the moment is known, said_on (the date) always, by, source, ref, tags, phase,
+// and became (what came from it, appended, never rewritten). An idea already kept elsewhere keeps its uuid (o.uuid), so Idearium never
+// shows it twice.
+fn keep(dir: string, text: string, o: map): map {
+  if len(text) < 3 { return { ok: false, why: "an idea needs at least 3 characters" } }
+  let ref = str(get(o, "ref", ""))
   let had = by_ref(dir, ref)
   if had != null { return { ok: true, existed: true, uuid: had.uuid, file: _folder(dir) + "/" + had.uuid + ".idea" } }
   if not path_exists(dir) { make_dir(dir) }
   make_dir(_folder(dir))
-  let uuid = new_uuid(t)
+  var uuid = str(get(o, "uuid", ""))
+  if uuid == "" { uuid = new_uuid(text) }
   let at = now_ms()
-  var idea = { uuid: uuid, slug: _slug(t), text: t, tags: tags, phase: "seed", source: source, createdAt: at, updatedAt: at }
-  if said != null { idea.said = said }
+  let said = get(o, "said", null)
+  var idea = { uuid: uuid, slug: _slug(text), text: text, quotes: get(o, "quotes", [text]), by: str(get(o, "by", "James Brooks")),
+    source: str(get(o, "source", "chat")), tags: get(o, "tags", []), phase: "seed", became: get(o, "became", []), createdAt: at, updatedAt: at }
+  if said != null { idea.said = said; idea.said_at = T.iso(said); idea.said_on = T.date(said) } else { idea.said_on = str(get(o, "said_on", T.date(at))) }
   if ref != "" { idea.ref = ref }
   let file = _folder(dir) + "/" + uuid + ".idea"
   S.save(file, "idea", idea)
   return { ok: true, existed: false, uuid: uuid, file: file }
 }
+
+/** what came from it, appended: { what, version, at, at_iso } */
+fn became(dir: string, uuid: string, what: string, version: string): map {
+  let file = _folder(dir) + "/" + uuid + ".idea"
+  if not path_exists(file) { return { ok: false, why: "no idea " + uuid } }
+  var i = S.load(file)
+  let at = now_ms()
+  i.became = push(get(i, "became", []), { what: what, version: version, at: at, at_iso: T.iso(at) })
+  i.updatedAt = at
+  S.save(file, "idea", i)
+  return { ok: true, idea: i }
+}
+
+/** the older call, kept: the same as keep() */
+fn log(dir: string, text: string, tags: list, source: string, said: any, ref: string): map = keep(dir, trim(text), { tags: tags, source: source, said: said, ref: ref })

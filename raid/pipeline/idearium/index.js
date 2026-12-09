@@ -393,7 +393,9 @@ export class IdeaOS {
           parentIdea: null, linkedSpec: null, resonanceWith: [], tensionWith: [], openGaps: [],
           stability: { execution: 1.0, runtime: 1.0, effectiveness: 1.0, rigidity: 1.0, persistence: 1.0 }, compartment: null,
           archiveReason: null, archivedAt: null, causedBy: null, source: i.source || 'file', createdAt: i.createdAt, updatedAt: i.updatedAt,
-          ...(i.said ? { said: i.said } : {}), ...(i.ref ? { ref: i.ref } : {}) });
+          ...(i.said ? { said: i.said } : {}), ...(i.ref ? { ref: i.ref } : {}),
+          ...(i.quotes ? { quotes: i.quotes } : {}), ...(i.said_at ? { saidAt: i.said_at } : {}), ...(i.said_on ? { saidOn: i.said_on } : {}),
+          ...(i.by ? { by: i.by } : {}), ...(i.became ? { became: i.became } : {}) });
         n++;
       }
       if (n) saveDB(this.db, ['ideas']);

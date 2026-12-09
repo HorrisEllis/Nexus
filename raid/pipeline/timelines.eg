@@ -4,12 +4,12 @@
 // alternate timelines. different versions. measure deviations. find anomolies. benchmark. yes like mental simulations. counterfactuals.
 // choices. miniworlds, projects that stem from another, potential avenue. immense amount branches can do" · "yes. think of the amount of
 // things you can do with that. how much problems that could solve."
-// Agnostic: a way is anything (a model, a prompt, a design, a plan, a choice); the runner does it, the test judges it, the measures are any
+// Agnostic: a way is anything (a model, a prompt, a design, a plan, a choice); momentum carries it out, the check judges it (his names, 2026-12-09: framework, check, momentum), the measures are any
 // numbers the test gives back. Nothing here knows a domain. The instrument is his, already in Emerge: wave.eg's sigma (deviation from the
 // line's own baseline) and delta (the gap past the band its own peaks hold); an anomaly is a delta past that band. Below three values on the
 // line there is no baseline (his "Three = an invariant (not a fact)"): said, never guessed.
 //   fork(dir, parent, gate, ways)              → the branches opened, one per way ({ name, way }), kind "timeline", each noting its way
-//   run(dir, ids, runner, judge)               → each branch run: runner(way) → output; judge(output) → { passed, measures: { name: num } };
+//   run(dir, ids, momentum, check)             → each branch run: momentum(way) → output; check(output) → { passed, measures: { name: num } };
 //                                                 kept on its branch (result); none deleted, none closed
 //   measure(results, line)                     → per version, per measure: { x, from_line, sigma, delta, anomaly, why }; line: { <measure>:
 //                                                 [the line's own earlier values] }; below three, baseline null and said
@@ -34,14 +34,14 @@ fn _branch(dir: string, id: string): any {
   return xs[0]
 }
 
-fn run(dir: string, ids: list, runner: any, judge: any): list {
+fn run(dir: string, ids: list, momentum: any, check: any): list {
   var out = []
   for id in ids {
     let b = _branch(dir, id)
     if b != null {
       let started = now_ms()
-      let output = runner(b.way)
-      let t = judge(output)
+      let output = momentum(b.way)
+      let t = check(output)
       var ms = get(t, "measures", {})
       let res = { output: output, passed: get(t, "passed", false) == true, measures: ms, why: str(get(t, "why", "")), ms: now_ms() - started, at: str(now_ms()) }
       out = push(out, BR.note(dir, id, "result", res).branch)

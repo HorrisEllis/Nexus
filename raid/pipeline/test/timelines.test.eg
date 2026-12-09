@@ -71,14 +71,14 @@ test "real: two versions of the tally counter's number through EmergentGraphics'
   if path_exists(egx) {
     let d = _dir("egx")
     let vs = TL.fork(d, "bmxgepbda", "el-e1", [{ name: "small", way: 20 }, { name: "big", way: 48 }])
-    let runner = fn(h) {
+    let momentum = fn(h) {
       let job = d + "/v" + str(h) + ".job"
       let scene = { egx: 1, background: [24, 24, 28], size: { w: 480, h: 72 }, root: { id: "root", type: "group", w: 480, h: 72, layout: { dir: "col", gap: 4, pad: 8 },
         children: [{ id: "e1", type: "text", text: "0", w: 200, h: h }] } }
       S.save(job, "job", { scene: scene, expect: ["0"], out: d + "/v" + str(h) + ".bmp" })
       return job
     }
-    let judge = fn(job) {
+    let check = fn(job) {
       let t0 = now_ms()
       let r = proc_run(egx, [job])
       let at = find_text(r.out, "\{\"ok\"")
@@ -86,7 +86,7 @@ test "real: two versions of the tally counter's number through EmergentGraphics'
       if at >= 0 { ok = parse_json(slice(r.out, at, len(r.out))).ok == true }
       return { passed: ok, measures: { ms: now_ms() - t0 } }
     }
-    let rs = TL.run(d, map(vs, fn(v) = v.id), runner, judge)
+    let rs = TL.run(d, map(vs, fn(v) = v.id), momentum, check)
     expect len(rs) == 2
     let c = TL.compare(d, map(vs, fn(v) = v.id), {})
     print("egx versions passed: " + json(c.passed) + " of " + json(map(vs, fn(v) = v.id)))

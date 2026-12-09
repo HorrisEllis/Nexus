@@ -3613,3 +3613,13 @@ phases_addendum_2026_12_05_one_door:
 # hash-chained record by ledger.eg; asker() his toolkit's steps through a model). Proof: raid/pipeline/test/experiment.test.eg 4/4. Live (3b,
 # 7 s): 3 good, 0 bad; "RAID" read as disk RAID; edge cases not edge cases: the asker lacks Nexus's context. Kept in raid/data/experiments.
 # Open: the asker given Nexus's context and held to both sides; Versionium snapshots; COS runs it as a pipeline; whatif compartments; the canvas.
+
+# ── ADDENDUM 2026-12-09 (0.60.828) — PC35: his names; any framework; the end state a phase; genesis (his) ──
+# James, 2026-12-09: "i dread to think what an asker is" · "instead of way, i mean, momentum." Built: framework (says what a what-if leads to,
+# any .framework of his), check (tests a node), momentum (carries a way out). "inner-critic" said the same hour: its place asked.
+# His, the same day, mapped here for the next slice: "like the end state can be a phase. a spec, something in nexus that needs to be fixed." —
+# experiment.start takes a .phase, a .spec or a found fault as its end state and grows backward from it (the end state agnostic, CLAUDE.md).
+# "get the models to code genesis. its able to use the autocomplete to predict right?" — found: genesis.spec (raid/pipeline/idearium/spec-
+# engine/templates/genesis.spec, 1214 lines) is the end goal of 2026-11-20 (MG2). The autocomplete (emerge/emerge/lang/ide.js) lists the
+# language's own words (keywords, types, builtins and their arities); it does not predict what comes next. The WARP 2 autocomplete of
+# 2026-12-09 (encoder.eg) is said, not built. Which prediction he means is asked.

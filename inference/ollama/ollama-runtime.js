@@ -147,7 +147,7 @@ function streamGenerate(opts, onToken, onDone, onError) {
 
 const MODEL_CATALOG = [
   { id:'qwen2.5-coder:1.5b', fitness:0.78, vram:1.5, speed:0.98, best:['completion','inline_assist'] },
-  { id:'qwen2.5-coder:3b',   fitness:0.83, vram:3.0, speed:0.90, best:['code_gen','gap_resolution','explanation'] },
+  { id:'huihui_ai/qwen2.5-coder-abliterate:3b', fitness:0.83, vram:3.0, speed:0.90, best:['code_gen','gap_resolution','explanation'] }, // his, 2026-12-09: "can you swap the 3bs with abolished? i like them less bias."
   { id:'qwen2.5-coder:7b',   fitness:0.88, vram:6.5, speed:0.75, best:['full_generation','architecture_review'] },
   { id:'qwen2.5-coder:14b',  fitness:0.94, vram:12.0,speed:0.55, best:['complex_generation','spec_writing'] },
   { id:'deepseek-coder-v2:16b',fitness:0.95,vram:14.0,speed:0.45,best:['large_generation','architecture'] },
