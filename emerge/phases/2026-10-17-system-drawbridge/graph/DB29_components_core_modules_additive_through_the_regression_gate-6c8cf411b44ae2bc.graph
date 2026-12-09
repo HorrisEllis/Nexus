@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796824294838
+exported_at: 1796828893297
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796824294838
-lastSeenAt: 1796824294838
+firstSeenAt: 1796828893297
+lastSeenAt: 1796828893297
 fingerprint: null
 payload:
   for: DB29_components_core_modules_additive_through_the_regression_gate
@@ -39,7 +39,8 @@ payload:
     deps:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
-    dependents: []
+    dependents:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
     upstream:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB10_shadow_and_negative_space_at_the_drawbridge
@@ -73,7 +74,8 @@ payload:
       - docs/2026-10-24-sovereign-systems-phasemap.spec::SV5_clear_glass_guardian_orchestrator
       - docs/2026-10-24-sovereign-systems-phasemap.spec::SV6_loom_idearium_copilot
       - docs/2026-10-24-sovereign-systems-phasemap.spec::SV7_intelligence_cos_cortex
-    downstream: []
+    downstream:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
     blockedBy:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
@@ -87,7 +89,7 @@ payload:
       - >-
         depends on (2): DB27_crf_cie_eg_is_each_systems_core,
         DB28_every_crossing_measured_versioned_reversible · all upstream 32
-      - 'needed by (0): —'
+      - 'needed by (1): DB32_raid_modules_pipeline_automation_canvas'
     edges:
       - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
         kind: declared

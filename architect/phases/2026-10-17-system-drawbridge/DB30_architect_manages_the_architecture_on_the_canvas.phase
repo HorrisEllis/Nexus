@@ -9,11 +9,11 @@ intent: null
 summary: DB30_architect_manages_the_architecture_on_the_canvas (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796823522024
+exported_at: 1796824294841
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796823522024
-lastSeenAt: 1796823522024
+firstSeenAt: 1796824294841
+lastSeenAt: 1796824294841
 fingerprint: null
 payload:
   id: DB30_architect_manages_the_architecture_on_the_canvas
@@ -28,4 +28,4 @@ payload:
     - DB27_crf_cie_eg_is_each_systems_core
   blocks: []
   spec: null
-  graph: 18e5da8599f8d985
+  graph: cc49c10121c7d30c

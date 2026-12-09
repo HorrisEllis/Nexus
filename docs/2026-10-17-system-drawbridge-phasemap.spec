@@ -776,7 +776,7 @@ stays the ratchet; the wall is the proof.
       status: MAPPED
       his: "i want this done. what if we make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through it. · the compiler does this. maybe have flags or options to enable these as features. (2026-12-09)"
       depends_on: [DB27_crf_cie_eg_is_each_systems_core]
-      files: [emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/eg.js, emerge/emerge/lang/core/primitives.eg, emerge/emerge/spec/crf-cie-eg.spec]
+      files: [emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/eg.js, emerge/emerge/lang/core/primitives.eg, emerge/emerge/spec/crf-cie-eg.spec, emerge/emerge/lang/cie/build.eg, emerge/emerge/lang/cie/change.eg, emerge/emerge/lang/native/emerge.eg]
       does: >-
         (a) The encoder is modular and open-ended: each form CRF-CIE-EG encodes to and from (its own bytes; UTF-8, UTF-16 at the edges, per the
         2026-12-09 addendum's contract) is a module, and a new one is added, never edited in. (b) The encoder is versioned, and the compiler
@@ -795,8 +795,45 @@ stays the ratchet; the wall is the proof.
           core is the modules it declares, and the compiler builds it from them. So the encoder upgrade in (b) is one case of a module upgraded
           by the compiler, and the flags of (c) are modules on or off.
         gate_out: "one aspect of CRF-CIE-EG added, upgraded and removed through the compiler, a system built with and without it, every step in the ledger"
+      expanded_2026_12_09_egx_the_test_surface:
+        his: "yes its replacing utf-8. i also need looking glass/emergentgraphics updated through the compiler as the test surface. (2026-12-09)"
+        reading: >-
+          DB31's gate is met only when EGX (EmergentGraphics, formerly Looking Glass) builds with the new compiler, its tests pass, and its
+          builds are in EGX's own change ledger (EmergentGraphics/data/changes), so the compiler's every change is tried on a whole real
+          program (text, fonts, layers, motion) and not only on the compiler's tests. The encoder change (UTF-8 replaced, (a)) is proven on
+          EGX's text first: the same glyphs, the same frames.
+        gate_out: "EGX rebuilt by the new emerge.exe, its programs byte-equal to the last compiler's, its tests pass, each build an entry in EGX's ledger"
 
   # ── ADDENDUM 2026-12-09 (0.60.812) — DB28's first slice built: the change ledger (his "yes.") ──
   # emerge/emerge/lang/cie/change.eg + change_cli.eg (bin/change.exe); crf-cie-eg.spec MOD-CHANGE. RAID is baselined (version 1). Open: the
   # deviation of each crossing (DB28 a), the compiler calling it on every build (DB31), Versionium answering the asks (DB27), the canvas
   # drawing the ledger (DB30).
+
+  # ── ADDENDUM 2026-12-09 (0.60.813) — RAID's modules, the canvas from Emerge, the compiler carrying CRF-CIE-EG, EGX the test surface (his) ──
+  # James, 2026-12-09: "copilot is the front door to nexus. raid is the orchastrator with copilot. then the pipeline is what work runs through,
+  # automation engine is what maps workflows, the canvas is the map of it all. making it all explicit. node based canvas. step by step, planning,
+  # building piece by piece like a torrent, nonlinear. the canvas can be for any relationship, process, its agnostic and domain independany."
+  # · "i want them as modules for raid. i want a canvas built from emerge. i want emerge core and compiler using the crf-cie-eg. using the new
+  # chanfgweas" · shown the order (core first, ahead of WARP 2 and Intelligence) and asked to confirm: "yes its replacing utf-8. i also need
+  # looking glass/emergentgraphics updated through the compiler as the test surface."
+  # Read: "the new chanfgweas" is the new changes, the change ledger (0.60.812). "yes" takes the order: DB31 first, then DB32, then DB30. "its
+  # replacing utf-8" confirms crf-cie-eg.spec's 2026-12-09 encoding addendum (CRF-CIE-EG Emerge's own bytes, UTF-8 an adapter at the edge) as
+  # part of DB31 (a). Looking Glass is EmergentGraphics (EGX, D:/Emergence/Projects/1-Active/EmergentGraphics; README.eg "Looking Glass"): every
+  # step of DB31 and DB32 is proven by rebuilding EGX with the new compiler and running its own tests, its frames compared with the last build.
+  # Supersedes, said to him: the coder's 2026-12-09 proposal that the canvas host sit in Pillar (his answer: modules for RAID); cos/ui/canvas
+  # (ERAVOS's JavaScript canvas, imported 2026-11-14) is retired once raid/canvas runs.
+  # DB31 expanded above (expanded_2026_12_09_egx_the_test_surface).
+  phases_2026_12_09_b:
+    DB32_raid_modules_pipeline_automation_canvas:
+      status: MAPPED
+      depends_on: [DB29_components_core_modules_additive_through_the_regression_gate, DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag]
+      files: [raid/compartment.eg, raid/pipeline, raid/automation, raid/canvas, cos/ui/canvas, cos/ui/automation, cos/ui/pipeline-editor]
+      does: >-
+        His layers made explicit: Copilot the front door; RAID the orchestrator, with Copilot; the pipeline what work runs through; the
+        automation engine what maps workflows; the canvas the map of it all. The pipeline, the automation engine and the canvas are modules of
+        RAID, added on RAID's core through the regression gate (DB29). The canvas is written in Emerge, drawn with EGX: node based, domain
+        independent (its host knows nodes, relations and states, never a domain; pipeline and automation each register their own kinds of
+        node, as can any domain), and built piece by piece like a torrent: each node planned, building or done, filled in any order, its
+        missing pieces and what waits on them shown. An edit on the canvas is an ask through the owning module, so it lands in RAID's change
+        ledger. cos/ui/automation (32 files, the same count as raid/automation) is compared first and removed if a leftover copy.
+      gate_out: "raid/canvas draws a pipeline and a workflow from their own modules; a node edited on it lands as a change in RAID's ledger; cos/ui/canvas retired"

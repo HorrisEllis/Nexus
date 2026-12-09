@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
+context: >-
+  pipeline phase DB32_raid_modules_pipeline_automation_canvas of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB32_raid_modules_pipeline_automation_canvas (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796828893304
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796828893304
+lastSeenAt: 1796828893304
+fingerprint: null
+payload:
+  id: DB32_raid_modules_pipeline_automation_canvas
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/compartment.eg
+  depends_on:
+    - DB29_components_core_modules_additive_through_the_regression_gate
+    - DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+  blocks: []
+  spec: null
+  graph: d93ff811d9dcb52a

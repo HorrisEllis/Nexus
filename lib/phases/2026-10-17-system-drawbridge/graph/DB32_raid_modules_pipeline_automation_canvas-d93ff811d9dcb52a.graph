@@ -1,0 +1,90 @@
+envelope: 1
+uuid: nexus-export-graph-phase:DB32_raid_modules_pipeline_automation_canvas:d93ff811d9dcb52a
+type: graph
+id: phase:DB32_raid_modules_pipeline_automation_canvas:d93ff811d9dcb52a
+context: dependency graph of phase DB32_raid_modules_pipeline_automation_canvas
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796828893304
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796828893304
+lastSeenAt: 1796828893304
+fingerprint: null
+payload:
+  for: DB32_raid_modules_pipeline_automation_canvas
+  kind: phase
+  repo: null
+  hash: d93ff811d9dcb52a
+  nodes:
+    - path: raid/compartment.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 26
+    deps:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+    dependents: []
+    upstream:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB10_shadow_and_negative_space_at_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB11_cos_compartment_per_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB12_the_ui_handshake
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB13_the_tunnel
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB14_heartbeat_over_routes
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB15_toasts_declared
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB16_a_registry_for_each_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB22_the_root_and_the_missing_four
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB24_cos_reads_only_the_registry
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB25_the_lifecycle_verbs
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB2_the_registry_says_what_it_offers
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB3_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB5_the_handshake_for_every_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB6_move_the_crossings
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB7_the_ui_floats_on_top
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB8_agents_have_it
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB9_every_repo_generates_its_registry
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::CS12_the_mover_is_proven
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV0_the_census_tells_the_truth
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV1_every_table_has_one_owner
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV2_core_files_go_home
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV3_components_and_architect
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV4_ollama_versionium_diagnostic
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV5_clear_glass_guardian_orchestrator
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV6_loom_idearium_copilot
+      - docs/2026-10-24-sovereign-systems-phasemap.spec::SV7_intelligence_cos_cortex
+    downstream: []
+    blockedBy:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 26 · ON THE CRITICAL PATH · blocked by
+        DB29_components_core_modules_additive_through_the_regression_gate,
+        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+      - >-
+        depends on (2): DB29_components_core_modules_additive_through_the_regression_gate,
+        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag · all upstream 34
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+        kind: declared
+      - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+        kind: declared

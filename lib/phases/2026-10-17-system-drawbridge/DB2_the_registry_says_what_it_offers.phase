@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB2_the_registry_says_what_it_offers
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB2_the_registry_says_what_it_offers
+context: >-
+  pipeline phase DB2_the_registry_says_what_it_offers of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB2_the_registry_says_what_it_offers (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796823521920
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823521920
+lastSeenAt: 1796823521920
+fingerprint: null
+payload:
+  id: DB2_the_registry_says_what_it_offers
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 7767951a7b497030

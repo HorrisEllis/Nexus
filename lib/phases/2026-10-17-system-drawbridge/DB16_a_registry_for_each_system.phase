@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB16_a_registry_for_each_system
 context: pipeline phase DB16_a_registry_for_each_system of docs/2026-10-17-system-drawbridge-phasemap.spec
 intent: null
-summary: DB16_a_registry_for_each_system (?) — 4 file(s)
+summary: DB16_a_registry_for_each_system (?) — 7 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755867
+exported_at: 1796824294793
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755867
-lastSeenAt: 1792841755867
+firstSeenAt: 1796824294793
+lastSeenAt: 1796824294793
 fingerprint: null
 payload:
   id: DB16_a_registry_for_each_system
@@ -20,6 +20,9 @@ payload:
   layer: null
   status: OPEN
   files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+    - lib/registry-draft.js
     - idearium/repo/architecture.js
     - lib/system-registry.js
     - lib/node-export.js
@@ -27,4 +30,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 956abeef324b7587
+  graph: 08c4f51d7fd9f242

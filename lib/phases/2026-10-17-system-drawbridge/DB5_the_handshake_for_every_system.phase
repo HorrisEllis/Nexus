@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB5_the_handshake_for_every_system
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB5_the_handshake_for_every_system
+context: >-
+  pipeline phase DB5_the_handshake_for_every_system of
+  docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB5_the_handshake_for_every_system (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796823521931
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823521931
+lastSeenAt: 1796823521931
+fingerprint: null
+payload:
+  id: DB5_the_handshake_for_every_system
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+    - orchestrator/lib/contract-handshake.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: c243f2cce9d4cc5c

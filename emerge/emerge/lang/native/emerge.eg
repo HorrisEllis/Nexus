@@ -12,6 +12,9 @@ use "./box_text.eg" as box_text
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
 use "./lineage.eg" as lineage
+// MOD-BUILD (crf-cie-eg.spec, DB31; his 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"):
+// every build lands in the change ledger of the system its main file belongs to (lang/cie/build.eg); --no-changes leaves it out
+use "../cie/build.eg" as build_record
 use "./world_text.eg" as world_text
 use "./ledger_text.eg" as ledger_text
 use "./ledger_file_text.eg" as ledger_file_text
@@ -46,6 +49,7 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
 let VERSION = "1.13.0"
 // emerge prog.eg --test: the program's test blocks run after it, as eg test does (CIE5); only the main file's tests, as eg test
 var TEST_MODE = false
+var RECORD_CHANGES = true
 var KNOWN_DEFAULTS = {}
 var MAIN_PATH = ""
 
@@ -247,7 +251,7 @@ fn main() {
   let a = args()
   if len(a) > 0 and is_box_file(replace(a[0], "\\", "/")) { exit(open_by_kind(a)) }
   if len(a) == 0 {
-    print("usage: emerge <main.eg> [-o out] [--test] [--target linux|windows]")
+    print("usage: emerge <main.eg> [-o out] [--test] [--target linux|windows] [--no-changes]")
     return 1
   }
   var main_path = ""
@@ -260,6 +264,9 @@ fn main() {
       i += 2
     } else if a[i] == "--test" {
       TEST_MODE = true
+      i += 1
+    } else if a[i] == "--no-changes" {
+      RECORD_CHANGES = false
       i += 1
     } else if a[i] == "--target" and i + 1 < len(a) {
       target = a[i + 1]
@@ -289,7 +296,15 @@ fn main() {
   let m = load(MAIN_PATH, false, null)
   let program = cg.compile_bundle({ modules: modules, main: m })
   // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
-  lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
+  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
+  // MOD-BUILD: in the system's own ledger before the program is written; a record that cannot be written fails the build, as the lineage does
+  if RECORD_CHANGES {
+    let sys = build_record.system_of(MAIN_PATH)
+    if sys != null {
+      build_record.write(sys, { compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH, output: out, hash: hex(sha256(program)),
+        bytes: len(program), lineage: hex(sha256(read_bytes(lineage_path))), modules: modules })
+    }
+  }
   write_bytes(out, program)
   chmod_exec(out)
   return 0

@@ -1,0 +1,115 @@
+// lang/cie/build.eg — CRF-CIE-EG's build record: every build in the change ledger of the system it belongs to (MOD-BUILD, crf-cie-eg.spec;
+// DB31, docs/2026-10-17-system-drawbridge-phasemap.spec). One module of CRF-CIE-EG (DB31: each aspect a module).
+// James Brooks, 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas" · "yes its replacing utf-8. i
+// also need looking glass/emergentgraphics updated through the compiler as the test surface."
+//
+// A system is a folder holding data/changes/ledger (change.eg's, once baselined). Its builds go beside that ledger, in data/changes/builds:
+// a hash-chained ledger of their own (ledger.eg's entry, ledger_file.eg's file), so the change ledger's seq stays its version.
+//
+//   system_of(path)                       → the nearest folder above path (a file or folder) holding data/changes/ledger, or null
+//   from_version(sys)                     → the system's last version (change.eg's baseline or change), 0 when none
+//   unversioned(sys, modules)             → each module { path, hash } whose bytes are in no version of the system (change.eg's blobs):
+//                                           edited since the last version, or another system's code. Built-in modules ("<...>") skipped.
+//   write(sys, b)                         → the entry written. b: { compiler, version, target, main, output, hash, bytes, lineage, modules }
+//   history(sys)                          → the build entries, oldest first
+//   check(sys)                            → ledger.eg's verify of the builds' chain
+use "./ledger.eg" as L
+use "./ledger_file.eg" as LF
+use "./change.eg" as C
+
+// how far up a build looks for its system; a path has far fewer folders than this
+let MAX_UP = 24
+
+fn builds_path(sys) = C.home(sys) + "/builds"
+
+fn _parent(d) {
+  if d == "." or d == "" { return ".." }
+  var i = len(d) - 1
+  while i >= 0 {
+    if d[i] == "/" {
+      let rest = slice(d, i + 1, len(d))
+      // a path of ".." only (../..) climbs by one more
+      if rest == ".." { return d + "/.." }
+      if i == 0 { return "/" }
+      return slice(d, 0, i)
+    }
+    i -= 1
+  }
+  if d == ".." { return "../.." }
+  // a drive (D:) or one folder name: its parent is the working folder's, when the name was relative
+  if len(d) == 2 and d[1] == ":" { return null }
+  return "."
+}
+
+fn _dir_of(path) {
+  let p = replace(path, "\\", "/")
+  if is_dir(p) { return p }
+  var i = len(p) - 1
+  while i >= 0 {
+    if p[i] == "/" {
+      if i == 0 { return "/" }
+      return slice(p, 0, i)
+    }
+    i -= 1
+  }
+  return "."
+}
+
+fn _is_system(d) = path_exists(C.home(d) + "/ledger")
+
+fn system_of(path) {
+  var d = _dir_of(path)
+  var steps = 0
+  while d != null and steps < MAX_UP {
+    if _is_system(d) { return d }
+    if d == "/" { return null }
+    d = _parent(d)
+    steps += 1
+  }
+  return null
+}
+
+fn from_version(sys) {
+  var v = 0
+  for e in C.history(sys) {
+    if has(e.body, "version") { v = e.body.version }
+  }
+  return v
+}
+
+fn _starts(s, x) = len(s) >= len(x) and slice(s, 0, len(x)) == x
+
+fn unversioned(sys, modules) {
+  var out = []
+  for m in modules {
+    let p = str(get(m, "path", ""))
+    if not _starts(p, "<") {
+      let h = str(get(m, "hash", ""))
+      if h == "" or not path_exists(C.home(sys) + "/blobs/" + h) { out = push(out, p) }
+    }
+  }
+  return sort(out)
+}
+
+fn write(sys, b) {
+  let path = builds_path(sys)
+  let h = LF.open_ledger(path).head
+  let body = { compiler: str(get(b, "compiler", "")), version: str(get(b, "version", "")), target: str(get(b, "target", "")),
+    main: str(get(b, "main", "")), output: str(get(b, "output", "")), hash: str(get(b, "hash", "")), bytes: get(b, "bytes", 0),
+    lineage: str(get(b, "lineage", "")), from_version: from_version(sys), unversioned: unversioned(sys, get(b, "modules", [])) }
+  let core = { seq: h.seq + 1, kind: "build", body: body, prev: h.hash }
+  let e = { seq: core.seq, kind: "build", body: body, prev: h.hash, hash: L.hash_entry(core) }
+  LF.write_entry(path, e)
+  if LF.open_ledger(path).count != core.seq { raise("build: {path} did not take entry {core.seq}: the build is not recorded") }
+  return e
+}
+
+fn history(sys) {
+  let p = builds_path(sys)
+  if not path_exists(p) { return [] }
+  var out = []
+  for r in LF.decode_records(read_bytes(p)).records { out = push(out, parse_json(r)) }
+  return out
+}
+
+fn check(sys) = L.verify(history(sys))

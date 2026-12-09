@@ -9,11 +9,11 @@ intent: null
 summary: DB23_autopilot_to_the_orchestrator (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1792875541762
+exported_at: 1796823522007
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792875541762
-lastSeenAt: 1792875541762
+firstSeenAt: 1796823522007
+lastSeenAt: 1796823522007
 fingerprint: null
 payload:
   id: DB23_autopilot_to_the_orchestrator
@@ -30,4 +30,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 640b7dbdcb4ce1b1
+  graph: 263e581239b26550

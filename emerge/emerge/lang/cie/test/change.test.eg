@@ -76,3 +76,25 @@ test "any version is restored whole from the ledger's store (reversal)" {
   remove_path(out)
   remove_path(sys)
 }
+
+test "a system leaves out what it names in data/changes/skip: its build output, say; another system is unchanged" {
+  let sys = fresh("skip")
+  make_dir(sys + "/build")
+  write_file(sys + "/build/out.exe", "bytes")
+  make_dir(sys + "/data")
+  make_dir(sys + "/data/changes")
+  write_file(sys + "/data/changes/skip", "# what this system leaves out\nbuild\n")
+  let b = C.baseline(sys, "test", "first")
+  expect b.files == 2
+  expect has(C.version_files(sys, 1), "build/out.exe") == false
+  write_file(sys + "/build/out.exe", "other bytes")
+  write_file(sys + "/lib/a.eg", "fn a() = 2\n")
+  let r = C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "w", by: "t", tests: ok_tests })
+  expect r.delta.changed == ["lib/a.eg"]
+  let other = fresh("noskip")
+  make_dir(other + "/build")
+  write_file(other + "/build/out.exe", "bytes")
+  expect C.baseline(other, "test", "first").files == 3
+  remove_path(sys)
+  remove_path(other)
+}

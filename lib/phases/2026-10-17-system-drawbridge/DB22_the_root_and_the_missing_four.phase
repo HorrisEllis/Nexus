@@ -9,11 +9,11 @@ intent: null
 summary: DB22_the_root_and_the_missing_four (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1792875541760
+exported_at: 1796823522004
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792875541760
-lastSeenAt: 1792875541760
+firstSeenAt: 1796823522004
+lastSeenAt: 1796823522004
 fingerprint: null
 payload:
   id: DB22_the_root_and_the_missing_four
@@ -31,4 +31,4 @@ payload:
     - DB21_one_registry_schema_every_level
   blocks: []
   spec: null
-  graph: 79ee6cb9de3def15
+  graph: 3f7795d29da98bfa

@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796824294833
+exported_at: 1796828893292
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796824294833
-lastSeenAt: 1796824294833
+firstSeenAt: 1796828893292
+lastSeenAt: 1796828893292
 fingerprint: null
 payload:
   for: DB27_crf_cie_eg_is_each_systems_core
@@ -157,6 +157,7 @@ payload:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB30_architect_manages_the_architecture_on_the_canvas
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
     blockedBy:
       - docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
     unlocks:
@@ -172,8 +173,8 @@ payload:
         needed by (4): DB28_every_crossing_measured_versioned_reversible,
         DB29_components_core_modules_additive_through_the_regression_gate,
         DB30_architect_manages_the_architecture_on_the_canvas,
-        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag · finishing it unlocks
-        DB28_every_crossing_measured_versioned_reversible,
+        DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag · all downstream 5 ·
+        finishing it unlocks DB28_every_crossing_measured_versioned_reversible,
         DB30_architect_manages_the_architecture_on_the_canvas,
         DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
     edges:

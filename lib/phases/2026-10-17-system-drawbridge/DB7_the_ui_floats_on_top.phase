@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB7_the_ui_floats_on_top
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB7_the_ui_floats_on_top
+context: pipeline phase DB7_the_ui_floats_on_top of docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB7_the_ui_floats_on_top (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796823521938
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823521938
+lastSeenAt: 1796823521938
+fingerprint: null
+payload:
+  id: DB7_the_ui_floats_on_top
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 28397b3e190517b5

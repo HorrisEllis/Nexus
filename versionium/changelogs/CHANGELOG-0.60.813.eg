@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.813: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-813-2026-12-09-every-build-in-its-systems-ledger : section id "changelog.0.60.813.s-0-60-813-2026-12-09-every-build-in-its-systems-ledger" uuid "1e796338-80bd-4b56-8bb6-9b9eebabd5fb" {
+  # 0.60.813 — 2026-12-09 — Every build in its system's own ledger; EmergentGraphics the compiler's test surface
+  James, 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas" · "yes its replacing utf-8. i also need looking glass/emergentgraphics updated through the compiler as the test surface."
+  Earlier the same day, the layers he made explicit: "copilot is the front door to nexus. raid is the orchastrator with copilot. then the pipeline is what work runs through, automation engine is what maps workflows, the canvas is the map of it all." · "i want them as modules for raid. i want a canvas built from emerge."
+
+  - The compiler records every build in the change ledger of the system it belongs to (CRF-CIE-EG, lang/cie/build.eg; crf-cie-eg.spec MOD-BUILD). Nothing to remember to run. --no-changes leaves one build out.
+  - Each build says which version of its system it was built from, and which of its modules are in no version yet (edited since, or another system's code).
+  - A system names what its versions leave out, in its own data/changes/skip (EmergentGraphics leaves out its build folder).
+  - Emerge and EmergentGraphics are now systems with their own change ledgers. The compiler's own build of itself is in Emerge's.
+  - Proven: the compiler rebuilds itself byte for byte (stages 1, 2 and 3 the same); native tests build 3/3, change 5/5, crf 6/6, lineage 7/7, relationships 4/4.
+  - EmergentGraphics, the test surface: its 17 programs byte-identical from the old compiler and the new; every suite passes; both golden frames byte-identical. One stale test brought up to Emerge (builtin B-04, its L-103).
+  - Mapped: RAID's modules, the pipeline, the automation engine and a canvas written in Emerge, any domain, built piece by piece (DB32).
+  - Not yet: the encoder replacing UTF-8; older programs upgraded by the compiler; the other parts of CRF-CIE-EG on or off by flag.
+}

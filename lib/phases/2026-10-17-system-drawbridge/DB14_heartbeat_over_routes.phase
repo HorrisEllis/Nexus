@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB14_heartbeat_over_routes
 context: pipeline phase DB14_heartbeat_over_routes of docs/2026-10-17-system-drawbridge-phasemap.spec
 intent: null
-summary: DB14_heartbeat_over_routes (?) — 1 file(s)
+summary: DB14_heartbeat_over_routes (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755863
+exported_at: 1796823521972
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755863
-lastSeenAt: 1792841755863
+firstSeenAt: 1796823521972
+lastSeenAt: 1796823521972
 fingerprint: null
 payload:
   id: DB14_heartbeat_over_routes
@@ -20,8 +20,10 @@ payload:
   layer: null
   status: OPEN
   files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
     - lib/heartbeat.js
   depends_on: []
   blocks: []
   spec: null
-  graph: 1fd349ac8ccad766
+  graph: 87add3fcd47545ee

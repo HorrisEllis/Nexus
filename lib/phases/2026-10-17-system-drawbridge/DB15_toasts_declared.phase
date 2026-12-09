@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB15_toasts_declared
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB15_toasts_declared
+context: pipeline phase DB15_toasts_declared of docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB15_toasts_declared (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796823521975
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823521975
+lastSeenAt: 1796823521975
+fingerprint: null
+payload:
+  id: DB15_toasts_declared
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: e6d74284ccca2507

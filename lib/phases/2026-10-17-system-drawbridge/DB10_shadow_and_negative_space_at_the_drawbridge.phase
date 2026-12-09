@@ -6,14 +6,14 @@ context: >-
   pipeline phase DB10_shadow_and_negative_space_at_the_drawbridge of
   docs/2026-10-17-system-drawbridge-phasemap.spec
 intent: null
-summary: DB10_shadow_and_negative_space_at_the_drawbridge (?) — 3 file(s)
+summary: DB10_shadow_and_negative_space_at_the_drawbridge (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755855
+exported_at: 1796824294770
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755855
-lastSeenAt: 1792841755855
+firstSeenAt: 1796824294770
+lastSeenAt: 1796824294770
 fingerprint: null
 payload:
   id: DB10_shadow_and_negative_space_at_the_drawbridge
@@ -22,10 +22,12 @@ payload:
   layer: null
   status: OPEN
   files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
     - lib/drawbridge-registry.js
     - loom/scanners/capability-map.js
     - lib/shadow.js
   depends_on: []
   blocks: []
   spec: null
-  graph: 2059fdba4f00b82d
+  graph: 24d06b4bc9ade6fa

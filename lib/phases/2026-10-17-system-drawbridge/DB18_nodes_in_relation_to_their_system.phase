@@ -6,14 +6,14 @@ context: >-
   pipeline phase DB18_nodes_in_relation_to_their_system of
   docs/2026-10-17-system-drawbridge-phasemap.spec
 intent: null
-summary: DB18_nodes_in_relation_to_their_system (?) — 17 file(s)
+summary: DB18_nodes_in_relation_to_their_system (?) — 15 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755871
+exported_at: 1796824294799
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755871
-lastSeenAt: 1792841755871
+firstSeenAt: 1796824294799
+lastSeenAt: 1796824294799
 fingerprint: null
 payload:
   id: DB18_nodes_in_relation_to_their_system
@@ -28,18 +28,16 @@ payload:
     - docs/2026-09-29-nex-node-store-phasemap.spec
     - docs/2026-10-05-build-from-the-spec-phasemap.spec
     - docs/architecture-spec/architecture-spec.spec
-    - idearium/spec-engine/templates/architecture-spec.template.yaml
     - guardian/jaa-store.js
     - lib/jaa-store.js
     - intelligence/lib/domain-nodes.js
-    - copilot/lib/inject-config.js
     - lib/node-registry.js
     - guardian/lib/node-registry.js
-    - copilot/adaptive-fulfillment.js
+    - raid/copilot/adaptive-fulfillment.js
+    - Compartment-OS/archetype/nexus-system.js
     - cos/archetype/nexus-system.js
-    - cos/archetype/nexus-system/lib/node-index.js
-    - lib/node-index.js
+    - raid/copilot/lib/inject-config.js
   depends_on: []
   blocks: []
   spec: null
-  graph: a001230529dcb7d3
+  graph: ece90d70717e0040

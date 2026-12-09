@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+type: phase
+id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+context: pipeline phase DB4_one_bus_per_system of docs/2026-10-17-system-drawbridge-phasemap.spec
+intent: null
+summary: DB4_one_bus_per_system (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1796823521928
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823521928
+lastSeenAt: 1796823521928
+fingerprint: null
+payload:
+  id: DB4_one_bus_per_system
+  map: docs/2026-10-17-system-drawbridge-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
+    - idearium/event-taxonomy.cjs
+    - cortex/core/raid/event-taxonomy.js
+    - lib/nexus/nexus-bus.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 43561001bad50089

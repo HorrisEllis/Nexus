@@ -5,6 +5,8 @@ data/intake/
 data/raid/input/
 # RAID owns its data (his, 2026-12-04: "each system is in charge of it's own data"): routing, inputs, contracts, ledgers
 raid/data/
+# Emerge's change ledger (CRF-CIE-EG MOD-CHANGE, MOD-BUILD, 0.60.813): its versions and builds, its own data, never committed
+emerge/data/changes/
 data/raid/output/
 data/raid/ledger/
 data/loom/loom_events.buffer.jsonl

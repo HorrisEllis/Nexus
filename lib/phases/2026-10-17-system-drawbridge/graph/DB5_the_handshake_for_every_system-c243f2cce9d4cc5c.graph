@@ -1,0 +1,175 @@
+envelope: 1
+uuid: nexus-export-graph-phase:DB5_the_handshake_for_every_system:c243f2cce9d4cc5c
+type: graph
+id: phase:DB5_the_handshake_for_every_system:c243f2cce9d4cc5c
+context: dependency graph of phase DB5_the_handshake_for_every_system
+intent: null
+summary: 5 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796828893206
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796828893206
+lastSeenAt: 1796828893206
+fingerprint: null
+payload:
+  for: DB5_the_handshake_for_every_system
+  kind: phase
+  repo: null
+  hash: c243f2cce9d4cc5c
+  nodes:
+    - path: docs/2026-11-07-phases-are-ideas-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: docs/FRAMEWORK-THREADS.md
+      role: changes
+      exists: true
+      system: null
+    - path: orchestrator/lib/contract-handshake.js
+      role: changes
+      exists: true
+      system: orchestrator
+    - path: orchestrator/lib/peer-relay.js
+      role: used-by
+      exists: true
+      system: orchestrator
+    - path: orchestrator/orchestrator.js
+      role: used-by
+      exists: true
+      system: orchestrator
+  edges:
+    - from: orchestrator/lib/peer-relay.js
+      to: orchestrator/lib/contract-handshake.js
+      kind: requires
+    - from: orchestrator/orchestrator.js
+      to: orchestrator/lib/contract-handshake.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+    dependents:
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS4_every_system_a_compartment
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
+    upstream:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB2_the_registry_says_what_it_offers
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB3_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB0c_reading
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB10_shadow_and_negative_space_at_the_drawbridge
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB11_cos_compartment_per_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB12_the_ui_handshake
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB13_the_tunnel
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB14_heartbeat_over_routes
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB15_toasts_declared
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB16_a_registry_for_each_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB17_files_stay_with_their_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB18_nodes_in_relation_to_their_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB19_genesis_sandboxed_fork
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB20_sealed_archetype
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB21_one_registry_schema_every_level
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB22_the_root_and_the_missing_four
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB24_cos_reads_only_the_registry
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB25_the_lifecycle_verbs
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB26_the_ui_floats_on_the_registry
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB27_crf_cie_eg_is_each_systems_core
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB28_every_crossing_measured_versioned_reversible
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB29_components_core_modules_additive_through_the_regression_gate
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB30_architect_manages_the_architecture_on_the_canvas
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB32_raid_modules_pipeline_automation_canvas
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB9_every_repo_generates_its_registry
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::P33a_a_registry_for_any_system
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::P33b_each_system_runs_its_listener
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND1_every_system_has_its_database
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND2_one_node_route_for_every_system
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND3_each_server_serves_its_nodes
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND4_commands_and_capabilities_from_the_schemas
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND5_every_agent_reaches_every_system
+      - docs/2026-10-22-system-node-db-phasemap.spec::ND6_the_nodes_screen
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS10_hats_bound_to_the_compartment
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS11_raid_in_the_exe
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS3_the_registry_is_the_bridge
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS4_every_system_a_compartment
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS5_caps_per_compartment
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS6_rebuild_from_the_spec
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS7_spawn_despawn_and_balance
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS8_the_cos_screen
+      - docs/2026-10-23-cos-spine-phasemap.spec::CS9_every_project_a_compartment
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG10_categories
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG11_category_manager_ui
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG12_the_exe_is_the_compartment_manager
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG13_cli_in_the_exe
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG14_live_thumbnails
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG1_loom_on_its_registry_spine
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG20_add_deploy_connect
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG21_the_add_screen
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG23_allocation_and_balance
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG27_state_and_resource_screens
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG2_genesis_compartments_through_the_registry
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG30_pages_on_the_registry_bus
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG4_resources_per_compartment
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG7_automation_macros_and_hats
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG9_the_console_ui
+      - docs/2026-10-24-cos-services-phasemap.spec::SV3_on_the_cos_bus
+      - docs/2026-10-24-guardian-into-cos-phasemap.spec::GD8_guardian_in_its_compartment
+      - docs/2026-10-30-foundation-up-phasemap.spec::F0_the_kernel_spec
+      - docs/2026-10-30-foundation-up-phasemap.spec::F1_one_vocabulary
+      - docs/2026-10-30-foundation-up-phasemap.spec::F2_the_locked_snapshot
+      - docs/2026-10-30-foundation-up-phasemap.spec::F3_the_door
+      - docs/2026-10-30-foundation-up-phasemap.spec::F4_raid_routes_the_doors
+      - docs/2026-10-30-foundation-up-phasemap.spec::F5_memory_and_learning
+      - docs/2026-10-30-foundation-up-phasemap.spec::F6_the_compound_build
+      - docs/2026-10-30-foundation-up-phasemap.spec::F7_the_assistant
+      - docs/2026-10-30-foundation-up-phasemap.spec::F8_the_tutor
+      - docs/2026-11-01-build-from-cos-phasemap.spec::BC5_open_loops_imported
+      - docs/2026-11-02-cos-disk-phasemap.spec::DK4_boot_from_a_disk
+      - docs/2026-11-02-cos-disk-phasemap.spec::DK5_machine_disks
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W5_the_channel_at_the_hub
+    blockedBy:
+      - docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+    unlocks: []
+    conflicts:
+      - with: docs/2026-10-17-system-drawbridge-phasemap.spec::DB6_move_the_crossings
+        files:
+          - docs/FRAMEWORK-THREADS.md
+          - docs/2026-11-07-phases-are-ideas-phasemap.spec
+      - with: docs/2026-10-17-system-drawbridge-phasemap.spec::DB7_the_ui_floats_on_top
+        files:
+          - docs/FRAMEWORK-THREADS.md
+          - docs/2026-11-07-phases-are-ideas-phasemap.spec
+      - with: docs/2026-10-17-system-drawbridge-phasemap.spec::DB8_agents_have_it
+        files:
+          - docs/FRAMEWORK-THREADS.md
+          - docs/2026-11-07-phases-are-ideas-phasemap.spec
+    dangling: []
+    lines:
+      - layer 3 · blocked by DB4_one_bus_per_system
+      - 'depends on (1): DB4_one_bus_per_system · all upstream 3'
+      - 'needed by (2): CS4_every_system_a_compartment, DB0c_reading · all downstream 79'
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+      - >-
+        same files as DB6_move_the_crossings with no order between them: docs/FRAMEWORK-THREADS.md,
+        docs/2026-11-07-phases-are-ideas-phasemap.spec
+      - >-
+        same files as DB7_the_ui_floats_on_top with no order between them:
+        docs/FRAMEWORK-THREADS.md, docs/2026-11-07-phases-are-ideas-phasemap.spec
+      - >-
+        same files as DB8_agents_have_it with no order between them: docs/FRAMEWORK-THREADS.md,
+        docs/2026-11-07-phases-are-ideas-phasemap.spec
+    edges:
+      - from: docs/2026-10-17-system-drawbridge-phasemap.spec::DB4_one_bus_per_system
+        kind: inferred

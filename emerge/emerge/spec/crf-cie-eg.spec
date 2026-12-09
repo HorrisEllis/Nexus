@@ -1965,3 +1965,20 @@ spec:
 # files, 1,999 blobs, 15 MB, 59 s, chain verified).
 # Not yet, said: Versionium reads the asks only once it carries a drawbridge (DB27); the change ledger is not yet called by the compiler on every
 # build (DB31), nor by the refactor tool or the pipeline; history is read back by parsing each entry's canonical text as JSON.
+
+# ── ADDENDUM 2026-12-09 (0.60.813) — MOD-BUILD: every build in the change ledger of the system it belongs to (DB31, his) ──
+# James, 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas" · "yes its replacing utf-8. i also need
+# looking glass/emergentgraphics updated through the compiler as the test surface." Earlier the same day (the coder's reading he answered
+# with these): the ledger belongs in the core and the compiler, so every build records into the ledger of the system it belongs to, with
+# nothing to remember to run.
+# lang/cie/build.eg, one module of CRF-CIE-EG (DB31: each aspect a module). emerge.exe, after the lineage and before the program, finds the
+# system the main file belongs to: the nearest folder above it holding data/changes/ledger (a system is one once baselined, MOD-CHANGE).
+# It appends one entry to that system's data/changes/builds, a hash-chained ledger of its own beside the change ledger (so the change
+# ledger's seq stays its version): kind "build", { compiler, version, target, main, output, hash, bytes, lineage, from_version,
+# unversioned }. from_version is the system's last version; unversioned names each module of the build whose bytes are in no version of
+# the system (edited since, or another system's code), so a build says how far it is ahead of what was recorded. A program in no system
+# is built as before, its lineage its only record. --no-changes turns the record off for one build (DB31 (c), the first feature by flag).
+# A record that cannot be written fails the build, as the lineage does. Test lang/cie/test/build.test.eg. EmergentGraphics is the test
+# surface (drawbridge map DB31_gate_widened_egx_the_test_surface): baselined, rebuilt by this compiler, its build in its own ledger.
+# Not in this slice, said: the encoder replacing UTF-8 (DB31 (a)), the compiler upgrading older programs (b), the other aspects as modules
+# on or off (c).

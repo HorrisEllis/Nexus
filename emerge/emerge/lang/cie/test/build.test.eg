@@ -1,0 +1,63 @@
+// lang/cie/test/build.test.eg — CRF-CIE-EG's build record (MOD-BUILD, DB31): every build in the change ledger of the system it belongs to.
+// James Brooks, 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"
+// Each test makes its own small system under data/ (never committed) and removes it. Run natively, from the repository's folder:
+// emerge.exe emerge/emerge/lang/cie/test/build.test.eg -o <exe> --test --target windows, then the exe.
+use "../change.eg" as C
+use "../build.eg" as B
+
+fn fresh(name) {
+  let sys = "data/test-build/" + name + "-" + str(now_ms())
+  make_dir("data")
+  if not path_exists("data/test-build") { make_dir("data/test-build") }
+  make_dir(sys)
+  make_dir(sys + "/lib")
+  make_dir(sys + "/lib/deep")
+  write_file(sys + "/lib/a.eg", "fn a() = 1\n")
+  write_file(sys + "/lib/deep/b.eg", "fn b() = 1\n")
+  return sys
+}
+
+fn sha_of(p) = hex(sha256(read_bytes(p)))
+
+fn a_build(sys) = { compiler: "emerge", version: "t", target: "windows", main: sys + "/lib/deep/b.eg", output: sys + "/b.exe",
+  hash: "00", bytes: 1, lineage: "", modules: [{ path: "<runtime>/rt.eg", hash: "x" }, { path: sys + "/lib/a.eg", hash: sha_of(sys + "/lib/a.eg") },
+  { path: sys + "/lib/deep/b.eg", hash: sha_of(sys + "/lib/deep/b.eg") }] }
+
+test "a folder is a system once baselined; a build finds the nearest one above its main file" {
+  let sys = fresh("find")
+  expect B.system_of(sys + "/lib/deep/b.eg") == null or B.system_of(sys + "/lib/deep/b.eg") != sys
+  C.baseline(sys, "test", "first")
+  expect B.system_of(sys + "/lib/deep/b.eg") == sys
+  expect B.system_of(sys + "/lib/deep") == sys
+  expect B.system_of(sys) == sys
+  remove_path(sys)
+}
+
+test "a build is one entry in the system's builds ledger, from its last version, the change ledger untouched" {
+  let sys = fresh("record")
+  C.baseline(sys, "test", "first")
+  let e = B.write(sys, a_build(sys))
+  expect e.kind == "build"
+  expect e.body.from_version == 1
+  expect e.body.unversioned == []
+  B.write(sys, a_build(sys))
+  expect len(B.history(sys)) == 2
+  expect B.check(sys).ok == true
+  expect len(C.history(sys)) == 1
+  remove_path(sys)
+}
+
+test "a module edited since the last version is named unversioned; once recorded as a change it is not" {
+  let sys = fresh("ahead")
+  write_file(sys + "/s.spec", "spec: one\n# ── ADDENDUM 2026-12-09 (x.1) — b grows ──\n")
+  C.baseline(sys, "test", "first")
+  write_file(sys + "/lib/deep/b.eg", "fn b() = 2\n")
+  let e = B.write(sys, a_build(sys))
+  expect e.body.unversioned == [sys + "/lib/deep/b.eg"]
+  let r = C.add(sys, { spec: sys + "/s.spec", addendum: "x.1", why: "b grows", by: "t", tests: [{ name: "build.test.eg", passed: true }] })
+  expect r.ok == true
+  let e2 = B.write(sys, a_build(sys))
+  expect e2.body.from_version == 2
+  expect e2.body.unversioned == []
+  remove_path(sys)
+}

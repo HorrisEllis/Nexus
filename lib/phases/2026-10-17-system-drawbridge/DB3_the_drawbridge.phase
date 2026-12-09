@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-10-17-system-drawbridge-phasemap.spec::DB3_the_drawbridge
 context: pipeline phase DB3_the_drawbridge of docs/2026-10-17-system-drawbridge-phasemap.spec
 intent: null
-summary: DB3_the_drawbridge (?) — 2 file(s)
+summary: DB3_the_drawbridge (?) — 7 file(s)
 system: idearium
 tags: []
-exported_at: 1792787677810
+exported_at: 1796823521924
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792787677810
-lastSeenAt: 1792787677810
+firstSeenAt: 1796823521924
+lastSeenAt: 1796823521924
 fingerprint: null
 payload:
   id: DB3_the_drawbridge
@@ -20,9 +20,14 @@ payload:
   layer: null
   status: OPEN
   files:
+    - docs/FRAMEWORK-THREADS.md
+    - docs/2026-11-07-phases-are-ideas-phasemap.spec
     - lib/drawbridge.js
     - lib/handoff.js
+    - loom/scanners/capability-map.js
+    - Compartment-OS/archetype/nexus-system.js
+    - cos/archetype/nexus-system.js
   depends_on: []
   blocks: []
   spec: null
-  graph: 05dd7de14e589723
+  graph: d78efa144edb7d2b

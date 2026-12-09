@@ -34,26 +34,43 @@ fn _ledger(sys) = home(sys) + "/ledger"
 
 fn _ends(s, x) = len(s) >= len(x) and slice(s, len(s) - len(x), len(s)) == x
 
-fn _walk(sys, d, out) {
+/** what this system leaves out of its versions, its own choice (MOD-BUILD): <system>/data/changes/skip, one path from the system's folder a
+    line (a folder leaves out all under it; # starts a note). Its build output, say, recorded by hash in its builds ledger instead. */
+fn skips_of(sys) {
+  let p = home(sys) + "/skip"
+  if not path_exists(p) { return [] }
+  var out = []
+  for line in split(read_file(p), "\n") {
+    let t = trim(line)
+    if t != "" and slice(t, 0, 1) != "#" { out = push(out, t) }
+  }
+  return out
+}
+
+fn _walk(sys, d, out, own) {
   var acc = out
   var full = sys
   if d != "" { full = sys + "/" + d }
   for name in sort(list_dir(full)) {
     var p = name
     if d != "" { p = d + "/" + name }
-    if is_dir(full + "/" + name) {
-      var pass = false
-      for s in SKIP { if name == s { pass = true } }
-      if not pass { acc = _walk(sys, p, acc) }
-    } else {
-      acc = push(acc, p)
+    var left = false
+    for s in own { if p == s { left = true } }
+    if not left {
+      if is_dir(full + "/" + name) {
+        var pass = false
+        for s in SKIP { if name == s { pass = true } }
+        if not pass { acc = _walk(sys, p, acc, own) }
+      } else {
+        acc = push(acc, p)
+      }
     }
   }
   return acc
 }
 
-/** every file of the system, its own data and installed packages left out */
-fn files_of(sys) = _walk(sys, "", [])
+/** every file of the system, its own data, installed packages and what it leaves out (skips_of) left out */
+fn files_of(sys) = _walk(sys, "", [], skips_of(sys))
 
 fn _make(p) {
   if not path_exists(p) { make_dir(p) }
