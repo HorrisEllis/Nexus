@@ -2581,6 +2581,16 @@ phases_addendum_2026_11_24_model_server:
   PC35_mental_simulations_a_tab_in_the_pipeline_canvas_:
     status: pending
     depends_on: [PC26, PC34]
+    expanded_2026_12_09_play_what_if_good_up_bad_down: >-
+      His words (2026-12-09, after versions side by side were built, PC47 slice a): "using my framework. emerge. cos. also. each step. another
+      task. versionium. like i want to play/expirament. expand, list edge cases. test. record data. what if what if, negative impact branches
+      down, and good branches up, like good outcome, bad outcome." (Idearium was down when he said it: kept in the session ledger, to log.)
+      An experiment is a tree of what-ifs grown from one: each what-if asked, by his framework (the toolkit's what-ifs and if-thens, generate.eg,
+      branches.eg), for its good outcomes and its bad outcomes; good branches go up, bad (negative impact) branches go down; each child is a
+      what-if again ("what if what if"), to a depth he sets. Each node lists its edge cases and has a test; each node is another task
+      (emerge/kinds/task.eg, tasks.eg); every node's result is recorded as it comes (a hash-chained ledger, Emerge's ledger_file.eg) and the
+      experiment versioned (Versionium). Emerge carries it (each node a branch, branch.eg; whatif compartments for the simulation itself, the
+      next slice); COS runs it as a pipeline like any other. Files: raid/pipeline/experiment.eg, its test.
     expanded_2026_11_26_a_node_is_a_compartment: >-
       His 2026-11-26: "Okay but the nodes can be compartments also. Entire mental simulations. Can also be one zoomed out node." · "Sure" (to the
       framework trial across domains: problem sets per domain, three agreeing readers scoring, his blind scores on a sample, predictions first).
@@ -3595,3 +3605,11 @@ phases_addendum_2026_12_05_one_door:
 # through egx-check.exe, both passed, both kept. Not the canvas yet (the phase's "the canvas shows which passed").
 # Decisions: §11.5 every measure against its own baseline; his "Three = an invariant"; §5.18 the gate is the file; nothing deleted (§0.3).
 # Open: the run opens versions itself at a held step; the canvas draws them; PC35's whatif compartment.
+
+# ── ADDENDUM 2026-12-09 (0.60.826) — PC35 slice a built: play, what if what if, good up, bad down (his) ──
+# James, 2026-12-09: "using my framework. emerge. cos. also. each step. another task. versionium. like i want to play/expirament. expand, list
+# edge cases. test. record data. what if what if, negative impact branches down, and good branches up, like good outcome, bad outcome."
+# Built: raid/pipeline/experiment.eg (start, grow by any asker, judge by any check, tree with levels, each node a branch and a task, a
+# hash-chained record by ledger.eg; asker() his toolkit's steps through a model). Proof: raid/pipeline/test/experiment.test.eg 4/4. Live (3b,
+# 7 s): 3 good, 0 bad; "RAID" read as disk RAID; edge cases not edge cases: the asker lacks Nexus's context. Kept in raid/data/experiments.
+# Open: the asker given Nexus's context and held to both sides; Versionium snapshots; COS runs it as a pipeline; whatif compartments; the canvas.

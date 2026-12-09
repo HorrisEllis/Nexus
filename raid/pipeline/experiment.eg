@@ -1,0 +1,168 @@
+// raid/pipeline/experiment.eg — play: a what-if grown into what it could lead to, good outcomes up, bad outcomes down, each node a what-if
+// again, its edge cases listed, tested, every step recorded (PC35_mental_simulations_a_tab_in_the_pipeline_canvas_, expanded 2026-12-09).
+// James Brooks, 2026-12-09: "using my framework. emerge. cos. also. each step. another task. versionium. like i want to play/expirament.
+// expand, list edge cases. test. record data. what if what if, negative impact branches down, and good branches up, like good outcome, bad
+// outcome." · before it: "like we can branch for alternate timelines ... mental simulations. counterfactuals. choices. miniworlds".
+// Agnostic: the asker (his framework through a model, or anything) says what a what-if could lead to; the judge (any check) tests a node.
+// Each node is a branch (branch.eg, kind what-if) off its parent; good children sit one level up, bad one level down, so the tree reads as
+// the space of outcomes around the first what-if. Each node is another task (tasks.eg: needs its parent asked, gives its own). Every event
+// (started, asked, tested) is an entry in a hash-chained ledger (Emerge's own ledger.eg, ledger_file.eg), so the experiment is its own record.
+//   start(dir, what_if)                 → the experiment, its root node n1
+//   grow(dir, ask, depth)               → each node not yet asked, to depth: ask(what_if) → { good: [..], bad: [..], edge: [..] }
+//   judge(dir, check)                   → each node not yet tested: check(node) → { passed, measures?, why? }
+//   tree(dir)                           → { nodes, up, down, levels: { <level>: [ids] }, edge_cases, failed }
+//   graph(dir) / write_tasks(dir)       → the nodes as tasks and conditions (tasks.eg's shape), written as .task and .condition files
+//   history(dir) / check_record(dir)    → the ledger's entries; ledger.eg's verify of its chain
+//   asker(root, door, model)            → an ask that uses his framework (the toolkit's steps) through a model
+use "./store.eg" as S
+use "./branch.eg" as BR
+use "./tasks.eg" as TK
+use "./work.eg" as W
+use "./generate.eg" as G
+use "../../emerge/emerge/lang/cie/ledger.eg" as L
+
+fn _file(dir: string): string = dir + "/experiment.eg"
+fn _ledger(dir: string): string = dir + "/experiment.ledger"
+
+// the chain kept as one box file of entries, each hashed by ledger.eg (ledger_file.eg appends bytes, which only the native runtime has:
+// the interpreter RAID runs under lacks append_bytes, a known gap)
+fn _record(dir: string, kind: string, body: map): map {
+  let es = history(dir)
+  var seq = 0
+  var prev = L.ZERO
+  if len(es) > 0 { seq = es[len(es) - 1].seq; prev = es[len(es) - 1].hash }
+  let e = L.entry(seq + 1, kind, body, prev)
+  S.save(_ledger(dir), "ledger", { entries: push(es, e) })
+  return e
+}
+
+fn _node(id: string, what_if: string, side: string, level: num, depth: num, parent: any, branch: string): map =
+  { id: id, what_if: what_if, side: side, level: level, depth: depth, parent: parent, branch: branch, edge_cases: [], asked: false, result: null }
+
+fn start(dir: string, what_if: string): map {
+  if not path_exists(dir) { make_dir(dir) }
+  let b = BR.open(dir, "experiment", "start", what_if, "what-if")
+  var nodes = {}
+  nodes["n1"] = _node("n1", what_if, "root", 0, 0, null, b.id)
+  let x = { what_if: what_if, nodes: nodes, next: 2, at: str(now_ms()) }
+  S.save(_file(dir), "experiment", x)
+  _record(dir, "started", { what_if: what_if })
+  return x
+}
+
+fn _load(dir: string): map = S.load(_file(dir))
+
+fn _clean(xs: any): list {
+  if type_of(xs) != "list" { return [] }
+  return filter(map(xs, fn(x) = trim(str(x))), fn(x) = len(x) > 0 and upper(x) != "NONE")
+}
+
+fn grow(dir: string, ask: any, depth: num): map {
+  var x = _load(dir)
+  var asked = 0
+  var more = true
+  while more {
+    more = false
+    for id in sort(keys(x.nodes)) {
+      var n = x.nodes[id]
+      if not n.asked and n.depth < depth {
+        let a = ask(n.what_if)
+        n.edge_cases = _clean(get(a, "edge", []))
+        n.asked = true
+        var kids = []
+        for g in _clean(get(a, "good", [])) { kids = push(kids, { w: g, side: "good", level: n.level + 1 }) }
+        for g in _clean(get(a, "bad", [])) { kids = push(kids, { w: g, side: "bad", level: n.level - 1 }) }
+        for k in kids {
+          let cid = "n" + str(x.next)
+          x.next = x.next + 1
+          let b = BR.open(dir, n.branch, n.id, k.w, "what-if")
+          BR.note(dir, b.id, "side", k.side)
+          x.nodes[cid] = _node(cid, k.w, k.side, k.level, n.depth + 1, n.id, b.id)
+        }
+        x.nodes[id] = n
+        _record(dir, "asked", { node: id, what_if: n.what_if, good: len(filter(kids, fn(k) = k.side == "good")), bad: len(filter(kids, fn(k) = k.side == "bad")), edge_cases: n.edge_cases })
+        asked = asked + 1
+        more = true
+      }
+    }
+    S.save(_file(dir), "experiment", x)
+  }
+  return { asked: asked, nodes: len(keys(x.nodes)) }
+}
+
+fn judge(dir: string, check: any): map {
+  var x = _load(dir)
+  var tested = 0
+  for id in sort(keys(x.nodes)) {
+    var n = x.nodes[id]
+    if n.result == null {
+      let r = check(n)
+      n.result = { passed: get(r, "passed", false) == true, measures: get(r, "measures", {}), why: str(get(r, "why", "")), at: str(now_ms()) }
+      x.nodes[id] = n
+      _record(dir, "tested", { node: id, passed: n.result.passed, why: n.result.why, measures: n.result.measures })
+      tested = tested + 1
+    }
+  }
+  S.save(_file(dir), "experiment", x)
+  return { tested: tested }
+}
+
+fn tree(dir: string): map {
+  let x = _load(dir)
+  let ns = values(x.nodes)
+  var levels = {}
+  for n in ns {
+    let k = str(n.level)
+    levels[k] = push(get(levels, k, []), n.id)
+  }
+  var edges = []
+  for n in ns { for e in n.edge_cases { edges = push(edges, { node: n.id, edge: e }) } }
+  return { what_if: x.what_if, nodes: x.nodes, up: map(filter(ns, fn(n) = n.side == "good"), fn(n) = n.id),
+    down: map(filter(ns, fn(n) = n.side == "bad"), fn(n) = n.id), levels: levels, edge_cases: edges,
+    failed: map(filter(ns, fn(n) = n.result != null and not n.result.passed), fn(n) = n.id) }
+}
+
+/** each node another task: it needs its parent asked, gives its own; the root needs nothing (his "each step. another task") */
+fn graph(dir: string): map {
+  let x = _load(dir)
+  var conds = {}
+  var tasks = {}
+  for id in sort(keys(x.nodes)) {
+    let n = x.nodes[id]
+    let tid = "exp." + id
+    var needs = []
+    if n.parent != null { needs = ["exp." + n.parent + ".done"] }
+    tasks[tid] = { id: tid, does: n.what_if, needs: needs, gives: [tid + ".done"], method: "experiment (" + n.side + ")", from: "experiment",
+      ref: n.branch, files: [], run: "", status: if_status(n) }
+    conds[tid + ".done"] = { id: tid + ".done", domain: "experiment", leads_to: "exp.n1.done", needs: [tid], check: "asked and tested",
+      met: n.asked and n.result != null, from: "experiment", ref: n.branch }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn if_status(n: map): string {
+  if n.result != null { return "done" }
+  return "open"
+}
+
+fn write_tasks(dir: string): num = TK.write(dir + "/tasks", graph(dir))
+
+fn history(dir: string): list {
+  if not path_exists(_ledger(dir)) { return [] }
+  return get(S.load(_ledger(dir)), "entries", [])
+}
+
+fn check_record(dir: string): map = L.verify(history(dir))
+
+/** his framework through a model: the toolkit's own steps say how good outcomes, bad outcomes and edge cases are found */
+fn asker(root: string, door: string, model: string): any {
+  let steps = G.toolkit_steps(root)
+  let method = join(map(steps, fn(s) = s.section + ": " + s.does), "\n")
+  return fn(what_if) {
+    let base = "Use this method, by James Brooks:\n" + method + "\n\nWhat if: " + what_if + "\n"
+    let good = W.say(door, model, ".", base + "List up to 3 good outcomes it could lead to, each written as a new what if. One per line, each starting with \"- \". If none, answer NONE.")
+    let bad = W.say(door, model, ".", base + "List up to 3 bad outcomes or negative impacts it could lead to, each written as a new what if. One per line, each starting with \"- \". If none, answer NONE.")
+    let edge = W.say(door, model, ".", base + "List up to 3 edge cases to test it against. One per line, each starting with \"- \". If none, answer NONE.")
+    return { good: G.lines(good.text), bad: G.lines(bad.text), edge: G.lines(edge.text) }
+  }
+}

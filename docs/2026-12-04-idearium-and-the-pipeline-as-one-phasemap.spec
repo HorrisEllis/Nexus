@@ -270,3 +270,11 @@ spec:
   # (path.join(ROOT, 'raid', 'idearium')) was only seen beside __dirname (86 files, including COS's build step, the boot list and the release
   # script); a path inside a pattern (raid\/idearium\/x) lost its escapes. After the fixes all 7 pass, or fail as they did before.
   # Open: (b) RAID entered through its own core, the pipeline calling Idearium directly (DB27); (c) Idearium's ideas in RAID's own data.
+
+# ── ADDENDUM 2026-12-09 (0.60.826) — RAID4: one system, no call to Idearium (his) ──
+# James, 2026-12-09: "if they are all one system, they wouldn't need to call idearium". Found: RAID's run kept ideas by HTTP to Idearium's
+# server (:4800); with it down, his idea was lost. Built: raid/pipeline/idearium/ideas.eg (one .idea file each in Idearium's data folder, said
+# once by ref), ideas-cli.eg; run.eg keeps the idea through it; Idearium's index.js foldIdeaFiles() reads unseen files through ideas-cli.eg on
+# start and on list (the one JS change, at the edge, no JSON file, no second writer on its Cortex table). Proof: ideas.test.eg 3/3; his two
+# ideas of the day kept; the fold's read checked by hand. Open: Idearium restarted to fold them (his click); the hub's import.eg and Copilot's
+# other idea calls moved the same way; Idearium's table itself in Emerge.

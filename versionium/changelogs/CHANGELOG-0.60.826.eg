@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.826: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-826-2026-12-09-one-system-and-play : section id "changelog.0.60.826.s-0-60-826-2026-12-09-one-system-and-play" uuid "d1fae604-9031-4bad-8f88-2026120908260" {
+  # 0.60.826 — 2026-12-09 — One system, no call to Idearium; play: what if what if, good up, bad down
+  James, 2026-12-09: "if they are all one system, they wouldn't need to call idearium"
+  And before it: "using my framework. emerge. cos. also. each step. another task. versionium. like i want to play/expirament. expand, list edge cases. test. record data. what if what if, negative impact branches down, and good branches up, like good outcome, bad outcome."
+
+  - Found: RAID's run kept each idea by calling Idearium's server (POST /api/ideas on :4800). With the server down, his idea could not be kept at all.
+  - raid/pipeline/idearium/ideas.eg: Idearium's idea store in Emerge. One file per idea in Idearium's own data folder; said once (a ref already kept comes back as it was). RAID's run keeps the idea through it, with no server between. Idearium's running server folds the files it has not seen into its own table, on start and when the folder changes, reading them through the same module (ideas-cli.eg, over the pipe: no JSON file, no second writer on its table). That is the one JavaScript change, at the edge.
+  - His two ideas from today that could not reach Idearium are kept this way: "using my framework ..." and "if they are all one system ...".
+  - raid/pipeline/experiment.eg: play. A what-if is asked (his framework through a model, or any asker) what it could lead to; good outcomes go one level up, bad outcomes one level down, each a what-if again, to the depth he sets. Each node lists its edge cases, is tested by any check, is a branch off its parent, and is another task. Every step (started, asked, tested) is an entry in a hash-chained record, hashed by Emerge's own ledger.eg.
+  - Proven: ideas 3/3, experiment 4/4; every raid/pipeline suite passes. Live, his framework through the 3b, 7 s: three good outcomes, no bad ones; it read RAID as disk RAID ("hardware failures", "drives"), because the asker gives the model his framework but not what RAID is in Nexus; its edge cases were not edge cases. The record verifies.
+  - Not yet: the asker given Nexus's own context (the maps) before it asks, and held to give bad outcomes too; Versionium snapshots of an experiment; COS running an experiment as a pipeline; Idearium's server not restarted with the fold (his click in COS); the ledger file needs append_bytes, which only the native runtime has, so the record is one box file for now.
+}

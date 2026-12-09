@@ -1,0 +1,43 @@
+// raid/pipeline/idearium/test/ideas.test.eg — an idea kept by Idearium's own module, no server between (his 2026-12-09: "if they are all one
+// system, they wouldn't need to call idearium"). eg test raid/pipeline/idearium/test/ideas.test.eg
+use "../ideas.eg" as I
+
+fn _dir() {
+  make_dir("data")
+  let d = "data/test-ideas-" + str(now_ms())
+  make_dir(d)
+  return d
+}
+
+test "an idea is its own file, read back whole" {
+  let d = _dir()
+  let r = I.log(d, "what ifs are branches", ["branches"], "chat", 5, "ref-1")
+  expect r.ok == true
+  expect r.existed == false
+  expect path_exists(r.file)
+  let all = I.all(d)
+  expect len(all) == 1
+  expect all[0].text == "what ifs are branches"
+  expect all[0].tags == ["branches"]
+  expect all[0].said == 5
+  expect all[0].phase == "seed"
+  expect len(all[0].uuid) == 36
+  remove_path(d)
+}
+
+test "said once: the same ref comes back as it was, never doubled" {
+  let d = _dir()
+  let a = I.log(d, "one system", [], "chat", null, "ref-2")
+  let b = I.log(d, "one system, again", [], "chat", null, "ref-2")
+  expect b.existed == true
+  expect b.uuid == a.uuid
+  expect len(I.all(d)) == 1
+  expect len(I.all(d)) == 1
+  remove_path(d)
+}
+
+test "too short is refused, said" {
+  let d = _dir()
+  expect I.log(d, "hi", [], "chat", null, "").ok == false
+  remove_path(d)
+}

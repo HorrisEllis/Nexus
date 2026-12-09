@@ -22,6 +22,7 @@ use "./framework.eg" as FW
 use "./tasks.eg" as TK
 use "./branch.eg" as BR
 use "./section0.eg" as SZ
+use "./idearium/ideas.eg" as IDEAS
 
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
@@ -149,20 +150,18 @@ fn _done(run: map, id: string): bool = len(filter(run.steps, fn(s) = s.id == id 
 
 // 2026-12-06, his: "hook in copilot first for the ideas" · "like have it log to idearium first. like it specs but then it needs to send to the
 // pipeline once i approve it." · "just like i can build the uis or applications. i want an idea to set the end state." The request is logged in
-// Idearium as an idea (its own door, POST /api/ideas); the idea is the run's end state (kept in the run and its contract); after the spec (the
-// genesis compartment) the run asks him, and only his yes sends it on to the pipeline. Idearium's address is a field, here once.
-let IDEARIUM = "http://127.0.0.1:4800"
+// Idearium as an idea (its own module since 2026-12-09, below); the idea is the run's end state (kept in the run and its contract); after the spec (the
+// genesis compartment) the run asks him, and only his yes sends it on to the pipeline.
+// 2026-12-09, his: "if they are all one system, they wouldn't need to call idearium". Idearium is a module of the pipeline (RAID4): the idea is
+// kept by Idearium's own code (raid/pipeline/idearium/ideas.eg), one file in Idearium's data folder, no server between. Was POST /api/ideas to
+// :4800 (kept in git history, §0.3); with the server down his idea could not be kept. Idearium's server folds the files in when it runs.
+let IDEARIUM_DATA = "raid/pipeline/idearium/data"
 
 fn _log_idea(words: string): map {
-  let r = WK.call(["-s", "-m", "20", IDEARIUM + "/api/ideas", "-H", "content-type: application/json", "--data-binary", json({ text: W.ascii(words), tags: ["copilot", "build"] })], "idearium", 40000)
-  if r.code != 0 or find_text(r.out, "\"uuid\"") < 0 { return { ok: false, why: "Idearium did not answer at " + IDEARIUM + " (is COS running?) " + slice(r.out, 0, 160) } }
-  let v = parse_json(r.out)
-  var idea = get(v, "idea", null)
-  if idea == null { idea = get(get(v, "data", {}), "idea", null) }
-  if idea == null { return { ok: false, why: "Idearium answered without an idea: " + slice(r.out, 0, 160) } }
-  return { ok: true, uuid: str(idea.uuid), text: words, at: IDEARIUM }
+  let r = IDEAS.log(IDEARIUM_DATA, words, ["copilot", "build"], "raid-run", null, "")
+  if not r.ok { return { ok: false, why: "Idearium's idea store refused it: " + str(r.why) } }
+  return { ok: true, uuid: r.uuid, text: words, at: r.file }
 }
-
 /** his yes or no to the spec, in his words: yes, ok, sure, go or build is a yes; anything else is a no with his words kept as why */
 fn _approves(text: string): bool {
   let low = lower(trim(text))

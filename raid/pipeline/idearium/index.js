@@ -22,7 +22,8 @@ import { Event, Gate, Stream, StreamLog } from '../../../lib/siso/core/index.js'
 import { registerCortexListeners } from './lib/cortex-listeners.js';
 import { createRequire } from 'module';
 import { randomUUID }    from 'crypto';
-import { readFileSync, existsSync, mkdirSync } from 'fs';
+import { readFileSync, existsSync, mkdirSync, statSync } from 'fs';
+import { execFileSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { loadTable, syncTable, migrateOnce } from './lib/db.js';
@@ -244,6 +245,8 @@ export class IdeaOS {
     this.log    = new StreamLog('DATA');
     this.stream = new Stream({ log: this.log });
     this.db     = loadDB();
+    this._ideaFilesSeen = 0;
+    this.foldIdeaFiles();
     this._sseClients = new Set(); // HTTP SSE subscribers
     // §LAW II — event ledger: every emit written before routing
     try {
@@ -367,7 +370,40 @@ export class IdeaOS {
 
   // ─── Query API (read-only, no gates needed) ──────────────────────────────────
 
+  // 0.60.826 — James, 2026-12-09: "if they are all one system, they wouldn't need to call idearium". RAID's run (and any module of the same
+  // system) keeps an idea as its own file through Idearium's Emerge module (ideas.eg: data/ideas/<uuid>.idea), no server between. Here the
+  // files not yet in this table are folded in, read by that module (ideas-cli.eg, over the pipe: no JSON file, no second writer on the table).
+  // Only when the folder changed since the last look. A fold that fails says why and leaves the table as it was (§1.2).
+  foldIdeaFiles() {
+    try {
+      const dir = join(_require('./lib/data-dir.cjs').ideariumDataDir(), 'ideas');
+      if (!existsSync(dir)) return 0;
+      const mt = statSync(dir).mtimeMs;
+      if (mt === this._ideaFilesSeen) return 0;
+      const eg = join(__dir, '..', '..', '..', 'emerge', 'emerge', 'lang', 'eg.js');
+      const out = execFileSync(process.execPath, [eg, 'run', join(__dir, 'ideas-cli.eg'), 'list', dirname(dir)], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+      const at = out.indexOf('{"ok"');
+      const v = at >= 0 ? JSON.parse(out.slice(at).trim().split('\n')[0]) : null;
+      if (!v || !v.ok) { console.error(`[idearium][ERROR] foldIdeaFiles: ideas-cli answered ${out.slice(0, 160)}`); return 0; }
+      const have = new Set(this.db.ideas.map((i) => i.uuid));
+      let n = 0;
+      for (const i of v.ideas) {
+        if (have.has(i.uuid)) continue;
+        this.db.ideas.push({ uuid: i.uuid, slug: i.slug, text: i.text, tags: i.tags || [], phase: i.phase || 'seed', tension: 0, tensionUpdatedAt: null,
+          parentIdea: null, linkedSpec: null, resonanceWith: [], tensionWith: [], openGaps: [],
+          stability: { execution: 1.0, runtime: 1.0, effectiveness: 1.0, rigidity: 1.0, persistence: 1.0 }, compartment: null,
+          archiveReason: null, archivedAt: null, causedBy: null, source: i.source || 'file', createdAt: i.createdAt, updatedAt: i.updatedAt,
+          ...(i.said ? { said: i.said } : {}), ...(i.ref ? { ref: i.ref } : {}) });
+        n++;
+      }
+      if (n) saveDB(this.db, ['ideas']);
+      this._ideaFilesSeen = mt;
+      return n;
+    } catch (e) { console.error(`[idearium][ERROR] foldIdeaFiles: ${e.message}`); return 0; }
+  }
+
   ideas(filter = {}) {
+    this.foldIdeaFiles();
     let rows = this.db.ideas;
     if (filter.phase)     rows = rows.filter(i => i.phase === filter.phase);
     if (filter.tag)       rows = rows.filter(i => (i.tags||[]).includes(filter.tag));

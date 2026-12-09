@@ -1,0 +1,68 @@
+// raid/pipeline/test/experiment.test.eg — PC35: play, what if what if, good up and bad down, edge cases, tested, recorded (his 2026-12-09:
+// "what if what if, negative impact branches down, and good branches up, like good outcome, bad outcome."). eg test raid/pipeline/test/experiment.test.eg
+use "../experiment.eg" as X
+use "../branch.eg" as BR
+use "../tasks.eg" as TK
+
+fn _dir(name) {
+  make_dir("data")
+  let d = "data/test-exp-" + name + "-" + str(now_ms())
+  make_dir(d)
+  return d
+}
+
+// a fixed asker: every what-if leads to one good and one bad outcome, and has one edge case
+fn ask(w) = { good: ["it works: " + w], bad: ["it breaks: " + w], edge: ["empty input for " + w] }
+
+test "a what-if grows: good outcomes one level up, bad one level down, each a what-if again" {
+  let d = _dir("grow")
+  X.start(d, "what if the run tried every stuck step two ways")
+  let g = X.grow(d, ask, 2)
+  expect g.asked == 3
+  expect g.nodes == 7
+  let t = X.tree(d)
+  expect len(t.up) == 3
+  expect len(t.down) == 3
+  expect t.levels["2"] == ["n4"]
+  expect t.levels["-2"] == ["n7"]
+  expect len(t.edge_cases) == 3
+  remove_path(d)
+}
+
+test "every node a branch off its parent, its line back to the first what-if" {
+  let d = _dir("branches")
+  X.start(d, "what if")
+  X.grow(d, ask, 2)
+  let t = X.tree(d)
+  let deep = t.nodes["n7"]
+  let p = BR.path(d, deep.branch)
+  expect len(p) == 3
+  expect p[len(p) - 1].why == "what if"
+  remove_path(d)
+}
+
+test "each node tested; the failures named; each node another task" {
+  let d = _dir("judge")
+  X.start(d, "what if")
+  X.grow(d, ask, 1)
+  let j = X.judge(d, fn(n) = { passed: n.side != "bad", why: n.side })
+  expect j.tested == 3
+  expect X.tree(d).failed == ["n3"]
+  let g = X.graph(d)
+  expect TK.problems(g) == []
+  expect len(keys(g.tasks)) == 3
+  expect g.tasks["exp.n2"].needs == ["exp.n1.done"]
+  expect X.write_tasks(d) == 6
+  remove_path(d)
+}
+
+test "every step recorded in a hash-chained ledger that verifies" {
+  let d = _dir("ledger")
+  X.start(d, "what if")
+  X.grow(d, ask, 1)
+  X.judge(d, fn(n) = { passed: true })
+  let h = X.history(d)
+  expect map(h, fn(e) = e.kind) == ["started", "asked", "tested", "tested", "tested"]
+  expect X.check_record(d).ok == true
+  remove_path(d)
+}
