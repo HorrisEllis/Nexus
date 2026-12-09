@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.814: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-814-2026-12-09-crf-cie-eg-the-encoding : section id "changelog.0.60.814.s-0-60-814-2026-12-09-crf-cie-eg-the-encoding" uuid "794ce150-1f30-4371-afc3-d6951e058626" {
+  # 0.60.814 — 2026-12-09 — CRF-CIE-EG's own encoding for text; UTF-8 and UTF-16 only at the edge
+  James, 2026-12-09: "The next step in your order is the encoder replacing UTF-8. do that now." · "so utf-8 is gone from emerge and now uses crf-cie-eg?" · "we are removing utf. this is an invention not a shell. or a wrapper." · "this is the compiler can convert encoding languages to ours. how about that? that way its not dependendant on ours and makes it agnostic."
+
+  - CRF-CIE-EG has its own form for text (emerge/emerge/lang/cie/form_crf.eg): a mark that never occurs in UTF-8, a version, the text's relations, its characters, and a SHA-256 proof, so a text proves itself.
+  - UTF-8 and UTF-16 are forms at the edge, each its own module; any other encoding is added the same way, never inside. The encoder reads any of them and writes any of them, and records each crossing in a ledger.
+  - Emerge's runtime reads CRF-CIE-EG text itself: the compiler and every program read it, and old UTF-8 files still read.
+  - encode.exe converts any text to CRF-CIE-EG or out to an edge form.
+  - Proven: encoder 9/9. The compiler built from its 152 sources in CRF-CIE-EG is byte-identical to the one built from UTF-8. EmergentGraphics' 85 sources in CRF-CIE-EG build the same 17 programs byte for byte; its suites pass and its frames match.
+  - Not yet, said: a string in memory is still UTF-8 inside the runtime; files are still written as UTF-8 until he says how they are stored on disk; the characters keep Unicode's numbering.
+}

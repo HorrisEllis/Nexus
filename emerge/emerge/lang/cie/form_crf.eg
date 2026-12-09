@@ -1,0 +1,126 @@
+// lang/cie/form_crf.eg — CRF-CIE-EG's own form: Emerge's bytes for text (DB31 (a), drawbridge map; crf-cie-eg.spec ADDENDUM 2026-12-09).
+// James Brooks, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability" · "A. it should
+// have been that from the start. I told you emerge should be mine." · 2026-12-06: "look in the compiler. its the encoder that tracks the
+// relationships." · 2026-12-09: "do that now."
+// The code points stay Unicode's (the spec's note to him); what makes the form his is what UTF-8 cannot carry: every text carries its
+// relations (where it came from, the bytes it came from, what it was before), and proves itself by its own hash.
+//
+// Version 1, the layout (the coder's, by the axioms: P5 no invented cryptography, P6 hashes prove; versioned, so the compiler can carry
+// a later layout over it, DB31 (b)):
+//   C0 C1                   two bytes that never occur in UTF-8: a CRF-CIE-EG text is never read as UTF-8, and UTF-8 never as it
+//   version                 one byte (1)
+//   relations               a count, then each: kind, value (each a count of code points, then the code points)
+//   text                    a count of code points, then the code points
+//   proof                   32 bytes: the SHA-256 of every byte before it
+// Every count and code point is an unsigned varint (seven bits a byte, the high bit set on all but the last).
+//   is_form(b)                     → true when b begins with C0 C1
+//   encode(points, relations)      → bytes      relations: [{ kind, value }] (strings)
+//   decode(b)                      → { ok: true, version, points, relations } | { ok: false, refused: { type, at, why } }
+use "./form_utf8.eg" as U8
+
+let NAME = "crf-cie-eg"
+let VERSION = 1
+let M0 = 192
+let M1 = 193
+
+fn is_form(b) = len(b) >= 2 and b[0] == M0 and b[1] == M1
+
+fn _varint(out, n) {
+  var v = n
+  while v >= 128 {
+    out[len(out)] = 128 + v % 128
+    v = idiv(v, 128)
+  }
+  out[len(out)] = v
+  return out
+}
+
+fn _points(out, pts) {
+  var o = _varint(out, len(pts))
+  for p in pts { o = _varint(o, p) }
+  return o
+}
+
+/** the code points of a string held in memory (still UTF-8 bytes inside the runtime: said in the encoder's addendum) */
+fn _pts_of(s) = U8.decode(bytes(str(s))).points
+
+fn encode(points, relations) {
+  var out = [M0, M1, VERSION]
+  out = _varint(out, len(relations))
+  for r in relations {
+    out = _points(out, _pts_of(get(r, "kind", "")))
+    out = _points(out, _pts_of(get(r, "value", "")))
+  }
+  out = _points(out, points)
+  let body = bytes(out)
+  return bytes([body, sha256(body)])
+}
+
+fn _no(at, why) = { ok: false, refused: { type: "malformed_crf_cie_eg", at: at, why: why } }
+
+// a reader over b: { at } moved along; each read returns { ok, value } or a refusal
+fn _read_varint(b, at, end) {
+  var v = 0
+  var scale = 1
+  var i = at
+  while true {
+    if i >= end { return { ok: false, at: at, why: "a number cut short" } }
+    let c = b[i]
+    if c >= 128 {
+      v = v + (c - 128) * scale
+      scale = scale * 128
+      i += 1
+      if scale > 34359738368 { return { ok: false, at: at, why: "a number too long" } }
+    } else {
+      return { ok: true, value: v + c * scale, at: i + 1 }
+    }
+  }
+  return { ok: false, at: at, why: "unreachable" }
+}
+
+fn _read_points(b, at, end) {
+  let n = _read_varint(b, at, end)
+  if not n.ok { return n }
+  var pts = []
+  var i = n.at
+  var k = 0
+  while k < n.value {
+    let p = _read_varint(b, i, end)
+    if not p.ok { return p }
+    if p.value > 1114111 or (p.value >= 55296 and p.value <= 57343) { return { ok: false, at: i, why: "{p.value} is not a code point" } }
+    pts[len(pts)] = p.value
+    i = p.at
+    k += 1
+  }
+  return { ok: true, value: pts, at: i }
+}
+
+fn _str_of(pts) = utf8(U8.encode(pts))
+
+fn decode(b) {
+  if not is_form(b) { return _no(0, "not CRF-CIE-EG: it does not begin C0 C1") }
+  if len(b) < 3 + 32 { return _no(0, "too short to hold its version and its proof") }
+  let version = b[2]
+  if version > VERSION { return _no(2, "form version {version} is newer than this encoder ({VERSION}): the compiler that wrote it carries it") }
+  if version < 1 { return _no(2, "form version {version} is unknown") }
+  let end = len(b) - 32
+  if hex(sha256(slice(b, 0, end))) != hex(slice(b, end, len(b))) { return _no(end, "its proof does not match its bytes") }
+  let rc = _read_varint(b, 3, end)
+  if not rc.ok { return _no(rc.at, rc.why) }
+  var at = rc.at
+  var relations = []
+  var k = 0
+  while k < rc.value {
+    let kind = _read_points(b, at, end)
+    if not kind.ok { return _no(kind.at, kind.why) }
+    let value = _read_points(b, kind.at, end)
+    if not value.ok { return _no(value.at, value.why) }
+    relations[len(relations)] = { kind: _str_of(kind.value), value: _str_of(value.value) }
+    at = value.at
+    k += 1
+  }
+  let text = _read_points(b, at, end)
+  if not text.ok { return _no(text.at, text.why) }
+  if text.at != end { return _no(text.at, "bytes left over after the text") }
+  return { ok: true, version: version, points: text.value, relations: relations }
+}

@@ -2489,9 +2489,91 @@ fn rt_read_all(path) {
   sys6(3, fd, 0, 0, 0, 0)
   return sb
 }
+// MOD-ENCODER (crf-cie-eg.spec, after 0.60.813; DB31 (a)): read_file reads CRF-CIE-EG text (lang/cie/form_crf.eg's layout, version 1:
+// C0 C1, version, relations, code points, SHA-256 proof), so every program and the compiler itself read Emerge's own form; any other
+// bytes are read as UTF-8, as before (backwards compatibility). James Brooks, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the
+// only encoding now, with backwards compatability" · "do that now." A string in memory is still UTF-8 bytes (said, the next step).
+fn rt_crf_varint(p, at_cell, end) {
+  var v = 0
+  var shift = 0
+  var i = mem_get(at_cell)
+  while 1 {
+    if i >= end { return rt_fail2("CRF-CIE-EG text: ", "a number cut short") }
+    let c = mem_get8(p + i)
+    i = i + 1
+    v = v | ((c & 127) << shift)
+    if c < 128 { break }
+    shift = shift + 7
+    if shift > 35 { return rt_fail2("CRF-CIE-EG text: ", "a number too long") }
+  }
+  mem_set(at_cell, i)
+  return v
+}
+fn rt_sb_point(sb, cp) {
+  if cp > 1114111 or (cp >= 55296 and cp <= 57343) { return rt_fail2("CRF-CIE-EG text: ", "a value that is not a code point") }
+  if cp < 128 {
+    rt_sb_byte(sb, cp)
+  } else if cp < 2048 {
+    rt_sb_byte(sb, 192 | (cp >> 6))
+    rt_sb_byte(sb, 128 | (cp & 63))
+  } else if cp < 65536 {
+    rt_sb_byte(sb, 224 | (cp >> 12))
+    rt_sb_byte(sb, 128 | ((cp >> 6) & 63))
+    rt_sb_byte(sb, 128 | (cp & 63))
+  } else {
+    rt_sb_byte(sb, 240 | (cp >> 18))
+    rt_sb_byte(sb, 128 | ((cp >> 12) & 63))
+    rt_sb_byte(sb, 128 | ((cp >> 6) & 63))
+    rt_sb_byte(sb, 128 | (cp & 63))
+  }
+  return 0
+}
+fn rt_crf_skip_points(p, at, end) {
+  let n = rt_crf_varint(p, at, end)
+  var k = 0
+  while k < n {
+    rt_crf_varint(p, at, end)
+    k = k + 1
+  }
+  return 0
+}
+fn rt_crf_text(p, n) {
+  if n < 35 { return rt_fail2("CRF-CIE-EG text: ", "too short to hold its version and its proof") }
+  if mem_get8(p + 2) != 1 { return rt_fail2("CRF-CIE-EG text: ", "a form version this runtime does not carry (it reads version 1)") }
+  let end = n - 32
+  let body = rt_bytes_new(end)
+  mem_copy(body + 16, p, end)
+  let h = rt_b_sha256(body)
+  var j = 0
+  while j < 32 {
+    if mem_get8(h + 16 + j) != mem_get8(p + end + j) { return rt_fail2("CRF-CIE-EG text: ", "its proof does not match its bytes") }
+    j = j + 1
+  }
+  let at = rt_alloc(8)
+  mem_set(at, 3)
+  let rc = rt_crf_varint(p, at, end)
+  var r = 0
+  while r < rc {
+    rt_crf_skip_points(p, at, end)
+    rt_crf_skip_points(p, at, end)
+    r = r + 1
+  }
+  let tn = rt_crf_varint(p, at, end)
+  let sb = rt_sb_new()
+  var k = 0
+  while k < tn {
+    rt_sb_point(sb, rt_crf_varint(p, at, end))
+    k = k + 1
+  }
+  if mem_get(at) != end { return rt_fail2("CRF-CIE-EG text: ", "bytes left over after the text") }
+  return rt_sb_done(sb)
+}
 fn rt_b_read_file(path) {
   let sb = rt_read_all(path)
-  return rt_str_from(mem_get(sb), mem_get(sb + 8))
+  let p = mem_get(sb)
+  let n = mem_get(sb + 8)
+  if n >= 2 and mem_get8(p) == 192 and mem_get8(p + 1) == 193 { return rt_crf_text(p, n) }
+  return rt_str_from(p, n)
 }
 fn rt_b_read_bytes(path) {
   let sb = rt_read_all(path)

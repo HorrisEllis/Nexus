@@ -1,0 +1,86 @@
+// lang/cie/encoder.eg — CRF-CIE-EG's encoder, open-ended (DB31 (a)(b), drawbridge map; crf-cie-eg.spec MOD-ENCODER). One module of
+// CRF-CIE-EG; each form it speaks is a module of its own, added beside the others, never edited into them.
+// James Brooks, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability" · "what if we
+// make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through
+// it." · "then why not use the crf-cie-eg to make it agnostic?" · "yes its replacing utf-8." · "do that now."
+//
+// Inside, text is CRF-CIE-EG (form_crf.eg). At an edge, a boundary declares the form it speaks and the encoder converts to it and back:
+//   crf-cie-eg   Emerge's own (form_crf.eg)
+//   utf-8        models, browsers, git hosts, editors (form_utf8.eg)
+//   utf-16le     Windows' wide APIs (form_utf16.eg)
+// Backwards compatibility: bytes that are not CRF-CIE-EG are read as UTF-8, and say so in their relations.
+//
+//   FORMS                                  the forms this encoder speaks, by name
+//   read(b)                                → { ok, form, version, points, relations, text } | { ok: false, refused }
+//   read_as(b, form)                       → the same, for a boundary that declared its form
+//   write(points, form, relations)         → bytes in that form (relations kept only by crf-cie-eg: no other form can carry them)
+//   to_crf(b, relations)                   → { ok, bytes, read } any text in CRF-CIE-EG, its relations: what it came as, its source's hash
+//   upgrade(b)                             → { ok, bytes, from_version } a CRF-CIE-EG text brought to this encoder's version (DB31 (b))
+//   points_of(s) · text_of(points)         a string held in memory and its code points
+//   cross(ledger, body)                    → the entry: one crossing of an edge in the ledger at that path (kind encode.crossing)
+use "./form_crf.eg" as C
+use "./form_utf8.eg" as U8
+use "./form_utf16.eg" as U16
+use "./ledger.eg" as L
+use "./ledger_file.eg" as LF
+
+let FORMS = ["crf-cie-eg", "utf-8", "utf-16le"]
+let VERSION = 1
+let FORM_LIST = "crf-cie-eg, utf-8, utf-16le"
+
+fn points_of(s) = U8.decode(bytes(str(s))).points
+fn text_of(points) = utf8(U8.encode(points))
+
+fn _source(b) = hex(sha256(b))
+
+fn _done(form, version, points, relations) = { ok: true, form: form, version: version, points: points, relations: relations, text: text_of(points) }
+
+fn read_as(b, form) {
+  if form == "crf-cie-eg" {
+    let r = C.decode(b)
+    if not r.ok { return r }
+    return _done(form, r.version, r.points, r.relations)
+  }
+  var r = null
+  if form == "utf-8" { r = U8.decode(b) }
+  else if form == "utf-16le" { r = U16.decode(b) }
+  else { return { ok: false, refused: { type: "unknown_form", at: 0, why: "no form named {form}: the forms are {FORM_LIST}" } } }
+  if not r.ok { return r }
+  return _done(form, 0, r.points, [{ kind: "from", value: form }, { kind: "source", value: _source(b) }])
+}
+
+fn read(b) {
+  if C.is_form(b) { return read_as(b, "crf-cie-eg") }
+  return read_as(b, "utf-8")
+}
+
+fn write(points, form, relations) {
+  if form == "crf-cie-eg" { return C.encode(points, relations) }
+  if form == "utf-8" { return U8.encode(points) }
+  if form == "utf-16le" { return U16.encode(points) }
+  raise("encoder: no form named {form}: the forms are {FORM_LIST}")
+}
+
+fn to_crf(b, relations) {
+  let r = read(b)
+  if not r.ok { return r }
+  var rel = r.relations
+  for x in relations { rel[len(rel)] = x }
+  return { ok: true, bytes: C.encode(r.points, rel), read: r }
+}
+
+fn upgrade(b) {
+  if not C.is_form(b) { return { ok: false, refused: { type: "not_crf_cie_eg", at: 0, why: "only a CRF-CIE-EG text has a version to bring up" } } }
+  let r = C.decode(b)
+  if not r.ok { return r }
+  // version 1 is the first; a later layout adds its step here, each kept, so an older text is carried forward as it passes (DB31 (b))
+  return { ok: true, bytes: b, from_version: r.version }
+}
+
+fn cross(path, body) {
+  let h = LF.open_ledger(path).head
+  let core = { seq: h.seq + 1, kind: "encode.crossing", body: body, prev: h.hash }
+  let e = { seq: core.seq, kind: core.kind, body: body, prev: h.hash, hash: L.hash_entry(core) }
+  LF.write_entry(path, e)
+  return e
+}

@@ -1993,3 +1993,25 @@ spec:
 # reading of why it matters, to confirm: what a small model has to hold for a project is only what that project turned on.
 # "hardcoding has to each its place" read as his 2026-10-05 rule "hardcoded has to earn its place": the compiler's core keeps only what
 # every program needs; the rest is a module, on by the project's choice.
+
+# ── ADDENDUM 2026-12-09 (0.60.814) — MOD-ENCODER: CRF-CIE-EG's own form for text; UTF-8 and UTF-16 forms at the edge; the runtime reads it (DB31 (a), his) ──
+# James, 2026-12-09: "The next step in your order is the encoder replacing UTF-8. do that now." · "so utf-8 is gone from emerge and now uses
+# crf-cie-eg?" · then, while it was built: "we are removing utf. this is an invention not a shell. or a wrapper." · "this is the compiler can
+# convert encoding languages to ours. how about that? that way its not dependendant on ours and makes it agnostic." · "should we build warp
+# 2 into emerge? thats what crf is in crf-cie-eg tracking the cause to the effect." · "like you built the actual encoder right"
+# Built: lang/cie/form_crf.eg (Emerge's own form, version 1), form_utf8.eg and form_utf16.eg (the edge forms, each a module, added never
+# edited), encoder.eg (read any form, write any form, to_crf, upgrade, each crossing in a ledger), encode_cli.eg (bin/encode.exe). The
+# layout of version 1, the coder's by the axioms (P5, P6), versioned so a later one is carried by the compiler (DB31 (b)): C0 C1 (two bytes
+# that never occur in UTF-8, so neither is ever read as the other), the version, the text's relations (kind, value), its code points (each
+# an unsigned varint), and the SHA-256 of every byte before it (a text proves itself). rt.eg's read_file reads it natively, so the compiler
+# and every program read CRF-CIE-EG text; other bytes are read as UTF-8, as before (backwards compatibility).
+# Proven: encoder.test.eg 9/9 (round trips; strict UTF-8 and UTF-16 refusals with byte offsets, AT-06; a changed byte, a newer version, a
+# cut text refused; read_file of both forms). The compiler built from its 152 sources in CRF-CIE-EG is byte-identical to the one built from
+# UTF-8; EmergentGraphics' 85 sources in CRF-CIE-EG build byte-identical programs (17/17), its suites pass and its frames match (L-104).
+# Said to him, not yet true: (1) a string in memory is still UTF-8 bytes inside the runtime (the next step: the runtime's string is
+# CRF-CIE-EG's own); (2) write_file still writes UTF-8 by default, until his open question (source files on disk in CRF-CIE-EG or UTF-8
+# for GitHub and models) is answered; (3) the code points keep Unicode's numbering, which UTF-8 and UTF-16 only store; a numbering of his
+# own is his to ask for (nothing outside Emerge would read it); (4) the JavaScript interpreter does not read CRF-CIE-EG (it is retired by
+# CIE11, no new JS). His "the compiler can convert encoding languages to ours" is the open encoder: each other encoding one form at the edge.
+# His "build warp 2 into emerge": WARP 2 is in Emerge (field/warp.eg) and the compiler links each module's cause with it (AD15d); the step
+# read from his words (to confirm): each text's relations become WARP 2 links, its cause (the text or crossing it came from) to its effect.

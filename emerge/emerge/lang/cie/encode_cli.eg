@@ -1,0 +1,38 @@
+// lang/cie/encode_cli.eg — CRF-CIE-EG's encoder as one program (MOD-ENCODER). Built natively:
+//   emerge.exe emerge/emerge/lang/cie/encode_cli.eg -o emerge/emerge/lang/native/bin/encode.exe --target windows
+//   encode.exe to-crf <in> <out> [by]     any text (CRF-CIE-EG or UTF-8) written as CRF-CIE-EG, its relations kept and added to
+//   encode.exe to <form> <in> <out>       written out to an edge form: utf-8 or utf-16le
+//   encode.exe read <in>                  its form, version, relations and length in code points
+// The last line printed is the verdict as JSON; the exit code is 0 only when it is ok.
+// James Brooks, 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability" · "do that now."
+use "./encoder.eg" as E
+
+let a = args()
+var verdict = { ok: false, why: "usage: to-crf <in> <out> [by] | to <utf-8|utf-16le> <in> <out> | read <in>" }
+if len(a) >= 3 and a[0] == "to-crf" {
+  var rel = []
+  if len(a) >= 4 { rel = [{ kind: "by", value: a[3] }] }
+  let r = E.to_crf(read_bytes(a[1]), rel)
+  if r.ok {
+    write_bytes(a[2], r.bytes)
+    verdict = { ok: true, from: r.read.form, points: len(r.read.points), bytes: len(r.bytes) }
+  } else {
+    verdict = r
+  }
+}
+if len(a) >= 4 and a[0] == "to" {
+  let r = E.read(read_bytes(a[2]))
+  if r.ok {
+    let b = E.write(r.points, a[1], [])
+    write_bytes(a[3], b)
+    verdict = { ok: true, from: r.form, to: a[1], bytes: len(b) }
+  } else {
+    verdict = r
+  }
+}
+if len(a) >= 2 and a[0] == "read" {
+  let r = E.read(read_bytes(a[1]))
+  if r.ok { verdict = { ok: true, form: r.form, version: r.version, relations: r.relations, points: len(r.points) } } else { verdict = r }
+}
+print(json(verdict))
+if not verdict.ok { exit(1) }

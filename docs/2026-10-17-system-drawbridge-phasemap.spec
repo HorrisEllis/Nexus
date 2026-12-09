@@ -844,3 +844,10 @@ stays the ratchet; the wall is the proof.
   # application such as EGX) declares the ones it turns on, and the compiler builds in only those. 0.60.813's --no-changes and each
   # system's data/changes/skip are the first two; the declaration a project keeps is to build (where it lives in a project: to confirm).
   # The fields by his definition (crf-cie-eg.spec, after 0.60.813): relational, what exists between nodes; constraint, what defines the boundary.
+
+  # ── ADDENDUM 2026-12-09 (0.60.814) — DB31 (a) first slice built: CRF-CIE-EG's own form for text (his "do that now.") ──
+  # crf-cie-eg.spec MOD-ENCODER: form_crf.eg (Emerge's own, version 1), form_utf8.eg and form_utf16.eg at the edge, encoder.eg, bin/encode.exe;
+  # rt.eg's read_file reads it natively. The compiler from 152 CRF-CIE-EG sources and EGX from 85 build byte-identical; EGX's suites and frames
+  # pass (its L-104). Open: the runtime's string held as CRF-CIE-EG in memory; files written in CRF-CIE-EG (his: on disk, or UTF-8 for GitHub
+  # and models); each text's relations as WARP 2 links (his "should we build warp 2 into emerge?", to confirm); (b) the compiler carrying a
+  # later version; (c) the aspects as modules on or off per project.
