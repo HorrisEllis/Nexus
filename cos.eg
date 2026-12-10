@@ -9,6 +9,8 @@ field cos : compartment id "core.cos" uuid "f13a5a0d-9398-34da-61c0-30daabdef3b9
   config = ["cos/nexus.config.json"]
   ui = ["cos/ui/flight-map-preview.html", "cos/ui/flight-map-previews.html"]
   uses = []
+  units = "cos/cos.units.eg"
+  calls = ["emerge/emerge/emerge.eg"]
   field way-in : drawbridge id "core.cos.way-in" uuid "ea7e9896-39ef-a47c-018c-b87406c26469" {
     system = "cos"
     exe = "cos/cos.exe"
