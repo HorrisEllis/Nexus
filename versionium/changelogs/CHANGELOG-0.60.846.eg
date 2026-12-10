@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.846: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-846-2026-12-09-gaps-mapped-not-filled : section id "changelog.0.60.846.s-0-60-846-2026-12-09-gaps-mapped-not-filled" uuid "8e5b3d2a-4f9c-4a61-b2c7-846202612090" {
+  # 0.60.846 — 2026-12-09 — gaps are mapped, not filled
+  James, 2026-12-09: "maps gaps. does not fill them in. builds or begins a task, then builds from there, can look at it angd attack it from a different angele, what ifs"
+
+  - Newer (§8.8) than his "it can think for itself. gaps are filled in if they are skipped" (0.60.8xx, work.eg fill): RAID's answer step
+    no longer asks a model to fill each question he skipped (run bmxgp7ekd: 37 gaps filled with filler). Each stays open in the request's
+    DAG and is mapped: raid/pipeline/work.eg gaps() lists them, map_gaps() writes gaps.eg beside the request, one field per gap, status open.
+  - fill() is kept in work.eg, called by nothing (§0.3).
+  - work-gate.test.eg 6/6 (a new test: a skipped question stays skipped, mapped once); run-graph 11/12 and run-idea 9/10 as before
+    (build-step.eg:252).
+  - Next (his): begin a task and build from there; look at it from a different angle, what ifs; the gaps to GapHunter and the liminal space
+    reader in the intelligence system, signal to noise from RAID.
+}

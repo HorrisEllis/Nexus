@@ -41,3 +41,17 @@ test "fill with no skipped question asks no model and fills nothing" {
   expect r.filled == 0
   remove_path(f)
 }
+
+test "a skipped question stays a gap: mapped, never filled (his, 2026-12-09: \"maps gaps. does not fill them in.\")" {
+  let f = "raid/data/test-gaps.dag"
+  let g = "raid/data/test-gaps.eg"
+  S.save(f, "dag", { nodes: { end: { what: "a tally counter" } }, questions: { end: { rows: [{ id: "q1", question: "what colour is @what?", status: "skipped", choices: [] }, { id: "q2", question: "how big?", status: "answered", answers: [{ text: "small" }] }] } } })
+  let gs = W.gaps(f)
+  expect len(gs) == 1
+  expect gs[0].question == "what colour is it?"
+  expect W.map_gaps(f, g) == 1
+  expect find_text(read_file(g), "status = \"open\"") >= 0
+  expect S.load(f).questions.end.rows[0].status == "skipped"
+  remove_path(f)
+  remove_path(g)
+}

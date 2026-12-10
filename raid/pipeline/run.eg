@@ -276,12 +276,10 @@ fn _do_answer(root: string, dir: string, run: map, o: map): map {
     _save(dir, r)
     return _go(r)
   }
-  // what he skipped, Nexus fills (his 2026-12-09: "it can think for itself. gaps are filled in if they are skipped"), kept as Nexus's
-  let fl = W.fill(dir + "/request.dag", o.door, o.ladder[0], 1000)
-  if not fl.ok { return _go(_step(dir, r, "answer", "", { ok: false, why: fl.why })) }
+  // what he skipped stays a gap, mapped, never filled (his 2026-12-09, newer than "it can think for itself. gaps are filled in if they are
+  // skipped": "maps gaps. does not fill them in."): listed in gaps.eg beside the request, still open in its DAG
   var out = wk
-  out.filled = fl.filled
-  out.not_filled = fl.left
+  out.gaps = W.map_gaps(dir + "/request.dag", dir + "/gaps.eg")
   return _go(_step(dir, r, "answer", "", out))
 }
 

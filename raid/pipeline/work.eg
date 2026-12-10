@@ -8,6 +8,8 @@
 use "./questions.eg" as Q
 use "./store.eg" as S
 use "./overlap.eg" as T
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
 
 fn prompt(what: string, known: map, question: string, choices: list): string {
   var k = ""
@@ -154,4 +156,32 @@ fn fill(file: string, door: string, model: string, max: num): map {
     }
   }
   return { ok: fault == null, filled: filled, left: left, why: fault }
+}
+
+// 2026-12-09, his (newer, §8.8, than "gaps are filled in if they are skipped" above): "maps gaps. does not fill them in. builds or begins a
+// task, then builds from there, can look at it angd attack it from a different angele, what ifs". A skipped question stays a gap, open, and
+// is mapped: listed here and written beside the request (gaps.eg), never answered by a model's guess. fill() above is kept, called by nothing.
+//   gaps(file)          → [{ node, what, question, choices }] every question he skipped, still open
+//   map_gaps(file, out) → the gaps written to out as fields, one per gap; their count
+fn gaps(file: string): list {
+  let d = S.load(file)
+  var out = []
+  for nid in sort(keys(d.questions)) {
+    for r in d.questions[nid].rows {
+      if r.status == "skipped" { out = push(out, { node: nid, what: str(d.nodes[nid].what), question: replace(str(r.question), "@what", "it"), choices: get(r, "choices", []) }) }
+    }
+  }
+  return out
+}
+
+fn map_gaps(file: string, out: string): num {
+  let gs = gaps(file)
+  var bs = []
+  var i = 0
+  for g in gs {
+    i = i + 1
+    bs = push(bs, bv.as_box("gap-" + str(i), "gap", "gaps.gap-" + str(i), { node: g.node, what: g.what, question: g.question, choices: g.choices, status: "open" }))
+  }
+  write_file(out, box.write(bs))
+  return len(gs)
 }
