@@ -1029,3 +1029,25 @@ stays the ratchet; the wall is the proof.
   # from the file when accessed, never kept apart from it. When nothing accesses the system it contracts to its contract (the drawbridge: what
   # it can be asked), as on-demand systems already stop when idle (COS's supervisor, test-cos-supervisor SV-06), and expands again when asked.
   # This is the demonstration of Emerge he names: one file, many faces.
+
+  # ── ADDENDUM 2026-12-09 (evening) — DB27: nesting dolls; the drawbridge built in; the registry maps everything in relation (his) ──
+  # James, 2026-12-09, verbatim: "yes but its like nesting dolls. like maybe we have a compressed word that when called, expands? like only uses
+  # whats needed" · "yes the drawbridge is built in. the relationships are mapped using crf-cie-eg. llike we can have the component registry also
+  # map the hooks and wires, data directory, relationships between eg files. configuration files, ui files, everything that exists in relation
+  # to somethiong"
+  # Mapped:
+  # - Nesting dolls: what RAID's bus keeps of a core is its compressed word (its name, its file's hash, the hooks it declares: its contract).
+  #   Called, the word expands only as far as the ask needs (the core, then its drawbridge, then the one hook), and contracts again; an ask for a
+  #   hook the word does not declare is refused from the word, the core never opened. Written as a first try (raid/core/bus.eg, uncommitted):
+  #   built on the drawbridge kind file, which a plain module cannot import natively (its strings hold braces; the kinds extract kind code into
+  #   emerge/data/kinds-cache first), so its test did not compile.
+  # - Found the same hour, the right ground: the drawbridge is already built into the language. The native compiler lowers compartment,
+  #   component, contract, on, emit, send and wire to lang/cie/world.eg (compartments, components with ins and outs, wires as roads, rejection,
+  #   the hash-chained ledger). So RAID's core is an Emerge compartment; each system a component whose ins and outs are its hooks; the wires
+  #   between them are the relationships; the bus is world.eg's routing and ledger, not a new module beside it.
+  # - The registry maps everything in relation: every system's component registry holds its hooks and wires (eg components already exports
+  #   components, hooks and wires as records), its data directory, the relations between its .eg files (use), its configuration files, its UI
+  #   files: everything that exists in relation to something. Each relation is carried by CRF-CIE-EG (a CRF-CIE-EG text holds its relations:
+  #   kind and value, lang/cie/form_crf.eg), so the core's word is its registry compressed, and expanding it follows the relations.
+  # Next (the coder's, his to change): rewrite raid/core/bus.eg as RAID's compartment in Emerge on world.eg (hooks as ins and outs, wires as the
+  # relationships), proven natively; then the registry's relations (files, data, config, UI) read into the word.
