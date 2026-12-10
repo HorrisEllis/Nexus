@@ -390,6 +390,10 @@ stages:
         ladder is gone. raid/pipeline/frameworks/answers.eg (renamed from rungs.eg; the kind named after the answers field he approved) is a
         list with no order: no at, no sort, nothing climbs; a thing can be more than one and moves in any direction. How grounded it is comes
         from what it rests on, not a place in the file. framework.eg answerable() reads it.
+      built_0_60_851: >-
+        Task 2 of 4 toward the toolkits as fields: generate.eg toolkit_steps and request.eg framework_steps read through framework.eg block_of,
+        the one reader, not copies of their own; each now reads a JSON block or fields. Same steps as before: 9 in the toolkit (0.60.848 said
+        10; it is 9), 26 in end-state.framework.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

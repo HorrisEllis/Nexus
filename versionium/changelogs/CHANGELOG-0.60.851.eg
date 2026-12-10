@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.851: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-851-2026-12-09-one-reader : section id "changelog.0.60.851.s-0-60-851-2026-12-09-one-reader" uuid "8e5b3d2a-4f9c-4a61-b2c7-851202612090" {
+  # 0.60.851 — 2026-12-09 — one reader for a framework's steps (task 2 of 4 toward the toolkits as fields)
+  James, 2026-12-09: "Continue." · "no json." · "each step is done step by step,task by task. never all at once."
+
+  - generate.eg toolkit_steps and request.eg framework_steps each kept a copy of the JSON reading; both now use framework.eg block_of, so
+    either form (a JSON block or fields) reads the same everywhere.
+  - Same steps as before: 9 in docs/innovation-toolkit.framework (0.60.848 said 10; it is 9), 26 in end-state.framework.
+  - framework 10/10, framework-home 1/1, run-idea 9/10 (build-step.eg:252, old).
+  - Next: task 3, the toolkit's 9 steps as fields, each with its answers.
+}

@@ -11,6 +11,7 @@ use "./backward.eg" as B
 use "./grow.eg" as G
 use "./questions.eg" as Q
 use "./store.eg" as S
+use "./framework.eg" as FW
 
 use "./genesis-compartment.eg" as GC
 let GENESIS = "raid/pipeline/idearium/spec-engine/templates/genesis.spec"
@@ -147,12 +148,10 @@ let FRAMEWORK = "raid/pipeline/frameworks/end-state.framework"
 fn framework_steps(root: string): list {
   let p = root + "/" + FRAMEWORK
   if not path_exists(p) { return [] }
-  let t = read_file(p)
-  let open_at = find_text(t, "```json framework-steps")
-  if open_at < 0 { return [] }
-  let rest = slice(t, open_at + 23, len(t))
-  let body = slice(rest, 0, find_text(rest, "```"))
-  return parse_json(body).steps
+  // 2026-12-09 — his "no json.": read through framework.eg block_of, the one reader (a JSON block or fields), not a copy of its own
+  let b = FW.block_of(read_file(p))
+  if b == null { return [] }
+  return b.steps
 }
 
 fn framework_asks(root: string): list {
