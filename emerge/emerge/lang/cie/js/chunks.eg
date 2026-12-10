@@ -1,0 +1,156 @@
+// lang/cie/js/chunks.eg — a JavaScript file understood chunk by chunk, each chunk by its parts: what it needs from Emerge (a primitive it maps
+// to) and what it is missing (a language feature not re-encoded yet, a Node call with no primitive). One chunk that cannot be re-encoded no
+// longer stops the file: every other chunk is still read. Nothing is guessed: a missing part is named, and counted across the chunks, so the
+// part most chunks need is plain.
+// James Brooks, 2026-12-10: "what if we use the parts to under stand chunks better?" · "yeah for coding chunk chunk."
+//   report(text) → { chunks: [{ name, from, to, ready, parts, missing, uses, used_by }], tally: [{ part, count }] (most needed first) }
+//     uses: the other chunks of the file it names; used_by: the chunks that name it (his: "that way we can understand the relationships")
+//     a chunk: one top-level statement (a function, a class, a declaration, module.exports …), from and to its lines in the file.
+use "./lex.eg" as L
+use "./parse.eg" as P
+use "./emit.eg" as M
+
+// Node's calls Versionium uses (2026-12-10 census), each to the Emerge primitive it maps to; "" where Emerge has none
+let NODE = {
+  "fs.readFileSync": "read_file", "fs.writeFileSync": "write_file", "fs.readdirSync": "list_dir", "fs.existsSync": "path_exists",
+  "fs.mkdirSync": "make_dir", "fs.unlinkSync": "remove_path", "fs.rmSync": "remove_path", "fs.renameSync": "move_path",
+  "fs.appendFileSync": "append_file", "crypto.createHash": "sha256", "fs.mkdtempSync": "", "crypto.randomUUID": ""
+}
+// path's calls only rearrange text: written in Emerge from split and join, not a primitive; missing until they are
+let TEXT = ["path.join", "path.resolve", "path.dirname", "path.basename", "path.relative", "path.extname", "path.sep"]
+
+fn _lines(text) = split(text, "\n")
+
+/** where each top-level statement starts: a token at depth 0, on a new line, after one that ends a statement (; or }) */
+fn _starts(toks) {
+  var starts = []
+  var depth = 0
+  var prev = null
+  for tk in toks {
+    if tk.t == "eof" { break }
+    if depth == 0 and (prev == null or ((prev.v == ";" or prev.v == "\}") and prev.t == "punct" and tk.line > prev.line)) { starts = push(starts, tk.line) }
+    if tk.t == "punct" and (tk.v == "\{" or tk.v == "(" or tk.v == "[") { depth = depth + 1 }
+    if tk.t == "punct" and (tk.v == "\}" or tk.v == ")" or tk.v == "]") { depth = depth - 1 }
+    prev = tk
+  }
+  return starts
+}
+
+fn _name(toks, from) {
+  var i = 0
+  while i < len(toks) and toks[i].line < from { i = i + 1 }
+  if i >= len(toks) { return "line {from}" }
+  var j = i
+  if toks[j].v == "async" { j = j + 1 }
+  let w = toks[j].v
+  if (w == "function" or w == "class" or w == "const" or w == "let" or w == "var") and j + 1 < len(toks) {
+    let n = toks[j + 1]
+    if n.t == "name" { return n.v }
+    return w + " (a pattern)"
+  }
+  if w == "module" { return "module.exports" }
+  return "line {from}"
+}
+
+/** the Node calls a chunk's tokens make: fs.x, path.x, crypto.x */
+fn _node_calls(toks, from, to) {
+  var out = []
+  var i = 0
+  while i + 2 < len(toks) {
+    let a = toks[i]
+    if a.line >= from and a.line <= to and a.t == "name" and (a.v == "fs" or a.v == "path" or a.v == "crypto") and toks[i + 1].v == "." and toks[i + 2].t == "name" {
+      let c = a.v + "." + toks[i + 2].v
+      if not (out contains c) { out = push(out, c) }
+    }
+    i = i + 1
+  }
+  return out
+}
+
+fn report(text) {
+  let lx = L.tokens(text)
+  if not lx.ok { return { chunks: [], tally: [{ part: "the file could not be read: " + str(lx.why), count: 1 }] } }
+  let toks = lx.toks
+  let lines = _lines(text)
+  let starts = _starts(toks)
+  var chunks = []
+  var counts = {}
+  var k = 0
+  for from in starts {
+    var to = len(lines)
+    if k + 1 < len(starts) { to = starts[k + 1] - 1 }
+    // the chunk alone, at its own lines (blank lines before it keep the parser's line numbers the file's)
+    var src = ""
+    var ln = 1
+    while ln < from {
+      src = src + "\n"
+      ln = ln + 1
+    }
+    while ln <= to {
+      src = src + lines[ln - 1] + "\n"
+      ln = ln + 1
+    }
+    var missing = []
+    var parts = []
+    let p = P.program(src)
+    if not p.ok { missing = push(missing, str(p.why)) }
+    else {
+      let e = M.program(p.body, [])
+      for r in e.refused { if not (missing contains r) { missing = push(missing, r) } }
+    }
+    for c in _node_calls(toks, from, to) {
+      if has(NODE, c) {
+        if NODE[c] == "" { missing = push(missing, c + " (Emerge has no primitive for it)") } else { parts = push(parts, c + " → " + NODE[c]) }
+      } else if TEXT contains c { missing = push(missing, c + " (text: to write in Emerge from split and join)") }
+      else { missing = push(missing, c + " (not mapped yet)") }
+    }
+    for m in missing {
+      // a refusal names its line; the part is what follows it, so the same part on two lines is counted as one part
+      var part = m
+      let colon = find_text(m, ": ")
+      if (m starts_with "line ") and colon >= 0 { part = slice(m, colon + 2, len(m)) }
+      counts[part] = get(counts, part, 0) + 1
+    }
+    chunks = push(chunks, { name: _name(toks, from), from: from, to: to, ready: len(missing) == 0, parts: parts, missing: missing })
+    k = k + 1
+  }
+  // the relationships: each chunk's uses (the other chunks of this file it names) and used_by (the chunks that name it)
+  var named = []
+  for ch in chunks { named = push(named, ch.name) }
+  var linked = []
+  for ch in chunks {
+    var uses = []
+    for tk in toks {
+      if tk.line >= ch.from and tk.line <= ch.to and tk.t == "name" and tk.v != ch.name and (named contains tk.v) and not (uses contains tk.v) { uses = push(uses, tk.v) }
+    }
+    ch.uses = uses
+    linked = push(linked, ch)
+  }
+  for ch in linked {
+    var by = []
+    for o in linked { if o.uses contains ch.name { by = push(by, o.name) } }
+    ch.used_by = by
+  }
+  chunks = linked
+  var tally = []
+  for key in keys(counts) { tally = push(tally, { part: key, count: counts[key] }) }
+  // most needed first (a plain selection: the lists are short)
+  var sorted = []
+  while len(tally) > 0 {
+    var bi = 0
+    var i = 0
+    for t in tally {
+      if t.count > tally[bi].count { bi = i }
+      i = i + 1
+    }
+    sorted = push(sorted, tally[bi])
+    var rest = []
+    var j = 0
+    for t in tally {
+      if j != bi { rest = push(rest, t) }
+      j = j + 1
+    }
+    tally = rest
+  }
+  return { chunks: chunks, tally: sorted }
+}

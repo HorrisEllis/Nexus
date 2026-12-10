@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.868: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-868-2026-12-10-chunk-by-chunk-by-their-parts : section id "changelog.0.60.868.s-0-60-868-2026-12-10-chunk-by-chunk-by-their-parts" uuid "dc4a1a7e-cf3e-4e72-8fcd-d25fd02ae565" {
+  # 0.60.868 — 2026-12-10 — JavaScript read chunk by chunk, each by its parts and its relationships
+  James, 2026-12-10: "what if we use the parts to under stand chunks better?" · "yeah for coding chunk chunk." · "that way we can
+  understand the relationships. then continue."
+
+  - lang/cie/js/chunks.eg report(text): each top-level statement a chunk (its name, its lines), re-encoded alone, so one that cannot be
+    no longer stops the file. Each chunk: its parts (a Node call and the Emerge primitive it maps to: fs.readFileSync → read_file …),
+    what it is missing (a language feature not re-encoded yet; a Node call with no primitive, crypto.randomUUID, fs.mkdtempSync; path's
+    calls, text to write in Emerge), its uses (the file's other chunks it names) and used_by. The missing parts counted across chunks,
+    most needed first. Nothing guessed.
+  - Versionium, all 25 files: 175 of 316 chunks ready. Most needed: require of a module (24 + path 8, fs 8, config 6, crypto 3), path.join 14,
+    new Map 14, spreads 14 + 14, new Set 12, async 13, ++ inside an expression 4, a callback taking the index 4, new Date 3.
+  - js/test/chunks.test.eg 5/5.
+}
