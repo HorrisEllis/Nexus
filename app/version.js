@@ -48,4 +48,8 @@
 // 0.11.0 (Nexus 0.60.677): James, 2026-12-03: "im sick of it crashing and kicking me out" · "Versions manual update ... even the sentence is terrible" · "or pushed to github as a
 // release". A system COS cannot start (spawn electron ENOENT, node_modules\.bin missing) is said on its state, never an error box (electron.exe used
 // directly); the tray item reads Versions and updates (Windows took its & as a shortcut marker); the service waits 10 missed health checks, not 3.
-module.exports = { version: '0.11.0' };
+// 0.12.0 (Nexus 0.60.837): James, 2026-12-09: "okay that needs to be a new release of cos." · before it: "where are the changes, i don't see them?"
+// What COS's exe carries since 0.11.0: its service rebuilt on Emerge's service manager (cos-svc.exe and service-host/cos.service.eg, CA9 c,
+// 0.60.700), the pulse layer every system beats into (PR4 b, c, 0.60.701–702), and the supervisor's API layer on 127.0.0.1:7800, answering
+// from the core in .eg boxes (CA11a, 0.60.836), with the double-click files to switch to and reinstall COS's service.
+module.exports = { version: '0.12.0' };
