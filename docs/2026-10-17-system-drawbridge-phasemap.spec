@@ -1118,7 +1118,3 @@ stays the ratchet; the wall is the proof.
   # (emergence 33, layers 38, restart 6, shape 25). Measured: first frame 5.4 s → 176 ms, kept frames 33 ms. Not run on Windows.
   # Mapped, not built: EMG6 sound (Emerge's runtime has no audio door; it is Emerge's, his to place) and EMG8 "building emerge in emerge,
   # using the canvas" (Emerge's own kinds placed, exploded and synthesized on the canvas, written back as .eg; which part first, his).
-  # ── ADDENDUM 2026-12-10 (later) — DB32: Emergence's menu built; music as the test surface and the engine mapped ──
-  # James, 2026-12-10, verbatim: "IT SHOULD  look like eravos canvas. a menu that emerges or morphs from whats loaded in the canvas." · "music as the first domain with e dag and contract to creete the music domain as the test surface" · "the fluid and dynamic audio engine. i want to beat ableton." · "like with emerge and looking glass, we can have immense fluidity. no static. also the eg files are also the ui. crf-cie-eg also enforced through the compiler and the say can be used to build and synthesize tools."
-  # Built: the menu (EMG9). Mapped: EMG10–EMG16 in HorrisEllis/Emergence spec/emergence.map.spec. The engine is Eravos's EN0–EN6 (one, not two);
-  # its audio door is Emerge's runtime here (open, his).
