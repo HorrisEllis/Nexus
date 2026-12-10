@@ -4,7 +4,9 @@
 // system anymore. and copilot is a hat for raid and the chat. raid ollama isn't a system anymore. and i feel like the intelligence system
 // should be a module of raid." · earlier the same day: "the pipeline should be a module of raid i feel like. idearium a module of the
 // pipeline."
-// Not named by him that day, and kept as systems until he says otherwise: cos, cortex, clear-glass, diagnostic, emerge, guardian, versionium.
+// Later the same day: "guardian isn't either. like i want raid to be able to call whats needed from any system through the core so we don't need
+// to have them running online burning through ram."
+// Not named by him that day, and kept as systems until he says otherwise: cos, cortex, clear-glass, diagnostic, emerge, versionium.
 
 field raid : system id "nexus.system.raid" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090001" {
   dir = "raid"
@@ -28,13 +30,10 @@ field emerge : system id "nexus.system.emerge" uuid "9a1f6d2e-0b3c-4e5f-8a71-202
   dir = "emerge/emerge"
   modules = ["emerge/kinds"]
 }
-field guardian : system id "nexus.system.guardian" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090007" {
-  dir = "guardian"
-}
 field versionium : system id "nexus.system.versionium" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090008" {
   dir = "versionium"
 }
 field retired : retired id "nexus.systems.retired" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090009" {
-  systems = ["architect", "loom", "ollama"]
-  why = "Architect and loom, needs to be retired. ollama isn't a system anymore (models through the inference door, :3749)"
+  systems = ["architect", "loom", "ollama", "guardian"]
+  why = "Architect and loom, needs to be retired. ollama isn't a system anymore (models through the inference door, :3749). guardian isn't either"
 }

@@ -5,7 +5,7 @@
 use "../field.eg" as R
 
 let CORES = ["raid/raid.eg", "cos/cos.eg", "cortex/cortex.eg", "clear-glass/clear-glass.eg", "diagnostic/diagnostic.eg", "emerge/emerge/emerge.eg",
-  "guardian/guardian.eg", "versionium/versionium.eg"]
+  "versionium/versionium.eg"]
 
 fn all_in() {
   make_dir("raid/data")
@@ -23,7 +23,7 @@ fn all_in() {
 test "every system's core file joins the field as a module" {
   let a = all_in()
   expect a.refused == [], str(a.refused)
-  expect len(R.modules(a.r)) == 8, str(R.modules(a.r))
+  expect len(R.modules(a.r)) == 7, str(R.modules(a.r))
 }
 
 test "each module's word carries its hooks: cortex's way in is the commands that reach it" {
@@ -59,6 +59,6 @@ test "a module with no hooks yet joins, and an ask to it is refused from its wor
 test "the whole field reads again from its .eg ledger" {
   let a = all_in()
   let again = R.open(a.r.dir)
-  expect len(R.modules(again)) == 8
+  expect len(R.modules(again)) == 7
   expect R.word(again, "cos").hash == R.word(a.r, "cos").hash
 }

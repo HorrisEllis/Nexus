@@ -1085,3 +1085,13 @@ stays the ratchet; the wall is the proof.
   # Mapped, not done (his to order): Architect and Loom retired as folders, through the refactor tool (their servers and COS's supervision of
   # them go with them); ollama's folder retired (models through the inference door); intelligence's folder moved into raid; then routing by
   # unit: an ask names a unit's uuid, the field reads the core from its first group and opens only that unit.
+
+  # ── ADDENDUM 2026-12-09 (0.60.834) — DB27: RAID calls what is needed through the core; nothing kept running ──
+  # James, 2026-12-09, verbatim: "guardian isn't either. like i want raid to be able to call whats needed from any system through the core so we don't need to have them running online burning through ram." · "they aren't useful for anything right?"
+  # Mapped (the coder's wording): RAID asks any system through the field (raid/core/field.eg): the ask names the system and its hook (later the
+  # unit, by its uuid); the field reads only that system's word, opens only that hook, and the system's own program is started for that one
+  # ask, answers with a box, and stops. No system's server is kept running between asks, so nothing burns RAM while idle (his "contracts when
+  # it isn't being accessed", 2026-12-09, the same idea). Each system needs its own program for its hooks (<dir>/<name>.exe, named in its core
+  # file) in place of its server.js: that is the build that follows. Guardian is not a system (raid/core/systems.eg).
+  # Measured for "they aren't useful for anything right?": Architect, Loom and Guardian are not running; only Cortex is, of the systems
+  # (276 MB). Retiring their folders goes through the refactor tool, on his go-ahead.

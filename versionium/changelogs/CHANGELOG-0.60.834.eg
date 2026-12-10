@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.834: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-834-2026-12-09-guardian-retired-raid-calls-through-the-core : section id "changelog.0.60.834.s-0-60-834-2026-12-09-guardian-retired-raid-calls-through-the-core" uuid "5f2c8e41-b7d3-4a06-9c12-834202612090" {
+  # 0.60.834 — 2026-12-09 — guardian is not a system; RAID calls what is needed through the core, nothing left running (mapped)
+  James, 2026-12-09: "guardian isn't either. like i want raid to be able to call whats needed from any system through the core so we don't need to have them running online burning through ram." · "they aren't useful for anything right?"
+
+  - raid/core/systems.eg: guardian retired with architect, loom and ollama; 7 systems: raid, cos, cortex, clear-glass, diagnostic, emerge,
+    versionium. guardian/guardian.eg and its units map removed; raid/core/tests/cores.eg 5/5 (7 modules).
+  - Measured for his question, 2026-12-09: Architect (:3747), Loom (:3752) and Guardian (:7820) are not running; of the systems only Cortex
+    is (:3748, 276 MB). Their folders are named, as text, by 46 (architect), 156 (loom), 394 (guardian) and 152 (ollama) files elsewhere,
+    most of them tests and maps; none of them is needed running for anything measured here.
+  - Mapped in DB27: RAID asks any system's core for what it needs, through the field; the system's own program runs for that ask and stops;
+    no system is kept running between asks.
+}
