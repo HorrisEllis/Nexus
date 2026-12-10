@@ -344,3 +344,8 @@ accessed" mean a system is not running to call anything; its core file joining i
     files: [raid/core/field.eg, raid/core/make_cores.eg, cos/]
     does: a new system's core file joins RAID's field; the joined link is its announcement; COS hears it (PR6, never polls) and its UI lists a
       new system, with its word (hooks, data, units, calls), the first time it is seen; no file edited anywhere else.
+
+## ADDENDUM 2026-12-09 (0.60.835) — PR8 slice a built: a system announces as a COS compartment in the core
+James, 2026-12-09, verbatim: "Yes as a cos compartment in the core." (his pick of reading (a)). Built: raid/core/field.eg discover, announced,
+seen; the first sight of a core file links compartment.<name> (supervisor cos) from its module; new until COS's UI has seen it.
+raid/core/tests/announce.eg 3/3. Next slice: COS's own route reads announced() and its UI shows each new system, and marks it seen.

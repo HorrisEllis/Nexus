@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.835: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-835-2026-12-09-systems-announce-themselves : section id "changelog.0.60.835.s-0-60-835-2026-12-09-systems-announce-themselves" uuid "6a3d9f52-c8e4-4b17-8d23-835202612090" {
+  # 0.60.835 — 2026-12-09 — a new system announces itself by its core file: a COS compartment in the core
+  James, 2026-12-09: "i want systems to anounce themselves to the cos ui as a new system. maybe the use cos api route?" · "Yes as a cos compartment in the core."
+
+  - raid/core/field.eg: the first time the core sees a system, it links compartment.<name> from its module (supervisor cos, its file, when,
+    seen false): its announcement. discover(r, root, depth) finds every core file (<folder>/<folder>.eg, its first box core.<folder>) and hooks
+    it in; announced(r) lists the systems COS's UI has not seen; seen(r, name) marks one seen. No file is edited anywhere else to add a system.
+  - raid/core/tests/announce.eg 3/3: all 7 systems announce on first discovery; a seen one stays seen when the core is read again; a new core
+    file placed in a folder is announced once. cores 5/5, field 6/6.
+  - Not yet: COS's UI showing them (COS's own route reading announced(), then the UI); that is PR8's next slice.
+}

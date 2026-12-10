@@ -1,0 +1,48 @@
+// raid/core/tests/announce.eg — a new system announces itself to COS by its core file: it becomes a COS compartment in the core, new until
+// COS's UI has seen it (raid/core/field.eg discover, announced, seen; PR8). From the repository's folder, natively:
+//   emerge.exe raid/core/tests/announce.eg -o <exe> --test --target windows, then the exe.
+// James Brooks, 2026-12-09: "i want systems to anounce themselves to the cos ui as a new system." · "Yes as a cos compartment in the core."
+use "../field.eg" as R
+
+let DIR = "raid/data/tests/announce"
+
+fn fresh() {
+  make_dir("raid/data")
+  make_dir("raid/data/tests")
+  if path_exists(DIR) { remove_path(DIR) }
+  make_dir(DIR)
+  return R.open(DIR + "/core")
+}
+
+fn new_system(name) {
+  make_dir(DIR + "/" + name)
+  write_file(DIR + "/" + name + "/" + name + ".eg", "field " + name + " : compartment id \"core." + name + "\" uuid \"22222222-0000-0000-0000-00000000000" + str(len(name)) + "\" \{\n  name = \"" + name + "\"\n  field way-in : drawbridge id \"core." + name + ".way-in\" uuid \"22222222-0000-0000-0000-0000000000a" + str(len(name)) + "\" \{\n    system = \"" + name + "\"\n  \}\n\}\n")
+}
+
+test "every system in Nexus announces itself the first time the core finds its core file" {
+  let d = R.discover(fresh(), ".", 3)
+  expect len(d.new) == 7, str(d.new)
+  expect len(R.announced(d.r)) == 7
+}
+
+test "a system COS's UI has seen is no longer new, and stays so when the core is read again" {
+  let d = R.discover(fresh(), ".", 3)
+  let s = R.seen(d.r, "cos")
+  expect s.ok, str(s.why)
+  var names = []
+  for a in R.announced(s.r) { names = push(names, a.name) }
+  expect not (names contains "cos")
+  expect len(R.announced(R.open(s.r.dir))) == 6
+}
+
+test "a new system is announced by placing its core file; nothing else edited; found again it is not new twice" {
+  let d = R.discover(fresh(), ".", 3)
+  new_system("newsys")
+  let again = R.discover(d.r, DIR, 2)
+  expect again.new == ["newsys"], str(again.new)
+  var names = []
+  for a in R.announced(again.r) { names = push(names, a.name) }
+  expect names contains "newsys"
+  let third = R.discover(again.r, DIR, 2)
+  expect third.new == []
+}

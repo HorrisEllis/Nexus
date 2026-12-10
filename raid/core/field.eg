@@ -20,6 +20,11 @@
 //   relations_of(r, name)                    → [{ to, kind }]   everything the module exists in relation to
 //   ask(r, root, cause, to, hook, ask_path)  → { ok, text, r }   an ask crossing into a module; the answer is a box
 //   since(r, n)                              → the ledger's last n entries: what COS supervises from
+//   discover(r, root, depth)                 → { r, new }   every core file under root hooked in; a system not seen before announces itself
+//   announced(r) · seen(r, name)             → the systems announced and not yet seen by COS's UI · COS's UI has seen one
+// A system announces itself by its core file: the first time the core sees it, it becomes a COS compartment in the core (compartment.<name>,
+// caused by its module), new until COS's UI has seen it. His, 2026-12-09: "i want systems to anounce themselves to the cos ui as a new system.
+// maybe the use cos api route?" · "Yes as a cos compartment in the core."
 use "<field>/field.eg" as F
 use "<field>/warp.eg" as W
 use "<cie>/crf.eg" as D
@@ -139,6 +144,8 @@ fn hook_in(r, file) {
     let l = _put(q, "link", { cause: "raid", effect: node, values: values })
     if not l.ok { return { ok: false, r: q, word: null, why: l.why } }
     q = l.r
+    // a system the core has not seen announces itself: it becomes a COS compartment in the core, new until COS's UI has seen it (PR8)
+    q = _put(q, "link", { cause: node, effect: "compartment." + name, values: { type: "compartment", supervisor: "cos", system: name, file: file, at: now_ms(), seen: false } }).r
   }
   for h in hooks {
     let hn = "hook." + name + "." + h
@@ -155,6 +162,62 @@ fn hook_in(r, file) {
     }
   }
   return { ok: true, r: q, word: word(q, name), why: null }
+}
+
+/** the systems that announced themselves and COS's UI has not seen yet: [{ name, file, at }] */
+fn announced(r) {
+  var out = []
+  let s = F.state_of(r.f)
+  for k in sort(keys(s)) {
+    if k starts_with "compartment." and s[k].seen == false { out = push(out, { name: s[k].system, file: s[k].file, at: s[k].at }) }
+  }
+  return out
+}
+
+/** COS's UI has seen a new system: its compartment is no longer new */
+fn seen(r, name) {
+  let n = "compartment." + name
+  if not _has(r, n) { return { ok: false, r: r, why: "no compartment " + name + " in the core" } }
+  var v = {}
+  for k, x in F.state_of(r.f)[n] { v[k] = x }
+  v.seen = true
+  return _put(r, "set", { node: n, values: v, cause: "seen by COS's UI" })
+}
+
+let SKIP = ["_archive", "node_modules", "data", "phases", ".git", "test", "tests", "graph"]
+
+fn _core_files(dir, depth, out) {
+  var o = out
+  if depth < 0 or not is_dir(dir) { return o }
+  var base = dir
+  var i = len(dir) - 1
+  while i >= 0 and slice(dir, i, i + 1) != "/" { i = i - 1 }
+  base = slice(dir, i + 1, len(dir))
+  let own = dir + "/" + base + ".eg"
+  if path_exists(own) {
+    let p = bx.parse(read_file(own), [])
+    if p.ok and len(p.boxes) > 0 and p.boxes[0].kind == "compartment" and p.boxes[0].id == "core." + base { o = push(o, own) }
+  }
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if depth > 0 and not (SKIP contains n) and slice(n, 0, 1) != "." and is_dir(p) { o = _core_files(p, depth - 1, o) }
+  }
+  return o
+}
+
+/** every core file under root (<folder>/<folder>.eg, its first box the compartment core.<folder>) hooked in; the new ones announce themselves */
+fn discover(r, root, depth) {
+  var q = r
+  var fresh = []
+  for file in _core_files(root, depth, []) {
+    let before = modules(q)
+    let j = hook_in(q, file)
+    if j.ok {
+      q = j.r
+      for m in modules(q) { if not (before contains m) { fresh = push(fresh, m) } }
+    }
+  }
+  return { r: q, new: fresh }
 }
 
 fn _seq(r) = r.head.seq + 1
