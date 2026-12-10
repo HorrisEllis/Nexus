@@ -1,0 +1,144 @@
+// raid/core/api.eg — what the supervisor's API answers, from the core (CA11a, docs/2026-11-02-cos-the-application-phasemap.spec). Every answer
+// is .eg boxes (no JSON, his); the core is opened for the ask and nothing is kept. The service's api layer (emerge/kinds/api.eg) serves it.
+// James Brooks, 2026-12-09: "What about the supervisor or service having an api. / The well have architectural consistency from the bottom up.
+// / Then we can have a preview for each compartment in the overview." · "i want systems to anounce themselves to the cos ui as a new system."
+//   answer(dir, root, method, path) → { code, text }     dir: the core's own folder (its field ledger); root: where the systems' folders are
+//     GET  /systems                    each system in the core: its file, its hooks, new or seen
+//     GET  /announced                  the systems that announced themselves and the UI has not seen
+//     POST /discover                   every core file under root hooked in; the new ones
+//     POST /seen/<name>                the UI has seen a new system
+//     GET  /compartment/<name>         its word, what it exists in relation to, its last crossings
+//     GET  /compartment/<name>/preview its preview: an EGX scene, a card drawn from its core file (CA11b)
+use "./field.eg" as R
+use "<emerge>/box.eg" as bx
+
+fn _hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn _uuid(id) {
+  let x = _hex(sha256(bytes(id)))
+  return slice(x, 0, 8) + "-" + slice(x, 8, 12) + "-" + slice(x, 12, 16) + "-" + slice(x, 16, 20) + "-" + slice(x, 20, 32)
+}
+
+fn _box(name, kind, id, fields, boxes) {
+  var order = []
+  for k in sort(keys(fields)) { order = push(order, k) }
+  return { name: name, kind: kind, id: id, uuid: _uuid(id), adapts: [], text: null, boxes: boxes, fields: fields, order: order }
+}
+
+fn _said(code, why) = { code: code, text: bx.write([_box("answer", "answer", "api.answer", { ok: code == 200, why: why }, [])]) }
+
+fn _new_names(r) {
+  var out = []
+  for a in R.announced(r) { out = push(out, a.name) }
+  return out
+}
+
+fn _systems(r) {
+  let fresh = _new_names(r)
+  var boxes = []
+  for m in R.modules(r) {
+    let w = R.word(r, m)
+    boxes = push(boxes, _box(m, "system", "api.systems." + m, { file: w.file, hash: w.hash, hooks: w.hooks, new: fresh contains m }, []))
+  }
+  return { code: 200, text: bx.write(boxes) }
+}
+
+fn _announced(r) {
+  var boxes = []
+  for a in R.announced(r) { boxes = push(boxes, _box(a.name, "announced", "api.announced." + a.name, { file: a.file, at: a.at }, [])) }
+  return { code: 200, text: bx.write(boxes) }
+}
+
+fn _compartment(r, name) {
+  let w = R.word(r, name)
+  if w == null { return _said(404, "no compartment " + name + " in the core (" + join(R.modules(r), ", ") + ")") }
+  var rel = []
+  for x in R.relations_of(r, name) { rel = push(rel, _box(x.kind, "relation", "api.compartment." + name + ".rel." + str(len(rel)), { kind: x.kind, to: x.to }, [])) }
+  var crossed = []
+  for e in R.since(r, 400) {
+    if e.kind == "link" and get(e.body.values, "type", "") == "crossing" and (str(e.body.cause) starts_with "hook." + name + ".") {
+      crossed = push(crossed, _box("c" + str(e.seq), "crossing", "api.compartment." + name + ".crossing." + str(e.seq), { hook: slice(e.body.cause, len("hook." + name + "."), len(e.body.cause)), ok: e.body.values.ok, by: e.body.values.by }, []))
+    }
+  }
+  var last = crossed
+  if len(crossed) > 10 { last = slice(crossed, len(crossed) - 10, len(crossed)) }
+  var inner = push_two(rel, last)
+  return { code: 200, text: bx.write([_box(name, "compartment", "api.compartment." + name, { file: w.file, hash: w.hash, hooks: w.hooks, new: _new_names(r) contains name }, inner)]) }
+}
+
+fn push_two(a, b) {
+  var o = a
+  for x in b { o = push(o, x) }
+  return o
+}
+
+/** the units a core file's units map holds: its fields counted, the map not read as boxes (a preview stays light) */
+fn _units_in(path) {
+  if path == null or not path_exists(path) { return 0 }
+  return len(split(read_file(path), "\nfield ")) - 1
+}
+
+fn _text(id, words, h, color) = _box(id, "text", id, { text: words, h: h, color: color }, [])
+
+/** a compartment's preview: an EGX scene, a card drawn from its core file (CA11b) */
+fn preview(r, name) {
+  let w = R.word(r, name)
+  if w == null { return _said(404, "no compartment " + name + " in the core") }
+  var units_path = null
+  var calls = []
+  let p = bx.parse(read_file(w.file), [])
+  if p.ok and len(p.boxes) > 0 {
+    units_path = get(p.boxes[0].fields, "units", null)
+    calls = get(p.boxes[0].fields, "calls", [])
+  }
+  var called = []
+  for c in calls {
+    var b = c
+    var i = len(b) - 1
+    while i >= 0 and slice(b, i, i + 1) != "/" { i = i - 1 }
+    b = slice(b, i + 1, len(b))
+    if b ends_with ".eg" { b = slice(b, 0, len(b) - 3) }
+    called = push(called, b)
+  }
+  let id = "preview." + name
+  var lines = [
+    _text(id + ".name", name, 28, [230, 236, 245]),
+    _text(id + ".hooks", str(len(w.hooks)) + " hooks   " + str(_units_in(units_path)) + " units", 20, [138, 147, 163])
+  ]
+  if len(called) > 0 { lines = push(lines, _text(id + ".calls", "calls " + join(called, ", "), 20, [138, 147, 163])) }
+  if _new_names(r) contains name { lines = push(lines, _text(id + ".new", "new system", 20, [255, 146, 20])) }
+  let layout = _box("layout", "map", id + ".card.layout", { dir: "col", pad: 14, gap: 6, align: "stretch" }, [])
+  let card = _box("card", "rect", id + ".card", { fill: [29, 34, 43], grow: 1 }, push_two([layout], lines))
+  let root = _box("root", "group", id + ".root", {}, [_box("layout", "map", id + ".root.layout", { dir: "col", pad: 8, align: "stretch" }, []), card])
+  return { code: 200, text: bx.write([_box(name, "scene", id, { egx: 1, w: 280, h: 150, background: [20, 23, 29] }, [root])]) }
+}
+
+fn answer(dir, root, method, path) {
+  var r = R.open(dir)
+  var parts = []
+  for x in split(path, "/") { if x != "" { parts = push(parts, x) } }
+  if method == "GET" and parts == ["systems"] { return _systems(r) }
+  if method == "GET" and parts == ["announced"] { return _announced(r) }
+  if method == "POST" and parts == ["discover"] {
+    let d = R.discover(r, root, 3)
+    var boxes = []
+    for n in d.new { boxes = push(boxes, _box(n, "announced", "api.discovered." + n, { new: true }, [])) }
+    return { code: 200, text: bx.write(boxes) }
+  }
+  if method == "POST" and len(parts) == 2 and parts[0] == "seen" {
+    let s = R.seen(r, parts[1])
+    if not s.ok { return _said(404, s.why) }
+    return _said(200, parts[1] + " seen")
+  }
+  if method == "GET" and len(parts) == 2 and parts[0] == "compartment" { return _compartment(r, parts[1]) }
+  if method == "GET" and len(parts) == 3 and parts[0] == "compartment" and parts[2] == "preview" { return preview(r, parts[1]) }
+  return _said(404, "no route " + method + " " + path + " (GET /systems, /announced, /compartment/<name>, /compartment/<name>/preview; POST /discover, /seen/<name>)")
+}

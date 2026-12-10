@@ -1,0 +1,66 @@
+// raid/core/tests/api.eg — the supervisor's API, from the core (raid/core/api.eg, CA11a and b). From the repository's folder, natively:
+//   emerge.exe raid/core/tests/api.eg -o <exe> --test --target windows, then the exe.
+// James Brooks, 2026-12-09: "What about the supervisor or service having an api." · "Then we can have a preview for each compartment in the overview."
+use "../api.eg" as A
+use "<emerge>/box.eg" as bx
+
+let DIR = "raid/data/tests/api"
+
+fn fresh() {
+  make_dir("raid/data")
+  make_dir("raid/data/tests")
+  if path_exists(DIR) { remove_path(DIR) }
+  make_dir(DIR)
+  A.answer(DIR + "/core", ".", "POST", "/discover")
+  return DIR + "/core"
+}
+
+fn boxes(t) {
+  let p = bx.parse(t, [])
+  if not p.ok { return [] }
+  return p.boxes
+}
+
+test "every answer is .eg boxes: the systems in the core, each new until seen" {
+  let d = fresh()
+  let a = A.answer(d, ".", "GET", "/systems")
+  expect a.code == 200
+  let bs = boxes(a.text)
+  expect len(bs) == 7, a.text
+  expect bs[0].kind == "system" and bs[0].fields.new == true
+}
+
+test "the UI sees a new system: it leaves the announced list" {
+  let d = fresh()
+  expect len(boxes(A.answer(d, ".", "GET", "/announced").text)) == 7
+  expect A.answer(d, ".", "POST", "/seen/cos").code == 200
+  let left = boxes(A.answer(d, ".", "GET", "/announced").text)
+  expect len(left) == 6
+  expect A.answer(d, ".", "POST", "/seen/nobody").code == 404
+}
+
+test "a compartment: its word and what it exists in relation to" {
+  let d = fresh()
+  let c = boxes(A.answer(d, ".", "GET", "/compartment/cortex").text)
+  expect len(c) == 1 and c[0].kind == "compartment"
+  expect len(c[0].fields.hooks) == 10
+  var kinds = []
+  for b in c[0].boxes { kinds = push(kinds, b.fields.kind) }
+  expect kinds contains "uses" and kinds contains "units"
+}
+
+test "a compartment's preview is an EGX scene: a card with its name, hooks, units, what it calls, and new" {
+  let d = fresh()
+  let p = A.answer(d, ".", "GET", "/compartment/raid/preview")
+  expect p.code == 200
+  let s = boxes(p.text)
+  expect s[0].kind == "scene" and s[0].fields.egx == 1, p.text
+  expect find_text(p.text, "raid") >= 0 and find_text(p.text, "units") >= 0 and find_text(p.text, "new system") >= 0
+}
+
+test "an unknown route or compartment is answered, as a box, with what there is" {
+  let d = fresh()
+  let n = A.answer(d, ".", "GET", "/nothing")
+  expect n.code == 404 and find_text(n.text, "/systems") >= 0
+  expect A.answer(d, ".", "GET", "/compartment/nobody").code == 404
+}

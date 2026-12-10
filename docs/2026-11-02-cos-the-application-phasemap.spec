@@ -520,3 +520,24 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # His, the same day: "yeah but it needs to update." Mapped: the service updates itself. On start (and when COS hears that Emerge or the service's
 # .eg changed, as it already restarts for changed files), a service whose emerge.exe or .eg is newer than what runs is rebuilt and restarted;
 # the change is a ledger entry. Until built, the update is "Reinstall COS - double-click me.cmd" (cos/app/service-host/), his click.
+
+# ADDENDUM 2026-12-09 — CA11: the service has an API over the core; a preview for each compartment (his)
+# James, 2026-12-09, verbatim: "What about the supervisor or service having an api. / The well have architectural consistency from the bottom up. / Then we can have a preview for each compartment in the overview."
+# Read (the coder's): one shape from the bottom up. The core (RAID's field, raid/core/field.eg) holds the systems as compartments; the service
+# (cos/app/service-host/cos.service.eg, a box of layers, each its own kind) gains one more layer, an api (emerge/kinds/api.eg), that answers
+# from the core in .eg boxes (no JSON, his); the UI (COS's app today, EGX's COS scene next) reads only that API. Nothing between systems: the
+# API is the supervisor's own, reading the core.
+#   CA11a_the_service_api_over_the_core:
+#     depends_on: [CA9_cos_own_service_host]
+#     files: [raid/core/api.eg, emerge/kinds/api.eg, emerge/kinds/service.eg, cos/app/service-host/cos.service.eg]
+#     does: GET /systems, GET /announced, POST /seen/<name>, POST /discover, GET /compartment/<name>, GET /compartment/<name>/preview, each
+#       answered as .eg boxes from the core, opened for the ask and not kept; the api layer stepped in the service's loop beside pulse.
+#   CA11b_a_preview_for_each_compartment:
+#     depends_on: [CA11a_the_service_api_over_the_core]
+#     files: [raid/core/api.eg]
+#     does: a compartment's preview is an EGX scene box made from its word (its name, hooks, units, what it calls, new or seen), drawn by EGX's
+#       player in the overview; --shot gives its image.
+
+# ADDENDUM 2026-12-09 (0.60.836) — CA11a built; CA11b's preview built, the overview not yet
+# raid/core/api.eg and emerge/kinds/api.eg; COS's service holds the answer layer on :7800. Tests: api 5/5, kinds api 5/5, service 14/14.
+# A preview is an EGX scene; EGX's player drew RAID's. Next: EGX's COS scene (scenes/cos.eg) lays the previews out as its overview.

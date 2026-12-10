@@ -4,7 +4,8 @@
 // right? like i want this to turn into an operating system at some point." · "i want coding in emerge to be as simple as possible. something i
 // could do by hand if needed." Delete this file and the kind is gone; nothing else breaks.
 // A service box is its identity (name, display, about) and holds its layers as boxes, each its own kind with its own code (AXIOMS §3.5):
-// process (what runs), ledger (the record), unwind_sequence (the stop), pulse (what it hears: each system's beat, PR4 b). Nothing is polled.
+// process (what runs), ledger (the record), unwind_sequence (the stop), pulse (what it hears: each system's beat, PR4 b), api (what it answers,
+// from the core, in .eg boxes: CA11a). Nothing is polled.
 
 field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a4" {
   body = "fields"
@@ -25,6 +26,7 @@ field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a
     use "./pulse.eg" as pulse
     use "./core/adapt.eg" as adapt
     use "./drawbridge.eg" as drawbridge
+    use "./api.eg" as api
 
     fn layer(b, kind) {
       for c in b.boxes {
@@ -73,8 +75,13 @@ field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a
     /** the layers, together: the process stepped, and beside it the pulse when the service has one (each its own kind; none knows another) */
     fn keep(b, p, rec, dir, name, a) {
       let pu = layer(b, "pulse")
-      if pu == null { return process.run(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a) }
-      var hearing = pulse.open(pu, rec, dir + "/" + name + ".pulse")
+      // an api layer (kinds/api.eg, CA11a; his 2026-12-09: "What about the supervisor or service having an api.") is stepped beside the pulse
+      let ap = layer(b, "api")
+      if pu == null and ap == null { return process.run(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a) }
+      var hearing = null
+      if pu != null { hearing = pulse.open(pu, rec, dir + "/" + name + ".pulse") }
+      var answering = null
+      if ap != null { answering = api.open(ap, rec) }
       var ps = process.begin(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a)
       // 2026-12-06, found: with no pass here every 200 ms turn's values were never freed (the native heap is one bump region, freed only at a
       // gate's region_end, rt.eg); COS's service grew ~2 GB per 20 min, to 39 GB. The gate's mark is taken once and every turn ends at it,
@@ -83,10 +90,14 @@ field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a
       var going = true
       while going {
         going = process.step(ps, 200)
-        if going { pulse.step(hearing) }
-        let kept = region_end(gate, { ps: ps, hearing: hearing })
+        if going {
+          pulse.step(hearing)
+          api.step(answering)
+        }
+        let kept = region_end(gate, { ps: ps, hearing: hearing, answering: answering })
         ps = kept.ps
         hearing = kept.hearing
+        answering = kept.answering
       }
       if hearing != null { packet_close(hearing.h) }
       return ps.last

@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.836: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-836-2026-12-09-the-service-api : section id "changelog.0.60.836.s-0-60-836-2026-12-09-the-service-api" uuid "7b4e0a63-d9f5-4c28-9e34-836202612090" {
+  # 0.60.836 — 2026-12-09 — the supervisor's API over the core; a preview for each compartment
+  James, 2026-12-09: "What about the supervisor or service having an api. / The well have architectural consistency from the bottom up. / Then we can have a preview for each compartment in the overview."
+
+  - raid/core/api.eg (new): answer(dir, root, method, path) from the core, every answer .eg boxes (no JSON): GET /systems, /announced,
+    /compartment/<name>, /compartment/<name>/preview; POST /discover, /seen/<name>. A preview is an EGX scene: a card with the compartment's
+    name, hooks, units, what it calls, and "new system" until seen. EGX's player drew RAID's (8 hooks, 839 units, calls emerge, new system).
+  - emerge/kinds/api.eg (new): the api kind, a service layer beside process, ledger, pulse and unwind_sequence; listens on 127.0.0.1, answers
+    text/x-eg, every answer in the service's ledger; stepped in the service's loop, never waits.
+  - emerge/kinds/service.eg: steps an api layer beside the pulse. cos/app/service-host/cos.service.eg: the answer layer on :7800.
+  - Tests: raid/core/tests/api.eg 5/5; emerge/kinds/tests/api.eg 5/5 over a real socket; service 14/14; announce 3/3, field 6/6, cores 5/5.
+  - Not yet: the installed COS service rebuilt with it (installing is his, as administrator); the overview in EGX's COS scene showing each
+    preview (CA11b's next slice).
+}
