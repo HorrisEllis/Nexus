@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.850: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-850-2026-12-09-a-list-not-a-line : section id "changelog.0.60.850.s-0-60-850-2026-12-09-a-list-not-a-line" uuid "8e5b3d2a-4f9c-4a61-b2c7-850202612090" {
+  # 0.60.850 — 2026-12-09 — what a step answers is a list, not a line
+  James, 2026-12-09: "why rungs. won't that create linearity to possibly get stuck on" · "yes, non-linear. a list not line"
+
+  - The coder's mistake in 0.60.849: guess, assumption, inference, claim read as a ladder (rungs, ordered by at), the linearity he
+    rejected for next, and a name he did not give (§16.8).
+  - raid/pipeline/frameworks/answers.eg (renamed from rungs.eg): a list, no order, no rank; a thing can be more than one at once and moves
+    in any direction. How grounded it is comes from what it rests on, never a place in the file. The kind is named after the answers
+    field he approved.
+  - framework.eg: answerable() (was rungs(), which sorted) reads the list in file order only; a step's answers is checked against it.
+  - framework.test.eg 10/10.
+}

@@ -385,6 +385,11 @@ stages:
         His "inference? assumption? guess? claim?" · "do it": raid/pipeline/frameworks/rungs.eg, the rungs lowest first (guess, assumption,
         inference, claim; the order and each does the coder's, his to correct). A step's answers names the rungs it works on; framework.eg
         refuses one that is not a rung. when stays the step's condition. Next: GapHunter and Liminal tag each gap with its rung (task 3).
+      built_0_60_850: >-
+        His "why rungs. won't that create linearity to possibly get stuck on" · "yes, non-linear. a list not line" (newer wins, §8.8): the
+        ladder is gone. raid/pipeline/frameworks/answers.eg (renamed from rungs.eg; the kind named after the answers field he approved) is a
+        list with no order: no at, no sort, nothing climbs; a thing can be more than one and moves in any direction. How grounded it is comes
+        from what it rests on, not a place in the file. framework.eg answerable() reads it.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
