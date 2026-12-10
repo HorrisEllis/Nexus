@@ -349,6 +349,8 @@ stages:
       files: [raid/pipeline/task-ledger.eg, raid/pipeline/test/task-ledger.test.eg, raid/pipeline/cli.eg]
       depends_on: [expanded_2026_12_09_one_home_per_request]
       built_0_60_844: "slice 1: task-ledger.eg; files.eg to .task and .condition per file, the index and the task ledger in the compartment; tasks-open, next, finish, progress"
+      built_0_60_845: "slice 2: file-tree.eg; the files step in RAID's run: the 3b alone, one tiny gated task per file, asked again with the gate's reason; no UNKNOWN (his: 'the is no can''t')"
+      next_2026_12_09: "his: 'figures it out using my framework. and all innovation toolkits'. A failed gate is worked out with the next way, never the same twice (raid/pipeline/build/ways.eg next_way): each step of his toolkits. docs/innovation-toolkit.framework has 10 steps generate.eg reads; innovation-toolkit-main.md, -2-novelty.md, -x-intelligence.md and -addendum.md are prose with no steps block."
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

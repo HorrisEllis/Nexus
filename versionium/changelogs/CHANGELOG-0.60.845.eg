@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.845: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-845-2026-12-09-the-files-step : section id "changelog.0.60.845.s-0-60-845-2026-12-09-the-files-step" uuid "8e5b3d2a-4f9c-4a61-b2c7-845202612090" {
+  # 0.60.845 — 2026-12-09 — the files step: the request's file tree, one tiny gated task at a time, by the 3b
+  James, 2026-12-09: "look at the idearium pipeline for promoting specs" · "then slice 2" · "no 7b" · "no just the 3b" · "the is no can't" · "one step at a time" · "one tiny task at a time, gatged" · "no reason it can't"
+
+  - Idearium's promote pipeline, read: an idea becomes a spec in blocks, each built by an agent; promote is refused while a block is
+    unbuilt; then guardian-extract.js reads a module list from the prose, and the compiler emits files. The same shape, in Emerge, for the
+    file tree: the spec is promoted (his answers in), the file tree read into fields, then built as tasks.
+  - raid/pipeline/file-tree.eg (new): one file per ask. The core first (one file: its kernel, engine or runtime, or a mix), then the one next
+    file not listed yet, until DONE. Each ask is a tiny task with its gate: one line of the tree; a file not listed yet; its needs only files
+    already listed (the grammar names them); an Emerge extension (.eg, or a kind read from emerge/kinds). An answer that fails is the same
+    task asked again with the gate's reason, three times; only a fault (the door not replying) stops it, and says so. No UNKNOWN: there is no
+    can't. His law §3.5 is said to the model.
+  - RAID's run: a step "files" (Mapping every file it needs, one task each) after answer, before compartment, in run.framework; it maps
+    with the 3b alone and opens the tasks (task-ledger.eg). Genesis still runs after it until the build works from the tasks (slice 3).
+  - Failed runs, each a lesson: the 3b asked for the whole tree at once repeated one line until the grammar ran out; it read "path" in a
+    template as a word; an unbounded needs list ran away; a \. escape was refused by the door's grammar parser; with any extension it named
+    .py files; asked for Emerge files and nothing more it put everything in the core and said DONE (fixed by saying his §3.5); it named the
+    listed core again (now a failed gate, asked again). For the notes app it then named notes/core.eg, ledger.eg, search.eg, app.eg in order.
+  - file-tree.test.eg 7/7, task-ledger 5/5, run-graph 11/12 (build-step.eg:252, failing before).
+  - Next (mapped): a failed gate is worked out with his framework and his toolkits, the next way never the same twice (build/ways.eg).
+}

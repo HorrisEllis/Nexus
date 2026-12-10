@@ -8,6 +8,8 @@
 //   verdict(dir, yes, why)       → his verdict kept in the run and the contract: accepted, or run again (the caller starts it again)
 use "./store.eg" as S
 use "./home.eg" as HOME
+use "./file-tree.eg" as FT
+use "./task-ledger.eg" as TL
 use "./request.eg" as R
 use "./work.eg" as W
 use "./wake.eg" as WK
@@ -283,6 +285,23 @@ fn _do_answer(root: string, dir: string, run: map, o: map): map {
   return _go(_step(dir, r, "answer", "", out))
 }
 
+// 2026-12-09, his: "file tree and file structure is vital. mapping every file needed. one by one. as a task." · "just have it ask a bigger
+// model." The request's file tree, one file per ask, smallest model first and a bigger one when it cannot (file-tree.eg), written as files.eg in
+// its compartment; then one task per file, its index and its task ledger (task-ledger.eg). Held, said, when no model can or the tree does not hold.
+fn _do_files(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "files", "Mapping every file it needs, one task each", "running", "", null); _save(dir, r)
+  var notes = ""
+  if path_exists(dir + "/request.dag") { notes = FT.notes_of(S.load(dir + "/request.dag")) }
+  // his, 2026-12-09: "no 7b" · "no just the 3b". The 3b alone; when it cannot, the step holds and says so (a provider through ClearDriver next)
+  let m = FT.make(root, dir, r.words, notes, [o.ladder[0]], fn(model, t, g) = W.say_held(o.door, model, t, g, 0), num(get(o, "files_max", 24)))
+  if not m.ok { return _go(_step(dir, r, "files", "Mapping every file it needs, one task each", { ok: false, why: m.why, tried: m.tried })) }
+  let t = TL.open(root, dir, read_file(dir + "/files.eg"))
+  var why = null
+  if not t.ok { why = join(t.problems, "; ") }
+  return _go(_step(dir, r, "files", "Mapping every file it needs, one task each", { ok: t.ok, why: why,
+    model: m.model, files: m.files, tried: m.tried, stopped: get(m, "stopped", null), tasks: t.tasks, layers: t.layers }))
+}
+
 // 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only
 // the genesis components his filled slots bring; held when a pick is not in genesis or nothing was picked
 fn _do_compartment(root: string, dir: string, run: map, o: map): map {
@@ -465,6 +484,7 @@ fn _do(id: string, root: string, dir: string, run: map, o: map): map {
   if id == "intent" { return _do_intent(root, dir, run, o) }
   if id == "decompose" { return _do_decompose(root, dir, run, o) }
   if id == "answer" { return _do_answer(root, dir, run, o) }
+  if id == "files" { return _do_files(root, dir, run, o) }
   if id == "compartment" { return _do_compartment(root, dir, run, o) }
   if id == "approve" { return _do_approve(root, dir, run, o) }
   if id == "toolkit" { return _do_toolkit(root, dir, run, o) }

@@ -1,0 +1,186 @@
+// raid/pipeline/file-tree.eg — the request's file tree, mapped from its spec, one file at a time: files.eg in its compartment, which
+// task-ledger.eg turns into one task per file (L1 expanded_2026_12_09_a_task_per_file, slice 2). Idearium's promote pipeline in Emerge: a spec
+// is promoted only when it is complete, then read into structure (guardian-extract.js read a module list from prose; this reads the file tree),
+// then built.
+// James Brooks, 2026-12-09: "it needs to spec it from the spec compiler. look at the idearium pipeline for this. like the spec workshop needs to
+// build it. file tree and file structure is vital. mapping every file needed. one by one. as a task." · "it needs to always make a core. a core
+// is a kernal, engine or runtime or a mix or all of them." · "just have it ask a bigger model. or use clearglass to ask a provider using
+// cleardriver" · "look at the idearium pipeline for promoting specs" · "then slice 2"
+//
+// One file per ask, the way his smallest-unit rule says (the 3b, asked for the whole tree in one answer, repeated one line until the grammar
+// ran out: 2026-12-09). The first ask is the core: one file, its kernel, engine or runtime (or a mix). Each next ask names the one next file
+// not yet listed, or DONE; its grammar lets it need only files already listed, so the tree always holds. The tree is checked again as a file
+// tree (task-ledger.eg) before it is written. There is no can't (his, 2026-12-09: "the is no can't" · "one step at a time"): the grammar
+// gives the model no UNKNOWN; it names the core, then one next file at a time, until DONE. It stops only on a fault (the door does not reply),
+// and says that fault; nothing is written then, and never a fixed list of files. RAID gives it the 3b alone (his, 2026-12-09: "no 7b" · "no just
+// the 3b"); a provider through ClearDriver is the next rung, not reachable from here yet.
+//   first_text(words, notes)       → the ask for the core
+//   next_text(words, notes, files) → the ask for the one next file
+//   exts(root)                     → the extensions a file may have: eg, and each kind in emerge/kinds
+//   grammar(root, known)           → the grammar of one line, its needs only the files known (none: "-")
+//   parse(text)                    → [{ path, does, needs, core }] (core: the first line), [] for UNKNOWN or DONE
+//   as_fields(files)               → files.eg's text: one field per file (task-ledger.eg's shape)
+//   notes_of(v)                    → what a request's DAG already says (every what and answer in it), one per line, at most 40
+//   grow(root, words, notes, model, say, most) → { files, why }: the files one model names, one ask each, at most most
+//   make(root, dir, words, notes, ladder, say, most) → { ok, model, files, tried } | { ok: false, why, tried }
+//                                    say(model, text, grammar) → { text, why }: the door's answer (work.eg say_held)
+use "./task-ledger.eg" as TL
+use "./tasks.eg" as TK
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
+// a file is Emerge: .eg, or one of Emerge's kinds, read from emerge/kinds each time (his: "no js, json , or anything thats not emerge.";
+// the 3b named notes/core.py when any extension was let through, 2026-12-09)
+fn exts(root: string): list {
+  var out = ["eg"]
+  let d = root + "/emerge/kinds"
+  if path_exists(d) { for n in sort(list_dir(d)) { if n ends_with ".eg" { out = push(out, slice(n, 0, len(n) - 3)) } } }
+  return out
+}
+
+let G_PATH = "path ::= [a-zA-Z0-9_] [a-zA-Z0-9_/-]\{0,60\} \".\" ext\ndoes ::= [^|\\n] [^|\\n]\{2,120\}\n"
+
+fn grammar(root: string, known: list): string {
+  var g = "root ::= \"DONE\" | path \" | \" does \" | \" needs\n" + G_PATH + "ext ::= " + join(map(exts(root), fn(e) = "\"" + e + "\""), " | ") + "\n"
+  // the core is always named: the first ask has no DONE either
+  if len(known) == 0 { return replace(g, "root ::= \"DONE\" | ", "root ::= ") + "needs ::= \"-\"\n" }
+  let k = join(map(known, fn(p) = "\"" + p + "\""), " | ")
+  return g + "needs ::= \"-\" | known (\", \" known)? (\", \" known)? (\", \" known)? (\", \" known)? (\", \" known)?\nknown ::= " + k + "\n"
+}
+
+fn _about(words: string, notes: string): string {
+  var t = "What he asked for: " + words + "\n"
+  if trim(notes) != "" { t = t + "\nWhat is already known about it:\n" + notes + "\n" }
+  return t
+}
+
+// his law, §3.5 (2026-12-04): "first principles and builds the core file. then each addition is a new file that builds from that. each one a
+// new module and file." · "every component is broken down as much as possible." Said to the model, which otherwise put everything in the core.
+let LAW = "Build it the way James builds: the core file first, holding only what everything else builds on; then each addition is a new file that builds from it, one part per file, broken down as much as possible.\n"
+
+let FORMAT ="Write one line: the file's name with its extension (for example tally/core.eg), then a bar |, then what that file does in a few words, then a bar |, then the files it needs from the list, separated by commas, or - when it needs none.\n"
+
+fn first_text(words: string, notes: string): string {
+  return "Name the core file of this: the one file that is its kernel, engine or runtime (or a mix of them).\n" + LAW + FORMAT + "\n" + _about(words, notes)
+}
+
+fn next_text(words: string, notes: string, files: list): string {
+  var t = "These files are listed so far:\n"
+  for f in files { t = t + "  " + f.path + " | " + f.does + "\n" }
+  return t + "\nName the one next file it needs that is not listed yet. When the list already has every file it needs, answer exactly DONE.\n" + LAW + FORMAT + "\n" + _about(words, notes)
+}
+
+fn parse(text: string): list {
+  let up = upper(trim(text))
+  if up == "" or up == "UNKNOWN" or up == "DONE" { return [] }
+  var out = []
+  for line in split(text, "\n") {
+    let ps = split(line, "|")
+    let seen = map(out, fn(x) = x.path)
+    // a line said twice, or padding (UNKNOWN where what it does goes), is dropped: the 3b pads to the grammar's length (2026-12-09)
+    if len(ps) == 3 and trim(ps[0]) != "" and not (seen contains trim(ps[0])) and find_text(upper(ps[1]), "UNKNOWN") < 0 {
+      var needs = []
+      let n = trim(ps[2])
+      if n != "-" and n != "" { needs = filter(map(split(n, ","), fn(x) = trim(x)), fn(x) = x != "") }
+      out = push(out, { path: trim(ps[0]), does: trim(ps[1]), needs: needs, core: len(out) == 0 })
+    }
+  }
+  return out
+}
+
+fn _id(path: string): string {
+  var out = ""
+  for c in split(path, "") {
+    if index_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-", c) >= 0 { out = out + c } else { out = out + "-" }
+  }
+  return out
+}
+
+fn as_fields(files: list): string {
+  var bs = []
+  for f in files { bs = push(bs, bv.as_box(_id(f.path), "file", "tree." + _id(f.path), { path: f.path, does: f.does, needs: f.needs, core: f.core })) }
+  return box.write(bs)
+}
+
+fn _walk(v: any, out: list): list {
+  var o = out
+  if len(o) >= 40 { return o }
+  if type_of(v) == "map" {
+    for k in sort(keys(v)) {
+      let x = v[k]
+      if (k == "what" or k == "answer") and type_of(x) == "string" and trim(x) != "" and not (o contains trim(x)) { o = push(o, trim(x)) }
+      else { o = _walk(x, o) }
+    }
+  } else if type_of(v) == "list" {
+    for x in v { o = _walk(x, o) }
+  }
+  return o
+}
+
+fn notes_of(v: any): string = join(map(_walk(v, []), fn(x) = "- " + x), "\n")
+
+// his, 2026-12-09: "one tiny task at a time, gatged" · "no reason it can't". Each ask is one tiny task with its gate: the answer is one line of
+// the file tree (DONE too, after the core), a file not listed yet. An answer that fails its gate is the same task asked again, the gate's reason
+// said; only a fault (the door does not reply) stops it, and that is said.
+let TRIES = 3
+
+fn _gate(text: string, listed: list, core: bool): map {
+  let up = upper(trim(text))
+  if not core and up == "DONE" { return { ok: true, done: true, file: null, why: null } }
+  let p = parse(text)
+  if len(p) == 0 { return { ok: false, why: "that was not one line of the file tree" } }
+  if listed contains p[0].path { return { ok: false, why: p[0].path + " is already listed: name a file that is not" } }
+  return { ok: true, done: false, file: p[0], why: null }
+}
+
+fn _ask(model: string, say: fn, text: string, g: string, listed: list, core: bool): map {
+  var t = text
+  var n = 0
+  while n < TRIES {
+    let a = say(model, t, g)
+    if a.why != null { return { ok: false, fault: str(a.why) } }
+    let gt = _gate(a.text, listed, core)
+    if gt.ok { return gt }
+    t = text + "\nYour last answer did not pass: " + gt.why + ". Answer again.\n"
+    n = n + 1
+  }
+  return { ok: false, fault: null, why: "it did not pass its gate in " + str(TRIES) + " tries" }
+}
+
+fn grow(root: string, words: string, notes: string, model: string, say: fn, most: num): map {
+  let c = _ask(model, say, first_text(words, notes), grammar(root, []), [], true)
+  if not c.ok { return { files: [], why: str(c.fault ?? c.why) } }
+  var files = [{ path: c.file.path, does: c.file.does, needs: [], core: true }]
+  var go = true
+  while go and len(files) < most {
+    let listed = map(files, fn(f) = f.path)
+    let n = _ask(model, say, next_text(words, notes, files), grammar(root, listed), listed, false)
+    if not n.ok { return { files: files, why: str(n.fault ?? n.why) } }
+    if n.done { go = false }
+    else { files = push(files, { path: n.file.path, does: n.file.does, needs: n.file.needs, core: false }) }
+  }
+  return { files: files, why: null }
+}
+
+fn make(root: string, dir: string, words: string, notes: string, ladder: list, say: fn, most: num): map {
+  var tried = []
+  for m in ladder {
+    let gr = grow(root, words, notes, m, say, most)
+    if len(gr.files) == 0 { tried = push(tried, { model: m, why: gr.why }) }
+    else {
+      let text = as_fields(gr.files)
+      var bad = []
+      try { bad = TK.problems(TL.from_files(root, text)) } else e { bad = [str(e.message)] }
+      if len(bad) > 0 { tried = push(tried, { model: m, why: "its file tree does not hold: " + join(bad, "; ") }) }
+      else {
+        make_dir(dir)
+        write_file(dir + "/files.eg", text)
+        var r = { ok: true, model: m, files: map(gr.files, fn(f) = f.path), tried: tried }
+        if gr.why != null { r.stopped = gr.why }
+        if len(gr.files) >= most { r.stopped = "stopped at " + str(most) + " files: the model did not say DONE" }
+        return r
+      }
+    }
+  }
+  return { ok: false, why: "the file tree was not mapped: " + join(map(tried, fn(t) = t.model + ": " + t.why), "; "), tried: tried }
+}
