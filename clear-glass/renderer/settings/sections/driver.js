@@ -36,6 +36,43 @@
       body: [...(rows.length ? rows : [row('No gates of yours yet', 'Pick an element on a page, then Gate this element.', null)]), row('Check', 'Run every gate of yours on the page open now', check)] });
   }
 
+  // 0.60.840 BM2's run — James, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows what to do
+  // with the request." · "yes. simple. elegant. per account." A job to one of his bookmarks: written as name = value lines, run here as his
+  // own act; the page opens, each name goes to the element picked for it, and it stops before submit. Each gap has its Pick. A site runs
+  // only once he switches it on here, after reading its terms.
+  // ClearDriver answers { ok:false, why } and the why is the point, so its calls are not unwrapped by call() (which keeps only "failed")
+  const ask = (fn) => Promise.resolve().then(fn).catch(e => ({ ok: false, why: e.message }));
+  async function jobsPane() {
+    const r = await ask(() => cg.cleardriver.sites());
+    const bms = (r && r.ok && r.bookmarks) || [];
+    const siteRows = bms.map(b => row(b.title || b.url, `${b.url}${b.accountId ? ' · an account' : ''}`,
+      toggle(!!b.allowed, async (on) => { const x = await ask(() => cg.cleardriver.allow({ url: b.url, on })); if (x && x.ok) toast(on ? `ClearDriver may fill ${b.title || b.url}` : `ClearDriver is off for ${b.title || b.url}`); else if (x) toast(x.why || x.error, 'bad'); }, 'On for ClearDriver')));
+    const pickBm = select([{ value: '', label: 'Choose a bookmark' }, ...bms.map(b => ({ value: b.id, label: `${b.allowed ? '' : '(off) '}${b.title || b.url}` }))], '', { 'aria-label': 'Bookmark', class: 'cd-bookmark' });
+    const text = h('textarea', { rows: '5', class: 'cd-values', placeholder: 'One per line, name = value\ntitle = WordPress sites for wineries\nprice = 150', 'aria-label': 'The job: name = value lines' });
+    const out = h('div', { class: 'cd-result', 'aria-live': 'polite' });
+    const say = (x) => {
+      out.replaceChildren();
+      if (!x) return;
+      if (x.ok === false) { out.append(h('div', { class: 'cd-bad', text: x.why || x.error || 'it did not run' })); return; }
+      out.append(h('div', { class: 'cd-ok', text: `Filled ${(x.filled || []).map(f => f.key).join(', ') || 'nothing'} on ${x.url}. ${x.held}.` }));
+      for (const f of x.failed || []) out.append(h('div', { class: 'cd-bad', text: `${f.key}: ${f.error}` }));
+      for (const m of x.missing || []) out.append(h('div', { class: 'cd-note', text: `${m.key}: picked on this site, but not on this page` }));
+      for (const g of x.gaps || []) out.append(row(`${g}: never picked on this site`, 'Pick the field on the page, and it is kept for every job after this one',
+        btn('Pick', async () => { const p = await ask(() => cg.cleardriver.pick({ name: g, agentId: x.agentId })); if (p && p.ok) toast(`"${g}" is learned here: run the job again`); else if (p && !p.cancelled) toast(p.why || p.error, 'bad'); }, 'sm')));
+    };
+    const run = btn('Run', async () => {
+      if (!pickBm.value) return toast('Choose a bookmark first', 'bad');
+      say(await ask(() => cg.cleardriver.run({ bookmark: pickBm.value, text: text.value })));
+    }, 'primary');
+    return pane({ title: 'Jobs to bookmarks', sub: 'A job opens its bookmark, fills each name into the field picked for it, and stops before submit. Submitting is yours.',
+      body: [
+        ...(r && r.ok === false ? [row('ClearDriver did not answer', r.why || '', null)]
+          : siteRows.length ? siteRows : [row('No bookmarks yet', 'Bookmark a page with the ☆ in the address bar first.', null)]),
+        h('div', { class: 'grid' }, field('Bookmark', pickBm), field('The job', text, 'name = value, one per line'), field('', run)),
+        out,
+      ] });
+  }
+
   section({
     id: 'driver', group: 'Agents', icon: '⦿', label: 'ClearDriver',
     related: ['sites'], keywords: 'cleardriver driver automation agents drive navigate wait timeout sites allowed',
@@ -56,6 +93,7 @@
         pane({ title: 'Timeouts', sub: 'Defaults were 30 s and 10 s.', body: h('div', { class: 'grid' },
           field('Navigate (ms)', nav, 'How long a page may take to load'),
           field('Wait for an element (ms)', wait, 'How long a wait for a selector may take')) }),
+        await jobsPane(),
         await gatesPane(),
       ];
     },

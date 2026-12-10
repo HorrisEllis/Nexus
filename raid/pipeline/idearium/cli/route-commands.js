@@ -1664,6 +1664,27 @@ export const SPEC = [
   { key: 'macro.stop', repo: false, usage: 'macro stop [--agent <tab>]', about: 'stop recording a tab: the steps it made (passwords become a {{password}} param) and the .macro file',
     req: (a) => ({ system: 'clear-glass', method: 'POST', path: '/cli/macros/record/stop', body: { agentId: a.flags.agent || 'default' } }),
     print: (d, a, h) => console.log(d.ok ? h.c.mint(`  ${(d.steps || []).length} steps → ${d.file}`) + ((d.params || []).length ? h.c.dim(`  params: ${d.params.join(', ')}`) : '') : h.c.amber(`  ${d.error}`)) },
+  // 0.60.840 ClearDriver's run (BM2) — James, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows
+  // what to do with the request." A job to a bookmark: opened, filled, stopped before submit (never a click); as an agent, so a site's
+  // "agents may drive" holds. Switching a site on is his, on Settings › ClearDriver.
+  { key: 'glass.cleardriver', repo: false, usage: 'glass cleardriver sites | run (--bookmark <id> | --url <u>) [--account a] [--agent id] name=value… | pick <name> [--agent id]',
+    about: 'ClearDriver: the bookmarks and whether each site is on; send a job to a bookmark (filled, held for his submit); pick the field for a name on the page open now',
+    need: (a) => { const v = (a.args || [])[0]; if (v === 'sites') return null; if (v === 'pick') return a.args[1] ? null : 'pick <name>';
+      if (v === 'run') return (a.flags.bookmark || a.flags.url) && a.args.slice(1).some(x => x.includes('=')) ? null : 'run (--bookmark <id> | --url <u>) name=value…';
+      return 'sites | run | pick'; },
+    req: (a) => { const [v, ...rest] = a.args;
+      if (v === 'sites') return { system: 'clear-glass', method: 'GET', path: '/cli/cleardriver/sites' };
+      if (v === 'pick') return { system: 'clear-glass', method: 'POST', path: '/cli/cleardriver/pick', body: { name: rest.join(' '), ...(a.flags.agent ? { agentId: String(a.flags.agent) } : {}) } };
+      return { system: 'clear-glass', method: 'POST', path: '/cli/cleardriver/run', body: { text: rest.join('\n'),
+        ...(a.flags.bookmark ? { bookmark: String(a.flags.bookmark) } : {}), ...(a.flags.url ? { url: String(a.flags.url) } : {}),
+        ...(a.flags.account ? { account: String(a.flags.account) } : {}), ...(a.flags.agent ? { agentId: String(a.flags.agent) } : {}) } }; },
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; }
+      if (d.bookmarks) { for (const b of d.bookmarks) console.log(`  ${b.allowed ? h.c.mint('on ') : h.c.dim('off')}  ${b.title || b.url}  ${h.c.dim(b.id)}`); return; }
+      if (d.fieldKey) { console.log(`${h.c.mint('✓')} "${d.name}" is the field ${d.fieldKey} on ${d.origin}`); return; }
+      console.log(`${h.c.mint('✓')} ${d.url}: filled ${(d.filled || []).map(f => f.key).join(', ') || 'nothing'}; ${d.held}`);
+      if ((d.failed || []).length) console.log(h.c.red(`  failed: ${d.failed.map(f => `${f.key} (${f.error})`).join(', ')}`));
+      if ((d.gaps || []).length) console.log(`  never picked here: ${d.gaps.join(', ')}  ${h.c.dim('(glass cleardriver pick <name>)')}`);
+      if ((d.missing || []).length) console.log(`  picked, not on this page: ${d.missing.map(m => m.key).join(', ')}`); } },
   // JA9 0.60.839 — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Set a bookmark's whole tag list (tag a job
   // board "jobs" and JA6's boards finds it); no tags clears them. The screen is Library › Bookmarks' Tags box.
   { key: 'glass.bookmark-tags', repo: false, usage: 'glass bookmark-tags <bookmark id> [tag…]', about: 'set a Clear Glass bookmark\'s tags (the whole list; none clears them). Tag job boards "jobs" for opp boards',

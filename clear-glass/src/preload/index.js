@@ -23,6 +23,13 @@ contextBridge.exposeInMainWorld('ClearGlass', {
   },
 
   // ── Driver ────────────────────────────────────────────────────────────
+  // 0.60.840 ClearDriver's run (BM2): a job to a bookmark, filled and held for his submit; his pick per gap; his switch per site
+  cleardriver: {
+    sites: ()        => ipcRenderer.invoke('cleardriver:sites'),
+    run:   (payload) => ipcRenderer.invoke('cleardriver:run', payload),     // { bookmark | url, account?, values | text, agentId? }
+    pick:  (payload) => ipcRenderer.invoke('cleardriver:pick', payload),    // { name, agentId? }
+    allow: (payload) => ipcRenderer.invoke('cleardriver:allow', payload),   // { url, on }
+  },
   driver: {
     exec: (payload) => ipcRenderer.invoke('driver:exec', payload),
   },

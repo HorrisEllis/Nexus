@@ -1,0 +1,32 @@
+// CHANGELOG-0.60.840: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-840-2026-12-10-cleardriver-run : section id "changelog.0.60.840.s-0-60-840-2026-12-10-cleardriver-run" uuid "3610061b-ebc0-47f4-9fb8-47ff4732792d" {
+  # 0.60.840 — 2026-12-10 — ClearDriver's run: a job to a bookmark, filled, held for your submit
+  James, 2026-12-10: "Clear driver." · 2026-12-06: "I want to have a plugin for accepting jobs that route to websites dom elements using
+  element engine to pick elements. Map them to per site settings. Cleardriver." · "like we only load a bookmark by url and the system knows
+  what to do with the request." · "yes. simple. elegant. per account."
+
+  - Read as: build BM2's next, the run (0.60.744 and 0.60.745 built the decision and the plan; the run was left as his call).
+  - The rules, in Emerge (cleardriver.eg): place puts each value into the field on the page that carries the element picked for its name,
+    and says what is not on the page instead of guessing; pickable lets the picker learn any name of his; values_of reads a job written
+    as "name = value" lines. CD-07..CD-09; 9 passed.
+  - The door (door.js run): the page opens in the bookmark's window, the human-check gate is asked, each value is set, and it stops. It
+    never clicks and never submits. A bookmark whose account is in another profile is refused (that window is AC10 slice c, not built),
+    so nothing is filled under the wrong cookies. pick opens the element picker for one gap; sites lists each bookmark and its switch.
+  - The element picker learns any name for ClearDriver only (anyName); autofill's own Pick keeps its list.
+  - Ways in: POST /cli/cleardriver/run (always as an agent, so a site's "agents may drive" holds), /pick, GET /sites; IPC cleardriver:*;
+    `glass cleardriver sites | run | pick`; Settings › ClearDriver › Jobs to bookmarks: each bookmark with its switch, the job's lines,
+    Run, and Pick on each gap.
+  - Tests: tests/modules/test-cleardriver-run.test.js CDR-01..CDR-08, 8 passed (CDR-03 shown to fail with the profile refusal removed);
+    bookmark macros 5/5, opportunity 29/29, Clear Glass phase 2 28/28.
+}
+
+field not-done : section id "changelog.0.60.840.not-done" uuid "689d3b3c-db5f-4cc2-b76c-1c35b73dba73" {
+  ### Not done
+  - The first live run: one bookmark on one site he switches on, in Clear Glass on his machine (no Electron here). The pane is checked by
+    its source only.
+  - A window inside another profile's jar (AC10 slice c): refused, not built.
+  - Found, not changed: test-autofill-learn-macro JA5-04 fails before this release too (SELECT_MATCH_SRC is not defined in
+    selector-check's page script under jsdom).
+  - Emerge's build: every built module's direct-run line requires emerge's runtime (a crossing into emerge); said in cleardriver.spec.
+}

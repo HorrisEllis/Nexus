@@ -91,3 +91,50 @@ fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
            profile: pr.profile.id, partition: pr.profile.partition, steps: steps, gaps: gaps,
            held: "submit is his: the plan fills and stops" }
 }
+
+// 0.60.840 — the run (BM2 next). James Brooks, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system
+// knows what to do with the request." The door opens the page and reads its fields; these rules decide, and nothing here touches a page.
+//
+//   place(steps, fields) → { ok, fills: [{ key, element, cgId, value }], missing: [{ key, element }] }
+//       each plan step to the field on the page that carries its learned element key (a field's keys: its id, name, label, aria-label,
+//       placeholder, lowercased, as autofill's matcher reads them). A step whose element is not on this page is missing, never guessed.
+//   pickable(name) → { ok, name } | { ok: false, why }   a name the picker may learn for ClearDriver: any words of his, kept as given, trimmed
+//   values_of(text) → { ok, values, bad: [line] }        "name = value" per line, his way of writing a job by hand; a line without "=" is said
+
+fn place(steps: list, fields: list): map {
+  var fills = []
+  var missing = []
+  for s in steps {
+    let el = lower(trim(str(get(s, "element", ""))))
+    let f = find(fields, fn(x) = get(x, "keys", []) contains el)
+    if f == null { missing = push(missing, { key: get(s, "key", null), element: el }) }
+    else { fills = push(fills, { key: get(s, "key", null), element: el, cgId: get(f, "cgId", null), value: get(s, "value", "") }) }
+  }
+  return { ok: true, fills: fills, missing: missing }
+}
+
+fn pickable(name: string): map {
+  let n = trim(name)
+  if n == "" { return { ok: false, why: "which name: the name a job carries for this field" } }
+  if len(n) > 64 { return { ok: false, why: "a name is at most 64 characters" } }
+  if (n contains "=") or (n contains "\n") { return { ok: false, why: "a name holds no \"=\" and no new line" } }
+  return { ok: true, name: n }
+}
+
+fn values_of(text: string): map {
+  var values = {}
+  var bad = []
+  for line in split(text, "\n") {
+    let l = trim(line)
+    if l != "" {
+      let i = index_of(l, "=")
+      if i <= 0 { bad = push(bad, l) }
+      else {
+        let k = trim(slice(l, 0, i))
+        values[k] = trim(slice(l, i + 1))
+      }
+    }
+  }
+  if len(keys(values)) == 0 { return { ok: false, values: values, bad: bad, why: "no \"name = value\" line" } }
+  return { ok: true, values: values, bad: bad }
+}

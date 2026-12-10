@@ -50,3 +50,34 @@ test "CD-06 the page opens in the jar of the profile its account is in (the cook
   let no = D.plan({ values: { title: "x" } }, { id: "b9", url: "https://x.com", accountId: "ghost" }, SITE, { resolved: null, default: P1 })
   expect not no.ok and no.why contains "no profile"
 }
+
+// 0.60.840 — the run. James Brooks, 2026-12-10: "Clear driver."
+let FIELDS = [
+  { cgId: "cg-1", keys: ["gig_title", "title"] },
+  { cgId: "cg-2", keys: ["desc", "description", "tell buyers about it"] },
+  { cgId: "cg-3", keys: ["price"] }
+]
+
+test "CD-07 place: each step to the field carrying its learned key, any case; a step whose element is not on this page is missing, never guessed" {
+  let steps = [{ key: "title", element: "GIG_TITLE", value: "WordPress sites" }, { key: "description", element: "desc", value: "I build" },
+               { key: "tags", element: "gig_tags", value: "wp" }]
+  let r = D.place(steps, FIELDS)
+  expect r.ok and len(r.fills) == 2
+  expect r.fills[0].cgId == "cg-1" and r.fills[0].value == "WordPress sites" and r.fills[1].cgId == "cg-2"
+  expect len(r.missing) == 1 and r.missing[0].key == "tags" and r.missing[0].element == "gig_tags"
+  expect len(D.place([], FIELDS).fills) == 0
+}
+
+test "CD-08 pickable: any name of his, trimmed; empty, too long, or holding = or a new line is refused" {
+  expect D.pickable("  cover note ").name == "cover note"
+  expect not D.pickable("   ").ok
+  expect not D.pickable("a = b").ok
+  expect not D.pickable("x" + join(map(range(70), fn(i) = "y"), "")).ok
+}
+
+test "CD-09 values_of: name = value per line; the value keeps its own = signs; a line without = is said; nothing usable is refused" {
+  let r = D.values_of("title = WordPress sites\n\n description= a=b c \nnot a line\n= no name")
+  expect r.ok and r.values.title == "WordPress sites" and r.values.description == "a=b c"
+  expect len(r.bad) == 2 and (r.bad contains "not a line")
+  expect not D.values_of("nothing here").ok
+}

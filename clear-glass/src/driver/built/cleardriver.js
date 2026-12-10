@@ -8,6 +8,9 @@ module.exports = function load($) {
   $.fn("learned", 1, v_learned);
   $.fn("profile_for", 2, v_profile_for);
   $.fn("plan", 4, v_plan);
+  $.fn("place", 2, v_place);
+  $.fn("pickable", 1, v_pickable);
+  $.fn("values_of", 1, v_values_of);
   $.at(21, F);
   let v_LEARNED = $.str(["autofill.field."]);
   $.at(22, F);
@@ -216,6 +219,94 @@ module.exports = function load($) {
     return $.ty($.map(["ok", true, "bookmark", $.call($.b["get"], [v_bookmark, $.str(["id"]), null]), "url", $.call($.b["get"], [v_bookmark, $.str(["url"]), null]), "account", $.call(v__acct, [v_bookmark]), "profile", $.get($.get(v_pr, "profile"), "id"), "partition", $.get($.get(v_pr, "profile"), "partition"), "steps", v_steps, "gaps", v_gaps, "held", $.str(["submit is his: the plan fills and stops"])]), "map", false, "return value of plan");
     return $.ty(null, "map", false, "return value of plan");
   }
+  function v_place(v_steps, v_fields) {
+    v_steps = $.ty(v_steps, "list", false, "parameter steps of place");
+    v_fields = $.ty(v_fields, "list", false, "parameter fields of place");
+    $.at(105, F);
+    let v_fills = $.list([]);
+    $.at(106, F);
+    let v_missing = $.list([]);
+    $.at(107, F);
+    for (const v_s of $.iter(v_steps, false)) {
+      $.at(108, F);
+      let v_el = $.call($.b["lower"], [$.call($.b["trim"], [$.call($.b["str"], [$.call($.b["get"], [v_s, $.str(["element"]), $.str([""])])])])]);
+      $.at(109, F);
+      let v_f = $.call($.b["find"], [v_fields, $.fn("anonymous", 1, function (v_x) {
+        $.at(109, F);
+        return $.contains($.call($.b["get"], [v_x, $.str(["keys"]), $.list([])]), v_el);
+        return null;
+      })]);
+      $.at(110, F);
+      if ($.truth($.eq(v_f, null), "if")) {
+        $.at(110, F);
+        v_missing = $.call($.b["push"], [v_missing, $.map(["key", $.call($.b["get"], [v_s, $.str(["key"]), null]), "element", v_el])]);
+      } else {
+        $.at(111, F);
+        v_fills = $.call($.b["push"], [v_fills, $.map(["key", $.call($.b["get"], [v_s, $.str(["key"]), null]), "element", v_el, "cgId", $.call($.b["get"], [v_f, $.str(["cgId"]), null]), "value", $.call($.b["get"], [v_s, $.str(["value"]), $.str([""])])])]);
+      }
+    }
+    $.at(113, F);
+    return $.ty($.map(["ok", true, "fills", v_fills, "missing", v_missing]), "map", false, "return value of place");
+    return $.ty(null, "map", false, "return value of place");
+  }
+  function v_pickable(v_name) {
+    v_name = $.ty(v_name, "string", false, "parameter name of pickable");
+    $.at(117, F);
+    let v_n = $.call($.b["trim"], [v_name]);
+    $.at(118, F);
+    if ($.truth($.eq(v_n, $.str([""])), "if")) {
+      $.at(118, F);
+      return $.ty($.map(["ok", false, "why", $.str(["which name: the name a job carries for this field"])]), "map", false, "return value of pickable");
+    }
+    $.at(119, F);
+    if ($.truth($.cmp(">", $.call($.b["len"], [v_n]), 64), "if")) {
+      $.at(119, F);
+      return $.ty($.map(["ok", false, "why", $.str(["a name is at most 64 characters"])]), "map", false, "return value of pickable");
+    }
+    $.at(120, F);
+    if ($.truth($.or($.contains(v_n, $.str(["="])), () => $.contains(v_n, $.str(["\n"]))), "if")) {
+      $.at(120, F);
+      return $.ty($.map(["ok", false, "why", $.str(["a name holds no \"=\" and no new line"])]), "map", false, "return value of pickable");
+    }
+    $.at(121, F);
+    return $.ty($.map(["ok", true, "name", v_n]), "map", false, "return value of pickable");
+    return $.ty(null, "map", false, "return value of pickable");
+  }
+  function v_values_of(v_text) {
+    v_text = $.ty(v_text, "string", false, "parameter text of values_of");
+    $.at(125, F);
+    let v_values = $.map([]);
+    $.at(126, F);
+    let v_bad = $.list([]);
+    $.at(127, F);
+    for (const v_line of $.iter($.call($.b["split"], [v_text, $.str(["\n"])]), false)) {
+      $.at(128, F);
+      let v_l = $.call($.b["trim"], [v_line]);
+      $.at(129, F);
+      if ($.truth($.neq(v_l, $.str([""])), "if")) {
+        $.at(130, F);
+        let v_i = $.call($.b["index_of"], [v_l, $.str(["="])]);
+        $.at(131, F);
+        if ($.truth($.cmp("<=", v_i, 0), "if")) {
+          $.at(131, F);
+          v_bad = $.call($.b["push"], [v_bad, v_l]);
+        } else {
+          $.at(133, F);
+          let v_k = $.call($.b["trim"], [$.call($.b["slice"], [v_l, 0, v_i])]);
+          $.at(134, F);
+          $.setIndex(v_values, v_k, $.call($.b["trim"], [$.call($.b["slice"], [v_l, $.add(v_i, 1)])]));
+        }
+      }
+    }
+    $.at(138, F);
+    if ($.truth($.eq($.call($.b["len"], [$.call($.b["keys"], [v_values])]), 0), "if")) {
+      $.at(138, F);
+      return $.ty($.map(["ok", false, "values", v_values, "bad", v_bad, "why", $.str(["no \"name = value\" line"])]), "map", false, "return value of values_of");
+    }
+    $.at(139, F);
+    return $.ty($.map(["ok", true, "values", v_values, "bad", v_bad]), "map", false, "return value of values_of");
+    return $.ty(null, "map", false, "return value of values_of");
+  }
   return Object.assign(Object.create(null), {
     "LEARNED": v_LEARNED,
     "ALLOWED": v_ALLOWED,
@@ -225,6 +316,9 @@ module.exports = function load($) {
     "learned": v_learned,
     "profile_for": v_profile_for,
     "plan": v_plan,
+    "place": v_place,
+    "pickable": v_pickable,
+    "values_of": v_values_of,
   });
 };
 if (require.main === module) {

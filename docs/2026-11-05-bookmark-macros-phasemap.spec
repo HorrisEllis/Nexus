@@ -21,7 +21,7 @@ phases:
       The bar marks a bound bookmark ⚡. A macro that is gone or fails is said, never silent; the page stays open either way.
     proof: "a bound bookmark keeps its macro and unbinds; an unknown macro is refused; the bar runs it after the page loads; the Library offers the choice and runs it on open"
   BM2_a_job_comes_to_a_bookmark:
-    status: "PARTIAL 0.60.745 — the decision (cleardriver.eg, CD-01..06, the profile's jar), the door (door.js; POST /cli/cleardriver/plan, /allow); the run to build"
+    status: "BUILT 0.60.840 (the run; its first live run on one site he switches on is his machine's) — the run (his \"Clear driver.\", 2026-12-10); before it PARTIAL 0.60.745: the decision (cleardriver.eg, CD-01..06, the profile's jar), the door (door.js; POST /cli/cleardriver/plan, /allow)"
     origin: >-
       James, 2026-12-06: "I want to have a plugin for accepting jobs that route to websites dom elements using element engine to pick elements. Map
       them to per site settings. Cleardriver." · "I want it agnostic." · "like we only load a bookmark by url and the system knows what to do with
@@ -29,7 +29,21 @@ phases:
     depends_on: [BM1_a_bookmark_runs_its_macro, JA3_the_picker_on_a_miss]
     spec: clear-glass/spec/cleardriver.spec
     blocks: [MOD-CLEARDRIVER, MOD-CLEARDRIVER-BUILT, MOD-CLEARDRIVER-DOOR]
-    files: [clear-glass/src/driver/cleardriver.eg, clear-glass/src/driver/test/cleardriver.test.eg, clear-glass/src/driver/built/cleardriver.js, clear-glass/src/driver/door.js, clear-glass/src/ipc/bridge.js, clear-glass/spec/cleardriver.spec]
+    files: [clear-glass/src/driver/cleardriver.eg, clear-glass/src/driver/test/cleardriver.test.eg, clear-glass/src/driver/built/cleardriver.js, clear-glass/src/driver/door.js, clear-glass/src/ipc/bridge.js, clear-glass/spec/cleardriver.spec,
+      clear-glass/src/autofill/learn-pick.js, clear-glass/src/preload/index.js, clear-glass/renderer/settings/sections/driver.js, raid/pipeline/idearium/cli/route-commands.js, tests/modules/test-cleardriver-run.test.js]
+    run_0_60_840: >-
+      James, 2026-12-10: "Clear driver." (after JA6 and JA9; read as: build BM2's next, the run, which JA7's applying also needs). The rules,
+      in cleardriver.eg: place (each step to the field on the page carrying its learned element key; one not on the page is missing, never
+      guessed), pickable (any name of his may be learned for ClearDriver), values_of (his "name = value" lines). The door (door.js run):
+      plan → the profile must be the default one (a window inside another profile's jar is AC10 slice c, not built: refused, said) → open
+      the bookmark's url in the agent's window (the driver's navigate, by person when he runs it, by agent from RAID and so under the
+      site's "agents may drive") → the human-check gate → the page's fields (dom.handleQuery) → place → each value set (dom.handleMutate)
+      → stop: never a click, never a submit; the answer says what was filled, what failed, the gaps (names never picked) and the missing
+      (picked, not on this page), held for his submit, with an event (cleardriver.held). pick(name) opens the element picker for one
+      gap on the page open now (learn-pick.js pickAndLearn with anyName: the picker's list opened for ClearDriver only, a name checked by
+      pickable), saved as the site's autofill.field.<element> = <name>. Reached by IPC cleardriver:*, POST /cli/cleardriver/run and
+      /pick, `glass cleardriver …`, and Settings › ClearDriver's "Jobs to bookmarks" pane (his switch per site, a job typed as name =
+      value lines, Run, Pick on each gap).
     blocks_added_0_60_745: "MOD-CLEARDRIVER-DOOR. His 2026-12-06: \"Make sure it's updated to use the newest source of truth for the cookies.\" · \"Yes.\""
     found: >-
       (read 2026-12-06) Nothing new where it exists: bookmarks carry a uuid, url and account and bind a macro (BM1); the picker learns a page's
@@ -56,3 +70,13 @@ phases:
       showed while a macro played. The window now hears macros:progress and the toast draws it: step N of M and its label; Pause, Resume, Step
       (skip) and Stop to the running macro; done, or where it stopped and why.
     proof: "MT-06/07 in Clear Glass; BK-05 the subscription"
+
+## ADDENDUM 2026-12-10 (BM2, 0.60.840) — the run
+James Brooks, 2026-12-10: "Clear driver."
+- Built as run_0_60_840 above: cleardriver.eg place, pickable, values_of (CD-07..09, 9/9); door.js run, pick, sites; routes, IPC, command,
+  Settings › ClearDriver › Jobs to bookmarks; tests/modules/test-cleardriver-run.test.js 8/8.
+- Open: the first live run, one bookmark on one site he switches on (his machine; no Electron here). A window inside another profile's jar
+  (AC10 slice c) is refused, not worked around. JA7's applying can now send a listing's form to ClearDriver (a bookmark per application
+  page), next to lib/opportunity's own prepare: which one JA7 uses is to read first, not assumed.
+- Found, not this phase's: tests/modules/test-autofill-learn-macro.test.js JA5-04 fails before this change too (SELECT_MATCH_SRC is not
+  defined inside selector-check's page script under jsdom).

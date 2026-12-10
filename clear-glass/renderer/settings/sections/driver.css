@@ -1,3 +1,9 @@
 /* renderer/settings/sections/driver.css — ClearDriver (0.60.218 SP4)
  * One CSS file per UI file; every rule scoped to body[data-area="driver"]. */
 body[data-area="driver"] input[type=number] { width: 140px; }
+/* 0.60.840 Jobs to bookmarks (BM2's run): the job's lines, and what the run filled, failed, missed and left to pick */
+body[data-area="driver"] .cd-values { width: 100%; min-height: 6em; font-family: var(--mono, monospace); }
+body[data-area="driver"] .cd-result { display: grid; gap: 4px; margin-top: 8px; }
+body[data-area="driver"] .cd-ok { color: var(--ok); }
+body[data-area="driver"] .cd-bad { color: var(--bad); }
+body[data-area="driver"] .cd-note { color: var(--warn); }

@@ -324,6 +324,11 @@ class IpcBridge {
     const _cd = () => require('../driver/door.js');
     this.app.post('/cli/cleardriver/plan', _netRoute((b) => _cd().plan({ bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options }, b)));
     this.app.post('/cli/cleardriver/allow', _netRoute((b) => _cd().allow({ siteSettings: this.siteSettings }, b)));
+    // 0.60.840 the run (BM2 next) — James, 2026-12-10: "Clear driver." Over HTTP a run is always an agent's (by forced), so a site's "agents may
+    // drive" holds for RAID and Copilot; only the screen (IPC cleardriver:run) runs as him. It fills and stops: never a click, never a submit.
+    this.app.post('/cli/cleardriver/run',  _netRoute((b) => _cd().run(this._cdDeps(), { ...b, by: 'agent' })));
+    this.app.post('/cli/cleardriver/pick', _netRoute((b) => _cd().pick(this._cdDeps(), b)));
+    this.app.get('/cli/cleardriver/sites', _netRoute(() => _cd().sites(this._cdDeps())));
     this.app.get('/cli/element-engine/overview', _netRoute(() => _ee().overview(_svcOrNull(), { editDir: _eeDir(), edit: _eeEdit() })));
     this.app.get('/cli/element-engine/hidden', _netRoute(() => _ee().hidden.list(_svcOrNull())));
     this.app.post('/cli/element-engine/hidden', _netRoute((b) => _his(b, () => {
@@ -1359,6 +1364,11 @@ class IpcBridge {
     ipcMain.handle('bookmarks:openWithState', async (e, d) => this._bookmarkOpenWithState(d));
     // §0.39.265 — attach / detach an account (the ★ dialog's check mark) or a snapshot
     ipcMain.handle('bookmarks:linkState',     async (e, d) => this.bookmarks?.linkState(d || {}));
+    // 0.60.840 ClearDriver's screen (Settings › ClearDriver › Jobs to bookmarks): his runs, his picks, his switch per site (person:true)
+    ipcMain.handle('cleardriver:sites', async () => require('../driver/door.js').sites(this._cdDeps()));
+    ipcMain.handle('cleardriver:run',   async (e, d = {}) => require('../driver/door.js').run(this._cdDeps(), { ...d, by: 'person' }));
+    ipcMain.handle('cleardriver:pick',  async (e, d = {}) => require('../driver/door.js').pick(this._cdDeps(), d));
+    ipcMain.handle('cleardriver:allow', async (e, d = {}) => require('../driver/door.js').allow({ siteSettings: this.siteSettings }, { ...d, person: true }));
     // JA9 (0.60.839) — Library › Bookmarks' Tags box: the whole list, set (bookmarks.setTags)
     ipcMain.handle('bookmarks:setTags', async (e, d = {}) => this.bookmarks ? this.bookmarks.setTags({ id: d.id, tags: d.tags }) : { error: 'bookmarks not ready' });
     // BM1 (0.60.403) — bind a macro to a bookmark; the name is checked against his macros
@@ -2362,6 +2372,11 @@ class IpcBridge {
     return { ok: true, gig: r.gig, warnings: r.warnings, parts: G.gigParts(r.gig), text: G.gigText(r.gig) };
   }
   // §JA3 0.60.230 — the pick, for the route and the IPC door: the tab the fill used (the dom bridge's), the picker, the save, a refill.
+  // 0.60.840 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
+  _cdDeps() {
+    return { bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options, driver: this.driver, dom: this.dom,
+      gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} } };
+  }
   async _autofillPick({ agentId = 'default', fieldType, profileId = null, label = null, fill = true, minConfidence = 'medium' } = {}) {
     let wc = null; try { wc = this.dom && this.dom._getWebContents(agentId); } catch (_) {}
     const r = await require('../autofill/learn-pick.js').pickAndLearn({ wc, dom: this.dom, autofillStore: this.autofillStore, siteSettings: this.siteSettings,

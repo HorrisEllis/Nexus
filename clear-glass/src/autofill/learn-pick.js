@@ -192,9 +192,13 @@ async function saveMacro(macroTool, siteSettings, url, { nodesDir = null } = {})
  *   → { ok:true, fieldType, fieldKey, stable, cgId, origin, learned, fill? } | { ok:false, cancelled?, error }
  * wc: the application tab's webContents (executeJavaScript / getURL). fill (default true): fill the page again with the new map.
  */
-async function pickAndLearn({ wc, dom, autofillStore, siteSettings, fieldType, agentId = 'default', profileId, label, fill = true, minConfidence = 'medium', pickerSource, checkerSource, macroTool = null, nodesDir = null } = {}) {
+// 0.60.840 (BM2's run) — James, 2026-12-10: "Clear driver." · 2026-12-06: "Yes but any site and element." anyName: ClearDriver's own door
+// (src/driver/door.js pick) may learn ANY name a job carries, already checked there by cleardriver.eg pickable; autofill's own Pick keeps
+// its list. With anyName the fill after the pick is off: the name is a job's, not the profile's.
+async function pickAndLearn({ wc, dom, autofillStore, siteSettings, fieldType, agentId = 'default', profileId, label, fill = true, minConfidence = 'medium', pickerSource, checkerSource, macroTool = null, nodesDir = null, anyName = false } = {}) {
   fieldType = String(fieldType || '').trim();
-  if (!FIELD_TYPE_SET.has(fieldType)) return { ok: false, error: `unknown fieldType "${fieldType}" (GET /cli/autofill/field-types lists them)` };
+  if (anyName) { if (!fieldType) return { ok: false, error: 'which name' }; fill = false; }
+  else if (!FIELD_TYPE_SET.has(fieldType)) return { ok: false, error: `unknown fieldType "${fieldType}" (GET /cli/autofill/field-types lists them)` };
   if (!wc || typeof wc.executeJavaScript !== 'function') return { ok: false, error: 'no tab to pick in (open the application in a tab)' };
   if (!siteSettings) return { ok: false, error: 'siteSettings unavailable' };
   const src = pickerSource === undefined ? _guardianPicker() : pickerSource;
