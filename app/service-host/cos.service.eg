@@ -4,6 +4,8 @@
 // It replaces cos-svc.exe's NexusCOS: the same program (node and Nexus's autopilot, COS_SERVICE=1), kept running by Emerge's service kind.
 // Layers: run (process), record (ledger, in COS's own data), stop (unwind_sequence: COS asked to shut down, 60 s, then what is left ended).
 // Health is heard: COS and every system it starts beat one packet each to the pulse layer (PULSE_PACKET_PORT 7798); nothing is polled.
+// The supervisor's API (CA11a; his 2026-12-09: "What about the supervisor or service having an api."): the answer layer, 127.0.0.1:7800, answers
+// from the core in .eg boxes (GET /systems, /announced, /compartment/<name>, /compartment/<name>/preview; POST /discover, /seen/<name>).
 
 box cos : service id "cos.service" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a01" {
   name = "COS"
@@ -23,6 +25,11 @@ box cos : service id "cos.service" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a01" {
     port = 7798
     expect_ms = 10000
     misses = 3
+  }
+  box answer : api id "cos.service.answer" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a06" {
+    port = 7800
+    core = "raid/data/core"
+    root = "."
   }
   box record : ledger id "cos.service.record" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a03" {
     dir = "cos/data/service"
