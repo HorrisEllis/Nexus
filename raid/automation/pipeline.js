@@ -43,7 +43,7 @@ function _frameworks() {
   let files = []; try { files = fs.readdirSync(dir).filter(f => f.endsWith('.framework')); } catch (_) { return out; }
   for (const f of files) { const p = path.join(dir, f); let st; try { st = fs.statSync(p); } catch (_) { continue; }
     const c = _fwCache.get(p); if (c && c.mtime === st.mtimeMs) { if (c.fw) out[c.fw.id] = c.fw; continue; }
-    let fw = null; try { const t = fs.readFileSync(p, 'utf8'); const OPEN = '```json framework-steps'; const at = t.indexOf(OPEN); const end = at < 0 ? -1 : t.indexOf('```', at + OPEN.length); if (end > at) fw = JSON.parse(t.slice(at + OPEN.length, end)); } catch (_) { fw = null; }
+    let fw = null; try { const t = fs.readFileSync(p, 'utf8'); fw = _plainEg(_part('framework').block_of(t)); } catch (_) { fw = null; }
     _fwCache.set(p, { mtime: st.mtimeMs, fw }); if (fw && fw.id) out[fw.id] = fw; }
   return out;
 }
@@ -69,7 +69,8 @@ function _part(name) {
   if (_loaded.has(name)) return _loaded.get(name);
   const p = _partsList.find((x) => x.name === name); if (!p) throw new Error(`no part ${name} in cos/automation/bundle.eg`);
   let mod = null, err = null;
-  try { mod = require(`./eg-build/${name}.js`)(_RT().createRuntime({ file: require('path').join(__dirname, '..', '..', p.eg) })); } catch (e) { err = e; }
+  // 2026-12-09: the build named by the part (bundle.eg), and a loader so a part's own uses find their builds beside it (part_tree)
+  try { mod = require(require('path').join(__dirname, '..', '..', p.build))(_RT().createRuntime({ file: require('path').join(__dirname, '..', '..', p.eg), loadModule: (abs, r) => require(abs.replace(/.eg$/, '.js'))(r) })); } catch (e) { err = e; }
   const c = _plainEg(_bundle.choose(name, !err, _lastGood.has(name)));
   if (c.use === 'new') _lastGood.set(name, mod);
   else if (c.use === 'last-good') { mod = _lastGood.get(name); _fellBack.push({ name, at: Date.now(), why: c.why, error: err && err.message }); console.warn(`[automation] ${c.why}: ${err && err.message}`); }
@@ -78,7 +79,7 @@ function _part(name) {
 }
 function reloadPart(name) {
   if (!_partsList.some((x) => x.name === name)) return false;
-  try { delete require.cache[require.resolve(`./eg-build/${name}.js`)]; } catch (_) {}
+  const p = _partsList.find((x) => x.name === name); try { delete require.cache[require.resolve(require('path').join(__dirname, '..', '..', p.build))]; } catch (_) {}
   _loaded.delete(name); return true;
 }
 function gateOpen(gate, output) {

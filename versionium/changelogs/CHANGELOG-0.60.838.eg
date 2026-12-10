@@ -1,0 +1,28 @@
+// CHANGELOG-0.60.838: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-838-2026-12-09-every-ledger-one-form : section id "changelog.0.60.838.s-0-60-838-2026-12-09-every-ledger-one-form" uuid "5a1d0e3c-7b2f-4c18-9e6a-838202612090" {
+  # 0.60.838 — 2026-12-09 — every ledger one form; JavaScript re-encoded into Emerge
+  James, 2026-12-09: "continue work from the other session" · that session's ask, the same day: "uses .eg file a ledger." · "right then each
+  file is completely compatible with each otgher" · "what about making it parse and re-encode js into ours?" · "node needs to go."
+
+  Started by one session (it ran out mid-step), finished by another; each part named with who did it.
+  - The other session: JavaScript read and written out as Emerge (emerge/emerge/lang/cie/from_js.eg, js/lex.eg, js/parse.eg, js/emit.eg,
+    js/js.eg); its proof, specDigest translated and run against Node's original on the same inputs: 7/7 identical
+    (cie/js/test/spec_digest.test.eg). The native compiler fills a call's left-out optional parameters only after the modules a file uses are
+    read (native/defaults.eg, native/emerge.eg; it had filled them first, so a default across modules arrived empty). The regex and its
+    built-in copy (cie/regex.eg, native/regex_text.eg). The service's ledger moved to .eg (kinds/ledger.eg; a ledger written before as records is
+    kept beside it as <path>.records, never lost), its test reading entries through the .eg ledger reader (kinds/tests/service.eg).
+  - This session: a kind written in words ("up, in a console") broke the .eg box header ("unexpected \",\" in the box's header"); such a kind
+    is now kept whole as a field and the header says entry, the hash the same (cie/ledger_eg.eg). The compiler's built-in copy of the ledger
+    had never been regenerated after the move (native/ledger_eg_text.eg: embedded again, its use paths named <cie> and <emerge> as the
+    compiler resolves them). adapt's test still counted entries through the old record reader (kinds/tests/adapt.eg). The build's lineage was
+    still written as records while 0.60.831's reader read only .eg, so LN-04, LN-05 and LN-06 failed and lineage-view found no entries; the
+    lineage is now an .eg ledger (native/lineage.eg) and lineage-view.exe was rebuilt. The core loop no longer crashes when a failed try
+    cannot be split into words (lang/core/coding.eg: counted as failed, told to the next try).
+  - The compiler at its fixed point: stages 1 to 4 byte-identical (09458632…), installed for Windows and Linux with their hashes.
+  - Proven: kinds adapt 9/9, api 5/5, convert-json 6/6, drawbridge 9/9, field-word 8/8, pulse 5/5, service 14/14; Emerge's suites causal,
+    field, narrow, relationship, synth, translate, warp, wave, build, change, convert, crf, encoder, ledger_eg, ledger_v2, units, world_to,
+    autocomplete, lineage (7/7, was 4/7), lineage_view, relationships all pass natively.
+  - Not in it, said: self.test (cannot read lang/native/lower.eg) and coding.test (proc_run is not native on Windows yet) fail as before this
+    work. Two stand-in programs from the hung service test were found still running and stopped.
+}

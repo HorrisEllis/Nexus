@@ -1,0 +1,512 @@
+// lang/cie/js/parse.eg — JavaScript's tokens read into a tree, in Emerge: the second step of re-encoding JavaScript into Emerge (from_js.eg).
+// James Brooks, 2026-12-09: "what about making it parse and re-encode js into ours?" An addition in its own file; it needs only lex.eg.
+//   program(text) → { ok, body, why }   body: statements, each a map with k (its kind), line, and notes (the comments before it).
+// What it does not read yet it refuses by name and line, never guesses (his law: "Do not guess.").
+use "./lex.eg" as L
+
+var _t = []
+var _p = 0
+var _why = null
+
+fn _peek() = _t[_p]
+fn _at(v) = _t[_p].v == v and (_t[_p].t == "punct" or _t[_p].t == "name")
+fn _at2(v) = _p + 1 < len(_t) and _t[_p + 1].v == v and _t[_p + 1].t == "punct"
+fn _next() {
+  let x = _t[_p]
+  if _p < len(_t) - 1 { _p = _p + 1 }
+  return x
+}
+fn _fail(what) {
+  if _why == null { _why = "line " + str(_t[_p].line) + ": " + what }
+  return null
+}
+fn _eat(v) {
+  if _at(v) { return _next() }
+  return _fail("expected " + v + ", found " + repr(_t[_p].v))
+}
+fn _semi() { if _at(";") { _next() } }
+
+let BIN = { "??": 1, "||": 2, "&&": 3, "|": 4, "^": 5, "&": 6, "==": 7, "!=": 7, "===": 7, "!==": 7, "<": 8, ">": 8, "<=": 8, ">=": 8,
+  "instanceof": 8, "in": 8, "<<": 9, ">>": 9, ">>>": 9, "+": 10, "-": 10, "*": 11, "/": 11, "%": 11, "**": 12 }
+let ASSIGN = ["=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", ">>>=", "&=", "|=", "^=", "&&=", "||=", "??="]
+
+fn _bp(tok) {
+  if tok.t != "punct" and not (tok.t == "name" and (tok.v == "instanceof" or tok.v == "in")) { return 0 }
+  return get(BIN, tok.v, 0)
+}
+
+// ── expressions ──
+fn expr() {
+  var e = assign()
+  while _at(",") and _why == null and false { _next() }
+  return e
+}
+
+/** an arrow function starts here: name => …, or ( … ) => … */
+fn _arrow_ahead() {
+  let t = _peek()
+  if t.t == "name" and _at2("=>") { return true }
+  if t.t == "name" and t.v == "async" { return false }
+  if not _at("(") { return false }
+  var depth = 0
+  var i = _p
+  while i < len(_t) {
+    let x = _t[i]
+    if x.t == "punct" and (x.v == "(" or x.v == "[" or x.v == "\{") { depth = depth + 1 }
+    if x.t == "punct" and (x.v == ")" or x.v == "]" or x.v == "\}") {
+      depth = depth - 1
+      if depth == 0 { return i + 1 < len(_t) and _t[i + 1].v == "=>" }
+    }
+    i = i + 1
+  }
+  return false
+}
+
+fn _params() {
+  var ps = []
+  if _peek().t == "name" and not _at("(") {
+    ps = push(ps, { name: _next().v, dflt: null })
+    return ps
+  }
+  _eat("(")
+  while not _at(")") and _why == null {
+    if _at("...") { return _fail("rest parameters (...) are not re-encoded yet") }
+    if _at("\{") or _at("[") { return _fail("destructured parameters are not re-encoded yet") }
+    let n = _next()
+    if n.t != "name" { return _fail("a parameter name, found " + repr(n.v)) }
+    var d = null
+    if _at("=") {
+      _next()
+      d = assign()
+    }
+    ps = push(ps, { name: n.v, dflt: d })
+    if _at(",") { _next() }
+  }
+  _eat(")")
+  return ps
+}
+
+fn arrow() {
+  let line = _peek().line
+  let ps = _params()
+  _eat("=>")
+  if _at("\{") {
+    let b = block()
+    return { k: "fnx", params: ps, body: b, e: null, line: line }
+  }
+  return { k: "fnx", params: ps, body: null, e: assign(), line: line }
+}
+
+fn assign() {
+  if _arrow_ahead() { return arrow() }
+  let line = _peek().line
+  let c = cond()
+  let t = _peek()
+  if t.t == "punct" and (ASSIGN contains t.v) {
+    _next()
+    return { k: "assign", op: t.v, target: c, e: assign(), line: line }
+  }
+  return c
+}
+
+fn cond() {
+  let line = _peek().line
+  let c = binary(1)
+  if _at("?") {
+    _next()
+    let ya = assign()
+    _eat(":")
+    let yb = assign()
+    return { k: "cond", test: c, a: ya, b: yb, line: line }
+  }
+  return c
+}
+
+fn binary(min) {
+  var left = unary()
+  var going = true
+  while going and _why == null {
+    let t = _peek()
+    let p = _bp(t)
+    if p == 0 or p < min { going = false }
+    else {
+      _next()
+      var right = null
+      if t.v == "**" { right = binary(p) } else { right = binary(p + 1) }
+      var k = "bin"
+      if t.v == "&&" or t.v == "||" or t.v == "??" { k = "logic" }
+      left = { k: k, op: t.v, a: left, b: right, line: t.line }
+    }
+  }
+  return left
+}
+
+fn unary() {
+  let t = _peek()
+  if t.t == "punct" and (t.v == "!" or t.v == "-" or t.v == "+" or t.v == "~") {
+    _next()
+    return { k: "unary", op: t.v, e: unary(), line: t.line }
+  }
+  if t.t == "punct" and (t.v == "++" or t.v == "--") {
+    _next()
+    return { k: "update", op: t.v, prefix: true, target: unary(), line: t.line }
+  }
+  if t.t == "name" and (t.v == "typeof" or t.v == "void" or t.v == "delete") {
+    _next()
+    return { k: "unary", op: t.v, e: unary(), line: t.line }
+  }
+  if t.t == "name" and t.v == "await" { return _fail("await is not re-encoded yet (Emerge has no async)") }
+  var e = postfix()
+  if _at("++") or _at("--") {
+    let o = _next()
+    return { k: "update", op: o.v, prefix: false, target: e, line: o.line }
+  }
+  return e
+}
+
+fn _args() {
+  var xs = []
+  _eat("(")
+  while not _at(")") and _why == null {
+    if _at("...") {
+      _next()
+      xs = push(xs, { k: "spread", e: assign() })
+    } else { xs = push(xs, assign()) }
+    if _at(",") { _next() }
+  }
+  _eat(")")
+  return xs
+}
+
+fn postfix() {
+  var e = primary()
+  var going = true
+  while going and _why == null {
+    let t = _peek()
+    if t.t == "punct" and t.v == "." {
+      _next()
+      let n = _next()
+      if n.t != "name" { return _fail("a property name after ., found " + repr(n.v)) }
+      e = { k: "member", o: e, name: n.v, line: n.line }
+    } else if t.t == "punct" and t.v == "?." {
+      return _fail("optional chaining (?.) is not re-encoded yet")
+    } else if t.t == "punct" and t.v == "[" {
+      _next()
+      let i = expr()
+      _eat("]")
+      e = { k: "index", o: e, i: i, line: t.line }
+    } else if t.t == "punct" and t.v == "(" {
+      e = { k: "call", f: e, args: _args(), line: t.line }
+    } else if t.t == "tpl" { return _fail("tagged templates are not re-encoded yet") }
+    else { going = false }
+  }
+  return e
+}
+
+fn _tpl(parts, line) {
+  var out = []
+  for p in parts {
+    if has(p, "text") { out = push(out, { text: p.text }) }
+    else {
+      let st = { t: _t, p: _p }
+      let r = L.tokens(p.code)
+      if not r.ok { return _fail("in a template: " + r.why) }
+      _t = r.toks
+      _p = 0
+      let e = expr()
+      _t = st.t
+      _p = st.p
+      out = push(out, { code: e })
+    }
+  }
+  return { k: "tpl", parts: out, line: line }
+}
+
+fn primary() {
+  let t = _next()
+  if t.t == "num" { return { k: "num", v: t.v, line: t.line } }
+  if t.t == "str" { return { k: "str", v: t.v, line: t.line } }
+  if t.t == "re" { return { k: "re", body: t.v.body, flags: t.v.flags, line: t.line } }
+  if t.t == "tpl" { return _tpl(t.v, t.line) }
+  if t.t == "name" {
+    if t.v == "function" {
+      if _peek().t == "name" and not _at("(") { _next() }
+      let ps = _params()
+      return { k: "fnx", params: ps, body: block(), e: null, line: t.line }
+    }
+    if t.v == "new" {
+      let f = postfix_no_call()
+      var na = []
+      if _at("(") { na = _args() }
+      return { k: "new", f: f, args: na, line: t.line }
+    }
+    if t.v == "class" { return _fail("classes are not re-encoded yet") }
+    if t.v == "async" { return _fail("async functions are not re-encoded yet (Emerge has no async)") }
+    return { k: "name", v: t.v, line: t.line }
+  }
+  if t.t == "punct" and t.v == "(" {
+    let e = expr()
+    _eat(")")
+    return e
+  }
+  if t.t == "punct" and t.v == "[" {
+    var xs = []
+    while not _at("]") and _why == null {
+      if _at(",") { return _fail("holes in an array literal are not re-encoded") }
+      if _at("...") {
+        _next()
+        xs = push(xs, { k: "spread", e: assign() })
+      } else { xs = push(xs, assign()) }
+      if _at(",") { _next() }
+    }
+    _eat("]")
+    return { k: "arr", xs: xs, line: t.line }
+  }
+  if t.t == "punct" and t.v == "\{" {
+    var props = []
+    while not _at("\}") and _why == null {
+      let notes = _peek().before
+      if _at("...") {
+        _next()
+        props = push(props, { spread: assign(), notes: notes })
+      } else {
+        let kt = _next()
+        var key = kt.v
+        if kt.t == "punct" and kt.v == "[" { return _fail("computed keys ([k]: v) are not re-encoded yet") }
+        if kt.t == "num" { key = kt.v }
+        if _at(":") {
+          _next()
+          props = push(props, { key: key, value: assign(), notes: notes })
+        } else if _at("(") {
+          let ps = _params()
+          props = push(props, { key: key, value: { k: "fnx", params: ps, body: block(), e: null, line: kt.line }, notes: notes })
+        } else if kt.t == "name" {
+          props = push(props, { key: key, value: { k: "name", v: key, line: kt.line }, notes: notes })
+        } else { return _fail("a property, found " + repr(kt.v)) }
+      }
+      if _at(",") { _next() }
+      // what was written beside this property: the comment after its value or its comma
+      let tr = get(_t[_p - 1], "after", [])
+      if len(tr) > 0 and len(props) > 0 {
+        var lp = props[len(props) - 1]
+        lp.trail = tr
+        props[len(props) - 1] = lp
+      }
+    }
+    _eat("\}")
+    return { k: "obj", props: props, line: t.line }
+  }
+  return _fail("an expression, found " + repr(t.v))
+}
+
+fn postfix_no_call() {
+  var e = primary()
+  while _at(".") and _why == null {
+    _next()
+    e = { k: "member", o: e, name: _next().v, line: e.line }
+  }
+  return e
+}
+
+// ── statements ──
+fn block() {
+  _eat("\{")
+  var body = []
+  while not _at("\}") and _peek().t != "eof" and _why == null { body = push(body, stmt()) }
+  _eat("\}")
+  return body
+}
+
+/** a block, or one statement as its body */
+fn body_of() {
+  if _at("\{") { return block() }
+  return [stmt()]
+}
+
+fn _decl(kw, line, notes) {
+  var ds = []
+  var going = true
+  while going and _why == null {
+    // 2026-12-09 — his: "can't we refeactor using the emerge compiler?" (GapHunter, intelligence/gap/hunter.js, stopped here). A flat
+    // pattern, const { a, b: c, d = 1 } = x or const [a, b] = x, is one temporary for x, then one plain declaration per name: a = t.a,
+    // c = t.b, d = t.d ?? 1; [a, b]: a = t[0], b = t[1]. A pattern inside a pattern, or ...rest in one, is refused, named.
+    if _at("\{") or _at("[") {
+      let open = _next()
+      var close = "\}"
+      if open.v == "[" { close = "]" }
+      var parts = []
+      var i = 0
+      while not _at(close) and _why == null {
+        if _at("\{") or _at("[") or _at("...") { return _fail("a pattern inside a pattern, or ...rest in one, is not re-encoded yet") }
+        let kt = _next()
+        if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
+        var key = kt.v
+        var nm = kt.v
+        if open.v == "\{" and _at(":") {
+          _next()
+          let nt = _next()
+          if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
+          nm = nt.v
+        }
+        var dflt = null
+        if _at("=") {
+          _next()
+          dflt = assign()
+        }
+        parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kt.line })
+        i = i + 1
+        if _at(",") { _next() }
+      }
+      _eat(close)
+      _eat("=")
+      let src = assign()
+      let tmp = "_d" + str(line) + "_" + str(len(ds))
+      ds = push(ds, { name: tmp, init: src })
+      for pt in parts {
+        var get_ = { k: "member", o: { k: "name", v: tmp, line: pt.line }, name: pt.key, line: pt.line }
+        if open.v == "[" { get_ = { k: "index", o: { k: "name", v: tmp, line: pt.line }, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
+        if pt.dflt != null { get_ = { k: "logic", op: "??", a: get_, b: pt.dflt, line: pt.line } }
+        ds = push(ds, { name: pt.name, init: get_ })
+      }
+      if _at(",") { _next() } else { going = false }
+    } else {
+      let n = _next()
+      if n.t != "name" { return _fail("a name after " + kw + ", found " + repr(n.v)) }
+      var init = null
+      if _at("=") {
+        _next()
+        init = assign()
+      }
+      ds = push(ds, { name: n.v, init: init })
+      if _at(",") { _next() } else { going = false }
+    }
+  }
+  return { k: "var", decl: kw, decls: ds, line: line, notes: notes }
+}
+
+fn stmt() {
+  let t = _peek()
+  let notes = t.before
+  let line = t.line
+  var s = null
+  if t.t == "punct" and t.v == ";" {
+    _next()
+    return { k: "empty", line: line, notes: notes }
+  }
+  if t.t == "punct" and t.v == "\{" { s = { k: "block", body: block() } }
+  else if t.t == "name" and (t.v == "const" or t.v == "let" or t.v == "var") {
+    _next()
+    s = _decl(t.v, line, notes)
+    _semi()
+  } else if t.t == "name" and t.v == "function" {
+    _next()
+    let n = _next()
+    let ps = _params()
+    s = { k: "fn", name: n.v, params: ps, body: block() }
+  } else if t.t == "name" and t.v == "return" {
+    _next()
+    var e = null
+    if not _at(";") and not _at("\}") and _peek().line == line { e = expr() }
+    _semi()
+    s = { k: "return", e: e }
+  } else if t.t == "name" and t.v == "if" {
+    _next()
+    _eat("(")
+    let c = expr()
+    _eat(")")
+    let th = body_of()
+    var el = null
+    if _at("else") {
+      _next()
+      el = body_of()
+    }
+    s = { k: "if", test: c, then: th, els: el }
+  } else if t.t == "name" and t.v == "for" {
+    _next()
+    _eat("(")
+    if (_at("const") or _at("let") or _at("var")) and _p + 2 < len(_t) and _t[_p + 2].v == "of" {
+      let kw = _next().v
+      let n = _next()
+      _next()
+      let e = expr()
+      _eat(")")
+      s = { k: "forof", name: n.v, e: e, body: body_of() }
+    } else if (_at("const") or _at("let") or _at("var")) and _p + 2 < len(_t) and _t[_p + 2].v == "in" {
+      _next()
+      let n = _next()
+      _next()
+      let e = expr()
+      _eat(")")
+      s = { k: "forin", name: n.v, e: e, body: body_of() }
+    } else {
+      var init = null
+      if _at("const") or _at("let") or _at("var") { init = _decl(_next().v, line, []) }
+      else if not _at(";") { init = { k: "expr", e: expr() } }
+      _eat(";")
+      var tst = null
+      if not _at(";") { tst = expr() }
+      _eat(";")
+      var upd = null
+      if not _at(")") { upd = expr() }
+      _eat(")")
+      s = { k: "for", init: init, test: tst, update: upd, body: body_of() }
+    }
+  } else if t.t == "name" and t.v == "while" {
+    _next()
+    _eat("(")
+    let c = expr()
+    _eat(")")
+    s = { k: "while", test: c, body: body_of() }
+  } else if t.t == "name" and (t.v == "break" or t.v == "continue") {
+    _next()
+    _semi()
+    s = { k: t.v }
+  } else if t.t == "name" and t.v == "throw" {
+    _next()
+    let e = expr()
+    _semi()
+    s = { k: "throw", e: e }
+  } else if t.t == "name" and t.v == "try" {
+    _next()
+    let b = block()
+    var param = null
+    var h = null
+    var fin = null
+    if _at("catch") {
+      _next()
+      if _at("(") {
+        _next()
+        param = _next().v
+        _eat(")")
+      }
+      h = block()
+    }
+    if _at("finally") {
+      _next()
+      fin = block()
+    }
+    s = { k: "try", body: b, param: param, handler: h, fin: fin }
+  } else if t.t == "name" and (t.v == "class" or t.v == "switch" or t.v == "do" or t.v == "async" or t.v == "import" or t.v == "export") {
+    return _fail(t.v + " is not re-encoded yet")
+  } else {
+    let e = expr()
+    _semi()
+    s = { k: "expr", e: e }
+  }
+  if s == null { return _fail("a statement") }
+  s.line = line
+  s.notes = notes
+  return s
+}
+
+fn program(text) {
+  let r = L.tokens(text)
+  if not r.ok { return { ok: false, body: [], why: r.why } }
+  _t = r.toks
+  _p = 0
+  _why = null
+  var body = []
+  while _peek().t != "eof" and _why == null { body = push(body, stmt()) }
+  if _why != null { return { ok: false, body: body, why: _why } }
+  return { ok: true, body: body, why: null, tail: _peek().before }
+}

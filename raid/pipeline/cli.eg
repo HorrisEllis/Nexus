@@ -4,6 +4,8 @@
 // resume-of, gate-actions). COS's door (cos/pipeline/index.js) only starts this, makes the HTTP calls a gate asks for, and passes the engine's
 // events in order. Every answer is one line of JSON on stdout. An unknown command is refused and the commands named (§1.2).
 use "./box.eg" as box
+use "./home.eg" as HOME
+use "./task-ledger.eg" as TL
 use "./gate.eg" as gate
 use "./runs.eg" as runs
 use "./runmap.eg" as runmap
@@ -339,6 +341,32 @@ else if cmd == "build-ui" {
     print(json(r))
   }
 }
+else if cmd == "home-find" {
+  // 2026-12-09 — where a request lives (home.eg, L1 expanded_2026_12_09_one_home_per_request): { name } → { ok, dir }
+  let q = input()
+  let name = str(get(q, "name", ""))
+  if not HOME.plain(name) { print(json({ ok: false, why: "a run's name is one plain word" })) } else { print(json({ ok: true, dir: HOME.find(".", name) })) }
+}
+else if cmd == "tasks-open" or cmd == "tasks-next" or cmd == "tasks-finish" or cmd == "tasks-progress" {
+  // 2026-12-09 — a request's tasks, one per file of its file tree (files.eg in its compartment), worked one at a time (task-ledger.eg;
+  // L1 expanded_2026_12_09_a_task_per_file). { name } → open | next | progress; tasks-finish { name, id, ok, why }
+  let q = input()
+  let name = str(get(q, "name", ""))
+  if not HOME.plain(name) { print(json({ ok: false, why: "a run's name is one plain word" })) }
+  else {
+    let dir = HOME.find(".", name)
+    if cmd == "tasks-open" {
+      if not path_exists(dir + "/files.eg") { print(json({ ok: false, why: "no file tree: " + dir + "/files.eg" })) }
+      else { print(json(TL.open(".", dir, read_file(dir + "/files.eg")))) }
+    }
+    else if cmd == "tasks-next" { print(json({ ok: true, task: TL.next(dir), progress: TL.progress(dir) })) }
+    else if cmd == "tasks-finish" { print(json({ ok: true, task: TL.finish(dir, str(get(q, "id", "")), get(q, "ok", false) == true, str(get(q, "why", ""))), progress: TL.progress(dir) })) }
+    else { print(json({ ok: true, progress: TL.progress(dir) })) }
+  }
+}
+else if cmd == "home-bases" {
+  print(json({ ok: true, bases: HOME.bases(".") }))
+}
 else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == "run-answer" {
   // 2026-12-06 — James: "get it working end to end using copilot. let me use copilot and the idearium ui and canvas." { words, name } → run.eg:
   // the request run whole, step by step, its state in raid/data/requests/<name>/run.eg; run-status { name } reads it; run-verdict { name, yes, why }
@@ -346,9 +374,10 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
   let name = str(get(q, "name", ""))
   if name == "" or find_text(name, "/") >= 0 or find_text(name, "..") >= 0 { print(json({ ok: false, why: "a run's name is one plain word" })) }
   // 2026-12-06, his: "with branches. what ifs for my framework. if thens for contraint and bad out comes." The run, with its branches for the canvas
-  else if cmd == "run-status" { var st = runner.status("raid/data/requests/" + name); if get(st, "ok", true) != false { st.branches = branches.for_run("raid/data/requests/" + name) }; print(json(st)) }
-  else if cmd == "run-answer" { print(json(runner.answer_ask("raid/data/requests/" + name, str(get(q, "text", ""))))) }
-  else if cmd == "run-verdict" { print(json(runner.verdict("raid/data/requests/" + name, get(q, "yes", false) == true, str(get(q, "why", ""))))) }
+  // 2026-12-09 — the run's folder found by name (home.eg): its chat's compartment, else raid/data/requests
+  else if cmd == "run-status" { let rd = HOME.find(".", name); var st = runner.status(rd); if get(st, "ok", true) != false { st.branches = branches.for_run(rd); st.dir = rd }; print(json(st)) }
+  else if cmd == "run-answer" { print(json(runner.answer_ask(HOME.find(".", name), str(get(q, "text", ""))))) }
+  else if cmd == "run-verdict" { print(json(runner.verdict(HOME.find(".", name), get(q, "yes", false) == true, str(get(q, "why", ""))))) }
   else {
     let egx = str(get(q, "egx", EGX))
     let o = {
@@ -356,7 +385,8 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
       ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
       climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
       compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
-      root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus")), round: get(q, "round", 1)
+      root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus")), round: get(q, "round", 1),
+      chat: get(q, "chat", null)
     }
     let r = runner.start(".", name, str(get(q, "words", "")), o)
     print(json({ ok: r.state == "waiting for his verdict", state: r.state, dir: r.dir }))

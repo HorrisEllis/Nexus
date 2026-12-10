@@ -577,3 +577,20 @@ phase with `files: []`, which DG2 rightly refuses ("it names no file it changes 
 phase's files (the spec's own paths, else a layer/name convention), so `mapPhase` reads them `declared` and the graph is ready.
 
 Proof: `tests/modules/test-pipeline-nodes.test.js` PN 4/4. See `CHANGELOG-0.60.162.md`.
+
+# ── ADDENDUM 2026-12-09 (after 0.60.839) — the core's database: this map, brought forward, per core, in Emerge ──
+# James, 2026-12-09, verbatim: "eacxh code needs a database for node bundles for commands, maybe for crf-cie-eg? node bundles. event taxonomy,
+# node taxonomy, faults and failure modes, schemas, queue, interaction ledger? like to make the system as dynamic as possible. command index,
+# mapped to events, and their components and capabilities. like also each contracts histiry, schemas, the core uses this for the whole system.
+# to manage the nodes and all the data. all files are physical nodes also but the database book keeps and makes it easy to manage, and track
+# and log." (said with "the core for each system needs to replace node completely", the COS map's addendum of the same day)
+# Maps here: this map's node types and kinds (record, ledger, ring, edge, lattice, blob, snapshot), N14 failure-mode field, N15 contract
+# history, N24 node types only; with docs/command-index-per-system.spec (the command index), docs/2026-08-27-event-taxonomy-and-brainstorm-
+# phasemap.spec (the event taxonomy), docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec (the queue). The roadmap line "later — when it
+# hurts" is superseded by his words (§8.8): it is now part of each core.
+# One change his words make to the idea above (the newer wins, §8.8): there the log was the one truth and files exported views; now "all files
+# are physical nodes also but the database book keeps": the files are the nodes, the database is each core's bookkeeping of them (index, links,
+# history, what happened), so it can always be rebuilt from the files and the core's <core>.ledger.eg.
+# The coder's reading, his to correct: written in Emerge, each core's own (no shared server, no port), its tables as CRF-CIE-EG .eg ledgers and
+# records; the node-index JSON files each system writes today (architect/data/node-index/nodes_command.json and the rest) are what it replaces.
+# Open to him: which first (the command index mapped to events and capabilities reads as the spine of the rest).

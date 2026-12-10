@@ -1,0 +1,155 @@
+// raid/pipeline/task-ledger.eg — a request's tasks, one per file of its file tree, kept in its compartment and worked one at a time
+// (L1 expanded_2026_12_09_a_task_per_file, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+// James Brooks, 2026-12-09: "each task is the smallest representable unit for each step. like whats 1% progress, or what is the smallest next
+// step towards the end-state. then in the compartment that raid creates from the request, has a task ledger, and index/database for each task
+// to do one by one. .task executable file." · "file tree and file structure is vital. mapping every file needed. one by one. as a task. like
+// each .task has a method like a .framework or .macro. can also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs
+// to include: files needed"
+//
+// The file tree is files.eg in the request's compartment, one field per file:
+//   field <any id> : file { path = "…"  does = "…"  needs = ["<path>", …]  method = "<…>.framework | <…>.macro"  condition = ["<id>", …]  check = "…" }
+// Each file is one .task ("file.<path>") that gives one .condition ("<path>.made"); its needs are the files it needs ("<path>.made": its .dag)
+// and the other conditions it names. The nodes are tasks.eg's (emerge/kinds/task.eg, condition.eg), written by tasks.eg.
+//   from_files(root, text)       → { conditions, tasks } (raises on a field with no path, or a method that is not a .framework or a .macro)
+//   open(root, dir, text)        → { ok, tasks, layers, problems }: the tasks in dir/tasks/, the index dir/tasks.index.eg, "made" in the
+//                                  ledger dir/tasks.ledger.eg; when anything does not hold, nothing is written and ok is false
+//   load(dir)                    → the graph read back from dir/tasks/
+//   next(dir)                    → the first task ready to run (all it needs met), now "running", "started" in the ledger; null when none
+//   finish(dir, id, ok, why)     → done (what it gives met) or failed (why kept); in the ledger
+//   progress(dir)                → { done, failed, running, open, total, percent }
+use "./tasks.eg" as TK
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+use "../../emerge/emerge/lang/cie/ledger_eg.eg" as L
+use "../copilot/working/chat.eg" as CH
+
+fn _list(v: any): list {
+  if v == null { return [] }
+  if type_of(v) == "list" { return map(v, fn(x) = str(x)) }
+  if str(v) == "" { return [] }
+  return [str(v)]
+}
+
+fn _method(m: any): string {
+  let s = trim(str(m ?? ""))
+  if s == "" or s ends_with ".framework" or s ends_with ".macro" { return s }
+  raise("task-ledger: a method is a .framework or a .macro, not " + s)
+}
+
+fn from_files(root: string, text: string): map {
+  let p = box.parse(text, [])
+  if not p.ok { raise("task-ledger: the file tree is not a field file: " + str(p.why)) }
+  var conds = {}
+  var tasks = {}
+  for b in p.boxes {
+    let f = bv.as_value(b)
+    let path = trim(str(get(f, "path", "")))
+    if path == "" { raise("task-ledger: a file in the tree has no path (" + str(b.id) + ")") }
+    let id = "file." + path
+    var needs = []
+    var files = [path]
+    for n in _list(get(f, "needs", null)) { needs = push(needs, n + ".made"); files = push(files, n) }
+    for c in _list(get(f, "condition", null)) { needs = push(needs, c) }
+    var check = str(get(f, "check", ""))
+    if check == "" { check = path + " is on disk and its test passes" }
+    tasks[id] = { id: id, does: str(get(f, "does", "")), needs: needs, gives: [path + ".made"], method: _method(get(f, "method", "")),
+                  from: "file", ref: path, files: files, run: str(get(f, "run", "")), status: "open" }
+    conds[path + ".made"] = { id: path + ".made", domain: path, leads_to: "", needs: [id], check: check, met: false, from: "file", ref: path }
+  }
+  // a file needed but not in the tree is met only when it is already on disk; anything else needed stays missing, and problems() says so
+  for k in keys(tasks) {
+    for n in tasks[k].needs {
+      if not has(conds, n) and n ends_with ".made" {
+        let fp = slice(n, 0, len(n) - 5)
+        if path_exists(root + "/" + fp) { conds[n] = { id: n, domain: fp, leads_to: "", needs: [], check: "already on disk", met: true, from: "disk", ref: fp } }
+      }
+    }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn _say(dir: string, kind: string, body: map): num {
+  var b = {}
+  for k in keys(body) { b[k] = CH.keep(str(body[k])) }
+  return L.write(dir + "/tasks.ledger.eg", kind, b)
+}
+
+fn _index(dir: string, g: map): list {
+  let ls = TK.layers(g)
+  var order = []
+  for l in ls { for id in l { order = push(order, id) } }
+  write_file(dir + "/tasks.index.eg", box.write([bv.as_box("index", "index", "tasks.index", { total: len(keys(g.tasks)), layers: len(ls), order: order })]))
+  return ls
+}
+
+fn open(root: string, dir: string, text: string): map {
+  let g = from_files(root, text)
+  let bad = TK.problems(g)
+  if len(bad) > 0 { return { ok: false, tasks: len(keys(g.tasks)), layers: 0, problems: bad } }
+  make_dir(dir)
+  TK.write(dir + "/tasks", g)
+  let ls = _index(dir, g)
+  _say(dir, "made", { tasks: str(len(keys(g.tasks))), layers: str(len(ls)) })
+  return { ok: true, tasks: len(keys(g.tasks)), layers: len(ls), problems: [] }
+}
+
+fn load(dir: string): map {
+  var conds = {}
+  var tasks = {}
+  let d = dir + "/tasks"
+  if not path_exists(d) { return { conditions: conds, tasks: tasks } }
+  for n in sort(list_dir(d)) {
+    if n ends_with ".task" or n ends_with ".condition" {
+      let p = box.parse(read_file(d + "/" + n), [])
+      if not p.ok { raise("task-ledger: " + d + "/" + n + " is not a field file: " + str(p.why)) }
+      var v = bv.as_value(p.boxes[0])
+      v.needs = _list(get(v, "needs", null))
+      if n ends_with ".task" { v.gives = _list(get(v, "gives", null)); v.files = _list(get(v, "files", null)); tasks[v.id] = v } else { conds[v.id] = v }
+    }
+  }
+  return { conditions: conds, tasks: tasks }
+}
+
+fn next(dir: string): any {
+  var g = load(dir)
+  let r = TK.ready(g)
+  if len(r) == 0 { return null }
+  var t = g.tasks[r[0]]
+  t.status = "running"
+  g.tasks[r[0]] = t
+  TK.write(dir + "/tasks", g)
+  _say(dir, "started", { task: t.id, does: t.does })
+  return t
+}
+
+fn finish(dir: string, id: string, ok: bool, why: string): map {
+  var g = load(dir)
+  if not has(g.tasks, id) { raise("task-ledger: no task " + id) }
+  if ok {
+    var t = g.tasks[id]
+    t.status = "open"
+    g.tasks[id] = t
+    g = TK.done(g, id)
+  } else {
+    var t = g.tasks[id]
+    t.status = "failed"
+    t.why = why
+    g.tasks[id] = t
+  }
+  TK.write(dir + "/tasks", g)
+  if ok { _say(dir, "done", { task: id, why: why }) } else { _say(dir, "failed", { task: id, why: why }) }
+  return g.tasks[id]
+}
+
+fn progress(dir: string): map {
+  let g = load(dir)
+  var c = { done: 0, failed: 0, running: 0, open: 0 }
+  for k in keys(g.tasks) {
+    let s = str(g.tasks[k].status)
+    if has(c, s) { c[s] = c[s] + 1 }
+  }
+  let total = len(keys(g.tasks))
+  var pct = 0
+  if total > 0 { pct = floor(c.done * 100 / total) }
+  return { done: c.done, failed: c.failed, running: c.running, open: c.open, total: total, percent: pct }
+}

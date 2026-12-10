@@ -1,0 +1,146 @@
+// lang/cie/js/js.eg — what JavaScript means where Emerge is stricter, for code re-encoded from JavaScript (from_js.eg). Emerge's own
+// operators want true or false, and it has no a ? b : c; JavaScript reads any value as true or false and hands back the value itself. Each
+// function here is one of those meanings, written once, so the re-encoded code says exactly what the JavaScript did.
+// James Brooks, 2026-12-09: "what about making it parse and re-encode js into ours?" · "node needs to go." An addition in its own file.
+use "../regex.eg" as R
+
+/** JavaScript's truthiness: false, 0, "", null are false; everything else true */
+fn t(x) {
+  let k = type_of(x)
+  if k == "bool" { return x }
+  if x == null { return false }
+  if k == "num" { return x != 0 }
+  if k == "string" { return x != "" }
+  return true
+}
+
+/** a || b: a when it reads true, else b (b only worked out when needed) */
+fn either(a, b) {
+  if t(a) { return a }
+  return b()
+}
+
+/** a && b: a when it reads false, else b */
+fn both(a, b) {
+  if not t(a) { return a }
+  return b()
+}
+
+/** a ?? b: a unless it is null */
+fn nn(a, b) {
+  if a == null { return b() }
+  return a
+}
+
+/** c ? a : b */
+fn pick(c, a, b) {
+  if t(c) { return a() }
+  return b()
+}
+
+/** String(x) */
+fn s(x) {
+  if type_of(x) == "string" { return x }
+  if x == null { return "null" }
+  return str(x)
+}
+
+/** a + b: text when either side is text, else a sum */
+fn add(a, b) {
+  if type_of(a) == "string" or type_of(b) == "string" { return s(a) + s(b) }
+  return a + b
+}
+
+/** typeof x */
+fn typeof(x) {
+  let k = type_of(x)
+  if x == null { return "object" }
+  if k == "num" { return "number" }
+  if k == "bool" { return "boolean" }
+  if k == "list" or k == "map" { return "object" }
+  if k == "fn" { return "function" }
+  return k
+}
+
+fn _at(i, n) {
+  if i == null { return n }
+  if i < 0 { return max(0, n + i) }
+  return min(i, n)
+}
+
+/** x.slice(a, b), for text and lists: negative counts from the end, b left out is the end */
+fn slice_(x, a, b) {
+  let n = len(x)
+  let i = _at(a, n)
+  let j = _at(b, n)
+  if j <= i { return slice(x, 0, 0) }
+  return slice(x, i, j)
+}
+
+/** x.indexOf(y), for text and lists */
+fn index_of(x, y) {
+  if type_of(x) == "string" { return find_text(x, y) }
+  var i = 0
+  for v in x {
+    if v == y { return i }
+    i = i + 1
+  }
+  return -1
+}
+
+/** x.includes(y) */
+fn includes(x, y) = index_of(x, y) >= 0
+
+/** a.concat(b) */
+fn concat(a, b) {
+  var o = a
+  if type_of(b) == "list" { for v in b { o = push(o, v) } } else { o = push(o, b) }
+  return o
+}
+
+/** xs.sort(cmp): stable, cmp(a, b) below 0 puts a first; no cmp sorts as JavaScript does, by text */
+fn sort_(xs, cmp) {
+  if cmp == null { return sort_by(xs, fn(v) = s(v)) }
+  if len(xs) < 2 { return xs }
+  let mid = idiv(len(xs), 2)
+  let a = sort_(slice(xs, 0, mid), cmp)
+  let b = sort_(slice(xs, mid, len(xs)), cmp)
+  var out = []
+  var i = 0
+  var j = 0
+  while i < len(a) and j < len(b) {
+    if cmp(b[j], a[i]) < 0 {
+      out = push(out, b[j])
+      j = j + 1
+    } else {
+      out = push(out, a[i])
+      i = i + 1
+    }
+  }
+  while i < len(a) {
+    out = push(out, a[i])
+    i = i + 1
+  }
+  while j < len(b) {
+    out = push(out, b[j])
+    j = j + 1
+  }
+  return out
+}
+
+/** a regular expression literal, /body/flags */
+fn re(body, flags) = { re: true, body: body, all: find_text(flags, "g") >= 0 }
+
+/** x.replace(p, by): p a string replaces the first; p a regular expression its first, or every one with g */
+fn replace_(x, p, by) {
+  if type_of(p) == "map" and get(p, "re", false) { return R.replace(x, p.body, by, p.all) }
+  let i = find_text(x, p)
+  if i < 0 { return x }
+  return slice(x, 0, i) + by + slice(x, i + len(p), len(x))
+}
+
+/** re.test(x) */
+fn test_(p, x) = R.search(x, p.body)
+
+/** Object.entries (Object.values is Emerge's own values) */
+fn entries(m) = map(keys(m), fn(k) = [k, m[k]])

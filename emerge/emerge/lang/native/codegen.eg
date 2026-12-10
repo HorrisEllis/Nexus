@@ -783,13 +783,12 @@ let BUILTINS = {
   env_set: ["rt_b_env_set", 2, 2]
 }
 // 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
-let WIN_PROC = { proc_start: "rt_w_proc_start", proc_start_io: "rt_w_proc_start_io", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
+let WIN_PROC = { proc_run: "rt_w_proc_run", proc_start: "rt_w_proc_start", proc_start_io: "rt_w_proc_start_io", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
   list_dir: "rt_w_list_dir",   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
   remove_path: "rt_w_remove_path", move_path: "rt_w_move_path",   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
   packet_listen: "rt_w_packet_listen", packet_send: "rt_w_packet_send", packet_read: "rt_w_packet_read", packet_close: "rt_w_packet_close" }   // PR4 a: WS2_32 UDP   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
 fn rt_name_of(name, b) {
   if TARGET == "windows" and has(WIN_PROC, name) { return WIN_PROC[name] }
-  if TARGET == "windows" and name == "proc_run" { refuse("proc_run on the Windows target (not yet: proc_start and proc_wait are)") }
   return b[0]
 }
 fn surface_gate(name) {

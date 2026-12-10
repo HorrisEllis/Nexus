@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.847: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-847-2026-12-09-destructuring-re-encoded : section id "changelog.0.60.847.s-0-60-847-2026-12-09-destructuring-re-encoded" uuid "8e5b3d2a-4f9c-4a61-b2c7-847202612090" {
+  # 0.60.847 — 2026-12-09 — the compiler re-encodes destructuring; GapHunter one step nearer Emerge
+  James, 2026-12-09: "can't we refeactor using the emerge compiler?" · "each step is done step by step,task by task. never all at once."
+
+  - GapHunter (intelligence/gap/hunter.js) and Liminal (intelligence/liminal/index.js) put through the compiler's JavaScript re-encoder
+    (emerge/emerge/lang/cie/from_js.eg): GapHunter stopped at line 11 (destructuring), Liminal at line 44 (computed keys).
+  - lang/cie/js/parse.eg _decl: a flat pattern, { a, b: c, d = 1 } or [a, b], is one temporary for the value, then one plain declaration
+    per name (t.a, t.b, t.d with its default through the shim's ??; t[0], t[1]). A pattern inside a pattern, or ...rest in one, is refused,
+    named. GapHunter now gets to its line 124: optional chaining (?.), the next task.
+  - Found broken since 0.60.838: lang/cie/regex.eg _first changed the contents of a let (the checker refuses it), so the re-encoder's own
+    proof (js/test/spec_digest.test.eg) did not run. let cell → var cell: 7/7 again.
+  - js/test/destructure.test.eg 3/3. emerge lock written.
+  - Next, task by task: ?. (GapHunter line 124), computed keys (Liminal line 44), then each next refusal, until both re-encode whole.
+}

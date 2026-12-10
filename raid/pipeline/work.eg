@@ -8,6 +8,8 @@
 use "./questions.eg" as Q
 use "./store.eg" as S
 use "./overlap.eg" as T
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
 
 fn prompt(what: string, known: map, question: string, choices: list): string {
   var k = ""
@@ -43,7 +45,13 @@ fn say(door: string, model: string, dir: string, words: string): map {
 /** say, held to a grammar (GBNF) at a temperature: the model server blocks, word by word, what the grammar does not allow to follow.
  *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
 fn say_held(door: string, model: string, words: string, grammar: string, temperature: num): map {
-  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } })])
+  // the ask goes to curl as a file, not an argument: Windows refuses a command line past 32,767 characters, and a grammar is longer
+  // (2026-12-09, the first native run: "proc_run: cannot start curl")
+  for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
+  let ask = "raid/data/build/ask-" + uid() + ".json"
+  write_file(ask, json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } }))
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + ask])
+  remove_path(ask)
   if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }
   return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
 }
@@ -148,4 +156,32 @@ fn fill(file: string, door: string, model: string, max: num): map {
     }
   }
   return { ok: fault == null, filled: filled, left: left, why: fault }
+}
+
+// 2026-12-09, his (newer, §8.8, than "gaps are filled in if they are skipped" above): "maps gaps. does not fill them in. builds or begins a
+// task, then builds from there, can look at it angd attack it from a different angele, what ifs". A skipped question stays a gap, open, and
+// is mapped: listed here and written beside the request (gaps.eg), never answered by a model's guess. fill() above is kept, called by nothing.
+//   gaps(file)          → [{ node, what, question, choices }] every question he skipped, still open
+//   map_gaps(file, out) → the gaps written to out as fields, one per gap; their count
+fn gaps(file: string): list {
+  let d = S.load(file)
+  var out = []
+  for nid in sort(keys(d.questions)) {
+    for r in d.questions[nid].rows {
+      if r.status == "skipped" { out = push(out, { node: nid, what: str(d.nodes[nid].what), question: replace(str(r.question), "@what", "it"), choices: get(r, "choices", []) }) }
+    }
+  }
+  return out
+}
+
+fn map_gaps(file: string, out: string): num {
+  let gs = gaps(file)
+  var bs = []
+  var i = 0
+  for g in gs {
+    i = i + 1
+    bs = push(bs, bv.as_box("gap-" + str(i), "gap", "gaps.gap-" + str(i), { node: g.node, what: g.what, question: g.question, choices: g.choices, status: "open" }))
+  }
+  write_file(out, box.write(bs))
+  return len(gs)
 }

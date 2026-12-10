@@ -1,0 +1,24 @@
+// raid/pipeline/frameworks/answers.eg — what a framework step may answer: the values its answers field names, and what GapHunter and Liminal
+// tag each gap with, so a gap goes to every step that answers it. A list, not a line: no order, no rank, no next; a thing can be more than one
+// at once and moves between them in any direction (a claim that fails its attack can be a guess again). How grounded a thing is comes from
+// what it rests on (its evidence, the assumptions under it), never from a place in this file. Read by raid/pipeline/framework.eg. Edit
+// freely: one added here is a value every step may answer; one removed is refused where a step names it.
+// James Brooks, 2026-12-09, on what a step answers: "inference? assumption? guess? claim?" · "do it" · then, on the coder's ladder of them:
+// "why rungs. won't that create linearity to possibly get stuck on" · "yes, non-linear. a list not line". The four words are his; each does
+// is the coder's, his to correct. His preface: "seperating inference from unverified or untested claims" (docs/innovation-toolkit-addendum.md).
+
+field guess : answer id "answer.guess" uuid "6b1f0c2e-9d4a-4e7b-a3c1-2d0912091201" {
+  does = "nothing under it: not kept as true (Do not guess); a skipped question stays a gap"
+}
+
+field assumption : answer id "answer.assumption" uuid "6b1f0c2e-9d4a-4e7b-a3c1-2d0912091202" {
+  does = "taken as true without being said; GapHunter's assumption gap; the load-bearing ones are what slope finds"
+}
+
+field inference : answer id "answer.inference" uuid "6b1f0c2e-9d4a-4e7b-a3c1-2d0912091203" {
+  does = "reasoned from what is known, still unchecked"
+}
+
+field claim : answer id "answer.claim" uuid "6b1f0c2e-9d4a-4e7b-a3c1-2d0912091204" {
+  does = "said as true, not yet proven: what hostile verification attacks, its evidence and counter evidence asked"
+}

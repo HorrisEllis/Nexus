@@ -1,0 +1,35 @@
+// CHANGELOG-0.60.839: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-839-2026-12-09-gates-remember-node-out-begins : section id "changelog.0.60.839.s-0-60-839-2026-12-09-gates-remember-node-out-begins" uuid "6b2e1f4d-8c3a-4d29-af7b-839202612090" {
+  # 0.60.839 — 2026-12-09 — each gate remembers in <name>.ledger.eg; Node out begins (proc_run native)
+  James, 2026-12-09: "The autocomplete isn't in the build yet. Before it goes in, it has to read and write each gate's memory first." (quoting
+  the coder) · "then back to what you were doing.we are building our own operating system at some point. cos is baby steps while i work on
+  nexus. so crf-cie-eg should be capturing all of it." · "just ledger.eg" · "no reason to name things so messy." · "use the uuid if you have to.
+  or the cores name, as the name. like coresname.ledge.eg" · "now i want to replace node completely one my pc. i don't want it running as
+  processes. the core for each system needs to replace node completely" · "thats the point. systems stop using ports. like each system has a
+  core now. the core is the kernal, the engine, or the runtime. or a mix. can adapt to whats needed. like i feel like the kernal would be the
+  constraints that define the shape?"
+
+  - The gate's working memory (PC54): lang/core/coding.eg tries() takes the gate's own <name>.ledger.eg (an .eg ledger, CRF-CIE-EG,
+    hash-chained). Read first: what passed for the same ask is checked again and answered with no try and no model; the last failed try and
+    why are told to the first try. Every try is written. raid/pipeline/code-piece.eg names it for the function (raid/data/gates/slug.ledger.eg),
+    its uuid when the name is not a plain word.
+  - The build's first try per piece is the core loop (raid/pipeline/build/rung.cjs, EMERGE_RUNG_CORE=0 turns it off), run as its own native
+    program (raid/data/build/code-piece.exe, rebuilt when its source or the compiler is newer); what it writes still meets every check after.
+  - N0 of his order for Node out: proc_run native on Windows (lang/native/rt_win.eg rt_w_proc_run, a pipe; codegen.eg). emerge.exe at its fixed
+    point (46980148…). The core loop's suite builds natively for the first time.
+  - The core loop, fixed where real runs showed it wrong (each run's ledger kept as evidence): a start ending inside an open block keeps its
+    newline (the model was rewriting the signature: 915 words); one answer never runs past the budget; an empty line is asked as the next
+    line; the grammar offers Emerge's own builtins as one rule (the model, allowed only the piece's own names, spelled "tornotslug" for
+    lowercase); the ask goes to curl as a file (Windows refuses a command line past 32,767 characters).
+  - His ideas logged through Idearium's core (raid/pipeline/idearium/ideas-cli.eg built native), no port. His order for Node and his reading of
+    a core (kernel as the constraints that define the shape) in the COS map, with the coder's reading of where each part already lives.
+  - Proven: coding 6/6 native (two new: remembered with no model; a failed try kept on the chain; one: the builtins), code-piece 5/5; every
+    suite and kind test passes on the new compiler except self.test, which expects one native-only builtin and finds about 30 (network,
+    pixels, service: added since; the native side has outgrown the interpreter).
+  - The real piece, said as it is: slug ("lowercase the text and turn each space into a dash", two examples) has not passed yet. Run natively,
+    no Node: 1 min 47 s (under Node the same run took about 5 min). It now reaches replace(" ", "-"), but written as JavaScript's
+    t.replace(...) and repeated until the budget ends; its second try was the same, told why the first failed. Next in the loop: the grammar
+    refuses the method form Emerge does not have, and a line ends once it holds a whole statement. The autocomplete wrote 0 words in every
+    run (its 10 MB of what it knows is never sure enough at 0.9): open.
+}

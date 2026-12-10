@@ -1,0 +1,84 @@
+// raid/pipeline/test/file-tree.test.eg — the request's file tree, mapped one file at a time (L1 expanded_2026_12_09_a_task_per_file, slice 2).
+// James Brooks, 2026-12-09: "file tree and file structure is vital. mapping every file needed. one by one. as a task." · "just have it ask a
+// bigger model." The models are stood in for: what each one answers is given, so the asks, the ladder and the checks are what is tested.
+use "../file-tree.eg" as F
+use "../task-ledger.eg" as TL
+
+let S = "raid/data/test-file-tree"
+
+fn clean(): bool {
+  if path_exists(S) { remove_path(S) }
+  return true
+}
+
+/** a model that names the core, then cli, then page, then DONE: it reads how many files are listed from the ask */
+fn good(m, t, g) {
+  if find_text(t, "Name the core file") >= 0 { return { text: "tally/core.eg | the count, up and down | -", why: null } }
+  if find_text(t, "tally/cli.eg") < 0 { return { text: "tally/cli.eg | the commands | tally/core.eg", why: null } }
+  if find_text(t, "tally/page.scene") < 0 { return { text: "tally/page.scene | the screen | tally/core.eg, tally/cli.eg", why: null } }
+  return { text: "DONE", why: null }
+}
+
+test "one ask per file: the core first, then each next file, until DONE" {
+  let gr = F.grow(".", "a tally counter", "", "3b", good, 12)
+  expect map(gr.files, fn(f) = f.path) == ["tally/core.eg", "tally/cli.eg", "tally/page.scene"]
+  expect gr.files[0].core
+  expect gr.files[2].needs == ["tally/core.eg", "tally/cli.eg"]
+}
+
+test "the next file may need only files already listed" {
+  expect find_text(F.grammar(".", []), "needs ::= \"-\"") >= 0
+  let g = F.grammar(".", ["tally/core.eg"])
+  expect find_text(g, "known ::= \"tally/core.eg\"") >= 0
+  expect F.exts(".") contains "scene"
+  expect not (F.exts(".") contains "py")
+}
+
+test "the fields it writes are the file tree task-ledger reads" {
+  let g = TL.from_files(".", F.as_fields(F.grow(".", "a tally counter", "", "3b", good, 12).files))
+  expect len(keys(g.tasks)) == 3
+  expect g.tasks["file.tally/page.scene"].needs contains "tally/cli.eg.made"
+}
+
+test "a model that cannot name the core hands it to the next, bigger one" {
+  clean()
+  fn say(m, t, g) {
+    if m == "3b" { return { text: "UNKNOWN", why: null } }
+    return good(m, t, g)
+  }
+  let r = F.make(".", S, "a tally counter", "", ["3b", "big"], say, 12)
+  expect r.ok
+  expect r.model == "big"
+  expect len(r.tried) == 1
+  expect TL.open(".", S, read_file(S + "/files.eg")).ok
+  clean()
+}
+
+test "a model that never says DONE is stopped, and that is said" {
+  clean()
+  fn say(m, t, g) {
+    if find_text(t, "Name the core file") >= 0 { return { text: "x/core.eg | the core | -", why: null } }
+    return { text: "x/f" + str(len(split(t, "\n"))) + ".eg | another | x/core.eg", why: null }
+  }
+  let r = F.make(".", S, "x", "", ["3b"], say, 4)
+  expect r.ok
+  expect len(r.files) == 4
+  expect find_text(r.stopped, "did not say DONE") >= 0
+  clean()
+}
+
+test "when no model can, nothing is written and it says so" {
+  clean()
+  fn say(m, t, g) = { text: "", why: m + " did not reply" }
+  let r = F.make(".", S, "a tally counter", "", ["3b"], say, 12)
+  expect r.ok == false
+  expect not path_exists(S + "/files.eg")
+  clean()
+}
+
+test "a padded line (UNKNOWN) or a path said twice is dropped; what the DAG says goes to the model" {
+  expect len(F.parse("t/core.eg | the count | -\nt/x.eg | UNKNOWN | -\nt/core.eg | again | -\n")) == 1
+  let n = F.notes_of({ nodes: { a: { what: "count up", answer: "a button" }, b: { what: "count up" } } })
+  expect find_text(n, "- a button") >= 0
+  expect find_text(F.first_text("a tally counter", n), "a button") >= 0
+}

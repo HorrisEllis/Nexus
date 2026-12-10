@@ -100,3 +100,18 @@ test "a tool's arguments with braces and quotes read back from disk unchanged" {
 test "an id is made safe as a folder name" {
   expect R.safe("input/../x y") == "input____x_y"
 }
+
+test "a request asked in a chat lives in that chat's compartment; another chat starts clean (his, 2026-12-09)" {
+  let S = "raid/copilot/data/test-reqchat"
+  if path_exists(S) { remove_path(S) }
+  let a = R.open_in(S, "in-a1", "open example.com", ["clear_glass_browser"], "chat-a")
+  expect path_exists(S + "/raid/copilot/data/compartments/chat-a/requests/in-a1/request.eg")
+  R.step(S, "in-a1", { tool: "clear_glass_browser", args: "example.com", ok: true, result: "opened" })
+  R.close(S, "in-a1", "done", true)
+  expect R.load(S, "in-a1").state == "answered"
+  expect R.last_in(S, "in-a2", "chat-a").id == "in-a1"
+  expect R.last_in(S, "in-b1", "chat-b") == null
+  let old = R.open(S, "in-old", "no chat", [])
+  expect path_exists(S + "/raid/copilot/data/compartments/in-old/request.eg")
+  remove_path(S)
+}

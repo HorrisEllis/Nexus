@@ -11,8 +11,13 @@
 //   load(root, id)                 → the request, or null
 //   last(root, except)             → the newest other request, or null
 //   memory(r, budget)              → the request as working memory, for the model to read; at most budget characters, the newest kept
+//   open_in(root, id, words, tools, chat) → open, made inside that chat's compartment (chat "" or null: as open)
+//   last_in(root, except, chat)    → the newest other request of that chat (no chat: as last); a new chat starts clean
+// 2026-12-09 — his: "raid creates a compartment each request." · "i want each chat/request in a new compartment." A request asked in a chat
+// lives in it, raid/copilot/data/compartments/<chat>/requests/<request>/ (RAID's home.eg says the place); one already kept is found where it is.
 use "../../../emerge/kinds/core/box.eg" as box
 use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "../../pipeline/home.eg" as HOME
 
 let DIR = "raid/copilot/data/compartments"
 
@@ -34,7 +39,12 @@ fn clip(s: any, n: num): string {
   return t
 }
 
-fn folder(root: string, id: string): string = root + "/" + DIR + "/" + safe(id)
+fn folder(root: string, id: string): string {
+  for b in HOME.bases(root) {
+    if b != "raid/data/requests" and path_exists(root + "/" + b + "/" + safe(id) + "/request.eg") { return root + "/" + b + "/" + safe(id) }
+  }
+  return root + "/" + DIR + "/" + safe(id)
+}
 
 fn load(root: string, id: string): any {
   let f = folder(root, id) + "/request.eg"
@@ -66,6 +76,33 @@ fn open(root: string, id: string, words: string, tools: list): map {
     return _save(root, r)
   }
   return _save(root, { id: safe(id), words: words, opened: str(now_ms()), state: "open", tools: tools, steps: [] })
+}
+
+fn open_in(root: string, id: string, words: string, tools: list, chat: any): map {
+  if chat != null and str(chat) != "" and load(root, id) == null {
+    let d = root + "/" + HOME.home(safe(id), str(chat))
+    make_dir(d)
+    write_file(d + "/request.eg", box.write([bv.as_box("request", "request", "copilot.request." + safe(id), { id: safe(id), words: words, opened: str(now_ms()), state: "open", tools: tools, steps: [], chat: str(chat) })]))
+    return load(root, id)
+  }
+  return open(root, id, words, tools)
+}
+
+fn last_in(root: string, except: string, chat: any): any {
+  if chat == null or str(chat) == "" { return last(root, except) }
+  let d = root + "/" + HOME.home("x", str(chat))
+  let base = slice(d, 0, len(d) - 2)
+  if not path_exists(base) { return null }
+  var best = null
+  var at = -1
+  for n in list_dir(base) {
+    if n != safe(except) and path_exists(base + "/" + n + "/request.eg") {
+      let r = load(root, n)
+      let t = num(get(r, "opened", "0"))
+      if t > at { best = r; at = t }
+    }
+  }
+  return best
 }
 
 fn step(root: string, id: string, s: map): map {

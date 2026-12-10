@@ -365,19 +365,81 @@ inputs, outputs, contracts and execution behavior." · 2026-11-09: "you did the 
 Which Sections are steps and what each must give are his to say (PC2 slice b). This draft takes each step's words from its Section's heading and
 text. Left out of the steps, said: Section 0 decides whether to run the framework at all (a gate before it, his call); Section 1 is the loop around
 the rest (PC7: run again until the end state holds); Section 11 is somatic — the body's check is his, no agent can do it. "agent": "claude" is the coder's draft too: who does the steps is his.
-```json framework-steps
-{ "id": "innovation-toolkit", "name": "The Innovation Toolkit", "status": "draft", "agent": "claude",
-  "steps": [
-    { "id": "priming", "section": "Section 2 — Priming & alignment", "does": "Set the end-state (a directional vector, not a destination), determine the invariants, the conditions to replicate.", "takes": [], "gives": ["context"] },
-    { "id": "gap", "section": "Section 3 — Finding the gap / framing the problem", "does": "Frame first: what solving it looks like, downstream effects, worth it. Note every variable from what is true; map the invariants, primitives and principles in the overlap: the boundary of the constraint field is the signal.", "takes": ["context"], "gives": ["gap"] },
-    { "id": "constraints", "section": "Section 4 — Constraints & deconstruct", "does": "Find the constraints; zoom in recursively to bedrock; throw away everything that is not an invariant; the desired outcome and its conditions.", "takes": ["context", "gap"], "gives": ["contract"], "after": ["priming", "gap"] },
-    { "id": "reframe", "section": "Section 5 — Framing (reframe) & horizontal contamination", "does": "Reframe; import one unrelated system and ask what it would do here, structurally; steal the process, not the insight.", "takes": ["gap", "contract"], "gives": ["synthesis"], "after": ["gap", "constraints"] },
-    { "id": "leverage", "section": "Section 6 — Map the leverage", "does": "Leverage = Tension × Weight × f(Slope); the redirect potential; recursive contrast analysis where it is urgent and high-leverage, only the highest-weight aspects where it is not.", "takes": ["contract", "synthesis"], "gives": ["synthesis"], "after": ["constraints", "reframe"] },
-    { "id": "outside-box", "section": "Section 7 — Outside-the-box thinking", "does": "Rotate the idea: the imaginative, engineering, relational, structural, cross-domain, temporal, sensory and meta prompts; find the one black swan.", "takes": ["synthesis"], "gives": ["hypothesis"] },
-    { "id": "sandbox", "section": "Section 8 — Creative-sandbox principle", "does": "Use the contrast's tension; experimental belief; expand with what-ifs and feed the outputs back as new tension until out of ideas.", "takes": ["hypothesis"], "gives": ["hypothesis"] },
-    { "id": "outside-mind", "section": "Section 9 — Outside-the-mind innovation", "does": "Take an observable fact and scale it up; externalize to synthesize.", "takes": ["hypothesis"], "gives": ["idea"] },
-    { "id": "hostile", "section": "Section 10 — Hostile verification", "does": "Attack it before integrating: the weakest assumption, what holds the most weight, where it could fail silently, the opposite. Integrate only what survives.", "takes": ["idea", "hypothesis", "contract"], "gives": ["output"], "after": ["outside-mind", "sandbox", "constraints"] }
-  ] }
+<!-- 2026-12-09 — his "no json." · "convert without next" · "yes, non-linear. a list not line": the steps as fields (read by
+raid/pipeline/framework.eg block_of; the order comes from takes, gives and after, never a next). Each step's answers names what it works on
+(raid/pipeline/frameworks/answers.eg); which step answers which is the coder's reading, his to correct. The JSON block it replaces is in git
+(0.60.852). -->
+```eg framework-steps
+field innovation-toolkit : framework id "framework.innovation-toolkit" uuid "f610d043-1cd4-44bc-aacb-05f296e4f66e" {
+  name = "The Innovation Toolkit"
+  status = "draft"
+  agent = "claude"
+}
+field priming : step id "framework.innovation-toolkit.priming" uuid "5b6aee10-3d4a-4bcb-b70c-68ff055f7aca" {
+  section = "Section 2 — Priming & alignment"
+  does = "Set the end-state (a directional vector, not a destination), determine the invariants, the conditions to replicate."
+  takes = []
+  gives = ["context"]
+}
+field gap : step id "framework.innovation-toolkit.gap" uuid "e33ff0b8-e10d-4fc1-a688-ea79a14e5fd1" {
+  section = "Section 3 — Finding the gap / framing the problem"
+  does = "Frame first: what solving it looks like, downstream effects, worth it. Note every variable from what is true; map the invariants, primitives and principles in the overlap: the boundary of the constraint field is the signal."
+  takes = ["context"]
+  gives = ["gap"]
+  answers = ["guess", "assumption"]
+}
+field constraints : step id "framework.innovation-toolkit.constraints" uuid "711094e7-4c74-4d61-822e-b212352422e7" {
+  section = "Section 4 — Constraints & deconstruct"
+  does = "Find the constraints; zoom in recursively to bedrock; throw away everything that is not an invariant; the desired outcome and its conditions."
+  takes = ["context", "gap"]
+  gives = ["contract"]
+  after = ["priming", "gap"]
+  answers = ["assumption"]
+}
+field reframe : step id "framework.innovation-toolkit.reframe" uuid "bdfde847-5d3f-425b-9c15-3197c7981734" {
+  section = "Section 5 — Framing (reframe) & horizontal contamination"
+  does = "Reframe; import one unrelated system and ask what it would do here, structurally; steal the process, not the insight."
+  takes = ["gap", "contract"]
+  gives = ["synthesis"]
+  after = ["gap", "constraints"]
+  answers = ["assumption"]
+}
+field leverage : step id "framework.innovation-toolkit.leverage" uuid "0e31cf2e-fbc1-4908-9512-41450f19e6aa" {
+  section = "Section 6 — Map the leverage"
+  does = "Leverage = Tension × Weight × f(Slope); the redirect potential; recursive contrast analysis where it is urgent and high-leverage, only the highest-weight aspects where it is not."
+  takes = ["contract", "synthesis"]
+  gives = ["synthesis"]
+  after = ["constraints", "reframe"]
+  answers = ["assumption"]
+}
+field outside-box : step id "framework.innovation-toolkit.outside-box" uuid "da2e6128-baf4-484f-92db-d475652342ea" {
+  section = "Section 7 — Outside-the-box thinking"
+  does = "Rotate the idea: the imaginative, engineering, relational, structural, cross-domain, temporal, sensory and meta prompts; find the one black swan."
+  takes = ["synthesis"]
+  gives = ["hypothesis"]
+}
+field sandbox : step id "framework.innovation-toolkit.sandbox" uuid "eabe320f-57df-4fd4-b2ce-7a788372a505" {
+  section = "Section 8 — Creative-sandbox principle"
+  does = "Use the contrast's tension; experimental belief; expand with what-ifs and feed the outputs back as new tension until out of ideas."
+  takes = ["hypothesis"]
+  gives = ["hypothesis"]
+  answers = ["inference"]
+}
+field outside-mind : step id "framework.innovation-toolkit.outside-mind" uuid "fae66767-af07-4e48-804a-e01859f2b40f" {
+  section = "Section 9 — Outside-the-mind innovation"
+  does = "Take an observable fact and scale it up; externalize to synthesize."
+  takes = ["hypothesis"]
+  gives = ["idea"]
+  answers = ["inference"]
+}
+field hostile : step id "framework.innovation-toolkit.hostile" uuid "a99ebbb1-66ed-4cb8-b329-5a1bb3055472" {
+  section = "Section 10 — Hostile verification"
+  does = "Attack it before integrating: the weakest assumption, what holds the most weight, where it could fail silently, the opposite. Integrate only what survives."
+  takes = ["idea", "hypothesis", "contract"]
+  gives = ["output"]
+  after = ["outside-mind", "sandbox", "constraints"]
+  answers = ["assumption", "inference", "claim"]
+}
 ```
 
 ## ADDENDUM 2026-12-09 — The instrument: a baseline, its invariants, its tension points (his)

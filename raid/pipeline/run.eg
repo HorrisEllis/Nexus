@@ -7,6 +7,9 @@
 //   status(dir)                  → the run's field file as a value
 //   verdict(dir, yes, why)       → his verdict kept in the run and the contract: accepted, or run again (the caller starts it again)
 use "./store.eg" as S
+use "./home.eg" as HOME
+use "./file-tree.eg" as FT
+use "./task-ledger.eg" as TL
 use "./request.eg" as R
 use "./work.eg" as W
 use "./wake.eg" as WK
@@ -28,6 +31,45 @@ use "./build-step.eg" as BS
 fn _save(dir: string, run: map): any {
   S.save(dir + "/run.eg", "run", run)
   return null
+}
+
+// 2026-12-10 — his: "Okay it needs to show the progress though. No blind guessomg". A running step said only "working on it" while the model
+// answered, for minutes. Each ask a step makes through _asked is kept in the run's own doing.eg (its own file: the run's file is saved whole
+// by the step, so no two writers): which step, which ask of how many, the model, the end of what was asked (its own words, the question
+// last) and the start of what came back. status gives it with the running step; the chat shows it under the step. Shown, never guessed.
+fn _tail(t: string, most: num): string {
+  var ls = filter(map(split(W.ascii(t), "\n"), fn(l) = trim(l)), fn(l) = l != "" and l != "Answer:")
+  if len(ls) > 2 { ls = slice(ls, len(ls) - 2, len(ls)) }
+  let s = join(ls, " / ")
+  if len(s) > most { return "…" + slice(s, len(s) - most, len(s)) }
+  return s
+}
+
+fn _doing(dir: string, step: string, model: string, words: string, said: any): any {
+  var n = 0
+  if path_exists(dir + "/doing.eg") {
+    let d = S.load(dir + "/doing.eg")
+    if get(d, "step", "") == step { n = num(get(d, "n", 0)) }
+  }
+  if said == null { n = n + 1 }
+  var back = ""
+  var why = ""
+  if said != null {
+    back = slice(W.ascii(str(get(said, "text", ""))), 0, 240)
+    why = str(get(said, "why", ""))
+    if why == "null" { why = "" }
+  }
+  var phase = "asking"
+  if said != null { phase = "answered" }
+  S.save(dir + "/doing.eg", "doing", { step: step, n: n, model: model, state: phase, asked: _tail(words, 240), said: back, why: why, at: str(now_ms()) })
+  return null
+}
+
+fn _asked(dir: string, step: string, door: string, model: string, words: string, grammar: string): map {
+  _doing(dir, step, model, words, null)
+  let a = W.say_held(door, model, words, grammar, 0)
+  _doing(dir, step, model, words, a)
+  return a
 }
 
 fn _set(run: map, id: string, label: string, status: string, why: string, out: any): map {
@@ -136,8 +178,21 @@ let STALE_MS = 1800000
 fn status(dir: string): map {
   if not path_exists(dir + "/run.eg") { return { ok: false, why: "no run at " + dir } }
   var r = S.load(dir + "/run.eg")
+  // what the running step is doing now (doing.eg, above): its latest ask counts as the run moving
+  var doing = null
+  if path_exists(dir + "/doing.eg") { doing = S.load(dir + "/doing.eg") }
+  if doing != null and r.state == "running" {
+    var steps = []
+    for s in r.steps {
+      var x = s
+      if s.id == doing.step and s.status == "running" { x.doing = doing }
+      steps = push(steps, x)
+    }
+    r.steps = steps
+  }
   if r.state == "running" {
     var last = 0
+    if doing != null { last = num(get(doing, "at", "0")) }
     for s in r.steps { if num(get(s, "at", "0")) > last { last = num(get(s, "at", "0")) } }
     if last > 0 and now_ms() - last > STALE_MS {
       r.state = "stopped"
@@ -251,7 +306,7 @@ fn _do_decompose(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, r)
   let df = dir + "/request.dag"
   // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
-  let dr = DC.run(S.load(df), fn(w) = W.say_held(o.door, o.ladder[0], w, DC.grammar_for(w), 0), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
+  let dr = DC.run(S.load(df), fn(w) = _asked(dir, "decompose", o.door, o.ladder[0], w, DC.grammar_for(w)), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
   if path_exists(dir + "/request.contract") {
     var dct = S.load(dir + "/request.contract")
     dct.gates = B.as_contract_dag(dr.dag)
@@ -273,13 +328,28 @@ fn _do_answer(root: string, dir: string, run: map, o: map): map {
     _save(dir, r)
     return _go(r)
   }
-  // what he skipped, Nexus fills (his 2026-12-09: "it can think for itself. gaps are filled in if they are skipped"), kept as Nexus's
-  let fl = W.fill(dir + "/request.dag", o.door, o.ladder[0], 1000)
-  if not fl.ok { return _go(_step(dir, r, "answer", "", { ok: false, why: fl.why })) }
+  // what he skipped stays a gap, mapped, never filled (his 2026-12-09, newer than "it can think for itself. gaps are filled in if they are
+  // skipped": "maps gaps. does not fill them in."): listed in gaps.eg beside the request, still open in its DAG
   var out = wk
-  out.filled = fl.filled
-  out.not_filled = fl.left
+  out.gaps = W.map_gaps(dir + "/request.dag", dir + "/gaps.eg")
   return _go(_step(dir, r, "answer", "", out))
+}
+
+// 2026-12-09, his: "file tree and file structure is vital. mapping every file needed. one by one. as a task." · "just have it ask a bigger
+// model." The request's file tree, one file per ask, smallest model first and a bigger one when it cannot (file-tree.eg), written as files.eg in
+// its compartment; then one task per file, its index and its task ledger (task-ledger.eg). Held, said, when no model can or the tree does not hold.
+fn _do_files(root: string, dir: string, run: map, o: map): map {
+  var r = _set(run, "files", "Mapping every file it needs, one task each", "running", "", null); _save(dir, r)
+  var notes = ""
+  if path_exists(dir + "/request.dag") { notes = FT.notes_of(S.load(dir + "/request.dag")) }
+  // his, 2026-12-09: "no 7b" · "no just the 3b". The 3b alone; when it cannot, the step holds and says so (a provider through ClearDriver next)
+  let m = FT.make(root, dir, r.words, notes, [o.ladder[0]], fn(model, t, g) = _asked(dir, "files", o.door, model, t, g), num(get(o, "files_max", 24)))
+  if not m.ok { return _go(_step(dir, r, "files", "Mapping every file it needs, one task each", { ok: false, why: m.why, tried: m.tried })) }
+  let t = TL.open(root, dir, read_file(dir + "/files.eg"))
+  var why = null
+  if not t.ok { why = join(t.problems, "; ") }
+  return _go(_step(dir, r, "files", "Mapping every file it needs, one task each", { ok: t.ok, why: why,
+    model: m.model, files: m.files, tried: m.tried, stopped: get(m, "stopped", null), tasks: t.tasks, layers: t.layers }))
 }
 
 // 2026-12-06, his: "raid does when it creates the initial compartment for the request": with his answers in, the compartment again, only
@@ -464,6 +534,7 @@ fn _do(id: string, root: string, dir: string, run: map, o: map): map {
   if id == "intent" { return _do_intent(root, dir, run, o) }
   if id == "decompose" { return _do_decompose(root, dir, run, o) }
   if id == "answer" { return _do_answer(root, dir, run, o) }
+  if id == "files" { return _do_files(root, dir, run, o) }
   if id == "compartment" { return _do_compartment(root, dir, run, o) }
   if id == "approve" { return _do_approve(root, dir, run, o) }
   if id == "toolkit" { return _do_toolkit(root, dir, run, o) }
@@ -494,7 +565,11 @@ fn graph_of(root: string, run: map): map {
 }
 
 fn start(root: string, name: string, words: string, o: map): map {
-  let dir = "raid/data/requests/" + name
+  // where it lives, said by home.eg (L1 expanded_2026_12_09_one_home_per_request): in the chat it was asked in, else RAID's own folder;
+  // a run already kept is found where it is, so a retry or an answer goes on in the same place
+  var dir = HOME.find(root, name)
+  let chat = get(o, "chat", null)
+  if chat != null and str(chat) != "" and not path_exists(root + "/" + dir) { dir = HOME.home(name, chat) }
   make_dir(dir)
   // a run already on disk goes on from its last passed gate (persistence: nothing lives only in memory)
   var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }

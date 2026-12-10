@@ -252,6 +252,178 @@ stages:
           cases per request (its time not yet measured on the live chain); the known cases are the coder's (bias, said).
         files: [raid/pipeline/calibrate.eg, raid/pipeline/decompose.eg, raid/copilot/working/cli.eg, raid/copilot/working/plan.eg, pillar/hedge.eg, intelligence/gap/hunter.js]
         depends_on: [expanded_2026_12_08_the_attack_by_meaning]
+    expanded_2026_12_09_each_chat_its_own_compartment:
+      his: >-
+        "i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats. with a new chat
+        button." · "Each chat becomes one compartment. Each chat in its own compartment. The chat list is built from those compartments, and
+        delete acts on one of them. first. also uploads go to the respective chats compartment." · asked whether delete archives or erases:
+        "options for both. archive or delete." · "first i want each chat/request in a new compartment." (2026-12-09)
+      found: >-
+        The chat kept every turn of every conversation in one file, data/chat/turns.jsonl, in the shared root data/ folder (no system's: §5.15
+        rule 2), as JSON (his "no json files", 2026-12-09). One conversation, no new chat, nothing to archive or delete. An upload made a COS
+        compartment of its own (POST /api/cos/compartments), apart from the conversation it was said in. A request has three homes today
+        (raid/data/requests/<id>, raid/copilot/data/compartments/<request>, cos/data/manager/pipeline/runs/active/<request>): §10.3, competing
+        truth layers; RAID is the only write authority for requests (§9.1, §10.1) and Copilot is RAID's hat (raid/core/systems.eg), so the one
+        home is RAID's. This slice makes the chat's; the three are joined in the next.
+      does: >-
+        Each chat is a compartment: raid/copilot/data/compartments/<chat>/, its core file compartment.eg (id, title from his first words, when
+        made, open or archived) and its turns in <chat>.ledger.eg (CRF-CIE-EG's ledger as an .eg file, lang/cie/ledger_eg.eg, hash-chained,
+        one entry per turn: his words, the reply, who answered, the RAID input and the build it started). Its uploads go in <chat>/uploads/,
+        and the chat's hat confines Copilot to that compartment (no COS compartment of its own any more). The chat list is read from the
+        compartments, newest first. New chat makes one; opening one makes it the current. Archive marks it archived (kept whole, listed apart,
+        restorable); delete removes the compartment for good, asked twice in the page (his "options for both"). The old turns.jsonl is carried
+        into one compartment, "Earlier chat", the first time, and left in place untouched (§0.3). Emerge: raid/copilot/working/chat.eg and its
+        commands in cli.eg; the chat's server (JS) only calls them, its own turn store removed (JS replaced, not added: CLAUDE.md 2026-11-07).
+      not_yet: >-
+        The three request homes joined into RAID's (next slice); a build started in a chat keeps its own folder in raid/data/requests, named in
+        the chat's ledger; a .spec or a .zip uploaded to give Copilot tasks (his, the same day: "also want ot be able to upload a spec to build
+        or a zip to import my project. to give copilot tasks for") goes in the chat's compartment, its spec flow unchanged until the spec
+        workshop builds it (the next item in his order).
+      axioms: "§9.1, §10.1, §10.3 (RAID the one writer of requests), §5.9, §5.15 (Copilot's compartments are RAID's, never the root data/), §2.1, §2.2 (every turn on disk), §0.3 (archive keeps; delete is his explicit choice), §7.8 (a ledger, not a log), §3.5 (one module, its own file)"
+      files: [raid/copilot/working/chat.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/chat.test.eg, raid/copilot/chat/server.js, raid/copilot/chat/index.html]
+      depends_on: [expanded_2026_12_07_copilot_works_in_compartments]
+      built_0_60_842: "chat.test.eg 8/8; the page driven in Clear Glass; 199 turns carried into Earlier chat; the server still Node (N3, RAID's)"
+    expanded_2026_12_09_his_next_asks_mapped:
+      his: >-
+        "raid creates a compartment each request." · "in the compartment that raid creates from the request, has a task ledger, and
+        index/database for each task to do one by one. .task executable file." · "each .task has a method like a .framework or .macro. can
+        also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to include: files needed" · "it needs to spec it
+        from the spec compiler. look at the idearium pipeline for this. like the spec workshop needs to build it. file tree and file structure
+        is vital. mapping every file needed. one by one. as a task." · "yeah exactly its rigid biolerplate garbage." (of idea.spec.eg,
+        genesis.compartment.eg, components/core.eg) · "also want ot be able to upload a spec to build or a zip to import my project. to give
+        copilot tasks for." · "no reason to do that. just have it ask a bigger model. or use clearglass to ask a provider using cleardriver,"
+        · "no hardcoded unless it earns its place." · "no js, json , or anything thats not emerge." · "when you are done with the chat.
+        getting copilot working better. continue this. removing node." (2026-12-09)
+      order_his: "(1) each chat its own compartment (built 0.60.842); (2) Copilot working better: the items below; (3) Node out, N3 on (the COS app map)"
+      where_each_lives:
+        - "one home per request, RAID's: raid/data/requests/<id>, raid/copilot/data/compartments/<request>, cos/data/manager/pipeline/runs/active/<request> joined (§9.1, §10.1, §10.3); a build started in a chat lives in that chat's compartment"
+        - "the task ledger and index in each request's compartment: raid/pipeline/tasks.eg (.task runs when opened, its .dag), emerge/kinds/task.eg, condition.eg; each .task names its method (a .framework, raid/pipeline/frameworks/, or a .macro), its .condition, its .dag or .pre-req, and the files it needs"
+        - "the spec from the spec compiler, file by file: the spec workshop (raid/pipeline/idearium/spec-engine/, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec) builds the whole file tree before any model fills a field; each file one .task; the fixed four-file scaffold (genesis-compartment.eg) is what it replaces"
+        - "forced breakdown: found in run bmxgp7ekd (PC33c1): decompose asked 0, pieces 0, percents 0, because the gates came in as built phases; the 3b then filled 37 gaps with filler (null, module, one sentence five times) and the attack found nothing to attack"
+        - "a gap the 3b cannot fill goes to a bigger model through the door, or to a provider through Clear Glass's driver (clear-glass/src/driver/cleardriver.eg), never a fixed rung; nothing hard-coded unless it earns its place"
+        - "a .spec or a .zip uploaded into the chat's compartment becomes the request's tasks (the spec flow today: specFlow in raid/copilot/chat/server.js, to move into Emerge)"
+        - "the chat's server itself in Emerge (no JS, no JSON): RAID's part of N3"
+      status: MAPPED, not built
+      depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
+    expanded_2026_12_09_one_home_per_request:
+      his: '"raid creates a compartment each request." · "okay now back to one." (2026-12-09)'
+      found: >-
+        A build's folder is made from its name alone in four places (raid/pipeline/run.eg start, cli.eg run-status/run-answer/run-verdict,
+        section0.eg earlier, the chat server's REQS): raid/data/requests/<name>, apart from the chat it was asked in. Copilot's per-turn
+        request compartment is raid/copilot/data/compartments/<request>, beside the chats, not in one. COS's pipeline runs
+        (cos/data/manager/pipeline/runs/active/<request>) are COS's automation runs, started from its canvas.
+      does: >-
+        One place says where a request lives: raid/pipeline/home.eg (RAID's). A request asked in a chat lives in that chat's compartment,
+        raid/copilot/data/compartments/<chat>/requests/<name>/, so the chat's work area holds its builds (his: the compartment as the agents'
+        work area and working memory); a request with no chat keeps raid/data/requests/<name>. By name alone, home.eg finds it in either.
+        Slices, smallest first (§3.5): (a) a build started in a chat in that chat's compartment: run.eg, cli.eg, section0.eg and the chat
+        server ask home.eg; (b) Copilot's per-turn request compartment inside its chat; (c) COS's pipeline runs: said, not moved here (COS's,
+        until the pipeline moves under RAID, RAID4).
+      kept: "the 34 builds already in raid/data/requests stay where they are and are found by name (§0.3)"
+      axioms: "§9.1, §10.1 (RAID the one writer and placer of requests), §10.3 (one place says where), §5.15 rule 2 (placement is ownership: the chat's compartment is RAID's hat's), §3.5"
+      files: [raid/pipeline/home.eg, raid/pipeline/test/home.test.eg, raid/pipeline/run.eg, raid/pipeline/cli.eg, raid/pipeline/section0.eg, raid/copilot/chat/server.js, raid/copilot/working/request.eg, raid/copilot/working/cli.eg]
+      depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
+      built_0_60_843: "slices (a) and (b): home.eg; run, cli, section0 and the chat server ask it; a build and Copilot's per-message memory live in the chat they were asked in; a new chat starts clean. Slice (c), COS pipeline runs, unmoved (RAID4)."
+    expanded_2026_12_09_a_task_per_file:
+      his: >-
+        "each task is the smallest representable unit for each step. like whats 1% progress, or what is the smallest next step towards the
+        end-state. then in the compartment that raid creates from the request, has a task ledger, and index/database for each task to do one by
+        one. .task executable file." · "file tree and file structure is vital. mapping every file needed. one by one. as a task. like each .task
+        has a method like a .framework or .macro. can also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to
+        include: files needed" · "continue" (2026-12-09)
+      found: >-
+        Built and kept: the .task and .condition kinds (emerge/kinds/task.eg, condition.eg) and RAID's graph of them (raid/pipeline/tasks.eg:
+        from_phases, from_framework, ready, layers, done, problems, write). RAID's run uses it for its own steps, in memory only: no request's
+        compartment holds its tasks, an index of them, or a ledger of their progress. The spec compiler's build_order block is prose; its
+        registry block asks a model for the file list and tree from it. No file tree exists as fields.
+      does: >-
+        Slice 1 (this): the file tree as fields, files.eg in the request's compartment, one field per file: path, does, needs (the files it
+        needs: its .dag), method (a .framework or a .macro; nothing else is taken), condition (other conditions it waits on), check (how it is
+        known made). raid/pipeline/task-ledger.eg turns it into one .task and one .condition per file (tasks.eg's shapes, written by tasks.eg),
+        an index (tasks.index.eg: the layers they can run in) and a task ledger (tasks.ledger.eg on CRF-CIE-EG: made, started, done, failed),
+        worked one at a time: next, finish, progress (done of total: the 1%). A needed file not in the tree is met only if it is already on disk;
+        otherwise it is a problem, said, and nothing is written.
+        Slice 2: the spec workshop writes files.eg (the spec compiler's file list and tree as fields, not prose). Slice 3: RAID's run makes
+        the tasks after approval and works them through the build step.
+      axioms: "§3.5 (the smallest unit first), §7.8 (ledgers, not logs), §5.18 (the gate is the file), persistence (his 2026-11-14), §8.6 (reuse tasks.eg), §17.13"
+      files: [raid/pipeline/task-ledger.eg, raid/pipeline/test/task-ledger.test.eg, raid/pipeline/cli.eg]
+      depends_on: [expanded_2026_12_09_one_home_per_request]
+      built_0_60_844: "slice 1: task-ledger.eg; files.eg to .task and .condition per file, the index and the task ledger in the compartment; tasks-open, next, finish, progress"
+      built_0_60_846: "his 'maps gaps. does not fill them in.' (newer, §8.8, than 'gaps are filled in if they are skipped'): the answer step maps each skipped question as an open gap in gaps.eg; work.eg fill() no longer called"
+      built_0_60_845: "slice 2: file-tree.eg; the files step in RAID's run: the 3b alone, one tiny gated task per file, asked again with the gate's reason; no UNKNOWN (his: 'the is no can''t')"
+      next_2026_12_09: "his: 'figures it out using my framework. and all innovation toolkits'. A failed gate is worked out with the next way, never the same twice (raid/pipeline/build/ways.eg next_way): each step of his toolkits. docs/innovation-toolkit.framework has 10 steps generate.eg reads; innovation-toolkit-main.md, -2-novelty.md, -x-intelligence.md and -addendum.md are prose with no steps block."
+    expanded_2026_12_09_gaps_to_the_intelligence_system:
+      his: >-
+        "maps gaps. does not fill them in. builds or begins a task, then builds from there, can look at it angd attack it from a different
+        angele, what ifs" · "gap hunter and liminal space reader in the intelligence sytem. signal to noise from raud" · "each step is done
+        step by step,task by task. never all at once." (2026-12-09)
+      found: >-
+        GapHunter v3 (intelligence/gap/hunter.js: 8 gap types, reasons, domains), Liminal (intelligence/liminal/index.js: 12 domain-agnostic
+        detectors: assumption, contrastive, structural, shadow, negative space, relational, oscillatory, existential, field…) and the liminal
+        space (intelligence/liminal-space/: unresolved in-between items held, resolved or dissolved) are JavaScript. intelligence/compartment.eg
+        has no drawbridge: no hook RAID may ask (§5.9-§5.16: never its HTTP, never its folder). RAID's signal-to-noise is a first measure in
+        raid/pipeline/build/context.eg, "to be replaced by the gap field or RAID's signal-to-noise filter (his to choose)".
+      does: >-
+        Task by task, each its own release: (1) GapHunter's taxonomy and Liminal's detectors in Emerge, in intelligence (its own module and
+        files; the JS kept until the Emerge answers the same); (2) intelligence's drawbridge: a hook gap-hunt (and liminal-read) answered by
+        its own program; (3) RAID sends each mapped gap (gaps.eg) through that hook, the answer (type, reason, domain, detector) kept on the
+        gap, unresolved ones held in the liminal space; (4) RAID's signal-to-noise on the gaps, his choice of the measure; (5) a gap is
+        attacked from another angle: what ifs, his toolkit's next way (build/ways.eg), never the same twice.
+      open: "which measure is RAID's signal-to-noise (context.eg names the gap field or a filter of RAID's; his to choose); the three prose toolkits' steps"
+      axioms: "§5.9-§5.16 (through the drawbridge only), §3.5, §8.8 (newer wins: gaps mapped, not filled), §17.13 (Emerge), §7.8"
+      files: [intelligence/compartment.eg, intelligence/gap/, intelligence/liminal/, raid/pipeline/work.eg, raid/pipeline/build/context.eg]
+      depends_on: [expanded_2026_12_09_a_task_per_file]
+      built_0_60_847: >-
+        His "can't we refeactor using the emerge compiler?": task (1) goes through the compiler's JavaScript re-encoder
+        (emerge/emerge/lang/cie/from_js.eg), not by hand. It now takes flat destructuring; GapHunter re-encodes to its line 124 (?.), Liminal
+        stops at its line 44 (computed keys). regex.eg let cell → var cell: the re-encoder's proof runs again (7/7).
+      built_0_60_848: >-
+        His "no json." and the toolkit steps as fields, "convert without next": framework.eg block_of reads an eg framework-steps block (the
+        framework a field, each step a field, its prose a section inside it). Four tasks: (1) done; (2) generate.eg and request.eg use
+        block_of, not their copies; (3) the toolkit's 10 steps as fields; (4) COS's canvas (raid/automation/pipeline.js) reads them through Emerge.
+      built_0_60_849: >-
+        His "inference? assumption? guess? claim?" · "do it": raid/pipeline/frameworks/rungs.eg, the rungs lowest first (guess, assumption,
+        inference, claim; the order and each does the coder's, his to correct). A step's answers names the rungs it works on; framework.eg
+        refuses one that is not a rung. when stays the step's condition. Next: GapHunter and Liminal tag each gap with its rung (task 3).
+      built_0_60_850: >-
+        His "why rungs. won't that create linearity to possibly get stuck on" · "yes, non-linear. a list not line" (newer wins, §8.8): the
+        ladder is gone. raid/pipeline/frameworks/answers.eg (renamed from rungs.eg; the kind named after the answers field he approved) is a
+        list with no order: no at, no sort, nothing climbs; a thing can be more than one and moves in any direction. How grounded it is comes
+        from what it rests on, not a place in the file. framework.eg answerable() reads it.
+      built_0_60_851: >-
+        Task 2 of 4 toward the toolkits as fields: generate.eg toolkit_steps and request.eg framework_steps read through framework.eg block_of,
+        the one reader, not copies of their own; each now reads a JSON block or fields. Same steps as before: 9 in the toolkit (0.60.848 said
+        10; it is 9), 26 in end-state.framework.
+      built_0_60_852: >-
+        Task 4 of 4: COS's canvas (raid/automation/pipeline.js _frameworks) reads a framework's steps through framework.eg block_of, built as
+        a part of the automation bundle (bundle.eg part_tree: the part built with the Emerge files it uses, the tree kept, each use finding
+        its build beside it); its own JSON copy is gone. resolveMethod("innovation-toolkit:hostile") reads as before. Next: task 3, the
+        toolkit's 9 steps as fields, each with its answers.
+      built_0_60_853: >-
+        Task 3, the last of 4: docs/innovation-toolkit.framework's 9 steps are fields (the framework a field, each step a field; no next, the
+        order from takes, gives and after), read the same as the JSON did (every key of every step equal). Each step's answers is the coder's
+        reading, his to correct: gap guess, assumption; constraints, reframe, leverage assumption; sandbox, outside-mind inference; hostile
+        assumption, inference, claim; priming and outside-box none yet. Not converted: end-state.framework, run.framework, and the three
+        prose toolkits (2-novelty.md, x-intelligence.md, addendum.md), one at a time; Compartment-OS's copies left as he said.
+    expanded_2026_12_10_the_progress_shown:
+      his: '"copilot end to end?" · "Okay it needs to show the progress though. No blind guessomg" (2026-12-10)'
+      found: >-
+        Copilot driven end to end in Clear Glass (a new chat, "make me a tip calculator"): every step and its check is listed, but a running
+        step says only "working on it" while the model answers, for minutes (decompose: 24 asks); nothing said which ask, what was asked or
+        what came back. The model door's jobs name neither the build nor the ask, so the run itself has to say.
+      built_0_60_854: >-
+        run.eg _asked: each ask a step makes through it is kept in the run's doing.eg (its own file, no second writer on run.eg): the step,
+        which ask, the model, the end of what was asked (its own words, the question last), the start of what came back. status gives it
+        with the running step, and counts it as the run moving; the chat shows it under the step. decompose and files ask through it.
+        Next, one at a time: the steps that ask the model inside their own modules (answer through work.eg, toolkit, kind, plan, elements,
+        redteam, compose).
+      broke_and_fixed: >-
+        While building it, a half-made run.eg was on disk and the live run's status read it: the chat showed "error: run.eg:41:39" for one poll.
+        The coder's: code a running test reads was edited in place. Fixed within minutes; the run itself went on (its process had loaded run.eg).
+      built_0_60_855: >-
+        His "it should be in the canvas.": the pipeline canvas (cos/ui/automation/pages/node-screen.js, a Copilot build as it goes, read every
+        4 s through Copilot's /build) shows the running step's ask and answer in its box, as the chat does. A few characters in a JS screen
+        RAID10 moves to RAID and DB32 replaces with the Emerge canvas; said, not a rewrite.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

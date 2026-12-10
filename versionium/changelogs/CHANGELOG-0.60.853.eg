@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.853: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-853-2026-12-10-the-toolkit-as-fields : section id "changelog.0.60.853.s-0-60-853-2026-12-10-the-toolkit-as-fields" uuid "8e5b3d2a-4f9c-4a61-b2c7-853202612100" {
+  # 0.60.853 — 2026-12-10 — his Innovation Toolkit's steps as fields (task 3, the last of 4)
+  James, 2026-12-09: "Continue" · "no json." · "convert without next" · "yes, non-linear. a list not line"
+
+  - docs/innovation-toolkit.framework: its JSON step block is now fields: the framework one field, each of its 9 steps one (section, does,
+    takes, gives, after). No next: the order comes from what each takes and gives. Every key of every step reads the same as the JSON did.
+  - Each step's answers (raid/pipeline/frameworks/answers.eg) is the coder's reading, his to correct: gap guess, assumption; constraints,
+    reframe and leverage assumption; sandbox and outside-mind inference; hostile assumption, inference, claim; priming and outside-box name
+    none yet. asks and check are not added: they are his, and no step had them (gaps mapped, not filled).
+  - All four readers take it: framework.eg compile (answers checked), generate.eg, request.eg, COS's canvas (resolveMethod).
+  - Not yet converted, one at a time: end-state.framework, run.framework, the three prose toolkits (2-novelty.md, x-intelligence.md,
+    addendum.md). Compartment-OS's copies are left, as he said.
+  - framework 10/10, framework-home 1/1, experiment 4/4, pipeline-method 2/2; run-idea 9/10 (build-step.eg:252) and test-cos-pipeline 6/22,
+    both as before.
+}

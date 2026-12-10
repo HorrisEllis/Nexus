@@ -1,0 +1,68 @@
+// raid/pipeline/test/task-ledger.test.eg — a task per file, kept in the request's compartment (L1 expanded_2026_12_09_a_task_per_file).
+// James Brooks, 2026-12-09: "mapping every file needed. one by one. as a task. like each .task has a method like a .framework or .macro. can
+// also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to include: files needed"
+use "../task-ledger.eg" as T
+use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as L
+
+let S = "raid/data/test-task-ledger"
+
+let TREE = "field core : file id \"tree.core\" uuid \"00000000-0000-4000-8000-000000000001\" \{\n  path = \"tally/core.eg\"\n  does = \"the count, up and down\"\n  method = \"raid/pipeline/frameworks/run.framework\"\n\}\nfield cli : file id \"tree.cli\" uuid \"00000000-0000-4000-8000-000000000002\" \{\n  path = \"tally/cli.eg\"\n  does = \"the commands\"\n  needs = [\"tally/core.eg\"]\n\}\nfield page : file id \"tree.page\" uuid \"00000000-0000-4000-8000-000000000003\" \{\n  path = \"tally/page.egx\"\n  does = \"the screen\"\n  needs = [\"tally/core.eg\", \"tally/cli.eg\"]\n  method = \"clear-glass/macros/check-page.macro\"\n\}\n"
+
+fn clean(): bool {
+  if path_exists(S) { remove_path(S) }
+  return true
+}
+
+test "each file is one task; its .dag names the files it needs; its method is kept" {
+  let g = T.from_files(".", TREE)
+  expect len(keys(g.tasks)) == 3
+  let p = g.tasks["file.tally/page.egx"]
+  expect p.needs contains "tally/core.eg.made"
+  expect p.needs contains "tally/cli.eg.made"
+  expect p.files contains "tally/cli.eg"
+  expect p.method == "clear-glass/macros/check-page.macro"
+  expect g.conditions["tally/page.egx.made"].met == false
+}
+
+test "a method that is not a .framework or a .macro is refused" {
+  var refused = false
+  try { T.from_files(".", "field x : file id \"t.x\" uuid \"00000000-0000-4000-8000-000000000009\" \{\n  path = \"a.eg\"\n  method = \"a.js\"\n\}\n") } else e { refused = true }
+  expect refused
+}
+
+test "a needed file neither in the tree nor on disk is a problem, and nothing is written" {
+  clean()
+  let r = T.open(".", S, "field x : file id \"t.x\" uuid \"00000000-0000-4000-8000-000000000008\" \{\n  path = \"a.eg\"\n  needs = [\"nowhere/b.eg\"]\n\}\n")
+  expect r.ok == false
+  expect len(r.problems) == 1
+  expect not path_exists(S + "/tasks")
+}
+
+test "a needed file already on disk is met from the start" {
+  let g = T.from_files(".", "field x : file id \"t.x\" uuid \"00000000-0000-4000-8000-000000000007\" \{\n  path = \"a.eg\"\n  needs = [\"raid/pipeline/tasks.eg\"]\n\}\n")
+  expect g.conditions["raid/pipeline/tasks.eg.made"].met == true
+}
+
+test "worked one at a time, in the order the index gives; the ledger keeps each step; progress is done of total" {
+  clean()
+  let r = T.open(".", S, TREE)
+  expect r.ok
+  expect r.layers == 3
+  expect path_exists(S + "/tasks.index.eg")
+  let a = T.next(S)
+  expect a.id == "file.tally/core.eg"
+  expect T.next(S) == null
+  T.finish(S, a.id, true, "its test passed")
+  expect T.progress(S).percent == 33
+  let b = T.next(S)
+  expect b.id == "file.tally/cli.eg"
+  T.finish(S, b.id, false, "its test failed: “count” missing")
+  expect T.next(S) == null
+  let pr = T.progress(S)
+  expect pr.done == 1
+  expect pr.failed == 1
+  let es = L.entries(S + "/tasks.ledger.eg")
+  expect map(es, fn(e) = e.kind) == ["made", "started", "done", "started", "failed"]
+  expect L.verify(S + "/tasks.ledger.eg").ok
+  clean()
+}

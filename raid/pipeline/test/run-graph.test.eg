@@ -35,7 +35,7 @@ test "a run already part way goes on from its last passed step" {
 
 test "the kind step branches: what it gave decides which steps run" {
   var steps = []
-  for id in ["idea", "intent", "decompose", "answer", "compartment", "approve", "toolkit"] { steps = push(steps, { id: id, status: "passed", out: { ok: true } }) }
+  for id in ["idea", "intent", "decompose", "answer", "files", "compartment", "approve", "toolkit"] { steps = push(steps, { id: id, status: "passed", out: { ok: true } }) }
   let fields = RN.graph_of(".", { steps: push(steps, { id: "kind", status: "passed", out: { ok: true, gave: ["kind-fields"] } }) })
   expect TK.ready(fields) == ["run.fields"]
   let screen = RN.graph_of(".", { steps: push(steps, { id: "kind", status: "passed", out: { ok: true, gave: ["kind-screen"] } }) })

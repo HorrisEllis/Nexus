@@ -1,0 +1,11 @@
+// CHANGELOG-0.60.855: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-855-2026-12-10-progress-on-the-canvas : section id "changelog.0.60.855.s-0-60-855-2026-12-10-progress-on-the-canvas" uuid "8e5b3d2a-4f9c-4a61-b2c7-855202612100" {
+  # 0.60.855 — 2026-12-10 — the progress on the canvas
+  James, 2026-12-10: "it should be in the canvas."
+
+  - cos/ui/automation/pages/node-screen.js openCopilotBuild: the running step's box shows "asking <model>, ask N: <question>" or "ask N
+    answered: <answer>", from the doing record 0.60.854 put in the run's status. Read every 4 s, as the canvas already did.
+  - A small edit to a JS screen that RAID10 moves to RAID and DB32 replaces with the Emerge canvas; not a rewrite.
+  - Checked: it parses. Seen live once a run started on 0.60.854 asks the model.
+}

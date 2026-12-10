@@ -1108,3 +1108,13 @@ stays the ratchet; the wall is the proof.
   # James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make the ui using egx. so we don't need electron anymore. this is also a perfect demo. / cos and clearglass are big uis. i also want to be able to edit any ui in realtime, when double clicking or right clicking."
   # Events as the heartbeat: PR7 (announce-pulse map, refined). The core's UI face drawn by EGX, Electron gone, any UI edited live on double- or
   # right-click: the EGX roadmap (docs/looking-glass/roadmap-phasemap.spec, ADDENDUM 2026-12-09; P2, P11).
+
+# ── ADDENDUM 2026-12-09 (0.60.841) — the core is the compartment; CRF-CIE-EG is its way in; one at a time ──
+# James, 2026-12-09, verbatim: "The core is the new compartment. No json" · "Do the smallest at a time." · "One first." · "The crf-cie-eg is
+# the new drawbridge."
+# One first: Versionium. versionium/versionium.eg is its compartment now (edited there; make_cores.eg no longer remakes it: its mark is gone),
+# declaring its hooks, commit (needs a message) and history. An ask crosses CRF-CIE-EG (lang/cie/crf.eg ask) against those hooks, the verdict
+# in versionium/data/versionium.ledger.eg before anything runs; admitted, versionium.exe answers (versionium/way-in.eg: `versionium.exe ask
+# <hook> <ask>`). lib/versionium-record.js asks that way. Proven: an undeclared hook and a missing message refused and written; a commit
+# admitted, written and answered on one chain, 72 ms. Not yet, said: versionium/compartment.json and compartment.eg still exist (the next
+# smallest step: the core file the only one, the JSON gone); the other systems' core files are still made by make_cores.eg.

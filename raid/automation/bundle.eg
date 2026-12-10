@@ -13,6 +13,12 @@ fn part(name: string, eg: string): map {
   return { name: name, eg: eg, build: "raid/automation/eg-build/" + name + ".js", fallback: "last-good" }
 }
 
+// 2026-12-09 — his "no json." · "Continue": a part that uses other Emerge files is built with them, the tree kept (eg build -o
+// raid/automation/eg-build/<name>), so each use finds its own build beside it; its build is the part's file inside that tree
+fn part_tree(name: string, eg: string): map {
+  return { name: name, eg: eg, build: "raid/automation/eg-build/" + name + "/" + replace(eg, ".eg", ".js"), fallback: "last-good" }
+}
+
 /** the parts of the automation engine, in no order (each stands alone) */
 fn parts(): list {
   return [
@@ -22,7 +28,8 @@ fn parts(): list {
     part("ladder", "raid/automation/ladder.eg"),
     part("deps", "raid/automation/deps.eg"),
     part("constraints", "raid/automation/constraints.eg"),
-    part("gate", "raid/pipeline/gate.eg")
+    part("gate", "raid/pipeline/gate.eg"),
+    part_tree("framework", "raid/pipeline/framework.eg")
   ]
 }
 

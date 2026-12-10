@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.844: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-844-2026-12-09-a-task-per-file : section id "changelog.0.60.844.s-0-60-844-2026-12-09-a-task-per-file" uuid "8e5b3d2a-4f9c-4a61-b2c7-844202612090" {
+  # 0.60.844 — 2026-12-09 — a task per file: the request's file tree becomes its tasks, an index and a task ledger, worked one at a time
+  James, 2026-12-09: "each task is the smallest representable unit for each step. like whats 1% progress" · "in the compartment that raid creates from the request, has a task ledger, and index/database for each task to do one by one. .task executable file." · "file tree and file structure is vital. mapping every file needed. one by one. as a task. like each .task has a method like a .framework or .macro. can also have a .condition. and .dag or .pre-req." · "continue"
+
+  - Found: the .task and .condition kinds and RAID's graph of them (tasks.eg) were built, used only in memory for the run's own steps. No
+    request's compartment held its tasks, an index or a ledger; the spec compiler's file list and tree is prose (build_order).
+  - The file tree as fields: files.eg in the request's compartment, one field per file (path, does, needs: the files it needs, method: a
+    .framework or a .macro and nothing else, condition: other conditions it waits on, check).
+  - raid/pipeline/task-ledger.eg (new): one .task per file ("file.<path>") giving one .condition ("<path>.made"); its needs are the files it
+    needs (its .dag) and its conditions. Written by tasks.eg into <compartment>/tasks/; the index tasks.index.eg (the layers they can run
+    in); the task ledger tasks.ledger.eg (CRF-CIE-EG, hash-chained: made, started, done, failed). next() gives the first task whose needs
+    are met; finish() marks it done (what it gives met) or failed (why kept); progress() is done of total. A needed file neither in the tree
+    nor on disk is a problem: said, and nothing written.
+  - RAID's commands: tasks-open, tasks-next, tasks-finish, tasks-progress { name }, the compartment found by home.eg.
+  - task-ledger.test.eg 5/5; probed through the commands on a scratch request.
+  - Not yet (mapped): the spec workshop writing files.eg (slice 2); RAID's run making and working the tasks after his OK (slice 3).
+}

@@ -242,7 +242,8 @@ async function run() {
     assert.ok(asked && asked[2].model === 'web:acc-1' && asked[2].prompt === 'what is up?', 'only his words go to the login');
     await C('POST', '/logins', { op: 'logout', provider: 'chatgpt', accountId: 'acc-1' });
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(chatDir, 'state.json'), 'utf8')).agent, 'nexus', 'signing out the login in use goes back to Nexus');
-    assert.ok(fs.existsSync(path.join(chatDir, 'turns.jsonl')), 'the turns went to the test\'s own folder');
+    const comps = path.join(chatDir, 'raid', 'copilot', 'data', 'compartments');
+    assert.ok(fs.existsSync(comps) && fs.readdirSync(comps).length > 0, 'the turns went to a chat compartment in the test\'s own folder, never his');
   });
 
   await t('AIL-07', 'the chat page: SIGNED IN in the menu under the chat bar, ⚙ › Logins, each act posting to /logins (rendered in jsdom)', async () => {
@@ -273,8 +274,8 @@ async function run() {
     await web.onclick(); await new Promise(r => setTimeout(r, 30));
     assert.ok(posts.some(([u, b]) => u === '/pick' && b.web === 'web:acc-1'));
     const gear = [...d.querySelectorAll('button')].find(b => b.textContent === '⚙');
-    gear.onclick(); await new Promise(r => setTimeout(r, 50));
-    [...d.querySelectorAll('[data-tab]')].find(b => b.dataset.tab === 'logins').onclick(); await new Promise(r => setTimeout(r, 50));
+    gear.onclick({ stopPropagation() {} });   // ⚙ opens its menu (Personalities, Logins, Archived Chats)
+    d.querySelector('#cmenu [data-s="l"]').onclick(); await new Promise(r => setTimeout(r, 50));
     const pane = [...d.querySelectorAll('div')].find(x => x.querySelector && x.querySelector('[data-provider="chatgpt"]') && x.style.position === 'fixed');
     assert.ok(pane, 'the Logins tab is drawn');
     assert.match(pane.querySelector('[data-provider="chatgpt"]').textContent, /work.*signed in · a model under the chat bar.*Sign out.*\+ Add another account/s);

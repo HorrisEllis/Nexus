@@ -18,6 +18,10 @@
 # decompose.eg down to the smallest piece, grow.eg from the phase maps), which the decompose and answer steps grow; the pipeline map before a
 # pipeline runs (runmap.eg); a phase map's phases as tasks (tasks.eg from_phases). This file is the run's own order, one level above those.
 
+# 2026-12-09, his: "file tree and file structure is vital. mapping every file needed. one by one. as a task." · "then slice 2". The files step
+# maps the request's file tree one file at a time (raid/pipeline/file-tree.eg), a bigger model when the smaller cannot, and opens one task per
+# file in its compartment (raid/pipeline/task-ledger.eg). Genesis still runs after it until the build works from the tasks (slice 3).
+
 ```json framework-steps
 { "id": "run", "name": "The run", "status": "draft", "agent": "raid", "author": "James Brooks",
   "steps": [
@@ -25,7 +29,8 @@
     { "id": "intent", "does": "Understanding what you want", "takes": ["idea"], "gives": ["contract", "dag"] },
     { "id": "decompose", "does": "Breaking it into pieces the 3b can do", "takes": ["dag"], "gives": ["pieces"] },
     { "id": "answer", "does": "Working out the details", "takes": ["pieces"], "gives": ["answers"] },
-    { "id": "compartment", "does": "Picking what it needs from genesis", "takes": ["answers"], "gives": ["compartment"] },
+    { "id": "files", "does": "Mapping every file it needs, one task each", "takes": ["answers"], "gives": ["files"] },
+    { "id": "compartment", "does": "Picking what it needs from genesis", "takes": ["files"], "gives": ["compartment"] },
     { "id": "approve", "does": "Waiting for your OK to build it", "takes": ["compartment"], "gives": ["approval"] },
     { "id": "toolkit", "does": "Thinking about what could go wrong", "takes": ["approval"], "gives": ["risks"] },
     { "id": "kind", "does": "Working out what kind of thing it is", "takes": ["risks"], "gives": ["kind-fields", "kind-screen", "kind-code", "kind-say"] },

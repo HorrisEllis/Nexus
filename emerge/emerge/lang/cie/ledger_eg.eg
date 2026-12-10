@@ -73,27 +73,59 @@ fn entries(path) {
     let f = b.fields
     var body = {}
     for c in b.boxes { if c.name == "body" { body = _map_of(c) } }
-    out = push(out, { v: 2, seq: f.seq, kind: b.kind, body: body, prev: f.prev, hash: f.hash })
+    var k = b.kind
+    if has(f, "kind") { k = f.kind }
+    out = push(out, { v: 2, seq: f.seq, kind: k, body: body, prev: f.prev, hash: f.hash })
   }
   return out
 }
 
+/** the text of each entry, in order: the file cut at each top-level field (an entry's own fields are indented) */
+fn chunks(path) {
+  if path == null or not path_exists(path) { return [] }
+  var out = []
+  for c in split("\n" + read_file(path), "\nfield ") {
+    if trim(c) != "" { out = push(out, "field " + c) }
+  }
+  return out
+}
+
+/** the last entry's { seq, hash }: only the last entry is read, not the whole ledger (2026-12-09: a service writes for months) */
 fn head(path) {
-  let es = entries(path)
-  if len(es) == 0 { return { seq: 0, hash: ZERO } }
-  let e = es[len(es) - 1]
-  return { seq: e.seq, hash: e.hash }
+  let cs = chunks(path)
+  if len(cs) == 0 { return { seq: 0, hash: ZERO } }
+  let p = bx.parse(cs[len(cs) - 1], [])
+  if not p.ok or len(p.boxes) == 0 { raise("ledger " + path + ": its last entry does not read: " + str(get(p, "why", ""))) }
+  let f = p.boxes[0].fields
+  return { seq: f.seq, hash: f.hash }
 }
 
 fn write(path, kind, body) = append(path, head(path), kind, body).seq
 
 /** one entry appended after a head the caller already holds (its last { seq, hash }): the file is not read again → the new head */
+/** a kind the box header can hold as it is: a name (letters, digits, - _ .); "up, in a console" is not one */
+// (letters checked one by one: the native subset has no matches operator yet)
+fn _plain(k) {
+  let t = str(k)
+  if len(t) == 0 or find_text("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_", slice(t, 0, 1)) < 0 { return false }
+  for i in 1..len(t) {
+    if find_text("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-", slice(t, i, i + 1)) < 0 { return false }
+  }
+  return true
+}
+
 fn append(path, h, kind, body) {
   let e = L.entry(h.seq + 1, kind, body, h.hash)
   let id = _name(path) + "." + str(e.seq)
-  let text = bx.write([{ name: "e" + str(e.seq), kind: kind, id: id, uuid: _uuid(e.hash), adapts: [], text: null,
+  // 2026-12-09: a service writes kinds in words ("up, in a console"); the header took them as they were and the ledger no longer read
+  // ("unexpected \",\" in the box's header"). Such a kind is kept whole as a field, the header says entry; the hash is the same either way
+  var hk = kind
+  var fs = { seq: e.seq, prev: e.prev, hash: e.hash }
+  var order = ["seq", "prev", "hash"]
+  if not _plain(kind) { hk = "entry"; fs.kind = kind; order = ["kind", "seq", "prev", "hash"] }
+  let text = bx.write([{ name: "e" + str(e.seq), kind: hk, id: id, uuid: _uuid(e.hash), adapts: [], text: null,
                          boxes: [_box_of("body", "body", id + ".body", body)],
-                         fields: { seq: e.seq, prev: e.prev, hash: e.hash }, order: ["seq", "prev", "hash"] }])
+                         fields: fs, order: order }])
   var was = ""
   if path_exists(path) { was = read_file(path) }
   write_file(path, was + text)

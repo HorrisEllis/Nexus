@@ -330,3 +330,49 @@ fn search(text, pattern) {
   }
   return false
 }
+
+// ── 2026-12-09: replace, for JavaScript re-encoded into Emerge (lang/cie/js, his "what about making it parse and re-encode js into ours?") ──
+
+/** the first match of a compiled node in the code points _s at or after from: { at, end }, or null */
+fn _first(node, from) {
+  var cell = { end: -1 }
+  let k = fn(j) {
+    cell.end = j
+    return true
+  }
+  var start = from
+  while start <= len(_s) {
+    if _m(node, start, k) { return { at: start, end: cell.end } }
+    start += 1
+  }
+  return null
+}
+
+/** text with the first match of pattern (every match when all) replaced by by, taken as it is: JavaScript's text.replace(/p/, with) and
+ *  /p/g. $1 and the other $ forms are not read (refused by the re-encoder before it gets here). */
+fn replace(text, pattern, by, all) {
+  if type_of(text) != "string" or type_of(pattern) != "string" or type_of(by) != "string" { raise("regex.replace needs strings") }
+  let node = compile(pattern)
+  let chars = split(text, "")
+  var cps = []
+  for ch in chars { cps = push(cps, _cp(ch)) }
+  _s = cps
+  var out = []
+  var i = 0
+  var going = true
+  while going {
+    let m = _first(node, i)
+    if m == null { going = false }
+    else {
+      out = push(out, join(slice(chars, i, m.at), ""))
+      out = push(out, by)
+      if m.end == m.at {
+        if m.at < len(chars) { out = push(out, chars[m.at]) }
+        i = m.at + 1
+      } else { i = m.end }
+      if not all or i > len(chars) { going = false }
+    }
+  }
+  if i < len(chars) { out = push(out, join(slice(chars, i, len(chars)), "")) }
+  return join(out, "")
+}

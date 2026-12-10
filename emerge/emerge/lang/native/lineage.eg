@@ -2,7 +2,7 @@
 // James Brooks, 2026-12-06: "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce through the
 // compiler. Agnostic. Then each compiler passing can be a lesson fed into the model" · "yes. what holds emerge code together." · "then we can
 // use the ledger as  an error log so emerge would know the exact point of failure automatically"
-// Every compile writes <out>.lineage beside the program it makes: a CIE-EG ledger (ledger.eg's entry and hash chain, ledger_file.eg's records),
+// Every compile writes <out>.lineage beside the program it makes: a CIE-EG ledger (ledger.eg's entry and hash chain), an .eg file since 2026-12-09 (lang/cie/ledger_eg.eg; his "uses .eg file a ledger."),
 // so it verifies like any other. Its entries, in order:
 //   build.begin    { compiler, version, target, main }                 who built it, from what
 //   build.module   { id, path, hash, uses, cause }                     one per module that crossed the build's field (relationships.eg): its
@@ -14,7 +14,7 @@
 // that cannot be written is a failed build, no program.
 // Not here, said: parse and check errors (they stop the compiler before a ledger exists), and the lesson fed to a model (AD15c).
 use "../cie/ledger.eg" as L
-use "../cie/ledger_file.eg" as LF
+use "../cie/ledger_eg.eg" as LE
 use "./relationships.eg" as R
 
 let GENESIS = "0000000000000000000000000000000000000000000000000000000000000000"
@@ -66,9 +66,11 @@ fn write(meta, modules, out_path, out_bytes) {
   let path = out_path + ".lineage"
   if path_exists(path) { remove_path(path) }
   let es = entries(meta, modules, out_path, out_bytes)
-  for e in es { LF.write_entry(path, e) }
-  let head = LF.open_ledger(path)
-  if head.count != len(es) { raise("lineage: {path} holds {head.count} entries, expected {len(es)}: the build is not written") }
+  // each entry appended after the head it gave, the file not read again (ledger_eg.eg append); the same chain, the same hashes
+  var h = LE.head(path)
+  for e in es { h = LE.append(path, h, e.kind, e.body) }
+  let n = len(LE.entries(path))
+  if n != len(es) { raise("lineage: {path} holds {n} entries, expected {len(es)}: the build is not written") }
   let last = es[len(es) - 1]
   if last.kind == "build.refused" { raise("emerge: module {last.body.id} refused by the build's {last.body.layer}: {last.body.why} (kept in {path})") }
   return path

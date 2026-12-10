@@ -6,6 +6,7 @@
 // with everything it started when it does not stop; every act a hash-chained entry in its ledger.
 
 box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a-c9c4cdfc6435" {
+  use "./../emerge/lang/cie/ledger_eg.eg" as LE
   let EMERGE = "emerge/emerge/lang/native/bin/emerge.exe"
   let DIR = "emerge/data/tests/service"
   var passed = 0
@@ -20,43 +21,32 @@ box service-manager : test id "test.kinds.service" uuid "6c6ca320-112f-4a92-be3a
     return ok
   }
 
-  fn u32_at(b, at) = b[at] * 16777216 + b[at + 1] * 65536 + b[at + 2] * 256 + b[at + 3]
+  // 2026-12-09: a service's ledger is an .eg file (kinds/ledger.eg, his "uses .eg file a ledger."); each entry read by the ledger's reader
+  // as { seq, kind, body, prev, hash }, a value found in the entry or anywhere in its body
+  fn entries(path) = LE.entries(path)
 
-  /** the ledger's entries, as text, one per record (CIE-EG 4.8: u32 length, then the entry) */
-  fn entries(path) {
-    if not path_exists(path) { return [] }
-    let b = read_bytes(path)
-    var out = []
-    var at = 0
-    while at + 4 <= len(b) {
-      let n = u32_at(b, at)
-      out = push(out, utf8(slice(b, at + 4, at + 4 + n)))
-      at = at + 4 + n
+  fn kind_of(e) = e.kind
+
+  fn find_in(v, key) {
+    if type_of(v) != "map" { return null }
+    if has(v, key) { return v[key] }
+    for k in keys(v) {
+      let x = find_in(v[k], key)
+      if x != null { return x }
     }
-    return out
-  }
-
-  fn kind_of(e) {
-    let at = find_text(e, "\"kind\":\"") + 8
-    return slice(e, at, at + find_text(slice(e, at, len(e)), "\""))
+    return null
   }
 
   fn num_after(e, key) {
-    let k = "\"" + key + "\":"
-    let at = find_text(e, k)
-    if at < 0 { return null }
-    var i = at + len(k)
-    var j = i
-    while j < len(e) and find_text("-0123456789", slice(e, j, j + 1)) >= 0 { j = j + 1 }
-    return num(slice(e, i, j))
+    let v = find_in(e, key)
+    if v == null or type_of(v) == "string" { return null }
+    return v
   }
 
   fn text_after(e, key) {
-    let k = "\"" + key + "\":\""
-    let at = find_text(e, k)
-    if at < 0 { return null }
-    let i = at + len(k)
-    return slice(e, i, i + find_text(slice(e, i, len(e)), "\""))
+    let v = find_in(e, key)
+    if v == null { return null }
+    return str(v)
   }
 
   fn of_kind(es, k) {

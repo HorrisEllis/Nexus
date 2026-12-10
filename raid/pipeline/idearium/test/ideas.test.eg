@@ -64,3 +64,17 @@ test "an idea kept elsewhere keeps its uuid, so it is never shown twice" {
   expect r.uuid == "23999ce5-15cf-4b96-b6e0-2b39e948824d"
   remove_path(d)
 }
+
+test "each idea is an open loop until its contract is fulfilled or deleted; the idea is kept either way" {
+  let d = _dir()
+  let a = I.keep(d, "each chat in its own compartment", {})
+  let b = I.keep(d, "a personality more thought out", {})
+  expect len(I.open(d)) == 2
+  expect I.loop(d, a.uuid, "maybe", "", "").ok == false, "only fulfilled or deleted close a loop"
+  expect I.loop(d, a.uuid, "fulfilled", "0.60.842 built it", "0.60.842").ok
+  expect I.loop(d, b.uuid, "deleted", "its contract deleted", "0.60.842").ok
+  expect len(I.open(d)) == 0
+  expect len(I.all(d)) == 2
+  expect I.all(d)[0].loop != "open"
+  remove_path(d)
+}

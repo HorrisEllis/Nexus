@@ -10,6 +10,7 @@ use "./backward.eg" as B
 use "./questions.eg" as Q
 use "./work.eg" as W
 use "./store.eg" as S
+use "./framework.eg" as FW
 
 let TOOLKIT = "docs/innovation-toolkit.framework"
 
@@ -21,11 +22,12 @@ let KINDS = [
   { kind: "gaps", steps: ["gap", "constraints"], ask: "gaps: what is still unknown about it that must be asked, each as one question" }
 ]
 
+// 2026-12-09 — his "no json." · "each step is done step by step,task by task.": read through framework.eg block_of, the one reader (its steps
+// a JSON block or fields), not a copy of its own
 fn toolkit_steps(root: string): list {
-  let t = read_file(root + "/" + TOOLKIT)
-  let at = find_text(t, "```json framework-steps")
-  let rest = slice(t, at + 23, len(t))
-  return parse_json(slice(rest, 0, find_text(rest, "```"))).steps
+  let b = FW.block_of(read_file(root + "/" + TOOLKIT))
+  if b == null { return [] }
+  return b.steps
 }
 
 fn lines(text: string): list {

@@ -6,7 +6,7 @@
 
 box adapt-by-the-field : test id "test.kinds.adapt" uuid "e1a6c3d9-4b27-4f80-a5c2-7d9e1b3f6a04" {
   use "./core/adapt.eg" as A
-  use "./../emerge/lang/cie/ledger_file.eg" as F
+  use "./../emerge/lang/cie/ledger_eg.eg" as LE
   use "./../emerge/lang/cie/ledger.eg" as L
   let DIR = "emerge/data/tests/adapt"
   var passed = 0
@@ -16,12 +16,8 @@ box adapt-by-the-field : test id "test.kinds.adapt" uuid "e1a6c3d9-4b27-4f80-a5c
     if ok { print("  ✓ " + id + " " + what) } else { print("  ✗ " + id + " " + what + " — " + why) }
     return ok
   }
-  fn put(path, kind, body) {
-    let o = F.open_ledger(path)
-    var e = { seq: o.head.seq + 1, kind: kind, prev: o.head.hash, body: body }
-    e.hash = L.hash_entry(e)
-    F.write_entry(path, e)
-  }
+  // the service's ledger is an .eg file, as the ledger kind writes it (2026-12-09)
+  fn put(path, kind, body) = LE.write(path, kind, body)
   fn box_of(path) = { name: "svc", kind: "service", id: "svc.test", uuid: null, adapts: [], boxes: [], text: null,
     fields: { restart_min_ms: 2000, ledger_file: path, variants: { turbulent: { restart_min_ms: 10000 }, chaotic: { restart_min_ms: 30000 } } } }
 
@@ -42,14 +38,14 @@ box adapt-by-the-field : test id "test.kinds.adapt" uuid "e1a6c3d9-4b27-4f80-a5c
 
   // a run of stress: the same act refused again and again
   for i in 0..12 { put(rec, "rejected", { name: "svc", message: "ended" }) }
-  let before = F.open_ledger(rec).count
+  let before = len(LE.entries(rec))
   let hot = A.adapt(box_of(rec))
   let took = hot.variant == "turbulent" or hot.variant == "chaotic"
   if check("AD11-04", "fed a run of stress it reads " + str(get(hot.reading, "regime", "none")) + " and takes that variant", took and hot.box.fields.restart_min_ms > 2000, hot.why) { passed = passed + 1 } else { failed = failed + 1 }
 
   let es = A.entries_of(rec)
   let last = es[len(es) - 1]
-  if check("AD11-05", "adapting is a CRF-CIE-EG crossing in the ledger, naming the reading that did it", F.open_ledger(rec).count == before + 1 and last.kind == "transition" and last.body.id == "adapt-" + str(hot.variant) and find_text(last.body.cause, "the field reads") >= 0, json(last)) { passed = passed + 1 } else { failed = failed + 1 }
+  if check("AD11-05", "adapting is a CRF-CIE-EG crossing in the ledger, naming the reading that did it", len(LE.entries(rec)) == before + 1 and last.kind == "transition" and last.body.id == "adapt-" + str(hot.variant) and find_text(last.body.cause, "the field reads") >= 0, json(last)) { passed = passed + 1 } else { failed = failed + 1 }
 
   if check("AD11-06", "the ledger still verifies with the adapted entry in it", L.verify(es).ok, "does not verify") { passed = passed + 1 } else { failed = failed + 1 }
 

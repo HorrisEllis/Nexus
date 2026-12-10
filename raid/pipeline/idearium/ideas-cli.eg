@@ -1,7 +1,9 @@
 // raid/pipeline/idearium/ideas-cli.eg — ideas.eg from outside Emerge (Idearium's running server folds the idea files through it; his
 // 2026-12-09: "if they are all one system, they wouldn't need to call idearium"). The answer goes over the pipe, never into a file.
 //   eg run raid/pipeline/idearium/ideas-cli.eg list <data dir>          → one line: { ok, ideas: [...] }
-//   eg run raid/pipeline/idearium/ideas-cli.eg log <data dir> <text>    → one line: { ok, uuid, existed }
+//   eg run raid/pipeline/idearium/ideas-cli.eg log <data dir> <text>    → one line: { ok, uuid, existed }   its loop open
+//   eg run raid/pipeline/idearium/ideas-cli.eg open <data dir>          → one line: { ok, ideas: [...] }    the loops still open
+//   eg run raid/pipeline/idearium/ideas-cli.eg close <data dir> <uuid> <fulfilled|deleted> <why>  → { ok, idea }
 use "./ideas.eg" as I
 
 let a = args()
@@ -10,6 +12,10 @@ if cmd == "list" {
   print(json({ ok: true, ideas: I.all(a[1]) }))
 } else if cmd == "log" {
   print(json(I.log(a[1], join(slice(a, 2, len(a)), " "), ["cli"], "cli", null, "")))
+} else if cmd == "open" {
+  print(json({ ok: true, ideas: I.open(a[1]) }))
+} else if cmd == "close" {
+  print(json(I.loop(a[1], a[2], a[3], join(slice(a, 4, len(a)), " "), "")))
 } else {
-  print(json({ ok: false, why: "ideas-cli: list <dir> | log <dir> <text>" }))
+  print(json({ ok: false, why: "ideas-cli: list <dir> | log <dir> <text> | open <dir> | close <dir> <uuid> <fulfilled|deleted> <why>" }))
 }

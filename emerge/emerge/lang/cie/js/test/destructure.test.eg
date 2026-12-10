@@ -1,0 +1,25 @@
+// lang/cie/js/test/destructure.test.eg — a flat destructuring pattern re-encoded (parse.eg _decl). James Brooks, 2026-12-09: "can't we
+// refeactor using the emerge compiler?" (GapHunter, intelligence/gap/hunter.js, stopped at its line 11: const { weakestLink, bottleneck } = …)
+use "../../from_js.eg" as FJ
+
+test "a map pattern is one temporary, then one declaration per name" {
+  let r = FJ.translate("const \{ a, b: c, d = 1 \} = x;\n", "t.js", "js.eg")
+  expect r.ok
+  expect find_text(r.text, "_d1_0 = x") >= 0
+  expect find_text(r.text, "a = _d1_0.a") >= 0
+  expect find_text(r.text, "c = _d1_0.b") >= 0
+  expect find_text(r.text, "d = js.nn(_d1_0.d, fn() = 1)") >= 0
+}
+
+test "a list pattern reads by position" {
+  let r = FJ.translate("const [a, b] = xs;\n", "t.js", "js.eg")
+  expect r.ok
+  expect find_text(r.text, "_d1_0[0]") >= 0
+  expect find_text(r.text, "_d1_0[1]") >= 0
+}
+
+test "a pattern inside a pattern is refused, named" {
+  let r = FJ.translate("const \{ a: \{ b \} \} = x;\n", "t.js", "js.eg")
+  expect not r.ok
+  expect find_text(str(r.why), "in a pattern") >= 0
+}

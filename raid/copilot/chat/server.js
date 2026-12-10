@@ -46,8 +46,27 @@ const glass = (method, p, body, ms = 8000) => ask(CG_PORT(), method, p, body, ms
 let WEB = { at: 0, list: [] };
 async function webModels(ms = 2500) { const r = await glass('GET', '/cli/ai/models', null, ms); if (r && r.ok && Array.isArray(r.models)) WEB = { at: Date.now(), list: r.models }; return WEB.list; }
 const webLabel = (id) => { const m = WEB.list.find((x) => x.id === id); return m ? m.label : String(id).replace(/^web:/, 'login '); };
-const turns = () => { try { return fs.readFileSync(TURNS, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean); } catch (_) { return []; } };
-const keep = (t) => { try { fs.mkdirSync(D, { recursive: true }); fs.appendFileSync(TURNS, JSON.stringify(t) + '\n'); } catch (_) {} };
+// 2026-12-09 — each chat its own compartment (L1 expanded_2026_12_09_each_chat_its_own_compartment). James: "Each chat in its own compartment.
+// The chat list is built from those compartments, and delete acts on one of them." · "options for both. archive or delete." · "also uploads go
+// to the respective chats compartment." The turns were one file (data/chat/turns.jsonl, JSON, in the root data/ folder); now each chat is
+// raid/copilot/data/compartments/<chat>/ (compartment.eg, <chat>.ledger.eg, uploads/), kept by Emerge (raid/copilot/working/chat.eg). This
+// only asks it. The old file is carried into "Earlier chat" once and left untouched (§0.3). The chat a request is about rides with it.
+const { AsyncLocalStorage } = require('async_hooks'); const CHAT = new AsyncLocalStorage();
+const WORKING = 'raid/copilot/working/cli.eg';
+// his words go as JSON with every character past ASCII escaped (\uXXXX): the command line carries only ASCII whole on every platform
+const asciiJson = (q) => JSON.stringify(q).replace(/[^\x00-\x7e]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+// a test's own folder (NEXUS_CHAT_DATA) holds its chats too, so a test never writes his chats' compartments
+const CHAT_ROOT = process.env.NEXUS_CHAT_DATA ? { root: process.env.NEXUS_CHAT_DATA.split(path.sep).join('/') } : {};
+const egChat = (cmd, q) => { const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', WORKING, cmd, asciiJson({ ...q, ...CHAT_ROOT })], { cwd: ROOT, encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 1 << 26 });
+  const line = String(r.stdout || '').trim().split('\n').pop(); try { return JSON.parse(line); } catch (_) { return { ok: false, error: String(r.stderr || r.error || 'no answer').trim().slice(0, 400) }; } };
+const chats = () => { const r = egChat('chats', { carry: path.relative(ROOT, TURNS).split(path.sep).join('/') }); return (r && r.chats) || []; };
+// the chat a request is about: the one the page names, else the newest open one, else a new one
+const chatOf = (id) => { const all = chats(); if (id && all.some((c) => c.id === id)) return id; const open = all.find((c) => c.state === 'open'); if (open) return open.id;
+  const n = egChat('chat-new', {}); return n && n.chat ? n.chat.id : null; };
+// the chat is found only when a turn is read or kept (never before the tunnel's sign-in is checked)
+const cur = () => { const s = CHAT.getStore(); if (!s) return null; if (!s.id) s.id = chatOf(s.want); return s.id; };
+const turns = () => { const s = CHAT.getStore(); if (!s || !cur()) return []; if (!s.turns) { const r = egChat('chat-turns', { id: s.id }); s.turns = (r && r.turns) || []; } return s.turns; };
+const keep = (t) => { const s = CHAT.getStore(); if (!s || !cur()) return; const r = egChat('chat-turn', { id: s.id, turn: t }); if (!r || !r.ok) console.error('[chat] a turn was not kept in ' + s.id + ': ' + ((r && r.error) || 'no answer')); s.turns = null; };
 // who this message is for, and the text left: "/alexander hi", "@claude hi", "talk to alexander", "start a conversation with chatgpt"
 function route(text) { const state = readJson(STATE, { agent: 'nexus' });
   // nicknames, said plainly (his: "i want to be able to tell copilot the nickname"): "call chatgpt alexander", "alexander is chatgpt"
@@ -121,7 +140,8 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   // fresh. His answer: "we can have it use a new chat each input. injecting context upstream, for the next request." Each input is a new chat:
   // no model reply is carried; the context injected is what he said lately (his words, in order) and, from RAID, what is true now
   const past = turns().slice(-6).map((t) => `James: ${t.text}`).join('\n');
-  const cp = readJson(STATE, {}).compartment; let inside = '';
+  // the hat holds only inside the chat it was made in (2026-12-09: each chat its own compartment)
+  const cp0 = readJson(STATE, {}).compartment, cp = cp0 && cp0.chat && cp0.chat === cur() ? cp0 : null; let inside = '';
   if (cp) { let excerpt = ''; try { if (cp.kind === 'text') excerpt = fs.readFileSync(cp.file, 'utf8').slice(0, 4000); } catch (_) {}
     inside = ` You are wearing the hat ${cp.hat}: work only inside COS compartment ${cp.name}, on its file ${path.basename(cp.file)} (${cp.kind}); nothing outside it.${excerpt ? '\n\nThe file begins:\n' + excerpt : ''}`; }
   const mem = recall(text);
@@ -158,7 +178,7 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
     // from there." · "i want copilot to work that way for everything. each layer, each step, everything when its needed." begin also asks his
     // first question of his words (raid/copilot/working/plan.eg, through the model door); when it is more than one small action, each piece is
     // handed to the model one step at a time, and what the tools gave back is that step's evidence (next). One step: as before.
-    const w = await working('begin', { id: rid, words: text, door: 'http://127.0.0.1:3749', model: chosen }, 150000);
+    const w = await working('begin', { id: rid, words: text, door: 'http://127.0.0.1:3749', model: chosen, chat: cur() }, 150000);
     if (w && w.ok && w.tools.length) {
       let cur = w.text; const by = `Nexus · ${shortModel(chosen)} · ${w.tools.join(', ')}`;
       for (let k = 0; k < 6; k++) {
@@ -234,7 +254,9 @@ function endStates(text, phase) { const lines = String(text).split(/\r?\n/), i =
   return out; }
 async function specFlow(name, buf) {
   const NX = require(path.join(ROOT, 'lib', 'nexus-client.js')), slug = String(name).toLowerCase().replace(/\.spec$/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 50);
-  const dir = path.join(D, 'uploads', 'spec-' + slug); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, path.basename(name)); fs.writeFileSync(file, buf);
+  // 2026-12-09 — his: "also uploads go to the respective chats compartment."
+  const up = egChat('chat-uploads', { id: cur() }); if (!up || !up.ok) return { error: `the chat's compartment did not take it: ${(up && up.error) || 'no answer'}` };
+  const dir = path.join(ROOT, up.dir); fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, path.basename(name)); fs.writeFileSync(file, buf);
   const rel = path.relative(ROOT, file).split(path.sep).join('/'), text = buf.toString('utf8');
   let rows; try { rows = require(path.join(ROOT, 'raid', 'pipeline', 'idearium', 'spec-engine', 'phase-specs.cjs')).derive({ map: rel, mapsDir: dir }); } catch (e) { return { error: `I couldn't read its phases: ${e.message}` }; }
   if (!rows.length) return { error: "I couldn't find any phases in it. A phase map lists its phases with their files and depends_on." };
@@ -251,25 +273,25 @@ async function specFlow(name, buf) {
 }
 async function upload(name, buf) {
   if (/\.spec$/i.test(name)) { const r = await specFlow(name, buf); return { ok: r.ok, said: r.said || r.error, raidId: r.raidId }; }
-  const NX = require(path.join(ROOT, 'lib', 'nexus-client.js'));
+  // 2026-12-09 — his: "also uploads go to the respective chats compartment." The file goes in the chat's own compartment (uploads/); the chat
+  // is the compartment, so COS no longer makes one per upload (the old way: POST /api/cos/compartments, superseded and kept in git, §0.3)
   const slug = String(name).toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'upload';
-  const made = await NX.post('cos', '/api/cos/compartments', { name: 'chat-' + slug, purpose: `his upload ${name}, from the chat`, networkIsolated: true, by: 'person' }, { timeout: 20000 }).catch((e) => ({ ok: false, error: e.message }));
-  if (!made || !made.ok) return { error: `COS didn't make the compartment: ${(made && made.error) || 'no answer'}` };
-  const comp = made.compartment; let dir = null;
-  for (const d of [comp.fs && comp.fs.root && path.join(comp.fs.root, 'inbox'), path.join(D, 'uploads', comp.id)].filter(Boolean)) { try { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, path.basename(name)), buf); dir = d; break; } catch (_) {} }
-  if (!dir) return { error: 'the file could not be written into the compartment' };
+  const chatId = cur(), up = egChat('chat-uploads', { id: chatId });
+  if (!up || !up.ok) return { error: `the chat's compartment did not take it: ${(up && up.error) || 'no answer'}` };
+  const comp = { id: chatId, name: chatId }; let dir = null;
+  try { const d = path.join(ROOT, up.dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, path.basename(name)), buf); dir = d; } catch (e) { return { error: `the file could not be written into the chat's compartment: ${e.message}` }; }
   const kind = kindOf(name, buf);
   const hat = { name: ('hat_' + slug.replace(/-/g, '_')).slice(0, 49).replace(/^hat_(\d)/, 'hat_f$1'), baseAgent: 'ollama', compartment: comp.id, compartmentName: comp.name,
-    responsibilities: [{ description: `Work only inside COS compartment ${comp.name} (${comp.id}) and its file ${path.basename(name)} (${kind}); nothing outside it.` }] };
+    responsibilities: [{ description: `Work only inside this chat's compartment ${comp.name} and its file ${path.basename(name)} (${kind}); nothing outside it.` }] };
   let valid = null; try { valid = require(path.join(ROOT, 'lib', 'hat-forge.js')).validate(hat); } catch (e) { valid = { ok: false, errors: [e.message] }; }
   writeJson(path.join(D, 'hats', comp.id + '.hat.json'), { ...hat, valid: valid && valid.ok !== false, at: Date.now() });
   const raid = await call('POST', '/api/raid/input', { text: `I uploaded ${path.basename(name)} into compartment ${comp.name}: understand it, then I'll say what to do with it.`, by: 'person', from: 'chat', args: { compartmentId: comp.id, file: path.join(dir, path.basename(name)), kind, hat: hat.name } });
-  writeJson(STATE, { ...readJson(STATE, {}), compartment: { id: comp.id, name: comp.name, file: path.join(dir, path.basename(name)), kind, hat: hat.name } });
+  writeJson(STATE, { ...readJson(STATE, {}), compartment: { id: comp.id, name: comp.name, chat: chatId, file: path.join(dir, path.basename(name)), kind, hat: hat.name } });
   let said;
   if (kind === 'text') { const a = await reply('nexus', `I just put the file ${path.basename(name)} into compartment ${comp.name}. Read it, say plainly what it is, break it into its parts, and what it could be used for. Here it is:\n\n${buf.toString('utf8').slice(0, 6000)}`);
     said = a.text || a.error; }
   else said = `It's a ${kind} file. The model server has no model for ${kind} yet, so I can't read inside it. It's kept in the compartment for when one is added.`;
-  return { ok: true, said: `Put ${path.basename(name)} into its own compartment, ${comp.name}, with a hat that keeps me inside it. RAID has it as your request.\n\n${said}`, raidId: raid && (raid.input || raid).id, compartment: comp.name, where: dir };
+  return { ok: true, said: `Put ${path.basename(name)} into this chat's compartment (${comp.name}), with a hat that keeps me inside it. RAID has it as your request.\n\n${said}`, raidId: raid && (raid.input || raid).id, compartment: comp.name, where: dir };
 }
 // 2026-11-30 — James: "the cloudflared qr code in the settings, can you have that use the chat. that way i can use it from anywhere?" · "just
 // make it optional" · "in the network settings". A request through the tunnel (Cloudflare marks it: cf-connecting-ip) is let in only when COS
@@ -287,8 +309,8 @@ const SIGNIN = (msg) => `<!doctype html><meta name="viewport" content="width=dev
 
 // 2026-11-30 — James: "copilot and copilot chat should not be seperate". The chat is Co-pilot's: copilot/server.js serves it on its own port
 // through handle() (no process of its own). Run directly (node copilot/chat/server.js) it still serves alone, as a fallback.
-const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/live', '/agents', '/personas', '/pick', '/signin', '/logins']);
-const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/upload') || p.startsWith('/core/') || p === '/build' || p.startsWith('/build/'); };
+const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/chats', '/live', '/agents', '/personas', '/pick', '/signin', '/logins']);
+const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/chats/') || p.startsWith('/upload') || p.startsWith('/core/') || p === '/build' || p.startsWith('/build/'); };
 // 2026-12-06 — James: "like just gie me the ability to use my own system. fuck anything beyond allowing me to have my system build what i want it to"
 // · "im not remembering to type specific words or phrases. copilot is any person." The build is RAID's, in Emerge (raid/pipeline/run.eg, through
 // raid/pipeline/cli.eg); this only starts it, reads its run file and its folder, and passes his verdict. Nothing here decides anything.
@@ -299,9 +321,15 @@ const egCli = (cmd, q) => { const r = _spawnSync(process.execPath, [EG, 'run', '
 // 2026-12-06 — a run's status is read again only when its files change: each open canvas asks every 2 s, and each Emerge read (~0.9 s) held the
 // whole server (COS marked copilot degraded, 7–30 s a page). The run's files are the truth; this only remembers the last answer for them
 const _st = new Map();
-const runStatus = (name) => { const dir = path.join(REQS, name), stamp = ['run.eg', 'request.dag', 'redteam.eg'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { return 0; } }).join('/');
+// 2026-12-09 — where a run lives is said by RAID's home.eg (its chat's compartment, else raid/data/requests), asked once per name: a run never moves
+const _home = new Map();
+const runDir = (name) => { if (_home.has(name)) return _home.get(name); const r = egCli('home-find', { name }); const d = path.join(ROOT, (r && r.dir) || path.join('raid', 'data', 'requests', name)); if (r && r.ok) _home.set(name, d); return d; };
+let _bases = { at: 0, xs: [REQS] };
+const runBases = () => { if (Date.now() - _bases.at < 5000) return _bases.xs; const r = egCli('home-bases', {}); _bases = { at: Date.now(), xs: (r && r.bases ? r.bases : ['raid/data/requests']).map((b) => path.join(ROOT, b)) }; return _bases.xs; };
+const allRuns = () => { const out = []; for (const b of runBases()) { let ds = []; try { ds = fs.readdirSync(b); } catch (_) {} for (const d of ds) { const f = path.join(b, d, 'run.eg'); if (fs.existsSync(f)) { _home.set(d, path.join(b, d)); out.push({ d, f }); } } } return out; };
+const runStatus = (name) => { const dir = runDir(name), stamp = ['run.eg', 'request.dag', 'redteam.eg'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { return 0; } }).join('/');
   const c = _st.get(name); if (c && c.stamp === stamp) return c.st; const st = egCli('run-status', { name }); _st.set(name, { stamp, st }); return st; };
-const egStart = (words, name, round) => { const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
+const egStart = (words, name, round) => { let chat = null; try { chat = cur(); } catch (_) {} const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round, chat }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
 // 2026-12-06 — his: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." The intent,
 // its words live in build.intent beside this file, never here
 const INTENTS = [{ id: 'build', means: 'make something he can see or use: RAID analyses it, Emerge builds it step by step' }];
@@ -318,10 +346,11 @@ async function buildRoute(req, res, send) {
   const body = async () => { let t = ''; for await (const c of req) t += c; try { return JSON.parse(t || '{}'); } catch (_) { return {}; } };
   if (parts.length === 1 && req.method === 'POST') { const b = await body(); const words = String(b.words || '').trim(); if (!words) return json({ ok: false, why: 'nothing to build' });
     const n = 'b' + Date.now().toString(36); egStart(words, n, 1); keep({ id: null, at: Date.now(), text: words, reply: `Building it: run ${n}. Each step shows as it passes.`, by: 'Nexus', build: n }); return json({ ok: true, name: n }); }
-  if (parts.length === 1) { let xs = []; try { xs = fs.readdirSync(REQS).filter((d) => fs.existsSync(path.join(REQS, d, 'run.eg'))).map((d) => ({ name: d, at: fs.statSync(path.join(REQS, d, 'run.eg')).mtimeMs })).sort((a, b) => b.at - a.at); } catch (_) {} return json({ ok: true, runs: xs }); }
+  if (parts.length === 1) { let xs = []; try { xs = allRuns().map((x) => ({ name: x.d, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at); } catch (_) {} return json({ ok: true, runs: xs }); }
   if (!okName(name)) return json({ ok: false, why: 'no such run' });
-  const dir = path.join(REQS, name);
-  if (parts[2] === 'file') { const f = path.resolve(ROOT, String(u.searchParams.get('p') || '')); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
+  const dir = runDir(name);
+  // the page names a run's files by their old place, raid/data/requests/<name>/…: read where the run lives
+  if (parts[2] === 'file') { const pp = String(u.searchParams.get('p') || '').replace(/\\/g, '/'), old = 'raid/data/requests/' + name + '/'; const f = pp.startsWith(old) ? path.join(dir, pp.slice(old.length)) : path.resolve(ROOT, pp); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
     const ext = path.extname(f).toLowerCase(); return send(ext === '.bmp' ? 'image/bmp' : ext === '.png' ? 'image/png' : 'text/plain; charset=utf-8', fs.readFileSync(f)); }
   if (parts[2] === 'verdict' && req.method === 'POST') { const b = await body(); const v = egCli('run-verdict', { name, yes: b.yes === true, why: String(b.why || '') });
     if (b.yes !== true) { const st = runStatus(name); const base = name.replace(/-r\d+$/, ''), round = (Number((/-r(\d+)$/.exec(name) || [])[1]) || 1) + 1, n = `${base}-r${round}`;
@@ -335,7 +364,10 @@ async function buildRoute(req, res, send) {
     egStart(String(st.words), name, Number(st.round) || 1); _st.delete(name); return json({ ok: true, name }); }
   const st = runStatus(name); return json(st);
 }
-async function handle(req, res) {
+// each request runs inside the chat it names (?chat=<id>); the chat itself is resolved when first needed (cur)
+function handle(req, res) { let want = null; try { want = new URL(req.url, 'http://x').searchParams.get('chat'); } catch (_) {}
+  return CHAT.run({ want, id: null, turns: null }, () => handleInner(req, res)); }
+async function handleInner(req, res) {
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
   if (req.headers['cf-connecting-ip'] && await signinNeeded()) {
     if (req.url === '/signin' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; const pass = new URLSearchParams(t).get('pass') || '';
@@ -346,6 +378,16 @@ async function handle(req, res) {
       res.writeHead(303, { location: '/', 'set-cookie': `nxchat=${tok}; Max-Age=${30 * 86400}; Path=/; HttpOnly; Secure; SameSite=Strict`, 'cache-control': 'no-store' }); return res.end(); }
     if (!signedIn(cookieOf(req))) return send('text/html; charset=utf-8', SIGNIN(''));
   }
+  // 2026-12-09 — each chat its own compartment: the list read from the compartments; new; archive or delete (his: "options for both. archive or delete.")
+  { const p = req.url.split('?')[0];
+    if (p === '/chats' && req.method === 'GET') return send('application/json', JSON.stringify({ ok: true, chats: chats(), current: cur() }));
+    if (p === '/chats/new' && req.method === 'POST') return send('application/json', JSON.stringify(egChat('chat-new', {})));
+    const m = /^\/chats\/([A-Za-z0-9_-]+)\/(archive|restore|delete)$/.exec(p);
+    if (m && req.method === 'POST') return send('application/json', JSON.stringify(egChat('chat-' + m[2], { id: m[1] })));
+    // 2026-12-09 — his: "also add rename."
+    const rn = /^\/chats\/([A-Za-z0-9_-]+)\/rename$/.exec(p);
+    if (rn && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let title = ''; try { title = String(JSON.parse(t).title || ''); } catch (_) {}
+      return send('application/json', JSON.stringify(egChat('chat-rename', { id: rn[1], title }))); } }
   if (req.url === '/build' || req.url.startsWith('/build/') || req.url.startsWith('/build?')) return buildRoute(req, res, send);
   if (req.url.startsWith('/upload') && req.method === 'POST') { const name = decodeURIComponent((new URL(req.url, 'http://x').searchParams.get('name')) || 'upload.bin'); const parts = []; let n = 0;
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }
@@ -371,14 +413,14 @@ async function handle(req, res) {
     const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.web && String(b.web).startsWith('web:')) st.agent = String(b.web); else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
   // 2026-11-29 — James: "pipeline stays on the pipeline. chat is the chat." The chat shows what was said in the chat: its own turns, in order,
   // with RAID's filing of each (only requests RAID has from: 'chat'); what he typed in COS's console stays there
-  if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
-    return send('application/json', JSON.stringify({ inputs: turns().map((t) => ({ ...((t.id && raid.get(t.id)) || {}), id: t.id || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.build ? { build: t.build } : {}), ...(t.error ? { replyError: t.error } : {}) })) })); }
+  if (req.url.split('?')[0] === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
+    return send('application/json', JSON.stringify({ chat: cur(), inputs: turns().map((t) => ({ ...((t.input && raid.get(t.input)) || {}), id: t.input || `turn-${t.at}`, text: t.text, at: t.at, reply: t.reply, replyBy: t.by, ...(t.build ? { build: t.build } : {}), ...(t.error ? { replyError: t.error } : {}) })) })); }
   // 2026-11-30 — James: "the way the models stream to the work area, the chat needs to do that also. it doesn't update". The model server keeps
   // each call's text so far (partial, partialThinking); /live gives the chat's own running call (session cos-chat), the way the canvas reads it
   if (req.url === '/live') { const j = await ask(3749, 'GET', '/api/jobs', null, 5000, 'the model server');
     const run = ((j && j.jobs) || []).filter((x) => x.sessionId === 'cos-chat' && x.status === 'running').sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
     return send('application/json', JSON.stringify(run ? { live: true, text: run.partial || '', thinking: run.partialThinking || '', model: run.model || null } : { live: false })); }
-  if (req.url === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
+  if (req.url.split('?')[0] === '/say' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let text = ''; try { text = String(JSON.parse(t).text || '').trim(); } catch (_) {}
     if (!text) return send('application/json', JSON.stringify({ ok: false, error: 'nothing to send' }));
     const rt = route(text);
     if (/^(start|begin|go|run)( the)? (building|build|it|pipeline)[\s.!]*$/i.test(text)) { const lp = readJson(STATE, {}).lastPipeline;
@@ -392,10 +434,10 @@ async function handle(req, res) {
     // 2026-12-06 — his: "It can ask if it doesn't know." While a build is asking him something, what he says next is his answer, in his words
     // the build that is asking is found from the builds' own run files (newest first), not from the chat's turns: a "try again" round has no turn
     // 2026-12-06 — only the newest build may take his next words as its answer: an older build left asking swallowed "hello" and a new request
-    const asking = (() => { try { return fs.readdirSync(REQS).map((d) => ({ d, f: path.join(REQS, d, 'run.eg') })).filter((x) => fs.existsSync(x.f))
+    const asking = (() => { try { return allRuns()
       .map((x) => ({ ...x, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at).slice(0, 1).find((x) => /\n\s*state = "asking"/.test(fs.readFileSync(x.f, 'utf8'))); } catch (_) { return null; } })();
     // and only when the chat's last turn was about that build (its start, an answer to it, or its try-again round): talk since then is new talk
-    const lastTurn = (() => { try { const ls = fs.readFileSync(TURNS, 'utf8').trim().split('\n'); return JSON.parse(ls[ls.length - 1]); } catch (_) { return null; } })();
+    const lastTurn = turns().slice(-1)[0] || null;
     const baseOf = (n) => String(n || '').replace(/-r\d+$/, '');
     const about = lastTurn && (lastTurn.build || lastTurn.answers);
     if (asking && !(about && baseOf(about) === baseOf(asking.d))) asking.stale = true;
