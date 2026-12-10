@@ -329,3 +329,18 @@ James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make t
 PR7 changes (newer wins, §8.8): no separate heartbeat ask. A compartment's events are its heartbeat: every event it emits, and every crossing
 into it, is a beat. Its rhythm is learned from its own events (the pulse kind's baseline); a silence longer than its own baseline allows is
 the thing said, never a probe sent. A compartment never asked and emitting nothing is quiet, and is not called down for it.
+
+## ADDENDUM 2026-12-09 (later) — a new system announces itself to COS's UI (his)
+James, 2026-12-09, verbatim: "i want systems to anounce themselves to the cos ui as a new system. maybe the use cos api route? / no json file. at all"
+Found (the coder's): PR1's announcing went through the orchestrator's registry (createPulse), and the orchestrator was retired 2026-12-06, so
+that road is gone. The two readings of "maybe the use cos api route?", side by side:
+  (a) a system announces by its core file joining RAID's field (the "joined" link, raid/core/field.eg); COS supervises the field, sees a module
+      it has not seen, and its UI shows it as a new system. COS's UI reads that through COS's own route, which is COS reading its own state.
+  (b) a system calls a COS API route (POST /api/systems/announce) to say it is there.
+The coder's pick is (a): his 2026-12-09 "stop using a server and start calling through each systems core" and "contracts when it isn't being
+accessed" mean a system is not running to call anything; its core file joining is the announcement, and COS's route stays COS's own.
+  PR8_a_new_system_announces_to_cos_ui:
+    depends_on: [PR7_the_core_emits_each_compartments_pulse]
+    files: [raid/core/field.eg, raid/core/make_cores.eg, cos/]
+    does: a new system's core file joins RAID's field; the joined link is its announcement; COS hears it (PR6, never polls) and its UI lists a
+      new system, with its word (hooks, data, units, calls), the first time it is seen; no file edited anywhere else.

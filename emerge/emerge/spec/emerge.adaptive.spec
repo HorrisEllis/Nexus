@@ -709,3 +709,19 @@ spec:
 # ── ADDENDUM 2026-12-09 (0.60.820) — two kinds: condition and task (AD14; his) ──
 # James, 2026-12-09: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec" emerge/kinds/condition.eg (fields; not run) and emerge/kinds/task.eg (fields; opening it runs its run, exit 0
 # done, nothing to run refused). Each one file; delete it and the kind is gone. Read by RAID (raid/pipeline/tasks.eg; L9).
+
+# ADDENDUM 2026-12-09 — no JSON file at all (his; AD7's JSON half widened from declarations to everything)
+# James, 2026-12-09, verbatim: "i want systems to anounce themselves to the cos ui as a new system. maybe the use cos api route? / no json file. at all"
+# 2026-12-05 was "no json!! emerge only. no md no json." for declarations; this is every file. Counted (the coder's, 2026-12-09): 961 .json files
+# tracked: 473 in _archive, 273 under a data/ folder (tracked against the rule "never commit data"), 38 Node's own (package.json, lockfiles,
+# tool configs), the rest declarations and settings (cos 46, raid 22, lib 19, emerge 17, guardian 16, clear-glass 12, …). 77 .eg files read or
+# write JSON (parse_json, to_json; raid/pipeline 23, emerge 10); Emerge's checker carries its builtins as JSON (native/check_env_text.eg), and
+# window.eg reads window-screen.json.
+#   AD7b_no_json_at_all:
+#     depends_on: [AD7_yaml_and_markdown_into_his_format]
+#     files: [emerge/kinds/convert/json.eg, emerge/emerge/lang/native/, emerge/emerge/lang/cie/, raid/, cos/]
+#     does: in this order, each step proven before the next: (1) Emerge itself reads and writes no JSON (its checker's builtins, window's screen,
+#       lang/cie: .eg boxes); (2) every .eg program that reads or writes JSON reads and writes .eg boxes instead (77 files); (3) every
+#       declaration and setting converted by convert/json.eg, read back equal, the JSON removed (each system's own, one at a time); (4) the
+#       data/ JSON untracked (it was never to be committed); (5) Node's own JSON (package.json and the rest) goes when Node goes (his "i want
+#       node gone"); (6) _archive's 473 last, his call whether they convert or stay archived as they are. No new JSON is written from today.
