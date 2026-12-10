@@ -1118,6 +1118,6 @@ stays the ratchet; the wall is the proof.
 # <hook> <ask>`). lib/versionium-record.js asks that way. Proven: an undeclared hook and a missing message refused and written; a commit
 # admitted, written and answered on one chain, 72 ms. Not yet, said: versionium/compartment.json and compartment.eg still exist (the next
 # smallest step: the core file the only one, the JSON gone); the other systems' core files are still made by make_cores.eg.
-# 0.60.842 (his, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"):
+# 0.60.856 (his, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"):
 # versionium/compartment.json, compartment.eg and interaction-contract.json deleted; versionium.eg the only core file; COS declares no
 # Versionium, so its Node server is not started again; record() through the core only. Next smallest: the old commits into the ledger.
