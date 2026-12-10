@@ -6,10 +6,16 @@
 // Why Versionium first: of the Node processes on his PC it was the largest (2.3 GB, "degraded"): its server kept every commit in memory
 // (JaaStore tables). Here a commit is appended to versionium/data/versionium.ledger.eg reading only its last entry (lang/cie/ledger_eg.eg).
 // The drawbridge contract (emerge/kinds/drawbridge.eg): <exe> <hook> <ask file>; the ask is a box, the answer a box on the output.
+//   versionium.exe ask <hook> <ask>   the way in (his, 2026-12-09: "The crf-cie-eg is the new drawbridge."): the ask crosses CRF-CIE-EG
+//                                     against the hooks the core declares (versionium/versionium.eg), the verdict written first; admitted,
+//                                     this same program answers it as below
 //   versionium.exe commit  <ask>   ask: message, branch, system, caused_by, kind, by, version, box change   → answer: ok, seq, hash
 //   versionium.exe history <ask>   ask: system?, branch?, limit?                                            → answer: ok, count, box c<seq> …
 use "../emerge/emerge/lang/cie/ledger_eg.eg" as LE
 use "../emerge/kinds/core/box.eg" as bx
+use "../emerge/emerge/lang/cie/crf.eg" as CRF
+
+let CORE = "versionium/versionium.eg"
 
 let LEDGER = "versionium/data/versionium.ledger.eg"
 
@@ -68,9 +74,11 @@ fn history(root: string, ask: map): map {
   let n = num(get(f, "limit", 50))
   var kept = []
   for e in LE.entries(root + "/" + LEDGER) {
+    // the same ledger holds CRF-CIE-EG's crossings (each ask's verdict and answer): history is the commits
+    let is_commit = e.kind == "commit"
     let sys_ok = not has(f, "system") or get(e.body, "system", "") == f.system
     let branch_ok = not has(f, "branch") or get(e.body, "branch", "") == f.branch
-    if sys_ok and branch_ok { kept = push(kept, e) }
+    if is_commit and sys_ok and branch_ok { kept = push(kept, e) }
   }
   var start = len(kept) - n
   if start < 0 { start = 0 }
@@ -90,6 +98,22 @@ test "a commit is appended to the core's ledger and read back by history, newest
   expect len(cos.entries) == 1 and cos.entries[0].body.message == "one"
 }
 
+test "an ask crosses CRF-CIE-EG against the core's hooks: one it does not declare, or one missing what it needs, is refused and written" {
+  let db = way_in(".")
+  let hooks = map(CRF.hooks(db), fn(h) = h.name)
+  expect hooks contains "commit" and hooks contains "history", str(hooks)
+  let root = "emerge/data/tests/versionium-crf"
+  for d in ["emerge/data", "emerge/data/tests", root] { if not path_exists(d) { make_dir(d) } }
+  let rec = root + "/versionium.ledger.eg"
+  if path_exists(rec) { remove_path(rec) }
+  write_file(root + "/no-message.eg", "field ask : ask id \"t1\" uuid \"00000000-0000-0000-0000-0000000000b1\" \{\n  system = \"x\"\n\}\n")
+  let lacking = CRF.ask(db, rec, ".", "commit", root + "/no-message.eg")
+  expect not lacking.ok, lacking.text
+  let unknown = CRF.ask(db, rec, ".", "erase", root + "/no-message.eg")
+  expect not unknown.ok and find_text(unknown.text, "no hook erase") >= 0, unknown.text
+  expect len(LE.entries(rec)) >= 2, "each refusal is in the ledger"
+}
+
 test "a commit without its message is refused, and nothing is written" {
   let root = "emerge/data/tests/versionium-refused"
   for d in ["emerge/data", "emerge/data/tests", root] { if not path_exists(d) { make_dir(d) } }
@@ -97,8 +121,20 @@ test "a commit without its message is refused, and nothing is written" {
   expect not r.ok and not path_exists(root + "/" + LEDGER)
 }
 
+/** the core's way in: its drawbridge box, read from the core file */
+fn way_in(root: string): map {
+  let p = bx.parse(read_file(root + "/" + CORE), [])
+  if not p.ok { raise(CORE + " does not read: " + p.why) }
+  for c in p.boxes[0].boxes { if c.kind == "drawbridge" { return c } }
+  raise(CORE + " has no way in (a drawbridge box)")
+}
+
 let a = args()
-if len(a) >= 2 {
+if len(a) >= 3 and a[0] == "ask" {
+  let r = CRF.ask(way_in("."), LEDGER, ".", a[1], a[2])
+  print(r.text)
+  if not r.ok { exit(1) }
+} else if len(a) >= 2 {
   let hook = a[0]
   var said = ""
   try {

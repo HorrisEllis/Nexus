@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.841: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-841-2026-12-09-the-core-is-the-compartment : section id "changelog.0.60.841.s-0-60-841-2026-12-09-the-core-is-the-compartment" uuid "8e5b3d2a-4f9c-4a61-b2c7-841202612090" {
+  # 0.60.841 — 2026-12-09 — one first: Versionium's core is its compartment; CRF-CIE-EG is its way in
+  James, 2026-12-09: "The core is the new compartment. No json" · "Do the smallest at a time." · "One first." · "The crf-cie-eg is the new
+  drawbridge."
+
+  - versionium/versionium.eg is Versionium's compartment: it declares its hooks (commit, needing a message; history) and its ledger; it is
+    edited there, and raid/core/make_cores.eg no longer remakes it.
+  - An ask crosses CRF-CIE-EG (lang/cie/crf.eg ask) against those hooks before anything runs, the verdict in
+    versionium/data/versionium.ledger.eg; admitted, versionium.exe answers. One program, two roles: `versionium.exe ask <hook> <ask>` is the
+    way in, `versionium.exe <hook> <ask>` the answer it runs. History counts only commits (the crossings share the ledger).
+  - lib/versionium-record.js asks through the way in.
+  - Proven: way-in 3/3 native (one new: an undeclared hook and a missing message refused and written); a real commit admitted, written and
+    answered on one chain in 72 ms; "erase" refused, naming the hooks.
+  - Next smallest, not done: versionium/compartment.json and compartment.eg removed, the core file the only compartment.
+}
