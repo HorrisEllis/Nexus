@@ -2375,7 +2375,10 @@ class IpcBridge {
   // 0.60.840 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
   _cdDeps() {
     return { bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options, driver: this.driver, dom: this.dom,
-      gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} } };
+      gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} },
+      // 0.60.841 — a bookmark's account opens in its own window (main's openAgentWindow for acct-<id>, the bookmarks bar's way), and every stop
+      // is his setting, global or per site (site-settings readers, the one resolver)
+      open: (d) => this.openFn?.(d), policy: (url) => require('../site-settings/readers').cleardriverPolicy(url) };
   }
   async _autofillPick({ agentId = 'default', fieldType, profileId = null, label = null, fill = true, minConfidence = 'medium' } = {}) {
     let wc = null; try { wc = this.dom && this.dom._getWebContents(agentId); } catch (_) {}

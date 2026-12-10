@@ -43,12 +43,17 @@ test "CD-05 a job with nothing to fill is refused" {
   expect not D.plan({ values: {} }, BMS[0], SITE, PROFS).ok
 }
 
-test "CD-06 the page opens in the jar of the profile its account is in (the cookies' one source of truth); no profile, refused" {
-  let r = D.plan({ values: { title: "x" } }, BMS[2], SITE, { resolved: P2, default: P1 })
-  expect r.ok and r.profile == "p2" and r.partition == "persist:profile-p2"
-  expect D.plan({ values: { title: "x" } }, BMS[1], SITE, { resolved: null, default: P1 }).partition == "default"
-  let no = D.plan({ values: { title: "x" } }, { id: "b9", url: "https://x.com", accountId: "ghost" }, SITE, { resolved: null, default: P1 })
-  expect not no.ok and no.why contains "no profile"
+// CD-06 rewritten 0.60.841 (his: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to."): it asserted that an
+// account in no profile was refused; now the page opens where its bookmark opens, and nothing is refused for its account (§8.8).
+test "CD-06 the page opens where its bookmark opens: no account, the job's window; the default profile's account, default; any other, its own window" {
+  let none = D.plan({ values: { title: "x" }, agentId: "w7" }, BMS[1], SITE, { resolved: null, default: P1 })
+  expect none.ok and none.window == "w7" and none.profile == "p1"
+  let mine = D.plan({ values: { title: "x" } }, BMS[0], SITE, { resolved: P1, default: P1 })
+  expect mine.ok and mine.window == "default"
+  let other = D.plan({ values: { title: "x" } }, BMS[2], SITE, { resolved: P2, default: P1 })
+  expect other.ok and other.window == "acct-acc-b" and other.profile == "p2"
+  let ghost = D.plan({ values: { title: "x" } }, { id: "b9", url: "https://x.com", accountId: "ghost" }, SITE, { resolved: null, default: P1 })
+  expect ghost.ok and ghost.window == "acct-ghost" and ghost.profile == null
 }
 
 // 0.60.840 — the run. James Brooks, 2026-12-10: "Clear driver."
@@ -80,4 +85,15 @@ test "CD-09 values_of: name = value per line; the value keeps its own = signs; a
   expect r.ok and r.values.title == "WordPress sites" and r.values.description == "a=b c"
   expect len(r.bad) == 2 and (r.bad contains "not a line")
   expect not D.values_of("nothing here").ok
+}
+
+// 0.60.841 — James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter"
+test "CD-10 may_submit: only with submit = auto, and only when every value went in, none failed, none missing, no gap" {
+  let done = { filled: [{ key: "title" }], failed: [], missing: [], gaps: [] }
+  expect D.may_submit({ submit: "auto" }, done).ok
+  expect not D.may_submit({ submit: "hold" }, done).ok and (D.may_submit({}, done).why contains "hold")
+  expect not D.may_submit({ submit: "auto" }, { filled: [], failed: [], missing: [], gaps: [] }).ok
+  expect (D.may_submit({ submit: "auto" }, { filled: [1], failed: [1], missing: [], gaps: [] }).why contains "failed")
+  expect (D.may_submit({ submit: "auto" }, { filled: [1], failed: [], missing: [1], gaps: [] }).why contains "not on this page")
+  expect (D.may_submit({ submit: "auto" }, { filled: [1], failed: [], missing: [], gaps: ["budget"] }).why contains "never picked")
 }

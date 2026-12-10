@@ -8,7 +8,7 @@
  * bounds come from the same key table that validates a site's value (src/site-settings/keys.js), so the two never disagree.
  */
 (function () {
-  const { cg, h, call, toast, field, pane, row, toggle, section, goto, btn } = window.CGS;
+  const { cg, h, call, toast, field, pane, row, toggle, section, goto, btn, select } = window.CGS;
   const setOpt = (patch, msg) => call(() => cg.options.set(patch), 'save').then(() => msg && toast(msg));
 
   function msInput(cur, k, save) {
@@ -45,7 +45,7 @@
   async function jobsPane() {
     const r = await ask(() => cg.cleardriver.sites());
     const bms = (r && r.ok && r.bookmarks) || [];
-    const siteRows = bms.map(b => row(b.title || b.url, `${b.url}${b.accountId ? ' · an account' : ''}`,
+    const siteRows = bms.map(b => row(b.title || b.url, `${b.url}${b.accountId ? ' · opens in its account\u2019s window' : ''}${b.allowedFrom === 'global' ? ' · on from every site' : ''}`,
       toggle(!!b.allowed, async (on) => { const x = await ask(() => cg.cleardriver.allow({ url: b.url, on })); if (x && x.ok) toast(on ? `ClearDriver may fill ${b.title || b.url}` : `ClearDriver is off for ${b.title || b.url}`); else if (x) toast(x.why || x.error, 'bad'); }, 'On for ClearDriver')));
     const pickBm = select([{ value: '', label: 'Choose a bookmark' }, ...bms.map(b => ({ value: b.id, label: `${b.allowed ? '' : '(off) '}${b.title || b.url}` }))], '', { 'aria-label': 'Bookmark', class: 'cd-bookmark' });
     const text = h('textarea', { rows: '5', class: 'cd-values', placeholder: 'One per line, name = value\ntitle = WordPress sites for wineries\nprice = 150', 'aria-label': 'The job: name = value lines' });
@@ -64,12 +64,40 @@
       if (!pickBm.value) return toast('Choose a bookmark first', 'bad');
       say(await ask(() => cg.cleardriver.run({ bookmark: pickBm.value, text: text.value })));
     }, 'primary');
-    return pane({ title: 'Jobs to bookmarks', sub: 'A job opens its bookmark, fills each name into the field picked for it, and stops before submit. Submitting is yours.',
+    return pane({ title: 'Jobs to bookmarks', sub: 'A job opens its bookmark (in its account\u2019s window when it has one), fills each name into the field picked for it, then holds or submits as set above. The switch here is this site\u2019s own.',
       body: [
         ...(r && r.ok === false ? [row('ClearDriver did not answer', r.why || '', null)]
           : siteRows.length ? siteRows : [row('No bookmarks yet', 'Bookmark a page with the ☆ in the address bar first.', null)]),
         h('div', { class: 'grid' }, field('Bookmark', pickBm), field('The job', text, 'name = value, one per line'), field('', run)),
         out,
+      ] });
+  }
+
+  // 0.60.841 — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an autonous system. I'm not a
+  // baby sitter". The values for every site (options cleardriver.*); a site's own value, set in Settings › Sites › ClearDriver jobs, wins.
+  function everySitePane(o, k) {
+    const c = { allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report', ...(o.cleardriver || {}) };
+    const save = (patch, msg) => setOpt({ cleardriver: patch }, msg);
+    const choose = (name, opts, labels) => {
+      const sel = select(opts.map(v => ({ value: v, label: labels[v] || v })), c[name], { 'aria-label': name, 'data-opt': `cleardriver.${name}` });
+      sel.addEventListener('change', () => save({ [name]: sel.value }, `${labels[sel.value] || sel.value}, on every site without its own choice`).catch(e => toast(e.message, 'bad')));
+      return sel;
+    };
+    const on = toggle(c.allowed === true, (v) => save({ allowed: v }, v ? 'ClearDriver fills jobs on every site (a site can still say no)' : 'ClearDriver fills jobs only on sites switched on'), 'Every site');
+    on.dataset.opt = 'cleardriver.allowed';
+    const wk = (k.keys || []).find(x => x.key === 'cleardriver.waitMs') || { min: 5000, max: 600000, does: 'wait' };
+    const wait = msInput(c.waitMs, wk, (n) => save({ waitMs: n }, `Waits up to ${n / 1000} s for a human check`));
+    wait.dataset.opt = 'cleardriver.waitMs';
+    return pane({ title: 'Jobs on every site', sub: 'What ClearDriver does on its own, everywhere. A site\u2019s own choice (Settings › Sites › ClearDriver jobs) wins.', flush: true,
+      body: [
+        row('Fill jobs on every site', 'Off: only on sites you switch on below or in Site settings.', on),
+        row('After filling', 'Submit by itself only when every value went in, none failed, none missing, none left to pick.',
+          choose('submit', ['hold', 'auto'], { hold: 'Hold for me', auto: 'Submit by itself' })),
+        row('A captcha or human check', 'Wait gives it time to clear (you, or ErosmancerOS) before filling.',
+          choose('humanCheck', ['stop', 'wait', 'ignore'], { stop: 'Stop', wait: 'Wait for it to clear', ignore: 'Fill anyway' })),
+        row('Wait for it, up to (ms)', 'Only when the human check is set to wait.', wait),
+        row('A name never picked on the site', 'Pick opens the element picker for it during the run; it is kept for every job after.',
+          choose('gaps', ['report', 'pick'], { report: 'Report it', pick: 'Open the picker' })),
       ] });
   }
 
@@ -93,6 +121,7 @@
         pane({ title: 'Timeouts', sub: 'Defaults were 30 s and 10 s.', body: h('div', { class: 'grid' },
           field('Navigate (ms)', nav, 'How long a page may take to load'),
           field('Wait for an element (ms)', wait, 'How long a wait for a selector may take')) }),
+        everySitePane(o, k),
         await jobsPane(),
         await gatesPane(),
       ];

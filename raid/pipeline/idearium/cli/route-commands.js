@@ -1668,7 +1668,7 @@ export const SPEC = [
   // what to do with the request." A job to a bookmark: opened, filled, stopped before submit (never a click); as an agent, so a site's
   // "agents may drive" holds. Switching a site on is his, on Settings › ClearDriver.
   { key: 'glass.cleardriver', repo: false, usage: 'glass cleardriver sites | run (--bookmark <id> | --url <u>) [--account a] [--agent id] name=value… | pick <name> [--agent id]',
-    about: 'ClearDriver: the bookmarks and whether each site is on; send a job to a bookmark (filled, held for his submit); pick the field for a name on the page open now',
+    about: 'ClearDriver: the bookmarks and whether each site is on; send a job to a bookmark (opened in its account\'s window, filled, then held or submitted as his settings say, global or per site); pick the field for a name on the page open now',
     need: (a) => { const v = (a.args || [])[0]; if (v === 'sites') return null; if (v === 'pick') return a.args[1] ? null : 'pick <name>';
       if (v === 'run') return (a.flags.bookmark || a.flags.url) && a.args.slice(1).some(x => x.includes('=')) ? null : 'run (--bookmark <id> | --url <u>) name=value…';
       return 'sites | run | pick'; },

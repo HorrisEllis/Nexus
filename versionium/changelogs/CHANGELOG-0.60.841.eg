@@ -1,0 +1,35 @@
+// CHANGELOG-0.60.841: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-841-2026-12-10-cleardriver-options : section id "changelog.0.60.841.s-0-60-841-2026-12-10-cleardriver-options" uuid "9e2b6f5c-71ad-4131-9c86-7fcd04cbeab9" {
+  # 0.60.841 — 2026-12-10 — ClearDriver: a bookmark opens its account; every stop an option, global or per site
+  James, 2026-12-10, on 0.60.840's "A bookmark tied to another profile's account is refused until opening a window in that profile is
+  built.": "Nope. So bookmarks are hooked into the cookies. They open the account they linked to. Can you add options for all of that. Like
+  turning it global or per site. This is an autonous system. I'm not a baby sitter"
+
+  - The refusal is gone. A bookmark linked to an account opens in that account's own window (acct-<id>, its sign-in restored by main's
+    openAgentWindow), the same window the bookmarks bar opens; a bookmark with no account, or the default profile's, runs in the default
+    window. In Emerge: cleardriver.eg opens_in (CD-06 rewritten: it asserted the refusal).
+  - Every stop is now a setting, each with a global value and a per-site override (the site-settings key table, feature cleardriver):
+    on for this site (allowed), submit (hold | auto), a human check (stop | wait | ignore), how long to wait (waitMs), gaps (report |
+    pick). Resolved site, then global, then default; each result says which. The defaults are 0.60.840's behaviour.
+  - Submit auto sends the form only when every value was placed and nothing failed or is missing (cleardriver.eg may_submit, CD-10);
+    otherwise it holds and says why. Wait polls the human check until it clears or the time runs out. Pick opens the element picker for
+    each gap during the run and fills what it learns.
+  - Where: Settings › ClearDriver › Jobs on every site (the global values); Settings › Sites › a site › ClearDriver jobs (per site).
+  - Found and fixed: 0.60.840's Settings › ClearDriver pane used select without importing it, so it would have thrown on opening. CDR-15
+    now renders the screen with stand-ins and fails on exactly that. SU-01 expected the Sites groups without downloads (SP7) and failed
+    before this; it now lists downloads and cleardriver and passes.
+  - Tests: cleardriver.eg 10/10; tests/modules/test-cleardriver-run.test.js 15/15; site-settings-ui 3/3; site readers 7/7; opportunity
+    29/29; bookmark macros 5/5; Clear Glass phase 2 28/28; autofill 16/16.
+}
+
+field not-done : section id "changelog.0.60.841.not-done" uuid "9f85996c-1da6-408e-95c9-8c68fe5bd210" {
+  ### Not done
+  - The first live run in Clear Glass on his machine (no Electron here): the account window, auto submit and wait are checked with
+    stand-ins only.
+  - Already failing before this release, unchanged (counts compared with the change stashed): clear-glass-accounts 1,
+    test-cg-accounts-portal-settings 5, test-eros-hooks 1, test-global-settings GS-05, test-pipeline-gates PG-05, test-site-keys SK-04,
+    test-versionium-everywhere 1, test-autofill-learn-macro JA5-04.
+  - Version numbers: 0.60.838 to 0.60.851 from an earlier canvas session are not on GitHub; if they exist on his machine, they clash with
+    this branch's 0.60.838 to 0.60.841.
+}

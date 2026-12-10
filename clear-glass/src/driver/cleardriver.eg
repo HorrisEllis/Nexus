@@ -61,24 +61,29 @@ fn learned(settings: map): map {
   return m
 }
 
-/** the profile the page opens in: the bookmark's account's (the job may name one it is in); no account, the default profile */
-fn profile_for(profiles: map, bookmark: map): map {
+/** where the page opens: where its bookmark opens (0.60.841). James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They
+ *  open the account they linked to." No account: the job's own window. An account in the default profile: the default window. Any other
+ *  account: its own window, acct-<account>, with its own session and its sign-in restored (the bookmarks bar's account windows). Never refused.
+ *  (0.60.745's profile_for refused an account in no profile, and 0.60.840 refused one in another profile; both superseded, §8.8.) */
+fn opens_in(profiles: map, bookmark: map, job: map): map {
   let a = _acct(bookmark)
-  if a == null {
-    let d = get(profiles, "default", null)
-    if d == null { return { ok: false, why: "no default profile" } }
-    return { ok: true, profile: d }
-  }
+  let d = get(profiles, "default", null)
+  var did = null
+  if d != null { did = get(d, "id", null) }
+  if a == null { return { window: get(job, "agentId", "default"), profile: did, via: "no account: the job's window" } }
   let p = get(profiles, "resolved", null)
-  if p == null or index_of(get(p, "accounts", []), a) < 0 { return { ok: false, why: "account " + str(a) + " is in no profile: its cookies have no jar" } }
-  return { ok: true, profile: p }
+  if p != null and index_of(get(p, "accounts", []), a) >= 0 and get(p, "id", null) == did {
+    return { window: "default", profile: did, via: "the account is in the default profile" }
+  }
+  var pid = null
+  if p != null { pid = get(p, "id", null) }
+  return { window: "acct-" + str(a), profile: pid, via: "the account's own window" }
 }
 
 fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
-  let pr = profile_for(profiles, bookmark)
-  if not pr.ok { return pr }
+  let at = opens_in(profiles, bookmark, job)
   if get(settings, ALLOWED, false) != true {
-    return { ok: false, why: "this site is not switched on for ClearDriver (" + ALLOWED + "): read its terms, then switch it on in its site settings" }
+    return { ok: false, why: "ClearDriver is off for this site (" + ALLOWED + "): switch it on for this site in Settings › Sites, or for every site in Settings › ClearDriver" }
   }
   let values = get(job, "values", {})
   if len(keys(values)) == 0 { return { ok: false, why: "the job carries no values" } }
@@ -88,7 +93,7 @@ fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
   let steps = map(placed, fn(n) = { key: n, element: find(keys(picked), fn(e) = picked[e] == n), value: values[n] })
   let gaps = filter(names, fn(n) = not (placed contains n))
   return { ok: true, bookmark: get(bookmark, "id", null), url: get(bookmark, "url", null), account: _acct(bookmark),
-           profile: pr.profile.id, partition: pr.profile.partition, steps: steps, gaps: gaps,
+           profile: at.profile, window: at.window, opens: at.via, steps: steps, gaps: gaps,
            held: "submit is his: the plan fills and stops" }
 }
 
@@ -137,4 +142,15 @@ fn values_of(text: string): map {
   }
   if len(keys(values)) == 0 { return { ok: false, values: values, bad: bad, why: "no \"name = value\" line" } }
   return { ok: true, values: values, bad: bad }
+}
+
+/** may it submit by itself (0.60.841)? Only when his settings say auto (site, else global) and the run left nothing undone: every value in,
+ *  nothing failed, nothing missing, no gap. Otherwise held, and why. James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter" */
+fn may_submit(policy: map, result: map): map {
+  if get(policy, "submit", "hold") != "auto" { return { ok: false, why: "held: submit is set to hold (Settings › ClearDriver, or the site's)" } }
+  if len(get(result, "filled", [])) == 0 { return { ok: false, why: "held: nothing was filled" } }
+  if len(get(result, "failed", [])) > 0 { return { ok: false, why: "held: a value failed to go in" } }
+  if len(get(result, "missing", [])) > 0 { return { ok: false, why: "held: a picked field is not on this page" } }
+  if len(get(result, "gaps", [])) > 0 { return { ok: false, why: "held: a name was never picked on this site" } }
+  return { ok: true }
 }
