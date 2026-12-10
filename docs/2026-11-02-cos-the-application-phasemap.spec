@@ -503,3 +503,17 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # To build under CA9 c: the installer installs the service (one admin prompt) pointing at the chosen Nexus root (now D:/Emergence/Nexus), and
 # its uninstaller stops and deletes it (and the old NexusCOS if present) before removing files, then asks whether to keep COS's settings and
 # data. Checked by a test that reads the uninstall step for the service's stop and delete.
+
+# ── ADDENDUM 2026-12-09 — CA9: no cos.exe; emerge.exe runs the service, .eg for the rest (his) ──
+# James, 2026-12-09, verbatim: "is the service and cos.exe updated? like what if we don't even use .exe for cos. we use emerge.ege for the
+# service and then use .eg for the rest."
+# Found the same day: the COS Windows service (AUTO_START, running) is emerge/data/services/COS.exe (the Emerge service manager, written
+# by emerge/kinds/service.eg, built 2026-12-07 15:14) running cos/app/service-host/cos.service.eg. Two things are not his yet: (1) COS.exe is
+# a copy made by service.eg (it copies the exe to <name>.exe because Windows holds a running service's exe), built before the core changed
+# today (WARP 2 in the core, 0.60.819; the encoder fix); (2) cos.service.eg's run box starts node.exe lib/nexus/autopilot.js: under the
+# Emerge service, COS itself is still Node. cos/app/bin/cos-svc.exe (C#, 2026-12-04) is no longer what Windows runs.
+# His reading, mapped: one emerge.exe, the service is a .eg file, everything else .eg. Windows needs one executable named in the service's
+# registration; it can be emerge.exe with the .eg as its argument, so no cos.exe exists. The copy exists so emerge.exe can be rebuilt
+# while the service runs (the coder's reading of service.eg line 103, to confirm when built). Then the run box starts COS's own .eg (its
+# supervisor and manager in Emerge: CA9 b's "COS's supervisor itself rebuilt in Emerge"), and Node leaves the service.
+# Order: after DB27 (RAID the bus); the service registration change is his click (Windows asks an administrator).

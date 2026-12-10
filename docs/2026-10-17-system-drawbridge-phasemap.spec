@@ -1020,3 +1020,12 @@ stays the ratchet; the wall is the proof.
   # Order (the coder's, his to change): DB27 with RAID first (the hub and the bus), then COS connected to RAID's bus, then one system's core
   # (Cortex) answering through RAID with no server.js and its EGX face; then PC49 (the pipeline's nodes) and the canvas (DB32, canvas.spec in
   # EmergentGraphics) on that shape; then Architect (DB30). Servers stay until each core answers its whole contract (above).
+
+  # ── ADDENDUM 2026-12-09 (later still) — DB27: one file, its representations; disposable; contracts when not accessed (his) ──
+  # James, 2026-12-09, verbatim: "and the core is the ui but also disposable? like i want to show off emerge using them as the same file with
+  # different representations. but contracts when it isn't being accessed."
+  # Mapped: a system's core and its UI are one .eg file of boxes (emerge.adaptive.spec A_D5), read in different representations: as the
+  # running core (its components and contract), as its face drawn by EGX, as node and layers in Architect (A_D7). The face is disposable: made
+  # from the file when accessed, never kept apart from it. When nothing accesses the system it contracts to its contract (the drawbridge: what
+  # it can be asked), as on-demand systems already stop when idle (COS's supervisor, test-cos-supervisor SV-06), and expands again when asked.
+  # This is the demonstration of Emerge he names: one file, many faces.
