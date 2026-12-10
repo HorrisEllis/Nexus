@@ -998,3 +998,25 @@ stays the ratchet; the wall is the proof.
   #   removed before its core answers its whole contract (gate_out above).
   # Read (the coder's, to confirm): his "outsourcing the neural network" as Nexus doing the reasoning a model's weights do (the framework,
   # the field, WARP 2's causes and expectations, the compiler), so the model only chooses where those leave more than one answer (T27).
+
+  # ── ADDENDUM 2026-12-09 (later) — DB27 expanded: RAID the event bus; each core adaptive, its UI, by EGX through CRF-CIE-EG (his) ──
+  # James, 2026-12-09, verbatim: "or should we make the replacement to the server.js. cortex.eg, idearium.eg. cos.eg, which is the compartment,
+  # the ?" · "like each core hooks into the raid as the subsystems. raid can act as the event bus. the interaction point. then the the supervisser
+  # connects to the event bus. and supservises the system.," · "they remain adaptive and fluid. then we can use crf-cie-eg as an interaction
+  # contract for the ui to use built fromegx. the core is also the ui. which can change and adapt if needed. that way we can use architect to
+  # modify the architecture."
+  # DB27 expanded, not a new phase; DB26 (the UI floats on the registry, shelved 2026-11-07) and DB30 (Architect) are where it lands:
+  # - Each system's core (its compartment.eg; the way in its drawbridge, emerge/kinds/drawbridge.eg) replaces its server.js, and hooks into
+  #   RAID as a subsystem. RAID is the event bus: the one interaction point every ask and every event crosses (its ledger, each crossing with
+  #   its cause). COS, the supervisor, connects to RAID's bus and supervises from there, not by watching each server.
+  # - The cores stay adaptive and fluid (emerge.adaptive.spec): a component is added, changed or removed as a module through the regression
+  #   gate (DB29), never by rewriting the core.
+  # - CRF-CIE-EG is the interaction contract the UI uses: a UI asks a core exactly as a system does, through its drawbridge, so nothing in a
+  #   UI reaches a core any other way (DB26's "floats on the registry", now by the contract).
+  # - The core is also the UI: each core carries its own face, drawn by EGX (EmergentGraphics' egx.exe, native Emerge, no Electron), and the
+  #   face changes and adapts with the core (a component added, its face added).
+  # - Architect (DB30) reads every core through the same contract and modifies the architecture there: what a system owns, what is added
+  #   as a module, what a change did, each change through the regression gate.
+  # Order (the coder's, his to change): DB27 with RAID first (the hub and the bus), then COS connected to RAID's bus, then one system's core
+  # (Cortex) answering through RAID with no server.js and its EGX face; then PC49 (the pipeline's nodes) and the canvas (DB32, canvas.spec in
+  # EmergentGraphics) on that shape; then Architect (DB30). Servers stay until each core answers its whole contract (above).
