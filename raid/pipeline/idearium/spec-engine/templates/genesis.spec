@@ -5,6 +5,43 @@
 // Status: proposed. Foundation domains freeze at v1.0.0 per COS-5 pattern.
 
 version 1.5.0
+// PROPOSED 1.7.0 (2026-12-09, NEXUS 0.60.829 — mapped, not applied; the version line moves when DB27 is built for one system). James, verbatim:
+// "or should we make the replacement to the server.js. cortex.eg, idearium.eg. cos.eg, which is the compartment, the ?" · "like each core hooks into
+// the raid as the subsystems. raid can act as the event bus. the interaction point. then the the supervisser connects to the event bus. and
+// supservises the system.," · "they remain adaptive and fluid. then we can use crf-cie-eg as an interaction contract for the ui to use built
+// fromegx. the core is also the ui. which can change and adapt if needed. that way we can use architect to modify the architecture." · "what if
+// we don't even use .exe for cos. we use emerge.ege for the service and then use .eg for the rest. and the core is the ui but also disposable?
+// like i want to show off emerge using them as the same file with different representations. but contracts when it isn't being accessed." ·
+// "yeah but it needs to update. like update the genesis spec with that new spec. the core is the compartment that holds the system for cos to
+// supervise. use a database to manage the backend index' and tables for each index. for the nodes. that's makes this extremely powerful. then it
+// can debug itself."
+// A system genesis makes, from 1.7.0 (each line a proposed axiom; maps: docs/2026-10-17-system-drawbridge-phasemap.spec DB27 and its addenda,
+// DB28, DB30, DB32; docs/2026-11-02-cos-the-application-phasemap.spec CA9 addendum 2026-12-09):
+//   - axiom THE_CORE_IS_THE_COMPARTMENT: the system's origin is its core, <system>/compartment.eg, the compartment that holds the system for COS
+//     to supervise. It replaces server.js as the origin (1.6.0's "the origin is server.js", kept below, superseded): no port, no server between
+//     systems; a system is asked by direct call through its core.
+//   - axiom HOOKED_INTO_RAID: each core hooks into RAID as a subsystem. RAID is the event bus, the one interaction point every ask and event
+//     crosses, each crossing in its ledger with its cause. COS connects to RAID's bus and supervises from there.
+//   - axiom CRF_CIE_EG_IS_THE_CONTRACT: the core's interaction contract is CRF-CIE-EG (its drawbridge, emerge/kinds/drawbridge.eg): what it can
+//     be asked, judged before anything runs. A UI asks a core the same way a system does; nothing reaches a core another way.
+//   - axiom ADAPTIVE_AND_FLUID: a component is added, changed or removed as a module through the regression gate (DB29), never by rewriting the
+//     core; Architect (DB30) changes the architecture by reading and editing cores through the contract.
+//   - axiom ONE_FILE_MANY_FACES: the core is also the UI. One .eg file of boxes, read as the running core, as its face drawn by EGX
+//     (EmergentGraphics, native Emerge, no Electron), and as node and layers in Architect. The face is disposable: made from the file when
+//     accessed, never kept apart from it.
+//   - axiom CONTRACTS_WHEN_IDLE: when nothing accesses the system it contracts to its contract (what it can be asked), and expands again when
+//     asked (COS already stops idle on-demand systems: test-cos-supervisor SV-06).
+//   - axiom A_DATABASE_FOR_THE_NODES: the core's backend is a database (emerge/kinds/database.eg): an index per kind of node the system keeps,
+//     and a table for each index, every node a row, every change a ledger entry (DATA_IS_GATED_LIKE_CODE, ALL_DATA_ARE_NODES). The store that
+//     reads and writes it is MOD-STORE (docs/2026-11-06-cie-eg-build-phasemap.spec), not built.
+//   - axiom IT_DEBUGS_ITSELF: every crossing is in the ledger with its cause and measured against its own baseline (DB28: deviation, deltas,
+//     versions, reversal), and every node is a row its index can find; so a fault is found from the system's own records: what crossed, what
+//     deviated, which node, which change, and the system can be played back to before it.
+//   - axiom EMERGE_RUNS_IT: the service is a .eg file run by emerge.exe (no cos.exe), and everything else is .eg; no Node. COS's own service
+//     today: emerge/data/services/COS.exe (built 2026-12-07) running cos/app/service-host/cos.service.eg, whose run box still starts node.exe
+//     lib/nexus/autopilot.js. It updates itself: a service whose Emerge or .eg is newer than what runs is rebuilt and restarted (CA9 addendum).
+//   - the catalog below is generated from cos/archetype/nexus-system (server.js and JS files); it moves to this shape when the archetype is
+//     rebuilt as a core (a compartment.eg, its database, its EGX face), one system proven first (DB27's gate_out).
 // PROPOSED 1.6.0 (2026-10-31, NEXUS 0.60.322 — mapped, not applied; the version line moves when SE2 and DO2a are built). James: "map all of
 // whats missing from all of this, to the architecture spec and genesis spec." · "like it all builds from the origin as a foundation/core like
 // the system.js, which needs the config." · "anything new, spec, any changes, fixes, or additions is phased only." What genesis lacks, and what

@@ -517,3 +517,6 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # while the service runs (the coder's reading of service.eg line 103, to confirm when built). Then the run box starts COS's own .eg (its
 # supervisor and manager in Emerge: CA9 b's "COS's supervisor itself rebuilt in Emerge"), and Node leaves the service.
 # Order: after DB27 (RAID the bus); the service registration change is his click (Windows asks an administrator).
+# His, the same day: "yeah but it needs to update." Mapped: the service updates itself. On start (and when COS hears that Emerge or the service's
+# .eg changed, as it already restarts for changed files), a service whose emerge.exe or .eg is newer than what runs is rebuilt and restarted;
+# the change is a ledger entry. Until built, the update is "Reinstall COS - double-click me.cmd" (cos/app/service-host/), his click.
