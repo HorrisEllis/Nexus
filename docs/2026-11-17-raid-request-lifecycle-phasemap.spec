@@ -324,6 +324,31 @@ stages:
       files: [raid/pipeline/home.eg, raid/pipeline/test/home.test.eg, raid/pipeline/run.eg, raid/pipeline/cli.eg, raid/pipeline/section0.eg, raid/copilot/chat/server.js, raid/copilot/working/request.eg, raid/copilot/working/cli.eg]
       depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
       built_0_60_843: "slices (a) and (b): home.eg; run, cli, section0 and the chat server ask it; a build and Copilot's per-message memory live in the chat they were asked in; a new chat starts clean. Slice (c), COS pipeline runs, unmoved (RAID4)."
+    expanded_2026_12_09_a_task_per_file:
+      his: >-
+        "each task is the smallest representable unit for each step. like whats 1% progress, or what is the smallest next step towards the
+        end-state. then in the compartment that raid creates from the request, has a task ledger, and index/database for each task to do one by
+        one. .task executable file." · "file tree and file structure is vital. mapping every file needed. one by one. as a task. like each .task
+        has a method like a .framework or .macro. can also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to
+        include: files needed" · "continue" (2026-12-09)
+      found: >-
+        Built and kept: the .task and .condition kinds (emerge/kinds/task.eg, condition.eg) and RAID's graph of them (raid/pipeline/tasks.eg:
+        from_phases, from_framework, ready, layers, done, problems, write). RAID's run uses it for its own steps, in memory only: no request's
+        compartment holds its tasks, an index of them, or a ledger of their progress. The spec compiler's build_order block is prose; its
+        registry block asks a model for the file list and tree from it. No file tree exists as fields.
+      does: >-
+        Slice 1 (this): the file tree as fields, files.eg in the request's compartment, one field per file: path, does, needs (the files it
+        needs: its .dag), method (a .framework or a .macro; nothing else is taken), condition (other conditions it waits on), check (how it is
+        known made). raid/pipeline/task-ledger.eg turns it into one .task and one .condition per file (tasks.eg's shapes, written by tasks.eg),
+        an index (tasks.index.eg: the layers they can run in) and a task ledger (tasks.ledger.eg on CRF-CIE-EG: made, started, done, failed),
+        worked one at a time: next, finish, progress (done of total: the 1%). A needed file not in the tree is met only if it is already on disk;
+        otherwise it is a problem, said, and nothing is written.
+        Slice 2: the spec workshop writes files.eg (the spec compiler's file list and tree as fields, not prose). Slice 3: RAID's run makes
+        the tasks after approval and works them through the build step.
+      axioms: "§3.5 (the smallest unit first), §7.8 (ledgers, not logs), §5.18 (the gate is the file), persistence (his 2026-11-14), §8.6 (reuse tasks.eg), §17.13"
+      files: [raid/pipeline/task-ledger.eg, raid/pipeline/test/task-ledger.test.eg, raid/pipeline/cli.eg]
+      depends_on: [expanded_2026_12_09_one_home_per_request]
+      built_0_60_844: "slice 1: task-ledger.eg; files.eg to .task and .condition per file, the index and the task ledger in the compartment; tasks-open, next, finish, progress"
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

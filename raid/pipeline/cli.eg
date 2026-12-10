@@ -5,6 +5,7 @@
 // events in order. Every answer is one line of JSON on stdout. An unknown command is refused and the commands named (§1.2).
 use "./box.eg" as box
 use "./home.eg" as HOME
+use "./task-ledger.eg" as TL
 use "./gate.eg" as gate
 use "./runs.eg" as runs
 use "./runmap.eg" as runmap
@@ -345,6 +346,23 @@ else if cmd == "home-find" {
   let q = input()
   let name = str(get(q, "name", ""))
   if not HOME.plain(name) { print(json({ ok: false, why: "a run's name is one plain word" })) } else { print(json({ ok: true, dir: HOME.find(".", name) })) }
+}
+else if cmd == "tasks-open" or cmd == "tasks-next" or cmd == "tasks-finish" or cmd == "tasks-progress" {
+  // 2026-12-09 — a request's tasks, one per file of its file tree (files.eg in its compartment), worked one at a time (task-ledger.eg;
+  // L1 expanded_2026_12_09_a_task_per_file). { name } → open | next | progress; tasks-finish { name, id, ok, why }
+  let q = input()
+  let name = str(get(q, "name", ""))
+  if not HOME.plain(name) { print(json({ ok: false, why: "a run's name is one plain word" })) }
+  else {
+    let dir = HOME.find(".", name)
+    if cmd == "tasks-open" {
+      if not path_exists(dir + "/files.eg") { print(json({ ok: false, why: "no file tree: " + dir + "/files.eg" })) }
+      else { print(json(TL.open(".", dir, read_file(dir + "/files.eg")))) }
+    }
+    else if cmd == "tasks-next" { print(json({ ok: true, task: TL.next(dir), progress: TL.progress(dir) })) }
+    else if cmd == "tasks-finish" { print(json({ ok: true, task: TL.finish(dir, str(get(q, "id", "")), get(q, "ok", false) == true, str(get(q, "why", ""))), progress: TL.progress(dir) })) }
+    else { print(json({ ok: true, progress: TL.progress(dir) })) }
+  }
 }
 else if cmd == "home-bases" {
   print(json({ ok: true, bases: HOME.bases(".") }))
