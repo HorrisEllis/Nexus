@@ -110,7 +110,9 @@ async function drawBuilds() {
     // his: "no the canvas shows each step gated": every step, then its gate (what it checks; passed, held or not yet)
     el.querySelector('.bflow').innerHTML = st.steps.map((s) => { const img = s.out && s.out.image ? `<img src="${fileUrl(b, s.out.image)}">` : '';
       const g = gateOf(s.id), gs = s.status === 'passed' ? 'passed' : s.status === 'held' ? 'held' : 'waiting';
-      return `<div class="bstep ${esc(s.status)}" title="${esc(s.why || s.status)}"><b>${esc(s.label)}</b><small>${esc(SAYS[s.status] || s.status)}</small>${img}</div>`
+      // 2026-12-10 — his: "it needs to show the progress though. No blind guessomg": what the running step is doing, from the run's doing.eg
+      const dg = s.status === 'running' && s.doing ? `<small class="bdoing">${s.doing.state === 'asking' ? `asking the model (${esc(s.doing.model)}), ask ${esc(s.doing.n)}: ${esc(s.doing.asked)}` : `ask ${esc(s.doing.n)} answered: ${esc(s.doing.said || s.doing.why || '(nothing came back)')}`}</small>` : '';
+      return `<div class="bstep ${esc(s.status)}" title="${esc(s.why || s.status)}"><b>${esc(s.label)}</b><small>${esc(SAYS[s.status] || s.status)}</small>${dg}${img}</div>`
         + `<div class="bgate ${gs}" title="${esc(s.why || g)}"><span>◆ check</span><small>${esc(g)}</small><small>${gs === 'passed' ? '✓ yes' : gs === 'held' ? '✗ not yet: ' + esc(String(s.why || '').slice(0, 120)) : '…'}</small></div>`
         + (s.id === 'toolkit' ? fork(st.branches || []) : ''); }).join('');
     if (['accepted', 'to run again'].includes(st.state)) el.dataset.final = '1';

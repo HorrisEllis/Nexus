@@ -405,6 +405,21 @@ stages:
         reading, his to correct: gap guess, assumption; constraints, reframe, leverage assumption; sandbox, outside-mind inference; hostile
         assumption, inference, claim; priming and outside-box none yet. Not converted: end-state.framework, run.framework, and the three
         prose toolkits (2-novelty.md, x-intelligence.md, addendum.md), one at a time; Compartment-OS's copies left as he said.
+    expanded_2026_12_10_the_progress_shown:
+      his: '"copilot end to end?" · "Okay it needs to show the progress though. No blind guessomg" (2026-12-10)'
+      found: >-
+        Copilot driven end to end in Clear Glass (a new chat, "make me a tip calculator"): every step and its check is listed, but a running
+        step says only "working on it" while the model answers, for minutes (decompose: 24 asks); nothing said which ask, what was asked or
+        what came back. The model door's jobs name neither the build nor the ask, so the run itself has to say.
+      built_0_60_854: >-
+        run.eg _asked: each ask a step makes through it is kept in the run's doing.eg (its own file, no second writer on run.eg): the step,
+        which ask, the model, the end of what was asked (its own words, the question last), the start of what came back. status gives it
+        with the running step, and counts it as the run moving; the chat shows it under the step. decompose and files ask through it.
+        Next, one at a time: the steps that ask the model inside their own modules (answer through work.eg, toolkit, kind, plan, elements,
+        redteam, compose).
+      broke_and_fixed: >-
+        While building it, a half-made run.eg was on disk and the live run's status read it: the chat showed "error: run.eg:41:39" for one poll.
+        The coder's: code a running test reads was edited in place. Fixed within minutes; the run itself went on (its process had loaded run.eg).
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

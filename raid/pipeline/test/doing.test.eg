@@ -1,0 +1,37 @@
+// raid/pipeline/test/doing.test.eg — what a running step is doing, shown (run.eg _doing, status). James Brooks, 2026-12-10: "Okay it needs to
+// show the progress though. No blind guessomg"
+use "../run.eg" as R
+use "../store.eg" as S
+
+fn _dir(): string {
+  let d = "raid/data/test-doing-" + uid()
+  make_dir(d)
+  S.save(d + "/run.eg", "run", { name: "t", state: "running", steps: [{ id: "decompose", label: "Breaking it", status: "running", why: "", at: str(now_ms()) }, { id: "answer", label: "", status: "waiting", why: "", at: "0" }] })
+  return d
+}
+
+test "an ask is shown with the running step: which ask, the model, the end of what was asked" {
+  let d = _dir()
+  R._doing(d, "decompose", "the-3b", "You break work.\nThe step: add two numbers\nQuestion: what is the smallest piece?\nAnswer:\n", null)
+  let st = R.status(d)
+  let s = st.steps[0]
+  expect s.doing.state == "asking"
+  expect s.doing.n == 1
+  expect s.doing.model == "the-3b"
+  expect s.doing.asked == "The step: add two numbers / Question: what is the smallest piece?"
+  expect get(st.steps[1], "doing", null) == null
+  remove_path(d)
+}
+
+test "its answer replaces the ask; the next ask counts on; another step starts at one" {
+  let d = _dir()
+  R._doing(d, "decompose", "m", "Question: one?", null)
+  R._doing(d, "decompose", "m", "Question: one?", { text: "read the two numbers", why: null })
+  expect R.status(d).steps[0].doing.said == "read the two numbers"
+  expect R.status(d).steps[0].doing.state == "answered"
+  R._doing(d, "decompose", "m", "Question: two?", null)
+  expect R.status(d).steps[0].doing.n == 2
+  R._doing(d, "files", "m", "Question: a file?", null)
+  expect S.load(d + "/doing.eg").n == 1
+  remove_path(d)
+}

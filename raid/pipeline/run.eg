@@ -33,6 +33,45 @@ fn _save(dir: string, run: map): any {
   return null
 }
 
+// 2026-12-10 — his: "Okay it needs to show the progress though. No blind guessomg". A running step said only "working on it" while the model
+// answered, for minutes. Each ask a step makes through _asked is kept in the run's own doing.eg (its own file: the run's file is saved whole
+// by the step, so no two writers): which step, which ask of how many, the model, the end of what was asked (its own words, the question
+// last) and the start of what came back. status gives it with the running step; the chat shows it under the step. Shown, never guessed.
+fn _tail(t: string, most: num): string {
+  var ls = filter(map(split(W.ascii(t), "\n"), fn(l) = trim(l)), fn(l) = l != "" and l != "Answer:")
+  if len(ls) > 2 { ls = slice(ls, len(ls) - 2, len(ls)) }
+  let s = join(ls, " / ")
+  if len(s) > most { return "…" + slice(s, len(s) - most, len(s)) }
+  return s
+}
+
+fn _doing(dir: string, step: string, model: string, words: string, said: any): any {
+  var n = 0
+  if path_exists(dir + "/doing.eg") {
+    let d = S.load(dir + "/doing.eg")
+    if get(d, "step", "") == step { n = num(get(d, "n", 0)) }
+  }
+  if said == null { n = n + 1 }
+  var back = ""
+  var why = ""
+  if said != null {
+    back = slice(W.ascii(str(get(said, "text", ""))), 0, 240)
+    why = str(get(said, "why", ""))
+    if why == "null" { why = "" }
+  }
+  var phase = "asking"
+  if said != null { phase = "answered" }
+  S.save(dir + "/doing.eg", "doing", { step: step, n: n, model: model, state: phase, asked: _tail(words, 240), said: back, why: why, at: str(now_ms()) })
+  return null
+}
+
+fn _asked(dir: string, step: string, door: string, model: string, words: string, grammar: string): map {
+  _doing(dir, step, model, words, null)
+  let a = W.say_held(door, model, words, grammar, 0)
+  _doing(dir, step, model, words, a)
+  return a
+}
+
 fn _set(run: map, id: string, label: string, status: string, why: string, out: any): map {
   var steps = run.steps
   var found = false
@@ -139,8 +178,21 @@ let STALE_MS = 1800000
 fn status(dir: string): map {
   if not path_exists(dir + "/run.eg") { return { ok: false, why: "no run at " + dir } }
   var r = S.load(dir + "/run.eg")
+  // what the running step is doing now (doing.eg, above): its latest ask counts as the run moving
+  var doing = null
+  if path_exists(dir + "/doing.eg") { doing = S.load(dir + "/doing.eg") }
+  if doing != null and r.state == "running" {
+    var steps = []
+    for s in r.steps {
+      var x = s
+      if s.id == doing.step and s.status == "running" { x.doing = doing }
+      steps = push(steps, x)
+    }
+    r.steps = steps
+  }
   if r.state == "running" {
     var last = 0
+    if doing != null { last = num(get(doing, "at", "0")) }
     for s in r.steps { if num(get(s, "at", "0")) > last { last = num(get(s, "at", "0")) } }
     if last > 0 and now_ms() - last > STALE_MS {
       r.state = "stopped"
@@ -254,7 +306,7 @@ fn _do_decompose(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, r)
   let df = dir + "/request.dag"
   // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
-  let dr = DC.run(S.load(df), fn(w) = W.say_held(o.door, o.ladder[0], w, DC.grammar_for(w), 0), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
+  let dr = DC.run(S.load(df), fn(w) = _asked(dir, "decompose", o.door, o.ladder[0], w, DC.grammar_for(w)), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
   if path_exists(dir + "/request.contract") {
     var dct = S.load(dir + "/request.contract")
     dct.gates = B.as_contract_dag(dr.dag)
@@ -291,7 +343,7 @@ fn _do_files(root: string, dir: string, run: map, o: map): map {
   var notes = ""
   if path_exists(dir + "/request.dag") { notes = FT.notes_of(S.load(dir + "/request.dag")) }
   // his, 2026-12-09: "no 7b" · "no just the 3b". The 3b alone; when it cannot, the step holds and says so (a provider through ClearDriver next)
-  let m = FT.make(root, dir, r.words, notes, [o.ladder[0]], fn(model, t, g) = W.say_held(o.door, model, t, g, 0), num(get(o, "files_max", 24)))
+  let m = FT.make(root, dir, r.words, notes, [o.ladder[0]], fn(model, t, g) = _asked(dir, "files", o.door, model, t, g), num(get(o, "files_max", 24)))
   if not m.ok { return _go(_step(dir, r, "files", "Mapping every file it needs, one task each", { ok: false, why: m.why, tried: m.tried })) }
   let t = TL.open(root, dir, read_file(dir + "/files.eg"))
   var why = null
