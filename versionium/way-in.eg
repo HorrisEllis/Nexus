@@ -1,0 +1,121 @@
+// versionium/way-in.eg — Versionium's way in, its own program: built by emerge.exe to versionium/versionium.exe, the drawbridge's exe its core
+// file names (versionium/versionium.eg, field way-in). No server, no port, no Node.
+// James Brooks, 2026-12-09: "now i want to replace node completely one my pc. i don't want it running as processes. the core for each system
+// needs to replace node completely" · "Let's replace it then" · "thats the point. systems stop using ports. like each system has a core now." ·
+// "use the uuid if you have to. or the cores name, as the name. like coresname.ledge.eg" · "so crf-cie-eg should be capturing all of it."
+// Why Versionium first: of the Node processes on his PC it was the largest (2.3 GB, "degraded"): its server kept every commit in memory
+// (JaaStore tables). Here a commit is appended to versionium/data/versionium.ledger.eg reading only its last entry (lang/cie/ledger_eg.eg).
+// The drawbridge contract (emerge/kinds/drawbridge.eg): <exe> <hook> <ask file>; the ask is a box, the answer a box on the output.
+//   versionium.exe commit  <ask>   ask: message, branch, system, caused_by, kind, by, version, box change   → answer: ok, seq, hash
+//   versionium.exe history <ask>   ask: system?, branch?, limit?                                            → answer: ok, count, box c<seq> …
+use "../emerge/emerge/lang/cie/ledger_eg.eg" as LE
+use "../emerge/kinds/core/box.eg" as bx
+
+let LEDGER = "versionium/data/versionium.ledger.eg"
+
+fn _uuid(t: string): string {
+  let h = hex(sha256(t))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-" + slice(h, 12, 16) + "-" + slice(h, 16, 20) + "-" + slice(h, 20, 32)
+}
+
+/** a map as a box (its maps inner boxes), as the ledger writes an entry's body */
+fn _box_of(name: string, kind: string, id: string, m: map): map {
+  var fields = {}
+  var order = []
+  var inner = []
+  for k in sort(keys(m)) {
+    let v = m[k]
+    if type_of(v) == "map" { inner = push(inner, _box_of(k, "map", id + "." + k, v)) } else { fields[k] = v; order = push(order, k) }
+  }
+  return { name: name, kind: kind, id: id, uuid: _uuid(id), adapts: [], text: null, boxes: inner, fields: fields, order: order }
+}
+
+fn _ask(path: string): map {
+  let p = bx.parse(read_file(path), [])
+  if not p.ok or len(p.boxes) == 0 { raise("the ask does not read as a box: " + str(get(p, "why", "empty"))) }
+  return p.boxes[0]
+}
+
+/** a box's fields and inner boxes as one map (an inner box becomes a map under its name) */
+fn _map_of(b: map): map {
+  var m = clone(b.fields)
+  for c in b.boxes { m[c.name] = _map_of(c) }
+  return m
+}
+
+fn _answer(hook: string, ok: bool, fields: map, inner: list): string {
+  var order = ["ok"]
+  var fs = { ok: ok }
+  for k in keys(fields) { fs[k] = fields[k]; order = push(order, k) }
+  let id = "versionium." + hook + ".answer"
+  return bx.write([{ name: hook, kind: "answer", id: id, uuid: _uuid(id + str(now_ms())), adapts: [], text: null, boxes: inner, fields: fs, order: order }])
+}
+
+fn commit(root: string, ask: map): map {
+  let f = _map_of(ask)
+  if str(get(f, "message", "")) == "" { return { ok: false, why: "a commit needs its message" } }
+  for d in ["/versionium", "/versionium/data"] { if not path_exists(root + d) { make_dir(root + d) } }
+  let path = root + "/" + LEDGER
+  var body = {}
+  for k in ["message", "branch", "system", "caused_by", "kind", "by", "version", "at"] { if has(f, k) { body[k] = f[k] } }
+  if has(f, "change") { body.change = f.change }
+  let h = LE.append(path, LE.head(path), "commit", body)
+  return { ok: true, seq: h.seq, hash: h.hash }
+}
+
+fn history(root: string, ask: map): map {
+  let f = _map_of(ask)
+  let n = num(get(f, "limit", 50))
+  var kept = []
+  for e in LE.entries(root + "/" + LEDGER) {
+    let sys_ok = not has(f, "system") or get(e.body, "system", "") == f.system
+    let branch_ok = not has(f, "branch") or get(e.body, "branch", "") == f.branch
+    if sys_ok and branch_ok { kept = push(kept, e) }
+  }
+  var start = len(kept) - n
+  if start < 0 { start = 0 }
+  return { ok: true, entries: slice(kept, start, len(kept)) }
+}
+
+test "a commit is appended to the core's ledger and read back by history, newest last" {
+  let root = "emerge/data/tests/versionium"
+  for d in ["emerge/data", "emerge/data/tests", root] { if not path_exists(d) { make_dir(d) } }
+  if path_exists(root + "/" + LEDGER) { remove_path(root + "/" + LEDGER) }
+  let a = commit(root, { fields: { message: "one", system: "nexus.cos" }, boxes: [] })
+  let b = commit(root, { fields: { message: "two", system: "nexus.raid" }, boxes: [{ name: "change", fields: { path: "x.eg" }, boxes: [] }] })
+  expect a.ok and b.ok and b.seq == a.seq + 1, str([a, b])
+  let all = history(root, { fields: {}, boxes: [] })
+  expect len(all.entries) == 2 and all.entries[1].body.message == "two" and all.entries[1].body.change.path == "x.eg", str(all)
+  let cos = history(root, { fields: { system: "nexus.cos" }, boxes: [] })
+  expect len(cos.entries) == 1 and cos.entries[0].body.message == "one"
+}
+
+test "a commit without its message is refused, and nothing is written" {
+  let root = "emerge/data/tests/versionium-refused"
+  for d in ["emerge/data", "emerge/data/tests", root] { if not path_exists(d) { make_dir(d) } }
+  let r = commit(root, { fields: { system: "x" }, boxes: [] })
+  expect not r.ok and not path_exists(root + "/" + LEDGER)
+}
+
+let a = args()
+if len(a) >= 2 {
+  let hook = a[0]
+  var said = ""
+  try {
+    let ask = _ask(a[1])
+    if hook == "commit" {
+      let r = commit(".", ask)
+      if r.ok { said = _answer(hook, true, { seq: r.seq, hash: r.hash }, []) } else { said = _answer(hook, false, { why: r.why }, []) }
+    } else if hook == "history" {
+      let r = history(".", ask)
+      var inner = []
+      for e in r.entries { inner = push(inner, _box_of("c" + str(e.seq), "commit", "versionium.c" + str(e.seq), e.body)) }
+      said = _answer(hook, true, { count: len(r.entries) }, inner)
+    } else {
+      said = _answer(hook, false, { why: "no hook " + hook + " (commit, history)" }, [])
+    }
+  } else e {
+    said = _answer(hook, false, { why: str(get(e, "message", e)) }, [])
+  }
+  print(said)
+}

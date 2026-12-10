@@ -1,0 +1,22 @@
+// CHANGELOG-0.60.840: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-840-2026-12-09-versionium-core : section id "changelog.0.60.840.s-0-60-840-2026-12-09-versionium-core" uuid "7d4a2c19-3e8b-4f50-b1a6-840202612090" {
+  # 0.60.840 — 2026-12-09 — Versionium's core replaces its Node server for commits
+  James, 2026-12-09: "now i want to replace node completely one my pc. i don't want it running as processes. the core for each system needs to
+  replace node completely" · asked whether to stop the retired systems first, then COS's supervisor: "Let's replace it then" · "is node gone?"
+
+  - Found on his PC (the coder's earlier report was wrong and is corrected here): the retired systems (Architect, Loom, Guardian, Ollama) are
+    declared but not running; :3748 is cortex (RAID), not Architect. Node runs: Versionium :3754 (2.3 GB, degraded), cortex :3748 (276 MB),
+    Copilot :3750, COS's manager :7799 (with the automation engine), autopilot and its status (:7797). So Versionium went first.
+  - Its 2.3 GB: the server keeps every commit in memory (JaaStore tables). versionium/way-in.eg (Emerge) is its core's program, built to
+    versionium/versionium.exe, the drawbridge exe its core file already named (versionium/versionium.eg). Hooks: commit and history, an ask box
+    in and an answer box out; commits appended to versionium/data/versionium.ledger.eg reading only its last entry. 36 ms a commit; no server,
+    no port, no Node.
+  - lib/versionium-record.js record(), the call Nexus makes for every change and release, commits through the core (an ask box written from
+    the record, lists of maps as numbered boxes); the Node server only when the core is not built.
+  - Proven: way-in 2/2 native; a commit through the drawbridge read back by history; record() through the core, quotes, newlines and a
+    nested change read back whole.
+  - Not yet, said: Versionium's Node server still runs. Its other callers (cortex's history, the agent tools' restore/state/calendar,
+    Idearium's history and state, COS's tab, the orchestrator) use routes the core does not have yet, and its old commits are in its old store,
+    not yet carried into the ledger (nothing is lost: §0.3). Those, then the server stopped, are the next slice.
+}

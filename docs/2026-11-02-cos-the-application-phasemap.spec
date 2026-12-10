@@ -592,3 +592,7 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # exit codes, empty output, 219 lines read back; the core loop's suite builds and passes natively (coding 6/6, refused before); RAID's
 # code-piece.eg builds to a native .exe (869 KB) and the build's rung runs it in place of node eg.js (raid/data/build/code-piece.exe, rebuilt
 # when its source or the compiler is newer; Node only when it cannot be built, said in the try). Next under his order: N1, N2.
+# N3 begun, 0.60.840 (his: "Let's replace it then"): Versionium first, being the largest Node process (2.3 GB). Its core program
+# versionium/way-in.eg → versionium/versionium.exe answers commit and history through its drawbridge; record() commits through it. Next for
+# Versionium: the old store's commits carried into versionium.ledger.eg; history, restore, state and calendar as hooks; its callers moved; its
+# Node process no longer started. Correction: the addendum above said :3748 was Architect; it is cortex (RAID). The retired systems were not running.
