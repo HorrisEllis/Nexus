@@ -381,6 +381,38 @@ phases_addendum_2026_11_22:
       Global, not per profile: app settings, plugins, adblock lists, connections.
     proof: "on a throwaway userData in real Electron: two profiles hold different logins, bookmarks and history; a bookmark opens in its own profile; every row from before the change is still in Default"
     axioms: "§10.3 one truth per kind of data, §5.15 one owner, §0.3 nothing lost, §8.6 linkState and the stores reused"
+  AC18_provider_logins_are_models:
+    status: BUILT slice a (0.60.843); slices b (inference and RAID routing) and c (Guardian retired) OPEN; the live sign-in and ask OPEN (his machine)
+    james: >-
+      2026-12-10: "can you integrate this into copilot chat." (warp-ui and clear-glass-lite, uploaded) · "into inference and into copilot chat as
+      models to use. when signed in, they apprear on the model menu under the chat bar. like using them to add models to copilot and riad which
+      can route them" · "okay but guardian needs to be retired. imagine implimenting. like adding in the copiliot settings all the provider
+      logins, each login add to the models to can switch to under the chat bar"
+    depends_on: [AC11_accounts_per_login_per_site, AC16_everything_belongs_to_its_profile]
+    requires: [Clear Glass running (it owns the windows and the logins), the chat (raid/copilot/chat) running]
+    files: [clear-glass/src/ai/logins.eg, clear-glass/src/ai/test/logins.test.eg, clear-glass/src/ai/built/logins.js, clear-glass/src/ai/pages.js,
+      clear-glass/src/ai/door.js, clear-glass/src/main/index.js, clear-glass/src/ipc/bridge.js, raid/pipeline/idearium/cli/route-commands.js,
+      raid/copilot/chat/server.js, raid/copilot/chat/index.html, tests/modules/test-ai-logins.test.js, tests/modules/run-all.js]
+    does: >-
+      What the uploads bring, placed by sovereignty (§5.15): clear-glass-lite's login hub (one button per provider; signed in, the button
+      splits into the account rows and "+ Add another account") and warp-ui's ask (type the prompt once into the provider's page, wait for the
+      answer to settle, read it back; its selectors are lifted from Guardian's userscripts). Not through Guardian (his: "guardian needs to be
+      retired"): each login is a Clear Glass account linked to its provider (NexusOptions, the account authority), signed in once in its own
+      window (acct-<id>, its own jar), and asked there. Clear Glass owns the windows and the logins and serves them on its routes
+      (/cli/ai/logins, /cli/ai/models, /cli/ai/login, /cli/ai/logout, /cli/ai/ask); which logins are models, and what an answer is, are
+      rules in Emerge (logins.eg). The chat asks those routes: its settings (⚙) gain Logins beside Personalities; the menu under the chat bar
+      gains SIGNED IN, one model per signed-in login; picking one answers through it. Found and fixed on the way: an account window's page
+      ran in Clear Glass's default session (only routed windows gave the page their partition), so "signed in as that account" never reached
+      the page; the page now runs in the account's own jar.
+    slices: >-
+      a (0.60.843): the above. b: the same models in inference's model list (the model server's door asks Clear Glass's /cli/ai/ask for a
+      web model's job, through its route) so RAID's routing can choose them; RAID's choice among them. c: Guardian's other users moved off it,
+      then Guardian retired (its own phase in this map's order, his "guardian needs to be retired").
+    proof: "logins.test.eg; tests/modules/test-ai-logins.test.js: the door with a stand-in window (sign-in read from the jar, the ask
+      script run, an answer read, a page with no composer said), the routes, the chat's menu and settings rendered; the live sign-in and ask
+      are his machine's (no Electron here)."
+    axioms: "§5.15 one owner (Clear Glass's windows and logins; the chat asks its routes), §8.6 reuse (accounts, account windows, the
+      sign-in test isAuthCookie, Guardian's selectors as warp-ui lifted them), §17.13 rules in Emerge, §8.8 newer wins (Guardian retired)"
 # ADDENDUM 2026-11-22 (0.60.636) — AC10: James: "okay profiles are in clearglass. no coupline". The first slice started Emerge's toolchain from Emerge's folder at run time.
 # Now the rules are compiled once (eg build --standalone) into clear-glass/src/profiles/built and run in Clear Glass's own process: no other system's folder is read,
 # Emerge may be absent. Rebuild after changing profiles.eg. Other systems reach profiles only through Clear Glass's /profiles routes.
@@ -506,3 +538,19 @@ phases_addendum_2026_11_22:
 # not pass a declaration's env, so the default is flipped in code rather than CG_ONE_JAR=0 set in clear-glass/compartment.eg.
 # Not yet: checked live (Clear Glass and the COS window that hosts the session hook were both down at release). Separately, ErosmancerOS
 # exits with code 1 because body-parser, accepts and array-flatten are missing from node_modules (Express needs them): open.
+
+# ADDENDUM 2026-12-10 (AC18, 0.60.843) — provider logins are models; Guardian not used
+# James, 2026-12-10, with warp-ui and clear-glass-lite uploaded: "can you integrate this into copilot chat." · "into inference and into copilot chat as
+# models to use. when signed in, they apprear on the model menu under the chat bar. like using them to add models to copilot and riad which can route
+# them" · then, to the coder's question whether Guardian's scripts or the upload's should answer: "okay but guardian needs to be retired. imagine
+# implimenting. like adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the chat bar"
+# Built (slice a): Copilot chat's ⚙ has Logins beside Personalities (each provider; Log in, or the logins with Open / Sign in, Rename, Sign out and
+# "+ Add another account": clear-glass-lite's hub); the menu under the chat bar has SIGNED IN, one model per signed-in login; picking one, each
+# message is typed into that login's own window and its answer read back (warp-ui's ask, its page functions Guardian's as warp-ui lifted them).
+# Clear Glass owns it all (src/ai: logins.eg, pages.js, door.js; /cli/ai/*; command glass ai); the chat only asks its routes.
+# Found and fixed: an account window's page ran in Clear Glass's default session (only routed windows gave their page their partition), so the
+# sign-in restored into the account's jar never reached the page. Every account window's page (the bookmarks bar's too, and 0.60.841–842's)
+# now runs in the account's own jar: it is signed in as that account only, once signed in there or restored from the vault.
+# Not brought in from the uploads: warp-ui's contract builder (drafting a Drawbridge contract), clear-glass-lite's guardian-lite capture API,
+# userscripts runner and CLI. Asked of him, unanswered: whether any of them is wanted.
+# Left as found: Clear Glass's provider registry still refreshes its list from Guardian when Guardian answers, its built-in list otherwise.

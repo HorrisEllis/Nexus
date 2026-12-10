@@ -1,0 +1,82 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AC18_provider_logins_are_models:214e4054de792b9a
+type: graph
+id: phase:AC18_provider_logins_are_models:214e4054de792b9a
+context: dependency graph of phase AC18_provider_logins_are_models
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796909964966
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796909964966
+lastSeenAt: 1796909964966
+fingerprint: null
+payload:
+  for: AC18_provider_logins_are_models
+  kind: phase
+  repo: null
+  hash: 214e4054de792b9a
+  nodes:
+    - path: clear-glass/src/ai/built/logins.js
+      role: changes
+      exists: false
+      system: clear-glass
+    - path: clear-glass/src/ai/logins.eg
+      role: changes
+      exists: false
+      system: clear-glass
+    - path: clear-glass/src/ai/pages.js
+      role: changes
+      exists: false
+      system: clear-glass
+    - path: clear-glass/src/ai/test/logins.test.eg
+      role: changes
+      exists: false
+      system: clear-glass
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    dependents: []
+    upstream:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC10_profiles_the_source_of_truth
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    downstream: []
+    blockedBy:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC14_nexus_addresses_in_the_browser
+        files:
+          - clear-glass/src/main/index.js
+      - with: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC15_passwords_and_autofill_chip_per_profile
+        files:
+          - clear-glass/src/ipc/bridge.js
+    dangling: []
+    lines:
+      - >-
+        layer 3 · blocked by AC11_accounts_per_login_per_site,
+        AC16_everything_belongs_to_its_profile
+      - >-
+        depends on (2): AC11_accounts_per_login_per_site, AC16_everything_belongs_to_its_profile ·
+        all upstream 3
+      - 'needed by (0): —'
+      - >-
+        same files as AC14_nexus_addresses_in_the_browser with no order between them:
+        clear-glass/src/main/index.js
+      - >-
+        same files as AC15_passwords_and_autofill_chip_per_profile with no order between them:
+        clear-glass/src/ipc/bridge.js
+    edges:
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+        kind: declared
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+        kind: declared

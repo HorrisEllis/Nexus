@@ -2661,6 +2661,9 @@ async function openAgentWindow({ agentId = randomUUID(), url = 'about:blank', vi
       agentId, ssePort: SSE_PORT, ipcPort: IPC_PORT, url: url || '',
       wvPreload: 'file://' + path.join(__dirname, '../preload/webview-bridge.js'),
       ...(Compartment ? { wvPartition: partition, via } : {}),   // SF3 — the page goes in the compartment, not the default session
+      // AC18 0.60.843 — found: an account's window (acct-<id>) restored its sign-in into the window's own jar, but its page ran in the default
+      // session (only routed windows gave the page their partition), so the page was never that account. The page now runs in the account's jar.
+      ...(!Compartment && accountIdOfWindow(agentId) ? { wvPartition: partition } : {}),
     },
   });
   // the attribute alone is not trusted: whatever the renderer did, the guest is attached to the compartment's session here (fail closed)

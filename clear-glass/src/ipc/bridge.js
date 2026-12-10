@@ -329,6 +329,16 @@ class IpcBridge {
     this.app.post('/cli/cleardriver/run',  _netRoute((b) => _cd().run(this._cdDeps(), { ...b, by: 'agent' })));
     this.app.post('/cli/cleardriver/pick', _netRoute((b) => _cd().pick(this._cdDeps(), b)));
     this.app.get('/cli/cleardriver/sites', _netRoute(() => _cd().sites(this._cdDeps())));
+    // AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to
+    // under the chat bar" · "guardian needs to be retired". Each provider login is an account signed in once in its own window; asked there, no
+    // Guardian (src/ai/door.js; rules src/ai/logins.eg). The chat (RAID's copilot chat) reaches these routes and nothing else of Clear Glass.
+    const _ai = () => require('../ai/door.js');
+    this.app.get('/cli/ai/logins',  _netRoute(() => _ai().logins(this._aiDeps())));
+    this.app.get('/cli/ai/models',  _netRoute(() => _ai().models(this._aiDeps())));
+    this.app.post('/cli/ai/login',  _netRoute((b) => _ai().login(this._aiDeps(), b)));
+    this.app.post('/cli/ai/logout', _netRoute((b) => _ai().logout(this._aiDeps(), b)));
+    this.app.post('/cli/ai/rename', _netRoute((b) => _ai().rename(this._aiDeps(), b)));
+    this.app.post('/cli/ai/ask',    _netRoute((b) => _ai().ask(this._aiDeps(), b)));
     this.app.get('/cli/element-engine/overview', _netRoute(() => _ee().overview(_svcOrNull(), { editDir: _eeDir(), edit: _eeEdit() })));
     this.app.get('/cli/element-engine/hidden', _netRoute(() => _ee().hidden.list(_svcOrNull())));
     this.app.post('/cli/element-engine/hidden', _netRoute((b) => _his(b, () => {
@@ -2373,6 +2383,16 @@ class IpcBridge {
   }
   // §JA3 0.60.230 — the pick, for the route and the IPC door: the tab the fill used (the dom bridge's), the picker, the save, a refill.
   // 0.60.840 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
+  // AC18 0.60.843 — the logins' door: the accounts (NexusOptions), the providers, each login's window and its jar (persist:agent-acct-<id>)
+  _aiDeps() {
+    const { session } = require('electron');
+    const SH = require('../cookies/session-hub');
+    const jar = (id) => session.fromPartition(`persist:agent-acct-${id}`);
+    return { options: this.options, providers: () => require('../providers/registry').listProviders(),
+      open: (d) => this.openFn?.(d), pageOf: (agentId) => { try { return (this.dom && this.dom._getWebContents(agentId)) || null; } catch (_) { return null; } },
+      cookiesOf: (id) => jar(id).cookies.get({}), clearJar: (id) => jar(id).clearStorageData(),
+      isAuthCookie: SH.isAuthCookie, siteOf: SH.siteOf, postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} } };
+  }
   _cdDeps() {
     return { bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options, driver: this.driver, dom: this.dom,
       gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} },

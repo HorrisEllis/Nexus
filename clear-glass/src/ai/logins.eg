@@ -1,0 +1,58 @@
+// clear-glass/src/ai/logins.eg — AC18 (0.60.843): each provider login is a model. James Brooks, 2026-12-10: "adding in the copiliot settings all the
+// provider logins, each login add to the models to can switch to under the chat bar" · "guardian needs to be retired".
+// The rules only: what logins there are, which of them are models, a new login's name, and what an answer from a page is. Clear Glass's
+// door (door.js) reads the accounts, the providers and each account's jar, and runs the page script; nothing here touches a window.
+
+/** a provider's logins: each account linked to it ({ id, label, signedIn }), and whether Clear Glass can ask its page */
+fn logins(providers: list, accounts: list, signed: map, askable: list): list {
+  var out = []
+  for p in providers {
+    let pid = get(p, "id", "")
+    var mine = []
+    for a in accounts {
+      if get(a, "agentKeys", []) contains pid {
+        mine = push(mine, { id: get(a, "id", ""), label: get(a, "label", ""), signedIn: get(signed, get(a, "id", ""), false) == true })
+      }
+    }
+    out = push(out, { provider: pid, name: get(p, "name", pid), url: get(p, "url", ""), askable: askable contains pid, accounts: mine })
+  }
+  return out
+}
+
+/** the models: one per signed-in login of a provider whose page can be asked; id "web:<account>" */
+fn models(providers: list, accounts: list, signed: map, askable: list): list {
+  var out = []
+  for l in logins(providers, accounts, signed, askable) {
+    if l.askable {
+      for a in l.accounts {
+        if a.signedIn { out = push(out, { id: "web:" + a.id, label: l.name + " · " + a.label, provider: l.provider, accountId: a.id }) }
+      }
+    }
+  }
+  return out
+}
+
+/** the login a model id names; null when it names none (signed out, removed, or not a web model) */
+fn model_of(ms: list, id: string): any {
+  for m in ms { if m.id == id { return m } }
+  return null
+}
+
+/** a new login's name: the provider's name, then a number when it already has logins ("ChatGPT", "ChatGPT 2") */
+fn new_label(name: string, have: list): string {
+  if len(have) == 0 { return name }
+  var n = len(have) + 1
+  var labels = map(have, fn(a) = get(a, "label", ""))
+  while labels contains (name + " " + str(n)) { n = n + 1 }
+  return name + " " + str(n)
+}
+
+/** what the page script gave back, as an answer: text, or the reason there is none (never an empty answer passed as one) */
+fn answer(r: any): map {
+  if r == null { return { ok: false, why: "the page gave nothing back" } }
+  let t = trim(str(get(r, "text", "")))
+  if get(r, "ok", false) == true and t != "" { return { ok: true, text: t } }
+  let e = trim(str(get(r, "error", "")))
+  if e != "" { return { ok: false, why: e } }
+  return { ok: false, why: "the page answered with no text" }
+}

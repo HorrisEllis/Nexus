@@ -1685,6 +1685,20 @@ export const SPEC = [
       if ((d.failed || []).length) console.log(h.c.red(`  failed: ${d.failed.map(f => `${f.key} (${f.error})`).join(', ')}`));
       if ((d.gaps || []).length) console.log(`  never picked here: ${d.gaps.join(', ')}  ${h.c.dim('(glass cleardriver pick <name>)')}`);
       if ((d.missing || []).length) console.log(`  picked, not on this page: ${d.missing.map(m => m.key).join(', ')}`); } },
+  // AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
+  // the chat bar" · "guardian needs to be retired". The provider logins and their models, and asking one (in its own window, no Guardian).
+  // Signing in, out and renaming are his, in the chat's ⚙ › Logins.
+  { key: 'glass.ai', repo: false, usage: 'glass ai logins | models | ask <web:account> <prompt…>',
+    about: 'the provider logins (ChatGPT, Gemini, …) Clear Glass holds, the signed-in ones as models (web:<account>), and asking one in its own window',
+    need: (a) => { const v = (a.args || [])[0]; if (v === 'logins' || v === 'models') return null; if (v === 'ask') return a.args[1] && a.args[2] ? null : 'ask <web:account> <prompt…>'; return 'logins | models | ask'; },
+    req: (a) => { const [v, m, ...rest] = a.args;
+      if (v === 'logins') return { system: 'clear-glass', method: 'GET', path: '/cli/ai/logins' };
+      if (v === 'models') return { system: 'clear-glass', method: 'GET', path: '/cli/ai/models' };
+      return { system: 'clear-glass', method: 'POST', path: '/cli/ai/ask', body: { model: String(m), prompt: rest.join(' ') } }; },
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; }
+      if (d.logins) { for (const l of d.logins) { console.log(`${l.name}${l.askable ? '' : h.c.dim('  (sign-in only)')}`); for (const x of l.accounts) console.log(`  ${x.signedIn ? h.c.mint('signed in') : h.c.dim('signed out')}  ${x.label}  ${h.c.dim(x.id)}`); } return; }
+      if (d.models) { for (const m of d.models) console.log(`  ${m.label}  ${h.c.dim(m.id)}`); if (!d.models.length) console.log(h.c.dim('  no signed-in login yet')); return; }
+      console.log(`${h.c.dim(d.label + ':')} ${d.text}`); } },
   // JA9 0.60.839 — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Set a bookmark's whole tag list (tag a job
   // board "jobs" and JA6's boards finds it); no tags clears them. The screen is Library › Bookmarks' Tags box.
   { key: 'glass.bookmark-tags', repo: false, usage: 'glass bookmark-tags <bookmark id> [tag…]', about: 'set a Clear Glass bookmark\'s tags (the whole list; none clears them). Tag job boards "jobs" for opp boards',

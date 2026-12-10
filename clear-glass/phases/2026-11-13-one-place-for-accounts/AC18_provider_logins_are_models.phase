@@ -1,0 +1,36 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-13-one-place-for-accounts-phasemap.spec::AC18_provider_logins_are_models
+type: phase
+id: docs_2026-11-13-one-place-for-accounts-phasemap.spec::AC18_provider_logins_are_models
+context: >-
+  pipeline phase AC18_provider_logins_are_models of
+  docs/2026-11-13-one-place-for-accounts-phasemap.spec
+intent: null
+summary: AC18_provider_logins_are_models (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796910349473
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796910349473
+lastSeenAt: 1796910349473
+fingerprint: null
+payload:
+  id: AC18_provider_logins_are_models
+  map: docs/2026-11-13-one-place-for-accounts-phasemap.spec
+  repo: null
+  layer: null
+  status: >-
+    BUILT slice a (0.60.843); slices b (inference and RAID routing) and c (Guardian retired) OPEN;
+    the live sign-in and ask OPEN (his machine)
+  files:
+    - clear-glass/src/ai/logins.eg
+    - clear-glass/src/ai/test/logins.test.eg
+    - clear-glass/src/ai/built/logins.js
+    - clear-glass/src/ai/pages.js
+  depends_on:
+    - AC11_accounts_per_login_per_site
+    - AC16_everything_belongs_to_its_profile
+  blocks: []
+  spec: null
+  graph: eb340069ab9b3c75

@@ -13,7 +13,8 @@
 //   node cos/ui/chat-preview/server.js [--port 47160]
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
-const D = path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
+// AC18 0.60.843 — NEXUS_CHAT_DATA: a test gives its own folder, so it never writes his chat's state, names or turns
+const D = process.env.NEXUS_CHAT_DATA || path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
 if (!fs.existsSync(NAMES)) writeJson(NAMES, { alexander: 'chatgpt' });
@@ -32,11 +33,19 @@ const working = (cmd, q, ms = 30000) => new Promise((resolve) => {
 const AGENTS = [{ id: 'nexus', label: 'Nexus', note: 'every Nexus tool; local model, then the lifeline' }, { id: 'local', label: 'Local model', note: 'the model server only' },
   { id: 'chatgpt', label: 'ChatGPT', note: 'through Guardian' }, { id: 'claude', label: 'Claude', note: 'through Guardian' }, { id: 'gemini', label: 'Gemini', note: 'through Guardian' }];
 const agentOf = (word) => { const w = String(word || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); const names = readJson(NAMES, {}); if (names[w]) return names[w]; return AGENTS.some((a) => a.id === w) ? w : (w || null); };
-const nameOf = (id) => { const n = Object.entries(readJson(NAMES, {})).find(([, v]) => v === id); const a = AGENTS.find((x) => x.id === id); return (a ? a.label : id) + (n ? ' · ' + n[0][0].toUpperCase() + n[0].slice(1) : ''); };
+const nameOf = (id) => { if (String(id || '').startsWith('web:')) return webLabel(id); const n = Object.entries(readJson(NAMES, {})).find(([, v]) => v === id); const a = AGENTS.find((x) => x.id === id); return (a ? a.label : id) + (n ? ' · ' + n[0][0].toUpperCase() + n[0].slice(1) : ''); };
 const ask = (port, method, p, body, ms, who) => new Promise((ok) => { const b = body ? JSON.stringify(body) : null;
   const q = http.request({ host: '127.0.0.1', port, path: p, method, timeout: ms, headers: b ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } : {} }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { ok(JSON.parse(t)); } catch (_) { ok({ ok: false, error: t.slice(0, 200) }); } }); });
   q.on('error', (e) => ok({ ok: false, error: `${who} is not answering: ${e.message}` })); q.on('timeout', () => { q.destroy(); ok({ ok: false, error: `${who} took too long` }); }); if (b) q.write(b); q.end(); });
 const call = (method, p, body) => ask(3748, method, p, body, 30000, 'RAID');
+// AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
+// the chat bar" · "guardian needs to be retired". The logins are Clear Glass's (its accounts, its windows); the chat asks its routes, never its
+// files (§5.15). A signed-in login is a model "web:<account>": picked under the chat bar, the message is asked in that login's own window.
+const CG_PORT = () => Number(process.env.CLEARGL_IPC_PORT || 7702);
+const glass = (method, p, body, ms = 8000) => ask(CG_PORT(), method, p, body, ms, 'Clear Glass');
+let WEB = { at: 0, list: [] };
+async function webModels(ms = 2500) { const r = await glass('GET', '/cli/ai/models', null, ms); if (r && r.ok && Array.isArray(r.models)) WEB = { at: Date.now(), list: r.models }; return WEB.list; }
+const webLabel = (id) => { const m = WEB.list.find((x) => x.id === id); return m ? m.label : String(id).replace(/^web:/, 'login '); };
 const turns = () => { try { return fs.readFileSync(TURNS, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean); } catch (_) { return []; } };
 const keep = (t) => { try { fs.mkdirSync(D, { recursive: true }); fs.appendFileSync(TURNS, JSON.stringify(t) + '\n'); } catch (_) {} };
 // who this message is for, and the text left: "/alexander hi", "@claude hi", "talk to alexander", "start a conversation with chatgpt"
@@ -121,6 +130,12 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   const PS = readJson(PERS, { active: null, profiles: {} }), persona = PS.active && PS.profiles[PS.active] ? String(PS.profiles[PS.active].text || '') : '';
   const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly. Never pretend to know: what you have not read from Nexus is not known yet, and \"I don't know\" is not an answer. Find it, in this order: Nexus first (its tools, memory and systems), then Clear Glass, then another agent or the lifeline, then ask James; say where each fact came from.${inside}\n\n${mem ? 'What he said in earlier conversations (his words, dated; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'What James said lately, in order (his words; each message is a new chat, your earlier replies are not kept):\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
   const chosen = readJson(STATE, {}).model || 'huihui_ai/llama3.2-abliterate:3b';
+  if (String(agent).startsWith('web:')) {
+    const r = await glass('POST', '/cli/ai/ask', { model: agent, prompt }, 200000);
+    if (r && r.ok && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.label || webLabel(agent) };
+    const raw = String((r && (r.why || r.error)) || 'Clear Glass did not answer');
+    return { text: '', by: null, error: `I couldn't get an answer from ${webLabel(agent)}: ${raw}`, raw };
+  }
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
   // the tool list for now; the lifeline agents (large windows) get the tools
   const plan = agent === 'nexus' ? [['ollama', null, false], ['guardian', null, true]] : agent === 'local' ? [['ollama', null, false]] : [['guardian', agent, false]];
@@ -270,7 +285,7 @@ const SIGNIN = (msg) => `<!doctype html><meta name="viewport" content="width=dev
 
 // 2026-11-30 — James: "copilot and copilot chat should not be seperate". The chat is Co-pilot's: copilot/server.js serves it on its own port
 // through handle() (no process of its own). Run directly (node copilot/chat/server.js) it still serves alone, as a fallback.
-const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/live', '/agents', '/personas', '/pick', '/signin']);
+const CHAT_PATHS = new Set(['/', '/index.html', '/say', '/history', '/live', '/agents', '/personas', '/pick', '/signin', '/logins']);
 const isChat = (url) => { const p = String(url || '').split('?')[0]; return CHAT_PATHS.has(p) || p.startsWith('/upload') || p.startsWith('/core/') || p === '/build' || p.startsWith('/build/'); };
 // 2026-12-06 — James: "like just gie me the ability to use my own system. fuck anything beyond allowing me to have my system build what i want it to"
 // · "im not remembering to type specific words or phrases. copilot is any person." The build is RAID's, in Emerge (raid/pipeline/run.eg, through
@@ -335,7 +350,7 @@ async function handle(req, res) {
     const r = await upload(name, Buffer.concat(parts)); keep({ id: r.raidId || null, at: Date.now(), text: `(uploaded ${name})`, reply: r.said || r.error, by: 'Nexus' });
     return send('application/json', JSON.stringify({ ok: !!r.ok, reply: r.said || r.error, replyBy: 'Nexus' })); }
   if (req.url === '/agents') { const st = readJson(STATE, {}); const pending = models(); const ms = MODELS.list.length ? MODELS.list : await Promise.race([pending, new Promise((r) => setTimeout(() => r([]), 2500))]);
-    return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/llama3.2-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
+    return send('application/json', JSON.stringify({ current: st.agent || 'nexus', model: st.model || 'huihui_ai/llama3.2-abliterate:3b', models: ms.map((m) => ({ id: m, label: shortModel(m) })), web: await webModels(), agents: AGENTS.map((a) => ({ ...a, label: nameOf(a.id) })), names: readJson(NAMES, {}) })); }
   if (req.url === '/personas' && req.method === 'GET') return send('application/json', JSON.stringify(readJson(PERS, { active: null, profiles: {} })));
   if (req.url === '/personas' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const P = readJson(PERS, { active: null, profiles: {} }); const id = String(b.id || b.name || '').trim();
@@ -343,8 +358,15 @@ async function handle(req, res) {
     else if (id) { if (b.text !== undefined || b.name !== undefined) P.profiles[id] = { name: String(b.name || id), text: String(b.text || ''), at: Date.now() }; if (b.use) P.active = id; }
     else if (b.use === null) P.active = null;
     writeJson(PERS, P); return send('application/json', JSON.stringify({ ok: true, ...P })); }
+  // AC18 — Copilot's settings › Logins: read and change the provider logins through Clear Glass's routes (login opens its window for him)
+  if (req.url === '/logins' && req.method === 'GET') return send('application/json', JSON.stringify(await glass('GET', '/cli/ai/logins')));
+  if (req.url === '/logins' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
+    const op = String(b.op || ''); if (!['login', 'logout', 'rename'].includes(op)) return send('application/json', JSON.stringify({ ok: false, error: 'op is login, logout or rename' }));
+    const { op: _o, ...rest } = b; const r = await glass('POST', '/cli/ai/' + op, rest, 30000);
+    if (op === 'logout') { const st = readJson(STATE, {}); if (st.agent === 'web:' + rest.accountId) { st.agent = 'nexus'; writeJson(STATE, st); } }
+    return send('application/json', JSON.stringify(r)); }
   if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
-    const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
+    const st = readJson(STATE, {}); if (b.model) { st.model = b.model; st.agent = 'nexus'; } else if (b.web && String(b.web).startsWith('web:')) st.agent = String(b.web); else if (b.agent) st.agent = b.agent; writeJson(STATE, st); return send('application/json', JSON.stringify({ ok: true, agent: st.agent, model: st.model })); }
   // 2026-11-29 — James: "pipeline stays on the pipeline. chat is the chat." The chat shows what was said in the chat: its own turns, in order,
   // with RAID's filing of each (only requests RAID has from: 'chat'); what he typed in COS's console stays there
   if (req.url === '/history') { const r = await call('GET', '/api/raid/inputs'); const raid = new Map(((r && r.inputs) || []).filter((x) => x.from === 'chat').map((x) => [x.id, x]));
