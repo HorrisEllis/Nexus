@@ -9,6 +9,8 @@ field emerge : compartment id "core.emerge" uuid "23261208-e347-4d11-7cbf-d16633
   config = ["emerge/emerge/emerge.config.json"]
   ui = []
   uses = []
+  units = "emerge/emerge/emerge.units.eg"
+  calls = []
   field way-in : drawbridge id "core.emerge.way-in" uuid "d667af06-16cc-42cd-602b-14bfda2e86ae" {
     system = "emerge"
     exe = "emerge/emerge/emerge.exe"

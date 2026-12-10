@@ -8,7 +8,9 @@ field clear-glass : compartment id "core.clear-glass" uuid "8b616ba0-f720-0a44-2
   data = "clear-glass/data"
   config = []
   ui = []
-  uses = ["raid/copilot/copilot.eg", "cortex/cortex.eg", "inference/ollama/ollama.eg"]
+  uses = ["cortex/cortex.eg", "raid/raid.eg"]
+  units = "clear-glass/clear-glass.units.eg"
+  calls = ["emerge/emerge/emerge.eg"]
   field way-in : drawbridge id "core.clear-glass.way-in" uuid "f26b16aa-113a-b978-99d2-235230c8ce91" {
     system = "clear-glass"
     exe = "clear-glass/clear-glass.exe"

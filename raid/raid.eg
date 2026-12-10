@@ -8,9 +8,51 @@ field raid : compartment id "core.raid" uuid "be9c8adb-3216-9610-c775-2997bff42e
   data = "data/idearium"
   config = ["raid/raid.cos"]
   ui = []
-  uses = ["raid/copilot/copilot.eg", "cortex/cortex.eg", "intelligence/intelligence.eg", "loom/loom.eg", "inference/ollama/ollama.eg"]
+  uses = ["cortex/cortex.eg"]
+  units = "raid/raid.units.eg"
+  calls = ["emerge/emerge/emerge.eg"]
   field way-in : drawbridge id "core.raid.way-in" uuid "ec5d4e2c-2501-9263-0e52-b1d0ac2419a9" {
     system = "raid"
     exe = "raid/raid.exe"
+    field lattice.neighbours : hook id "core.raid.hook.lattice.neighbours" uuid "c6332247-467e-1be2-4791-b424b9c63e89" {
+      does = "the nodes joined to a node (or to what the words find), each edge typed — causal, wire, reference, or temporal (when they happened, never a cause)"
+      method = "POST"
+      path = "/api/intelligence/lattice/neighbours"
+    }
+    field intelligence.self : hook id "core.raid.hook.intelligence.self" uuid "eff85a04-6305-80df-ebbc-5608912ff1ad" {
+      does = "Intelligence scans its own memory: heap against its cap, the heaviest spaces and holders, what grew since the last scan (judged in Emerge)"
+      method = "GET"
+      path = "/api/intelligence/self"
+    }
+    field intelligence.self.snapshot : hook id "core.raid.hook.intelligence.self.snapshot" uuid "f91dc185-9b97-2371-2b04-4849ca5b8316" {
+      does = "a V8 heap snapshot of Intelligence written to its data (open it in Chrome DevTools → Memory)"
+      method = "POST"
+      path = "/api/intelligence/self/snapshot"
+    }
+    field lattice.nodes : hook id "core.raid.hook.lattice.nodes" uuid "7d714137-b472-cf22-619b-f910d5dc5dd2" {
+      does = "the node lattice: how many nodes and edges of each kind, which systems were read and which could not be"
+      method = "GET"
+      path = "/api/intelligence/lattice/nodes"
+    }
+    field phases.one : hook id "core.raid.hook.phases.one" uuid "a4b5e0fa-924c-5d2b-e0a6-5734bb8699f0" {
+      does = "one Nexus phase whole: what it does, its files, what it waits on, its proof (its end state), its block as written"
+      method = "GET"
+      path = "/api/phases/one"
+    }
+    field git.clone : hook id "core.raid.hook.git.clone" uuid "b7f002d8-1cca-3478-5c02-f96049fe0825" {
+      does = null
+      method = "POST"
+      path = "/api/git/clone"
+    }
+    field opp.contacts : hook id "core.raid.hook.opp.contacts" uuid "906b70f5-69e2-6f18-93cc-2f25efdfdeb2" {
+      does = "the contacts behind your job applications: who, role, email, phone, the job, its status"
+      method = "GET"
+      path = "/api/opportunity/contacts"
+    }
+    field opp.contact : hook id "core.raid.hook.opp.contact" uuid "e43269c7-b22e-c5f8-9dcc-2b38a6966f5f" {
+      does = "add a contact by hand, edit one, archive it (never deleted)"
+      method = "POST"
+      path = "/api/opportunity/contacts"
+    }
   }
 }

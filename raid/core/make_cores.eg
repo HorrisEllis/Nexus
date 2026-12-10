@@ -7,13 +7,18 @@
 // eg files. configuration files, ui files, everything that exists in relation to somethiong" · "or should we make the replacement to the
 // server.js. cortex.eg, idearium.eg. cos.eg, which is the compartment"
 // Read from what Nexus has, nothing guessed:
-//   - each system's compartment.eg (its folder is where that file is; its name, its data folder, what it depends on);
+//   - which systems there are, and which folders are modules of one: raid/core/systems.eg, as he named them (2026-12-09: "we don't have 14
+//     systems"); each system's compartment.eg, where it has one (its data folder, what it depends on, a module's dependency its system's);
 //   - its hooks: the command rows that reach it (raid/pipeline/idearium/cli/route-commands.js: key, about, method, path);
 //   - its config files (a name with .config. or .cos, at its folder's top) and its UI files (.egx and .html in ui/, public/ or the top);
 //   - uses: the core files of the systems it depends on.
-// A core file this did not make is never overwritten. COS has no compartment.eg: its core file is made from its folder alone.
+//   - its units (lang/cie/units.eg): every component and function in its .eg files, each with a uuid by groups (its core, itself, what it
+//     connects to) and what it connects to, written beside it as <its folder>/<its name>.units.eg; calls: the core files of the systems its
+//     units connect into. His, 2026-12-09: "i just want the crf-cie-eg to be the event but, map what components connect to what others."
+// A core file this did not make is never overwritten. A system with no compartment.eg (COS) is made from its folder alone.
 use "<emerge>/box.eg" as bx
 use "<cie>/crf.eg" as D
+use "../../emerge/emerge/lang/cie/units.eg" as U
 
 let SKIP = ["_archive", "node_modules", "data", "archetype", ".git", "phases", "test", "tests", "docs"]
 let MARK = "— the core file of "
@@ -122,11 +127,11 @@ fn _ends(s, e) = len(s) >= len(e) and slice(s, len(s) - len(e), len(s)) == e
 
 fn _box(name, kind, id, fields, order, boxes) = { name: name, kind: kind, id: id, uuid: D.uuid_of(bytes(id)), adapts: [], text: null, boxes: boxes, fields: fields, order: order }
 
-fn core_of(s, cores, rows) {
+fn core_of(s, cores, rows, calls) {
   var hooks = []
   var seen = []
   for r in rows {
-    if r.system == s.name and not (seen contains r.key) {
+    if (s.owns contains r.system) and not (seen contains r.key) {
       seen = push(seen, r.key)
       var f = { does: r.about }
       var order = ["does"]
@@ -141,31 +146,97 @@ fn core_of(s, cores, rows) {
   for d in [s.dir, s.dir + "/ui", s.dir + "/public"] { for x in _files(d, fn(n) = _ends(n, ".egx") or _ends(n, ".html")) { ui = push(ui, x) } }
   var uses = []
   for dep in s.depends { if has(cores, dep) { uses = push(uses, cores[dep]) } }
-  var f = { name: s.name, dir: s.dir, compartment: s.compartment, data: s.data, config: config, ui: ui, uses: uses }
-  return _box(s.name, "compartment", "core." + s.name, f, ["name", "dir", "compartment", "data", "config", "ui", "uses"], [way])
+  var f = { name: s.name, dir: s.dir, compartment: s.compartment, data: s.data, config: config, ui: ui, uses: uses, units: s.dir + "/" + s.name + ".units.eg", calls: calls }
+  return _box(s.name, "compartment", "core." + s.name, f, ["name", "dir", "compartment", "data", "config", "ui", "uses", "units", "calls"], [way])
 }
 
+/** the systems, as he named them (raid/core/systems.eg): each { name, dir, data, depends, compartment, modules, owns } — owns: the names that
+    are this system's (its own, its modules', its hats'), so a command row or a dependency on a module reaches the system that holds it */
 fn systems() {
+  let p = bx.parse(read_file("raid/core/systems.eg"), [])
+  if not p.ok { raise("raid/core/systems.eg does not read: " + p.why) }
+  var owner = {}
   var out = []
-  for c in _walk(".", 3, []) {
-    let p = bx.parse(read_file(c), [])
-    if p.ok and len(p.boxes) > 0 and p.boxes[0].kind == "compartment" {
-      var dir = _folder(c)
-      if slice(dir, 0, 2) == "./" { dir = slice(dir, 2, len(dir)) }
-      var name = _field(p.boxes, "name")
-      if name == null { name = _base(dir) }
-      var data = _field(p.boxes, "dataDir")
-      if data == null { data = dir + "/data" }
-      var deps = []
-      let d = _kind(p.boxes, "dependsOn")
-      if d != null { deps = sort(keys(d.fields)) }
-      out = push(out, { name: name, dir: dir, data: data, depends: deps, compartment: dir + "/compartment.eg" })
+  for b in p.boxes {
+    if b.kind == "system" {
+      owner[b.name] = b.name
+      for m in get(b.fields, "modules", []) { owner[_base(m)] = b.name }
+      for h in get(b.fields, "hats", []) { owner[h] = b.name }
     }
   }
-  var has_cos = false
-  for s in out { if s.name == "cos" { has_cos = true } }
-  if not has_cos { out = push(out, { name: "cos", dir: "cos", data: "cos/data", depends: [], compartment: null }) }
+  for b in p.boxes {
+    if b.kind == "system" {
+      let dir = b.fields.dir
+      var comp = dir + "/compartment.eg"
+      var data = dir + "/data"
+      var deps = {}
+      if path_exists(comp) {
+        let c = bx.parse(read_file(comp), [])
+        if c.ok {
+          let dd = _field(c.boxes, "dataDir")
+          if dd != null and type_of(dd) == "string" { data = dd }
+          let d = _kind(c.boxes, "dependsOn")
+          if d != null { for k in keys(d.fields) { if has(owner, k) and owner[k] != b.name { deps[owner[k]] = true } } }
+        }
+      } else { comp = null }
+      var owns = []
+      for k in sort(keys(owner)) { if owner[k] == b.name { owns = push(owns, k) } }
+      out = push(out, { name: b.name, dir: dir, data: data, depends: sort(keys(deps)), compartment: comp, modules: get(b.fields, "modules", []), owns: owns })
+    }
+  }
   return out
+}
+
+// ── units: each system's .eg files, its own (a folder that is another system's is that system's) ──
+var SYS_DIRS = []
+var SYS_NAMES = []
+
+/** the core a file belongs to: the system whose folder holds it most closely, else its first folder */
+fn core_of_file(file) {
+  var best = ""
+  var name = null
+  var i = 0
+  while i < len(SYS_DIRS) {
+    let d = SYS_DIRS[i] + "/"
+    if file starts_with d and len(d) > len(best) { best = d; name = SYS_NAMES[i] }
+    i = i + 1
+  }
+  if name != null { return name }
+  return split(file, "/")[0]
+}
+
+let NOT_CODE = ["data", "_archive", "node_modules", "phases", "test", "tests", ".git", "graph"]
+
+fn _eg_files(dir, out) {
+  var o = out
+  if not is_dir(dir) { return o }
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if is_dir(p) {
+      if not (NOT_CODE contains n) and slice(n, 0, 1) != "." { o = _eg_files(p, o) }
+    } else if _ends(n, ".eg") and not _ends(n, ".test.eg") and not _ends(n, ".units.eg") and n != "compartment.eg" { o = push(o, p) }
+  }
+  return o
+}
+
+fn push_files(a, b) {
+  var o = a
+  for x in b { o = push(o, x) }
+  return o
+}
+
+fn units_for(s, cores, prims) {
+  var units = []
+  var refused = 0
+  var files = _eg_files(s.dir, [])
+  for m in s.modules { if not (m starts_with s.dir + "/") { files = push_files(files, _eg_files(m, [])) } }
+  for file in files {
+    if core_of_file(file) == s.name and file != cores[s.name] {
+      let r = U.units_of(file, s.name, core_of_file, prims)
+      if r.ok { for u in r.units { units = push(units, u) } } else { refused = refused + 1 }
+    }
+  }
+  return { units: units, refused: refused }
 }
 
 fn main() {
@@ -173,17 +244,37 @@ fn main() {
   var cores = {}
   for s in ss { cores[s.name] = s.dir + "/" + s.name + ".eg" }
   let rows = commands("raid/pipeline/idearium/cli/route-commands.js")
+  var by_part = {}
+  for s in ss {
+    SYS_DIRS = push(SYS_DIRS, s.dir)
+    SYS_NAMES = push(SYS_NAMES, s.name)
+    for m in s.modules {
+      SYS_DIRS = push(SYS_DIRS, m)
+      SYS_NAMES = push(SYS_NAMES, s.name)
+    }
+    by_part[U.core_part(s.name)] = s.name
+  }
+  let prims = U.primitives("emerge/emerge/lang")
   var made = 0
   for s in ss {
     let path = cores[s.name]
     if path_exists(path) and find_text(slice(read_file(path), 0, 200), MARK) < 0 {
       print("  kept " + path + ": a file this did not make is there")
     } else {
-      let b = core_of(s, cores, rows)
+      let us = units_for(s, cores, prims)
+      var into = {}
+      for u in us.units {
+        for c in u.connects {
+          let p = slice(c, 0, 8)
+          if has(by_part, p) and by_part[p] != s.name { into[cores[by_part[p]]] = true }
+        }
+      }
+      write_file(s.dir + "/" + s.name + ".units.eg", "// " + s.dir + "/" + s.name + ".units.eg " + MARK + s.name + ", its units: every component and function in its .eg files, each with\n// a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.\n\n" + U.write(us.units))
+      let b = core_of(s, cores, rows, sort(keys(into)))
       let head = "// " + path + " " + MARK + s.name + ": the system as a module of the core, hooked into RAID's field (raid/core/field.eg).\n// Made by raid/core/make_cores.eg from " + str(s.compartment) + " and the command rows that reach it; run it again to remake this.\n\n"
       write_file(path, head + bx.write([b]))
       made = made + 1
-      print("  " + path + ": " + str(len(b.boxes[0].boxes)) + " hooks, " + str(len(b.fields.uses)) + " uses, " + str(len(b.fields.config)) + " config, " + str(len(b.fields.ui)) + " ui")
+      print("  " + path + ": " + str(len(b.boxes[0].boxes)) + " hooks, " + str(len(us.units)) + " units (" + str(us.refused) + " files not code), calls " + str(len(b.fields.calls)) + ", " + str(len(b.fields.uses)) + " uses, " + str(len(b.fields.config)) + " config, " + str(len(b.fields.ui)) + " ui")
     }
   }
   print("make_cores: " + str(made) + " core files made of " + str(len(ss)) + " systems")

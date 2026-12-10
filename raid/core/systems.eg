@@ -1,0 +1,40 @@
+// raid/core/systems.eg — which systems Nexus has, and which folders are modules of one, as he said them. raid/core/make_cores.eg makes a core
+// file for each system here and nothing else; a module's code is its system's (its units belong to that core).
+// James Brooks, 2026-12-09: "don't lose the meaning. also we don't have 14 systems. Architect and loom, needs to be retired. idearium isn;t a
+// system anymore. and copilot is a hat for raid and the chat. raid ollama isn't a system anymore. and i feel like the intelligence system
+// should be a module of raid." · earlier the same day: "the pipeline should be a module of raid i feel like. idearium a module of the
+// pipeline."
+// Not named by him that day, and kept as systems until he says otherwise: cos, cortex, clear-glass, diagnostic, emerge, guardian, versionium.
+
+field raid : system id "nexus.system.raid" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090001" {
+  dir = "raid"
+  modules = ["raid/pipeline", "raid/pipeline/idearium", "raid/copilot", "intelligence"]
+  hats = ["copilot"]
+  why = "copilot is a hat for raid and the chat; idearium a module of the pipeline, the pipeline of raid; intelligence a module of raid"
+}
+field cos : system id "nexus.system.cos" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090002" {
+  dir = "cos"
+}
+field cortex : system id "nexus.system.cortex" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090003" {
+  dir = "cortex"
+}
+field clear-glass : system id "nexus.system.clear-glass" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090004" {
+  dir = "clear-glass"
+}
+field diagnostic : system id "nexus.system.diagnostic" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090005" {
+  dir = "diagnostic"
+}
+field emerge : system id "nexus.system.emerge" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090006" {
+  dir = "emerge/emerge"
+  modules = ["emerge/kinds"]
+}
+field guardian : system id "nexus.system.guardian" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090007" {
+  dir = "guardian"
+}
+field versionium : system id "nexus.system.versionium" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090008" {
+  dir = "versionium"
+}
+field retired : retired id "nexus.systems.retired" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090009" {
+  systems = ["architect", "loom", "ollama"]
+  why = "Architect and loom, needs to be retired. ollama isn't a system anymore (models through the inference door, :3749)"
+}

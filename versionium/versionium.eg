@@ -8,7 +8,9 @@ field versionium : compartment id "core.versionium" uuid "4163859e-3ae2-d584-2da
   data = "versionium/data"
   config = []
   ui = []
-  uses = ["cortex/cortex.eg", "intelligence/intelligence.eg"]
+  uses = ["cortex/cortex.eg", "raid/raid.eg"]
+  units = "versionium/versionium.units.eg"
+  calls = []
   field way-in : drawbridge id "core.versionium.way-in" uuid "1d76d41f-f192-298f-1034-9dd200088532" {
     system = "versionium"
     exe = "versionium/versionium.exe"

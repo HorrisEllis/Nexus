@@ -1,0 +1,4 @@
+// guardian/guardian.units.eg — the core file of guardian, its units: every component and function in its .eg files, each with
+// a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.
+
+

@@ -1,0 +1,19 @@
+// cortex/cortex.units.eg — the core file of cortex, its units: every component and function in its .eg files, each with
+// a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.
+
+field parent_of : function id "cortex/core/raid/id-ledger.eg#parent_of" uuid "e45dc8e2-d2ec-691f-44b3-30f3ccecfb2f" {
+  does = ""
+  file = "cortex/core/raid/id-ledger.eg"
+  line = 6
+  hash = "c3533f7c3d24f9dedab84415e9a370e1cf3946738d0e2121bded694dfc39659f"
+  connects = ["3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field lineage : function id "cortex/core/raid/id-ledger.eg#lineage" uuid "e45dc8e2-48b5-6dd8-333d-7683b8e01eee" {
+  does = ""
+  file = "cortex/core/raid/id-ledger.eg"
+  line = 11
+  hash = "050e11d749a7234d7bb43672b6d59e022853b36fb24ab824d688b0a84d5cb7ff"
+  connects = ["e45dc8e2-d2ec-691f-44b3"]
+  primitives = []
+}

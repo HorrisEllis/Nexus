@@ -8,7 +8,9 @@ field guardian : compartment id "core.guardian" uuid "68cf769b-d543-1a7f-c0aa-e2
   data = "guardian/data"
   config = ["guardian/guardian.config.json"]
   ui = []
-  uses = ["clear-glass/clear-glass.eg", "raid/copilot/copilot.eg", "cortex/cortex.eg", "intelligence/intelligence.eg", "inference/ollama/ollama.eg"]
+  uses = ["clear-glass/clear-glass.eg", "cortex/cortex.eg", "raid/raid.eg"]
+  units = "guardian/guardian.units.eg"
+  calls = []
   field way-in : drawbridge id "core.guardian.way-in" uuid "018c9a29-14c7-e2ae-5253-db0c469954af" {
     system = "guardian"
     exe = "guardian/guardian.exe"

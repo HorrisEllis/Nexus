@@ -1,11 +1,11 @@
 // raid/core/tests/cores.eg — every system's core file (made by raid/core/make_cores.eg) hooks into RAID's field (raid/core/field.eg) as a
 // module. From the repository's folder, natively: emerge.exe raid/core/tests/cores.eg -o <exe> --test --target windows, then the exe.
-// James Brooks, 2026-12-09: "i want the core files made for each system." · "each system builds from the core. each as module of the core."
+// James Brooks, 2026-12-09: "i want the core files made for each system." · "each system builds from the core. each as module of the core." ·
+// "also we don't have 14 systems." (the systems: raid/core/systems.eg)
 use "../field.eg" as R
 
-let CORES = ["architect/architect.eg", "clear-glass/clear-glass.eg", "cortex/cortex.eg", "diagnostic/diagnostic.eg", "emerge/emerge/emerge.eg",
-  "guardian/guardian.eg", "inference/ollama/ollama.eg", "intelligence/intelligence.eg", "loom/loom.eg", "raid/raid.eg", "raid/copilot/copilot.eg",
-  "raid/pipeline/idearium/idearium.eg", "versionium/versionium.eg", "cos/cos.eg"]
+let CORES = ["raid/raid.eg", "cos/cos.eg", "cortex/cortex.eg", "clear-glass/clear-glass.eg", "diagnostic/diagnostic.eg", "emerge/emerge/emerge.eg",
+  "guardian/guardian.eg", "versionium/versionium.eg"]
 
 fn all_in() {
   make_dir("raid/data")
@@ -23,7 +23,7 @@ fn all_in() {
 test "every system's core file joins the field as a module" {
   let a = all_in()
   expect a.refused == [], str(a.refused)
-  expect len(R.modules(a.r)) == 14, str(R.modules(a.r))
+  expect len(R.modules(a.r)) == 8, str(R.modules(a.r))
 }
 
 test "each module's word carries its hooks: cortex's way in is the commands that reach it" {
@@ -32,14 +32,20 @@ test "each module's word carries its hooks: cortex's way in is the commands that
   expect len(w.hooks) == 10, str(w.hooks)
   expect w.hooks contains "failure.list"
   expect len(R.word(a.r, "cos").hooks) == 50
+  // raid's way in holds its modules' and its hat's: copilot, idearium, intelligence
+  expect len(R.word(a.r, "raid").hooks) == 8
 }
 
-test "what each module exists in relation to is in the field: cortex uses the systems it depends on, and its data" {
+test "what each module exists in relation to is in the field: its data, the systems it uses, its units map, the cores its units call" {
   let a = all_in()
   var kinds = {}
   for x in R.relations_of(a.r, "cortex") { kinds[x.kind] = get(kinds, x.kind, 0) + 1 }
-  expect get(kinds, "uses", 0) == 5, str(kinds)
+  expect get(kinds, "uses", 0) == 2, str(kinds)
   expect get(kinds, "data", 0) == 1
+  expect get(kinds, "units", 0) == 1
+  var calls = []
+  for x in R.relations_of(a.r, "raid") { if x.kind == "calls" { calls = push(calls, x.to) } }
+  expect calls contains "file.emerge/emerge/emerge.eg", str(calls)
 }
 
 test "a module with no hooks yet joins, and an ask to it is refused from its word" {
@@ -53,6 +59,6 @@ test "a module with no hooks yet joins, and an ask to it is refused from its wor
 test "the whole field reads again from its .eg ledger" {
   let a = all_in()
   let again = R.open(a.r.dir)
-  expect len(R.modules(again)) == 14
+  expect len(R.modules(again)) == 8
   expect R.word(again, "cos").hash == R.word(a.r, "cos").hash
 }

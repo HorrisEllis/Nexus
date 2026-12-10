@@ -1,0 +1,25 @@
+// CHANGELOG-0.60.833: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-833-2026-12-09-every-unit-and-what-it-connects-to : section id "changelog.0.60.833.s-0-60-833-2026-12-09-every-unit-and-what-it-connects-to" uuid "4e8b1d37-a2c6-4f90-b5e3-833202612090" {
+  # 0.60.833 — 2026-12-09 — every unit with a uuid by groups, what it connects to and its meaning; the systems as he named them
+  James, 2026-12-09: "the eg files are the drawbridge, the compartment, like only whats needed is loaded. which would optimize signigicantly.
+  component, primitive, function routing. should we add uuid to the encoder?" · "we could always the uuids as identifyers. like the last 2 could
+  connect connected components, the first 5 could be the core they are connected to?" · he chose "A uuid for every unit, meaning each component,
+  function and primitive inside a file, kept across edits" and "A. By groups" · "i just want the crf-cie-eg to be the event but, map what
+  components connect to what others." · "don't lose the meaning. also we don't have 14 systems. Architect and loom, needs to be retired.
+  idearium isn;t a system anymore. and copilot is a hat for raid and the chat. raid ollama isn't a system anymore. and i feel like the
+  intelligence system should be a module of raid."
+
+  - lang/cie/units.eg: every component and function in an .eg file a unit, its uuid by groups: the core (8), itself (4-4-4, from its core,
+    file and name, so an edit keeps it), what it connects to (12, from the identities it connects to). Its hash says the version; does keeps
+    the comment written above it, as written; connects names the units it calls (beside it, through a use) and the primitives. test 5/5.
+  - raid/core/systems.eg: the systems as he named them. 8: raid (its modules the pipeline, idearium, copilot as a hat, intelligence), cos,
+    cortex, clear-glass, diagnostic, emerge (emerge/kinds a module), guardian, versionium. Retired: architect, loom, ollama.
+  - raid/core/make_cores.eg reads that list: 8 core files (the six of 0.60.832 that are not systems removed), each with its units map beside it
+    (<name>.units.eg; 2,383 units) and calls, the cores its units call into; raid's way in holds its modules' commands. 101 s → 19 s (the
+    map's text built with one join: growing it a field at a time ran out of room natively at 1,466 units).
+  - raid/core/tests/cores.eg 5/5 (8 modules; uses, data, units and calls relations); field 6/6; ledger_eg 3/3; drawbridge 9/9.
+  - Mapped, not done: architect and loom retired as folders (the refactor tool), ollama's folder, intelligence's folder moved into raid.
+  - The coder's reading, to confirm: "don't lose the meaning" read as each unit keeping what it is for (its comment), and the systems keeping
+    why they are what they are (systems.eg says why).
+}

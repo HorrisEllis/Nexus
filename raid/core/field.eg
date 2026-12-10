@@ -9,7 +9,7 @@
 // The field (emerge/emerge/field: field.eg, causal.eg, warp.eg, carried in emerge.exe) is pure; what keeps it is its ledger, an .eg file
 // (lang/cie/ledger_eg.eg): every link and relation is written there when it is admitted, and the field is the ledger read again, link by link.
 // Nodes:  raid (the root) → module.<name> (its compressed word: file, hash, hooks) → hook.<name>.<hook>; raid → file.<path> for what a module
-//         names (data, config, ui, uses), related to the module by that kind (a relation, not a cause: many modules may name one file);
+//         names (data, config, ui, uses, its units map, the cores its units call), related to the module by that kind (a relation, not a cause: many modules may name one file);
 //         hook.<name>.<hook> → crossing.<seq> for every ask that crossed; module.<name> or raid → refused.<seq> for every ask refused.
 // A module's word is all the field holds of it. Asked, the word expands: the module's file is read and only the box holding its hooks, with
 // only the hook asked, is opened; CRF-CIE-EG (lang/cie/crf.eg) judges the ask and the module's own program answers. Then nothing expanded is
@@ -26,7 +26,7 @@ use "<cie>/crf.eg" as D
 use "<cie>/ledger_eg.eg" as LE
 use "<emerge>/box.eg" as bx
 
-let NAMES = ["data", "config", "ui", "uses"]
+let NAMES = ["data", "config", "ui", "uses", "units", "calls"]
 
 fn _hex(b) {
   let digits = "0123456789abcdef"

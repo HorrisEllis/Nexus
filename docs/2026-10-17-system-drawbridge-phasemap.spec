@@ -1069,3 +1069,19 @@ stays the ratchet; the wall is the proof.
   # gets <system>/<system>.eg declaring its compartment") is made: raid/core/make_cores.eg writes it from the system's compartment.eg and the
   # command rows that reach it (its hooks), its data, config, ui and uses; all 14 join RAID's field as modules (raid/core/tests/cores.eg 5/5).
   # Next: each system answers its hooks from its own program (its .exe) instead of its server.js; the five with no hooks get theirs.
+
+  # ── ADDENDUM 2026-12-09 (0.60.833) — DB27: every unit's uuid by groups and what it connects to; the systems as he named them ──
+  # James, 2026-12-09, verbatim: "the eg files are the drawbridge, the compartment, like only whats needed is loaded. which would optimize
+  # signigicantly. component, primitive, function routing. should we add uuid to the encoder? that could add more fliudity, and more structure
+  # while making it more fluidity." · "we could always the uuids as identifyers. like the last 2 could connect connected components, the first 5
+  # could be the core they are connected to?" · chose "A uuid for every unit, meaning each component, function and primitive inside a file,
+  # kept across edits" and "A. By groups: The first group (8 characters) names the core. The middle groups name the component inside it. The
+  # last group (12 characters) names what it's connected to." · "i just want the crf-cie-eg to be the event but, map what components connect
+  # to what others." · "don't lose the meaning. also we don't have 14 systems. Architect and loom, needs to be retired. idearium isn;t a system
+  # anymore. and copilot is a hat for raid and the chat. raid ollama isn't a system anymore. and i feel like the intelligence system should be
+  # a module of raid."
+  # Built (the coder's): lang/cie/units.eg (each unit's uuid by groups, its connections, its meaning); raid/core/systems.eg (8 systems, the
+  # modules and hat folded into raid, the retired named); 8 core files, each with its units map.
+  # Mapped, not done (his to order): Architect and Loom retired as folders, through the refactor tool (their servers and COS's supervision of
+  # them go with them); ollama's folder retired (models through the inference door); intelligence's folder moved into raid; then routing by
+  # unit: an ask names a unit's uuid, the field reads the core from its first group and opens only that unit.
