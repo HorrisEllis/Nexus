@@ -373,6 +373,18 @@ stages:
       axioms: "§5.9-§5.16 (through the drawbridge only), §3.5, §8.8 (newer wins: gaps mapped, not filled), §17.13 (Emerge), §7.8"
       files: [intelligence/compartment.eg, intelligence/gap/, intelligence/liminal/, raid/pipeline/work.eg, raid/pipeline/build/context.eg]
       depends_on: [expanded_2026_12_09_a_task_per_file]
+      built_0_60_847: >-
+        His "can't we refeactor using the emerge compiler?": task (1) goes through the compiler's JavaScript re-encoder
+        (emerge/emerge/lang/cie/from_js.eg), not by hand. It now takes flat destructuring; GapHunter re-encodes to its line 124 (?.), Liminal
+        stops at its line 44 (computed keys). regex.eg let cell → var cell: the re-encoder's proof runs again (7/7).
+      built_0_60_848: >-
+        His "no json." and the toolkit steps as fields, "convert without next": framework.eg block_of reads an eg framework-steps block (the
+        framework a field, each step a field, its prose a section inside it). Four tasks: (1) done; (2) generate.eg and request.eg use
+        block_of, not their copies; (3) the toolkit's 10 steps as fields; (4) COS's canvas (raid/automation/pipeline.js) reads them through Emerge.
+      built_0_60_849: >-
+        His "inference? assumption? guess? claim?" · "do it": raid/pipeline/frameworks/rungs.eg, the rungs lowest first (guess, assumption,
+        inference, claim; the order and each does the coder's, his to correct). A step's answers names the rungs it works on; framework.eg
+        refuses one that is not a rung. when stays the step's condition. Next: GapHunter and Liminal tag each gap with its rung (task 3).
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

@@ -120,3 +120,14 @@ test "a framework whose steps are fields reads as the JSON block does, and compi
   let c = framework.compile(FIELDS)
   expect c.ok, json(c.problems)
 }
+
+// 2026-12-09 — his "inference? assumption? guess? claim?" · "do it": answers names rungs (frameworks/rungs.eg), lowest first
+test "the rungs read lowest first, and a step answers only rungs" {
+  expect framework.rungs() == ["guess", "assumption", "inference", "claim"]
+  let ok = replace(FIELDS, "gives = [\"gap\"]", "gives = [\"gap\"]\n  answers = [\"assumption\", \"claim\"]")
+  expect framework.compile(ok).ok
+  let bad = replace(FIELDS, "gives = [\"gap\"]", "gives = [\"gap\"]\n  answers = [\"hunch\"]")
+  let c = framework.compile(bad)
+  expect not c.ok
+  expect find_text(join(c.problems, " "), "answers hunch, which is not a rung") >= 0, json(c.problems)
+}

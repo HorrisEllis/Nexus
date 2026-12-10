@@ -66,6 +66,15 @@ fn block_of(text: string): any {
   return parse_json(slice(rest, 0, end))
 }
 
+// 2026-12-09 — his "inference? assumption? guess? claim?" · "do it": a step's answers names the rungs it works on (frameworks/rungs.eg), so a
+// gap tagged with its rung goes to the steps that answer it. when stays the step's condition; answers is its own field.
+let RUNGS_FILE = "raid/pipeline/frameworks/rungs.eg"
+fn rungs(): list {
+  let p = box.parse(read_file(RUNGS_FILE), [])
+  if not p.ok { raise("framework: " + RUNGS_FILE + " does not parse: " + str(p.why)) }
+  return map(sort_by(p.boxes, fn(b) = num(bv.as_value(b).at)), fn(b) = str(b.name))
+}
+
 fn problems_of(fw: any): list {
   if fw == null { return ["it only describes: it declares no steps (no ```json framework-steps block: each step's section, what it takes and gives, its check)"] }
   var ps = []
@@ -85,6 +94,11 @@ fn problems_of(fw: any): list {
       if runs > 1 { ps = push(ps, "step " + id + ": it names more than one of " + join(RUNS, ", ") + " — a step runs one thing") }
       if runs == 0 and get(s, "agent", get(fw, "agent", null)) == null { ps = push(ps, "step " + id + ": an agent does it, but none is named (agent, on the framework or the step)") }
       if get(s, "framework", null) != null and s.framework == get(fw, "id", "") { ps = push(ps, "step " + id + ": the framework runs itself") }
+      let ans = get(s, "answers", [])
+      if len(ans) > 0 {
+        let known = rungs()
+        for r in ans { if index_of(known, r) < 0 { ps = push(ps, "step " + id + ": answers " + str(r) + ", which is not a rung (" + join(known, ", ") + "; " + RUNGS_FILE + ")") } }
+      }
       let of = get(s, "onFail", get(get(fw, "execution", {}), "onFail", "stop"))
       if of != "stop" and of != "continue" { ps = push(ps, "step " + id + ": onFail is stop or continue, not " + str(of)) }
     }

@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.849: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-849-2026-12-09-the-rungs : section id "changelog.0.60.849.s-0-60-849-2026-12-09-the-rungs" uuid "8e5b3d2a-4f9c-4a61-b2c7-849202612090" {
+  # 0.60.849 — 2026-12-09 — the rungs: what a framework step answers
+  James, 2026-12-09: "inference? assumption? guess? claim?" · "do it"
+
+  - raid/pipeline/frameworks/rungs.eg: how grounded a thing is, lowest first: guess, assumption, inference, claim. The four words are his;
+    reading them as a ladder, their order and each one's does are the coder's, his to correct. Edit the file to add or remove a rung.
+  - framework.eg: rungs() reads them; a step's answers names the rungs it works on, and one that is not a rung is refused, named. when
+    stays the step's condition ({ left, op, value }).
+  - Next: GapHunter and Liminal tag each gap with its rung, so a gap's rung picks the steps that attack it.
+  - Map: L1 built_0_60_847, 848, 849 (847 and 848 had no map addendum or phase-ledger entry; added now).
+  - framework.test.eg 10/10.
+}
