@@ -1,0 +1,21 @@
+// loom/loom.eg — the core file of loom: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from loom/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field loom : compartment id "core.loom" uuid "084c543b-e956-0439-f521-9ed1c39a972a" {
+  name = "loom"
+  dir = "loom"
+  compartment = "loom/compartment.eg"
+  data = "loom/data"
+  config = []
+  ui = ["loom/ui/index.html"]
+  uses = ["cortex/cortex.eg"]
+  field way-in : drawbridge id "core.loom.way-in" uuid "300f7be4-8af0-5682-ebea-94199e664bdc" {
+    system = "loom"
+    exe = "loom/loom.exe"
+    field system.compartment : hook id "core.loom.hook.system.compartment" uuid "c73ac411-141a-d5e5-69c8-e8e1fef2025e" {
+      does = "each system's COS compartment from loom's template (nexus-self-<system>): its intent (end state: sovereign; conditions; the genesis axioms), runtime, mounts (its folder, the kernel read-only), drawbridge, store, and its seal — ready only when it is sovereign; --apply writes the intents onto the compartments COS holds"
+      method = "POST"
+      path = "/api/compartments/apply"
+    }
+  }
+}

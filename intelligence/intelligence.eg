@@ -1,0 +1,36 @@
+// intelligence/intelligence.eg — the core file of intelligence: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from intelligence/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field intelligence : compartment id "core.intelligence" uuid "a30e5b90-6479-0537-a573-79ff2d46221a" {
+  name = "intelligence"
+  dir = "intelligence"
+  compartment = "intelligence/compartment.eg"
+  data = "intelligence/data"
+  config = []
+  ui = []
+  uses = ["cortex/cortex.eg"]
+  field way-in : drawbridge id "core.intelligence.way-in" uuid "6e59ab20-5fcc-71b8-467d-e5a53e0fbff9" {
+    system = "intelligence"
+    exe = "intelligence/intelligence.exe"
+    field lattice.neighbours : hook id "core.intelligence.hook.lattice.neighbours" uuid "7d12478d-3ea4-e0f0-336d-ec547f8ff5fe" {
+      does = "the nodes joined to a node (or to what the words find), each edge typed — causal, wire, reference, or temporal (when they happened, never a cause)"
+      method = "POST"
+      path = "/api/intelligence/lattice/neighbours"
+    }
+    field intelligence.self : hook id "core.intelligence.hook.intelligence.self" uuid "23e8921b-716c-c64b-6f77-b2263f2d3f3d" {
+      does = "Intelligence scans its own memory: heap against its cap, the heaviest spaces and holders, what grew since the last scan (judged in Emerge)"
+      method = "GET"
+      path = "/api/intelligence/self"
+    }
+    field intelligence.self.snapshot : hook id "core.intelligence.hook.intelligence.self.snapshot" uuid "83b6368a-f420-cf6d-4d2a-75e817eab371" {
+      does = "a V8 heap snapshot of Intelligence written to its data (open it in Chrome DevTools → Memory)"
+      method = "POST"
+      path = "/api/intelligence/self/snapshot"
+    }
+    field lattice.nodes : hook id "core.intelligence.hook.lattice.nodes" uuid "ef14a4a1-c29e-16c3-cbae-23fd025ea9cc" {
+      does = "the node lattice: how many nodes and edges of each kind, which systems were read and which could not be"
+      method = "GET"
+      path = "/api/intelligence/lattice/nodes"
+    }
+  }
+}

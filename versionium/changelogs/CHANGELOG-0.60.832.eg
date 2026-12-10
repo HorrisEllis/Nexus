@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.832: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-832-2026-12-09-the-core-files : section id "changelog.0.60.832.s-0-60-832-2026-12-09-the-core-files" uuid "1c7e2a90-5d3b-4f6e-8a21-832202612090" {
+  # 0.60.832 — 2026-12-09 — every system's core file, each a module of the core in RAID's field
+  James, 2026-12-09: "i want the core files made for each system." · earlier the same day: "each system builds from the core. each as module of
+  the core. crf-cie-eg is the event bus for the modules." · "or should we make the replacement to the server.js. cortex.eg, idearium.eg. cos.eg,
+  which is the compartment"
+
+  - raid/core/make_cores.eg (Emerge, native, no model): finds every compartment.eg, and writes <its folder>/<its name>.eg: name, dir, data,
+    config, ui, uses (the core files of what it depends on) and its way in, one hook per command row that reaches it (key, what it does,
+    method, path). A file it did not make is never overwritten. COS has no compartment.eg: its core file is made from its folder.
+  - 14 core files: architect, clear-glass (55 hooks), cortex (10), diagnostic (1), emerge, guardian, ollama (2), intelligence (4), loom (1),
+    raid, copilot (2), idearium (2), versionium, cos (50). Five have no command reaching them yet, so no hooks: they join and exist in
+    relation; an ask to them is refused from their word.
+  - raid/core/field.eg: a way in with no hooks yet still joins; the field carries its ledger's head, so a write does not read the ledger again
+    (ledger_eg.eg append). raid/core/tests/cores.eg 5/5 (all 14 joined, 94 s → 4 s); field 6/6; ledger_eg 3/3; drawbridge 9/9.
+  - emerge.exe rebuilt with the new ledger_eg; fixed point stage 2 = 3 (1e05208a…).
+  - Open: the hooks are the command rows (an HTTP path each); each system answering its hooks from its own program (its .exe), not its
+    server.js, is next. The compartment.eg files' dir fields are stale (folders moved); the core files take the folder the file is in.
+}

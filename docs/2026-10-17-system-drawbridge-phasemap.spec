@@ -1063,3 +1063,9 @@ stays the ratchet; the wall is the proof.
   # hook a gate node, each crossing a link from its hook, everything a module names (data, config, ui, uses) a relation; it expands only the
   # hook asked. The bus written earlier the same day (raid/core/bus.eg) was replaced by the field before it was committed.
   # Next: COS, Cortex and Idearium hooked in as modules; each system's own registry's relations read into the field; then the service.
+
+  # ── ADDENDUM 2026-12-09 (0.60.832) — DB27: every system's core file ──
+  # James, 2026-12-09, verbatim: "i want the core files made for each system." The <system>/<system>.eg mapped here 2026-10-24 ("Each system
+  # gets <system>/<system>.eg declaring its compartment") is made: raid/core/make_cores.eg writes it from the system's compartment.eg and the
+  # command rows that reach it (its hooks), its data, config, ui and uses; all 14 join RAID's field as modules (raid/core/tests/cores.eg 5/5).
+  # Next: each system answers its hooks from its own program (its .exe) instead of its server.js; the five with no hooks get theirs.

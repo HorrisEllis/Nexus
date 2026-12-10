@@ -1,0 +1,21 @@
+// diagnostic/diagnostic.eg — the core file of diagnostic: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from diagnostic/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field diagnostic : compartment id "core.diagnostic" uuid "323d55d6-fe05-e0bf-53a5-c279f8dd3bfa" {
+  name = "diagnostic"
+  dir = "diagnostic"
+  compartment = "diagnostic/compartment.eg"
+  data = "diagnostic/data"
+  config = ["diagnostic/diagnostic.config.json"]
+  ui = []
+  uses = ["cortex/cortex.eg", "raid/pipeline/idearium/idearium.eg", "intelligence/intelligence.eg", "loom/loom.eg"]
+  field way-in : drawbridge id "core.diagnostic.way-in" uuid "2945da6b-6d7d-ba9f-5f02-20b223bcafd1" {
+    system = "diagnostic"
+    exe = "diagnostic/diagnostic.exe"
+    field system.causality : hook id "core.diagnostic.hook.system.causality" uuid "31c000a8-2476-fe3b-a716-df22107782d1" {
+      does = "the share of each system's ledger rows that name their cause (causedBy) and how many of those resolve to a row that exists: what a failure report can trace. A share only rises; a fall is named"
+      method = "GET"
+      path = "/causality"
+    }
+  }
+}

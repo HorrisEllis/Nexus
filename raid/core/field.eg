@@ -55,19 +55,21 @@ fn open(dir) {
   make_dir(dir)
   let path = dir + "/field.ledger.eg"
   var f = _root()
+  var h = { seq: 0, hash: LE.ZERO }
   for e in LE.entries(path) {
     let p = _apply(f, e.kind, e.body)
     if p.verdict.admitted { f = p.field }
+    h = { seq: e.seq, hash: e.hash }
   }
-  return { dir: dir, ledger: path, f: f }
+  return { dir: dir, ledger: path, f: f, head: h }
 }
 
 /** a change to the field: judged first, written to the ledger only when admitted */
 fn _put(r, kind, body) {
   let p = _apply(r.f, kind, body)
   if not p.verdict.admitted { return { ok: false, r: r, why: p.verdict.why } }
-  LE.write(r.ledger, kind, body)
-  return { ok: true, r: { dir: r.dir, ledger: r.ledger, f: p.field }, why: null }
+  let h = LE.append(r.ledger, r.head, kind, body)
+  return { ok: true, r: { dir: r.dir, ledger: r.ledger, f: p.field, head: h }, why: null }
 }
 
 fn _has(r, node) = has(F.state_of(r.f), node)
@@ -90,10 +92,11 @@ fn relations_of(r, name) {
   return out
 }
 
-/** the box whose fields say how to reach the module and whose boxes are its hooks, at any depth */
+/** the box whose fields say how to reach the module and whose boxes are its hooks, at any depth (a way in with no hooks yet still counts:
+    the module joins the core and exists in relation; nothing can ask it until it declares a hook) */
 fn _way_in(boxes) {
   for b in boxes {
-    if len(D.hooks(b)) > 0 { return b }
+    if len(D.hooks(b)) > 0 or b.kind == "drawbridge" { return b }
     let inner = _way_in(b.boxes)
     if inner != null { return inner }
   }
@@ -106,7 +109,7 @@ fn _read(file) {
   let p = bx.parse(text, [])
   if not p.ok { return { ok: false, why: file + " is not boxes: " + p.why } }
   let w = _way_in(p.boxes)
-  if w == null { return { ok: false, why: file + " declares no hooks: nothing can ask it" } }
+  if w == null { return { ok: false, why: file + " has no way in: nothing can ask it" } }
   return { ok: true, text: text, boxes: p.boxes, way: w, hash: _hex(sha256(bytes(text))) }
 }
 
@@ -154,7 +157,7 @@ fn hook_in(r, file) {
   return { ok: true, r: q, word: word(q, name), why: null }
 }
 
-fn _seq(r) = LE.head(r.ledger).seq + 1
+fn _seq(r) = r.head.seq + 1
 
 fn _refuse(r, from, hook, by, why) {
   let n = _seq(r)

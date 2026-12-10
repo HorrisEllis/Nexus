@@ -1,0 +1,66 @@
+// cortex/cortex.eg — the core file of cortex: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from cortex/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field cortex : compartment id "core.cortex" uuid "0af23b5b-eef4-ec7f-b9d0-b248f55c8a56" {
+  name = "cortex"
+  dir = "cortex"
+  compartment = "cortex/compartment.eg"
+  data = "cortex/data"
+  config = []
+  ui = []
+  uses = ["raid/copilot/copilot.eg", "raid/pipeline/idearium/idearium.eg", "intelligence/intelligence.eg", "loom/loom.eg", "versionium/versionium.eg"]
+  field way-in : drawbridge id "core.cortex.way-in" uuid "cd4a4ae6-2f0c-8cdd-ef6e-bc32bae3eaf4" {
+    system = "cortex"
+    exe = "cortex/cortex.exe"
+    field failure.list : hook id "core.cortex.hook.failure.list" uuid "0658a6e5-07f0-6f10-eb6a-e4eef254fa11" {
+      does = "every failure mode Nexus recorded (cortex): what failed, where, how often, whether it has a cause chain and a macro yet"
+      method = "GET"
+      path = "/api/failure-modes"
+    }
+    field failure.show : hook id "core.cortex.hook.failure.show" uuid "b107dbfb-11a3-baff-cae8-1371c83fd1d9" {
+      does = "one failure mode as its report: what failed, the conditions that led to it and the holes in that chain, ripple/wave/tidal, sigma, the CFR field, how often and fixes on record, candidate causes with the experiment that separates them, what was on screen (a view, never evidence), the environment, its macro"
+      method = "GET"
+      path = "/api/failure-modes/"
+    }
+    field raid.template : hook id "core.cortex.hook.raid.template" uuid "6e695268-c237-5893-6d32-1ccf04c92fb4" {
+      does = "the contract template an input to RAID is filled into: system, agent, hat, capability/command, the data from the compartment (a file, a zip, or context from the DAG), tags, the DAG as its conditions, the outcome as its end state; what fills each (RD9 slice b, his 2026-11-14)"
+      method = "GET"
+      path = "/api/raid/contract-template"
+    }
+    field raid.input : hook id "core.cortex.hook.raid.input" uuid "71b060b8-2132-1313-5eed-ac34fa0b61c9" {
+      does = "send an input to RAID: kept first as a .input node, then RAID decides where it goes, drafts it into a contract from the template (raid template) and books it; what it cannot fill is a gap put to you (RD9, his 2026-11-12 \"inputs into raid, saved as a .input node\" and 2026-11-14 \"contract as the end state\"); --list shows the latest"
+      method = "GET"
+      path = "/api/raid/inputs"
+    }
+    field raid.tunables : hook id "core.cortex.hook.raid.tunables" uuid "9a11961c-b4e6-a316-ef7b-b72c35f5253c" {
+      does = "RAID's options: every tunable, its value and default, and which were changed (who writes a contract from an artifact: officiatorAgents first, then RAID's ranking when officiatorFallback is raid)"
+      method = "GET"
+      path = "/api/raid/tunables"
+    }
+    field raid.tune : hook id "core.cortex.hook.raid.tune" uuid "464ebf35-ecbc-8214-80cf-97f43b3df387" {
+      does = "set one of RAID's options; checked against what it may hold, and the change is logged with its prior value"
+      method = "POST"
+      path = "/api/raid/tunables"
+    }
+    field raid.parked : hook id "core.cortex.hook.raid.parked" uuid "166af44b-421a-1c70-334f-911eb7072735" {
+      does = "what the officiator holds back: the agents' wait (no agent answered) and each staged drop's tries, why, and when it is tried next"
+      method = "GET"
+      path = "/api/raid/officiator"
+    }
+    field raid.unpark : hook id "core.cortex.hook.raid.unpark" uuid "00cdef1c-99a2-723b-a80b-ed2729706e6c" {
+      does = "clear what the officiator holds back: one drop (by id or its first characters), or everything (the agents' wait included) — tried on the next tick"
+      method = "POST"
+      path = "/api/raid/officiator/unpark"
+    }
+    field nerve : hook id "core.cortex.hook.nerve" uuid "a9307f5a-2bac-849c-e41d-eaea32c43928" {
+      does = "Nexus Nerve: the field's regime, which systems are present, and where each window's attention is"
+      method = "GET"
+      path = "/nerve/snapshot"
+    }
+    field store : hook id "core.cortex.hook.store" uuid "27a491cb-ff42-a14c-12cf-63880e7267ab" {
+      does = "the shared memory store by its files: each table's size, append segments, cap and archive (cortex)"
+      method = "GET"
+      path = "/api/store"
+    }
+  }
+}

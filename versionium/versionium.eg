@@ -1,0 +1,16 @@
+// versionium/versionium.eg — the core file of versionium: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from versionium/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field versionium : compartment id "core.versionium" uuid "4163859e-3ae2-d584-2daa-9b4aca2e4988" {
+  name = "versionium"
+  dir = "versionium"
+  compartment = "versionium/compartment.eg"
+  data = "versionium/data"
+  config = []
+  ui = []
+  uses = ["cortex/cortex.eg", "intelligence/intelligence.eg"]
+  field way-in : drawbridge id "core.versionium.way-in" uuid "1d76d41f-f192-298f-1034-9dd200088532" {
+    system = "versionium"
+    exe = "versionium/versionium.exe"
+  }
+}

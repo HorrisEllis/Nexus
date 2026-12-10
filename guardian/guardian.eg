@@ -1,0 +1,16 @@
+// guardian/guardian.eg — the core file of guardian: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from guardian/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field guardian : compartment id "core.guardian" uuid "68cf769b-d543-1a7f-c0aa-e2fe7b5dcf25" {
+  name = "guardian"
+  dir = "guardian"
+  compartment = "guardian/compartment.eg"
+  data = "guardian/data"
+  config = ["guardian/guardian.config.json"]
+  ui = []
+  uses = ["clear-glass/clear-glass.eg", "raid/copilot/copilot.eg", "cortex/cortex.eg", "intelligence/intelligence.eg", "inference/ollama/ollama.eg"]
+  field way-in : drawbridge id "core.guardian.way-in" uuid "018c9a29-14c7-e2ae-5253-db0c469954af" {
+    system = "guardian"
+    exe = "guardian/guardian.exe"
+  }
+}

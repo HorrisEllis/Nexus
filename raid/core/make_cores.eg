@@ -1,0 +1,192 @@
+// raid/core/make_cores.eg — makes the core file of each system: <its folder>/<its name>.eg, the system as a module of the core (genesis.spec
+// PROPOSED 1.7.0; DB27, docs/2026-10-17-system-drawbridge-phasemap.spec; "each system gets <system>/<system>.eg declaring its compartment",
+// mapped there 2026-10-24). Deterministic: no model. Built natively and run from the repository's folder:
+//   emerge.exe raid/core/make_cores.eg -o raid/data/make_cores.exe --target windows, then raid/data/make_cores.exe
+// James Brooks, 2026-12-09: "i want the core files made for each system." · "each system builds from the core. each as module of the core.
+// crf-cie-eg is the event bus for the modules." · "the component registry also map the hooks and wires, data directory, relationships between
+// eg files. configuration files, ui files, everything that exists in relation to somethiong" · "or should we make the replacement to the
+// server.js. cortex.eg, idearium.eg. cos.eg, which is the compartment"
+// Read from what Nexus has, nothing guessed:
+//   - each system's compartment.eg (its folder is where that file is; its name, its data folder, what it depends on);
+//   - its hooks: the command rows that reach it (raid/pipeline/idearium/cli/route-commands.js: key, about, method, path);
+//   - its config files (a name with .config. or .cos, at its folder's top) and its UI files (.egx and .html in ui/, public/ or the top);
+//   - uses: the core files of the systems it depends on.
+// A core file this did not make is never overwritten. COS has no compartment.eg: its core file is made from its folder alone.
+use "<emerge>/box.eg" as bx
+use "<cie>/crf.eg" as D
+
+let SKIP = ["_archive", "node_modules", "data", "archetype", ".git", "phases", "test", "tests", "docs"]
+let MARK = "— the core file of "
+let BT = utf8(bytes([96]))
+
+fn _walk(dir, depth, out) {
+  var o = out
+  if depth < 0 or not is_dir(dir) { return o }
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if n == "compartment.eg" { o = push(o, p) }
+    else if depth > 0 and not (SKIP contains n) and slice(n, 0, 1) != "." and is_dir(p) { o = _walk(p, depth - 1, o) }
+  }
+  return o
+}
+
+fn _folder(p) {
+  var i = len(p) - 1
+  while i >= 0 and slice(p, i, i + 1) != "/" { i = i - 1 }
+  return slice(p, 0, i)
+}
+
+fn _base(p) {
+  var i = len(p) - 1
+  while i >= 0 and slice(p, i, i + 1) != "/" { i = i - 1 }
+  return slice(p, i + 1, len(p))
+}
+
+fn _kind(boxes, kind) {
+  for b in boxes {
+    if b.kind == kind { return b }
+    let x = _kind(b.boxes, kind)
+    if x != null { return x }
+  }
+  return null
+}
+
+fn _field(boxes, name) {
+  for b in boxes {
+    if has(b.fields, name) and b.fields[name] != null { return b.fields[name] }
+    let x = _field(b.boxes, name)
+    if x != null { return x }
+  }
+  return null
+}
+
+/** the text after a mark, to the closing quote (an escaped quote stays) */
+fn _quoted(line, mark, close) {
+  let at = find_text(line, mark)
+  if at < 0 { return null }
+  var i = at + len(mark)
+  var out = ""
+  while i < len(line) {
+    let c = slice(line, i, i + 1)
+    if c == "\\" and i + 1 < len(line) { out = out + slice(line, i + 1, i + 2); i = i + 2 }
+    else if c == close { return out }
+    else { out = out + c; i = i + 1 }
+  }
+  return out
+}
+
+/** the literal head of a path: up to its first ${ or ? */
+fn _path_head(p) {
+  if p == null { return null }
+  var e = len(p)
+  let a = find_text(p, "$\{")
+  let q = find_text(p, "?")
+  if a >= 0 and a < e { e = a }
+  if q >= 0 and q < e { e = q }
+  return slice(p, 0, e)
+}
+
+/** the command rows, each { key, about, system, method, path } */
+fn commands(file) {
+  var rows = []
+  var cur = null
+  for line in split(read_file(file), "\n") {
+    let k = _quoted(line, "\{ key: '", "'")
+    if k != null {
+      if cur != null and cur.system != null { rows = push(rows, cur) }
+      cur = { key: k, about: _quoted(line, "about: '", "'"), system: null, method: null, path: null }
+    }
+    if cur != null and cur.system == null {
+      let s = _quoted(line, "system: '", "'")
+      if s != null {
+        cur.system = s
+        cur.method = _quoted(line, "method: '", "'")
+        var p = _quoted(line, "path: " + BT, BT)
+        if p == null { p = _quoted(line, "path: '", "'") }
+        cur.path = _path_head(p)
+      }
+    }
+  }
+  if cur != null and cur.system != null { rows = push(rows, cur) }
+  return rows
+}
+
+fn _files(dir, keep) {
+  var out = []
+  if not is_dir(dir) { return out }
+  for n in sort(list_dir(dir)) { if keep(n) and not is_dir(dir + "/" + n) { out = push(out, dir + "/" + n) } }
+  return out
+}
+
+fn _ends(s, e) = len(s) >= len(e) and slice(s, len(s) - len(e), len(s)) == e
+
+fn _box(name, kind, id, fields, order, boxes) = { name: name, kind: kind, id: id, uuid: D.uuid_of(bytes(id)), adapts: [], text: null, boxes: boxes, fields: fields, order: order }
+
+fn core_of(s, cores, rows) {
+  var hooks = []
+  var seen = []
+  for r in rows {
+    if r.system == s.name and not (seen contains r.key) {
+      seen = push(seen, r.key)
+      var f = { does: r.about }
+      var order = ["does"]
+      if r.method != null { f.method = r.method; order = push(order, "method") }
+      if r.path != null { f.path = r.path; order = push(order, "path") }
+      hooks = push(hooks, _box(r.key, "hook", "core." + s.name + ".hook." + r.key, f, order, []))
+    }
+  }
+  let way = _box("way-in", "drawbridge", "core." + s.name + ".way-in", { system: s.name, exe: s.dir + "/" + s.name + ".exe" }, ["system", "exe"], hooks)
+  var config = _files(s.dir, fn(n) = find_text(n, ".config.") >= 0 or _ends(n, ".cos"))
+  var ui = []
+  for d in [s.dir, s.dir + "/ui", s.dir + "/public"] { for x in _files(d, fn(n) = _ends(n, ".egx") or _ends(n, ".html")) { ui = push(ui, x) } }
+  var uses = []
+  for dep in s.depends { if has(cores, dep) { uses = push(uses, cores[dep]) } }
+  var f = { name: s.name, dir: s.dir, compartment: s.compartment, data: s.data, config: config, ui: ui, uses: uses }
+  return _box(s.name, "compartment", "core." + s.name, f, ["name", "dir", "compartment", "data", "config", "ui", "uses"], [way])
+}
+
+fn systems() {
+  var out = []
+  for c in _walk(".", 3, []) {
+    let p = bx.parse(read_file(c), [])
+    if p.ok and len(p.boxes) > 0 and p.boxes[0].kind == "compartment" {
+      var dir = _folder(c)
+      if slice(dir, 0, 2) == "./" { dir = slice(dir, 2, len(dir)) }
+      var name = _field(p.boxes, "name")
+      if name == null { name = _base(dir) }
+      var data = _field(p.boxes, "dataDir")
+      if data == null { data = dir + "/data" }
+      var deps = []
+      let d = _kind(p.boxes, "dependsOn")
+      if d != null { deps = sort(keys(d.fields)) }
+      out = push(out, { name: name, dir: dir, data: data, depends: deps, compartment: dir + "/compartment.eg" })
+    }
+  }
+  var has_cos = false
+  for s in out { if s.name == "cos" { has_cos = true } }
+  if not has_cos { out = push(out, { name: "cos", dir: "cos", data: "cos/data", depends: [], compartment: null }) }
+  return out
+}
+
+fn main() {
+  let ss = systems()
+  var cores = {}
+  for s in ss { cores[s.name] = s.dir + "/" + s.name + ".eg" }
+  let rows = commands("raid/pipeline/idearium/cli/route-commands.js")
+  var made = 0
+  for s in ss {
+    let path = cores[s.name]
+    if path_exists(path) and find_text(slice(read_file(path), 0, 200), MARK) < 0 {
+      print("  kept " + path + ": a file this did not make is there")
+    } else {
+      let b = core_of(s, cores, rows)
+      let head = "// " + path + " " + MARK + s.name + ": the system as a module of the core, hooked into RAID's field (raid/core/field.eg).\n// Made by raid/core/make_cores.eg from " + str(s.compartment) + " and the command rows that reach it; run it again to remake this.\n\n"
+      write_file(path, head + bx.write([b]))
+      made = made + 1
+      print("  " + path + ": " + str(len(b.boxes[0].boxes)) + " hooks, " + str(len(b.fields.uses)) + " uses, " + str(len(b.fields.config)) + " config, " + str(len(b.fields.ui)) + " ui")
+    }
+  }
+  print("make_cores: " + str(made) + " core files made of " + str(len(ss)) + " systems")
+}
+
+main()

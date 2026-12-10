@@ -12,6 +12,7 @@
 //   write(path, kind, body) → seq        one entry appended, chained to the last
 //   entries(path)           → [{ v, seq, kind, body, prev, hash }]   [] when there is no file
 //   head(path)              → { seq, hash }   (0 and 64 zeros when empty)
+//   append(path, h, kind, body) → the new head   one entry after a head already held, the file not parsed again
 //   verify(path)            → { ok, seq, why }   every entry's hash and its chain, read back from the file
 use "./ledger.eg" as L
 use "../../../kinds/core/box.eg" as bx
@@ -84,8 +85,10 @@ fn head(path) {
   return { seq: e.seq, hash: e.hash }
 }
 
-fn write(path, kind, body) {
-  let h = head(path)
+fn write(path, kind, body) = append(path, head(path), kind, body).seq
+
+/** one entry appended after a head the caller already holds (its last { seq, hash }): the file is not read again → the new head */
+fn append(path, h, kind, body) {
   let e = L.entry(h.seq + 1, kind, body, h.hash)
   let id = _name(path) + "." + str(e.seq)
   let text = bx.write([{ name: "e" + str(e.seq), kind: kind, id: id, uuid: _uuid(e.hash), adapts: [], text: null,
@@ -94,7 +97,7 @@ fn write(path, kind, body) {
   var was = ""
   if path_exists(path) { was = read_file(path) }
   write_file(path, was + text)
-  return e.seq
+  return { seq: e.seq, hash: e.hash }
 }
 
 fn verify(path) {

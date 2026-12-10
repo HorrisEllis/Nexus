@@ -1,0 +1,16 @@
+// architect/architect.eg — the core file of architect: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from architect/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field architect : compartment id "core.architect" uuid "c6602240-f439-0c88-457a-5f452d72ce91" {
+  name = "architect"
+  dir = "architect"
+  compartment = "architect/compartment.eg"
+  data = "architect/data"
+  config = []
+  ui = []
+  uses = ["cortex/cortex.eg", "intelligence/intelligence.eg"]
+  field way-in : drawbridge id "core.architect.way-in" uuid "84321122-22d3-37cf-24b0-1cc3dd3856a9" {
+    system = "architect"
+    exe = "architect/architect.exe"
+  }
+}

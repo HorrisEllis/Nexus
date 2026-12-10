@@ -1,0 +1,16 @@
+// raid/raid.eg — the core file of raid: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from raid/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field raid : compartment id "core.raid" uuid "be9c8adb-3216-9610-c775-2997bff42ea7" {
+  name = "raid"
+  dir = "raid"
+  compartment = "raid/compartment.eg"
+  data = "data/idearium"
+  config = ["raid/raid.cos"]
+  ui = []
+  uses = ["raid/copilot/copilot.eg", "cortex/cortex.eg", "intelligence/intelligence.eg", "loom/loom.eg", "inference/ollama/ollama.eg"]
+  field way-in : drawbridge id "core.raid.way-in" uuid "ec5d4e2c-2501-9263-0e52-b1d0ac2419a9" {
+    system = "raid"
+    exe = "raid/raid.exe"
+  }
+}

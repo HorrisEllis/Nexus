@@ -1,0 +1,282 @@
+// clear-glass/clear-glass.eg — the core file of clear-glass: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from clear-glass/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field clear-glass : compartment id "core.clear-glass" uuid "8b616ba0-f720-0a44-205f-2eeb97707497" {
+  name = "clear-glass"
+  dir = "clear-glass"
+  compartment = "clear-glass/compartment.eg"
+  data = "clear-glass/data"
+  config = []
+  ui = []
+  uses = ["raid/copilot/copilot.eg", "cortex/cortex.eg", "inference/ollama/ollama.eg"]
+  field way-in : drawbridge id "core.clear-glass.way-in" uuid "f26b16aa-113a-b978-99d2-235230c8ce91" {
+    system = "clear-glass"
+    exe = "clear-glass/clear-glass.exe"
+    field pipeline.list : hook id "core.clear-glass.hook.pipeline.list" uuid "4ba09e7c-bbb8-fedf-0462-740ed638aa95" {
+      does = "pipelines: tasks in a dependency graph, each a macro, workflow, agent, command, browser step, another pipeline or a wait at a gate; per site with --site"
+      method = "GET"
+      path = "/automation/pipelines"
+    }
+    field pipeline.export : hook id "core.clear-glass.hook.pipeline.export" uuid "8aab7e29-578f-6629-a1e3-c43cec63cc1d" {
+      does = "save a pipeline as a .pipeline node file in the node library, with the macros, workflows and pipelines it runs bundled"
+      method = "POST"
+      path = "/automation/pipelines/"
+    }
+    field pipeline.import : hook id "core.clear-glass.hook.pipeline.import" uuid "25fd0f62-552d-665d-63e2-e667a25de3b6" {
+      does = "import a .pipeline node file (and what it bundles) into Clear Glass's Pipelines"
+      method = "POST"
+      path = "/automation/nodes/"
+    }
+    field pipeline.show : hook id "core.clear-glass.hook.pipeline.show" uuid "58ac3027-c989-a96a-4434-5a14f0762d22" {
+      does = "a pipeline's tasks in order, with what each runs and depends on"
+      method = "GET"
+      path = "/automation/pipelines/"
+    }
+    field pipeline.run : hook id "core.clear-glass.hook.pipeline.run" uuid "5bfe5809-f75d-731e-f988-13b26efd8a74" {
+      does = "run a pipeline; --wait prints its checklist when it ends"
+      method = "POST"
+      path = "/automation/pipelines/"
+    }
+    field pipeline.runs : hook id "core.clear-glass.hook.pipeline.runs" uuid "e5edc5fc-7984-cab1-9915-80f62fa99104" {
+      does = "a pipeline's last runs"
+      method = "GET"
+      path = "/automation/pipeline-runs"
+    }
+    field pipeline.run-status : hook id "core.clear-glass.hook.pipeline.run-status" uuid "ee7018ba-be44-b4fe-3509-6ec5d16fa514" {
+      does = "one run's checklist: done, running, waiting, failed, blocked (and by what)"
+      method = "GET"
+      path = "/automation/pipeline-runs/"
+    }
+    field clear-glass.profiles : hook id "core.clear-glass.hook.clear-glass.profiles" uuid "deed6cd9-3a25-3b4a-2276-1dff5079b734" {
+      does = "every Clear Glass profile: its id, its one cookie jar and its accounts; the source of truth for cookies and accounts (AC10, his 2026-11-22)"
+      method = "GET"
+      path = "/profiles"
+    }
+    field clear-glass.profile-logins : hook id "core.clear-glass.hook.clear-glass.profile-logins" uuid "2c76475b-ddd9-339e-1647-ad109f9968b3" {
+      does = "every login in a Clear Glass profile: each signed-in site and saved password; no cookie value or password (AC10)"
+      method = "GET"
+      path = "/profiles/"
+    }
+    field clear-glass.profile-for : hook id "core.clear-glass.hook.clear-glass.profile-for" uuid "d4061ea1-dec9-a380-c53f-e7d12c43e185" {
+      does = "which profile a job for this account runs in (AC10)"
+      method = "GET"
+      path = "/profiles/resolve"
+    }
+    field picks : hook id "core.clear-glass.hook.picks" uuid "d62f5296-7c4d-4185-7b6e-07e20e19e52e" {
+      does = "the elements James handed to the agents with the Guardian picker (→ CLAUDE CODE): selector, page, text — newest first"
+      method = "GET"
+      path = "/cli/picks"
+    }
+    field glass.signin : hook id "core.clear-glass.hook.glass.signin" uuid "79e6a6cf-beaf-fb63-19c7-a243ede8c214" {
+      does = "bring a provider tab (or every one) to its default account's saved sign-in in Clear Glass; says what it did per provider"
+      method = "POST"
+    }
+    field field.windows : hook id "core.clear-glass.hook.field.windows" uuid "f5f3a0d1-fca8-e297-9842-5a7088929de4" {
+      does = "what the field is doing in each Clear Glass window: its last map, spotlight and pointer, and how lately the page changed"
+      method = "GET"
+      path = "/cli/attention"
+    }
+    field site : hook id "core.clear-glass.hook.site" uuid "33aa167f-3972-5dd7-b85c-ae9efce6aed0" {
+      does = "one site's settings for every Clear Glass feature (autofill, macros, workflows, passwords, network, resume, ClearDriver, Co-pilot, Guardian): each value and where it comes from"
+    }
+    field autofill.pick : hook id "core.clear-glass.hook.autofill.pick" uuid "ee036336-7edc-1fa3-7e09-4c03d625a42f" {
+      does = "the element picker on a field the autofill missed: he clicks the box for <fieldType> in the application tab; it is checked, saved for that site, and the page is filled again"
+      method = "POST"
+      path = "/cli/autofill/pick"
+    }
+    field autofill.learn : hook id "core.clear-glass.hook.autofill.learn" uuid "bc662f83-e9de-ed4e-dd94-3f471e73810a" {
+      does = "teach the autofill a field by name: the field's label/name/id → what goes there, saved for that site"
+      method = "POST"
+      path = "/cli/autofill/learn"
+    }
+    field autofill.learned : hook id "core.clear-glass.hook.autofill.learned" uuid "3d969744-5323-8f21-7b51-ab3124e5cbf9" {
+      does = "the fields the autofill was taught, per site (by the picker or by name): field → what goes there"
+      method = "GET"
+      path = "/cli/autofill/learned"
+    }
+    field autofill.forget : hook id "core.clear-glass.hook.autofill.forget" uuid "1385a163-2e16-803a-60a3-9c32579ff048" {
+      does = "forget one taught field on one site: the next fill asks again"
+      method = "POST"
+      path = "/cli/autofill/forget"
+    }
+    field autofill.targets : hook id "core.clear-glass.hook.autofill.targets" uuid "0d2e0a20-058f-6e37-0dbc-87c21e5b8e31" {
+      does = "the autofill targets made with the element picker, per site: uuid, element, its link, account and bookmark"
+      method = "GET"
+      path = "/cli/autofill/targets"
+    }
+    field autofill.targets.link : hook id "core.clear-glass.hook.autofill.targets.link" uuid "17ad1940-b190-f450-18a2-cb28d7aab78e" {
+      does = "link an autofill target to an account or a bookmark"
+      method = "POST"
+      path = "/cli/autofill/targets/link"
+    }
+    field autofill.targets.forget : hook id "core.clear-glass.hook.autofill.targets.forget" uuid "869d39c5-a463-0da5-3519-3a2cb1505c72" {
+      does = "forget one autofill target on one site"
+      method = "POST"
+      path = "/cli/autofill/targets/forget"
+    }
+    field autofill.export : hook id "core.clear-glass.hook.autofill.export" uuid "b0b88965-13f9-a6b3-b858-f4de3812d7a1" {
+      does = "the autofill data as one .autofill file (YAML): profiles, the fields learned per site, the last gig; --out writes it, else it is printed"
+      method = "GET"
+      path = "/cli/autofill/export"
+    }
+    field autofill.import : hook id "core.clear-glass.hook.autofill.import" uuid "3fb744e1-7d37-800b-a13c-2104ef8a9b9d" {
+      does = "merge an .autofill file into Clear Glass (a profile is replaced only by a newer copy; learned fields set; the gig taken), keeping what it replaced; `undo` puts that back"
+      method = "POST"
+      path = "/cli/autofill/import/undo"
+    }
+    field portfolio : hook id "core.clear-glass.hook.portfolio" uuid "afc1f1b7-5764-9630-0bf8-a0277f7ba700" {
+      does = "the portfolios (.portfolio nodes) in Clear Glass: name, project count and headline"
+      method = "GET"
+      path = "/cli/portfolio"
+    }
+    field portfolio.export : hook id "core.clear-glass.hook.portfolio.export" uuid "0f00ec90-9da2-38e8-5d8d-b7a79c5c169c" {
+      does = "the portfolios as one .portfolio file (YAML); --out writes it, else it is printed"
+      method = "GET"
+      path = "/cli/portfolio/export"
+    }
+    field portfolio.import : hook id "core.clear-glass.hook.portfolio.import" uuid "8e47837d-ff18-eb32-5d9e-7c0b2b34831d" {
+      does = "import a .portfolio file into Clear Glass (upsert by id, newer copy wins)"
+      method = "POST"
+      path = "/cli/portfolio/import"
+    }
+    field autofill.profiles : hook id "core.clear-glass.hook.autofill.profiles" uuid "be69af5d-660f-530c-c648-278d598acfc1" {
+      does = "the autofill profiles in Clear Glass: id and label (the identity a fill types in)"
+      method = "GET"
+      path = "/cli/autofill/profiles"
+    }
+    field autofill.detect : hook id "core.clear-glass.hook.autofill.detect" uuid "9deb0c54-d595-2d53-d178-4d78a59a807d" {
+      does = "preview the fill of the application/form in a tab: which field gets what and how confident; touches nothing"
+      method = "POST"
+      path = "/cli/autofill/detect"
+    }
+    field autofill.fill : hook id "core.clear-glass.hook.autofill.fill" uuid "b55c7a79-89a4-d44c-8c11-91e11c1510b7" {
+      does = "fill the application/form in a tab from an autofill profile and what was taught for that site; sets values only, never submits"
+      method = "POST"
+      path = "/cli/autofill/fill"
+    }
+    field gig.fill : hook id "core.clear-glass.hook.gig.fill" uuid "f932eda4-2468-3657-adbe-7e329cfb0c36" {
+      does = "fill the Fiverr gig editor in a tab: the gig already written, else one written from the Fiverr profile and the offer; never saves or publishes"
+      method = "POST"
+      path = "/cli/autofill/gig/autofill"
+    }
+    field gig.detect : hook id "core.clear-glass.hook.gig.detect" uuid "eeed2d3f-2064-0c7c-601f-60e43710bcac" {
+      does = "preview which parts of the written gig the Fiverr editor in a tab would take; touches nothing"
+      method = "POST"
+      path = "/cli/autofill/gig/detect"
+    }
+    field macro.list : hook id "core.clear-glass.hook.macro.list" uuid "5169575e-693c-0a81-91ce-63334d13b9ab" {
+      does = "the Clear Glass macros: name, url pattern, steps, params"
+      method = "GET"
+      path = "/cli/macros"
+    }
+    field macro.show : hook id "core.clear-glass.hook.macro.show" uuid "4b090886-c827-07f5-98b1-cb0c338d668b" {
+      does = "one macro: its steps and params"
+      method = "GET"
+      path = "/cli/macros/"
+    }
+    field macro.run : hook id "core.clear-glass.hook.macro.run" uuid "655b1095-28a0-b433-1bec-0ad9edc60e10" {
+      does = "replay a macro in a tab with its {{params}}: checks its url pattern, snapshots first, stops at the first failed step"
+      method = "POST"
+      path = "/cli/macros/"
+    }
+    field macro.record : hook id "core.clear-glass.hook.macro.record" uuid "4134ca1a-8592-6bfd-cd0f-cdd584f01714" {
+      does = "start recording what is done in a tab as a macro (a .macro node from the first second); `macro stop` ends it"
+      method = "POST"
+      path = "/cli/macros/record/start"
+    }
+    field macro.stop : hook id "core.clear-glass.hook.macro.stop" uuid "867133d7-91b8-bbe3-c5f1-6d816d239866" {
+      does = "stop recording a tab: the steps it made (passwords become a {{password}} param) and the .macro file"
+      method = "POST"
+      path = "/cli/macros/record/stop"
+    }
+    field glass.about : hook id "core.clear-glass.hook.glass.about" uuid "ec811b11-9fe2-12be-02fc-730d30b24bfe" {
+      does = "which Nexus, Clear Glass and Electron are running; --check asks whether a newer Electron, Clear Glass or Nexus exists (read-only, installs nothing)"
+      method = "GET"
+    }
+    field glass.keys : hook id "core.clear-glass.hook.glass.keys" uuid "213ed7cc-fe25-cc42-03e5-471068555b24" {
+      does = null
+      method = "POST"
+      path = "/cli/site-keys"
+    }
+    field glass.a11y : hook id "core.clear-glass.hook.glass.a11y" uuid "0afecf03-e1bd-057d-a7c8-5c38d947e292" {
+      does = null
+      method = "POST"
+      path = "/cli/site-a11y"
+    }
+    field glass.gates : hook id "core.clear-glass.hook.glass.gates" uuid "540b5397-bf92-a783-9764-5a44a1778857" {
+      does = null
+      method = "POST"
+      path = "/cli/site-gates"
+    }
+    field glass.processes : hook id "core.clear-glass.hook.glass.processes" uuid "09b2af38-ff1b-549c-7a8c-aac9aa1a4845" {
+      does = "what is running in Clear Glass: each process with its tabs and background tabs, memory and CPU (ending one is his, in the Processes window)"
+      method = "GET"
+      path = "/cli/processes"
+    }
+    field glass.activity : hook id "core.clear-glass.hook.glass.activity" uuid "b84095ff-0a9d-48b7-b217-681cc10adc97" {
+      does = "what just happened in Clear Glass, newest first: pages loaded, background tabs, the driver, macros, workflows, downloads, errors"
+      method = "GET"
+      path = "/cli/activity"
+    }
+    field eros.open : hook id "core.clear-glass.hook.eros.open" uuid "8614ea1f-150d-dbba-ba61-6f2f4c14b133" {
+      does = "a page for ErosmancerOS to drive like a person: through Snowflake, signed in as one of his accounts (at its pace), or plain — opened by Clear Glass, then Eros attaches to exactly that page"
+      method = "POST"
+      path = "/cli/eros/open"
+    }
+    field eros.tabs : hook id "core.clear-glass.hook.eros.tabs" uuid "03bbb704-6020-52ed-6405-a85d30d3a068" {
+      does = "ErosmancerOS's tabs: each with the Clear Glass agent it is (or none) and the pace it moves at"
+      method = "GET"
+      path = "/cli/eros/tabs"
+    }
+    field eros.pace : hook id "core.clear-glass.hook.eros.pace" uuid "ee8e2608-53f4-1bee-f636-5c8bc2153502" {
+      does = "the pace ErosmancerOS moves at in that account's pages (its pointer and its keys); default clears it"
+      method = "PUT"
+      path = "/cli/accounts/"
+    }
+    field eros.options : hook id "core.clear-glass.hook.eros.options" uuid "44e51168-71b6-4dad-7485-21af431e7bdc" {
+      does = "every ErosmancerOS option in plain words: what it does, its value, its default, and whether a change applies now or at the next connect"
+      method = "GET"
+      path = "/cli/eros/options"
+    }
+    field eros.set : hook id "core.clear-glass.hook.eros.set" uuid "17f50bd3-cd60-c440-9a5b-62ec9eeddfac" {
+      does = "set one ErosmancerOS option (eros options lists them); default puts it back; a bad value is refused with the allowed ones"
+      method = "POST"
+      path = "/cli/eros/options"
+    }
+    field eros.threats : hook id "core.clear-glass.hook.eros.threats" uuid "b6fc354a-d1c0-5009-3e97-5ff7dbd45e78" {
+      does = "what ErosmancerOS sees on its pages that is hostile (Cloudflare, CAPTCHAs, rate limits, fingerprinting), in plain words; a check a person answers pauses a running macro and is handed to him — nothing is done to get past it"
+      method = "GET"
+      path = "/cli/eros/threats"
+    }
+    field glass.open : hook id "core.clear-glass.hook.glass.open" uuid "b55afc35-5a0b-9f35-200d-c21e6bbf56b4" {
+      does = "show James a page in Clear Glass: the window already on that site comes to the front, else the main window goes there, else a new one"
+      method = "POST"
+      path = "/cli/open"
+    }
+    field chat-crawl : hook id "core.clear-glass.hook.chat-crawl" uuid "44136d74-83f6-5eb7-672d-08664f592e2d" {
+      does = "the personal-chat crawler: reads an account's chat list, then each chat once, then only new or changed ones; off until the account's switch is on in Settings > Chat capture"
+    }
+    field nexus-release : hook id "core.clear-glass.hook.nexus-release" uuid "ecc6babc-ee2f-20d0-a3ee-52fa53b328ba" {
+      does = "the latest Nexus release and COS: status says what is out, what COS has and what a fetch would do (downloads nothing); fetch puts the zip in COS's inbox, checked against the published SHA256SUMS. COS's update policy decides what happens next"
+      method = "POST"
+      path = "/cli/releases/fetch"
+    }
+    field adblock : hook id "core.clear-glass.hook.adblock" uuid "0be2d850-75af-c916-8a51-b7858abc6a4d" {
+      does = null
+      method = "POST"
+      path = "/cli/adblock/enabled"
+    }
+    field element-engine : hook id "core.clear-glass.hook.element-engine" uuid "fba0d89b-847d-0192-a037-f779c78c6e77" {
+      does = null
+      path = "/cli/element-engine"
+    }
+    field firefox : hook id "core.clear-glass.hook.firefox" uuid "db4df0e0-172a-a65b-a917-8e772588afac" {
+      does = null
+      method = "POST"
+      path = "/cli/firefox/import"
+    }
+    field net : hook id "core.clear-glass.hook.net" uuid "d492d31f-5e79-fc62-adcc-fea0df3578b1" {
+      does = null
+    }
+  }
+}

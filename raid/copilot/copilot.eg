@@ -1,0 +1,26 @@
+// raid/copilot/copilot.eg — the core file of copilot: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from raid/copilot/compartment.eg and the command rows that reach it; run it again to remake this.
+
+field copilot : compartment id "core.copilot" uuid "dba93016-1648-6956-9bfe-7d038fced32d" {
+  name = "copilot"
+  dir = "raid/copilot"
+  compartment = "raid/copilot/compartment.eg"
+  data = "raid/copilot/data"
+  config = []
+  ui = ["raid/copilot/ui/person-model.html"]
+  uses = ["cortex/cortex.eg", "intelligence/intelligence.eg", "loom/loom.eg"]
+  field way-in : drawbridge id "core.copilot.way-in" uuid "39a08aa4-98af-21c8-d3c9-370092386454" {
+    system = "copilot"
+    exe = "raid/copilot/copilot.exe"
+    field opp.contacts : hook id "core.copilot.hook.opp.contacts" uuid "aeefcd0f-9bcb-b1fc-51b6-f2388cf83e08" {
+      does = "the contacts behind your job applications: who, role, email, phone, the job, its status"
+      method = "GET"
+      path = "/api/opportunity/contacts"
+    }
+    field opp.contact : hook id "core.copilot.hook.opp.contact" uuid "d23b49d2-78e7-5f85-b4a5-2f61d8fe3f02" {
+      does = "add a contact by hand, edit one, archive it (never deleted)"
+      method = "POST"
+      path = "/api/opportunity/contacts"
+    }
+  }
+}
