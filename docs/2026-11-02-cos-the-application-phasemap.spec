@@ -544,3 +544,22 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 
 # ADDENDUM 2026-12-09 (0.60.837) — COS 0.12.0. James, verbatim: "okay that needs to be a new release of cos." cos/app/version.js bumped; it carries
 # CA9 c, PR4 b, c and CA11a, which had changed cos/app since cos-v0.11.0 with no bump (cos-app.yml refused each push).
+
+# ── ADDENDUM 2026-12-09 — "node needs to go": where it maps, what Node runs today, the order proposed (map only) ──
+# James, 2026-12-09, verbatim: "why can't we just use the emerge file as an executable using the service?  that way it would be one egx and one
+# emerge.exe or is that what we did" · "node needs to go." (Earlier: 2026-10-28 "i want node out of here", crf-cie-eg.spec; "i want node gone", AD7b.)
+# Maps to: CA11_the_supervisor_in_emerge (OPEN): supervisor.js rebuilt in Emerge. (The API layer of 0.60.836 was written up as "CA11a"; it is
+# that phase's way in, not a phase of its own.)
+# Found 2026-12-09 on his PC: COS's service is emerge/data/services/COS.exe running cos.service.eg (Emerge); its process layer starts
+# node lib/nexus/autopilot.js, which starts node cos/manager/server.js (the supervisor, :7799), which starts each system's server.js.
+# 7 node processes, ~530 MB: :3748 Architect 283 MB (retired by him, still started), :7799 COS's manager 59 MB, :7797, :3750, three without a port.
+# Tracked JavaScript outside _archive: 3,399 files (lib 759, cos 527, raid 338, clear-glass 302, emerge 110, intelligence 77, loom 69,
+# guardian 68, cortex 33, versionium 25, inference 25, scripts 23, diagnostic 18, architect 6).
+# Order proposed (the coder's; his to set):
+#   N1 the retired systems are no longer started (Architect, Loom, Guardian, Ollama): their boot entries out, folders kept until the refactor tool
+#   N2 CA11: the supervisor in Emerge, in the service: the service starts each system from its core file; autopilot.js and cos/manager/server.js
+#      are no longer started; COS's routes the UI needs come from the API layer
+#   N3 each system off Node, smallest first, each to its own core and .exe: diagnostic, versionium, inference (its door is already Emerge), cortex,
+#      clear-glass, raid, cos's own
+#   N4 COS's window: Electron replaced by EGX's COS scene (the EGX addendum)
+#   N5 lib/ (759): each shared piece to Emerge or Pillar as its last user moves; then package.json, node_modules and eg.js gone
