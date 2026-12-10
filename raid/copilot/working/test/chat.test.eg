@@ -15,7 +15,7 @@ test "a new chat is its own compartment, with its core file" {
   clean()
   let c = CH.fresh(S, "")
   expect c.state == "open"
-  expect c.title == "New chat"
+  expect c.title == "New Chat"
   expect path_exists(CH.folder(S, c.id) + "/compartment.eg")
   expect find_text(c.id, ".") < 0, "no dot: the ledger names its entries by the file's name up to its first dot"
 }
@@ -99,7 +99,7 @@ test "the old one-file history is carried into one chat, once, and left untouche
   expect read_file(old) == lines, "the old file is left as it was"
   let all = CH.all(S)
   expect len(all) == 1
-  expect all[0].title == "Earlier chat"
+  expect all[0].title == "Earlier Chat"
   let ts = CH.turns(S, r.id)
   expect ts[0].input == "in-1"
   expect ts[1].build == "b9"

@@ -22,11 +22,13 @@
   /* 2026-12-09 — each chat its own compartment; the list is read from the compartments (his: "with a new chat button", "options for both. archive or delete.") */
   .side { width: 250px; flex: none; border-right: 1px solid var(--line-soft, #222a38); overflow: auto; padding: 14px 10px; box-sizing: border-box; }
   .side .new { width: 100%; height: 38px; margin-bottom: 12px; }
-  .side h5 { margin: 14px 6px 6px; font: 500 11px var(--mono, monospace); color: var(--nx-muted); letter-spacing: .06em; text-transform: uppercase; }
+  .side h5 { margin: 14px 6px 6px; font: 500 12px var(--font, system-ui); color: var(--nx-muted); }
   .chat { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; color: var(--nx-text); font-size: 13px; }
   .chat:hover { background: rgba(255,255,255,.05); } .chat.on { background: var(--ac-ghost, rgba(96,165,250,.12)); color: var(--nx-bright); }
   .chat span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chat i { font-style: normal; opacity: 0; font-size: 12px; padding: 2px 5px; border-radius: 5px; color: var(--nx-muted); } .chat:hover i { opacity: .8; } .chat i:hover { background: rgba(255,255,255,.08); color: var(--nx-bright); }
+  .cmenu { position: fixed; z-index: 95; min-width: 150px; padding: 4px; border-radius: 10px; background: #151a26; border: 1px solid var(--line-soft, #222a38); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
+  .cmenu div { padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--nx-text); } .cmenu div:hover { background: rgba(255,255,255,.06); color: var(--nx-bright); }
+  .cmenu div.danger { color: #fca5a5; } .cmenu div.danger:hover { background: rgba(248,113,113,.12); }
   .sidebtn { position: fixed; left: 8px; top: 8px; z-index: 50; height: 32px; padding: 0 10px; display: none; }
   @media (max-width: 720px) { .side { display: none; position: fixed; inset: 0 30% 0 0; z-index: 60; background: var(--nx-ink, #0b0d12); width: auto; } .side.show { display: block; } .sidebtn { display: block; } }
   .bcanvas { margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line-soft, #222a38); }
@@ -55,7 +57,7 @@
 </head>
 <body>
 <button class="sidebtn" id="sidebtn" title="Chats">☰</button>
-<div class="side" id="side"><button class="new" id="newchat">+ New chat</button><div id="chats"></div></div>
+<div class="side" id="side"><button class="new" id="newchat">+ New Chat</button><div id="chats"></div></div><div class="cmenu" id="cmenu"></div>
 <div class="main">
 <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
 <div class="bar"><div class="wrap"><button id="up" title="Upload a file into this chat's compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75"><span style="color:#fff;font-size:24px;font-weight:300;line-height:1">+</span></button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="position:fixed;z-index:40;background:none;border:0;color:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:.7">Nexus ⌄</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
@@ -169,16 +171,21 @@ const qs = (id) => inChat(id) ? '?' + inChat(id) : '';
 const post = async (u) => (await fetch(u, { method: 'POST' })).json();
 async function drawChats() { let r; try { r = await (await fetch('/chats' + qs(), { cache: 'no-store' })).json(); } catch (_) { return; }
   const xs = r.chats || [], open = xs.filter((c) => c.state !== 'archived'), arch = xs.filter((c) => c.state === 'archived');
-  const row = (c) => `<div class="chat${c.id === CUR ? ' on' : ''}" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span>${c.state === 'archived'
-    ? '<i data-do="restore" title="Back to the list">restore</i>' : '<i data-do="archive" title="Keep it, out of the list">archive</i>'}<i data-do="delete" title="Delete it for good">delete</i></div>`;
+  const row = (c) => `<div class="chat${c.id === CUR ? ' on' : ''}" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span></div>`;
   $('chats').innerHTML = open.map(row).join('') + (arch.length ? '<h5>Archived</h5>' + arch.map(row).join('') : '');
-  $('chats').querySelectorAll('.chat').forEach((n) => { n.onclick = async (e) => { const d = e.target.dataset.do, id = n.dataset.id;
-    if (!d) { setCur(id); $('side').classList.remove('show'); return load(); }
-    e.stopPropagation();
+  $('chats').querySelectorAll('.chat').forEach((n) => { n.onclick = () => { setCur(n.dataset.id); $('side').classList.remove('show'); load(); };
+    // 2026-12-09 — his: "make it a context menu when right clicking."
+    n.oncontextmenu = (e) => { e.preventDefault(); const arch = xs.find((c) => c.id === n.dataset.id)?.state === 'archived', m = $('cmenu');
+      m.innerHTML = (arch ? '<div data-do="restore">Restore</div>' : '<div data-do="archive">Archive</div>') + '<div data-do="delete" class="danger">Delete</div>';
+      m.style.display = 'block'; m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + 'px';
+      m.querySelectorAll('[data-do]').forEach((o) => { o.onclick = () => { m.style.display = 'none'; chatDo(o.dataset.do, n); }; }); }; }); }
+document.addEventListener('click', (e) => { if (!e.target.closest('#cmenu')) $('cmenu').style.display = 'none'; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('cmenu').style.display = 'none'; });
+async function chatDo(d, n) { const id = n.dataset.id; {
     if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn and its uploads are removed. Archive keeps it instead.`)) return;
       if (!confirm('Last check: delete it? This cannot be undone.')) return; }
     const x = await post('/chats/' + encodeURIComponent(id) + '/' + d); if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; }
-    if (d === 'delete' && id === CUR) { setCur(null); return load(); } drawChats(); }; }); }
+    if (d === 'delete' && id === CUR) { setCur(null); return load(); } drawChats(); } }
 $('newchat').onclick = async () => { const x = await post('/chats/new'); if (x && x.chat) { setCur(x.chat.id); $('side').classList.remove('show'); drawChats(); $('msgs').innerHTML = ''; load(); } };
 $('sidebtn').onclick = () => $('side').classList.toggle('show');
 async function load() { try { const r = await (await fetch('/history' + qs())).json(); const xs = r.inputs || []; if (r.chat) setCur(r.chat); drawChats();   // 2026-11-30 — his: "that history needs to be perminint": every turn, kept on disk and shown, none dropped

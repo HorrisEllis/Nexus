@@ -13,7 +13,7 @@
 //   restore(root, id)         → state "open" again
 //   remove(root, id)          → the compartment gone for good (his "delete")
 //   uploads(root, id)         → the folder his uploads go in, made
-//   carry(root, from)         → the old one-file history (data/chat/turns.jsonl) carried into one chat, "Earlier chat", once; the file untouched
+//   carry(root, from)         → the old one-file history (data/chat/turns.jsonl) carried into one chat, "Earlier Chat", once; the file untouched
 use "../../../emerge/kinds/core/box.eg" as box
 use "../../../emerge/kinds/convert/box-value.eg" as bv
 use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
@@ -27,7 +27,7 @@ fn _ledger(root: string, id: string): string = folder(root, id) + "/" + R.safe(i
 /** a title from his first words: one line, at most 60 characters */
 fn title_of(words: string): string {
   let t = trim(R.clip(words, 60))
-  if len(t) == 0 { return "New chat" }
+  if len(t) == 0 { return "New Chat" }
   return t
 }
 
@@ -154,8 +154,9 @@ fn turn(root: string, id: string, t: map): num {
   let seq = LE.write(_ledger(root, id), "turn", body)
   c.turns = seq
   c.last = body.at
-  // the title is his first words, once he has said some (a chat made empty is "New chat" until then)
-  if get(c, "title", "New chat") == "New chat" and len(trim(body.text)) > 0 and not (body.text starts_with "(uploaded ") { c.title = title_of(give(body.text)) }
+  // the title is his first words, once he has said some (a chat made empty is "New Chat" until then)
+  let named = get(c, "title", "New Chat")
+  if (named == "New Chat" or named == "New chat") and len(trim(body.text)) > 0 and not (body.text starts_with "(uploaded ") { c.title = title_of(give(body.text)) }
   _save(root, c)
   return seq
 }
@@ -195,7 +196,7 @@ fn uploads(root: string, id: string): string {
   return d
 }
 
-// the carry is recorded once, beside the compartments (carried.eg), so a deleted "Earlier chat" stays deleted (found 2026-12-09: it came back)
+// the carry is recorded once, beside the compartments (carried.eg), so a deleted "Earlier Chat" stays deleted (found 2026-12-09: it came back)
 fn _carried(root: string): string = root + "/" + R.DIR + "/carried.eg"
 
 fn carry(root: string, from: string): any {
@@ -205,7 +206,7 @@ fn carry(root: string, from: string): any {
   write_file(_carried(root), box.write([bv.as_box("carried", "carry", "copilot.chat.carried", { from: from, at: str(now_ms()) })]))
   // carried before carried.eg existed: recorded now, not carried twice
   for c in all(root) { if get(c, "carried", null) == from { return null } }
-  var c = fresh(root, "Earlier chat")
+  var c = fresh(root, "Earlier Chat")
   c.carried = from
   _save(root, c)
   var n = 0
@@ -218,7 +219,7 @@ fn carry(root: string, from: string): any {
     }
   }
   var d = _need(root, c.id)
-  d.title = "Earlier chat"
+  d.title = "Earlier Chat"
   _save(root, d)
   return { id: c.id, turns: n }
 }
