@@ -172,7 +172,7 @@ const post = async (u) => (await fetch(u, { method: 'POST' })).json();
 async function drawChats() { let r; try { r = await (await fetch('/chats' + qs(), { cache: 'no-store' })).json(); } catch (_) { return; }
   const xs = r.chats || [], open = xs.filter((c) => c.state !== 'archived'), arch = xs.filter((c) => c.state === 'archived');
   const row = (c) => `<div class="chat${c.id === CUR ? ' on' : ''}" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span></div>`;
-  $('chats').innerHTML = open.map(row).join('') + (arch.length ? '<h5>Archived</h5>' + arch.map(row).join('') : '');
+  $('chats').innerHTML = open.map(row).join('');   // archived chats are in Settings › Archived Chats (his, 2026-12-09)
   $('chats').querySelectorAll('.chat').forEach((n) => { n.onclick = () => { setCur(n.dataset.id); $('side').classList.remove('show'); load(); };
     // 2026-12-09 — his: "make it a context menu when right clicking."
     n.oncontextmenu = (e) => { e.preventDefault(); const arch = xs.find((c) => c.id === n.dataset.id)?.state === 'archived', m = $('cmenu');
@@ -185,6 +185,7 @@ async function chatDo(d, n) { const id = n.dataset.id; {
     if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn and its uploads are removed. Archive keeps it instead.`)) return;
       if (!confirm('Last check: delete it? This cannot be undone.')) return; }
     const x = await post('/chats/' + encodeURIComponent(id) + '/' + d); if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; }
+    if (pane.dataset.view === 'archived') drawArchived();
     if (d === 'delete' && id === CUR) { setCur(null); return load(); } drawChats(); } }
 $('newchat').onclick = async () => { const x = await post('/chats/new'); if (x && x.chat) { setCur(x.chat.id); $('side').classList.remove('show'); drawChats(); $('msgs').innerHTML = ''; load(); } };
 $('sidebtn').onclick = () => $('side').classList.toggle('show');
@@ -253,7 +254,7 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
 document.addEventListener('click', (e) => { if (!menuEl.contains(e.target) && e.target !== $('who')) menuEl.style.display = 'none'; });
 // 2026-11-29 — James: "i want to be able to change, edit, create personalities, in the settings, like fully personality profile. completely
 // unrestricted." ⚙ beside the picker: his profiles, each a name and its full text, written as he likes; one is used for every answer.
-const gear = document.createElement('button'); gear.textContent = '⚙'; gear.title = 'Settings: personalities';
+const gear = document.createElement('button'); gear.textContent = '⚙'; gear.title = 'Settings';
 gear.style.cssText = 'position:fixed;top:10px;right:' + (($('who').offsetWidth || 160) + 26) + 'px;z-index:40;background:none;border:0;color:inherit;font-size:16px;cursor:pointer;padding:6px 8px;border-radius:8px;opacity:.75';
 document.body.appendChild(gear);
 const pane = document.createElement('div'); pane.style.cssText = 'position:fixed;top:48px;right:18px;width:min(560px,92vw);max-height:80vh;overflow:auto;z-index:60;display:none;background:rgba(22,26,38,.98);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.6);padding:16px;font-size:13px';
@@ -274,7 +275,24 @@ function drawPane() { const ids = Object.keys(PER.profiles); const cur = editing
     if (k === 'close') pane.style.display = 'none'; else if (k === 'new') { editing = ''; drawPane(); } else if (k === 'save') save(false); else if (k === 'use') save(true);
     else if (k === 'del') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: editing, remove: true }) })).json(); editing = null; drawPane(); }
     else if (k === 'none') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ use: null }) })).json(); drawPane(); } }); }
-gear.onclick = async () => { if (pane.style.display === 'block') { pane.style.display = 'none'; return; } PER = await (await fetch('/personas')).json(); editing = null; drawPane(); pane.style.display = 'block'; };
+// 2026-12-09 — his: "hide archived in a menu in the settings." The gear opens a menu: Personalities, Archived Chats.
+const openPersonalities = async () => { PER = await (await fetch('/personas')).json(); editing = null; pane.dataset.view = 'personalities'; drawPane(); pane.style.display = 'block'; };
+async function drawArchived() { let r; try { r = await (await fetch('/chats' + qs(), { cache: 'no-store' })).json(); } catch (_) { return; }
+  const xs = (r.chats || []).filter((c) => c.state === 'archived');
+  pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">Archived Chats</b>${btn('close', 'Close')}</div>`
+    + (xs.length ? xs.map((c) => `<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05)"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.title)}">${esc(c.title)}</span><span style="opacity:.5;font-size:12px">${c.turns || 0} turns</span>
+        <button data-a="open" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Open</button><button data-a="restore" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Restore</button><button data-a="delete" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px;border-color:#f87171;color:#fca5a5">Delete</button></div>`).join('')
+      : '<div style="opacity:.6">No archived chats.</div>');
+  pane.querySelector('[data-p="close"]').onclick = () => { pane.style.display = 'none'; };
+  pane.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { const n = { dataset: { id: b.dataset.id }, title: b.dataset.t };
+    if (b.dataset.a === 'open') { setCur(b.dataset.id); pane.style.display = 'none'; return load(); }
+    chatDo(b.dataset.a, n); }); }
+const openArchived = async () => { pane.dataset.view = 'archived'; await drawArchived(); pane.style.display = 'block'; };
+gear.onclick = (e) => { e.stopPropagation(); if (pane.style.display === 'block') { pane.style.display = 'none'; return; }
+  const m = $('cmenu'); m.innerHTML = '<div data-s="p">Personalities</div><div data-s="a">Archived Chats</div>'; m.style.display = 'block';
+  const g = gear.getBoundingClientRect(); m.style.left = Math.max(8, g.right - m.offsetWidth) + 'px'; m.style.top = (g.bottom + 6) + 'px';
+  m.querySelector('[data-s="p"]').onclick = () => { m.style.display = 'none'; openPersonalities(); };
+  m.querySelector('[data-s="a"]').onclick = () => { m.style.display = 'none'; openArchived(); }; };
 const menuEl = document.createElement('div'); menuEl.id = 'slash'; menuEl.style.cssText = 'position:fixed;display:none;z-index:50;min-width:240px;background:var(--bg2,#151924);border:1px solid var(--edge,#2a3142);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px';
 document.body.appendChild(menuEl);
 function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.exec(v); if (!m) { menuEl.style.display = 'none'; return; }
