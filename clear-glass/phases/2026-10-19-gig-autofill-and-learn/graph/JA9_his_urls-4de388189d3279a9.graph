@@ -1,0 +1,206 @@
+envelope: 1
+uuid: nexus-export-graph-phase:JA9_his_urls:4de388189d3279a9
+type: graph
+id: phase:JA9_his_urls:4de388189d3279a9
+context: dependency graph of phase JA9_his_urls
+intent: null
+summary: 20 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796890317769
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796890317769
+lastSeenAt: 1796890317769
+fingerprint: null
+payload:
+  for: JA9_his_urls
+  kind: phase
+  repo: null
+  hash: 4de388189d3279a9
+  nodes:
+    - path: clear-glass/src/bookmarks/store.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ipc/bridge.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/preload/index.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/main/index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/main/index.pre-userscripts.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: clear-glass/test/phase2.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-cg-agent-doors.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: tests/modules/test-cg-gig-autofill.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: clear-glass/src/adblock/lists.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/autofill/matcher.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/core/bus.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/dom/archaeology.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ipc/handler-registry.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/net/bridge-sources.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/net/kill-switch.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/net/service.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/screen-qa/detector.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/storage/jaa.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: lib/hat-forge.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/micro-http.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: clear-glass/src/bookmarks/store.js
+      to: clear-glass/src/storage/jaa.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: lib/micro-http.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/ipc/handler-registry.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/core/bus.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/autofill/matcher.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/screen-qa/detector.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/dom/archaeology.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: lib/hat-forge.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/net/service.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/net/bridge-sources.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/net/kill-switch.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: clear-glass/src/adblock/lists.js
+      kind: requires
+    - from: clear-glass/src/main/index.js
+      to: clear-glass/src/bookmarks/store.js
+      kind: requires
+    - from: clear-glass/test/phase2.test.js
+      to: clear-glass/src/bookmarks/store.js
+      kind: requires
+    - from: clear-glass/src/main/index.pre-userscripts.js
+      to: clear-glass/src/ipc/bridge.js
+      kind: requires
+    - from: tests/modules/test-cg-agent-doors.test.js
+      to: clear-glass/src/ipc/bridge.js
+      kind: requires
+    - from: tests/modules/test-cg-gig-autofill.test.js
+      to: clear-glass/src/ipc/bridge.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 7
+    deps:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+    dependents: []
+    upstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0b_where_a_pick_is_kept
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0c_the_learned_map_is_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA1_the_matcher_consults_learned
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA2_a_pick_is_saved_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA3_the_picker_on_a_miss
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA5_the_pick_is_also_a_macro
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+    downstream: []
+    blockedBy:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+    unlocks: []
+    conflicts:
+      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1_copilot_fills_the_gig
+        files:
+          - clear-glass/src/ipc/bridge.js
+      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1a_a_written_gig_is_remembered
+        files:
+          - clear-glass/src/ipc/bridge.js
+      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA2_a_missed_field_asks_the_picker
+        files:
+          - clear-glass/src/ipc/bridge.js
+      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
+        files:
+          - clear-glass/src/ipc/bridge.js
+    dangling: []
+    lines:
+      - layer 7 · blocked by JA6_finding
+      - 'depends on (1): JA6_finding · all upstream 8'
+      - 'needed by (0): —'
+      - >-
+        same files as GA1_copilot_fills_the_gig with no order between them:
+        clear-glass/src/ipc/bridge.js
+      - >-
+        same files as GA1a_a_written_gig_is_remembered with no order between them:
+        clear-glass/src/ipc/bridge.js
+      - >-
+        same files as GA2_a_missed_field_asks_the_picker with no order between them:
+        clear-glass/src/ipc/bridge.js
+      - >-
+        same files as GA3_the_pick_is_saved_three_ways with no order between them:
+        clear-glass/src/ipc/bridge.js
+    edges:
+      - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+        kind: declared

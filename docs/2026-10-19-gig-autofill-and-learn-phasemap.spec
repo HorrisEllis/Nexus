@@ -152,7 +152,7 @@ spec:
       proof: "pure: macroFor builds steps/params/urlPattern from learned + selectors and lists the fields left out; saveMacro replaces an existing macro and exports the node; pickAndLearn with a fake tab saves the selector and the macro; Forget rebuilds it; on screen the Pick says the macro"
 
     JA6_finding:
-      status: BUILDING (0.60.838)
+      status: BUILT (0.60.838); the live run with the local model OPEN (his machine)
       james: "Do this. Please." (2026-12-10, to building JA6 next, the canvas work set aside) · 2026-12-07: "expand it all you can for jobs,
         applications, finding" · "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
       depends_on: [JA5_the_pick_is_also_a_macro]
@@ -171,6 +171,22 @@ spec:
         loop: open each board, open each listing on it, opportunity.capture it. Nothing is scraped headless; every page is read in his session.
       proof: "eg test lib/opportunity/test/finding.test.eg; tests/modules/test-opportunity.test.js (OP-JA6) through the door; the live run
         is his machine's (Ollama, Clear Glass), untested until Cortex answers RAID again (said)."
+
+    JA9_his_urls:
+      status: BUILT (0.60.839); the box driven in Clear Glass OPEN (his machine)
+      james: "Continue." (2026-12-10, to the tag box) · 2026-12-07: "okay but autofill needs to hold all the data. i need your help. like
+        bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+      depends_on: [JA6_finding]
+      files: [clear-glass/src/bookmarks/store.js, clear-glass/src/ipc/bridge.js, clear-glass/src/preload/index.js,
+        clear-glass/renderer/library/sections/bookmarks.js, raid/pipeline/idearium/cli/route-commands.js, clear-glass/test/phase2.test.js]
+      does: >-
+        The boards he names, as bookmarks with a tag, which JA6's boards reads (the store has tags, not folders: "one folder" read as one
+        tag, the coder's reading). The store's tag() only ever adds; setTags({ id, tags }) sets the whole list (trimmed, no empty, no
+        repeat), so a tag can be taken off. Reached by IPC bookmarks:setTags (the screen), PUT /cli/bookmarks/:id/tags (agents, Copilot),
+        and the command `glass bookmark-tags <id> <tags…>`; on screen, Library › Bookmarks gains a Tags box on each bookmark, saved when it
+        loses focus or on Enter.
+      proof: "clear-glass/test/phase2.test.js: setTags replaces, trims, drops empties and repeats, refuses a missing bookmark; the route and
+        IPC answer through the same method; the screen's box is in Library › Bookmarks (driven in Clear Glass on his machine, no Electron here)."
 
   build_order: "GA1 + GA1a first (the 'yes', makes 'fill this in for me' work); then GA2 → GA3 → GA4 (the picker-learn loop); GA5 last (surfaces it)."
   verification_here: "No real Fiverr page or browser in this container: every phase is proven with a fake dom bridge, fake page fields and a fake picker in Clear-Glass-driven tests; the real fill is his machine's (said, not faked)."
@@ -332,3 +348,13 @@ James, 2026-12-10: "Do this. Please." (to building JA6 next, the canvas work set
 - **Placement, said (§5.9):** lib/opportunity lives in lib/, which his 2026-11-03 law says is not a home for what a system uses; the
   coder put finding.eg beside the pipeline it reads rather than split it. Where the opportunity pipeline belongs (Copilot serves its route)
   is his call, not decided here.
+
+## ADDENDUM 2026-12-10 (JA9, 0.60.839) — the boards are tagged from the Library
+James, 2026-12-10: "Continue." (to the tag box, after 0.60.838 found that tags could be read but never set from any screen.)
+- Found: Clear Glass's bookmark store had tag() (adds only, throws on a missing bookmark) and nothing reached it: no route, no IPC, no
+  screen. So the step 0.60.838 gave him ("tag the boards jobs") could not be done without a command.
+- Built: setTags (the whole list; tag() kept as it was, a test relies on it), IPC bookmarks:setTags, PUT /cli/bookmarks/:id/tags,
+  `glass bookmark-tags`, and a Tags box on each bookmark in Library › Bookmarks. A board tagged "jobs" there is what JA6's boards finds
+  (clear-glass/test/phase2.test.js, 28/28).
+- JavaScript, said (§17.13): setTags and the box are Clear Glass's own JavaScript, beside bindMacro (BM1) in the same store and screen; no
+  rule in it beyond trimming and dropping repeats.

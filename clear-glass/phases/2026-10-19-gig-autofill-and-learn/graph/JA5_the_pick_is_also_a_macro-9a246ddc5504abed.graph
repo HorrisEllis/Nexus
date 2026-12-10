@@ -7,11 +7,11 @@ intent: null
 summary: 22 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796889878656
+exported_at: 1796890317764
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796889878656
-lastSeenAt: 1796889878656
+firstSeenAt: 1796890317764
+lastSeenAt: 1796890317764
 fingerprint: null
 payload:
   for: JA5_the_pick_is_also_a_macro
@@ -183,6 +183,7 @@ payload:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
     downstream:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
     blockedBy: []
     unlocks:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
@@ -191,7 +192,7 @@ payload:
     lines:
       - layer 5
       - 'depends on (2): JA4_the_learn_loop_ui, GA0b_where_a_pick_is_kept · all upstream 6'
-      - 'needed by (1): JA6_finding · finishing it unlocks JA6_finding'
+      - 'needed by (1): JA6_finding · all downstream 2 · finishing it unlocks JA6_finding'
     edges:
       - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
         kind: declared

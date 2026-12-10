@@ -950,6 +950,8 @@ class IpcBridge {
     // anywhere in this file before this.
     this.app.get('/cli/bookmarks', (req, res) => res.json({ bookmarks: this.bookmarks?.list(req.query) || [] }));
     this.app.post('/cli/bookmarks', (req, res) => res.json(this.bookmarks?.add(req.body) || { error: 'bookmarks unavailable' }));
+    // JA9 (0.60.839) — set a bookmark's whole tag list (agents, Copilot, `glass bookmark-tags`); the screen uses bookmarks:setTags
+    this.app.put('/cli/bookmarks/:id/tags', (req, res) => res.json(this.bookmarks ? this.bookmarks.setTags({ id: req.params.id, tags: (req.body || {}).tags }) : { error: 'bookmarks unavailable' }));
     this.app.delete('/cli/bookmarks/:id', (req, res) => res.json(this.bookmarks?.remove({ id: req.params.id }) || { error: 'bookmarks unavailable' }));
 
     this.app.get('/cli/accounts', (req, res) => res.json({ accounts: this.options?.listAccounts() || [] }));
@@ -1357,6 +1359,8 @@ class IpcBridge {
     ipcMain.handle('bookmarks:openWithState', async (e, d) => this._bookmarkOpenWithState(d));
     // §0.39.265 — attach / detach an account (the ★ dialog's check mark) or a snapshot
     ipcMain.handle('bookmarks:linkState',     async (e, d) => this.bookmarks?.linkState(d || {}));
+    // JA9 (0.60.839) — Library › Bookmarks' Tags box: the whole list, set (bookmarks.setTags)
+    ipcMain.handle('bookmarks:setTags', async (e, d = {}) => this.bookmarks ? this.bookmarks.setTags({ id: d.id, tags: d.tags }) : { error: 'bookmarks not ready' });
     // BM1 (0.60.403) — bind a macro to a bookmark; the name is checked against his macros
     ipcMain.handle('bookmarks:bindMacro', async (e, d = {}) => {
       if (!this.bookmarks) return { error: 'bookmarks not ready' };

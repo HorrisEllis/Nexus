@@ -1664,6 +1664,12 @@ export const SPEC = [
   { key: 'macro.stop', repo: false, usage: 'macro stop [--agent <tab>]', about: 'stop recording a tab: the steps it made (passwords become a {{password}} param) and the .macro file',
     req: (a) => ({ system: 'clear-glass', method: 'POST', path: '/cli/macros/record/stop', body: { agentId: a.flags.agent || 'default' } }),
     print: (d, a, h) => console.log(d.ok ? h.c.mint(`  ${(d.steps || []).length} steps → ${d.file}`) + ((d.params || []).length ? h.c.dim(`  params: ${d.params.join(', ')}`) : '') : h.c.amber(`  ${d.error}`)) },
+  // JA9 0.60.839 — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Set a bookmark's whole tag list (tag a job
+  // board "jobs" and JA6's boards finds it); no tags clears them. The screen is Library › Bookmarks' Tags box.
+  { key: 'glass.bookmark-tags', repo: false, usage: 'glass bookmark-tags <bookmark id> [tag…]', about: 'set a Clear Glass bookmark\'s tags (the whole list; none clears them). Tag job boards "jobs" for opp boards',
+    need: (a) => ((a.args || []).length ? null : '<bookmark id> [tag…]'),
+    req: (a) => ({ system: 'clear-glass', method: 'PUT', path: `/cli/bookmarks/${encodeURIComponent(a.args[0])}/tags`, body: { tags: a.args.slice(1).join(' ').split(/[\s,]+/).filter(Boolean) } }),
+    print: (d, a, h) => { if (d.error) { console.log(h.c.red(d.error)); return; } console.log(`${h.c.mint('✓')} ${d.bookmark.title || d.bookmark.url}: ${(d.tags || []).join(', ') || h.c.dim('no tags')}`); } },
   { key: 'glass.about', repo: false, usage: 'glass about [--check]', about: 'which Nexus, Clear Glass and Electron are running; --check asks whether a newer Electron, Clear Glass or Nexus exists (read-only, installs nothing)',
     req: (a) => ({ system: 'clear-glass', method: 'GET', path: a.flags && a.flags.check ? '/cli/about/check' : '/cli/about' }),
     print: (d, a, h) => {

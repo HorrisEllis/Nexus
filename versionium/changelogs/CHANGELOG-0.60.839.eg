@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.839: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-839-2026-12-10-ja9-tags : section id "changelog.0.60.839.s-0-60-839-2026-12-10-ja9-tags" uuid "cafd0cf4-fc15-4516-b273-9fd02472bd49" {
+  # 0.60.839 — 2026-12-10 — JA9: tag your job boards in the Library
+  James, 2026-12-10: "Continue." · 2026-12-07: "okay but autofill needs to hold all the data. i need your help. like bookmarks. urls in
+  clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+
+  - Found: 0.60.838's boards reads the bookmarks tagged "jobs", but no screen, route or IPC could set a tag. The store's tag() only adds.
+  - Clear Glass's bookmark store: setTags({ id, tags }) sets the whole list (trimmed, no empty, no repeat in any case), so a tag can be
+    taken off; a missing bookmark is said, not thrown. tag() is kept as it was.
+  - Reached by: IPC bookmarks:setTags (preload cg.bookmarks.setTags), PUT /cli/bookmarks/:id/tags (agents and Copilot), the command
+    `glass bookmark-tags <id> [tag…]`.
+  - On screen: Library › Bookmarks, a Tags box on each bookmark, saved when it loses focus or on Enter; the blurb says to tag job boards
+    "jobs".
+  - Tests: clear-glass/test/phase2.test.js 28 passed, 0 failed (JA9 two new: setTags's rules; a board tagged here is what JA6's boards
+    finds, and IPC, preload, route, command and the box reach setTags). opportunity 29/29, finding.eg 6/6 unchanged.
+}
+
+field not-done : section id "changelog.0.60.839.not-done" uuid "972d26dd-e6d5-4569-b6c5-37e70250f5e5" {
+  ### Not done
+  - The box is not yet driven in Clear Glass by glass.js: no Electron in this container. Checked by its source only.
+  - The live run of JA6 with Copilot's local model, on his machine.
+}

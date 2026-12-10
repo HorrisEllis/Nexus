@@ -7,11 +7,11 @@ intent: null
 summary: 30 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796889878652
+exported_at: 1796890317760
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796889878652
-lastSeenAt: 1796889878652
+firstSeenAt: 1796890317760
+lastSeenAt: 1796890317760
 fingerprint: null
 payload:
   for: JA3_the_picker_on_a_miss
@@ -229,6 +229,7 @@ payload:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA5_the_pick_is_also_a_macro
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
       - docs/2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
     blockedBy: []
     unlocks:
@@ -240,7 +241,7 @@ payload:
       - layer 3
       - 'depends on (1): JA2_a_pick_is_saved_per_site · all upstream 3'
       - >-
-        needed by (2): JA4_the_learn_loop_ui, BM2_a_job_comes_to_a_bookmark · all downstream 4 ·
+        needed by (2): JA4_the_learn_loop_ui, BM2_a_job_comes_to_a_bookmark · all downstream 5 ·
         finishing it unlocks JA4_the_learn_loop_ui, BM2_a_job_comes_to_a_bookmark
     edges:
       - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA2_a_pick_is_saved_per_site

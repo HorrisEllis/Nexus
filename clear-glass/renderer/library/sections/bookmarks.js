@@ -69,7 +69,7 @@
 
   section({
     id: 'bookmarks', group: 'Library', icon: '☆', label: 'Bookmarks',
-    blurb: 'Pages saved with the ☆ in the address bar, from every agent window.',
+    blurb: 'Pages saved with the ☆ in the address bar, from every agent window. Tag your job boards "jobs" and Copilot searches them.',
     async render({ rerender, query }) {
       const [r, accounts, ml, sites] = await Promise.all([api('/cli/bookmarks'), cg.accounts.list().catch(() => []), cg.macros.list().catch(() => ({ macros: [] })), loadSiteAccounts().catch(() => new Map())]);
       _siteAccts = sites;
@@ -94,12 +94,26 @@
         sel.addEventListener('change', () => busy(null, async () => { await cg.bookmarks.linkState({ id: b.id, accountId: sel.value || null }); b.accountId = sel.value || null; toast(sel.value ? 'Account attached' : 'Account removed'); }));
         return sel;
       };
+      // JA9 (0.60.839) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Tags, comma between; saved when the
+      // box loses focus or on Enter (the change event). Tag a job board "jobs" and Copilot's job finder searches it (Settings › Applications).
+      const tagsBox = (b) => {
+        const i = h('input', { type: 'text', class: 'bm-tags', placeholder: 'Tags, e.g. jobs', 'aria-label': 'Tags', value: (b.tags || []).join(', ') });
+        i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
+        i.addEventListener('change', () => busy(null, async () => {
+          const x = await cg.bookmarks.setTags({ id: b.id, tags: i.value.split(',') });
+          if (!x || x.error) { i.value = (b.tags || []).join(', '); return toast((x && x.error) || 'Tags not saved'); }
+          b.tags = x.tags; i.value = x.tags.join(', ');
+          toast(x.tags.length ? `Tagged ${x.tags.join(', ')}` : 'Tags cleared');
+        }));
+        return i;
+      };
       const list = all.filter(b => matches(query, b.title, b.url, b.agentId, ...(b.tags || [])));
       if (!all.length) return pane({ flush: true, body: empty('No bookmarks yet — click the ☆ in the address bar to add one.') });
       return pane({
         title: query ? `${list.length} of ${all.length}` : `${all.length} bookmark${all.length === 1 ? '' : 's'}`, flush: true,
         body: list.length ? list.map(b => {
           const rw = row(b.title || b.url, [host(b.url), (b.tags || []).join(', '), b.agentId, b.snapshotId ? 'page state saved' : null].filter(Boolean).join(' · '),
+            tagsBox(b),
             acctSelect(b),
             macroSelect(b),
             btn('Open', () => openIn(b), 'sm'),
