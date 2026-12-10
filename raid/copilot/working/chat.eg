@@ -9,6 +9,7 @@
 //   all(root)                 → every chat, newest first (a folder with no compartment.eg is a request's, not a chat: left out)
 //   turn(root, id, t)         → one turn appended to its ledger: his words, the reply, who answered, the RAID input, the build; → its seq
 //   turns(root, id)           → its turns in order, each { seq, at, text, reply, by, … }
+//   rename(root, id, title)   → its title his own words (his, 2026-12-09: "also add rename."); an empty title is refused
 //   archive(root, id)         → state "archived": kept whole, listed apart
 //   restore(root, id)         → state "open" again
 //   remove(root, id)          → the compartment gone for good (his "delete")
@@ -177,6 +178,15 @@ fn _state(root: string, id: string, s: string): map {
   var c = _need(root, id)
   c.state = s
   c[s] = str(now_ms())
+  return _save(root, c)
+}
+
+fn rename(root: string, id: string, title: string): map {
+  var c = _need(root, id)
+  let t = trim(R.clip(title, 80))
+  if len(t) == 0 { raise("chat: a title needs words") }
+  c.title = t
+  c.renamed = str(now_ms())
   return _save(root, c)
 }
 

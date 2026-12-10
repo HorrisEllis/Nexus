@@ -357,7 +357,11 @@ async function handleInner(req, res) {
     if (p === '/chats' && req.method === 'GET') return send('application/json', JSON.stringify({ ok: true, chats: chats(), current: cur() }));
     if (p === '/chats/new' && req.method === 'POST') return send('application/json', JSON.stringify(egChat('chat-new', {})));
     const m = /^\/chats\/([A-Za-z0-9_-]+)\/(archive|restore|delete)$/.exec(p);
-    if (m && req.method === 'POST') return send('application/json', JSON.stringify(egChat('chat-' + m[2], { id: m[1] }))); }
+    if (m && req.method === 'POST') return send('application/json', JSON.stringify(egChat('chat-' + m[2], { id: m[1] })));
+    // 2026-12-09 — his: "also add rename."
+    const rn = /^\/chats\/([A-Za-z0-9_-]+)\/rename$/.exec(p);
+    if (rn && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let title = ''; try { title = String(JSON.parse(t).title || ''); } catch (_) {}
+      return send('application/json', JSON.stringify(egChat('chat-rename', { id: rn[1], title }))); } }
   if (req.url === '/build' || req.url.startsWith('/build/') || req.url.startsWith('/build?')) return buildRoute(req, res, send);
   if (req.url.startsWith('/upload') && req.method === 'POST') { const name = decodeURIComponent((new URL(req.url, 'http://x').searchParams.get('name')) || 'upload.bin'); const parts = []; let n = 0;
     for await (const c of req) { n += c.length; if (n > 50 * 1024 * 1024) return send('application/json', JSON.stringify({ ok: false, error: 'over 50 MB' })); parts.push(c); }

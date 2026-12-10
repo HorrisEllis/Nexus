@@ -106,6 +106,7 @@ else if cmd == "tools" {
 //   chat-new { title?, root? }         → { ok, chat }
 //   chat-turn { id, turn, root? }      → { ok, seq }
 //   chat-turns { id, root? }           → { ok, chat, turns }
+//   chat-rename { id, title, root? }   → { ok, chat }
 //   chat-archive | chat-restore | chat-delete { id, root? } → { ok, chat | removed }
 //   chat-uploads { id, root? }         → { ok, dir }
 else if cmd == "chats" {
@@ -128,6 +129,10 @@ else if cmd == "chat-turns" {
   let root = str(get(q, "root", "."))
   print(json({ ok: true, chat: CH.load(root, str(q.id)), turns: CH.turns(root, str(q.id)) }))
 }
+else if cmd == "chat-rename" {
+  let q = input()
+  print(json({ ok: true, chat: CH.rename(str(get(q, "root", ".")), str(q.id), str(get(q, "title", ""))) }))
+}
 else if cmd == "chat-archive" {
   let q = input()
   print(json({ ok: true, chat: CH.archive(str(get(q, "root", ".")), str(q.id)) }))
@@ -145,6 +150,6 @@ else if cmd == "chat-uploads" {
   print(json({ ok: true, dir: CH.uploads(str(get(q, "root", ".")), str(q.id)) }))
 }
 else {
-  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, calibrate, tools, chats, chat-new, chat-turn, chat-turns, chat-archive, chat-restore, chat-delete, chat-uploads (each <inline JSON>)")
+  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, calibrate, tools, chats, chat-new, chat-turn, chat-turns, chat-rename, chat-archive, chat-restore, chat-delete, chat-uploads (each <inline JSON>)")
   exit(1)
 }

@@ -176,12 +176,16 @@ async function drawChats() { let r; try { r = await (await fetch('/chats' + qs()
   $('chats').querySelectorAll('.chat').forEach((n) => { n.onclick = () => { setCur(n.dataset.id); $('side').classList.remove('show'); load(); };
     // 2026-12-09 — his: "make it a context menu when right clicking."
     n.oncontextmenu = (e) => { e.preventDefault(); const arch = xs.find((c) => c.id === n.dataset.id)?.state === 'archived', m = $('cmenu');
-      m.innerHTML = (arch ? '<div data-do="restore">Restore</div>' : '<div data-do="archive">Archive</div>') + '<div data-do="delete" class="danger">Delete</div>';
+      m.innerHTML = '<div data-do="rename">Rename</div>' + (arch ? '<div data-do="restore">Restore</div>' : '<div data-do="archive">Archive</div>') + '<div data-do="delete" class="danger">Delete</div>';
       m.style.display = 'block'; m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + 'px';
       m.querySelectorAll('[data-do]').forEach((o) => { o.onclick = () => { m.style.display = 'none'; chatDo(o.dataset.do, n); }; }); }; }); }
 document.addEventListener('click', (e) => { if (!e.target.closest('#cmenu')) $('cmenu').style.display = 'none'; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('cmenu').style.display = 'none'; });
-async function chatDo(d, n) { const id = n.dataset.id; {
+async function chatDo(d, n) { const id = n.dataset.id;
+  if (d === 'rename') { const t = prompt('Rename this chat', n.title || ''); if (t === null || !t.trim()) return;
+    const x = await (await fetch('/chats/' + encodeURIComponent(id) + '/rename', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: t.trim() }) })).json();
+    if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; } if (pane.dataset.view === 'archived') drawArchived(); return drawChats(); }
+  {
     if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn and its uploads are removed. Archive keeps it instead.`)) return;
       if (!confirm('Last check: delete it? This cannot be undone.')) return; }
     const x = await post('/chats/' + encodeURIComponent(id) + '/' + d); if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; }
@@ -281,7 +285,7 @@ async function drawArchived() { let r; try { r = await (await fetch('/chats' + q
   const xs = (r.chats || []).filter((c) => c.state === 'archived');
   pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">Archived Chats</b>${btn('close', 'Close')}</div>`
     + (xs.length ? xs.map((c) => `<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05)"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.title)}">${esc(c.title)}</span><span style="opacity:.5;font-size:12px">${c.turns || 0} turns</span>
-        <button data-a="open" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Open</button><button data-a="restore" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Restore</button><button data-a="delete" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px;border-color:#f87171;color:#fca5a5">Delete</button></div>`).join('')
+        <button data-a="open" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Open</button><button data-a="rename" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Rename</button><button data-a="restore" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px">Restore</button><button data-a="delete" data-id="${esc(c.id)}" data-t="${esc(c.title)}" style="height:30px;padding:0 10px;font-size:12px;border-color:#f87171;color:#fca5a5">Delete</button></div>`).join('')
       : '<div style="opacity:.6">No archived chats.</div>');
   pane.querySelector('[data-p="close"]').onclick = () => { pane.style.display = 'none'; };
   pane.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { const n = { dataset: { id: b.dataset.id }, title: b.dataset.t };

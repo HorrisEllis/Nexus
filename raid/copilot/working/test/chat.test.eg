@@ -69,6 +69,17 @@ test "archive keeps it whole and listed apart; restore opens it again" {
   expect CH.restore(S, c.id).state == "open"
 }
 
+test "rename gives it his title, kept when he talks on; an empty title is refused" {
+  clean()
+  let c = CH.fresh(S, "")
+  expect CH.rename(S, c.id, "  Tally counter work  ").title == "Tally counter work"
+  CH.turn(S, c.id, { at: 1, text: "next words" })
+  expect CH.load(S, c.id).title == "Tally counter work"
+  var refused = false
+  try { CH.rename(S, c.id, "   ") } else e { refused = true }
+  expect refused
+}
+
 test "delete removes the compartment for good, and only that one" {
   clean()
   let a = CH.fresh(S, "")
