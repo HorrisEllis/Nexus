@@ -1,0 +1,36 @@
+{
+  "envelope": 1,
+  "uuid": "clear-glass-ai-pages-node",
+  "type": "options",
+  "id": "ai-pages",
+  "intent": "James Brooks, 2026-12-10: \"bookmarks that link to the prodiver login with a macro or script that runa\" · \"the emerge compiler. never were supposed to make js files.\"",
+  "summary": "Where each provider's page keeps its chat box, its send button, its answers, and what shows it is still answering; and how long an ask waits. Seeds only: at login they are written into the login's own macro and its site's settings (cleardriver.answer, cleardriver.busy), which are his to change. From his upload warp-ui (login/automation/selectors.js), lifted there from Guardian's userscripts; not checked against the live sites here.",
+  "system": "clear-glass",
+  "tags": [
+    "AC18",
+    "ai",
+    "cleardriver"
+  ],
+  "payload": {
+    "pages": {
+      "chatgpt": {
+        "composer": "#prompt-textarea",
+        "send": "button[data-testid=\"send-button\"], button[aria-label=\"Send prompt\"]",
+        "answer": "[data-message-author-role=\"assistant\"]",
+        "busy": "[data-is-streaming=\"true\"], .text-streaming, button[data-testid=\"stop-button\"]"
+      },
+      "gemini": {
+        "composer": "div[contenteditable=\"true\"][aria-label], .ql-editor",
+        "send": "button[aria-label*=\"Send\"], button[aria-label*=\"send\"]",
+        "answer": ".model-response-text, .response-content, [data-testid=\"response\"]",
+        "busy": ".loading-indicator, .streaming-indicator, [aria-label*=\"Stop generating\"]"
+      }
+    },
+    "options": {
+      "pollMs": 400,
+      "answerMs": 120000,
+      "openWaitMs": 250,
+      "openTries": 40
+    }
+  }
+}

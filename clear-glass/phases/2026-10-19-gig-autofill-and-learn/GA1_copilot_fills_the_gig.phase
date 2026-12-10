@@ -7,11 +7,11 @@ intent: null
 summary: GA1_copilot_fills_the_gig (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1792787677884
+exported_at: 1796890317741
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792787677884
-lastSeenAt: 1792787677884
+firstSeenAt: 1796890317741
+lastSeenAt: 1796890317741
 fingerprint: null
 payload:
   id: GA1_copilot_fills_the_gig
@@ -26,4 +26,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 6d8a7e5ce0db2455
+  graph: 9bd1f61819e60488

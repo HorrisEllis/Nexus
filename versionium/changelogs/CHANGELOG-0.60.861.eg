@@ -1,0 +1,35 @@
+// CHANGELOG-0.60.861: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-843-2026-12-10-logins-are-models : section id "changelog.0.60.861.s-0-60-843-2026-12-10-logins-are-models" uuid "e1b98350-c0cf-496e-81c2-af4194de09ae" {
+  # 0.60.861 — 2026-12-10 — Your provider logins are models under the chat bar (no Guardian)
+  James, 2026-12-10, with warp-ui and clear-glass-lite uploaded: "can you integrate this into copilot chat." · "into inference and into copilot
+  chat as models to use. when signed in, they apprear on the model menu under the chat bar. like using them to add models to copilot and riad
+  which can route them" · "okay but guardian needs to be retired. imagine implimenting. like adding in the copiliot settings all the provider
+  logins, each login add to the models to can switch to under the chat bar"
+
+  - Copilot chat's ⚙ has Logins beside Personalities. Each provider (ChatGPT, Gemini, Claude, Perplexity, DeepSeek) has Log in; once it has
+    logins, each shows signed in or not, with Open / Sign in, Rename and Sign out, and "+ Add another account" (clear-glass-lite's hub).
+  - The menu under the chat bar has SIGNED IN: every signed-in ChatGPT or Gemini login is a model there ("ChatGPT · work"). Picked, each
+    message is typed into that login's own window and its answer read back (warp-ui's ask; its page functions are Guardian's, as warp-ui
+    lifted them). Claude, Perplexity and DeepSeek sign in but cannot be asked yet: their pages have no script here (said on the screen).
+  - Clear Glass owns it (sovereignty): a login is an account linked to its provider, signed in once in its own window and jar; the rules
+    are in Emerge (clear-glass/src/ai/logins.eg); routes /cli/ai/logins, models, login, logout, rename, ask; command glass ai. The chat asks
+    those routes. Sign out clears that login's jar and unlinks it; the account is kept.
+  - Found and fixed: an account's window restored its sign-in into its own jar, but the page inside ran in Clear Glass's default session,
+    so it was never that account. Every account window's page now runs in the account's jar (the bookmarks bar's account windows, and
+    0.60.859–842's job windows, included).
+  - Tests: logins.test.eg 4/4; tests/modules/test-ai-logins.test.js 8/8 (the page script run in a stand-in ChatGPT page; the chat run with its
+    own data folder; the page rendered), three shown to fail with their part removed; cleardriver-run 15/15; opportunity 31/31; phase 2 28/28;
+    bookmark account state 6/6; snowflake 11/11.
+}
+
+field not-done : section id "changelog.0.60.861.not-done" uuid "99d93ccf-3d51-4fc2-81b6-0d3c7ee0548b" {
+  ### Not done
+  - The live sign-in and ask in Clear Glass on his machine (no Electron here). The selectors are as Guardian last ran them; a site that has
+    changed its page will say "the chat box never appeared" or "no answer settled".
+  - Slice b: the same models in inference's model list and RAID's routing. Slice c: Guardian retired (its other users moved first).
+  - From the uploads, not brought in (asked): warp-ui's contract builder; clear-glass-lite's guardian-lite, userscripts and CLI.
+  - Behaviour change to know: an account window is now signed in only as that account (in its jar, or restored from the vault); a site
+    signed in only in the main window will ask for a sign-in there once.
+  - Already failing before, unchanged: clear-glass-accounts 1, test-cg-accounts-portal-settings 5.
+}

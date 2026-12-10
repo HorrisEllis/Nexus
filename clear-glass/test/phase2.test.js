@@ -104,6 +104,36 @@ console.log('\n[1] BookmarkStore');
     assert(updated.tags.includes('nexus'));
   });
 
+  // JA9 (0.60.857) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+  test('JA9 setTags() sets the whole list: trimmed, no empty, no repeat in any case; a tag can be taken off; a missing bookmark is said', () => {
+    const bk = new BookmarkStore();
+    const { bookmark } = bk.add({ url: 'https://www.upwork.com/nx/search/jobs/', title: 'Upwork', agentId: 'a1', tags: ['old'] });
+    const r = bk.setTags({ id: bookmark.id, tags: [' jobs ', '', 'Daily', 'JOBS', null] });
+    assert(!r.error, r.error);
+    assert(JSON.stringify(r.tags) === JSON.stringify(['jobs', 'Daily']), JSON.stringify(r.tags));
+    assert(!bk.list({}).find(b => b.id === bookmark.id).tags.includes('old'), 'the old tag is taken off');
+    assert(JSON.stringify(bk.setTags({ id: bookmark.id, tags: 'jobs, freelance' }).tags) === JSON.stringify(['jobs', 'freelance']), 'a comma list works too');
+    assert(bk.setTags({ id: bookmark.id, tags: [] }).tags.length === 0, 'no tags clears them');
+    assert(/no bookmark/.test(bk.setTags({ id: 'nope', tags: ['x'] }).error));
+  });
+
+  testAsync('JA9 a board tagged "jobs" here is what JA6 boards finds; IPC, preload, route, command and the Library box reach setTags', async () => {
+    const fs = require('fs'), path = require('path');
+    const bk = new BookmarkStore();
+    const a = bk.add({ url: 'https://www.linkedin.com/jobs/search/', title: 'LinkedIn', agentId: 'default' }).bookmark;
+    bk.add({ url: 'https://github.com/x', title: 'GitHub', agentId: 'default' });
+    bk.setTags({ id: a.id, tags: ['Jobs'] });
+    const O = require('../../lib/opportunity/index.js');
+    const r = await O.boards({ bookmarks: bk.list({}) });
+    assert(r.ok && r.boards.length === 1 && r.boards[0].host === 'linkedin.com', JSON.stringify(r));
+    const src = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
+    assert(/ipcMain\.handle\('bookmarks:setTags'[^\n]*setTags\(/.test(src('clear-glass/src/ipc/bridge.js')), 'IPC');
+    assert(/app\.put\('\/cli\/bookmarks\/:id\/tags'[^\n]*setTags\(/.test(src('clear-glass/src/ipc/bridge.js')), 'route for agents');
+    assert(/setTags:\s*\(payload\) => ipcRenderer\.invoke\('bookmarks:setTags'/.test(src('clear-glass/src/preload/index.js')), 'preload');
+    assert(/key: 'glass\.bookmark-tags'[\s\S]{0,600}\/cli\/bookmarks\/\$\{[^}]*\}\/tags/.test(src('raid/pipeline/idearium/cli/route-commands.js')), 'command row');
+    assert(/tagsBox\(b\),[\s\S]*cg\.bookmarks\.setTags/.test(src('clear-glass/renderer/library/sections/bookmarks.js')) || /cg\.bookmarks\.setTags[\s\S]*tagsBox\(b\),/.test(src('clear-glass/renderer/library/sections/bookmarks.js')), 'the Library box');
+  });
+
   test('add() throws if url is missing', () => {
     const bk = new BookmarkStore();
     try { bk.add({ title: 'No URL', agentId: 'a1' }); assert(false, 'should throw'); }

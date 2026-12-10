@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
+type: phase
+id: docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
+context: pipeline phase JA9_his_urls of docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+intent: null
+summary: JA9_his_urls (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796890317769
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796890317769
+lastSeenAt: 1796890317769
+fingerprint: null
+payload:
+  id: JA9_his_urls
+  map: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - clear-glass/src/bookmarks/store.js
+    - clear-glass/src/ipc/bridge.js
+    - clear-glass/src/preload/index.js
+  depends_on:
+    - JA6_finding
+  blocks: []
+  spec: null
+  graph: 4de388189d3279a9

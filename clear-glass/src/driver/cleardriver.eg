@@ -61,24 +61,29 @@ fn learned(settings: map): map {
   return m
 }
 
-/** the profile the page opens in: the bookmark's account's (the job may name one it is in); no account, the default profile */
-fn profile_for(profiles: map, bookmark: map): map {
+/** where the page opens: where its bookmark opens (0.60.859). James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They
+ *  open the account they linked to." No account: the job's own window. An account in the default profile: the default window. Any other
+ *  account: its own window, acct-<account>, with its own session and its sign-in restored (the bookmarks bar's account windows). Never refused.
+ *  (0.60.745's profile_for refused an account in no profile, and 0.60.858 refused one in another profile; both superseded, §8.8.) */
+fn opens_in(profiles: map, bookmark: map, job: map): map {
   let a = _acct(bookmark)
-  if a == null {
-    let d = get(profiles, "default", null)
-    if d == null { return { ok: false, why: "no default profile" } }
-    return { ok: true, profile: d }
-  }
+  let d = get(profiles, "default", null)
+  var did = null
+  if d != null { did = get(d, "id", null) }
+  if a == null { return { window: get(job, "agentId", "default"), profile: did, via: "no account: the job's window" } }
   let p = get(profiles, "resolved", null)
-  if p == null or index_of(get(p, "accounts", []), a) < 0 { return { ok: false, why: "account " + str(a) + " is in no profile: its cookies have no jar" } }
-  return { ok: true, profile: p }
+  if p != null and index_of(get(p, "accounts", []), a) >= 0 and get(p, "id", null) == did {
+    return { window: "default", profile: did, via: "the account is in the default profile" }
+  }
+  var pid = null
+  if p != null { pid = get(p, "id", null) }
+  return { window: "acct-" + str(a), profile: pid, via: "the account's own window" }
 }
 
 fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
-  let pr = profile_for(profiles, bookmark)
-  if not pr.ok { return pr }
+  let at = opens_in(profiles, bookmark, job)
   if get(settings, ALLOWED, false) != true {
-    return { ok: false, why: "this site is not switched on for ClearDriver (" + ALLOWED + "): read its terms, then switch it on in its site settings" }
+    return { ok: false, why: "ClearDriver is off for this site (" + ALLOWED + "): switch it on for this site in Settings › Sites, or for every site in Settings › ClearDriver" }
   }
   let values = get(job, "values", {})
   if len(keys(values)) == 0 { return { ok: false, why: "the job carries no values" } }
@@ -88,6 +93,64 @@ fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
   let steps = map(placed, fn(n) = { key: n, element: find(keys(picked), fn(e) = picked[e] == n), value: values[n] })
   let gaps = filter(names, fn(n) = not (placed contains n))
   return { ok: true, bookmark: get(bookmark, "id", null), url: get(bookmark, "url", null), account: _acct(bookmark),
-           profile: pr.profile.id, partition: pr.profile.partition, steps: steps, gaps: gaps,
+           profile: at.profile, window: at.window, opens: at.via, steps: steps, gaps: gaps,
            held: "submit is his: the plan fills and stops" }
+}
+
+// 0.60.858 — the run (BM2 next). James Brooks, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system
+// knows what to do with the request." The door opens the page and reads its fields; these rules decide, and nothing here touches a page.
+//
+//   place(steps, fields) → { ok, fills: [{ key, element, cgId, value }], missing: [{ key, element }] }
+//       each plan step to the field on the page that carries its learned element key (a field's keys: its id, name, label, aria-label,
+//       placeholder, lowercased, as autofill's matcher reads them). A step whose element is not on this page is missing, never guessed.
+//   pickable(name) → { ok, name } | { ok: false, why }   a name the picker may learn for ClearDriver: any words of his, kept as given, trimmed
+//   values_of(text) → { ok, values, bad: [line] }        "name = value" per line, his way of writing a job by hand; a line without "=" is said
+
+fn place(steps: list, fields: list): map {
+  var fills = []
+  var missing = []
+  for s in steps {
+    let el = lower(trim(str(get(s, "element", ""))))
+    let f = find(fields, fn(x) = get(x, "keys", []) contains el)
+    if f == null { missing = push(missing, { key: get(s, "key", null), element: el }) }
+    else { fills = push(fills, { key: get(s, "key", null), element: el, cgId: get(f, "cgId", null), value: get(s, "value", "") }) }
+  }
+  return { ok: true, fills: fills, missing: missing }
+}
+
+fn pickable(name: string): map {
+  let n = trim(name)
+  if n == "" { return { ok: false, why: "which name: the name a job carries for this field" } }
+  if len(n) > 64 { return { ok: false, why: "a name is at most 64 characters" } }
+  if (n contains "=") or (n contains "\n") { return { ok: false, why: "a name holds no \"=\" and no new line" } }
+  return { ok: true, name: n }
+}
+
+fn values_of(text: string): map {
+  var values = {}
+  var bad = []
+  for line in split(text, "\n") {
+    let l = trim(line)
+    if l != "" {
+      let i = index_of(l, "=")
+      if i <= 0 { bad = push(bad, l) }
+      else {
+        let k = trim(slice(l, 0, i))
+        values[k] = trim(slice(l, i + 1))
+      }
+    }
+  }
+  if len(keys(values)) == 0 { return { ok: false, values: values, bad: bad, why: "no \"name = value\" line" } }
+  return { ok: true, values: values, bad: bad }
+}
+
+/** may it submit by itself (0.60.859)? Only when his settings say auto (site, else global) and the run left nothing undone: every value in,
+ *  nothing failed, nothing missing, no gap. Otherwise held, and why. James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter" */
+fn may_submit(policy: map, result: map): map {
+  if get(policy, "submit", "hold") != "auto" { return { ok: false, why: "held: submit is set to hold (Settings › ClearDriver, or the site's)" } }
+  if len(get(result, "filled", [])) == 0 { return { ok: false, why: "held: nothing was filled" } }
+  if len(get(result, "failed", [])) > 0 { return { ok: false, why: "held: a value failed to go in" } }
+  if len(get(result, "missing", [])) > 0 { return { ok: false, why: "held: a picked field is not on this page" } }
+  if len(get(result, "gaps", [])) > 0 { return { ok: false, why: "held: a name was never picked on this site" } }
+  return { ok: true }
 }

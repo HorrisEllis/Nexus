@@ -1,0 +1,92 @@
+// AC18 slice a2 (0.60.862) — the door, step by step: each act checked, what it saw handed back, as the bridge does.
+use "../door.eg" as D
+
+let PROVIDERS = [
+  { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com", sites: ["chatgpt.com", "openai.com"] },
+  { id: "claude", name: "Claude", url: "https://claude.ai", sites: ["claude.ai"] }
+]
+
+fn world(bookmarks: list, settings: map): map {
+  return { providers: PROVIDERS, accounts: [{ id: "a1", label: "work", agentKeys: ["chatgpt"] }], bookmarks: bookmarks,
+    authSites: { a1: ["openai.com"] }, macros: [], settings: settings }
+}
+
+let BK = [{ id: "b1", accountId: "a1", url: "https://chatgpt.com", tags: ["model"], macro: "ask chatgpt" }]
+let ON = { chatgpt: { "cleardriver.allowed": true, "cleardriver.answer": "[data-message-author-role=\"assistant\"]", "cleardriver.busy": ".busy" } }
+
+test "AC18-09 a new ChatGPT login: account, bookmark tagged model, seeded macro, bound, site settings on, window; then done" {
+  var r = D.start("login", world([], {}), { provider: "chatgpt" })
+  expect r.act.do == "account.create" and r.act.label == "ChatGPT 2" and r.act.agentKeys == ["chatgpt"]
+  r = D.next(r.st, { ok: true, accountId: "n1" })
+  expect r.act.do == "bookmark.add" and r.act.agentId == "acct-n1" and r.act.tags == ["model"] and r.act.accountId == "n1"
+  r = D.next(r.st, { ok: true, bookmarkId: "bk1" })
+  expect r.act.do == "macro.create" and r.act.macro.name == "ask chatgpt" and r.act.macro.steps[1].action == "paste"
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "bookmark.bind" and r.act.id == "bk1" and r.act.macro == "ask chatgpt"
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "site.set" and r.act.values["cleardriver.allowed"] == true and r.act.values["cleardriver.answer"] != ""
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "open" and r.act.url == "https://chatgpt.com"
+  r = D.next(r.st, { ok: true })
+  expect r.done.ok and r.done.accountId == "n1" and r.done.bookmark == "bk1" and r.done.macro == "ask chatgpt"
+}
+
+test "AC18-10 a provider Clear Glass seeds nothing for: account, bookmark, window; the macro is his to bind" {
+  var r = D.start("login", world([], {}), { provider: "claude" })
+  r = D.next(r.st, { ok: true, accountId: "n2" })
+  expect r.act.do == "bookmark.add"
+  r = D.next(r.st, { ok: true, bookmarkId: "bk2" })
+  expect r.act.do == "open"
+  r = D.next(r.st, { ok: true })
+  expect r.done.ok and r.done.said contains "seeds none"
+  expect D.start("login", world([], {}), { provider: "nope" }).done.ok == false
+}
+
+test "AC18-11 asking: the window, the answers counted, the bookmark's macro with his words, then read until a new answer settles" {
+  let w = world(BK, ON)
+  expect map(D.models(w).models, fn(m) = m.id) == ["web:a1"]
+  var r = D.start("ask", w, { model: "web:a1", prompt: "hello" })
+  expect r.act.do == "probe" and r.act.agentId == "acct-a1"
+  r = D.next(r.st, { ok: true, open: false })
+  expect r.act.do == "open"
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "probe"
+  r = D.next(r.st, { ok: true, open: true })
+  expect r.act.do == "read" and r.act.code contains "data-message-author-role"
+  r = D.next(r.st, { ok: true, value: { count: 2, busy: false, text: "old" } })
+  expect r.act.do == "macro.run" and r.act.name == "ask chatgpt" and r.act.params.prompt == "hello"
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "wait"
+  r = D.next(r.st, { ok: true })
+  r = D.next(r.st, { ok: true, value: { count: 2, busy: false, text: "old" } })
+  expect r.act.do == "wait"
+  r = D.next(r.st, { ok: true })
+  r = D.next(r.st, { ok: true, value: { count: 3, busy: true, text: "hi" } })
+  r = D.next(r.st, { ok: true })
+  r = D.next(r.st, { ok: true, value: { count: 3, busy: false, text: "hi there" } })
+  expect r.act.do == "wait"
+  r = D.next(r.st, { ok: true })
+  r = D.next(r.st, { ok: true, value: { count: 3, busy: false, text: "hi there" } })
+  expect r.done.ok and r.done.text == "hi there" and r.done.model == "web:a1"
+}
+
+test "AC18-12 an ask is refused, with the reason, when ClearDriver is off, the macro fails, or the login is no model" {
+  expect D.start("ask", world(BK, {}), { model: "web:a1", prompt: "x" }).done.why contains "cleardriver.allowed"
+  expect D.start("ask", world([], ON), { model: "web:a1", prompt: "x" }).done.why contains "not a signed-in login"
+  var r = D.start("ask", world(BK, ON), { model: "web:a1", prompt: "x" })
+  r = D.next(r.st, { ok: true, open: true })
+  r = D.next(r.st, { ok: true, value: { count: 0 } })
+  r = D.next(r.st, { ok: false, error: "macros are off for https://chatgpt.com" })
+  expect r.done.ok == false and r.done.why contains "macros are off"
+}
+
+test "AC18-13 sign out clears the jar and unlinks; rename needs a name" {
+  var r = D.start("logout", world([], {}), { accountId: "a1", provider: "chatgpt" })
+  expect r.act.do == "jar.clear"
+  r = D.next(r.st, { ok: true })
+  expect r.act.do == "account.unlink" and r.act.provider == "chatgpt"
+  r = D.next(r.st, { ok: true })
+  expect r.done.ok and r.done.unlinked == "chatgpt"
+  expect D.start("rename", world([], {}), { accountId: "a1", label: "  " }).done.ok == false
+  expect D.start("rename", world([], {}), { accountId: "a1", label: "me" }).act.do == "account.rename"
+}

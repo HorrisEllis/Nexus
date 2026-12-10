@@ -166,6 +166,19 @@ class BookmarkStore {
     return this.data.some(b => b.url === url && b.agentId === agentId);
   }
 
+  // JA9 (0.60.857) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+  // setTags sets the WHOLE list (tag() below only ever adds), so a tag can be taken off too: trimmed, no empty, no repeat (any case).
+  // A missing bookmark is said, not thrown. JA6's boards reads the tag "jobs" from here (lib/opportunity/finding.eg).
+  setTags({ id, tags = [] } = {}) {
+    const bk = this.data.find(b => b.id === id);
+    if (!bk) return { error: `no bookmark "${id}"` };
+    const list = Array.isArray(tags) ? tags : String(tags || '').split(',');
+    const seen = new Set(), out = [];
+    for (const t of list) { const x = String(t == null ? '' : t).trim(); if (x && !seen.has(x.toLowerCase())) { seen.add(x.toLowerCase()); out.push(x); } }
+    bk.tags = out; bk.updatedAt = Date.now(); this._save();
+    return { bookmark: bk, tags: out };
+  }
+
   tag({ id, tags }) {
     const bk = this.data.find(b => b.id === id);
     if (!bk) throw new Error('Bookmark not found');

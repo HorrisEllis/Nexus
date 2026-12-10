@@ -28,6 +28,17 @@ const KEYS = Object.freeze([
   { key: 'driver.allowed',       feature: 'driver',    type: 'bool',     default: true,   global: 'driver.agentsMayDrive', does: 'Agents may drive this site (ClearDriver)' },
   { key: 'driver.navTimeoutMs',  feature: 'driver',    type: 'int',      min: 1000, max: 300000, default: 30000, global: 'driver.navTimeoutMs', does: 'How long a navigation may take' },
   { key: 'driver.waitTimeoutMs', feature: 'driver',    type: 'int',      min: 500,  max: 120000, default: 10000, global: 'driver.waitTimeoutMs', does: 'How long a wait for an element may take' },
+  // 0.60.859 ClearDriver's jobs (BM2) — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an
+  // autonous system. I'm not a baby sitter". Each has its global option (Settings › ClearDriver); a site's own value wins. Defaults are 0.60.858's.
+  { key: 'cleardriver.allowed',    feature: 'cleardriver', type: 'bool', default: false, global: 'cleardriver.allowed', does: 'ClearDriver fills jobs on this site' },
+  { key: 'cleardriver.submit',     feature: 'cleardriver', type: 'enum', values: ['hold', 'auto'], default: 'hold', global: 'cleardriver.submit', does: 'After filling: hold for you, or submit by itself when every value went in' },
+  { key: 'cleardriver.humanCheck', feature: 'cleardriver', type: 'enum', values: ['stop', 'wait', 'ignore'], default: 'stop', global: 'cleardriver.humanCheck', does: 'A captcha or human check on the page: stop, wait for it to clear, or fill anyway' },
+  { key: 'cleardriver.waitMs',     feature: 'cleardriver', type: 'int', min: 5000, max: 600000, default: 120000, global: 'cleardriver.waitMs', does: 'How long "wait" waits for a human check to clear' },
+  { key: 'cleardriver.gaps',       feature: 'cleardriver', type: 'enum', values: ['report', 'pick'], default: 'report', global: 'cleardriver.gaps', does: 'A name never picked here: report it, or open the element picker during the run' },
+  // 0.60.862 AC18 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". Asking a provider's page
+  // from Copilot's chat runs the login bookmark's macro, then reads the answer where these say. Seeded for ChatGPT and Gemini at login; his to change.
+  { key: 'cleardriver.answer',     feature: 'cleardriver', type: 'string', default: null, does: 'Where the answers are on this page (a selector): an ask from Copilot\'s chat reads the newest' },
+  { key: 'cleardriver.busy',       feature: 'cleardriver', type: 'string', default: null, does: 'What shows this page is still answering (a selector): the answer is read once it is gone' },
   { key: 'mesh.enabled',         feature: 'mesh',      type: 'bool',     default: true,   does: 'Co-pilot and the agent mesh work on this site' },
   { key: 'mesh.agent',           feature: 'mesh',      type: 'string',   default: null,   does: 'The agent that answers Co-pilot on this site (none: the mesh decides)' },
   { key: 'guardian.listen',      feature: 'guardian',  type: 'bool',     default: true,   global: 'guardian.listen', does: "Guardian's listeners run on this site" },
@@ -50,7 +61,7 @@ const KEYS = Object.freeze([
   { key: 'downloads.folder',     feature: 'downloads', type: 'string',   default: null,   does: "The folder this site's downloads are saved in (none: the file type's folder, else the downloads folder)" },
   { key: 'downloads.ask',        feature: 'downloads', type: 'bool',     default: false,  does: 'Ask where to save each download from this site' },
 ]);
-const FEATURES = Object.freeze(['autofill', 'portfolio', 'macros', 'workflows', 'passwords', 'network', 'resume', 'accessibility', 'driver', 'gates', 'pipelines', 'mesh', 'guardian', 'downloads']);
+const FEATURES = Object.freeze(['autofill', 'portfolio', 'macros', 'workflows', 'passwords', 'network', 'resume', 'accessibility', 'driver', 'cleardriver', 'gates', 'pipelines', 'mesh', 'guardian', 'downloads']);
 const BY_KEY = new Map(KEYS.map(k => [k.key, k]));
 
 function byFeature(feature) { return KEYS.filter(k => k.feature === feature); }

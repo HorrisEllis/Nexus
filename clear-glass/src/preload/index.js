@@ -23,6 +23,13 @@ contextBridge.exposeInMainWorld('ClearGlass', {
   },
 
   // ── Driver ────────────────────────────────────────────────────────────
+  // 0.60.858 ClearDriver's run (BM2): a job to a bookmark, filled and held for his submit; his pick per gap; his switch per site
+  cleardriver: {
+    sites: ()        => ipcRenderer.invoke('cleardriver:sites'),
+    run:   (payload) => ipcRenderer.invoke('cleardriver:run', payload),     // { bookmark | url, account?, values | text, agentId? }
+    pick:  (payload) => ipcRenderer.invoke('cleardriver:pick', payload),    // { name, agentId? }
+    allow: (payload) => ipcRenderer.invoke('cleardriver:allow', payload),   // { url, on }
+  },
   driver: {
     exec: (payload) => ipcRenderer.invoke('driver:exec', payload),
   },
@@ -172,7 +179,7 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     recordStop:  (agentId) => ipcRenderer.invoke('macros:recordStop', { agentId }),
     run:    (name, agentOrOpts, params, skipSnapshot) => {
       const o = (agentOrOpts && typeof agentOrOpts === 'object') ? agentOrOpts : { agentId: agentOrOpts, params, skipSnapshot };
-      return ipcRenderer.invoke('macros:run', { name, agentId: o.agentId, params: o.params, skipSnapshot: o.skipSnapshot });
+      return ipcRenderer.invoke('macros:run', { name, agentId: o.agentId, params: o.params, skipSnapshot: o.skipSnapshot, onOpen: !!o.onOpen });
     },
     create: (payload) => ipcRenderer.invoke('macros:create', payload),
     // 0.60.359 MB4 — the macro toast: step i of n, pause, skip, back one step (playback and recording)
@@ -362,6 +369,7 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     openWithState: (payload) => ipcRenderer.invoke('bookmarks:openWithState', payload),
     linkState:     (payload) => ipcRenderer.invoke('bookmarks:linkState',     payload),
     bindMacro:     (payload) => ipcRenderer.invoke('bookmarks:bindMacro',     payload),   // BM1 (0.60.403): { id, macro | null }
+    setTags:       (payload) => ipcRenderer.invoke('bookmarks:setTags',       payload),   // JA9 (0.60.857): { id, tags: [] } — the whole list
   },
 
   // ── History — §fix 2026-09-02 ────────────────────────────────────────

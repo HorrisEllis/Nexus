@@ -233,7 +233,7 @@ try { const d = localStorage.getItem(DRAFT); if (d && !$('t').value) $('t').valu
 // 2026-11-29 — James: "why not / instead? also what about a little menu like you have?" Typing / opens a small menu of who answers (Nexus with its
 // tools, the local model, each Guardian agent by his names: Alexander is ChatGPT); picking one fills /name. "talk to <name>" keeps it.
 let AG = { current: 'nexus', agents: [] };
-const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === id), m = (AG.models || []).find((x) => x.id === AG.model);
+const who = (id) => { AG.current = id; const a = AG.agents.find((x) => x.id === id) || (AG.web || []).find((x) => x.id === id), m = (AG.models || []).find((x) => x.id === AG.model);
   const label = id === 'nexus' ? `Nexus · ${m ? m.label : '3b'}` : (a ? a.label : id); $('who').textContent = label + '  ⌄'; $('t').placeholder = `Talking to ${id === 'nexus' ? 'Nexus' : (a ? a.label : id)}.`; };
 // the model server answers slowly when cold: ask again until its models are in
 const loadAgents = (n = 0) => fetch('/agents').then((r) => r.json()).then((j) => { AG = j; who(j.current); if (!(j.models || []).length && n < 20) setTimeout(() => loadAgents(n + 1), 3000); }).catch(() => { if (n < 20) setTimeout(() => loadAgents(n + 1), 3000); });
@@ -252,11 +252,15 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
   const head = (t) => `<div style="padding:10px 12px 4px;opacity:.45;font-size:11px;letter-spacing:.06em">${t}</div>`;
   const ms = AG.models || [], ags = (AG.agents || []).filter((a) => !['nexus', 'local'].includes(a.id));
   menuEl.innerHTML = head('MODELS ON THIS MACHINE') + (ms.length ? ms.map((m) => row('model', m.id, m.label, '', AG.current === 'nexus' && AG.model === m.id)).join('') : '<div style="padding:9px 12px;opacity:.5">reading the model server…</div>')
+    // AC18 0.60.861 — James, 2026-12-10: "each login add to the models to can switch to under the chat bar": every signed-in provider login
+    + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('SIGNED IN') + ((AG.web || []).length ? AG.web.map((w) => row('web', w.id, w.label, 'its own window', AG.current === w.id)).join('')
+      : '<div data-logins="1" style="padding:9px 12px;opacity:.55;cursor:pointer">No logins yet. Sign in under ⚙ › Logins</div>')
     + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('AGENTS') + ags.map((a) => row('agent', a.id, a.label, a.note, AG.current === a.id)).join('');
   Object.assign(menuEl.style, { display: 'block', color: '#fff', minWidth: '300px', border: '0', borderRadius: '12px', padding: '6px', background: 'rgba(22,26,38,.98)', boxShadow: '0 16px 40px rgba(0,0,0,.55)', backdropFilter: 'blur(8px)' });
   const r = $('who').getBoundingClientRect(); menuEl.style.top = Math.max(8, r.top - menuEl.offsetHeight - 6) + 'px'; menuEl.style.left = Math.max(8, r.right - menuEl.offsetWidth) + 'px';
-  menuEl.querySelectorAll('[data-model],[data-agent]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
-    d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : { agent: d.dataset.agent }) }); loadAgents(); }; }); };
+  menuEl.querySelectorAll('[data-model],[data-agent],[data-web]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = '';
+    d.onclick = async () => { menuEl.style.display = 'none'; await fetch('/pick', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.dataset.model ? { model: d.dataset.model } : d.dataset.web ? { web: d.dataset.web } : { agent: d.dataset.agent }) }); loadAgents(); }; });
+  const lg = menuEl.querySelector('[data-logins]'); if (lg) lg.onclick = () => { menuEl.style.display = 'none'; openLogins(); }; };
 document.addEventListener('click', (e) => { if (!menuEl.contains(e.target) && e.target !== $('who')) menuEl.style.display = 'none'; });
 // 2026-11-29 — James: "i want to be able to change, edit, create personalities, in the settings, like fully personality profile. completely
 // unrestricted." ⚙ beside the picker: his profiles, each a name and its full text, written as he likes; one is used for every answer.
@@ -269,11 +273,12 @@ let PER = { active: null, profiles: {} }, editing = null;
 const field = 'width:100%;box-sizing:border-box;background:rgba(255,255,255,.04);border:0;border-radius:8px;color:inherit;padding:9px 10px;font:inherit';
 const btn = (id, t, strong) => `<button data-p="${id}" style="background:${strong ? '#4cc2ff' : 'rgba(255,255,255,.06)'};color:${strong ? '#071018' : 'inherit'};border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit">${t}</button>`;
 function drawPane() { const ids = Object.keys(PER.profiles); const cur = editing && PER.profiles[editing] ? PER.profiles[editing] : { name: editing || '', text: '' };
-  pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">Personalities</b>${btn('close', 'Close')}</div>
+  pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${tabs('personalities')}${btn('close', 'Close')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${ids.map((id) => `<button data-edit="${esc(id)}" style="background:${id === editing ? 'rgba(76,194,255,.18)' : 'rgba(255,255,255,.05)'};border:0;border-radius:16px;padding:6px 12px;color:inherit;cursor:pointer;font:inherit">${esc(PER.profiles[id].name || id)}${PER.active === id ? ' ●' : ''}</button>`).join('')}${btn('new', '+ New')}</div>
     ${editing !== null ? `<input id="pn" placeholder="Name" value="${esc(cur.name)}" style="${field};margin-bottom:8px">
     <textarea id="pt" placeholder="Who it is, how it talks, what it knows and cares about, anything at all." style="${field};min-height:260px;resize:vertical">${esc(cur.text)}</textarea>
     <div style="display:flex;gap:8px;margin-top:10px">${btn('save', 'Save')}${btn('use', PER.active === editing ? 'In use' : 'Save and use', true)}${ids.includes(editing) ? btn('del', 'Delete') : ''}</div>` : `<div style="opacity:.6">${ids.length ? 'Pick one to edit, or make a new one.' : 'No personalities yet. Make one.'}${PER.active ? '' : ' Answers use no personality now.'}</div>${PER.active ? `<div style="margin-top:10px">${btn('none', 'Use no personality')}</div>` : ''}`}`;
+  wireTabs();
   pane.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { editing = b.dataset.edit; drawPane(); });
   const save = async (use) => { const name = ($('pn') && $('pn').value.trim()) || editing || 'Untitled'; const id = PER.profiles[editing] ? editing : name;
     PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, name, text: $('pt').value, ...(use ? { use: true } : {}) }) })).json(); editing = id; drawPane(); };
@@ -295,10 +300,39 @@ async function drawArchived() { let r; try { r = await (await fetch('/chats' + q
     chatDo(b.dataset.a, n); }); }
 const openArchived = async () => { pane.dataset.view = 'archived'; await drawArchived(); pane.style.display = 'block'; };
 gear.onclick = (e) => { e.stopPropagation(); if (pane.style.display === 'block') { pane.style.display = 'none'; return; }
-  const m = $('cmenu'); m.innerHTML = '<div data-s="p">Personalities</div><div data-s="a">Archived Chats</div>'; m.style.display = 'block';
+  const m = $('cmenu'); m.innerHTML = '<div data-s="p">Personalities</div><div data-s="l">Logins</div><div data-s="a">Archived Chats</div>'; m.style.display = 'block';
   const g = gear.getBoundingClientRect(); m.style.left = Math.max(8, g.right - m.offsetWidth) + 'px'; m.style.top = (g.bottom + 6) + 'px';
   m.querySelector('[data-s="p"]').onclick = () => { m.style.display = 'none'; openPersonalities(); };
+  m.querySelector('[data-s="l"]').onclick = () => { m.style.display = 'none'; openLogins(); };   // AC18 — the provider logins, beside Personalities
   m.querySelector('[data-s="a"]').onclick = () => { m.style.display = 'none'; openArchived(); }; };
+// AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the
+// chat bar". Logins beside Personalities: each provider, its logins (signed in or not), Log in / + Add another account, Open, Rename, Sign out.
+// The logins are Clear Glass's (its accounts and windows), read and changed through the chat's /logins, which asks Clear Glass's routes.
+const tabs = (on) => `<div style="display:flex;gap:6px">${[['personalities', 'Personalities'], ['logins', 'Logins']].map(([k, t]) => `<button data-tab="${k}" style="background:${on === k ? 'rgba(76,194,255,.18)' : 'none'};border:0;border-radius:8px;padding:6px 10px;color:inherit;cursor:pointer;font:inherit;font-weight:${on === k ? 600 : 400}">${t}</button>`).join('')}</div>`;
+function wireTabs() { pane.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => (b.dataset.tab === 'logins' ? openLogins() : openPersonalities())); }
+const loginsPost = async (body) => (await fetch('/logins', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
+async function drawLogins(note) { pane.dataset.view = 'logins';
+  let L; try { L = await (await fetch('/logins')).json(); } catch (e) { L = { ok: false, error: e.message }; }
+  const close = btn('close', 'Close');
+  if (!L || L.ok === false) { pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${tabs('logins')}${close}</div><div style="opacity:.7">Clear Glass did not answer (${esc((L && (L.error || L.why)) || 'no answer')}). The logins live there: open Clear Glass, then this again.</div>`; wireTabs(); pane.querySelector('[data-p="close"]').onclick = () => { pane.style.display = 'none'; }; return; }
+  const acct = (l, a) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);margin-bottom:6px">
+      <span data-name="${esc(a.id)}"><span style="font-weight:600">${esc(a.label)}</span> <span style="opacity:.55;font-size:12px">${a.signedIn ? (l.askable ? 'signed in · a model under the chat bar' : 'signed in') : 'not signed in'}</span></span>
+      <span style="display:flex;gap:6px">${btn('open:' + l.provider + ':' + a.id, a.signedIn ? 'Open' : 'Sign in')}${btn('rename:' + a.id, 'Rename')}${btn('logout:' + l.provider + ':' + a.id, 'Sign out')}</span></div>`;
+  pane.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${tabs('logins')}${close}</div>
+    ${note ? `<div style="margin-bottom:10px;color:#4cc2ff">${esc(note)}</div>` : ''}
+    ${(L.logins || []).map((l) => `<div data-provider="${esc(l.provider)}" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>${esc(l.name)}</b>${l.askable ? '' : '<span style="opacity:.45;font-size:12px">sign-in only: its page cannot be asked yet</span>'}</div>
+      ${l.accounts.length ? l.accounts.map((a) => acct(l, a)).join('') + btn('login:' + l.provider, '+ Add another account') : btn('login:' + l.provider, 'Log in', true)}</div>`).join('')}`;
+  wireTabs();
+  pane.querySelectorAll('[data-p]').forEach((b) => b.onclick = async () => { const [k, x, y] = b.dataset.p.split(':');
+    if (k === 'close') { pane.style.display = 'none'; return; }
+    if (k === 'login') { const r = await loginsPost({ op: 'login', provider: x }); return drawLogins(r.ok ? `Sign in to ${x} in the window that opened. It shows here, and under the chat bar, once signed in.` : (r.error || r.why)); }
+    if (k === 'open') { const r = await loginsPost({ op: 'login', provider: x, accountId: y }); return drawLogins(r.ok ? 'Opened in its own window.' : (r.error || r.why)); }
+    if (k === 'logout') { const r = await loginsPost({ op: 'logout', provider: x, accountId: y }); loadAgents(); return drawLogins(r.ok ? 'Signed out. The account is kept; its sign-in for this site is cleared.' : (r.error || r.why)); }
+    if (k === 'rename') { const at = pane.querySelector(`[data-name="${x}"]`); const was = at.querySelector('span').textContent;
+      at.innerHTML = `<input value="${esc(was)}" style="${field};width:180px">`; const i = at.querySelector('input'); i.focus(); i.select();
+      const done = async (keep) => { i.onblur = null; if (keep && i.value.trim() && i.value.trim() !== was) { const r = await loginsPost({ op: 'rename', accountId: x, label: i.value.trim() }); loadAgents(); return drawLogins(r.ok ? '' : (r.error || r.why)); } drawLogins(); };
+      i.onkeydown = (e) => { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); }; i.onblur = () => done(true); } }); }
+async function openLogins() { pane.style.display = 'block'; await drawLogins(); }
 const menuEl = document.createElement('div'); menuEl.id = 'slash'; menuEl.style.cssText = 'position:fixed;display:none;z-index:50;min-width:240px;background:var(--bg2,#151924);border:1px solid var(--edge,#2a3142);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px';
 document.body.appendChild(menuEl);
 function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.exec(v); if (!m) { menuEl.style.display = 'none'; return; }

@@ -1,0 +1,133 @@
+// clear-glass/src/ai/ask.eg — AC18 slice a2 (0.60.862): asking a login is a ClearDriver run on its bookmark. James Brooks, 2026-12-10: "do it.
+// maybe upgrade it using the current clearglass> cleardriver? bookmarks that link to the prodiver login with a macro or script that runa".
+// The rules only: the macro a login's bookmark is seeded with, what a login still lacks before it can be asked, and when an answer has
+// settled, and the ask itself, step by step.
+// 0.60.862, James, 2026-12-10: "the emerge compiler. never were supposed to make js files." door.js and pages.js are gone. The ask is decided
+// here, one step at a time (ask_start, ask_next): Emerge cannot wait, so each step is an act the bridge carries out (open the window, wait,
+// read the page, run the bookmark's macro) and what it saw comes back to ask_next. The selectors and timings are pages.node's.
+use "./pages.node" as node
+let O = node.payload.options
+
+/** a provider's seeded selectors ({ composer, send, answer, busy }); {} when Clear Glass seeds none for it */
+fn page_of(provider: string): map { return get(node.payload.pages, provider, {}) }
+
+/** the providers whose login macro and site settings are seeded at login */
+fn askable(): list { return keys(node.payload.pages) }
+
+/** the script read in the page (it runs there, in the page's language): how many answers, whether busy, the newest answer's text */
+fn read_script(answer: string, busy: string): string {
+  return "(function()\{var a=document.querySelectorAll(" + json(answer) + ");var b=" + json(busy) + ";var l=a.length?a[a.length-1]:null;" +
+    "return \{count:a.length,busy:b?!!document.querySelector(b):false,text:l?String(l.innerText||l.textContent||'').trim():''\};\})()"
+}
+
+/** the macro a provider's login bookmark is bound to: wait for the chat box, paste his words, send. page: { composer, send } */
+fn seed_macro(provider: string, page: map): map {
+  let box = get(page, "composer", "")
+  let button = get(page, "send", "")
+  return {
+    name: "ask " + provider,
+    params: ["prompt"],
+    description: "Copilot's chat asks this login: his words pasted into the chat box, then sent (AC18, seeded at login; his to change)",
+    steps: [
+      { action: "wait_for", data: { selector: box, timeout: 20000 } },
+      { action: "paste", data: { selector: box, text: "\{\{prompt\}\}" } },
+      { action: "wait_for", data: { selector: button, timeout: 10000 } },
+      { action: "click", data: { selector: button } }
+    ]
+  }
+}
+
+/** what a login still lacks before Copilot's chat can ask it; empty when it can be asked */
+fn lacks(signed: bool, bookmark: any, answer: string): list {
+  var out = []
+  if not signed { out = push(out, "it is not signed in") }
+  if bookmark == null { out = push(out, "it has no bookmark (log in again under Copilot's settings › Logins)") }
+  else {
+    if trim(str(get(bookmark, "macro", ""))) == "" { out = push(out, "its bookmark has no macro bound") }
+  }
+  if trim(answer) == "" { out = push(out, "its site does not say where the answers are (Site settings › cleardriver.answer)") }
+  return out
+}
+
+/** one look at the page after sending: "done" once a new answer is there, the page is not busy, and its text held for one look; else "wait" */
+fn settle(before: num, count: num, busy: bool, text: string, last: string): string {
+  if count <= before { return "wait" }
+  if busy { return "wait" }
+  let t = trim(text)
+  if t == "" { return "wait" }
+  if t == trim(last) { return "done" }
+  return "wait"
+}
+
+fn _go(st: map, act: map): map { return { act: act, st: st } }
+fn _fail(st: map, why: string): map { return { done: { ok: false, why: get(st, "label", "") + ": " + why, model: get(st, "model", "") } } }
+fn _setting(settings: map, k: string): string {
+  let v = get(settings, k, "")
+  if v == null { return "" }
+  return trim(str(v))
+}
+
+/** the ask's first step. m: the model (logins.models); bookmark: its bookmark; settings: its site's settings; prompt: his words */
+fn ask_start(m: map, bookmark: map, settings: map, prompt: string): map {
+  if trim(prompt) == "" { return { done: { ok: false, why: "nothing to ask", model: m.id } } }
+  let st = { machine: "ask", phase: "probed", model: m.id, label: m.label, agentId: "acct-" + m.accountId, url: get(bookmark, "url", ""),
+    macro: m.macro, prompt: prompt, answer: _setting(settings, "cleardriver.answer"), busy: _setting(settings, "cleardriver.busy"),
+    before: 0, last: "", polls: 0, tries: 0 }
+  if get(settings, "cleardriver.allowed", false) != true {
+    return _fail(st, "ClearDriver is off for its site (Site settings › cleardriver.allowed); logging in again switches it on")
+  }
+  let missing = lacks(true, bookmark, st.answer)
+  if len(missing) > 0 { return _fail(st, join(missing, "; ")) }
+  return _go(st, { do: "probe", agentId: st.agentId })
+}
+
+/** the next step, from what the last one saw: { act, st } to go on, or { done } with the answer or the reason there is none */
+fn ask_next(st: map, seen: map): map {
+  var s = clone(st)
+  let ph = st.phase
+  if ph == "probed" or ph == "reprobed" {
+    if get(seen, "open", false) == true {
+      s.phase = "counted"
+      return _go(s, { do: "read", agentId: s.agentId, code: read_script(s.answer, s.busy) })
+    }
+    if ph == "probed" {
+      s.phase = "waiting_open"
+      return _go(s, { do: "open", agentId: s.agentId, url: s.url })
+    }
+    s.tries = s.tries + 1
+    if s.tries >= O.openTries { return _fail(s, "its window did not open") }
+    s.phase = "waiting_open"
+    return _go(s, { do: "wait", ms: O.openWaitMs })
+  }
+  if ph == "waiting_open" {
+    s.phase = "reprobed"
+    return _go(s, { do: "probe", agentId: s.agentId })
+  }
+  if get(seen, "ok", true) == false { return _fail(s, str(get(seen, "error", "a step failed"))) }
+  if ph == "counted" {
+    s.before = get(get(seen, "value", {}), "count", 0)
+    s.phase = "sent"
+    return _go(s, { do: "macro.run", name: s.macro, agentId: s.agentId, params: { prompt: s.prompt } })
+  }
+  if ph == "sent" {
+    s.phase = "waited"
+    return _go(s, { do: "wait", ms: O.pollMs })
+  }
+  if ph == "waited" {
+    s.phase = "polled"
+    return _go(s, { do: "read", agentId: s.agentId, code: read_script(s.answer, s.busy) })
+  }
+  if ph == "polled" {
+    let v = get(seen, "value", {})
+    let text = str(get(v, "text", ""))
+    if settle(s.before, get(v, "count", 0), get(v, "busy", false) == true, text, s.last) == "done" {
+      return { done: { ok: true, text: trim(text), model: s.model, label: s.label } }
+    }
+    s.polls = s.polls + 1
+    if s.polls * O.pollMs >= O.answerMs { return _fail(s, "no answer settled within " + str(idiv(O.answerMs, 1000)) + " s") }
+    s.last = text
+    s.phase = "waited"
+    return _go(s, { do: "wait", ms: O.pollMs })
+  }
+  return _fail(s, "the ask was at a step it does not know (" + ph + ")")
+}

@@ -7,11 +7,11 @@ intent: null
 summary: 23 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1795486431309
+exported_at: 1796910349436
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1795486431309
-lastSeenAt: 1795486431309
+firstSeenAt: 1796910349436
+lastSeenAt: 1796910349436
 fingerprint: null
 payload:
   for: AC2_clear_glass_keeps_through_cos

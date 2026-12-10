@@ -92,3 +92,31 @@ spec:
 
   tests:
     - "eg test clear-glass/src/driver/test/cleardriver.test.eg — CD-01..CD-06, 6 passed (2026-12-06)"
+
+# ADDENDUM 2026-12-10 (0.60.858) — the run (BM2 next)
+# James Brooks, 2026-12-10: "Clear driver." Read as: build BM2's next, the run (docs/2026-11-05-bookmark-macros-phasemap.spec BM2 run_0_60_840).
+# - **MOD-CLEARDRIVER (cleardriver.eg), three rules added:** place(steps, fields) → { ok, fills, missing } (each step to the field carrying
+#   its learned element key, any case; one not on the page is missing, never guessed); pickable(name) → { ok, name } | { ok: false, why }
+#   (any name of his, trimmed; empty, over 64 characters, "=" or a new line refused); values_of(text) → { ok, values, bad } ("name = value"
+#   per line; a value keeps its own "="). Tests CD-07..CD-09; 9 passed.
+# - **MOD-CLEARDRIVER-DOOR (door.js), three exports added:** run(deps, job): plan → the default profile only (another profile's window is
+#   AC10 slice c: refused, said) → the driver's navigate (by 'agent' over HTTP, 'person' from the screen) → the human-check gate → the page's
+#   fields → place → each value set → stop, never a click or a submit, event cleardriver.held; pick(deps, { name }): the element picker,
+#   opened for any name through learn-pick.js pickAndLearn anyName; sites(deps): each bookmark and its site's switch.
+# - **Ways in:** POST /cli/cleardriver/run (forced to an agent's), /pick, GET /sites; IPC cleardriver:sites|run|pick|allow; preload
+#   cg.cleardriver; the command `glass cleardriver sites | run | pick`; Settings › ClearDriver › Jobs to bookmarks.
+# - **New gate, GATE-CD-PERSON:** a run over HTTP is always an agent's, so a site's "agents may drive" holds for RAID and Copilot; switching a
+#   site on is his alone (IPC with person:true). tests/modules/test-cleardriver-run.test.js CDR-01..CDR-08, 8 passed (CDR-03 checked by
+#   removing the profile refusal: it fails).
+# - **Gap in Emerge's build, said:** every `eg build` output ends with a direct-run line requiring emerge/emerge/lang/runtime.js (a crossing
+#   from clear-glass into emerge, in BM2's graph). It runs only when the built file is executed itself; not routed here.
+
+# ADDENDUM 2026-12-10 (0.60.859) — where a job opens, and every stop an option (his)
+# James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." · "Can you add options for
+# all of that. Like turning it global or per site. This is an autonous system. I'm not a baby sitter". Newer than 0.60.858's refusal (§8.8).
+# - MOD-CLEARDRIVER: opens_in(profiles, bookmark) replaces profile_for's refusal: no account, the job's window; an account in the default
+#   profile, the default window; any other account, its own window acct-<account> (its own session, its sign-in restored). may_submit(policy,
+#   result) decides an automatic submit: only with submit = auto, every value in, nothing failed, nothing missing, no gap.
+# - MOD-CLEARDRIVER-DOOR: run reads the site's resolved ClearDriver settings (site-settings readers cleardriverPolicy: the site's value, else
+#   the global option, else the default): allowed, submit (hold | auto), humanCheck (stop | wait | ignore), waitMs, gaps (report | pick).
+#   GATE-CD-HELD becomes GATE-CD-SUBMIT: the submit is held unless his settings say auto, and even then only when may_submit says so.

@@ -1,3 +1,5 @@
 /* renderer/library/sections/bookmarks.css — Library → Bookmarks only. Scoped to body[data-area="bookmarks"]. */
 body[data-area="bookmarks"] .bm-star { color: var(--warn); width: 18px; text-align: center; flex: none; }
 body[data-area="bookmarks"] .bm-row .what .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* JA9 (0.60.857) — the Tags box on each bookmark: narrow enough to sit beside the account and macro choices */
+body[data-area="bookmarks"] .bm-tags { width: 130px; flex: none; }

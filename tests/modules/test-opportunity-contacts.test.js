@@ -128,7 +128,10 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
     const Bridge = require(CG('src/ipc/bridge.js'));
     const call = (d) => Bridge.prototype._opportunityCall.call({}, d);
     assert.strictEqual((await call({ method: 'GET', path: '/api/opportunity/contacts?q=acme' })).contacts.length, 1);
-    assert.match((await call({ method: 'POST', path: '/api/opportunity/j1/submit' })).error, /not an Applications route: POST \/api\/opportunity\/j1\/submit/);
+    // JA7/JA8 0.60.860 (James, 2026-12-10, "yes" to applying and tracking from this screen): his acts pass (submit's route answers by
+    // 'user' only); 0.60.281 refused submit here, when the screen only read. Anything else that writes is still refused.
+    assert.notStrictEqual((await call({ method: 'POST', path: '/api/opportunity/j1/submit' })).error, 'not an Applications route: POST /api/opportunity/j1/submit');
+    assert.match((await call({ method: 'POST', path: '/api/opportunity/j1/draft' })).error, /not an Applications route: POST \/api\/opportunity\/j1\/draft/);
     assert.match((await call({ method: 'GET', path: '/api/agent/current' })).error, /not an Applications route/);
     assert.match((await call({ method: 'DELETE', path: '/api/opportunity/contacts/c1' })).error, /not an Applications route/);
     process.env.COPILOT_PORT = '1';

@@ -2661,6 +2661,9 @@ async function openAgentWindow({ agentId = randomUUID(), url = 'about:blank', vi
       agentId, ssePort: SSE_PORT, ipcPort: IPC_PORT, url: url || '',
       wvPreload: 'file://' + path.join(__dirname, '../preload/webview-bridge.js'),
       ...(Compartment ? { wvPartition: partition, via } : {}),   // SF3 — the page goes in the compartment, not the default session
+      // AC18 0.60.861 — found: an account's window (acct-<id>) restored its sign-in into the window's own jar, but its page ran in the default
+      // session (only routed windows gave the page their partition), so the page was never that account. The page now runs in the account's jar.
+      ...(!Compartment && accountIdOfWindow(agentId) ? { wvPartition: partition } : {}),
     },
   });
   // the attribute alone is not trusted: whatever the renderer did, the guest is attached to the compartment's session here (fail closed)
@@ -2867,6 +2870,13 @@ async function _automationBrowser({ page, action, args = {}, settings = {} }) {
 async function openBackgroundTab({ agentId, url = 'about:blank', partition, webviewPartition } = {}) {
   agentId = agentId || randomUUID();
   if (bgTabs.has(agentId)) { bgTabs.get(agentId).focus?.(); return { agentId, url, reused: true }; }
+  // JA7 0.60.860 — James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account they linked to." An agent asking for
+  // acct-<id> gets that account's own window, signed in (_restoreAccountWindow), never a second jar beside it; a partition passed is ignored.
+  if (accountIdOfWindow(agentId)) {
+    const reused = windows.has(agentId);
+    await openAgentWindow({ agentId, url });
+    return { agentId, url, reused, account: accountIdOfWindow(agentId) };
+  }
 
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 800, minHeight: 600,

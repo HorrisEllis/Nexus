@@ -9,11 +9,11 @@ intent: null
 summary: GA1a_a_written_gig_is_remembered (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1792814522020
+exported_at: 1796889878636
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792814522020
-lastSeenAt: 1792814522020
+firstSeenAt: 1796889878636
+lastSeenAt: 1796889878636
 fingerprint: null
 payload:
   id: GA1a_a_written_gig_is_remembered
@@ -27,4 +27,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: dfa9db0a9ad9b3e7
+  graph: 4c4ce48361a69b74

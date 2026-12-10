@@ -1,0 +1,37 @@
+// CHANGELOG-0.60.862: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-844-2026-12-10-logins-through-cleardriver : section id "changelog.0.60.862.s-0-60-844-2026-12-10-logins-through-cleardriver" uuid "a70a0bdd-fe70-4dea-87a5-7773473522be" {
+  # 0.60.862 — 2026-12-10 — Each login is a bookmark with its macro, asked through ClearDriver; the door is Emerge
+  James, 2026-12-10: "do it. maybe upgrade it using the current clearglass> cleardriver? bookmarks that link to the prodiver login with a
+  macro or script that runa" · "emerge code only" · "how much js did you write? run it through the compiler" · "the emerge compiler. never were
+  supposed to make js files."
+
+  - Logging in to a provider (Copilot chat's ⚙ › Logins) now also makes a Clear Glass bookmark on the provider, linked to that account and
+    tagged "model", with a macro bound to it: "ask chatgpt" or "ask gemini" (wait for the chat box, paste your words, send). It switches
+    ClearDriver on for that site and says, in the site's settings, where the answers are (cleardriver.answer) and what shows it is still
+    answering (cleardriver.busy). All of it is yours to change: the macro in Macros, the selectors in Site settings.
+  - Asking a login from the chat runs that bookmark's macro in the login's own window, then reads the page until a new answer has settled.
+    Any provider is a model once its bookmark has a macro bound and its site says where the answers are; ChatGPT and Gemini come seeded.
+  - Only your words go to the login (the provider keeps its own thread); they are pasted in at once by a new driver step, paste. Every other
+    input stays paced like a person's.
+  - Opening a login's bookmark by hand opens the page and says its macro runs when you ask from Copilot's chat (it needs your words).
+  - The door is Emerge: clear-glass/src/ai/door.eg, ask.eg, login.eg and pages.node (the selectors), built by eg build. door.js and pages.js
+    (253 lines of JS from 0.60.861) are removed. Emerge cannot call a function or wait, so each step comes back from door.eg as an act and
+    Clear Glass's routes carry it out (open the window, wait, read the page, run the macro, write a store); nothing is decided there.
+  - Found by the tests: in Emerge "{{" is an escaped brace, so the seeded macro held {prompt} and your words would never have gone in. Fixed.
+  - Tests: door.test.eg 5/5, ask.test.eg 3/3, logins.test.eg 5/5; test-ai-logins 9/9 (the bridge carrying out door.eg's steps on a stand-in
+    ChatGPT page that streams its reply; the driver's paste; the bookmark's macro waiting on open), four shown to fail with their part
+    removed; cleardriver-run 15/15; bookmark-macros 5/5; opportunity 31/31; bookmark account state 6/6; the gig and Fiverr suites pass.
+}
+
+field not-done : section id "changelog.0.60.862.not-done" uuid "05f835ef-81dd-4262-8ace-36ce30d601c4" {
+  ### Not done
+  - The live sign-in and ask on your machine (no Electron here). The selectors are Guardian's as warp-ui lifted them, two trimmed by the
+    coder (a "loading" class and any "Stop" label matched parts always on the page, so an ask would never settle). Not checked on the live sites.
+  - Logins you made with 0.60.861 have no bookmark yet: press Open / Sign in on each, under Copilot's ⚙ › Logins, and it is made.
+  - JS still in this path: the routes' step runner in clear-glass/src/ipc/bridge.js (_aiWorld, _aiAct, _aiRun, 66 lines), because Emerge cannot
+    wait yet; the test file test-ai-logins.test.js (it runs the chat's JS server and page in jsdom). Waiting built into Emerge would let the
+    runner go.
+  - Slice b (inference and RAID routing), slice c (Guardian retired).
+  - Already failing before, unchanged: brainos-v2 BV2-007, pipeline-gates PG-05, site-keys SK-04.
+}

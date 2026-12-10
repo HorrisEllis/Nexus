@@ -7,11 +7,11 @@ intent: null
 summary: BM2_a_job_comes_to_a_bookmark (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1796570179558
+exported_at: 1796891054908
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796570179558
-lastSeenAt: 1796570179558
+firstSeenAt: 1796891054908
+lastSeenAt: 1796891054908
 fingerprint: null
 payload:
   id: BM2_a_job_comes_to_a_bookmark
@@ -19,8 +19,11 @@ payload:
   repo: null
   layer: null
   status: >-
-    "PARTIAL 0.60.745 — the decision (cleardriver.eg, CD-01..06, the profile's jar), the door
-    (door.js; POST /cli/cleardriver/plan, /allow); the run to build"
+    "BUILDING 0.60.859 (the options and the account window, his \"Nope ... I'm not a baby sitter\");
+    BUILT 0.60.858 (the run; its first live run on one site he switches on is his machine's) — the
+    run (his \"Clear driver.\", 2026-12-10); before it PARTIAL 0.60.745: the decision
+    (cleardriver.eg, CD-01..06, the profile's jar), the door (door.js; POST /cli/cleardriver/plan,
+    /allow)"
   files:
     - clear-glass/src/driver/cleardriver.eg
     - clear-glass/src/driver/test/cleardriver.test.eg
@@ -36,4 +39,4 @@ payload:
     - MOD-CLEARDRIVER-BUILT
     - MOD-CLEARDRIVER-DOOR
   spec: clear-glass/spec/cleardriver.spec
-  graph: 0e5a594807d9e5ee
+  graph: a2437fa3f21a2eab

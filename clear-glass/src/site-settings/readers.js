@@ -15,6 +15,7 @@
  *   passwordPolicy(url)   → { offer: 'ask'|'never', autofill, accountId } | null
  *   resumeMode(url)       → 'off' | 'scroll' | 'scroll+forms' | null
  *   driverPolicy(url)     → { allowed, navTimeoutMs, waitTimeoutMs, from } | null
+ *   cleardriverPolicy(url) → { allowed, submit, humanCheck, waitMs, gaps, from } | null   (0.60.859, ClearDriver's jobs)
  *   meshAgent(url)        → { enabled, agent } | null
  *   guardianPolicy(url)   → { listen, capture } | null
  *   tabMode(url)          → 'site' | 'off' | null   (0.60.273 FG1)
@@ -59,6 +60,15 @@ function driverPolicy(url) {
   };
 }
 
+// 0.60.859 — ClearDriver's jobs on this site (src/driver/door.js run): each value the site's, else the global option, else the default; from says which
+function cleardriverPolicy(url) {
+  const p = _profile('cleardriver', url);
+  if (!p || !p.cleardriver) return null;
+  const c = p.cleardriver, f = (k) => p.from[`cleardriver.${k}`];
+  return { allowed: c.allowed === true, submit: c.submit || 'hold', humanCheck: c.humanCheck || 'stop', waitMs: c.waitMs || 120000, gaps: c.gaps || 'report', origin: p.origin,
+    from: { allowed: f('allowed'), submit: f('submit'), humanCheck: f('humanCheck'), waitMs: f('waitMs'), gaps: f('gaps') } };
+}
+
 // 2026-10-30 PL6 — a gate block's timing on this site (src/driver/index.js _gateCheck); PL10 — whether this site's pipelines run
 function gatePolicy(url) {
   const p = _profile('gates', url);
@@ -68,4 +78,4 @@ function pipelinesAllowed(url) { const p = _profile('pipelines', url); return p 
 // SP7 (2026-11-30) — where this site's downloads go: { folder, ask } | null
 function downloadPolicy(url)   { const p = _profile('downloads', url); return p && p.downloads ? { folder: p.downloads.folder || null, ask: p.downloads.ask === true } : null; }
 
-module.exports = { install, installed, gatePolicy, pipelinesAllowed, downloadPolicy, autofillFor, portfolioFor, macrosOnLoad, workflowsAllowed, passwordPolicy, resumeMode, driverPolicy, meshAgent, guardianPolicy, tabMode, keepOff };
+module.exports = { install, installed, cleardriverPolicy, gatePolicy, pipelinesAllowed, downloadPolicy, autofillFor, portfolioFor, macrosOnLoad, workflowsAllowed, passwordPolicy, resumeMode, driverPolicy, meshAgent, guardianPolicy, tabMode, keepOff };

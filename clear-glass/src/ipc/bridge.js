@@ -324,6 +324,18 @@ class IpcBridge {
     const _cd = () => require('../driver/door.js');
     this.app.post('/cli/cleardriver/plan', _netRoute((b) => _cd().plan({ bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options }, b)));
     this.app.post('/cli/cleardriver/allow', _netRoute((b) => _cd().allow({ siteSettings: this.siteSettings }, b)));
+    // 0.60.858 the run (BM2 next) — James, 2026-12-10: "Clear driver." Over HTTP a run is always an agent's (by forced), so a site's "agents may
+    // drive" holds for RAID and Copilot; only the screen (IPC cleardriver:run) runs as him. It fills and stops: never a click, never a submit.
+    this.app.post('/cli/cleardriver/run',  _netRoute((b) => _cd().run(this._cdDeps(), { ...b, by: 'agent' })));
+    this.app.post('/cli/cleardriver/pick', _netRoute((b) => _cd().pick(this._cdDeps(), b)));
+    this.app.get('/cli/cleardriver/sites', _netRoute(() => _cd().sites(this._cdDeps())));
+    // AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to
+    // under the chat bar" · "guardian needs to be retired". 0.60.862 a2: "bookmarks that link to the prodiver login with a macro or script that
+    // runa" · "the emerge compiler. never were supposed to make js files." Every decision is src/ai/door.eg (built by eg build); these routes
+    // only read the stores and carry out its acts (_aiRun). The chat (RAID's copilot chat) reaches these routes and nothing else of Clear Glass.
+    this.app.get('/cli/ai/logins',  _netRoute(async () => this._aiView('logins')));
+    this.app.get('/cli/ai/models',  _netRoute(async () => this._aiView('models')));
+    for (const op of ['login', 'logout', 'rename', 'ask']) this.app.post(`/cli/ai/${op}`, _netRoute((b) => this._aiRun(op, b)));
     this.app.get('/cli/element-engine/overview', _netRoute(() => _ee().overview(_svcOrNull(), { editDir: _eeDir(), edit: _eeEdit() })));
     this.app.get('/cli/element-engine/hidden', _netRoute(() => _ee().hidden.list(_svcOrNull())));
     this.app.post('/cli/element-engine/hidden', _netRoute((b) => _his(b, () => {
@@ -950,6 +962,8 @@ class IpcBridge {
     // anywhere in this file before this.
     this.app.get('/cli/bookmarks', (req, res) => res.json({ bookmarks: this.bookmarks?.list(req.query) || [] }));
     this.app.post('/cli/bookmarks', (req, res) => res.json(this.bookmarks?.add(req.body) || { error: 'bookmarks unavailable' }));
+    // JA9 (0.60.857) — set a bookmark's whole tag list (agents, Copilot, `glass bookmark-tags`); the screen uses bookmarks:setTags
+    this.app.put('/cli/bookmarks/:id/tags', (req, res) => res.json(this.bookmarks ? this.bookmarks.setTags({ id: req.params.id, tags: (req.body || {}).tags }) : { error: 'bookmarks unavailable' }));
     this.app.delete('/cli/bookmarks/:id', (req, res) => res.json(this.bookmarks?.remove({ id: req.params.id }) || { error: 'bookmarks unavailable' }));
 
     this.app.get('/cli/accounts', (req, res) => res.json({ accounts: this.options?.listAccounts() || [] }));
@@ -1156,6 +1170,10 @@ class IpcBridge {
   async runMacroAsPerson(d = {}) {
     if (!this.macroTool) return { error: 'macro tool not available' };
     const agentId = d.agentId || 'default';
+    // 0.60.862 AC18 a2 — a bookmark's macro that needs words he has not given (a login's "ask", which needs {{prompt}}) is not run when the
+    // bookmark opens: it waits, and says so. It runs when he asks from Copilot's chat, with his words.
+    if (d.onOpen) { const g = await this.macroTool.execute({ action: 'get', name: d.name }); const need = ((g && g.macro && g.macro.params) || []).filter(p => !(d.params && p in d.params));
+      if (need.length) return { ok: true, ran: false, waits: `${d.name} runs when you ask from Copilot's chat (it needs your ${need.join(', ')}); the page is open` }; }
     let url = d.url || null; if (!url && this.driver) { try { const wc = this.driver._getWebContents(agentId); url = wc && wc.getURL(); } catch (_) {} }
     const site = url ? require('../site-settings/readers').macrosOnLoad(url) : null;
     if (site && !site.enabled) return { error: `macros are off for ${new URL(url).origin} (its site settings, macros.enabled)` };
@@ -1357,6 +1375,13 @@ class IpcBridge {
     ipcMain.handle('bookmarks:openWithState', async (e, d) => this._bookmarkOpenWithState(d));
     // §0.39.265 — attach / detach an account (the ★ dialog's check mark) or a snapshot
     ipcMain.handle('bookmarks:linkState',     async (e, d) => this.bookmarks?.linkState(d || {}));
+    // 0.60.858 ClearDriver's screen (Settings › ClearDriver › Jobs to bookmarks): his runs, his picks, his switch per site (person:true)
+    ipcMain.handle('cleardriver:sites', async () => require('../driver/door.js').sites(this._cdDeps()));
+    ipcMain.handle('cleardriver:run',   async (e, d = {}) => require('../driver/door.js').run(this._cdDeps(), { ...d, by: 'person' }));
+    ipcMain.handle('cleardriver:pick',  async (e, d = {}) => require('../driver/door.js').pick(this._cdDeps(), d));
+    ipcMain.handle('cleardriver:allow', async (e, d = {}) => require('../driver/door.js').allow({ siteSettings: this.siteSettings }, { ...d, person: true }));
+    // JA9 (0.60.857) — Library › Bookmarks' Tags box: the whole list, set (bookmarks.setTags)
+    ipcMain.handle('bookmarks:setTags', async (e, d = {}) => this.bookmarks ? this.bookmarks.setTags({ id: d.id, tags: d.tags }) : { error: 'bookmarks not ready' });
     // BM1 (0.60.403) — bind a macro to a bookmark; the name is checked against his macros
     ipcMain.handle('bookmarks:bindMacro', async (e, d = {}) => {
       if (!this.bookmarks) return { error: 'bookmarks not ready' };
@@ -2358,6 +2383,72 @@ class IpcBridge {
     return { ok: true, gig: r.gig, warnings: r.warnings, parts: G.gigParts(r.gig), text: G.gigText(r.gig) };
   }
   // §JA3 0.60.230 — the pick, for the route and the IPC door: the tab the fill used (the dom bridge's), the picker, the save, a refill.
+  // 0.60.858 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
+  // AC18 0.60.862 — the logins' door is Emerge (src/ai/door.eg). This is its I/O only: the built door, loaded with the runtime Clear Glass
+  // already ships and the standard module loader (runCompiled's); what the stores hold now (_aiWorld); and each act it returns, carried out
+  // as one store or window call (_aiAct). Nothing here decides.
+  _aiDoor() {
+    if (!this.__aiDoor) {
+      const path = require('path');
+      const { createRuntime } = require('../profiles/built/_emerge/lang/runtime.js');
+      const rt = createRuntime({ file: path.join(__dirname, '../ai/built/door.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) });
+      this.__aiDoor = require('../ai/built/door.js')(rt);
+    }
+    return this.__aiDoor;
+  }
+  _aiJar(id) { return require('electron').session.fromPartition(`persist:agent-acct-${id}`); }
+  async _aiWorld() {
+    const SH = require('../cookies/session-hub');
+    const host = (h) => String(h).replace(/^https?:\/\//, '').split('/')[0];
+    const providers = (require('../providers/registry').listProviders() || []).map(p => ({ id: p.id, name: p.name || p.id, url: p.url || '',
+      sites: [...new Set((p.hosts && p.hosts.length ? p.hosts : [p.url]).map(h => SH.siteOf(host(h))))] }));
+    const accounts = (this.options.listAccounts() || []).map(a => ({ id: a.id, label: a.label || a.id, agentKeys: a.agentKeys || [] }));
+    const authSites = {};
+    for (const a of accounts.filter(x => x.agentKeys.some(k => providers.some(p => p.id === k)))) {
+      let cookies = []; try { cookies = (await this._aiJar(a.id).cookies.get({})) || []; } catch (_) {}
+      authSites[a.id] = [...new Set(cookies.filter(c => SH.isAuthCookie(c)).map(c => SH.siteOf(c.domain)))];
+    }
+    let macros = []; try { macros = ((await this.macroTool.execute({ action: 'list' })).macros || []).map(m => m.name); } catch (_) {}
+    const settings = {}; for (const p of providers) { try { settings[p.id] = this.siteSettings.getAllForOrigin(p.url) || {}; } catch (_) { settings[p.id] = {}; } }
+    return { providers, accounts, bookmarks: this.bookmarks.list({}), authSites, macros, settings };
+  }
+  async _aiView(which) { return JSON.parse(JSON.stringify(this._aiDoor()[which](await this._aiWorld()))); }
+  async _aiAct(a) {
+    try {
+      switch (a.do) {
+        case 'probe': { let wc = null; try { wc = this.dom && this.dom._getWebContents(a.agentId); } catch (_) {} return { ok: true, open: !!wc }; }
+        case 'open': await this.openFn?.({ agentId: a.agentId, url: a.url }); return { ok: true };
+        case 'wait': await new Promise(r => setTimeout(r, a.ms)); return { ok: true };
+        case 'read': return { ok: true, value: (await this.driver.exec({ agentId: a.agentId, action: 'eval', code: a.code, by: 'person' })).result };
+        case 'macro.run': { const r = await this.runMacroAsPerson({ name: a.name, agentId: a.agentId, params: a.params, skipSnapshot: true, by: 'copilot chat (his words)' });
+          return r && (r.error || r.ok === false) ? { ok: false, error: `${a.name}: ${r.error || 'it did not run'}` } : { ok: true }; }
+        case 'macro.create': { const r = await this.macroTool.execute({ action: 'create', ...a.macro }); return r && r.error ? { ok: false, error: r.error } : { ok: true }; }
+        case 'account.create': { const r = this.options.createAccount({ label: a.label, agentKeys: a.agentKeys }); return r && !r.error ? { ok: true, accountId: r.id } : { ok: false, error: (r && r.error) || 'the account was not made' }; }
+        case 'account.link': this.options.linkAgent(a.accountId, a.provider); return { ok: true };
+        case 'account.unlink': this.options.unlinkAgent(a.accountId, a.provider); return { ok: true };
+        case 'account.rename': { const r = this.options.updateAccount(a.accountId, { label: a.label }); return r && !r.error ? { ok: true } : { ok: false, error: (r && r.error) || `no account ${a.accountId}` }; }
+        case 'jar.clear': await this._aiJar(a.accountId).clearStorageData(); return { ok: true };
+        case 'bookmark.add': { const r = this.bookmarks.add({ url: a.url, title: a.title, agentId: a.agentId, tags: a.tags }); this.bookmarks.linkState({ id: r.bookmark.id, accountId: a.accountId }); return { ok: true, bookmarkId: r.bookmark.id }; }
+        case 'bookmark.bind': { const r = this.bookmarks.bindMacro({ id: a.id, macro: a.macro }); return r && r.error ? { ok: false, error: r.error } : { ok: true }; }
+        case 'site.set': for (const [k, v] of Object.entries(a.values || {})) this.siteSettings.set(a.url, k, v); return { ok: true };
+        default: return { ok: false, error: `no act "${a.do}"` };
+      }
+    } catch (e) { return { ok: false, error: e.message }; }
+  }
+  async _aiRun(op, body = {}) {
+    const D = this._aiDoor(), plain = (v) => JSON.parse(JSON.stringify(v));
+    let r = plain(D.start(op, await this._aiWorld(), body));
+    for (let i = 0; i < 10000 && r && r.act; i++) r = plain(D.next(r.st, await this._aiAct(r.act)));
+    try { this.postEvent?.(`ai.${op}`, { ok: !!(r && r.done && r.done.ok), model: (r && r.done && r.done.model) || null }); } catch (_) {}
+    return r && r.done ? r.done : { ok: false, error: `${op} did not finish` };
+  }
+  _cdDeps() {
+    return { bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options, driver: this.driver, dom: this.dom,
+      gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} },
+      // 0.60.859 — a bookmark's account opens in its own window (main's openAgentWindow for acct-<id>, the bookmarks bar's way), and every stop
+      // is his setting, global or per site (site-settings readers, the one resolver)
+      open: (d) => this.openFn?.(d), policy: (url) => require('../site-settings/readers').cleardriverPolicy(url) };
+  }
   async _autofillPick({ agentId = 'default', fieldType, profileId = null, label = null, fill = true, minConfidence = 'medium' } = {}) {
     let wc = null; try { wc = this.dom && this.dom._getWebContents(agentId); } catch (_) {}
     const r = await require('../autofill/learn-pick.js').pickAndLearn({ wc, dom: this.dom, autofillStore: this.autofillStore, siteSettings: this.siteSettings,
@@ -2572,18 +2663,24 @@ class IpcBridge {
   // opportunity system's (lib/opportunity, served by Copilot); Clear Glass reaches them only through Copilot's routes (§5.15), and only these.
   // Copilot down → the screen says so; nothing here holds a copy.
   async _opportunityCall({ method = 'GET', path = '', body = null } = {}) {
-    const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
-      ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/]];
+    // JA6 0.60.856: boards and sells (lib/opportunity/finding.eg) read through the same allowlist; both GET, both read-only
+    const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts|boards|sells)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
+      ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/],
+      // JA7/JA8 0.60.860: his acts on an application (approve, dismiss, fill it in, submit, answered/interview/offer/no) and the follow-ups
+      // due; each is the route's own rule (approval and submit by 'user' only there), the screen only asks
+      ['POST', /^\/api\/opportunity\/[\w-]+\/(approve|dismiss|prepare|submit|mark)$/], ['POST', /^\/api\/opportunity\/followups$/]];
     const m = String(method).toUpperCase(), p = String(path);
     if (!ALLOW.some(([am, re]) => am === m && re.test(p))) return { ok: false, error: `not an Applications route: ${m} ${p}` };
     const payload = body && m !== 'GET' ? JSON.stringify(body) : null;
+    // JA7 0.60.860: filling a form opens the page, waits for it and may draft answers with the model; submit waits for the page's answer
+    const waitMs = /\/(prepare|submit|followups)$/.test(p) ? 180000 : 8000;
     return new Promise((resolve) => {
-      const req = require('http').request({ host: '127.0.0.1', port: Number(process.env.COPILOT_PORT || 3750), path: p, method: m, timeout: 8000,
+      const req = require('http').request({ host: '127.0.0.1', port: Number(process.env.COPILOT_PORT || 3750), path: p, method: m, timeout: waitMs,
         headers: { 'Content-Type': 'application/json', ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}) } }, (res) => {
         let d = ''; res.on('data', (c) => { d += c; });
         res.on('end', () => { try { resolve(JSON.parse(d)); } catch (_) { resolve({ ok: false, error: `Copilot answered ${res.statusCode} with no JSON` }); } });
       });
-      req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'Copilot did not answer in 8 s', down: true }); });
+      req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: `Copilot did not answer in ${waitMs / 1000} s`, down: waitMs === 8000 }); });
       req.on('error', (err) => resolve({ ok: false, error: `Copilot is not running (${err.code || err.message}) — applications live there`, down: true }));
       if (payload) req.write(payload);
       req.end();

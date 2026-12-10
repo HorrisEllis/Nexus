@@ -1,0 +1,94 @@
+// clear-glass/src/ai/logins.eg — AC18 (0.60.861): each provider login is a model. James Brooks, 2026-12-10: "adding in the copiliot settings all the
+// provider logins, each login add to the models to can switch to under the chat bar" · "guardian needs to be retired".
+// The rules only: what logins there are, which of them are models, a new login's name, and what an answer from a page is. Clear Glass's
+// door (door.js) reads the accounts, the providers and each account's jar, and runs the page script; nothing here touches a window.
+
+// 0.60.862 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". Each login has its bookmark
+// (a Clear Glass bookmark linked to the account, tagged "model"), and the bookmark's bound macro is how it is asked. askable now says only
+// that Clear Glass seeds the bookmark's macro for that provider at login; any provider whose bookmark he binds a macro to is a model.
+
+/** the login's bookmark: the one linked to the account, tagged "model" and on the provider's site (its url starts with the provider's); null when none */
+fn bookmark_of(bookmarks: list, accountId: string, url: string): any {
+  for b in bookmarks {
+    if get(b, "accountId", "") == accountId and get(b, "tags", []) contains "model" and str(get(b, "url", "")) starts_with url { return b }
+  }
+  return null
+}
+
+/** a provider's logins: each account linked to it ({ id, label, signedIn, bookmark, macro }), and whether Clear Glass seeds its macro */
+fn logins(providers: list, accounts: list, signed: map, askable: list, bookmarks: list): list {
+  var out = []
+  for p in providers {
+    let pid = get(p, "id", "")
+    var mine = []
+    for a in accounts {
+      if get(a, "agentKeys", []) contains pid {
+        let b = bookmark_of(bookmarks, get(a, "id", ""), get(p, "url", ""))
+        var bid = null
+        var mac = null
+        if b != null {
+          bid = get(b, "id", null)
+          mac = get(b, "macro", null)
+        }
+        mine = push(mine, { id: get(a, "id", ""), label: get(a, "label", ""), signedIn: get(signed, get(a, "id", ""), false) == true, bookmark: bid, macro: mac })
+      }
+    }
+    out = push(out, { provider: pid, name: get(p, "name", pid), url: get(p, "url", ""), askable: askable contains pid, accounts: mine })
+  }
+  return out
+}
+
+/** the models: one per signed-in login whose bookmark has a macro bound; id "web:<account>" */
+fn models(providers: list, accounts: list, signed: map, askable: list, bookmarks: list): list {
+  var out = []
+  for l in logins(providers, accounts, signed, askable, bookmarks) {
+    for a in l.accounts {
+      if a.signedIn and a.bookmark != null and a.macro != null and trim(str(a.macro)) != "" {
+        out = push(out, { id: "web:" + a.id, label: l.name + " · " + a.label, provider: l.provider, accountId: a.id, bookmark: a.bookmark, macro: a.macro })
+      }
+    }
+  }
+  return out
+}
+
+/** the login a model id names; null when it names none (signed out, removed, or not a web model) */
+fn model_of(ms: list, id: string): any {
+  for m in ms { if m.id == id { return m } }
+  return null
+}
+
+/** a new login's name: the provider's name, then a number when it already has logins ("ChatGPT", "ChatGPT 2") */
+fn new_label(name: string, have: list): string {
+  if len(have) == 0 { return name }
+  var n = len(have) + 1
+  var labels = map(have, fn(a) = get(a, "label", ""))
+  while labels contains (name + " " + str(n)) { n = n + 1 }
+  return name + " " + str(n)
+}
+
+/** what the page script gave back, as an answer: text, or the reason there is none (never an empty answer passed as one) */
+fn answer(r: any): map {
+  if r == null { return { ok: false, why: "the page gave nothing back" } }
+  let t = trim(str(get(r, "text", "")))
+  if get(r, "ok", false) == true and t != "" { return { ok: true, text: t } }
+  let e = trim(str(get(r, "error", "")))
+  if e != "" { return { ok: false, why: e } }
+  return { ok: false, why: "the page answered with no text" }
+}
+
+// 0.60.862 a2 — whether each login is signed in, decided here (it was door.js's): signed in when its jar holds a sign-in cookie on the site of a
+// provider it is linked to. The bridge reads the jars and says, per account, the sites its sign-in cookies are on (session-hub's isAuthCookie
+// and siteOf, the one test); per provider, its sites.
+/** { accountId: true|false } for each account linked to a provider */
+fn signed_of(accounts: list, provider_sites: map, auth_sites: map): map {
+  var out = {}
+  for a in accounts {
+    let id = get(a, "id", "")
+    var mine = []
+    for pid in get(a, "agentKeys", []) { mine = mine + get(provider_sites, pid, []) }
+    if len(mine) > 0 {
+      out[id] = any(get(auth_sites, id, []), fn(s) = mine contains s)
+    }
+  }
+  return out
+}

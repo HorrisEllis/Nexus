@@ -1,0 +1,65 @@
+// clear-glass/src/ai/door.eg — AC18 (0.60.862): the provider logins as models, Clear Glass's door, in Emerge. James Brooks, 2026-12-10: "adding in
+// the copiliot settings all the provider logins, each login add to the models to can switch to under the chat bar" · "bookmarks that link to the
+// prodiver login with a macro or script that runa" · "the emerge compiler. never were supposed to make js files."
+// The routes (/cli/ai/*) hand this what Clear Glass's stores hold now (world) and carry out the acts it returns, one at a time; every decision
+// is here and in logins.eg, ask.eg and login.eg. world: { providers: [{ id, name, url, sites }], accounts: [{ id, label, agentKeys }],
+// bookmarks, authSites: { accountId: [site] }, macros: [name], settings: { providerId: { key: value } } }
+use "./logins.eg" as L
+use "./ask.eg" as A
+use "./login.eg" as G
+
+fn _signed(w: map): map {
+  var ps = {}
+  for p in w.providers { ps[p.id] = get(p, "sites", []) }
+  return L.signed_of(w.accounts, ps, get(w, "authSites", {}))
+}
+
+/** { ok, logins } — every provider with its logins, each signed in or not, with its bookmark and macro */
+fn logins(w: map): map { return { ok: true, logins: L.logins(w.providers, w.accounts, _signed(w), A.askable(), w.bookmarks) } }
+
+/** { ok, models } — the signed-in logins whose bookmark has a macro: the models under the chat bar */
+fn models(w: map): map { return { ok: true, models: L.models(w.providers, w.accounts, _signed(w), A.askable(), w.bookmarks) } }
+
+fn _account(w: map, id: string): any {
+  for a in w.accounts { if a.id == id { return a } }
+  return null
+}
+
+/** the first step of op (login | logout | rename | ask) for body; { act, st } or { done } */
+fn start(op: string, w: map, b: map): map {
+  if op == "login" {
+    let pid = str(get(b, "provider", ""))
+    let p = find(w.providers, fn(x) = x.id == pid)
+    if p == null { return { done: { ok: false, error: "no provider \"" + pid + "\"" } } }
+    let id = str(get(b, "accountId", "") ?? "")
+    var acc = null
+    if id != "" {
+      acc = _account(w, id)
+      if acc == null { return { done: { ok: false, error: "no account " + id } } }
+    }
+    return G.login_start(p, w.accounts, acc, w.bookmarks, get(w, "macros", []), get(get(w, "settings", {}), pid, {}))
+  }
+  if op == "logout" {
+    let id = str(get(b, "accountId", "") ?? "")
+    return G.logout_start(_account(w, id), id, str(get(b, "provider", "") ?? ""))
+  }
+  if op == "rename" { return G.rename_start(str(get(b, "accountId", "") ?? ""), str(get(b, "label", "") ?? "")) }
+  if op == "ask" {
+    var id = str(get(b, "model", "") ?? "")
+    if id == "" { id = "web:" + str(get(b, "accountId", "") ?? "") }
+    let m = L.model_of(models(w).models, id)
+    if m == null { return { done: { ok: false, why: id + " is not a signed-in login Clear Glass can ask: sign in under Copilot's settings › Logins" } } }
+    let bk = find(w.bookmarks, fn(x) = x.id == m.bookmark)
+    return A.ask_start(m, bk, get(get(w, "settings", {}), m.provider, {}), str(get(b, "prompt", "") ?? ""))
+  }
+  return { done: { ok: false, error: "no ai op \"" + op + "\"" } }
+}
+
+/** the next step of a run started by start */
+fn next(st: map, seen: map): map {
+  if st.machine == "ask" { return A.ask_next(st, seen) }
+  if st.machine == "login" { return G.login_next(st, seen) }
+  if st.machine == "logout" { return G.logout_next(st, seen) }
+  if st.machine == "rename" { return G.rename_next(st, seen) }
+  return { done: { ok: false, error: "no ai run \"" + str(st.machine) + "\"" } }
+}

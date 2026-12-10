@@ -457,6 +457,8 @@ const SUITES = [
   'test-cos-app-window.test.js',
   'test-cos-service.test.js',
   'test-cg-bookmark-macros.test.js',   // 0.60.403 BM1 — a bookmark runs its bound macro when it opens (bar and Library)
+  'test-cleardriver-run.test.js',      // 0.60.858 BM2's run — a job to a bookmark: opened, filled, held for his submit; pick per gap; every way in
+  'test-ai-logins.test.js',            // 0.60.861 AC18 — each provider login a model under the chat bar, asked in its own window (no Guardian)
   'test-cos-hidden-windows.test.js',   // 0.60.400 SC16 — no console window per system; Clear Glass keeps its own
   'test-cos-boot-and-deps.test.js',   // 0.60.399 SC12/SC13 — Start at boot for each system on Automation; npm install before boot when the lock changed
   'test-cos-console-tab.test.js',   // 0.60.398 SC11 — COS's Console tab: every system's output together, live, and the command line

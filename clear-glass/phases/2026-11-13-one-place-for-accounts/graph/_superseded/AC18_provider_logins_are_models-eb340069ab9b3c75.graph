@@ -1,0 +1,90 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AC18_provider_logins_are_models:eb340069ab9b3c75
+type: graph
+id: phase:AC18_provider_logins_are_models:eb340069ab9b3c75
+context: dependency graph of phase AC18_provider_logins_are_models
+intent: null
+summary: 6 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796910349473
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796910349473
+lastSeenAt: 1796910349473
+fingerprint: null
+payload:
+  for: AC18_provider_logins_are_models
+  kind: phase
+  repo: null
+  hash: eb340069ab9b3c75
+  nodes:
+    - path: clear-glass/src/ai/built/logins.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ai/logins.eg
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ai/pages.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ai/test/logins.test.eg
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: clear-glass/src/ai/door.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: emerge/emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: emerge
+  edges:
+    - from: clear-glass/src/ai/built/logins.js
+      to: emerge/emerge/lang/runtime.js
+      kind: requires
+    - from: clear-glass/src/ai/door.js
+      to: clear-glass/src/ai/built/logins.js
+      kind: requires
+  crossings:
+    - from: clear-glass/src/ai/built/logins.js
+      to: emerge/emerge/lang/runtime.js
+      fromSystem: clear-glass
+      toSystem: emerge
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    dependents: []
+    upstream:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC10_profiles_the_source_of_truth
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    downstream: []
+    blockedBy:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 3 · blocked by AC11_accounts_per_login_per_site,
+        AC16_everything_belongs_to_its_profile
+      - >-
+        depends on (2): AC11_accounts_per_login_per_site, AC16_everything_belongs_to_its_profile ·
+        all upstream 3
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC11_accounts_per_login_per_site
+        kind: declared
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC16_everything_belongs_to_its_profile
+        kind: declared

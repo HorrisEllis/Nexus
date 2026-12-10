@@ -13,7 +13,7 @@ const { BrowserWindow, webContents } = require('electron');
 const { randomUUID: uuidv4 } = require('crypto'); // §BUGFIX 2026-08-23 — the real 'uuid' npm package was never installed (checked node_modules and package.json directly); this crashed every real file that required it, including boot-critical ones. Node's own built-in produces the identical UUID format, zero dependency.
 
 // actions that change a page: refused where the site says agents may not drive it (navigate checks its target instead)
-const DRIVING = new Set(['click', 'type', 'scroll', 'hover', 'eval', 'select', 'choose', 'check', 'checkAt', 'typeAt', 'setValue', 'insertText', 'pressKey', 'upload', 'pointer', 'inject', 'cookies.set', 'cookies.clear', 'storage.set', 'back', 'forward', 'reload']);
+const DRIVING = new Set(['click', 'type', 'scroll', 'hover', 'eval', 'select', 'choose', 'check', 'checkAt', 'typeAt', 'setValue', 'insertText', 'paste', 'pressKey', 'upload', 'pointer', 'inject', 'cookies.set', 'cookies.clear', 'storage.set', 'back', 'forward', 'reload']);
 const AGENT_PAGE = /^(mesh|ncp|auto)-/;
 
 class ClearDriver {
@@ -101,6 +101,7 @@ class ClearDriver {
       case 'check':          return this._check(agentId, args);
       case 'setValue':       return this._setValue(agentId, args);
       case 'insertText':     return this._insertText(agentId, args);
+      case 'paste':          return this._paste(agentId, args);          // 0.60.862 AC18 a2 — his own words, in at once
       case 'gate':           return this._gateCheck(agentId, args);   // 2026-10-30 UG4 — check a gate, one of his by id, or all of his on the page
       case 'pressKey':       return this._pressKey(agentId, args);
       case 'upload':         return this._upload(agentId, args);
@@ -1207,20 +1208,26 @@ class ClearDriver {
   // (setValue writes textContent, which its own model never sees). This puts the text in the way a keyboard does: focus the box, select what is
   // there, insert as typed text (Electron's insertText; execCommand when there is none), Enter between lines; then read it back.
   async _insertText(agentId, { selector, text = '' } = {}) {
-    // 2026-10-30 — paced like a person's typing (or ErosmancerOS's), never inserted at once; the at-once body below is kept only for a page
-    // whose editor will not take single keys, and is no longer reached (git history 0.60.290 has it as it ran)
+    // 2026-10-30 — paced like a person's typing (or ErosmancerOS's), never inserted at once. The at-once body it kept since 0.60.290 is now
+    // _paste (0.60.862), for his own words only
     if (!selector) throw new Error('insertText requires selector');
-    { const t = await this._humanType(agentId, { selector, text: String(text), replace: true }); return { ok: true, rich: t.rich, shown: t.shown, via: t.via, ...(t.viaWhy ? { viaWhy: t.viaWhy } : {}) }; }
+    const t = await this._humanType(agentId, { selector, text: String(text), replace: true }); return { ok: true, rich: t.rich, shown: t.shown, via: t.via, ...(t.viaWhy ? { viaWhy: t.viaWhy } : {}) };
+  }
+
+  // 0.60.862 AC18 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". His own words, sent
+  // from his chat to a provider's page, go in at once, the way a person's paste does: his rule of 2026-10-30 paces "any input not from me", and
+  // his message is from him. Everything else stays paced (insertText, type). This is the at-once body insertText kept since 0.60.290.
+  async _paste(agentId, { selector, text = '' } = {}) {
     const wc = this._getWebContents(agentId);
     if (!wc) throw new Error(`No webcontents for agent: ${agentId}`);
-    if (!selector) throw new Error('insertText requires selector');
+    if (!selector) throw new Error('paste requires selector');
     const sel = JSON.stringify(selector);
     const ready = await this._evalJs(wc, `(function(){ var el = document.querySelector(${sel}); if (!el) return { ok:false, error:'element not found' };
       el.scrollIntoView && el.scrollIntoView({ block:'center' }); el.focus && el.focus();
       if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) el.select();
       else { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
       return { ok:true, rich: !/^(INPUT|TEXTAREA)$/.test(el.tagName) }; })()`);
-    if (!ready || !ready.ok) throw new Error(`insertText ${selector}: ${(ready && ready.error) || 'failed'}`);
+    if (!ready || !ready.ok) throw new Error(`paste ${selector}: ${(ready && ready.error) || 'failed'}`);
     const lines = String(text).split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       // a line break: Enter as a keyboard gives it (key down, its character, key up) — an editor that acts on keydown takes the first, a plain

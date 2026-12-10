@@ -72,6 +72,8 @@ const DEFAULTS = {
   // §0.60.218 SP4 — James, 2026-10-23: "Cleardriver, agentmesh and guardian setting." Global settings for what had none; each default is
   // today's constant (decision SP_D2), so nothing changes until he changes it. A site's own value (Site settings) wins over these.
   driver:   { navTimeoutMs: 30000, waitTimeoutMs: 10000, agentsMayDrive: true },   // src/driver/index.js (through the site resolver)
+  // 0.60.859 — his: "turning it global or per site ... I'm not a baby sitter". ClearDriver's jobs for every site; a site's value wins (keys.js)
+  cleardriver: { allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report' },
   mesh:     { retriesPerStrategy: 2, backoffMs: [1000, 3000, 8000, 15000] },       // src/mesh/agent-mesh.js drain: retries per strategy, backoff per tier
   guardian: { listen: true, capture: true },
   identity: { mode: 'engine' },   // 2026-11-26 — his: "show the true identity. with the option to change it at anytime": 'engine' (the truth) | 'persona' (Firefox)                                        // options.findListenersForUrl, downloads/chat-ledger.js

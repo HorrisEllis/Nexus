@@ -1,0 +1,30 @@
+// CHANGELOG-0.60.860: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-842-2026-12-10-applying-and-tracking : section id "changelog.0.60.860.s-0-60-842-2026-12-10-applying-and-tracking" uuid "d8ec8573-491b-4090-bc86-d184b30f6af2" {
+  # 0.60.860 — 2026-12-10 — Applying and tracking: filled in the account you linked, every act on its own button
+  James, 2026-12-10: "yes" (to "Next: applying to jobs (JA7), then tracking them (JA8)") · the same day: "bookmarks are hooked into the
+  cookies. They open the account they linked to." · "This is an autonous system. I'm not a baby sitter"
+
+  - Read first: lib/opportunity (2026-09-27) already applies (prepare: open, login wall to him, one Apply press, autofill, answer bank,
+    drafted cover letter and answers, resume upload, stop at READY; submit) and tracks (answered, interview, offer, no; follow-ups by date;
+    contacts). Two things were missing, and are built.
+  - The window. A job is filled in the account linked to his bookmark on that site, signed in (finding.eg window_for; a subdomain is the
+    same site). Clear Glass opens acct-<id> as that account's own window when an agent asks for it, never a second cookie jar. No linked
+    bookmark: its own window, and the job's history says why.
+  - His way in. Settings › Applications shows on each job the acts its stage allows (finding.eg acts_for over stages.js's moves): Approve,
+    Fill it in / Fill again, Submit; once sent, Answered, Interview, Offer, No; and Follow-ups due. Each row says which window it fills in,
+    how many questions are left for him, and when it was sent.
+  - Changed on purpose: 0.60.281 kept that screen to reading (OC-05 asserted Submit was refused there). His acts now pass; any other write
+    is still refused. Filling and submitting get 180 s through the proxy (8 s before).
+  - Tests: finding.test.eg 8/8 (JA7-01, JA7-02); test-opportunity 31/31 (OP-JA7, OP-JA8, each shown to fail with its part removed);
+    opportunity-contacts OC-01..05; cleardriver-run 15/15; Clear Glass phase 2 28/28; bookmark macros 5/5.
+}
+
+field not-done : section id "changelog.0.60.860.not-done" uuid "201ae22a-2704-4d71-ac97-521af2fc6660" {
+  ### Not done
+  - The first live application, in Clear Glass on his machine (no Electron here; OC-06 needs it and fails here as before).
+  - Two submit settings, not yet one (his call): lib/opportunity's policy (manual | approve | auto, per platform; auto on LinkedIn, Indeed,
+    Upwork and Fiverr needs his acknowledgement, because their terms forbid automated applying) and ClearDriver's per-site submit (0.60.859).
+    The agent's auto submit for applications still follows the first.
+  - The version clash risk from 0.60.859 stands.
+}

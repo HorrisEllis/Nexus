@@ -1,0 +1,17 @@
+// Released on this PC as 0.60.856; GitHub had already taken that number (its CHANGELOG-0.60.856.eg is another release), so renumbered
+// 0.60.863 when GitHub's main was merged, 2026-12-10. The text below is as it was written.
+// CHANGELOG-0.60.856: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-856-2026-12-10-versionium-eg-the-only-core-file : section id "changelog.0.60.856.s-0-60-856-2026-12-10-versionium-eg-the-only-core-file" uuid "9f6c4e3b-5a0d-4b72-c3d8-842202612100" {
+  # 0.60.856 — 2026-12-10 — versionium.eg the only core file; its JSON and its Node server gone from Nexus's start
+  James, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"
+
+  - Deleted: versionium/compartment.json, versionium/compartment.eg, versionium/interaction-contract.json. versionium/versionium.eg is the only
+    core file (its stale compartment field taken out). Nothing in Nexus's code read them by name; COS's manager read them to start
+    Versionium's Node server, so COS now declares no Versionium and will not start it again.
+  - lib/versionium-record.js: through the core only; its fallback to the Node server (a JSON post) removed; a missing core is said.
+  - Not done, said: the Versionium Node process already running on his PC (2.3 GB) was not stopped: the stop was refused by the coder's
+    permission check, and is his (COS's window, Versionium, Stop; or it ends at COS's next restart and is not started again). Versionium's
+    old commits stay in versionium/data (nothing lost, §0.3); its history, restore, state and calendar routes are gone with the server
+    until the core has those hooks; their callers (cortex's history, the agent tools, Idearium's history, COS's tab) will say so when asked.
+}

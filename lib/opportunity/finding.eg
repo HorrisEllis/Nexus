@@ -1,0 +1,165 @@
+// lib/opportunity/finding.eg — JA6 finding: which boards to search, and what sells (docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+// JA6_finding). Pure: the bookmarks and the opportunities are read by the door (lib/opportunity/index.js boards, sells) and passed in.
+// James Brooks, 2026-12-07: "expand it all you can for jobs, applications, finding" · "linkedin. indeed. upwork." · "my mentor said to
+// find what people are selling and learn it ... or be a really direct neish." · 2026-12-10: "Do this. Please."
+//
+//   boards(bookmarks, tag) → { ok, tag, boards: [{ id, url, title, host }] } | { ok: false, why }
+//       the bookmarks he tagged as boards: the list Copilot's model opens, one by one, in his own session (JA9).
+//   sells(opps, least) → { ok, listings, kinds, services: [{ service, n, kinds, priced, prices, ids }] }
+//       what sells: each service named by the words its listings' titles share, counted once per listing, with its prices per currency
+//       and period (lowest, middle, highest). A service is kept when at least `least` listings share it. The niche is his to choose.
+//
+// A bookmark: { id, url, title, tags } (Clear Glass's bookmark store). An opportunity: { id, kind, title, salary: { min, max, currency,
+// period } | null } (lib/opportunity's one shape). A listing with no price is counted and said unpriced, never given one.
+
+let WORDLESS = [",", ";", ":", "!", "?", "(", ")", "[", "]", "{", "}", "/", "|", "\"", "'", "&", "*", "–", "—", "-", "_", "$", "€", "£"]
+let STOP = ["a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "have", "i", "in", "is", "it", "its", "of", "on", "or",
+  "our", "that", "the", "this", "to", "we", "will", "with", "you", "your", "my", "me", "need", "needed", "looking", "want", "wanted",
+  "help", "can", "who", "new", "urgent", "job", "remote", "hiring", "seeking", "do", "get", "up", "all", "any", "one", "per"]
+
+fn _host(url: string): string {
+  let u = lower(trim(url))
+  let i = index_of(u, "://")
+  var rest = u
+  if i >= 0 { rest = slice(u, i + 3) }
+  let parts = split(rest, "/")
+  var h = ""
+  if len(parts) > 0 { h = parts[0] }
+  if slice(h, 0, 4) == "www." { return slice(h, 4) }
+  return h
+}
+
+/** the bookmarks he tagged as boards, in the order he made them; none tagged is said, with how to tag them */
+fn boards(bookmarks: list, tag: string): map {
+  let t = lower(trim(tag))
+  if t == "" { return { ok: false, why: "which tag names the boards (a bookmark tag, e.g. the one he gives his job boards)" } }
+  let mine = filter(bookmarks, fn(b) = any(get(b, "tags", []), fn(x) = lower(trim(str(x))) == t))
+  if len(mine) == 0 {
+    return { ok: false, tag: t, why: "no bookmark is tagged \"" + t + "\": bookmark each board (LinkedIn, Indeed, Upwork) in Clear Glass and give it the tag \"" + t + "\"" }
+  }
+  let out = map(mine, fn(b) = { id: get(b, "id", null), url: get(b, "url", ""), title: get(b, "title", ""), host: _host(get(b, "url", "")), accountId: get(b, "accountId", null) })
+  return { ok: true, tag: t, boards: out }
+}
+
+/** JA7 0.60.860 — the window a listing is applied in. James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account
+ *  they linked to." A bookmark on the listing's site linked to an account → that account's window (acct-<id>), signed in; none → "" (the
+ *  caller's own window). A listing on a subdomain (jobs.example.com) belongs to the bookmark's site (example.com). */
+fn _same_site(h: string, b: string): bool {
+  if b == "" { return false }
+  if h == b { return true }
+  let n = len(h) - len(b) - 1
+  return n > 0 and slice(h, n) == "." + b
+}
+
+fn window_for(bookmarks: list, url: string): map {
+  let h = _host(url)
+  if h == "" { return { window: "", via: "no site in the listing's address" } }
+  let linked = filter(bookmarks, fn(b) = get(b, "accountId", null) != null and _same_site(h, _host(get(b, "url", ""))))
+  if len(linked) == 0 { return { window: "", via: "no bookmark on " + h + " is linked to an account" } }
+  let b = linked[0]
+  return { window: "acct-" + str(get(b, "accountId", "")), bookmark: get(b, "id", null), via: "the account linked to the bookmark on " + h }
+}
+
+/** JA7/JA8 0.60.860 — his acts on one application, from its stage and the moves stages.js allows from it (`next`, the one table):
+ *  approve, dismiss, fill it in (prepare), submit (only a prepared one), and the answers that track it: answered, interview, offer, no. */
+fn acts_for(stage: string, next: list): list {
+  var out = []
+  if next contains "APPROVED" { out = push(out, { act: "approve", label: "Approve" }) }
+  if next contains "PREPARING" {
+    var l = "Fill it in"
+    if stage == "READY" or stage == "NEEDS_INPUT" { l = "Fill again" }
+    out = push(out, { act: "prepare", label: l })
+  }
+  if (next contains "SUBMITTED") and (stage == "READY" or stage == "NEEDS_INPUT") { out = push(out, { act: "submit", label: "Submit" }) }
+  if next contains "RESPONDED" { out = push(out, { act: "mark", stage: "RESPONDED", label: "Answered" }) }
+  if (next contains "INTERVIEW") and stage != "INTERVIEW" { out = push(out, { act: "mark", stage: "INTERVIEW", label: "Interview" }) }
+  if (next contains "OFFER") and stage != "APPROVED" { out = push(out, { act: "mark", stage: "OFFER", label: "Offer" }) }
+  if next contains "REJECTED" { out = push(out, { act: "mark", stage: "REJECTED", label: "No" }) }
+  if next contains "DISMISSED" { out = push(out, { act: "dismiss", label: "Dismiss" }) }
+  return out
+}
+
+/** a word without the dots that end a sentence; a dot inside stays (node.js), as score.js reads words */
+fn _bare_word(w: string): string {
+  var x = w
+  while len(x) > 0 and slice(x, len(x) - 1) == "." { x = slice(x, 0, len(x) - 1) }
+  return x
+}
+
+fn _words(title: string): list {
+  var t = lower(title)
+  for p in WORDLESS { t = replace(t, p, " ") }
+  let ws = map(split(t, " "), fn(w) = _bare_word(w))
+  return filter(ws, fn(w) = w != "" and not (STOP contains w) and len(w) > 1)
+}
+
+/** the services a title names: its pairs of neighbouring words, then its single words; each once */
+fn _services(title: string): list {
+  let ws = _words(title)
+  var out = []
+  var i = 0
+  while i + 1 < len(ws) {
+    out = push(out, ws[i] + " " + ws[i + 1])
+    i = i + 1
+  }
+  for w in ws { out = push(out, w) }
+  return unique(out)
+}
+
+fn _amount(sal: any): any {
+  if sal == null { return null }
+  let lo = get(sal, "min", null)
+  let hi = get(sal, "max", null)
+  if lo != null and hi != null { return (lo + hi) / 2 }
+  if lo != null { return lo }
+  return hi
+}
+
+fn _middle(xs: list): any {
+  let s = sort(xs)
+  let n = len(s)
+  if n == 0 { return null }
+  if n % 2 == 1 { return s[floor(n / 2)] }
+  return (s[n / 2 - 1] + s[n / 2]) / 2
+}
+
+/** prices of some listings, per currency and period: how many, lowest, middle, highest */
+fn _prices(items: list): list {
+  let priced = filter(items, fn(o) = _amount(get(o, "salary", null)) != null)
+  let by = group_by(priced, fn(o) = str(get(get(o, "salary", {}), "currency", "?")) + "/" + str(get(get(o, "salary", {}), "period", "?")))
+  var out = []
+  for k in sort(keys(by)) {
+    let xs = map(by[k], fn(o) = _amount(get(o, "salary", null)))
+    let cp = split(k, "/")
+    out = push(out, { currency: cp[0], period: cp[1], n: len(xs), lowest: min(xs), middle: _middle(xs), highest: max(xs) })
+  }
+  return out
+}
+
+fn _row(s: string, xs: list): map = {
+  service: s,
+  n: len(xs),
+  kinds: unique(map(xs, fn(o) = str(get(o, "kind", "unknown")))),
+  priced: count(xs, fn(o) = _amount(get(o, "salary", null)) != null),
+  prices: _prices(xs),
+  ids: map(xs, fn(o) = get(o, "id", null))
+}
+
+/** what sells: services shared by at least `least` listings, most first; a pair of words is kept over a single word it contains
+ *  when both count the same listings (the pair says more) */
+fn sells(opps: list, least: num): map {
+  let at = max(1, least)
+  let by_kind = group_by(opps, fn(o) = str(get(o, "kind", "unknown")))
+  let kinds = map(sort(keys(by_kind)), fn(k) = { kind: k, n: len(by_kind[k]) })
+  var pairs_of = []
+  for o in opps {
+    for s in _services(str(get(o, "title", ""))) { pairs_of = push(pairs_of, { s: s, o: o }) }
+  }
+  let grouped = group_by(pairs_of, fn(x) = x.s)
+  let kept = filter(keys(grouped), fn(s) = len(grouped[s]) >= at)
+  let pairs = filter(kept, fn(s) = (s contains " "))
+  let named = filter(kept, fn(s) = (s contains " ") or not any(pairs, fn(p) = (split(p, " ") contains s) and len(grouped[p]) == len(grouped[s])))
+  let rows = map(named, fn(s) = _row(s, map(grouped[s], fn(x) = x.o)))
+  let ranked = sort_by(rows, fn(r) = 0 - (r.n * 1000 + len(split(r.service, " "))))
+  return { ok: true, listings: len(opps), kinds: kinds, least: at, services: ranked }
+}

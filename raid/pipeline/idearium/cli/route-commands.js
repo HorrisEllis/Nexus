@@ -1160,6 +1160,15 @@ export const SPEC = [
     need: (a) => (a.args.length ? null : '<text>'),
     req: (a) => ({ method: 'POST', path: `/api/repos/${a.repo.uuid}/notes`, body: { body: a.args.join(' '), ...(a.flags.kind ? { kind: a.flags.kind } : {}), ...(a.flags.tags ? { tags: a.flags.tags } : {}), ...(a.flags.source ? { source: a.flags.source } : {}) } }),
     print: (d, a, h) => console.log(`${h.c.mint('✓')} ${d.note.kind}: ${d.note.title}  ${h.c.dim(d.note.id)}`) },
+  // JA6 0.60.856 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it". The boards
+  // he bookmarked, and what sells across every listing captured (lib/opportunity/finding.eg), through Copilot's /api/opportunity routes.
+  { key: 'opp.boards', repo: false, usage: 'opp boards [--tag jobs]', about: 'the job boards you bookmarked in Clear Glass (tagged "jobs"), the list Copilot searches',
+    req: (a) => ({ system: 'copilot', method: 'GET', path: `/api/opportunity/boards${a.flags.tag ? `?tag=${encodeURIComponent(a.flags.tag)}` : ''}` }),
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; } for (const b of d.boards || []) console.log(`  ${b.host}  ${h.c.dim(b.url)}`); } },
+  { key: 'opp.sells', repo: false, usage: 'opp sells [--least 2] [--kind gig|job|brief|lead]', about: 'what sells: each service across the listings captured, how many, and its prices',
+    req: (a) => ({ system: 'copilot', method: 'GET', path: `/api/opportunity/sells?${[a.flags.least ? `least=${encodeURIComponent(a.flags.least)}` : '', a.flags.kind ? `kind=${encodeURIComponent(a.flags.kind)}` : ''].filter(Boolean).join('&')}` }),
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; } console.log(h.c.dim(`${d.listings} listing(s)`));
+      for (const s of d.services || []) console.log(`  ${String(s.n).padStart(3)}  ${s.service}  ${h.c.dim((s.prices || []).map(p => `${p.currency} ${p.lowest}–${p.highest} (middle ${p.middle}) /${p.period}`).join('; ') || 'no prices')}`); } },
   // 0.60.281 AP3 — James, 2026-10-29: "also capturing the contact info for job applications." The opportunity system's contacts
   // (lib/opportunity/contacts.js), through Copilot's /api/opportunity/contacts — captured from each job's page, or added by hand.
   { key: 'opp.contacts', repo: false, usage: 'opp contacts [--opp <id>] [--q words] [--archived]', about: 'the contacts behind your job applications: who, role, email, phone, the job, its status',
@@ -1655,6 +1664,47 @@ export const SPEC = [
   { key: 'macro.stop', repo: false, usage: 'macro stop [--agent <tab>]', about: 'stop recording a tab: the steps it made (passwords become a {{password}} param) and the .macro file',
     req: (a) => ({ system: 'clear-glass', method: 'POST', path: '/cli/macros/record/stop', body: { agentId: a.flags.agent || 'default' } }),
     print: (d, a, h) => console.log(d.ok ? h.c.mint(`  ${(d.steps || []).length} steps → ${d.file}`) + ((d.params || []).length ? h.c.dim(`  params: ${d.params.join(', ')}`) : '') : h.c.amber(`  ${d.error}`)) },
+  // 0.60.858 ClearDriver's run (BM2) — James, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows
+  // what to do with the request." A job to a bookmark: opened, filled, stopped before submit (never a click); as an agent, so a site's
+  // "agents may drive" holds. Switching a site on is his, on Settings › ClearDriver.
+  { key: 'glass.cleardriver', repo: false, usage: 'glass cleardriver sites | run (--bookmark <id> | --url <u>) [--account a] [--agent id] name=value… | pick <name> [--agent id]',
+    about: 'ClearDriver: the bookmarks and whether each site is on; send a job to a bookmark (opened in its account\'s window, filled, then held or submitted as his settings say, global or per site); pick the field for a name on the page open now',
+    need: (a) => { const v = (a.args || [])[0]; if (v === 'sites') return null; if (v === 'pick') return a.args[1] ? null : 'pick <name>';
+      if (v === 'run') return (a.flags.bookmark || a.flags.url) && a.args.slice(1).some(x => x.includes('=')) ? null : 'run (--bookmark <id> | --url <u>) name=value…';
+      return 'sites | run | pick'; },
+    req: (a) => { const [v, ...rest] = a.args;
+      if (v === 'sites') return { system: 'clear-glass', method: 'GET', path: '/cli/cleardriver/sites' };
+      if (v === 'pick') return { system: 'clear-glass', method: 'POST', path: '/cli/cleardriver/pick', body: { name: rest.join(' '), ...(a.flags.agent ? { agentId: String(a.flags.agent) } : {}) } };
+      return { system: 'clear-glass', method: 'POST', path: '/cli/cleardriver/run', body: { text: rest.join('\n'),
+        ...(a.flags.bookmark ? { bookmark: String(a.flags.bookmark) } : {}), ...(a.flags.url ? { url: String(a.flags.url) } : {}),
+        ...(a.flags.account ? { account: String(a.flags.account) } : {}), ...(a.flags.agent ? { agentId: String(a.flags.agent) } : {}) } }; },
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; }
+      if (d.bookmarks) { for (const b of d.bookmarks) console.log(`  ${b.allowed ? h.c.mint('on ') : h.c.dim('off')}  ${b.title || b.url}  ${h.c.dim(b.id)}`); return; }
+      if (d.fieldKey) { console.log(`${h.c.mint('✓')} "${d.name}" is the field ${d.fieldKey} on ${d.origin}`); return; }
+      console.log(`${h.c.mint('✓')} ${d.url}: filled ${(d.filled || []).map(f => f.key).join(', ') || 'nothing'}; ${d.held}`);
+      if ((d.failed || []).length) console.log(h.c.red(`  failed: ${d.failed.map(f => `${f.key} (${f.error})`).join(', ')}`));
+      if ((d.gaps || []).length) console.log(`  never picked here: ${d.gaps.join(', ')}  ${h.c.dim('(glass cleardriver pick <name>)')}`);
+      if ((d.missing || []).length) console.log(`  picked, not on this page: ${d.missing.map(m => m.key).join(', ')}`); } },
+  // AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
+  // the chat bar" · "guardian needs to be retired". The provider logins and their models, and asking one (in its own window, no Guardian).
+  // Signing in, out and renaming are his, in the chat's ⚙ › Logins.
+  { key: 'glass.ai', repo: false, usage: 'glass ai logins | models | ask <web:account> <prompt…>',
+    about: 'the provider logins (ChatGPT, Gemini, …) Clear Glass holds, the signed-in ones as models (web:<account>), and asking one in its own window',
+    need: (a) => { const v = (a.args || [])[0]; if (v === 'logins' || v === 'models') return null; if (v === 'ask') return a.args[1] && a.args[2] ? null : 'ask <web:account> <prompt…>'; return 'logins | models | ask'; },
+    req: (a) => { const [v, m, ...rest] = a.args;
+      if (v === 'logins') return { system: 'clear-glass', method: 'GET', path: '/cli/ai/logins' };
+      if (v === 'models') return { system: 'clear-glass', method: 'GET', path: '/cli/ai/models' };
+      return { system: 'clear-glass', method: 'POST', path: '/cli/ai/ask', body: { model: String(m), prompt: rest.join(' ') } }; },
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; }
+      if (d.logins) { for (const l of d.logins) { console.log(`${l.name}${l.askable ? '' : h.c.dim('  (sign-in only)')}`); for (const x of l.accounts) console.log(`  ${x.signedIn ? h.c.mint('signed in') : h.c.dim('signed out')}  ${x.label}  ${h.c.dim(x.id)}`); } return; }
+      if (d.models) { for (const m of d.models) console.log(`  ${m.label}  ${h.c.dim(m.id)}`); if (!d.models.length) console.log(h.c.dim('  no signed-in login yet')); return; }
+      console.log(`${h.c.dim(d.label + ':')} ${d.text}`); } },
+  // JA9 0.60.857 — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Set a bookmark's whole tag list (tag a job
+  // board "jobs" and JA6's boards finds it); no tags clears them. The screen is Library › Bookmarks' Tags box.
+  { key: 'glass.bookmark-tags', repo: false, usage: 'glass bookmark-tags <bookmark id> [tag…]', about: 'set a Clear Glass bookmark\'s tags (the whole list; none clears them). Tag job boards "jobs" for opp boards',
+    need: (a) => ((a.args || []).length ? null : '<bookmark id> [tag…]'),
+    req: (a) => ({ system: 'clear-glass', method: 'PUT', path: `/cli/bookmarks/${encodeURIComponent(a.args[0])}/tags`, body: { tags: a.args.slice(1).join(' ').split(/[\s,]+/).filter(Boolean) } }),
+    print: (d, a, h) => { if (d.error) { console.log(h.c.red(d.error)); return; } console.log(`${h.c.mint('✓')} ${d.bookmark.title || d.bookmark.url}: ${(d.tags || []).join(', ') || h.c.dim('no tags')}`); } },
   { key: 'glass.about', repo: false, usage: 'glass about [--check]', about: 'which Nexus, Clear Glass and Electron are running; --check asks whether a newer Electron, Clear Glass or Nexus exists (read-only, installs nothing)',
     req: (a) => ({ system: 'clear-glass', method: 'GET', path: a.flags && a.flags.check ? '/cli/about/check' : '/cli/about' }),
     print: (d, a, h) => {
