@@ -71,15 +71,29 @@ fn _params() {
   _eat("(")
   while not _at(")") and _why == null {
     if _at("...") { return _fail("rest parameters (...) are not re-encoded yet") }
-    if _at("\{") or _at("[") { return _fail("destructured parameters are not re-encoded yet") }
-    let n = _next()
-    if n.t != "name" { return _fail("a parameter name, found " + repr(n.v)) }
-    var d = null
-    if _at("=") {
-      _next()
-      d = assign()
+    // 2026-12-10 — his: "Use the compiler to convert into eg" (Versionium: engine.js, snapshot.js … stopped here). A flat pattern as a
+    // parameter, function f({ a, b = 1 } = {}) or ([a, b]), is one temporary parameter, unpacked at the top of the body as _decl does.
+    if _at("\{") or _at("[") {
+      let pl = _peek().line
+      let pat = _pattern()
+      if _why != null { return null }
+      let tmp = "_p" + str(pl) + "_" + str(len(ps))
+      var pd = null
+      if _at("=") {
+        _next()
+        pd = assign()
+      }
+      ps = push(ps, { name: tmp, dflt: pd, unpack: _unpack(pat, tmp) })
+    } else {
+      let n = _next()
+      if n.t != "name" { return _fail("a parameter name, found " + repr(n.v)) }
+      var d = null
+      if _at("=") {
+        _next()
+        d = assign()
+      }
+      ps = push(ps, { name: n.v, dflt: d })
     }
-    ps = push(ps, { name: n.v, dflt: d })
     if _at(",") { _next() }
   }
   _eat(")")
@@ -92,9 +106,11 @@ fn arrow() {
   _eat("=>")
   if _at("\{") {
     let b = block()
-    return { k: "fnx", params: ps, body: b, e: null, line: line }
+    return { k: "fnx", params: ps, body: _unpacked(ps, b, line), e: null, line: line }
   }
-  return { k: "fnx", params: ps, body: null, e: assign(), line: line }
+  let e = assign()
+  if ps != null and len(_unpacked(ps, [], line)) > 0 { return { k: "fnx", params: ps, body: _unpacked(ps, [{ k: "return", e: e }], line), e: null, line: line } }
+  return { k: "fnx", params: ps, body: null, e: e, line: line }
 }
 
 fn assign() {
@@ -232,7 +248,7 @@ fn primary() {
     if t.v == "function" {
       if _peek().t == "name" and not _at("(") { _next() }
       let ps = _params()
-      return { k: "fnx", params: ps, body: block(), e: null, line: t.line }
+      return { k: "fnx", params: ps, body: _unpacked(ps, block(), t.line), e: null, line: t.line }
     }
     if t.v == "new" {
       let f = postfix_no_call()
@@ -279,7 +295,7 @@ fn primary() {
           props = push(props, { key: key, value: assign(), notes: notes })
         } else if _at("(") {
           let ps = _params()
-          props = push(props, { key: key, value: { k: "fnx", params: ps, body: block(), e: null, line: kt.line }, notes: notes })
+          props = push(props, { key: key, value: { k: "fnx", params: ps, body: _unpacked(ps, block(), kt.line), e: null, line: kt.line }, notes: notes })
         } else if kt.t == "name" {
           props = push(props, { key: key, value: { k: "name", v: key, line: kt.line }, notes: notes })
         } else { return _fail("a property, found " + repr(kt.v)) }
@@ -323,6 +339,61 @@ fn body_of() {
   return [stmt()]
 }
 
+/** a flat pattern, { a, b: c, d = 1 } or [a, b], read: { open: "{" or "[", parts: [{ key, name, i, dflt, line }] } */
+fn _pattern() {
+  let open = _next()
+  var close = "\}"
+  if open.v == "[" { close = "]" }
+  var parts = []
+  var i = 0
+  while not _at(close) and _why == null {
+    if _at("\{") or _at("[") or _at("...") { return _fail("a pattern inside a pattern, or ...rest in one, is not re-encoded yet") }
+    let kt = _next()
+    if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
+    var key = kt.v
+    var nm = kt.v
+    if open.v == "\{" and _at(":") {
+      _next()
+      let nt = _next()
+      if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
+      nm = nt.v
+    }
+    var dflt = null
+    if _at("=") {
+      _next()
+      dflt = assign()
+    }
+    parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kt.line })
+    i = i + 1
+    if _at(",") { _next() }
+  }
+  _eat(close)
+  return { open: open.v, parts: parts }
+}
+
+/** one plain declaration per name of a pattern, read from tmp: a = tmp.a, c = tmp.b, d = tmp.d ?? 1; [a, b]: a = tmp[0], b = tmp[1] */
+fn _unpack(pat, tmp) {
+  var ds = []
+  for pt in pat.parts {
+    var get_ = { k: "member", o: { k: "name", v: tmp, line: pt.line }, name: pt.key, line: pt.line }
+    if pat.open == "[" { get_ = { k: "index", o: { k: "name", v: tmp, line: pt.line }, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
+    if pt.dflt != null { get_ = { k: "logic", op: "??", a: get_, b: pt.dflt, line: pt.line } }
+    ds = push(ds, { name: pt.name, init: get_ })
+  }
+  return ds
+}
+
+/** a body with the unpacking of its destructured parameters put first (none: the body as it was) */
+fn _unpacked(ps, body, line) {
+  if ps == null { return body }
+  var ds = []
+  for p in ps { for d in get(p, "unpack", []) { ds = push(ds, d) } }
+  if len(ds) == 0 { return body }
+  var out = [{ k: "var", decl: "const", decls: ds, line: line, notes: [] }]
+  for s in body { out = push(out, s) }
+  return out
+}
+
 fn _decl(kw, line, notes) {
   var ds = []
   var going = true
@@ -331,43 +402,13 @@ fn _decl(kw, line, notes) {
     // pattern, const { a, b: c, d = 1 } = x or const [a, b] = x, is one temporary for x, then one plain declaration per name: a = t.a,
     // c = t.b, d = t.d ?? 1; [a, b]: a = t[0], b = t[1]. A pattern inside a pattern, or ...rest in one, is refused, named.
     if _at("\{") or _at("[") {
-      let open = _next()
-      var close = "\}"
-      if open.v == "[" { close = "]" }
-      var parts = []
-      var i = 0
-      while not _at(close) and _why == null {
-        if _at("\{") or _at("[") or _at("...") { return _fail("a pattern inside a pattern, or ...rest in one, is not re-encoded yet") }
-        let kt = _next()
-        if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
-        var key = kt.v
-        var nm = kt.v
-        if open.v == "\{" and _at(":") {
-          _next()
-          let nt = _next()
-          if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
-          nm = nt.v
-        }
-        var dflt = null
-        if _at("=") {
-          _next()
-          dflt = assign()
-        }
-        parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kt.line })
-        i = i + 1
-        if _at(",") { _next() }
-      }
-      _eat(close)
+      let pat = _pattern()
+      if _why != null { return null }
       _eat("=")
       let src = assign()
       let tmp = "_d" + str(line) + "_" + str(len(ds))
       ds = push(ds, { name: tmp, init: src })
-      for pt in parts {
-        var get_ = { k: "member", o: { k: "name", v: tmp, line: pt.line }, name: pt.key, line: pt.line }
-        if open.v == "[" { get_ = { k: "index", o: { k: "name", v: tmp, line: pt.line }, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
-        if pt.dflt != null { get_ = { k: "logic", op: "??", a: get_, b: pt.dflt, line: pt.line } }
-        ds = push(ds, { name: pt.name, init: get_ })
-      }
+      for d in _unpack(pat, tmp) { ds = push(ds, d) }
       if _at(",") { _next() } else { going = false }
     } else {
       let n = _next()
@@ -402,7 +443,7 @@ fn stmt() {
     _next()
     let n = _next()
     let ps = _params()
-    s = { k: "fn", name: n.v, params: ps, body: block() }
+    s = { k: "fn", name: n.v, params: ps, body: _unpacked(ps, block(), line) }
   } else if t.t == "name" and t.v == "return" {
     _next()
     var e = null

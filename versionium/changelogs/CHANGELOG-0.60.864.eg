@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.864: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-864-2026-12-10-destructured-parameters-re-encoded : section id "changelog.0.60.864.s-0-60-864-2026-12-10-destructured-parameters-re-encoded" uuid "abe8b7bb-3ac0-4394-92b7-767c739a93c4" {
+  # 0.60.864 — 2026-12-10 — the compiler re-encodes destructured parameters; Versionium's JavaScript one step nearer Emerge
+  James, 2026-12-10: "Use the compiler to convert into eg" · "Then once switched off, it needs to be deleted and use the core eg." · "do it."
+
+  - Versionium's 25 JavaScript files put through the compiler's re-encoder (emerge/emerge/lang/cie/from_js.eg), a dry run, nothing
+    written: 1 whole (event-taxonomy.js), 7 in part (Node's fs, path, crypto; spreads; new Map; try … finally), 17 stopped: async 8
+    (server.js and the routes among them: those go, systems stop using ports), destructured parameters 6, for (const [a, b] of …) 2,
+    a pattern inside a pattern 2, class 1.
+  - lang/cie/js/parse.eg: a flat pattern as a parameter, function f({ a, b = 2 } = {}) or ([k, v]) => …, is one temporary parameter
+    (_p<line>_<i>), unpacked at the top of the body as a declaration's pattern is (_pattern, _unpack, _unpacked; _decl uses the same).
+    Function declarations, function expressions, arrows (an expression body becomes a body that returns it) and methods.
+  - All six Versionium files stopped there now get past it: schemas/index.js and migrate-idearium-snapshots.js re-encode in part;
+    releases.js and snapshot.js stop next at for … of with a pattern; migrate-legacy-data.js at a pattern inside a pattern; engine.js at async.
+  - js/test/destructure.test.eg 6/6 (3 new); js/test/spec_digest.test.eg 7/7 (the re-encoded code gives what Node gave).
+  - Next, task by task: for … of with a pattern; Node's fs, path, crypto mapped to Emerge modules; a pattern inside a pattern; async where
+    engine.js uses it. Once Versionium's Node code is all in its core, it is deleted (his).
+}

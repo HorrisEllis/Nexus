@@ -23,3 +23,25 @@ test "a pattern inside a pattern is refused, named" {
   expect not r.ok
   expect find_text(str(r.why), "in a pattern") >= 0
 }
+
+// 2026-12-10 — his: "Use the compiler to convert into eg" (Versionium's engine.js, snapshot.js, releases.js … stopped at a destructured parameter)
+test "a destructured parameter is one temporary, unpacked first in the body" {
+  let r = FJ.translate("function f(\{ a, b = 2 \} = \{\}) \{ return a + b; \}\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "fn f(_p1_0") >= 0, r.text
+  expect find_text(r.text, "a = _p1_0.a") >= 0, r.text
+  expect find_text(r.text, "b = js.nn(_p1_0.b, fn() = 2)") >= 0, r.text
+}
+
+test "an arrow with a list parameter and an expression body" {
+  let r = FJ.translate("const g = ([k, v]) => k + v;\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "k = _p1_0[0]") >= 0, r.text
+  expect find_text(r.text, "v = _p1_0[1]") >= 0, r.text
+}
+
+test "a plain parameter beside a pattern keeps its place" {
+  let r = FJ.translate("function h(x, \{ y \}) \{ return x + y; \}\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "fn h(x, _p1_1)") >= 0, r.text
+}
