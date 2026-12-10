@@ -352,6 +352,27 @@ stages:
       built_0_60_846: "his 'maps gaps. does not fill them in.' (newer, §8.8, than 'gaps are filled in if they are skipped'): the answer step maps each skipped question as an open gap in gaps.eg; work.eg fill() no longer called"
       built_0_60_845: "slice 2: file-tree.eg; the files step in RAID's run: the 3b alone, one tiny gated task per file, asked again with the gate's reason; no UNKNOWN (his: 'the is no can''t')"
       next_2026_12_09: "his: 'figures it out using my framework. and all innovation toolkits'. A failed gate is worked out with the next way, never the same twice (raid/pipeline/build/ways.eg next_way): each step of his toolkits. docs/innovation-toolkit.framework has 10 steps generate.eg reads; innovation-toolkit-main.md, -2-novelty.md, -x-intelligence.md and -addendum.md are prose with no steps block."
+    expanded_2026_12_09_gaps_to_the_intelligence_system:
+      his: >-
+        "maps gaps. does not fill them in. builds or begins a task, then builds from there, can look at it angd attack it from a different
+        angele, what ifs" · "gap hunter and liminal space reader in the intelligence sytem. signal to noise from raud" · "each step is done
+        step by step,task by task. never all at once." (2026-12-09)
+      found: >-
+        GapHunter v3 (intelligence/gap/hunter.js: 8 gap types, reasons, domains), Liminal (intelligence/liminal/index.js: 12 domain-agnostic
+        detectors: assumption, contrastive, structural, shadow, negative space, relational, oscillatory, existential, field…) and the liminal
+        space (intelligence/liminal-space/: unresolved in-between items held, resolved or dissolved) are JavaScript. intelligence/compartment.eg
+        has no drawbridge: no hook RAID may ask (§5.9-§5.16: never its HTTP, never its folder). RAID's signal-to-noise is a first measure in
+        raid/pipeline/build/context.eg, "to be replaced by the gap field or RAID's signal-to-noise filter (his to choose)".
+      does: >-
+        Task by task, each its own release: (1) GapHunter's taxonomy and Liminal's detectors in Emerge, in intelligence (its own module and
+        files; the JS kept until the Emerge answers the same); (2) intelligence's drawbridge: a hook gap-hunt (and liminal-read) answered by
+        its own program; (3) RAID sends each mapped gap (gaps.eg) through that hook, the answer (type, reason, domain, detector) kept on the
+        gap, unresolved ones held in the liminal space; (4) RAID's signal-to-noise on the gaps, his choice of the measure; (5) a gap is
+        attacked from another angle: what ifs, his toolkit's next way (build/ways.eg), never the same twice.
+      open: "which measure is RAID's signal-to-noise (context.eg names the gap field or a filter of RAID's; his to choose); the three prose toolkits' steps"
+      axioms: "§5.9-§5.16 (through the drawbridge only), §3.5, §8.8 (newer wins: gaps mapped, not filled), §17.13 (Emerge), §7.8"
+      files: [intelligence/compartment.eg, intelligence/gap/, intelligence/liminal/, raid/pipeline/work.eg, raid/pipeline/build/context.eg]
+      depends_on: [expanded_2026_12_09_a_task_per_file]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
