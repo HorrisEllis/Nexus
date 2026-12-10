@@ -465,7 +465,23 @@ fn stmt() {
   } else if t.t == "name" and t.v == "for" {
     _next()
     _eat("(")
-    if (_at("const") or _at("let") or _at("var")) and _p + 2 < len(_t) and _t[_p + 2].v == "of" {
+    if (_at("const") or _at("let") or _at("var")) and _p + 1 < len(_t) and (_t[_p + 1].v == "\{" or _t[_p + 1].v == "[") {
+      // 2026-12-10 — his: "Use the compiler to convert into eg" (Versionium's releases.js, snapshot.js, merge3.js, text-diff.js stopped
+      // here). for (const [k, v] of xs) / for (const { a, b } of xs): each item one temporary, unpacked first in the body.
+      _next()
+      let pl = _peek().line
+      let pat = _pattern()
+      if _why != null { return null }
+      if not _at("of") { return _fail("a pattern in a for is re-encoded only before of") }
+      _next()
+      let e = expr()
+      _eat(")")
+      let tmp = "_f" + str(pl)
+      let b = body_of()
+      var body = [{ k: "var", decl: "const", decls: _unpack(pat, tmp), line: pl, notes: [] }]
+      for st in b { body = push(body, st) }
+      s = { k: "forof", name: tmp, e: e, body: body }
+    } else if (_at("const") or _at("let") or _at("var")) and _p + 2 < len(_t) and _t[_p + 2].v == "of" {
       let kw = _next().v
       let n = _next()
       _next()

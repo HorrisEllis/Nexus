@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.865: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-865-2026-12-10-for-of-with-a-pattern-re-encoded : section id "changelog.0.60.865.s-0-60-865-2026-12-10-for-of-with-a-pattern-re-encoded" uuid "c916cc59-7736-4635-9df0-5519afbbbb45" {
+  # 0.60.865 — 2026-12-10 — the compiler re-encodes for … of with a pattern
+  James, 2026-12-10: "Use the compiler to convert into eg" · "do it."
+
+  - lang/cie/js/parse.eg: for (const [k, v] of xs) and for (const { a, b = 1 } of xs) become for _f<line> in xs, the names unpacked first in
+    the body (the same _pattern and _unpack as a declaration). A pattern before in, or in a three-part for, is refused, named.
+  - Versionium's 25 files, the dry run again: 1 whole, 12 in part, 12 stopped (was 1, 7, 17). releases.js, snapshot.js and merge3.js now
+    re-encode in part; text-diff.js stops next at class. Of the 12 stopped, 5 are server.js and its routes (they go: systems stop using
+    ports) and http-utils.js; the rest: async (causality.js, engine.js), class (files.js, text-diff.js), a pattern inside a pattern
+    (migrate-legacy-data.js, release-notes.js), a hole in a list pattern (nexus-releases.js).
+  - js/test/destructure.test.eg 8/8 (2 new); js/test/spec_digest.test.eg 7/7.
+}
