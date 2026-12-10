@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.837: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-837-2026-12-09-cos-0-12-0 : section id "changelog.0.60.837.s-0-60-837-2026-12-09-cos-0-12-0" uuid "8c5f1b74-eaf6-4d39-af45-837202612090" {
+  # 0.60.837 — 2026-12-09 — COS 0.12.0
+  James, 2026-12-09: "okay that needs to be a new release of cos." · before it: "where are the changes, i don't see them?"
+
+  - cos/app/version.js 0.11.0 → 0.12.0. Since cos-v0.11.0 cos/app changed three times (0.60.700 CA9 c, 0.60.701–702 PR4 b, c, 0.60.836
+    CA11a) with no bump, so cos-app.yml refused to publish each push. 0.12.0 carries: COS's service on Emerge's service manager
+    (cos-svc.exe, cos.service.eg), the pulse layer, the supervisor's API layer on 127.0.0.1:7800 (.eg answers from the core), and the
+    double-click files to switch to and reinstall the service.
+  - Not in it: COS's window showing the announced systems and the previews (its Electron UI is unchanged); the UI as the core's .eg file.
+}

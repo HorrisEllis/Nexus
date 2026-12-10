@@ -541,3 +541,6 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # ADDENDUM 2026-12-09 (0.60.836) — CA11a built; CA11b's preview built, the overview not yet
 # raid/core/api.eg and emerge/kinds/api.eg; COS's service holds the answer layer on :7800. Tests: api 5/5, kinds api 5/5, service 14/14.
 # A preview is an EGX scene; EGX's player drew RAID's. Next: EGX's COS scene (scenes/cos.eg) lays the previews out as its overview.
+
+# ADDENDUM 2026-12-09 (0.60.837) — COS 0.12.0. James, verbatim: "okay that needs to be a new release of cos." cos/app/version.js bumped; it carries
+# CA9 c, PR4 b, c and CA11a, which had changed cos/app since cos-v0.11.0 with no bump (cos-app.yml refused each push).
