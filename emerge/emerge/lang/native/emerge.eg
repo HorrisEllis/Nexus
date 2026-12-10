@@ -85,6 +85,7 @@ let VERSION = "1.13.0"
 var TEST_MODE = false
 var RECORD_CHANGES = true
 var KNOWN_DEFAULTS = {}
+var MODULE_DEFAULTS = {}
 var MAIN_PATH = ""
 
 fn last_slash(p) {
@@ -182,16 +183,29 @@ fn load_as(path, raw, text, want_id) {
   if src == null { src = read_file(path) }
   var ast = front.parse(src, shown_name(path))
   if path == MAIN_PATH and not raw { check_main(ast, path) }
-  // optional parameters (native/defaults.eg): every module but the runtime, the prelude first, so programs find the prelude's entries
-  if not raw { ast = defaults.desugar(ast, KNOWN_DEFAULTS) }
-  // the world itself (<cie>/…) is never lowered: it is what the lowering calls
-  if not raw and want_id == null and not (path starts_with "<") { ast = lower.lower(ast, VERSION, TEST_MODE and path == MAIN_PATH) }
   var cause = null
   if len(loading) > 0 { cause = loading[len(loading) - 1] }
+  // 2026-12-09: the modules this one uses are read first, so a call into one of them finds its optional parameters (native/defaults.eg)
   loading = push(loading, path)
   var uses = {}
+  var used = {}
   for it in ast.items {
-    if it.type == "Use" { uses[it.alias] = load(resolve_path(dirname(path), it.path), false, null) }
+    if it.type == "Use" {
+      let up = resolve_path(dirname(path), it.path)
+      uses[it.alias] = load(up, false, null)
+      used[it.alias] = get(MODULE_DEFAULTS, up, {})
+    }
+  }
+  loading = slice(loading, 0, len(loading) - 1)
+  MODULE_DEFAULTS[path] = defaults.table_of(ast)
+  // optional parameters (native/defaults.eg): every module but the runtime, the prelude first, so programs find the prelude's entries
+  if not raw { ast = defaults.desugar(ast, KNOWN_DEFAULTS, used) }
+  // the world itself (<cie>/…) is never lowered: it is what the lowering calls
+  if not raw and want_id == null and not (path starts_with "<") { ast = lower.lower(ast, VERSION, TEST_MODE and path == MAIN_PATH) }
+  // what the lowering added to use
+  loading = push(loading, path)
+  for it in ast.items {
+    if it.type == "Use" and not has(uses, it.alias) { uses[it.alias] = load(resolve_path(dirname(path), it.path), false, null) }
   }
   loading = slice(loading, 0, len(loading) - 1)
   var id = "rt"

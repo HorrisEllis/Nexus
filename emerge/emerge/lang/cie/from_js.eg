@@ -1,0 +1,18 @@
+// lang/cie/from_js.eg — JavaScript re-encoded into Emerge: read (js/lex.eg, js/parse.eg) and written out as Emerge text (js/emit.eg), so a
+// system's JavaScript becomes Emerge the core runs, and Node is no longer under it.
+// James Brooks, 2026-12-09: "what about making it parse and re-encode js into ours?" · "node should not be running ontop of the core. the
+// core is meant to replace node.exe." · "node needs to go." An addition in its own file: nothing in the core depends on it.
+//   translate(text, src, shim) → { ok, text, refused, why }
+//     src: the JavaScript file's path (named at the top of the Emerge file); shim: the path the Emerge file uses to reach js/js.eg.
+//     ok is false when anything was refused; the text is still whole, a REFUSED mark where each refused piece was, each named in refused.
+use "./js/parse.eg" as P
+use "./js/emit.eg" as M
+
+fn translate(text, src, shim) {
+  let p = P.program(text)
+  if not p.ok { return { ok: false, text: "", refused: [], why: p.why } }
+  let e = M.program(p.body, get(p, "tail", []))
+  var head = "// re-encoded from " + src + " (JavaScript) into Emerge by emerge/emerge/lang/cie/from_js.eg. Its own comments are kept below.\n"
+  if e.uses_js { head = head + "use " + M.q(shim) + " as js\n" }
+  return { ok: len(e.refused) == 0, text: head + "\n" + e.text, refused: e.refused, why: null }
+}

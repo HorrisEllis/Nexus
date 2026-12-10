@@ -2076,3 +2076,12 @@ spec:
 # convert 3/3, ledger v2 5/5, field 38/38, EmergentGraphics 16 suites and its frames equal to golden.
 # Open: lang/native/relationships.eg still reads WARP 2 from disk (../../field/warp.eg); it moves to <field>/warp.eg at the next rebuild.
 # Each ledger entry as a WARP 2 link, and WARP 2's expectations from the spec as the words allowed next (T27), are the next slices.
+
+# ── ADDENDUM 2026-12-09 (0.60.838) — every ledger one form: the service, adapt and lineage ledgers as .eg ──
+# James, 2026-12-09: "uses .eg file a ledger." · "right then each file is completely compatible with each otgher" · "continue work from the
+# other session". 0.60.831 made CRF-CIE-EG read ledgers only as .eg; three writers still wrote records. Now: the service kind's ledger
+# (kinds/ledger.eg, the old file kept as <path>.records), adapt's test, and the build's lineage (native/lineage.eg) are .eg ledgers. A kind
+# said in words is kept whole as a field, the header says entry, the hash unchanged (lang/cie/ledger_eg.eg). The compiler's built-in copy
+# (native/ledger_eg_text.eg) is regenerated with embed.eg and its use paths named <cie>/<emerge>: a change to ledger_eg.eg reaches compiled
+# programs only after that and a rebuild to the fixed point (found when the source fix did not reach the service). Proven: lineage 7/7 (was
+# 4/7), service 14/14, adapt 9/9, ledger_eg 3/3; the compiler at its fixed point. Open: lower.eg for self.test; proc_run native on Windows.

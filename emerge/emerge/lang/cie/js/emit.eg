@@ -1,0 +1,512 @@
+// lang/cie/js/emit.eg — a JavaScript tree (parse.eg) written out as Emerge text: the third step of re-encoding JavaScript into Emerge.
+// James Brooks, 2026-12-09: "what about making it parse and re-encode js into ours?" · "node should not be running ontop of the core. the
+// core is meant to replace node.exe." An addition in its own file.
+//   program(body, tail) → { text, refused, uses_js }   refused: what was not re-encoded, each by line and name; the text is still written,
+//   with a // REFUSED line where each was, so nothing is guessed and nothing is silently dropped.
+// Where Emerge is stricter than JavaScript (true/false only for and, or, not; no a ? b : c) the text calls js.eg, which says what the
+// JavaScript meant. The JavaScript's comments are kept above the statements they stood before (his: "don't lose the meaning").
+
+var _refused = []
+var _uses = false
+
+let RESERVED = ["fn", "let", "var", "if", "else", "while", "for", "in", "return", "true", "false", "null", "and", "or", "not", "use", "as",
+  "test", "said", "skip", "break", "field", "box", "expect", "try", "err", "contains", "starts_with", "ends_with", "matches", "kind",
+  "contract", "on", "with", "js"]
+let TAKEN = ["len", "str", "repr", "type_of", "json", "int", "num", "has", "get", "keys", "values", "slice", "push", "byte_len", "bytes",
+  "range", "join", "raise", "idiv", "floor", "sqrt", "split", "find_text", "upper", "lower", "exit", "map", "filter", "reduce", "find",
+  "any", "all", "count", "reverse", "sum", "index_of", "flatten", "zip", "unique", "sort", "sort_by", "clone", "trim", "replace", "round",
+  "ceil", "abs", "max", "min", "print", "eprint", "parse_json", "now_ms"]
+
+fn _refuse(line, what) {
+  _refused = push(_refused, "line " + str(line) + ": " + what)
+  return { s: "null /* REFUSED: " + what + " */", k: "any" }
+}
+
+/** a JavaScript name as an Emerge name: one Emerge keeps for itself gets a trailing _ */
+fn name_(v) {
+  if RESERVED contains v or TAKEN contains v { return v + "_" }
+  return replace(v, "$", "S_")
+}
+
+fn _hexb(b) = slice("0123456789abcdef", b >> 4, (b >> 4) + 1) + slice("0123456789abcdef", b & 15, (b & 15) + 1)
+
+/** an Emerge string literal: \ " { } and the control characters escaped */
+fn q(s) {
+  var out = []
+  for c in split(s, "") {
+    if c == "\\" { out = push(out, "\\\\") }
+    else if c == "\"" { out = push(out, "\\\"") }
+    else if c == "\{" { out = push(out, "\\\{") }
+    else if c == "\}" { out = push(out, "\\\}") }
+    else if c == "\n" { out = push(out, "\\n") }
+    else if c == "\r" { out = push(out, "\\r") }
+    else if c == "\t" { out = push(out, "\\t") }
+    else { out = push(out, c) }
+  }
+  return "\"" + join(out, "") + "\""
+}
+
+fn _js(x) {
+  _uses = true
+  return "js." + x
+}
+
+fn _is_ident(k) {
+  if k == "" { return false }
+  for c in split(k, "") {
+    if not ((c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_") { return false }
+  }
+  let f = slice(k, 0, 1)
+  return not (f >= "0" and f <= "9") and not (RESERVED contains k)
+}
+
+fn _params(ps, ind) {
+  var out = []
+  for p in ps {
+    if p.dflt == null { out = push(out, name_(p.name)) } else { out = push(out, name_(p.name) + " = " + ex(p.dflt, ind).s) }
+  }
+  return join(out, ", ")
+}
+
+/** e as a true-or-false Emerge expression */
+fn cond_(e, ind) {
+  if e.k == "logic" and e.op == "&&" { return "(" + cond_(e.a, ind) + " and " + cond_(e.b, ind) + ")" }
+  if e.k == "logic" and e.op == "||" { return "(" + cond_(e.a, ind) + " or " + cond_(e.b, ind) + ")" }
+  if e.k == "unary" and e.op == "!" { return "not " + cond_(e.e, ind) }
+  let x = ex(e, ind)
+  if x.k == "bool" { return x.s }
+  return _js("t(" + x.s + ")")
+}
+
+fn _args(args, ind) {
+  var out = []
+  for a in args {
+    if a.k == "spread" { out = push(out, _refuse(a.e.line, "a spread argument (...)").s) } else { out = push(out, ex(a, ind).s) }
+  }
+  return out
+}
+
+/** a callback whose answer is read as true or false (filter, some, every, find) */
+fn _test_cb(cb, ind) {
+  if cb.k == "fnx" and cb.e != null {
+    if len(cb.params) > 1 { return _refuse(cb.line, "a callback that takes the index too").s }
+    return "fn(" + _params(cb.params, ind) + ") = " + cond_(cb.e, ind)
+  }
+  if cb.k == "name" { return "fn(v_) = " + _js("t(" + name_(cb.v) + "(v_))") }
+  return _refuse(cb.line, "a callback with a block body here (filter, some, every, find)").s
+}
+
+fn _cb(cb, ind) {
+  if cb.k == "fnx" and len(cb.params) > 1 { return _refuse(cb.line, "a callback that takes the index too").s }
+  return ex(cb, ind).s
+}
+
+fn _method(e, ind) {
+  let f = e.f
+  let m = f.name
+  let a = e.args
+  if f.o.k == "name" {
+    let o = f.o.v
+    if o == "Math" {
+      if m == "floor" or m == "sqrt" or m == "abs" or m == "round" or m == "ceil" { return { s: m + "(" + join(_args(a, ind), ", ") + ")", k: "num" } }
+      if m == "max" or m == "min" { return { s: m + "(" + join(_args(a, ind), ", ") + ")", k: "num" } }
+    }
+    if o == "Object" {
+      if m == "keys" { return { s: "keys(" + ex(a[0], ind).s + ")", k: "list" } }
+      if m == "values" { return { s: "values(" + ex(a[0], ind).s + ")", k: "list" } }
+      if m == "entries" { return { s: _js("entries(" + ex(a[0], ind).s + ")"), k: "list" } }
+      if m == "freeze" { return ex(a[0], ind) }
+    }
+    if o == "JSON" {
+      if m == "stringify" and len(a) == 1 { return { s: "json(" + ex(a[0], ind).s + ")", k: "str" } }
+      if m == "parse" { return { s: "parse_json(" + ex(a[0], ind).s + ")", k: "any" } }
+    }
+    if o == "Array" and m == "isArray" { return { s: "(type_of(" + ex(a[0], ind).s + ") == \"list\")", k: "bool" } }
+    if o == "console" and (m == "log" or m == "error" or m == "warn") {
+      var parts = []
+      for x in a { parts = push(parts, _js("s(" + ex(x, ind).s + ")")) }
+      var w = "print"
+      if m != "log" { w = "eprint" }
+      return { s: w + "(" + join(parts, " + \" \" + ") + ")", k: "any" }
+    }
+  }
+  let r = ex(f.o, ind).s
+  let xs = _args(a, ind)
+  let arg = fn(i, dflt) {
+    if i < len(xs) { return xs[i] }
+    return dflt
+  }
+  if m == "slice" { return { s: _js("slice_(" + r + ", " + arg(0, "0") + ", " + arg(1, "null") + ")"), k: "any" } }
+  if m == "indexOf" { return { s: _js("index_of(" + r + ", " + arg(0, "null") + ")"), k: "num" } }
+  if m == "includes" { return { s: _js("includes(" + r + ", " + arg(0, "null") + ")"), k: "bool" } }
+  if m == "startsWith" { return { s: "(" + r + " starts_with " + arg(0, "\"\"") + ")", k: "bool" } }
+  if m == "endsWith" { return { s: "(" + r + " ends_with " + arg(0, "\"\"") + ")", k: "bool" } }
+  if m == "trim" { return { s: "trim(" + r + ")", k: "str" } }
+  if m == "toLowerCase" { return { s: "lower(" + r + ")", k: "str" } }
+  if m == "toUpperCase" { return { s: "upper(" + r + ")", k: "str" } }
+  if m == "toString" and len(a) == 0 { return { s: _js("s(" + r + ")"), k: "str" } }
+  if m == "split" {
+    if len(a) > 0 and a[0].k == "re" { return _refuse(e.line, "split by a regular expression") }
+    return { s: "split(" + r + ", " + arg(0, "null") + ")", k: "list" }
+  }
+  if m == "join" { return { s: "join(" + r + ", " + arg(0, "\",\"") + ")", k: "str" } }
+  if m == "replace" {
+    if len(a) > 1 and a[1].k == "str" and find_text(a[1].v, "$") >= 0 { return _refuse(e.line, "a replacement with $ in it") }
+    if len(a) > 1 and a[1].k == "fnx" { return _refuse(e.line, "a replacement made by a function") }
+    return { s: _js("replace_(" + r + ", " + arg(0, "\"\"") + ", " + arg(1, "\"\"") + ")"), k: "str" }
+  }
+  if m == "filter" { return { s: "filter(" + r + ", " + _test_cb(a[0], ind) + ")", k: "list" } }
+  if m == "some" { return { s: "any(" + r + ", " + _test_cb(a[0], ind) + ")", k: "bool" } }
+  if m == "every" { return { s: "all(" + r + ", " + _test_cb(a[0], ind) + ")", k: "bool" } }
+  if m == "find" { return { s: "find(" + r + ", " + _test_cb(a[0], ind) + ")", k: "any" } }
+  if m == "map" { return { s: "map(" + r + ", " + _cb(a[0], ind) + ")", k: "list" } }
+  if m == "reduce" {
+    if len(a) < 2 { return _refuse(e.line, "reduce with no starting value") }
+    return { s: "reduce(" + r + ", " + _cb(a[0], ind) + ", " + xs[1] + ")", k: "any" }
+  }
+  if m == "sort" { return { s: _js("sort_(" + r + ", " + arg(0, "null") + ")"), k: "list" } }
+  if m == "concat" { return { s: _js("concat(" + r + ", " + arg(0, "[]") + ")"), k: "list" } }
+  if m == "hasOwnProperty" { return { s: "has(" + r + ", " + arg(0, "null") + ")", k: "bool" } }
+  if m == "test" { return { s: _js("test_(" + r + ", " + arg(0, "\"\"") + ")"), k: "bool" } }
+  if m == "push" or m == "forEach" or m == "unshift" or m == "pop" or m == "shift" or m == "splice" {
+    return _refuse(e.line, "." + m + "(…) inside an expression (as a statement it is re-encoded)")
+  }
+  return { s: r + "." + m + "(" + join(xs, ", ") + ")", k: "any" }
+}
+
+fn _call(e, ind) {
+  let f = e.f
+  if f.k == "member" { return _method(e, ind) }
+  let xs = _args(e.args, ind)
+  if f.k == "name" {
+    if f.v == "String" { return { s: _js("s(" + xs[0] + ")"), k: "str" } }
+    if f.v == "Number" or f.v == "parseFloat" { return { s: "num(" + xs[0] + ")", k: "num" } }
+    if f.v == "Boolean" { return { s: _js("t(" + xs[0] + ")"), k: "bool" } }
+    if f.v == "require" { return _refuse(e.line, "require(…) (a module of Node's: it maps to an Emerge module first)") }
+    return { s: name_(f.v) + "(" + join(xs, ", ") + ")", k: "any" }
+  }
+  return { s: "(" + ex(f, ind).s + ")(" + join(xs, ", ") + ")", k: "any" }
+}
+
+fn ex(e, ind) {
+  if e == null { return { s: "null", k: "any" } }
+  let k = e.k
+  if k == "num" { return { s: e.v, k: "num" } }
+  if k == "str" { return { s: q(e.v), k: "str" } }
+  if k == "re" { return { s: _js("re(" + q(e.body) + ", " + q(e.flags) + ")"), k: "any" } }
+  if k == "tpl" {
+    var parts = []
+    for p in e.parts {
+      if has(p, "text") { if p.text != "" { parts = push(parts, q(p.text)) } }
+      else {
+        let x = ex(p.code, ind)
+        if x.k == "str" { parts = push(parts, x.s) } else { parts = push(parts, _js("s(" + x.s + ")")) }
+      }
+    }
+    if len(parts) == 0 { return { s: "\"\"", k: "str" } }
+    if len(parts) == 1 { return { s: parts[0], k: "str" } }
+    return { s: "(" + join(parts, " + ") + ")", k: "str" }
+  }
+  if k == "name" {
+    if e.v == "undefined" or e.v == "null" { return { s: "null", k: "any" } }
+    if e.v == "true" or e.v == "false" { return { s: e.v, k: "bool" } }
+    if e.v == "NaN" or e.v == "Infinity" or e.v == "this" or e.v == "arguments" { return _refuse(e.line, e.v) }
+    return { s: name_(e.v), k: "any" }
+  }
+  if k == "arr" {
+    var xs = []
+    for x in e.xs {
+      if x.k == "spread" { xs = push(xs, _refuse(e.line, "a spread in an array (...)").s) } else { xs = push(xs, ex(x, ind).s) }
+    }
+    return { s: "[" + join(xs, ", ") + "]", k: "list" }
+  }
+  if k == "obj" {
+    if len(e.props) == 0 { return { s: "\{\}", k: "map" } }
+    var ps = []
+    var said = false
+    for p in e.props {
+      if len(get(p, "notes", [])) > 0 or len(get(p, "trail", [])) > 0 { said = true }
+      if has(p, "spread") { ps = push(ps, _refuse(e.line, "a spread in an object (...)").s) }
+      else {
+        var key = p.key
+        if not _is_ident(key) { key = q(key) }
+        ps = push(ps, key + ": " + ex(p.value, ind + "  ").s)
+      }
+    }
+    if not said { return { s: "\{ " + join(ps, ", ") + " \}", k: "map" } }
+    // the comments written beside or above each property stay with it (his: "don't lose the meaning")
+    var lines = []
+    var i = 0
+    for p in e.props {
+      for n in get(p, "notes", []) { lines = push(lines, ind + "  // " + n.text) }
+      var comma = ","
+      if i == len(e.props) - 1 { comma = "" }
+      var l = ind + "  " + ps[i] + comma
+      for n in get(p, "trail", []) { l = l + "   // " + n.text }
+      lines = push(lines, l)
+      i = i + 1
+    }
+    return { s: "\{\n" + join(lines, "\n") + "\n" + ind + "\}", k: "map" }
+  }
+  if k == "fnx" {
+    if e.e != null { return { s: "fn(" + _params(e.params, ind) + ") = " + ex(e.e, ind).s, k: "fn" } }
+    return { s: "fn(" + _params(e.params, ind) + ") \{\n" + stmts(e.body, ind + "  ") + ind + "\}", k: "fn" }
+  }
+  if k == "call" { return _call(e, ind) }
+  if k == "member" {
+    if e.name == "length" { return { s: "len(" + ex(e.o, ind).s + ")", k: "num" } }
+    let o = ex(e.o, ind).s
+    if not _is_ident(e.name) { return { s: "get(" + o + ", " + q(e.name) + ", null)", k: "any" } }
+    return { s: o + "." + e.name, k: "any" }
+  }
+  if k == "index" { return { s: ex(e.o, ind).s + "[" + ex(e.i, ind).s + "]", k: "any" } }
+  if k == "unary" {
+    if e.op == "!" { return { s: "not " + cond_(e.e, ind), k: "bool" } }
+    if e.op == "-" { return { s: "(0 - " + ex(e.e, ind).s + ")", k: "num" } }
+    if e.op == "+" { return { s: "num(" + ex(e.e, ind).s + ")", k: "num" } }
+    if e.op == "typeof" { return { s: _js("typeof(" + ex(e.e, ind).s + ")"), k: "str" } }
+    return _refuse(e.line, e.op)
+  }
+  if k == "bin" {
+    let op = e.op
+    if op == "in" { return { s: "has(" + ex(e.b, ind).s + ", " + ex(e.a, ind).s + ")", k: "bool" } }
+    if op == "instanceof" or op == "^" or op == ">>>" { return _refuse(e.line, op) }
+    let a = ex(e.a, ind)
+    let b = ex(e.b, ind)
+    if op == "===" or op == "==" { return { s: "(" + a.s + " == " + b.s + ")", k: "bool" } }
+    if op == "!==" or op == "!=" { return { s: "(" + a.s + " != " + b.s + ")", k: "bool" } }
+    if op == "<" or op == ">" or op == "<=" or op == ">=" { return { s: "(" + a.s + " " + op + " " + b.s + ")", k: "bool" } }
+    if op == "+" {
+      if a.k == "num" and b.k == "num" { return { s: "(" + a.s + " + " + b.s + ")", k: "num" } }
+      if a.k == "str" and b.k == "str" { return { s: "(" + a.s + " + " + b.s + ")", k: "str" } }
+      return { s: _js("add(" + a.s + ", " + b.s + ")"), k: "any" }
+    }
+    return { s: "(" + a.s + " " + op + " " + b.s + ")", k: "num" }
+  }
+  if k == "logic" {
+    let a = ex(e.a, ind)
+    let b = ex(e.b, ind)
+    if a.k == "bool" and b.k == "bool" and e.op != "??" {
+      var w = "and"
+      if e.op == "||" { w = "or" }
+      return { s: "(" + a.s + " " + w + " " + b.s + ")", k: "bool" }
+    }
+    var f = "nn"
+    if e.op == "||" { f = "either" }
+    if e.op == "&&" { f = "both" }
+    return { s: _js(f + "(" + a.s + ", fn() = " + b.s + ")"), k: "any" }
+  }
+  if k == "cond" { return { s: _js("pick(" + cond_(e.test, ind) + ", fn() = " + ex(e.a, ind).s + ", fn() = " + ex(e.b, ind).s + ")"), k: "any" } }
+  if k == "assign" { return _refuse(e.line, "an assignment inside an expression") }
+  if k == "update" { return _refuse(e.line, e.op + " inside an expression") }
+  if k == "new" { return _refuse(e.line, "new " + ex(e.f, ind).s + "(…)") }
+  return _refuse(get(e, "line", 0), "a " + k)
+}
+
+// ── statements ──
+fn _notes(s, ind) {
+  var out = ""
+  for n in get(s, "notes", []) { out = out + ind + "// " + n.text + "\n" }
+  return out
+}
+
+/** target = value, where value may be a ? b : c, written as an if */
+fn _set(target, e, ind, decl) {
+  if e != null and e.k == "cond" {
+    var head = ""
+    if decl != "" { head = ind + decl + " " + target + " = null\n" }
+    return head + ind + "if " + cond_(e.test, ind) + " \{\n" + ind + "  " + target + " = " + ex(e.a, ind + "  ").s + "\n" + ind + "\} else \{\n" + ind + "  " + target + " = " + ex(e.b, ind + "  ").s + "\n" + ind + "\}\n"
+  }
+  var lead = ""
+  if decl != "" { lead = decl + " " }
+  return ind + lead + target + " = " + ex(e, ind).s + "\n"
+}
+
+fn _lhs(t, ind) {
+  if t.k == "name" { return name_(t.v) }
+  if t.k == "member" or t.k == "index" { return ex(t, ind).s }
+  return _refuse(t.line, "an assignment to this").s
+}
+
+fn _expr_stmt(s, ind) {
+  let e = s.e
+  if e.k == "str" { return "" }
+  if e.k == "assign" {
+    let t = e.target
+    if t.k == "member" and t.o.k == "name" and t.o.v == "module" and t.name == "exports" {
+      var v = e.e
+      if v.k == "call" and v.f.k == "member" and v.f.o.k == "name" and v.f.o.v == "Object" and v.f.name == "freeze" { v = v.args[0] }
+      if v.k == "obj" {
+        var short = true
+        var names = []
+        for p in v.props {
+          if has(p, "spread") or p.value.k != "name" or p.value.v != p.key { short = false } else { names = push(names, p.key) }
+        }
+        if short { return ind + "// exports: " + join(names, ", ") + " (an Emerge module's top-level names are what it gives)\n" }
+        var out = ""
+        for p in v.props {
+          if has(p, "spread") { out = out + ind + _refuse(s.line, "a spread in module.exports").s + "\n" }
+          else {
+            for n in get(p, "notes", []) { out = out + ind + "// " + n.text + "\n" }
+            out = out + _top_bind(p.key, p.value, ind)
+          }
+        }
+        return out
+      }
+      return ind + "let EXPORTS = " + ex(v, ind).s + "\n"
+    }
+    if t.k == "member" and t.o.k == "name" and t.o.v == "exports" { return _top_bind(t.name, e.e, ind) }
+    let lhs = _lhs(t, ind)
+    if e.op == "=" { return _set(lhs, e.e, ind, "") }
+    let v = ex(e.e, ind)
+    if e.op == "+=" {
+      if v.k == "num" or v.k == "str" { return ind + lhs + " = " + lhs + " + " + v.s + "\n" }
+      return ind + lhs + " = " + _js("add(" + lhs + ", " + v.s + ")") + "\n"
+    }
+    if ["-=", "*=", "/=", "%="] contains e.op { return ind + lhs + " = " + lhs + " " + slice(e.op, 0, 1) + " " + v.s + "\n" }
+    return ind + _refuse(s.line, e.op).s + "\n"
+  }
+  if e.k == "update" {
+    let lhs = _lhs(e.target, ind)
+    if e.op == "++" { return ind + lhs + " = " + lhs + " + 1\n" }
+    return ind + lhs + " = " + lhs + " - 1\n"
+  }
+  if e.k == "call" and e.f.k == "member" {
+    let m = e.f.name
+    if m == "push" {
+      let r = _lhs(e.f.o, ind)
+      var out = ""
+      for a in e.args { out = out + ind + r + " = push(" + r + ", " + ex(a, ind).s + ")\n" }
+      return out
+    }
+    if m == "sort" and not (e.f.o.k == "call") {
+      let r = _lhs(e.f.o, ind)
+      var c = "null"
+      if len(e.args) > 0 { c = ex(e.args[0], ind).s }
+      return ind + r + " = " + _js("sort_(" + r + ", " + c + ")") + "\n"
+    }
+    if m == "forEach" {
+      let r = ex(e.f.o, ind).s
+      let cb = e.args[0]
+      if cb.k == "fnx" and len(cb.params) == 1 and cb.body != null {
+        return ind + "for " + name_(cb.params[0].name) + " in " + r + " \{\n" + stmts(cb.body, ind + "  ") + ind + "\}\n"
+      }
+      if cb.k == "fnx" and len(cb.params) == 1 { return ind + "for " + name_(cb.params[0].name) + " in " + r + " \{\n" + ind + "  " + ex(cb.e, ind + "  ").s + "\n" + ind + "\}\n" }
+      return ind + "for v_ in " + r + " \{\n" + ind + "  (" + _cb(cb, ind) + ")(v_)\n" + ind + "\}\n"
+    }
+  }
+  return ind + ex(e, ind).s + "\n"
+}
+
+/** a top-level name bound to a value: a function becomes fn name(…), anything else let */
+fn _top_bind(name, v, ind) {
+  if v.k == "fnx" and ind == "" {
+    if v.e != null { return "fn " + name_(name) + "(" + _params(v.params, ind) + ") = " + ex(v.e, ind).s + "\n" }
+    return "fn " + name_(name) + "(" + _params(v.params, ind) + ") \{\n" + stmts(v.body, "  ") + "\}\n"
+  }
+  return _set(name_(name), v, ind, "let")
+}
+
+fn _for_range(s) {
+  if s.init == null or s.init.k != "var" or len(s.init.decls) != 1 or s.init.decls[0].init == null { return null }
+  let i = s.init.decls[0].name
+  let t = s.test
+  if t == null or t.k != "bin" or t.op != "<" or t.a.k != "name" or t.a.v != i { return null }
+  let u = s.update
+  if u == null { return null }
+  let one = (u.k == "update" and u.op == "++" and u.target.k == "name" and u.target.v == i) or (u.k == "assign" and u.op == "+=" and u.target.k == "name" and u.target.v == i and u.e.k == "num" and u.e.v == "1")
+  if not one { return null }
+  return { name: i, from: s.init.decls[0].init, to: t.b }
+}
+
+fn _has_continue(body) {
+  for s in body {
+    if s.k == "continue" { return true }
+    if s.k == "if" and (_has_continue(s.then) or (s.els != null and _has_continue(s.els))) { return true }
+    if s.k == "block" and _has_continue(s.body) { return true }
+  }
+  return false
+}
+
+fn stmt(s, ind) {
+  let k = s.k
+  var out = _notes(s, ind)
+  if k == "empty" { return out }
+  if k == "block" { return out + stmts(s.body, ind) }
+  if k == "var" {
+    for d in s.decls {
+      if d.init != null and d.init.k == "call" and d.init.f.k == "name" and d.init.f.v == "require" {
+        out = out + ind + _refuse(s.line, "require(" + ex(get(d.init.args, 0, null), ind).s + ") for " + d.name).s + "\n"
+      } else if ind == "" and s.decl == "const" { out = out + _top_bind(d.name, d.init, ind) }
+      else if d.init == null { out = out + ind + "var " + name_(d.name) + " = null\n" }
+      else { out = out + _set(name_(d.name), d.init, ind, "var") }
+    }
+    return out
+  }
+  if k == "fn" {
+    if ind == "" { return out + "fn " + name_(s.name) + "(" + _params(s.params, ind) + ") \{\n" + stmts(s.body, "  ") + "\}\n" }
+    return out + ind + "let " + name_(s.name) + " = fn(" + _params(s.params, ind) + ") \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n"
+  }
+  if k == "return" {
+    if s.e == null { return out + ind + "return null\n" }
+    if s.e.k == "cond" {
+      return out + ind + "if " + cond_(s.e.test, ind) + " \{\n" + ind + "  return " + ex(s.e.a, ind + "  ").s + "\n" + ind + "\}\n" + ind + "return " + ex(s.e.b, ind).s + "\n"
+    }
+    return out + ind + "return " + ex(s.e, ind).s + "\n"
+  }
+  if k == "if" {
+    out = out + ind + "if " + cond_(s.test, ind) + " \{\n" + stmts(s.then, ind + "  ") + ind + "\}"
+    if s.els != null {
+      if len(s.els) == 1 and s.els[0].k == "if" and len(get(s.els[0], "notes", [])) == 0 {
+        let rest = stmt(s.els[0], ind)
+        return out + " else " + slice(rest, len(ind), len(rest))
+      }
+      out = out + " else \{\n" + stmts(s.els, ind + "  ") + ind + "\}"
+    }
+    return out + "\n"
+  }
+  if k == "forof" { return out + ind + "for " + name_(s.name) + " in " + ex(s.e, ind).s + " \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
+  if k == "forin" { return out + ind + "for " + name_(s.name) + " in keys(" + ex(s.e, ind).s + ") \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
+  if k == "for" {
+    let r = _for_range(s)
+    if r != null { return out + ind + "for " + name_(r.name) + " in " + ex(r.from, ind).s + ".." + ex(r.to, ind).s + " \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
+    if s.update != null and _has_continue(s.body) { return out + ind + _refuse(s.line, "continue inside a for (;;) with an update").s + "\n" }
+    if s.init != null { out = out + stmt(s.init, ind) }
+    var c = "true"
+    if s.test != null { c = cond_(s.test, ind) }
+    var upd = ""
+    if s.update != null { upd = _expr_stmt({ e: s.update, line: s.line }, ind + "  ") }
+    return out + ind + "while " + c + " \{\n" + stmts(s.body, ind + "  ") + upd + ind + "\}\n"
+  }
+  if k == "while" { return out + ind + "while " + cond_(s.test, ind) + " \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
+  if k == "break" { return out + ind + "break\n" }
+  if k == "continue" { return out + ind + "skip\n" }
+  if k == "throw" {
+    let e = s.e
+    if e.k == "new" and len(e.args) > 0 { return out + ind + "raise(" + _js("s(" + ex(e.args[0], ind).s + ")") + ")\n" }
+    return out + ind + "raise(" + _js("s(" + ex(e, ind).s + ")") + ")\n"
+  }
+  if k == "try" {
+    if s.fin != null { return out + ind + _refuse(s.line, "try … finally").s + "\n" }
+    out = out + ind + "try \{\n" + stmts(s.body, ind + "  ") + ind + "\} else err \{\n"
+    if s.param != null and s.param != "err" { out = out + ind + "  let " + name_(s.param) + " = err\n" }
+    if s.handler != null { out = out + stmts(s.handler, ind + "  ") }
+    return out + ind + "\}\n"
+  }
+  if k == "expr" { return out + _expr_stmt(s, ind) }
+  return out + ind + _refuse(s.line, "a " + k + " statement").s + "\n"
+}
+
+fn stmts(body, ind) {
+  var out = []
+  for s in body { out = push(out, stmt(s, ind)) }
+  return join(out, "")
+}
+
+fn program(body, tail) {
+  _refused = []
+  _uses = false
+  var text = stmts(body, "")
+  for n in tail { text = text + "// " + n.text + "\n" }
+  return { text: text, refused: _refused, uses_js: _uses }
+}

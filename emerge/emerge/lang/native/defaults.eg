@@ -3,9 +3,14 @@
 //   fn _f__1(a) { let b = B  let c = C  return f(a, b, c) }      fn _f__2(a, b) { let c = C  return f(a, b, c) }
 // so a default is evaluated at call time, in the fn's own scope, after the parameters before it, as the interpreter does. A call with fewer
 // arguments goes to its entry. It runs on every module, the prelude first, so a program's call to a prelude fn finds the prelude's entries.
-// Not native yet, refused by name: a lambda with defaults, and a module fn with defaults called through its module with fewer arguments.
+// Not native yet, refused by name: a lambda with defaults.
+// 2026-12-09: a module fn with defaults called through its module with fewer arguments (S.f(a) for fn f(a, b = B)) goes to that module's
+// entry too: the modules a file uses are read before it (emerge.eg load_as), and each gives the table of its fns with defaults. Found
+// re-encoding lib/spec-digest.js into Emerge (lang/cie/from_js.eg; his 2026-12-09: "node needs to go.").
 //
-//   desugar(ast, known) → ast        known: { name: { req, total } } of the prelude's fns with defaults, added to as each module is read
+//   desugar(ast, known, used) → ast  known: { name: { req, total } } of the prelude's fns with defaults, added to as each module is read;
+//                                    used: { alias: { name: { req, total } } } of each module this one uses
+//   table_of(ast) → { name: { req, total } }   a module's own fns with defaults, before desugar
 
 fn mk(type, at, fields) {
   var m = { type: type, line: at.line, col: at.col }
@@ -20,6 +25,18 @@ fn req_of(params) {
 }
 
 var table = {}
+var used_tbl = {}
+
+fn table_of(ast) {
+  var t = {}
+  for it in ast.items {
+    if it.type == "FnDecl" {
+      let req = req_of(it.params)
+      if req < len(it.params) { t[it.name] = { req: req, total: len(it.params) } }
+    }
+  }
+  return t
+}
 
 fn rewrite(n) {
   if type_of(n) == "list" {
@@ -30,6 +47,16 @@ fn rewrite(n) {
   if type_of(n) != "map" { return n }
   if has(n, "type") and n.type == "Lambda" {
     for p in n.params { if p.default != null { raise("native: a lambda with default parameters is not in the native subset yet (optional parameters)") } }
+  }
+  if has(n, "type") and n.type == "Call" and n.callee.type == "Member" and n.callee.obj.type == "Ident" and has(used_tbl, n.callee.obj.name) and has(used_tbl[n.callee.obj.name], n.callee.name) {
+    let t = used_tbl[n.callee.obj.name][n.callee.name]
+    let k = len(n.args)
+    if k >= t.req and k < t.total {
+      var c = {}
+      for ck, cv in n.callee { c[ck] = cv }
+      c.name = entry_name(n.callee.name, k)
+      return mk("Call", n, { callee: c, args: rewrite(n.args) })
+    }
   }
   if has(n, "type") and n.type == "Call" and n.callee.type == "Ident" and has(table, n.callee.name) {
     let t = table[n.callee.name]
@@ -43,8 +70,9 @@ fn rewrite(n) {
   return out
 }
 
-fn desugar(ast, known) {
+fn desugar(ast, known, used) {
   table = known
+  used_tbl = used
   var extra = []
   for it in ast.items {
     if it.type == "FnDecl" {

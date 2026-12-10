@@ -178,8 +178,11 @@ fn tries(a: map, held: any, ask: string, start: string, o: map): map {
       if get(o, "keep", "") != "" { AC.save(at, o.keep) }
       return { passed: true, text: r.text, tries: kept, a: at }
     }
-    at = AC.failed(at, r.text, "coding:" + ask)
-    failed = r.text + "\n(" + r.check + ")"
+    // a try the lexer cannot even split (an unterminated string, 2026-12-09: slug, run b1wgbdjij crashed here after 5 minutes) is still a
+    // failed try, told to the next one; it is only not counted word by word
+    var unread = ""
+    try { at = AC.failed(at, r.text, "coding:" + ask) } else e { unread = " (its words could not be read: " + str(get(e, "message", e)) + ")" }
+    failed = r.text + "\n(" + r.check + unread + ")"
     i = i + 1
   }
   if get(o, "keep", "") != "" { AC.save(at, o.keep) }
