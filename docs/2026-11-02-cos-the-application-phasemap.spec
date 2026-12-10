@@ -596,3 +596,21 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # versionium/way-in.eg → versionium/versionium.exe answers commit and history through its drawbridge; record() commits through it. Next for
 # Versionium: the old store's commits carried into versionium.ledger.eg; history, restore, state and calendar as hooks; its callers moved; its
 # Node process no longer started. Correction: the addendum above said :3748 was Architect; it is cortex (RAID). The retired systems were not running.
+
+# ── ADDENDUM 2026-12-09 — COS's systems from the core; tabs from each core; fields, not boxes (his; map only) ──
+# James, 2026-12-09, verbatim: "i want systems in cos to be added from the core." · "no it is <system-name.eg> is the core for each system.
+# compartment.eg" (correcting the coder's "add a line to systems.eg and make the core") · "also each tab populated by its dynamic per system."
+# · "event ledger from crf-cie-eg hooked into it. then we can make each system in cos ui more fluid. using fields, not rigid boxes or overly
+# structured, or static." · "no js, json , or anything thats not emerge."
+# Found the same day: COS's supervisor reads each system's declaration from JSON (<system>/compartment.json, cos/data/manager/systems.json),
+# so its list shows 12, among them Architect, Loom, Guardian, Idearium and Copilot, which raid/core/systems.eg says are retired, modules or a
+# hat. The core files exist (raid.eg, cos.eg, cortex.eg, clear-glass.eg, diagnostic.eg, versionium.eg, inference.eg) and the service's API
+# answers GET /systems and /compartment/<name> from the core (CA11a). The Add-a-system dialog (cos/ui/shell/index.html) still asks for a
+# command (node), what it runs (server.js), a port and a health path.
+# Mapped, in his order (after the chat and Copilot): each system is its core file, <system>/<system>.eg, which is its compartment (his; the
+# session ledger's 0.60.841 "The core is the new compartment. No json"); COS's list is read from the cores through the service's API, the JSON
+# declarations removed system by system as each leaves Node (N3; Versionium first, its compartment.json next); adding a system makes its core
+# file, no command, no port ("systems stop using ports"); each tab of a system shows what its core holds (its hooks, units, ledger, data), a tab
+# with nothing from the core not shown; each system's <core>.ledger.eg (CRF-CIE-EG) is its Ledger and Events tabs; the window, fields laid out
+# by what each core holds (EGX's COS scene, N4), not fixed cards. Owner phases: CA11 (the supervisor in Emerge), CA11b (a preview per
+# compartment), N3, N4. Not built.

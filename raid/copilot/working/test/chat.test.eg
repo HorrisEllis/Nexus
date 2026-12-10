@@ -1,0 +1,110 @@
+// raid/copilot/working/test/chat.test.eg — each chat its own compartment (L1 expanded_2026_12_09_each_chat_its_own_compartment).
+// His words, 2026-12-09: "Each chat in its own compartment. The chat list is built from those compartments, and delete acts on one of them."
+// · "options for both. archive or delete." · "also uploads go to the respective chats compartment."
+use "../chat.eg" as CH
+use "../request.eg" as R
+
+let S = "raid/copilot/data/test-chat"
+
+fn clean(): bool {
+  if path_exists(S) { remove_path(S) }
+  return true
+}
+
+test "a new chat is its own compartment, with its core file" {
+  clean()
+  let c = CH.fresh(S, "")
+  expect c.state == "open"
+  expect c.title == "New chat"
+  expect path_exists(CH.folder(S, c.id) + "/compartment.eg")
+  expect find_text(c.id, ".") < 0, "no dot: the ledger names its entries by the file's name up to its first dot"
+}
+
+test "each turn is a ledger entry, read back in order; the title is his first words" {
+  clean()
+  let c = CH.fresh(S, "")
+  expect CH.turn(S, c.id, { at: 1, text: "build me a tally counter", reply: "On it", by: "Nexus", build: "b1" }) == 1
+  expect CH.turn(S, c.id, { at: 2, text: "thanks", reply: "any time" }) == 2
+  let ts = CH.turns(S, c.id)
+  expect len(ts) == 2
+  expect ts[0].text == "build me a tally counter"
+  expect ts[0].build == "b1"
+  expect ts[1].reply == "any time"
+  expect CH.load(S, c.id).title == "build me a tally counter"
+  CH.turn(S, c.id, { id: "in-7", at: 3, text: "filed" })
+  expect CH.turns(S, c.id)[2].input == "in-7", "RAID's filing, named id by the server, is kept as input"
+  expect path_exists(CH.folder(S, c.id) + "/" + c.id + ".ledger.eg")
+}
+
+test "his words outside the ledger's subset come back whole" {
+  clean()
+  let c = CH.fresh(S, "")
+  let w = "caf" + utf8(bytes([0xC3, 0xA9])) + " " + utf8(bytes([0xF0, 0x9F, 0x98, 0x80])) + " " + utf8(bytes([0xE6, 0x97, 0xA5]))
+  CH.turn(S, c.id, { at: 1, text: w })
+  expect CH.turns(S, c.id)[0].text == w
+  expect CH.load(S, c.id).title == w
+  expect CH.give(CH.keep("plain words")) == "plain words"
+}
+
+test "the list is read from the compartments, newest first; a request's folder is not a chat" {
+  clean()
+  let a = CH.fresh(S, "first")
+  CH.turn(S, a.id, { at: 100, text: "first" })
+  let b = CH.fresh(S, "second")
+  CH.turn(S, b.id, { at: 200, text: "second" })
+  R.open(S, "a-request", "not a chat", [])
+  let all = CH.all(S)
+  expect len(all) == 2
+  expect all[0].id == b.id
+  expect all[1].id == a.id
+}
+
+test "archive keeps it whole and listed apart; restore opens it again" {
+  clean()
+  let c = CH.fresh(S, "")
+  CH.turn(S, c.id, { at: 1, text: "keep me" })
+  expect CH.archive(S, c.id).state == "archived"
+  expect CH.all(S)[0].state == "archived"
+  expect len(CH.turns(S, c.id)) == 1
+  expect CH.restore(S, c.id).state == "open"
+}
+
+test "delete removes the compartment for good, and only that one" {
+  clean()
+  let a = CH.fresh(S, "")
+  let b = CH.fresh(S, "")
+  expect CH.remove(S, a.id)
+  expect not path_exists(CH.folder(S, a.id))
+  expect len(CH.all(S)) == 1
+  expect CH.all(S)[0].id == b.id
+}
+
+test "uploads go in the chat's own compartment" {
+  clean()
+  let c = CH.fresh(S, "")
+  let d = CH.uploads(S, c.id)
+  expect d == CH.folder(S, c.id) + "/uploads"
+  expect is_dir(d)
+}
+
+test "the old one-file history is carried into one chat, once, and left untouched" {
+  clean()
+  make_dir(S)
+  let old = S + "/turns.jsonl"
+  let lines = "\{\"id\":\"in-1\",\"at\":10,\"text\":\"hello\",\"reply\":\"hi\",\"by\":\"Nexus\"\}\n\{\"id\":null,\"at\":20,\"text\":\"build it\",\"reply\":\"On it\",\"by\":\"Nexus\",\"build\":\"b9\"\}\n"
+  write_file(old, lines)
+  let r = CH.carry(S, old)
+  expect r.turns == 2
+  expect CH.carry(S, old) == null, "carried once"
+  expect read_file(old) == lines, "the old file is left as it was"
+  let all = CH.all(S)
+  expect len(all) == 1
+  expect all[0].title == "Earlier chat"
+  let ts = CH.turns(S, r.id)
+  expect ts[0].input == "in-1"
+  expect ts[1].build == "b9"
+  expect CH.remove(S, r.id)
+  expect CH.carry(S, old) == null, "a deleted Earlier chat stays deleted"
+  expect len(CH.all(S)) == 0
+  clean()
+}

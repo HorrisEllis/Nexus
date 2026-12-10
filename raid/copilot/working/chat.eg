@@ -1,0 +1,224 @@
+// raid/copilot/working/chat.eg — each chat its own compartment: raid/copilot/data/compartments/<chat>/, its core file compartment.eg, its turns
+// in <chat>.ledger.eg (CRF-CIE-EG's ledger as an .eg file, hash-chained), its uploads in uploads/. The chat list is read from the compartments.
+// James Brooks, 2026-12-09: "i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats.
+// with a new chat button." · "The chat list is built from those compartments, and delete acts on one of them. first. also uploads go to the
+// respective chats compartment." · on delete: "options for both. archive or delete." (L1 expanded_2026_12_09_each_chat_its_own_compartment,
+// docs/2026-11-17-raid-request-lifecycle-phasemap.spec)
+//   fresh(root, title)        → the chat made: { id, title, made, state: "open" }
+//   load(root, id)            → the chat's compartment.eg as a map, or null
+//   all(root)                 → every chat, newest first (a folder with no compartment.eg is a request's, not a chat: left out)
+//   turn(root, id, t)         → one turn appended to its ledger: his words, the reply, who answered, the RAID input, the build; → its seq
+//   turns(root, id)           → its turns in order, each { seq, at, text, reply, by, … }
+//   archive(root, id)         → state "archived": kept whole, listed apart
+//   restore(root, id)         → state "open" again
+//   remove(root, id)          → the compartment gone for good (his "delete")
+//   uploads(root, id)         → the folder his uploads go in, made
+//   carry(root, from)         → the old one-file history (data/chat/turns.jsonl) carried into one chat, "Earlier chat", once; the file untouched
+use "../../../emerge/kinds/core/box.eg" as box
+use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
+use "./request.eg" as R
+
+let CORE = "compartment.eg"
+
+fn folder(root: string, id: string): string = root + "/" + R.DIR + "/" + R.safe(id)
+fn _ledger(root: string, id: string): string = folder(root, id) + "/" + R.safe(id) + ".ledger.eg"
+
+/** a title from his first words: one line, at most 60 characters */
+fn title_of(words: string): string {
+  let t = trim(R.clip(words, 60))
+  if len(t) == 0 { return "New chat" }
+  return t
+}
+
+// The ledger's text is CIE-EG D5's subset (every code point below U+0300, and – — ‘ ’ “ ” … → ─ ✓ ✗; emerge/emerge/lang/cie/ledger.eg). His
+// words can hold more (an emoji, another script): each code point outside it is kept as \u{hex} in the ledger and given back whole on read,
+// so no turn is refused and none loses a letter. A gap, said: the ledger's own subset is to grow ("the full NFC tables come later").
+let EXTRA = [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x2192, 0x2500, 0x2713, 0x2717]
+let HEX = "0123456789abcdef"
+
+fn _hex(cp: num): string {
+  var out = ""
+  var v = cp
+  while v > 0 { out = slice(HEX, v & 15, (v & 15) + 1) + out; v = v >> 4 }
+  if out == "" { return "0" }
+  return out
+}
+
+/** his text as the ledger can hold it: each code point outside the subset written \u{hex} */
+fn keep(s: string): string {
+  let b = bytes(s)
+  let n = len(b)
+  var out = []
+  var i = 0
+  while i < n {
+    let c = b[i]
+    var w = 1
+    var cp = c
+    if c >= 0xF0 { w = 4; cp = ((c & 7) << 18) | ((b[i + 1] & 63) << 12) | ((b[i + 2] & 63) << 6) | (b[i + 3] & 63) }
+    else if c >= 0xE0 { w = 3; cp = ((c & 15) << 12) | ((b[i + 1] & 63) << 6) | (b[i + 2] & 63) }
+    else if c >= 0xC0 { w = 2; cp = ((c & 31) << 6) | (b[i + 1] & 63) }
+    if cp < 0x300 or index_of(EXTRA, cp) >= 0 { for k in 0..w { out = push(out, b[i + k]) } }
+    else { for x in bytes("\\u\{" + _hex(cp) + "\}") { out = push(out, x) } }
+    i = i + w
+  }
+  return utf8(bytes(out))
+}
+
+fn _utf8_of(cp: num): list {
+  if cp < 0x80 { return [cp] }
+  if cp < 0x800 { return [0xC0 | (cp >> 6), 0x80 | (cp & 63)] }
+  if cp < 0x10000 { return [0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)] }
+  return [0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)]
+}
+
+/** the ledger's text given back as he wrote it: each \u{hex} its code point again */
+fn give(s: string): string {
+  if find_text(s, "\\u\{") < 0 { return s }
+  let b = bytes(s)
+  let n = len(b)
+  var out = []
+  var i = 0
+  while i < n {
+    // \ u {
+    if b[i] == 92 and i + 3 < n and b[i + 1] == 117 and b[i + 2] == 123 {
+      var j = i + 3
+      var cp = 0
+      var ok = false
+      while j < n and j < i + 11 and ((b[j] >= 48 and b[j] <= 57) or (b[j] >= 97 and b[j] <= 102)) {
+        if b[j] <= 57 { cp = cp * 16 + b[j] - 48 } else { cp = cp * 16 + b[j] - 87 }
+        j = j + 1
+      }
+      if j < n and b[j] == 125 and j > i + 3 { ok = true }
+      if ok { for x in _utf8_of(cp) { out = push(out, x) }; i = j + 1 } else { out = push(out, b[i]); i = i + 1 }
+    } else { out = push(out, b[i]); i = i + 1 }
+  }
+  return utf8(bytes(out))
+}
+
+fn load(root: string, id: string): any {
+  let f = folder(root, id) + "/" + CORE
+  if not path_exists(f) { return null }
+  let p = box.parse(read_file(f), [])
+  if not p.ok { raise("chat: " + f + " is not a field file: " + str(p.why)) }
+  var c = bv.as_value(p.boxes[0])
+  c.title = give(str(get(c, "title", "")))
+  return c
+}
+
+fn _save(root: string, c: map): map {
+  let d = folder(root, c.id)
+  make_dir(d)
+  var k = c
+  k.title = keep(str(get(c, "title", "")))
+  write_file(d + "/" + CORE, box.write([bv.as_box("compartment", "chat", "copilot.chat." + R.safe(c.id), k)]))
+  return c
+}
+
+fn fresh(root: string, title: string): map {
+  // an id with no dot: the ledger names its entries by the file's name up to its first dot
+  var id = "chat-" + str(now_ms())
+  var n = 1
+  while path_exists(folder(root, id)) { id = "chat-" + str(now_ms()) + "-" + str(n); n = n + 1 }
+  return _save(root, { id: id, title: title_of(title), made: str(now_ms()), state: "open", turns: 0, last: str(now_ms()) })
+}
+
+fn all(root: string): list {
+  let d = root + "/" + R.DIR
+  if not path_exists(d) { return [] }
+  var out = []
+  for n in list_dir(d) {
+    if path_exists(d + "/" + n + "/" + CORE) {
+      let c = load(root, n)
+      if c != null { out = push(out, c) }
+    }
+  }
+  return sort_by(out, fn(c) = 0 - num(get(c, "last", get(c, "made", "0"))))
+}
+
+fn _need(root: string, id: string): map {
+  let c = load(root, id)
+  if c == null { raise("chat: no compartment " + R.safe(id)) }
+  return c
+}
+
+fn turn(root: string, id: string, t: map): num {
+  var c = _need(root, id)
+  var body = { at: str(get(t, "at", now_ms())), text: keep(str(get(t, "text", ""))) }
+  for k in ["reply", "by", "to", "error", "input", "build", "answers", "upload"] {
+    let v = get(t, k, null)
+    if v != null { body[k] = keep(str(v)) }
+  }
+  // the chat's server names RAID's input "id" (its filing of this turn); kept as input
+  if get(t, "input", null) == null and get(t, "id", null) != null { body.input = str(t.id) }
+  let seq = LE.write(_ledger(root, id), "turn", body)
+  c.turns = seq
+  c.last = body.at
+  // the title is his first words, once he has said some (a chat made empty is "New chat" until then)
+  if get(c, "title", "New chat") == "New chat" and len(trim(body.text)) > 0 and not (body.text starts_with "(uploaded ") { c.title = title_of(give(body.text)) }
+  _save(root, c)
+  return seq
+}
+
+fn turns(root: string, id: string): list {
+  _need(root, id)
+  var out = []
+  for e in LE.entries(_ledger(root, id)) {
+    var m = {}
+    for k, v in e.body { if type_of(v) == "string" { m[k] = give(v) } else { m[k] = v } }
+    m.seq = e.seq
+    out = push(out, m)
+  }
+  return out
+}
+
+fn _state(root: string, id: string, s: string): map {
+  var c = _need(root, id)
+  c.state = s
+  c[s] = str(now_ms())
+  return _save(root, c)
+}
+
+fn archive(root: string, id: string): map = _state(root, id, "archived")
+fn restore(root: string, id: string): map = _state(root, id, "open")
+
+fn remove(root: string, id: string): bool {
+  _need(root, id)
+  remove_path(folder(root, id))
+  return not path_exists(folder(root, id))
+}
+
+fn uploads(root: string, id: string): string {
+  _need(root, id)
+  let d = folder(root, id) + "/uploads"
+  make_dir(d)
+  return d
+}
+
+// the carry is recorded once, beside the compartments (carried.eg), so a deleted "Earlier chat" stays deleted (found 2026-12-09: it came back)
+fn _carried(root: string): string = root + "/" + R.DIR + "/carried.eg"
+
+fn carry(root: string, from: string): any {
+  if not path_exists(from) { return null }
+  if path_exists(_carried(root)) and find_text(read_file(_carried(root)), "\"" + from + "\"") >= 0 { return null }
+  make_dir(root + "/" + R.DIR)
+  write_file(_carried(root), box.write([bv.as_box("carried", "carry", "copilot.chat.carried", { from: from, at: str(now_ms()) })]))
+  // carried before carried.eg existed: recorded now, not carried twice
+  for c in all(root) { if get(c, "carried", null) == from { return null } }
+  var c = fresh(root, "Earlier chat")
+  c.carried = from
+  _save(root, c)
+  var n = 0
+  for line in split(read_file(from), "\n") {
+    if len(trim(line)) > 0 {
+      let t = parse_json(line)
+      turn(root, c.id, { at: get(t, "at", 0), text: get(t, "text", ""), reply: get(t, "reply", null), by: get(t, "by", null),
+        to: get(t, "to", null), error: get(t, "error", null), input: get(t, "id", null), build: get(t, "build", null), answers: get(t, "answers", null) })
+      n = n + 1
+    }
+  }
+  var d = _need(root, c.id)
+  d.title = "Earlier chat"
+  _save(root, d)
+  return { id: c.id, turns: n }
+}

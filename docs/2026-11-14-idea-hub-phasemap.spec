@@ -408,3 +408,13 @@ addendum_2026_11_29:
   # ── ADDENDUM 2026-12-09 (0.60.818) — IH6: what he skips, Nexus fills ──
   # James, 2026-12-09: "it can think for itself. gaps are filled in if they are skipped. this is meant to be for anyone to be able to use and
   # understand." work.eg fill: a skipped question answered by the model from everything known, kept as Nexus's (nexus-fill:<model>).
+
+# ADDENDUM 2026-12-09 (0.60.842) — every idea an open loop until its contract is fulfilled or deleted (his)
+# James, 2026-12-09, verbatim: "also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted."
+# Built in Idearium's own core, no port: raid/pipeline/idearium/ideas.eg keeps each idea with loop = "open"; loop(dir, uuid, how, why, version)
+# closes it only as "fulfilled" (its contract met) or "deleted" (its contract deleted), the idea kept either way with the close in its became
+# (§0.3); open(dir) gives the loops still open (an idea from before loops reads as open). ideas-cli.eg: log, open, close. Test: ideas.test.eg 6/6.
+# The coder's reading of "deleted" (the contract deleted, the idea kept, its loop closed as deleted) is his to correct.
+# Logged the same day: 20 of his sayings from the session; four closed as fulfilled by 0.60.842 (each chat its own compartment, archive or
+# delete, uploads in the chat's compartment, ideas as open loops); 84 loops open.
+# Not yet: the hub's screen showing the open loops; a contract's close closing its idea's loop by itself (the contract names its idea's uuid).

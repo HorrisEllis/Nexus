@@ -252,6 +252,59 @@ stages:
           cases per request (its time not yet measured on the live chain); the known cases are the coder's (bias, said).
         files: [raid/pipeline/calibrate.eg, raid/pipeline/decompose.eg, raid/copilot/working/cli.eg, raid/copilot/working/plan.eg, pillar/hedge.eg, intelligence/gap/hunter.js]
         depends_on: [expanded_2026_12_08_the_attack_by_meaning]
+    expanded_2026_12_09_each_chat_its_own_compartment:
+      his: >-
+        "i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats. with a new chat
+        button." · "Each chat becomes one compartment. Each chat in its own compartment. The chat list is built from those compartments, and
+        delete acts on one of them. first. also uploads go to the respective chats compartment." · asked whether delete archives or erases:
+        "options for both. archive or delete." · "first i want each chat/request in a new compartment." (2026-12-09)
+      found: >-
+        The chat kept every turn of every conversation in one file, data/chat/turns.jsonl, in the shared root data/ folder (no system's: §5.15
+        rule 2), as JSON (his "no json files", 2026-12-09). One conversation, no new chat, nothing to archive or delete. An upload made a COS
+        compartment of its own (POST /api/cos/compartments), apart from the conversation it was said in. A request has three homes today
+        (raid/data/requests/<id>, raid/copilot/data/compartments/<request>, cos/data/manager/pipeline/runs/active/<request>): §10.3, competing
+        truth layers; RAID is the only write authority for requests (§9.1, §10.1) and Copilot is RAID's hat (raid/core/systems.eg), so the one
+        home is RAID's. This slice makes the chat's; the three are joined in the next.
+      does: >-
+        Each chat is a compartment: raid/copilot/data/compartments/<chat>/, its core file compartment.eg (id, title from his first words, when
+        made, open or archived) and its turns in <chat>.ledger.eg (CRF-CIE-EG's ledger as an .eg file, lang/cie/ledger_eg.eg, hash-chained,
+        one entry per turn: his words, the reply, who answered, the RAID input and the build it started). Its uploads go in <chat>/uploads/,
+        and the chat's hat confines Copilot to that compartment (no COS compartment of its own any more). The chat list is read from the
+        compartments, newest first. New chat makes one; opening one makes it the current. Archive marks it archived (kept whole, listed apart,
+        restorable); delete removes the compartment for good, asked twice in the page (his "options for both"). The old turns.jsonl is carried
+        into one compartment, "Earlier chat", the first time, and left in place untouched (§0.3). Emerge: raid/copilot/working/chat.eg and its
+        commands in cli.eg; the chat's server (JS) only calls them, its own turn store removed (JS replaced, not added: CLAUDE.md 2026-11-07).
+      not_yet: >-
+        The three request homes joined into RAID's (next slice); a build started in a chat keeps its own folder in raid/data/requests, named in
+        the chat's ledger; a .spec or a .zip uploaded to give Copilot tasks (his, the same day: "also want ot be able to upload a spec to build
+        or a zip to import my project. to give copilot tasks for") goes in the chat's compartment, its spec flow unchanged until the spec
+        workshop builds it (the next item in his order).
+      axioms: "§9.1, §10.1, §10.3 (RAID the one writer of requests), §5.9, §5.15 (Copilot's compartments are RAID's, never the root data/), §2.1, §2.2 (every turn on disk), §0.3 (archive keeps; delete is his explicit choice), §7.8 (a ledger, not a log), §3.5 (one module, its own file)"
+      files: [raid/copilot/working/chat.eg, raid/copilot/working/cli.eg, raid/copilot/working/test/chat.test.eg, raid/copilot/chat/server.js, raid/copilot/chat/index.html]
+      depends_on: [expanded_2026_12_07_copilot_works_in_compartments]
+      built_0_60_842: "chat.test.eg 8/8; the page driven in Clear Glass; 199 turns carried into Earlier chat; the server still Node (N3, RAID's)"
+    expanded_2026_12_09_his_next_asks_mapped:
+      his: >-
+        "raid creates a compartment each request." · "in the compartment that raid creates from the request, has a task ledger, and
+        index/database for each task to do one by one. .task executable file." · "each .task has a method like a .framework or .macro. can
+        also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to include: files needed" · "it needs to spec it
+        from the spec compiler. look at the idearium pipeline for this. like the spec workshop needs to build it. file tree and file structure
+        is vital. mapping every file needed. one by one. as a task." · "yeah exactly its rigid biolerplate garbage." (of idea.spec.eg,
+        genesis.compartment.eg, components/core.eg) · "also want ot be able to upload a spec to build or a zip to import my project. to give
+        copilot tasks for." · "no reason to do that. just have it ask a bigger model. or use clearglass to ask a provider using cleardriver,"
+        · "no hardcoded unless it earns its place." · "no js, json , or anything thats not emerge." · "when you are done with the chat.
+        getting copilot working better. continue this. removing node." (2026-12-09)
+      order_his: "(1) each chat its own compartment (built 0.60.842); (2) Copilot working better: the items below; (3) Node out, N3 on (the COS app map)"
+      where_each_lives:
+        - "one home per request, RAID's: raid/data/requests/<id>, raid/copilot/data/compartments/<request>, cos/data/manager/pipeline/runs/active/<request> joined (§9.1, §10.1, §10.3); a build started in a chat lives in that chat's compartment"
+        - "the task ledger and index in each request's compartment: raid/pipeline/tasks.eg (.task runs when opened, its .dag), emerge/kinds/task.eg, condition.eg; each .task names its method (a .framework, raid/pipeline/frameworks/, or a .macro), its .condition, its .dag or .pre-req, and the files it needs"
+        - "the spec from the spec compiler, file by file: the spec workshop (raid/pipeline/idearium/spec-engine/, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec) builds the whole file tree before any model fills a field; each file one .task; the fixed four-file scaffold (genesis-compartment.eg) is what it replaces"
+        - "forced breakdown: found in run bmxgp7ekd (PC33c1): decompose asked 0, pieces 0, percents 0, because the gates came in as built phases; the 3b then filled 37 gaps with filler (null, module, one sentence five times) and the attack found nothing to attack"
+        - "a gap the 3b cannot fill goes to a bigger model through the door, or to a provider through Clear Glass's driver (clear-glass/src/driver/cleardriver.eg), never a fixed rung; nothing hard-coded unless it earns its place"
+        - "a .spec or a .zip uploaded into the chat's compartment becomes the request's tasks (the spec flow today: specFlow in raid/copilot/chat/server.js, to move into Emerge)"
+        - "the chat's server itself in Emerge (no JS, no JSON): RAID's part of N3"
+      status: MAPPED, not built
+      depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

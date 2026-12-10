@@ -6,7 +6,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talk to Nexus · COS</title>
 <link rel="stylesheet" href="/core/theme.css"><link rel="stylesheet" href="/core/core.css">
 <style>
-  html, body { height: 100%; } body { margin: 0; background: var(--nx-ink, #0b0d12); color: var(--nx-text, #d9e1ea); font: 14.5px/1.55 var(--font, system-ui); display: flex; flex-direction: column; }
+  html, body { height: 100%; } body { margin: 0; background: var(--nx-ink, #0b0d12); color: var(--nx-text, #d9e1ea); font: 14.5px/1.55 var(--font, system-ui); display: flex; flex-direction: row; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .log { flex: 1; overflow: auto; } .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 12px; }
   .me { margin: 18px 0 6px auto; max-width: 85%; width: fit-content; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--ac-ghost, rgba(96,165,250,.12)); border: 1px solid var(--ac-border-hi, rgba(96,165,250,.4)); color: var(--nx-bright); white-space: pre-wrap; }
   .sys { margin: 6px 0 18px; color: var(--nx-text); } .sys p { margin: 0 0 8px; } .sys ul { margin: 4px 0 8px 18px; padding: 0; } .sys li { margin: 2px 0; }
@@ -18,6 +19,16 @@
   textarea:focus { outline: none; border-color: var(--ac-border-hi); box-shadow: 0 0 0 3px var(--ac-ghost); }
   button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--ac-border-hi); background: var(--ac-dim); color: var(--nx-bright); font: 500 14px var(--font); cursor: pointer; } button[disabled] { opacity: .4; }
   .wait { color: var(--nx-muted); font-style: italic; }
+  /* 2026-12-09 — each chat its own compartment; the list is read from the compartments (his: "with a new chat button", "options for both. archive or delete.") */
+  .side { width: 250px; flex: none; border-right: 1px solid var(--line-soft, #222a38); overflow: auto; padding: 14px 10px; box-sizing: border-box; }
+  .side .new { width: 100%; height: 38px; margin-bottom: 12px; }
+  .side h5 { margin: 14px 6px 6px; font: 500 11px var(--mono, monospace); color: var(--nx-muted); letter-spacing: .06em; text-transform: uppercase; }
+  .chat { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; color: var(--nx-text); font-size: 13px; }
+  .chat:hover { background: rgba(255,255,255,.05); } .chat.on { background: var(--ac-ghost, rgba(96,165,250,.12)); color: var(--nx-bright); }
+  .chat span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat i { font-style: normal; opacity: 0; font-size: 12px; padding: 2px 5px; border-radius: 5px; color: var(--nx-muted); } .chat:hover i { opacity: .8; } .chat i:hover { background: rgba(255,255,255,.08); color: var(--nx-bright); }
+  .sidebtn { position: fixed; left: 8px; top: 8px; z-index: 50; height: 32px; padding: 0 10px; display: none; }
+  @media (max-width: 720px) { .side { display: none; position: fixed; inset: 0 30% 0 0; z-index: 60; background: var(--nx-ink, #0b0d12); width: auto; } .side.show { display: block; } .sidebtn { display: block; } }
   .bcanvas { margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line-soft, #222a38); }
   .bhead { font: 12px var(--mono, monospace); color: var(--nx-muted); margin-bottom: 8px; cursor: pointer; } .bhead::after { content: '  · open'; color: #38bdf8; }
   .bflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -43,8 +54,12 @@
 </style>
 </head>
 <body>
+<button class="sidebtn" id="sidebtn" title="Chats">☰</button>
+<div class="side" id="side"><button class="new" id="newchat">+ New chat</button><div id="chats"></div></div>
+<div class="main">
 <div class="log" id="log"><div class="wrap" id="msgs"></div></div>
-<div class="bar"><div class="wrap"><button id="up" title="Upload a file into its own compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75"><span style="color:#fff;font-size:24px;font-weight:300;line-height:1">+</span></button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="position:fixed;z-index:40;background:none;border:0;color:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:.7">Nexus ⌄</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+<div class="bar"><div class="wrap"><button id="up" title="Upload a file into this chat's compartment" style="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;opacity:.75"><span style="color:#fff;font-size:24px;font-weight:300;line-height:1">+</span></button><input id="upf" type="file" style="display:none"><button id="who" title="Who answers: a model or an agent" style="position:fixed;z-index:40;background:none;border:0;color:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:.7">Nexus ⌄</button><textarea id="t" placeholder="Talk to Nexus…  (Enter sends, Shift+Enter a new line)"></textarea><button id="go">Send</button></div></div>
+</div>
 <script>
 const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // RAID's open gaps, asked back as plain questions (his: "It's too jargon. I want user friendly.")
@@ -146,7 +161,27 @@ async function compartment(b, st) {
     $('log').scrollTop = 1e9; };
   $('byes').onclick = () => verdict(true); $('bno').onclick = () => verdict(false); }
 const turn = (x) => `<div class="me">${esc(x.text)}</div>` + answer(x);
-async function load() { try { const r = await (await fetch('/history')).json(); const xs = r.inputs || [];   // 2026-11-30 — his: "that history needs to be perminint": every turn, kept on disk and shown, none dropped
+// 2026-12-09 — each chat its own compartment (raid/copilot/data/compartments/<chat>/). The page remembers which one is open; every call names it.
+let CUR = (() => { try { return localStorage.getItem('nxchat.current') || null; } catch (_) { return null; } })();
+const setCur = (id) => { CUR = id || null; try { if (CUR) localStorage.setItem('nxchat.current', CUR); else localStorage.removeItem('nxchat.current'); } catch (_) {} };
+const inChat = (id) => (id || CUR) ? 'chat=' + encodeURIComponent(id || CUR) : '';
+const qs = (id) => inChat(id) ? '?' + inChat(id) : '';
+const post = async (u) => (await fetch(u, { method: 'POST' })).json();
+async function drawChats() { let r; try { r = await (await fetch('/chats' + qs(), { cache: 'no-store' })).json(); } catch (_) { return; }
+  const xs = r.chats || [], open = xs.filter((c) => c.state !== 'archived'), arch = xs.filter((c) => c.state === 'archived');
+  const row = (c) => `<div class="chat${c.id === CUR ? ' on' : ''}" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span>${c.state === 'archived'
+    ? '<i data-do="restore" title="Back to the list">restore</i>' : '<i data-do="archive" title="Keep it, out of the list">archive</i>'}<i data-do="delete" title="Delete it for good">delete</i></div>`;
+  $('chats').innerHTML = open.map(row).join('') + (arch.length ? '<h5>Archived</h5>' + arch.map(row).join('') : '');
+  $('chats').querySelectorAll('.chat').forEach((n) => { n.onclick = async (e) => { const d = e.target.dataset.do, id = n.dataset.id;
+    if (!d) { setCur(id); $('side').classList.remove('show'); return load(); }
+    e.stopPropagation();
+    if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn and its uploads are removed. Archive keeps it instead.`)) return;
+      if (!confirm('Last check: delete it? This cannot be undone.')) return; }
+    const x = await post('/chats/' + encodeURIComponent(id) + '/' + d); if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; }
+    if (d === 'delete' && id === CUR) { setCur(null); return load(); } drawChats(); }; }); }
+$('newchat').onclick = async () => { const x = await post('/chats/new'); if (x && x.chat) { setCur(x.chat.id); $('side').classList.remove('show'); drawChats(); $('msgs').innerHTML = ''; load(); } };
+$('sidebtn').onclick = () => $('side').classList.toggle('show');
+async function load() { try { const r = await (await fetch('/history' + qs())).json(); const xs = r.inputs || []; if (r.chat) setCur(r.chat); drawChats();   // 2026-11-30 — his: "that history needs to be perminint": every turn, kept on disk and shown, none dropped
   $('msgs').innerHTML = xs.length ? xs.map(turn).join('') : '<div class="hello"><b>Talk to Nexus</b>Say what you want built, changed or run. It goes to RAID, which finds who does it and asks what it needs.</div>'; $('log').scrollTop = 1e9; } catch (_) {} }
 // 2026-11-30 — James: "have the input cache in to the DOM if Nexus is offline … and then when it comes back online, have it pushed automatically
 // … the moment it establishes the handshake, pass it off and hand it off." What can't reach Nexus waits in this page's outbox (kept by the
@@ -160,23 +195,23 @@ let knock = null, flushing = false;
 async function flush() { if (flushing) return; const xs = outbox(); if (!xs.length) { clearInterval(knock); knock = null; return; }
   try { const r = await fetch('/agents', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); await r.json(); } catch (_) { if (!knock) knock = setInterval(flush, 15000); return; }
   flushing = true; clearInterval(knock); knock = null; $('msgs').querySelectorAll('.outq').forEach((n) => { n.previousElementSibling && n.previousElementSibling.remove(); n.remove(); });
-  while (outbox().length) { const [x, ...rest] = outbox(); const ok = await send(x.text, true); if (!ok) { knock = setInterval(flush, 15000); break; } keepOut(rest); }
+  while (outbox().length) { const [x, ...rest] = outbox(); const ok = await send(x.text, true, x.chat); if (!ok) { knock = setInterval(flush, 15000); break; } keepOut(rest); }
   flushing = false; }
 window.addEventListener('online', flush); document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
 async function go() { const text = $('t').value.trim(); if (!text) return; $('t').value = ''; try { localStorage.removeItem(DRAFT); } catch (_) {}
-  if (outbox().length) { keepOut([...outbox(), { text, at: Date.now() }]); $('msgs').insertAdjacentHTML('beforeend', waiting(text)); $('log').scrollTop = 1e9; flush(); return; }
+  if (outbox().length) { keepOut([...outbox(), { text, at: Date.now(), chat: CUR }]); $('msgs').insertAdjacentHTML('beforeend', waiting(text)); $('log').scrollTop = 1e9; flush(); return; }
   await send(text, false); }
-async function send(text, queued) { $('go').disabled = true;
+async function send(text, queued, chat) { const where = chat || CUR; $('go').disabled = true;
   if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
   $('msgs').insertAdjacentHTML('beforeend', `<div class="me">${esc(text)}</div><div class="sys wait" id="w">Thinking… (RAID has it; Co-pilot is answering)</div>`); $('log').scrollTop = 1e9;
   // 2026-11-30 — his: "the way the models stream to the work area, the chat needs to do that also": the answer as it is written (/live)
   const live = setInterval(async () => { try { const l = await (await fetch('/live', { cache: 'no-store' })).json(); const w = $('w');
     if (w && l.live && (l.text || l.thinking)) { w.innerHTML = (l.thinking && !l.text ? `<p style="opacity:.55;white-space:pre-wrap">${esc(l.thinking.slice(-1200))}</p>` : '') + `<p style="white-space:pre-wrap">${esc(l.text)}</p>`; $('log').scrollTop = 1e9; } } catch (_) {} }, 500);
   let sent = true;
-  try { const res = await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); const r = await res.json(); clearInterval(live); const x = r.input || r;
-    $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError, build: r.build }); if (r.agent) who(r.agent); }
+  try { const res = await fetch('/say' + qs(where), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); const r = await res.json(); clearInterval(live); const x = r.input || r;
+    $('w').outerHTML = r.ok === false ? `<div class="sys"><p>RAID didn't take it: ${esc(r.error)}</p></div>` : answer({ text, ...x, reply: r.reply, replyBy: r.replyBy, replyError: r.replyError, build: r.build }); if (r.agent) who(r.agent); drawChats(); }
   catch (e) { clearInterval(live); sent = false; const w = $('w'); w.previousElementSibling && w.previousElementSibling.remove(); w.outerHTML = waiting(text);
-    if (!queued) keepOut([...outbox(), { text, at: Date.now() }]); if (!knock) knock = setInterval(flush, 15000); }
+    if (!queued) keepOut([...outbox(), { text, at: Date.now(), chat: where }]); if (!knock) knock = setInterval(flush, 15000); }
   $('go').disabled = false; $('log').scrollTop = 1e9; if (!queued) $('t').focus(); return sent; }
 $('go').onclick = go; $('t').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
 $('t').addEventListener('input', () => { try { localStorage.setItem(DRAFT, $('t').value); } catch (_) {} });
@@ -241,12 +276,12 @@ function slashMenu() { const v = $('t').value; const m = /^\/([a-z0-9_-]*)$/i.ex
   menuEl.innerHTML = list.map((a) => `<div data-id="${esc(a.id)}" style="padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:12px"><span>${esc(a.label)}${a.id === AG.current ? ' ✓' : ''}</span><span style="opacity:.55">${esc(a.note || '')}</span></div>`).join('');
   const r = $('t').getBoundingClientRect(); Object.assign(menuEl.style, { display: 'block', left: r.left + 'px', top: (r.top - menuEl.offsetHeight - 6) + 'px' });
   menuEl.querySelectorAll('[data-id]').forEach((d) => { d.onmouseenter = () => d.style.background = 'rgba(255,255,255,.06)'; d.onmouseleave = () => d.style.background = ''; d.onclick = () => { $('t').value = '/' + d.dataset.id + ' '; menuEl.style.display = 'none'; $('t').focus(); }; }); }
-// 2026-11-29 — James: "the upload is vital": 📎 sends the file to its own compartment (COS), with a hat, filed with RAID, read by the model server
+// 2026-11-29 — James: "the upload is vital". 2026-12-09 — his: "also uploads go to the respective chats compartment." The file goes in this chat's compartment, with a hat, filed with RAID, read by the model server
 $('up').onclick = () => $('upf').click();
 $('upf').onchange = async () => { const f = $('upf').files[0]; $('upf').value = ''; if (!f) return;
   if ($('msgs').querySelector('.hello')) $('msgs').innerHTML = '';
-  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">📎 ${esc(f.name)}</div><div class="sys wait" id="w">Putting it into its own compartment and reading it…</div>`); $('log').scrollTop = 1e9;
-  try { const r = await (await fetch('/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json();
+  $('msgs').insertAdjacentHTML('beforeend', `<div class="me">📎 ${esc(f.name)}</div><div class="sys wait" id="w">Putting it into this chat's compartment and reading it…</div>`); $('log').scrollTop = 1e9;
+  try { const r = await (await fetch('/upload?name=' + encodeURIComponent(f.name) + (inChat() ? '&' + inChat() : ''), { method: 'POST', body: f })).json();
     $('w').outerHTML = `<div class="sys"><p style="white-space:pre-wrap">${esc(r.reply || r.error || 'no answer')}</p></div>`; }
   catch (e) { $('w').outerHTML = `<div class="sys"><p>The upload didn't go through: ${esc(e.message)}</p></div>`; }
   $('log').scrollTop = 1e9; };

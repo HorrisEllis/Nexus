@@ -8,6 +8,9 @@
 //   keep(dir, text, o)                        → { ok, existed, uuid, file, why }   o: { quotes, said (ms), said_on, by, source, tags, ref, uuid, became }
 //   became(dir, uuid, what, version)          → what came from it, appended
 //   log(dir, text, tags, source, said, ref)   → keep(), the older call
+//   loop(dir, uuid, how, why, version)        → its open loop closed: how is "fulfilled" (its contract met) or "deleted" (its contract deleted);
+//                                               the idea is kept either way (§0.3)
+//   open(dir)                                 → the ideas whose loop is still open (an idea from before loops reads as open)
 //   all(dir)                                  → every idea kept, oldest first
 //   by_ref(dir, ref)                          → the idea with that ref, or null
 use "../store.eg" as S
@@ -66,7 +69,7 @@ fn keep(dir: string, text: string, o: map): map {
   let at = now_ms()
   let said = get(o, "said", null)
   var idea = { uuid: uuid, slug: _slug(text), text: text, quotes: get(o, "quotes", [text]), by: str(get(o, "by", "James Brooks")),
-    source: str(get(o, "source", "chat")), tags: get(o, "tags", []), phase: "seed", became: get(o, "became", []), createdAt: at, updatedAt: at }
+    source: str(get(o, "source", "chat")), tags: get(o, "tags", []), phase: "seed", loop: "open", became: get(o, "became", []), createdAt: at, updatedAt: at }
   if said != null { idea.said = said; idea.said_at = T.iso(said); idea.said_on = T.date(said) } else { idea.said_on = str(get(o, "said_on", T.date(at))) }
   if ref != "" { idea.ref = ref }
   let file = _folder(dir) + "/" + uuid + ".idea"
@@ -85,6 +88,26 @@ fn became(dir: string, uuid: string, what: string, version: string): map {
   S.save(file, "idea", i)
   return { ok: true, idea: i }
 }
+
+// 2026-12-09 — his: "also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted." Each idea is
+// an open loop from the moment it is kept; it closes only when the contract that came of it is fulfilled, or deleted. (The coder's reading of
+// "deleted": the contract deleted, the idea kept with its loop closed as deleted; his to correct.)
+fn loop(dir: string, uuid: string, how: string, why: string, version: string): map {
+  if how != "fulfilled" and how != "deleted" { return { ok: false, why: "a loop closes as fulfilled or deleted, not " + how } }
+  let file = _folder(dir) + "/" + uuid + ".idea"
+  if not path_exists(file) { return { ok: false, why: "no idea " + uuid } }
+  var i = S.load(file)
+  let at = now_ms()
+  i.loop = how
+  i.loop_closed = at
+  i.loop_why = why
+  i.became = push(get(i, "became", []), { what: "loop " + how + ": " + why, version: version, at: at, at_iso: T.iso(at) })
+  i.updatedAt = at
+  S.save(file, "idea", i)
+  return { ok: true, idea: i }
+}
+
+fn open(dir: string): list = filter(all(dir), fn(i) = get(i, "loop", "open") == "open")
 
 /** the older call, kept: the same as keep() */
 fn log(dir: string, text: string, tags: list, source: string, said: any, ref: string): map = keep(dir, trim(text), { tags: tags, source: source, said: said, ref: ref })
