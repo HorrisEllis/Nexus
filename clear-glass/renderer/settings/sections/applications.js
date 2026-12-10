@@ -6,6 +6,10 @@
  * The job applications and the contacts behind them. Both are the opportunity system's (lib/opportunity, served by Copilot on
  * /api/opportunity); this screen reaches them only through cg.applications.call → the bridge's allowlisted proxy (§5.15). A contact is
  * captured when a job page is read (opp capture / prepare), or added here by hand; edited here; archived, never deleted.
+ *
+ * JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it".
+ * Two panes: Job boards (the bookmarks tagged "jobs", the list Copilot searches) and What sells (each service across the listings
+ * captured, how many and their prices; lib/opportunity/finding.eg). Each loads on its own: one failing is said in its pane only.
  */
 (function () {
   const { cg, h, toast, fail, busy, modal, field, pane, btn, chip, empty, ago, copy, select, section } = window.CGS;
@@ -74,6 +78,8 @@
       } catch (e) {
         return [pane({ title: 'Applications', body: [empty(e.down ? `${e.message}. Start Nexus (Copilot) and open this again.` : e.message, btn('Try again', rr, 'sm'))] })];
       }
+      const soft = (path) => api('GET', path).catch(e => ({ ok: false, why: e.message }));
+      const [boards, sells] = await Promise.all([soft('/api/opportunity/boards'), soft('/api/opportunity/sells?least=2')]);
       const jobs = list.items || [];
       const byJob = {}; for (const c of contacts.contacts || []) if (c.oppId) byJob[c.oppId] = (byJob[c.oppId] || 0) + 1;
       const stages = [...new Set(jobs.map(o => o.stage))].sort();
@@ -87,6 +93,17 @@
           tools: h('div', { class: 'ap-tools' }, q, arc, btn('Add a contact', () => editContact(null, jobs, rr).catch(fail), 'sm primary')), flush: true,
           body: (contacts.contacts || []).length ? (contacts.contacts || []).map(c => contactRow(c, jobs, rr))
             : [empty(state.q ? `No contact matches "${state.q}".` : 'No contacts yet. They are captured when a job page is read (opp capture, or Prepare), or add one here.')] }),
+        pane({ title: 'Job boards', sub: boards.ok ? `${(boards.boards || []).length} bookmarked` : 'none yet', anchor: 'boards', flush: true,
+          body: boards.ok ? (boards.boards || []).map(b => h('div', { class: 'row', 'data-board': b.id || b.url },
+            h('div', { class: 'what' }, h('div', { class: 't', text: b.host || b.url }), h('div', { class: 'd', text: b.url })),
+            h('div', { class: 'acts' }, btn('Open', () => cg.window.open({ url: b.url }).catch(fail), 'sm ghost'))))
+            : [empty(boards.why || 'No job boards yet.')] }),
+        pane({ title: 'What sells', sub: sells.ok ? `across ${sells.listings} listing${sells.listings === 1 ? '' : 's'}` : '', anchor: 'sells', flush: true,
+          body: sells.ok && (sells.services || []).length ? sells.services.slice(0, 30).map(v => h('div', { class: 'row', 'data-service': v.service },
+            h('div', { class: 'what' }, h('div', { class: 't', text: v.service }),
+              h('div', { class: 'd', text: (v.prices || []).map(p => `${p.currency} ${p.lowest}–${p.highest}, middle ${p.middle} per ${p.period}`).join(' · ') || 'no prices shown' })),
+            h('div', { class: 'acts' }, chip(`${v.n} listing${v.n === 1 ? '' : 's'}`), chip((v.kinds || []).join(', ')))))
+            : [empty(sells.ok ? 'Nothing counted yet. It fills as Copilot captures listings from your job boards.' : (sells.why || 'Copilot did not answer.'))] }),
         pane({ title: 'Applications', sub: `${jobs.length} job${jobs.length === 1 ? '' : 's'}`, anchor: 'jobs', tools: stageSel, flush: true,
           body: jobs.length ? jobs.map(o => h('div', { class: 'row', 'data-opp': o.id },
             h('div', { class: 'what' }, h('div', { class: 't', text: o.title || o.url }), h('div', { class: 'd', text: [o.company, o.kind, o.score != null ? `score ${o.score}` : null].filter(Boolean).join(' · ') })),

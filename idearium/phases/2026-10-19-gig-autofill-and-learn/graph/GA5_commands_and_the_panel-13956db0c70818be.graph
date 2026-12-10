@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GA5_commands_and_the_panel:13956db0c70818be
+type: graph
+id: phase:GA5_commands_and_the_panel:13956db0c70818be
+context: dependency graph of phase GA5_commands_and_the_panel
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796889878646
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796889878646
+lastSeenAt: 1796889878646
+fingerprint: null
+payload:
+  for: GA5_commands_and_the_panel
+  kind: phase
+  repo: null
+  hash: 13956db0c70818be
+  nodes:
+    - path: clear-glass/renderer/settings/sections/autofill.js
+      role: changes
+      exists: true
+      system: clear-glass
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 3
+    deps:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
+    dependents: []
+    upstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1_copilot_fills_the_gig
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA2_a_missed_field_asks_the_picker
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
+    downstream: []
+    blockedBy:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by GA3_the_pick_is_saved_three_ways
+      - 'depends on (1): GA3_the_pick_is_saved_three_ways · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
+        kind: declared

@@ -1,0 +1,81 @@
+// lib/opportunity/test/finding.test.eg — JA6 finding: the boards and what sells. eg test lib/opportunity/test/finding.test.eg
+// James Brooks, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
+use "../finding.eg" as F
+
+let BMS = [
+  { id: "b1", url: "https://www.linkedin.com/jobs/search/?keywords=developer", title: "LinkedIn jobs", tags: ["Jobs"] },
+  { id: "b2", url: "https://www.indeed.com/jobs?q=developer&remotejob=1", title: "Indeed", tags: ["jobs", "daily"] },
+  { id: "b3", url: "https://www.upwork.com/nx/search/jobs/?q=wordpress", title: "Upwork", tags: [" jobs "] },
+  { id: "b4", url: "https://github.com/horrisellis", title: "GitHub", tags: ["me"] }
+]
+
+fn usd(lo: any, hi: any, per: string): map = { min: lo, max: hi, currency: "USD", period: per }
+
+let OPPS = [
+  { id: "o1", kind: "gig", title: "WordPress website design for a winery", salary: usd(300, 500, "project") },
+  { id: "o2", kind: "gig", title: "I will build your WordPress website", salary: usd(150, null, "project") },
+  { id: "o3", kind: "brief", title: "Need a WordPress website fixed - urgent!", salary: null },
+  { id: "o4", kind: "job", title: "Logo design for a bakery", salary: usd(50, 80, "project") },
+  { id: "o5", kind: "gig", title: "Logo design, 3 concepts", salary: { min: 40, max: 40, currency: "EUR", period: "project" } },
+  { id: "o6", kind: "job", title: "Senior Node.js developer", salary: usd(60, 80, "hour") }
+]
+
+test "JA6-01 boards: the bookmarks he tagged, any case and spacing, in order; untagged ones are left out" {
+  let r = F.boards(BMS, "jobs")
+  expect r.ok
+  expect len(r.boards) == 3
+  expect r.boards[0].host == "linkedin.com" and r.boards[1].host == "indeed.com" and r.boards[2].host == "upwork.com"
+  expect r.boards[2].url == "https://www.upwork.com/nx/search/jobs/?q=wordpress"
+}
+
+test "JA6-02 boards: none tagged is said, with how to tag them; no tag is refused" {
+  let r = F.boards(BMS, "boards")
+  expect not r.ok and (r.why contains "no bookmark is tagged") and (r.why contains "Upwork")
+  expect not F.boards(BMS, "  ").ok
+  expect not F.boards([], "jobs").ok
+}
+
+test "JA6-03 sells: a service shared by listings is counted once per listing, most first" {
+  let r = F.sells(OPPS, 2)
+  expect r.ok and r.listings == 6
+  let top = r.services[0]
+  expect top.service == "wordpress website" and top.n == 3
+  expect top.ids == ["o1", "o2", "o3"]
+  expect (top.kinds contains "gig") and (top.kinds contains "brief")
+  let logo = find(r.services, fn(s) = s.service == "logo design")
+  expect logo != null and logo.n == 2
+}
+
+test "JA6-04 sells: a single word is dropped when its pair counts the same listings; kept when it says more" {
+  let r = F.sells(OPPS, 2)
+  let names = map(r.services, fn(s) = s.service)
+  expect not (names contains "wordpress") and not (names contains "website")
+  expect not (names contains "logo")
+  expect find(r.services, fn(s) = s.service == "design").n == 3
+  let r2 = F.sells(push(OPPS, { id: "o7", kind: "gig", title: "Website design", salary: null }), 2)
+  let n2 = map(r2.services, fn(s) = s.service)
+  expect (n2 contains "website") and (n2 contains "design")
+}
+
+test "JA6-05 sells: prices per currency and period, lowest middle highest; an unpriced listing is counted, never priced" {
+  let r = F.sells(OPPS, 2)
+  let wp = r.services[0]
+  expect wp.priced == 2
+  expect len(wp.prices) == 1
+  let p = wp.prices[0]
+  expect p.currency == "USD" and p.period == "project" and p.n == 2
+  expect p.lowest == 150 and p.highest == 400 and p.middle == 275
+  let logo = find(r.services, fn(s) = s.service == "logo design")
+  expect len(logo.prices) == 2
+}
+
+test "JA6-06 sells: the kinds are counted; stop words and punctuation are not services; below `least` is left out" {
+  let r = F.sells(OPPS, 2)
+  expect find(r.kinds, fn(k) = k.kind == "gig").n == 3 and find(r.kinds, fn(k) = k.kind == "job").n == 2
+  let names = map(r.services, fn(s) = s.service)
+  expect not (names contains "need") and not (names contains "urgent") and not (names contains "-")
+  expect not (names contains "node.js developer")
+  let one = F.sells(OPPS, 1)
+  expect any(one.services, fn(s) = s.service == "node.js developer")
+  expect F.sells([], 2).listings == 0 and len(F.sells([], 2).services) == 0
+}

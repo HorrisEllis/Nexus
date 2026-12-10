@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+type: phase
+id: docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+context: pipeline phase JA6_finding of docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+intent: null
+summary: JA6_finding (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796889878658
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796889878658
+lastSeenAt: 1796889878658
+fingerprint: null
+payload:
+  id: JA6_finding
+  map: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/opportunity/finding.eg
+    - lib/opportunity/test/finding.test.eg
+    - lib/opportunity/built/finding.js
+    - lib/opportunity/index.js
+  depends_on:
+    - JA5_the_pick_is_also_a_macro
+  blocks: []
+  spec: null
+  graph: 079bf8c5dcb5b42c

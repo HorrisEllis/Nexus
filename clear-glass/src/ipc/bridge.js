@@ -2572,7 +2572,8 @@ class IpcBridge {
   // opportunity system's (lib/opportunity, served by Copilot); Clear Glass reaches them only through Copilot's routes (§5.15), and only these.
   // Copilot down → the screen says so; nothing here holds a copy.
   async _opportunityCall({ method = 'GET', path = '', body = null } = {}) {
-    const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
+    // JA6 0.60.838: boards and sells (lib/opportunity/finding.eg) read through the same allowlist; both GET, both read-only
+    const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts|boards|sells)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
       ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/]];
     const m = String(method).toUpperCase(), p = String(path);
     if (!ALLOW.some(([am, re]) => am === m && re.test(p))) return { ok: false, error: `not an Applications route: ${m} ${p}` };

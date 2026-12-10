@@ -1160,6 +1160,15 @@ export const SPEC = [
     need: (a) => (a.args.length ? null : '<text>'),
     req: (a) => ({ method: 'POST', path: `/api/repos/${a.repo.uuid}/notes`, body: { body: a.args.join(' '), ...(a.flags.kind ? { kind: a.flags.kind } : {}), ...(a.flags.tags ? { tags: a.flags.tags } : {}), ...(a.flags.source ? { source: a.flags.source } : {}) } }),
     print: (d, a, h) => console.log(`${h.c.mint('✓')} ${d.note.kind}: ${d.note.title}  ${h.c.dim(d.note.id)}`) },
+  // JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it". The boards
+  // he bookmarked, and what sells across every listing captured (lib/opportunity/finding.eg), through Copilot's /api/opportunity routes.
+  { key: 'opp.boards', repo: false, usage: 'opp boards [--tag jobs]', about: 'the job boards you bookmarked in Clear Glass (tagged "jobs"), the list Copilot searches',
+    req: (a) => ({ system: 'copilot', method: 'GET', path: `/api/opportunity/boards${a.flags.tag ? `?tag=${encodeURIComponent(a.flags.tag)}` : ''}` }),
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; } for (const b of d.boards || []) console.log(`  ${b.host}  ${h.c.dim(b.url)}`); } },
+  { key: 'opp.sells', repo: false, usage: 'opp sells [--least 2] [--kind gig|job|brief|lead]', about: 'what sells: each service across the listings captured, how many, and its prices',
+    req: (a) => ({ system: 'copilot', method: 'GET', path: `/api/opportunity/sells?${[a.flags.least ? `least=${encodeURIComponent(a.flags.least)}` : '', a.flags.kind ? `kind=${encodeURIComponent(a.flags.kind)}` : ''].filter(Boolean).join('&')}` }),
+    print: (d, a, h) => { if (d.ok === false) { console.log(h.c.red(d.why || d.error)); return; } console.log(h.c.dim(`${d.listings} listing(s)`));
+      for (const s of d.services || []) console.log(`  ${String(s.n).padStart(3)}  ${s.service}  ${h.c.dim((s.prices || []).map(p => `${p.currency} ${p.lowest}–${p.highest} (middle ${p.middle}) /${p.period}`).join('; ') || 'no prices')}`); } },
   // 0.60.281 AP3 — James, 2026-10-29: "also capturing the contact info for job applications." The opportunity system's contacts
   // (lib/opportunity/contacts.js), through Copilot's /api/opportunity/contacts — captured from each job's page, or added by hand.
   { key: 'opp.contacts', repo: false, usage: 'opp contacts [--opp <id>] [--q words] [--archived]', about: 'the contacts behind your job applications: who, role, email, phone, the job, its status',

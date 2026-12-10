@@ -151,6 +151,27 @@ spec:
         left out of the macro and said; Forget rebuilds the macro without it (and removes it when nothing is left).
       proof: "pure: macroFor builds steps/params/urlPattern from learned + selectors and lists the fields left out; saveMacro replaces an existing macro and exports the node; pickAndLearn with a fake tab saves the selector and the macro; Forget rebuilds it; on screen the Pick says the macro"
 
+    JA6_finding:
+      status: BUILDING (0.60.838)
+      james: "Do this. Please." (2026-12-10, to building JA6 next, the canvas work set aside) · 2026-12-07: "expand it all you can for jobs,
+        applications, finding" · "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
+      depends_on: [JA5_the_pick_is_also_a_macro]
+      requires: [Copilot's local model up (Ollama) for the live run, Clear Glass running, his bookmarks tagged as boards]
+      prerequisites: [his "Job applications" profile imported in Clear Glass (Settings › Autofill › Import), the boards bookmarked (JA9)]
+      files: [lib/opportunity/finding.eg, lib/opportunity/test/finding.test.eg, lib/opportunity/built/finding.js, lib/opportunity/index.js,
+        clear-glass/src/copilot/tools.js, tests/modules/test-opportunity.test.js]
+      does: >-
+        Stands on what exists (§8.6): lib/opportunity (2026-09-27) already captures a listing from the page Clear Glass has open, in his own
+        session (capture → sources.fromPage: title, company, pay, remote), dedupes by url (dedupeKey) and scores it against his skills with
+        every point explained (score.js); Copilot already has opportunity.capture, .cycle, .list. JA6 adds only what is missing, its rules in
+        Emerge (lib/opportunity/finding.eg, §17.13): boards(bookmarks, tag), the bookmarks he tagged as the boards to search (JA9's list), and
+        sells(opps), what sells: each service named by the words its listings share, counted, with its prices (lowest, middle, highest, per
+        currency and period) and its kinds, so he sees which service to learn or offer (his mentor's advice; the niche is his). The door
+        (index.js boards, sells) reads the stores and asks finding.eg; Copilot gets opportunity.boards and opportunity.sells. The model's
+        loop: open each board, open each listing on it, opportunity.capture it. Nothing is scraped headless; every page is read in his session.
+      proof: "eg test lib/opportunity/test/finding.test.eg; tests/modules/test-opportunity.test.js (OP-JA6) through the door; the live run
+        is his machine's (Ollama, Clear Glass), untested until Cortex answers RAID again (said)."
+
   build_order: "GA1 + GA1a first (the 'yes', makes 'fill this in for me' work); then GA2 → GA3 → GA4 (the picker-learn loop); GA5 last (surfaces it)."
   verification_here: "No real Fiverr page or browser in this container: every phase is proven with a fake dom bridge, fake page fields and a fake picker in Clear-Glass-driven tests; the real fill is his machine's (said, not faked)."
 
@@ -298,3 +319,16 @@ James, 2026-11-01: "Radios and checkboxes. Can we add that to autofill?"
 # JA9's list (his, 2026-12-07): "linkedin. indeed. upwork." Also his, the same message: "my mentor said to find what people are selling and learn
 # it ... or be a really direct neish. like he said he was a service for hosting winnery sites. like i want to start my own business" — so JA6
 # also records what sells (a listing's service and price, counted by kind), to show which service to learn or offer; his niche is his to choose.
+
+## ADDENDUM 2026-12-10 (JA6, 0.60.838) — finding: most of it already existed; the 2026-12-07 finding is corrected
+James, 2026-12-10: "Do this. Please." (to building JA6 next, the canvas work set aside.)
+- **Corrected (§0.0, §8.6).** The 2026-12-07 note above says "there is no finder of job listings". That was wrong: lib/opportunity
+  (James, 2026-09-27: "do anything you can to help me automate job applications, fiverr, etc. expand it as much as possible.") captures a
+  listing from the page Clear Glass has open, normalises pay and remote, dedupes and scores it against his skills, and Copilot has its tools.
+  Its suite is 28/28 here once its declared jsdom is installed (the 10 failures first seen were this container missing jsdom, not the code).
+  The note is kept (§0.3); this corrects it.
+- **What JA6 adds:** boards (his bookmarks tagged as boards) and sells (what sells, counted, with prices), in Emerge; the door and Copilot's
+  two tools. See JA6_finding.
+- **Placement, said (§5.9):** lib/opportunity lives in lib/, which his 2026-11-03 law says is not a home for what a system uses; the
+  coder put finding.eg beside the pipeline it reads rather than split it. Where the opportunity pipeline belongs (Copilot serves its route)
+  is his call, not decided here.

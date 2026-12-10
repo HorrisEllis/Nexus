@@ -376,6 +376,43 @@ async function run() {
     assert.ok(!/require\(['"]adm-zip['"]\)/.test(fs.readFileSync(path.join(__dirname, '../../lib/opportunity/index.js'), 'utf8')));
   });
 
+  // JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
+  await t('OP-JA6', 'finding: boards are his bookmarks tagged "jobs", asked of Clear Glass; sells counts services across captured listings with prices; tool, route, command, allowlist, screen', async () => {
+    const O = require('../../lib/opportunity/index.js');
+    const asked = [];
+    O.setBrowser(async (a) => { asked.push(a.action); return { bookmarks: [
+      { id: 'b1', url: 'https://www.linkedin.com/jobs/search/', title: 'LinkedIn', tags: ['jobs'] },
+      { id: 'b2', url: 'https://www.upwork.com/nx/search/jobs/', title: 'Upwork', tags: ['Jobs'] },
+      { id: 'b3', url: 'https://github.com/x', title: 'GitHub', tags: [] }] }; });
+    const b = await O.boards();
+    assert.deepStrictEqual(asked, ['bookmarks'], 'the bookmarks are asked of Clear Glass, never read from its files');
+    assert.ok(b.ok, b.why); assert.deepStrictEqual(b.boards.map(x => x.host), ['linkedin.com', 'upwork.com']);
+    O.setBrowser(async () => ({ ok: false, error: 'Clear Glass is not running' }));
+    const down = await O.boards();
+    assert.strictEqual(down.ok, false); assert.match(down.why, /Clear Glass did not answer/);
+    const prof = O.getProfile();
+    for (const [i, title, lo, hi] of [[1, 'WordPress website for a winery', 300, 500], [2, 'Build a WordPress website', 150, null], [3, 'WordPress website fixes', null, null]]) {
+      O.upsertFound({ source: 'browser:upwork.com', externalId: `ja6-${i}`, kind: 'gig', title, company: null, location: null, remote: true,
+        url: `https://www.upwork.com/jobs/ja6-${i}`, applyUrl: null, description: '', tags: [], postedAt: null,
+        salary: lo || hi ? { min: lo, max: hi, currency: 'USD', period: 'project' } : null }, prof);
+    }
+    const sl = O.sells({ least: 3 });
+    assert.ok(sl.ok, sl.why);
+    const wp = sl.services.find(x => x.service === 'wordpress website');
+    assert.ok(wp, `wordpress website counted: ${JSON.stringify(sl.services.map(x => x.service))}`);
+    assert.strictEqual(wp.n, 3); assert.strictEqual(wp.priced, 2);
+    assert.deepStrictEqual([wp.prices[0].lowest, wp.prices[0].middle, wp.prices[0].highest], [150, 275, 400]);
+    const tool = require('../../lib/agent-tools/tools/opportunity/opportunity.js');
+    assert.ok((await tool.execute({ action: 'sells', least: 3 })).services.some(x => x.service === 'wordpress website'));
+    const cgTools = require('../../clear-glass/src/copilot/tools.js').BY_NAME;
+    assert.ok(cgTools['opportunity.boards'] && cgTools['opportunity.sells'], 'Copilot has both tools by name');
+    const src = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+    assert.match(src('raid/copilot/routes/opportunity.js'), /'\/api\/opportunity\/boards'[\s\S]*'\/api\/opportunity\/sells'[\s\S]*'\/api\/opportunity\/:id'/, 'both routes, before /:id');
+    assert.match(src('clear-glass/src/ipc/bridge.js'), /\(status\|list\|contacts\|boards\|sells\)/, 'the Applications proxy allows both');
+    assert.match(src('raid/pipeline/idearium/cli/route-commands.js'), /key: 'opp\.boards'[\s\S]*key: 'opp\.sells'/);
+    assert.match(src('clear-glass/renderer/settings/sections/applications.js'), /title: 'Job boards'[\s\S]*title: 'What sells'/);
+  });
+
   console.log(`\n${passed} passed, ${failed} failed`);
   try { require('../../cortex/memory/jaa-db.js').jaaDB._store().flushAll(); } catch (_) {}
   process.exit(failed ? 1 : 0);

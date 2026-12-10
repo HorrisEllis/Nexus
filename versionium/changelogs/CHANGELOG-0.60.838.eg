@@ -1,0 +1,34 @@
+// CHANGELOG-0.60.838: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-838-2026-12-10-ja6-finding : section id "changelog.0.60.838.s-0-60-838-2026-12-10-ja6-finding" uuid "4e6c058d-2037-45e9-b4d6-4bb2584cc584" {
+  # 0.60.838 — 2026-12-10 — JA6 finding: the job boards, and what sells
+  James, 2026-12-10: "Do this. Please." (to building JA6 next, the COS canvas work set aside) · 2026-12-07: "expand it all you can for
+  jobs, applications, finding" · "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it ... or be a
+  really direct neish."
+
+  - Found first, not built (§8.6): lib/opportunity (James, 2026-09-27) already captures a listing from the page Clear Glass has open,
+    in his own session, reads its pay and whether it is remote, dedupes it by url and scores it against his skills with every point
+    explained; Copilot already had opportunity.capture, .cycle and .list. The map's 2026-12-07 note "there is no finder of job listings"
+    was wrong, and is corrected by a dated addendum (kept, §0.3). Its suite is 28/28 here once its declared jsdom is installed.
+  - What JA6 adds, its rules in Emerge (lib/opportunity/finding.eg, built to built/finding.js on the runtime the tree already ships):
+    boards: the bookmarks he tags "jobs", the list Copilot's model opens one by one; sells: each service named by the words its
+    listings' titles share, counted once per listing, with its prices per currency and period (lowest, middle, highest) and its kinds.
+    A listing with no price is counted and said unpriced, never given one.
+  - The door: lib/opportunity/index.js boards and sells. Boards asks Clear Glass for its bookmarks through Clear Glass's own route
+    (GET /cli/bookmarks), never its files (§5.9).
+  - Backend → route → command → screen: GET /api/opportunity/boards and /sells (Copilot); `opp boards`, `opp sells`; Copilot's tools
+    opportunity.boards and opportunity.sells; Clear Glass Settings › Applications gains Job boards and What sells, through the same
+    allowlisted proxy.
+  - Tests: lib/opportunity/test/finding.test.eg JA6-01 to JA6-06, 6 passed (0.1 s); tests/modules/test-opportunity.test.js 29 passed,
+    0 failed (OP-JA6 new).
+}
+
+field not-done : section id "changelog.0.60.838.not-done" uuid "98ed4e89-4884-4601-bdf5-0d7801d89a8a" {
+  ### Not done
+  - The live run: Copilot's local model opening his boards in Clear Glass and capturing each listing. It needs his machine (Ollama,
+    Clear Glass, his signed-in sessions), and the map holds it untested until Cortex answers RAID again.
+  - The screen in Clear Glass is not yet driven by glass.js: this container has no Electron. Checked by its source in OP-JA6 only.
+  - Where the opportunity pipeline lives: it is in lib/, which his 2026-11-03 law says is not a home for what a system uses. finding.eg
+    was put beside it rather than split from it; the move is his call.
+  - "jobs" as the tag naming his boards is the coder's reading of JA9's "one folder" (the bookmark store has tags, not folders).
+}
