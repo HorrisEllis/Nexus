@@ -41,7 +41,7 @@ fn boards(bookmarks: list, tag: string): map {
   return { ok: true, tag: t, boards: out }
 }
 
-/** JA7 0.60.842 — the window a listing is applied in. James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account
+/** JA7 0.60.860 — the window a listing is applied in. James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account
  *  they linked to." A bookmark on the listing's site linked to an account → that account's window (acct-<id>), signed in; none → "" (the
  *  caller's own window). A listing on a subdomain (jobs.example.com) belongs to the bookmark's site (example.com). */
 fn _same_site(h: string, b: string): bool {
@@ -60,7 +60,7 @@ fn window_for(bookmarks: list, url: string): map {
   return { window: "acct-" + str(get(b, "accountId", "")), bookmark: get(b, "id", null), via: "the account linked to the bookmark on " + h }
 }
 
-/** JA7/JA8 0.60.842 — his acts on one application, from its stage and the moves stages.js allows from it (`next`, the one table):
+/** JA7/JA8 0.60.860 — his acts on one application, from its stage and the moves stages.js allows from it (`next`, the one table):
  *  approve, dismiss, fill it in (prepare), submit (only a prepared one), and the answers that track it: answered, interview, offer, no. */
 fn acts_for(stage: string, next: list): list {
   var out = []

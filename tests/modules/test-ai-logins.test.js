@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-ai-logins.test.js — AC18 (0.60.843; a2 0.60.844): each provider login is a model under the chat bar, asked in its own window
+ * tests/modules/test-ai-logins.test.js — AC18 (0.60.861; a2 0.60.862): each provider login is a model under the chat bar, asked in its own window
  * through its bookmark's macro. The door is Emerge (clear-glass/src/ai/door.eg, built); these run the bridge's methods that carry out its acts.
  * James Brooks, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the chat
  * bar" · "guardian needs to be retired".
@@ -98,7 +98,7 @@ function stand({ cookies = {}, pageFor = () => null } = {}) {
 const SIGNED = (domain) => [{ name: '__Secure-next-auth.session-token', domain }, { name: '_cfuvid', domain }];
 
 async function run() {
-  console.log('AC18 provider logins as models (0.60.843, a2 0.60.844: bookmarks, their macro, the door in Emerge)');
+  console.log('AC18 provider logins as models (0.60.861, a2 0.60.862: bookmarks, their macro, the door in Emerge)');
 
   await t('AIL-01', 'logins and models: a signed-in login whose bookmark has its macro is a model; signed out, or a callback cookie, is not', async () => {
     const s = stand();

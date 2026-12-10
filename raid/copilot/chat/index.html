@@ -203,7 +203,7 @@ $('who').onclick = (e) => { e.stopPropagation(); if (menuEl.style.display === 'b
   const head = (t) => `<div style="padding:10px 12px 4px;opacity:.45;font-size:11px;letter-spacing:.06em">${t}</div>`;
   const ms = AG.models || [], ags = (AG.agents || []).filter((a) => !['nexus', 'local'].includes(a.id));
   menuEl.innerHTML = head('MODELS ON THIS MACHINE') + (ms.length ? ms.map((m) => row('model', m.id, m.label, '', AG.current === 'nexus' && AG.model === m.id)).join('') : '<div style="padding:9px 12px;opacity:.5">reading the model server…</div>')
-    // AC18 0.60.843 — James, 2026-12-10: "each login add to the models to can switch to under the chat bar": every signed-in provider login
+    // AC18 0.60.861 — James, 2026-12-10: "each login add to the models to can switch to under the chat bar": every signed-in provider login
     + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('SIGNED IN') + ((AG.web || []).length ? AG.web.map((w) => row('web', w.id, w.label, 'its own window', AG.current === w.id)).join('')
       : '<div data-logins="1" style="padding:9px 12px;opacity:.55;cursor:pointer">No logins yet. Sign in under ⚙ › Logins</div>')
     + '<div style="height:1px;background:rgba(255,255,255,.06);margin:6px 8px"></div>' + head('AGENTS') + ags.map((a) => row('agent', a.id, a.label, a.note, AG.current === a.id)).join('');
@@ -237,7 +237,7 @@ function drawPane() { const ids = Object.keys(PER.profiles); const cur = editing
     if (k === 'close') pane.style.display = 'none'; else if (k === 'new') { editing = ''; drawPane(); } else if (k === 'save') save(false); else if (k === 'use') save(true);
     else if (k === 'del') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: editing, remove: true }) })).json(); editing = null; drawPane(); }
     else if (k === 'none') { PER = await (await fetch('/personas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ use: null }) })).json(); drawPane(); } }); }
-// AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the
+// AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the
 // chat bar". Logins beside Personalities: each provider, its logins (signed in or not), Log in / + Add another account, Open, Rename, Sign out.
 // The logins are Clear Glass's (its accounts and windows), read and changed through the chat's /logins, which asks Clear Glass's routes.
 let TAB = 'personalities';

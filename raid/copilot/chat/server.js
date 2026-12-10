@@ -13,7 +13,7 @@
 //   node cos/ui/chat-preview/server.js [--port 47160]
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
-// AC18 0.60.843 — NEXUS_CHAT_DATA: a test gives its own folder, so it never writes his chat's state, names or turns
+// AC18 0.60.861 — NEXUS_CHAT_DATA: a test gives its own folder, so it never writes his chat's state, names or turns
 const D = process.env.NEXUS_CHAT_DATA || path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
 const writeJson = (f, v) => { try { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); } catch (_) {} };
@@ -38,7 +38,7 @@ const ask = (port, method, p, body, ms, who) => new Promise((ok) => { const b = 
   const q = http.request({ host: '127.0.0.1', port, path: p, method, timeout: ms, headers: b ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } : {} }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { ok(JSON.parse(t)); } catch (_) { ok({ ok: false, error: t.slice(0, 200) }); } }); });
   q.on('error', (e) => ok({ ok: false, error: `${who} is not answering: ${e.message}` })); q.on('timeout', () => { q.destroy(); ok({ ok: false, error: `${who} took too long` }); }); if (b) q.write(b); q.end(); });
 const call = (method, p, body) => ask(3748, method, p, body, 30000, 'RAID');
-// AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
+// AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
 // the chat bar" · "guardian needs to be retired". The logins are Clear Glass's (its accounts, its windows); the chat asks its routes, never its
 // files (§5.15). A signed-in login is a model "web:<account>": picked under the chat bar, the message is asked in that login's own window.
 const CG_PORT = () => Number(process.env.CLEARGL_IPC_PORT || 7702);
@@ -131,7 +131,7 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly. Never pretend to know: what you have not read from Nexus is not known yet, and \"I don't know\" is not an answer. Find it, in this order: Nexus first (its tools, memory and systems), then Clear Glass, then another agent or the lifeline, then ask James; say where each fact came from.${inside}\n\n${mem ? 'What he said in earlier conversations (his words, dated; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'What James said lately, in order (his words; each message is a new chat, your earlier replies are not kept):\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
   const chosen = readJson(STATE, {}).model || 'huihui_ai/llama3.2-abliterate:3b';
   if (String(agent).startsWith('web:')) {
-    // 0.60.844 a2 — only his words go to a login, pasted in at once (the driver's paste): the provider's page keeps its own thread, so the
+    // 0.60.862 a2 — only his words go to a login, pasted in at once (the driver's paste): the provider's page keeps its own thread, so the
     // context built above for Nexus's own model is not sent (it ran to 4,000 characters each time)
     const r = await glass('POST', '/cli/ai/ask', { model: agent, prompt: text }, 200000);
     if (r && r.ok && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.label || webLabel(agent) };

@@ -1,4 +1,4 @@
-// AC18 slice a2 (0.60.844) — asking a login is a ClearDriver run on its bookmark.
+// AC18 slice a2 (0.60.862) — asking a login is a ClearDriver run on its bookmark.
 use "../ask.eg" as A
 
 test "AC18-05 the seeded macro pastes his words into the chat box and sends them" {

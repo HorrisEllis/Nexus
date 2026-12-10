@@ -1557,7 +1557,7 @@ ${alt ? `<p>Did you mean <a style="color:#00f5ff" href="${esc(alt)}">${esc(alt)}
     await loaded;
     addMsg('assistant', `Running <code>${bk.macro}</code>, bound to this bookmark\u2026`);
     const r = await cg.macros.run(bk.macro, { agentId, onOpen: true }).catch(e => ({ error: e.message }));
-    if (r && r.waits) { addMsg('assistant', r.waits); return; }   // 0.60.844 AC18 a2 — a macro that needs his words waits for them
+    if (r && r.waits) { addMsg('assistant', r.waits); return; }   // 0.60.862 AC18 a2 — a macro that needs his words waits for them
     if (!r || r.error || r.ok === false) addMsg('assistant', `The bookmark\u2019s macro <code>${bk.macro}</code> did not run: ${(r && (r.error || r.reason)) || 'no answer'}`);
   }
   // 2026-12-05 — James: "i want bookmark when linking to an account default to the current pages logins or accounts." The page's own logins

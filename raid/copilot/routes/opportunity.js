@@ -37,7 +37,7 @@ const ROUTES = [
   ['POST',   '/api/opportunity/contacts',          (O, { body }) => O.contacts.add(body.contact || body, { by: 'user', source: 'hand' })],
   ['PUT',    '/api/opportunity/contacts/:id',      (O, { p, body }) => O.contacts.update(p.id, body.contact || body, { by: 'user' })],
   ['POST',   '/api/opportunity/contacts/:id/archive', (O, { p, body }) => O.contacts.archive(p.id, { by: 'user', archived: body.archived !== false })],
-  // JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it" (finding.eg)
+  // JA6 0.60.856 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it" (finding.eg)
   ['GET',    '/api/opportunity/boards',            (O, { q }) => O.boards({ tag: q('tag') || undefined })],
   ['GET',    '/api/opportunity/sells',             (O, { q }) => O.sells({ least: +q('least') || 2, kind: q('kind') || null })],
   ['GET',    '/api/opportunity/:id',               (O, { p }) => O.show(p.id)],

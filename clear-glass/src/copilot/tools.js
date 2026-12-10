@@ -149,7 +149,7 @@ const TOOLS = [
   { name: 'opportunity.cycle', cat: 'nexus',   desc: 'Fetch job sources, score against the profile, shortlist, draft the top ones', params: { draft: 'number?' } },
   { name: 'opportunity.list', cat: 'nexus',    desc: 'List opportunities by stage', params: { stage: 'string?', limit: 'number?' } },
   { name: 'opportunity.capture', cat: 'nexus', desc: 'Capture the job/gig on the current page into the pipeline', params: { agentId: 'string?' } },
-  // JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
+  // JA6 0.60.856 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
   { name: 'opportunity.boards', cat: 'nexus',  desc: 'The job boards James bookmarked (tag "jobs"): navigate to each, open each listing on it, opportunity.capture it. Read pages in his session only; never submit', params: { tag: 'string?' } },
   { name: 'opportunity.sells', cat: 'nexus',   desc: 'What sells across every listing captured: each service, how many listings, their kinds and prices (lowest, middle, highest)', params: { least: 'number?', kind: 'string?' } },
   // §GA1 0.60.161 — James: "need help with the autofill for fiverr." / "yes." Fill the Fiverr GIG EDITOR open in the current tab.

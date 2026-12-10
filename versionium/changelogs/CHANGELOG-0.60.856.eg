@@ -1,7 +1,7 @@
-// CHANGELOG-0.60.838: each heading a section box, its text verbatim. Edit this file; there is no .md.
+// CHANGELOG-0.60.856: each heading a section box, its text verbatim. Edit this file; there is no .md.
 
-field s-0-60-838-2026-12-10-ja6-finding : section id "changelog.0.60.838.s-0-60-838-2026-12-10-ja6-finding" uuid "4e6c058d-2037-45e9-b4d6-4bb2584cc584" {
-  # 0.60.838 — 2026-12-10 — JA6 finding: the job boards, and what sells
+field s-0-60-838-2026-12-10-ja6-finding : section id "changelog.0.60.856.s-0-60-838-2026-12-10-ja6-finding" uuid "4e6c058d-2037-45e9-b4d6-4bb2584cc584" {
+  # 0.60.856 — 2026-12-10 — JA6 finding: the job boards, and what sells
   James, 2026-12-10: "Do this. Please." (to building JA6 next, the COS canvas work set aside) · 2026-12-07: "expand it all you can for
   jobs, applications, finding" · "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it ... or be a
   really direct neish."
@@ -23,7 +23,7 @@ field s-0-60-838-2026-12-10-ja6-finding : section id "changelog.0.60.838.s-0-60-
     0 failed (OP-JA6 new).
 }
 
-field not-done : section id "changelog.0.60.838.not-done" uuid "98ed4e89-4884-4601-bdf5-0d7801d89a8a" {
+field not-done : section id "changelog.0.60.856.not-done" uuid "98ed4e89-4884-4601-bdf5-0d7801d89a8a" {
   ### Not done
   - The live run: Copilot's local model opening his boards in Clear Glass and capturing each listing. It needs his machine (Ollama,
     Clear Glass, his signed-in sessions), and the map holds it untested until Cortex answers RAID again.

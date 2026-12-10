@@ -36,7 +36,7 @@
       body: [...(rows.length ? rows : [row('No gates of yours yet', 'Pick an element on a page, then Gate this element.', null)]), row('Check', 'Run every gate of yours on the page open now', check)] });
   }
 
-  // 0.60.840 BM2's run — James, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows what to do
+  // 0.60.858 BM2's run — James, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows what to do
   // with the request." · "yes. simple. elegant. per account." A job to one of his bookmarks: written as name = value lines, run here as his
   // own act; the page opens, each name goes to the element picked for it, and it stops before submit. Each gap has its Pick. A site runs
   // only once he switches it on here, after reading its terms.
@@ -73,7 +73,7 @@
       ] });
   }
 
-  // 0.60.841 — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an autonous system. I'm not a
+  // 0.60.859 — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an autonous system. I'm not a
   // baby sitter". The values for every site (options cleardriver.*); a site's own value, set in Settings › Sites › ClearDriver jobs, wins.
   function everySitePane(o, k) {
     const c = { allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report', ...(o.cleardriver || {}) };

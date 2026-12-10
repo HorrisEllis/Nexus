@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-cleardriver-run.test.js — ClearDriver's run (BM2, 0.60.840): clear-glass/src/driver/door.js run, pick, sites.
+ * tests/modules/test-cleardriver-run.test.js — ClearDriver's run (BM2, 0.60.858): clear-glass/src/driver/door.js run, pick, sites.
  * James Brooks, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system knows what to do with the request."
  * The rules are cleardriver.eg's (eg test clear-glass/src/driver/test/cleardriver.test.eg); this checks the door around them with stand-ins
  * for the stores, the driver and the DOM (no Electron in this harness: a JS harness, said, as door.js is Clear Glass's JavaScript).
@@ -47,7 +47,7 @@ function stand({ allowed = true, learned = { 'gig_title': 'title', 'desc': 'desc
 }
 
 async function run() {
-  console.log('ClearDriver run (0.60.840, BM2)');
+  console.log('ClearDriver run (0.60.858, BM2)');
 
   await t('CDR-01', 'a job opens its bookmark, fills each name into the field picked for it, and stops: no click, no submit', async () => {
     const { deps, calls } = stand();
@@ -83,7 +83,7 @@ async function run() {
     assert.strictEqual(r.ok, false); assert.match(r.why, /no bookmark/);
   });
 
-  // 0.60.841 — James, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." (0.60.840's CDR-03
+  // 0.60.859 — James, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." (0.60.858's CDR-03
   // asserted the refusal of another profile's account; that refusal is gone, §8.8.)
   await t('CDR-09', 'a bookmark with an account opens in that account\'s own window (its session, its sign-in), whatever profile; nothing refused', async () => {
     const s = stand({ defaultId: 'p-default' });
@@ -101,7 +101,7 @@ async function run() {
     assert.ok(r2.ok, r2.why); assert.strictEqual(r2.agentId, 'acct-acc-w');
   });
 
-  // 0.60.841 — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an autonous system. I'm not
+  // 0.60.859 — James, 2026-12-10: "Can you add options for all of that. Like turning it global or per site. This is an autonous system. I'm not
   // a baby sitter"
   await t('CDR-10', 'allowed comes from his settings (global or the site\'s): globally on, a site never switched on still runs', async () => {
     const s = stand({ allowed: false, policy: { allowed: true, submit: 'hold', humanCheck: 'stop', waitMs: 5000, gaps: 'report', from: { allowed: 'global' } } });
@@ -162,7 +162,7 @@ async function run() {
     assert.deepStrictEqual(K.KEYS.filter(k => k.feature === 'cleardriver').map(k => [k.key, k.global]), [
       ['cleardriver.allowed', 'cleardriver.allowed'], ['cleardriver.submit', 'cleardriver.submit'], ['cleardriver.humanCheck', 'cleardriver.humanCheck'],
       ['cleardriver.waitMs', 'cleardriver.waitMs'], ['cleardriver.gaps', 'cleardriver.gaps'],
-      ['cleardriver.answer', undefined], ['cleardriver.busy', undefined]]);   // 0.60.844 AC18 a2: per site only (each page keeps its answers its own way)
+      ['cleardriver.answer', undefined], ['cleardriver.busy', undefined]]);   // 0.60.862 AC18 a2: per site only (each page keeps its answers its own way)
     assert.ok(K.FEATURES.includes('cleardriver'));
     assert.strictEqual(K.validate('cleardriver.submit', 'yes').ok, false);
     const { createSiteProfile } = require('../../clear-glass/src/site-settings/profile.js');
@@ -176,11 +176,11 @@ async function run() {
     assert.deepStrictEqual(p.from, { allowed: 'global', submit: 'site', humanCheck: 'global', waitMs: 'default', gaps: 'default' });
     R.install(null);
     const O = fs.readFileSync(path.join(__dirname, '../../clear-glass/src/options/store.js'), 'utf8');
-    assert.match(O, /cleardriver: \{ allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report' \}/, 'global defaults are 0.60.840\'s behaviour');
+    assert.match(O, /cleardriver: \{ allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report' \}/, 'global defaults are 0.60.858\'s behaviour');
     assert.match(fs.readFileSync(path.join(__dirname, '../../clear-glass/renderer/settings/sections/driver.js'), 'utf8'), /title: 'Jobs on every site'/);
   });
 
-  // 0.60.841 — found: 0.60.840's pane used select without importing it, and a source-text check could not see it. This RUNS the section's
+  // 0.60.859 — found: 0.60.858's pane used select without importing it, and a source-text check could not see it. This RUNS the section's
   // render with stand-ins for the settings kit and cg (no Electron here), so a name it uses and does not have fails the suite.
   await t('CDR-15', 'Settings › ClearDriver renders: every site\'s values, the bookmarks with their switch, the job box; Run reaches cleardriver:run', async () => {
     const vm = require('vm');

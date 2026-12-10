@@ -1,4 +1,4 @@
-// clear-glass/src/ai/login.eg — AC18 slice a2 (0.60.844): a provider login, made, signed out and renamed, step by step. James Brooks, 2026-12-10:
+// clear-glass/src/ai/login.eg — AC18 slice a2 (0.60.862): a provider login, made, signed out and renamed, step by step. James Brooks, 2026-12-10:
 // "bookmarks that link to the prodiver login with a macro or script that runa" · "the emerge compiler. never were supposed to make js files."
 // Logging in makes what asking needs, each piece only when it is missing: the account (NexusOptions, linked to the provider), its bookmark
 // on the provider (linked to the account, tagged "model"), the seeded macro "ask <provider>" bound to that bookmark, the site's ClearDriver

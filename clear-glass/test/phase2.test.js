@@ -104,7 +104,7 @@ console.log('\n[1] BookmarkStore');
     assert(updated.tags.includes('nexus'));
   });
 
-  // JA9 (0.60.839) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+  // JA9 (0.60.857) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
   test('JA9 setTags() sets the whole list: trimmed, no empty, no repeat in any case; a tag can be taken off; a missing bookmark is said', () => {
     const bk = new BookmarkStore();
     const { bookmark } = bk.add({ url: 'https://www.upwork.com/nx/search/jobs/', title: 'Upwork', agentId: 'a1', tags: ['old'] });

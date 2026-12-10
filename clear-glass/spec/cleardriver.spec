@@ -93,7 +93,7 @@ spec:
   tests:
     - "eg test clear-glass/src/driver/test/cleardriver.test.eg — CD-01..CD-06, 6 passed (2026-12-06)"
 
-# ADDENDUM 2026-12-10 (0.60.840) — the run (BM2 next)
+# ADDENDUM 2026-12-10 (0.60.858) — the run (BM2 next)
 # James Brooks, 2026-12-10: "Clear driver." Read as: build BM2's next, the run (docs/2026-11-05-bookmark-macros-phasemap.spec BM2 run_0_60_840).
 # - **MOD-CLEARDRIVER (cleardriver.eg), three rules added:** place(steps, fields) → { ok, fills, missing } (each step to the field carrying
 #   its learned element key, any case; one not on the page is missing, never guessed); pickable(name) → { ok, name } | { ok: false, why }
@@ -111,9 +111,9 @@ spec:
 # - **Gap in Emerge's build, said:** every `eg build` output ends with a direct-run line requiring emerge/emerge/lang/runtime.js (a crossing
 #   from clear-glass into emerge, in BM2's graph). It runs only when the built file is executed itself; not routed here.
 
-# ADDENDUM 2026-12-10 (0.60.841) — where a job opens, and every stop an option (his)
+# ADDENDUM 2026-12-10 (0.60.859) — where a job opens, and every stop an option (his)
 # James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." · "Can you add options for
-# all of that. Like turning it global or per site. This is an autonous system. I'm not a baby sitter". Newer than 0.60.840's refusal (§8.8).
+# all of that. Like turning it global or per site. This is an autonous system. I'm not a baby sitter". Newer than 0.60.858's refusal (§8.8).
 # - MOD-CLEARDRIVER: opens_in(profiles, bookmark) replaces profile_for's refusal: no account, the job's window; an account in the default
 #   profile, the default window; any other account, its own window acct-<account> (its own session, its sign-in restored). may_submit(policy,
 #   result) decides an automatic submit: only with submit = auto, every value in, nothing failed, nothing missing, no gap.

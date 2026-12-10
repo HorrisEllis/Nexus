@@ -324,13 +324,13 @@ class IpcBridge {
     const _cd = () => require('../driver/door.js');
     this.app.post('/cli/cleardriver/plan', _netRoute((b) => _cd().plan({ bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options }, b)));
     this.app.post('/cli/cleardriver/allow', _netRoute((b) => _cd().allow({ siteSettings: this.siteSettings }, b)));
-    // 0.60.840 the run (BM2 next) — James, 2026-12-10: "Clear driver." Over HTTP a run is always an agent's (by forced), so a site's "agents may
+    // 0.60.858 the run (BM2 next) — James, 2026-12-10: "Clear driver." Over HTTP a run is always an agent's (by forced), so a site's "agents may
     // drive" holds for RAID and Copilot; only the screen (IPC cleardriver:run) runs as him. It fills and stops: never a click, never a submit.
     this.app.post('/cli/cleardriver/run',  _netRoute((b) => _cd().run(this._cdDeps(), { ...b, by: 'agent' })));
     this.app.post('/cli/cleardriver/pick', _netRoute((b) => _cd().pick(this._cdDeps(), b)));
     this.app.get('/cli/cleardriver/sites', _netRoute(() => _cd().sites(this._cdDeps())));
-    // AC18 0.60.843 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to
-    // under the chat bar" · "guardian needs to be retired". 0.60.844 a2: "bookmarks that link to the prodiver login with a macro or script that
+    // AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to
+    // under the chat bar" · "guardian needs to be retired". 0.60.862 a2: "bookmarks that link to the prodiver login with a macro or script that
     // runa" · "the emerge compiler. never were supposed to make js files." Every decision is src/ai/door.eg (built by eg build); these routes
     // only read the stores and carry out its acts (_aiRun). The chat (RAID's copilot chat) reaches these routes and nothing else of Clear Glass.
     this.app.get('/cli/ai/logins',  _netRoute(async () => this._aiView('logins')));
@@ -962,7 +962,7 @@ class IpcBridge {
     // anywhere in this file before this.
     this.app.get('/cli/bookmarks', (req, res) => res.json({ bookmarks: this.bookmarks?.list(req.query) || [] }));
     this.app.post('/cli/bookmarks', (req, res) => res.json(this.bookmarks?.add(req.body) || { error: 'bookmarks unavailable' }));
-    // JA9 (0.60.839) — set a bookmark's whole tag list (agents, Copilot, `glass bookmark-tags`); the screen uses bookmarks:setTags
+    // JA9 (0.60.857) — set a bookmark's whole tag list (agents, Copilot, `glass bookmark-tags`); the screen uses bookmarks:setTags
     this.app.put('/cli/bookmarks/:id/tags', (req, res) => res.json(this.bookmarks ? this.bookmarks.setTags({ id: req.params.id, tags: (req.body || {}).tags }) : { error: 'bookmarks unavailable' }));
     this.app.delete('/cli/bookmarks/:id', (req, res) => res.json(this.bookmarks?.remove({ id: req.params.id }) || { error: 'bookmarks unavailable' }));
 
@@ -1170,7 +1170,7 @@ class IpcBridge {
   async runMacroAsPerson(d = {}) {
     if (!this.macroTool) return { error: 'macro tool not available' };
     const agentId = d.agentId || 'default';
-    // 0.60.844 AC18 a2 — a bookmark's macro that needs words he has not given (a login's "ask", which needs {{prompt}}) is not run when the
+    // 0.60.862 AC18 a2 — a bookmark's macro that needs words he has not given (a login's "ask", which needs {{prompt}}) is not run when the
     // bookmark opens: it waits, and says so. It runs when he asks from Copilot's chat, with his words.
     if (d.onOpen) { const g = await this.macroTool.execute({ action: 'get', name: d.name }); const need = ((g && g.macro && g.macro.params) || []).filter(p => !(d.params && p in d.params));
       if (need.length) return { ok: true, ran: false, waits: `${d.name} runs when you ask from Copilot's chat (it needs your ${need.join(', ')}); the page is open` }; }
@@ -1375,12 +1375,12 @@ class IpcBridge {
     ipcMain.handle('bookmarks:openWithState', async (e, d) => this._bookmarkOpenWithState(d));
     // §0.39.265 — attach / detach an account (the ★ dialog's check mark) or a snapshot
     ipcMain.handle('bookmarks:linkState',     async (e, d) => this.bookmarks?.linkState(d || {}));
-    // 0.60.840 ClearDriver's screen (Settings › ClearDriver › Jobs to bookmarks): his runs, his picks, his switch per site (person:true)
+    // 0.60.858 ClearDriver's screen (Settings › ClearDriver › Jobs to bookmarks): his runs, his picks, his switch per site (person:true)
     ipcMain.handle('cleardriver:sites', async () => require('../driver/door.js').sites(this._cdDeps()));
     ipcMain.handle('cleardriver:run',   async (e, d = {}) => require('../driver/door.js').run(this._cdDeps(), { ...d, by: 'person' }));
     ipcMain.handle('cleardriver:pick',  async (e, d = {}) => require('../driver/door.js').pick(this._cdDeps(), d));
     ipcMain.handle('cleardriver:allow', async (e, d = {}) => require('../driver/door.js').allow({ siteSettings: this.siteSettings }, { ...d, person: true }));
-    // JA9 (0.60.839) — Library › Bookmarks' Tags box: the whole list, set (bookmarks.setTags)
+    // JA9 (0.60.857) — Library › Bookmarks' Tags box: the whole list, set (bookmarks.setTags)
     ipcMain.handle('bookmarks:setTags', async (e, d = {}) => this.bookmarks ? this.bookmarks.setTags({ id: d.id, tags: d.tags }) : { error: 'bookmarks not ready' });
     // BM1 (0.60.403) — bind a macro to a bookmark; the name is checked against his macros
     ipcMain.handle('bookmarks:bindMacro', async (e, d = {}) => {
@@ -2383,8 +2383,8 @@ class IpcBridge {
     return { ok: true, gig: r.gig, warnings: r.warnings, parts: G.gigParts(r.gig), text: G.gigText(r.gig) };
   }
   // §JA3 0.60.230 — the pick, for the route and the IPC door: the tab the fill used (the dom bridge's), the picker, the save, a refill.
-  // 0.60.840 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
-  // AC18 0.60.844 — the logins' door is Emerge (src/ai/door.eg). This is its I/O only: the built door, loaded with the runtime Clear Glass
+  // 0.60.858 — what ClearDriver's door needs, from the live parts this bridge already holds (src/driver/door.js run, pick, sites)
+  // AC18 0.60.862 — the logins' door is Emerge (src/ai/door.eg). This is its I/O only: the built door, loaded with the runtime Clear Glass
   // already ships and the standard module loader (runCompiled's); what the stores hold now (_aiWorld); and each act it returns, carried out
   // as one store or window call (_aiAct). Nothing here decides.
   _aiDoor() {
@@ -2445,7 +2445,7 @@ class IpcBridge {
   _cdDeps() {
     return { bookmarks: this.bookmarks, siteSettings: this.siteSettings, options: this.options, driver: this.driver, dom: this.dom,
       gate: (agentId) => this._humanCheckGate(agentId), postEvent: (type, data) => { try { this.postEvent?.(type, data); } catch (_) {} },
-      // 0.60.841 — a bookmark's account opens in its own window (main's openAgentWindow for acct-<id>, the bookmarks bar's way), and every stop
+      // 0.60.859 — a bookmark's account opens in its own window (main's openAgentWindow for acct-<id>, the bookmarks bar's way), and every stop
       // is his setting, global or per site (site-settings readers, the one resolver)
       open: (d) => this.openFn?.(d), policy: (url) => require('../site-settings/readers').cleardriverPolicy(url) };
   }
@@ -2663,16 +2663,16 @@ class IpcBridge {
   // opportunity system's (lib/opportunity, served by Copilot); Clear Glass reaches them only through Copilot's routes (§5.15), and only these.
   // Copilot down → the screen says so; nothing here holds a copy.
   async _opportunityCall({ method = 'GET', path = '', body = null } = {}) {
-    // JA6 0.60.838: boards and sells (lib/opportunity/finding.eg) read through the same allowlist; both GET, both read-only
+    // JA6 0.60.856: boards and sells (lib/opportunity/finding.eg) read through the same allowlist; both GET, both read-only
     const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts|boards|sells)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
       ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/],
-      // JA7/JA8 0.60.842: his acts on an application (approve, dismiss, fill it in, submit, answered/interview/offer/no) and the follow-ups
+      // JA7/JA8 0.60.860: his acts on an application (approve, dismiss, fill it in, submit, answered/interview/offer/no) and the follow-ups
       // due; each is the route's own rule (approval and submit by 'user' only there), the screen only asks
       ['POST', /^\/api\/opportunity\/[\w-]+\/(approve|dismiss|prepare|submit|mark)$/], ['POST', /^\/api\/opportunity\/followups$/]];
     const m = String(method).toUpperCase(), p = String(path);
     if (!ALLOW.some(([am, re]) => am === m && re.test(p))) return { ok: false, error: `not an Applications route: ${m} ${p}` };
     const payload = body && m !== 'GET' ? JSON.stringify(body) : null;
-    // JA7 0.60.842: filling a form opens the page, waits for it and may draft answers with the model; submit waits for the page's answer
+    // JA7 0.60.860: filling a form opens the page, waits for it and may draft answers with the model; submit waits for the page's answer
     const waitMs = /\/(prepare|submit|followups)$/.test(p) ? 180000 : 8000;
     return new Promise((resolve) => {
       const req = require('http').request({ host: '127.0.0.1', port: Number(process.env.COPILOT_PORT || 3750), path: p, method: m, timeout: waitMs,

@@ -1,8 +1,8 @@
-// clear-glass/src/ai/ask.eg — AC18 slice a2 (0.60.844): asking a login is a ClearDriver run on its bookmark. James Brooks, 2026-12-10: "do it.
+// clear-glass/src/ai/ask.eg — AC18 slice a2 (0.60.862): asking a login is a ClearDriver run on its bookmark. James Brooks, 2026-12-10: "do it.
 // maybe upgrade it using the current clearglass> cleardriver? bookmarks that link to the prodiver login with a macro or script that runa".
 // The rules only: the macro a login's bookmark is seeded with, what a login still lacks before it can be asked, and when an answer has
 // settled, and the ask itself, step by step.
-// 0.60.844, James, 2026-12-10: "the emerge compiler. never were supposed to make js files." door.js and pages.js are gone. The ask is decided
+// 0.60.862, James, 2026-12-10: "the emerge compiler. never were supposed to make js files." door.js and pages.js are gone. The ask is decided
 // here, one step at a time (ask_start, ask_next): Emerge cannot wait, so each step is an act the bridge carries out (open the window, wait,
 // read the page, run the bookmark's macro) and what it saw comes back to ask_next. The selectors and timings are pages.node's.
 use "./pages.node" as node

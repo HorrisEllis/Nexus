@@ -166,7 +166,7 @@ class BookmarkStore {
     return this.data.some(b => b.url === url && b.agentId === agentId);
   }
 
-  // JA9 (0.60.839) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
+  // JA9 (0.60.857) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
   // setTags sets the WHOLE list (tag() below only ever adds), so a tag can be taken off too: trimmed, no empty, no repeat (any case).
   // A missing bookmark is said, not thrown. JA6's boards reads the tag "jobs" from here (lib/opportunity/finding.eg).
   setTags({ id, tags = [] } = {}) {

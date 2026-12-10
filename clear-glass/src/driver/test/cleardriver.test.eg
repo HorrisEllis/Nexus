@@ -43,7 +43,7 @@ test "CD-05 a job with nothing to fill is refused" {
   expect not D.plan({ values: {} }, BMS[0], SITE, PROFS).ok
 }
 
-// CD-06 rewritten 0.60.841 (his: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to."): it asserted that an
+// CD-06 rewritten 0.60.859 (his: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to."): it asserted that an
 // account in no profile was refused; now the page opens where its bookmark opens, and nothing is refused for its account (§8.8).
 test "CD-06 the page opens where its bookmark opens: no account, the job's window; the default profile's account, default; any other, its own window" {
   let none = D.plan({ values: { title: "x" }, agentId: "w7" }, BMS[1], SITE, { resolved: null, default: P1 })
@@ -56,7 +56,7 @@ test "CD-06 the page opens where its bookmark opens: no account, the job's windo
   expect ghost.ok and ghost.window == "acct-ghost" and ghost.profile == null
 }
 
-// 0.60.840 — the run. James Brooks, 2026-12-10: "Clear driver."
+// 0.60.858 — the run. James Brooks, 2026-12-10: "Clear driver."
 let FIELDS = [
   { cgId: "cg-1", keys: ["gig_title", "title"] },
   { cgId: "cg-2", keys: ["desc", "description", "tell buyers about it"] },
@@ -87,7 +87,7 @@ test "CD-09 values_of: name = value per line; the value keeps its own = signs; a
   expect not D.values_of("nothing here").ok
 }
 
-// 0.60.841 — James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter"
+// 0.60.859 — James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter"
 test "CD-10 may_submit: only with submit = auto, and only when every value went in, none failed, none missing, no gap" {
   let done = { filled: [{ key: "title" }], failed: [], missing: [], gaps: [] }
   expect D.may_submit({ submit: "auto" }, done).ok

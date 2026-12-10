@@ -1,9 +1,9 @@
-// clear-glass/src/ai/logins.eg — AC18 (0.60.843): each provider login is a model. James Brooks, 2026-12-10: "adding in the copiliot settings all the
+// clear-glass/src/ai/logins.eg — AC18 (0.60.861): each provider login is a model. James Brooks, 2026-12-10: "adding in the copiliot settings all the
 // provider logins, each login add to the models to can switch to under the chat bar" · "guardian needs to be retired".
 // The rules only: what logins there are, which of them are models, a new login's name, and what an answer from a page is. Clear Glass's
 // door (door.js) reads the accounts, the providers and each account's jar, and runs the page script; nothing here touches a window.
 
-// 0.60.844 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". Each login has its bookmark
+// 0.60.862 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". Each login has its bookmark
 // (a Clear Glass bookmark linked to the account, tagged "model"), and the bookmark's bound macro is how it is asked. askable now says only
 // that Clear Glass seeds the bookmark's macro for that provider at login; any provider whose bookmark he binds a macro to is a model.
 
@@ -76,7 +76,7 @@ fn answer(r: any): map {
   return { ok: false, why: "the page answered with no text" }
 }
 
-// 0.60.844 a2 — whether each login is signed in, decided here (it was door.js's): signed in when its jar holds a sign-in cookie on the site of a
+// 0.60.862 a2 — whether each login is signed in, decided here (it was door.js's): signed in when its jar holds a sign-in cookie on the site of a
 // provider it is linked to. The bridge reads the jars and says, per account, the sites its sign-in cookies are on (session-hub's isAuthCookie
 // and siteOf, the one test); per provider, its sites.
 /** { accountId: true|false } for each account linked to a provider */

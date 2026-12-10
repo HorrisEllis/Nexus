@@ -1,7 +1,7 @@
-// CHANGELOG-0.60.840: each heading a section box, its text verbatim. Edit this file; there is no .md.
+// CHANGELOG-0.60.858: each heading a section box, its text verbatim. Edit this file; there is no .md.
 
-field s-0-60-840-2026-12-10-cleardriver-run : section id "changelog.0.60.840.s-0-60-840-2026-12-10-cleardriver-run" uuid "3610061b-ebc0-47f4-9fb8-47ff4732792d" {
-  # 0.60.840 — 2026-12-10 — ClearDriver's run: a job to a bookmark, filled, held for your submit
+field s-0-60-840-2026-12-10-cleardriver-run : section id "changelog.0.60.858.s-0-60-840-2026-12-10-cleardriver-run" uuid "3610061b-ebc0-47f4-9fb8-47ff4732792d" {
+  # 0.60.858 — 2026-12-10 — ClearDriver's run: a job to a bookmark, filled, held for your submit
   James, 2026-12-10: "Clear driver." · 2026-12-06: "I want to have a plugin for accepting jobs that route to websites dom elements using
   element engine to pick elements. Map them to per site settings. Cleardriver." · "like we only load a bookmark by url and the system knows
   what to do with the request." · "yes. simple. elegant. per account."
@@ -21,7 +21,7 @@ field s-0-60-840-2026-12-10-cleardriver-run : section id "changelog.0.60.840.s-0
     bookmark macros 5/5, opportunity 29/29, Clear Glass phase 2 28/28.
 }
 
-field not-done : section id "changelog.0.60.840.not-done" uuid "689d3b3c-db5f-4cc2-b76c-1c35b73dba73" {
+field not-done : section id "changelog.0.60.858.not-done" uuid "689d3b3c-db5f-4cc2-b76c-1c35b73dba73" {
   ### Not done
   - The first live run: one bookmark on one site he switches on, in Clear Glass on his machine (no Electron here). The pane is checked by
     its source only.

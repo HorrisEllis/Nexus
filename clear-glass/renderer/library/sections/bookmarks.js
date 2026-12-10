@@ -63,7 +63,7 @@
   async function runBound(b) {
     if (!b.macro) return;
     const r = await cg.macros.run(b.macro, { agentId: b.agentId || 'default', onOpen: true }).catch(e => ({ error: e.message }));
-    if (r && r.waits) { toast(r.waits); return; }   // 0.60.844 AC18 a2 — a macro that needs his words waits for them
+    if (r && r.waits) { toast(r.waits); return; }   // 0.60.862 AC18 a2 — a macro that needs his words waits for them
     if (!r || r.error || r.ok === false) toast(`Macro ${b.macro} did not run: ${(r && (r.error || r.reason)) || 'no answer'}`);
     else toast(`Ran ${b.macro}`);
   }
@@ -95,7 +95,7 @@
         sel.addEventListener('change', () => busy(null, async () => { await cg.bookmarks.linkState({ id: b.id, accountId: sel.value || null }); b.accountId = sel.value || null; toast(sel.value ? 'Account attached' : 'Account removed'); }));
         return sel;
       };
-      // JA9 (0.60.839) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Tags, comma between; saved when the
+      // JA9 (0.60.857) — James, 2026-12-07: "like bookmarks. urls in clearglass. wyas to make it easy." Tags, comma between; saved when the
       // box loses focus or on Enter (the change event). Tag a job board "jobs" and Copilot's job finder searches it (Settings › Applications).
       const tagsBox = (b) => {
         const i = h('input', { type: 'text', class: 'bm-tags', placeholder: 'Tags, e.g. jobs', 'aria-label': 'Tags', value: (b.tags || []).join(', ') });

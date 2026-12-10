@@ -382,7 +382,7 @@ phases_addendum_2026_11_22:
     proof: "on a throwaway userData in real Electron: two profiles hold different logins, bookmarks and history; a bookmark opens in its own profile; every row from before the change is still in Default"
     axioms: "§10.3 one truth per kind of data, §5.15 one owner, §0.3 nothing lost, §8.6 linkState and the stores reused"
   AC18_provider_logins_are_models:
-    status: BUILT slices a (0.60.843) and a2 (0.60.844); slices b (inference and RAID routing) and c (Guardian retired) OPEN; the live sign-in and ask OPEN (his machine)
+    status: BUILT slices a (0.60.861) and a2 (0.60.862); slices b (inference and RAID routing) and c (Guardian retired) OPEN; the live sign-in and ask OPEN (his machine)
     james: >-
       2026-12-10: "can you integrate this into copilot chat." (warp-ui and clear-glass-lite, uploaded) · "into inference and into copilot chat as
       models to use. when signed in, they apprear on the model menu under the chat bar. like using them to add models to copilot and riad which
@@ -412,7 +412,7 @@ phases_addendum_2026_11_22:
       ran in Clear Glass's default session (only routed windows gave the page their partition), so "signed in as that account" never reached
       the page; the page now runs in the account's own jar.
     slices: >-
-      a (0.60.843): the above. a2 (0.60.844): each login is a Clear Glass bookmark on the provider, linked to the account and tagged "model",
+      a (0.60.861): the above. a2 (0.60.862): each login is a Clear Glass bookmark on the provider, linked to the account and tagged "model",
       bound to a macro ("ask <provider>": wait for the chat box, paste his words, send), and its site's ClearDriver settings say where the
       answers are (cleardriver.answer, cleardriver.busy; ClearDriver switched on for that site at login, his act). Asking is a ClearDriver run
       on that bookmark: its window, the answers counted, the bound macro run with his words, the page read until a new answer settles. Any
@@ -554,7 +554,7 @@ phases_addendum_2026_11_22:
 # Not yet: checked live (Clear Glass and the COS window that hosts the session hook were both down at release). Separately, ErosmancerOS
 # exits with code 1 because body-parser, accepts and array-flatten are missing from node_modules (Express needs them): open.
 
-# ADDENDUM 2026-12-10 (AC18, 0.60.843) — provider logins are models; Guardian not used
+# ADDENDUM 2026-12-10 (AC18, 0.60.861) — provider logins are models; Guardian not used
 # James, 2026-12-10, with warp-ui and clear-glass-lite uploaded: "can you integrate this into copilot chat." · "into inference and into copilot chat as
 # models to use. when signed in, they apprear on the model menu under the chat bar. like using them to add models to copilot and riad which can route
 # them" · then, to the coder's question whether Guardian's scripts or the upload's should answer: "okay but guardian needs to be retired. imagine
@@ -564,15 +564,15 @@ phases_addendum_2026_11_22:
 # message is typed into that login's own window and its answer read back (warp-ui's ask, its page functions Guardian's as warp-ui lifted them).
 # Clear Glass owns it all (src/ai: logins.eg, pages.js, door.js; /cli/ai/*; command glass ai); the chat only asks its routes.
 # Found and fixed: an account window's page ran in Clear Glass's default session (only routed windows gave their page their partition), so the
-# sign-in restored into the account's jar never reached the page. Every account window's page (the bookmarks bar's too, and 0.60.841–842's)
+# sign-in restored into the account's jar never reached the page. Every account window's page (the bookmarks bar's too, and 0.60.859–842's)
 # now runs in the account's own jar: it is signed in as that account only, once signed in there or restored from the vault.
 # Not brought in from the uploads: warp-ui's contract builder (drafting a Drawbridge contract), clear-glass-lite's guardian-lite capture API,
 # userscripts runner and CLI. Asked of him, unanswered: whether any of them is wanted.
 # Left as found: Clear Glass's provider registry still refreshes its list from Guardian when Guardian answers, its built-in list otherwise.
-# ADDENDUM 2026-12-10 (0.60.844) — AC18 slice a2. James, 2026-12-10: "do it. maybe upgrade it using the current clearglass> cleardriver? bookmarks that link to the prodiver login with a macro or script that runa" · "emerge code only" · "the emerge compiler. never were supposed to make js files."
-# Built: each login is a bookmark (linked to its account, tagged "model") bound to its "ask <provider>" macro; asking is a ClearDriver run on it. The door is Emerge (door.eg, ask.eg, login.eg, pages.node), built by eg build; door.js and pages.js (0.60.843) are removed.
+# ADDENDUM 2026-12-10 (0.60.862) — AC18 slice a2. James, 2026-12-10: "do it. maybe upgrade it using the current clearglass> cleardriver? bookmarks that link to the prodiver login with a macro or script that runa" · "emerge code only" · "the emerge compiler. never were supposed to make js files."
+# Built: each login is a bookmark (linked to its account, tagged "model") bound to its "ask <provider>" macro; asking is a ClearDriver run on it. The door is Emerge (door.eg, ask.eg, login.eg, pages.node), built by eg build; door.js and pages.js (0.60.861) are removed.
 # Emerge cannot call a function it is handed, or wait (checked: "only fn values can be called"; no async). So door.eg returns one act at a time and the bridge carries it out: _aiRun, _aiAct, _aiWorld in clear-glass/src/ipc/bridge.js, each act one store or window call, no decision there. That is JS in an existing file; building waiting into Emerge would remove it.
 # The driver gains paste: his own words at once. His rule of 2026-10-30 paces "any input not from me"; his chat message is from him (the coder's reading, said to him). insertText and type stay paced.
 # Found by the tests: in Emerge "{{" is an escaped brace, so the seeded macro held {prompt} and his words would never have gone in. Fixed ("\{\{prompt\}\}"), and AC18-05 now checks the length.
 # Changed from Guardian's selectors (the coder's): ChatGPT busy no longer includes [class*="loading"], and Gemini's no longer [aria-label*="Stop"] (both match parts that are always on the page, so an ask would never settle); ChatGPT's stop button added. Not checked on the live sites.
-# Not done: slices b and c; the live sign-in and ask (his machine); his existing ChatGPT/Gemini logins made in 0.60.843 have no bookmark yet: Open / Sign in on each, under Copilot's ⚙ › Logins, makes it.
+# Not done: slices b and c; the live sign-in and ask (his machine); his existing ChatGPT/Gemini logins made in 0.60.861 have no bookmark yet: Open / Sign in on each, under Copilot's ⚙ › Logins, makes it.

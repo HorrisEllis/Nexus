@@ -101,7 +101,7 @@ class ClearDriver {
       case 'check':          return this._check(agentId, args);
       case 'setValue':       return this._setValue(agentId, args);
       case 'insertText':     return this._insertText(agentId, args);
-      case 'paste':          return this._paste(agentId, args);          // 0.60.844 AC18 a2 — his own words, in at once
+      case 'paste':          return this._paste(agentId, args);          // 0.60.862 AC18 a2 — his own words, in at once
       case 'gate':           return this._gateCheck(agentId, args);   // 2026-10-30 UG4 — check a gate, one of his by id, or all of his on the page
       case 'pressKey':       return this._pressKey(agentId, args);
       case 'upload':         return this._upload(agentId, args);
@@ -1209,12 +1209,12 @@ class ClearDriver {
   // there, insert as typed text (Electron's insertText; execCommand when there is none), Enter between lines; then read it back.
   async _insertText(agentId, { selector, text = '' } = {}) {
     // 2026-10-30 — paced like a person's typing (or ErosmancerOS's), never inserted at once. The at-once body it kept since 0.60.290 is now
-    // _paste (0.60.844), for his own words only
+    // _paste (0.60.862), for his own words only
     if (!selector) throw new Error('insertText requires selector');
     const t = await this._humanType(agentId, { selector, text: String(text), replace: true }); return { ok: true, rich: t.rich, shown: t.shown, via: t.via, ...(t.viaWhy ? { viaWhy: t.viaWhy } : {}) };
   }
 
-  // 0.60.844 AC18 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". His own words, sent
+  // 0.60.862 AC18 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". His own words, sent
   // from his chat to a provider's page, go in at once, the way a person's paste does: his rule of 2026-10-30 paces "any input not from me", and
   // his message is from him. Everything else stays paced (insertText, type). This is the at-once body insertText kept since 0.60.290.
   async _paste(agentId, { selector, text = '' } = {}) {

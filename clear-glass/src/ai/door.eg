@@ -1,4 +1,4 @@
-// clear-glass/src/ai/door.eg — AC18 (0.60.844): the provider logins as models, Clear Glass's door, in Emerge. James Brooks, 2026-12-10: "adding in
+// clear-glass/src/ai/door.eg — AC18 (0.60.862): the provider logins as models, Clear Glass's door, in Emerge. James Brooks, 2026-12-10: "adding in
 // the copiliot settings all the provider logins, each login add to the models to can switch to under the chat bar" · "bookmarks that link to the
 // prodiver login with a macro or script that runa" · "the emerge compiler. never were supposed to make js files."
 // The routes (/cli/ai/*) hand this what Clear Glass's stores hold now (world) and carry out the acts it returns, one at a time; every decision

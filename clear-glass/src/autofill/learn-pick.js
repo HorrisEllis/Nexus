@@ -192,7 +192,7 @@ async function saveMacro(macroTool, siteSettings, url, { nodesDir = null } = {})
  *   → { ok:true, fieldType, fieldKey, stable, cgId, origin, learned, fill? } | { ok:false, cancelled?, error }
  * wc: the application tab's webContents (executeJavaScript / getURL). fill (default true): fill the page again with the new map.
  */
-// 0.60.840 (BM2's run) — James, 2026-12-10: "Clear driver." · 2026-12-06: "Yes but any site and element." anyName: ClearDriver's own door
+// 0.60.858 (BM2's run) — James, 2026-12-10: "Clear driver." · 2026-12-06: "Yes but any site and element." anyName: ClearDriver's own door
 // (src/driver/door.js pick) may learn ANY name a job carries, already checked there by cleardriver.eg pickable; autofill's own Pick keeps
 // its list. With anyName the fill after the pick is off: the name is a job's, not the profile's.
 async function pickAndLearn({ wc, dom, autofillStore, siteSettings, fieldType, agentId = 'default', profileId, label, fill = true, minConfidence = 'medium', pickerSource, checkerSource, macroTool = null, nodesDir = null, anyName = false } = {}) {

@@ -152,7 +152,7 @@ spec:
       proof: "pure: macroFor builds steps/params/urlPattern from learned + selectors and lists the fields left out; saveMacro replaces an existing macro and exports the node; pickAndLearn with a fake tab saves the selector and the macro; Forget rebuilds it; on screen the Pick says the macro"
 
     JA6_finding:
-      status: BUILT (0.60.838); the live run with the local model OPEN (his machine)
+      status: BUILT (0.60.856); the live run with the local model OPEN (his machine)
       james: "Do this. Please." (2026-12-10, to building JA6 next, the canvas work set aside) · 2026-12-07: "expand it all you can for jobs,
         applications, finding" · "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
       depends_on: [JA5_the_pick_is_also_a_macro]
@@ -173,7 +173,7 @@ spec:
         is his machine's (Ollama, Clear Glass), untested until Cortex answers RAID again (said)."
 
     JA9_his_urls:
-      status: BUILT (0.60.839); the box driven in Clear Glass OPEN (his machine)
+      status: BUILT (0.60.857); the box driven in Clear Glass OPEN (his machine)
       james: "Continue." (2026-12-10, to the tag box) · 2026-12-07: "okay but autofill needs to hold all the data. i need your help. like
         bookmarks. urls in clearglass. wyas to make it easy." · "linkedin. indeed. upwork."
       depends_on: [JA6_finding]
@@ -189,7 +189,7 @@ spec:
         IPC answer through the same method; the screen's box is in Library › Bookmarks (driven in Clear Glass on his machine, no Electron here)."
 
     JA7_applying:
-      status: BUILT (0.60.842); the first live application OPEN (his machine)
+      status: BUILT (0.60.860); the first live application OPEN (his machine)
       james: "yes" (2026-12-10, to applying next, then tracking) · 2026-12-10: "bookmarks are hooked into the cookies. They open the account
         they linked to." · "This is an autonous system. I'm not a baby sitter" · 2026-12-07: "expand it all you can for jobs, applications, finding"
       depends_on: [JA6_finding, JA9_his_urls, AP4_applications_screen, BM2_a_job_comes_to_a_bookmark]
@@ -202,7 +202,7 @@ spec:
         Stands on what exists (§8.6): lib/opportunity's prepare (2026-09-27) already opens the page, passes a login wall to him, presses one
         Apply, fills from Clear Glass autofill, the answer bank and the drafts (cover letter, screening answers), uploads the resume
         (planFill 'upload'), and stops at READY; submit is his, or the agent's only under his policy (ToS platforms need his
-        acknowledgement). JA7 adds what was missing. The window (his 0.60.841 rule carried here): finding.eg window_for picks the account
+        acknowledgement). JA7 adds what was missing. The window (his 0.60.859 rule carried here): finding.eg window_for picks the account
         linked to his bookmark on the listing's site (a subdomain is the same site), and Clear Glass opens acct-<id> as that account's own
         signed-in window when an agent asks for it (openBackgroundTab → openAgentWindow), never a second cookie jar; no linked bookmark →
         its own window, said in the stage history. The screen: Settings › Applications shows on each job the acts its stage allows
@@ -212,7 +212,7 @@ spec:
         Clear Glass down said; the proxy's allowlist), shown to fail with the bookmark lookup removed. The live application is his machine's."
 
     JA8_tracking:
-      status: BUILT (0.60.842); read in the chat OPEN (Copilot's tools already list and mark)
+      status: BUILT (0.60.860); read in the chat OPEN (Copilot's tools already list and mark)
       james: "yes" (2026-12-10) · 2026-12-07 (the JA8 line): each application "its contact (opportunity contacts, 0.60.281), its date and its
         state (sent, answered, interview, no), so follow-ups are asked for by date"
       depends_on: [JA7_applying]
@@ -373,7 +373,7 @@ James, 2026-11-01: "Radios and checkboxes. Can we add that to autofill?"
 # it ... or be a really direct neish. like he said he was a service for hosting winnery sites. like i want to start my own business" — so JA6
 # also records what sells (a listing's service and price, counted by kind), to show which service to learn or offer; his niche is his to choose.
 
-## ADDENDUM 2026-12-10 (JA6, 0.60.838) — finding: most of it already existed; the 2026-12-07 finding is corrected
+## ADDENDUM 2026-12-10 (JA6, 0.60.856) — finding: most of it already existed; the 2026-12-07 finding is corrected
 James, 2026-12-10: "Do this. Please." (to building JA6 next, the canvas work set aside.)
 - **Corrected (§0.0, §8.6).** The 2026-12-07 note above says "there is no finder of job listings". That was wrong: lib/opportunity
   (James, 2026-09-27: "do anything you can to help me automate job applications, fiverr, etc. expand it as much as possible.") captures a
@@ -386,24 +386,24 @@ James, 2026-12-10: "Do this. Please." (to building JA6 next, the canvas work set
   coder put finding.eg beside the pipeline it reads rather than split it. Where the opportunity pipeline belongs (Copilot serves its route)
   is his call, not decided here.
 
-## ADDENDUM 2026-12-10 (JA9, 0.60.839) — the boards are tagged from the Library
-James, 2026-12-10: "Continue." (to the tag box, after 0.60.838 found that tags could be read but never set from any screen.)
+## ADDENDUM 2026-12-10 (JA9, 0.60.857) — the boards are tagged from the Library
+James, 2026-12-10: "Continue." (to the tag box, after 0.60.856 found that tags could be read but never set from any screen.)
 - Found: Clear Glass's bookmark store had tag() (adds only, throws on a missing bookmark) and nothing reached it: no route, no IPC, no
-  screen. So the step 0.60.838 gave him ("tag the boards jobs") could not be done without a command.
+  screen. So the step 0.60.856 gave him ("tag the boards jobs") could not be done without a command.
 - Built: setTags (the whole list; tag() kept as it was, a test relies on it), IPC bookmarks:setTags, PUT /cli/bookmarks/:id/tags,
   `glass bookmark-tags`, and a Tags box on each bookmark in Library › Bookmarks. A board tagged "jobs" there is what JA6's boards finds
   (clear-glass/test/phase2.test.js, 28/28).
 - JavaScript, said (§17.13): setTags and the box are Clear Glass's own JavaScript, beside bindMacro (BM1) in the same store and screen; no
   rule in it beyond trimming and dropping repeats.
 
-## ADDENDUM 2026-12-10 (JA7, JA8, 0.60.842) — applying and tracking: built on lib/opportunity; written as phases
+## ADDENDUM 2026-12-10 (JA7, JA8, 0.60.860) — applying and tracking: built on lib/opportunity; written as phases
 James, 2026-12-10: "yes" (to "Next: applying to jobs (JA7), then tracking them (JA8)").
 - Read first: lib/opportunity already applies and tracks (prepare, submit, markResponse, followups, contacts). What was missing: the window
-  (prepare used its own cookie jar, persist:opportunity, where his 0.60.841 rule says a bookmark opens the account it is linked to) and his way
+  (prepare used its own cookie jar, persist:opportunity, where his 0.60.859 rule says a bookmark opens the account it is linked to) and his way
   in (Settings › Applications only listed jobs; approve, fill, submit and the answers had no button, and he does not do CLI). Both are built,
   as JA7_applying and JA8_tracking above, the rules in Emerge (finding.eg window_for, acts_for).
 - Changed on purpose: 0.60.281 (AP4) kept the screen's proxy to reading and contacts, and OC-05 asserted submit was refused there. His acts
   now pass (the routes keep their own rule: approve and submit are 'user' only there); OC-05 now asserts a non-act write is still refused.
 - Two submit settings exist and are not yet one (to his call): lib/opportunity's policy (manual | approve | auto per platform, and auto on
   LinkedIn, Indeed, Upwork, Fiverr needs acknowledgeTos because their terms forbid automated applying) and ClearDriver's per-site submit
-  (0.60.841). The agent's auto submit here still follows the first.
+  (0.60.859). The agent's auto submit here still follows the first.

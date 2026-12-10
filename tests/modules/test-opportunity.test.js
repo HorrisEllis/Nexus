@@ -376,7 +376,7 @@ async function run() {
     assert.ok(!/require\(['"]adm-zip['"]\)/.test(fs.readFileSync(path.join(__dirname, '../../lib/opportunity/index.js'), 'utf8')));
   });
 
-  // JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
+  // JA6 0.60.856 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it"
   await t('OP-JA6', 'finding: boards are his bookmarks tagged "jobs", asked of Clear Glass; sells counts services across captured listings with prices; tool, route, command, allowlist, screen', async () => {
     const O = require('../../lib/opportunity/index.js');
     const asked = [];

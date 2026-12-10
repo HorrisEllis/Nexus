@@ -61,10 +61,10 @@ fn learned(settings: map): map {
   return m
 }
 
-/** where the page opens: where its bookmark opens (0.60.841). James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They
+/** where the page opens: where its bookmark opens (0.60.859). James Brooks, 2026-12-10: "Nope. So bookmarks are hooked into the cookies. They
  *  open the account they linked to." No account: the job's own window. An account in the default profile: the default window. Any other
  *  account: its own window, acct-<account>, with its own session and its sign-in restored (the bookmarks bar's account windows). Never refused.
- *  (0.60.745's profile_for refused an account in no profile, and 0.60.840 refused one in another profile; both superseded, §8.8.) */
+ *  (0.60.745's profile_for refused an account in no profile, and 0.60.858 refused one in another profile; both superseded, §8.8.) */
 fn opens_in(profiles: map, bookmark: map, job: map): map {
   let a = _acct(bookmark)
   let d = get(profiles, "default", null)
@@ -97,7 +97,7 @@ fn plan(job: map, bookmark: map, settings: map, profiles: map): map {
            held: "submit is his: the plan fills and stops" }
 }
 
-// 0.60.840 — the run (BM2 next). James Brooks, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system
+// 0.60.858 — the run (BM2 next). James Brooks, 2026-12-10: "Clear driver." · 2026-12-06: "like we only load a bookmark by url and the system
 // knows what to do with the request." The door opens the page and reads its fields; these rules decide, and nothing here touches a page.
 //
 //   place(steps, fields) → { ok, fills: [{ key, element, cgId, value }], missing: [{ key, element }] }
@@ -144,7 +144,7 @@ fn values_of(text: string): map {
   return { ok: true, values: values, bad: bad }
 }
 
-/** may it submit by itself (0.60.841)? Only when his settings say auto (site, else global) and the run left nothing undone: every value in,
+/** may it submit by itself (0.60.859)? Only when his settings say auto (site, else global) and the run left nothing undone: every value in,
  *  nothing failed, nothing missing, no gap. Otherwise held, and why. James Brooks, 2026-12-10: "This is an autonous system. I'm not a baby sitter" */
 fn may_submit(policy: map, result: map): map {
   if get(policy, "submit", "hold") != "auto" { return { ok: false, why: "held: submit is set to hold (Settings › ClearDriver, or the site's)" } }

@@ -15,7 +15,7 @@
  *   passwordPolicy(url)   → { offer: 'ask'|'never', autofill, accountId } | null
  *   resumeMode(url)       → 'off' | 'scroll' | 'scroll+forms' | null
  *   driverPolicy(url)     → { allowed, navTimeoutMs, waitTimeoutMs, from } | null
- *   cleardriverPolicy(url) → { allowed, submit, humanCheck, waitMs, gaps, from } | null   (0.60.841, ClearDriver's jobs)
+ *   cleardriverPolicy(url) → { allowed, submit, humanCheck, waitMs, gaps, from } | null   (0.60.859, ClearDriver's jobs)
  *   meshAgent(url)        → { enabled, agent } | null
  *   guardianPolicy(url)   → { listen, capture } | null
  *   tabMode(url)          → 'site' | 'off' | null   (0.60.273 FG1)
@@ -60,7 +60,7 @@ function driverPolicy(url) {
   };
 }
 
-// 0.60.841 — ClearDriver's jobs on this site (src/driver/door.js run): each value the site's, else the global option, else the default; from says which
+// 0.60.859 — ClearDriver's jobs on this site (src/driver/door.js run): each value the site's, else the global option, else the default; from says which
 function cleardriverPolicy(url) {
   const p = _profile('cleardriver', url);
   if (!p || !p.cleardriver) return null;

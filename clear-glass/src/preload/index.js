@@ -23,7 +23,7 @@ contextBridge.exposeInMainWorld('ClearGlass', {
   },
 
   // ── Driver ────────────────────────────────────────────────────────────
-  // 0.60.840 ClearDriver's run (BM2): a job to a bookmark, filled and held for his submit; his pick per gap; his switch per site
+  // 0.60.858 ClearDriver's run (BM2): a job to a bookmark, filled and held for his submit; his pick per gap; his switch per site
   cleardriver: {
     sites: ()        => ipcRenderer.invoke('cleardriver:sites'),
     run:   (payload) => ipcRenderer.invoke('cleardriver:run', payload),     // { bookmark | url, account?, values | text, agentId? }
@@ -369,7 +369,7 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     openWithState: (payload) => ipcRenderer.invoke('bookmarks:openWithState', payload),
     linkState:     (payload) => ipcRenderer.invoke('bookmarks:linkState',     payload),
     bindMacro:     (payload) => ipcRenderer.invoke('bookmarks:bindMacro',     payload),   // BM1 (0.60.403): { id, macro | null }
-    setTags:       (payload) => ipcRenderer.invoke('bookmarks:setTags',       payload),   // JA9 (0.60.839): { id, tags: [] } — the whole list
+    setTags:       (payload) => ipcRenderer.invoke('bookmarks:setTags',       payload),   // JA9 (0.60.857): { id, tags: [] } — the whole list
   },
 
   // ── History — §fix 2026-09-02 ────────────────────────────────────────

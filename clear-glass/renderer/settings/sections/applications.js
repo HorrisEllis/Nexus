@@ -7,11 +7,11 @@
  * /api/opportunity); this screen reaches them only through cg.applications.call → the bridge's allowlisted proxy (§5.15). A contact is
  * captured when a job page is read (opp capture / prepare), or added here by hand; edited here; archived, never deleted.
  *
- * JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it".
+ * JA6 0.60.856 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it".
  * Two panes: Job boards (the bookmarks tagged "jobs", the list Copilot searches) and What sells (each service across the listings
  * captured, how many and their prices; lib/opportunity/finding.eg). Each loads on its own: one failing is said in its pane only.
  *
- * JA7/JA8 0.60.842 — James, 2026-12-10: "yes" (to applying, then tracking) · "This is an autonous system. I'm not a baby sitter".
+ * JA7/JA8 0.60.860 — James, 2026-12-10: "yes" (to applying, then tracking) · "This is an autonous system. I'm not a baby sitter".
  * Each application's row carries his acts for its stage (lib/opportunity/finding.eg acts_for, sent with the list): Approve, Fill it in
  * (opened in the account linked to his bookmark on that site, signed in), Submit, and after it is sent Answered, Interview, Offer, No.
  * Follow-ups due marks what has waited past his follow-up days and drafts each follow-up. Every act is the route's own rule.

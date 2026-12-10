@@ -8,11 +8,11 @@
  *       the bookmark (bookmark_for over every bookmark), its site's settings (getAllForOrigin), the profile its account is in
  *       (options.resolveProfile: profiles.eg, the one source of truth for cookies) and the default profile.
  *   allow({ siteSettings }, { url, on, person }) → { ok, origin, allowed } — his switch for a site, only with person:true.
- *   run(deps, job) → { ok, url, agentId, filled, failed, gaps, missing, held } (0.60.840): the plan, the page opened in the agent's window, the
+ *   run(deps, job) → { ok, url, agentId, filled, failed, gaps, missing, held } (0.60.858): the plan, the page opened in the agent's window, the
  *       human-check gate, the page's fields asked of the DOM, cleardriver.eg's place, each value set; then it stops. Never a click, never a
  *       submit. deps: { bookmarks, siteSettings, options, driver, dom, gate(agentId), postEvent }. A job may carry text ("name = value"
  *       lines, values_of) in place of values. by: 'person' when he runs it on screen, else 'agent' (the site's "agents may drive" holds).
- *       0.60.841 (his "Nope ... They open the account they linked to" · "add options for all of that ... global or per site ... I'm not a baby
+ *       0.60.859 (his "Nope ... They open the account they linked to" · "add options for all of that ... global or per site ... I'm not a baby
  *       sitter"): the page opens where its bookmark opens (its account's own window, deps.open); every stop is a setting, global or per
  *       site (deps.policy → site-settings readers cleardriverPolicy): allowed, submit hold|auto, humanCheck stop|wait|ignore, waitMs, gaps
  *       report|pick. deps also: open({ agentId, url }), policy(url), waitStepMs (tests).
@@ -32,7 +32,7 @@ function rules() {
 }
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
-// 0.60.841 — the site's ClearDriver settings, resolved: the site's value, else the global option, else the default (site-settings readers
+// 0.60.859 — the site's ClearDriver settings, resolved: the site's value, else the global option, else the default (site-settings readers
 // cleardriverPolicy, through deps.policy). With no resolver (a test, or Clear Glass still starting) the site's own store is read, as before.
 const POLICY_DEFAULTS = { allowed: false, submit: 'hold', humanCheck: 'stop', waitMs: 120000, gaps: 'report' };
 function policyFor({ policy, siteSettings }, url) {
@@ -71,7 +71,7 @@ function allow({ siteSettings }, { url, on, person } = {}) {
 }
 
 
-// ── the run (0.60.840, BM2 next) ──────────────────────────────────────────────────────────────────────────────────────────────────
+// ── the run (0.60.858, BM2 next) ──────────────────────────────────────────────────────────────────────────────────────────────────
 async function run(deps = {}, job = {}) {
   const { driver, dom, gate, postEvent } = deps;
   try {
@@ -84,8 +84,8 @@ async function run(deps = {}, job = {}) {
     }
     const p = plan(deps, job);
     if (!p.ok) return p;
-    // 0.60.841 — his: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." The page opens where its bookmark
-    // opens (cleardriver.eg opens_in): its account's own window, with its session and sign-in, when it has one. 0.60.840 refused it here.
+    // 0.60.859 — his: "Nope. So bookmarks are hooked into the cookies. They open the account they linked to." The page opens where its bookmark
+    // opens (cleardriver.eg opens_in): its account's own window, with its session and sign-in, when it has one. 0.60.858 refused it here.
     if (!driver || !dom) return { ok: false, why: 'ClearDriver needs the driver and the DOM bridge (Clear Glass is still starting?)' };
     const pol = p.policy || POLICY_DEFAULTS;
     const agentId = p.window || job.agentId || 'default';
@@ -144,7 +144,7 @@ async function run(deps = {}, job = {}) {
   } catch (e) { return { ok: false, why: `ClearDriver: ${e.message}` }; }
 }
 
-// 0.60.841 — submit = auto: the form that holds the first filled field is submitted the way a person's Enter or button does (requestSubmit:
+// 0.60.859 — submit = auto: the form that holds the first filled field is submitted the way a person's Enter or button does (requestSubmit:
 // the page's own checks run). No form, or the page refuses, is said, and the run counts as held.
 async function submitForm(dom, agentId, cgId) {
   if (!cgId) return { ok: false, why: 'no filled field to find the form by' };

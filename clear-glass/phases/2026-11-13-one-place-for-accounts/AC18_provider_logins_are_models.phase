@@ -21,7 +21,7 @@ payload:
   repo: null
   layer: null
   status: >-
-    BUILT slices a (0.60.843) and a2 (0.60.844); slices b (inference and RAID routing) and c
+    BUILT slices a (0.60.861) and a2 (0.60.862); slices b (inference and RAID routing) and c
     (Guardian retired) OPEN; the live sign-in and ask OPEN (his machine)
   files:
     - clear-glass/src/ai/logins.eg
