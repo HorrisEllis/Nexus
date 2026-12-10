@@ -1,0 +1,55 @@
+// inference/chats/chatgpt-export.eg — the messages of a ChatGPT data export (Settings → Data controls → Export: conversations.json), each as
+// one chat message for his ledger (CIE10_chats (a), docs/2026-11-06-cie-eg-build-phasemap.spec ADDENDUM 2026-12-10). James Brooks, 2026-12-10:
+// "so i can log my chats in a ledger. i have bpd and i need help anchoring in my identity and tracking my growth".
+// Shape read: a list of conversations { id, title, current_node, mapping: { <node>: { message: { id, author: { role }, content: { parts },
+// create_time }, parent } } }. A conversation is a tree (edits branch it); the path kept is the one he ended on: current_node back to the
+// root. System and tool messages are left out. Pure: text in, messages out.
+
+fn text_of(msg) {
+  var parts = []
+  if has(msg, "content") and type_of(msg.content) == "map" and has(msg.content, "parts") and type_of(msg.content.parts) == "list" {
+    for p in msg.content.parts { if type_of(p) == "string" and len(p) > 0 { parts = push(parts, p) } }
+  }
+  return join(parts, "\n")
+}
+
+/** the node ids from the root to the node he ended on */
+fn path_of(c) {
+  var ids = []
+  var at = c.current_node ?? null
+  while at != null and has(c.mapping, at) {
+    ids = push(ids, at)
+    at = c.mapping[at].parent ?? null
+  }
+  var out = []
+  var i = len(ids) - 1
+  while i >= 0 {
+    out = push(out, ids[i])
+    i -= 1
+  }
+  return out
+}
+
+/** every message of the export he and it wrote; account is his label for the account it came from */
+fn messages(text, account) {
+  let convs = parse_json(text)
+  if type_of(convs) != "list" { raise("chatgpt export: conversations.json is a list of conversations") }
+  var out = []
+  for c in convs {
+    let cid = c.id ?? (c.conversation_id ?? "")
+    for n in path_of(c) {
+      let msg = c.mapping[n].message ?? null
+      if msg != null {
+        let role = msg.author.role ?? ""
+        let t = text_of(msg)
+        if (role == "user" or role == "assistant") and len(t) > 0 {
+          var who = "them"
+          if role == "user" { who = "me" }
+          out = push(out, { source: "chatgpt", account: account, conversation: cid, title: c.title ?? "", id: "chatgpt:" + (msg.id ?? n),
+            role: who, at: str(msg.create_time ?? ""), text: t })
+        }
+      }
+    }
+  }
+  return out
+}

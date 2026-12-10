@@ -1,0 +1,37 @@
+// inference/chats/claude-export.eg — the messages of a Claude data export (Settings → Privacy → Export data: conversations.json), each as one
+// chat message for his ledger (CIE10_chats (a), docs/2026-11-06-cie-eg-build-phasemap.spec ADDENDUM 2026-12-10). James Brooks, 2026-12-10:
+// "so i can log my chats in a ledger. i have bpd and i need help anchoring in my identity and tracking my growth".
+// Shape read: a list of conversations { uuid, name, created_at, chat_messages: [{ uuid, sender: human|assistant, text, content: [{ type,
+// text }], created_at }] }. Pure: text in, messages out.
+
+fn text_of(m) {
+  if has(m, "text") and type_of(m.text) == "string" and len(m.text) > 0 { return m.text }
+  var parts = []
+  if has(m, "content") and type_of(m.content) == "list" {
+    for c in m.content { if type_of(c) == "map" and has(c, "text") and type_of(c.text) == "string" { parts = push(parts, c.text) } }
+  }
+  return join(parts, "\n")
+}
+
+fn role_of(sender) {
+  if sender == "human" { return "me" }
+  return "them"
+}
+
+/** every message of the export, oldest conversation's first; account is his label for the account it came from */
+fn messages(text, account) {
+  let convs = parse_json(text)
+  if type_of(convs) != "list" { raise("claude export: conversations.json is a list of conversations") }
+  var out = []
+  for c in convs {
+    let title = c.name ?? ""
+    for m in (c.chat_messages ?? []) {
+      let t = text_of(m)
+      if len(t) > 0 {
+        out = push(out, { source: "claude", account: account, conversation: c.uuid, title: title, id: "claude:" + m.uuid,
+          role: role_of(m.sender), at: str(m.created_at ?? ""), text: t })
+      }
+    }
+  }
+  return out
+}

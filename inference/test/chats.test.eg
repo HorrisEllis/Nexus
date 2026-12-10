@@ -1,0 +1,59 @@
+// inference/test/chats.test.eg — CIE10_chats (a): his exports into his ledger, without a model, COS or his real data. Exports shaped as the
+// real ones; the ledger in a folder made for the run and removed. Run from Nexus's folder: emerge.exe inference/test/chats.test.eg -o t.exe
+// --target windows, then t.exe. Each line CH-nn PASS or FAIL; the last line the count; exit 1 when one failed.
+use "../chats/claude-export.eg" as CC
+use "../chats/chatgpt-export.eg" as CG
+use "../chats/ledger.eg" as CL
+use "<cie>/ledger.eg" as L
+use "<cie>/ledger_file.eg" as LF
+
+var passed = 0
+var failed = 0
+fn check(id, ok, what) {
+  if ok { print(id + " PASS " + what) } else { print(id + " FAIL " + what) }
+  return ok
+}
+
+let LB = "\{"
+let SPARK = utf8(bytes([226, 156, 168]))   // U+2728, written as its bytes (Emerge strings have no \u escape)
+let claude = "[" + LB + "\"uuid\":\"c1\",\"name\":\"Who I am\",\"created_at\":\"2026-12-01T10:00:00Z\",\"chat_messages\":[" +
+  LB + "\"uuid\":\"m1\",\"sender\":\"human\",\"text\":\"I want to stay steady " + SPARK + " today\",\"created_at\":\"2026-12-01T10:00:01Z\"\}," +
+  LB + "\"uuid\":\"m2\",\"sender\":\"assistant\",\"text\":\"\",\"content\":[" + LB + "\"type\":\"text\",\"text\":\"What helps you feel steady?\"\}],\"created_at\":\"2026-12-01T10:00:05Z\"\}," +
+  LB + "\"uuid\":\"m3\",\"sender\":\"human\",\"text\":\"\",\"created_at\":\"2026-12-01T10:00:09Z\"\}]\}]"
+
+let gpt = "[" + LB + "\"id\":\"g1\",\"title\":\"Growth\",\"current_node\":\"n4\",\"mapping\":" + LB +
+  "\"n0\":" + LB + "\"message\":null,\"parent\":null\}," +
+  "\"n1\":" + LB + "\"message\":" + LB + "\"id\":\"x1\",\"author\":" + LB + "\"role\":\"system\"\},\"content\":" + LB + "\"parts\":[\"be kind\"]\},\"create_time\":1.5\},\"parent\":\"n0\"\}," +
+  "\"n2\":" + LB + "\"message\":" + LB + "\"id\":\"x2\",\"author\":" + LB + "\"role\":\"user\"\},\"content\":" + LB + "\"parts\":[\"first try\"]\},\"create_time\":2.5\},\"parent\":\"n1\"\}," +
+  "\"n3\":" + LB + "\"message\":" + LB + "\"id\":\"x3\",\"author\":" + LB + "\"role\":\"user\"\},\"content\":" + LB + "\"parts\":[\"I said it better\"]\},\"create_time\":3.5\},\"parent\":\"n1\"\}," +
+  "\"n4\":" + LB + "\"message\":" + LB + "\"id\":\"x4\",\"author\":" + LB + "\"role\":\"assistant\"\},\"content\":" + LB + "\"parts\":[\"That is growth.\"]\},\"create_time\":4.5\},\"parent\":\"n3\"\}\}\}]"
+
+let cm = CC.messages(claude, "main")
+if check("CH-01", len(cm) == 2 and cm[0].role == "me" and cm[1].role == "them" and cm[1].text == "What helps you feel steady?",
+  "a Claude export: his message and the reply (from its content), the empty one left out") { passed += 1 } else { failed += 1 }
+
+let gm = CG.messages(gpt, "work")
+if check("CH-02", len(gm) == 2 and gm[0].text == "I said it better" and gm[1].text == "That is growth." and gm[0].role == "me",
+  "a ChatGPT export: the path he ended on (the edit, not the first try), no system message") { passed += 1 } else { failed += 1 }
+
+if check("CH-03", CL.kept("steady " + SPARK + " today") == "steady \\u\{2728\} today" and CL.kept("plain — words") == "plain — words",
+  "a character outside the ledger's subset kept as \\u\{HEX\}; the subset kept as it is") { passed += 1 } else { failed += 1 }
+
+let dir = "inference/data/chats-test-" + str(now_ms())
+make_dir(dir)
+let path = dir + "/chats.ledger"
+let r1 = CL.append(path, cm)
+let r2 = CL.append(path, gm)
+let r3 = CL.append(path, cm)
+if check("CH-04", r1.added == 2 and r2.added == 2 and r3.added == 0 and r3.skipped == 2 and r3.head.seq == 4,
+  "each message appended once: the same export again adds nothing") { passed += 1 } else { failed += 1 }
+
+var entries = []
+for t in LF.decode_records(read_bytes(path)).records { entries = push(entries, parse_json(t)) }
+let v = L.verify(entries)
+if check("CH-05", v.ok and len(entries) == 4 and entries[0].body.text == "I want to stay steady \\u\{2728\} today",
+  "the ledger verifies as one hash chain, his words in it") { passed += 1 } else { failed += 1 }
+
+remove_path(dir)
+print(str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

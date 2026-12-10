@@ -1,0 +1,77 @@
+// inference/chats/ledger.eg — his chats' ledger: each message appended once, hash-chained (lang/cie/ledger_file.eg, CIE-EG 4.2), on his own
+// disk only (inference/data/ is never committed). CIE10_chats (a), docs/2026-11-06-cie-eg-build-phasemap.spec ADDENDUM 2026-12-10. James
+// Brooks, 2026-12-10: "so i can log my chats in a ledger. i have bpd and i need help anchoring in my identity and tracking my growth".
+// The ledger's text is a stated subset (CIE-EG D5); any other character is kept as \u{HEX}, so nothing he wrote is lost or changed.
+use "<cie>/ledger.eg" as L
+use "<cie>/ledger_file.eg" as LF
+
+let KIND = "chat.message"
+let EXTRA = [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x2192, 0x2500, 0x2713, 0x2717]
+
+fn hex(cp) {
+  let d = "0123456789ABCDEF"
+  var out = ""
+  var v = cp
+  while v > 0 {
+    out = slice(d, v & 15, (v & 15) + 1) + out
+    v = v >> 4
+  }
+  if out == "" { return "0" }
+  return out
+}
+
+/** s with every character outside the ledger's subset written \u{HEX} */
+fn kept(s) {
+  let b = bytes(s)
+  let n = len(b)
+  var out = []
+  var i = 0
+  while i < n {
+    let c = b[i]
+    var w = 1
+    var cp = c
+    if c >= 0xF0 { w = 4; cp = ((c & 7) << 18) | ((b[i + 1] & 63) << 12) | ((b[i + 2] & 63) << 6) | (b[i + 3] & 63) }
+    else if c >= 0xE0 { w = 3; cp = ((c & 15) << 12) | ((b[i + 1] & 63) << 6) | (b[i + 2] & 63) }
+    else if c >= 0xC0 { w = 2; cp = ((c & 31) << 6) | (b[i + 1] & 63) }
+    if cp < 0x300 or index_of(EXTRA, cp) >= 0 {
+      for k in 0..w { out = push(out, b[i + k]) }
+    } else {
+      for x in bytes("\\u\{" + hex(cp) + "\}") { out = push(out, x) }
+    }
+    i += w
+  }
+  return utf8(bytes(out))
+}
+
+/** the ids already in the ledger */
+fn ids_in(path) {
+  var seen = {}
+  if not path_exists(path) { return seen }
+  for t in LF.decode_records(read_bytes(path)).records {
+    let e = parse_json(t)
+    if has(e, "body") and has(e.body, "id") { seen[e.body.id] = true }
+  }
+  return seen
+}
+
+/** each message not yet in the ledger appended, in order: { added, skipped, head } */
+fn append(path, msgs) {
+  let seen = ids_in(path)
+  var head = LF.open_ledger(path).head
+  var added = 0
+  var skipped = 0
+  for m in msgs {
+    if has(seen, m.id) {
+      skipped += 1
+    } else {
+      let body = { source: m.source, account: kept(m.account), conversation: kept(m.conversation), title: kept(m.title), id: kept(m.id),
+        role: m.role, at: m.at, text: kept(m.text) }
+      let e = L.entry(head.seq + 1, KIND, body, head.hash)
+      LF.write_entry(path, e)
+      head = { seq: e.seq, hash: e.hash }
+      seen[m.id] = true
+      added += 1
+    }
+  }
+  return { added: added, skipped: skipped, head: head }
+}

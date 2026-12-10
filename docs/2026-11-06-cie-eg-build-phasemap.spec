@@ -831,3 +831,18 @@ James, 2026-11-13, told process control was next: "Next."
 #   (CIE11); the IDE itself is the canvas's later (canvas.spec §8).
 # The order inside "finish emerge" (the coder's, his to change): CIE9 → CIE10 → CIE13 → CIE14 (WARP 2 in the core; the autocomplete in Emerge)
 # → CIE12 → CIE11.
+
+# ── ADDENDUM 2026-12-10 — CIE10_chats: his chats in a ledger, in inference (his) ──
+# James, 2026-12-10: "what about using it strickly in raid as a way to talk to them through it so i can log my chats in a ledger. i have bpd
+# and i need help anchoring in my identity and tracking my growth" · "lets begin. baking it into inference please?"
+# Checked first (CLAUDE.md law): no atlas, spec or Idearium tool holds a chat ledger or growth tracking; Clear Glass has account sign-in only.
+# Declined, said to him: driving claude.ai / chatgpt.com with scripts, or many accounts for agents (their terms; WARP v1 is his mentor's).
+# The coder's reading, his to change:
+#   (a) BUILDING — the official exports in: inference's in hook `chats` reads a Claude or ChatGPT export (conversations.json) and appends each
+#       message once to a hash-chained ledger (lang/cie/ledger_file.eg) at inference/data/chats/chats.ledger: his own data, never in git
+#       (.gitignore inference/data/). Characters outside the ledger's text subset (CIE-EG D5) are kept as \u{HEX}, lossless.
+#   (b) next — every chat through inference's door (Copilot's) appended as it happens.
+#   (c) later — anchors (his own words about who he is and what he values, dated) and growth over time, read from the ledger.
+# Files: inference/chats/claude-export.eg, inference/chats/chatgpt-export.eg, inference/chats/ledger.eg, inference/inference.eg (in chats),
+#   inference/cli.eg, inference/test/chats.test.eg. depends_on: [CIE10_the_door_in_emerge]. Axioms: §5.16 (through its hooks), §7.8 (ledgers,
+#   not logs), §3.5 (each its own file), persistence.

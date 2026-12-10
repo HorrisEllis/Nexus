@@ -5,6 +5,9 @@
 use "./models.eg" as M
 use "./settings.eg" as S
 use "./server.eg" as V
+use "./chats/claude-export.eg" as CC
+use "./chats/chatgpt-export.eg" as CG
+use "./chats/ledger.eg" as CL
 
 let FILE = "inference/data/settings.json"
 let OWN = "inference/data"
@@ -183,6 +186,25 @@ component Inference {
       let ms = s.models[q.model]
       declare(b, s)
       emit out answer { hook: "launch", ok: true, value: { model: q.model, engine: b.engine, args: V.args_for(file, ms), port: ms.port, on: ms.on, process: process_of(q.model) }, why: null }
+    }
+  }
+
+  // CIE10_chats (a), 2026-12-10 — his chats in his ledger. James Brooks: "so i can log my chats in a ledger. i have bpd and i need help
+  // anchoring in my identity and tracking my growth" · "baking it into inference please?". file: an export's conversations.json; from:
+  // "claude" or "chatgpt"; account: his name for the account. Each message appended once (a second import of the same export adds nothing).
+  in chats(q: { home: string, file: string, from: string, account: string }) {
+    if not path_exists(q.file) {
+      emit out answer { hook: "chats", ok: false, value: null, why: "no file " + q.file }
+    } else if q.from != "claude" and q.from != "chatgpt" {
+      emit out answer { hook: "chats", ok: false, value: null, why: "from is claude or chatgpt, not " + q.from }
+    } else {
+      let text = utf8(read_bytes(q.file))
+      var msgs = []
+      if q.from == "claude" { msgs = CC.messages(text, q.account) } else { msgs = CG.messages(text, q.account) }
+      let dir = q.home + "/inference/data/chats"
+      if not path_exists(dir) { make_dir(dir) }
+      let r = CL.append(dir + "/chats.ledger", msgs)
+      emit out answer { hook: "chats", ok: true, value: { read: len(msgs), added: r.added, skipped: r.skipped, head: r.head }, why: null }
     }
   }
 
