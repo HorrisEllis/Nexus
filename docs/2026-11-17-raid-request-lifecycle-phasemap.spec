@@ -420,6 +420,10 @@ stages:
       broke_and_fixed: >-
         While building it, a half-made run.eg was on disk and the live run's status read it: the chat showed "error: run.eg:41:39" for one poll.
         The coder's: code a running test reads was edited in place. Fixed within minutes; the run itself went on (its process had loaded run.eg).
+      built_0_60_855: >-
+        His "it should be in the canvas.": the pipeline canvas (cos/ui/automation/pages/node-screen.js, a Copilot build as it goes, read every
+        4 s through Copilot's /build) shows the running step's ask and answer in its box, as the chat does. A few characters in a JS screen
+        RAID10 moves to RAID and DB32 replaces with the Emerge canvas; said, not a rewrite.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
