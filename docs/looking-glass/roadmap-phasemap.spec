@@ -168,3 +168,14 @@ spec:
 #   struct"; he sent the bundle 2026-11-26): WS_POPUP, the whole surface painted from the data (background, then the rectangle), Escape
 #   ends it (exit 0). Seen on his machine. The bundle (D:\Projects\4-Specs-Ideas\Glass Engine\looking-glass-bundle.zip) is v0.3, already
 #   here word for word; nothing new in it.
+
+# ADDENDUM 2026-12-09 — EGX replaces Electron; COS and Clear Glass its first big UIs, the demo; any UI edited live (his)
+# James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make the ui using egx. so we don't need electron anymore. this is also a perfect demo. / cos and clearglass are big uis. i also want to be able to edit any ui in realtime, when double clicking or right clicking."
+# Read (the coder's): COS's app (COS.exe) and Clear Glass are Electron today. EGX draws them instead, from .eg screens through Emerge's native
+# window (P1, emerge/emerge/lang/native/window.eg), so neither needs Electron. Each is the demo: Emerge drawing Emerge's own two biggest UIs.
+# The core is also the UI (DB27): a system's screen is a face of its core file, drawn by EGX.
+# Live editing moves P11 (the self-hosted UI editor) forward: double-click or right-click any element of any EGX screen and edit it in place,
+# the change written to its .eg screen and redrawn at once.
+# The order, mapped (his to change): P2 (elements, layout, bindings as data) and input (its own window procedure) → one COS screen in EGX →
+# P11's edit-in-place (double-click, right-click) → Clear Glass's screens → Electron removed from both.
+# Gap, said: window.eg still reads window-screen.json; his "no json files" (2026-12-09) means the screen becomes an .eg box file first.

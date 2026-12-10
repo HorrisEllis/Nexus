@@ -323,3 +323,9 @@ each against its own baseline, as before.
     files: [raid/core/field.eg, emerge/kinds/pulse.eg]
     does: the field emits a pulse packet per crossing for that compartment, and a heartbeat ask when it has been quiet too long; COS hears
       them (PR6), never polls.
+
+## ADDENDUM 2026-12-09 (later) — PR7 refined: the events are the heartbeat (his)
+James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make the ui using egx. so we don't need electron anymore. this is also a perfect demo. / cos and clearglass are big uis. i also want to be able to edit any ui in realtime, when double clicking or right clicking."
+PR7 changes (newer wins, §8.8): no separate heartbeat ask. A compartment's events are its heartbeat: every event it emits, and every crossing
+into it, is a beat. Its rhythm is learned from its own events (the pulse kind's baseline); a silence longer than its own baseline allows is
+the thing said, never a probe sent. A compartment never asked and emitting nothing is quiet, and is not called down for it.

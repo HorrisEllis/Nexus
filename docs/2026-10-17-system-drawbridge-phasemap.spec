@@ -1103,3 +1103,8 @@ stays the ratchet; the wall is the proof.
   # coming and stops when they stop (his "contracts when it isn't being accessed"), so a burst of asks pays the start once; the units maps
   # re-read only the files whose hash changed. Ollama's move into the model server: ME16 (one-model-engine map); Guardian's replacement: GT7
   # (gated-flows map); the compartment's pulse from the core: PR7 (announce-pulse map).
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.834) — DB27: events are the heartbeat; the core's UI face is EGX ──
+  # James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make the ui using egx. so we don't need electron anymore. this is also a perfect demo. / cos and clearglass are big uis. i also want to be able to edit any ui in realtime, when double clicking or right clicking."
+  # Events as the heartbeat: PR7 (announce-pulse map, refined). The core's UI face drawn by EGX, Electron gone, any UI edited live on double- or
+  # right-click: the EGX roadmap (docs/looking-glass/roadmap-phasemap.spec, ADDENDUM 2026-12-09; P2, P11).
