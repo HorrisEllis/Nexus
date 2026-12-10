@@ -1,0 +1,112 @@
+// lang/cie/ledger_eg.eg — the ledger as an .eg file: each entry a field in his own format (emerge/kinds/core/box.eg), so a ledger reads and
+// writes like every other Emerge file, with no other format and no other reader.
+// James Brooks, 2026-12-09: "no json files." · "uses .eg file a ledger." · "right then each file is completely compatible with each otgher"
+// The entry and its hash are CIE-EG's (ledger.eg's entry: seq, kind, body, prev, hash, hashed by its rule, version 2); only the file changes.
+// One entry:
+//   field e<seq> : <kind> id "<name>.<seq>" uuid "<from its hash>" {
+//     seq = 3
+//     prev = "<64 hex>"
+//     hash = "<64 hex>"
+//     field body : body id "<name>.<seq>.body" uuid "…" { <key> = <value> …   field <key> : map … { … } }   (a map is a field)
+//   }
+//   write(path, kind, body) → seq        one entry appended, chained to the last
+//   entries(path)           → [{ v, seq, kind, body, prev, hash }]   [] when there is no file
+//   head(path)              → { seq, hash }   (0 and 64 zeros when empty)
+//   verify(path)            → { ok, seq, why }   every entry's hash and its chain, read back from the file
+use "./ledger.eg" as L
+use "../../../kinds/core/box.eg" as bx
+
+let ZERO = "0000000000000000000000000000000000000000000000000000000000000000"
+
+fn _name(path) {
+  var p = replace(path, "\\", "/")
+  var i = len(p) - 1
+  while i >= 0 and slice(p, i, i + 1) != "/" { i = i - 1 }
+  var b = slice(p, i + 1, len(p))
+  if find_text(b, ".") > 0 { b = slice(b, 0, find_text(b, ".")) }
+  return b
+}
+
+fn _uuid(h) = slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-" + slice(h, 12, 16) + "-" + slice(h, 16, 20) + "-" + slice(h, 20, 32)
+
+// a map is a field inside the entry (the box format holds maps as boxes, never as values): each key a value, or a field of its own
+fn _box_of(name, kind, id, m) {
+  var fields = {}
+  var order = []
+  var inner = []
+  for k in sort(keys(m)) {
+    let v = m[k]
+    if type_of(v) == "map" { inner = push(inner, _box_of(k, "map", id + "." + k, v)) }
+    else {
+      if type_of(v) == "list" { for x in v { if type_of(x) == "map" { raise("ledger: " + id + "." + k + " holds a map in a list; it cannot be a field") } } }
+      fields[k] = v
+      order = push(order, k)
+    }
+  }
+  return { name: name, kind: kind, id: id, uuid: _uuid(hex_of(sha256(bytes(id)))), adapts: [], text: null, boxes: inner, fields: fields, order: order }
+}
+
+fn _map_of(b) {
+  var m = {}
+  for k, v in b.fields { m[k] = v }
+  for c in b.boxes { m[c.name] = _map_of(c) }
+  return m
+}
+
+fn hex_of(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn entries(path) {
+  if path == null or not path_exists(path) { return [] }
+  let p = bx.parse(read_file(path), [])
+  if not p.ok { raise("ledger " + path + " does not read: " + p.why) }
+  var out = []
+  for b in p.boxes {
+    let f = b.fields
+    var body = {}
+    for c in b.boxes { if c.name == "body" { body = _map_of(c) } }
+    out = push(out, { v: 2, seq: f.seq, kind: b.kind, body: body, prev: f.prev, hash: f.hash })
+  }
+  return out
+}
+
+fn head(path) {
+  let es = entries(path)
+  if len(es) == 0 { return { seq: 0, hash: ZERO } }
+  let e = es[len(es) - 1]
+  return { seq: e.seq, hash: e.hash }
+}
+
+fn write(path, kind, body) {
+  let h = head(path)
+  let e = L.entry(h.seq + 1, kind, body, h.hash)
+  let id = _name(path) + "." + str(e.seq)
+  let text = bx.write([{ name: "e" + str(e.seq), kind: kind, id: id, uuid: _uuid(e.hash), adapts: [], text: null,
+                         boxes: [_box_of("body", "body", id + ".body", body)],
+                         fields: { seq: e.seq, prev: e.prev, hash: e.hash }, order: ["seq", "prev", "hash"] }])
+  var was = ""
+  if path_exists(path) { was = read_file(path) }
+  write_file(path, was + text)
+  return e.seq
+}
+
+fn verify(path) {
+  var prev = ZERO
+  var n = 0
+  for e in entries(path) {
+    n = n + 1
+    if e.seq != n { return { ok: false, seq: e.seq, why: "entry " + str(n) + " says seq " + str(e.seq) } }
+    if e.prev != prev { return { ok: false, seq: e.seq, why: "entry " + str(n) + " does not chain to the one before it" } }
+    let again = L.entry(e.seq, e.kind, e.body, e.prev)
+    if again.hash != e.hash { return { ok: false, seq: e.seq, why: "entry " + str(n) + " was changed after it was written" } }
+    prev = e.hash
+  }
+  return { ok: true, seq: n, why: null }
+}

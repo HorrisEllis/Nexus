@@ -1,0 +1,73 @@
+// raid/core/tests/field.eg — RAID's core as WARP 2's field (raid/core/field.eg), tested natively, from the repository's folder:
+//   emerge.exe raid/core/tests/field.eg -o raid/data/tests/field.exe --test --target windows, then run it (exit 0 passes)
+// James Brooks, 2026-12-09: "yes let do the field" · "yes but its like nesting dolls. like maybe we have a compressed word that when called,
+// expands? like only uses whats needed"
+// A stand-in module (emerge/kinds/tests/drawbridge_system.eg, built here): a compartment naming its data, config and ui, its hooks inside.
+use "../field.eg" as R
+use "<emerge>/box.eg" as bx
+
+let DIR = "raid/data/tests/field"
+let EXE = DIR + "/system.exe"
+let MOD = DIR + "/sys.compartment.eg"
+let MOD_TEXT = "field sys : compartment id \"compartment.sys\" uuid \"11111111-0000-0000-0000-000000000001\" \{\n  name = \"sys\"\n  data = \"sys/data\"\n  config = \"sys/sys.config.eg\"\n  ui = [\"sys/sys.egx\"]\n  field way-in : drawbridge id \"sys.way-in\" uuid \"11111111-0000-0000-0000-000000000002\" \{\n    system = \"sys\"\n    exe = \"" + EXE + "\"\n    field echo : hook id \"sys.hook.echo\" uuid \"11111111-0000-0000-0000-000000000003\" \{\n      does = \"says the ask back\"\n      needs = [\"word\"]\n    \}\n    field broken : hook id \"sys.hook.broken\" uuid \"11111111-0000-0000-0000-000000000004\" \{\n      does = \"answers with what is not a box\"\n    \}\n  \}\n\}\n"
+
+fn fresh() {
+  make_dir("raid/data")
+  make_dir("raid/data/tests")
+  make_dir(DIR)
+  if not path_exists(EXE) { proc_wait(proc_start("emerge/emerge/lang/native/bin/emerge.exe", ["emerge/kinds/tests/drawbridge_system.eg", "-o", EXE, "--target", "windows"])) }
+  write_file(MOD, MOD_TEXT)
+  write_file(DIR + "/ask.eg", "field ask : ask id \"ask.1\" uuid \"00000000-0000-0000-0000-0000000000b1\" \{\n  hook = \"echo\"\n  word = \"hello\"\n\}\n")
+  return R.open(DIR + "/core-" + str(now_ms()))
+}
+
+test "a module hooks into the core's field as a node: its word is its file, hash and hooks; its hooks are nodes caused by it" {
+  let j = R.hook_in(fresh(), MOD)
+  expect j.ok, str(j.why)
+  expect j.word.hooks == ["echo", "broken"]
+  expect len(j.word.hash) == 64
+  expect R.modules(j.r) == ["sys"]
+}
+
+test "everything the module exists in relation to is a relation in the field: its data, config and ui" {
+  let j = R.hook_in(fresh(), MOD)
+  let rs = R.relations_of(j.r, "sys")
+  expect len(rs) == 3, str(rs)
+  expect rs[0].to == "file.sys/data" and rs[0].kind == "data"
+  expect rs[2].kind == "ui"
+}
+
+test "the field is its ledger read again: an .eg file, opened by the box reader" {
+  let j = R.hook_in(fresh(), MOD)
+  let again = R.open(j.r.dir)
+  expect R.word(again, "sys").hash == j.word.hash
+  expect len(R.relations_of(again, "sys")) == 3
+  expect bx.parse(read_file(j.r.ledger), []).ok
+}
+
+test "an ask crossing into a module is judged by CRF-CIE-EG and answered by its program; the crossing is a link from the hook" {
+  let j = R.hook_in(fresh(), MOD)
+  let a = R.ask(j.r, null, "a test", "sys", "echo", DIR + "/ask.eg")
+  expect a.ok, a.text
+  expect find_text(bx.parse(a.text, []).boxes[0].fields.said, "hello") >= 0
+  let last = R.since(a.r, 1)[0]
+  expect last.kind == "link" and last.body.cause == "hook.sys.echo"
+}
+
+test "a hook the word does not declare is refused from the word alone; a module not in the core is refused, naming those that are" {
+  let j = R.hook_in(fresh(), MOD)
+  let n = R.ask(j.r, null, "a test", "sys", "launch", null)
+  expect not n.ok
+  expect find_text(n.text, "the module not opened") >= 0
+  let none = R.ask(n.r, null, "a test", "nobody", "echo", null)
+  expect not none.ok
+  expect find_text(none.text, "sys") >= 0
+}
+
+test "a module changed since it hooked in is read again and still answers" {
+  let j = R.hook_in(fresh(), MOD)
+  write_file(MOD, MOD_TEXT + "\n")
+  let a = R.ask(j.r, null, "a test", "sys", "echo", DIR + "/ask.eg")
+  expect a.ok, a.text
+  expect R.word(a.r, "sys").hash != j.word.hash
+}

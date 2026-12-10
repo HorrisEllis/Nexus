@@ -1051,3 +1051,15 @@ stays the ratchet; the wall is the proof.
   #   kind and value, lang/cie/form_crf.eg), so the core's word is its registry compressed, and expanding it follows the relations.
   # Next (the coder's, his to change): rewrite raid/core/bus.eg as RAID's compartment in Emerge on world.eg (hooks as ins and outs, wires as the
   # relationships), proven natively; then the registry's relations (files, data, config, UI) read into the word.
+
+  # ── ADDENDUM 2026-12-09 (0.60.831) — DB27: CRF-CIE-EG fully in the core; the drawbridge is CRF-CIE-EG; RAID's core is WARP 2's field ──
+  # James, 2026-12-09, verbatim: "yes crf-cie-eg needs to be fully build into the core." · "no the drawbridge is litterally a redunant version
+  # of crf-cie-eg." · "i want to be able to easily make changes to the core, without breaking anything. adatpive and fluid is usefil here.
+  # emerge.exe and the service are outdated." · "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for
+  # the modules." · "imagine the systems could build themselves from the core eventually." · "no json files." · "uses .eg file a ledger." ·
+  # "right then each file is completely compatible with each otgher" · "event bus or warp 2s field?" · "yes let do the field"
+  # Built (the coder's): emerge.exe carries CRF-CIE-EG whole; the drawbridge kind's code is crf.eg's (the kind only names it); ledgers are .eg
+  # files (lang/cie/ledger_eg.eg); raid/core/field.eg: the core is WARP 2's field, each module a node with its word (file, hash, hooks), each
+  # hook a gate node, each crossing a link from its hook, everything a module names (data, config, ui, uses) a relation; it expands only the
+  # hook asked. The bus written earlier the same day (raid/core/bus.eg) was replaced by the field before it was committed.
+  # Next: COS, Cortex and Idearium hooked in as modules; each system's own registry's relations read into the field; then the service.

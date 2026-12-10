@@ -1,0 +1,23 @@
+// CHANGELOG-0.60.831: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-831-2026-12-09-crf-cie-eg-in-the-core : section id "changelog.0.60.831.s-0-60-831-2026-12-09-crf-cie-eg-in-the-core" uuid "7d0a6c2e-4b1f-4e8a-9c31-831202612090" {
+  # 0.60.831 — 2026-12-09 — CRF-CIE-EG fully in the core; the drawbridge folded into it; ledgers as .eg files; RAID's core as WARP 2's field
+  James, 2026-12-09: "yes crf-cie-eg needs to be fully build into the core." · "no the drawbridge is litterally a redunant version of
+  crf-cie-eg." · "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for the modules." · "no json
+  files." · "uses .eg file a ledger." · "right then each file is completely compatible with each otgher" · "event bus or warp 2s field?" ·
+  "yes let do the field"
+
+  - emerge.exe carries all of CRF-CIE-EG: crf, change, build, convert, synth, check and the new ledger_eg, as the others (embed.eg, uses mapped
+    to <cie>/ and <field>/). self.eg stays with the compiler (it reads the compiler's own code). Fixed point: stage 2 = stage 3 (3f0f7979…).
+  - The drawbridge kind's code moved into lang/cie/crf.eg (hooks, registry, ask, refusal, uuid_of): one thing, not two. emerge/kinds/drawbridge.eg
+    only names it. kinds/tests/drawbridge 9/9.
+  - lang/cie/ledger_eg.eg: a ledger is an .eg file, each entry a field (a map a field inside it), the entry and its hash CIE-EG's (v2);
+    write, entries, head, verify. crf.eg writes and reads its ledgers through it: no JSON read anywhere in CRF-CIE-EG. test 3/3.
+  - raid/core/field.eg: RAID's core as WARP 2's field. raid → module.<name> (its compressed word: file, hash, hooks) → hook.<name>.<hook> →
+    crossing.<seq>; the files a module names (data, config, ui, uses) related to it; a hook the word lacks refused from the word, the module not
+    opened; the field read again from its .eg ledger. raid/core/tests/field.eg 6/6 native.
+  - Emerge's native suites on the new compiler: 17 suites, 107 tests pass; self.test's interpreter-only check fails as it did before.
+  - Found: Windows Defender quarantines the stand-in test program (drawbridge_system.eg built) as Behavior:Win32/DefenseEvasion.A!ml since
+    16:41; rebuilt, it ran. Old binary .ledger files are not read by crf.eg now (they are data, never committed).
+  - Open: the cores (COS, Cortex, Idearium) hooked into the field as modules; the registry's relations read from each system's own registry.
+}

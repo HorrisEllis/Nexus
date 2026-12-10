@@ -32,6 +32,15 @@ use "./encoder_text.eg" as encoder_text
 use "./form_crf_text.eg" as form_crf_text
 use "./form_utf8_text.eg" as form_utf8_text
 use "./form_utf16_text.eg" as form_utf16_text
+// the rest of CRF-CIE-EG, carried so every program has it (his, 2026-12-09: "yes crf-cie-eg needs to be fully build into the core."): CRF-CIE-EG
+// itself (crf.eg: its gate, and the way in from outside, which was the drawbridge kind's code: "the drawbridge is litterally a redunant version of crf-cie-eg"), the change ledger and the build record, old code converted, the deterministic-first synthesizer, the checker
+use "./crf_text.eg" as crf_text
+use "./ledger_eg_text.eg" as ledger_eg_text
+use "./change_text.eg" as change_text
+use "./build_text.eg" as build_text
+use "./convert_text.eg" as convert_text
+use "./synth_text.eg" as synth_text
+use "./check_text.eg" as check_text
 // WARP 2, carried so every program links what it makes to its cause (his, 2026-12-09: "okay. build in warp 2."); the field, its causal
 // layer and the wave it reads, as their own files (regenerate: embed.eg ../../field/<m>.eg field_<m>_text.eg for field, causal, wave, warp)
 use "./field_field_text.eg" as field_field_text
@@ -60,6 +69,11 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // CRF-CIE-EG's own form for text and the forms at its edge (MOD-ENCODER; his 2026-12-09: "continue it. get it done.")
   "<cie>/encoder.eg": encoder_text.TEXT, "<cie>/form_crf.eg": form_crf_text.TEXT, "<cie>/form_utf8.eg": form_utf8_text.TEXT,
   "<cie>/form_utf16.eg": form_utf16_text.TEXT,
+  // the rest of CRF-CIE-EG (his 2026-12-09: "yes crf-cie-eg needs to be fully build into the core."); self.eg is the compiler's map of itself and
+  // reads the compiler's own code, so it stays with the compiler, not carried (regenerate each as the others: embed.eg ../cie/<m>.eg <m>_text.eg,
+  // its uses mapped to <cie>/ and <field>/)
+  "<cie>/crf.eg": crf_text.TEXT, "<cie>/ledger_eg.eg": ledger_eg_text.TEXT, "<cie>/change.eg": change_text.TEXT, "<cie>/build.eg": build_text.TEXT, "<cie>/convert.eg": convert_text.TEXT,
+  "<cie>/synth.eg": synth_text.TEXT, "<cie>/check.eg": check_text.TEXT,
   // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
   "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
   "<field>/warp.eg": field_warp_text.TEXT,

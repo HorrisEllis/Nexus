@@ -13,13 +13,20 @@
 //   state_of(g)        → the state
 //   reading(path)      → null (an empty ledger) · { ok: false, why } · { ok, regime, coherence, friction, resonance, entropy, seq, hold }
 //   entries_of(path)   → the ledger's entries, parsed
+// The way in, from outside (moved here 2026-12-09 from the drawbridge kind's code: his "no the drawbridge is litterally a redunant version of
+// crf-cie-eg." · "crf-cie-eg is the event bus for the modules." One thing, not two):
+//   hooks(db) · registry(db) · named(db, hook)   a system's hooks as boxes; the hooks as box text (what a caller reads); one hook
+//   uuid_of(t) · refusal(sys, hook, seq, why)     a uuid from what it names; the answer when the system is never reached, a box
+//   ask(db, rec, root, hook, ask_path)            → { ok, text }: an ask box judged here before anything runs; admitted, the system's own
+//                                                   program answers with a box; every crossing in the ledger
 // A constraint is code, { id, hard, check: fn(state) → null | "why" | "?why" (a gap) }, or data, as a box file declares it:
 //   { id, field: "process.restart_min_ms", min, max, one_of: [...], required: true, hard: true }   (field is a dotted path into the state)
 use "../../field/field.eg" as F
-use "./ledger_file.eg" as LF
+use "./ledger_eg.eg" as LE
 use "./ledger.eg" as L
 use "./observe.eg" as OB
 use "../core/primitives.eg" as PR
+use "../../../kinds/core/box.eg" as bx
 
 /** the value at a dotted path of a map, or null */
 fn at_path(m, p) {
@@ -60,13 +67,8 @@ fn gate(name, ledger, seed, constraints) {
 
 fn state_of(g) = F.state_of(g.field)
 
-/** one entry appended to the ledger at path; its seq */
-fn write(path, kind, body) {
-  let o = LF.open_ledger(path)
-  let e = L.entry(o.head.seq + 1, kind, body, o.head.hash)
-  LF.write_entry(path, e)
-  return e.seq
-}
+/** one entry appended to the ledger at path, an .eg file (ledger_eg.eg; his 2026-12-09: "uses .eg file a ledger."); its seq */
+fn write(path, kind, body) = LE.write(path, kind, body)
 
 /** a crossing: judged by every constraint, written to the ledger, then (only if admitted) applied */
 fn cross(g, t) {
@@ -84,16 +86,8 @@ fn cross(g, t) {
   return { gate: ng, verdict: v, seq: seq }
 }
 
-/** the entries of a ledger file, each record parsed; [] when there is no file */
-fn entries_of(path) {
-  if path == null or not path_exists(path) { return [] }
-  var out = []
-  for rec in LF.decode_records(read_bytes(path)).records {
-    let e = parse_json(rec)
-    if e != null { out = push(out, e) }
-  }
-  return out
-}
+/** the entries of a ledger, an .eg file, read by the box reader; [] when there is no file */
+fn entries_of(path) = LE.entries(path)
 
 /** the field read from a ledger by CIE-EG's observer */
 fn reading(path) {
@@ -103,4 +97,128 @@ fn reading(path) {
   if not r.ok { return { ok: false, why: "its ledger does not verify at entry " + str(r.verify.seq) + ": " + str(r.verify.reason) } }
   let n = r.field.now
   return { ok: true, regime: n.regime, coherence: n.coherence, friction: n.friction, resonance: n.resonance, entropy: n.entropy, seq: r.head.seq, hold: r.field.hold }
+}
+
+// ── the way in, from outside: a system's hooks, and an ask crossing into it (was the drawbridge kind's code) ──
+
+fn hooks(db) {
+  var out = []
+  for c in db.boxes {
+    if c.kind == "hook" { out = push(out, c) }
+  }
+  return out
+}
+
+fn registry(db) = bx.write(hooks(db))
+
+fn named(db, hook) {
+  for h in hooks(db) {
+    if h.name == hook { return h }
+  }
+  return null
+}
+
+fn hexs(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+/** a uuid from what it names (the same ask, the same uuid: nothing random, nothing guessed) */
+fn uuid_of(t) {
+  let x = hexs(sha256(t))
+  return slice(x, 0, 8) + "-" + slice(x, 8, 12) + "-" + slice(x, 12, 16) + "-" + slice(x, 16, 20) + "-" + slice(x, 20, 32)
+}
+
+/** the drawbridge's own answer, when the system is never reached: a box, the same shape the system answers with */
+fn refusal(sys, hook, seq, why) {
+  let id = sys + ".answer." + str(seq)
+  return bx.write([{ name: hook, kind: "answer", id: id, uuid: uuid_of(id + why), adapts: [], text: null, boxes: [],
+                     fields: { ok: false, why: why, seq: seq }, order: ["ok", "why", "seq"] }])
+}
+
+fn absolute(p) = slice(p, 0, 1) == "/" or slice(p, 0, 1) == "\\" or find_text(p, ":") >= 0
+
+fn at(root, p) {
+  if root == null or p == null or len(p) == 0 or absolute(p) { return p }
+  return root + "/" + p
+}
+
+/** the ask box's fields as the crossing's state: { hook, ask: { <field>: value } } (an ask holds values only, no boxes) */
+fn ask_state(hook, ask_box) {
+  var a = {}
+  if ask_box != null {
+    for k in keys(ask_box.fields) { a[k] = ask_box.fields[k] }
+  }
+  return { hook: hook, ask: a }
+}
+
+fn ask(db, rec, root, hook, ask_path) {
+  let sys = get(db.fields, "system", db.name)
+  // the ask, read as a box (a file that is not one is refused before the gate, said in the ledger)
+  var ask_box = null
+  if ask_path != null {
+    if not path_exists(ask_path) {
+      let seq = write(rec, "rejected", { name: sys, id: hook, message: "no ask file at " + ask_path })
+      return { ok: false, text: refusal(sys, hook, seq, "no ask file at " + ask_path) }
+    }
+    let p = bx.parse(read_file(ask_path), [])
+    if not p.ok or len(p.boxes) == 0 {
+      var why = "the ask is not a box"
+      if not p.ok { why = why + ": " + p.why }
+      let seq = write(rec, "rejected", { name: sys, id: hook, message: why })
+      return { ok: false, text: refusal(sys, hook, seq, why) }
+    }
+    ask_box = p.boxes[0]
+    if hook == null and has(ask_box.fields, "hook") { hook = ask_box.fields.hook }
+  }
+  if hook == null { hook = "" }
+  // CRF-CIE-EG: the hook must be one the registry declares, and the ask must carry what that hook needs; the verdict is written first
+  var names = []
+  for h in hooks(db) { names = push(names, h.name) }
+  var cs = [{ id: "declared", field: "hook", one_of: names, hard: true }]
+  let h = named(db, hook)
+  if h != null {
+    for f in get(h.fields, "needs", []) { cs = push(cs, { id: hook + ".needs." + f, field: "ask." + f, required: true, hard: true }) }
+  }
+  let g = gate(sys, rec, { hook: null, ask: {} }, cs)
+  let c = cross(g, { id: hook, set: ask_state(hook, ask_box), cause: "an ask" })
+  if not c.verdict.admitted {
+    var why = c.verdict.why
+    if h == null { why = "no hook " + hook + " (the hooks: " + join(names, ", ") + ")" }
+    return { ok: false, text: refusal(sys, hook, c.seq, why) }
+  }
+  // admitted: the system's own program answers (the ask file handed on as it is: one file, read by both)
+  var exe = at(root, get(db.fields, "exe", null))
+  // one name on every machine: where there is no <name>.exe, the same program without .exe (Linux builds carry none)
+  if exe != null and not path_exists(exe) and len(exe) > 4 and slice(exe, len(exe) - 4, len(exe)) == ".exe" and path_exists(slice(exe, 0, len(exe) - 4)) {
+    exe = slice(exe, 0, len(exe) - 4)
+  }
+  if exe == null or not path_exists(exe) {
+    let seq = write(rec, "gap", { name: sys, id: hook, message: "no program to answer at " + str(exe), crossing: c.seq })
+    return { ok: false, text: refusal(sys, hook, seq, "no program to answer at " + str(exe) + " (build it first)") }
+  }
+  let out = rec + ".answer"
+  if path_exists(out) { remove_path(out) }
+  var argv = [hook]
+  if ask_path != null { argv = push(argv, ask_path) }
+  var dir = get(db.fields, "dir", root)
+  if dir == null { dir = "" } else { dir = at(root, dir) }
+  let code = proc_wait(proc_start_io(exe, argv, dir, out))
+  var text = ""
+  if path_exists(out) { text = read_file(out) }
+  let p = bx.parse(text, [])
+  if not p.ok or len(p.boxes) == 0 or p.boxes[0].kind != "answer" {
+    var why = sys + " answered with something that is not an answer box (exit " + str(code) + ")"
+    if not p.ok { why = why + ": " + p.why }
+    let seq = write(rec, "gap", { name: sys, id: hook, message: why, crossing: c.seq })
+    return { ok: false, text: refusal(sys, hook, seq, why) }
+  }
+  let ok = get(p.boxes[0].fields, "ok", code == 0) == true
+  write(rec, "answered", { name: sys, id: hook, crossing: c.seq, ok: ok, exit: code, answer: hexs(sha256(text)) })
+  return { ok: ok, text: text }
 }

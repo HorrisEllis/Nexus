@@ -1,0 +1,194 @@
+// raid/core/field.eg — RAID's core as WARP 2's field: every module of the core a node, its hooks gates on that node, everything that exists in
+// relation to it a relation, every crossing a link. No bus beside it: the field is where the modules meet (DB27,
+// docs/2026-10-17-system-drawbridge-phasemap.spec; genesis.spec PROPOSED 1.7.0).
+// James Brooks, 2026-12-09: "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for the modules." ·
+// "event bus or warp 2s field?" · "yes let do the field" · "yes but its like nesting dolls. like maybe we have a compressed word that when called,
+// expands? like only uses whats needed" · "the component registry also map the hooks and wires, data directory, relationships between eg files.
+// configuration files, ui files, everything that exists in relation to somethiong" · "uses .eg file a ledger." · 2026-12-04 (crf.eg): "the
+// relationship between everything is the relational field. where the gates would be between all nodes."
+// The field (emerge/emerge/field: field.eg, causal.eg, warp.eg, carried in emerge.exe) is pure; what keeps it is its ledger, an .eg file
+// (lang/cie/ledger_eg.eg): every link and relation is written there when it is admitted, and the field is the ledger read again, link by link.
+// Nodes:  raid (the root) → module.<name> (its compressed word: file, hash, hooks) → hook.<name>.<hook>; raid → file.<path> for what a module
+//         names (data, config, ui, uses), related to the module by that kind (a relation, not a cause: many modules may name one file);
+//         hook.<name>.<hook> → crossing.<seq> for every ask that crossed; module.<name> or raid → refused.<seq> for every ask refused.
+// A module's word is all the field holds of it. Asked, the word expands: the module's file is read and only the box holding its hooks, with
+// only the hook asked, is opened; CRF-CIE-EG (lang/cie/crf.eg) judges the ask and the module's own program answers. Then nothing expanded is
+// kept. A hook the word does not declare is refused from the word, the file never opened.
+//   open(dir)                                → r: { dir, ledger, f }   the field, read again from its ledger
+//   hook_in(r, file)                         → { ok, r, word, why }   a module joins the core (again, if its file changed)
+//   word(r, name) · modules(r)               → a module's word (null when not in the core) · the names of the modules
+//   relations_of(r, name)                    → [{ to, kind }]   everything the module exists in relation to
+//   ask(r, root, cause, to, hook, ask_path)  → { ok, text, r }   an ask crossing into a module; the answer is a box
+//   since(r, n)                              → the ledger's last n entries: what COS supervises from
+use "<field>/field.eg" as F
+use "<field>/warp.eg" as W
+use "<cie>/crf.eg" as D
+use "<cie>/ledger_eg.eg" as LE
+use "<emerge>/box.eg" as bx
+
+let NAMES = ["data", "config", "ui", "uses"]
+
+fn _hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn _root() = W.link(F.field({}, []), null, "raid", { root: true, type: "core" }).field
+
+fn _apply(f, kind, b) {
+  if kind == "link" { return W.link(f, b.cause, b.effect, b.values) }
+  if kind == "relate" { return F.relate(f, { from: b.from, to: b.to, kind: b.rel }) }
+  if kind == "set" {
+    var set = {}
+    set[b.node] = b.values
+    return F.propose(f, { id: b.node, set: set, cause: b.cause })
+  }
+  raise("the field's ledger holds an entry it does not know: " + kind)
+}
+
+fn open(dir) {
+  make_dir(dir)
+  let path = dir + "/field.ledger.eg"
+  var f = _root()
+  for e in LE.entries(path) {
+    let p = _apply(f, e.kind, e.body)
+    if p.verdict.admitted { f = p.field }
+  }
+  return { dir: dir, ledger: path, f: f }
+}
+
+/** a change to the field: judged first, written to the ledger only when admitted */
+fn _put(r, kind, body) {
+  let p = _apply(r.f, kind, body)
+  if not p.verdict.admitted { return { ok: false, r: r, why: p.verdict.why } }
+  LE.write(r.ledger, kind, body)
+  return { ok: true, r: { dir: r.dir, ledger: r.ledger, f: p.field }, why: null }
+}
+
+fn _has(r, node) = has(F.state_of(r.f), node)
+
+fn word(r, name) {
+  let n = "module." + name
+  if not _has(r, n) { return null }
+  return F.state_of(r.f)[n]
+}
+
+fn modules(r) {
+  var out = []
+  for k in sort(keys(F.state_of(r.f))) { if k starts_with "module." { out = push(out, slice(k, 7, len(k))) } }
+  return out
+}
+
+fn relations_of(r, name) {
+  var out = []
+  for x in r.f.relations { if x.from == "module." + name and x.kind != "causes" { out = push(out, { to: x.to, kind: x.kind }) } }
+  return out
+}
+
+/** the box whose fields say how to reach the module and whose boxes are its hooks, at any depth */
+fn _way_in(boxes) {
+  for b in boxes {
+    if len(D.hooks(b)) > 0 { return b }
+    let inner = _way_in(b.boxes)
+    if inner != null { return inner }
+  }
+  return null
+}
+
+fn _read(file) {
+  if not path_exists(file) { return { ok: false, why: "no module at " + file } }
+  let text = read_file(file)
+  let p = bx.parse(text, [])
+  if not p.ok { return { ok: false, why: file + " is not boxes: " + p.why } }
+  let w = _way_in(p.boxes)
+  if w == null { return { ok: false, why: file + " declares no hooks: nothing can ask it" } }
+  return { ok: true, text: text, boxes: p.boxes, way: w, hash: _hex(sha256(bytes(text))) }
+}
+
+fn _paths(v) {
+  if v == null { return [] }
+  if type_of(v) == "string" { return [v] }
+  if type_of(v) == "list" { return v }
+  return []
+}
+
+fn hook_in(r, file) {
+  let m = _read(file)
+  if not m.ok { return { ok: false, r: r, word: null, why: m.why } }
+  let top = m.boxes[0]
+  let name = get(m.way.fields, "system", get(top.fields, "name", top.name))
+  var hooks = []
+  for h in D.hooks(m.way) { hooks = push(hooks, h.name) }
+  let values = { type: "module", file: file, hash: m.hash, hooks: hooks }
+  let node = "module." + name
+  var q = r
+  if _has(q, node) {
+    if word(q, name).hash == m.hash { return { ok: true, r: q, word: word(q, name), why: null } }
+    let s = _put(q, "set", { node: node, values: values, cause: "the module's file changed" })
+    if not s.ok { return { ok: false, r: q, word: null, why: s.why } }
+    q = s.r
+  } else {
+    let l = _put(q, "link", { cause: "raid", effect: node, values: values })
+    if not l.ok { return { ok: false, r: q, word: null, why: l.why } }
+    q = l.r
+  }
+  for h in hooks {
+    let hn = "hook." + name + "." + h
+    if not _has(q, hn) { q = _put(q, "link", { cause: node, effect: hn, values: { type: "hook" } }).r }
+  }
+  // everything the module exists in relation to: its data, config, ui and the files it uses, as the module's top box names them
+  for k in NAMES {
+    for p in _paths(get(top.fields, k, null)) {
+      let fnode = "file." + p
+      if not _has(q, fnode) { q = _put(q, "link", { cause: "raid", effect: fnode, values: { type: "file", path: p } }).r }
+      var known = false
+      for x in q.f.relations { if x.from == node and x.to == fnode and x.kind == k { known = true } }
+      if not known { q = _put(q, "relate", { from: node, to: fnode, rel: k }).r }
+    }
+  }
+  return { ok: true, r: q, word: word(q, name), why: null }
+}
+
+fn _seq(r) = LE.head(r.ledger).seq + 1
+
+fn _refuse(r, from, hook, by, why) {
+  let n = _seq(r)
+  let q = _put(r, "link", { cause: from, effect: "refused." + str(n), values: { type: "refusal", hook: hook, by: by, why: why } }).r
+  return { ok: false, text: D.refusal("raid", hook, n, why), r: q }
+}
+
+fn ask(r, root, cause, to, hook, ask_path) {
+  let w = word(r, to)
+  if w == null { return _refuse(r, "raid", hook, cause, "no module called " + to + " in the core (" + join(modules(r), ", ") + ")") }
+  if not (w.hooks contains hook) {
+    return _refuse(r, "module." + to, hook, cause, to + " has no hook " + hook + " (its hooks: " + join(w.hooks, ", ") + "); refused from its word, the module not opened")
+  }
+  var q = r
+  let m = _read(w.file)
+  if not m.ok { return _refuse(q, "module." + to, hook, cause, m.why) }
+  if m.hash != w.hash {
+    let again = hook_in(q, w.file)
+    q = again.r
+    if not (word(q, to).hooks contains hook) { return _refuse(q, "module." + to, hook, cause, to + " changed and no longer has the hook " + hook) }
+  }
+  // only the hook asked: the other dolls stay closed
+  var inner = []
+  for h in D.hooks(m.way) { if h.name == hook { inner = push(inner, h) } }
+  let db = { name: m.way.name, kind: m.way.kind, id: m.way.id, uuid: m.way.uuid, adapts: m.way.adapts, text: m.way.text, boxes: inner, fields: m.way.fields, order: m.way.order }
+  let a = D.ask(db, q.dir + "/" + to + ".ledger.eg", root, hook, ask_path)
+  let n = _seq(q)
+  q = _put(q, "link", { cause: "hook." + to + "." + hook, effect: "crossing." + str(n), values: { type: "crossing", by: cause, ok: a.ok } }).r
+  return { ok: a.ok, text: a.text, r: q }
+}
+
+fn since(r, n) {
+  let es = LE.entries(r.ledger)
+  var from = len(es) - n
+  if from < 0 { from = 0 }
+  return slice(es, from, len(es))
+}
