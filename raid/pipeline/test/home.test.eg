@@ -1,0 +1,38 @@
+// raid/pipeline/test/home.test.eg — where a request lives (L1 expanded_2026_12_09_one_home_per_request).
+// James Brooks, 2026-12-09: "raid creates a compartment each request."
+use "../home.eg" as H
+
+let S = "raid/data/test-home"
+
+fn clean(): bool {
+  if path_exists(S) { remove_path(S) }
+  return true
+}
+
+test "a request asked in a chat lives in that chat's compartment; with no chat, in RAID's own folder" {
+  expect H.home("b1", "chat-7") == "raid/copilot/data/compartments/chat-7/requests/b1"
+  expect H.home("b1", null) == "raid/data/requests/b1"
+  expect H.home("b1", "") == "raid/data/requests/b1"
+}
+
+test "a name or a chat that is not one plain word is refused" {
+  var a = false
+  try { H.home("../x", null) } else e { a = true }
+  expect a
+  var b = false
+  try { H.home("b1", "chat/../x") } else e { b = true }
+  expect b
+  expect H.plain("bmxgp7ekd")
+  expect not H.plain("a/b")
+}
+
+test "by name alone it is found in its chat, else in RAID's own folder" {
+  clean()
+  make_dir(S + "/raid/copilot/data/compartments/chat-1/requests/b2")
+  make_dir(S + "/raid/data/requests/b3")
+  expect H.find(S, "b2") == "raid/copilot/data/compartments/chat-1/requests/b2"
+  expect H.find(S, "b3") == "raid/data/requests/b3"
+  expect H.find(S, "none") == "raid/data/requests/none"
+  expect len(H.bases(S)) == 2
+  clean()
+}

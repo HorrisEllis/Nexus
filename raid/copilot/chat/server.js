@@ -159,7 +159,7 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
     // from there." · "i want copilot to work that way for everything. each layer, each step, everything when its needed." begin also asks his
     // first question of his words (raid/copilot/working/plan.eg, through the model door); when it is more than one small action, each piece is
     // handed to the model one step at a time, and what the tools gave back is that step's evidence (next). One step: as before.
-    const w = await working('begin', { id: rid, words: text, door: 'http://127.0.0.1:3749', model: chosen }, 150000);
+    const w = await working('begin', { id: rid, words: text, door: 'http://127.0.0.1:3749', model: chosen, chat: cur() }, 150000);
     if (w && w.ok && w.tools.length) {
       let cur = w.text; const by = `Nexus · ${shortModel(chosen)} · ${w.tools.join(', ')}`;
       for (let k = 0; k < 6; k++) {
@@ -302,9 +302,15 @@ const egCli = (cmd, q) => { const r = _spawnSync(process.execPath, [EG, 'run', '
 // 2026-12-06 — a run's status is read again only when its files change: each open canvas asks every 2 s, and each Emerge read (~0.9 s) held the
 // whole server (COS marked copilot degraded, 7–30 s a page). The run's files are the truth; this only remembers the last answer for them
 const _st = new Map();
-const runStatus = (name) => { const dir = path.join(REQS, name), stamp = ['run.eg', 'request.dag', 'redteam.eg'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { return 0; } }).join('/');
+// 2026-12-09 — where a run lives is said by RAID's home.eg (its chat's compartment, else raid/data/requests), asked once per name: a run never moves
+const _home = new Map();
+const runDir = (name) => { if (_home.has(name)) return _home.get(name); const r = egCli('home-find', { name }); const d = path.join(ROOT, (r && r.dir) || path.join('raid', 'data', 'requests', name)); if (r && r.ok) _home.set(name, d); return d; };
+let _bases = { at: 0, xs: [REQS] };
+const runBases = () => { if (Date.now() - _bases.at < 5000) return _bases.xs; const r = egCli('home-bases', {}); _bases = { at: Date.now(), xs: (r && r.bases ? r.bases : ['raid/data/requests']).map((b) => path.join(ROOT, b)) }; return _bases.xs; };
+const allRuns = () => { const out = []; for (const b of runBases()) { let ds = []; try { ds = fs.readdirSync(b); } catch (_) {} for (const d of ds) { const f = path.join(b, d, 'run.eg'); if (fs.existsSync(f)) { _home.set(d, path.join(b, d)); out.push({ d, f }); } } } return out; };
+const runStatus = (name) => { const dir = runDir(name), stamp = ['run.eg', 'request.dag', 'redteam.eg'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { return 0; } }).join('/');
   const c = _st.get(name); if (c && c.stamp === stamp) return c.st; const st = egCli('run-status', { name }); _st.set(name, { stamp, st }); return st; };
-const egStart = (words, name, round) => { const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
+const egStart = (words, name, round) => { let chat = null; try { chat = cur(); } catch (_) {} const c = _spawn(process.execPath, [EG, 'run', 'raid/pipeline/cli.eg', 'build', encodeURIComponent(JSON.stringify({ words, name, round, chat }))], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); c.unref(); };   // not detached: a detached process has no console, so on Windows every curl it starts opened a window of its own (his: "curl spammed the fuck out of my screen")
 // 2026-12-06 — his: "her understands the intent. design, ui, or graphics, or emergentgraphics maps to it. an intent not a button.." The intent,
 // its words live in build.intent beside this file, never here
 const INTENTS = [{ id: 'build', means: 'make something he can see or use: RAID analyses it, Emerge builds it step by step' }];
@@ -321,10 +327,11 @@ async function buildRoute(req, res, send) {
   const body = async () => { let t = ''; for await (const c of req) t += c; try { return JSON.parse(t || '{}'); } catch (_) { return {}; } };
   if (parts.length === 1 && req.method === 'POST') { const b = await body(); const words = String(b.words || '').trim(); if (!words) return json({ ok: false, why: 'nothing to build' });
     const n = 'b' + Date.now().toString(36); egStart(words, n, 1); keep({ id: null, at: Date.now(), text: words, reply: `Building it: run ${n}. Each step shows as it passes.`, by: 'Nexus', build: n }); return json({ ok: true, name: n }); }
-  if (parts.length === 1) { let xs = []; try { xs = fs.readdirSync(REQS).filter((d) => fs.existsSync(path.join(REQS, d, 'run.eg'))).map((d) => ({ name: d, at: fs.statSync(path.join(REQS, d, 'run.eg')).mtimeMs })).sort((a, b) => b.at - a.at); } catch (_) {} return json({ ok: true, runs: xs }); }
+  if (parts.length === 1) { let xs = []; try { xs = allRuns().map((x) => ({ name: x.d, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at); } catch (_) {} return json({ ok: true, runs: xs }); }
   if (!okName(name)) return json({ ok: false, why: 'no such run' });
-  const dir = path.join(REQS, name);
-  if (parts[2] === 'file') { const f = path.resolve(ROOT, String(u.searchParams.get('p') || '')); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
+  const dir = runDir(name);
+  // the page names a run's files by their old place, raid/data/requests/<name>/…: read where the run lives
+  if (parts[2] === 'file') { const pp = String(u.searchParams.get('p') || '').replace(/\\/g, '/'), old = 'raid/data/requests/' + name + '/'; const f = pp.startsWith(old) ? path.join(dir, pp.slice(old.length)) : path.resolve(ROOT, pp); if (!f.startsWith(dir + path.sep) || !fs.existsSync(f)) return json({ ok: false, why: 'not a file of this run' });
     const ext = path.extname(f).toLowerCase(); return send(ext === '.bmp' ? 'image/bmp' : ext === '.png' ? 'image/png' : 'text/plain; charset=utf-8', fs.readFileSync(f)); }
   if (parts[2] === 'verdict' && req.method === 'POST') { const b = await body(); const v = egCli('run-verdict', { name, yes: b.yes === true, why: String(b.why || '') });
     if (b.yes !== true) { const st = runStatus(name); const base = name.replace(/-r\d+$/, ''), round = (Number((/-r(\d+)$/.exec(name) || [])[1]) || 1) + 1, n = `${base}-r${round}`;
@@ -401,7 +408,7 @@ async function handleInner(req, res) {
     // 2026-12-06 — his: "It can ask if it doesn't know." While a build is asking him something, what he says next is his answer, in his words
     // the build that is asking is found from the builds' own run files (newest first), not from the chat's turns: a "try again" round has no turn
     // 2026-12-06 — only the newest build may take his next words as its answer: an older build left asking swallowed "hello" and a new request
-    const asking = (() => { try { return fs.readdirSync(REQS).map((d) => ({ d, f: path.join(REQS, d, 'run.eg') })).filter((x) => fs.existsSync(x.f))
+    const asking = (() => { try { return allRuns()
       .map((x) => ({ ...x, at: fs.statSync(x.f).mtimeMs })).sort((a, b) => b.at - a.at).slice(0, 1).find((x) => /\n\s*state = "asking"/.test(fs.readFileSync(x.f, 'utf8'))); } catch (_) { return null; } })();
     // and only when the chat's last turn was about that build (its start, an answer to it, or its try-again round): talk since then is new talk
     const lastTurn = turns().slice(-1)[0] || null;

@@ -11,6 +11,7 @@
 //   findings(root, why)        → { already_have, problem, assumption, mechanical, answered: [ids], open: [ids], why_each: { id: text } }
 //   gate(root, why)            → { verdict, findings, open }: Section 0 run on one reason a gate was held
 use "./store.eg" as S
+use "./home.eg" as HOME
 use "./stall.eg" as ST
 
 fn questions(): list = [
@@ -44,8 +45,10 @@ fn _any(why: string, words: list): bool {
 }
 
 fn earlier(root: string, why: string): any {
-  let base = root + "/raid/data/requests"
-  if not path_exists(base) { return null }
+  // every place requests are kept (home.eg): RAID's own folder and each chat's requests
+  for rel in HOME.bases(root) {
+  let base = root + "/" + rel
+  if path_exists(base) {
   for run in list_dir(base) {
     let bd = base + "/" + run + "/branches"
     if path_exists(bd) {
@@ -56,6 +59,8 @@ fn earlier(root: string, why: string): any {
         }
       }
     }
+  }
+  }
   }
   return null
 }

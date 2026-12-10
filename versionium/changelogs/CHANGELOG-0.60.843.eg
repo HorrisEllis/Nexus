@@ -1,0 +1,22 @@
+// CHANGELOG-0.60.843: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-843-2026-12-09-one-home-per-request : section id "changelog.0.60.843.s-0-60-843-2026-12-09-one-home-per-request" uuid "8e5b3d2a-4f9c-4a61-b2c7-843202612090" {
+  # 0.60.843 — 2026-12-09 — one home per request: a chat's builds and working memory in its compartment; chat menu, rename, archived in Settings
+  James, 2026-12-09: "raid creates a compartment each request." · "okay now back to one." · "good enough for now. also add rename." · "hide archived in a menu in the settings." · "REAL quick make it a context menu when right clicking. also stop lower casing everything looks childish."
+
+  - raid/pipeline/home.eg (new): the one place that says where a request lives (L1 expanded_2026_12_09_one_home_per_request). A request
+    asked in a chat lives in raid/copilot/data/compartments/<chat>/requests/<name>/; with no chat, raid/data/requests/<name>. By name
+    alone it is found in either; the 34 builds made before stay where they are (§0.3). test/home.test.eg 3/3.
+  - RAID's run (run.eg start), its commands (cli.eg run-status, run-answer, run-verdict; new home-find, home-bases) and section0's earlier()
+    ask home.eg instead of making the path from the name. The build takes the chat it was asked in.
+  - The chat server asks home.eg (once per name; a run never moves) for a run's folder, its list of runs and its files; a build started from
+    a chat carries that chat. Copilot's working memory per message (request.eg) is opened inside the chat (open_in), and the memory of the
+    last request is read from the same chat only (last_in): a new chat starts clean. working.test.eg 12/12.
+  - Chats: right-click a chat for Rename, Archive or Restore, Delete; archived chats under the gear, Settings › Archived Chats (Open, Rename,
+    Restore, Delete); "New Chat", no forced lowercase. chat.eg rename(); chat.test.eg 9/9. Checked in Clear Glass.
+  - Deleting a chat now also removes the builds started in it; its warning says so.
+  - Proof: a build started with a scratch chat landed in that chat's requests/ and run-status found it by name; the server's /build list,
+    status and file routes read the old runs where they are.
+  - Not yet: COS's pipeline runs (cos/data/manager/pipeline/runs) are COS's automation runs, unmoved (RAID4). The build popup is still one
+    for the page, not per chat. section0.test and run-idea.test each fail one test (build-step.eg:252), the same before this change.
+}

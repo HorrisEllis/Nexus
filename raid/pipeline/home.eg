@@ -1,0 +1,42 @@
+// raid/pipeline/home.eg — where a request lives: one place says it (L1 expanded_2026_12_09_one_home_per_request,
+// docs/2026-11-17-raid-request-lifecycle-phasemap.spec). RAID is the one writer and placer of requests (§9.1, §10.1).
+// James Brooks, 2026-12-09: "raid creates a compartment each request." · "i want each chat/request in a new compartment. that way it has a
+// persistent work area." A request asked in a chat lives in that chat's compartment, so the chat's work area holds its builds; a request with
+// no chat keeps raid/data/requests/<name>. By name alone, it is found in either (the builds made before this stay where they are, §0.3).
+//   plain(name)            → true when the name is one plain word (no /, no ..): a request's name, or a chat's
+//   home(name, chat)       → the folder a new request is made in, relative to the repository (chat "" or null: no chat)
+//   find(root, name)       → the folder an existing request is in: its chat's compartment, else raid/data/requests/<name> (made or not)
+//   bases(root)            → every folder requests are kept in: raid/data/requests, and each chat's requests/
+let OWN = "raid/data/requests"
+let CHATS = "raid/copilot/data/compartments"
+
+fn plain(name: any): bool {
+  let n = str(name)
+  return len(n) > 0 and find_text(n, "/") < 0 and find_text(n, "\\") < 0 and find_text(n, "..") < 0
+}
+
+fn home(name: string, chat: any): string {
+  if not plain(name) { raise("home: a request's name is one plain word, not " + str(name)) }
+  if chat == null or str(chat) == "" { return OWN + "/" + name }
+  if not plain(chat) { raise("home: a chat's id is one plain word, not " + str(chat)) }
+  return CHATS + "/" + str(chat) + "/requests/" + name
+}
+
+fn bases(root: string): list {
+  var out = [OWN]
+  let d = root + "/" + CHATS
+  if path_exists(d) {
+    for c in sort(list_dir(d)) {
+      if path_exists(d + "/" + c + "/requests") { out = push(out, CHATS + "/" + c + "/requests") }
+    }
+  }
+  return out
+}
+
+fn find(root: string, name: string): string {
+  if not plain(name) { raise("home: a request's name is one plain word, not " + str(name)) }
+  for b in bases(root) {
+    if b != OWN and path_exists(root + "/" + b + "/" + name) { return b + "/" + name }
+  }
+  return OWN + "/" + name
+}

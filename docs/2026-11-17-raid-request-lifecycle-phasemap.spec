@@ -305,6 +305,25 @@ stages:
         - "the chat's server itself in Emerge (no JS, no JSON): RAID's part of N3"
       status: MAPPED, not built
       depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
+    expanded_2026_12_09_one_home_per_request:
+      his: '"raid creates a compartment each request." · "okay now back to one." (2026-12-09)'
+      found: >-
+        A build's folder is made from its name alone in four places (raid/pipeline/run.eg start, cli.eg run-status/run-answer/run-verdict,
+        section0.eg earlier, the chat server's REQS): raid/data/requests/<name>, apart from the chat it was asked in. Copilot's per-turn
+        request compartment is raid/copilot/data/compartments/<request>, beside the chats, not in one. COS's pipeline runs
+        (cos/data/manager/pipeline/runs/active/<request>) are COS's automation runs, started from its canvas.
+      does: >-
+        One place says where a request lives: raid/pipeline/home.eg (RAID's). A request asked in a chat lives in that chat's compartment,
+        raid/copilot/data/compartments/<chat>/requests/<name>/, so the chat's work area holds its builds (his: the compartment as the agents'
+        work area and working memory); a request with no chat keeps raid/data/requests/<name>. By name alone, home.eg finds it in either.
+        Slices, smallest first (§3.5): (a) a build started in a chat in that chat's compartment: run.eg, cli.eg, section0.eg and the chat
+        server ask home.eg; (b) Copilot's per-turn request compartment inside its chat; (c) COS's pipeline runs: said, not moved here (COS's,
+        until the pipeline moves under RAID, RAID4).
+      kept: "the 34 builds already in raid/data/requests stay where they are and are found by name (§0.3)"
+      axioms: "§9.1, §10.1 (RAID the one writer and placer of requests), §10.3 (one place says where), §5.15 rule 2 (placement is ownership: the chat's compartment is RAID's hat's), §3.5"
+      files: [raid/pipeline/home.eg, raid/pipeline/test/home.test.eg, raid/pipeline/run.eg, raid/pipeline/cli.eg, raid/pipeline/section0.eg, raid/copilot/chat/server.js, raid/copilot/working/request.eg, raid/copilot/working/cli.eg]
+      depends_on: [expanded_2026_12_09_each_chat_its_own_compartment]
+      built_0_60_843: "slices (a) and (b): home.eg; run, cli, section0 and the chat server ask it; a build and Copilot's per-message memory live in the chat they were asked in; a new chat starts clean. Slice (c), COS pipeline runs, unmoved (RAID4)."
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY

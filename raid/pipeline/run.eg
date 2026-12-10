@@ -7,6 +7,7 @@
 //   status(dir)                  → the run's field file as a value
 //   verdict(dir, yes, why)       → his verdict kept in the run and the contract: accepted, or run again (the caller starts it again)
 use "./store.eg" as S
+use "./home.eg" as HOME
 use "./request.eg" as R
 use "./work.eg" as W
 use "./wake.eg" as WK
@@ -494,7 +495,11 @@ fn graph_of(root: string, run: map): map {
 }
 
 fn start(root: string, name: string, words: string, o: map): map {
-  let dir = "raid/data/requests/" + name
+  // where it lives, said by home.eg (L1 expanded_2026_12_09_one_home_per_request): in the chat it was asked in, else RAID's own folder;
+  // a run already kept is found where it is, so a retry or an answer goes on in the same place
+  var dir = HOME.find(root, name)
+  let chat = get(o, "chat", null)
+  if chat != null and str(chat) != "" and not path_exists(root + "/" + dir) { dir = HOME.home(name, chat) }
   make_dir(dir)
   // a run already on disk goes on from its last passed gate (persistence: nothing lives only in memory)
   var run = { name: name, words: words, dir: dir, state: "running", started: str(now_ms()), steps: [], round: num(get(o, "round", 1)) }

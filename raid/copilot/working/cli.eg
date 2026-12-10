@@ -34,10 +34,10 @@ if cmd == "begin" {
   let root = str(get(q, "root", "."))
   let picked = T.pick(T.all(root), str(q.words), num(get(q, "top", 3)))
   let names = map(picked, fn(t) = str(t.name))
-  let r = R.open(root, str(q.id), str(q.words), names)
+  let r = R.open_in(root, str(q.id), str(q.words), names, get(q, "chat", null))
   let budget = num(get(q, "budget", 2400))
   var prev = ""
-  let lr = R.last(root, str(q.id))
+  let lr = R.last_in(root, str(q.id), get(q, "chat", null))
   if lr != null { prev = R.memory(lr, budget / 2) }
   var mine = ""
   if len(r.steps) > 0 or get(r, "resumed", null) != null { mine = R.memory(r, budget) }

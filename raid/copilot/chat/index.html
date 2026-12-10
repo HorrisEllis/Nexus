@@ -186,7 +186,7 @@ async function chatDo(d, n) { const id = n.dataset.id;
     const x = await (await fetch('/chats/' + encodeURIComponent(id) + '/rename', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: t.trim() }) })).json();
     if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; } if (pane.dataset.view === 'archived') drawArchived(); return drawChats(); }
   {
-    if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn and its uploads are removed. Archive keeps it instead.`)) return;
+    if (d === 'delete') { const t = n.title; if (!confirm(`Delete "${t}" for good? Its compartment, every turn, its uploads and the builds started in it are removed. Archive keeps it instead.`)) return;
       if (!confirm('Last check: delete it? This cannot be undone.')) return; }
     const x = await post('/chats/' + encodeURIComponent(id) + '/' + d); if (!x || x.ok === false) { alert((x && x.error) || 'It did not go through.'); return; }
     if (pane.dataset.view === 'archived') drawArchived();
