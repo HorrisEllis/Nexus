@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.852: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-852-2026-12-09-the-canvas-reads-through-emerge : section id "changelog.0.60.852.s-0-60-852-2026-12-09-the-canvas-reads-through-emerge" uuid "8e5b3d2a-4f9c-4a61-b2c7-852202612090" {
+  # 0.60.852 — 2026-12-09 — COS's canvas reads framework steps through Emerge (task 4 of 4)
+  James, 2026-12-09: "Back to what you were doing." · "no json."
+
+  - raid/automation/pipeline.js _frameworks kept its own JSON reading of every .framework; it now asks framework.eg block_of, so the canvas
+    reads a JSON block or fields the same as RAID does. One JS copy gone.
+  - bundle.eg: part_tree, a part built with the Emerge files it uses (eg build -o raid/automation/eg-build/<name>, the tree kept); the
+    host loads the build the part names and gives the runtime a loader, so each use finds its build beside it. The framework part is one.
+  - First try failed: a compiled part had no way to load its uses ("use is not available in this runtime"); the loader is the one
+    runCompiled already gives.
+  - resolveMethod("innovation-toolkit:hostile") reads as before. test-pipeline-method 2/2, automation-engine 16/16; test-cos-pipeline 6
+    passed, 16 failed, the same before this change (found, not fixed here).
+  - Next: task 3, the toolkit's 9 steps as fields, each with its answers.
+}

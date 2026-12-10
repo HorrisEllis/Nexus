@@ -394,6 +394,11 @@ stages:
         Task 2 of 4 toward the toolkits as fields: generate.eg toolkit_steps and request.eg framework_steps read through framework.eg block_of,
         the one reader, not copies of their own; each now reads a JSON block or fields. Same steps as before: 9 in the toolkit (0.60.848 said
         10; it is 9), 26 in end-state.framework.
+      built_0_60_852: >-
+        Task 4 of 4: COS's canvas (raid/automation/pipeline.js _frameworks) reads a framework's steps through framework.eg block_of, built as
+        a part of the automation bundle (bundle.eg part_tree: the part built with the Emerge files it uses, the tree kept, each use finding
+        its build beside it); its own JSON copy is gone. resolveMethod("innovation-toolkit:hostile") reads as before. Next: task 3, the
+        toolkit's 9 steps as fields, each with its answers.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
