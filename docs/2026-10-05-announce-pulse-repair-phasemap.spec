@@ -310,3 +310,16 @@ spec:
 # Same day (0.60.730), his "Optimize clearglass completely for my pc. Cores. Threads. Gpu.": Chromium's report showed every GPU feature already
 # on his GTX 1650; added zero-copy and GPU rasterization by name and Node's thread pool sized to the machine (8). CG_PERF=off reverts.
 # Seen, his to decide: 448 saved sessions (1.7 GB), each loading its own copy of his extension.
+
+## ADDENDUM 2026-12-09 — the pulse from the core: each compartment's heartbeat and pulse without a server running (his)
+James, 2026-12-09, verbatim: "ollama needs to have all of its components migrated into the model server as features. / guardian shouldn't be needed anymore if we use cleardriver instead. and bookmark urls with injected scripts or using macros. / should this be faster? and also the heartbeat and pulse emission for the compartment"
+Read (the coder's): with no system kept running (DB27, 0.60.834), a beat cannot come from a server's loop. Each compartment's pulse is emitted
+by the core: every ask that crosses into it (a link in RAID's field, raid/core/field.eg) is a beat, with its metrics (how long the answer
+took, admitted or refused); a compartment not asked is quiet, not gone. Its heartbeat says it can still answer: the core asks its own
+program a health hook on its rhythm only when it has been quiet past its expected interval. The pulse kind (emerge/kinds/pulse.eg) measures
+each against its own baseline, as before.
+  PR7_the_core_emits_each_compartments_pulse:
+    depends_on: [PR6_cos_listens_never_polls]
+    files: [raid/core/field.eg, emerge/kinds/pulse.eg]
+    does: the field emits a pulse packet per crossing for that compartment, and a heartbeat ask when it has been quiet too long; COS hears
+      them (PR6), never polls.

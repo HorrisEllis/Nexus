@@ -1095,3 +1095,11 @@ stays the ratchet; the wall is the proof.
   # file) in place of its server.js: that is the build that follows. Guardian is not a system (raid/core/systems.eg).
   # Measured for "they aren't useful for anything right?": Architect, Loom and Guardian are not running; only Cortex is, of the systems
   # (276 MB). Retiring their folders goes through the refactor tool, on his go-ahead.
+
+  # ── ADDENDUM 2026-12-09 (after 0.60.834) — DB27: faster ──
+  # James, 2026-12-09, verbatim: "ollama needs to have all of its components migrated into the model server as features. / guardian shouldn't be needed anymore if we use cleardriver instead. and bookmark urls with injected scripts or using macros. / should this be faster? and also the heartbeat and pulse emission for the compartment"
+  # Measured (the coder's): one ask through the core, the system's program started for it and answering, 54 ms; making the core files 19 s,
+  # nearly all of it parsing Emerge's 1,466 units again. Mapped to make it faster: a program that is asked often stays up while asks keep
+  # coming and stops when they stop (his "contracts when it isn't being accessed"), so a burst of asks pays the start once; the units maps
+  # re-read only the files whose hash changed. Ollama's move into the model server: ME16 (one-model-engine map); Guardian's replacement: GT7
+  # (gated-flows map); the compartment's pulse from the core: PR7 (announce-pulse map).

@@ -474,3 +474,16 @@ spec:
         rate-limited, invalid output, valid output rejected by a verdict, exhausted budget, a restart mid-climb. Each does
         what its policy says and leaves the same record.
       proof: "every fault × every caller, each outcome as its policy says, each recorded"
+
+## ADDENDUM 2026-12-09 — every Ollama component a feature of the model server (his)
+James, 2026-12-09, verbatim: "ollama needs to have all of its components migrated into the model server as features. / guardian shouldn't be needed anymore if we use cleardriver instead. and bookmark urls with injected scripts or using macros. / should this be faster? and also the heartbeat and pulse emission for the compartment"
+Read first (the coder's, 2026-12-09): the model server is inference/ (Emerge: door.eg, engine.eg, jobs.eg, models.eg, server.eg, route.eg,
+settings.eg, beat.eg; the door on :3749). inference/ollama is 169 files of JS (server.js; routes generate, jobs, models, ollama-compat, queue,
+stream, system; lib command-index, dispatch, http-utils, idle-unload, model-inventory, model-turns, ollama-client, state, tape; 19 commands).
+Already in the model server, by name: queue, stream, idle unload, dispatch, contract, health. Not there yet: the tape (the flight recording of
+every model call, OL), upload, the model inventory, model turns, the events feed, the Ollama-shaped routes (ollama-compat).
+  ME16_ollama_into_the_model_server:
+    depends_on: [ME14_across_callers]
+    files: [inference/*.eg, inference/ollama/lib/*.js, inference/ollama/routes/*.js]
+    does: each Ollama component that the model server lacks becomes a feature of it, in Emerge, one file each (the tape first: the training
+      ledger needs it), proven against the Ollama one's behaviour; then inference/ollama retired (raid/core/systems.eg already lists it retired).

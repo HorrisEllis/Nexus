@@ -632,3 +632,14 @@ recorded facts: the title, 5 tags (each typed and Enter pressed), 3 package name
 all filled; a box clicked and then a chip filled it. Fiverr itself answers this sandbox 403, so the live check is on his machine: the selectors
 are readings of his screenshots, and a box it cannot find falls to its chip.
 The coder's reading of "Software Development" as the subcategory is a placeholder: the category chip says what to pick, and the pick is his.
+
+## ADDENDUM 2026-12-09 — Guardian replaced: ClearDriver, and bookmarks that carry their script or macro (his)
+James, 2026-12-09, verbatim: "ollama needs to have all of its components migrated into the model server as features. / guardian shouldn't be needed anymore if we use cleardriver instead. and bookmark urls with injected scripts or using macros. / should this be faster? and also the heartbeat and pulse emission for the compartment"
+Read (the coder's): Guardian is not a system (raid/core/systems.eg, 0.60.834). What it did for the browser is done by ClearDriver (Clear
+Glass's driver, POST /cmd, SP4) and by bookmarks: a saved URL that carries the script to inject when it opens, or a macro to run on it (the
+userscripts of this map, clear-glass/userscripts/, are that pattern already).
+  GT7_bookmarks_with_their_script_or_macro:
+    depends_on: []
+    files: [clear-glass/userscripts/, clear-glass/src/driver/glass.js]
+    does: a bookmark is an .eg box (url, the script to inject or the macro to run, when); opening it through ClearDriver injects or runs it;
+      what Guardian's browser side did is found, each piece moved here or dropped, said; then guardian/ retired by the refactor tool.
