@@ -413,6 +413,93 @@ async function run() {
     assert.match(src('clear-glass/renderer/settings/sections/applications.js'), /title: 'Job boards'[\s\S]*title: 'What sells'/);
   });
 
+  await t('OP-JA7', 'applying: a listing on a site he bookmarked with an account fills in that account\'s window; none → its own window, said; the acts follow the stage', async () => {
+    const O = require('../../lib/opportunity/index.js');
+    const prof = O.getProfile();
+    const mk = (n, url) => O.upsertFound({ source: 'browser:test', externalId: `ja7-${n}`, kind: 'job', title: `JA7 job ${n}`, company: 'Acme', location: null, remote: true,
+      url, applyUrl: null, description: 'node', tags: [], postedAt: null, salary: null }, prof);
+    mk(1, 'https://www.linkedin.com/jobs/view/777'); mk(2, 'https://jobs.nowhere.test/apply/9');
+    const all = O.list({ q: 'JA7 job', limit: 10 });
+    const a = all.find(x => x.title === 'JA7 job 1'), b = all.find(x => x.title === 'JA7 job 2');
+    for (const o of [a, b]) { const r = O.approve(o.id, { by: 'user' }); assert.ok(r.ok, r.error); }
+    assert.deepStrictEqual(O.list({ q: 'JA7 job 1' })[0].acts.map(x => x.label), ['Fill it in'], 'approved: fill it in');
+    const page = readHtml(APPLY_HTML.replace(/required/g, ''), 'https://www.linkedin.com/jobs/view/777');
+    const mkBrowser = () => fakeBrowser({
+      bookmarks: { bookmarks: [{ id: 'bl', url: 'https://www.linkedin.com/feed', tags: ['jobs'], accountId: 'work' }, { id: 'bx', url: 'https://x.test', tags: [], accountId: null }] },
+      open_tab: (q) => ({ agentId: q.agentId, url: q.url }), read: () => ({ ...page, unfilledRequired: [] }),
+      sequence: (q) => ({ ok: true, results: q.steps.map((st, i) => ({ step: i, action: st.action, ok: true })) }), act: { ok: true } });
+    let br = mkBrowser(); O.setBrowser(br);
+    let r = await O.prepare(a.id, { send: fakeSend('answer') });
+    assert.ok(r.ok, r.error);
+    assert.strictEqual(br.calls.find(c => c.action === 'open_tab').agentId, 'acct-work', 'the account linked to his LinkedIn bookmark');
+    assert.strictEqual(r.agentId, 'acct-work');
+    assert.ok(br.calls.every(c => !c.agentId || c.agentId === 'acct-work'), 'every read and fill in that window');
+    const hist = O.show(a.id); const h0 = JSON.stringify(hist);
+    assert.match(h0, /acct-work: the account linked to the bookmark on linkedin\.com/, 'the stage history says which window and why');
+    assert.deepStrictEqual(O.list({ q: 'JA7 job 1' })[0].acts.map(x => x.label), ['Fill again', 'Submit']);
+    assert.strictEqual(O.list({ q: 'JA7 job 1' })[0].agentId, 'acct-work');
+    br = mkBrowser(); O.setBrowser(br);
+    r = await O.prepare(b.id, { send: fakeSend('answer') });
+    assert.ok(r.ok, r.error);
+    assert.match(br.calls.find(c => c.action === 'open_tab').agentId, /^opp-/, 'no account on that site: its own window');
+    assert.match(JSON.stringify(O.show(b.id)), /no bookmark on jobs\.nowhere\.test is linked to an account/);
+    O.setBrowser(fakeBrowser({ bookmarks: { ok: false, error: 'Clear Glass is not running' } }));
+    const w = await O.windowFor({ id: 'zzzzzzzz-1', url: 'https://www.linkedin.com/jobs/1' });
+    assert.match(w.window, /^opp-/); assert.match(w.via, /Clear Glass did not list its bookmarks/);
+    // the door: the screen's proxy lets his acts through, and nothing else new
+    const src = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+    const bridge = src('clear-glass/src/ipc/bridge.js');
+    const re = /\['POST', (\/\^\\\/api\\\/opportunity\\\/\[\\w-\]\+\\\/\(approve\|dismiss\|prepare\|submit\|mark\)\$\/)\]/.exec(bridge);
+    assert.ok(re, 'the Applications proxy allows his five acts');
+    const allow = eval(re[1]);
+    assert.ok(allow.test('/api/opportunity/abc-1/prepare') && !allow.test('/api/opportunity/abc-1/draft') && !allow.test('/api/opportunity/a/b/prepare'));
+    assert.match(src('clear-glass/src/main/index.js'), /if \(accountIdOfWindow\(agentId\)\) \{\s*const reused = windows\.has\(agentId\);\s*await openAgentWindow\(\{ agentId, url \}\);/,
+      'an agent asking for acct-<id> gets the signed-in account window');
+  });
+
+  await t('OP-JA8', 'Settings › Applications: each job shows his acts for its stage; a press reaches the route; Answered tracks it; Follow-ups due asks for them', async () => {
+    const vm = require('vm');
+    const made = [];
+    const node = (tag, attrs = {}, ...kids) => { const n = { tag, attrs: { ...(attrs || {}) }, kids: kids.flat().filter(Boolean), dataset: {}, listeners: {},
+      setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(ev, fn) { this.listeners[ev] = fn; } }; made.push(n); return n; };
+    const asked = [];
+    const LIST = { ok: true, items: [
+      { id: 'o1', stage: 'READY', title: 'Backend', company: 'Acme', agentId: 'acct-work', left: 0, acts: [{ act: 'prepare', label: 'Fill again' }, { act: 'submit', label: 'Submit' }] },
+      { id: 'o2', stage: 'SUBMITTED', title: 'SRE', company: 'Zed', submittedAt: Date.now() - 86400000, acts: [{ act: 'mark', stage: 'RESPONDED', label: 'Answered' }, { act: 'mark', stage: 'REJECTED', label: 'No' }] }] };
+    const cg = { applications: { call: async (m, p, b) => { asked.push([m, p, b]);
+      if (p.startsWith('/api/opportunity/list')) return LIST;
+      if (p.startsWith('/api/opportunity/contacts')) return { ok: true, contacts: [] };
+      if (p === '/api/opportunity/followups') return { ok: true, due: 1, items: [] };
+      if (/\/mark$/.test(p)) return { ok: true, opp: { stage: b.stage } };
+      if (/\/submit$/.test(p)) return { ok: true, opp: { stage: 'SUBMITTED', submitConfirmed: true } };
+      return { ok: false, why: 'not here' }; } }, window: { open: async () => ({}) } };
+    let def = null; const toasts = [];
+    const CGS = { cg, h: node, toast: (x) => toasts.push(x), fail: (e) => { throw e; }, busy: async (b, fn) => fn(), modal: async () => null, field: (l, i) => i,
+      pane: (o) => node('pane', { title: o.title }, o.tools, ...[].concat(o.body || [])), btn: (label, fn) => { const b = node('button', { label }); b.listeners.click = fn; return b; },
+      chip: (t) => node('chip', { text: t }), empty: (t) => node('empty', { text: t }), ago: () => '1d ago', copy: () => {}, select: (o, v, a = {}) => node('select', { ...a, value: v }),
+      section: (d) => { def = d; } };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../clear-glass/renderer/settings/sections/applications.js'), 'utf8'), { window: { CGS }, console, Promise, JSON, Object, Array, String, Number, Date, encodeURIComponent, Set });
+    assert.ok(def && def.id === 'applications');
+    let reran = 0;
+    await def.render({ rerender: () => { reran++; } });
+    const acts = made.filter(n => n.tag === 'button' && n.attrs['data-act']).map(n => `${n.attrs.label}:${n.attrs['data-act']}`);
+    assert.strictEqual(JSON.stringify(acts), JSON.stringify(['followups:followups'.replace('followups:', 'Follow-ups due:'), 'Fill again:prepare', 'Submit:submit', 'Answered:mark', 'No:mark']));
+    const row1 = made.find(n => n.tag === 'div' && n.attrs['data-opp'] === 'o1');
+    assert.match(JSON.stringify(row1), /fills in its account’s window/);
+    await made.find(n => n.attrs.label === 'Submit').listeners.click({ currentTarget: null });
+    assert.deepStrictEqual(asked.find(x => /submit$/.test(x[1])).slice(0, 2), ['POST', '/api/opportunity/o1/submit']);
+    await made.find(n => n.attrs.label === 'Answered').listeners.click({ currentTarget: null });
+    assert.strictEqual(JSON.stringify(asked.find(x => /mark$/.test(x[1]))), JSON.stringify(['POST', '/api/opportunity/o2/mark', { stage: 'RESPONDED' }]));
+    await made.find(n => n.attrs.label === 'Follow-ups due').listeners.click({ currentTarget: null });
+    assert.ok(asked.some(x => x[1] === '/api/opportunity/followups'));
+    assert.strictEqual(JSON.stringify(toasts), JSON.stringify(['Submitted.', 'Answered: now RESPONDED.', '1 follow-up due, each drafted']));
+    assert.strictEqual(reran, 3);
+    // the route the screen reaches is the one that refuses an agent's submit (OP-604) and records the answer (markResponse)
+    const routes = fs.readFileSync(path.join(__dirname, '../../raid/copilot/routes/opportunity.js'), 'utf8');
+    assert.match(routes, /'\/api\/opportunity\/:id\/submit',\s*\(O, \{ p \}\) => O\.submit\(p\.id, \{ by: 'user' \}\)/);
+    assert.match(routes, /'\/api\/opportunity\/:id\/mark',\s*\(O, \{ p, body \}\) => O\.markResponse/);
+  });
+
   console.log(`\n${passed} passed, ${failed} failed`);
   try { require('../../cortex/memory/jaa-db.js').jaaDB._store().flushAll(); } catch (_) {}
   process.exit(failed ? 1 : 0);

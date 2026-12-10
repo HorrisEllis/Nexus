@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA7_applying
+type: phase
+id: docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA7_applying
+context: pipeline phase JA7_applying of docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+intent: null
+summary: JA7_applying (?) — 4 file(s)
+system: idearium
+tags: []
+exported_at: 1796896400076
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796896400076
+lastSeenAt: 1796896400076
+fingerprint: null
+payload:
+  id: JA7_applying
+  map: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/opportunity/finding.eg
+    - lib/opportunity/test/finding.test.eg
+    - lib/opportunity/built/finding.js
+    - lib/opportunity/index.js
+  depends_on:
+    - JA6_finding
+    - JA9_his_urls
+    - AP4_applications_screen
+    - BM2_a_job_comes_to_a_bookmark
+  blocks: []
+  spec: null
+  graph: f4e6e30fa2c4016e

@@ -7,11 +7,11 @@ intent: null
 summary: 20 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796890317769
+exported_at: 1796896400074
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796890317769
-lastSeenAt: 1796890317769
+firstSeenAt: 1796896400074
+lastSeenAt: 1796896400074
 fingerprint: null
 payload:
   for: JA9_his_urls
@@ -157,7 +157,8 @@ payload:
     layer: 7
     deps:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
-    dependents: []
+    dependents:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA7_applying
     upstream:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0b_where_a_pick_is_kept
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0c_the_learned_map_is_per_site
@@ -167,40 +168,17 @@ payload:
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA5_the_pick_is_also_a_macro
       - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
-    downstream: []
-    blockedBy:
-      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+    downstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA7_applying
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+    blockedBy: []
     unlocks: []
-    conflicts:
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1_copilot_fills_the_gig
-        files:
-          - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1a_a_written_gig_is_remembered
-        files:
-          - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA2_a_missed_field_asks_the_picker
-        files:
-          - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
-        files:
-          - clear-glass/src/ipc/bridge.js
+    conflicts: []
     dangling: []
     lines:
-      - layer 7 · blocked by JA6_finding
+      - layer 7
       - 'depends on (1): JA6_finding · all upstream 8'
-      - 'needed by (0): —'
-      - >-
-        same files as GA1_copilot_fills_the_gig with no order between them:
-        clear-glass/src/ipc/bridge.js
-      - >-
-        same files as GA1a_a_written_gig_is_remembered with no order between them:
-        clear-glass/src/ipc/bridge.js
-      - >-
-        same files as GA2_a_missed_field_asks_the_picker with no order between them:
-        clear-glass/src/ipc/bridge.js
-      - >-
-        same files as GA3_the_pick_is_saved_three_ways with no order between them:
-        clear-glass/src/ipc/bridge.js
+      - 'needed by (1): JA7_applying · all downstream 2'
     edges:
       - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
         kind: declared

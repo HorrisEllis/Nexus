@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+type: phase
+id: docs_2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+context: pipeline phase JA8_tracking of docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+intent: null
+summary: JA8_tracking (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1796896400078
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796896400078
+lastSeenAt: 1796896400078
+fingerprint: null
+payload:
+  id: JA8_tracking
+  map: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/opportunity/finding.eg
+    - lib/opportunity/index.js
+    - clear-glass/src/ipc/bridge.js
+  depends_on:
+    - JA7_applying
+  blocks: []
+  spec: null
+  graph: b2cabf8b8c6606a4

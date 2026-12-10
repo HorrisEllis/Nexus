@@ -7,11 +7,11 @@ intent: null
 summary: 22 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796890317747
+exported_at: 1796896400051
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796890317747
-lastSeenAt: 1796890317747
+firstSeenAt: 1796896400051
+lastSeenAt: 1796896400051
 fingerprint: null
 payload:
   for: GA2_a_missed_field_asks_the_picker
@@ -187,9 +187,6 @@ payload:
       - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1a_a_written_gig_is_remembered
         files:
           - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
-        files:
-          - clear-glass/src/ipc/bridge.js
     dangling: []
     lines:
       - layer 1 · blocked by GA1_copilot_fills_the_gig
@@ -200,7 +197,6 @@ payload:
       - >-
         same files as GA1a_a_written_gig_is_remembered with no order between them:
         clear-glass/src/ipc/bridge.js
-      - 'same files as JA9_his_urls with no order between them: clear-glass/src/ipc/bridge.js'
     edges:
       - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1_copilot_fills_the_gig
         kind: declared

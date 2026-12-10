@@ -10,6 +10,11 @@
  * JA6 0.60.838 — James, 2026-12-07: "linkedin. indeed. upwork." · "my mentor said to find what people are selling and learn it".
  * Two panes: Job boards (the bookmarks tagged "jobs", the list Copilot searches) and What sells (each service across the listings
  * captured, how many and their prices; lib/opportunity/finding.eg). Each loads on its own: one failing is said in its pane only.
+ *
+ * JA7/JA8 0.60.842 — James, 2026-12-10: "yes" (to applying, then tracking) · "This is an autonous system. I'm not a baby sitter".
+ * Each application's row carries his acts for its stage (lib/opportunity/finding.eg acts_for, sent with the list): Approve, Fill it in
+ * (opened in the account linked to his bookmark on that site, signed in), Submit, and after it is sent Answered, Interview, Offer, No.
+ * Follow-ups due marks what has waited past his follow-up days and drafts each follow-up. Every act is the route's own rule.
  */
 (function () {
   const { cg, h, toast, fail, busy, modal, field, pane, btn, chip, empty, ago, copy, select, section } = window.CGS;
@@ -21,6 +26,30 @@
   const STAGE_KIND = { SUBMITTED: 'ok', RESPONDED: 'ok', INTERVIEW: 'ok', OFFER: 'ok', READY: 'ok', NEEDS_INPUT: 'warn', NEEDS_LOGIN: 'warn', FAILED: 'bad', REJECTED: 'bad', DISMISSED: '' };
   const FIELDS = [['name', 'Name'], ['role', 'Role'], ['company', 'Company'], ['email', 'Email'], ['phone', 'Phone'], ['site', 'Site'], ['linkedin', 'LinkedIn'], ['status', 'Status'], ['notes', 'Notes']];
   const state = { q: '', archived: false, stage: '' };
+
+  const tagged = (b, attrs) => { for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v); return b; };   // btn() takes no attributes
+  const ACT_PATH = { approve: 'approve', dismiss: 'dismiss', prepare: 'prepare', submit: 'submit', mark: 'mark' };
+  async function doAct(o, a, rerender) {
+    const r = await api('POST', `/api/opportunity/${encodeURIComponent(o.id)}/${ACT_PATH[a.act]}`, a.act === 'mark' ? { stage: a.stage } : {});
+    const st = (r.opp && r.opp.stage) || r.stage;
+    const said = a.act === 'prepare'
+      ? (st === 'READY' ? 'Filled. Look it over, then Submit.' : st === 'NEEDS_LOGIN' ? 'Sign in once in that window, then Fill it in again.'
+        : st === 'NEEDS_INPUT' ? 'Filled what it knew. Some questions are left for you in that window.' : `Now ${st || 'done'}.`)
+      : a.act === 'submit' ? (r.opp && r.opp.submitConfirmed === false ? 'Submitted. No confirmation was seen: check the window.' : 'Submitted.')
+      : `${a.label}: now ${st || 'done'}.`;
+    toast(said); rerender();
+  }
+  function jobRow(o, nContacts, rerender) {
+    const d = [o.company, o.kind, o.score != null ? `score ${o.score}` : null,
+      o.agentId ? (o.agentId.startsWith('acct-') ? 'fills in its account’s window' : `window ${o.agentId}`) : null,
+      o.left ? `${o.left} left for you` : null, o.submittedAt ? `sent ${ago(o.submittedAt)}` : null].filter(Boolean).join(' · ');
+    return h('div', { class: 'row', 'data-opp': o.id },
+      h('div', { class: 'what' }, h('div', { class: 't', text: o.title || o.url }), h('div', { class: 'd', text: d })),
+      h('div', { class: 'acts' }, chip(o.stage, STAGE_KIND[o.stage] || ''), chip(`${nContacts || 0} contact${nContacts === 1 ? '' : 's'}`),
+        ...(o.acts || []).map(a => tagged(btn(a.label, (e) => busy(e.currentTarget, () => doAct(o, a, rerender)),
+          `sm ${a.act === 'submit' || a.act === 'prepare' || a.act === 'approve' ? 'primary' : 'ghost'}`), { 'data-act': a.act, ...(a.stage ? { 'data-stage': a.stage } : {}) })),
+        o.url ? btn('Open', () => cg.window.open({ url: o.url }).catch(fail), 'sm ghost') : null));
+  }
 
   async function editContact(c, jobs, rerender) {
     const inputs = {};
@@ -104,12 +133,13 @@
               h('div', { class: 'd', text: (v.prices || []).map(p => `${p.currency} ${p.lowest}–${p.highest}, middle ${p.middle} per ${p.period}`).join(' · ') || 'no prices shown' })),
             h('div', { class: 'acts' }, chip(`${v.n} listing${v.n === 1 ? '' : 's'}`), chip((v.kinds || []).join(', ')))))
             : [empty(sells.ok ? 'Nothing counted yet. It fills as Copilot captures listings from your job boards.' : (sells.why || 'Copilot did not answer.'))] }),
-        pane({ title: 'Applications', sub: `${jobs.length} job${jobs.length === 1 ? '' : 's'}`, anchor: 'jobs', tools: stageSel, flush: true,
-          body: jobs.length ? jobs.map(o => h('div', { class: 'row', 'data-opp': o.id },
-            h('div', { class: 'what' }, h('div', { class: 't', text: o.title || o.url }), h('div', { class: 'd', text: [o.company, o.kind, o.score != null ? `score ${o.score}` : null].filter(Boolean).join(' · ') })),
-            h('div', { class: 'acts' }, chip(o.stage, STAGE_KIND[o.stage] || ''), chip(`${byJob[o.id] || 0} contact${byJob[o.id] === 1 ? '' : 's'}`),
-              o.url ? btn('Open', () => cg.window.open({ url: o.url }).catch(fail), 'sm ghost') : null)))
-            : [empty('No applications yet. Capture a job page with `opp capture`, or run a cycle.')] }),
+        pane({ title: 'Applications', sub: `${jobs.length} job${jobs.length === 1 ? '' : 's'}`, anchor: 'jobs', flush: true,
+          tools: h('div', { class: 'ap-tools' }, stageSel, tagged(btn('Follow-ups due', (e) => busy(e.currentTarget, async () => {
+            const r = await api('POST', '/api/opportunity/followups', {});
+            toast(r.due ? `${r.due} follow-up${r.due === 1 ? '' : 's'} due, each drafted` : 'Nothing is due yet'); rr();
+          }), 'sm ghost'), { 'data-act': 'followups' })),
+          body: jobs.length ? jobs.map(o => jobRow(o, byJob[o.id], rr))
+            : [empty('No applications yet. Open a job page and use “Capture job / gig / lead to NEXUS” from the toolbar, or let Copilot search your job boards.')] }),
       ];
     },
   });

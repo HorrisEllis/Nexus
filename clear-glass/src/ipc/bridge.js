@@ -2596,17 +2596,22 @@ class IpcBridge {
   async _opportunityCall({ method = 'GET', path = '', body = null } = {}) {
     // JA6 0.60.838: boards and sells (lib/opportunity/finding.eg) read through the same allowlist; both GET, both read-only
     const ALLOW = [['GET', /^\/api\/opportunity\/(status|list|contacts|boards|sells)(\?.*)?$/], ['POST', /^\/api\/opportunity\/contacts$/],
-      ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/]];
+      ['PUT', /^\/api\/opportunity\/contacts\/[\w-]+$/], ['POST', /^\/api\/opportunity\/contacts\/[\w-]+\/archive$/],
+      // JA7/JA8 0.60.842: his acts on an application (approve, dismiss, fill it in, submit, answered/interview/offer/no) and the follow-ups
+      // due; each is the route's own rule (approval and submit by 'user' only there), the screen only asks
+      ['POST', /^\/api\/opportunity\/[\w-]+\/(approve|dismiss|prepare|submit|mark)$/], ['POST', /^\/api\/opportunity\/followups$/]];
     const m = String(method).toUpperCase(), p = String(path);
     if (!ALLOW.some(([am, re]) => am === m && re.test(p))) return { ok: false, error: `not an Applications route: ${m} ${p}` };
     const payload = body && m !== 'GET' ? JSON.stringify(body) : null;
+    // JA7 0.60.842: filling a form opens the page, waits for it and may draft answers with the model; submit waits for the page's answer
+    const waitMs = /\/(prepare|submit|followups)$/.test(p) ? 180000 : 8000;
     return new Promise((resolve) => {
-      const req = require('http').request({ host: '127.0.0.1', port: Number(process.env.COPILOT_PORT || 3750), path: p, method: m, timeout: 8000,
+      const req = require('http').request({ host: '127.0.0.1', port: Number(process.env.COPILOT_PORT || 3750), path: p, method: m, timeout: waitMs,
         headers: { 'Content-Type': 'application/json', ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}) } }, (res) => {
         let d = ''; res.on('data', (c) => { d += c; });
         res.on('end', () => { try { resolve(JSON.parse(d)); } catch (_) { resolve({ ok: false, error: `Copilot answered ${res.statusCode} with no JSON` }); } });
       });
-      req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'Copilot did not answer in 8 s', down: true }); });
+      req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: `Copilot did not answer in ${waitMs / 1000} s`, down: waitMs === 8000 }); });
       req.on('error', (err) => resolve({ ok: false, error: `Copilot is not running (${err.code || err.message}) — applications live there`, down: true }));
       if (payload) req.write(payload);
       req.end();

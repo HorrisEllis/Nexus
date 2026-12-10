@@ -2867,6 +2867,13 @@ async function _automationBrowser({ page, action, args = {}, settings = {} }) {
 async function openBackgroundTab({ agentId, url = 'about:blank', partition, webviewPartition } = {}) {
   agentId = agentId || randomUUID();
   if (bgTabs.has(agentId)) { bgTabs.get(agentId).focus?.(); return { agentId, url, reused: true }; }
+  // JA7 0.60.842 — James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account they linked to." An agent asking for
+  // acct-<id> gets that account's own window, signed in (_restoreAccountWindow), never a second jar beside it; a partition passed is ignored.
+  if (accountIdOfWindow(agentId)) {
+    const reused = windows.has(agentId);
+    await openAgentWindow({ agentId, url });
+    return { agentId, url, reused, account: accountIdOfWindow(agentId) };
+  }
 
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 800, minHeight: 600,

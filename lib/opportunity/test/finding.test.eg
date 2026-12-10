@@ -79,3 +79,32 @@ test "JA6-06 sells: the kinds are counted; stop words and punctuation are not se
   expect any(one.services, fn(s) = s.service == "node.js developer")
   expect F.sells([], 2).listings == 0 and len(F.sells([], 2).services) == 0
 }
+
+test "JA7-01 window_for: a listing opens in the account linked to a bookmark on its site; a subdomain is the same site; none is said" {
+  let BM = [
+    { id: "b1", url: "https://www.linkedin.com/jobs", tags: ["jobs"], accountId: "work" },
+    { id: "b2", url: "https://indeed.com/", tags: ["jobs"], accountId: null },
+    { id: "b3", url: "https://upwork.com/", tags: [], accountId: "free" }
+  ]
+  let a = F.window_for(BM, "https://www.linkedin.com/jobs/view/42")
+  expect a.window == "acct-work" and a.bookmark == "b1"
+  expect F.window_for(BM, "https://jobs.upwork.com/x").window == "acct-free"
+  let n = F.window_for(BM, "https://indeed.com/viewjob?jk=1")
+  expect n.window == "" and (n.via contains "indeed.com")
+  expect F.window_for(BM, "https://notlinkedin.com/x").window == ""
+  expect F.window_for([], "").window == ""
+  expect F.boards(BM, "jobs").boards[0].accountId == "work"
+}
+
+test "JA7-02 acts_for: approve before filling, submit only a prepared one, the answers after it is sent, nothing after the end" {
+  let names = fn(xs) = map(xs, fn(a) = a.label)
+  expect names(F.acts_for("SHORTLISTED", ["DRAFTED", "APPROVED", "DISMISSED", "ARCHIVED", "SCORED"])) == ["Approve", "Dismiss"]
+  expect names(F.acts_for("APPROVED", ["PREPARING", "SUBMITTED", "DRAFTED", "ARCHIVED"])) == ["Fill it in"]
+  expect names(F.acts_for("READY", ["SUBMITTED", "PREPARING", "FAILED", "ARCHIVED"])) == ["Fill again", "Submit"]
+  expect names(F.acts_for("NEEDS_INPUT", ["PREPARING", "READY", "ARCHIVED", "SUBMITTED", "FAILED"])) == ["Fill again", "Submit"]
+  expect names(F.acts_for("FAILED", ["PREPARING", "ARCHIVED", "SUBMITTED"])) == ["Fill it in"]
+  expect names(F.acts_for("SUBMITTED", ["RESPONDED", "INTERVIEW", "REJECTED", "OFFER", "FOLLOW_UP_DUE", "ARCHIVED"])) == ["Answered", "Interview", "Offer", "No"]
+  expect names(F.acts_for("INTERVIEW", ["OFFER", "REJECTED", "INTERVIEW", "ARCHIVED"])) == ["Offer", "No"]
+  expect len(F.acts_for("OFFER", ["ARCHIVED"])) == 0
+  expect find(F.acts_for("SUBMITTED", ["RESPONDED"]), fn(a) = a.label == "Answered").stage == "RESPONDED"
+}

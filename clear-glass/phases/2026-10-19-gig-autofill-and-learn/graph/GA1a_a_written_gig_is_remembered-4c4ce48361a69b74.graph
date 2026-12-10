@@ -7,11 +7,11 @@ intent: null
 summary: 25 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796890317744
+exported_at: 1796896400048
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796890317744
-lastSeenAt: 1796890317744
+firstSeenAt: 1796896400048
+lastSeenAt: 1796896400048
 fingerprint: null
 payload:
   for: GA1a_a_written_gig_is_remembered
@@ -209,9 +209,6 @@ payload:
       - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA3_the_pick_is_saved_three_ways
         files:
           - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
-        files:
-          - clear-glass/src/ipc/bridge.js
     dangling: []
     lines:
       - layer 0 · ready
@@ -226,5 +223,4 @@ payload:
       - >-
         same files as GA3_the_pick_is_saved_three_ways with no order between them:
         clear-glass/src/ipc/bridge.js
-      - 'same files as JA9_his_urls with no order between them: clear-glass/src/ipc/bridge.js'
     edges: []

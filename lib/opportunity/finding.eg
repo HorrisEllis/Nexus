@@ -37,8 +37,46 @@ fn boards(bookmarks: list, tag: string): map {
   if len(mine) == 0 {
     return { ok: false, tag: t, why: "no bookmark is tagged \"" + t + "\": bookmark each board (LinkedIn, Indeed, Upwork) in Clear Glass and give it the tag \"" + t + "\"" }
   }
-  let out = map(mine, fn(b) = { id: get(b, "id", null), url: get(b, "url", ""), title: get(b, "title", ""), host: _host(get(b, "url", "")) })
+  let out = map(mine, fn(b) = { id: get(b, "id", null), url: get(b, "url", ""), title: get(b, "title", ""), host: _host(get(b, "url", "")), accountId: get(b, "accountId", null) })
   return { ok: true, tag: t, boards: out }
+}
+
+/** JA7 0.60.842 — the window a listing is applied in. James, 2026-12-10: "bookmarks are hooked into the cookies. They open the account
+ *  they linked to." A bookmark on the listing's site linked to an account → that account's window (acct-<id>), signed in; none → "" (the
+ *  caller's own window). A listing on a subdomain (jobs.example.com) belongs to the bookmark's site (example.com). */
+fn _same_site(h: string, b: string): bool {
+  if b == "" { return false }
+  if h == b { return true }
+  let n = len(h) - len(b) - 1
+  return n > 0 and slice(h, n) == "." + b
+}
+
+fn window_for(bookmarks: list, url: string): map {
+  let h = _host(url)
+  if h == "" { return { window: "", via: "no site in the listing's address" } }
+  let linked = filter(bookmarks, fn(b) = get(b, "accountId", null) != null and _same_site(h, _host(get(b, "url", ""))))
+  if len(linked) == 0 { return { window: "", via: "no bookmark on " + h + " is linked to an account" } }
+  let b = linked[0]
+  return { window: "acct-" + str(get(b, "accountId", "")), bookmark: get(b, "id", null), via: "the account linked to the bookmark on " + h }
+}
+
+/** JA7/JA8 0.60.842 — his acts on one application, from its stage and the moves stages.js allows from it (`next`, the one table):
+ *  approve, dismiss, fill it in (prepare), submit (only a prepared one), and the answers that track it: answered, interview, offer, no. */
+fn acts_for(stage: string, next: list): list {
+  var out = []
+  if next contains "APPROVED" { out = push(out, { act: "approve", label: "Approve" }) }
+  if next contains "PREPARING" {
+    var l = "Fill it in"
+    if stage == "READY" or stage == "NEEDS_INPUT" { l = "Fill again" }
+    out = push(out, { act: "prepare", label: l })
+  }
+  if (next contains "SUBMITTED") and (stage == "READY" or stage == "NEEDS_INPUT") { out = push(out, { act: "submit", label: "Submit" }) }
+  if next contains "RESPONDED" { out = push(out, { act: "mark", stage: "RESPONDED", label: "Answered" }) }
+  if (next contains "INTERVIEW") and stage != "INTERVIEW" { out = push(out, { act: "mark", stage: "INTERVIEW", label: "Interview" }) }
+  if (next contains "OFFER") and stage != "APPROVED" { out = push(out, { act: "mark", stage: "OFFER", label: "Offer" }) }
+  if next contains "REJECTED" { out = push(out, { act: "mark", stage: "REJECTED", label: "No" }) }
+  if next contains "DISMISSED" { out = push(out, { act: "dismiss", label: "Dismiss" }) }
+  return out
 }
 
 /** a word without the dots that end a sentence; a dot inside stays (node.js), as score.js reads words */

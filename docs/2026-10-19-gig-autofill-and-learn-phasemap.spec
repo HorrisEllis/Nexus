@@ -188,6 +188,43 @@ spec:
       proof: "clear-glass/test/phase2.test.js: setTags replaces, trims, drops empties and repeats, refuses a missing bookmark; the route and
         IPC answer through the same method; the screen's box is in Library › Bookmarks (driven in Clear Glass on his machine, no Electron here)."
 
+    JA7_applying:
+      status: BUILT (0.60.842); the first live application OPEN (his machine)
+      james: "yes" (2026-12-10, to applying next, then tracking) · 2026-12-10: "bookmarks are hooked into the cookies. They open the account
+        they linked to." · "This is an autonous system. I'm not a baby sitter" · 2026-12-07: "expand it all you can for jobs, applications, finding"
+      depends_on: [JA6_finding, JA9_his_urls, AP4_applications_screen, BM2_a_job_comes_to_a_bookmark]
+      requires: [Copilot up (lib/opportunity is served there), Clear Glass running, the account signed in once in Settings › Accounts]
+      prerequisites: [his "Job applications" profile imported (Settings › Autofill › Import), each board bookmarked and linked to its account]
+      files: [lib/opportunity/finding.eg, lib/opportunity/test/finding.test.eg, lib/opportunity/built/finding.js, lib/opportunity/index.js,
+        clear-glass/src/main/index.js, clear-glass/src/ipc/bridge.js, clear-glass/renderer/settings/sections/applications.js,
+        tests/modules/test-opportunity.test.js, tests/modules/test-opportunity-contacts.test.js]
+      does: >-
+        Stands on what exists (§8.6): lib/opportunity's prepare (2026-09-27) already opens the page, passes a login wall to him, presses one
+        Apply, fills from Clear Glass autofill, the answer bank and the drafts (cover letter, screening answers), uploads the resume
+        (planFill 'upload'), and stops at READY; submit is his, or the agent's only under his policy (ToS platforms need his
+        acknowledgement). JA7 adds what was missing. The window (his 0.60.841 rule carried here): finding.eg window_for picks the account
+        linked to his bookmark on the listing's site (a subdomain is the same site), and Clear Glass opens acct-<id> as that account's own
+        signed-in window when an agent asks for it (openBackgroundTab → openAgentWindow), never a second cookie jar; no linked bookmark →
+        its own window, said in the stage history. The screen: Settings › Applications shows on each job the acts its stage allows
+        (finding.eg acts_for over stages.js's moves, sent with the list): Approve, Fill it in / Fill again, Submit; the bridge's proxy lets
+        those five POSTs through (180 s for filling and submit) and nothing else new.
+      proof: "finding.test.eg JA7-01 (window_for), JA7-02 (acts_for); test-opportunity OP-JA7 (the account window through prepare; none said;
+        Clear Glass down said; the proxy's allowlist), shown to fail with the bookmark lookup removed. The live application is his machine's."
+
+    JA8_tracking:
+      status: BUILT (0.60.842); read in the chat OPEN (Copilot's tools already list and mark)
+      james: "yes" (2026-12-10) · 2026-12-07 (the JA8 line): each application "its contact (opportunity contacts, 0.60.281), its date and its
+        state (sent, answered, interview, no), so follow-ups are asked for by date"
+      depends_on: [JA7_applying]
+      files: [lib/opportunity/finding.eg, lib/opportunity/index.js, clear-glass/src/ipc/bridge.js,
+        clear-glass/renderer/settings/sections/applications.js, tests/modules/test-opportunity.test.js]
+      does: >-
+        Stands on what exists: stages SUBMITTED → RESPONDED / INTERVIEW / OFFER / REJECTED (markResponse, which also teaches the scorer), the
+        follow-ups by date (followups: past his followUpDays → FOLLOW_UP_DUE with a drafted follow-up), contacts per job (AP2). JA8 adds his
+        way in: each sent job shows when it was sent and Answered, Interview, Offer, No (acts_for); the pane's Follow-ups due asks for them.
+      proof: "test-opportunity OP-JA8 renders Settings › Applications with stand-ins: each job's acts, Submit and Answered reach their
+        routes, Follow-ups due asks; shown to fail with the acts removed from the row."
+
   build_order: "GA1 + GA1a first (the 'yes', makes 'fill this in for me' work); then GA2 → GA3 → GA4 (the picker-learn loop); GA5 last (surfaces it)."
   verification_here: "No real Fiverr page or browser in this container: every phase is proven with a fake dom bridge, fake page fields and a fake picker in Clear-Glass-driven tests; the real fill is his machine's (said, not faked)."
 
@@ -358,3 +395,15 @@ James, 2026-12-10: "Continue." (to the tag box, after 0.60.838 found that tags c
   (clear-glass/test/phase2.test.js, 28/28).
 - JavaScript, said (§17.13): setTags and the box are Clear Glass's own JavaScript, beside bindMacro (BM1) in the same store and screen; no
   rule in it beyond trimming and dropping repeats.
+
+## ADDENDUM 2026-12-10 (JA7, JA8, 0.60.842) — applying and tracking: built on lib/opportunity; written as phases
+James, 2026-12-10: "yes" (to "Next: applying to jobs (JA7), then tracking them (JA8)").
+- Read first: lib/opportunity already applies and tracks (prepare, submit, markResponse, followups, contacts). What was missing: the window
+  (prepare used its own cookie jar, persist:opportunity, where his 0.60.841 rule says a bookmark opens the account it is linked to) and his way
+  in (Settings › Applications only listed jobs; approve, fill, submit and the answers had no button, and he does not do CLI). Both are built,
+  as JA7_applying and JA8_tracking above, the rules in Emerge (finding.eg window_for, acts_for).
+- Changed on purpose: 0.60.281 (AP4) kept the screen's proxy to reading and contacts, and OC-05 asserted submit was refused there. His acts
+  now pass (the routes keep their own rule: approve and submit are 'user' only there); OC-05 now asserts a non-act write is still refused.
+- Two submit settings exist and are not yet one (to his call): lib/opportunity's policy (manual | approve | auto per platform, and auto on
+  LinkedIn, Indeed, Upwork, Fiverr needs acknowledgeTos because their terms forbid automated applying) and ClearDriver's per-site submit
+  (0.60.841). The agent's auto submit here still follows the first.

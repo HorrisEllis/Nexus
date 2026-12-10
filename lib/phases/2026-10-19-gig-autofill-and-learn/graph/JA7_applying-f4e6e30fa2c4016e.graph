@@ -1,0 +1,241 @@
+envelope: 1
+uuid: nexus-export-graph-phase:JA7_applying:f4e6e30fa2c4016e
+type: graph
+id: phase:JA7_applying:f4e6e30fa2c4016e
+context: dependency graph of phase JA7_applying
+intent: null
+summary: 24 node(s), 2 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796896400076
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796896400076
+lastSeenAt: 1796896400076
+fingerprint: null
+payload:
+  for: JA7_applying
+  kind: phase
+  repo: null
+  hash: f4e6e30fa2c4016e
+  nodes:
+    - path: lib/opportunity/built/finding.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/opportunity/finding.eg
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/opportunity/index.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/opportunity/test/finding.test.eg
+      role: changes
+      exists: true
+      system: lib
+    - path: clear-glass/test/phase2.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: lib/agent-tools/tools/clear-glass/learned.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/opportunity/opportunity.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/cli/opportunity.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/copilot/lib/copilot-context.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/copilot/lib/nexus-awareness.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/copilot/routes/opportunity.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: tests/modules/test-opportunity.test.js
+      role: used-by
+      exists: true
+      system: null
+    - path: _emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: _emerge
+    - path: emerge/emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: emerge
+    - path: lib/agent-tools/tools/clear-glass/browser.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/answers.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/apply.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/contacts.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/draft.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/score.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/sources.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/stages.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/opportunity/store.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/zip-ingest.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/opportunity/built/finding.js
+      to: emerge/emerge/lang/runtime.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/store.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/stages.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/score.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/sources.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/answers.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/draft.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/apply.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/opportunity/contacts.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/zip-ingest.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: lib/agent-tools/tools/clear-glass/browser.js
+      kind: requires
+    - from: lib/opportunity/index.js
+      to: _emerge/lang/runtime.js
+      kind: requires
+    - from: clear-glass/test/phase2.test.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: lib/agent-tools/tools/clear-glass/learned.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: lib/agent-tools/tools/opportunity/opportunity.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: lib/cli/opportunity.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: raid/copilot/lib/copilot-context.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: raid/copilot/lib/nexus-awareness.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: raid/copilot/routes/opportunity.js
+      to: lib/opportunity/index.js
+      kind: requires
+    - from: tests/modules/test-opportunity.test.js
+      to: lib/opportunity/index.js
+      kind: requires
+  crossings:
+    - from: lib/opportunity/built/finding.js
+      to: emerge/emerge/lang/runtime.js
+      fromSystem: lib
+      toSystem: emerge
+      kind: upward
+      known: false
+    - from: lib/opportunity/index.js
+      to: _emerge/lang/runtime.js
+      fromSystem: lib
+      toSystem: _emerge
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 8
+    deps:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP4_applications_screen
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
+    dependents:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+    upstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0b_where_a_pick_is_kept
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA0c_the_learned_map_is_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA1_the_matcher_consults_learned
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA2_a_pick_is_saved_per_site
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA3_the_picker_on_a_miss
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA4_the_learn_loop_ui
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA5_the_pick_is_also_a_macro
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP2_contacts_backend
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP3_contacts_route_command_tool
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP4_applications_screen
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP_D2_contacts_are_the_opportunity_systems
+      - docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP_D3_capture_only_what_the_page_shows
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM1_a_bookmark_runs_its_macro
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
+    downstream:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+    blockedBy:
+      - docs/2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
+    unlocks:
+      - docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA8_tracking
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 8 · blocked by BM2_a_job_comes_to_a_bookmark
+      - >-
+        depends on (4): JA6_finding, JA9_his_urls, AP4_applications_screen,
+        BM2_a_job_comes_to_a_bookmark · all upstream 16
+      - 'needed by (1): JA8_tracking · finishing it unlocks JA8_tracking'
+    edges:
+      - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
+        kind: declared
+      - from: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
+        kind: declared
+      - from: docs/2026-10-29-gigs-contacts-snowflake-phasemap.spec::AP4_applications_screen
+        kind: declared
+      - from: docs/2026-11-05-bookmark-macros-phasemap.spec::BM2_a_job_comes_to_a_bookmark
+        kind: declared

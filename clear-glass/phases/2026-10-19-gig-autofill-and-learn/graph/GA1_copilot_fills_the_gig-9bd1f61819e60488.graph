@@ -7,11 +7,11 @@ intent: null
 summary: 25 node(s), 1 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796890317740
+exported_at: 1796896400044
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796890317740
-lastSeenAt: 1796890317740
+firstSeenAt: 1796896400044
+lastSeenAt: 1796896400044
 fingerprint: null
 payload:
   for: GA1_copilot_fills_the_gig
@@ -212,12 +212,6 @@ payload:
       - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::GA1a_a_written_gig_is_remembered
         files:
           - clear-glass/src/ipc/bridge.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA6_finding
-        files:
-          - clear-glass/src/copilot/tools.js
-      - with: docs/2026-10-19-gig-autofill-and-learn-phasemap.spec::JA9_his_urls
-        files:
-          - clear-glass/src/ipc/bridge.js
     dangling: []
     lines:
       - layer 0 · ready
@@ -228,6 +222,4 @@ payload:
       - >-
         same files as GA1a_a_written_gig_is_remembered with no order between them:
         clear-glass/src/ipc/bridge.js
-      - 'same files as JA6_finding with no order between them: clear-glass/src/copilot/tools.js'
-      - 'same files as JA9_his_urls with no order between them: clear-glass/src/ipc/bridge.js'
     edges: []
