@@ -14,12 +14,50 @@
 //     "run": <an engine step>?, "check": <a gate>?, "when": { left, op, value }? }] }
 // A step with no run asks an agent to do its section, given what it takes; the agent's reply is what it gives.
 
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
+
 let OPEN = "```json framework-steps"
 // what a step can run, each by name (2026-11-09, his "Also .pipelines and .macros"): any engine step (run), a framework (recursive), a pipeline,
 // a Clear Glass macro (its page actions), a procedure (Idearium's), a workflow
 let RUNS = ["run", "framework", "pipeline", "macro", "procedure", "workflow"]
 
+// 2026-12-09 — his: "no json." The steps as fields, beside the JSON block until each framework moves (task by task: his "each step is done
+// step by step,task by task. never all at once."): a fenced block opened with ```eg framework-steps, its first field the framework
+// (field <id> : framework { name, status, agent }), each next one a step (field <step-id> : step { section, does, takes, gives, … }), its
+// prose verbatim in a section field inside it. Read into the same shape the JSON block gives, so every reader of block_of is unchanged.
+let OPEN_EG = "```eg framework-steps"
+
+fn _fields_block(body: string): any {
+  // a step's prose is a section field, its body text (his document form: a # heading, then his words verbatim)
+  let p = box.parse(body, ["section"])
+  if not p.ok { raise("framework: its framework-steps fields do not parse: " + str(p.why)) }
+  var fw = null
+  var steps = []
+  for b in p.boxes {
+    var v = bv.as_value(b)
+    if fw == null {
+      v.id = str(b.name)
+      fw = v
+    } else {
+      v.id = str(b.name)
+      for k in ["takes", "gives", "after"] { if get(v, k, null) == null { v[k] = [] } }
+      steps = push(steps, v)
+    }
+  }
+  if fw == null { return null }
+  fw.steps = steps
+  return fw
+}
+
 fn block_of(text: string): any {
+  let ae = find_text(text, OPEN_EG)
+  if ae >= 0 {
+    let rest_e = slice(text, ae + len(OPEN_EG), len(text))
+    let end_e = find_text(rest_e, "```")
+    if end_e < 0 { return null }
+    return _fields_block(slice(rest_e, 0, end_e))
+  }
   let at = find_text(text, OPEN)
   if at < 0 { return null }
   let rest = slice(text, at + len(OPEN), len(text))

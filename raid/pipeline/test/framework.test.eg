@@ -104,3 +104,19 @@ test "every kind of process by name: a macro (Clear Glass's page actions), a pro
     { type: "framework", config: { framework: "other" } } ]
   expect all(c.pipeline.tasks, fn(t) = not has(t, "gate")), "each is checked by what it runs (or its own check)"
 }
+
+// 2026-12-09 — his: "no json." The steps as fields: read into the same shape the JSON block gives
+let FIELDS = "# a method\nprose, his.\n" + FENCE + "eg framework-steps\nfield method : framework id \"fw.method\" uuid \"00000000-0000-4000-8000-0000000000a1\" \{\n  name = \"A method\"\n  status = \"his\"\n  agent = \"claude\"\n\}\nfield first : step id \"fw.method.first\" uuid \"00000000-0000-4000-8000-0000000000a2\" \{\n  does = \"set the end state\"\n  takes = []\n  gives = [\"context\"]\n  asks = \"what does it look like when it is done?\"\n  field prose : section id \"fw.method.first.prose\" uuid \"00000000-0000-4000-8000-0000000000a3\" \{\n    # Section 2\n    His words, verbatim.\n  \}\n\}\nfield second : step id \"fw.method.second\" uuid \"00000000-0000-4000-8000-0000000000a4\" \{\n  does = \"find the gap\"\n  takes = [\"context\"]\n  gives = [\"gap\"]\n\}\n" + FENCE + "\n"
+
+test "a framework whose steps are fields reads as the JSON block does, and compiles" {
+  let b = framework.block_of(FIELDS)
+  expect b.id == "method"
+  expect b.status == "his"
+  expect len(b.steps) == 2
+  expect b.steps[0].id == "first"
+  expect b.steps[0].gives == ["context"]
+  expect b.steps[0].asks == "what does it look like when it is done?"
+  expect b.steps[1].takes == ["context"]
+  let c = framework.compile(FIELDS)
+  expect c.ok, json(c.problems)
+}

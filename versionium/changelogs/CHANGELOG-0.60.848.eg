@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.848: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-848-2026-12-09-framework-steps-as-fields : section id "changelog.0.60.848.s-0-60-848-2026-12-09-framework-steps-as-fields" uuid "8e5b3d2a-4f9c-4a61-b2c7-848202612090" {
+  # 0.60.848 — 2026-12-09 — a framework's steps can be fields (task 1 of 4 toward his toolkits as fields)
+  James, 2026-12-09: "no json." · "each step is done step by step,task by task. never all at once." · on the toolkit steps as fields: "That session is right on both counts, and I'd tell it yes: convert without next."
+
+  - Found: every .framework carries its steps in one JSON block, read in five places: raid/pipeline/framework.eg block_of, a copy in
+    generate.eg, a copy in request.eg, raid/automation/pipeline.js (COS's canvas), and the Compartment-OS copies. Swapping the toolkit's
+    block at once would have hidden it from COS's canvas, so four tasks: (1) block_of reads fields too; (2) generate.eg and request.eg use
+    block_of, not their copies; (3) the toolkit's 10 steps as fields; (4) COS's canvas reads them through Emerge.
+  - Task 1: block_of reads a block opened with eg framework-steps: its first field the framework (name, status, agent), each next one a
+    step (section, does, takes, gives, asks, check, …), its prose verbatim in a section field inside it (his document form, as in
+    docs/2026-12-06-nexus-from-the-core.eg). Read into the shape the JSON block gives, so compile and every reader are unchanged.
+  - Found: a step already has a when field, meaning a condition ({ left, op, value }); the gap types a step answers need a name of their own
+    (his to name).
+  - framework.test.eg 9/9 (a new test: the fields block reads and compiles); run-graph 11/12 (build-step.eg:252, old), runs 7/7,
+    experiment 4/4.
+}
