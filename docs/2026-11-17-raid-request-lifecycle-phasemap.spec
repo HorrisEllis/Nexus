@@ -399,6 +399,12 @@ stages:
         a part of the automation bundle (bundle.eg part_tree: the part built with the Emerge files it uses, the tree kept, each use finding
         its build beside it); its own JSON copy is gone. resolveMethod("innovation-toolkit:hostile") reads as before. Next: task 3, the
         toolkit's 9 steps as fields, each with its answers.
+      built_0_60_853: >-
+        Task 3, the last of 4: docs/innovation-toolkit.framework's 9 steps are fields (the framework a field, each step a field; no next, the
+        order from takes, gives and after), read the same as the JSON did (every key of every step equal). Each step's answers is the coder's
+        reading, his to correct: gap guess, assumption; constraints, reframe, leverage assumption; sandbox, outside-mind inference; hostile
+        assumption, inference, claim; priming and outside-box none yet. Not converted: end-state.framework, run.framework, and the three
+        prose toolkits (2-novelty.md, x-intelligence.md, addendum.md), one at a time; Compartment-OS's copies left as he said.
   L2_the_dag_of_what_is_needed:
     his: '"creates a dependancy graph of whats needed to fullfill the request" · "the dag is conditions needed in order to complete the request" · "dag for what is needed whether its context to understand the request from cortex, other systems, anywhere in nexus."'
     status: PARTLY
