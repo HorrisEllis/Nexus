@@ -9,11 +9,11 @@ intent: null
 summary: AC18_provider_logins_are_models (?) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1796910349473
+exported_at: 1796911646186
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796910349473
-lastSeenAt: 1796910349473
+firstSeenAt: 1796911646186
+lastSeenAt: 1796911646186
 fingerprint: null
 payload:
   id: AC18_provider_logins_are_models
@@ -21,16 +21,16 @@ payload:
   repo: null
   layer: null
   status: >-
-    BUILT slice a (0.60.843); slices b (inference and RAID routing) and c (Guardian retired) OPEN;
-    the live sign-in and ask OPEN (his machine)
+    BUILT slices a (0.60.843) and a2 (0.60.844); slices b (inference and RAID routing) and c
+    (Guardian retired) OPEN; the live sign-in and ask OPEN (his machine)
   files:
     - clear-glass/src/ai/logins.eg
-    - clear-glass/src/ai/test/logins.test.eg
-    - clear-glass/src/ai/built/logins.js
-    - clear-glass/src/ai/pages.js
+    - clear-glass/src/ai/ask.eg
+    - clear-glass/src/ai/login.eg
+    - clear-glass/src/ai/door.eg
   depends_on:
     - AC11_accounts_per_login_per_site
     - AC16_everything_belongs_to_its_profile
   blocks: []
   spec: null
-  graph: eb340069ab9b3c75
+  graph: 05c6a3fcc5c902ad

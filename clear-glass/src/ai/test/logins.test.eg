@@ -14,25 +14,37 @@ let ACCOUNTS = [
 ]
 let SIGNED = { a1: true, a2: false, a3: true }
 let ASK = ["chatgpt", "gemini"]
+let BOOKMARKS = [
+  { id: "b1", accountId: "a1", url: "https://chatgpt.com", tags: ["model"], macro: "ask chatgpt" },
+  { id: "b2", accountId: "a2", url: "https://chatgpt.com", tags: ["model"], macro: "ask chatgpt" },
+  { id: "b3", accountId: "a3", url: "https://gemini.google.com/app", tags: ["model"], macro: "ask gemini" },
+  { id: "b9", accountId: "a3", url: "https://claude.ai", tags: ["reading"], macro: "something else" }
+]
 
 test "AC18-01 logins: every provider with its accounts and whether each is signed in; an unlinked account is no provider's" {
-  let ls = L.logins(PROVIDERS, ACCOUNTS, SIGNED, ASK)
+  let ls = L.logins(PROVIDERS, ACCOUNTS, SIGNED, ASK, BOOKMARKS)
   expect len(ls) == 3
   let g = ls[0]
   expect g.provider == "chatgpt" and g.askable and len(g.accounts) == 2
   expect g.accounts[0].signedIn and not g.accounts[1].signedIn
+  expect g.accounts[0].bookmark == "b1" and g.accounts[0].macro == "ask chatgpt"
   expect not ls[2].askable and len(ls[2].accounts) == 1
   expect not any(ls, fn(l) = any(l.accounts, fn(a) = a.id == "a4"))
 }
 
-test "AC18-02 models: one per signed-in login of a provider Clear Glass can ask; signed out or unaskable is not a model" {
-  let ms = L.models(PROVIDERS, ACCOUNTS, SIGNED, ASK)
+test "AC18-02 models: one per signed-in login whose bookmark has a macro; signed out, no bookmark or no macro is not a model" {
+  let ms = L.models(PROVIDERS, ACCOUNTS, SIGNED, ASK, BOOKMARKS)
   expect map(ms, fn(m) = m.id) == ["web:a1", "web:a3"]
   expect ms[0].label == "ChatGPT · work" and ms[1].label == "Gemini · me"
   expect ms[1].provider == "gemini" and ms[1].accountId == "a3"
   expect L.model_of(ms, "web:a3").accountId == "a3"
   expect L.model_of(ms, "web:a2") == null
-  expect len(L.models(PROVIDERS, ACCOUNTS, {}, ASK)) == 0
+  expect len(L.models(PROVIDERS, ACCOUNTS, {}, ASK, BOOKMARKS)) == 0
+  expect ms[0].bookmark == "b1" and ms[0].macro == "ask chatgpt" and ms[1].bookmark == "b3"
+  expect len(L.models(PROVIDERS, ACCOUNTS, SIGNED, ASK, [])) == 0
+  expect len(L.models(PROVIDERS, ACCOUNTS, SIGNED, ASK, [{ id: "b1", accountId: "a1", url: "https://chatgpt.com", tags: ["model"], macro: null }])) == 0
+  let any_site = L.models(PROVIDERS, [{ id: "c1", label: "me", agentKeys: ["claude"] }], { c1: true }, ASK, [{ id: "bc", accountId: "c1", url: "https://claude.ai/new", tags: ["model"], macro: "ask claude" }])
+  expect map(any_site, fn(m) = m.id) == ["web:c1"]
 }
 
 test "AC18-03 new_label: the provider's name, then the next free number" {
@@ -47,4 +59,12 @@ test "AC18-04 answer: text is an answer; an error, nothing, or blank text is a r
   expect L.answer({ ok: false, error: "composer never appeared" }).why == "composer never appeared"
   expect L.answer({ ok: true, text: "   " }).why == "the page answered with no text"
   expect L.answer(null).why == "the page gave nothing back"
+}
+
+test "AC18-08 signed_of: signed in when a sign-in cookie is on a linked provider's site; an unlinked account is not judged" {
+  let sites = { chatgpt: ["chatgpt.com", "openai.com"], gemini: ["google.com"], claude: ["claude.ai"] }
+  let auth = { a1: ["openai.com"], a2: ["google.com"], a3: ["google.com"], a4: ["chatgpt.com"] }
+  let s = L.signed_of(ACCOUNTS, sites, auth)
+  expect s.a1 == true and s.a2 == false and s.a3 == true
+  expect not has(s, "a4")
 }

@@ -131,7 +131,9 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   const prompt = `${persona ? 'Your personality (his profile, follow it):\n' + persona + '\n\n' : ''}You are ${agent === 'nexus' ? 'Nexus' : nameOf(agent)}, answering James Brooks in his chat with Nexus (COS, RAID, Co-pilot, Idearium, Emerge, Clear Glass and the other systems are Nexus's). Answer like a person, plainly and briefly. Never pretend to know: what you have not read from Nexus is not known yet, and \"I don't know\" is not an answer. Find it, in this order: Nexus first (its tools, memory and systems), then Clear Glass, then another agent or the lifeline, then ask James; say where each fact came from.${inside}\n\n${mem ? 'What he said in earlier conversations (his words, dated; use them when he asks what you remember):\n' + mem + '\n\n' : ''}${past ? 'What James said lately, in order (his words; each message is a new chat, your earlier replies are not kept):\n' + past + '\n\n' : ''}James: ${text}\nYou:`;
   const chosen = readJson(STATE, {}).model || 'huihui_ai/llama3.2-abliterate:3b';
   if (String(agent).startsWith('web:')) {
-    const r = await glass('POST', '/cli/ai/ask', { model: agent, prompt }, 200000);
+    // 0.60.844 a2 — only his words go to a login, pasted in at once (the driver's paste): the provider's page keeps its own thread, so the
+    // context built above for Nexus's own model is not sent (it ran to 4,000 characters each time)
+    const r = await glass('POST', '/cli/ai/ask', { model: agent, prompt: text }, 200000);
     if (r && r.ok && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.label || webLabel(agent) };
     const raw = String((r && (r.why || r.error)) || 'Clear Glass did not answer');
     return { text: '', by: null, error: `I couldn't get an answer from ${webLabel(agent)}: ${raw}`, raw };

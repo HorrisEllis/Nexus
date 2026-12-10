@@ -1,14 +1,17 @@
 'use strict';
 /**
- * tests/modules/test-ai-logins.test.js — AC18 (0.60.843): each provider login is a model under the chat bar, asked in its own window.
+ * tests/modules/test-ai-logins.test.js — AC18 (0.60.843; a2 0.60.844): each provider login is a model under the chat bar, asked in its own window
+ * through its bookmark's macro. The door is Emerge (clear-glass/src/ai/door.eg, built); these run the bridge's methods that carry out its acts.
  * James Brooks, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under the chat
  * bar" · "guardian needs to be retired".
  *
- *   AIL-01  logins and models: from the accounts and each login's jar (a sign-in cookie on the provider's site); signed out is no model
- *   AIL-02  login: a new login is an account linked to the provider, named "ChatGPT", then "ChatGPT 2"; its window opens on the provider
- *   AIL-03  the page script, run in a stand-in ChatGPT page (jsdom): types, sends, waits, reads the NEW reply; no chat box is said
- *   AIL-04  ask through the door: the login's window, the script, the answer; signed out or unknown is refused with the way to sign in
- *   AIL-05  sign out clears the jar and unlinks, the account kept; rename
+ *   AIL-01  logins and models: a signed-in login (a sign-in cookie on the provider's site) whose bookmark has its macro is a model
+ *   AIL-02  login: the account, its bookmark (linked, tagged model), the seeded "ask <provider>" macro bound to it, the site's ClearDriver
+ *           settings (never over his own), its window; a provider with no seed gets the account, bookmark and window
+ *   AIL-03  the reading script Emerge writes, run in a stand-in ChatGPT page (jsdom): count, busy, the newest text
+ *   AIL-04  ask: the bridge carries out door.eg's steps; the bookmark's macro pastes his words and sends; the NEW reply read once settled
+ *   AIL-05  sign out clears the jar and unlinks, the account and bookmark kept; rename
+ *   AIL-09  the driver's paste (at once, his words only; insertText stays paced); a bookmark's macro needing his words waits on open
  *   AIL-06  the chat: Settings › Logins and SIGNED IN reach Clear Glass's routes; picking a login answers through it (own data folder)
  *   AIL-07  the chat page: SIGNED IN in the menu, the Logins tab in ⚙, each act posting to /logins (rendered in jsdom)
  *   AIL-08  the account window's page runs in the account's jar; the routes and command row exist
@@ -27,19 +30,11 @@ async function t(id, desc, fn) {
   catch (e) { failed++; console.log(`  ✗ ${id} ${desc}\n    ${(e && e.stack || e).toString().split('\n').slice(0, 4).join('\n    ')}`); }
 }
 
-const door = require(path.join(ROOT, 'clear-glass/src/ai/door.js'));
-const pages = require(path.join(ROOT, 'clear-glass/src/ai/pages.js'));
-const SH = require(path.join(ROOT, 'clear-glass/src/cookies/session-hub.js'));
+const Bridge = require(path.join(ROOT, 'clear-glass/src/ipc/bridge.js'));
 const { JSDOM } = require('jsdom');
 
-const PROVIDERS = [
-  { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com', hosts: ['chatgpt.com', 'chat.openai.com'] },
-  { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com', hosts: ['gemini.google.com'] },
-  { id: 'claude', name: 'Claude', url: 'https://claude.ai', hosts: ['claude.ai'] },
-];
-
-/** a ChatGPT-like page: a textarea and a send button; sending adds a streaming reply, then settles it */
-function fakeChatGPT({ reply = 'Four.', composer = true, old = 'an old answer' } = {}) {
+/** a ChatGPT-like page: a chat box and a send button; sending adds a streaming reply a moment later, then settles it */
+function fakeChatGPT({ reply = 'Four.', composer = true, old = 'an old answer', tickMs = 15 } = {}) {
   const dom = new JSDOM(`<!doctype html><body><div id="log"><div data-message-author-role="assistant">${old}</div></div>
     ${composer ? '<textarea id="prompt-textarea"></textarea><button data-testid="send-button">Send</button>' : ''}</body>`, { runScripts: 'outside-only' });
   const d = dom.window.document; const sent = [];
@@ -47,19 +42,19 @@ function fakeChatGPT({ reply = 'Four.', composer = true, old = 'an old answer' }
   if (b) b.addEventListener('click', () => {
     sent.push(d.querySelector('textarea').value);
     setTimeout(() => {   // a real page shows its reply a moment after sending: until then the old answer is the last one on the page
-    const m = d.createElement('div'); m.setAttribute('data-message-author-role', 'assistant'); m.setAttribute('data-is-streaming', 'true'); m.textContent = '';
-    d.getElementById('log').appendChild(m);
-    let i = 0; const words = reply.split(' ');
-    const tick = () => { if (i < words.length) { m.textContent = words.slice(0, ++i).join(' '); setTimeout(tick, 15); } else m.removeAttribute('data-is-streaming'); };
-    setTimeout(tick, 15);
+      const m = d.createElement('div'); m.setAttribute('data-message-author-role', 'assistant'); m.setAttribute('data-is-streaming', 'true'); m.textContent = '';
+      d.getElementById('log').appendChild(m);
+      let i = 0; const words = reply.split(' ');
+      const tick = () => { if (i < words.length) { m.textContent = words.slice(0, ++i).join(' '); setTimeout(tick, tickMs); } else m.removeAttribute('data-is-streaming'); };
+      setTimeout(tick, tickMs);
     }, 120);
   });
-  return { dom, sent, wc: { executeJavaScript: (src) => dom.window.eval(src.replace(/setTimeout\(r, 500\)/g, 'setTimeout(r, 20)')) } };
+  return { dom, sent };
 }
 
-/** stand-in deps for the door: an account store, jars, windows */
+/** the bridge's own AI methods (_aiWorld, _aiAct, _aiRun, _aiView, the built Emerge door) on stand-in stores, windows and jars: nothing real */
 function stand({ cookies = {}, pageFor = () => null } = {}) {
-  const accounts = new Map(); let n = 0; const opened = [], cleared = [];
+  const accounts = new Map(); let n = 0; const opened = [], cleared = [], macroRuns = [];
   const options = {
     listAccounts: () => [...accounts.values()].map(a => ({ ...a })),
     getAccount: (id) => (accounts.has(id) ? { ...accounts.get(id) } : null),
@@ -68,94 +63,144 @@ function stand({ cookies = {}, pageFor = () => null } = {}) {
     linkAgent: (id, k) => { const a = accounts.get(id); if (!a.agentKeys.includes(k)) a.agentKeys.push(k); return { ...a }; },
     unlinkAgent: (id, k) => { const a = accounts.get(id); a.agentKeys = a.agentKeys.filter(x => x !== k); return { ...a }; },
   };
+  const marks = []; let m = 0;
+  const bookmarks = {
+    list: () => marks.map(x => ({ ...x })),
+    add: ({ url, title, agentId, tags }) => { const bk = { id: `bk-${++m}`, url, title, agentId, tags: [...tags], accountId: null, macro: null }; marks.push(bk); return { bookmark: bk, added: true }; },
+    linkState: ({ id, accountId }) => { const bk = marks.find(x => x.id === id); bk.accountId = accountId; return { bookmark: bk }; },
+    bindMacro: ({ id, macro }) => { const bk = marks.find(x => x.id === id); if (!bk) return { error: 'no bookmark' }; bk.macro = macro; return { bookmark: bk, bound: true }; },
+  };
+  const sites = {};
+  const siteSettings = { getAllForOrigin: (u) => ({ ...(sites[new URL(u).origin] || {}) }), set: (u, k, v) => { (sites[new URL(u).origin] ||= {})[k] = v; } };
+  const macros = new Map();
+  const macroTool = { execute: async (a) => (a.action === 'list' ? { ok: true, macros: [...macros.values()].map(x => ({ name: x.name, params: x.params })) }
+    : a.action === 'create' ? (macros.set(a.name, { name: a.name, params: a.params, steps: a.steps }), { ok: true }) : { error: 'no' }) };
   const pagesOpen = new Map();
-  const deps = { options, providers: () => PROVIDERS, stepMs: 5,
-    open: async (d) => { opened.push(d); const wc = pageFor(d.agentId); if (wc) pagesOpen.set(d.agentId, wc); return {}; },
-    pageOf: (agentId) => pagesOpen.get(agentId) || null,
-    cookiesOf: async (id) => cookies[id] || [], clearJar: async (id) => { cleared.push(id); cookies[id] = []; },
-    isAuthCookie: SH.isAuthCookie, siteOf: SH.siteOf, postEvent: () => {} };
-  return { deps, accounts, opened, cleared, cookies, pagesOpen };
+  const b = Object.create(Bridge.prototype);
+  Object.assign(b, { options, bookmarks, siteSettings, macroTool, postEvent: () => {},
+    openFn: async (d) => { opened.push(d); const pg = pageFor(d.agentId); if (pg) pagesOpen.set(d.agentId, pg); },
+    dom: { _getWebContents: (id) => pagesOpen.get(id) || null },
+    driver: { exec: async ({ agentId, action, code }) => { assert.strictEqual(action, 'eval'); return { result: pagesOpen.get(agentId).dom.window.eval(code) }; } },
+    _aiJar: (id) => ({ cookies: { get: async () => cookies[id] || [] }, clearStorageData: async () => { cleared.push(id); cookies[id] = []; } }),
+    // the macro run, as the driver would: each seeded step on the page (wait_for, paste at once, click)
+    runMacroAsPerson: async ({ name, agentId, params }) => {
+      macroRuns.push({ name, agentId, params }); const mac = macros.get(name); if (!mac) return { error: `no macro named "${name}"` };
+      const pg = pagesOpen.get(agentId); const d = pg.dom.window.document;
+      for (const st of mac.steps) {
+        const el = d.querySelector(st.data.selector); if (!el) return { error: `${st.action}: ${st.data.selector} not on the page` };
+        if (st.action === 'paste') el.value = String(st.data.text).replace(/\{\{(\w+)\}\}/g, (_, k) => params[k]);
+        if (st.action === 'click') el.click();
+      }
+      return { ok: true };
+    } });
+  return { b, accounts, opened, cleared, cookies, pagesOpen, marks, sites, macros, macroRuns };
 }
 const SIGNED = (domain) => [{ name: '__Secure-next-auth.session-token', domain }, { name: '_cfuvid', domain }];
 
 async function run() {
-  console.log('AC18 provider logins as models (0.60.843)');
+  console.log('AC18 provider logins as models (0.60.843, a2 0.60.844: bookmarks, their macro, the door in Emerge)');
 
-  await t('AIL-01', 'logins and models: from the accounts and each login\'s jar; signed out is no model', async () => {
+  await t('AIL-01', 'logins and models: a signed-in login whose bookmark has its macro is a model; signed out, or a callback cookie, is not', async () => {
     const s = stand();
-    const a = s.deps.options.createAccount({ label: 'work', agentKeys: ['chatgpt'] });
-    const b = s.deps.options.createAccount({ label: 'home', agentKeys: ['chatgpt'] });
-    const g = s.deps.options.createAccount({ label: 'me', agentKeys: ['gemini'] });
-    s.deps.options.createAccount({ label: 'bank', agentKeys: [] });
-    s.cookies[a.id] = SIGNED('.chatgpt.com');
-    s.cookies[b.id] = [{ name: '_cfuvid', domain: '.chatgpt.com' }, { name: '__Secure-next-auth.callback-url', domain: 'chatgpt.com' }];
-    s.cookies[g.id] = [{ name: '__Secure-1PSID', domain: '.google.com' }];
-    const L = await door.logins(s.deps);
-    assert.ok(L.ok);
+    const a = (await s.b._aiRun('login', { provider: 'chatgpt' })).accountId;
+    const h = (await s.b._aiRun('login', { provider: 'chatgpt' })).accountId;
+    s.cookies[a] = SIGNED('.chatgpt.com');
+    s.cookies[h] = [{ name: '_cfuvid', domain: '.chatgpt.com' }, { name: '__Secure-next-auth.callback-url', domain: 'chatgpt.com' }];
+    const L = await s.b._aiView('logins');
     const cg = L.logins.find(x => x.provider === 'chatgpt');
-    assert.strictEqual(JSON.stringify(cg.accounts.map(x => [x.label, x.signedIn])), JSON.stringify([['work', true], ['home', false]]), 'a callback cookie is not a sign-in');
-    assert.strictEqual(L.logins.find(x => x.provider === 'claude').askable, false, 'Claude: sign-in only until its page has a script');
-    const M = await door.models(s.deps);
-    assert.strictEqual(JSON.stringify(M.models.map(m => [m.id, m.label])), JSON.stringify([[`web:${a.id}`, 'ChatGPT · work'], [`web:${g.id}`, 'Gemini · me']]));
-    s.cookies[a.id] = [{ name: '__Secure-next-auth.session-token', domain: '.example.com' }];
-    assert.ok(!(await door.models(s.deps)).models.some(m => m.accountId === a.id), 'a sign-in on another site does not count');
+    assert.strictEqual(JSON.stringify(cg.accounts.map(x => [x.label, x.signedIn, x.macro])), JSON.stringify([['ChatGPT', true, 'ask chatgpt'], ['ChatGPT 2', false, 'ask chatgpt']]), 'a callback cookie is not a sign-in');
+    assert.strictEqual(L.logins.find(x => x.provider === 'claude').askable, false, 'Claude: Clear Glass seeds no macro for it');
+    const M = await s.b._aiView('models');
+    assert.strictEqual(JSON.stringify(M.models.map(m => [m.id, m.label])), JSON.stringify([[`web:${a}`, 'ChatGPT · ChatGPT']]));
+    s.cookies[a] = [{ name: '__Secure-next-auth.session-token', domain: '.example.com' }];
+    assert.strictEqual((await s.b._aiView('models')).models.length, 0, 'a sign-in on another site does not count');
   });
 
-  await t('AIL-02', 'login: a new login is an account linked to the provider ("ChatGPT", then "ChatGPT 2"); its own window opens on the provider', async () => {
+  await t('AIL-02', 'login: the account, its bookmark (linked, tagged model), the seeded macro bound to it, the site\'s ClearDriver settings, its window', async () => {
     const s = stand();
-    const r1 = await door.login(s.deps, { provider: 'chatgpt' });
-    const r2 = await door.login(s.deps, { provider: 'chatgpt' });
-    assert.ok(r1.ok && r2.ok);
+    const r1 = await s.b._aiRun('login', { provider: 'chatgpt' });
+    const r2 = await s.b._aiRun('login', { provider: 'chatgpt' });
+    assert.ok(r1.ok && r2.ok, JSON.stringify(r1));
     assert.strictEqual(JSON.stringify([r1.label, r2.label]), JSON.stringify(['ChatGPT', 'ChatGPT 2']));
-    assert.deepStrictEqual(s.deps.options.getAccount(r1.accountId).agentKeys, ['chatgpt']);
+    const bk = s.marks.find(x => x.accountId === r1.accountId);
+    assert.ok(bk && bk.url === 'https://chatgpt.com' && bk.tags.includes('model') && bk.agentId === `acct-${r1.accountId}` && bk.macro === 'ask chatgpt');
+    assert.strictEqual(s.macros.size, 1, 'the seeded macro is made once, then reused');
+    assert.deepStrictEqual(s.macros.get('ask chatgpt').steps.map(x => x.action), ['wait_for', 'paste', 'wait_for', 'click']);
+    assert.strictEqual(s.sites['https://chatgpt.com']['cleardriver.allowed'], true);
+    assert.match(s.sites['https://chatgpt.com']['cleardriver.answer'], /data-message-author-role/);
     assert.strictEqual(JSON.stringify(s.opened), JSON.stringify([{ agentId: `acct-${r1.accountId}`, url: 'https://chatgpt.com' }, { agentId: `acct-${r2.accountId}`, url: 'https://chatgpt.com' }]));
-    const again = await door.login(s.deps, { provider: 'chatgpt', accountId: r1.accountId });
-    assert.ok(again.ok && again.accountId === r1.accountId && s.accounts.size === 2, 'Open/Sign in on a login reuses it');
-    const g = await door.login(s.deps, { provider: 'gemini', accountId: r1.accountId });
-    assert.deepStrictEqual(s.deps.options.getAccount(g.accountId).agentKeys, ['chatgpt', 'gemini'], 'the same account can log in to another provider');
-    assert.match((await door.login(s.deps, { provider: 'nope' })).error, /no provider/);
+    s.sites['https://chatgpt.com']['cleardriver.answer'] = '.his-own';
+    const again = await s.b._aiRun('login', { provider: 'chatgpt', accountId: r1.accountId });
+    assert.ok(again.ok && again.accountId === r1.accountId && s.accounts.size === 2 && s.marks.length === 2, 'Open/Sign in reuses the login and its bookmark');
+    assert.strictEqual(s.sites['https://chatgpt.com']['cleardriver.answer'], '.his-own', 'his own setting is never written over');
+    const c = await s.b._aiRun('login', { provider: 'claude' });
+    assert.ok(c.ok && /seeds none for Claude/.test(c.said) && s.marks.some(x => x.accountId === c.accountId && x.macro === null));
+    assert.match((await s.b._aiRun('login', { provider: 'nope' })).error, /no provider/);
   });
 
-  await t('AIL-03', 'the page script in a stand-in ChatGPT page: types, sends, waits for the reply to settle, reads the NEW one; no chat box is said', async () => {
-    const f = fakeChatGPT({ reply: 'Two plus two is four.' });
-    const r = await f.dom.window.eval(pages.askScript('chatgpt', 'what is 2+2?', { pollMs: 20, answerMs: 5000 }));
-    assert.strictEqual(JSON.stringify(f.sent), JSON.stringify(['what is 2+2?']));
-    assert.strictEqual(JSON.stringify(r), JSON.stringify({ ok: true, text: 'Two plus two is four.' }), 'the whole new reply, never the old one or a half-written one');
-    const none = fakeChatGPT({ composer: false });
-    const r2 = await none.dom.window.eval(pages.askScript('chatgpt', 'hi', { composerMs: 100, pollMs: 20 }));
-    assert.strictEqual(r2.ok, false); assert.match(r2.error, /chat box never appeared/);
-    assert.throws(() => pages.askScript('perplexity', 'x'), /cannot ask perplexity's page yet/);
-    assert.deepStrictEqual(pages.ASKABLE, ['chatgpt', 'gemini']);
+  await t('AIL-03', 'the reading script (from Emerge) in a stand-in page: how many answers, busy, the newest text', async () => {
+    const f = fakeChatGPT({ old: 'first answer' });
+    const s = stand({ pageFor: () => f });
+    const a = (await s.b._aiRun('login', { provider: 'chatgpt' })).accountId;
+    s.cookies[a] = SIGNED('.chatgpt.com');
+    const st = s.b._aiDoor().start('ask', await s.b._aiWorld(), { model: `web:${a}`, prompt: 'x' });
+    const read = s.b._aiDoor().next(st.st, { ok: true, open: true });
+    assert.strictEqual(read.act.do, 'read');
+    assert.strictEqual(JSON.stringify(f.dom.window.eval(read.act.code)), JSON.stringify({ count: 1, busy: false, text: 'first answer' }));
   });
 
-  await t('AIL-04', 'ask through the door: its own window opens, the script runs there, the answer comes back; signed out is refused with where to sign in', async () => {
-    const fake = fakeChatGPT({ reply: 'Hello James.' });
-    const s = stand({ pageFor: () => fake.wc });
-    const a = s.deps.options.createAccount({ label: 'work', agentKeys: ['chatgpt'] });
-    s.cookies[a.id] = SIGNED('.chatgpt.com');
-    const r = await door.ask(s.deps, { model: `web:${a.id}`, prompt: 'say hello', timeoutMs: 5000 });
-    assert.strictEqual(JSON.stringify(r), JSON.stringify({ ok: true, text: 'Hello James.', model: `web:${a.id}`, label: 'ChatGPT · work' }));
-    assert.strictEqual(JSON.stringify(s.opened), JSON.stringify([{ agentId: `acct-${a.id}`, url: 'https://chatgpt.com' }]), 'asked in the login\'s own window');
-    s.cookies[a.id] = [];
-    const no = await door.ask(s.deps, { model: `web:${a.id}`, prompt: 'x' });
-    assert.strictEqual(no.ok, false); assert.match(no.why, /not a signed-in login .* Logins/);
-    assert.match((await door.ask(s.deps, { model: 'web:a1', prompt: ' ' })).why, /nothing to ask/);
-    const dead = stand({ pageFor: () => ({ executeJavaScript: async () => { throw new Error('Script failed to execute'); } }) });
-    const b = dead.deps.options.createAccount({ label: 'x', agentKeys: ['chatgpt'] }); dead.cookies[b.id] = SIGNED('chatgpt.com');
-    assert.match((await door.ask(dead.deps, { accountId: b.id, prompt: 'x' })).why, /ChatGPT · x: the page refused the script: Script failed/);
+  await t('AIL-04', 'ask: its window, the answers counted, the bookmark\'s macro pastes his words and sends, the NEW reply read once settled; refusals say why', async () => {
+    // each word a second apart, still streaming between them: a half-written answer sits still across polls, and is not the answer
+    const f = fakeChatGPT({ reply: 'Hello James.', tickMs: 1000 });
+    const s = stand({ pageFor: () => f });
+    const a = (await s.b._aiRun('login', { provider: 'chatgpt' })).accountId;
+    s.opened.length = 0; s.pagesOpen.clear();
+    s.cookies[a] = SIGNED('.chatgpt.com');
+    const r = await s.b._aiRun('ask', { model: `web:${a}`, prompt: 'say hello' });
+    assert.strictEqual(JSON.stringify(r), JSON.stringify({ ok: true, text: 'Hello James.', model: `web:${a}`, label: 'ChatGPT · ChatGPT' }));
+    assert.strictEqual(JSON.stringify(f.sent), JSON.stringify(['say hello']), 'his words, through the bookmark\'s macro');
+    assert.strictEqual(JSON.stringify(s.macroRuns.map(x => [x.name, x.agentId])), JSON.stringify([['ask chatgpt', `acct-${a}`]]));
+    assert.strictEqual(JSON.stringify(s.opened), JSON.stringify([{ agentId: `acct-${a}`, url: 'https://chatgpt.com' }]), 'asked in the login\'s own window');
+    s.sites['https://chatgpt.com']['cleardriver.allowed'] = false;
+    assert.match((await s.b._aiRun('ask', { model: `web:${a}`, prompt: 'x' })).why, /ClearDriver is off/);
+    s.sites['https://chatgpt.com']['cleardriver.allowed'] = true;
+    s.cookies[a] = [];
+    assert.match((await s.b._aiRun('ask', { model: `web:${a}`, prompt: 'x' })).why, /not a signed-in login .* Logins/);
+    s.cookies[a] = SIGNED('.chatgpt.com'); s.macros.clear();
+    assert.match((await s.b._aiRun('ask', { model: `web:${a}`, prompt: 'x' })).why, /no macro named "ask chatgpt"/);
   });
 
-  await t('AIL-05', 'sign out clears the jar and unlinks the provider, the account kept; rename', async () => {
+  await t('AIL-05', 'sign out clears the jar and unlinks the provider, the account and its bookmark kept; rename', async () => {
     const s = stand();
-    const a = s.deps.options.createAccount({ label: 'work', agentKeys: ['chatgpt', 'gemini'] });
-    s.cookies[a.id] = SIGNED('.chatgpt.com');
-    const r = await door.logout(s.deps, { accountId: a.id, provider: 'chatgpt' });
-    assert.ok(r.ok); assert.deepStrictEqual(s.cleared, [a.id]);
-    assert.deepStrictEqual(s.deps.options.getAccount(a.id).agentKeys, ['gemini'], 'kept, unlinked from that provider only');
-    assert.strictEqual((await door.models(s.deps)).models.length, 0);
-    assert.strictEqual(door.rename(s.deps, { accountId: a.id, label: ' personal ' }).label, 'personal');
-    assert.match(door.rename(s.deps, { accountId: a.id, label: '' }).error, /a name is needed/);
-    assert.match((await door.logout(s.deps, { accountId: 'gone' })).error, /no account/);
+    const a = (await s.b._aiRun('login', { provider: 'chatgpt' })).accountId;
+    s.b.options.linkAgent(a, 'gemini');
+    s.cookies[a] = SIGNED('.chatgpt.com');
+    const r = await s.b._aiRun('logout', { accountId: a, provider: 'chatgpt' });
+    assert.ok(r.ok); assert.deepStrictEqual(s.cleared, [a]);
+    assert.deepStrictEqual(s.b.options.getAccount(a).agentKeys, ['gemini'], 'kept, unlinked from that provider only');
+    assert.strictEqual(s.marks.length, 1, 'its bookmark is kept');
+    assert.strictEqual((await s.b._aiView('models')).models.length, 0);
+    assert.strictEqual((await s.b._aiRun('rename', { accountId: a, label: ' personal ' })).label, 'personal');
+    assert.match((await s.b._aiRun('rename', { accountId: a, label: '' })).error, /a name is needed/);
+    assert.match((await s.b._aiRun('logout', { accountId: 'gone' })).error, /no account/);
+  });
+
+  await t('AIL-09', 'the driver\'s paste puts his words in at once (no paced keys); a bookmark\'s macro that needs his words waits when the bookmark opens', async () => {
+    const Driver = require(path.join(ROOT, 'clear-glass/src/driver/index.js'));
+    const f = fakeChatGPT();
+    const d = Object.create(Driver.prototype); const keys = [];
+    const wc = { executeJavaScript: async (code) => f.dom.window.eval(code), sendInputEvent: (e) => keys.push(e), insertText: async (t) => { const el = f.dom.window.document.activeElement; el.value += t; } };
+    Object.assign(d, { _getWebContents: () => wc, _sleep: async () => {}, _humanType: async () => { throw new Error('paste must not type key by key'); } });
+    const r = await d._paste('acct-1', { selector: '#prompt-textarea', text: 'what is 2+2?' });
+    assert.strictEqual(r.shown, 'what is 2+2?'); assert.strictEqual(keys.length, 0, 'no keys sent');
+    await assert.rejects(() => d._insertText('acct-1', { selector: '#prompt-textarea', text: 'x' }), /must not type/, 'insertText stays paced');
+    assert.match(fs.readFileSync(path.join(ROOT, 'clear-glass/src/driver/index.js'), 'utf8'), /case 'paste':\s+return this\._paste\(agentId, args\);/);
+    assert.deepStrictEqual(require(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js')).driverCall('paste', { selector: 's', text: 't' }), { action: 'paste', selector: 's', text: 't' });
+    const b = Object.create(Bridge.prototype); const asked = [];
+    b.macroTool = { execute: async (a) => { asked.push(a); return { ok: true, macro: { name: a.name, params: ['prompt'] } }; } };
+    const w = await b.runMacroAsPerson({ name: 'ask chatgpt', agentId: 'acct-1', onOpen: true });
+    assert.ok(w.ok && w.ran === false && /runs when you ask from Copilot's chat \(it needs your prompt\)/.test(w.waits), JSON.stringify(w));
+    assert.strictEqual(JSON.stringify(asked), JSON.stringify([{ action: 'get', name: 'ask chatgpt' }]), 'only looked at, never run');
   });
 
   // a stand-in Clear Glass on its routes, and the chat run in this process with its own data folder
@@ -194,7 +239,7 @@ async function run() {
     const said = await C('POST', '/say', { text: 'what is up?' });
     assert.strictEqual(said.reply, 'Answer from the login.'); assert.strictEqual(said.replyBy, 'ChatGPT · work');
     const asked = glassSaw.find(([, u]) => u === '/cli/ai/ask');
-    assert.ok(asked && asked[2].model === 'web:acc-1' && /James: what is up\?/.test(asked[2].prompt));
+    assert.ok(asked && asked[2].model === 'web:acc-1' && asked[2].prompt === 'what is up?', 'only his words go to the login');
     await C('POST', '/logins', { op: 'logout', provider: 'chatgpt', accountId: 'acc-1' });
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(chatDir, 'state.json'), 'utf8')).agent, 'nexus', 'signing out the login in use goes back to Nexus');
     assert.ok(fs.existsSync(path.join(chatDir, 'turns.jsonl')), 'the turns went to the test\'s own folder');
@@ -246,8 +291,9 @@ async function run() {
     const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.match(src('clear-glass/src/main/index.js'), /\.\.\.\(!Compartment && accountIdOfWindow\(agentId\) \? \{ wvPartition: partition \} : \{\}\)/);
     const br = src('clear-glass/src/ipc/bridge.js');
-    for (const r of ["get('/cli/ai/logins'", "get('/cli/ai/models'", "post('/cli/ai/login'", "post('/cli/ai/logout'", "post('/cli/ai/rename'", "post('/cli/ai/ask'"]) assert.ok(br.includes(r), r);
-    assert.match(br, /jar = \(id\) => session\.fromPartition\(`persist:agent-acct-\$\{id\}`\)/, 'the door reads the same jar the window\'s page uses');
+    for (const r of ["get('/cli/ai/logins'", "get('/cli/ai/models'", "['login', 'logout', 'rename', 'ask']) this.app.post(`/cli/ai/${op}`"]) assert.ok(br.includes(r), r);
+    assert.match(br, /_aiJar\(id\) \{ return require\('electron'\)\.session\.fromPartition\(`persist:agent-acct-\$\{id\}`\)/, 'the door reads the same jar the window\'s page uses');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'clear-glass/src/ai/door.js')) && !fs.existsSync(path.join(ROOT, 'clear-glass/src/ai/pages.js')), 'no hand-written JS door: door.eg, built');
     const R = require(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js'));
     const row = (R.SPEC || R).find(r => r.key === 'glass.ai');
     assert.ok(row); assert.strictEqual(JSON.stringify(row.req({ args: ['models'], flags: {} })), JSON.stringify({ system: 'clear-glass', method: 'GET', path: '/cli/ai/models' }));

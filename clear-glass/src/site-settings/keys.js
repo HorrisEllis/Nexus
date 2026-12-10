@@ -35,6 +35,10 @@ const KEYS = Object.freeze([
   { key: 'cleardriver.humanCheck', feature: 'cleardriver', type: 'enum', values: ['stop', 'wait', 'ignore'], default: 'stop', global: 'cleardriver.humanCheck', does: 'A captcha or human check on the page: stop, wait for it to clear, or fill anyway' },
   { key: 'cleardriver.waitMs',     feature: 'cleardriver', type: 'int', min: 5000, max: 600000, default: 120000, global: 'cleardriver.waitMs', does: 'How long "wait" waits for a human check to clear' },
   { key: 'cleardriver.gaps',       feature: 'cleardriver', type: 'enum', values: ['report', 'pick'], default: 'report', global: 'cleardriver.gaps', does: 'A name never picked here: report it, or open the element picker during the run' },
+  // 0.60.844 AC18 a2 — James, 2026-12-10: "bookmarks that link to the prodiver login with a macro or script that runa". Asking a provider's page
+  // from Copilot's chat runs the login bookmark's macro, then reads the answer where these say. Seeded for ChatGPT and Gemini at login; his to change.
+  { key: 'cleardriver.answer',     feature: 'cleardriver', type: 'string', default: null, does: 'Where the answers are on this page (a selector): an ask from Copilot\'s chat reads the newest' },
+  { key: 'cleardriver.busy',       feature: 'cleardriver', type: 'string', default: null, does: 'What shows this page is still answering (a selector): the answer is read once it is gone' },
   { key: 'mesh.enabled',         feature: 'mesh',      type: 'bool',     default: true,   does: 'Co-pilot and the agent mesh work on this site' },
   { key: 'mesh.agent',           feature: 'mesh',      type: 'string',   default: null,   does: 'The agent that answers Co-pilot on this site (none: the mesh decides)' },
   { key: 'guardian.listen',      feature: 'guardian',  type: 'bool',     default: true,   global: 'guardian.listen', does: "Guardian's listeners run on this site" },

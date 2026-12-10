@@ -38,7 +38,7 @@ test('BK-02', 'the bridge checks his macros; the preload exposes it', () => {
 test('BK-03', 'the bar runs a bound macro after the page loads; a failure is said; ⚡ marks it', () => {
   const js = read('clear-glass/renderer/browser.js');
   assert.match(js, /function _afterLoad\(ms = 30000\)[\s\S]{0,200}wv\.addEventListener\('did-stop-loading', fin\)/);
-  assert.match(js, /async function _runBoundMacro\(bk, loaded = _afterLoad\(\)\) \{[\s\S]{0,120}await loaded;[\s\S]{0,200}cg\.macros\.run\(bk\.macro, \{ agentId \}\)[\s\S]{0,200}did not run/);
+  assert.match(js, /async function _runBoundMacro\(bk, loaded = _afterLoad\(\)\) \{[\s\S]{0,120}await loaded;[\s\S]{0,200}cg\.macros\.run\(bk\.macro, \{ agentId, onOpen: true \}\)[\s\S]{0,360}did not run/);
   assert.match(js, /const loaded = _afterLoad\(\);\n    navigate\(bk\.url\);\n    cg\.bookmarks\.visit\(\{ id: bk\.id \}\);\n    return _runBoundMacro\(bk, loaded\);/, 'the wait starts before the navigation, so a fast page is not missed');
   assert.match(js, /if \(bk\.macro\) \{ const m = document\.createElement\('span'\); m\.className = 'bk-macro'; m\.textContent = '\\u26A1';/);
 });
@@ -48,7 +48,7 @@ test('BK-04', 'the Library: Macro on open, bound through bindMacro, run on open'
   assert.match(js, /select\(macroOpts, b\.macro \|\| '', \{ 'aria-label': 'Macro on open'/);
   assert.match(js, /cg\.bookmarks\.bindMacro\(\{ id: b\.id, macro: sel\.value \|\| null \}\)/);
   assert.match(js, /toast\(`Opened in \$\{b\.agentId \|\| 'default'\}`\);\n      await runBound\(b\);/);
-  assert.match(js, /cg\.macros\.run\(b\.macro, \{ agentId: b\.agentId \|\| 'default' \}\)/);
+  assert.match(js, /cg\.macros\.run\(b\.macro, \{ agentId: b\.agentId \|\| 'default', onOpen: true \}\)/);
 });
 test('BK-05', 'the window listens to macro progress and draws the toast', () => {
   const js = read('clear-glass/renderer/browser.js');

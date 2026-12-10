@@ -62,7 +62,8 @@
   // his act, with its toast); a macro that is gone or fails is said.
   async function runBound(b) {
     if (!b.macro) return;
-    const r = await cg.macros.run(b.macro, { agentId: b.agentId || 'default' }).catch(e => ({ error: e.message }));
+    const r = await cg.macros.run(b.macro, { agentId: b.agentId || 'default', onOpen: true }).catch(e => ({ error: e.message }));
+    if (r && r.waits) { toast(r.waits); return; }   // 0.60.844 AC18 a2 — a macro that needs his words waits for them
     if (!r || r.error || r.ok === false) toast(`Macro ${b.macro} did not run: ${(r && (r.error || r.reason)) || 'no answer'}`);
     else toast(`Ran ${b.macro}`);
   }

@@ -161,7 +161,8 @@ async function run() {
     const K = require('../../clear-glass/src/site-settings/keys.js');
     assert.deepStrictEqual(K.KEYS.filter(k => k.feature === 'cleardriver').map(k => [k.key, k.global]), [
       ['cleardriver.allowed', 'cleardriver.allowed'], ['cleardriver.submit', 'cleardriver.submit'], ['cleardriver.humanCheck', 'cleardriver.humanCheck'],
-      ['cleardriver.waitMs', 'cleardriver.waitMs'], ['cleardriver.gaps', 'cleardriver.gaps']]);
+      ['cleardriver.waitMs', 'cleardriver.waitMs'], ['cleardriver.gaps', 'cleardriver.gaps'],
+      ['cleardriver.answer', undefined], ['cleardriver.busy', undefined]]);   // 0.60.844 AC18 a2: per site only (each page keeps its answers its own way)
     assert.ok(K.FEATURES.includes('cleardriver'));
     assert.strictEqual(K.validate('cleardriver.submit', 'yes').ok, false);
     const { createSiteProfile } = require('../../clear-glass/src/site-settings/profile.js');

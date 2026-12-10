@@ -179,7 +179,7 @@ contextBridge.exposeInMainWorld('ClearGlass', {
     recordStop:  (agentId) => ipcRenderer.invoke('macros:recordStop', { agentId }),
     run:    (name, agentOrOpts, params, skipSnapshot) => {
       const o = (agentOrOpts && typeof agentOrOpts === 'object') ? agentOrOpts : { agentId: agentOrOpts, params, skipSnapshot };
-      return ipcRenderer.invoke('macros:run', { name, agentId: o.agentId, params: o.params, skipSnapshot: o.skipSnapshot });
+      return ipcRenderer.invoke('macros:run', { name, agentId: o.agentId, params: o.params, skipSnapshot: o.skipSnapshot, onOpen: !!o.onOpen });
     },
     create: (payload) => ipcRenderer.invoke('macros:create', payload),
     // 0.60.359 MB4 — the macro toast: step i of n, pause, skip, back one step (playback and recording)

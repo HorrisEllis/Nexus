@@ -1,0 +1,30 @@
+// AC18 slice a2 (0.60.844) — asking a login is a ClearDriver run on its bookmark.
+use "../ask.eg" as A
+
+test "AC18-05 the seeded macro pastes his words into the chat box and sends them" {
+  let m = A.seed_macro("chatgpt", { composer: "#prompt-textarea", send: "button[data-testid=\"send-button\"]" })
+  expect m.name == "ask chatgpt"
+  expect m.params contains "prompt"
+  expect len(m.steps) == 4
+  expect m.steps[1].action == "paste"
+  expect m.steps[1].data.text == "\{\{prompt\}\}"
+  expect len(m.steps[1].data.text) == 10
+  expect m.steps[1].data.selector == "#prompt-textarea"
+  expect m.steps[3].action == "click"
+}
+
+test "AC18-06 a login lacks what is missing, and nothing when it has it all" {
+  expect len(A.lacks(true, { macro: "ask chatgpt" }, "[data-message-author-role=\"assistant\"]")) == 0
+  expect len(A.lacks(false, { macro: "ask chatgpt" }, "x")) == 1
+  expect len(A.lacks(true, null, "x")) == 1
+  expect len(A.lacks(true, { macro: "" }, "x")) == 1
+  expect len(A.lacks(true, { macro: "ask chatgpt" }, "  ")) == 1
+}
+
+test "AC18-07 an answer settles only when new, not busy, and held for one look" {
+  expect A.settle(2, 2, false, "old answer", "old answer") == "wait"
+  expect A.settle(2, 3, true, "half", "half") == "wait"
+  expect A.settle(2, 3, false, "growing", "grow") == "wait"
+  expect A.settle(2, 3, false, "", "") == "wait"
+  expect A.settle(2, 3, false, "the answer", "the answer") == "done"
+}

@@ -1,0 +1,116 @@
+// clear-glass/src/ai/login.eg — AC18 slice a2 (0.60.844): a provider login, made, signed out and renamed, step by step. James Brooks, 2026-12-10:
+// "bookmarks that link to the prodiver login with a macro or script that runa" · "the emerge compiler. never were supposed to make js files."
+// Logging in makes what asking needs, each piece only when it is missing: the account (NexusOptions, linked to the provider), its bookmark
+// on the provider (linked to the account, tagged "model"), the seeded macro "ask <provider>" bound to that bookmark, the site's ClearDriver
+// settings (on, and where the answers are), then its window opens for him to sign in. Emerge cannot wait, so each piece is an act the bridge
+// carries out; what it saw comes back to login_next. A provider Clear Glass seeds nothing for gets the account, the bookmark and the window:
+// binding a macro and saying where its answers are is then his, in the bookmark and the site's settings.
+use "./logins.eg" as L
+use "./ask.eg" as A
+
+fn _go(st: map, act: map): map { return { act: act, st: st } }
+
+/** the login's first step. p: { id, name, url }; accounts: every account; acc: the account he chose (null for a new login); bookmarks; macros:
+ *  the names of the macros there are; settings: the provider's site settings now */
+fn login_start(p: map, accounts: list, acc: any, bookmarks: list, macros: list, settings: map): map {
+  let pid = get(p, "id", "")
+  let page = A.page_of(pid)
+  var st = { machine: "login", phase: "start", provider: pid, name: get(p, "name", pid), url: get(p, "url", ""), accountId: "", label: "",
+    create: false, link: false, bookmarkId: "", bound: "", macro: null, values: {} }
+  if acc == null {
+    let have = filter(accounts, fn(a) = get(a, "agentKeys", []) contains pid)
+    st.create = true
+    st.label = L.new_label(st.name, have)
+  } else {
+    st.accountId = get(acc, "id", "")
+    st.label = get(acc, "label", "")
+    st.link = not (get(acc, "agentKeys", []) contains pid)
+    let b = L.bookmark_of(bookmarks, st.accountId, st.url)
+    if b != null {
+      st.bookmarkId = get(b, "id", "")
+      if get(b, "macro", null) != null { st.bound = str(get(b, "macro", "")) }
+    }
+  }
+  if has(page, "composer") {
+    let m = A.seed_macro(pid, page)
+    if not (macros contains m.name) { st.macro = m }
+    st.seed = m.name
+    var v = { "cleardriver.allowed": true }
+    if trim(str(get(settings, "cleardriver.answer", "") ?? "")) == "" { v["cleardriver.answer"] = page.answer }
+    if trim(str(get(settings, "cleardriver.busy", "") ?? "")) == "" { v["cleardriver.busy"] = page.busy }
+    st.values = v
+  } else {
+    st.seed = ""
+  }
+  return login_next(st, {})
+}
+
+/** the next step, from what the last one saw: { act, st }, or { done } */
+fn login_next(st: map, seen: map): map {
+  var s = clone(st)
+  if get(seen, "ok", true) == false { return { done: { ok: false, error: str(get(seen, "error", "a step failed")), accountId: s.accountId } } }
+  if s.phase == "account" and s.create { s.accountId = str(get(seen, "accountId", "")) }
+  if s.phase == "bookmark" { s.bookmarkId = str(get(seen, "bookmarkId", "")) }
+  if s.phase == "bind" { s.bound = s.seed }
+  if s.phase == "start" {
+    s.phase = "account"
+    if s.create { return _go(s, { do: "account.create", label: s.label, agentKeys: [s.provider] }) }
+    if s.link { return _go(s, { do: "account.link", accountId: s.accountId, provider: s.provider }) }
+  }
+  if s.accountId == "" { return { done: { ok: false, error: "the account was not made" } } }
+  if s.phase == "account" {
+    s.phase = "bookmark"
+    if s.bookmarkId == "" {
+      return _go(s, { do: "bookmark.add", url: s.url, title: s.name + " · " + s.label, agentId: "acct-" + s.accountId, tags: ["model"], accountId: s.accountId })
+    }
+  }
+  if s.phase == "bookmark" {
+    s.phase = "macro"
+    if s.macro != null { return _go(s, { do: "macro.create", macro: s.macro }) }
+  }
+  if s.phase == "macro" {
+    s.phase = "bind"
+    if s.seed != "" and s.bound == "" { return _go(s, { do: "bookmark.bind", id: s.bookmarkId, macro: s.seed }) }
+  }
+  if s.phase == "bind" {
+    s.phase = "site"
+    if len(keys(s.values)) > 0 { return _go(s, { do: "site.set", url: s.url, values: s.values }) }
+  }
+  if s.phase == "site" {
+    s.phase = "open"
+    return _go(s, { do: "open", agentId: "acct-" + s.accountId, url: s.url })
+  }
+  var said = "sign in to " + s.name + " in the window that opened; it shows as a model once signed in"
+  if s.seed == "" { said = said + " and its bookmark has a macro bound (Clear Glass seeds none for " + s.name + ")" }
+  return { done: { ok: true, accountId: s.accountId, label: s.label, window: "acct-" + s.accountId, bookmark: s.bookmarkId, macro: s.bound, said: said } }
+}
+
+/** signing out: the jar cleared, the account unlinked from the provider; the account and its bookmark are kept (§0.3) */
+fn logout_start(acc: any, accountId: string, provider: string): map {
+  if acc == null { return { done: { ok: false, error: "no account " + accountId } } }
+  return _go({ machine: "logout", phase: "jar", accountId: accountId, provider: provider }, { do: "jar.clear", accountId: accountId })
+}
+
+fn logout_next(st: map, seen: map): map {
+  var s = clone(st)
+  if get(seen, "ok", true) == false { return { done: { ok: false, error: str(get(seen, "error", "a step failed")), accountId: s.accountId } } }
+  if s.phase == "jar" and s.provider != "" {
+    s.phase = "unlink"
+    return _go(s, { do: "account.unlink", accountId: s.accountId, provider: s.provider })
+  }
+  var un = null
+  if s.provider != "" { un = s.provider }
+  return { done: { ok: true, accountId: s.accountId, unlinked: un } }
+}
+
+/** a login's new name */
+fn rename_start(accountId: string, label: string): map {
+  let l = trim(label)
+  if l == "" { return { done: { ok: false, error: "a name is needed" } } }
+  return _go({ machine: "rename", accountId: accountId, label: l }, { do: "account.rename", accountId: accountId, label: l })
+}
+
+fn rename_next(st: map, seen: map): map {
+  if get(seen, "ok", true) == false { return { done: { ok: false, error: str(get(seen, "error", "no account " + st.accountId)) } } }
+  return { done: { ok: true, accountId: st.accountId, label: st.label } }
+}
