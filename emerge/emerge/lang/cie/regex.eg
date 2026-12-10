@@ -335,7 +335,7 @@ fn search(text, pattern) {
 
 /** the first match of a compiled node in the code points _s at or after from: { at, end }, or null */
 fn _first(node, from) {
-  let cell = { end: -1 }
+  var cell = { end: -1 }
   let k = fn(j) {
     cell.end = j
     return true

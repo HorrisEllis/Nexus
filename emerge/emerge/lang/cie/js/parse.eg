@@ -327,16 +327,59 @@ fn _decl(kw, line, notes) {
   var ds = []
   var going = true
   while going and _why == null {
-    if _at("\{") or _at("[") { return _fail("destructuring (const \{ a \} = …) is not re-encoded yet") }
-    let n = _next()
-    if n.t != "name" { return _fail("a name after " + kw + ", found " + repr(n.v)) }
-    var init = null
-    if _at("=") {
-      _next()
-      init = assign()
+    // 2026-12-09 — his: "can't we refeactor using the emerge compiler?" (GapHunter, intelligence/gap/hunter.js, stopped here). A flat
+    // pattern, const { a, b: c, d = 1 } = x or const [a, b] = x, is one temporary for x, then one plain declaration per name: a = t.a,
+    // c = t.b, d = t.d ?? 1; [a, b]: a = t[0], b = t[1]. A pattern inside a pattern, or ...rest in one, is refused, named.
+    if _at("\{") or _at("[") {
+      let open = _next()
+      var close = "\}"
+      if open.v == "[" { close = "]" }
+      var parts = []
+      var i = 0
+      while not _at(close) and _why == null {
+        if _at("\{") or _at("[") or _at("...") { return _fail("a pattern inside a pattern, or ...rest in one, is not re-encoded yet") }
+        let kt = _next()
+        if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
+        var key = kt.v
+        var nm = kt.v
+        if open.v == "\{" and _at(":") {
+          _next()
+          let nt = _next()
+          if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
+          nm = nt.v
+        }
+        var dflt = null
+        if _at("=") {
+          _next()
+          dflt = assign()
+        }
+        parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kt.line })
+        i = i + 1
+        if _at(",") { _next() }
+      }
+      _eat(close)
+      _eat("=")
+      let src = assign()
+      let tmp = "_d" + str(line) + "_" + str(len(ds))
+      ds = push(ds, { name: tmp, init: src })
+      for pt in parts {
+        var get_ = { k: "member", o: { k: "name", v: tmp, line: pt.line }, name: pt.key, line: pt.line }
+        if open.v == "[" { get_ = { k: "index", o: { k: "name", v: tmp, line: pt.line }, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
+        if pt.dflt != null { get_ = { k: "logic", op: "??", a: get_, b: pt.dflt, line: pt.line } }
+        ds = push(ds, { name: pt.name, init: get_ })
+      }
+      if _at(",") { _next() } else { going = false }
+    } else {
+      let n = _next()
+      if n.t != "name" { return _fail("a name after " + kw + ", found " + repr(n.v)) }
+      var init = null
+      if _at("=") {
+        _next()
+        init = assign()
+      }
+      ds = push(ds, { name: n.v, init: init })
+      if _at(",") { _next() } else { going = false }
     }
-    ds = push(ds, { name: n.v, init: init })
-    if _at(",") { _next() } else { going = false }
   }
   return { k: "var", decl: kw, decls: ds, line: line, notes: notes }
 }
