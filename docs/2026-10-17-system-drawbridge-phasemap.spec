@@ -1108,13 +1108,3 @@ stays the ratchet; the wall is the proof.
   # James, 2026-12-09, verbatim: "maybe we use events a heartbeat? / and then make the ui using egx. so we don't need electron anymore. this is also a perfect demo. / cos and clearglass are big uis. i also want to be able to edit any ui in realtime, when double clicking or right clicking."
   # Events as the heartbeat: PR7 (announce-pulse map, refined). The core's UI face drawn by EGX, Electron gone, any UI edited live on double- or
   # right-click: the EGX roadmap (docs/looking-glass/roadmap-phasemap.spec, ADDENDUM 2026-12-09; P2, P11).
-
-  # ── ADDENDUM 2026-12-10 — DB32: Emergence, the canvas, built bottom up as a blank core and zips (HorrisEllis/Emergence) ──
-  # James, 2026-12-10, verbatim: "Okay. It needs to be like Eravos. Fields not overly structured. Not static boxes. Not Regid. You will piss me if you make the canvas rigid. Make it like Eravos canvas. Build completely from the emerge core." · "Okay but it doesn't have to be the same." · "This is something new. Completely blank. Expands from the zip also. Like anything can change. The interaction, the music, synthesizing tools. Like each part of eravos can work with each other. Bottom out." · "Bottom up." · "Use nexus axioms. Emerge from nexus." · "Agnostic core. Building emerge in emerge, using the canvas. Ui can hook into the tools. Anything. Like the canvas builds from the core. The zips can build from the core. Not dependant on each other but the zip can add a domain, tool, etc from a dag or contract."
-  # Where it lives: HorrisEllis/Emergence, branch claude/keen-hopper-dhhjcm; its map spec/emergence.map.spec (EMG0–EMG8, decisions EMG_D1–D5,
-  # each citing the axioms). Built (the coder's): the core blank (it routes the window's hooks through layers zips bring, EGX's open-hooks
-  # pattern reused); every behaviour a zip (ground, faces, hand, field = explode, synth = synthesize tools); no zip depends on another (each
-  # carries its schemas; a reference across zips is optional or waits). Faces are fields bent by their knobs, never boxes. Proof: its tests
-  # (emergence 33, layers 38, restart 6, shape 25). Measured: first frame 5.4 s → 176 ms, kept frames 33 ms. Not run on Windows.
-  # Mapped, not built: EMG6 sound (Emerge's runtime has no audio door; it is Emerge's, his to place) and EMG8 "building emerge in emerge,
-  # using the canvas" (Emerge's own kinds placed, exploded and synthesized on the canvas, written back as .eg; which part first, his).
