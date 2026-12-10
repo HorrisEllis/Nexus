@@ -1,4 +1,6 @@
 // versionium/versionium.eg — Versionium's core: its compartment, and the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// James Brooks, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"
+// (versionium/compartment.json, compartment.eg and interaction-contract.json deleted: this file is the only one).
 // James Brooks, 2026-12-09: "The core is the new compartment. No json" · "The crf-cie-eg is the new drawbridge." · "Do the smallest at a time.
 // One first." First made by raid/core/make_cores.eg; since 2026-12-09 it is the compartment itself, edited here, and that tool leaves it alone.
 // Its way in is CRF-CIE-EG (lang/cie/crf.eg ask): an ask is a box naming one of the hooks below and carrying what that hook needs; the verdict
@@ -7,7 +9,6 @@
 field versionium : compartment id "core.versionium" uuid "4163859e-3ae2-d584-2daa-9b4aca2e4988" {
   name = "versionium"
   dir = "versionium"
-  compartment = "versionium/compartment.eg"
   data = "versionium/data"
   ledger = "versionium/data/versionium.ledger.eg"
   config = []

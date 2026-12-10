@@ -1,24 +1,15 @@
 // CHANGELOG-0.60.842: each heading a section box, its text verbatim. Edit this file; there is no .md.
 
-field s-0-60-842-2026-12-09-each-chat-its-own-compartment : section id "changelog.0.60.842.s-0-60-842-2026-12-09-each-chat-its-own-compartment" uuid "8e5b3d2a-4f9c-4a61-b2c7-842202612090" {
-  # 0.60.842 — 2026-12-09 — each chat its own compartment: new chat, archive, delete; uploads in the chat's compartment
-  James, 2026-12-09: "i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats.
-  with a new chat button." · "Each chat in its own compartment. The chat list is built from those compartments, and delete acts on one of
-  them. first. also uploads go to the respective chats compartment." · on delete: "options for both. archive or delete." · "the chat being in
-  its own compartment is high leverage because it helps the agents build and iterate, using it as a work area and working memory."
+field s-0-60-842-2026-12-10-versionium-eg-the-only-core-file : section id "changelog.0.60.842.s-0-60-842-2026-12-10-versionium-eg-the-only-core-file" uuid "9f6c4e3b-5a0d-4b72-c3d8-842202612100" {
+  # 0.60.842 — 2026-12-10 — versionium.eg the only core file; its JSON and its Node server gone from Nexus's start
+  James, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"
 
-  - Each chat is a compartment: raid/copilot/data/compartments/<chat>/, its core file compartment.eg (title from his first words, open or
-    archived) and its turns in <chat>.ledger.eg, CRF-CIE-EG's hash-chained ledger as an .eg file, one entry per turn (his words, the reply,
-    who answered, RAID's filing, the build it started). Kept by Emerge: raid/copilot/working/chat.eg, its commands in cli.eg.
-  - The chat page lists the chats from the compartments, newest first, with + New chat; each row archives (kept whole, listed apart,
-    restorable) or deletes for good (asked twice). Every call names the chat it is in.
-  - Uploads go in the chat's own uploads/; the hat confines Copilot to that chat's compartment. COS no longer makes a compartment per upload.
-  - The old one-file history (data/chat/turns.jsonl, JSON in the root data/ folder) was carried into "Earlier chat": 199 turns. The file is
-    left untouched (§0.3); the carry is recorded in carried.eg so a deleted Earlier chat stays deleted.
-  - His words outside the ledger's text subset (CIE-EG D5: below U+0300 and a few marks) are kept as \u{hex} and given back whole on read.
-    A gap, said: the ledger's subset is to grow.
-  - The chat server's own turn store (JavaScript, JSON) is removed; it only asks Emerge now. The server itself is still Node: it moves with
-    RAID under N3.
-  - Proven: chat.test.eg 8/8; the page driven in Clear Glass (new, listed and current, delete, Earlier chat kept; no page errors).
-  - Not yet: the three request homes joined into RAID's (the build popup and a build's folder still apart from the chat that started it).
+  - Deleted: versionium/compartment.json, versionium/compartment.eg, versionium/interaction-contract.json. versionium/versionium.eg is the only
+    core file (its stale compartment field taken out). Nothing in Nexus's code read them by name; COS's manager read them to start
+    Versionium's Node server, so COS now declares no Versionium and will not start it again.
+  - lib/versionium-record.js: through the core only; its fallback to the Node server (a JSON post) removed; a missing core is said.
+  - Not done, said: the Versionium Node process already running on his PC (2.3 GB) was not stopped: the stop was refused by the coder's
+    permission check, and is his (COS's window, Versionium, Stop; or it ends at COS's next restart and is not started again). Versionium's
+    old commits stay in versionium/data (nothing lost, §0.3); its history, restore, state and calendar routes are gone with the server
+    until the core has those hooks; their callers (cortex's history, the agent tools, Idearium's history, COS's tab) will say so when asked.
 }
