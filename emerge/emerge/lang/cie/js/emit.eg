@@ -252,6 +252,7 @@ fn ex(e, ind) {
     if e.e != null { return { s: "fn(" + _params(e.params, ind) + ") = " + ex(e.e, ind).s, k: "fn" } }
     return { s: "fn(" + _params(e.params, ind) + ") \{\n" + stmts(e.body, ind + "  ") + ind + "\}", k: "fn" }
   }
+  if k == "omit" { return { s: _js("omit(" + ex(e.o, ind).s + ", [" + join(map(e.keys, fn(x) = q(x)), ", ") + "])"), k: "map" } }   // { a, ...rest } = x: x without a (parse.eg _unpack)
   if k == "call" { return _call(e, ind) }
   if k == "member" {
     if e.name == "length" { return { s: "len(" + ex(e.o, ind).s + ")", k: "num" } }

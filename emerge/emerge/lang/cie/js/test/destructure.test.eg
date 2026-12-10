@@ -1,6 +1,7 @@
 // lang/cie/js/test/destructure.test.eg — a flat destructuring pattern re-encoded (parse.eg _decl). James Brooks, 2026-12-09: "can't we
 // refeactor using the emerge compiler?" (GapHunter, intelligence/gap/hunter.js, stopped at its line 11: const { weakestLink, bottleneck } = …)
 use "../../from_js.eg" as FJ
+use "../js.eg" as JS
 
 test "a map pattern is one temporary, then one declaration per name" {
   let r = FJ.translate("const \{ a, b: c, d = 1 \} = x;\n", "t.js", "js.eg")
@@ -18,10 +19,11 @@ test "a list pattern reads by position" {
   expect find_text(r.text, "_d1_0[1]") >= 0
 }
 
-test "a pattern inside a pattern is refused, named" {
+test "a pattern inside a pattern is its own temporary (was refused before 0.60.866)" {
   let r = FJ.translate("const \{ a: \{ b \} \} = x;\n", "t.js", "js.eg")
-  expect not r.ok
-  expect find_text(str(r.why), "in a pattern") >= 0
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "_d1_0_0 = _d1_0.a") >= 0, r.text
+  expect find_text(r.text, "b = _d1_0_0.b") >= 0, r.text
 }
 
 // 2026-12-10 — his: "Use the compiler to convert into eg" (Versionium's engine.js, snapshot.js, releases.js … stopped at a destructured parameter)
@@ -60,4 +62,32 @@ test "for … of with a map pattern" {
   expect r.ok, str(r.why) + str(r.refused)
   expect find_text(r.text, "a = _f1.a") >= 0, r.text
   expect find_text(r.text, "b = js.nn(_f1.b, fn() = 1)") >= 0, r.text
+}
+
+// 2026-12-10 — his: "yes". Versionium: const { id, ...rest } = row (migrate-legacy-data.js), const [head, ...rest] = … (release-notes.js),
+// const [, sha, date] = … (nexus-releases.js)
+test "...rest in a map pattern is the map without the keys taken" {
+  let r = FJ.translate("const \{ id, ...rest \} = row;\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "rest = js.omit(_d1_0, [\"id\"])") >= 0, r.text
+}
+
+test "...rest in a list pattern is the list from there on" {
+  let r = FJ.translate("const [head, ...rest] = xs;\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "head = _d1_0[0]") >= 0, r.text
+  expect find_text(r.text, "rest = js.slice_(_d1_0, 1, null)") >= 0, r.text
+}
+
+test "a hole in a list pattern is skipped" {
+  let r = FJ.translate("const [, sha, date] = parts;\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "sha = _d1_0[1]") >= 0, r.text
+  expect find_text(r.text, "date = _d1_0[2]") >= 0, r.text
+}
+
+test "omit leaves the keys taken out" {
+  let m = JS.omit({ id: 1, a: 2, b: 3 }, ["id"])
+  expect not has(m, "id")
+  expect m.a == 2 and m.b == 3
 }

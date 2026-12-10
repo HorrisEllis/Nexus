@@ -144,3 +144,10 @@ fn test_(p, x) = R.search(x, p.body)
 
 /** Object.entries (Object.values is Emerge's own values) */
 fn entries(m) = map(keys(m), fn(k) = [k, m[k]])
+
+/** { a, ...rest } = m: m without the keys taken (2026-12-10, parse.eg _unpack) */
+fn omit(m, ks) {
+  var out = {}
+  for k in keys(m) { if not (ks contains k) { out[k] = m[k] } }
+  return out
+}

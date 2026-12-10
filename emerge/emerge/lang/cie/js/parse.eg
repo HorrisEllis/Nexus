@@ -339,7 +339,9 @@ fn body_of() {
   return [stmt()]
 }
 
-/** a flat pattern, { a, b: c, d = 1 } or [a, b], read: { open: "{" or "[", parts: [{ key, name, i, dflt, line }] } */
+/** a pattern, { a, b: c, d = 1, e: { f }, ...rest } or [a, , [b], ...rest], read: { open: "{" or "[", parts: [{ key, name, i, dflt,
+    line, sub?, rest? }] }. 2026-12-10 — his: "yes" (Versionium's migrate-legacy-data.js, release-notes.js, nexus-releases.js stopped at
+    ...rest and a hole): a pattern inside a pattern is read the same way (sub), a hole in a list is skipped, ...rest is the rest (last). */
 fn _pattern() {
   let open = _next()
   var close = "\}"
@@ -347,38 +349,76 @@ fn _pattern() {
   var parts = []
   var i = 0
   while not _at(close) and _why == null {
-    if _at("\{") or _at("[") or _at("...") { return _fail("a pattern inside a pattern, or ...rest in one, is not re-encoded yet") }
-    let kt = _next()
-    if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
-    var key = kt.v
-    var nm = kt.v
-    if open.v == "\{" and _at(":") {
+    if open.v == "[" and _at(",") {
       _next()
-      let nt = _next()
-      if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
-      nm = nt.v
-    }
-    var dflt = null
-    if _at("=") {
+      i = i + 1
+    } else if _at("...") {
       _next()
-      dflt = assign()
+      let rt = _next()
+      if rt.t != "name" { return _fail("a name after ... in a pattern, found " + repr(rt.v)) }
+      var taken = []
+      for pt in parts { taken = push(taken, pt.key) }
+      parts = push(parts, { key: rt.v, name: rt.v, i: i, dflt: null, line: rt.line, rest: true, taken: taken })
+      if not _at(close) { return _fail("...rest is last in a pattern") }
+    } else {
+      var key = ""
+      var nm = ""
+      var sub = null
+      var kline = _peek().line
+      if open.v == "[" and (_at("\{") or _at("[")) {
+        sub = _pattern()
+        if _why != null { return null }
+      } else {
+        let kt = _next()
+        if kt.t != "name" { return _fail("a name in a pattern, found " + repr(kt.v)) }
+        key = kt.v
+        nm = kt.v
+        if open.v == "\{" and _at(":") {
+          _next()
+          if _at("\{") or _at("[") {
+            sub = _pattern()
+            if _why != null { return null }
+          } else {
+            let nt = _next()
+            if nt.t != "name" { return _fail("a name after : in a pattern, found " + repr(nt.v)) }
+            nm = nt.v
+          }
+        }
+      }
+      var dflt = null
+      if _at("=") {
+        _next()
+        dflt = assign()
+      }
+      parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kline, sub: sub, rest: false })
+      i = i + 1
+      if _at(",") { _next() }
     }
-    parts = push(parts, { key: key, name: nm, i: i, dflt: dflt, line: kt.line })
-    i = i + 1
-    if _at(",") { _next() }
   }
   _eat(close)
   return { open: open.v, parts: parts }
 }
 
-/** one plain declaration per name of a pattern, read from tmp: a = tmp.a, c = tmp.b, d = tmp.d ?? 1; [a, b]: a = tmp[0], b = tmp[1] */
+/** one plain declaration per name of a pattern, read from tmp: a = tmp.a, c = tmp.b, d = tmp.d ?? 1; [a, b]: a = tmp[0], b = tmp[1];
+    a pattern inside: its own temporary (tmp_<i>), then its names from it; ...rest: the list from there on, or the map without the keys taken */
 fn _unpack(pat, tmp) {
   var ds = []
   for pt in pat.parts {
-    var get_ = { k: "member", o: { k: "name", v: tmp, line: pt.line }, name: pt.key, line: pt.line }
-    if pat.open == "[" { get_ = { k: "index", o: { k: "name", v: tmp, line: pt.line }, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
+    let o = { k: "name", v: tmp, line: pt.line }
+    var get_ = { k: "member", o: o, name: pt.key, line: pt.line }
+    if pat.open == "[" { get_ = { k: "index", o: o, i: { k: "num", v: str(pt.i), line: pt.line }, line: pt.line } }
+    if get(pt, "rest", false) {
+      if pat.open == "[" { get_ = { k: "call", f: { k: "member", o: o, name: "slice", line: pt.line }, args: [{ k: "num", v: str(pt.i), line: pt.line }], line: pt.line } }
+      else { get_ = { k: "omit", o: o, keys: pt.taken, line: pt.line } }
+    }
     if pt.dflt != null { get_ = { k: "logic", op: "??", a: get_, b: pt.dflt, line: pt.line } }
-    ds = push(ds, { name: pt.name, init: get_ })
+    if get(pt, "sub", null) != null {
+      let t2 = tmp + "_" + str(pt.i)
+      ds = push(ds, { name: t2, init: get_ })
+      for d in _unpack(pt.sub, t2) { ds = push(ds, d) }
+    } else {
+      ds = push(ds, { name: pt.name, init: get_ })
+    }
   }
   return ds
 }

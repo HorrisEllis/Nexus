@@ -1,0 +1,14 @@
+// CHANGELOG-0.60.866: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-866-2026-12-10-patterns-inside-patterns-holes-and-rest : section id "changelog.0.60.866.s-0-60-866-2026-12-10-patterns-inside-patterns-holes-and-rest" uuid "7fda387a-aff1-4713-9488-87987ec1368f" {
+  # 0.60.866 — 2026-12-10 — the compiler re-encodes patterns inside patterns, holes and ...rest
+  James, 2026-12-10: "Use the compiler to convert into eg" · "yes"
+
+  - lang/cie/js/parse.eg _pattern / _unpack: a pattern inside a pattern is read the same way and gets its own temporary (tmp_<i>), its names
+    read from it; a hole in a list pattern, [, sha, date], is skipped; ...rest, last, is the list from there on (xs.slice(i), so
+    js.slice_) or, in a map pattern, the map without the keys taken (js.omit, new in js/js.eg; emit.eg kind omit).
+  - Versionium's dry run: 1 whole, 13 in part, 11 stopped (was 1, 12, 12). migrate-legacy-data.js and release-notes.js now re-encode in
+    part; nexus-releases.js stops next at async. Of the 11 stopped, 6 are server.js, its routes and http-utils.js (they go); the rest:
+    async (causality.js, engine.js, nexus-releases.js), class (files.js, text-diff.js).
+  - js/test/destructure.test.eg 12/12 (4 new; the old refusal of a pattern inside a pattern now re-encodes); spec_digest 7/7.
+}
