@@ -151,3 +151,29 @@ fn omit(m, ks) {
   for k in keys(m) { if not (ks contains k) { out[k] = m[k] } }
   return out
 }
+
+/** Object.assign(a, b): a new map with a's keys, then b's (2026-12-10, an error class's Object.assign(this, extra)) */
+fn assign(a, b) {
+  var out = {}
+  for k in keys(a) { out[k] = a[k] }
+  if b != null { for k in keys(b) { out[k] = b[k] } }
+  return out
+}
+
+var _thrown = null   // the error map last thrown by throw_ (raise carries text only), handed back by caught
+
+/** throw new X(…) for an error class: X's map kept here, its message raised (2026-12-10) */
+fn throw_(x) {
+  _thrown = x
+  raise(str(get(x, "message", "")))
+}
+
+/** what a catch gets: the error map an error class made, when it is the one raised; otherwise the runtime's own error as it is */
+fn caught(e) {
+  if _thrown != null and get(e, "message", null) == str(get(_thrown, "message", "")) {
+    let x = _thrown
+    _thrown = null
+    return x
+  }
+  return e
+}

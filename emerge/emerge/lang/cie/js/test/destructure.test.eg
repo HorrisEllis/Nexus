@@ -91,3 +91,38 @@ test "omit leaves the keys taken out" {
   expect not has(m, "id")
   expect m.a == 2 and m.b == 3
 }
+
+// 2026-12-10 — his: "next". Versionium: class PatchError extends Error {} (text-diff.js), class FilesError extends Error { constructor(code,
+// message, extra = {}) { super(message); this.code = code; Object.assign(this, extra); } } (files.js)
+test "an empty error class is a function making the error as a map; throw raises it" {
+  let r = FJ.translate("class PatchError extends Error \{\}\nfunction f() \{ throw new PatchError('bad'); \}\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "fn PatchError(message)") >= 0, r.text
+  expect find_text(r.text, "name: \"PatchError\"") >= 0, r.text
+  expect find_text(r.text, "js.throw_(PatchError(\"bad\"))") >= 0, r.text
+}
+
+test "an error class constructor: super sets message, this is the error, Object.assign merges" {
+  let r = FJ.translate("class FilesError extends Error \{ constructor(code, message, extra = \{\}) \{ super(message); this.code = code; Object.assign(this, extra); \} \}\n", "t.js", "js.eg")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "fn FilesError(code, message, extra = \{\})") >= 0, r.text
+  expect find_text(r.text, "self.message = message") >= 0, r.text
+  expect find_text(r.text, "self.code = code") >= 0, r.text
+  expect find_text(r.text, "self = js.assign(self, extra)") >= 0, r.text
+  expect find_text(r.text, "return self") >= 0, r.text
+}
+
+test "a class that is not an error is refused, named" {
+  let r = FJ.translate("class Store \{ get() \{ return 1; \} \}\n", "t.js", "js.eg")
+  expect not r.ok
+  expect find_text(str(r.why), "not an error") >= 0, str(r.why)
+}
+
+test "caught gives back the error a class made, and a runtime error as it is" {
+  var got = null
+  try { JS.throw_({ name: "FilesError", message: "gone", code: "BLOB_MISSING" }) } else err { got = JS.caught(err) }
+  expect got.code == "BLOB_MISSING" and got.message == "gone", repr(got)
+  var plain = null
+  try { raise("plain") } else err { plain = JS.caught(err) }
+  expect plain.message == "plain", repr(plain)
+}

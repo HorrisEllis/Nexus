@@ -8,6 +8,7 @@
 
 var _refused = []
 var _uses = false
+var _errs = []   // the error classes of this file (parse.eg _class): throw new X(…) raises the map X(…) makes
 
 let RESERVED = ["fn", "let", "var", "if", "else", "while", "for", "in", "return", "true", "false", "null", "and", "or", "not", "use", "as",
   "test", "said", "skip", "break", "field", "box", "expect", "try", "err", "contains", "starts_with", "ends_with", "matches", "kind",
@@ -116,6 +117,7 @@ fn _method(e, ind) {
       if m == "values" { return { s: "values(" + ex(a[0], ind).s + ")", k: "list" } }
       if m == "entries" { return { s: _js("entries(" + ex(a[0], ind).s + ")"), k: "list" } }
       if m == "freeze" { return ex(a[0], ind) }
+      if m == "assign" { return { s: _js("assign(" + join(_args(a, ind), ", ") + ")"), k: "map" } }   // Object.assign(a, b): a new map, a then b (js.assign)
     }
     if o == "JSON" {
       if m == "stringify" and len(a) == 1 { return { s: "json(" + ex(a[0], ind).s + ")", k: "str" } }
@@ -484,13 +486,14 @@ fn stmt(s, ind) {
   if k == "continue" { return out + ind + "skip\n" }
   if k == "throw" {
     let e = s.e
+    if e.k == "new" and e.f.k == "name" and (_errs contains e.f.v) { return out + ind + _js("throw_(" + name_(e.f.v) + "(" + join(_args(e.args, ind), ", ") + "))") + "\n" }
     if e.k == "new" and len(e.args) > 0 { return out + ind + "raise(" + _js("s(" + ex(e.args[0], ind).s + ")") + ")\n" }
     return out + ind + "raise(" + _js("s(" + ex(e, ind).s + ")") + ")\n"
   }
   if k == "try" {
     if s.fin != null { return out + ind + _refuse(s.line, "try … finally").s + "\n" }
     out = out + ind + "try \{\n" + stmts(s.body, ind + "  ") + ind + "\} else err \{\n"
-    if s.param != null and s.param != "err" { out = out + ind + "  let " + name_(s.param) + " = err\n" }
+    if s.param != null and s.param != "err" { out = out + ind + "  let " + name_(s.param) + " = " + _js("caught(err)") + "\n" }
     if s.handler != null { out = out + stmts(s.handler, ind + "  ") }
     return out + ind + "\}\n"
   }
@@ -507,6 +510,8 @@ fn stmts(body, ind) {
 fn program(body, tail) {
   _refused = []
   _uses = false
+  _errs = []
+  for s in body { if s.k == "fn" and get(s, "err", false) { _errs = push(_errs, s.name) } }
   var text = stmts(body, "")
   for n in tail { text = text + "// " + n.text + "\n" }
   return { text: text, refused: _refused, uses_js: _uses }

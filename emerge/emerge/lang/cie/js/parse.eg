@@ -479,6 +479,9 @@ fn stmt() {
     _next()
     s = _decl(t.v, line, notes)
     _semi()
+  } else if t.t == "name" and t.v == "class" {
+    _next()
+    s = _class(line)
   } else if t.t == "name" and t.v == "function" {
     _next()
     let n = _next()
@@ -606,4 +609,53 @@ fn program(text) {
   while _peek().t != "eof" and _why == null { body = push(body, stmt()) }
   if _why != null { return { ok: false, body: body, why: _why } }
   return { ok: true, body: body, why: null, tail: _peek().before }
+}
+
+// 2026-12-10 — his: "next" (Versionium's files.js and text-diff.js stopped at class: both are errors, class X extends Error). An error class
+// is a function that makes the error as a map, { name, message, … }: its constructor's super(m) sets message, this is that map (self),
+// Object.assign(this, x) merges into it; with no constructor it takes the message. throw new X(…) raises that map (emit.eg). A class that
+// is not an error, or has more than a constructor, is refused, named.
+fn _this_to_self(n) {
+  if type_of(n) == "list" { return map(n, fn(x) = _this_to_self(x)) }
+  if type_of(n) != "map" { return n }
+  if get(n, "k", null) == "name" and n.v == "this" { return { k: "name", v: "self", line: get(n, "line", 0) } }
+  var out = {}
+  for key in keys(n) { out[key] = _this_to_self(n[key]) }
+  return out
+}
+
+fn _self_name(line) = { k: "name", v: "self", line: line }
+
+fn _class(line) {
+  let n = _next()
+  if n.t != "name" { return _fail("a class name, found " + repr(n.v)) }
+  if not _at("extends") { return _fail("a class that is not an error (extends Error) is not re-encoded yet") }
+  _next()
+  let base = _next()
+  if base.v != "Error" { return _fail("a class extending " + base.v + " is not re-encoded yet (only Error)") }
+  _eat("\{")
+  var ps = [{ name: "message", dflt: null }]
+  var body = [{ k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: { k: "name", v: "message", line: line }, line: line } }]
+  while not _at("\}") and _why == null {
+    let m = _next()
+    if m.v != "constructor" { return _fail("a class's " + m.v + " (only an error's constructor is re-encoded yet)") }
+    ps = _params()
+    if _why != null { return null }
+    body = []
+    for st in _unpacked(ps, block(), line) {
+      var s2 = _this_to_self(st)
+      if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "name" and s2.e.f.v == "super" {
+        s2 = { k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: get(s2.e.args, 0, { k: "str", v: "", line: line }), line: line } }
+      } else if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "member" and s2.e.f.o.k == "name" and s2.e.f.o.v == "Object" and s2.e.f.name == "assign" and len(s2.e.args) == 2 and s2.e.args[0].k == "name" and s2.e.args[0].v == "self" {
+        s2 = { k: "expr", e: { k: "assign", op: "=", target: _self_name(line), e: s2.e, line: line } }
+      }
+      body = push(body, s2)
+    }
+  }
+  _eat("\}")
+  let made = { k: "obj", props: [{ key: "name", value: { k: "str", v: n.v, line: line }, notes: [] }, { key: "message", value: { k: "str", v: "", line: line }, notes: [] }], line: line }
+  var all = [{ k: "var", decl: "var", decls: [{ name: "self", init: made }], line: line, notes: [] }]
+  for st in body { all = push(all, st) }
+  all = push(all, { k: "return", e: _self_name(line) })
+  return { k: "fn", name: n.v, params: ps, body: all, err: true }
 }

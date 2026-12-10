@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.867: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-867-2026-12-10-error-classes-re-encoded : section id "changelog.0.60.867.s-0-60-867-2026-12-10-error-classes-re-encoded" uuid "515a1ade-0f4a-4156-88a3-ca9938ffa412" {
+  # 0.60.867 — 2026-12-10 — the compiler re-encodes error classes
+  James, 2026-12-10: "Use the compiler to convert into eg" · "next"
+
+  - Versionium's two classes are both errors: class PatchError extends Error {} (text-diff.js) and class FilesError extends Error with a
+    constructor (code, message, extra = {}) { super(message); this.code = code; Object.assign(this, extra) } (files.js).
+  - lang/cie/js/parse.eg _class: an error class is a function making the error as a map, { name, message, … }; super(m) sets message, this
+    is that map (self), Object.assign(this, x) merges into it; with no constructor it takes the message. A class that is not an error, or
+    has more than a constructor, is refused, named.
+  - emit.eg: throw new X(…) of this file's error class is js.throw_(X(…)); a catch's parameter is js.caught(err); Object.assign is js.assign.
+  - Found: Emerge's raise carries text only (a map raised comes back as its text), so js/js.eg keeps the thrown map (throw_) and hands it
+    back to the catch whose error is its message (caught); a runtime error comes through as it was.
+  - Versionium's dry run: 1 whole, 15 in part, 9 stopped (was 1, 13, 11). files.js and text-diff.js re-encode in part. The 9 stopped are
+    all async: server.js, its 4 routes and http-utils.js (they go), causality.js, engine.js, nexus-releases.js.
+  - js/test/destructure.test.eg 16/16 (4 new); spec_digest 7/7.
+}
