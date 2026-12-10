@@ -827,6 +827,66 @@ fn rt_w_proc_start_io(cmd, args, dirv, logv) {
   win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   return rt_mknum(mem_get(pi))
 }
+// N0 (his, 2026-12-09: "now i want to replace node completely one my pc. i don't want it running as processes. the core for each system needs
+// to replace node completely"): proc_run(cmd, args) → { code, out }, as rt.eg's on Linux: the child's output read back through a pipe until it
+// closes, its errors to ours, then its exit code. Every Emerge program RAID runs calls it; without it they ran under node eg.js.
+fn rt_w_proc_run(cmd, args) {
+  let line = rt_w_cmdline(cmd, args)
+  let sa = rt_alloc(24)
+  mem_set(sa, 24)
+  mem_set(sa + 8, 0)
+  mem_set(sa + 16, 1)                                       // bInheritHandle: the child gets the pipe's write end as its output
+  let hs = rt_alloc(16)
+  mem_set(hs, 0)
+  mem_set(hs + 8, 0)
+  if win_dw(win_call("CreatePipe", hs, hs + 8, sa, 0, 0, 0, 0)) == 0 { rt_fail("proc_run: cannot make a pipe") }
+  let rd = mem_get(hs)
+  let wr = mem_get(hs + 8)
+  win_call("SetHandleInformation", rd, 1, 0, 0, 0, 0, 0)    // the read end stays ours: a child holding it would keep the pipe open forever
+  let si = rt_alloc(104)
+  var k = 0
+  while k < 104 {
+    mem_set(si + k, 0)
+    k = k + 8
+  }
+  mem_set(si, 104)
+  mem_set(si + 56, 256 << 32)                               // dwFlags STARTF_USESTDHANDLES (at 60)
+  mem_set(si + 80, win_call("GetStdHandle", -10, 0, 0, 0, 0, 0, 0))   // hStdInput: ours
+  mem_set(si + 88, wr)                                      // hStdOutput: the pipe
+  mem_set(si + 96, win_call("GetStdHandle", -12, 0, 0, 0, 0, 0, 0))   // hStdError: ours, as on Linux
+  let pi = rt_alloc(24)
+  mem_set(pi, 0)
+  mem_set(pi + 8, 0)
+  mem_set(pi + 16, 0)
+  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 1, 0, 0, 0, si, pi, 0, 0))
+  win_call("CloseHandle", wr, 0, 0, 0, 0, 0, 0)            // ours closed, so the read ends when the child's does
+  if ok == 0 {
+    win_call("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
+    rt_fail2("proc_run: cannot start ", rt_tostr(cmd))
+  }
+  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  let sb = rt_sb_new()
+  let got = rt_alloc(8)
+  while 1 {
+    rt_sb_room(sb, 65536)
+    let at = mem_get(sb) + mem_get(sb + 8)
+    win_touch(at, 65536)
+    mem_set(got, 0)
+    let r = win_dw(win_call("ReadFile", rd, at, 65536, got, 0, 0, 0))
+    let n = win_dw(mem_get(got))
+    if r == 0 or n == 0 { break }
+    mem_set(sb + 8, mem_get(sb + 8) + n)
+  }
+  win_call("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
+  let h = mem_get(pi)
+  win_call("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
+  let code = rt_w_code(h)
+  win_call("CloseHandle", h, 0, 0, 0, 0, 0, 0)
+  let m = rt_map_new()
+  rt_map_set(m, "code", code)
+  rt_map_set(m, "out", rt_str_from(mem_get(sb), mem_get(sb + 8)))
+  return m
+}
 // proc_pid(id) → the process's Windows PID (the id proc_start gives is its handle); what taskkill /PID and Task Manager name it by
 fn rt_b_proc_pid(v) {
   let h = rt_w_handle(v, "proc_pid")

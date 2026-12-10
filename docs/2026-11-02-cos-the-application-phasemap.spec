@@ -563,3 +563,32 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #      clear-glass, raid, cos's own
 #   N4 COS's window: Electron replaced by EGX's COS scene (the EGX addendum)
 #   N5 lib/ (759): each shared piece to Emerge or Pillar as its last user moves; then package.json, node_modules and eg.js gone
+
+# ── ADDENDUM 2026-12-09 (0.60.839) — his order for "node needs to go": every system's core replaces Node ──
+# James, 2026-12-09, verbatim: "now i want to replace node completely one my pc. i don't want it running as processes. the core for each system
+# needs to replace node completely" · the same day: "we are building our own operating system at some point. cos is baby steps while i work on
+# nexus. so crf-cie-eg should be capturing all of it." · "just ledger.eg" · "use the uuid if you have to. or the cores name, as the name. like
+# coresname.ledge.eg"
+# This sets the order the addendum above left to him: N1–N5 stand, and the end state is no node.exe process on his PC; each system runs as its
+# own core (.exe built by emerge.exe), supervised by COS's service, its ledgers <core>.ledger.eg (CRF-CIE-EG).
+# Found under it the same day (the coder's): every Emerge program RAID runs (run.eg, build-step.eg, code-piece.eg, coding.eg) still runs under
+# `node emerge/emerge/lang/eg.js`, because the native compiler has no proc_run on Windows (proc_start and proc_wait are native; coding.test is
+# refused for it). So the brick under N2 and N3:
+#   N0 proc_run native on Windows (start, wait, its output and code read back): then RAID's .eg programs build to .exe and stop needing Node.
+#      depends_on: []   files: emerge/emerge/lang/native/codegen.eg, rt_win_text.eg, test/
+# Running on his PC at 18:51: node on :7799 (COS's manager), :7797, :3748 (Architect, retired by him), :3754 (2.3 GB), three without a port.
+# His, the same day, on what a system's core is: "thats the point. systems stop using ports. like each system has a core now. the core is the
+# kernal, the engine, or the runtime. or a mix. can adapt to whats needed. like i feel like the kernal would be the constraints that define the
+# shape?" (said when the coder reported Idearium silent on :4800; his ideas are now logged through Idearium's core, ideas.eg, built native).
+# The coder's reading of where each already lives, his to correct (nothing built on it yet):
+#   kernel  = the constraints that define the shape: a box's own fields and constraints (a variant the box's constraint refuses is not taken,
+#             AD16), the field's constraints (RF1, field/field.eg), each gate's contract; what cannot change without it becoming another thing
+#   engine  = what moves inside the shape: WARP 2 (field/causal.eg, wave.eg, narrow.eg), the kinds (emerge/kinds/*)
+#   runtime = what carries it on the machine: rt.eg in each .exe, the service (kinds/service.eg), the drawbridge in place of a port
+#   "or a mix. can adapt to whats needed": the adapt kind already lays a variant over a box within its constraint (kinds/core/adapt.eg); a
+#   core taking more or less of each part is that, one layer up.
+# N0 built the same day (0.60.839): proc_run native on Windows (lang/native/rt_win.eg rt_w_proc_run: CreatePipe, the child's output read back
+# until it closes, its errors to ours, its exit code; codegen.eg routes proc_run there). emerge.exe at its fixed point (46980148…). Proven:
+# exit codes, empty output, 219 lines read back; the core loop's suite builds and passes natively (coding 6/6, refused before); RAID's
+# code-piece.eg builds to a native .exe (869 KB) and the build's rung runs it in place of node eg.js (raid/data/build/code-piece.exe, rebuilt
+# when its source or the compiler is newer; Node only when it cannot be built, said in the try). Next under his order: N1, N2.

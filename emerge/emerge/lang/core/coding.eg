@@ -15,14 +15,22 @@
 //   4. it learns: a try that passed is read in, one that failed is counted against its links; what it knows is saved (CRF-CIE-EG)
 //   line_grammar(a, ws)                         → the GBNF for the rest of a line, from the kind links
 //   code(a, held, ask, start, o)                → { text, words, by_autocomplete, by_model, fixes, passed, check, ms }
-//   tries(a, held, ask, start, o)               → { passed, text, tries, a }   o: { tested, max, tries, native, keep }
+//   tries(a, held, ask, start, o)               → { passed, text, tries, a, remembered }   o: { tested, max, tries, native, keep, ledger }
+//   5. the gate's memory (his, 2026-12-09: "remember the intelligent gates, mental models, gates as working memory," · "just ledger.eg" ·
+//      "no reason to name things so messy." · "coresname.ledge.eg"): o.ledger is the gate's own <name>.ledger.eg. Read first: what passed for this ask, checked again, is
+//      the answer with no model; what failed is told to the first try. Every try is written to it (kind try or passed), on the chain.
 use "./autocomplete.eg" as AC
+use "../cie/ledger_eg.eg" as LE
 use "./autocorrect.eg" as A
 use "../native/front.eg" as NF
+use "../native/check_env_text.eg" as ENV
 
 let SURE = 0.9
 let DEPTH = 2
 let DECLARE = ["let", "var", "fn", "for"]
+// Emerge's own builtins, as the checker knows them (native/check_env_text.eg): a name the grammar always offers (2026-12-09, slug: with only
+// the names written in the piece, the model wanting to lowercase spelled "tornotslug" out of t, or, not and slug)
+let BUILTIN = sort(keys(parse_json(ENV.TEXT).arity))
 
 fn _is_name(w: string): bool = w matches "^[a-zA-Z_][a-zA-Z0-9_]*$"
 
@@ -53,6 +61,7 @@ fn _token(k: string, after: string, names: list): string {
   if k == "STR" { return "str" }
   if k == "IDENT" {
     var alts = map(names, fn(n) = _lit(n))
+    if not (DECLARE contains after) { alts = push(alts, "builtin") }
     if DECLARE contains after { alts = push(alts, "newname") }
     if len(alts) == 0 { return "" }
     return "(" + join(alts, " | ") + ")"
@@ -90,10 +99,19 @@ fn line_grammar(a: map, ws: list): string {
     if len(first) == 0 { first = ["\"\\n\""] }
     root = "root ::= " + join(first, " | ") + "\n"
   }
-  return root + g + "num ::= [0-9]+ (\".\" [0-9]+)?\nstr ::= \"\\\"\" [^\"\\\\\\n]* \"\\\"\"\nnewname ::= [a-zA-Z_] [a-zA-Z0-9_]*\n"
+  return root + g + "num ::= [0-9]+ (\".\" [0-9]+)?\nstr ::= \"\\\"\" [^\"\\\\\\n]* \"\\\"\"\nnewname ::= [a-zA-Z_] [a-zA-Z0-9_]*\n" + _builtin_rule()
 }
 
-fn _prompt(ask: string, ws: list): string = "You write Emerge. Write the rest of this line only.\nWhat to write: " + ask + "\nEmerge so far:\n" + AC.text_of(ws)
+// the builtins named once, as one rule every name may take (said once, not in every rule: the grammar stays small enough to send)
+fn _builtin_rule(): string = "builtin ::= " + join(map(BUILTIN, fn(b) = _lit(b)), " | ") + "\n"
+
+// a line not yet begun is asked as the next line, not "the rest" of one (2026-12-09, slug: asked for the rest of an empty line, the model
+// wrote the function's first line again on every line)
+fn _prompt(ask: string, ws: list): string {
+  var what = "Write the rest of this line only."
+  if len(ws) == 0 or ws[len(ws) - 1] == "\n" { what = "Write the next line of the body only. Do not repeat a line already written." }
+  return "You write Emerge. " + what + "\nWhat to write: " + ask + "\nEmerge so far:\n" + AC.text_of(ws)
+}
 
 fn _done(ws: list, start_n: num): bool = len(ws) > start_n + 1 and ws[len(ws) - 1] == "\n" and len(AC.open_of(ws)) == 0
 
@@ -132,7 +150,9 @@ fn code(a: map, held: any, ask: string, start: string, o: map): map {
   let t0 = now_ms()
   let max = get(o, "max", 60)
   var ws = AC.words_of(start)
-  if len(ws) > 0 and ws[len(ws) - 1] == "\n" { ws = slice(ws, 0, len(ws) - 1) }
+  // a start that ends a line inside an open block ("fn slug(t) \{" and a newline) keeps its newline: the next line is new, not the rest of that
+  // one (2026-12-09, slug: the model was asked for the rest of a finished line and wrote "fn slug(t) \{" again, 915 words)
+  if len(ws) > 0 and ws[len(ws) - 1] == "\n" and len(AC.open_of(ws)) == 0 { ws = slice(ws, 0, len(ws) - 1) }
   let start_n = len(ws)
   var by_ac = 0
   var by_model = 0
@@ -147,6 +167,10 @@ fn code(a: map, held: any, ask: string, start: string, o: map): map {
       if r.why != null { why = r.why; break }
       var line = AC.words_of(r.text + "\n")
       if len(line) == 0 { line = ["\n"] }
+      // one answer never runs past what is left of the budget (the same run: one line of 900 words when 60 were allowed)
+      var left = max - (len(ws) - start_n)
+      if left < 1 { left = 1 }
+      if len(line) > left { line = slice(line, 0, left) }
       for w in line { ws = push(ws, w) }
       by_model = by_model + len(line)
     }
@@ -164,6 +188,20 @@ fn tries(a: map, held: any, ask: string, start: string, o: map): map {
   var at = a
   var kept = []
   var failed = ""
+  let led = str(get(o, "ledger", ""))
+  if led != "" {
+    for e in LE.entries(led) {
+      if get(e.body, "ask", "") == ask {
+        if e.kind == "passed" {
+          // remembered, and checked again: what passed before must still pass now
+          var check = _parses(e.body.text)
+          if check == "" { check = _tested(get(o, "native", "emerge/emerge/lang/native/bin/emerge.exe"), e.body.text, get(o, "tested", [])) }
+          if check == "" { return { passed: true, text: e.body.text, tries: [], a: at, remembered: true } }
+        }
+        if e.kind == "try" { failed = e.body.text + "\n(" + str(get(e.body, "check", "")) + ")" }
+      }
+    }
+  }
   var i = 0
   let n = get(o, "tries", 3)
   while i < n {
@@ -173,10 +211,15 @@ fn tries(a: map, held: any, ask: string, start: string, o: map): map {
     oi.heat = 0.2 + i * 0.2
     let r = code(at, held, said, start, oi)
     kept = push(kept, r)
+    if led != "" {
+      var k = "try"
+      if r.passed { k = "passed" }
+      LE.write(led, k, { ask: ask, text: r.text, check: r.check, by_autocomplete: r.by_autocomplete, by_model: r.by_model, ms: r.ms })
+    }
     if r.passed {
       at = AC.passed(at, r.text, "coding:" + ask)
       if get(o, "keep", "") != "" { AC.save(at, o.keep) }
-      return { passed: true, text: r.text, tries: kept, a: at }
+      return { passed: true, text: r.text, tries: kept, a: at, remembered: false }
     }
     // a try the lexer cannot even split (an unterminated string, 2026-12-09: slug, run b1wgbdjij crashed here after 5 minutes) is still a
     // failed try, told to the next one; it is only not counted word by word
@@ -186,5 +229,5 @@ fn tries(a: map, held: any, ask: string, start: string, o: map): map {
     i = i + 1
   }
   if get(o, "keep", "") != "" { AC.save(at, o.keep) }
-  return { passed: false, text: "", tries: kept, a: at }
+  return { passed: false, text: "", tries: kept, a: at, remembered: false }
 }

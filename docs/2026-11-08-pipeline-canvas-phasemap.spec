@@ -3642,3 +3642,15 @@ phases_addendum_2026_12_05_one_door:
 #   - CRF-CIE-EG (his, 2026-12-09: "like hook in crf-cie-eg"): each gate's node and memory (its tries, what each met, its best, its causes)
 #     kept in Emerge's own encoding (emerge/emerge/lang/cie/form_crf.eg), the way the autocomplete already keeps what it knows
 #     (emerge/data/autocomplete/known.crf, lang/core/autocomplete.eg save/load); UTF-8 only at the edge (crf-cie-eg.spec ADDENDUM 2026-12-09)
+
+# ── ADDENDUM 2026-12-09 (0.60.839) — PC54: the gate's working memory, built: <name>.ledger.eg ──
+# James, 2026-12-09: "The autocomplete isn't in the build yet. Before it goes in, it has to read and write each gate's memory first." (quoting
+# the coder) · "just ledger.eg" · "no reason to name things so messy." · "use the uuid if you have to. or the cores name, as the name. like
+# coresname.ledge.eg" · "so crf-cie-eg should be capturing all of it."
+# Built: lang/core/coding.eg tries() takes o.ledger, the gate's own <name>.ledger.eg (an .eg ledger, lang/cie/ledger_eg.eg, hash-chained). Read
+# first: what passed for the same ask is checked again (parser, his examples) and answered with no try and no model; the last failed try and
+# why are told to the first try. Every try is written (kind try or passed: ask, text, check, words by the autocomplete and by the model, ms).
+# raid/pipeline/code-piece.eg names it for the function (raid/data/gates/slug.ledger.eg), its uuid when the name is not a plain word.
+# raid/pipeline/build/rung.cjs: a piece's first try on the smallest model is the core loop (EMERGE_RUNG_CORE=0 turns it off); what it writes
+# still goes through every check after it. Proven: coding.test 7/7 (two new: remembered with no model; a failed try kept on the chain),
+# code-piece 5/5. Not yet proven: the core loop writing a real piece; see the release's changelog for the slug runs.

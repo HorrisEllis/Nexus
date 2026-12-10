@@ -25,3 +25,42 @@ test "his expectation is what catches it: the same line fails when he says what 
   let r = C.code(a, silent, "add two numbers", "fn add2(a, b) =", { tested: ["add2(1, 2) == 3"] })
   expect r.passed != true and r.check != "", str(r)
 }
+
+// the gate's memory (his, 2026-12-09: "gates as working memory" · "just ledger.eg" · "coresname.ledge.eg"): one <name>.ledger.eg, read first, written by every try
+use "../../cie/ledger_eg.eg" as LE
+fn _gate(n: string): string {
+  for d in ["emerge/data", "emerge/data/tests", "emerge/data/tests/coding"] { make_dir(d) }
+  let p = "emerge/data/tests/coding/" + n + ".ledger.eg"
+  if path_exists(p) { remove_path(p) }
+  return p
+}
+
+test "a gate remembers what passed: asked again, it answers from its ledger.eg, checked again, with no try and no model" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let silent = fn(words, grammar, heat) = { text: "", why: "no model here" }
+  let led = _gate("add2")
+  let first = C.tries(a, silent, "add two numbers", "fn add2(a, b) =", { tries: 1, ledger: led })
+  expect first.passed and not first.remembered, str(first)
+  let again = C.tries(a, silent, "add two numbers", "fn add2(a, b) =", { tries: 1, ledger: led })
+  expect again.passed and again.remembered and len(again.tries) == 0 and again.text == first.text, str(again)
+  let es = LE.entries(led)
+  expect len(es) == 1 and es[0].kind == "passed" and es[0].body.ask == "add two numbers", str(es)
+}
+
+test "a gate keeps what failed and why, on its chain, for the next try to read" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let silent = fn(words, grammar, heat) = { text: "", why: "no model here" }
+  let led = _gate("add3")
+  let r = C.tries(a, silent, "add two numbers", "fn add3(a, b) =", { tries: 2, tested: ["add3(1, 2) == 3"], ledger: led })
+  expect not r.passed, str(r)
+  let es = LE.entries(led)
+  expect len(es) == 2 and es[0].kind == "try" and es[0].body.check != "" and es[1].prev == es[0].hash, str(es)
+}
+
+test "the grammar offers Emerge's own builtins as names, so a piece can call lower or replace it has not written" {
+  let a = AC.read_text(AC.start(), TEXT, "t.eg")
+  let g = C.line_grammar(a, ["fn", "slug", "(", "t", ")", "\{", "\n", "return"])
+  expect find_text(g, "builtin ::= ") >= 0 and find_text(g, "\"lower\"") >= 0 and find_text(g, "\"replace\"") >= 0, g
+  // named once: a name may take the rule; the list itself is not repeated in every rule
+  expect len(split(g, "\"replace\"")) == 2, "replace is named more than once"
+}

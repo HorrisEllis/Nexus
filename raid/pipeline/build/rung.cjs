@@ -57,6 +57,30 @@ function _streamLoad(root, run) {
   return { rules: all.length, promoted: _stRules.length };
 }
 let _ac;
+// 2026-12-09 (his: "like using the autocomplete also. like no reason it can't figure it out." · "gates as working memory" · "just ledger.eg" ·
+// "coresname.ledge.eg"): a piece's first try is Emerge's own core loop (raid/pipeline/code-piece.eg → lang/core/coding.eg): the autocomplete,
+// the model held to what can follow, the autocorrect, the parser, his examples; the gate's raid/data/gates/<name>.ledger.eg read first and
+// written by every try. What it writes still goes through every check below. EMERGE_RUNG_CORE=0 turns it off.
+function _corePiece(root, { name, params, does, examples, model }) {
+  const tmp = path.join(root, 'raid', 'data', 'gates', name + '.ask.json');
+  try { fs.mkdirSync(path.dirname(tmp), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify({ name, params, does, examples, model, door: process.env.NEXUS_INFERENCE_DOOR || 'http://127.0.0.1:3749', tries: 2 })); } catch (e) { return Promise.resolve({ ok: false, why: e.message }); }
+  // N0 (his, 2026-12-09: "the core for each system needs to replace node completely"): the core loop runs as its own native program, built by
+  // emerge.exe when its source is newer (raid/data/build/code-piece.exe); Node only if it cannot be built, and said
+  const src = path.join(root, 'raid', 'pipeline', 'code-piece.eg'), exe = path.join(root, 'raid', 'data', 'build', 'code-piece.exe');
+  const compiler = path.join(root, 'emerge', 'emerge', 'lang', 'native', 'bin', process.platform === 'win32' ? 'emerge.exe' : 'emerge');
+  let prog = exe, pargs = [tmp], built = null;
+  try { const stale = !fs.existsSync(exe) || fs.statSync(exe).mtimeMs < Math.max(fs.statSync(src).mtimeMs, fs.statSync(compiler).mtimeMs);
+    if (stale) { fs.mkdirSync(path.dirname(exe), { recursive: true });
+      require('child_process').execFileSync(compiler, [src, '-o', exe, '--target', process.platform === 'win32' ? 'windows' : 'linux', '--no-changes'], { cwd: root, stdio: 'pipe', timeout: 300000, windowsHide: true }); } }
+  catch (e) { built = 'not built natively (' + String(e.stderr || e.message).trim().split('\n').pop() + '), run under Node'; prog = process.execPath; pargs = [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', 'raid/pipeline/code-piece.eg', tmp]; }
+  return new Promise((res) => execFile(prog, pargs,
+    { cwd: root, timeout: Number(process.env.EMERGE_RUNG_CORE_MS || 600000), maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (e, so, se) => {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+      const line = String(so || '').trim().split('\n').filter(l => l.startsWith('{')).pop();
+      if (!line) return res({ ok: false, why: (e ? e.message + ' ' : '') + String(se || so || '').trim().split('\n').slice(-2).join(' ') });
+      try { res({ ...JSON.parse(line), native: !built, ...(built ? { said: built } : {}) }); } catch (x) { res({ ok: false, why: 'its answer did not read: ' + line.slice(0, 120) }); } }));
+}
+
 function _autocorrect() {
   if (_ac !== undefined) return _ac;
   try { const m = _standalone('autocorrect');
@@ -582,7 +606,11 @@ function createRung({ root = path.resolve(__dirname, '..', '..', '..'), ask, exp
           // EMB7: a gap's first try on the smallest model is a template (CIE rung 2): the 3b picks a shape and fills its holes, Emerge renders it;
           // what it renders goes through every check below like any body. A template that does not fit or does not render falls back to the free body.
           let via = null;
-          if (n === 1 && r === 0 && process.env.EMERGE_RUNG_TEMPLATES === '1' && !templTried.has(name)) { templTried.add(name);
+          if (n === 1 && r === 0 && process.env.EMERGE_RUNG_CORE !== '0') { const sf = skel.fns.find(x => x.name === name) || {};
+            const cp = await _corePiece(root, { name, params: sf.params || [], does: sf.does || '', examples: ((sf.contract || {}).examples || []).map(String), model: who.name || model });
+            tries.push({ n, stage: 'core:' + name, why: cp.ok ? (cp.remembered ? 'remembered by its gate (' + name + '.ledger.eg), checked again' : 'the core wrote it: ' + cp.by_autocomplete + ' word(s) by the autocomplete, ' + cp.by_model + ' by the model, ' + cp.tries + ' tr' + (cp.tries === 1 ? 'y' : 'ies')) : 'the core did not: ' + String(cp.why || '').slice(0, 200), gap, model: who.name });
+            if (cp.ok && cp.text) { text = cp.text; via = 'core'; } }
+          if (text == null && n === 1 && r === 0 && process.env.EMERGE_RUNG_TEMPLATES === '1' && !templTried.has(name)) { templTried.add(name);
             try { const said = await who.ask(briefTemplate({ skel, filled, name, expectation, lesson, method: fillMethod }), { tryNo: 0, gap: name, rung: r, template: true });
               const tp = templateOf(said), sf = skel.fns.find(x => x.name === name);
               if (!tp) note({ body: null, via: 'template', said: 'no template chosen (' + _q(said).split('\n')[0].slice(0, 80) + ')', fix: '', ms: Date.now() - t0 });

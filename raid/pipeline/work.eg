@@ -43,7 +43,13 @@ fn say(door: string, model: string, dir: string, words: string): map {
 /** say, held to a grammar (GBNF) at a temperature: the model server blocks, word by word, what the grammar does not allow to follow.
  *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
 fn say_held(door: string, model: string, words: string, grammar: string, temperature: num): map {
-  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } })])
+  // the ask goes to curl as a file, not an argument: Windows refuses a command line past 32,767 characters, and a grammar is longer
+  // (2026-12-09, the first native run: "proc_run: cannot start curl")
+  for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
+  let ask = "raid/data/build/ask-" + uid() + ".json"
+  write_file(ask, json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } }))
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + ask])
+  remove_path(ask)
   if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }
   return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
 }
