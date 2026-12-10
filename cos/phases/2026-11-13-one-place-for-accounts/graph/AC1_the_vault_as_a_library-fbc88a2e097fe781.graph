@@ -1,0 +1,225 @@
+envelope: 1
+uuid: nexus-export-graph-phase:AC1_the_vault_as_a_library:fbc88a2e097fe781
+type: graph
+id: phase:AC1_the_vault_as_a_library:fbc88a2e097fe781
+context: dependency graph of phase AC1_the_vault_as_a_library
+intent: null
+summary: 22 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796910349428
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796910349428
+lastSeenAt: 1796910349428
+fingerprint: null
+payload:
+  for: AC1_the_vault_as_a_library
+  kind: phase
+  repo: null
+  hash: fbc88a2e097fe781
+  nodes:
+    - path: cos/manager/contract.json
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/vault/index.js
+      role: changes
+      exists: true
+      system: cos
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: tests/modules/test-cos-vault-routes.test.js
+      role: changes
+      exists: false
+      system: null
+    - path: cos/ci/keys.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/cli/commands/vault.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/host/gates/vault.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/playgrounds/kernel.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/vaultd/server.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/manager/add-system.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/autopilot-door.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/deploy.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/hub.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/notices.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/proposals.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/system-config.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/updates.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/vault/store.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: cos/vault/index.js
+      to: cos/vault/store.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/proposals.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/usage.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/autopilot-door.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/updates.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/notices.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/system-config.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/add-system.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/deploy.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/hub.js
+      kind: requires
+    - from: cos/ci/keys.js
+      to: cos/vault/index.js
+      kind: requires
+    - from: cos/cli/commands/vault.js
+      to: cos/vault/index.js
+      kind: requires
+    - from: cos/host/gates/vault.js
+      to: cos/vault/index.js
+      kind: requires
+    - from: cos/playgrounds/kernel.js
+      to: cos/vault/index.js
+      kind: requires
+    - from: cos/vaultd/server.js
+      to: cos/vault/index.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC0_what_each_piece_holds
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC6_key_slots
+    dependents:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC2_clear_glass_keeps_through_cos
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC3_one_list_of_accounts
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC4_system_secrets
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC7_fallback_routing_and_one_popup
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC8_credential_types
+    upstream:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC0_what_each_piece_holds
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC6_key_slots
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC_D1_where_the_one_place_is
+    downstream:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC2_clear_glass_keeps_through_cos
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC3_one_list_of_accounts
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC4_system_secrets
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC5_the_accounts_page
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC7_fallback_routing_and_one_popup
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC8_credential_types
+    blockedBy:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC0_what_each_piece_holds
+    unlocks:
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC2_clear_glass_keeps_through_cos
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC3_one_list_of_accounts
+      - docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC8_credential_types
+    conflicts:
+      - with: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC10_profiles_the_source_of_truth
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC13_intent_routes_to_ids
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC14_nexus_addresses_in_the_browser
+        files:
+          - cos/manager/server.js
+          - idearium/cli/route-commands.js
+    dangling: []
+    lines:
+      - layer 2 · blocked by AC0_what_each_piece_holds
+      - 'depends on (2): AC0_what_each_piece_holds, AC6_key_slots · all upstream 3'
+      - >-
+        needed by (5): AC2_clear_glass_keeps_through_cos, AC3_one_list_of_accounts,
+        AC4_system_secrets, AC7_fallback_routing_and_one_popup, AC8_credential_types · all
+        downstream 6 · finishing it unlocks AC2_clear_glass_keeps_through_cos,
+        AC3_one_list_of_accounts, AC8_credential_types
+      - >-
+        same files as AC10_profiles_the_source_of_truth with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as AC13_intent_routes_to_ids with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as AC14_nexus_addresses_in_the_browser with no order between them:
+        cos/manager/server.js, idearium/cli/route-commands.js
+    edges:
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC0_what_each_piece_holds
+        kind: declared
+      - from: docs/2026-11-13-one-place-for-accounts-phasemap.spec::AC6_key_slots
+        kind: declared

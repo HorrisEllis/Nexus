@@ -7,11 +7,11 @@ intent: null
 summary: 9 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794578166665
+exported_at: 1796910349424
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794578166665
-lastSeenAt: 1794578166665
+firstSeenAt: 1796910349424
+lastSeenAt: 1796910349424
 fingerprint: null
 payload:
   for: AC0_what_each_piece_holds
