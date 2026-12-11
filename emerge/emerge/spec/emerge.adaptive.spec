@@ -725,3 +725,14 @@ spec:
 #       declaration and setting converted by convert/json.eg, read back equal, the JSON removed (each system's own, one at a time); (4) the
 #       data/ JSON untracked (it was never to be committed); (5) Node's own JSON (package.json and the rest) goes when Node goes (his "i want
 #       node gone"); (6) _archive's 473 last, his call whether they convert or stay archived as they are. No new JSON is written from today.
+
+# ── ADDENDUM 2026-12-10 — a core is defined by its kind; a kind replaces a kernel, an engine, a runtime (his; recorded, not built) ──
+# James, 2026-12-10, verbatim: "core would be defined by kind which could be anything. which replaces kernals engines and runtimes" · "nodes
+# should be fields. edges defined by constraints." · "emerge should be enforcing crf-cie-eg." · "the core is only what everything else depends
+# on." The day consolidated: docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10 (consolidated), parts 1 and 2.
+# The coder's reading, to confirm: AD9 and AD14 already make a kind one plain file (emerge/kinds/<kind>.eg) that emerge.exe opens a box file
+# by. This widens it: a system's core is whatever kind it declares, and that kind is what other systems would call its kernel, engine or
+# runtime; there is no separate kernel, engine or runtime. Each Nexus kernel, engine and runtime (lib/ the kernel, IM0d; the automation
+# engine; the JS runtimes Node runs) is re-expressed as a kind, one at a time, as the JavaScript goes. A core holds only its load-bearing
+# primitives; a kind's file is its core's shape, the field fills it. Emerge enforces CRF-CIE-EG at its edge: what is not, is refused, not
+# converted (where first: to confirm). Not mapped as a phase yet.

@@ -2502,7 +2502,7 @@ payload:
       emerge/spec/_archive/emerge-1.1.0.spec: 7305e91dbb425c6c0889ee5f83df513ac9d8d13f55f63cc642ab1e0e46fdc5fe
       emerge/spec/crf-cie-eg.spec: 619c4b01a7f2d9a28f331c7a237f940476f3b385d6f84b1a8c72db0bc783aad5
       emerge/spec/emerge-core.spec: 1b4186d99a342384a105a85e160d4677464a30f80dba28bf472c7ce718c0b653
-      emerge/spec/emerge.adaptive.spec: ec911cd4777affa256b784caa011aabc28a121b5ec6358feabec6847935f69e0
+      emerge/spec/emerge.adaptive.spec: a33590c607137fa304699c2556669c670be978e6dbfb7789162380b63a5eab5a
       emerge/spec/emerge.git.spec: 8b231efaae31002c2ca5d17fb00fca3cd9e0ece3ca544551d62106c881af2b0e
       emerge/spec/emerge.node-taxonomy.md: 2e832b0ed0f51b9e6620b4d4a5f57b366c188d2ec9f7a6eddcc300dff6acb621
       emerge/spec/emerge.node-taxonomy.spec: 7b9334ef66b7f42f69390de813ffd2191e102a968d147b267f4cb72725c4420c

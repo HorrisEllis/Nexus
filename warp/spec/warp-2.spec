@@ -583,3 +583,21 @@ spec:
 #   ranked candidates only); (c) Emerge's parser takes a multi-statement anonymous fn only at statement level, not inside a call or a map:
 #   found while writing the test, said here, not changed.
 # Native proof (0.60.829): emerge.exe (0.60.819, stage 3 86e82e40…) builds narrow.test.eg for Windows → 9 passed, 0 failed.
+
+# ── ADDENDUM 2026-12-10 — the field graph: nodes are fields, edges are constraints, the relational field between them; WARP 2 given a cause ──
+# James, 2026-12-10, verbatim: "that is how emerge works. should be atleast. the relationfield is for the relationships between contraint
+# fields. contraint fields are structured fields defined by their edges. like nodes" · "nodes should be fields. edges defined by constraints.
+# core would be defined by kind which could be anything. which replaces kernals engines and runtimes" · "we stop using gates. we use relational
+# fields" · "modular by desine. would give warp 2 a cause." · "inpuit runs through warp 2 ... loggs to warp chain". The whole day, consolidated:
+# docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10 (consolidated), parts 2, 3 and 5.
+# What it asks of WARP 2 (the coder's reading, to confirm; not built; nothing named, §16.8):
+#   - The graph: each node a field (synth.eg's field, a core or a component's .eg), defined by its edges; each edge defined by constraints
+#     (field.eg's constraint: what must hold between the two fields it joins); the relational field the relationships between them, each read
+#     against both sides' baselines (relationship.eg between, wave.eg), its cause typed (causal.eg), written as a link (warp.eg). What is today
+#     inside one field (field.eg's relations) or inside one program (narrow.eg's edges) is the same shape one level down.
+#   - No gate: a boundary is the field's own; what crosses between fields is related by the relational field, never stopped by a box.
+#   - A cause for everything: a request's input is the root link; every step after it (Idearium, RAID, the method it runs, the save) a link
+#     with its values; an expectation per step ("this must cause that within n") open until met, broken ones the gaps. The warp chain is the
+#     one history of a request, kept in its compartment.
+#   - The spec and the project as one graph read two ways (part 6, map and terrain bridged): a change to either is a link the other relates.
+# Item 3 of his order (WARP 2 and the constraint relational field: EM2, RF1, CF1). The phase that builds the graph: to be named with him.

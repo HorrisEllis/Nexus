@@ -1,7 +1,7 @@
 spec:
   meta:
     name:        architecture-spec
-    version:     0.15.0   # 2026-12-10: addendum at the end — each system's part, layers that nest, proper UUIDs (his; moved from genesis) · 2026-12-04: addendum at the end — his day's laws (the version stays: a JavaScript test pins it, and no JavaScript is changed for it) · 0.15.0 2026-11-03: addendum — boundaries: one door per system (the component registry: spine, event bus, contract; CLI, API and UI through it), per system and sovereign, COS the orchestrator (his); 0.14.0 2026-10-31: addendum — every piece traced to its origin; phased only (his); the gaps measured; 0.13.0 2026-10-30: addendum — behaviour schemas, .benchmark, data pipelines, the dependency gate (his); 0.12.0 2026-10-17: addendum — the registry as the drawbridge; NODE_SYSTEM begun (P33a)
+    version:     0.15.0   # 2026-12-10: addendum at the end, consolidated — the core, fields and kinds, relational fields, the one workflow, map and terrain bridged, each system's part (his) · 2026-12-04: addendum at the end — his day's laws (the version stays: a JavaScript test pins it, and no JavaScript is changed for it) · 0.15.0 2026-11-03: addendum — boundaries: one door per system (the component registry: spine, event bus, contract; CLI, API and UI through it), per system and sovereign, COS the orchestrator (his); 0.14.0 2026-10-31: addendum — every piece traced to its origin; phased only (his); the gaps measured; 0.13.0 2026-10-30: addendum — behaviour schemas, .benchmark, data pipelines, the dependency gate (his); 0.12.0 2026-10-17: addendum — the registry as the drawbridge; NODE_SYSTEM begun (P33a)
     extends:     genesis-devkit-v1-0000-2026-0710-jamesbrooks-001  # idearium/spec-engine/templates/genesis.spec v1.3.0 — the default template of a system spec since 0.39.286; since 1.3.0 the architecture of the system template, section by section (Domain 0a)
     foundation:  TBD — no runtime exists yet, unassigned until first real implementation
     port:        TBD — no runtime process exists yet
@@ -977,92 +977,92 @@ spec:
 # Not yet built, said: the beat as one packet (native Emerge has no datagram yet), the supervisor's tiny ledger, a ledger in every executable,
 # the service layers each carrying their own code. Tidied here: nothing removed; the earlier pulse wording stands, superseded by this addendum.
 
-# ── ADDENDUM 2026-12-10 — each system's part; layers that nest on the core; proper UUIDs (his; recorded, not yet built) ──
-# James, 2026-12-10: "this needs to be in the architecture spec not genesis." · "the genesis spec is only for a new systems. a contraint for the
-# shape of the structure, then the field is what builds or synthesizes". Moved here from genesis.spec's ADDENDUM 2026-12-10 the same day
-# (genesis keeps the load-bearing core and CRF-CIE-EG enforced: they shape a new system). The quotes are his, verbatim; the readings are the
-# coder's, and the ones marked "to confirm" are his to settle.
-#   - Each system's part:
-#       "cortex for memory systems, graphs, and knowledge."
-#       "cos for compartment"
-#       "intelligence system should integrate into raid. for the reasoning and decision making. the hub for contracts, routing,"
-#       "versionium iteration, versioning, and system backup"
-#       "remember with idearium for ideas"
-#     Reading: Cortex holds memory, graphs and knowledge; COS holds and supervises compartments; the intelligence system becomes part of
-#     RAID, which reasons, decides and routes and is the hub for contracts (2026-12-09 "raid is the reasoning, routing, decision making
-#     system"; RAID4 in docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec); Versionium iterates, versions and backs up systems;
-#     Idearium holds ideas. Intelligence into RAID is not mapped as a phase yet.
-#   - Layers defined like a switch, nesting on the core. "what about making the ability to define those like how js has error logging? like
-#     you enable it and its like a nesting doll, like it creates the seperate files, and dependancies." Reading to confirm: a project declares
-#     its core's load-bearing primitives the way a program turns on error logging, one switch; once on, each layer is made as its own file,
-#     nested on the one beneath it (core, then each layer upon the last), with its dependencies written down (uses / used_by, as
-#     emerge/emerge/lang/cie/js/chunks.eg reads them for a JavaScript file). Not designed or built; nothing named.
-#   - UUIDs: "proper uui right?" Reading: crypto.randomUUID maps to a proper UUID (RFC 4122 version 4), not to uid() (which gives prefix-16
-#     hex). Whether a UUID is load-bearing (the core) or a layer: to confirm. The re-encoder refuses crypto's calls by name until then (0.60.869).
-#   - The shape and the field. "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything
-#     dynamic. like giving creativity a structure." Reading: specs, schemas and templates are the constraint (what must be there, where it
-#     goes, what a filled part must hold); the field is what moves inside it, filling, synthesizing and adapting, each layer upon the last.
-#     Neither alone: a shape with no field is static, a field with no shape is formless. This is genesis's role for a new system (genesis.spec
-#     ADDENDUM 2026-12-10) and SE1's for every spec (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec: blocks filled or synthesized).
-#   - Said and withdrawn the same moment: "what about using the intelligence system for the learning. wait". Kept here, not acted on.
-# Not yet built, said: all of the above.
-
-# ── ADDENDUM 2026-12-10 (b) — one workflow: input through WARP 2, relational fields instead of gates, every step kept in its compartment ──
-# James, 2026-12-10, verbatim: "this needs to be written down. this is huge." · "mirgrating ideariun and emerge." · "modular by desine. would
-# give warp 2 a cause." · "relational fields replace gates, which would make them completely fluid and adaptive. not static boxes." · "we stop
-# using gates. we use relational fields". The workflow, his words:
-#   "inpuit runs through warp 2. intelligent gates but as relational fields as a gate, saves progress and data to compartment, and loggs to
-#   warp chain. step one log idea to a new build compartment. compartments linked to requests. ... step 2 send to raid ... step 3 raid runs a
-#   intent mapped to a method (framework, macro, command, etc.) ... step 4 saves" · "The idea from idearium, gets analyzed and sent to the
-#   next step in the workflow, can be anything, in this case would be the spec compiler."
-# And the structure the spec compiler builds (his, the same day): "the file tree would be the project name creates the name of the ciore file
-# <projectname>.eg is the core. the core is the primitives that define the shape of the structure of the field, then each field for each layer
-# is gated, each new field would be a new block in the spec, like a module, each component for each core stays with the core. each core is a
-# bundle of its components, then each component is a bundle of its primitives, the a bundle of each function, gated and use the core as a warp
-# 2 field. -> each core is a new contrant field, like a new module?"
-# The coder's reading (the ones marked "to confirm" are his):
-#   - No gates. Every place Nexus says gate (a phase's gate_in / gate_out, SE7 "a gate on every edge", the regression gate DB29, the axioms
-#     as gates SE8) becomes a relational field: it relates what arrives to the core's constraints and to its own baseline (§11.5: sigma the
-#     deviation, delta the gap past its band) and lets it through, shapes it, or names the gap. Fluid and adaptive, not a fixed box. It
-#     relates deterministically from the core's constraints first; a model is asked only where the constraints do not decide (the coder's
-#     caution, to confirm: cost and speed). The word "gate" is retired from new work; existing uses are renamed as they are touched.
-#   - WARP 2 gets a cause (emerge/emerge/field/warp.eg, his). The input is the root link; every step is a link (cause → effect, its values),
-#     each passing its relational field first; an expectation not met in time is a gap naming both ends. The warp chain is the one history.
-#   - Every step keeps its progress and data in the request's compartment (persistence, his 2026-11-14), so a run resumes from disk. One build
-#     compartment per request, linked to it (today raid/pipeline/genesis-compartment.eg makes it from genesis).
-#   - The workflow: (1) the idea is logged into a new build compartment, linked to the request; (2) it is sent to RAID; (3) RAID runs the
-#     intent it maps to a method: a framework, a macro, a command (RAID's routing screen, RAID10 expanded 2026-12-10); (4) the result is saved.
-#     Between each step, a relational field; each step's progress and data in the compartment; each step a link in the warp chain. What
-#     follows an idea is whatever its analysis says ("can be anything"); here, the spec compiler. Built today in part: Copilot's words logged
-#     in Idearium first, the compartment from genesis, his yes, then the pipeline (raid/pipeline/run.eg, 0.60.761; IH6).
-#   - The structure, nested: <projectname>.eg is the core, only the primitives that shape the field (genesis the default schema of what a core
-#     must have: SE1 expanded 2026-12-10). Each layer is a field, related to the layer under it by a relational field; each new field is a new
-#     block of the spec, a module. A core is a bundle of its components and keeps them with it; a component a bundle of its primitives; a
-#     primitive a bundle of functions. The core acts as a WARP 2 field over all of it. His question "each core is a new contrant field, like a
-#     new module?": the coder's answer, yes: a component that grows parts of its own becomes a core, its own <name>.eg and constraint field,
-#     nested in its parent (the nesting layers, ADDENDUM 2026-12-10 above). To confirm: <projectname>.eg replaces <system>/compartment.eg
-#     as the core's name (genesis PROPOSED 1.7.0 THE_CORE_IS_THE_COMPARTMENT).
-#   - The migration: Idearium's idea-to-spec workshop and its spec compiler (raid/pipeline/idearium/ui/workshop.html, lib/workshop.js,
-#     spec-engine/*.cjs) rebuilt in Emerge entirely, the screen in EmergentGraphics; mapped in docs/2026-12-04-spec-compiler-in-emerge-
-#     phasemap.spec (ADDENDUM 2026-12-10 there). The October workshop maps (2026-10-05 idea-to-spec, spec-workshop-rebuild) are written for
-#     the JavaScript workshop: superseded by it, to confirm.
-#   - Native Emerge cannot yet wait on a person or call the host (open since 0.60.862); a live workshop needs both. Said, not solved here.
-#   - How Emerge works (his, the same day, after the workflow): "no i mean. that is how emerge works. should be atleast. the relationfield is
-#     for the relationships between contraint fields. contraint fields are structured fields defined by their edges. like nodes" · "nodes
-#     should be fields. edges defined by constraints. core would be defined by kind which could be anything. which replaces kernals engines
-#     and runtimes". The coder's reading, to confirm:
-#       * A node is a field. A constraint field is a structured field defined by its edges (its boundaries: where it ends and something new
-#         begins, §5.18's own words of 2026-12-04).
-#       * An edge is defined by constraints: what must hold between the two fields it joins.
-#       * The relational field is the relationships between constraint fields: the edges taken together, each measured against both sides'
-#         baselines (emerge/emerge/field/relationship.eg), its cause typed (causal.eg) and written as a WARP 2 link (warp.eg). There is no
-#         gate: the boundary belongs to the field, the relationship to the relational field.
-#       * A core is defined by its kind, and a kind can be anything (emerge/kinds/<kind>.eg, one plain file each: AD9, AD14). A kind replaces
-#         a kernel, an engine and a runtime: a system's core is whatever kind it declares, opened by emerge.exe by that kind.
-#     What Emerge has today, read 2026-12-10: the parts, not yet joined into this. narrow.eg has nodes with their own boundaries and edges
-#     that check a pair (closest, but over values inside one program); field.eg keeps nodes, relations and constraints inside one field;
-#     synth.eg makes fields per layer but relates none; relationship.eg measures any two signals but is not pointed at two fields. Missing:
-#     the graph whose nodes are fields and whose edges are constraints, its relational field measured and linked in the warp chain; and the
-#     kernel, engine and runtime of Nexus's systems expressed as kinds. Item 3 of his order (WARP 2 and the constraint relational field: EM2,
-#     RF1, CF1). Mapped as a phase: not yet (asked).
-# Not yet built, said: the relational field in place of every gate; the workflow end to end; the nested cores; the migration.
+# ── ADDENDUM 2026-12-10 — consolidated: the core, fields and kinds, relational fields, the one workflow, map and terrain bridged (his) ──
+# James, 2026-12-10: "can you consolidate all of this. and update the specs. think we could potentially have it so you change the spec and it
+# changes the project. map and terrain bridged". This one addendum replaces the day's two (the first, and "(b)"), merged and ordered; every
+# quote of his is kept verbatim, nothing of his removed. The readings are the coder's; each marked "to confirm" is his to settle.
+# Where each piece is mapped: genesis.spec ADDENDUM 2026-12-10 (a new system's shape); warp/spec/warp-2.spec ADDENDUM 2026-12-10 (the
+# field graph); emerge/emerge/spec/emerge.adaptive.spec ADDENDUM 2026-12-10 (kinds); docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
+# ADDENDUM 2026-12-10 and SE1, SE6, SE7, SE8, SE9; IH1, RAID10, GH1, GH5, RN2 (expanded 2026-12-10).
+#
+# 1. The core is the load-bearing structure; the shape and the field.
+#    "the core is only what everything else depends on. the core is the load bearing structure. The contraint field. every core for each
+#    project is the load brearing primitives that define the structure of the project. the field is what builds each layer, each upon the
+#    last." · "this needs to be in the architecture spec not genesis." · "the genesis spec is only for a new systems. a contraint for the shape of the structure, then the field is what builds or
+#    synthesizes" · "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything dynamic.
+#    like giving creativity a structure." · "emerge should be enforcing crf-cie-eg."
+#    Reading: a core holds only what everything else depends on; what only some parts use is a layer on it. Specs, schemas and templates are
+#    the shape (what must be there, where it goes, what a filled part must hold); the field moves inside it, filling, synthesizing, adapting,
+#    each layer on the last. Genesis is the shape of a new system, and the default schema (SE1). Emerge refuses what is not CRF-CIE-EG at its
+#    edge rather than converting it (where first: to confirm).
+#
+# 2. Fields, edges and kinds: how Emerge works.
+#    "that is how emerge works. should be atleast. the relationfield is for the relationships between contraint fields. contraint fields are
+#    structured fields defined by their edges. like nodes" · "nodes should be fields. edges defined by constraints. core would be defined by
+#    kind which could be anything. which replaces kernals engines and runtimes"
+#    Reading: a node is a field; a constraint field is defined by its edges (its boundaries, "where something ends and something new
+#    begins", 2026-12-04). An edge is defined by constraints: what must hold between the two fields it joins. The relational field is the
+#    relationships between constraint fields, each measured against both sides' baselines, its cause typed, written as a WARP 2 link. A
+#    core is defined by its kind, and a kind can be anything: a kind replaces a kernel, an engine and a runtime.
+#
+# 3. Relational fields, not gates.
+#    "relational fields replace gates, which would make them completely fluid and adaptive. not static boxes." · "we stop using gates. we use
+#    relational fields" · "im bridging the architecture of each layer together."
+#    Reading: the boundary belongs to the field, the relationship to the relational field; nothing is a gate. What Nexus calls a gate today
+#    (gate_in / gate_out, SE7, SE8, DB29) is read as the relational field it stands for; a relational field relates deterministically from
+#    the constraints first and asks a model only where they do not decide (the coder's caution, to confirm). The laws naming gates
+#    (AXIOMS §5.18, CLAUDE.md) are not yet rewritten.
+#
+# 4. Nested: cores, components, primitives, functions.
+#    "the file tree would be the project name creates the name of the ciore file <projectname>.eg is the core. the core is the primitives that
+#    define the shape of the structure of the field, then each field for each layer is gated, each new field would be a new block in the
+#    spec, like a module, each component for each core stays with the core. each core is a bundle of its components, then each component is
+#    a bundle of its primitives, the a bundle of each function, gated and use the core as a warp 2 field. -> each core is a new contrant
+#    field, like a new module?" · "what about making the ability to define those like how js has error logging? like you enable it and its
+#    like a nesting doll, like it creates the seperate files, and dependancies."
+#    Reading: <projectname>.eg is the core; each layer a field, each new field a new block of the spec, a module; core, components,
+#    primitives, functions each a bundle of the next; the core a WARP 2 field over them. A component that grows its own parts becomes a core,
+#    its own constraint field, nested in its parent (his question "each core is a new contrant field?": yes). One switch, like turning on
+#    error logging, makes each layer its own file with its dependencies written (uses / used_by, as emerge/emerge/lang/cie/js/chunks.eg reads
+#    them). To confirm: <projectname>.eg replaces compartment.eg as the core's name (genesis PROPOSED 1.7.0).
+#
+# 5. One workflow, through WARP 2.
+#    "inpuit runs through warp 2. intelligent gates but as relational fields as a gate, saves progress and data to compartment, and loggs to
+#    warp chain. step one log idea to a new build compartment. compartments linked to requests. ... step 2 send to raid ... step 3 raid runs
+#    a intent mapped to a method (framework, macro, command, etc.) ... step 4 saves" · "The idea from idearium, gets analyzed and sent to the
+#    next step in the workflow, can be anything, in this case would be the spec compiler." · "modular by desine. would give warp 2 a cause." · "this needs to be
+#    written down. this is huge." · "mirgrating ideariun and emerge." · "idea -> spec workshop in idearium rebuild for emerge entirely"
+#    Reading: the input is WARP 2's root link; each step a link, a relational field between each two, each step's progress and data kept in
+#    the request's own build compartment (persistence). (1) the idea logged into a new build compartment linked to the request; (2) sent to
+#    RAID; (3) RAID runs the intent mapped to a method; (4) saved. What follows an idea is whatever its analysis says; here, the spec
+#    compiler, whose workshop and compiler are rebuilt in Emerge, the screen in EmergentGraphics. Built in part: Copilot's words logged in
+#    Idearium first, the compartment from genesis, his yes, the pipeline (raid/pipeline/run.eg, 0.60.761). Open: native Emerge cannot yet
+#    wait on a person or call the host; a live workshop needs both.
+#
+# 6. Map and terrain bridged: change the spec, the project changes.
+#    "think we could potentially have it so you change the spec and it changes the project. map and terrain bridged"
+#    Reading: the spec is the map, the project the terrain, and they are one thing read two ways (genesis PROPOSED 1.7.0, ONE_FILE_MANY_FACES).
+#    A change to a spec's field is related to the project's fields it constrains and emitted into them (SE9, what is determined emitted); a
+#    change in the project is read back into its spec (as chunks.eg reads a file's parts and relationships; the check "spec matches code",
+#    cos/spec/check-catalogue.spec CK-086), so neither drifts from the other. Each crossing is a WARP 2 link with its cause. To confirm:
+#    both ways, or the spec leading and the project only reported back.
+#
+# 7. Each system's part.
+#    "cortex for memory systems, graphs, and knowledge." · "cos for compartment" · "intelligence system should integrate into raid. for the
+#    reasoning and decision making. the hub for contracts, routing," · "versionium iteration, versioning, and system backup" · "remember
+#    with idearium for ideas" · "then raid could have a ui for the routing per system, intents per system, methods, commands and frameworks
+#    per intent." · "also need a ui for the ideas so i can see them."
+#    Reading: Cortex memory, graphs and knowledge; COS compartments; RAID reasoning, decisions, routing, the hub for contracts, the
+#    intelligence system part of it (his 2026-12-09: "raid is the reasoning, routing, decision making system"; RAID4); Versionium iteration, versions, backup (the changelog its own, from a .framework he edits: RN2);
+#    Idearium ideas (its screen: IH1); RAID's routing screen (RAID10). Copilot pulls a repo or uploads a zip into a blank COS compartment and
+#    Idearium, and pushes, through RAID (GH1, GH5).
+#
+# 8. Also said. "proper uui right?": crypto.randomUUID maps to an RFC 4122 version 4 UUID, not uid(); core or layer, to confirm. Said and
+#    withdrawn the same moment: "what about using the intelligence system for the learning. wait".
+#
+# What Emerge has today (read 2026-12-10): the parts, not yet joined. narrow.eg: nodes with their own boundaries, edges checking a pair (over
+# values inside one program). field.eg: nodes, relations and constraints inside one field. synth.eg: fields per layer, none related.
+# relationship.eg: any two signals measured, not pointed at two fields. causal.eg and warp.eg: causes typed, links and expectations.
+# Missing: the graph of fields joined by constraints with its relational field in the warp chain; Nexus's kernels, engines and runtimes as
+# kinds; the spec and the project bridged.
+# Not yet built, said: all of the above except what is named built.

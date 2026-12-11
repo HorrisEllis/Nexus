@@ -372,6 +372,13 @@ spec:
       gate_out: "everything emitted passes Emerge's checker; each hole names its gap"
       proof: "the same spec emitted twice is byte-equal; the emitted tests run and the holes fail as expected"
 
+      expanded_2026_12_10_map_and_terrain_bridged: >-
+        James, 2026-12-10: "think we could potentially have it so you change the spec and it changes the project. map and terrain bridged".
+        Expanded: emitting is not once. A change to a spec's field is related to the project fields it constrains and emitted into them, and
+        a change in the project is read back into its spec (as emerge/emerge/lang/cie/js/chunks.eg reads a file's parts and relationships;
+        the check "spec matches code", CK-086), so the map and the terrain never drift; each crossing a WARP 2 link with its cause
+        (warp-2.spec ADDENDUM 2026-12-10). To confirm: both ways, or the spec leading and the project reported back. Architecture:
+        architecture-spec ADDENDUM 2026-12-10 (consolidated), part 6.
     SE10_the_gaps_to_the_agents:
       status: OPEN
       depends_on: [SE9_emit_what_is_determined]
@@ -574,7 +581,7 @@ spec:
 # James, 2026-12-10: "idea -> spec workshop in idearium rebuild for emerge entirely like what we just talked about." · "how does that sound to
 # rebuild ideariums spec compiler?" · "this needs to be written down. this is huge." · "mirgrating ideariun and emerge." · "we stop using
 # gates. we use relational fields". Written in full, with the workflow and the structure, in docs/architecture-spec/architecture-spec.spec
-# ADDENDUM 2026-12-10 (b); here, what it changes in this map (each expands its phase when built; none is new yet):
+# ADDENDUM 2026-12-10 (consolidated); here, what it changes in this map (each expands its phase when built; none is new yet):
 #   - SE1: the core is <projectname>.eg (to confirm, against compartment.eg); genesis the default schema of what a core must have.
 #   - SE6: the layers nested: each layer a field, each new field a new block of the spec, a module; core → components → primitives →
 #     functions, each a bundle of the next; a component that grows its own parts becomes a core of its own.

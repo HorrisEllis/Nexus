@@ -39,6 +39,14 @@ core if needed. then we need to start enforcing strict boundaries." · "A. it sh
 mine." CRF-CIE-EG is Emerge's own byte encoding, UTF-8 only an adapter at the edge (emerge/emerge/spec/crf-cie-eg.spec ADDENDUM 2026-12-09).
 Where Emerge rests on a borrowed standard, say so and ask: Emerge is his.
 
+**The architecture, 2026-12-10 (his; consolidated in docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10 — read it first
+for any Emerge, RAID, Idearium or spec-compiler work):** "nodes should be fields. edges defined by constraints. core would be defined by kind
+which could be anything. which replaces kernals engines and runtimes" · "we stop using gates. we use relational fields" · "specs, schemas,
+templates, define the shape of the structure of the field. the field is what makes everything dynamic." · "inpuit runs through warp 2" (one
+workflow, each step kept in the request's compartment and linked in the warp chain) · "mirgrating ideariun and emerge." · "map and terrain
+bridged" (change the spec, the project changes). Its open questions are listed there; the laws that still say "gate" (§5.18 and below) are
+read as the relational field they stand for until he rewrites them.
+
 ## How he builds: emergent, end state first, compounding (his, 2026-12-09)
 "I'm not adding ideas. Im building the architecture. I'm using end state first." · "It's agnostic in almost every sense" · "I'm saying these
 are emergent ideas. I give you. I use first principles to build bottom up, each layer building on the last. Compounding." · on what it is for:
