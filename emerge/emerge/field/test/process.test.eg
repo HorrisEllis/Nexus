@@ -1,0 +1,116 @@
+// emerge/emerge/field/test/process.test.eg — WARP 2 maps the process of each event (process.eg): fields the nodes, constraints the edges.
+// James Brooks, 2026-12-10: "nodes should be fields. edges defined by constraints." · "warp 2 to map the process of each event"
+use "../process.eg" as P
+use "../synth.eg" as S
+
+// three fields an idea passes through: logged, routed, built. Each is only its variables, handed in as data.
+let idea = S.field("idea", [S.variable("words", 40, 30, 1)])
+let raid = S.field("raid", [S.variable("intents", 1, 0, 1), S.variable("confidence", 0.8, 0.2, 1)])
+let built = S.field("built", [S.variable("tests_failed", 0, 0, 1)])
+
+fn small_enough(c) {
+  if has(c.values, "words") and c.values.words > 200 { return "too many words to route at once" }
+  return null
+}
+fn confident(c) {
+  if not c.from.inside { return "left raid outside it: " + str(c.from.cause) }
+  return null
+}
+fn measured(c) {
+  if not has(c.values, "tests_failed") { return "?the tests were not run" }
+  return null
+}
+
+fn three() {
+  var g = P.graph()
+  g = P.add_field(g, idea).graph
+  g = P.add_field(g, raid).graph
+  g = P.add_field(g, built).graph
+  g = P.add_edge(g, "idea", "raid", [{ id: "small", hard: true, check: small_enough }]).graph
+  g = P.add_edge(g, "raid", "built", [{ id: "confident", hard: true, check: confident }, { id: "measured", hard: true, check: measured }]).graph
+  return g
+}
+
+test "an event's process, end to end: each crossing a link from the step before it" {
+  var g = three()
+  let b = P.begin(g, { id: "ev1", at: "idea", values: { words: 30 } })
+  expect b.verdict.admitted, b.verdict.why
+  let s1 = P.step(b.graph, "ev1", "raid", { intents: 1, confidence: 0.9 })
+  expect s1.verdict.admitted, s1.verdict.why
+  let s2 = P.step(s1.graph, "ev1", "built", { tests_failed: 0 })
+  expect s2.verdict.admitted, s2.verdict.why
+  let p = P.process_of(s2.graph, "ev1")
+  expect len(p) == 3, repr(p)
+  expect map(p, fn(x) = x.field) == ["idea", "raid", "built"], repr(p)
+  // WARP 2's chain holds the cause of every step: the last is caused by the one before, back to the root
+  expect len(s2.graph.chain.relations) == 2, repr(s2.graph.chain.relations)
+}
+
+test "nothing exists without its cause: an event that has not begun cannot step" {
+  let s = P.step(three(), "nope", "raid", {})
+  expect not s.verdict.admitted
+  expect find_text(s.verdict.why, "has not begun") >= 0, s.verdict.why
+}
+
+test "an edge's constraints relate the crossing: a refusal is named and leaves the event where it was" {
+  let g = P.begin(three(), { id: "ev2", at: "idea", values: { words: 30 } }).graph
+  let s1 = P.step(g, "ev2", "raid", { intents: 1, confidence: 0.2 })
+  expect s1.verdict.admitted, s1.verdict.why
+  let s2 = P.step(s1.graph, "ev2", "built", { tests_failed: 0 })
+  expect not s2.verdict.admitted
+  expect find_text(s2.verdict.why, "confident") >= 0, s2.verdict.why
+  let p = P.process_of(s2.graph, "ev2")
+  expect p[len(p) - 1].admitted == false, repr(p)
+  expect s2.graph.events["ev2"].at == "raid", "the event stays where it was"
+}
+
+test "unknown is a gap, never a pass" {
+  let g = P.begin(three(), { id: "ev3", at: "idea", values: { words: 30 } }).graph
+  let s1 = P.step(g, "ev3", "raid", { intents: 1, confidence: 0.8 }).graph
+  let s2 = P.step(s1, "ev3", "built", {})
+  expect not s2.verdict.admitted
+  expect len(s2.verdict.gaps) == 1, repr(s2.verdict)
+  expect find_text(s2.verdict.why, "were not run") >= 0, s2.verdict.why
+}
+
+test "only along an edge: no edge, no crossing" {
+  let g = P.begin(three(), { id: "ev4", at: "idea", values: { words: 30 } }).graph
+  let s = P.step(g, "ev4", "built", { tests_failed: 0 })
+  expect not s.verdict.admitted
+  expect find_text(s.verdict.why, "no edge idea -> built") >= 0, s.verdict.why
+}
+
+// his: "completely adaptive. future proof."
+test "fields and edges change while it runs; removing a field takes its edges" {
+  var g = P.begin(three(), { id: "ev5", at: "idea", values: { words: 30 } }).graph
+  let shortcut = P.add_edge(g, "idea", "built", [])
+  expect shortcut.ok, shortcut.why
+  let s = P.step(shortcut.graph, "ev5", "built", { tests_failed: 0 })
+  expect s.verdict.admitted, s.verdict.why
+  let r = P.remove_field(s.graph, "raid")
+  expect r.ok
+  expect len(r.graph.edges) == 1, repr(map(r.graph.edges, fn(e) = e.from + "->" + e.to))
+  expect not P.add_field(r.graph, built).ok, "a field's name is its own"
+}
+
+// his: "i own the process, he owns the even": any event, from any source, is read only by its id and values
+test "any event from any source: only its id and values are read" {
+  let g = P.begin(three(), { id: "siso-evt-17", at: "idea", values: { words: 12 }, source: "siso", kind: "Event" })
+  expect g.verdict.admitted, g.verdict.why
+  expect len(P.process_of(g.graph, "siso-evt-17")) == 1
+}
+
+test "the relational field of an edge: read from every crossing, against its own history" {
+  var g = three()
+  var i = 0
+  for c in [0.75, 0.8, 0.85, 0.7, 0.9, 0.8] {
+    let id = "r" + str(i)
+    g = P.begin(g, { id: id, at: "idea", values: { words: 20 + i * 5 } }).graph
+    g = P.step(g, id, "raid", { intents: 1, confidence: c }).graph
+    i = i + 1
+  }
+  let rel = P.relation(g, "idea", "raid")
+  expect rel.crossed == 6 and rel.held == 6, rel.why
+  expect rel.between != null and len(rel.between.relation) == 6, repr(rel.between)
+  expect P.relation(g, "raid", "idea").between == null
+}

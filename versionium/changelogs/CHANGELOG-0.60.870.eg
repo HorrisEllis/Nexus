@@ -1,0 +1,21 @@
+// CHANGELOG-0.60.870: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-870-2026-12-10-warp-2-maps-the-process-of-each-event : section id "changelog.0.60.870.s-0-60-870-2026-12-10-warp-2-maps-the-process-of-each-event" uuid "36a20943-5af8-495f-a35b-686b1b185d40" {
+  # 0.60.870 — 2026-12-10 — WARP 2 maps the process of each event: fields the nodes, constraints the edges (W6, slice a)
+  James, 2026-12-10: "nodes should be fields. edges defined by constraints." · "warp 2 to map the process of each event" · "completely
+  adaptive. future proof." · "i own the process, he owns the even" · "pin it. lets get emerge updated."
+
+  - emerge/emerge/field/process.eg (new, his word "process"): graph(); add_field / remove_field (a field from synth.eg; removing one takes its
+    edges); add_edge / remove_edge (an edge is only the constraints handed to it, field.eg's shape, each given both ends' positions);
+    begin(g, event) the event's root link in its first field; step(g, id, to, values) the event crosses along an edge, positioned in the
+    next field, related by the edge's constraints, linked in WARP 2 from its step before; process_of(g, id) its steps; relation(g, from, to)
+    the edge's relational field, relationship.eg between() over every crossing's two ends.
+  - No gate: a refusal or a gap is the edge's constraints relating the crossing, named, recorded on the edge, and the event stays where it
+    was. Unknown is a gap, never a pass. Nothing hardcoded; fields and edges change while it runs. Any event from any source is read only by
+    its id and values, SISO's included (the event his mentor's, the process his).
+  - Proof: field/test/process.test.eg 8/8; the stay-where-it-was rule broken on purpose, its test failed. warp 4/4, field 4/4, causal 4/4,
+    synth 7/7, relationship 5/5, wave 7/7 unchanged.
+  - Pinned: SISO's removal and its census (PIL5) wait until he has talked with his mentor about collaborating.
+  - Next (W6): b, the compiler carries process.eg (bootstrapped to its fixed point, EmergentGraphics' suites and frames the test surface);
+    c, Emergence's zips bring their fields and edge constraints into it; d, each ledger entry a link.
+}

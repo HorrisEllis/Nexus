@@ -116,6 +116,10 @@ phases:
 
   PIL5_the_duplicates_census:
     status: OPEN
+    pinned_2026_12_10: >-
+      His, 2026-12-10: "wait should i propose warp 2 to my mentor to merge with siso?" · "i own the process, he owns the even" · "not replace,
+      colloborate?" · "pin it." SISO's removal (and this census) waits until he has talked with his mentor about collaborating: SISO the
+      event, WARP 2 the process (W6 reads any event by its id and values, SISO's included). Nothing here starts before his word.
     expanded_2026_11_29_genesis_components_in_pillar: >-
       His words, 2026-11-29 (ideas, mapped, not built): "what if we have it so changes to genesis, propogate to each system, like only the
       deterministic aspects of each system/ like at some point i want genesis components built in pillar for reuse. i also want the highest
