@@ -600,4 +600,9 @@ spec:
 #     with its values; an expectation per step ("this must cause that within n") open until met, broken ones the gaps. The warp chain is the
 #     one history of a request, kept in its compartment.
 #   - The spec and the project as one graph read two ways (part 6, map and terrain bridged): a change to either is a link the other relates.
+#   - Its requirement (his, 2026-12-10, of the field graph and its build): "completely adaptive. future proof." Reading, to confirm: nothing in
+#     it fixed in code. Kinds, constraints, fields and edges are data in .eg files, added, changed or removed while it runs; every band and
+#     threshold learned from its own baseline (wave.eg), none hardcoded (his 2026-12-08); every change a WARP 2 link, so any earlier state can
+#     be replayed or reverted; a kind it has never seen is opened by its declaration, not by new code; the graph's own shape is a field too, so
+#     the graph can change how it relates without the compiler changing.
 # Item 3 of his order (WARP 2 and the constraint relational field: EM2, RF1, CF1). The phase that builds the graph: to be named with him.
