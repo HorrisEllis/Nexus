@@ -160,7 +160,7 @@ function list(root, project = null) {
   return names.map(name => { const st = readState(root, name), p = P(root, name);
     const versions = Object.keys(st.versions).sort((a, b) => cmpVer(b, a)).map(v => { const d = path.join(p.versions, v); let linked = false; try { linked = fs.realpathSync(path.join(d, 'data')) === fs.realpathSync(p.data); } catch (_) {}
       return { version: v, present: fs.existsSync(d), current: st.current === v, previous: st.previous === v, verified: !!st.versions[v].verified, dataLinked: linked, importedAt: st.versions[v].importedAt }; });
-    const linked = st.linked ? { dir: st.linked.dir, at: st.linked.at, present: fs.existsSync(st.linked.dir), version: _versionOf(st.linked.dir) } : null;   // MG35
+    const linked = st.linked ? { dir: st.linked.dir, at: st.linked.at, present: fs.existsSync(st.linked.dir), version: _versionOf(st.linked.dir), canRollBack: !!st.linked.lastBackup, updatedTo: st.linked.updatedTo || null } : null;   // MG35
     return { project: name, current: st.current, previous: st.previous, data: p.data, versions, linked }; });
 }
 
@@ -225,4 +225,72 @@ function removeRecorded(root, project, version) {
   return r;
 }
 
-module.exports = { MODULE_ID, LIMITS, defaultRoot, checksumFor, inspect, importZip: importZipRecorded, linkData, link, unlink, list, remove: removeRecorded, scanInbox, status, cmpVer };
+// ── 2026-12-11 (COS 0.13.0) — a dropped zip updates the linked folder ──
+// James, 2026-12-11, with the window showing "nexus 0.60.892 is installed, but NOT verified … It has not been started" while his linked
+// 0.60.889 ran: "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP". The cause: start() runs a linked folder before any zip version
+// (MG35), so a dropped zip was installed beside it and switching to it changed nothing he runs. Now, with a folder linked, switching to an
+// installed version copies it over the linked folder:
+//   - every <name>/data/ folder, node_modules/ and .git/ are left alone: they are his state, not the release's;
+//   - a file is written only when its bytes differ; the one it replaces is kept first in projects/<p>/linked-backups/<when>/files/;
+//   - nothing is deleted (§0.3); files the release adds are listed, so a roll back removes them;
+//   - <when>/changes lists each path, one line: "changed <path>" or "added <path>" (plain text).
+const SKIP_DIRS = new Set(['data', 'node_modules', '.git']);
+function _walk(dir, rel = '', out = []) {
+  let ents = []; try { ents = fs.readdirSync(path.join(dir, rel), { withFileTypes: true }); } catch (_) { return out; }
+  for (const e of ents) {
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) _walk(dir, r, out); }
+    else if (e.isFile()) out.push(r);
+  }
+  return out;
+}
+function _same(a, b) { try { const x = fs.statSync(a), y = fs.statSync(b); if (x.size !== y.size) return false; return fs.readFileSync(a).equals(fs.readFileSync(b)); } catch (_) { return false; } }
+
+/** updateLinked(root, project, version) → { ok, from, to, changed, added, backup } | { ok:false, error } */
+function updateLinked(root, project, version) {
+  const st = readState(root, project); if (!st.linked) return { ok: false, error: `${project} has no linked folder` };
+  const dest = st.linked.dir, src = path.join(P(root, project).versions, version);
+  if (!fs.existsSync(dest)) return { ok: false, error: `the linked folder is gone: ${dest}` };
+  if (!fs.existsSync(src)) return { ok: false, error: `${version} is not installed` };
+  const from = _versionOf(dest), when = new Date().toISOString().replace(/[:.]/g, '-');
+  const bdir = path.join(P(root, project).project, 'linked-backups', when);
+  const changed = [], added = [];
+  try {
+    for (const rel of _walk(src)) {
+      const a = path.join(src, rel), b = path.join(dest, rel);
+      if (fs.existsSync(b)) {
+        if (_same(a, b)) continue;
+        const keep = path.join(bdir, 'files', rel); fs.mkdirSync(path.dirname(keep), { recursive: true }); fs.copyFileSync(b, keep);
+        changed.push(rel);
+      } else added.push(rel);
+      fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b);
+    }
+  } catch (e) {
+    fs.mkdirSync(bdir, { recursive: true });
+    fs.writeFileSync(path.join(bdir, 'changes'), changed.map(r => 'changed ' + r).concat(added.map(r => 'added ' + r)).join('\n') + '\n');
+    return { ok: false, error: `the update stopped part way (${e.message}); ${changed.length + added.length} files were written, each one kept in ${bdir}: roll back restores them`, backup: bdir };
+  }
+  fs.mkdirSync(bdir, { recursive: true });
+  fs.writeFileSync(path.join(bdir, 'changes'), `from ${from || '?'}\nto ${version}\n` + changed.map(r => 'changed ' + r).concat(added.map(r => 'added ' + r)).join('\n') + '\n');
+  st.linked.updatedTo = version; st.linked.updatedAt = new Date().toISOString(); st.linked.lastBackup = bdir; writeState(root, project, st);
+  _rec(root, { op: 'update-linked', project, version, detail: { dir: dest, from, changed: changed.length, added: added.length, backup: bdir } });
+  return { ok: true, from, to: version, dir: dest, changed: changed.length, added: added.length, backup: bdir };
+}
+
+/** rollbackLinked(root, project) → the linked folder as it was before its last update: changed files restored, added ones removed */
+function rollbackLinked(root, project) {
+  const st = readState(root, project); if (!st.linked) return { ok: false, error: `${project} has no linked folder` };
+  const bdir = st.linked.lastBackup; if (!bdir || !fs.existsSync(path.join(bdir, 'changes'))) return { ok: false, error: 'no update of the linked folder to roll back' };
+  const dest = st.linked.dir; let restored = 0, removed = 0;
+  for (const line of fs.readFileSync(path.join(bdir, 'changes'), 'utf8').split('\n')) {
+    const m = /^(changed|added) (.+)$/.exec(line); if (!m) continue;
+    const b = path.join(dest, m[2]);
+    if (m[1] === 'changed') { fs.copyFileSync(path.join(bdir, 'files', m[2]), b); restored++; }
+    else { try { fs.rmSync(b, { force: true }); removed++; } catch (_) {} }
+  }
+  delete st.linked.lastBackup; st.linked.rolledBackAt = new Date().toISOString(); writeState(root, project, st);
+  _rec(root, { op: 'rollback-linked', project, version: _versionOf(dest), detail: { dir: dest, restored, removed, backup: bdir } });
+  return { ok: true, version: _versionOf(dest), restored, removed, backup: bdir };
+}
+
+module.exports = { MODULE_ID, LIMITS, defaultRoot, checksumFor, inspect, importZip: importZipRecorded, linkData, link, unlink, list, remove: removeRecorded, scanInbox, status, cmpVer, updateLinked, rollbackLinked };

@@ -23,8 +23,10 @@
     const running = p.run && p.run.running, busy = !!p.busy;
     const startStop = el('button', '', running ? 'Stop' : 'Start'); startStop.dataset.act = running ? 'stop' : 'start'; startStop.disabled = busy || (!running && !p.current && !p.linked);
     startStop.title = !running && !p.current && !p.linked ? 'Switch to a version, or link your Nexus folder, first' : ''; startStop.addEventListener('click', () => act(() => running ? api().stop(p.project) : api().start(p.project), running ? 'Stopped.' : null)); top.appendChild(startStop);
-    const rb = el('button', '', 'Roll back'); rb.dataset.act = 'rollback'; rb.disabled = busy || !p.previous; rb.title = p.previous ? `Go back to ${p.previous} (your data is left as it is)` : 'There is no previous version';
-    rb.addEventListener('click', () => { if (window.confirm(`Go back to ${p.previous}? Your data is left as it is.`)) act(() => api().rollback(p.project, {}), (r) => `Back on ${r.to}.`); }); top.appendChild(rb);
+    // 2026-12-11 (COS 0.13.0): with a folder linked, Roll back undoes its last update from a zip (each replaced file restored, each added one removed)
+    const lk = p.linked && p.linked.present, canRb = lk ? !!p.linked.canRollBack : !!p.previous;
+    const rb = el('button', '', 'Roll back'); rb.dataset.act = 'rollback'; rb.disabled = busy || !canRb; rb.title = lk ? (canRb ? 'Undo the last update of your linked folder (your data is left as it is)' : 'Your linked folder has no update to undo') : p.previous ? `Go back to ${p.previous} (your data is left as it is)` : 'There is no previous version';
+    rb.addEventListener('click', () => { if (window.confirm(lk ? 'Undo the last update of your linked Nexus folder? Your data is left as it is.' : `Go back to ${p.previous}? Your data is left as it is.`)) act(() => api().rollback(p.project, {}), (r) => lk ? `Back on ${r.version || 'the version before'} (${r.restored} files restored, ${r.removed} removed).` : `Back on ${r.to}.`); }); top.appendChild(rb);
     const lg = el('button', '', 'Log'); lg.dataset.act = 'logs'; lg.addEventListener('click', () => showLogs(p.project)); top.appendChild(lg); card.appendChild(top);
     if (p.busy) card.appendChild(el('div', 'busy', p.busy + '… (the buttons are off until it finishes)'));
     // MG35 — his own Nexus folder, linked: started in place with the system node; COS can start it when it opens
@@ -45,7 +47,7 @@
       tags.appendChild(el('span', 'tag' + (v.verified ? '' : ' bad'), v.verified ? 'verified' : 'unverified')); if (!v.dataLinked) tags.appendChild(el('span', 'tag bad', 'data not linked')); if (!v.present) tags.appendChild(el('span', 'tag bad', 'folder missing'));
       tr.appendChild(tags); const acts = el('td', 'act');
       const sw = el('button', v.current ? '' : 'primary', v.current ? 'Current' : 'Switch to this'); sw.dataset.act = 'switch'; sw.disabled = busy || v.current || !v.present;
-      sw.addEventListener('click', () => act(() => api().switchTo(p.project, v.version), (r) => r.already ? r.note : `${p.project} is now ${r.to}.`)); acts.appendChild(sw);
+      sw.addEventListener('click', () => act(() => api().switchTo(p.project, v.version), (r) => r.already ? r.note : r.dir ? `Your linked folder is now ${r.to}: ${r.changed} files changed, ${r.added} added, each replaced one kept${r.started ? '; Nexus started again' : ''}.` : `${p.project} is now ${r.to}.`)); acts.appendChild(sw);
       const rm = el('button', 'danger', 'Remove'); rm.dataset.act = 'remove'; rm.disabled = busy || v.current; rm.title = v.current ? 'Switch to another version first' : 'Moved to the trash folder, not deleted';
       rm.addEventListener('click', () => { if (window.confirm(`Remove ${p.project} ${v.version}? It is moved to the trash folder, not deleted.`)) act(() => api().remove(p.project, v.version), `${v.version} moved to the trash folder.`); }); acts.appendChild(rm);
       tr.appendChild(acts); tb.appendChild(tr);

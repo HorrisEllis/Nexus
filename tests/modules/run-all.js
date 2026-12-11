@@ -266,7 +266,8 @@ const SUITES = [
   'test-synthesis-declared-value.test.js', // EV0 (5) synthesis reads a phase's declared value: and cost
   'test-agent-facts.test.js',         // GA1 Guardian states the Clear Glass agents; Clear Glass caches them, stamped
   'clear-glass-library-ui.test.js',
-  'clear-glass-lite-infer.test.js',   // 0.60.890 CGE5: Lite's inference engine (Guardian stripped down, anchored)
+  'clear-glass-lite-infer.test.js',
+  'cos-app-linked-update.test.js',    // 0.60.893 COS 0.13.0: the drop updates the linked folder   // 0.60.890 CGE5: Lite's inference engine (Guardian stripped down, anchored)
   'clear-glass-screen-qa.test.js',
   'clear-glass-screen-qa-ui.test.js',
   'version-sync-and-registry.test.js',

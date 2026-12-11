@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.893: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-893-2026-12-11-the-drop-updates-the-linked-folder : section id "changelog.0.60.893.s-0-60-893-2026-12-11-the-drop-updates-the-linked-folder" uuid "901e0bc5-e9b5-4a61-abbf-42492d08c5cf" {
+  # 0.60.893 — 2026-12-11 — COS 0.13.0: a dropped zip updates the linked Nexus folder
+  James, 2026-12-11: "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP"
+
+  - What he saw: COS's window said "nexus 0.60.892 is installed, but NOT verified … It has not been started", his linked 0.60.889 running.
+  - The cause: start() runs a linked folder before any zip version (MG35, 2026-11-06), so a dropped zip was installed beside it and
+    "Switch to it now" moved the store's current version while COS kept starting the linked folder. Nothing he runs changed.
+  - Now (cos/app/store.js updateLinked, rollbackLinked; cos/app/controller.js switchTo, rollback): with a folder linked, Switch stops Nexus,
+    copies the version over the folder, and starts it again. Every <name>/data/ folder, node_modules and .git are left alone; a file is
+    written only when its bytes differ, the one it replaces kept first in projects/nexus/linked-backups/<when>/files; nothing is deleted; a
+    plain-text changes list names each path. Roll back restores each replaced file and removes each added one. The window says how many files.
+  - Not changed: the "not verified" warning (a GitHub zip has no checksum beside it); npm install is not run (a release that changes
+    dependencies needs it, said).
+  - Reaches him as a new COS (0.13.0): the workflow publishes it on the push to main.
+  - Proof: tests/modules/cos-app-linked-update.test.js 3/3; test-cos-app-store 15/15.
+}
