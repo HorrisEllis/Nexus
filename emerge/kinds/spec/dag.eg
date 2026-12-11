@@ -1,0 +1,125 @@
+// emerge/kinds/spec/dag.eg — the DAG and its prerequisites (SE6, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). Deterministic, no model.
+// James Brooks, 2026-12-04: "Dag and pre-req per gate including and in relation to the phases while breaking them down into all the gaps
+// inbetween the contract and the end state." · "like the decomposition can work on anything with defined edges". It reads edges, never kinds
+// of content (chain.eg's plan: from a giver to its taker; a need no part gives is a gap node before what wants it), so one ordering serves any
+// whole with defined edges. Breaking a node into smaller steps is raid/pipeline/decompose.eg's (SE6's expansion, built 0.60.774); this file
+// orders what is there.
+// 2026-12-11: "just get the spec compiler completed."
+//   of(spec, phase_deps) → { ok, order: [name], prereqs: { <name>: [name] }, cycle: [name] | null, disagree: [{ phase, needs, because }], why }
+//     order: every node after everything it takes from; a cycle is refused and named exactly (its nodes in the order they lead to each other)
+//     phase_deps: { <phase>: [phase] } a phase map's depends_on (the caller's, read from the map); a node names its phase in its `phase` field.
+//     A phase whose node takes from another phase's node must depend on that phase (directly or through others), else it disagrees, said.
+use "./shape.eg" as SH
+use "./chain.eg" as CH
+
+fn _in(xs: list, x: any): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+/** the graph: nodes in the spec's order, edges giver → taker, a gap node "gap:<need>" before each node that wants what nobody gives */
+fn _graph(spec: map): map {
+  let plan = CH.plan(spec)
+  var nodes = []
+  var phase = {}
+  for p in SH.items(SH.block(spec, "parts"), "part") {
+    nodes = push(nodes, p.name)
+    if has(p.fields, "phase") { phase[p.name] = p.fields.phase }
+  }
+  for e in SH.items(SH.block(spec, "end_state"), "expectation") { nodes = push(nodes, e.name) }
+  var edges = []
+  for e in plan.edges { edges = push(edges, { from: e.from, to: e.to }) }
+  for g in plan.gaps {
+    let id = "gap:" + g.need
+    if not _in(nodes, id) { nodes = push(nodes, id) }
+    edges = push(edges, { from: id, to: g.wanted_by })
+  }
+  return { nodes: nodes, edges: edges, phase: phase }
+}
+
+/** a cycle among the nodes left, followed from the first: the nodes in the order they lead to each other */
+fn _cycle(left: list, edges: list): list {
+  var path = [left[0]]
+  var at = left[0]
+  var steps = 0
+  while steps <= len(left) {
+    var next = null
+    for e in edges {
+      if next == null and e.from == at and _in(left, e.to) { next = e.to }
+    }
+    if next == null { return path }
+    if _in(path, next) {
+      var out = []
+      var inside = false
+      for n in path {
+        if n == next { inside = true }
+        if inside { out = push(out, n) }
+      }
+      return out
+    }
+    path = push(path, next)
+    at = next
+    steps = steps + 1
+  }
+  return path
+}
+
+/** every phase a phase depends on, through the others */
+fn _reach(phase_deps: map, p: string): list {
+  var seen = []
+  var todo = get(phase_deps, p, [])
+  while len(todo) > 0 {
+    let q = todo[0]
+    todo = slice(todo, 1, len(todo))
+    if not _in(seen, q) {
+      seen = push(seen, q)
+      for r in get(phase_deps, q, []) { todo = push(todo, r) }
+    }
+  }
+  return seen
+}
+
+fn of(spec: map, phase_deps: map): map {
+  let g = _graph(spec)
+  var prereqs = {}
+  for n in g.nodes { prereqs[n] = [] }
+  for e in g.edges {
+    if not _in(prereqs[e.to], e.from) { prereqs[e.to] = push(prereqs[e.to], e.from) }
+  }
+  // Kahn's order, in the spec's order among the ready
+  var placed = []
+  var left = g.nodes
+  var moved = true
+  while moved and len(left) > 0 {
+    moved = false
+    var rest = []
+    for n in left {
+      var ready = true
+      for p in prereqs[n] {
+        if not _in(placed, p) { ready = false }
+      }
+      if ready { placed = push(placed, n); moved = true } else { rest = push(rest, n) }
+    }
+    left = rest
+  }
+  var cycle = null
+  if len(left) > 0 { cycle = _cycle(left, g.edges) }
+  // the phases agree with their nodes
+  var disagree = []
+  for e in g.edges {
+    let pa = get(g.phase, e.from, null)
+    let pb = get(g.phase, e.to, null)
+    if pa != null and pb != null and pa != pb and not _in(_reach(phase_deps, pb), pa) {
+      disagree = push(disagree, { phase: pb, needs: pa, because: e.to + " takes from " + e.from })
+    }
+  }
+  var why = ""
+  if cycle != null { why = "a cycle: " + join(cycle, " -> ") + " -> " + cycle[0] }
+  if len(disagree) > 0 {
+    let d = join(map(disagree, fn(x) = x.phase + " does not depend on " + x.needs + " (" + x.because + ")"), "; ")
+    if why == "" { why = d } else { why = why + "; " + d }
+  }
+  return { ok: cycle == null and len(disagree) == 0, order: placed, prereqs: prereqs, cycle: cycle, disagree: disagree, why: why }
+}

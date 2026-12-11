@@ -1,0 +1,38 @@
+// emerge/kinds/spec/reuse.eg — each gap looked up where it may already be filled, before anything is generated (SE5,
+// docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). Deterministic, no model.
+// James Brooks, 2026-12-04: "Also need to add Reuses from pillar first" · "schemas or pillar, or checks the drawbridge also maybe like each
+// component registy. from nexus first, then only generate if needed." · "basically map from nexus, then determine unknowns."
+// This file knows no source: the places to ask are handed in, in order, each answered by its owner (§5.9, §5.16): the map's order is the
+// schemas, Pillar's contracts and crystals, then each system's component registry through its drawbridge (the drawbridge "maybe": the coder's
+// reading, to confirm). Pillar's is pillar/contracts/contracts.eg provides(gives). A gap one of them fills is closed, naming the entry and its
+// version; a gap none fills stays open and says every source that was asked (§1.2). Only the open ones go on to be generated (SE10).
+//   source: { name, find(gap) → { id, version } | null }      gap: gaps.eg's, with gives (and takes) for what it must give
+//   close(gaps, sources) → { closed: [{ gap, by, entry, version }], open: [{ gap, asked: [name] }] }
+//   from_pillar(provides, name) → a source over a Pillar-like provides(gives) → [contract]: the first contract that gives all the gap's gives
+
+fn close(gaps: list, sources: list): map {
+  var closed = []
+  var open = []
+  for g in gaps {
+    var asked = []
+    var hit = null
+    for s in sources {
+      if hit == null {
+        asked = push(asked, s.name)
+        let e = s.find(g)
+        if e != null { hit = { gap: g, by: s.name, entry: e.id, version: get(e, "version", null) } }
+      }
+    }
+    if hit != null { closed = push(closed, hit) } else { open = push(open, { gap: g, asked: asked }) }
+  }
+  return { closed: closed, open: open }
+}
+
+fn from_pillar(provides: any, name: string): map {
+  return { name: name, find: fn(g) = _first(provides(get(g, "gives", []))) }
+}
+
+fn _first(xs: list): any {
+  if len(xs) == 0 { return null }
+  return xs[0]
+}

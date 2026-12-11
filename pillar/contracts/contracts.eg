@@ -97,6 +97,23 @@ let GAPS = [
 
 fn contracts() = CONTRACTS
 fn gaps() = GAPS
+
+/** the contracts that give every one of `gives` (each a name in the contract's gives map), for reuse before anything is generated (SE5,
+ *  docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec; his 2026-12-04: "Also need to add Reuses from pillar first"). Pillar answers
+ *  from its own contracts; the asker never reads them itself. */
+fn provides(gives) {
+  var out = []
+  if len(gives) == 0 { return out }
+  for c in CONTRACTS {
+    var all = true
+    for g in gives {
+      if not has(c.gives, str(g)) { all = false }
+    }
+    if all { out = push(out, c) }
+  }
+  return out
+}
+
 fn contract(id) {
   for c in CONTRACTS {
     if c.id == id { return c }

@@ -257,7 +257,7 @@ spec:
         pressed gaps are worked first. Which of Intelligence's tools serve which part is a census still to do (SE0).
 
     SE5_reuse_from_pillar_first:
-      status: OPEN
+      status: "DONE 0.60.882: reuse.eg asks the sources it is handed, in order (Pillar's through pillar/contracts/contracts.eg provides(gives)); a gap one fills is closed naming the entry and version, the rest stay open naming who was asked; 4/4. Open: schemas and the drawbridges as sources (the drawbridge his 'maybe', to confirm); every passed part added to Pillar after SE10"
       depends_on: [SE4_the_gaps]
       axioms: ["§8.6 reuse before build", "his 2026-12-04: Also need to add Reuses from pillar first"]
       files: [emerge/kinds/spec/reuse.eg, pillar/contracts/contracts.eg]
@@ -275,7 +275,7 @@ spec:
         after Pillar; to confirm.
 
     SE6_the_dag_and_prerequisites:
-      status: OPEN
+      status: "DONE 0.60.882: dag.eg orders every part, end-state item and gap node by what it takes, each node's prerequisites; a cycle refused and named exactly; a phase whose depends_on contradicts its nodes reported; 4/4. The decomposer (raid/pipeline/decompose.eg) built 0.60.774"
       depends_on: [SE4_the_gaps]
       axioms: ["his 2026-12-04: Dag and pre-req per gate including and in relation to the phases", "§3.3"]
       files: [emerge/kinds/spec/dag.eg, emerge/kinds/spec/tests/dag.eg]
@@ -704,3 +704,16 @@ spec:
 #     give exactly three gaps at their levels (SE4's proof).
 #   - Open in SE4's expansion: shadow space and Intelligence's gap tools read the structure around a gap; their census (which tool serves
 #     which part) is not done, and they are reached by their owners' routes, never copied.
+
+# ── ADDENDUM 2026-12-11 (0.60.882) — SE5 and SE6 done ──
+# James, 2026-12-11: "just get the spec compiler completed."
+#   - SE5: emerge/kinds/spec/reuse.eg knows no source: the places to ask are handed in, in order, each answered by its owner (§5.9, §5.16).
+#     Pillar answers from its own file: pillar/contracts/contracts.eg provides(gives), the contracts giving all of a gap's gives (the map names
+#     that file in SE5). A gap a source fills is closed naming the entry and version; one none fills stays open, saying every source asked
+#     (§1.2). gaps.eg now carries each body and chain gap's takes and gives. tests/reuse.eg 4/4 (a fixture gap Pillar fills, pillar:gap, is
+#     closed with no model; the rest stay open); Pillar's own contracts tests 5/5.
+#   - SE6: emerge/kinds/spec/dag.eg orders every node (parts, end-state items, and a gap node before what wants a give nobody gives), lists
+#     each node's prerequisites, refuses a cycle naming it exactly, and reports a phase whose depends_on contradicts its nodes (a node names
+#     its phase; the phase deps are the caller's, read from the map). tests/dag.eg 4/4.
+#   - Open: schemas and each system's drawbridge as reuse sources (the drawbridge his "maybe", to confirm); adding every passed part to
+#     Pillar comes after SE10 passes parts.

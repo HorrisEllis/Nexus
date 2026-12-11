@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913765
+exported_at: 1796996774555
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913765
-lastSeenAt: 1796417913765
+firstSeenAt: 1796996774555
+lastSeenAt: 1796996774555
 fingerprint: null
 payload:
   for: SE9_emit_what_is_determined
@@ -50,14 +50,13 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE11_it_compiles_itself
     blockedBy:
-      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE5_reuse_from_pillar_first
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
     unlocks:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
     conflicts: []
     dangling: []
     lines:
-      - layer 6 · blocked by SE5_reuse_from_pillar_first, SE7_a_gate_on_every_edge
+      - layer 6 · blocked by SE7_a_gate_on_every_edge
       - 'depends on (2): SE5_reuse_from_pillar_first, SE7_a_gate_on_every_edge · all upstream 8'
       - >-
         needed by (1): SE10_the_gaps_to_the_agents · all downstream 2 · finishing it unlocks

@@ -1,0 +1,51 @@
+// emerge/kinds/spec/tests/dag.eg — the DAG and its prerequisites (MOD-SPEC-DAG, SE6). Run from the repository's folder:
+// emerge.exe emerge/kinds/spec/tests/dag.eg -o <exe> --test --target windows, then the exe.
+// SE6's proof: "fixture: a cycle is named exactly; a phase whose depends_on contradicts its nodes is reported".
+use "../shape.eg" as SH
+use "../dag.eg" as D
+
+fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
+fn spec_of(t: string): map = SH.read(t).spec
+
+// each part names its phase
+fn phased(): string {
+  var t = replace(base(), "      level = 0\n", "      level = 0\n      phase = \"P1\"\n")
+  t = replace(t, "      level = 1\n", "      level = 1\n      phase = \"P2\"\n")
+  return replace(t, "      level = 2\n", "      level = 2\n      phase = \"P3\"\n")
+}
+
+test "every node after everything it takes from; each node's prerequisites" {
+  let d = D.of(spec_of(base()), {})
+  expect d.ok and d.order == ["store", "format", "reader", "reads_own"], json(d.order)
+  expect d.prereqs.reader == ["format"] and d.prereqs.reads_own == ["reader"] and d.prereqs.store == [], json(d.prereqs)
+}
+
+test "a need nobody gives is a gap node, placed before what wants it" {
+  let d = D.of(spec_of(replace(base(), "      needs = [\"text\"]\n", "      needs = [\"text\", \"proof\"]\n")), {})
+  expect d.ok and len(d.order) == 5 and index_of(d.order, "gap:proof") < index_of(d.order, "reads_own"), json(d.order)
+  expect d.prereqs.reads_own == ["reader", "gap:proof"], json(d.prereqs.reads_own)
+}
+
+test "a cycle is refused and named exactly" {
+  let d = D.of(spec_of(replace(base(), "      takes = [\"bytes\"]\n", "      takes = [\"bytes\", \"text\"]\n")), {})
+  expect not d.ok and d.cycle == ["format", "reader"], json(d.cycle)
+  expect find_text(d.why, "format -> reader -> format") >= 0, d.why
+  expect d.order == ["store"], json(d.order)
+}
+
+test "the phases agree with their nodes; one whose depends_on contradicts them is reported" {
+  let good = D.of(spec_of(phased()), { P2: ["P1"], P3: ["P2"] })
+  expect good.ok, good.why
+  let bad = D.of(spec_of(phased()), { P2: [], P3: ["P2"] })
+  expect not bad.ok and len(bad.disagree) == 1 and bad.disagree[0].phase == "P2" and bad.disagree[0].needs == "P1", json(bad.disagree)
+  expect find_text(bad.why, "P2 does not depend on P1 (format takes from store)") >= 0, bad.why
+}
+
+fn index_of(xs: list, x: any): int {
+  var i = 0
+  for y in xs {
+    if y == x { return i }
+    i = i + 1
+  }
+  return -1
+}

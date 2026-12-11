@@ -158,3 +158,21 @@ modules:
     exports: ["of(spec_text, shape) → { ok, spec, gaps: [{ id, missingVariable, affectedConstraint, source, level, tension, line }], why }"]
     relationalfield_pipeline: ["every gap names missingVariable and affectedConstraint (pillar:gap)", "one gap per hole", "tension = what waits on it, transitively; most pressed first"]
     open: ["shadow space and Intelligence's gap tools (SE4's expansion), by their owners' routes"]
+  MOD-SPEC-REUSE:
+    id: module:emerge:spec-reuse
+    path: emerge/kinds/spec/reuse.eg
+    phase: SE5_reuse_from_pillar_first (0.60.882)
+    state: built 0.60.882
+    test: emerge/kinds/spec/tests/reuse.eg (4 passed)
+    his: "Also need to add Reuses from pillar first" · "from nexus first, then only generate if needed."
+    exports: ["close(gaps, sources) → { closed: [{ gap, by, entry, version }], open: [{ gap, asked }] }", "from_pillar(provides, name) → a source"]
+    relationalfield_pipeline: ["a gap closed by reuse names the entry and its version", "a gap left open says every source asked", "no source is known here: each is handed in, answered by its owner"]
+    open: ["schemas and drawbridges as sources", "passed parts added to Pillar (after SE10)"]
+  MOD-SPEC-DAG:
+    id: module:emerge:spec-dag
+    path: emerge/kinds/spec/dag.eg
+    phase: SE6_the_dag_and_prerequisites (0.60.882)
+    state: built 0.60.882
+    test: emerge/kinds/spec/tests/dag.eg (4 passed)
+    exports: ["of(spec, phase_deps) → { ok, order, prereqs, cycle, disagree, why }"]
+    relationalfield_pipeline: ["a topological order, or the cycle named exactly", "every phase's depends_on agrees with its nodes, else reported"]

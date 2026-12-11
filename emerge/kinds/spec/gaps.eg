@@ -62,6 +62,8 @@ fn of(spec_text: string, shape: map): map {
     var line = spec.line
     if has(parts, g.wanted_by) { lvl = _level(parts[g.wanted_by]); line = parts[g.wanted_by].line }
     var x = _gap("chain", g.need, g.wanted_by + " needs " + g.need + " and no part gives it", lvl, line)
+    x.takes = []
+    x.gives = [g.need]
     x.tension = 1 + len(_downstream(g.wanted_by, plan.edges))
     out = push(out, x)
   }
@@ -69,6 +71,8 @@ fn of(spec_text: string, shape: map): map {
     let p = parts[name]
     if not has(p.fields, "body") or p.fields.body == "" {
       var x = _gap("body", name + ".body", "what " + name + " gives: " + join(map(get(p.fields, "gives", []), fn(v) = str(v)), ", "), _level(p) + 1, p.line)
+      x.takes = get(p.fields, "takes", [])
+      x.gives = get(p.fields, "gives", [])
       x.tension = len(_downstream(name, plan.edges))
       out = push(out, x)
     }

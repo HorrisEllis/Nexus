@@ -1,0 +1,12 @@
+// CHANGELOG-0.60.882: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-882-2026-12-11-spec-compiler-se5-se6 : section id "changelog.0.60.882.s-0-60-882-2026-12-11-spec-compiler-se5-se6" uuid "b247141a-93dd-4a48-bfa9-9e6e10f1fafd" {
+  # 0.60.882 — 2026-12-11 — the spec compiler in Emerge: reuse before anything is generated (SE5), the DAG and its prerequisites (SE6)
+  James, 2026-12-11: "just get the spec compiler completed." · 2026-12-04: "Also need to add Reuses from pillar first" · "Dag and pre-req per gate"
+
+  - SE5: emerge/kinds/spec/reuse.eg asks the places it is handed, in order, each answered by its owner; Pillar answers from its own file,
+    pillar/contracts/contracts.eg provides(gives). A gap a source fills is closed, naming the entry and version; a gap none fills stays open,
+    saying who was asked. 4/4 (pillar:gap closes a fixture's gap with no model). Pillar's own contracts tests 5/5.
+  - SE6: emerge/kinds/spec/dag.eg orders every part, end-state item and gap node by what it takes, lists each node's prerequisites, refuses a
+    cycle naming it exactly, and reports a phase whose depends_on contradicts its nodes. 4/4.
+}

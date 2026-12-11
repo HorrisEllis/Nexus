@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913760
+exported_at: 1796996774548
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913760
-lastSeenAt: 1796417913760
+firstSeenAt: 1796996774548
+lastSeenAt: 1796996774548
 fingerprint: null
 payload:
   for: SE7_a_gate_on_every_edge
@@ -49,18 +49,18 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE11_it_compiles_itself
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
-    blockedBy:
-      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+    blockedBy: []
     unlocks:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
     conflicts: []
     dangling: []
     lines:
-      - layer 5 · blocked by SE6_the_dag_and_prerequisites
+      - layer 5 · ready
       - 'depends on (1): SE6_the_dag_and_prerequisites · all upstream 6'
       - >-
         needed by (2): SE8_the_axioms_as_gates, SE9_emit_what_is_determined · all downstream 4 ·
-        finishing it unlocks SE8_the_axioms_as_gates
+        finishing it unlocks SE8_the_axioms_as_gates, SE9_emit_what_is_determined
     edges:
       - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
         kind: declared
