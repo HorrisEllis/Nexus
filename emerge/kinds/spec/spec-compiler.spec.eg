@@ -4,6 +4,10 @@
 // it is handed and what it answers; tests/self.eg compiles this file and holds the hand-written modules to it: every module a part uses is a
 // part before it in the DAG (the map and the terrain agree, his 2026-12-10 "map and terrain bridged"), and the axiom below holds of every
 // module's text. No body is stated here: each part's body is its hand-written module, so the gaps are exactly the bodies, one per part.
+// James Brooks, 2026-12-11: "emerge spec compiler should be .eg not yaml." So this file is the compiler's one spec: what was its YAML module
+// spec (emerge/emerge/spec/spec-kind.spec, MOD-SPEC-*) is folded in here, each module's record on its part (module, map, state, test, his,
+// exports, holds, open), and the two modules that are not a step of compile (genesis, the kind's handler) in the modules box below. The YAML
+// file is gone. A part's map phase is written map, not phase: dag.eg reads a part's phase as a phase node to check against phase_deps.
 field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3-7c050fa8ccd6" {
   field identity : identity id "spec.spec_compiler.identity" uuid "79e35983-fb67-430d-84f1-baeecb8f51bb" {
     name = "spec_compiler"
@@ -11,9 +15,10 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
     file = "emerge/kinds/spec/compile.eg"
   }
   field context : context id "spec.spec_compiler.context" uuid "39e184e2-f559-4d85-a09d-55e7b41756d9" {
-    sources = ["docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec", "emerge/emerge/spec/spec-kind.spec", "emerge/kinds/spec.eg"]
+    sources = ["docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec", "emerge/kinds/spec.eg"]
     history = "the old spec compiler (raid/pipeline/idearium/spec-engine/spec-compiler), rebuilt from Emerge's own primitives: fields and kinds (his 2026-12-06)"
     relationships = ["emerge/kinds/spec.eg: the kind whose shape every spec is checked against", "pillar/contracts/contracts.eg: a reuse source", "raid/pipeline: runs the .pipeline it writes"]
+    his = ["rebuild the spec compiler from emerge primitives. fields, kinds, like using the primitives create a field, like using the genasis spec as the structure and everything else filles in, builds on from that. like can you make the genesis spec into all the components without anything added. like a hollow shell awaiting a core kind? like everything waits for the idea and slots into the empty core. (2026-12-06)", "no emerge replaces yaml. (2026-12-06)", "emerge spec compiler should be .eg not yaml (2026-12-11)"]
   }
   field intent : intent id "spec.spec_compiler.intent" uuid "a34a0af2-c376-4b56-9cc1-89df9d037c6f" {
     functions = ["compile", "report", "write"]
@@ -40,6 +45,15 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["shape", "spec"]
       fails = "a kind with no shape, or a file that is not exactly one spec"
       level = 0
+      module = "module:emerge:spec-shape"
+      map = "SE1_a_spec_is_an_emerge_file (slice a, 0.60.877)"
+      state = "built 0.60.877"
+      test = "emerge/kinds/spec/tests/shape.eg (7 passed; one mutation caught: a missing field let through, two tests failed)"
+      reads = "emerge/kinds/spec.eg (the spec kind and its shape, as data; shape.eg holds none of it; moved from emerge/kinds/spec/spec.kind.eg 0.60.885 so the kinds registry finds it)"
+      his = ["like specs should be fields i feel like.", "specs, schemas, templates, define the shape of the structure of the field.", "nothing in the core should be hardcoded", "i just need the core finished"]
+      exports = ["shape_of(kind_text) → { ok, boxes, schemas: { <name>: { needs, at_least, each } }, why } read from the spec kind's shape box", "check(spec_text, shape) → { ok, spec, refused: [{ box, line, why }], why } every box the shape names, each against its own schema; every refusal, not the first", "check_file(path, kind_path)", "schemas_from(box) → { ok, boxes, schemas, why } the one reader of a box of schemas (the kind's shape; a template), 0.60.878", "check_box(b, path, schema, schemas) → [{ box, line, why }] the one block checker (a filled block and a synthesized one), 0.60.878", "read(text) → { ok, spec, why }; block(spec, name); items(blk, kind): the spec readers chain.eg uses, 0.60.879", "each is checked by the inner fields' KIND (field <name> : <kind>), 0.60.879; it was by name"]
+      holds = ["the shape is the kind's data: a box added to emerge/kinds/spec.eg is checked with no change to shape.eg (tested)", "a missing box is refused by name with the spec's line; a short box names what it lacks with its own line"]
+      open = ["slice b: built 0.60.878, the template and block parts", "slice c: genesis.spec as an Emerge file of field boxes, the default schema (his 2026-12-10)"]
     }
     field template : part id "spec.spec_compiler.parts.template" uuid "7e9c9fd8-c5b6-4c4b-a0cf-2cce06e0c09f" {
       file = "emerge/kinds/spec/template.eg"
@@ -47,6 +61,14 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["bound"]
       fails = "a template that changes a block, or of another kind"
       level = 1
+      module = "module:emerge:spec-template"
+      map = "SE1_a_spec_is_an_emerge_file (slice b, 0.60.878)"
+      state = "built 0.60.878 (not 0.60.754's template.eg, which copied genesis hollow and became genesis.eg by his correction)"
+      test = "emerge/kinds/spec/tests/template.eg (5 passed; one mutation caught: a template's needs dropped when it narrows, 4/5)"
+      his = ["yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize.", "the respective system.", "no emerge replaces yaml.", "nothing in the core should be hardcoded"]
+      exports = ["read(text) → { ok, name, id, of, boxes, schemas, why } the one field of kind template, read by shape.eg's schemas_from", "bound(shape, template) → a shape (shape.eg's form, from: [kind, template id]) the kind's blocks, then the template's; or { ok: false, why }", "bound_file(kind_path, template_path)", "bound_default(kind_path) → the kind's shape with its default_schema laid over it (genesis.template.eg, SE1 c, 0.60.880); the kind's shape alone, said, when it names none"]
+      holds = ["the kind's shape is the floor: every block it asks for stays; a template adds blocks and narrows the kind's (needs joined, the higher at_least)", "a template that changes what a block holds (each), bounds another kind, says no of, or names a block with no schema is refused, naming it"]
+      open = ["the first real template: emerge/kinds/spec/genesis.template.eg (0.60.880), Emerge's genesis, the default schema for a new system; tests/genesis_template.eg 7/7, one mutation caught", "Idearium's blocks.yaml as a template .eg, kept by Idearium (his 'the respective system'), is his to place"]
     }
     field block : part id "spec.spec_compiler.parts.block" uuid "5d0163f5-18b1-402e-9824-30f42c6c8560" {
       file = "emerge/kinds/spec/block.eg"
@@ -54,6 +76,14 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["blocks"]
       fails = "a synthesized block that does not meet its schema"
       level = 1
+      module = "module:emerge:spec-block"
+      map = "SE1_a_spec_is_an_emerge_file (slice b, 0.60.878)"
+      state = "built 0.60.878"
+      test = "emerge/kinds/spec/tests/block.eg (7 passed; one mutation caught: a synthesized block landing unchecked, 6/7)"
+      his = ["each as blocks to fill in or synthesize.", "like each block can be gated, also."]
+      exports = ["blocks(spec_text, shape, synth) → { ok, spec, blocks: [{ name, state, line, box, why }], gaps: [{ box, line, why }], why } state filled, synthesized or gap", "blocks_file(path, shape, synth)"]
+      holds = ["a block is filled when the spec states it whole, synthesized when its synthesizer gives it whole, else a gap named with its line", "a synthesized block passes the same schema as a filled one (shape.eg check_box); a synthesizer that gives nothing, the wrong block, or a short one leaves a gap that says so", "block.eg holds no synthesizer: they are the caller's, by block name; each sees the spec, the block as written, and the blocks settled before it"]
+      open = ["the synthesizers: SE2 (identity, context, intent), SE3 (contract, end state), SE10 (a build agent behind its relational field)"]
     }
     field identity : part id "spec.spec_compiler.parts.identity" uuid "08603435-8f92-4f3a-ab6c-407da88079d5" {
       file = "emerge/kinds/spec/identity.eg"
@@ -61,6 +91,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["identity"]
       fails = "a spec that does not write back canonically"
       level = 1
+      module = "module:emerge:spec-identity"
+      map = "SE2_identity_context_intent (0.60.879)"
+      state = "built 0.60.879 (written in the 2026-12-09–11 sessions, merged on his \"Yes, merge it\")"
+      test = "emerge/kinds/spec/tests/identity.eg (3 passed)"
+      exports = ["canonical(spec) → the spec in box.eg's one canonical form", "of(spec) → { id, uuid, hash } hash the SHA-256 of the canonical form, hex"]
+      holds = ["the same spec gives the same hash every time, however spaced; one changed value gives another"]
     }
     field context : part id "spec.spec_compiler.parts.context" uuid "5f2bbc91-97d1-4327-baef-5deec1fb5254" {
       file = "emerge/kinds/spec/context.eg"
@@ -68,6 +104,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["context"]
       fails = "a source that cannot be read"
       level = 1
+      module = "module:emerge:spec-context"
+      map = "SE2_identity_context_intent (0.60.881)"
+      state = "built 0.60.881"
+      test = "emerge/kinds/spec/tests/context_intent.eg (4 passed, with the intent part)"
+      exports = ["of(spec) → { history, relationships, sources: [{ name, found }], gaps }"]
+      holds = ["context names its sources: none named is a gap; each named source is opened, one that cannot be read is a gap naming it"]
     }
     field intent : part id "spec.spec_compiler.parts.intent" uuid "ab1c7459-5b17-4208-8488-3d16718585f7" {
       file = "emerge/kinds/spec/intent.eg"
@@ -75,6 +117,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["intent"]
       fails = "no purpose"
       level = 1
+      module = "module:emerge:spec-intent"
+      map = "SE2_identity_context_intent (0.60.881)"
+      state = "built 0.60.881"
+      test = "emerge/kinds/spec/tests/context_intent.eg (4 passed, with the context part)"
+      exports = ["of(spec) → { functions, capabilities, purpose, gaps }"]
+      holds = ["intent as the spec declares it, nothing inferred; no purpose is a gap"]
     }
     field contract : part id "spec.spec_compiler.parts.contract" uuid "bf28a479-ae33-4eb4-a952-4b7ef1c196c4" {
       file = "emerge/kinds/spec/contract.eg"
@@ -82,6 +130,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["constraints"]
       fails = "a contract that states nothing that must hold"
       level = 1
+      module = "module:emerge:spec-contract"
+      map = "SE3_contract_and_end_state (0.60.881)"
+      state = "built 0.60.881"
+      test = "emerge/kinds/spec/tests/contract_end_state.eg (4 passed, with the end_state part)"
+      exports = ["of(spec) → { constraints: [{ says, line }], gaps }"]
+      holds = ["each thing that must hold is a constraint in the spec's words; a contract stating none is a gap"]
     }
     field end_state : part id "spec.spec_compiler.parts.end_state" uuid "f718e925-7110-465d-979c-dfc00da70f49" {
       file = "emerge/kinds/spec/end_state.eg"
@@ -89,6 +143,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["expectations"]
       fails = "an expectation that names no give"
       level = 1
+      module = "module:emerge:spec-end-state"
+      map = "SE3_contract_and_end_state (0.60.881)"
+      state = "built 0.60.881"
+      test = "emerge/kinds/spec/tests/contract_end_state.eg (4 passed, with the contract part)"
+      exports = ["of(spec) → { expectations: [{ name, needs, line }], gaps }"]
+      holds = ["every end-state item names at least one give, or it is a gap naming it"]
     }
     field chain : part id "spec.spec_compiler.parts.chain" uuid "818aba91-9044-4cbc-8f2f-38a55fe45a0e" {
       file = "emerge/kinds/spec/chain.eg"
@@ -96,6 +156,14 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["plan"]
       fails = "a need no part gives, left unsaid"
       level = 1
+      module = "module:emerge:spec-chain"
+      map = "SE3_contract_and_end_state (0.60.879)"
+      state = "built 0.60.879 (written in the 2026-12-09–11 sessions; merged on his \"Yes, merge it\", rewired to read through shape.eg)"
+      test = "emerge/kinds/spec/tests/chain.eg (7 passed; one mutation caught: the backward pass removed, 3/7)"
+      his = ["each contract should plan birectionally from the end state to the contract.", "Yes the same way I reason. Bidirectional causal changing."]
+      exports = ["plan(spec) → { edges: [{ from, to, carries }], layers: [[name]], gaps: [{ need, wanted_by }], side_effects: [{ give, by }], reachable, holds }"]
+      holds = ["backward from each expectation's needs, forward from each part's gives; a need with no giver is a gap, a give nothing needs a side effect: reported, never refused", "the blocks are read through shape.eg (read, block, items); a takes, gives or needs written as one string counts as a list of one"]
+      open = ["lib/intent-flow.js archived when chain.eg passes the same tests (IF-05 among them), the map's SE3 expansion"]
     }
     field axioms : part id "spec.spec_compiler.parts.axioms" uuid "62b132bc-85dc-440b-ad5b-cddbe09a0927" {
       file = "emerge/kinds/spec/axioms.eg"
@@ -103,6 +171,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["axiom checks"]
       fails = "an axiom named with no check, left unsaid"
       level = 1
+      module = "module:emerge:spec-axioms"
+      map = "SE8_the_axioms_as_gates (0.60.883; spec-named axioms only, CRF1 HELD)"
+      state = "built 0.60.883"
+      test = "emerge/kinds/spec/tests/axioms.eg (4 passed)"
+      exports = ["of(spec, checks) → { axioms, gaps }", "judge(spec, checks, bodies) → { ok, refused }"]
+      holds = ["every axiom a spec names has a check or is a named gap", "a check is data in the spec (refuses, requires, governs) or handed in by its owner"]
     }
     field gaps : part id "spec.spec_compiler.parts.gaps" uuid "8af8a1b1-1559-4582-974b-e9ae7c66ca8a" {
       file = "emerge/kinds/spec/gaps.eg"
@@ -110,6 +184,14 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["gaps"]
       fails = "a hole counted twice, or not at all"
       level = 2
+      module = "module:emerge:spec-gaps"
+      map = "SE4_the_gaps (0.60.881)"
+      state = "built 0.60.881"
+      test = "emerge/kinds/spec/tests/gaps.eg (4 passed)"
+      his = ["all the gaps inbetween the contract and the end state", "my brain hates gaps but tension is how i create."]
+      exports = ["of(spec_text, shape) → { ok, spec, gaps: [{ id, missingVariable, affectedConstraint, source, level, tension, line }], why }"]
+      holds = ["every gap names missingVariable and affectedConstraint (pillar:gap)", "one gap per hole", "tension = what waits on it, transitively; most pressed first"]
+      open = ["shadow space and Intelligence's gap tools (SE4's expansion), by their owners' routes"]
     }
     field dag : part id "spec.spec_compiler.parts.dag" uuid "7e66aacc-04cf-492e-a8f2-974835adcee1" {
       file = "emerge/kinds/spec/dag.eg"
@@ -117,6 +199,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["dag"]
       fails = "a cycle not named exactly"
       level = 2
+      module = "module:emerge:spec-dag"
+      map = "SE6_the_dag_and_prerequisites (0.60.882)"
+      state = "built 0.60.882"
+      test = "emerge/kinds/spec/tests/dag.eg (4 passed)"
+      exports = ["of(spec, phase_deps) → { ok, order, prereqs, cycle, disagree, why }"]
+      holds = ["a topological order, or the cycle named exactly", "every phase's depends_on agrees with its nodes, else reported"]
     }
     field reuse : part id "spec.spec_compiler.parts.reuse" uuid "17a6d759-5a16-4a74-be70-d8c3119c70b7" {
       file = "emerge/kinds/spec/reuse.eg"
@@ -124,6 +212,14 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["closed"]
       fails = "a gap closed without naming its entry"
       level = 3
+      module = "module:emerge:spec-reuse"
+      map = "SE5_reuse_from_pillar_first (0.60.882)"
+      state = "built 0.60.882"
+      test = "emerge/kinds/spec/tests/reuse.eg (4 passed)"
+      his = ["Also need to add Reuses from pillar first", "from nexus first, then only generate if needed."]
+      exports = ["close(gaps, sources) → { closed: [{ gap, by, entry, version }], open: [{ gap, asked }] }", "from_pillar(provides, name) → a source"]
+      holds = ["a gap closed by reuse names the entry and its version", "a gap left open says every source asked", "no source is known here: each is handed in, answered by its owner"]
+      open = ["schemas and drawbridges as sources", "passed parts added to Pillar (after SE10)"]
     }
     field relationalfield : part id "spec.spec_compiler.parts.relationalfield" uuid "7462455f-370d-47bf-955b-2ed25086d2bb" {
       file = "emerge/kinds/spec/relationalfield.eg"
@@ -131,6 +227,13 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["fields"]
       fails = "a field checking less than the one before it"
       level = 3
+      module = "module:emerge:spec-relationalfield"
+      map = "SE7_a_gate_on_every_edge (0.60.883; relational fields by his 2026-12-10 word)"
+      state = "built 0.60.883"
+      test = "emerge/kinds/spec/tests/relationalfield.eg (6 passed)"
+      his = ["we stop using gates. we use relational fields (2026-12-10)", "each gate builds upon the last", "like each block can be gated, also. (2026-12-04)"]
+      exports = ["of(spec) → { fields, why }", "blocks(spec, shape)", "missing(fields, dag)", "weaker(fields)", "judge(fields, order, broke)", "write(fields, name)"]
+      holds = ["every edge has its field", "no field checks less than one it builds on", "a broken requirement stops at its edge, only what waits on it"]
     }
     field emit : part id "spec.spec_compiler.parts.emit" uuid "bdf3dd18-1599-4fd0-8606-b71d2b08e032" {
       file = "emerge/kinds/spec/emit.eg"
@@ -138,6 +241,12 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["emitted"]
       fails = "two emits of one spec that differ"
       level = 4
+      module = "module:emerge:spec-emit"
+      map = "SE9_emit_what_is_determined (0.60.884)"
+      state = "built 0.60.884; expanded 0.60.886 (each part's body its own file, each hole's question <part>.ask.eg, S.check.eg the fields as one program the engine runs)"
+      test = "emerge/kinds/spec/tests/emit.eg (6 passed, 0.60.886); the emitted S.test.eg built and run (holes fail, filled pass)"
+      exports = ["out(spec_text, shape) → { ok, spec, files: [{ path, text }], holes: [{ part, gap, tension }], why }", "out_in(spec_text, shape, dir, model) → the same, its questions writing into dir", "body_name(spec, part)", "examples_of(spec, p)", "write_out(r, dir) → [path]"]
+      holds = ["each part its own file", "a hole is Emerge's gap statement naming its gap and its brief", "twice byte-equal", "each file's SHA-256 in the manifest"]
     }
     field briefs : part id "spec.spec_compiler.parts.briefs" uuid "02b24ef7-174f-4dce-ad79-8043c477beda" {
       file = "emerge/kinds/spec/briefs.eg"
@@ -145,6 +254,13 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["pipeline"]
       fails = "a step carrying more than its part"
       level = 5
+      module = "module:emerge:spec-briefs"
+      map = "SE10_the_gaps_to_the_agents (0.60.884)"
+      state = "built 0.60.884; expanded 0.60.886 (his \"expand each steps\" · \"the steps are agnostic\": per hole <part>-fill, a script step running raid/pipeline/code-piece.eg on its question, gate emerge; <part>-check, a script step running S.check.eg, gate build-pieces; whole, gate check)"
+      test = "emerge/kinds/spec/tests/briefs.eg (7 passed, 0.60.886); validated by raid/automation/pipeline.js validate(); its steps run by raid/automation/scripts.js"
+      exports = ["plan(r, dir, prereqs) → pipeline payload", "task_id(part, step)", "envelope(p, system)", "file_text(e)", "write_to(e, folder) → path"]
+      holds = ["every hole is a step", "no step's input carries more than its part", "each step waits on the holes it takes from"]
+      open = ["the runner per step (raid/pipeline/code-piece.eg): coder's reading, to confirm"]
     }
     field compile : part id "spec.spec_compiler.parts.compile" uuid "3750b1df-c9fb-42e0-8d8f-4c7fdb7f972d" {
       file = "emerge/kinds/spec/compile.eg"
@@ -152,6 +268,39 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
       gives = ["compiled"]
       fails = "a phase skipped or run out of order"
       level = 6
+      module = "module:emerge:spec-compile"
+      map = "SE11_it_compiles_itself (0.60.885)"
+      state = "built 0.60.885"
+      test = "emerge/kinds/spec/tests/self.eg (6 passed: this file compiled by it)"
+      his = ["just get the spec compiler completed. did you integrate the core logic into emerge? (2026-12-11)"]
+      exports = ["compile(spec_text, shape, sources, checks, dir) → { ok, spec, why, shape, gaps, reuse, dag, fields, missing, weaker, axioms, emitted, pipeline }", "report(c) → [line]", "write(c, dir, pipelines, system) → [path]"]
+      holds = ["every phase in order", "only what no source fills goes on to be generated", "it compiles itself: its gaps are listed and nothing else differs"]
+    }
+  }
+  // the spec kind's modules that are not a step of compile: genesis (an idea mapped onto the genesis template) and the kind's handler
+  // (a spec opened is compiled). Not parts: no part takes from them, and a part here would be a hole to fill. The shape names no modules
+  // box, so the compiler reads none of it; it is the record, kept with the rest.
+  field modules : modules id "spec.spec_compiler.modules" uuid "068b0ca8-296d-4bdb-8656-29847249c349" {
+    field genesis : module id "spec.spec_compiler.modules.genesis" uuid "e12388fd-53c6-4fa9-bcfc-3d9f61d77afe" {
+      file = "emerge/kinds/spec/genesis.eg"
+      module = "module:emerge:spec-genesis"
+      map = "SE1_a_spec_is_an_emerge_file, SE6_the_dag_and_prerequisites"
+      state = "built 0.60.755 (0.60.754's template.eg renamed and corrected; its hollow copy of genesis removed)"
+      test = "emerge/kinds/spec/tests/genesis.eg (3 passed)"
+      his = ["we have a genesis template. i didnt ask for a new one.", "not every component gets copies only onces needed for the idea.", "dag from every layer from the relationship from each component"]
+      exports = ["read(text) → { version, spine, roots, binds, axioms: [{ name, says, domain }], domains: [{ name, terms }], files: [{ name, uuid, intent, summary, source, depends }], schemas }", "needed(g, picks) → { components: [{ path, id, intent, summary, depends }], added, unknown } the picks and everything they depend on, in genesis's order", "layers(components) → [[path]] layer 0 depends on nothing inside the idea; each next layer only on layers before it; a cycle is said", "edges(components) → [{ from, to }]", "map_idea(g, idea, picks) → { idea, from, components, layers, edges, added, unknown }"]
+      holds = ["genesis is read, never copied: the template stays raid/pipeline/idearium/spec-engine/templates/genesis.spec", "only the picked components and their depends closure are taken; a pick genesis does not have is returned as unknown, never invented"]
+      behaviors = ["config.js alone takes 2 components in 2 layers (it and what it depends on)", "server.js takes 20 of 71 components in 5 layers, 25 edges"]
+      errors = ["a pick not in genesis: listed in unknown; nothing taken for it"]
+      open = ["which components an idea needs is the idea's choice (the workshop, or a build agent behind its gate: SE4, SE10); never guessed here", "his: the specs rebuilt as .eg (\"we need to rebuild the specs i feel like. each use a eg\"), a system kind with a core and a module core (\"maybe\"), the field workshop dynamic toward the compiler"]
+    }
+    field handler : module id "spec.spec_compiler.modules.handler" uuid "e7c05c8d-e743-4acf-ab9a-a3ea63ab772c" {
+      file = "emerge/kinds/spec.eg (field handler : code)"
+      module = "module:emerge:spec-kind-handler"
+      map = "SE11_it_compiles_itself (0.60.885)"
+      state = "built 0.60.885 (the kind moved from emerge/kinds/spec/spec.kind.eg so the registry finds it; runs = true)"
+      does = "a spec opened is compiled: open <spec file> [--out <dir>] [--pipelines <folder>] [--system <name>]"
+      open = ["open's child output does not reach the console (open.eg's own)"]
     }
   }
   field axioms : axioms id "spec.spec_compiler.axioms" uuid "95a39dfe-3098-479f-a4aa-31036219f82e" {

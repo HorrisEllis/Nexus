@@ -35,6 +35,12 @@ use "./ui-build.eg" as uibuild
 use "./run.eg" as runner
 use "./branches.eg" as branches
 
+// James Brooks, 2026-12-11: "3b only. rungs are garbage." One model, no ladder: the 3b alone, named once here so nothing retypes it (his
+// no-hardcoding law). LADDER is a list of one, so every climb (attempt.eg, kind-build.eg, redteam.eg) stays on the 3b and never reaches for
+// a bigger rung that is not installed (what held fd-done_when at hf.co/.../DeepSeek-Coder-V2-Lite). A caller may still pass its own ladder.
+let MODEL = "huihui_ai/qwen2.5-coder-abliterate:3b"
+let LADDER = [MODEL]
+
 wire box.BoxShape.answer -> "box.answer"
 var last = null
 on "box.answer" (a) { last = a }
@@ -324,7 +330,7 @@ else if cmd == "generate" {
   let q = input()
   let f = str(get(q, "file", ""))
   if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
-    print(json(generate.generate(".", f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "huihui_ai/qwen2.5-coder-abliterate:3b")), get(q, "n", 5))))
+    print(json(generate.generate(".", f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", MODEL)), get(q, "n", 5))))
   }
 }
 else if cmd == "build-ui" {
@@ -336,7 +342,7 @@ else if cmd == "build-ui" {
   if len(st) == 0 { print(json({ ok: false, why: "no step " + str(get(q, "step", "")) + " in the end-state framework" })) } else {
     let egx = str(get(q, "egx", EGX))
     let check = [egx + "/build/egx-check.exe"]
-    let ladder = get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"])
+    let ladder = get(q, "ladder", LADDER)
     let r = attempt.run({ dir: str(get(q, "dir", "raid/data/ui/" + st[0].id)), task: uistep.task_for(st[0]), check: check, ladder: ladder, climb: get(q, "climb", 3), max: get(q, "max", 9), door: str(get(q, "door", "http://127.0.0.1:3749")), wants: uistep.expect_for(st[0]) })
     print(json(r))
   }
@@ -382,7 +388,7 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
     let egx = str(get(q, "egx", EGX))
     let o = {
       door: str(get(q, "door", "http://127.0.0.1:3749")),
-      ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
+      ladder: get(q, "ladder", LADDER),
       climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
       compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
       root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus")), round: get(q, "round", 1),
@@ -400,7 +406,7 @@ else if cmd == "ui-plan" or cmd == "ui-element" or cmd == "ui-compose" or cmd ==
   let egx = str(get(q, "egx", EGX))
   let o = {
     door: str(get(q, "door", "http://127.0.0.1:3749")),
-    ladder: get(q, "ladder", ["huihui_ai/qwen2.5-coder-abliterate:3b", "huihui_ai/qwen2.5-coder-abliterate:7b", "hf.co/mradermacher/DeepSeek-Coder-V2-Lite-Instruct-abliterated-i1-GGUF:Q4_K_M"]),
+    ladder: get(q, "ladder", LADDER),
     climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
     compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
     root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus"))
@@ -420,7 +426,7 @@ else if cmd == "work" {
   let q = input()
   let f = str(get(q, "file", ""))
   if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
-    print(json(work.work(f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "huihui_ai/qwen2.5-coder-abliterate:3b")), get(q, "max", 1000))))
+    print(json(work.work(f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", MODEL)), get(q, "max", 1000))))
   }
 }
 else if cmd == "ask" {

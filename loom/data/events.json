@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796535691899,
+ "generatedAt": 1797018510795,
  "byFile": {
   "nexus.architect.src.spec.Blueprint": {
    "emits": [
@@ -500,6 +500,1093 @@
     "watchdog.rate-limit.handled",
     "watchdog.tokens.found"
    ]
+  },
+  "nexus.Compartment-OS.app.desktop.preload": {
+   "emits": [],
+   "listens": [
+    "cos:event"
+   ]
+  },
+  "nexus.Compartment-OS.app.desktop.starting-preload": {
+   "emits": [],
+   "listens": [
+    "cos:starting"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.intake": {
+   "emits": [
+    "intake:file",
+    "kernel:pack-installed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel": {
+   "emits": [
+    "kernel:domain-installed",
+    "kernel:fault",
+    "kernel:mode",
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted",
+    "kernel:silence",
+    "kernel:wire-registered",
+    "kernel:wire-removed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm": {
+   "emits": [
+    "canvas:focus",
+    "canvas:layout",
+    "canvas:resize",
+    "canvas:window-closed",
+    "canvas:window-opened"
+   ],
+   "listens": [
+    "canvas:collapse",
+    "canvas:focus-request"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.expansion": {
+   "emits": [
+    "shell:expanded"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history": {
+   "emits": [],
+   "listens": [
+    "kernel:wire-registered",
+    "kernel:wire-removed",
+    "recipe:done",
+    "recipe:start",
+    "workspace:restored",
+    "workspace:restoring"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-factory": {
+   "emits": [
+    "canvas:focus",
+    "factory:spawned"
+   ],
+   "listens": [
+    "canvas:window-closed",
+    "kernel:organism-unmounted"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-sdk": {
+   "emits": [],
+   "listens": [
+    "kernel:silence"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.preview": {
+   "emits": [],
+   "listens": [
+    "kernel:silence"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.recipes": {
+   "emits": [
+    "recipe:done",
+    "recipe:progress",
+    "recipe:start"
+   ],
+   "listens": [
+    "recipe:run"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.wire-system": {
+   "emits": [],
+   "listens": [
+    "canvas:layout",
+    "canvas:window-opened"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace": {
+   "emits": [
+    "workspace:autosave-failed",
+    "workspace:autosaved",
+    "workspace:backup-imported",
+    "workspace:kept",
+    "workspace:restored",
+    "workspace:restoring"
+   ],
+   "listens": [
+    "intake:file",
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-canvas.tests.harness": {
+   "emits": [
+    "note:trigger"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio": {
+   "emits": [
+    "audio:lines",
+    "audio:ready",
+    "audio:strip",
+    "audio:trim"
+   ],
+   "listens": [
+    "kernel:silence",
+    "midi:note",
+    "note:trigger",
+    "theory:key-change",
+    "transport:bpm",
+    "transport:play"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport": {
+   "emits": [
+    "seq:play",
+    "seq:stop",
+    "transport:bounce",
+    "transport:bpm",
+    "transport:loop",
+    "transport:play",
+    "transport:recorded",
+    "transport:state",
+    "transport:stop",
+    "transport:tick"
+   ],
+   "listens": [
+    "kernel:silence",
+    "transport:recorded"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music": {
+   "emits": [],
+   "listens": [
+    "midi:note",
+    "note:trigger",
+    "theory:key-change",
+    "transport:bpm",
+    "transport:play",
+    "transport:stop",
+    "transport:tick"
+   ]
+  },
+  "nexus.Compartment-OS.archetype.eravos-domains.music.domain": {
+   "emits": [
+    "canvas:collapse",
+    "canvas:focus-request",
+    "theory:key-change",
+    "ui:transport-bpm",
+    "ui:transport-loop",
+    "ui:transport-metronome",
+    "ui:transport-play",
+    "ui:transport-record",
+    "ui:transport-restart",
+    "ui:transport-stop",
+    "ui:transport-tap"
+   ],
+   "listens": [
+    "audio:trim",
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted",
+    "midi:status",
+    "recipe:done",
+    "theory:key-change",
+    "transport:bounce",
+    "transport:bpm",
+    "transport:state",
+    "transport:tick"
+   ]
+  },
+  "nexus.Compartment-OS.automation.pipeline": {
+   "emits": [
+    "automation.pipeline.done"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.blueprint": {
+   "emits": [
+    "host:archetype:assign"
+   ],
+   "listens": [
+    "archetype:assigned"
+   ]
+  },
+  "nexus.Compartment-OS.ci": {
+   "emits": [
+    "ci:run:finished",
+    "ci:run:started",
+    "ci:stage:failed",
+    "ci:stage:started",
+    "ci:vault:unavailable"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.advance-work-phase": {
+   "emits": [
+    "host:compartment:advance-work-phase"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.archetype": {
+   "emits": [
+    "host:archetype:assign",
+    "host:archetype:detect",
+    "host:archetype:import"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.blueprint": {
+   "emits": [
+    "host:blueprint:create",
+    "host:blueprint:destroy",
+    "host:blueprint:import"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.create": {
+   "emits": [
+    "host:compartment:create"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.destroy": {
+   "emits": [
+    "host:compartment:destroy"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.playground": {
+   "emits": [
+    "host:playgrounds:create",
+    "host:playgrounds:destroy",
+    "host:playgrounds:promote",
+    "host:playgrounds:status"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.plugin": {
+   "emits": [
+    "host:plugin:disable",
+    "host:plugin:enable",
+    "host:plugin:install",
+    "host:plugin:remove"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.run": {
+   "emits": [
+    "comp:process:stdin"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.start": {
+   "emits": [
+    "host:compartment:start"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.stop": {
+   "emits": [
+    "host:compartment:stop"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.cli.commands.vault": {
+   "emits": [
+    "host:vault:delete",
+    "host:vault:export",
+    "host:vault:get",
+    "host:vault:grant",
+    "host:vault:import",
+    "host:vault:revoke",
+    "host:vault:set"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.foundation.file-browser": {
+   "emits": [
+    "comp:file:written"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.foundation.snapshot": {
+   "emits": [
+    "host:snapshot:restored",
+    "nexus:snapshot:written"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.host": {
+   "emits": [
+    "comp:process:kill",
+    "comp:process:spawn"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.host.system-map": {
+   "emits": [
+    "host:map:updated"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.manager.notices": {
+   "emits": [
+    "cos.notice"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.manager.server": {
+   "emits": [
+    "cos.console",
+    "cos.ledger",
+    "cos.pipeline.synced",
+    "cos.storage",
+    "cos.system.state",
+    "cos.usage"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.manager.updates": {
+   "emits": [
+    "cos.update"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.manager": {
+   "emits": [],
+   "listens": [
+    "compartment.bus.create",
+    "compartment.create.request",
+    "compartment.gate.run",
+    "compartment.status.request"
+   ]
+  },
+  "nexus.Compartment-OS.pipeline": {
+   "emits": [
+    "pipeline.profile.paused",
+    "pipeline.profile.resumed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.playground.compare": {
+   "emits": [
+    "comp:compare:done",
+    "comp:compare:started"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.playground.llm-lab": {
+   "emits": [
+    "lab.session.created"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.playground.sandbox": {
+   "emits": [
+    "comp:sandbox:error",
+    "comp:sandbox:exited",
+    "comp:sandbox:output-limit",
+    "comp:sandbox:started",
+    "comp:sandbox:stderr",
+    "comp:sandbox:stdout",
+    "comp:sandbox:timeout"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.playgrounds.kernel": {
+   "emits": [
+    "comp:process:kill",
+    "comp:process:spawn"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-electron.main": {
+   "emits": [],
+   "listens": [
+    "input:rate_limited",
+    "input:rejected"
+   ]
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.bus": {
+   "emits": [
+    "bus:meta:observer_error"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry": {
+   "emits": [
+    "node:evicted",
+    "node:registered",
+    "node:revived",
+    "node:state:dead",
+    "node:state:degraded",
+    "node:updated"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep": {
+   "emits": [
+    "bus:all.a",
+    "bus:all.b",
+    "bus:basic",
+    "bus:enrich",
+    "bus:err.safe",
+    "bus:multi",
+    "bus:mutate",
+    "bus:off",
+    "bus:once",
+    "bus:seq",
+    "bus:sig.check",
+    "bus:ts",
+    "bus:unsub",
+    "bus:wild.1",
+    "bus:wild.2",
+    "capture.test",
+    "count.gate",
+    "err.gate",
+    "listener.ev",
+    "log.ev",
+    "log.off",
+    "log.pending.miss",
+    "multi.a",
+    "multi.b",
+    "no.gate",
+    "no.gate.here",
+    "off.ev",
+    "ok.test",
+    "q.a",
+    "q.b",
+    "qst.hit",
+    "qst.miss",
+    "result.test",
+    "setlevel.test",
+    "sub.event"
+   ],
+   "listens": [
+    "bus:basic",
+    "bus:enrich",
+    "bus:err.safe",
+    "bus:multi",
+    "bus:mutate",
+    "bus:off",
+    "bus:once",
+    "bus:seq",
+    "bus:sig.check",
+    "bus:ts",
+    "bus:unsub"
+   ]
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core": {
+   "emits": [
+    "count.test",
+    "enrich:test",
+    "err:test",
+    "error.event",
+    "event.a",
+    "event.b",
+    "listener.test",
+    "log.ok",
+    "log.pending.unregistered",
+    "log.test",
+    "once:test",
+    "query.a",
+    "query.b",
+    "sub.event",
+    "test.event",
+    "test:event",
+    "unsub:test"
+   ],
+   "listens": [
+    "enrich:test",
+    "err:test",
+    "once:test",
+    "test:event",
+    "unsub:test"
+   ]
+  },
+  "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-heartbeat": {
+   "emits": [
+    "heartbeat:pulse",
+    "node:dead",
+    "node:degraded"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.desktop-driver": {
+   "emits": [
+    "cos.desktop.act"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.input-injector": {
+   "emits": [
+    "input:coalesced",
+    "input:injected",
+    "input:rate_limited",
+    "input:rejected",
+    "lock:changed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.session-token": {
+   "emits": [
+    "authority:ready",
+    "token:expired",
+    "token:issued",
+    "token:rejected",
+    "token:revoked",
+    "token:verified"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.remote-desktop.tests.test-input-injector": {
+   "emits": [],
+   "listens": [
+    "input:injected",
+    "input:rate_limited",
+    "input:rejected"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.auth": {
+   "emits": [],
+   "listens": [
+    "auth:apikey:verify",
+    "auth:user:create",
+    "auth:verify",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.autodns": {
+   "emits": [],
+   "listens": [
+    "ip:changed",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.billing": {
+   "emits": [],
+   "listens": [
+    "bandwidth:report",
+    "quota:check",
+    "quota:record",
+    "secret:get",
+    "status:ping",
+    "tenant:create",
+    "tenant:get"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.builder": {
+   "emits": [],
+   "listens": [
+    "builder:analyse",
+    "builder:build",
+    "builder:cancel",
+    "builder:list",
+    "builder:status",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.cache": {
+   "emits": [],
+   "listens": [
+    "cache:get",
+    "cache:purge:pattern",
+    "cache:purge:tag",
+    "cache:set",
+    "cache:stats",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.catalog": {
+   "emits": [],
+   "listens": [
+    "catalog:install",
+    "catalog:list",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.ddns": {
+   "emits": [],
+   "listens": [
+    "ddns:check",
+    "ip:changed",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.dns": {
+   "emits": [],
+   "listens": [
+    "status:ping",
+    "zone:delete",
+    "zone:get",
+    "zone:update"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.firewall": {
+   "emits": [],
+   "listens": [
+    "firewall:ban",
+    "firewall:check",
+    "firewall:knock",
+    "firewall:report",
+    "firewall:status",
+    "firewall:unban",
+    "firewall:whitelist:add",
+    "signal:badactors",
+    "status:ping",
+    "sysfw:apply",
+    "sysfw:detect",
+    "sysfw:list",
+    "sysfw:remove",
+    "upnp:close",
+    "upnp:open",
+    "upnp:status"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.ftp": {
+   "emits": [],
+   "listens": [
+    "ftp:info",
+    "ftp:users:create",
+    "ftp:users:delete",
+    "ftp:users:list",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.glue": {
+   "emits": [],
+   "listens": [
+    "ip:changed",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.monitor": {
+   "emits": [],
+   "listens": [
+    "monitor:add",
+    "monitor:status",
+    "status:pong"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.optimizer": {
+   "emits": [],
+   "listens": [
+    "cache:stats",
+    "optimizer:compress",
+    "optimizer:record",
+    "optimizer:report",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.peer": {
+   "emits": [],
+   "listens": [
+    "ip:changed",
+    "peer:announce",
+    "peer:find",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.provisioner": {
+   "emits": [],
+   "listens": [
+    "provision:user",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.proxy": {
+   "emits": [],
+   "listens": [
+    "ip:changed",
+    "port:registered",
+    "proxy:reload",
+    "proxy:routes",
+    "status:ping",
+    "vhost:add",
+    "vhost:remove"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.queue": {
+   "emits": [],
+   "listens": [
+    "catalog:error",
+    "catalog:installed",
+    "queue:push",
+    "queue:register",
+    "queue:status",
+    "smtp:error",
+    "smtp:sent",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.registrar": {
+   "emits": [],
+   "listens": [
+    "registrar:add",
+    "registrar:check",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.relay": {
+   "emits": [],
+   "listens": [
+    "relay:sethost",
+    "relay:status",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.signal": {
+   "emits": [],
+   "listens": [
+    "signal:check",
+    "signal:filter",
+    "signal:honeypot",
+    "signal:score",
+    "signal:status",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.smtp": {
+   "emits": [],
+   "listens": [
+    "smtp:disposable:create",
+    "smtp:mailbox:list",
+    "smtp:send",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.ssh": {
+   "emits": [],
+   "listens": [
+    "ssh:addkey",
+    "ssh:install",
+    "ssh:start",
+    "ssh:status",
+    "ssh:stop",
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.storage": {
+   "emits": [],
+   "listens": [
+    "status:ping",
+    "storage:sign",
+    "storage:usage"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.tls": {
+   "emits": [],
+   "listens": [
+    "catalog:domain",
+    "status:ping",
+    "tls:issue",
+    "tls:renew",
+    "tls:status"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.tunnel": {
+   "emits": [],
+   "listens": [
+    "ip:changed",
+    "status:ping",
+    "tunnel:get"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.ui.lib.ipc-request": {
+   "emits": [],
+   "listens": [
+    "route:error",
+    "route:unhandled"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.ui": {
+   "emits": [],
+   "listens": [
+    "status:ping"
+   ]
+  },
+  "nexus.Compartment-OS.services.anonymous.engines.webserver": {
+   "emits": [],
+   "listens": [
+    "status:ping",
+    "webserver:accesslog",
+    "webserver:php:check",
+    "webserver:status",
+    "webserver:vhost:add",
+    "webserver:vhost:list",
+    "webserver:vhost:remove",
+    "webserver:vhost:update"
+   ]
+  },
+  "nexus.Compartment-OS.test.test": {
+   "emits": [
+    "comp:process:spawn",
+    "comp:spawn:failed",
+    "comp:x:y",
+    "host:a:b",
+    "host:a:one",
+    "host:a:three",
+    "host:a:two",
+    "host:c:d",
+    "host:test:done",
+    "host:test:one",
+    "host:test:ping",
+    "host:test:three",
+    "host:test:two",
+    "test:double:run",
+    "test:sink:go"
+   ],
+   "listens": [
+    "comp:process:stdout",
+    "comp:spawn:failed",
+    "host:compartment:destroyed",
+    "host:map:updated",
+    "host:test:fired",
+    "host:test:ping"
+   ]
+  },
+  "nexus.Compartment-OS.ui.automation.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.kernel.intake": {
+   "emits": [
+    "intake:file",
+    "kernel:pack-installed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel": {
+   "emits": [
+    "kernel:domain-installed",
+    "kernel:fault",
+    "kernel:mode",
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted",
+    "kernel:silence",
+    "kernel:wire-registered",
+    "kernel:wire-removed"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm": {
+   "emits": [
+    "canvas:focus",
+    "canvas:layout",
+    "canvas:resize",
+    "canvas:window-closed",
+    "canvas:window-opened"
+   ],
+   "listens": [
+    "canvas:collapse",
+    "canvas:focus-request",
+    "canvas:window-closed"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.context-menu": {
+   "emits": [
+    "canvas:collapse"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.erv": {
+   "emits": [],
+   "listens": [
+    "intake:file"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.expansion": {
+   "emits": [
+    "shell:expanded"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.glass-link": {
+   "emits": [],
+   "listens": [
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted",
+    "kernel:wire-registered"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.history": {
+   "emits": [],
+   "listens": [
+    "kernel:wire-registered",
+    "kernel:wire-removed",
+    "recipe:done",
+    "recipe:start",
+    "workspace:restored",
+    "workspace:restoring"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.links": {
+   "emits": [
+    "canvas:focus"
+   ],
+   "listens": [
+    "canvas:window-opened",
+    "kernel:organism-unmounted",
+    "kernel:wire-registered",
+    "kernel:wire-removed"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods-rack": {
+   "emits": [],
+   "listens": [
+    "canvas:mods",
+    "canvas:window-opened",
+    "kernel:organism-unmounted"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods": {
+   "emits": [
+    "canvas:mods"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-factory": {
+   "emits": [
+    "canvas:focus",
+    "factory:spawned"
+   ],
+   "listens": [
+    "canvas:window-closed",
+    "kernel:organism-unmounted"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-sdk": {
+   "emits": [],
+   "listens": [
+    "kernel:silence"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.preview": {
+   "emits": [],
+   "listens": [
+    "kernel:silence"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.recipes": {
+   "emits": [
+    "recipe:done",
+    "recipe:progress",
+    "recipe:start"
+   ],
+   "listens": [
+    "recipe:run"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.suites": {
+   "emits": [
+    "canvas:layout"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.tool-page": {
+   "emits": [
+    "canvas:focus-request"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.wire-system": {
+   "emits": [],
+   "listens": [
+    "canvas:layout",
+    "canvas:window-opened"
+   ]
+  },
+  "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace": {
+   "emits": [
+    "workspace:autosave-failed",
+    "workspace:autosaved",
+    "workspace:backup-imported",
+    "workspace:kept",
+    "workspace:restored",
+    "workspace:restoring"
+   ],
+   "listens": [
+    "intake:file",
+    "kernel:organism-mounted",
+    "kernel:organism-unmounted"
+   ]
+  },
+  "nexus.Compartment-OS.ui.cockpit.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger",
+    "cos.system.state",
+    "cos.ui.tab"
+   ]
+  },
+  "nexus.Compartment-OS.ui.console.page": {
+   "emits": [],
+   "listens": [
+    "cos.console",
+    "cos.system.state"
+   ]
+  },
+  "nexus.Compartment-OS.ui.core.core": {
+   "emits": [
+    "cos.ui.navigate",
+    "cos.ui.notice"
+   ],
+   "listens": []
+  },
+  "nexus.Compartment-OS.ui.ledger.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger"
+   ]
+  },
+  "nexus.Compartment-OS.ui.overview.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger",
+    "cos.system.state",
+    "cos.usage"
+   ]
+  },
+  "nexus.Compartment-OS.ui.proposals.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger"
+   ]
+  },
+  "nexus.Compartment-OS.ui.resources.page": {
+   "emits": [],
+   "listens": [
+    "cos.ledger"
+   ]
+  },
+  "nexus.Compartment-OS.ui.startup.page": {
+   "emits": [],
+   "listens": [
+    "cos.system.state"
+   ]
+  },
+  "nexus.Compartment-OS.ui.storage.page": {
+   "emits": [],
+   "listens": [
+    "cos.storage",
+    "cos.system.state"
+   ]
+  },
+  "nexus.Compartment-OS.ui.updates.page": {
+   "emits": [],
+   "listens": [
+    "cos.update"
+   ]
+  },
+  "nexus.Compartment-OS.watchdog.actions": {
+   "emits": [
+    "comp:process:kill",
+    "host:compartment:start",
+    "host:compartment:stop",
+    "watchdog:snapshot:failed"
+   ],
+   "listens": []
   },
   "nexus.cortex.orion": {
    "emits": [
@@ -1615,12 +2702,6 @@
    ],
    "listens": []
   },
-  "nexus.inference.copilot.lib.expectation-watcher": {
-   "emits": [
-    "copilot.error.detected"
-   ],
-   "listens": []
-  },
   "nexus.inference.ollama.lib.model-turns": {
    "emits": [
     "ollama.turn"
@@ -2100,7 +3181,13 @@
    ],
    "listens": []
   },
-  "nexus.raid.idearium.cli": {
+  "nexus.raid.copilot.lib.expectation-watcher": {
+   "emits": [
+    "copilot.error.detected"
+   ],
+   "listens": []
+  },
+  "nexus.raid.pipeline.idearium.cli": {
    "emits": [
     "idearium.gap.ignore",
     "idearium.gap.open",
@@ -2115,7 +3202,7 @@
    ],
    "listens": []
   },
-  "nexus.raid.idearium": {
+  "nexus.raid.pipeline.idearium": {
    "emits": [
     "idearium.error",
     "idearium.gap.ignored",
@@ -2134,28 +3221,28 @@
    ],
    "listens": []
   },
-  "nexus.raid.idearium.lib.cortex-listeners": {
+  "nexus.raid.pipeline.idearium.lib.cortex-listeners": {
    "emits": [],
    "listens": [
     "idearium.spec-engine.chunk.complete",
     "idearium.spec.build.completed"
    ]
   },
-  "nexus.raid.idearium.lib.spec-library-import": {
+  "nexus.raid.pipeline.idearium.lib.spec-library-import": {
    "emits": [
     "idearium.idea.create",
     "idearium.idea.update"
    ],
    "listens": []
   },
-  "nexus.raid.idearium.test.e2e-pipeline.test": {
+  "nexus.raid.pipeline.idearium.test.e2e-pipeline.test": {
    "emits": [
     "idearium.idea.create",
     "idearium.spec.create"
    ],
    "listens": []
   },
-  "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min": {
+  "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min": {
    "emits": [],
    "listens": [
     "change:changesCount",
@@ -4238,6 +5325,2614 @@
    ],
    "listeners": []
   },
+  "cos:event": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.app.desktop.preload"
+   ]
+  },
+  "cos:starting": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.app.desktop.starting-preload",
+    "nexus.cos.app.desktop.starting-preload"
+   ]
+  },
+  "intake:file": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.intake",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.intake",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.intake",
+    "nexus.cos.ui.canvas.canvas.kernel.intake"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.erv",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.erv",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ]
+  },
+  "kernel:pack-installed": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.intake",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.intake",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.intake",
+    "nexus.cos.ui.canvas.canvas.kernel.intake"
+   ],
+   "listeners": []
+  },
+  "kernel:domain-installed": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": []
+  },
+  "kernel:fault": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": []
+  },
+  "kernel:mode": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": []
+  },
+  "kernel:organism-mounted": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.glass-link",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-domains.music.domain",
+    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ]
+  },
+  "kernel:organism-unmounted": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.glass-link",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.links",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods-rack",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-factory",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-domains.music.domain",
+    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
+    "nexus.cos.ui.canvas.canvas.runtime.links",
+    "nexus.cos.ui.canvas.canvas.runtime.mods-rack",
+    "nexus.cos.ui.canvas.canvas.runtime.organism-factory",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ]
+  },
+  "kernel:silence": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-sdk",
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.preview",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-sdk",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.preview",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-sdk",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.preview",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.ui.canvas.canvas.runtime.organism-sdk",
+    "nexus.cos.ui.canvas.canvas.runtime.preview"
+   ]
+  },
+  "kernel:wire-registered": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.glass-link",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.links",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
+    "nexus.cos.ui.canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.links"
+   ]
+  },
+  "kernel:wire-removed": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.Compartment-OS.ui.canvas.canvas.kernel.kernel",
+    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
+    "nexus.cos.ui.canvas.canvas.kernel.kernel"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.links",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.links"
+   ]
+  },
+  "canvas:focus": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.links",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-factory",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.links",
+    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
+   ],
+   "listeners": []
+  },
+  "canvas:layout": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.suites",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.suites"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.wire-system",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.wire-system",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.wire-system",
+    "nexus.cos.ui.canvas.canvas.runtime.wire-system"
+   ]
+  },
+  "canvas:resize": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
+   ],
+   "listeners": []
+  },
+  "canvas:window-closed": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-factory",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
+   ]
+  },
+  "canvas:window-opened": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.wire-system",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.links",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods-rack",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.wire-system",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.wire-system",
+    "nexus.cos.ui.canvas.canvas.runtime.links",
+    "nexus.cos.ui.canvas.canvas.runtime.mods-rack",
+    "nexus.cos.ui.canvas.canvas.runtime.wire-system"
+   ]
+  },
+  "canvas:collapse": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.context-menu",
+    "nexus.cos.archetype.eravos-domains.music.domain",
+    "nexus.cos.ui.canvas.canvas.runtime.context-menu"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
+   ]
+  },
+  "canvas:focus-request": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.tool-page",
+    "nexus.cos.archetype.eravos-domains.music.domain",
+    "nexus.cos.ui.canvas.canvas.runtime.tool-page"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
+    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
+   ]
+  },
+  "shell:expanded": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.expansion",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.expansion",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.expansion",
+    "nexus.cos.ui.canvas.canvas.runtime.expansion"
+   ],
+   "listeners": []
+  },
+  "recipe:done": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.recipes",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.cos.ui.canvas.canvas.runtime.recipes"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.archetype.eravos-domains.music.domain",
+    "nexus.cos.ui.canvas.canvas.runtime.history"
+   ]
+  },
+  "recipe:start": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.recipes",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.cos.ui.canvas.canvas.runtime.recipes"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.history"
+   ]
+  },
+  "workspace:restored": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.history"
+   ]
+  },
+  "workspace:restoring": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.history",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
+    "nexus.cos.ui.canvas.canvas.runtime.history"
+   ]
+  },
+  "factory:spawned": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.organism-factory",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
+    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
+   ],
+   "listeners": []
+  },
+  "recipe:progress": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.recipes",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.cos.ui.canvas.canvas.runtime.recipes"
+   ],
+   "listeners": []
+  },
+  "recipe:run": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.recipes",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
+    "nexus.cos.ui.canvas.canvas.runtime.recipes"
+   ]
+  },
+  "workspace:autosave-failed": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": []
+  },
+  "workspace:autosaved": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": []
+  },
+  "workspace:backup-imported": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": []
+  },
+  "workspace:kept": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.workspace",
+    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
+    "nexus.cos.ui.canvas.canvas.runtime.workspace"
+   ],
+   "listeners": []
+  },
+  "note:trigger": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-canvas.tests.harness",
+    "nexus.cos.archetype.eravos-canvas.tests.harness"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
+   ]
+  },
+  "audio:lines": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.audio"
+   ],
+   "listeners": []
+  },
+  "audio:ready": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.audio"
+   ],
+   "listeners": []
+  },
+  "audio:strip": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.audio"
+   ],
+   "listeners": []
+  },
+  "audio:trim": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.audio"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "midi:note": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
+   ]
+  },
+  "theory:key-change": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "transport:bpm": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "transport:play": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.audio",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.core.audio",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
+   ]
+  },
+  "seq:play": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": []
+  },
+  "seq:stop": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": []
+  },
+  "transport:bounce": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "transport:loop": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": []
+  },
+  "transport:recorded": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ]
+  },
+  "transport:state": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "transport:stop": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
+   ]
+  },
+  "transport:tick": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.master-transport",
+    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "ui:transport-bpm": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-loop": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-metronome": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-play": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-record": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-restart": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-stop": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "ui:transport-tap": {
+   "emitters": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ],
+   "listeners": []
+  },
+  "midi:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.archetype.eravos-domains.music.domain",
+    "nexus.cos.archetype.eravos-domains.music.domain"
+   ]
+  },
+  "automation.pipeline.done": {
+   "emitters": [
+    "nexus.Compartment-OS.automation.pipeline",
+    "nexus.raid.automation.pipeline"
+   ],
+   "listeners": []
+  },
+  "host:archetype:assign": {
+   "emitters": [
+    "nexus.Compartment-OS.blueprint",
+    "nexus.Compartment-OS.cli.commands.archetype",
+    "nexus.cos.blueprint",
+    "nexus.cos.cli.commands.archetype"
+   ],
+   "listeners": []
+  },
+  "archetype:assigned": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.blueprint",
+    "nexus.cos.blueprint"
+   ]
+  },
+  "ci:run:finished": {
+   "emitters": [
+    "nexus.Compartment-OS.ci",
+    "nexus.cos.ci"
+   ],
+   "listeners": []
+  },
+  "ci:run:started": {
+   "emitters": [
+    "nexus.Compartment-OS.ci",
+    "nexus.cos.ci",
+    "nexus.tests.modules.test-event-contracts.test"
+   ],
+   "listeners": []
+  },
+  "ci:stage:failed": {
+   "emitters": [
+    "nexus.Compartment-OS.ci",
+    "nexus.cos.ci"
+   ],
+   "listeners": []
+  },
+  "ci:stage:started": {
+   "emitters": [
+    "nexus.Compartment-OS.ci",
+    "nexus.cos.ci"
+   ],
+   "listeners": []
+  },
+  "ci:vault:unavailable": {
+   "emitters": [
+    "nexus.Compartment-OS.ci",
+    "nexus.cos.ci"
+   ],
+   "listeners": []
+  },
+  "host:compartment:advance-work-phase": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.advance-work-phase",
+    "nexus.cos.cli.commands.advance-work-phase"
+   ],
+   "listeners": []
+  },
+  "host:archetype:detect": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.archetype",
+    "nexus.cos.cli.commands.archetype"
+   ],
+   "listeners": []
+  },
+  "host:archetype:import": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.archetype",
+    "nexus.cos.cli.commands.archetype",
+    "nexus.lib.agent-tools.tools.sandbox.cos-archetype"
+   ],
+   "listeners": []
+  },
+  "host:blueprint:create": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.blueprint",
+    "nexus.cos.cli.commands.blueprint"
+   ],
+   "listeners": []
+  },
+  "host:blueprint:destroy": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.blueprint",
+    "nexus.cos.cli.commands.blueprint"
+   ],
+   "listeners": []
+  },
+  "host:blueprint:import": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.blueprint",
+    "nexus.cos.cli.commands.blueprint"
+   ],
+   "listeners": []
+  },
+  "host:compartment:create": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.create",
+    "nexus.cos.cli.commands.create"
+   ],
+   "listeners": []
+  },
+  "host:compartment:destroy": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.destroy",
+    "nexus.cos.cli.commands.destroy"
+   ],
+   "listeners": []
+  },
+  "host:playgrounds:create": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.playground",
+    "nexus.cos.cli.commands.playground"
+   ],
+   "listeners": []
+  },
+  "host:playgrounds:destroy": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.playground",
+    "nexus.cos.cli.commands.playground"
+   ],
+   "listeners": []
+  },
+  "host:playgrounds:promote": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.playground",
+    "nexus.cos.cli.commands.playground"
+   ],
+   "listeners": []
+  },
+  "host:playgrounds:status": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.playground",
+    "nexus.cos.cli.commands.playground"
+   ],
+   "listeners": []
+  },
+  "host:plugin:disable": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.plugin",
+    "nexus.cos.cli.commands.plugin"
+   ],
+   "listeners": []
+  },
+  "host:plugin:enable": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.plugin",
+    "nexus.cos.cli.commands.plugin"
+   ],
+   "listeners": []
+  },
+  "host:plugin:install": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.plugin",
+    "nexus.cos.cli.commands.plugin"
+   ],
+   "listeners": []
+  },
+  "host:plugin:remove": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.plugin",
+    "nexus.cos.cli.commands.plugin"
+   ],
+   "listeners": []
+  },
+  "comp:process:stdin": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.run",
+    "nexus.cos.cli.commands.run"
+   ],
+   "listeners": []
+  },
+  "host:compartment:start": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.start",
+    "nexus.Compartment-OS.watchdog.actions",
+    "nexus.cos.cli.commands.start",
+    "nexus.cos.watchdog.actions"
+   ],
+   "listeners": []
+  },
+  "host:compartment:stop": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.stop",
+    "nexus.Compartment-OS.watchdog.actions",
+    "nexus.cos.cli.commands.stop",
+    "nexus.cos.watchdog.actions"
+   ],
+   "listeners": []
+  },
+  "host:vault:delete": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:export": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:get": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:grant": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:import": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:revoke": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "host:vault:set": {
+   "emitters": [
+    "nexus.Compartment-OS.cli.commands.vault",
+    "nexus.cos.cli.commands.vault"
+   ],
+   "listeners": []
+  },
+  "comp:file:written": {
+   "emitters": [
+    "nexus.Compartment-OS.foundation.file-browser",
+    "nexus.cos.foundation.file-browser"
+   ],
+   "listeners": []
+  },
+  "host:snapshot:restored": {
+   "emitters": [
+    "nexus.Compartment-OS.foundation.snapshot",
+    "nexus.cos.foundation.snapshot"
+   ],
+   "listeners": []
+  },
+  "nexus:snapshot:written": {
+   "emitters": [
+    "nexus.Compartment-OS.foundation.snapshot",
+    "nexus.cos.foundation.snapshot"
+   ],
+   "listeners": []
+  },
+  "comp:process:kill": {
+   "emitters": [
+    "nexus.Compartment-OS.host",
+    "nexus.Compartment-OS.playgrounds.kernel",
+    "nexus.Compartment-OS.watchdog.actions",
+    "nexus.cos.host",
+    "nexus.cos.playgrounds.kernel",
+    "nexus.cos.watchdog.actions"
+   ],
+   "listeners": []
+  },
+  "comp:process:spawn": {
+   "emitters": [
+    "nexus.Compartment-OS.host",
+    "nexus.Compartment-OS.playgrounds.kernel",
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.host",
+    "nexus.cos.playgrounds.kernel",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:map:updated": {
+   "emitters": [
+    "nexus.Compartment-OS.host.system-map",
+    "nexus.cos.host.system-map"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "cos.notice": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.notices"
+   ],
+   "listeners": []
+  },
+  "cos.console": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.console.page",
+    "nexus.cos.ui.console.page"
+   ]
+  },
+  "cos.ledger": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.automation.page",
+    "nexus.Compartment-OS.ui.cockpit.page",
+    "nexus.Compartment-OS.ui.ledger.page",
+    "nexus.Compartment-OS.ui.overview.page",
+    "nexus.Compartment-OS.ui.proposals.page",
+    "nexus.Compartment-OS.ui.resources.page",
+    "nexus.cos.ui.resources.page"
+   ]
+  },
+  "cos.pipeline.synced": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": []
+  },
+  "cos.storage": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.storage.page",
+    "nexus.cos.ui.storage.page"
+   ]
+  },
+  "cos.system.state": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.cockpit.page",
+    "nexus.Compartment-OS.ui.console.page",
+    "nexus.Compartment-OS.ui.overview.page",
+    "nexus.Compartment-OS.ui.startup.page",
+    "nexus.Compartment-OS.ui.storage.page",
+    "nexus.cos.ui.console.page",
+    "nexus.cos.ui.startup.page",
+    "nexus.cos.ui.storage.page"
+   ]
+  },
+  "cos.usage": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.server"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.overview.page"
+   ]
+  },
+  "cos.update": {
+   "emitters": [
+    "nexus.Compartment-OS.manager.updates"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.updates.page"
+   ]
+  },
+  "compartment.bus.create": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.manager",
+    "nexus.cos.manager"
+   ]
+  },
+  "compartment.create.request": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.manager",
+    "nexus.cos.manager"
+   ]
+  },
+  "compartment.gate.run": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.manager",
+    "nexus.cos.manager"
+   ]
+  },
+  "compartment.status.request": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.manager",
+    "nexus.cos.manager"
+   ]
+  },
+  "pipeline.profile.paused": {
+   "emitters": [
+    "nexus.Compartment-OS.pipeline",
+    "nexus.raid.pipeline"
+   ],
+   "listeners": []
+  },
+  "pipeline.profile.resumed": {
+   "emitters": [
+    "nexus.Compartment-OS.pipeline",
+    "nexus.raid.pipeline"
+   ],
+   "listeners": []
+  },
+  "comp:compare:done": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.compare",
+    "nexus.cos.playground.compare"
+   ],
+   "listeners": []
+  },
+  "comp:compare:started": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.compare",
+    "nexus.cos.playground.compare"
+   ],
+   "listeners": []
+  },
+  "lab.session.created": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.llm-lab",
+    "nexus.cos.playground.llm-lab"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:error": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:exited": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:output-limit": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:started": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:stderr": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:stdout": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "comp:sandbox:timeout": {
+   "emitters": [
+    "nexus.Compartment-OS.playground.sandbox",
+    "nexus.cos.playground.sandbox"
+   ],
+   "listeners": []
+  },
+  "input:rate_limited": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.input-injector",
+    "nexus.cos.remote-desktop.input-injector"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-electron.main",
+    "nexus.Compartment-OS.remote-desktop.tests.test-input-injector",
+    "nexus.cos.remote-desktop.bridge-electron.main",
+    "nexus.cos.remote-desktop.tests.test-input-injector"
+   ]
+  },
+  "input:rejected": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.input-injector",
+    "nexus.cos.remote-desktop.input-injector"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-electron.main",
+    "nexus.Compartment-OS.remote-desktop.tests.test-input-injector",
+    "nexus.cos.remote-desktop.bridge-electron.main",
+    "nexus.cos.remote-desktop.tests.test-input-injector"
+   ]
+  },
+  "bus:meta:observer_error": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.bus",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.bus"
+   ],
+   "listeners": []
+  },
+  "node:evicted": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "node:registered": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "node:revived": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "node:state:dead": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "node:state:degraded": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "node:updated": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.registry",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
+   ],
+   "listeners": []
+  },
+  "bus:all.a": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "bus:all.b": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "bus:basic": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:enrich": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:err.safe": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:multi": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:mutate": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:off": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:once": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:seq": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:sig.check": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:ts": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:unsub": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ]
+  },
+  "bus:wild.1": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "bus:wild.2": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "capture.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "count.gate": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "err.gate": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "listener.ev": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "log.ev": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "log.off": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "log.pending.miss": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "multi.a": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "multi.b": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "no.gate": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "no.gate.here": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "off.ev": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "ok.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "q.a": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "q.b": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "qst.hit": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "qst.miss": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "result.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "setlevel.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
+   ],
+   "listeners": []
+  },
+  "sub.event": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "count.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "enrich:test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ]
+  },
+  "err:test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ]
+  },
+  "error.event": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "event.a": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "event.b": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "listener.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "log.ok": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "log.pending.unregistered": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "log.test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "once:test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ]
+  },
+  "query.a": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "query.b": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "test.event": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": []
+  },
+  "test:event": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ]
+  },
+  "unsub:test": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-core.tests.test-core",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
+   ]
+  },
+  "heartbeat:pulse": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-heartbeat",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat",
+    "nexus.lib.heartbeat"
+   ],
+   "listeners": []
+  },
+  "node:dead": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-heartbeat",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat"
+   ],
+   "listeners": []
+  },
+  "node:degraded": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.bridge-os-core.bridge-heartbeat",
+    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat"
+   ],
+   "listeners": []
+  },
+  "cos.desktop.act": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.desktop-driver",
+    "nexus.cos.remote-desktop.desktop-driver"
+   ],
+   "listeners": []
+  },
+  "input:coalesced": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.input-injector",
+    "nexus.cos.remote-desktop.input-injector"
+   ],
+   "listeners": []
+  },
+  "input:injected": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.input-injector",
+    "nexus.cos.remote-desktop.input-injector"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.remote-desktop.tests.test-input-injector",
+    "nexus.cos.remote-desktop.tests.test-input-injector"
+   ]
+  },
+  "lock:changed": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.input-injector",
+    "nexus.cos.remote-desktop.input-injector"
+   ],
+   "listeners": []
+  },
+  "authority:ready": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "token:expired": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "token:issued": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "token:rejected": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "token:revoked": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "token:verified": {
+   "emitters": [
+    "nexus.Compartment-OS.remote-desktop.session-token",
+    "nexus.cos.remote-desktop.session-token"
+   ],
+   "listeners": []
+  },
+  "auth:apikey:verify": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.auth",
+    "nexus.cos.services.anonymous.engines.auth"
+   ]
+  },
+  "auth:user:create": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.auth",
+    "nexus.cos.services.anonymous.engines.auth"
+   ]
+  },
+  "auth:verify": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.auth",
+    "nexus.cos.services.anonymous.engines.auth"
+   ]
+  },
+  "status:ping": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.auth",
+    "nexus.Compartment-OS.services.anonymous.engines.autodns",
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.Compartment-OS.services.anonymous.engines.catalog",
+    "nexus.Compartment-OS.services.anonymous.engines.ddns",
+    "nexus.Compartment-OS.services.anonymous.engines.dns",
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.Compartment-OS.services.anonymous.engines.ftp",
+    "nexus.Compartment-OS.services.anonymous.engines.glue",
+    "nexus.Compartment-OS.services.anonymous.engines.optimizer",
+    "nexus.Compartment-OS.services.anonymous.engines.peer",
+    "nexus.Compartment-OS.services.anonymous.engines.provisioner",
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.Compartment-OS.services.anonymous.engines.registrar",
+    "nexus.Compartment-OS.services.anonymous.engines.relay",
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.Compartment-OS.services.anonymous.engines.smtp",
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.Compartment-OS.services.anonymous.engines.storage",
+    "nexus.Compartment-OS.services.anonymous.engines.tls",
+    "nexus.Compartment-OS.services.anonymous.engines.tunnel",
+    "nexus.Compartment-OS.services.anonymous.engines.ui",
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.auth",
+    "nexus.cos.services.anonymous.engines.autodns",
+    "nexus.cos.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.catalog",
+    "nexus.cos.services.anonymous.engines.ddns",
+    "nexus.cos.services.anonymous.engines.dns",
+    "nexus.cos.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.ftp",
+    "nexus.cos.services.anonymous.engines.glue",
+    "nexus.cos.services.anonymous.engines.optimizer",
+    "nexus.cos.services.anonymous.engines.peer",
+    "nexus.cos.services.anonymous.engines.provisioner",
+    "nexus.cos.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.registrar",
+    "nexus.cos.services.anonymous.engines.relay",
+    "nexus.cos.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.smtp",
+    "nexus.cos.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.storage",
+    "nexus.cos.services.anonymous.engines.tls",
+    "nexus.cos.services.anonymous.engines.tunnel",
+    "nexus.cos.services.anonymous.engines.ui",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "ip:changed": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.autodns",
+    "nexus.Compartment-OS.services.anonymous.engines.ddns",
+    "nexus.Compartment-OS.services.anonymous.engines.glue",
+    "nexus.Compartment-OS.services.anonymous.engines.peer",
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.Compartment-OS.services.anonymous.engines.tunnel",
+    "nexus.cos.services.anonymous.engines.autodns",
+    "nexus.cos.services.anonymous.engines.ddns",
+    "nexus.cos.services.anonymous.engines.glue",
+    "nexus.cos.services.anonymous.engines.peer",
+    "nexus.cos.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.tunnel"
+   ]
+  },
+  "bandwidth:report": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "quota:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "quota:record": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "secret:get": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "tenant:create": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "tenant:get": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.billing",
+    "nexus.cos.services.anonymous.engines.billing"
+   ]
+  },
+  "builder:analyse": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.builder"
+   ]
+  },
+  "builder:build": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.builder"
+   ]
+  },
+  "builder:cancel": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.builder"
+   ]
+  },
+  "builder:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.builder"
+   ]
+  },
+  "builder:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.builder",
+    "nexus.cos.services.anonymous.engines.builder"
+   ]
+  },
+  "cache:get": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.cache"
+   ]
+  },
+  "cache:purge:pattern": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.cache"
+   ]
+  },
+  "cache:purge:tag": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.cache"
+   ]
+  },
+  "cache:set": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.cache"
+   ]
+  },
+  "cache:stats": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.cache",
+    "nexus.Compartment-OS.services.anonymous.engines.optimizer",
+    "nexus.cos.services.anonymous.engines.cache",
+    "nexus.cos.services.anonymous.engines.optimizer"
+   ]
+  },
+  "catalog:install": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.catalog",
+    "nexus.cos.services.anonymous.engines.catalog"
+   ]
+  },
+  "catalog:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.catalog",
+    "nexus.cos.services.anonymous.engines.catalog"
+   ]
+  },
+  "ddns:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ddns",
+    "nexus.cos.services.anonymous.engines.ddns"
+   ]
+  },
+  "zone:delete": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.dns",
+    "nexus.cos.services.anonymous.engines.dns"
+   ]
+  },
+  "zone:get": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.dns",
+    "nexus.cos.services.anonymous.engines.dns"
+   ]
+  },
+  "zone:update": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.dns",
+    "nexus.cos.services.anonymous.engines.dns"
+   ]
+  },
+  "firewall:ban": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:knock": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:report": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:unban": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "firewall:whitelist:add": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "signal:badactors": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "sysfw:apply": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "sysfw:detect": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "sysfw:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "sysfw:remove": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "upnp:close": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "upnp:open": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "upnp:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.firewall",
+    "nexus.cos.services.anonymous.engines.firewall"
+   ]
+  },
+  "ftp:info": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ftp",
+    "nexus.cos.services.anonymous.engines.ftp"
+   ]
+  },
+  "ftp:users:create": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ftp",
+    "nexus.cos.services.anonymous.engines.ftp"
+   ]
+  },
+  "ftp:users:delete": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ftp",
+    "nexus.cos.services.anonymous.engines.ftp"
+   ]
+  },
+  "ftp:users:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ftp",
+    "nexus.cos.services.anonymous.engines.ftp"
+   ]
+  },
+  "monitor:add": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.monitor",
+    "nexus.cos.services.anonymous.engines.monitor"
+   ]
+  },
+  "monitor:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.monitor",
+    "nexus.cos.services.anonymous.engines.monitor"
+   ]
+  },
+  "status:pong": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.monitor",
+    "nexus.cos.services.anonymous.engines.monitor"
+   ]
+  },
+  "optimizer:compress": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.optimizer",
+    "nexus.cos.services.anonymous.engines.optimizer"
+   ]
+  },
+  "optimizer:record": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.optimizer",
+    "nexus.cos.services.anonymous.engines.optimizer"
+   ]
+  },
+  "optimizer:report": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.optimizer",
+    "nexus.cos.services.anonymous.engines.optimizer"
+   ]
+  },
+  "peer:announce": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.peer",
+    "nexus.cos.services.anonymous.engines.peer"
+   ]
+  },
+  "peer:find": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.peer",
+    "nexus.cos.services.anonymous.engines.peer"
+   ]
+  },
+  "provision:user": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.provisioner",
+    "nexus.cos.services.anonymous.engines.provisioner"
+   ]
+  },
+  "port:registered": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.proxy"
+   ]
+  },
+  "proxy:reload": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.proxy"
+   ]
+  },
+  "proxy:routes": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.proxy"
+   ]
+  },
+  "vhost:add": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.proxy"
+   ]
+  },
+  "vhost:remove": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.proxy",
+    "nexus.cos.services.anonymous.engines.proxy"
+   ]
+  },
+  "catalog:error": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "catalog:installed": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "queue:push": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "queue:register": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "queue:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "smtp:error": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "smtp:sent": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.queue",
+    "nexus.cos.services.anonymous.engines.queue"
+   ]
+  },
+  "registrar:add": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.registrar",
+    "nexus.cos.services.anonymous.engines.registrar"
+   ]
+  },
+  "registrar:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.registrar",
+    "nexus.cos.services.anonymous.engines.registrar"
+   ]
+  },
+  "relay:sethost": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.relay",
+    "nexus.cos.services.anonymous.engines.relay"
+   ]
+  },
+  "relay:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.relay",
+    "nexus.cos.services.anonymous.engines.relay"
+   ]
+  },
+  "signal:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.signal"
+   ]
+  },
+  "signal:filter": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.signal"
+   ]
+  },
+  "signal:honeypot": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.signal"
+   ]
+  },
+  "signal:score": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.signal"
+   ]
+  },
+  "signal:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.signal",
+    "nexus.cos.services.anonymous.engines.signal"
+   ]
+  },
+  "smtp:disposable:create": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.smtp",
+    "nexus.cos.services.anonymous.engines.smtp"
+   ]
+  },
+  "smtp:mailbox:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.smtp",
+    "nexus.cos.services.anonymous.engines.smtp"
+   ]
+  },
+  "smtp:send": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.smtp",
+    "nexus.cos.services.anonymous.engines.smtp"
+   ]
+  },
+  "ssh:addkey": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.ssh"
+   ]
+  },
+  "ssh:install": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.ssh"
+   ]
+  },
+  "ssh:start": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.ssh"
+   ]
+  },
+  "ssh:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.ssh"
+   ]
+  },
+  "ssh:stop": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ssh",
+    "nexus.cos.services.anonymous.engines.ssh"
+   ]
+  },
+  "storage:sign": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.storage",
+    "nexus.cos.services.anonymous.engines.storage"
+   ]
+  },
+  "storage:usage": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.storage",
+    "nexus.cos.services.anonymous.engines.storage"
+   ]
+  },
+  "catalog:domain": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.tls",
+    "nexus.cos.services.anonymous.engines.tls"
+   ]
+  },
+  "tls:issue": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.tls",
+    "nexus.cos.services.anonymous.engines.tls"
+   ]
+  },
+  "tls:renew": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.tls",
+    "nexus.cos.services.anonymous.engines.tls"
+   ]
+  },
+  "tls:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.tls",
+    "nexus.cos.services.anonymous.engines.tls"
+   ]
+  },
+  "tunnel:get": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.tunnel",
+    "nexus.cos.services.anonymous.engines.tunnel"
+   ]
+  },
+  "route:error": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ui.lib.ipc-request",
+    "nexus.cos.services.anonymous.engines.ui.lib.ipc-request"
+   ]
+  },
+  "route:unhandled": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.ui.lib.ipc-request",
+    "nexus.cos.services.anonymous.engines.ui.lib.ipc-request"
+   ]
+  },
+  "webserver:accesslog": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:php:check": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:status": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:vhost:add": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:vhost:list": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:vhost:remove": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "webserver:vhost:update": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.services.anonymous.engines.webserver",
+    "nexus.cos.services.anonymous.engines.webserver"
+   ]
+  },
+  "comp:spawn:failed": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "comp:x:y": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:a:b": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:a:one": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:a:three": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:a:two": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:c:d": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:test:done": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:test:one": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:test:ping": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "host:test:three": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "host:test:two": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "test:double:run": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "test:sink:go": {
+   "emitters": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ],
+   "listeners": []
+  },
+  "comp:process:stdout": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "host:compartment:destroyed": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "host:test:fired": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.test.test",
+    "nexus.cos.test.test"
+   ]
+  },
+  "canvas:mods": {
+   "emitters": [
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods",
+    "nexus.cos.ui.canvas.canvas.runtime.mods"
+   ],
+   "listeners": [
+    "nexus.Compartment-OS.ui.canvas.canvas.runtime.mods-rack",
+    "nexus.cos.ui.canvas.canvas.runtime.mods-rack"
+   ]
+  },
+  "cos.ui.tab": {
+   "emitters": [],
+   "listeners": [
+    "nexus.Compartment-OS.ui.cockpit.page"
+   ]
+  },
+  "cos.ui.navigate": {
+   "emitters": [
+    "nexus.Compartment-OS.ui.core.core"
+   ],
+   "listeners": []
+  },
+  "cos.ui.notice": {
+   "emitters": [
+    "nexus.Compartment-OS.ui.core.core"
+   ],
+   "listeners": []
+  },
+  "watchdog:snapshot:failed": {
+   "emitters": [
+    "nexus.Compartment-OS.watchdog.actions",
+    "nexus.cos.watchdog.actions"
+   ],
+   "listeners": []
+  },
   "cortex.orion.classified": {
    "emitters": [
     "nexus.cortex.orion",
@@ -4279,2054 +7974,6 @@
    "listeners": [
     "nexus.cortex.orion"
    ]
-  },
-  "cos:starting": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.app.desktop.starting-preload"
-   ]
-  },
-  "intake:file": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.intake",
-    "nexus.cos.ui.canvas.canvas.kernel.intake"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.erv",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ]
-  },
-  "kernel:pack-installed": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.intake",
-    "nexus.cos.ui.canvas.canvas.kernel.intake"
-   ],
-   "listeners": []
-  },
-  "kernel:domain-installed": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": []
-  },
-  "kernel:fault": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": []
-  },
-  "kernel:mode": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": []
-  },
-  "kernel:organism-mounted": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.archetype.eravos-domains.music.domain",
-    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ]
-  },
-  "kernel:organism-unmounted": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.archetype.eravos-domains.music.domain",
-    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
-    "nexus.cos.ui.canvas.canvas.runtime.links",
-    "nexus.cos.ui.canvas.canvas.runtime.mods-rack",
-    "nexus.cos.ui.canvas.canvas.runtime.organism-factory",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ]
-  },
-  "kernel:silence": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-sdk",
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.preview",
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport",
-    "nexus.cos.ui.canvas.canvas.runtime.organism-sdk",
-    "nexus.cos.ui.canvas.canvas.runtime.preview"
-   ]
-  },
-  "kernel:wire-registered": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.glass-link",
-    "nexus.cos.ui.canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.links"
-   ]
-  },
-  "kernel:wire-removed": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.kernel.kernel",
-    "nexus.cos.ui.canvas.canvas.kernel.kernel"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.links"
-   ]
-  },
-  "canvas:focus": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.links",
-    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
-   ],
-   "listeners": []
-  },
-  "canvas:layout": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.suites"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.wire-system",
-    "nexus.cos.ui.canvas.canvas.runtime.wire-system"
-   ]
-  },
-  "canvas:resize": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
-   ],
-   "listeners": []
-  },
-  "canvas:window-closed": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
-   ]
-  },
-  "canvas:window-opened": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.wire-system",
-    "nexus.cos.ui.canvas.canvas.runtime.links",
-    "nexus.cos.ui.canvas.canvas.runtime.mods-rack",
-    "nexus.cos.ui.canvas.canvas.runtime.wire-system"
-   ]
-  },
-  "canvas:collapse": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain",
-    "nexus.cos.ui.canvas.canvas.runtime.context-menu"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
-   ]
-  },
-  "canvas:focus-request": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain",
-    "nexus.cos.ui.canvas.canvas.runtime.tool-page"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.canvas-wm",
-    "nexus.cos.ui.canvas.canvas.runtime.canvas-wm"
-   ]
-  },
-  "shell:expanded": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.expansion",
-    "nexus.cos.ui.canvas.canvas.runtime.expansion"
-   ],
-   "listeners": []
-  },
-  "recipe:done": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
-    "nexus.cos.ui.canvas.canvas.runtime.recipes"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.archetype.eravos-domains.music.domain",
-    "nexus.cos.ui.canvas.canvas.runtime.history"
-   ]
-  },
-  "recipe:start": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
-    "nexus.cos.ui.canvas.canvas.runtime.recipes"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.history"
-   ]
-  },
-  "workspace:restored": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.history"
-   ]
-  },
-  "workspace:restoring": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.history",
-    "nexus.cos.ui.canvas.canvas.runtime.history"
-   ]
-  },
-  "factory:spawned": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.organism-factory",
-    "nexus.cos.ui.canvas.canvas.runtime.organism-factory"
-   ],
-   "listeners": []
-  },
-  "recipe:progress": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
-    "nexus.cos.ui.canvas.canvas.runtime.recipes"
-   ],
-   "listeners": []
-  },
-  "recipe:run": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.recipes",
-    "nexus.cos.ui.canvas.canvas.runtime.recipes"
-   ]
-  },
-  "workspace:autosave-failed": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": []
-  },
-  "workspace:autosaved": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": []
-  },
-  "workspace:backup-imported": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": []
-  },
-  "workspace:kept": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.canvas.runtime.workspace",
-    "nexus.cos.ui.canvas.canvas.runtime.workspace"
-   ],
-   "listeners": []
-  },
-  "note:trigger": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-canvas.tests.harness"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
-   ]
-  },
-  "audio:lines": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio"
-   ],
-   "listeners": []
-  },
-  "audio:ready": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio"
-   ],
-   "listeners": []
-  },
-  "audio:strip": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio"
-   ],
-   "listeners": []
-  },
-  "audio:trim": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "midi:note": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
-   ]
-  },
-  "theory:key-change": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "transport:bpm": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "transport:play": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.audio",
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
-   ]
-  },
-  "seq:play": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": []
-  },
-  "seq:stop": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": []
-  },
-  "transport:bounce": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "transport:loop": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": []
-  },
-  "transport:recorded": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ]
-  },
-  "transport:state": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "transport:stop": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music"
-   ]
-  },
-  "transport:tick": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.core.master-transport"
-   ],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.core.sdk-music",
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "ui:transport-bpm": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-loop": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-metronome": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-play": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-record": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-restart": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-stop": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "ui:transport-tap": {
-   "emitters": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ],
-   "listeners": []
-  },
-  "midi:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.archetype.eravos-domains.music.domain"
-   ]
-  },
-  "host:archetype:assign": {
-   "emitters": [
-    "nexus.cos.blueprint",
-    "nexus.cos.cli.commands.archetype"
-   ],
-   "listeners": []
-  },
-  "archetype:assigned": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.blueprint"
-   ]
-  },
-  "ci:run:finished": {
-   "emitters": [
-    "nexus.cos.ci"
-   ],
-   "listeners": []
-  },
-  "ci:run:started": {
-   "emitters": [
-    "nexus.cos.ci",
-    "nexus.tests.modules.test-event-contracts.test"
-   ],
-   "listeners": []
-  },
-  "ci:stage:failed": {
-   "emitters": [
-    "nexus.cos.ci"
-   ],
-   "listeners": []
-  },
-  "ci:stage:started": {
-   "emitters": [
-    "nexus.cos.ci"
-   ],
-   "listeners": []
-  },
-  "ci:vault:unavailable": {
-   "emitters": [
-    "nexus.cos.ci"
-   ],
-   "listeners": []
-  },
-  "host:compartment:advance-work-phase": {
-   "emitters": [
-    "nexus.cos.cli.commands.advance-work-phase"
-   ],
-   "listeners": []
-  },
-  "host:archetype:detect": {
-   "emitters": [
-    "nexus.cos.cli.commands.archetype"
-   ],
-   "listeners": []
-  },
-  "host:archetype:import": {
-   "emitters": [
-    "nexus.cos.cli.commands.archetype",
-    "nexus.lib.agent-tools.tools.sandbox.cos-archetype"
-   ],
-   "listeners": []
-  },
-  "host:blueprint:create": {
-   "emitters": [
-    "nexus.cos.cli.commands.blueprint"
-   ],
-   "listeners": []
-  },
-  "host:blueprint:destroy": {
-   "emitters": [
-    "nexus.cos.cli.commands.blueprint"
-   ],
-   "listeners": []
-  },
-  "host:blueprint:import": {
-   "emitters": [
-    "nexus.cos.cli.commands.blueprint"
-   ],
-   "listeners": []
-  },
-  "host:compartment:create": {
-   "emitters": [
-    "nexus.cos.cli.commands.create"
-   ],
-   "listeners": []
-  },
-  "host:compartment:destroy": {
-   "emitters": [
-    "nexus.cos.cli.commands.destroy"
-   ],
-   "listeners": []
-  },
-  "host:playgrounds:create": {
-   "emitters": [
-    "nexus.cos.cli.commands.playground"
-   ],
-   "listeners": []
-  },
-  "host:playgrounds:destroy": {
-   "emitters": [
-    "nexus.cos.cli.commands.playground"
-   ],
-   "listeners": []
-  },
-  "host:playgrounds:promote": {
-   "emitters": [
-    "nexus.cos.cli.commands.playground"
-   ],
-   "listeners": []
-  },
-  "host:playgrounds:status": {
-   "emitters": [
-    "nexus.cos.cli.commands.playground"
-   ],
-   "listeners": []
-  },
-  "host:plugin:disable": {
-   "emitters": [
-    "nexus.cos.cli.commands.plugin"
-   ],
-   "listeners": []
-  },
-  "host:plugin:enable": {
-   "emitters": [
-    "nexus.cos.cli.commands.plugin"
-   ],
-   "listeners": []
-  },
-  "host:plugin:install": {
-   "emitters": [
-    "nexus.cos.cli.commands.plugin"
-   ],
-   "listeners": []
-  },
-  "host:plugin:remove": {
-   "emitters": [
-    "nexus.cos.cli.commands.plugin"
-   ],
-   "listeners": []
-  },
-  "comp:process:stdin": {
-   "emitters": [
-    "nexus.cos.cli.commands.run"
-   ],
-   "listeners": []
-  },
-  "host:compartment:start": {
-   "emitters": [
-    "nexus.cos.cli.commands.start",
-    "nexus.cos.watchdog.actions"
-   ],
-   "listeners": []
-  },
-  "host:compartment:stop": {
-   "emitters": [
-    "nexus.cos.cli.commands.stop",
-    "nexus.cos.watchdog.actions"
-   ],
-   "listeners": []
-  },
-  "host:vault:delete": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:export": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:get": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:grant": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:import": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:revoke": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "host:vault:set": {
-   "emitters": [
-    "nexus.cos.cli.commands.vault"
-   ],
-   "listeners": []
-  },
-  "comp:file:written": {
-   "emitters": [
-    "nexus.cos.foundation.file-browser"
-   ],
-   "listeners": []
-  },
-  "host:snapshot:restored": {
-   "emitters": [
-    "nexus.cos.foundation.snapshot"
-   ],
-   "listeners": []
-  },
-  "nexus:snapshot:written": {
-   "emitters": [
-    "nexus.cos.foundation.snapshot"
-   ],
-   "listeners": []
-  },
-  "comp:process:kill": {
-   "emitters": [
-    "nexus.cos.host",
-    "nexus.cos.playgrounds.kernel",
-    "nexus.cos.watchdog.actions"
-   ],
-   "listeners": []
-  },
-  "comp:process:spawn": {
-   "emitters": [
-    "nexus.cos.host",
-    "nexus.cos.playgrounds.kernel",
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:map:updated": {
-   "emitters": [
-    "nexus.cos.host.system-map"
-   ],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "compartment.bus.create": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.manager"
-   ]
-  },
-  "compartment.create.request": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.manager"
-   ]
-  },
-  "compartment.gate.run": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.manager"
-   ]
-  },
-  "compartment.status.request": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.manager"
-   ]
-  },
-  "comp:compare:done": {
-   "emitters": [
-    "nexus.cos.playground.compare"
-   ],
-   "listeners": []
-  },
-  "comp:compare:started": {
-   "emitters": [
-    "nexus.cos.playground.compare"
-   ],
-   "listeners": []
-  },
-  "lab.session.created": {
-   "emitters": [
-    "nexus.cos.playground.llm-lab"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:error": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:exited": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:output-limit": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:started": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:stderr": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:stdout": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "comp:sandbox:timeout": {
-   "emitters": [
-    "nexus.cos.playground.sandbox"
-   ],
-   "listeners": []
-  },
-  "input:rate_limited": {
-   "emitters": [
-    "nexus.cos.remote-desktop.input-injector"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-electron.main",
-    "nexus.cos.remote-desktop.tests.test-input-injector"
-   ]
-  },
-  "input:rejected": {
-   "emitters": [
-    "nexus.cos.remote-desktop.input-injector"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-electron.main",
-    "nexus.cos.remote-desktop.tests.test-input-injector"
-   ]
-  },
-  "bus:meta:observer_error": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.bus"
-   ],
-   "listeners": []
-  },
-  "node:evicted": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "node:registered": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "node:revived": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "node:state:dead": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "node:state:degraded": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "node:updated": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.registry"
-   ],
-   "listeners": []
-  },
-  "bus:all.a": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "bus:all.b": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "bus:basic": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:enrich": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:err.safe": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:multi": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:mutate": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:off": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:once": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:seq": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:sig.check": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:ts": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:unsub": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ]
-  },
-  "bus:wild.1": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "bus:wild.2": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "capture.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "count.gate": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "err.gate": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "listener.ev": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "log.ev": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "log.off": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "log.pending.miss": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "multi.a": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "multi.b": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "no.gate": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "no.gate.here": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "off.ev": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "ok.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "q.a": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "q.b": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "qst.hit": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "qst.miss": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "result.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "setlevel.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep"
-   ],
-   "listeners": []
-  },
-  "sub.event": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core-deep",
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "count.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "enrich:test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ]
-  },
-  "err:test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ]
-  },
-  "error.event": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "event.a": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "event.b": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "listener.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "log.ok": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "log.pending.unregistered": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "log.test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "once:test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ]
-  },
-  "query.a": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "query.b": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "test.event": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": []
-  },
-  "test:event": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ]
-  },
-  "unsub:test": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-core.tests.test-core"
-   ]
-  },
-  "heartbeat:pulse": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat",
-    "nexus.lib.heartbeat"
-   ],
-   "listeners": []
-  },
-  "node:dead": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat"
-   ],
-   "listeners": []
-  },
-  "node:degraded": {
-   "emitters": [
-    "nexus.cos.remote-desktop.bridge-os-core.bridge-heartbeat"
-   ],
-   "listeners": []
-  },
-  "cos.desktop.act": {
-   "emitters": [
-    "nexus.cos.remote-desktop.desktop-driver"
-   ],
-   "listeners": []
-  },
-  "input:coalesced": {
-   "emitters": [
-    "nexus.cos.remote-desktop.input-injector"
-   ],
-   "listeners": []
-  },
-  "input:injected": {
-   "emitters": [
-    "nexus.cos.remote-desktop.input-injector"
-   ],
-   "listeners": [
-    "nexus.cos.remote-desktop.tests.test-input-injector"
-   ]
-  },
-  "lock:changed": {
-   "emitters": [
-    "nexus.cos.remote-desktop.input-injector"
-   ],
-   "listeners": []
-  },
-  "authority:ready": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "token:expired": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "token:issued": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "token:rejected": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "token:revoked": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "token:verified": {
-   "emitters": [
-    "nexus.cos.remote-desktop.session-token"
-   ],
-   "listeners": []
-  },
-  "auth:apikey:verify": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.auth"
-   ]
-  },
-  "auth:user:create": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.auth"
-   ]
-  },
-  "auth:verify": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.auth"
-   ]
-  },
-  "status:ping": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.auth",
-    "nexus.cos.services.anonymous.engines.autodns",
-    "nexus.cos.services.anonymous.engines.billing",
-    "nexus.cos.services.anonymous.engines.builder",
-    "nexus.cos.services.anonymous.engines.cache",
-    "nexus.cos.services.anonymous.engines.catalog",
-    "nexus.cos.services.anonymous.engines.ddns",
-    "nexus.cos.services.anonymous.engines.dns",
-    "nexus.cos.services.anonymous.engines.firewall",
-    "nexus.cos.services.anonymous.engines.ftp",
-    "nexus.cos.services.anonymous.engines.glue",
-    "nexus.cos.services.anonymous.engines.optimizer",
-    "nexus.cos.services.anonymous.engines.peer",
-    "nexus.cos.services.anonymous.engines.provisioner",
-    "nexus.cos.services.anonymous.engines.proxy",
-    "nexus.cos.services.anonymous.engines.queue",
-    "nexus.cos.services.anonymous.engines.registrar",
-    "nexus.cos.services.anonymous.engines.relay",
-    "nexus.cos.services.anonymous.engines.signal",
-    "nexus.cos.services.anonymous.engines.smtp",
-    "nexus.cos.services.anonymous.engines.ssh",
-    "nexus.cos.services.anonymous.engines.storage",
-    "nexus.cos.services.anonymous.engines.tls",
-    "nexus.cos.services.anonymous.engines.tunnel",
-    "nexus.cos.services.anonymous.engines.ui",
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "ip:changed": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.autodns",
-    "nexus.cos.services.anonymous.engines.ddns",
-    "nexus.cos.services.anonymous.engines.glue",
-    "nexus.cos.services.anonymous.engines.peer",
-    "nexus.cos.services.anonymous.engines.proxy",
-    "nexus.cos.services.anonymous.engines.tunnel"
-   ]
-  },
-  "bandwidth:report": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "quota:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "quota:record": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "secret:get": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "tenant:create": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "tenant:get": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.billing"
-   ]
-  },
-  "builder:analyse": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.builder"
-   ]
-  },
-  "builder:build": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.builder"
-   ]
-  },
-  "builder:cancel": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.builder"
-   ]
-  },
-  "builder:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.builder"
-   ]
-  },
-  "builder:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.builder"
-   ]
-  },
-  "cache:get": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.cache"
-   ]
-  },
-  "cache:purge:pattern": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.cache"
-   ]
-  },
-  "cache:purge:tag": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.cache"
-   ]
-  },
-  "cache:set": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.cache"
-   ]
-  },
-  "cache:stats": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.cache",
-    "nexus.cos.services.anonymous.engines.optimizer"
-   ]
-  },
-  "catalog:install": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.catalog"
-   ]
-  },
-  "catalog:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.catalog"
-   ]
-  },
-  "ddns:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ddns"
-   ]
-  },
-  "zone:delete": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.dns"
-   ]
-  },
-  "zone:get": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.dns"
-   ]
-  },
-  "zone:update": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.dns"
-   ]
-  },
-  "firewall:ban": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:knock": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:report": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:unban": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "firewall:whitelist:add": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "signal:badactors": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "sysfw:apply": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "sysfw:detect": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "sysfw:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "sysfw:remove": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "upnp:close": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "upnp:open": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "upnp:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.firewall"
-   ]
-  },
-  "ftp:info": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ftp"
-   ]
-  },
-  "ftp:users:create": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ftp"
-   ]
-  },
-  "ftp:users:delete": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ftp"
-   ]
-  },
-  "ftp:users:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ftp"
-   ]
-  },
-  "monitor:add": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.monitor"
-   ]
-  },
-  "monitor:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.monitor"
-   ]
-  },
-  "status:pong": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.monitor"
-   ]
-  },
-  "optimizer:compress": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.optimizer"
-   ]
-  },
-  "optimizer:record": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.optimizer"
-   ]
-  },
-  "optimizer:report": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.optimizer"
-   ]
-  },
-  "peer:announce": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.peer"
-   ]
-  },
-  "peer:find": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.peer"
-   ]
-  },
-  "provision:user": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.provisioner"
-   ]
-  },
-  "port:registered": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.proxy"
-   ]
-  },
-  "proxy:reload": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.proxy"
-   ]
-  },
-  "proxy:routes": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.proxy"
-   ]
-  },
-  "vhost:add": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.proxy"
-   ]
-  },
-  "vhost:remove": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.proxy"
-   ]
-  },
-  "catalog:error": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "catalog:installed": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "queue:push": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "queue:register": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "queue:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "smtp:error": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "smtp:sent": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.queue"
-   ]
-  },
-  "registrar:add": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.registrar"
-   ]
-  },
-  "registrar:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.registrar"
-   ]
-  },
-  "relay:sethost": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.relay"
-   ]
-  },
-  "relay:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.relay"
-   ]
-  },
-  "signal:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.signal"
-   ]
-  },
-  "signal:filter": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.signal"
-   ]
-  },
-  "signal:honeypot": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.signal"
-   ]
-  },
-  "signal:score": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.signal"
-   ]
-  },
-  "signal:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.signal"
-   ]
-  },
-  "smtp:disposable:create": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.smtp"
-   ]
-  },
-  "smtp:mailbox:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.smtp"
-   ]
-  },
-  "smtp:send": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.smtp"
-   ]
-  },
-  "ssh:addkey": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ssh"
-   ]
-  },
-  "ssh:install": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ssh"
-   ]
-  },
-  "ssh:start": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ssh"
-   ]
-  },
-  "ssh:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ssh"
-   ]
-  },
-  "ssh:stop": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ssh"
-   ]
-  },
-  "storage:sign": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.storage"
-   ]
-  },
-  "storage:usage": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.storage"
-   ]
-  },
-  "catalog:domain": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.tls"
-   ]
-  },
-  "tls:issue": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.tls"
-   ]
-  },
-  "tls:renew": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.tls"
-   ]
-  },
-  "tls:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.tls"
-   ]
-  },
-  "tunnel:get": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.tunnel"
-   ]
-  },
-  "route:error": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ui.lib.ipc-request"
-   ]
-  },
-  "route:unhandled": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.ui.lib.ipc-request"
-   ]
-  },
-  "webserver:accesslog": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:php:check": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:status": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:vhost:add": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:vhost:list": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:vhost:remove": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "webserver:vhost:update": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.services.anonymous.engines.webserver"
-   ]
-  },
-  "comp:spawn:failed": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "comp:x:y": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:a:b": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:a:one": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:a:three": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:a:two": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:c:d": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:test:done": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:test:one": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:test:ping": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "host:test:three": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "host:test:two": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "test:double:run": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "test:sink:go": {
-   "emitters": [
-    "nexus.cos.test.test"
-   ],
-   "listeners": []
-  },
-  "comp:process:stdout": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "host:compartment:destroyed": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "host:test:fired": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.test.test"
-   ]
-  },
-  "canvas:mods": {
-   "emitters": [
-    "nexus.cos.ui.canvas.canvas.runtime.mods"
-   ],
-   "listeners": [
-    "nexus.cos.ui.canvas.canvas.runtime.mods-rack"
-   ]
-  },
-  "cos.console": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.ui.console.page"
-   ]
-  },
-  "cos.system.state": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.ui.console.page",
-    "nexus.cos.ui.startup.page",
-    "nexus.cos.ui.storage.page"
-   ]
-  },
-  "cos.ledger": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.ui.resources.page"
-   ]
-  },
-  "cos.storage": {
-   "emitters": [],
-   "listeners": [
-    "nexus.cos.ui.storage.page"
-   ]
-  },
-  "watchdog:snapshot:failed": {
-   "emitters": [
-    "nexus.cos.watchdog.actions"
-   ],
-   "listeners": []
   },
   "heal-loop.error": {
    "emitters": [
@@ -6612,16 +8259,6 @@
     "nexus.guardian.lib.wake-loop"
    ],
    "listeners": []
-  },
-  "copilot.error.detected": {
-   "emitters": [
-    "nexus.inference.copilot.lib.expectation-watcher"
-   ],
-   "listeners": [
-    "nexus.orchestrator.orchestrator",
-    "nexus.tests.modules.expectation-watcher.test",
-    "nexus.tests.modules.ui-self-diagnosis.test"
-   ]
   },
   "ollama.turn": {
    "emitters": [
@@ -7698,6 +9335,16 @@
    ],
    "listeners": []
   },
+  "copilot.error.detected": {
+   "emitters": [
+    "nexus.raid.copilot.lib.expectation-watcher"
+   ],
+   "listeners": [
+    "nexus.orchestrator.orchestrator",
+    "nexus.tests.modules.expectation-watcher.test",
+    "nexus.tests.modules.ui-self-diagnosis.test"
+   ]
+  },
   "nexus.resource.pressure": {
    "emitters": [
     "nexus.tests.modules.test-escalation"
@@ -7706,41 +9353,35 @@
     "nexus.orchestrator.orchestrator"
    ]
   },
-  "automation.pipeline.done": {
-   "emitters": [
-    "nexus.raid.automation.pipeline"
-   ],
-   "listeners": []
-  },
   "idearium.gap.ignore": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.gap.open": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.gap.resolve": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.idea.archive": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.idea.create": {
    "emitters": [
-    "nexus.raid.idearium.cli",
-    "nexus.raid.idearium.lib.spec-library-import",
-    "nexus.raid.idearium.test.e2e-pipeline.test",
+    "nexus.raid.pipeline.idearium.cli",
+    "nexus.raid.pipeline.idearium.lib.spec-library-import",
+    "nexus.raid.pipeline.idearium.test.e2e-pipeline.test",
     "nexus.tests.modules.idearium-brainstorm-assist.test",
     "nexus.tests.modules.idearium-phase-compartment.test",
     "nexus.tests.modules.test-spec-workshop.test"
@@ -7749,135 +9390,135 @@
   },
   "idearium.idea.link": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.idea.phase": {
    "emitters": [
-    "nexus.raid.idearium.cli",
+    "nexus.raid.pipeline.idearium.cli",
     "nexus.tests.modules.idearium-phase-compartment.test"
    ],
    "listeners": []
   },
   "idearium.idea.tension": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.spec.check": {
    "emitters": [
-    "nexus.raid.idearium.cli"
+    "nexus.raid.pipeline.idearium.cli"
    ],
    "listeners": []
   },
   "idearium.spec.create": {
    "emitters": [
-    "nexus.raid.idearium.cli",
-    "nexus.raid.idearium.test.e2e-pipeline.test"
+    "nexus.raid.pipeline.idearium.cli",
+    "nexus.raid.pipeline.idearium.test.e2e-pipeline.test"
    ],
    "listeners": []
   },
   "idearium.error": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.gap.ignored": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.gap.opened": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.gap.resolved": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.archived": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.created": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.linked": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.phase.changed": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.tensioned": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.idea.updated": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.spec.archived": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.spec.checked": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.spec.created": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.spec.updated": {
    "emitters": [
-    "nexus.raid.idearium"
+    "nexus.raid.pipeline.idearium"
    ],
    "listeners": []
   },
   "idearium.spec-engine.chunk.complete": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.lib.cortex-listeners"
+    "nexus.raid.pipeline.idearium.lib.cortex-listeners"
    ]
   },
   "idearium.spec.build.completed": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.lib.cortex-listeners"
+    "nexus.raid.pipeline.idearium.lib.cortex-listeners"
    ]
   },
   "idearium.idea.update": {
    "emitters": [
-    "nexus.raid.idearium.lib.spec-library-import",
+    "nexus.raid.pipeline.idearium.lib.spec-library-import",
     "nexus.tests.modules.idearium-phase-compartment.test"
    ],
    "listeners": []
@@ -7885,116 +9526,104 @@
   "change:changesCount": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:componentHovered": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:condition": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:currentView": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:dataResolver": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:device": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:lastTarget": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:maximumStackLength": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:open": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:provider": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:ready": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:selectedLayer": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:toolbar": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "change:zoom": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "frame:scroll": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "loaded:all": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
   },
   "rte:disable": {
    "emitters": [],
    "listeners": [
-    "nexus.raid.idearium.ui.vendor.grapesjs.grapes.min"
+    "nexus.raid.pipeline.idearium.ui.vendor.grapesjs.grapes.min"
    ]
-  },
-  "pipeline.profile.paused": {
-   "emitters": [
-    "nexus.raid.pipeline"
-   ],
-   "listeners": []
-  },
-  "pipeline.profile.resumed": {
-   "emitters": [
-    "nexus.raid.pipeline"
-   ],
-   "listeners": []
   },
   "raid.route.decided": {
    "emitters": [

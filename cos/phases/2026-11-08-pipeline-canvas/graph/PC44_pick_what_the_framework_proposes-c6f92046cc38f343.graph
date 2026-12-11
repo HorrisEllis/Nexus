@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796569275967
+exported_at: 1796825539283
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796569275967
-lastSeenAt: 1796569275967
+firstSeenAt: 1796825539283
+lastSeenAt: 1796825539283
 fingerprint: null
 payload:
   for: PC44_pick_what_the_framework_proposes
@@ -42,15 +42,18 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC46_find_and_map_the_gaps_second
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
     blockedBy: []
     unlocks:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC45_methods_and_tools_shown
     conflicts:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
-        files:
-          - cos/ui/automation/index.html
-      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         files:
           - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC33_the_pipeline_moves_idearium_s_pipeline_features_
@@ -69,12 +72,9 @@ payload:
       - 'depends on (0): —'
       - >-
         needed by (2): PC47_branches_as_alternative_timelines, PC45_methods_and_tools_shown · all
-        downstream 4 · finishing it unlocks PC47_branches_as_alternative_timelines,
+        downstream 10 · finishing it unlocks PC47_branches_as_alternative_timelines,
         PC45_methods_and_tools_shown
       - 'same files as PC48_the_page_step with no order between them: cos/ui/automation/index.html'
-      - >-
-        same files as PC26_lineage_is_the_canvas with no order between them:
-        cos/ui/automation/index.html
       - >-
         same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
         them: cos/ui/automation/index.html

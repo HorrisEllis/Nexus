@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796569276106
+exported_at: 1796825539386
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796569276106
-lastSeenAt: 1796569276106
+firstSeenAt: 1796825539386
+lastSeenAt: 1796825539386
 fingerprint: null
 payload:
   for: PC13_his_request_built_by_the_pipeline
@@ -110,6 +110,12 @@ payload:
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC11_nothing_sent_teaches_nothing
@@ -131,7 +137,7 @@ payload:
     lines:
       - layer 16 · blocked by PC8_operate_a_pipeline, PC11_nothing_sent_teaches_nothing
       - 'depends on (2): PC8_operate_a_pipeline, PC11_nothing_sent_teaches_nothing · all upstream 44'
-      - 'needed by (1): PC48_the_page_step · all downstream 2'
+      - 'needed by (1): PC48_the_page_step · all downstream 8'
       - >-
         same files as PC2_procedures_and_frameworks_as_steps with no order between them:
         tests/modules/test-cos-pipeline.test.js

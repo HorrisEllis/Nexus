@@ -1,6 +1,6 @@
 {
-  "ts": "2026-09-19T15:56:42.970Z",
-  "pass": 87,
+  "ts": "2026-12-09T14:01:16.393Z",
+  "pass": 59,
   "fail": 51,
   "warn": 0,
   "results": [
@@ -10,11 +10,11 @@
     },
     {
       "status": "PASS",
-      "label": "exists: nexus/nexus-connect.js"
+      "label": "exists: lib/nexus/nexus-connect.js"
     },
     {
       "status": "PASS",
-      "label": "exists: nexus/autopilot.js"
+      "label": "exists: lib/nexus/autopilot.js"
     },
     {
       "status": "PASS",
@@ -44,19 +44,19 @@
     },
     {
       "status": "PASS",
-      "label": "exists: emerge/compiler/pipeline.js"
+      "label": "exists: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/pipeline.js"
     },
     {
       "status": "PASS",
-      "label": "exists: emerge/compiler/emit.js"
+      "label": "exists: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/emit.js"
     },
     {
       "status": "PASS",
-      "label": "exists: emerge/compiler/reply-engine.js"
+      "label": "exists: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/reply-engine.js"
     },
     {
       "status": "PASS",
-      "label": "exists: emerge/compiler/t2-gate.js"
+      "label": "exists: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js"
     },
     {
       "status": "FAIL",
@@ -118,9 +118,8 @@
       "label": "exists: intelligence/causal/anomaly.js"
     },
     {
-      "status": "FAIL",
-      "label": "exists: lib/cfr/sigma.js",
-      "detail": "MISSING: lib/cfr/sigma.js"
+      "status": "PASS",
+      "label": "exists: lib/cfr/sigma.js"
     },
     {
       "status": "FAIL",
@@ -128,13 +127,12 @@
       "detail": "MISSING: lib/cfr/ledger.js"
     },
     {
-      "status": "FAIL",
-      "label": "exists: lib/cfr/graph.js",
-      "detail": "MISSING: lib/cfr/graph.js"
+      "status": "PASS",
+      "label": "exists: lib/cfr/graph.js"
     },
     {
       "status": "PASS",
-      "label": "exists: idearium/index.js"
+      "label": "exists: raid/pipeline/idearium/index.js"
     },
     {
       "status": "PASS",
@@ -142,7 +140,7 @@
     },
     {
       "status": "PASS",
-      "label": "exists: ui/home/index.html"
+      "label": "exists: lib/ui/home/index.html"
     },
     {
       "status": "FAIL",
@@ -151,40 +149,7 @@
     },
     {
       "status": "PASS",
-      "label": "exists: ui/eravos/index.html"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/catalog/catalog.js"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/catalog/catalog-ui.js"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/catalog/catalog.css"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/pack/pack-loader.js"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/bridge/nexus-bridge.js"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/runtime/organism-factory.js"
-    },
-    {
-      "status": "PASS",
-      "label": "exists: ui/eravos/kernel/kernel.js"
-    },
-    {
-      "status": "FAIL",
-      "label": "exists: .mcp.json",
-      "detail": "MISSING: .mcp.json"
+      "label": "exists: .mcp.json"
     },
     {
       "status": "PASS",
@@ -200,7 +165,7 @@
     },
     {
       "status": "PASS",
-      "label": "syntax: nexus/nexus-connect.js"
+      "label": "syntax: lib/nexus/nexus-connect.js"
     },
     {
       "status": "PASS",
@@ -225,11 +190,11 @@
     },
     {
       "status": "PASS",
-      "label": "syntax: emerge/compiler/t2-gate.js"
+      "label": "syntax: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/t2-gate.js"
     },
     {
       "status": "PASS",
-      "label": "syntax: emerge/compiler/pipeline.js"
+      "label": "syntax: raid/pipeline/idearium/spec-engine/spec-compiler/compiler/pipeline.js"
     },
     {
       "status": "FAIL",
@@ -286,41 +251,16 @@
       "label": "syntax: intelligence/causal/anomaly.js"
     },
     {
-      "status": "FAIL",
-      "label": "syntax: lib/cfr/sigma.js",
-      "detail": "MISSING"
+      "status": "PASS",
+      "label": "syntax: lib/cfr/sigma.js"
     },
     {
       "status": "PASS",
-      "label": "syntax: idearium/index.js"
+      "label": "syntax: raid/pipeline/idearium/index.js"
     },
     {
       "status": "PASS",
       "label": "syntax: architect/service.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/catalog/catalog.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/catalog/catalog-ui.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/pack/pack-loader.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/bridge/nexus-bridge.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/runtime/organism-factory.js"
-    },
-    {
-      "status": "PASS",
-      "label": "syntax: ui/eravos/kernel/kernel.js"
     },
     {
       "status": "FAIL",
@@ -347,36 +287,33 @@
       "detail": "false"
     },
     {
-      "status": "PASS",
-      "label": "guardian has organism-queue routes (ERAVOS bridge)"
-    },
-    {
       "status": "ERROR",
       "label": "copilot has build intent",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/guardian/agents/co-pilot/index.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\guardian\\agents\\co-pilot\\index.js'"
     },
     {
       "status": "ERROR",
       "label": "copilot has token-first _tryDataAnswer",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/guardian/agents/co-pilot/index.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\guardian\\agents\\co-pilot\\index.js'"
     },
     {
       "status": "ERROR",
       "label": "copilot grammar engine wired",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/guardian/agents/co-pilot/index.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\guardian\\agents\\co-pilot\\index.js'"
     },
     {
       "status": "PASS",
       "label": "t2-gate imports pipeline"
     },
     {
-      "status": "PASS",
-      "label": "t2-gate posts to guardian /command"
+      "status": "FAIL",
+      "label": "t2-gate posts to guardian /command",
+      "detail": "false"
     },
     {
       "status": "ERROR",
       "label": "expectation engine wires anomaly engine",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/bridge/causal/expectation.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\bridge\\causal\\expectation.js'"
     },
     {
       "status": "PASS",
@@ -397,7 +334,7 @@
     {
       "status": "ERROR",
       "label": "user-model v2 has confidence decay (Phase 12)",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/user-model.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\user-model.js'"
     },
     {
       "status": "PASS",
@@ -406,143 +343,94 @@
     {
       "status": "ERROR",
       "label": "mcp-server has nexus_build tool",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/mcp-server.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\mcp-server.js'"
     },
     {
       "status": "ERROR",
       "label": "mcp-server has nexus_blueprint tool",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/mcp-server.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\mcp-server.js'"
     },
     {
       "status": "ERROR",
       "label": "mcp-server has nexus_autonomous_run tool",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/mcp-server.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\mcp-server.js'"
     },
     {
       "status": "ERROR",
       "label": "mcp-server has nexus_hot_load tool",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/mcp-server.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\mcp-server.js'"
     },
     {
       "status": "ERROR",
       "label": "mcp-stdio imports mcp-server tools",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/lib/mcp-stdio.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\lib\\mcp-stdio.js'"
     },
     {
       "status": "PASS",
       "label": "self-heal excludes semantic gaps (Phase 24.3 fix)"
     },
     {
-      "status": "PASS",
-      "label": "eravos index loads catalog.js"
+      "status": "ERROR",
+      "label": "home has ch-causal channel",
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "PASS",
-      "label": "eravos index loads catalog-ui.js"
+      "status": "ERROR",
+      "label": "home has ch-conversations channel",
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "PASS",
-      "label": "eravos index loads pack-loader.js"
+      "status": "ERROR",
+      "label": "home has ch-canvas channel",
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "PASS",
-      "label": "eravos index loads nexus-bridge.js"
+      "status": "ERROR",
+      "label": "home has ch-emerge channel",
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "PASS",
-      "label": "eravos index has no inline catalog block"
-    },
-    {
-      "status": "PASS",
-      "label": "eravos CatalogUI.init called"
-    },
-    {
-      "status": "PASS",
-      "label": "eravos NexusBridge.start called"
-    },
-    {
-      "status": "PASS",
-      "label": "eravos zip routed through PackLoader"
-    },
-    {
-      "status": "PASS",
-      "label": "catalog.js has register/list/search"
-    },
-    {
-      "status": "PASS",
-      "label": "catalog-ui.js has open/close/toggle"
-    },
-    {
-      "status": "PASS",
-      "label": "pack-loader.js validates manifest"
-    },
-    {
-      "status": "PASS",
-      "label": "nexus-bridge.js polls organism-queue"
-    },
-    {
-      "status": "PASS",
-      "label": "organism-factory has register() (Phase 40 dynamic)"
-    },
-    {
-      "status": "PASS",
-      "label": "home has ch-causal channel"
-    },
-    {
-      "status": "PASS",
-      "label": "home has ch-conversations channel"
-    },
-    {
-      "status": "PASS",
-      "label": "home has ch-canvas channel"
-    },
-    {
-      "status": "PASS",
-      "label": "home has ch-emerge channel"
-    },
-    {
-      "status": "FAIL",
+      "status": "ERROR",
       "label": "home accent animation exists",
-      "detail": "false"
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "FAIL",
+      "status": "ERROR",
       "label": "home --ok not circular (green dot fix)",
-      "detail": "false"
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "FAIL",
+      "status": "ERROR",
       "label": "home --err not circular",
-      "detail": "false"
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "PASS",
-      "label": "home NEXUS_UI_STATE exposed"
+      "status": "ERROR",
+      "label": "home NEXUS_UI_STATE exposed",
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
-      "status": "FAIL",
+      "status": "ERROR",
       "label": "home co-pilot sends uiState",
-      "detail": "false"
+      "detail": "ui/home/index.html links /ui/home/home.css, which does not exist"
     },
     {
       "status": "ERROR",
       "label": "emerge-ide has hot-load button",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/ui/emerge-ide.html'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\ui\\emerge-ide.html'"
     },
     {
       "status": "ERROR",
       "label": "emerge-ide has spec-load button",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/ui/emerge-ide.html'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\ui\\emerge-ide.html'"
     },
     {
-      "status": "FAIL",
-      "label": ".mcp.json is valid JSON",
-      "detail": "invalid JSON: ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/.mcp.json'"
+      "status": "PASS",
+      "label": ".mcp.json is valid JSON"
     },
     {
-      "status": "ERROR",
-      "label": ".mcp.json has nexus server entry",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/.mcp.json'"
+      "status": "PASS",
+      "label": ".mcp.json has nexus server entry"
     },
     {
       "status": "PASS",
@@ -588,12 +476,12 @@
     {
       "status": "ERROR",
       "label": "71.1 state reducer pure function",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/bridge/causal/expectation.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\bridge\\causal\\expectation.js'"
     },
     {
       "status": "ERROR",
       "label": "71.2 ExpectationEngine has define/observe",
-      "detail": "ENOENT: no such file or directory, open '/home/claude/a/nexus-repo/bridge/causal/expectation.js'"
+      "detail": "ENOENT: no such file or directory, open 'D:\\Emergence\\Nexus\\bridge\\causal\\expectation.js'"
     },
     {
       "status": "PASS",

@@ -9,11 +9,11 @@ intent: null
 summary: PC33_the_pipeline_moves_idearium_s_pipeline_features_ (?) — 25 file(s)
 system: idearium
 tags: []
-exported_at: 1796551407049
+exported_at: 1796825539565
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551407049
-lastSeenAt: 1796551407049
+firstSeenAt: 1796825539565
+lastSeenAt: 1796825539565
 fingerprint: null
 payload:
   id: PC33_the_pipeline_moves_idearium_s_pipeline_features_
@@ -35,20 +35,20 @@ payload:
     - tests/modules/test-cos-rung.test.js
     - cos/ui/automation/index.html
     - cos/ui/run-console-preview/server.js
-    - raid/idearium/lib/emerge-rung.cjs
-    - raid/idearium/spec-engine/chunk-dispatch.js
-    - raid/idearium/spec-engine/compiler-t0.js
-    - raid/idearium/lib/chunk-nodes.js
-    - raid/idearium/spec-engine/phase-specs.cjs
-    - raid/idearium/spec-engine/phase-ledger.cjs
-    - raid/idearium/lib/primitive-tests.cjs
-    - raid/idearium/lib/step-defaults.js
-    - raid/idearium/lib/spec-container.cjs
-    - raid/idearium/ui/js/code-surface.js
-    - raid/idearium/ui/js/code-tab-panels.js
-    - raid/idearium/ui/js/plan-panel.js
+    - raid/pipeline/idearium/lib/emerge-rung.cjs
+    - raid/pipeline/idearium/spec-engine/chunk-dispatch.js
+    - raid/pipeline/idearium/spec-engine/compiler-t0.js
+    - raid/pipeline/idearium/lib/chunk-nodes.js
+    - raid/pipeline/idearium/spec-engine/phase-specs.cjs
+    - raid/pipeline/idearium/spec-engine/phase-ledger.cjs
+    - raid/pipeline/idearium/lib/primitive-tests.cjs
+    - raid/pipeline/idearium/lib/step-defaults.js
+    - raid/pipeline/idearium/lib/spec-container.cjs
+    - raid/pipeline/idearium/ui/js/code-surface.js
+    - raid/pipeline/idearium/ui/js/code-tab-panels.js
+    - raid/pipeline/idearium/ui/js/plan-panel.js
   depends_on:
     - PC30_the_library_of_pipelines_renamable_not_a_drop_do
   blocks: []
   spec: null
-  graph: cec2c097116c0258
+  graph: 75ec7b31f6dea60f

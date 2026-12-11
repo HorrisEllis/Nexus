@@ -11,12 +11,12 @@ system: guardian
 tags:
   - guardian
   - system
-exported_at: 1796217608320
+exported_at: 1796558935684
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730146
-lastSeenAt: 1796217608320
-fingerprint: 8a2c82c474512e38e2ca71c0
+lastSeenAt: 1796558935684
+fingerprint: 4c636d4e4988f8051cceaa6b
 payload:
   id: guardian
   kernel: guardian
@@ -56,10 +56,10 @@ payload:
     - system: cos
       kind: system
       edges: 2
-    - system: ollama
+    - system: inference
       kind: system
       edges: 1
-    - system: copilot
+    - system: raid
       kind: system
       edges: 1
     - system: cortex

@@ -581,7 +581,7 @@ spec:
   se1_expanded_2026_12_06_genesis_hollow_shell:
     james: "like can you make the genesis spec into all the components without anything added. like a hollow shell awaiting a core kind? like everything waits for the idea and slots into the empty core."
     built: >-
-      emerge/kinds/spec/template.eg (MOD-SPEC-TEMPLATE, emerge/emerge/spec/spec-kind.spec): genesis.spec read deterministically and laid out
+      emerge/kinds/spec/template.eg (part template, emerge/kinds/spec/spec-compiler.spec.eg): genesis.spec read deterministically and laid out
       hollow (emerge/kinds/spec/genesis.shell.eg): an empty core, 14 roots, 33 laws, 17 domains (109 terms), 71 components, 6 baselines, each
       slot holding nothing. The idea slots into the core; then the components fill in genesis's own depends order (33 ready first).
     proof: "eg test emerge/kinds/spec/tests/template.eg: 3 passed; the written shell reads back equal (box-value differ \"\")"

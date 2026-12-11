@@ -7,11 +7,11 @@ intent: null
 summary: RN2_cortex_is_the_bookkeeper (?) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755012
+exported_at: 1796820617098
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755012
-lastSeenAt: 1792841755012
+firstSeenAt: 1796820617098
+lastSeenAt: 1796820617098
 fingerprint: null
 payload:
   id: RN2_cortex_is_the_bookkeeper
@@ -26,4 +26,4 @@ payload:
     - LT1_provenance_lattice
   blocks: []
   spec: null
-  graph: ce96f74583db38f9
+  graph: c55787b261c2fb25

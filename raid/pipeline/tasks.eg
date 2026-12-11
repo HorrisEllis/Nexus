@@ -187,14 +187,17 @@ fn problems(g) {
       if not has(g.conditions, n) { out = push(out, id + " needs " + n + ", which nothing gives and nothing has met") }
     }
   }
-  // what layers never reaches, with every need given by something, waits on itself
+  // what layers never reaches, with every need already MET, waits on itself (a true cycle). A step whose need is only
+  // declared by some gives but not yet met is a branch not taken (run.framework branches on kind: kind-fields vs kind-code
+  // vs kind-screen vs kind-say), not a cycle — it is pruned, never run, never a reason to hold the run. So the test is _met,
+  // not has: has(g.conditions, n) is true for every branch alternative kind could give; _met is true only for the one it gave.
   var reached = []
   for l in layers(g) { for id in l { reached = push(reached, id) } }
   for id in sort(keys(g.tasks)) {
     let t = g.tasks[id]
     if t.status == "open" and not (reached contains id) {
       var given = true
-      for n in t.needs { if not has(g.conditions, n) { given = false } }
+      for n in t.needs { if not _met(g, n) { given = false } }
       if given { out = push(out, id + " can never run: it waits, through others, on what it gives (a cycle) or on a task that cannot run") }
     }
   }

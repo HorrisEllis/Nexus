@@ -4,14 +4,14 @@ type: phase
 id: docs_2026-10-07-versionium-releases-phasemap.spec::GH1_the_git_bridge
 context: pipeline phase GH1_the_git_bridge of docs/2026-10-07-versionium-releases-phasemap.spec
 intent: null
-summary: GH1_the_git_bridge (?) — 3 file(s)
+summary: GH1_the_git_bridge (?) — 15 file(s)
 system: idearium
 tags: []
-exported_at: 1792841755013
+exported_at: 1796820617104
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792841755013
-lastSeenAt: 1792841755013
+firstSeenAt: 1796820617104
+lastSeenAt: 1796820617104
 fingerprint: null
 payload:
   id: GH1_the_git_bridge
@@ -23,8 +23,20 @@ payload:
     - docs/2026-10-15-one-contract-raid-releases-phasemap.spec
     - versionium/lib/releases.js
     - lib/version.js
+    - lib/changelogs.js
+    - docs/AXIOMS-v3.1.md
+    - lib/release-version.js
+    - lib/test-first.js
+    - versionium/lib/changelogs.js
+    - versionium/lib/nexus-releases.js
+    - versionium/routes/nexus-releases.js
+    - lib/phase-census.js
+    - lib/spec-census.js
+    - lib/agent-tools/tools/query/context-atlas.js
+    - lib/context-atlas.js
+    - scripts/release-zip.js
   depends_on:
     - VR2_history_and_diff
   blocks: []
   spec: null
-  graph: 97998ba3afae84c1
+  graph: 232ea9129a81a305

@@ -1,5 +1,5 @@
 // emerge/kinds/spec/block.eg — each block of a spec filled, synthesized, or a gap named (SE1 slice b, docs/2026-12-04-spec-compiler-in-
-// emerge-phasemap.spec; MOD-SPEC-BLOCK in emerge/emerge/spec/spec-kind.spec). Deterministic, no model.
+// emerge-phasemap.spec; part block in emerge/kinds/spec/spec-compiler.spec.eg). Deterministic, no model.
 // James Brooks, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." ·
 // "like each block can be gated, also." · 2026-12-10: "specs should be fields". The map's words (SE1, expanded 2026-12-04): "Each block is
 // either filled (the person or the spec states it) or synthesized (the compiler derives it from the others, or it becomes a gap)."

@@ -1,5 +1,5 @@
 // emerge/kinds/spec/template.eg — a template bounds a spec: which blocks a spec of its kind has, and each block's schema (SE1 slice b,
-// docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec; MOD-SPEC-TEMPLATE in emerge/emerge/spec/spec-kind.spec). Deterministic, no model.
+// docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec; part template in emerge/kinds/spec/spec-compiler.spec.eg). Deterministic, no model.
 // James Brooks, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." ·
 // asked where the templates live: "the respective system." · 2026-12-06: "no emerge replaces yaml." · 2026-12-10: "specs, schemas,
 // templates, define the shape of the structure of the field." · 2026-12-11: "nothing in the core should be hardcoded".

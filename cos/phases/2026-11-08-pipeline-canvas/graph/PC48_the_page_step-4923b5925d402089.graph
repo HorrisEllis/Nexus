@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796569275998
+exported_at: 1796825539322
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796569275998
-lastSeenAt: 1796569275998
+firstSeenAt: 1796825539322
+lastSeenAt: 1796825539322
 fingerprint: null
 payload:
   for: PC48_the_page_step
@@ -101,6 +101,12 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
     downstream:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
@@ -113,9 +119,6 @@ payload:
         files:
           - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
-        files:
-          - cos/ui/automation/index.html
-      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
         files:
           - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC28_the_pipeline_observes_itself
@@ -136,7 +139,7 @@ payload:
       - >-
         depends on (2): PC13_his_request_built_by_the_pipeline, PC8_operate_a_pipeline · all
         upstream 45
-      - 'needed by (1): PC49_the_node_in_emerge'
+      - 'needed by (1): PC49_the_node_in_emerge · all downstream 7'
       - >-
         same files as PC44_pick_what_the_framework_proposes with no order between them:
         cos/ui/automation/index.html
@@ -147,12 +150,12 @@ payload:
         same files as PC47_branches_as_alternative_timelines with no order between them:
         cos/ui/automation/index.html
       - >-
-        same files as PC26_lineage_is_the_canvas with no order between them:
-        cos/ui/automation/index.html
-      - >-
         same files as PC28_the_pipeline_observes_itself with no order between them:
         cos/automation/pipeline.js
-      - … and 3 more phases sharing its files without an order
+      - >-
+        same files as PC33_the_pipeline_moves_idearium_s_pipeline_features_ with no order between
+        them: cos/ui/automation/index.html
+      - … and 2 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
         kind: declared

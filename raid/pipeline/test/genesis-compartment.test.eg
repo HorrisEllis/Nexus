@@ -1,61 +1,68 @@
 // raid/pipeline/test/genesis-compartment.test.eg — MOD-RAID-GENESIS-COMPARTMENT. eg test raid/pipeline/test/genesis-compartment.test.eg
-// James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request" · "each component is its own file, shaped by
-// its primites" · "dag determens what it wants FROM PILLAR."
+// James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request" · "each component is its own file".
+// 2026-12-11: "no generic skeleton, nothing hardcoded" · "it has to actually map all the files it needds." The components are the files the
+// idea mapped (<dir>/files.eg), not a fixed table: this test writes a file tree and checks the compartment is made of exactly those files.
 use "../genesis-compartment.eg" as C
+use "../../../emerge/kinds/core/box.eg" as box
+use "../../../emerge/kinds/convert/box-value.eg" as bv
 
-let T = { always: ["core"], slots: [
-  { slot: "routing", when: ["screen"], brings: ["service"] },
-  { slot: "routing", when: ["command"], brings: ["cli"] },
-  { slot: "core.runtime", when: [], brings: ["database"] } ] }
+let DIR = "raid/data/requests/_gctest"
 
-test "a slot brings its components only when the idea's answer filled it; when-words narrow it" {
-  let p = C.picks({ routing: "a screen (app or page)", "core.runtime": null }, T)
-  expect p.picks == ["core", "service"], json(p)
-  let q = C.picks({ routing: "typing commands", "core.runtime": "how much i drank" }, T)
-  expect q.picks == ["core", "cli", "database"], json(q)
+// a file tree the files step would have mapped: a core (nothing else depends on, below it) and one part that needs it.
+// Written with the box writer so the fixture is a real .eg file tree, no escaped strings.
+fn _tree_text(): string {
+  let a = bv.as_box("file", "file", "tree.counter-core-eg", { path: "counter/core.eg", does: "holds the running total", needs: [], core: true })
+  let b = bv.as_box("file", "file", "tree.counter-count-eg", { path: "counter/count.eg", does: "counts the words in a text file", needs: ["counter/core.eg"], core: false })
+  return box.write([a, b])
 }
 
-test "only the needed components, each shaped by its Pillar primitives; the DAG says what it wants from Pillar" {
-  let c = C.make(".", "track how much water i drink each day", { routing: "typing commands" })
+fn _seed(): any {
+  make_dir(DIR)
+  write_file(DIR + "/files.eg", _tree_text())
+  return null
+}
+
+test "the components are the files the idea mapped, named from their paths, in depends order; no skeleton, no hardcoded primitives" {
+  _seed()
+  let c = C.make(".", DIR, "a tool that counts the words in a text file", {})
   let names = map(c.components, fn(x) = x.name)
-  expect names == ["core", "crf-cie-eg", "cli"], json(names)
-  expect c.layers == [["core.eg"], ["crf-cie-eg.eg"], ["cli.eg"]], json(c.layers)
-  expect c.pillar[0].id == "pillar:identity" and c.pillar[0].first == "core", json(c.pillar[0])
-  expect len(filter(c.pillar, fn(x) = x.id == "pillar:transition" and x.first == "cli")) == 1, json(c.pillar)
+  expect names == ["core", "count"], json(names)
+  let files = map(c.components, fn(x) = x.file)
+  expect files == ["counter/core.eg", "counter/count.eg"], json(files)
+  // the DAG is the file tree's: core first, then what depends on it
+  expect c.layers == [["counter/core.eg"], ["counter/count.eg"]], json(c.layers)
+  expect c.edges == [{ from: "counter/core.eg", to: "counter/count.eg" }], json(c.edges)
+  // nothing from a table: no Pillar primitives invented, nothing unknown, no fixed core/crf-cie-eg/database/output/cli
+  expect c.pillar == [], json(c.pillar)
   expect c.unknown == [], json(c.unknown)
-  let s = C.shape({ name: "cli", kind: "hook", primitives: ["pillar:transition"], depends: [] })
-  expect has(s.fields, "changes") and s.fields.changes == null and has(s.fields, "source"), json(s.fields)
+  expect len(filter(names, fn(n) = n == "crf-cie-eg")) == 0, json(names)
 }
 
-// 2026-12-06, his: "its the encoder that tracks the relationships. causal chain ledger. interaction contract. component registry" · "add each
-// primitive bundled with the component in the registry. like the core manages and tracks its components and modules"
-test "crf-cie-eg registers each component with its primitives, chains them causally, and the core tracks them" {
-  let c = C.make(".", "track how much water i drink each day", { routing: "typing commands" })
-  let cli = filter(c.registry.components, fn(x) = x.id == "cli")[0]
-  expect cli.primitives contains "pillar:transition", json(cli)
-  // his, 2026-12-06: "pillasr is the regiosatry": the registry names Pillar and keeps only who uses each primitive
-  expect c.registry.primitives.registry == "pillar/contracts/contracts.eg", json(c.registry.primitives)
-  let ident = filter(c.registry.primitives.used, fn(p) = p.id == "pillar:identity")[0]
-  expect ident.used_by contains "core" and not has(ident, "gap"), json(ident)
-  expect c.registry.wires[0].id == "core->crf-cie-eg", json(c.registry.wires)
-  expect c.contract.roads == ["core->crf-cie-eg", "crf-cie-eg->cli"] and len(c.contract.hash) == 64, json(c.contract)
-  expect c.ledger.ok and c.ledger.verified.ok, json(c.ledger)
-  let e = c.ledger.entries
-  expect len(e) == 5 and e[0].kind == "idea" and e[4].kind == "contract", json(map(e, fn(x) = x.kind))
-  expect e[2].body.caused_by == [e[1].hash] and e[3].body.caused_by == [e[2].hash], json(e[3].body)
+test "the core is the file nothing else depends on; it tracks the others and holds the registry, chain and contract" {
+  _seed()
+  let c = C.make(".", DIR, "a tool that counts the words in a text file", {})
   let core = C.file_of(c, c.components[0])
-  expect map(core.tracks.components, fn(x) = x.name) == ["crf-cie-eg", "cli"] and core.tracks.registry == "crf-cie-eg.eg", json(core.tracks)
-  let crf = C.file_of(c, c.components[1])
-  expect crf.ledger.head == e[4].hash and crf.contract.hash == c.contract.hash, json(crf.contract)
-  // same idea, same bytes, same hash
-  expect C.make(".", "track how much water i drink each day", { routing: "typing commands" }).contract.hash == c.contract.hash
+  expect map(core.tracks.components, fn(x) = x.name) == ["count"], json(core.tracks)
+  expect has(core, "registry") and has(core, "ledger") and has(core, "contract"), json(keys(core))
+  // a leaf part tracks nothing and carries only what the idea gave it
+  let leaf = C.file_of(c, c.components[1])
+  expect not has(leaf, "tracks") and leaf.does == "counts the words in a text file", json(leaf)
 }
 
-test "the core is a kernel, an engine or a runtime as the idea's answers say; their primitives join its own" {
-  let c = { name: "core", kind: "system", file: "core.eg", depends: [], primitives: ["pillar:identity"], forms: [
-    { as: "kernel", slot: "core.kernel", primitives: ["pillar:gate"] }, { as: "engine", slot: "core.engine", primitives: ["pillar:transition"] } ] }
-  let a = C.adapt(c, { "core.engine": "counts the water" })
-  expect a.is == ["engine"] and a.primitives == ["pillar:identity", "pillar:transition"], json(a)
-  let b = C.adapt(c, {})
-  expect b.is == [] and b.primitives == ["pillar:identity"], json(b)
+test "the registry wires the components causally and the chain verifies; same tree, same contract hash" {
+  _seed()
+  let c = C.make(".", DIR, "a tool that counts the words in a text file", {})
+  expect c.registry.primitives.registry == "pillar/contracts/contracts.eg", json(c.registry.primitives)
+  expect c.ledger.ok and c.ledger.verified.ok, json(c.ledger)
+  expect c.contract.roads == ["core->count"] and len(c.contract.hash) == 64, json(c.contract)
+  // deterministic: the same mapped tree gives the same contract hash
+  expect C.make(".", DIR, "a tool that counts the words in a text file", {}).contract.hash == c.contract.hash
+}
+
+test "no files mapped is an empty compartment, not a guessed skeleton" {
+  make_dir(DIR + "_empty")
+  write_file(DIR + "_empty/files.eg", "")
+  let c = C.make(".", DIR + "_empty", "some idea", {})
+  expect c.components == [], json(c.components)
+  expect c.layers == [] and c.edges == [], json({ l: c.layers, e: c.edges })
 }

@@ -1,81 +1,30 @@
-// raid/pipeline/genesis-compartment.eg — the request's compartment as RAID makes it: only the components the idea needs, each its own .eg file
-// shaped by its Pillar primitives, and one .eg spec for the whole idea naming what its DAG wants from Pillar. RAID picks the components from the
-// genesis slots the idea's answers filled (raid/pipeline/frameworks/end-state.framework, each step's "fills"), through an editable table (raid/pipeline/genesis-picks.eg).
+// raid/pipeline/genesis-compartment.eg — the request's compartment as RAID makes it: the components are the files the idea actually needs,
+// as the files step mapped them with the 3b (raid/pipeline/file-tree.eg → <dir>/files.eg), each its own .eg file, and one .eg spec for the
+// whole idea. No fixed table, no generic skeleton (James Brooks, 2026-12-11: "no generic skeleton, nothing hardcoded"): a component names only
+// its file, what it does, and what it depends on — what the idea gave it — and what it does not state is a gap the compiler and the build fill.
 // James Brooks, 2026-12-06: "raid does when it creates the initial compartment for the request. like its a cos compartment type maybe? like
-// genesis.compartment.eg" · ".eg file for the core. crf-cie-eg is how the parts connect they branch from here the the crf-cie-eg, tracks
-// lineage, event legdger, output if needed, a database.eg kind" · "then a .eg spec for the entire idea specced out from whats needed from
-// pillar. dag determens what it wants FROM PILLAR." · "hooks into the cos service until we have our own os." · "cli.eg is a component." ·
-// "each component is its own file, shaped by its primites. we can change the shape depending on what the idea is like adapt to the idea."
+// genesis.compartment.eg" · "then a .eg spec for the entire idea." · "each component is its own file ... we can change the shape depending on
+// what the idea is like adapt to the idea." · 2026-12-11: "it has to actually map all the files it needds."
 // Spec: cos/spec/pipeline-canvas.spec MOD-RAID-GENESIS-COMPARTMENT. Test: raid/pipeline/test/genesis-compartment.test.eg.
-//   picks(slots, table)            → { picks, why } "always", then each row whose slot the answers filled (its "when" words narrowing it)
-//   adapt(component, slots)        → the component as the idea makes it: the forms its answers filled (the core: kernel, engine, runtime)
-//   shape(component)               → the component's file: its kind, what it does, its primitives, and each primitive's takes as an empty field
-//   registry(c)                    → { components (each with its Pillar primitive ids), hooks, wires, primitives: { registry: Pillar, used } }
+//   shape(component)               → the component's file: its kind, what it does, its depends, and each Pillar primitive's takes as an empty field (none unless the idea gave it)
+//   registry(c)                    → { components, hooks, wires, primitives: { registry: Pillar, used } }
 //   interaction_contract(c, reg)   → { roads, hash }  the hash over the canonical form (CIE-EG ECF)
 //   chain(c, contract)             → { ok, entries, head, verified }  the causal chain ledger, hash-chained, checked by ledger.eg verify
-//   file_of(c, x)                  → the component's file; the core's tracks its components and modules; crf-cie-eg's holds the three above
-//   make(root, words, slots)       → { kind, of, idea, slots, picks, why, components, layers, edges, pillar, unknown, registry, contract, ledger }
+//   file_of(c, x)                  → the component's file; the core (the file nothing else depends on) tracks the others and holds the registry, chain and contract
+//   make(root, dir, words, slots)  → { kind, of, idea, components, layers, edges, pillar, unknown, registry, contract, ledger } from <dir>/files.eg
 //   write(root, dir, words, slots) → <dir>/genesis.compartment.eg, <dir>/components/<file> each, <dir>/idea.spec.eg; the compartment returned
 use "./store.eg" as S
 use "../../emerge/kinds/spec/genesis.eg" as G
 use "../../pillar/contracts/contracts.eg" as P
 use "../../emerge/emerge/lang/cie/ledger.eg" as L
+use "../../emerge/kinds/core/box.eg" as box
+use "../../emerge/kinds/convert/box-value.eg" as bv
 
-let TABLE = "raid/pipeline/genesis-picks.eg"
-
-fn _any_word(text: string, words: list): bool {
-  if len(words) == 0 { return true }
-  let low = lower(text)
-  return len(filter(words, fn(w) = find_text(low, lower(w)) >= 0)) > 0
-}
-
-fn picks(slots: map, table: map): map {
-  var out = []
-  var why = []
-  for p in get(table, "always", []) { if not (out contains p) { out = push(out, p) } }
-  if len(out) > 0 { why = push(why, { slot: "always", brings: out }) }
-  for r in get(table, "slots", []) {
-    let v = get(slots, r.slot, null)
-    if v != null and str(v) != "" and _any_word(str(v), get(r, "when", [])) {
-      for p in r.brings { if not (out contains p) { out = push(out, p) } }
-      why = push(why, { slot: r.slot, brings: r.brings, because: str(v) })
-    }
-  }
-  return { picks: out, why: why }
-}
-
-/** a picked component and what it depends on, from the table (a name the table does not have is unknown) */
-fn _needed(table: map, names: list): map {
-  let all = get(table, "components", [])
-  var seen = []
-  var unknown = []
-  var todo = names
-  while len(todo) > 0 {
-    let n = todo[0]
-    todo = slice(todo, 1, len(todo))
-    let hit = filter(all, fn(c) = c.name == n)
-    if len(hit) == 0 { if not (unknown contains n) { unknown = push(unknown, n) } }
-    else if not (seen contains n) {
-      seen = push(seen, n)
-      for d in hit[0].depends { todo = push(todo, d) }
-    }
-  }
-  return { components: filter(all, fn(c) = seen contains c.name), unknown: unknown }
-}
-
-/** 2026-12-06, his: "like it can be an engine/kernal/runtime". A component with forms takes the ones the idea's answers filled (genesis's core:
- *  kernel, engine, runtime): it is those, and their primitives join its own; with none filled it is only its own */
-fn adapt(c: map, slots: map): map {
-  var x = { name: c.name, kind: c.kind, file: c.file, depends: c.depends, does: get(c, "does", ""), primitives: c.primitives, is: [] }
-  for f in get(c, "forms", []) {
-    let v = get(slots, f.slot, null)
-    if v != null and str(v) != "" {
-      x.is = push(x.is, f.as)
-      for q in f.primitives { if not (x.primitives contains q) { x.primitives = push(x.primitives, q) } }
-    }
-  }
-  return x
-}
+// James Brooks, 2026-12-11: "no generic skeleton, nothing hardcoded." The compartment's components are the files the idea
+// actually needs, as the files step already mapped them with the 3b (raid/pipeline/file-tree.eg → <dir>/files.eg): path,
+// what it does, what it needs. No fixed table of core/crf-cie-eg/output/database/cli, no fixed Pillar primitives per slot;
+// a component names only what the idea gave it, and what it does not state is a gap the compiler and the build fill, never
+// guessed here. (The old genesis-picks.eg table and its picks/_needed/adapt readers are removed, kept in git.)
 
 fn shape(c: map): map {
   var fields = {}
@@ -173,30 +122,79 @@ fn chain(c: map, contract: map): map {
   }
 }
 
-fn make(root: string, words: string, slots: map): map {
-  let t = S.load(root + "/" + TABLE)
-  let p = picks(slots, t)
-  let n0 = _needed(t, p.picks)
-  let n = { components: map(n0.components, fn(c) = adapt(c, slots)), unknown: n0.unknown }
-  // the DAG over the components (genesis.eg's layers and edges, read as { path, id, depends })
-  let nodes = map(n.components, fn(c) = { path: c.file, id: c.name, depends: c.depends })
-  let ls = G.layers(nodes)
-  // what the DAG wants from Pillar: each primitive once, in the order its first component sits in the DAG
-  var pillar = []
-  for layer in ls {
-    for f in layer {
-      let c = filter(n.components, fn(x) = x.file == f)
-      if len(c) > 0 { for q in c[0].primitives { if len(filter(pillar, fn(x) = x.id == q)) == 0 {
-        let k = P.contract(q)
-        var meaning = "not in Pillar's contracts: a gap"
-        if k != null { meaning = k.meaning }
-        pillar = push(pillar, { id: q, meaning: meaning, first: c[0].name })
-      } } }
-    }
+/** a component's name from its file path: the basename without .eg, each run of non-alphanumerics a single dash */
+fn _comp_name(path: string): string {
+  var base = path
+  let sl = _last_slash(base)
+  if sl >= 0 { base = slice(base, sl + 1, len(base)) }
+  if len(base) > 3 and slice(base, len(base) - 3, len(base)) == ".eg" { base = slice(base, 0, len(base) - 3) }
+  var out = ""
+  var dash = false
+  for i in 0..len(base) {
+    let ch = slice(base, i, i + 1)
+    if _alnum(ch) { out = out + ch; dash = false }
+    else if not dash and out != "" { out = out + "-"; dash = true }
   }
-  var out = { kind: "compartment", of: "genesis", idea: words, slots: slots, picks: p.picks, why: p.why,
-    components: n.components,
-    layers: ls, edges: G.edges(nodes), pillar: pillar, unknown: n.unknown }
+  if len(out) > 0 and slice(out, len(out) - 1, len(out)) == "-" { out = slice(out, 0, len(out) - 1) }
+  if out == "" { out = "part" }
+  return out
+}
+
+fn _last_slash(s: string): num {
+  var n = -1
+  for i in 0..len(s) { let c = slice(s, i, i + 1); if c == "/" or c == "\\" { n = i } }
+  return n
+}
+
+fn _alnum(ch: string): bool {
+  let c = ch
+  return (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9")
+}
+
+/** the idea's components, read from the file tree the files step mapped (<dir>/files.eg); [] when none was mapped */
+fn _tree(dir: string): list {
+  let path = dir + "/files.eg"
+  if not path_exists(path) { return [] }
+  let p = box.parse(read_file(path), [])
+  if not p.ok { raise("genesis-compartment: " + path + " is not a field file: " + str(p.why)) }
+  var files = []
+  for b in p.boxes {
+    let f = bv.as_value(b)
+    let fp = trim(str(get(f, "path", "")))
+    if fp != "" { files = push(files, { path: fp, name: _comp_name(fp), does: str(get(f, "does", "")),
+      needs: _paths(get(f, "needs", [])), core: get(f, "core", false) == true }) }
+  }
+  // depends in component-name terms: each needed path mapped to its component's name (a need outside the tree is kept as its path)
+  var out = []
+  for f in files {
+    var depends = []
+    for n in f.needs {
+      let hit = filter(files, fn(x) = x.path == n)
+      if len(hit) > 0 { depends = push(depends, hit[0].name) } else { depends = push(depends, _comp_name(n)) }
+    }
+    // the component carries only what the idea gave it: its file, what it does, what it depends on. No kind or primitives are
+    // invented here — kind defaults to section, the one a plain .eg of fields is, and a component that depends on nothing is a core.
+    var kind = "section"
+    if f.core or len(depends) == 0 { kind = "system" }
+    out = push(out, { name: f.name, kind: kind, file: f.path, does: f.does, depends: depends, primitives: [], is: [], core: f.core or len(depends) == 0 })
+  }
+  return out
+}
+
+fn _paths(v: any): list {
+  if type_of(v) == "list" { return v }
+  if v == null or str(v) == "" { return [] }
+  return [str(v)]
+}
+
+fn make(root: string, dir: string, words: string, slots: map): map {
+  let comps = _tree(dir)
+  // the DAG over the components (genesis.eg's layers and edges, read as { path, id, depends })
+  let nodes = map(comps, fn(c) = { path: c.file, id: c.name, depends: c.depends })
+  let ls = G.layers(nodes)
+  var out = { kind: "compartment", of: "genesis", idea: words, slots: slots, picks: map(comps, fn(c) = c.name), why: [],
+    components: comps,
+    layers: ls, edges: G.edges(nodes), pillar: [], unknown: [] }
   out.registry = registry(out)
   out.contract = interaction_contract(out, out.registry)
   out.ledger = chain(out, out.contract)
@@ -204,20 +202,40 @@ fn make(root: string, words: string, slots: map): map {
 }
 
 /** the core manages and tracks its components and modules (its forms); crf-cie-eg holds the registry, the causal chain and the contract */
+/** the core — the component the idea's files branch from — is the one marked core, else the first; null when there are none */
+fn _core_of(c: map): any {
+  let cores = filter(c.components, fn(x) = get(x, "core", false) == true)
+  if len(cores) > 0 { return cores[0] }
+  if len(c.components) > 0 { return c.components[0] }
+  return null
+}
+
 fn file_of(c: map, x: map): map {
   var s = shape(x)
-  if x.name == "core" {
-    s.tracks = { components: map(filter(c.components, fn(y) = y.name != "core"), fn(y) = { name: y.name, file: y.file, is: get(y, "is", []) }),
-      modules: get(x, "is", []), registry: "crf-cie-eg.eg" }
+  // the core tracks the idea's other components and modules, and holds the registry, the causal chain and the interaction
+  // contract (crf-cie-eg's role, now carried by whichever file is the idea's own core — nothing named in advance)
+  let core = _core_of(c)
+  if core != null and x.name == core.name {
+    s.tracks = { components: map(filter(c.components, fn(y) = y.name != x.name), fn(y) = { name: y.name, file: y.file, does: get(y, "does", "") }),
+      modules: get(x, "is", []) }
+    s.registry = c.registry
+    s.ledger = c.ledger
+    s.contract = c.contract
   }
-  if x.name == "crf-cie-eg" { s.registry = c.registry; s.ledger = c.ledger; s.contract = c.contract }
   return s
 }
 
+/** a nested path flattened to one scaffold filename: tally/word_count.eg → tally--word_count.eg (S.save writes one file, no nested mkdir) */
+fn _flat(path: string): string {
+  var out = ""
+  for i in 0..len(path) { let ch = slice(path, i, i + 1); if ch == "/" or ch == "\\" { out = out + "--" } else { out = out + ch } }
+  return out
+}
+
 fn write(root: string, dir: string, words: string, slots: map): map {
-  let c = make(root, words, slots)
+  let c = make(root, dir, words, slots)
   make_dir(dir + "/components")
-  for x in c.components { S.save(dir + "/components/" + x.file, x.kind, file_of(c, x)) }
+  for x in c.components { S.save(dir + "/components/" + _flat(x.file), x.kind, file_of(c, x)) }
   S.save(dir + "/idea.spec.eg", "spec", { idea: words, components: c.components, layers: c.layers, edges: c.edges, pillar: c.pillar, slots: slots })
   S.save(dir + "/genesis.compartment.eg", "compartment", c)
   return c

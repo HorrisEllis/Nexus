@@ -249,3 +249,9 @@ phases:
     depends_on: []
     does: >
       Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). PC33c2_step_defaults_in_emerge (docs/2026-11-08-pipeline-canvas-phasemap.spec) was not built after 13 attempts (fw-priming, fw-gap, fw-constraints, fw-reframe, fw-leverage, fw-outside-box, fw-sandbox, fw-outside-mind, fw-hostile, strong-readers, fresh-plan, top-model). The last reason: no progress at the top of the ladder (smallthinker-abliterated:3b): refused no phase PC33c2_step_defaults_in_emerge in docs/2026-11-08-pipeline-canvas-phasemap.spec. The builder gains what this names; then PC33c2_step_defaults_in_emerge is built again from its request.
+
+  UD31_found_by_the_pipeline_2026_11_26_loop_his_fix_itse:
+    status: pending
+    depends_on: []
+    does: >
+      Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). PC33c2_step_defaults_in_emerge (docs/2026-11-08-pipeline-canvas-phasemap.spec) was not built after 13 attempts (fw-priming, fw-gap, fw-constraints, fw-reframe, fw-leverage, fw-outside-box, fw-sandbox, fw-outside-mind, fw-hostile, strong-readers, fresh-plan, top-model). The last reason: no progress at the top of the ladder (smallthinker-abliterated:3b): held the same red twice: a gap, held for a new way (PC40a), not healed again: 1 of 2 planned functions not built: section_default (blocked); the rung held: held: gap combine_title did not fill on any rung, and no gap in between could be named. The builder gains what this names; then PC33c2_step_defaults_in_emerge is built again from its request.

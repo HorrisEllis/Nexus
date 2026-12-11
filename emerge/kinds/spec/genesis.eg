@@ -6,7 +6,7 @@
 // relationship from each component" · "okay now use a competent naming scheme emerge/kinds/spec/genesis.eg"
 // Which components an idea needs is the idea's own choice (the person in the workshop, or a build agent behind its gate: SE4, SE10); this file
 // takes that choice and integrates it: never guesses it.
-// Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE1, SE6. Spec: emerge/emerge/spec/spec-kind.spec MOD-SPEC-GENESIS.
+// Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE1, SE6. Spec: emerge/kinds/spec/spec-compiler.spec.eg, modules.genesis.
 // Test: emerge/kinds/spec/tests/genesis.eg.
 //   read(text)                  → genesis as values: { version, spine, roots, binds, axioms, domains, files, schemas }
 //   needed(g, picks)            → { components, added, unknown } the picked components and every one they depend on, in genesis's order

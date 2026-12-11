@@ -7,11 +7,11 @@ intent: null
 summary: 15 node(s), 3 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796569276390
+exported_at: 1796825539700
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796569276390
-lastSeenAt: 1796569276390
+firstSeenAt: 1796825539700
+lastSeenAt: 1796825539700
 fingerprint: null
 payload:
   for: PC49_the_node_in_emerge
@@ -138,7 +138,8 @@ payload:
     deps:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
-    dependents: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
     upstream:
       - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
       - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
@@ -188,17 +189,26 @@ payload:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
-    downstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
     blockedBy:
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
-    unlocks: []
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
     conflicts: []
     dangling: []
     lines:
       - layer 18 · blocked by PC47_branches_as_alternative_timelines, PC48_the_page_step
       - 'depends on (2): PC47_branches_as_alternative_timelines, PC48_the_page_step · all upstream 48'
-      - 'needed by (0): —'
+      - >-
+        needed by (1): PC50_idearium_is_the_pipeline_and_workflow_module · all downstream 6 ·
+        finishing it unlocks PC50_idearium_is_the_pipeline_and_workflow_module
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
         kind: declared
