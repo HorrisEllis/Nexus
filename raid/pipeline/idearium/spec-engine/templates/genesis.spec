@@ -1249,3 +1249,32 @@ catalog GENESIS_FILE_TREE {
 //     New requests are measured against what was built before (§8.8): "i don't always want what was built."
 // Not yet built, said: the beat as one packet (native Emerge has no datagram yet), the supervisor's tiny ledger, a ledger in every executable,
 // the service layers each carrying their own code. Tidied here: nothing removed; the earlier pulse wording stands, superseded by this addendum.
+
+// ── ADDENDUM 2026-12-10 — the core is the load-bearing structure; the layers nest on it; each system's part (his; recorded, not yet built) ──
+// James, 2026-12-10 (after 0.60.869, Node's fs written as the core's primitives): "can you add that to the genesis spec?" The quotes are his,
+// verbatim; the readings are the coder's, and the ones marked "to confirm" are his to settle.
+//   - The core is only the load-bearing primitives. "the core is only what everything else depends on. the core is the load bearing structure.
+//     The contraint field. every core for each project is the load brearing primitives that define the structure of the project. the field is
+//     what builds each layer, each upon the last." Reading: a project's core holds only what everything else depends on, nothing more; what
+//     only some parts use is a layer built on the core, not the core. This sharpens 2026-12-04's "the smallest unit first" (§3.5) and
+//     THE_CORE_IS_THE_COMPARTMENT (PROPOSED 1.7.0). For the re-encoder (lang/cie/js/emit.eg): a Node call maps to a core primitive only where
+//     it is load-bearing; path's text helpers, a temporary folder, bytes as hex are candidates for a layer, not the core (to confirm, each).
+//   - "emerge should be enforcing crf-cie-eg." Reading: Emerge refuses what is not CRF-CIE-EG at its edge, rather than accepting it and
+//     converting (crf-cie-eg.spec ADDENDUM 2026-12-09: UTF-8 only an adapter at the edge). Where it is enforced first: to confirm.
+//   - Layers defined like a switch, nesting. "what about making the ability to define those like how js has error logging? like you enable it
+//     and its like a nesting doll, like it creates the seperate files, and dependancies." Reading to confirm: a project declares its core's
+//     load-bearing primitives the way a program turns on error logging, one switch; once on, each layer is made as its own file, nested on
+//     the one beneath it (core, then each layer upon the last), with its dependencies written down (uses / used_by, as lang/cie/js/chunks.eg
+//     reads them for a JavaScript file). Not designed or built; nothing named.
+//   - UUIDs: "proper uui right?" Reading: crypto.randomUUID maps to a proper UUID (RFC 4122 version 4), not to uid() (which gives
+//     prefix-16 hex). Whether a UUID is load-bearing (core) or a layer: to confirm.
+//   - Each system's part:
+//       "cortex for memory systems, graphs, and knowledge."
+//       "cos for compartment"
+//       "intelligence system should integrate into raid. for the reasoning and decision making. the hub for contracts, routing,"
+//       "versionium iteration, versioning, and system backup"
+//     Reading: the intelligence system becomes part of RAID (RAID the reasoning, routing and decision making, the hub for contracts; 2026-12-09
+//     "raid is the reasoning, routing, decision making system", RAID4 in docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec).
+//     Not mapped as a phase yet.
+//   - Said and withdrawn the same moment: "what about using the intelligence system for the learning. wait". Kept here, not acted on.
+// Not yet built, said: all of the above. The re-encoder meanwhile refuses path's and crypto's calls by name (0.60.869) until these are settled.
