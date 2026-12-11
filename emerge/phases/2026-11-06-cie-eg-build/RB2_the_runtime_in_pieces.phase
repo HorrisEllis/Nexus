@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::RB2_the_runtime_in_pieces
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::RB2_the_runtime_in_pieces
+context: pipeline phase RB2_the_runtime_in_pieces of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: RB2_the_runtime_in_pieces (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1797004481943
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797004481943
+lastSeenAt: 1797004481943
+fingerprint: null
+payload:
+  id: RB2_the_runtime_in_pieces
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-11
+  files:
+    - emerge/emerge/lang/native/rt.eg
+    - emerge/emerge/lang/native/rt_text.eg
+    - emerge/emerge/lang/native/emerge.eg
+  depends_on:
+    - RB1_a_program_carries_only_what_it_reaches
+  blocks:
+    - MOD-NATIVE
+  spec: emerge/emerge/spec/crf-cie-eg.spec
+  graph: face428e8816a6f4

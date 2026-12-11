@@ -1664,28 +1664,39 @@ fn compile_bundle(bundle) {
     e(x.mov_ri(x.RAX, 60))
     e(x.syscall())
   }
+  // RB1: where each unit of code starts (the start block, each thunk, each module's start, each function, each lambda), so only the
+  // units the program reaches are kept (keep_reached, below)
+  var cuts = [0]
   if TARGET == "windows" {
+    cuts = push(cuts, len(code))
     win_veh()
+    cuts = push(cuts, len(code))
     win_wndproc_thunk()
+    cuts = push(cuts, len(code))
     win_svc_thunks()
   }
   for m in bundle.modules {
     mod = mods[m.id]
     raw = m.raw
+    cuts = push(cuts, len(code))
     gen_module_init(mod)
     for it in m.ast.items {
-      if it.type == "FnDecl" { gen_fn(it) }
+      if it.type == "FnDecl" {
+        cuts = push(cuts, len(code))
+        gen_fn(it)
+      }
     }
   }
   // lambdas, including lambdas inside lambdas (compiling one may add more)
   var k = 0
   while k < len(pending) {
+    cuts = push(cuts, len(code))
     gen_lambda_body(pending[k])
     k += 1
   }
+  cuts = push(cuts, len(code))
   gen_thunks()
-  var items = code
-  for it in data { items[len(items)] = it }
+  var items = keep_reached(code, cuts, data)
   if TARGET == "windows" {
     if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
     WIN_IMPORTS["KERNEL32.dll"]["ExitProcess"] = true
@@ -1704,6 +1715,94 @@ fn compile_bundle(bundle) {
     return pe.pe_exe(items, "_start", libs, subsystem, WIN_STACK, true)
   }
   return elf.elf(items, "_start")
+}
+
+// ── RB1: a program carries only what it reaches ───────────────────────────────────────────────────────────────────────────────────────
+// James Brooks, 2026-12-11: "Okay so runtime should be broken down" · "Changing the paradigm. Reinventing computer science"
+// (docs/2026-11-06-cie-eg-build-phasemap.spec RB1). The code is cut into units at `cuts` (each function, lambda, module start, thunk, the
+// start block); the data into units at each label (an alignment just before a label goes with it). A unit's references (rel32, abs64) are
+// its edges. Only the units reachable from the start block (code unit 0, _start) are kept, in their order: the runtime, the prelude and
+// every embedded module no longer ride along whole. A reference to a name no unit defines (a Windows import) is left to the assembler.
+fn ru_scan(u) {
+  var defs = []
+  var refs = []
+  for it in u {
+    if type_of(it) == "map" {
+      if has(it, "label") { defs[len(defs)] = it.label }
+      else if has(it, "rel32") { refs[len(refs)] = it.rel32 }
+      else if has(it, "abs64") { refs[len(refs)] = it.abs64 }
+    }
+  }
+  return { defs: defs, refs: refs }
+}
+
+fn keep_reached(code_items, cut_at, data_items) {
+  var units = []
+  var n = len(cut_at)
+  var i = 0
+  while i < n {
+    let from = cut_at[i]
+    var to = len(code_items)
+    if i + 1 < n { to = cut_at[i + 1] }
+    var u = []
+    var j = from
+    while j < to {
+      u[len(u)] = code_items[j]
+      j += 1
+    }
+    units[len(units)] = u
+    i += 1
+  }
+  var cur = []
+  var j = 0
+  let nd = len(data_items)
+  while j < nd {
+    let it = data_items[j]
+    var starts = false
+    if type_of(it) == "map" {
+      if has(it, "align") and j + 1 < nd and type_of(data_items[j + 1]) == "map" and has(data_items[j + 1], "label") { starts = true }
+      else if has(it, "label") and not (j > 0 and type_of(data_items[j - 1]) == "map" and has(data_items[j - 1], "align")) { starts = true }
+    }
+    if starts and len(cur) > 0 {
+      units[len(units)] = cur
+      cur = []
+    }
+    cur[len(cur)] = it
+    j += 1
+  }
+  if len(cur) > 0 { units[len(units)] = cur }
+  var owner = {}
+  var scans = []
+  var k = 0
+  for u in units {
+    let s = ru_scan(u)
+    scans[len(scans)] = s
+    for l in s.defs { owner[l] = k }
+    k += 1
+  }
+  var kept = {}
+  kept["0"] = true
+  var todo = [0]
+  var t = 0
+  while t < len(todo) {
+    for r in scans[todo[t]].refs {
+      let o = get(owner, r)
+      if o != null and not has(kept, str(o)) {
+        kept[str(o)] = true
+        todo[len(todo)] = o
+      }
+    }
+    t += 1
+  }
+  var out = []
+  var m = 0
+  for u in units {
+    if has(kept, str(m)) {
+      for it in u { out[len(out)] = it }
+    }
+    m += 1
+  }
+  return out
 }
 
 // ── CIE12_windows: the program's start and its memory handler ─────────────────────────────────────────────────────────────────────────

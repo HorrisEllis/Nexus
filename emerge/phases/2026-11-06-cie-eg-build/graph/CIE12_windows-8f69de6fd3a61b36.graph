@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796265247709
+exported_at: 1797004481927
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796265247709
-lastSeenAt: 1796265247709
+firstSeenAt: 1797004481927
+lastSeenAt: 1797004481927
 fingerprint: null
 payload:
   for: CIE12_windows
@@ -51,7 +51,8 @@ payload:
     deps:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE14_the_gaps_found_while_coding
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
-    dependents: []
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
     upstream:
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1_the_skeleton_in_emerge
       - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1a_the_boundary_reads_code_not_text
@@ -71,10 +72,13 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D3_sha256_from_the_cpu
-    downstream: []
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB2_the_runtime_in_pieces
     blockedBy:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE14_the_gaps_found_while_coding
-    unlocks: []
+    unlocks:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
     conflicts:
       - with: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
         files:
@@ -87,7 +91,9 @@ payload:
     lines:
       - layer 8 · blocked by CIE14_the_gaps_found_while_coding
       - 'depends on (2): CIE14_the_gaps_found_while_coding, CIE6_native_check · all upstream 18'
-      - 'needed by (0): —'
+      - >-
+        needed by (1): RB1_a_program_carries_only_what_it_reaches · all downstream 2 · finishing it
+        unlocks RB1_a_program_carries_only_what_it_reaches
       - >-
         same files as CIE10_the_door_in_emerge with no order between them:
         emerge/emerge/lang/native/rt.eg

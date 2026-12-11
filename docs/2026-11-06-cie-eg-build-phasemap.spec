@@ -477,6 +477,45 @@ phases:
     does: "When ES2 to ES4 match the JavaScript on every registered spec, the JavaScript spec compiler (~10,000 lines) is archived with git mv (§0.3)."
     proof: "the registered specs compile the same with the JavaScript gone"
 
+  RB1_a_program_carries_only_what_it_reaches:
+    status: BUILT 0.60.878
+    depends_on: []
+    spec: emerge/emerge/spec/crf-cie-eg.spec
+    blocks: [MOD-NATIVE]
+    files: [emerge/emerge/lang/native/codegen.eg, emerge/emerge/lang/native/bin/emerge, emerge/emerge/lang/native/bin/emerge.exe, docs/BENCHMARKS.md]
+    origin: >-
+      James Brooks, 2026-12-11, after the domain tests showed every program carries the whole runtime (a hello world 193 KB): "Okay so runtime
+      should be broken down" · "Changing the paradigm. Reinventing computer science". His law §3.5: every component broken down as much as possible.
+    does: >-
+      After code generation, before the ELF or PE is written: the program's code and data are cut into units (each function, lambda, module
+      start, thunk; each data piece at its label), every reference between them (rel32, abs64) is an edge, and only what is reachable from
+      _start is kept. The runtime (rt.eg), the prelude and every embedded module stop riding along whole: a program carries what it reaches.
+      Nothing about meaning changes: the same program, the same output, fewer bytes.
+    proof: "hello world and the compiler itself smaller (bytes before and after); the compiler rebuilds itself to a new fixed point (stage 2 == stage 3, Linux and Windows); every suite as before (spec 16, field 55, EGX 872, Emergence 179); the riff's samples hash unchanged"
+  RB2_the_runtime_in_pieces:
+    status: MAPPED 2026-12-11 (expanded the same day, his words below)
+    depends_on: [RB1_a_program_carries_only_what_it_reaches]
+    spec: emerge/emerge/spec/crf-cie-eg.spec
+    blocks: [MOD-NATIVE]
+    files: [emerge/emerge/lang/native/rt.eg, emerge/emerge/lang/native/rt_win.eg, emerge/emerge/lang/native/rt_text.eg, emerge/emerge/lang/native/rt_win_text.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/codegen.eg, emerge/kinds/core/]
+    origin: >-
+      James Brooks, 2026-12-11, after RB1: "A core defines the primitives bundle. Could be anything. Kernal engine runtime" · before it, 2026-12-10
+      (docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10, parts 2 and 4): "core would be defined by kind which could be
+      anything. which replaces kernals engines and runtimes" · "the core is the primitives that define the shape of the structure of the field
+      ... each core is a bundle of its components, then each component is a bundle of its primitives, the a bundle of each function".
+    does: >-
+      Expanded from "rt.eg split into files" (§8.8: the newer request wins; the first wording is kept in the ledger). The runtime stops being a
+      fixed, privileged module the compiler always loads. A core, by its kind, declares the bundle of primitives it is made of, as data; the
+      compiler links the bundle the core declares, and RB1 keeps only what the program reaches inside it. Today's runtime becomes one core of
+      kind runtime (rt.eg's parts, each its own file by what it does, §3.5); the Windows half (rt_win.eg, appended today by a hardcoded
+      `if target == "windows"`) becomes the Windows core's bundle; a kernel (no operating system under it), an engine (EGX's), or a platform not
+      yet built (WebAssembly, ARM64) is another core of another kind, declaring its own bundle. Nothing about a program changes when its core's
+      bundle is split: the same program, byte-identical output.
+      Readings to confirm with him (not decided by the coder): (a) whose core declares the bundle, the platform's (Linux, Windows, bare metal),
+      the program's own (<project>.eg), or both nested (the program's core inside the platform's); (b) whether the declaration is a box in the
+      core file (`field primitives : bundle ...`), read as data like spec.kind.eg's shape.
+    proof: "the same programs byte-identical before and after (hello, the compiler's fixed point, EGX goldens, the riff's hash); the Windows bundle chosen by the core's declaration, not by the compiler's if; each primitive file's bytes listed"
+
 order: "CIE1 built. Then, his CIE_D1: CIE2 → CIE3 → CIE4 → CIE5 → (CIE6, CIE7) → CIE8 → CIE9, CIE10 → CIE11 → CIE12. MOD-STORE's schema (PIL2's other prerequisite) waits."
 
 # ADDENDUM 2026-11-06 — CIE13 added: processes, time and files, native; CIE10 carries Pillar's Port
@@ -846,3 +885,14 @@ James, 2026-11-13, told process control was next: "Next."
 # Files: inference/chats/claude-export.eg, inference/chats/chatgpt-export.eg, inference/chats/ledger.eg, inference/inference.eg (in chats),
 #   inference/cli.eg, inference/test/chats.test.eg. depends_on: [CIE10_the_door_in_emerge]. Axioms: §5.16 (through its hooks), §7.8 (ledgers,
 #   not logs), §3.5 (each its own file), persistence.
+
+## ADDENDUM 2026-12-11 (0.60.878) — RB1: a program carries only what it reaches
+James, 2026-12-11: "Okay so runtime should be broken down" · "Changing the paradigm. Reinventing computer science"
+- Said after the day's domain tests measured a hello world at 192,613 bytes: every program carried the whole runtime and prelude.
+- Built: codegen.eg compile_bundle records each unit's start; keep_reached keeps the units reachable from _start (rel32 and abs64 are the
+  edges; data cut at its labels). Decided by his axioms: §3.5 (the smallest unit), §17.13 (Emerge only: the pass is .eg), §1.1 (proven by
+  the fixed point and every suite, not claimed).
+- Measured: hello 192,613 → 29,677 B; the compiler 19% smaller (Linux), 21% (Windows); Emergence.exe 30% smaller. Fixed point 6cd47374
+  (Linux), 41598934 (Windows). Spec 16, field 55, EGX 872 and the goldens, Emergence 179, the riff's hash: all as before.
+- RB2 (rt.eg in its own files) stays mapped: RB1 gave the size; RB2 gives the shape his §3.5 asks for.
+

@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.878: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-878-2026-12-11-a-program-carries-only-what-it-reaches : section id "changelog.0.60.878.s-0-60-878-2026-12-11-a-program-carries-only-what-it-reaches" uuid "4ce264ce-1d69-4b66-be24-990bf279f0fb" {
+  # 0.60.878 — 2026-12-11 — RB1: a program carries only what it reaches
+  James, 2026-12-11: "Okay so runtime should be broken down" · "Changing the paradigm. Reinventing computer science"
+
+  - Why: the domain tests of the same day measured every Emerge program carrying the whole runtime and prelude. A hello world was 192,613 bytes.
+  - What: codegen.eg compile_bundle records where each unit of code starts (the start block, each thunk, each module start, each function,
+    each lambda). keep_reached cuts the data at its labels too, takes every rel32 and abs64 as an edge, and keeps only the units reachable
+    from _start, in their order. The meaning of a program does not change, only its size.
+  - Sizes, before and after: hello world 192,613 → 29,677 B (6.5x smaller; Windows 44,032 B); examples/hello.eg 234,776 → 118,920 B; the
+    compiler 1,880,382 → 1,523,910 B on Linux (19%) and 1,940,480 → 1,541,632 B on Windows (21%); Emergence.exe 755,200 → 525,824 B (30%).
+  - Proof: stage 1 (built by 0.60.877's compiler) → stage 2 → stage 3, stage 2 == stage 3 on Linux (6cd47374…) and Windows (41598934…); the
+    installed compiler rebuilds itself byte for byte. Every suite as before, built by the new compiler: spec shape 7, genesis 3, contract 6,
+    WARP 2 field 55; EmergentGraphics 16 suites (872 checks) and the golden frames byte-identical; Emergence 179 and the wobble bass's samples
+    hash unchanged (3f4385f2…).
+  - Prediction written first (the coder's): hello world under 60 KB, held (29.7 KB); the compiler 10–30% smaller, held (19%).
+  - Open: RB2, rt.eg split into its own files by what each part does (mapped); change.exe, encode.exe and lineage-view.exe still built by the old
+    compiler; the data units are kept whole when any label in them is reached.
+}

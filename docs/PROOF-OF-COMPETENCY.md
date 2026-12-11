@@ -2079,3 +2079,17 @@ number", not "it proves his method". The next run has its prediction registered 
 (40, 30, 20 readings; 24 hours), built the instrument and judged the result. A false gap here means only "flagged above the band", not a
 labelled fault: there is no ground truth of which readings were real faults. Limits found: a pair both at zero can read as a break when one
 usually idles at zero and the other does not; a lasting level shift keeps flagging until the window catches up (RAID's to name).
+
+## 2026-12-11 — "the runtime should be broken down": his smallest-unit law, measured (0.60.878)
+**His words.** "Test every major domain" · then, reading the result that every program carried the whole runtime: "Okay so runtime should be broken
+down" · "Changing the paradigm. Reinventing computer science".
+**The call.** The alternative on the table was leaving the runtime as one piece that rides along with every program (as it had since the native
+compiler began). He applied his own law, §3.5 ("every component is broken down as much as possible"), to the runtime itself.
+**What a stranger can run.** Build any program with Nexus 0.60.878's `emerge/emerge/lang/native/bin/emerge` and with 0.60.877's:
+- `print("Hello, world!")`: 192,613 → 29,677 bytes (6.5x smaller). Rust 341,000, static C 706,576, Go 1,433,784 (same machine, stripped).
+- the compiler itself: 1,880,382 → 1,523,910 bytes (Linux), 1,940,480 → 1,541,632 (Windows); it rebuilds itself byte for byte (6cd47374…).
+- Emergence.exe: 755,200 → 525,824 bytes.
+- Nothing about meaning changed: spec 16, WARP 2 field 55, EmergentGraphics 872 and its golden frames, Emergence 179, the wobble bass's samples hash.
+**The domain tests that led to it** (same day; predictions written first, judged by the coder: grade C): his scenes at 1080p 1.6–68x smaller than
+WebP lossless (8 of 8); his wobble bass riff 226 bytes, 205x smaller than Opus 64k and exact; his panel animated 120 frames, 581 bytes, 11x smaller
+than AV1. Losses kept: photos 7x bigger than JPEG (no model for captured images); structured data 2.8x bigger than JSON (the uuids are half of it).

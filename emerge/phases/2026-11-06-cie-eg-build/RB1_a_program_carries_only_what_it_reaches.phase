@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
+context: >-
+  pipeline phase RB1_a_program_carries_only_what_it_reaches of
+  docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: RB1_a_program_carries_only_what_it_reaches (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1797004481942
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797004481942
+lastSeenAt: 1797004481942
+fingerprint: null
+payload:
+  id: RB1_a_program_carries_only_what_it_reaches
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: BUILT 0.60.878
+  files:
+    - emerge/emerge/lang/native/codegen.eg
+    - docs/BENCHMARKS.md
+  depends_on: []
+  blocks:
+    - MOD-NATIVE
+  spec: emerge/emerge/spec/crf-cie-eg.spec
+  graph: e8b32c3b005efd0e

@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796544059744
+exported_at: 1797004481911
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796544059744
-lastSeenAt: 1796544059744
+firstSeenAt: 1797004481911
+lastSeenAt: 1797004481911
 fingerprint: null
 payload:
   for: CIE5_native_test
@@ -73,6 +73,8 @@ payload:
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE6_native_check
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE8_spec_compiler_in_emerge
       - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE9_tests_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB1_a_program_carries_only_what_it_reaches
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::RB2_the_runtime_in_pieces
       - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
       - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
       - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
@@ -88,7 +90,7 @@ payload:
       - 'depends on (1): CIE4_native_components · all upstream 15'
       - >-
         needed by (4): CIE6_native_check, CIE9_tests_in_emerge, CIE10_the_door_in_emerge,
-        CIE13_native_system_primitives · all downstream 12 · finishing it unlocks CIE6_native_check,
+        CIE13_native_system_primitives · all downstream 14 · finishing it unlocks CIE6_native_check,
         CIE9_tests_in_emerge, CIE13_native_system_primitives
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE4_native_components
