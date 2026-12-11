@@ -244,6 +244,7 @@ fn win_entry() {
 // his E4, "allow others … compatability is important"); another OS answers the same words its own way. Programs never see Windows.
 //   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02; surface_rate(ms) changes it, 2026-12-05)
 //   | "move" | "down" | "up" | "key" | "wheel" (EGX-M1, 2026-12-02) · surface_width() · surface_height() · surface_x() · surface_y() · surface_key()
+//   | "drop" (2026-12-10: files let go on the window, SHELL32 DragAcceptFiles) · surface_dropped() → their paths (surface_x(), surface_y(): where)
 // The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the top 28 px drag (the title band)
 // but for its right 44 px (where a program draws its close box), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
 // Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
@@ -254,10 +255,13 @@ var s_resized = 0
 var s_paint = 0
 var s_closed = 0
 // EGX-M1 input (2026-12-02; his: "okay i need a demonstation. nothing exists until proven. like need the electron replacement.")
-var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel
+var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel · 6 drop
 var s_mx = 0
 var s_my = 0
 var s_key = 0
+// 2026-12-10 — files dropped on the window (WM_DROPFILES): the drop's handle, kept until surface_dropped() reads it or the next drop comes.
+// James Brooks: "Drag and drop zips onto the window." (Emergence's README, "Not yet": the window had no file drop)
+var s_drop = 0
 
 fn win_i32(a) {
   let v = mem_get(a) & 4294967295
@@ -317,6 +321,15 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     s_ev = 5
     return 0
   }
+  if msg == 563 {                                           // WM_DROPFILES: files let go on the window (2026-12-10)
+    if s_drop != 0 { win_call("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0) }
+    s_drop = wp
+    win_call("SHELL32.dll:DragQueryPoint", wp, w_scr + 448, 0, 0, 0, 0, 0)
+    s_mx = win_i32(w_scr + 448)
+    s_my = win_i32(w_scr + 452)
+    s_ev = 6
+    return 0
+  }
   if msg == 5 {                                             // WM_SIZE
     s_w = lp & 65535
     s_h = (lp >> 16) & 65535
@@ -371,6 +384,7 @@ fn rt_b_surface_open(wv, hv) {
   s_h = h
   s_hwnd = win_call12("USER32.dll:CreateWindowExA", 0, cls, rt_cpath("Looking Glass"), 2415919104, 200, 200, w, h, 0, 0, inst, 0)
   if s_hwnd == 0 { rt_fail("surface_open: Windows refused the window") }
+  win_call("SHELL32.dll:DragAcceptFiles", s_hwnd, 1, 0, 0, 0, 0, 0)  // files can be dropped on it (2026-12-10, WM_DROPFILES)
   // 2026-12-02 — a tick four times a second (USER32 SetTimer), so a program can notice what changed outside it (Looking Glass's live
   // editing: the scene file is read again and the frame drawn when it differs). His: "the editor can edit the ui in realtime. lets get it built"
   win_call("USER32.dll:SetTimer", s_hwnd, 1, 250, 0, 0, 0, 0)
@@ -415,6 +429,7 @@ fn rt_b_surface_next() {
       if e == 2 { return "down" }
       if e == 3 { return "up" }
       if e == 4 { return "key" }
+      if e == 6 { return "drop" }
       return "wheel"
     }
     let r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0))
@@ -441,11 +456,39 @@ fn rt_b_surface_rate(mv) {
   return NULL
 }
 
+// 2026-12-10 — the corners, as the UI above asks: 1 round, 0 square (Windows 11 DWM, DWMWA_WINDOW_CORNER_PREFERENCE 33: 2 round, 1 square;
+// Windows 10 says no and they stay square). A door only: whether a window is round is Looking Glass's call, not Emerge's. James Brooks:
+// "emerge isn't the framework for applications or, uis. thats looking glass."
+fn rt_b_surface_corners(mv) {
+  if s_hwnd == 0 { rt_fail("surface_corners: no surface (surface_open first)") }
+  var pref = 1
+  if win_need_num(mv, "surface_corners: 1 round, 0 square") != 0 { pref = 2 }
+  mem_set(w_scr + 448, pref)
+  win_call("DWMAPI.dll:DwmSetWindowAttribute", s_hwnd, 33, w_scr + 448, 4, 0, 0, 0)
+  return NULL
+}
+
 fn rt_b_surface_width() { return rt_mknum(s_w) }
 fn rt_b_surface_height() { return rt_mknum(s_h) }
 fn rt_b_surface_x() { return rt_mknum(s_mx) }
 fn rt_b_surface_y() { return rt_mknum(s_my) }
 fn rt_b_surface_key() { return rt_mknum(s_key) }
+// the paths of the files last dropped on the window (after "drop"), as Windows gives them (DragQueryFileA, the same code page as every path
+// this runtime opens); [] when none. Read once: the drop is finished (DragFinish) here. Scratch +2400 holds each path in turn.
+fn rt_b_surface_dropped() {
+  let l = rt_list_new(4)
+  if s_drop == 0 { return l }
+  let n = win_dw(win_call("SHELL32.dll:DragQueryFileA", s_drop, 4294967295, 0, 0, 0, 0, 0))
+  var i = 0
+  while i < n {
+    let k = win_dw(win_call("SHELL32.dll:DragQueryFileA", s_drop, i, w_scr + 2400, 1600, 0, 0, 0))
+    if k > 0 { rt_list_push(l, rt_str_from(w_scr + 2400, k)) }
+    i = i + 1
+  }
+  win_call("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0)
+  s_drop = 0
+  return l
+}
 
 // ── localhost sockets (2026-12-02, the demo's bridge to COS's HTTP routes on :7799; the same piece as CIE10 and GIT5) ──
 // To this machine only (127.0.0.1): a program reaches another system through its API routes (AXIOMS §5.9), never outside the machine yet.
@@ -789,7 +832,12 @@ fn rt_w_proc_start(cmd, args) {
   mem_set(pi, 0)
   mem_set(pi + 8, 0)
   mem_set(pi + 16, 0)
-  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 0, 0, 0, 0, si, pi, 0, 0))
+  // 2026-12-10 — a program with no console of its own (a windowed one) starts its children with none (CREATE_NO_WINDOW), so a console
+  // program it runs (Emergence rebuilding itself with the compiler) opens no console window. His: "i don't want the console/command prompt
+  // popping up." A console program's children share its console, as before.
+  var flags = 0
+  if win_call("GetConsoleWindow", 0, 0, 0, 0, 0, 0, 0) == 0 { flags = 134217728 }
+  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 0, flags, 0, 0, si, pi, 0, 0))
   if ok == 0 { rt_fail2("proc_start: cannot start ", rt_tostr(cmd)) }
   win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   return rt_mknum(mem_get(pi))

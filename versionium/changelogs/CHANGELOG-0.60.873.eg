@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.873: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-873-2026-12-10-one-compiler-again : section id "changelog.0.60.873.s-0-60-873-2026-12-10-one-compiler-again" uuid "79d2b9bc-1b85-4054-9ef9-038f74c8bf10" {
+  # 0.60.873 — 2026-12-10 — Emerge's compiler is one copy again: the window doors brought upstream from Emergence
+  James, 2026-12-10: "yes and update the readmes when your done. and the manifests. build it." (why mode, EmergentGraphics L-109, EMG36)
+
+  - Found building why mode: Emergence's Windows exe needed surface_corners, which only the Emergence repository's copy of the compiler
+    had. Four commits there (bd98a48 drop, d89536d corners, 4e65634 no console, 3f02b2b the UI decides its corners) changed codegen.eg and
+    rt_win.eg; applied here as they were (git apply, clean): surface_dropped and surface_corners builtins, WM_DROPFILES, DWM corner
+    preference, a program that opens a window written as a GUI program (PE subsystem 2), a console-less program's children started with none.
+  - rt_win_text.eg re-embedded; fixed point stage 2 = stage 3 (3ccde56bf08f88e2…); bin/emerge.exe, bin/emerge rebuilt.
+  - Proof: CRF-CIE-EG, field and compiler suites as at 0.60.872 (self's arity check failing as before); adapt kind passes; EmergentGraphics'
+    16 suites pass, frames equal golden; Emergence built with it end to end: emergence 39, layers 73, restart 6, shape 25, engine 9, why 18,
+    Emergence.exe a GUI program, the Windows package.
+  - EmergentGraphics' apps/emergence/build.sh now takes the compiler from here (emerge/emerge/lang/native/bin): one copy, no drift.
+  - Not mine to change: Windows Defender quarantined the drawbridge kind test's freshly built system.exe twice (Trojan:Win32/Bearfoos.A!ml,
+    a machine-learning heuristic; the same on 2026-12-09 for raid/data/tests/field/sys2.exe), so that test cannot run here until he decides.
+}
