@@ -163,6 +163,25 @@ application using emerge as the framework for applications to compete with photo
 systems thinking, from the bottom up, from os to software, all of it using emerge could actually beat them, with my creativity especially.
 nexus complete will be the foundation for everything, that comes next. eravos convas, is proof of my resuable architure."
 
+## 5d. The architecture of fields and constraints (2026-12-10)
+
+His words, verbatim, in the order he said them: "nodes should be fields. edges defined by constraints. core would be defined by kind
+which could be anything. which replaces kernals engines and runtimes" · "the relationfield is for the relationships between contraint
+fields. contraint fields are structured fields defined by their edges. like nodes" · "we stop using gates. we use relational fields" ·
+"specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything dynamic. like giving
+creativity a structure." · "inpuit runs through warp 2" · "modular by desine. would give warp 2 a cause." · "think we could potentially
+have it so you change the spec and it changes the project. map and terrain bridged" · "the system.eg file is meant to be the core. the
+former server.js" · "this can't be lost. i mean this is fucking huge right?"
+
+What it is: one architecture for every layer. Each node is a field, each edge is defined by constraints, the relational field holds the
+relationships between constraint fields, and a core is defined by its kind, so no separate kernel, engine or runtime exists. Every request
+runs through WARP 2 as one cause-and-effect chain, each step kept in its compartment, and a specification and the project it describes are
+one thing read two ways. The ideas and the calls are his; the readings and the record are the coder's.
+
+Check it: `docs/architecture-spec/architecture-spec.spec` ADDENDUM 2026-12-10 (consolidated) holds every quote with the coder's reading
+beside it; `git log -S "nodes should be fields" -- docs/architecture-spec/architecture-spec.spec` gives the commit and its date. Status, said
+plainly: recorded and specced, not built; Emerge has the parts (emerge/emerge/field/), not yet joined into it.
+
 ## 6. The numbers, as of 2026-10-31
 
 | What | Number | How to check |

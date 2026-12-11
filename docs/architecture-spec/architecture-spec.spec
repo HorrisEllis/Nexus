@@ -1024,7 +1024,9 @@ spec:
 #    primitives, functions each a bundle of the next; the core a WARP 2 field over them. A component that grows its own parts becomes a core,
 #    its own constraint field, nested in its parent (his question "each core is a new contrant field?": yes). One switch, like turning on
 #    error logging, makes each layer its own file with its dependencies written (uses / used_by, as emerge/emerge/lang/cie/js/chunks.eg reads
-#    them). To confirm: <projectname>.eg replaces compartment.eg as the core's name (genesis PROPOSED 1.7.0).
+#    them). Settled, his 2026-12-10: "no the compartment is for cos. the system.eg file is meant to be the core. the former server.js" —
+#    <system>.eg (the project's name) is the core and replaces server.js; compartment.eg is COS's, the compartment that holds the system for
+#    COS to supervise, not the core. This supersedes genesis PROPOSED 1.7.0's THE_CORE_IS_THE_COMPARTMENT ("<system>/compartment.eg").
 #
 # 5. One workflow, through WARP 2.
 #    "inpuit runs through warp 2. intelligent gates but as relational fields as a gate, saves progress and data to compartment, and loggs to

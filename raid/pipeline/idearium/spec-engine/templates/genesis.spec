@@ -1265,3 +1265,7 @@ catalog GENESIS_FILE_TREE {
 //   - "emerge should be enforcing crf-cie-eg." Reading: Emerge refuses what is not CRF-CIE-EG at its edge, rather than accepting it and
 //     converting (crf-cie-eg.spec ADDENDUM 2026-12-09: UTF-8 only an adapter at the edge). Where it is enforced first: to confirm.
 // Not yet built, said: both.
+//   - The core's name, settled (his, 2026-12-10, asked "Does <projectname>.eg replace compartment.eg as the core's name?"): "no the compartment
+//     is for cos. the system.eg file is meant to be the core. the former server.js". So a new system's core is <system>.eg, replacing
+//     server.js; <system>/compartment.eg is COS's, the compartment COS supervises the system in. PROPOSED 1.7.0's THE_CORE_IS_THE_COMPARTMENT
+//     above is read this way (his newer word, §8.8): the core is <system>.eg, held in its COS compartment.

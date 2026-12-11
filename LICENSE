@@ -3,7 +3,7 @@ Nexus — Proprietary License
 Copyright (c) 2025-2026 James Brooks. All rights reserved.
 
 Nexus, including its systems (COS, Emerge, WARP 2, Pillar, the constraint relational field, Idearium, Clear Glass, Cortex, the
-pipeline and its canvas, and the Innovation Toolkit framework as it is written into this software), its source code, specifications,
+pipeline and its canvas, EmergentGraphics, and the Innovation Toolkit framework as it is written into this software), the architecture of fields and constraints James Brooks set out on 2026-12-10 (fields as nodes, edges defined by constraints, relational fields for the relationships between constraint fields, a core defined by its kind in place of kernels, engines and runtimes, the one workflow through WARP 2 in which every step is a cause-and-effect link kept in its compartment, and the specification and the project bridged so that a change to one changes the other), its source code, specifications,
 phase maps, documentation and designs, is the property of James Brooks.
 
 No permission is granted to copy, fork, modify, merge, publish, distribute, sublicense, sell, or create derivative works of this
