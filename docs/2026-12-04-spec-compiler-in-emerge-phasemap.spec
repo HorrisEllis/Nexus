@@ -805,3 +805,20 @@ spec:
 #     lib/spec-collect.js 136, raid/copilot/module-builder.js 702), tests/modules/test-substrate-spec.test.js, tests/nexus-full-audit.js,
 #     lib/cli/diagnose.js. Found reading it: kg-builder drops a dep whose id it does not know when it has no name (no edge, no BLACK).
 #     Of the specs that matter, 18 have modules; cos-console.spec, cos-design-v1.7.0.spec and cos.spec are not YAML (neither compiler reads them).
+
+# ── ADDENDUM 2026-12-11 (after 0.60.888) — cores with gaps that fill over time; the spec compiler as the map first for any project (his) ──
+# James, 2026-12-11 (in the Emergence session, about bringing ERAVOS v1's tools into Emergence): "we could use cores as stubs also. like a slot
+# waiting for its primitives" · "like make it a kind? with a gap id?" · "yes like imagine like a core with the kind defined and the primitives,
+# but the field fills in overtime" · then: "we could always have that built in to the spec compiler. like each core defined per module, and each
+# cores components. each components primitives, and functions bundles. that way we could use it as a map first. like to spec out a new project"
+# Reading (the coder's, to confirm): it is the 2026-12-10 expansion of SE6 above (core → components → primitives → functions, each a bundle of
+# the next), not yet built, now with what it is for: a new project specced map first as nested cores, each level's missing body a gap in
+# pillar:gap's shape at its own level (gaps.eg already carries level), closed over time by reuse.eg (sources in order; a peer one day, below)
+# and emitted with its holes by emit.eg. Nothing new is needed for the mechanism; what is new is the nesting written as data and read at every
+# level. The same compiler is the one Emergence uses for ERAVOS's v1 tools (Looking-Glass apps/emergence/spec/emergence.map.spec EMG44-EMG47):
+# a v1 tool re-encoded by from_js.eg is a core whose components and primitives are known, filled or gaps; one mechanism, not two.
+# Also his, the same thread: "holy shit. what if we made this peer to peer than people could share, request, share, etc. like the crf-cie-eg?"
+# · "just a thought": a request an open gap sent out, a share a peer's part closing it, every crossing CRF-CIE-EG's (Emergence EMG47).
+# Measured for it (Emergence map EMG44): Emerge's js_survey over v1's 79 engines: 1 whole, 49 read with refusals, 29 not read.
+# Mapped, nothing built. Open, his: whether SE6's nesting is its own phase now, and its order against the 2026-12-04 order (Emerge → the service
+# manager → COS → the pipeline with Emerge → the spec compiler on the new primitives).
