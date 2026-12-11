@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.871: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-871-2026-12-10-the-compiler-carries-the-process-map : section id "changelog.0.60.871.s-0-60-871-2026-12-10-the-compiler-carries-the-process-map" uuid "f5e4d4e0-7d2b-41cb-a4d3-2e3e82a0fb60" {
+  # 0.60.871 — 2026-12-10 — Emerge's compiler carries WARP 2's process map (W6, slice b)
+  James, 2026-12-10: "this is all agnostic." · asked whether the compiler should carry it next: "yes"
+
+  - emerge/emerge/lang/native/emerge.eg carries <field>/process.eg and the two it stands on, <field>/synth.eg and <field>/relationship.eg
+    (field_process_text.eg, field_synth_text.eg, field_relationship_text.eg, written by embed.eg), beside field, causal, wave and warp.
+    Any program, anywhere, can now write use "<field>/process.eg" and map the process of each event.
+  - The compiler at its fixed point: stage 1 = stage 2 = stage 3 (0f796f662de21a60…); bin/emerge.exe and bin/emerge (Linux) rebuilt by it,
+    their .sha256 updated.
+  - Proven with the new compiler: a program outside the repository using <field>/process.eg crosses a -> b; field suites process 8, warp 4,
+    field 4, causal 4, synth 7, relationship 5, wave 7, translate 7, narrow 9; lineage 7, lineage_view 4, relationships 4; encoder 12, change
+    6, convert 3, ledger v2 5; EmergentGraphics composed with it, its 16 suites pass (fluid 523 checks), rect.bmp and panel.bmp equal golden
+    byte for byte.
+  - Next (W6): c, Emergence's zips bring their fields and edge constraints into it; d, each ledger entry a link.
+}

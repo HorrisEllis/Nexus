@@ -47,6 +47,11 @@ use "./field_field_text.eg" as field_field_text
 use "./field_causal_text.eg" as field_causal_text
 use "./field_wave_text.eg" as field_wave_text
 use "./field_warp_text.eg" as field_warp_text
+// W6 (his, 2026-12-10: "warp 2 to map the process of each event"): the process map and the two it stands on, synth (a field from its
+// variables) and relationship (an edge's relational field); regenerate as the others: embed.eg ../../field/<m>.eg field_<m>_text.eg
+use "./field_synth_text.eg" as field_synth_text
+use "./field_relationship_text.eg" as field_relationship_text
+use "./field_process_text.eg" as field_process_text
 // CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
 // corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
 // carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
@@ -77,6 +82,8 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
   "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
   "<field>/warp.eg": field_warp_text.TEXT,
+  // WARP 2 maps the process of each event (W6): fields the nodes, constraints the edges
+  "<field>/synth.eg": field_synth_text.TEXT, "<field>/relationship.eg": field_relationship_text.TEXT, "<field>/process.eg": field_process_text.TEXT,
   // his own box format (emerge/kinds/core/box.eg, A_D5), carried so a program anywhere reads and writes .eg boxes; no JSON (his, 2026-12-02)
   "<emerge>/box.eg": box_text.TEXT }
 // The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.

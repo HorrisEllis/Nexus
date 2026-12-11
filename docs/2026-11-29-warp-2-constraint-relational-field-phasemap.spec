@@ -200,6 +200,7 @@ phases:
       Its route moves with RAID into COS (CS11); the second file is where RAID's routes are today and changes with that move.
     proof: "one request through RAID's route gives the same translation as translate() in process"
   W6_warp_2_maps_the_process_of_each_event:
+    status_slice_b: "BUILT 2026-12-10 (0.60.871) — the compiler carries it: <field>/process.eg, <field>/synth.eg, <field>/relationship.eg embedded (lang/native/field_*_text.eg); bootstrapped, stage 2 = stage 3 (0f796f66…); a program outside the repository uses <field>/process.eg; field 9 suites, compiler 3, CRF-CIE-EG 4 all pass; EmergentGraphics composed, its 16 suites pass, both frames equal to golden"
     status: "BUILT 2026-12-10 (slice a, 0.60.870) — emerge/emerge/field/process.eg, test/process.test.eg 8/8 (one mutation caught); warp 4/4, field 4/4, causal 4/4, synth 7/7, relationship 5/5, wave 7/7 unchanged"
     depends_on: [W2_a_field_per_layer_by_synthesis]
     spec: warp/spec/warp-2.spec
@@ -213,7 +214,7 @@ phases:
       even"). No gate: a refusal or gap is the edge's constraints relating the crossing, named, and the event stays where it was.
     gate_out: "an event's process end to end; a refused crossing leaves the event where it was; unknown is a gap; fields and edges change while it runs; any source; an edge's relational field from its crossings"
     proof: "test/process.test.eg 8/8; with the stay-where-it-was rule broken on purpose, its test fails"
-    next: "slice b: the compiler carries process.eg (embedded as <field>/process.eg, bootstrapped to its fixed point, EmergentGraphics' suites and frames as the test surface); slice c: Emergence's zips bring their fields and edge constraints into it; slice d: each ledger entry a link"
+    next: "slice c: Emergence's zips bring their fields and edge constraints into it; slice d: each ledger entry a link"
 
 decisions:
   W_D1_one_engine_an_api_channel_a_config_per_system:
