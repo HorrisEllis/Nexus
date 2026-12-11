@@ -1047,4 +1047,22 @@ spec:
 #     phasemap.spec (ADDENDUM 2026-12-10 there). The October workshop maps (2026-10-05 idea-to-spec, spec-workshop-rebuild) are written for
 #     the JavaScript workshop: superseded by it, to confirm.
 #   - Native Emerge cannot yet wait on a person or call the host (open since 0.60.862); a live workshop needs both. Said, not solved here.
+#   - How Emerge works (his, the same day, after the workflow): "no i mean. that is how emerge works. should be atleast. the relationfield is
+#     for the relationships between contraint fields. contraint fields are structured fields defined by their edges. like nodes" · "nodes
+#     should be fields. edges defined by constraints. core would be defined by kind which could be anything. which replaces kernals engines
+#     and runtimes". The coder's reading, to confirm:
+#       * A node is a field. A constraint field is a structured field defined by its edges (its boundaries: where it ends and something new
+#         begins, §5.18's own words of 2026-12-04).
+#       * An edge is defined by constraints: what must hold between the two fields it joins.
+#       * The relational field is the relationships between constraint fields: the edges taken together, each measured against both sides'
+#         baselines (emerge/emerge/field/relationship.eg), its cause typed (causal.eg) and written as a WARP 2 link (warp.eg). There is no
+#         gate: the boundary belongs to the field, the relationship to the relational field.
+#       * A core is defined by its kind, and a kind can be anything (emerge/kinds/<kind>.eg, one plain file each: AD9, AD14). A kind replaces
+#         a kernel, an engine and a runtime: a system's core is whatever kind it declares, opened by emerge.exe by that kind.
+#     What Emerge has today, read 2026-12-10: the parts, not yet joined into this. narrow.eg has nodes with their own boundaries and edges
+#     that check a pair (closest, but over values inside one program); field.eg keeps nodes, relations and constraints inside one field;
+#     synth.eg makes fields per layer but relates none; relationship.eg measures any two signals but is not pointed at two fields. Missing:
+#     the graph whose nodes are fields and whose edges are constraints, its relational field measured and linked in the warp chain; and the
+#     kernel, engine and runtime of Nexus's systems expressed as kinds. Item 3 of his order (WARP 2 and the constraint relational field: EM2,
+#     RF1, CF1). Mapped as a phase: not yet (asked).
 # Not yet built, said: the relational field in place of every gate; the workflow end to end; the nested cores; the migration.
