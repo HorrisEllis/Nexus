@@ -7,11 +7,11 @@ intent: null
 summary: SE8_the_axioms_as_gates (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796417913762
+exported_at: 1796996966265
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913762
-lastSeenAt: 1796417913762
+firstSeenAt: 1796996966265
+lastSeenAt: 1796996966265
 fingerprint: null
 payload:
   id: SE8_the_axioms_as_gates
@@ -26,4 +26,4 @@ payload:
     - SE7_a_gate_on_every_edge
   blocks: []
   spec: null
-  graph: 8ad38254472aef45
+  graph: 3a44a4663282abe7

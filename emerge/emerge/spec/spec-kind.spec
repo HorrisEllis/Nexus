@@ -176,3 +176,20 @@ modules:
     test: emerge/kinds/spec/tests/dag.eg (4 passed)
     exports: ["of(spec, phase_deps) → { ok, order, prereqs, cycle, disagree, why }"]
     relationalfield_pipeline: ["a topological order, or the cycle named exactly", "every phase's depends_on agrees with its nodes, else reported"]
+  MOD-SPEC-RELATIONALFIELD:
+    id: module:emerge:spec-relationalfield
+    path: emerge/kinds/spec/relationalfield.eg
+    phase: SE7_a_gate_on_every_edge (0.60.883; relational fields by his 2026-12-10 word)
+    state: built 0.60.883
+    test: emerge/kinds/spec/tests/relationalfield.eg (6 passed)
+    his: "we stop using gates. we use relational fields" (2026-12-10) · "each gate builds upon the last" · "like each block can be gated, also." (2026-12-04)
+    exports: ["of(spec) → { fields, why }", "blocks(spec, shape)", "missing(fields, dag)", "weaker(fields)", "judge(fields, order, broke)", "write(fields, name)"]
+    relationalfield_pipeline: ["every edge has its field", "no field checks less than one it builds on", "a broken requirement stops at its edge, only what waits on it"]
+  MOD-SPEC-AXIOMS:
+    id: module:emerge:spec-axioms
+    path: emerge/kinds/spec/axioms.eg
+    phase: SE8_the_axioms_as_gates (0.60.883; spec-named axioms only, CRF1 HELD)
+    state: built 0.60.883
+    test: emerge/kinds/spec/tests/axioms.eg (4 passed)
+    exports: ["of(spec, checks) → { axioms, gaps }", "judge(spec, checks, bodies) → { ok, refused }"]
+    relationalfield_pipeline: ["every axiom a spec names has a check or is a named gap", "a check is data in the spec (refuses, requires, governs) or handed in by its owner"]

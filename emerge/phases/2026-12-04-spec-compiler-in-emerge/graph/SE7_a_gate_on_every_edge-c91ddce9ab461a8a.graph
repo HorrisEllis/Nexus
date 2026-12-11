@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796996774548
+exported_at: 1796996966261
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796996774548
-lastSeenAt: 1796996774548
+firstSeenAt: 1796996966261
+lastSeenAt: 1796996966261
 fingerprint: null
 payload:
   for: SE7_a_gate_on_every_edge
@@ -56,7 +56,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 5 · ready
+      - layer 5
       - 'depends on (1): SE6_the_dag_and_prerequisites · all upstream 6'
       - >-
         needed by (2): SE8_the_axioms_as_gates, SE9_emit_what_is_determined · all downstream 4 ·

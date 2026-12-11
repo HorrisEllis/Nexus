@@ -1,0 +1,13 @@
+// CHANGELOG-0.60.883: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-883-2026-12-11-spec-compiler-se7-se8 : section id "changelog.0.60.883.s-0-60-883-2026-12-11-spec-compiler-se7-se8" uuid "64a3bbae-1c98-45a4-9e07-ea5e08da7c86" {
+  # 0.60.883 — 2026-12-11 — the spec compiler in Emerge: a relational field on every edge (SE7), the axioms a spec names (SE8)
+  James, 2026-12-11: "just get the spec compiler completed." · 2026-12-10: "we stop using gates. we use relational fields"
+
+  - SE7: emerge/kinds/spec/relationalfield.eg. On every edge of the DAG, a relational field holds what the taker requires of the give: the
+    gives it takes, the giver's refusals, the spec's axioms, and everything the fields before it required (each builds on the last). A
+    missing field and a weaker one are named; a body that breaks a requirement is stopped at its edge, and only what waits on it waits; each
+    block has its own field; the fields are written as an Emerge field file. 6/6.
+  - SE8: emerge/kinds/spec/axioms.eg. Each axiom a spec names is checked, its check written in the spec as data (what a body refuses, what it
+    requires, the parts it governs) or handed in by its owner; one with no check is a named gap. 4/4. CRF1 stays held on his word.
+}

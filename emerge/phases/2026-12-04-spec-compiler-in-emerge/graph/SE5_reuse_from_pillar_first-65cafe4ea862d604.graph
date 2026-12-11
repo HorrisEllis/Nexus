@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796996774541
+exported_at: 1796996966254
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796996774541
-lastSeenAt: 1796996774541
+firstSeenAt: 1796996966254
+lastSeenAt: 1796996966254
 fingerprint: null
 payload:
   for: SE5_reuse_from_pillar_first
@@ -47,13 +47,16 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE11_it_compiles_itself
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
     blockedBy: []
-    unlocks: []
+    unlocks:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
     conflicts: []
     dangling: []
     lines:
       - layer 4
       - 'depends on (1): SE4_the_gaps · all upstream 5'
-      - 'needed by (1): SE9_emit_what_is_determined · all downstream 3'
+      - >-
+        needed by (1): SE9_emit_what_is_determined · all downstream 3 · finishing it unlocks
+        SE9_emit_what_is_determined
     edges:
       - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
         kind: declared

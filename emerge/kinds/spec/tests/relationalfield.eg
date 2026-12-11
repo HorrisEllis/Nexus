@@ -1,0 +1,71 @@
+// emerge/kinds/spec/tests/relationalfield.eg — a relational field on every edge (MOD-SPEC-RELATIONALFIELD, SE7). Run from the repository's folder:
+// emerge.exe emerge/kinds/spec/tests/relationalfield.eg -o <exe> --test --target windows, then the exe.
+// SE7's proof: "fixture: a part that breaks an edge's requirement is stopped at that edge, not at the end".
+use "../shape.eg" as SH
+use "../dag.eg" as D
+use "../relationalfield.eg" as RF
+use "../../core/box.eg" as BX
+
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
+fn spec_of(t: string): map = SH.read(t).spec
+
+fn field(r: map, id: string): any {
+  for f in r.fields {
+    if f.id == id { return f }
+  }
+  return null
+}
+
+test "every edge of the DAG has its field; none is missing" {
+  let s = spec_of(base())
+  let r = RF.of(s)
+  expect len(r.fields) == 3, json(map(r.fields, fn(f) = f.id))
+  expect len(RF.missing(r.fields, D.of(s, {}))) == 0
+  expect RF.missing([], D.of(s, {})) == ["store->format", "format->reader", "reader->reads_own"], json(RF.missing([], D.of(s, {})))
+}
+
+test "a field carries what the taker takes, the giver's refusals and the spec's axioms" {
+  let f = field(RF.of(spec_of(base())), "format->reader")
+  expect f.carries == ["form"], json(f.carries)
+  expect f.requires contains "gives form" and f.requires contains "not bytes that are not the format", json(f.requires)
+  expect f.requires contains "axiom §1.1 nothing exists until proven", json(f.requires)
+}
+
+test "each field builds on the last: none checks less than the one before it" {
+  let r = RF.of(spec_of(base()))
+  let f = field(r, "reader->reads_own")
+  expect f.builds_on == ["format->reader"] and f.requires contains "gives bytes" and f.requires contains "gives form", json(f)
+  expect len(RF.weaker(r.fields)) == 0
+  var thin = []
+  for x in r.fields {
+    if x.id == "format->reader" { thin = push(thin, { id: x.id, from: x.from, to: x.to, carries: x.carries, requires: ["gives form"], builds_on: x.builds_on }) } else { thin = push(thin, x) }
+  }
+  let w = RF.weaker(thin)
+  expect len(w) == 1 and w[0].id == "format->reader" and w[0].lacks contains "gives bytes", json(w)
+}
+
+test "a part that breaks an edge's requirement is stopped at that edge, not at the end" {
+  let s = spec_of(base())
+  let r = RF.of(s)
+  let j = RF.judge(r.fields, D.of(s, {}).order, { format: ["gives form"] })
+  expect not j.ok and j.at == "format->reader" and j.requirement == "gives form", json(j)
+  expect j.stopped == ["reader", "reads_own"], json(j.stopped)
+  expect RF.judge(r.fields, D.of(s, {}).order, {}).ok
+}
+
+test "each block holds when its schema is met; parts short stops the end state only" {
+  let good = RF.blocks(spec_of(base()), SHAPE)
+  for b in good { expect b.holds, json(b) }
+  let short = RF.blocks(spec_of(replace(base(), "      level = 2\n", "")), SHAPE)
+  for b in short {
+    if b.name == "parts" { expect not b.holds and b.stops == ["end_state"], json(b) } else { expect b.holds, json(b) }
+  }
+}
+
+test "the fields are an Emerge field file: the field is the file, and it reads back" {
+  let text = RF.write(RF.of(spec_of(base())).fields, "reader")
+  let back = BX.parse(text, []).boxes
+  expect len(back) == 1 and back[0].kind == "relationalfields" and len(back[0].boxes) == 3, text
+  expect RF.write(RF.of(spec_of(base())).fields, "reader") == text
+}

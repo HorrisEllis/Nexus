@@ -1,0 +1,72 @@
+// emerge/kinds/spec/axioms.eg — the axioms a spec names, each with its check or a named gap (SE8, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec).
+// Deterministic, no model. Only the axioms the spec itself names: Emerge's own axioms as constraints (CRF1, warp/spec/warp-2.spec) are HELD on
+// his word, 2026-11-06: "I’m not confident about the axioms. They were an example." So emerge/emerge/field/axioms.eg is not touched here.
+// James Brooks, 2026-12-04: "axiom, everything else needed" · editable design and build axioms (design philosophy, quality checks, what
+// enterprise grade means and how it is enforced). 2026-12-11: "just get the spec compiler completed."
+// An axiom's check is data the spec writes, so it is edited, never coded (CLAUDE.md: nothing in the core hardcoded):
+//   field <name> : axiom id "…" uuid "…" { says = "…"; refuses = ["text a body never holds"]; requires = ["text a body holds"]; governs = ["part"] }
+// governs: the parts it applies to (all, when unsaid). A check may also be handed in by its owner: checks { <name>: fn(body) → { ok, why } }.
+// The axioms box's `named` list names axioms without a body of their own; each needs a handed-in check, or it is a gap.
+//   of(spec, checks)            → { axioms: [{ name, says, governs, checked_by }], gaps: [{ axiom, why }] }
+//   judge(spec, checks, bodies) → { ok, refused: [{ axiom, part, why }] }   bodies { <part>: text }; a part with no body is not judged
+use "./shape.eg" as SH
+
+fn _list(v: any): list {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  return [v]
+}
+
+fn _in(xs: list, x: any): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+fn of(spec: map, checks: map): map {
+  let a = SH.block(spec, "axioms")
+  if a == null { return { axioms: [], gaps: [] } }
+  var out = []
+  var gaps = []
+  for x in SH.items(a, "axiom") {
+    var by = null
+    if has(x.fields, "refuses") or has(x.fields, "requires") { by = "the spec" }
+    if by == null and has(checks, x.name) { by = "handed in" }
+    out = push(out, { name: x.name, says: get(x.fields, "says", ""), governs: _list(get(x.fields, "governs", [])), checked_by: by,
+                      refuses: _list(get(x.fields, "refuses", [])), requires: _list(get(x.fields, "requires", [])) })
+    if by == null { gaps = push(gaps, { axiom: x.name, why: "the axiom " + x.name + " names no check: it says what must hold, not how it is seen" }) }
+  }
+  for n in _list(get(a.fields, "named", [])) {
+    var by = null
+    if has(checks, str(n)) { by = "handed in" }
+    out = push(out, { name: str(n), says: str(n), governs: [], checked_by: by, refuses: [], requires: [] })
+    if by == null { gaps = push(gaps, { axiom: str(n), why: "the axiom " + str(n) + " is named, and nothing checks it" }) }
+  }
+  return { axioms: out, gaps: gaps }
+}
+
+fn judge(spec: map, checks: map, bodies: map): map {
+  let r = of(spec, checks)
+  var refused = []
+  for x in r.axioms {
+    if x.checked_by != null {
+      for part in keys(bodies) {
+        if len(x.governs) == 0 or _in(x.governs, part) {
+          let body = bodies[part]
+          for t in x.refuses {
+            if find_text(body, str(t)) >= 0 { refused = push(refused, { axiom: x.name, part: part, why: part + " holds " + str(t) + ", which " + x.name + " refuses" }) }
+          }
+          for t in x.requires {
+            if find_text(body, str(t)) < 0 { refused = push(refused, { axiom: x.name, part: part, why: part + " lacks " + str(t) + ", which " + x.name + " requires" }) }
+          }
+          if has(checks, x.name) {
+            let c = checks[x.name](body)
+            if not c.ok { refused = push(refused, { axiom: x.name, part: part, why: c.why }) }
+          }
+        }
+      }
+    }
+  }
+  return { ok: len(refused) == 0, refused: refused }
+}

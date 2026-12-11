@@ -377,7 +377,7 @@ spec:
           depends_on: [SE6_the_dag_and_prerequisites]
 
     SE7_a_gate_on_every_edge:
-      status: OPEN
+      status: "DONE 0.60.883 as relational fields (his 2026-12-10: 'we stop using gates. we use relational fields'): emerge/kinds/spec/relationalfield.eg, not gates.eg; a field on every edge carrying what the taker takes, the giver's refusals and the spec's axioms, each building on the fields into its giver; a missing field and a weaker one reported; a body breaking a requirement stopped at its edge; each block's own field; written as an Emerge field file; 6/6. The edge tests as Emerge tests are SE9's emit"
       depends_on: [SE6_the_dag_and_prerequisites]
       axioms: ["§5.18 the gate is the file; every edge a constraint field", "his 2026-12-04: each gate builds upon the last", "RF1 (field.eg)"]
       files: [emerge/kinds/spec/gates.eg, emerge/kinds/spec/tests/gates.eg]
@@ -393,7 +393,7 @@ spec:
         that fails its gate stops only what takes from it, and says which block and which rule (§1.2).
 
     SE8_the_axioms_as_gates:
-      status: "OPEN (waits on his word: CRF1 is HELD)"
+      status: "DONE 0.60.883 for the axioms a spec names (emerge/kinds/spec/axioms.eg: each axiom's check written as data in the spec, refuses/requires/governs, or handed in by its owner; one with no check a named gap; 4/4). CRF1 stays HELD on his word: emerge/emerge/field/axioms.eg untouched"
       depends_on: [SE7_a_gate_on_every_edge]
       axioms: ["his 2026-12-04: axiom, everything else needed", "CRF1_the_axioms_as_constraints (warp/spec/warp-2.spec), HELD"]
       files: [emerge/kinds/spec/axioms.eg, emerge/emerge/field/axioms.eg]
@@ -717,3 +717,20 @@ spec:
 #     its phase; the phase deps are the caller's, read from the map). tests/dag.eg 4/4.
 #   - Open: schemas and each system's drawbridge as reuse sources (the drawbridge his "maybe", to confirm); adding every passed part to
 #     Pillar comes after SE10 passes parts.
+
+# ── ADDENDUM 2026-12-11 (0.60.883) — SE7 and SE8 done ──
+# James, 2026-12-11: "just get the spec compiler completed." · 2026-12-10: "we stop using gates. we use relational fields" · "relational fields
+# replace gates, which would make them completely fluid and adaptive. not static boxes."
+#   - SE7 is built as relational fields: emerge/kinds/spec/relationalfield.eg (the map named gates.eg; the file follows his 2026-12-10 word,
+#     the phase id keeps its name until he renames it, §16.8). On every DAG edge a field holds what the taker requires of the give: the gives
+#     it takes, the giver's own refusals ("not <fails>"), the axioms the spec names, and every requirement of the fields into the giver ("each
+#     gate builds upon the last"). missing() names an edge with no field; weaker() names a field checking less than one it builds on; judge()
+#     stops a body that breaks a requirement at that edge and names only what waits downstream of it; blocks() gives each block its own field
+#     ("like each block can be gated, also"), parts short stopping only the end state; write() makes the fields an Emerge field file.
+#     tests/relationalfield.eg 6/6; mutation (the building-on removed) caught 5/6.
+#   - SE8 for the axioms a spec names only: emerge/kinds/spec/axioms.eg. An axiom field writes its own check as data (refuses, requires,
+#     governs), editable, never coded; an owner may hand a check in; a named axiom nothing checks is a gap, said. judge() refuses a body at
+#     the part the axiom governs. tests/axioms.eg 4/4; mutation (refuses ignored) caught 3/4. CRF1 (Emerge's own axioms as constraints) stays
+#     HELD on his 2026-11-06 word; emerge/emerge/field/axioms.eg untouched.
+#   - Coder's reading, to confirm: an axiom's check as text a body must not hold / must hold is the simplest data form; richer checks are
+#     handed in by the system that owns them.
