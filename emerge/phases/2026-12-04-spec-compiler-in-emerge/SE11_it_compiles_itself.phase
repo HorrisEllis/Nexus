@@ -7,11 +7,11 @@ intent: null
 summary: SE11_it_compiles_itself (?) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1796417913768
+exported_at: 1796997862623
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913768
-lastSeenAt: 1796417913768
+firstSeenAt: 1796997862623
+lastSeenAt: 1796997862623
 fingerprint: null
 payload:
   id: SE11_it_compiles_itself
@@ -25,4 +25,4 @@ payload:
     - SE10_the_gaps_to_the_agents
   blocks: []
   spec: null
-  graph: 86a8757b0b03767b
+  graph: d2c7862c8ed316e4

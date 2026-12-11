@@ -38,7 +38,7 @@ modules:
   MOD-SPEC-SHAPE:
     id: module:emerge:spec-shape
     path: emerge/kinds/spec/shape.eg
-    kind: emerge/kinds/spec/spec.kind.eg (the spec kind and its shape, as data; shape.eg holds none of it)
+    kind: emerge/kinds/spec.eg (the spec kind and its shape, as data; shape.eg holds none of it; moved from emerge/kinds/spec/spec.kind.eg 0.60.885 so the kinds registry finds it)
     phase: SE1_a_spec_is_an_emerge_file (slice a, 0.60.877)
     state: built 0.60.877
     test: emerge/kinds/spec/tests/shape.eg (7 passed; one mutation caught: a missing field let through, two tests failed)
@@ -52,7 +52,7 @@ modules:
       - "read(text) → { ok, spec, why }; block(spec, name); items(blk, kind) — the spec readers chain.eg uses, 0.60.879"
       - "each is checked by the inner fields' KIND (field <name> : <kind>), 0.60.879; it was by name"
     relationalfield_pipeline:
-      - "the shape is the kind's data: a box added to spec.kind.eg is checked with no change to shape.eg (tested)"
+      - "the shape is the kind's data: a box added to emerge/kinds/spec.eg is checked with no change to shape.eg (tested)"
       - "a missing box is refused by name with the spec's line; a short box names what it lacks with its own line"
     open:
       - "slice b: built 0.60.878, MOD-SPEC-TEMPLATE and MOD-SPEC-BLOCK below"
@@ -210,3 +210,19 @@ modules:
     exports: ["plan(r, dir, prereqs) → pipeline payload", "envelope(p, system)", "file_text(e)", "write_to(e, folder) → path"]
     relationalfield_pipeline: ["every hole is a step", "no step's input carries more than its part", "each step waits on the holes it takes from"]
     open: ["the runner per step (raid/pipeline/code-piece.eg): coder's reading, to confirm"]
+  MOD-SPEC-COMPILE:
+    id: module:emerge:spec-compile
+    path: emerge/kinds/spec/compile.eg
+    phase: SE11_it_compiles_itself (0.60.885)
+    state: built 0.60.885
+    test: emerge/kinds/spec/tests/self.eg (6 passed: emerge/kinds/spec/spec-compiler.spec.eg compiled by it)
+    his: "just get the spec compiler completed. did you integrate the core logic into emerge?" (2026-12-11)
+    exports: ["compile(spec_text, shape, sources, checks, dir) → { ok, spec, why, shape, gaps, reuse, dag, fields, missing, weaker, axioms, emitted, pipeline }", "report(c) → [line]", "write(c, dir, pipelines, system) → [path]"]
+    relationalfield_pipeline: ["every phase in order", "only what no source fills goes on to be generated", "it compiles itself: its gaps are listed and nothing else differs"]
+  MOD-SPEC-KIND-HANDLER:
+    id: module:emerge:spec-kind-handler
+    path: emerge/kinds/spec.eg (field handler : code)
+    phase: SE11_it_compiles_itself (0.60.885)
+    state: built 0.60.885 (the kind moved from emerge/kinds/spec/spec.kind.eg so the registry finds it; runs = true)
+    does: "a spec opened is compiled: open <spec file> [--out <dir>] [--pipelines <folder>] [--system <name>]"
+    open: ["open's child output does not reach the console (open.eg's own)"]

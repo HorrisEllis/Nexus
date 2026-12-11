@@ -1,0 +1,83 @@
+// emerge/kinds/spec/compile.eg — the spec compiler, whole: a spec through every phase, in order (SE1–SE10 joined; SE11 compiles itself with it).
+// Deterministic, no model. James Brooks, 2026-12-04: "lets get back to that emerge and the service manager and stuff … then we need to upgrade
+// the spec compiler to use the new primitives, to spec emerge code instead. that way we can map first then each primitive be chunked like emerge
+// does automatically." · 2026-12-11: "just get the spec compiler completed."
+// The order: the shape (kind and spec read, the spec checked: SE1) → the gaps every reader finds (SE2–SE4) → reuse before anything is
+// generated (SE5: only what no source fills goes on) → the DAG (SE6) → a relational field on every edge (SE7) → the axioms the spec names
+// (SE8) → what is determined emitted (SE9) → each open hole a step of a .pipeline (SE10). Nothing is known here that is not handed in: the
+// kind's shape (shape.eg shape_in, read by the caller), the sources to reuse from, the owners' axiom checks, the folder the files go to.
+//   compile(spec_text, shape, sources, checks, dir) → { ok, spec, why, shape, gaps, reuse, dag, fields, missing, weaker, axioms, emitted, pipeline }
+//   report(c)                 → the compile in lines a person reads (what holds, what is open, where each hole's brief is)
+//   write(c, dir, pipelines, system) → the paths written: the emitted files under dir, the .pipeline under pipelines
+use "./shape.eg" as SH
+use "./gaps.eg" as G
+use "./reuse.eg" as R
+use "./dag.eg" as D
+use "./relationalfield.eg" as RF
+use "./axioms.eg" as AX
+use "./emit.eg" as EM
+use "./briefs.eg" as BR
+
+fn _in(xs: list, x: any): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+fn _no(spec: any, why: string): map = { ok: false, spec: spec, why: why, shape: null, gaps: [], reuse: null, dag: null, fields: [], missing: [], weaker: [], axioms: null, emitted: null, pipeline: null }
+
+fn compile(spec_text: string, shape: map, sources: list, checks: map, dir: string): map {
+  if not shape.ok { return _no(null, "the kind: " + shape.why) }
+  let r = SH.read(spec_text)
+  if not r.ok { return _no(null, r.why) }
+  let spec = r.spec
+  let checked = SH.check(spec_text, shape)
+  let gs = G.of(spec_text, shape)
+  let reused = R.close(gs.gaps, sources)
+  let d = D.of(spec, {})
+  let rf = RF.of(spec)
+  let ax = AX.of(spec, checks)
+  let em = EM.out(spec_text, shape)
+  var pipeline = null
+  if em.ok {
+    // only the holes no source filled go on to be generated (SE5)
+    let open_ids = map(reused.open, fn(o) = o.gap.id)
+    var holes = []
+    for h in em.holes {
+      if _in(open_ids, h.gap) { holes = push(holes, h) }
+    }
+    pipeline = BR.plan({ spec: em.spec, holes: holes }, dir, d.prereqs)
+  }
+  var why = ""
+  if not checked.ok { why = "the spec does not meet its shape: " + checked.why }
+  else if d.cycle != null { why = d.why }
+  else if not em.ok { why = em.why }
+  return { ok: checked.ok and d.cycle == null and em.ok, spec: spec.name, why: why, shape: checked, gaps: gs.gaps, reuse: reused, dag: d,
+           fields: rf.fields, missing: RF.missing(rf.fields, d), weaker: RF.weaker(rf.fields), axioms: ax, emitted: em, pipeline: pipeline }
+}
+
+fn report(c: map): list {
+  var out = []
+  if c.spec == null { return ["refused: " + c.why] }
+  if c.ok { out = push(out, "spec " + c.spec + ": compiled") } else { out = push(out, "spec " + c.spec + ": not compiled, " + c.why) }
+  if c.dag != null { out = push(out, "order: " + join(c.dag.order, " -> ")) }
+  out = push(out, str(len(c.fields)) + " relational fields; missing " + str(len(c.missing)) + ", weaker " + str(len(c.weaker)))
+  out = push(out, str(len(c.gaps)) + " gaps, most pressed first:")
+  for g in c.gaps { out = push(out, "  " + g.id + " (level " + str(g.level) + ", tension " + str(g.tension) + "): " + str(g.affectedConstraint)) }
+  if c.reuse != null {
+    for x in c.reuse.closed { out = push(out, "  reused: " + x.gap.id + " by " + x.by + " " + str(x.entry) + " " + str(x.version)) }
+  }
+  if c.axioms != null {
+    for a in c.axioms.gaps { out = push(out, "  axiom gap: " + a.why) }
+  }
+  if c.pipeline != null { out = push(out, str(len(c.pipeline.tasks) - 1) + " holes to fill, each a step with its brief") }
+  return out
+}
+
+fn write(c: map, dir: string, pipelines: string, system: string): list {
+  if c.emitted == null or not c.emitted.ok { return [] }
+  var out = EM.write_out(c.emitted, dir)
+  if c.pipeline != null { out = push(out, BR.write_to(BR.envelope(c.pipeline, system), pipelines)) }
+  return out
+}

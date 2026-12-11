@@ -1,5 +1,5 @@
-// emerge/kinds/spec/spec.kind.eg — the spec kind, and the shape every spec is checked against (SE1, docs/2026-12-04-spec-compiler-in-emerge-
-// phasemap.spec). The shape is data, here only: shape.eg reads it and holds none of it (his law, 2026-12-11: "nothing in the core should be
+// emerge/kinds/spec.eg — the spec kind, whole in one file (AD14: drop it in, the kind exists), and the shape every spec is checked against (SE1,
+// docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). The shape is data, here only: shape.eg reads it and holds none of it (his law, 2026-12-11: "nothing in the core should be
 // hardcoded"). Change a spec's shape here, never in the code that checks it.
 // James Brooks, 2026-12-06: "rebuild the spec compiler from emerge primitives. fields, kinds". 2026-12-10: "like specs should be fields i feel
 // like." · "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything dynamic."
@@ -11,8 +11,8 @@
 
 field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
   body = "fields"
-  runs = false
-  does = "a spec: the shape of the structure of a field, its boxes filled by him or synthesized by the compiler, else a gap named"
+  runs = true
+  does = "a spec: the shape of the structure of a field, its boxes filled by him or synthesized by the compiler, else a gap named; opened, it is compiled (emerge/kinds/spec/compile.eg)"
   // his 2026-12-10, "genesis as the default schema?", and 2026-12-11, "just make a new emerge specific copy" (SE1 c): the template a new
   // system's spec is bounded by when none other is named. Data here, never a path in the code (template.eg bound_default reads it).
   default_schema = "emerge/kinds/spec/genesis.template.eg"
@@ -52,5 +52,37 @@ field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
     field axioms : schema id "kind.spec.shape.axioms" uuid "b9a37899-ef58-4fa2-ae17-16a139039ab7" {
       at_least = 1
     }
+  }
+
+  field handler : code id "kind.spec.handler" uuid "7e2f37f1-d4ee-4980-9845-a832712c16aa" {
+    // the spec kind's handler (SE11, 0.60.885): opening a spec compiles it (emerge/kinds/spec/compile.eg, every phase in order) and says what
+    // holds and what is open. With --out <dir> the emitted files are written there and the .pipeline of its holes beside them, or under
+    // --pipelines <folder> (the owning system's), its envelope naming --system (emerge when unsaid). The shape is this kind's own, read from this
+    // file; Pillar is the one reuse source handed in today (pillar/contracts/contracts.eg provides; Pillar is the shared store, CLAUDE.md).
+    // James Brooks, 2026-12-11: "just get the spec compiler completed. did you integrate the core logic into emerge?"
+    use "./core/handler.eg" as h
+    use "./core/box.eg" as bx
+    use "./spec/shape.eg" as SH
+    use "./spec/compile.eg" as C
+    use "./spec/reuse.eg" as R
+    use "./../../pillar/contracts/contracts.eg" as P
+
+    let o = h.opened("spec")
+    let kind_file = o.reg.kinds["spec"].file
+    let dir = h.flag(o, "--out")
+    var pipelines = h.flag(o, "--pipelines")
+    var system = h.flag(o, "--system")
+    if system == null { system = "emerge" }
+    var at = dir
+    if at == null { at = "(not written: --out names the folder)" }
+    // a kind file carries its code box as text: the kinds schema names that kind (code_kind), as the registry reads it
+    let code_kind = bx.parse(read_file(o.reg.dir + "/schema.eg"), []).boxes[0].fields.code_kind
+    let c = C.compile(read_file(o.file), SH.shape_in(read_file(kind_file), push(o.reg.text_kinds, code_kind)), [R.from_pillar(P.provides, "pillar")], {}, at)
+    for l in C.report(c) { print(l) }
+    if dir != null {
+      if pipelines == null { pipelines = dir }
+      for p in C.write(c, dir, pipelines, system) { print("wrote " + p) }
+    }
+    if not c.ok { exit(1) }
   }
 }

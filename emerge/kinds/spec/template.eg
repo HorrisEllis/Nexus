@@ -4,7 +4,7 @@
 // asked where the templates live: "the respective system." · 2026-12-06: "no emerge replaces yaml." · 2026-12-10: "specs, schemas,
 // templates, define the shape of the structure of the field." · 2026-12-11: "nothing in the core should be hardcoded".
 // So: a template is an Emerge file, kept by the system it bounds and read from there (never copied here); this file holds no template and no
-// block of its own. The spec kind's shape (spec.kind.eg) is the floor every template stands on: a template adds blocks and narrows the
+// block of its own. The spec kind's shape (emerge/kinds/spec.eg) is the floor every template stands on: a template adds blocks and narrows the
 // kind's blocks (more needs, a higher at_least), never drops or changes one. (0.60.754 had a template.eg that copied genesis hollow; it was
 // renamed genesis.eg by his correction of 0.60.755, "we have a genesis template. i didnt ask for a new one." This file is not that.)
 //

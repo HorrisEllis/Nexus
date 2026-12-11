@@ -5,7 +5,7 @@
 // James Brooks, 2026-12-04: "each contract should plan birectionally from the end state to the contract." · 2026-10-29: "Yes the same way I
 // reason. Bidirectional causal changing." His toolkit: "Work bidirectionally from the end state. Forwards and backwards. Find the conditions."
 // Written in the 2026-12-09–11 sessions (their zip, "James Brooks - Everything 2026-12-11"), never committed there; merged 0.60.879 on his
-// "Yes, merge it" (2026-12-11). What changed in the merge: the blocks are read through shape.eg (the spec kind's shape, spec.kind.eg, says
+// "Yes, merge it" (2026-12-11). What changed in the merge: the blocks are read through shape.eg (the spec kind's shape, emerge/kinds/spec.eg, says
 // which blocks a spec has: parts of part, end_state of expectation), not the zip's own template; a takes, gives or needs written as one
 // string counts as a list of one. Test: emerge/kinds/spec/tests/chain.eg.
 // The spec's blocks it reads:

@@ -2969,6 +2969,14 @@ field _class : function id "emerge/emerge/lang/cie/js/parse.eg#_class" uuid "3ee
   connects = ["3ee109f2-0219-b368-ee55", "3ee109f2-0342-0cb4-bc13", "3ee109f2-365b-942e-2474", "3ee109f2-4933-fd39-f5d4", "3ee109f2-64c6-8fcf-18e9", "3ee109f2-8707-f07f-619d", "3ee109f2-95ea-273d-5e41", "3ee109f2-9dbc-85a2-3f45", "3ee109f2-c2b7-b2de-5fcf", "3ee109f2-c70c-2f6a-ccd6", "3ee109f2-c950-7a2e-d4a8", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
   primitives = ["get", "len", "push", "repr"]
 }
+field main : function id "emerge/emerge/lang/cie/js_survey.eg#main" uuid "3ee109f2-92df-27de-283e-d2060d9fe368" {
+  does = ""
+  file = "emerge/emerge/lang/cie/js_survey.eg"
+  line = 3
+  hash = "7c8c27aca0e0a7f8bac6559d5ffcaa4bbcf1065b050b9b5c80f2fd8c48fb188d"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-2408-0927-c934", "3ee109f2-282d-eed8-764b", "3ee109f2-315e-b42d-4e8b", "3ee109f2-3de8-7f14-cb5d", "3ee109f2-5c51-05ff-9f37", "3ee109f2-61f5-9014-8318", "3ee109f2-be31-1522-c199", "3ee109f2-db63-825d-f419", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-dd83-7b99-3426", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["args", "get", "keys", "len", "map", "print", "read_file", "slice", "sort_by", "split", "str"]
+}
 field _refuse : function id "emerge/emerge/lang/cie/ledger.eg#_refuse" uuid "3ee109f2-4089-cb15-a6e5-1376b401efd6" {
   does = ""
   file = "emerge/emerge/lang/cie/ledger.eg"
@@ -12601,6 +12609,430 @@ field open_box : function id "emerge/kinds/core/open.eg#open_box" uuid "3ee109f2
   connects = ["3ee109f2-0feb-daca-774c", "3ee109f2-1392-e00d-3cc1", "3ee109f2-1f40-e49b-7d00", "3ee109f2-2587-4571-cd66", "3ee109f2-2719-48be-440c", "3ee109f2-315e-b42d-4e8b", "3ee109f2-3de8-7f14-cb5d", "3ee109f2-61f5-9014-8318", "3ee109f2-a576-745e-e963", "3ee109f2-aaac-7dea-05de", "3ee109f2-af78-d75c-de59", "3ee109f2-b19a-d88e-3867", "3ee109f2-b1a0-1e4a-dd26", "3ee109f2-cd5c-5282-65fc", "3ee109f2-d7ff-e64c-7572", "3ee109f2-da34-2454-1327", "3ee109f2-dc5b-8644-2011", "3ee109f2-f444-024a-bd7e"]
   primitives = ["eprint", "has", "join", "json", "keys", "make_dir", "path_exists", "print", "proc_start", "proc_wait", "push", "read_file", "write_file"]
 }
+field _list : function id "emerge/kinds/spec/axioms.eg#_list" uuid "3ee109f2-4dc3-8ab9-e545-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/axioms.eg"
+  line = 14
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _in : function id "emerge/kinds/spec/axioms.eg#_in" uuid "3ee109f2-1bb7-74bb-7c26-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/axioms.eg"
+  line = 20
+  hash = "6ba01ca3535e1fa6688452166bbaa669a42f3101b97720cd97f7cde83b7d4646"
+  connects = []
+  primitives = []
+}
+field of : function id "emerge/kinds/spec/axioms.eg#of" uuid "3ee109f2-4c29-2b09-0ea9-4f79b4856500" {
+  does = ""
+  file = "emerge/kinds/spec/axioms.eg"
+  line = 27
+  hash = "685203dea1e04b54b0e03a876857c22ccb1ab7da2aae87223de6d7ba9aad8e67"
+  connects = ["3ee109f2-09c7-8776-1e62", "3ee109f2-282d-eed8-764b", "3ee109f2-4dc3-8ab9-e545", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "has", "push", "str"]
+}
+field judge : function id "emerge/kinds/spec/axioms.eg#judge" uuid "3ee109f2-2dc6-ca70-1bae-75599fb7eec6" {
+  does = ""
+  file = "emerge/kinds/spec/axioms.eg"
+  line = 49
+  hash = "226e8192fb8f907052111e187a5a05c6eb4420e224ce89f9aa754dbcf7cb1bc3"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1bb7-74bb-7c26", "3ee109f2-282d-eed8-764b", "3ee109f2-4c29-2b09-0ea9", "3ee109f2-61f5-9014-8318", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011", "3ee109f2-fd7a-bdc9-4057"]
+  primitives = ["find_text", "has", "keys", "len", "push", "str"]
+}
+field _named : function id "emerge/kinds/spec/block.eg#_named" uuid "3ee109f2-f7d6-615c-39d8-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/block.eg"
+  line = 19
+  hash = "493ba1decd9b630ffa6b4f9af9d8d58aae9d69c2f293176a872ecd86681f688d"
+  connects = []
+  primitives = []
+}
+field _whys : function id "emerge/kinds/spec/block.eg#_whys" uuid "3ee109f2-e482-1504-9542-66095d2d3a02" {
+  does = ""
+  file = "emerge/kinds/spec/block.eg"
+  line = 26
+  hash = "1fe2d597bac45b8c674b8b2b8da8d48d458d2deac18c9897ecf30bee23bcde3f"
+  connects = ["3ee109f2-1392-e00d-3cc1", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["join", "map"]
+}
+field _synthesized : function id "emerge/kinds/spec/block.eg#_synthesized" uuid "3ee109f2-e40f-c435-c4ac-cbef50b88e28" {
+  does = "what a synthesizer gave, read and checked by the block's own schema: { ok, box, why }"
+  file = "emerge/kinds/spec/block.eg"
+  line = 29
+  hash = "e63daed1d2b0bf76964719bf7c00c36625f7e1c11b0b133da05ef0c920bc0f46"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-30e0-dadd-3185", "3ee109f2-b738-35ce-ba73", "3ee109f2-e482-1504-9542"]
+  primitives = ["len", "str"]
+}
+field blocks : function id "emerge/kinds/spec/block.eg#blocks" uuid "3ee109f2-fbd1-5ae5-5012-6c6ce5c6f71a" {
+  does = "every block the shape names: filled when the spec states it whole, else synthesized when its synthesizer gives it whole, else a gap"
+  file = "emerge/kinds/spec/block.eg"
+  line = 42
+  hash = "7e1b5359e8bac0637ce357cc2ba4ffe2c8d402f80ad2745f4f604a2cde74f057"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-30e0-dadd-3185", "3ee109f2-b19a-d88e-3867", "3ee109f2-b738-35ce-ba73", "3ee109f2-dc5b-8644-2011", "3ee109f2-e40f-c435-c4ac", "3ee109f2-e482-1504-9542", "3ee109f2-f7d6-615c-39d8", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["has", "join", "len", "map", "push", "str"]
+}
+field blocks_file : function id "emerge/kinds/spec/block.eg#blocks_file" uuid "3ee109f2-327a-ce22-687a-df35705e077a" {
+  does = ""
+  file = "emerge/kinds/spec/block.eg"
+  line = 87
+  hash = "2673fc3baac5339d5722fb814609a5a84979122c8a5d4369f731f2d7a9b74627"
+  connects = ["3ee109f2-315e-b42d-4e8b", "3ee109f2-fbd1-5ae5-5012"]
+  primitives = ["read_file"]
+}
+field _in : function id "emerge/kinds/spec/briefs.eg#_in" uuid "3ee109f2-b176-b6ed-a207-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 17
+  hash = "bc9bbb71eb689a4ddbb9a8b5dbc9a30bced3de3f86aa091a285c98dad0a33128"
+  connects = []
+  primitives = []
+}
+field _holes_before : function id "emerge/kinds/spec/briefs.eg#_holes_before" uuid "3ee109f2-cfcd-8235-647e-08793d5bbdd5" {
+  does = "the holes a node waits on, through any node between them"
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 25
+  hash = "af4051efc54965a187b3f09978158da59c7642d1ed313f26f774afa1ae654e89"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-2408-0927-c934", "3ee109f2-b176-b6ed-a207", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["get", "len", "push", "slice", "sort_by"]
+}
+field plan : function id "emerge/kinds/spec/briefs.eg#plan" uuid "3ee109f2-6268-d943-cd85-5306bc09daad" {
+  does = ""
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 42
+  hash = "a023faf8238bbd764f17dea845064ffe1c8cb21fac716b178328adcdd53a2216"
+  connects = ["3ee109f2-cfcd-8235-647e", "3ee109f2-dc5b-8644-2011", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["map", "push"]
+}
+field envelope : function id "emerge/kinds/spec/briefs.eg#envelope" uuid "3ee109f2-0ee4-6799-f764-5e056a079ce1" {
+  does = ""
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 60
+  hash = "bf1eec217306d1528a355468e53555cf4dd191b817ac1005ae84435179aaa673"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b"]
+  primitives = ["len", "str"]
+}
+field file_text : function id "emerge/kinds/spec/briefs.eg#file_text" uuid "3ee109f2-dde7-d0a4-de57-1adb0c06307a" {
+  does = ""
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 65
+  hash = "9b935f5350088b0facfc8c32cbe44079d4fd388904338aa92286fb62ea81f949"
+  connects = ["3ee109f2-b1a0-1e4a-dd26"]
+  primitives = ["json"]
+}
+field write_to : function id "emerge/kinds/spec/briefs.eg#write_to" uuid "3ee109f2-d43b-ee50-696c-f1a3187bb217" {
+  does = ""
+  file = "emerge/kinds/spec/briefs.eg"
+  line = 67
+  hash = "4ceb4031bd92e85d19cb16dc7863480700d8a75cd2498599323bc3d3b676b9ca"
+  connects = ["3ee109f2-2719-48be-440c", "3ee109f2-d7ff-e64c-7572", "3ee109f2-dde7-d0a4-de57"]
+  primitives = ["make_dir", "write_file"]
+}
+field _list : function id "emerge/kinds/spec/chain.eg#_list" uuid "3ee109f2-c5e1-6ba5-cafe-51ba8947ad25" {
+  does = ""
+  file = "emerge/kinds/spec/chain.eg"
+  line = 20
+  hash = "7bc86f7b134ec48b71eba4f355c8e5cde646acea341b214e301d6a186d0caf1d"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5f24-65ec-49a5", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "len", "type_of"]
+}
+field plan : function id "emerge/kinds/spec/chain.eg#plan" uuid "3ee109f2-80ac-99e8-5bcc-e2e21f005d22" {
+  does = ""
+  file = "emerge/kinds/spec/chain.eg"
+  line = 27
+  hash = "67dfb5ee70802a85411405cf8db82b47be51eba99b84a8d0967b8145ac5d0d7f"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-09c7-8776-1e62", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-c5e1-6ba5-cafe", "3ee109f2-dc5b-8644-2011", "3ee109f2-ed75-be65-1d7a"]
+  primitives = ["has", "len", "push"]
+}
+field _layers : function id "emerge/kinds/spec/chain.eg#_layers" uuid "3ee109f2-ed75-be65-1d7a-405eb614789b" {
+  does = "build order: a node is placed once everything that gives to it is placed (a cycle is left unplaced and named in the last layer)"
+  file = "emerge/kinds/spec/chain.eg"
+  line = 68
+  hash = "b9d8e00e1ce8be9763ac919488d080139aaf5ac1c82442cd195533b94842a3e8"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["has", "len", "map", "push"]
+}
+field _in : function id "emerge/kinds/spec/compile.eg#_in" uuid "3ee109f2-0ff2-e1d4-4cf6-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/compile.eg"
+  line = 21
+  hash = "6ba01ca3535e1fa6688452166bbaa669a42f3101b97720cd97f7cde83b7d4646"
+  connects = []
+  primitives = []
+}
+field _no : function id "emerge/kinds/spec/compile.eg#_no" uuid "3ee109f2-81af-9f3e-6e64-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/compile.eg"
+  line = 28
+  hash = "4348f76c77025c6c9c432827011a82637529325143e5c553eaa416af549f3bc6"
+  connects = []
+  primitives = []
+}
+field compile : function id "emerge/kinds/spec/compile.eg#compile" uuid "3ee109f2-e581-8ea4-89e2-6f92e4ae3172" {
+  does = ""
+  file = "emerge/kinds/spec/compile.eg"
+  line = 30
+  hash = "9b5997deb08341a5e3d6ccdbb4585cb7767e75f156801a409a6f01bd5f696df9"
+  connects = ["3ee109f2-08fc-e746-9bb5", "3ee109f2-0ff2-e1d4-4cf6", "3ee109f2-36e3-f7c6-8a57", "3ee109f2-4c29-2b09-0ea9", "3ee109f2-4d81-e6e4-4653", "3ee109f2-4ddf-62f1-b098", "3ee109f2-58f1-75da-7661", "3ee109f2-6268-d943-cd85", "3ee109f2-7484-64cf-d497", "3ee109f2-80d0-ac5d-5610", "3ee109f2-81af-9f3e-6e64", "3ee109f2-bd3c-b655-aa58", "3ee109f2-dc5b-8644-2011", "3ee109f2-f533-2421-e9d2", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["map", "push"]
+}
+field report : function id "emerge/kinds/spec/compile.eg#report" uuid "3ee109f2-33ce-cfa1-b88a-8bf08b91e282" {
+  does = ""
+  file = "emerge/kinds/spec/compile.eg"
+  line = 60
+  hash = "fd2c09997bbd451e9404b5f10d3d0453e052d9adee940d1078b04f8121ff7569"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["join", "len", "push", "str"]
+}
+field write : function id "emerge/kinds/spec/compile.eg#write" uuid "3ee109f2-fe99-be9c-7528-d22c08003b91" {
+  does = ""
+  file = "emerge/kinds/spec/compile.eg"
+  line = 78
+  hash = "5211769a67d302450c9dabb1dc43b21a19341727d8fe038c807b9ba1deb7db2b"
+  connects = ["3ee109f2-0ee4-6799-f764", "3ee109f2-d43b-ee50-696c", "3ee109f2-dc5b-8644-2011", "3ee109f2-f616-9cac-7bce"]
+  primitives = ["push"]
+}
+field _list : function id "emerge/kinds/spec/context.eg#_list" uuid "3ee109f2-58e4-5a14-d448-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/context.eg"
+  line = 10
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _readable : function id "emerge/kinds/spec/context.eg#_readable" uuid "3ee109f2-3749-6966-0dfa-082aa2d1cb64" {
+  does = ""
+  file = "emerge/kinds/spec/context.eg"
+  line = 16
+  hash = "6cfa36ddd9511c408107ad2748b48ddd71baddcf6de6e039dda9bb0e0e56ccb3"
+  connects = ["3ee109f2-315e-b42d-4e8b"]
+  primitives = ["read_file"]
+}
+field of : function id "emerge/kinds/spec/context.eg#of" uuid "3ee109f2-75fb-aed2-d8a7-c5857709d42c" {
+  does = ""
+  file = "emerge/kinds/spec/context.eg"
+  line = 22
+  hash = "2aec24b3d538aee0cab0ed81868bc2948989eb33170402933566b30a907cba0f"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-3749-6966-0dfa", "3ee109f2-58e4-5a14-d448", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "has", "push", "str"]
+}
+field _list : function id "emerge/kinds/spec/contract.eg#_list" uuid "3ee109f2-5198-af6e-1eca-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/contract.eg"
+  line = 7
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field of : function id "emerge/kinds/spec/contract.eg#of" uuid "3ee109f2-0bee-5639-5ad1-7d66d71a7714" {
+  does = ""
+  file = "emerge/kinds/spec/contract.eg"
+  line = 13
+  hash = "563d509e394df9cacac9afaa860b60d2ca562081d803cfc62d0d885ee839e9db"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5198-af6e-1eca", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "len", "push"]
+}
+field _in : function id "emerge/kinds/spec/dag.eg#_in" uuid "3ee109f2-5037-0e3a-be6c-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/dag.eg"
+  line = 15
+  hash = "1caa3baa0cd1610d2508d73d2f5e975a657c80417a8a6b83d0508f8d598412d8"
+  connects = []
+  primitives = []
+}
+field _graph : function id "emerge/kinds/spec/dag.eg#_graph" uuid "3ee109f2-a75e-fe8b-428a-ca76ef9bbe1c" {
+  does = "the graph: nodes in the spec's order, edges giver → taker, a gap node \"gap:<need>\" before each node that wants what nobody gives"
+  file = "emerge/kinds/spec/dag.eg"
+  line = 23
+  hash = "211dff80b827ce4a620bdbf272896e8cb78c898592ea91d6c96393b324767309"
+  connects = ["3ee109f2-09c7-8776-1e62", "3ee109f2-5037-0e3a-be6c", "3ee109f2-80ac-99e8-5bcc", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["has", "push"]
+}
+field _cycle : function id "emerge/kinds/spec/dag.eg#_cycle" uuid "3ee109f2-23ea-e6c2-2271-3c3ab4e5b695" {
+  does = "a cycle among the nodes left, followed from the first: the nodes in the order they lead to each other"
+  file = "emerge/kinds/spec/dag.eg"
+  line = 43
+  hash = "3a85ff89de0bb35d5528a9ded265c17b40dc820c7c688c908a8ce2400707ea4b"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5037-0e3a-be6c", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["len", "push"]
+}
+field _reach : function id "emerge/kinds/spec/dag.eg#_reach" uuid "3ee109f2-0c09-dae9-d2e3-dc8fdd32c985" {
+  does = "every phase a phase depends on, through the others"
+  file = "emerge/kinds/spec/dag.eg"
+  line = 70
+  hash = "27bb515fd309e227dd9943a4d2236979947e36b93985f49f334742e5a3b58b81"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5037-0e3a-be6c", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["get", "len", "push", "slice"]
+}
+field of : function id "emerge/kinds/spec/dag.eg#of" uuid "3ee109f2-4ddf-62f1-b098-120bb21b1111" {
+  does = ""
+  file = "emerge/kinds/spec/dag.eg"
+  line = 84
+  hash = "1fb98d3b9569acb129ace7e0decf674132a25aa11d7c76c328af916e6bd2e942"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-0c09-dae9-d2e3", "3ee109f2-1392-e00d-3cc1", "3ee109f2-23ea-e6c2-2271", "3ee109f2-5037-0e3a-be6c", "3ee109f2-a75e-fe8b-428a", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "join", "len", "map", "push"]
+}
+field _list : function id "emerge/kinds/spec/emit.eg#_list" uuid "3ee109f2-359c-08c3-0a35-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 22
+  hash = "fd972471f0dad5b41a25fb516efec0526536a91d3530619b7c7c96eacbae8b50"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _in : function id "emerge/kinds/spec/emit.eg#_in" uuid "3ee109f2-d9db-d981-3d63-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 29
+  hash = "6ba01ca3535e1fa6688452166bbaa669a42f3101b97720cd97f7cde83b7d4646"
+  connects = []
+  primitives = []
+}
+field _q : function id "emerge/kinds/spec/emit.eg#_q" uuid "3ee109f2-f2bd-4b7c-e3c9-0ace9c8a47a0" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 36
+  hash = "8c205552ee3b963c39dd966f80e7c42176d6e9550cc326d54dfd20afed9a8646"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-b0ed-53a9-a3fa"]
+  primitives = ["replace", "str"]
+}
+field _qs : function id "emerge/kinds/spec/emit.eg#_qs" uuid "3ee109f2-eae6-4ab7-16a4-3dea38d0d81a" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 37
+  hash = "b22e97996d1887cc8a00c2670a63653255d8d54c394fbfa3e5378577a070a143"
+  connects = ["3ee109f2-1392-e00d-3cc1", "3ee109f2-f2bd-4b7c-e3c9", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["join", "map"]
+}
+field _uuid : function id "emerge/kinds/spec/emit.eg#_uuid" uuid "3ee109f2-8e19-421f-4d95-e49fef51eb95" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 38
+  hash = "817d59ddd0c8cce6aa45763d18422ac8f2d432c14291f39eb376feffb946d723"
+  connects = ["3ee109f2-3806-a1e0-cfbb", "3ee109f2-620b-bd0d-225b", "3ee109f2-d0e6-3e7f-887a", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["bytes", "hex", "sha256", "slice"]
+}
+field _indent : function id "emerge/kinds/spec/emit.eg#_indent" uuid "3ee109f2-6ca4-8dbe-cfbe-133dcdf8b1ed" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 42
+  hash = "b535f37f5588ec334f69f3d08cfe963f64af6baf2f8d9ef7b5614bd6f6baddcf"
+  connects = ["3ee109f2-1392-e00d-3cc1", "3ee109f2-db63-825d-f419", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["join", "map", "split"]
+}
+field _part_file : function id "emerge/kinds/spec/emit.eg#_part_file" uuid "3ee109f2-1e8f-fe21-caf8-c1949fa00805" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 44
+  hash = "a9f1cd8bc992b674fd800166caed19d5585da42805899442ce7e52034cb634da"
+  connects = ["3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-359c-08c3-0a35", "3ee109f2-6ca4-8dbe-cfbe", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-eae6-4ab7-16a4", "3ee109f2-f2bd-4b7c-e3c9", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "join", "map", "str"]
+}
+field _brief : function id "emerge/kinds/spec/emit.eg#_brief" uuid "3ee109f2-16b9-b7d0-7b70-7cf13f3efc90" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 66
+  hash = "93ef05cc1c3ba30602150ea66e8bd0be03b83be091b6b1275b7f69bf52c8f6b1"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-359c-08c3-0a35", "3ee109f2-8e19-421f-4d95", "3ee109f2-d9db-d981-3d63", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-eae6-4ab7-16a4", "3ee109f2-f2bd-4b7c-e3c9"]
+  primitives = ["get", "push", "str"]
+}
+field _bundle : function id "emerge/kinds/spec/emit.eg#_bundle" uuid "3ee109f2-4082-89ac-6506-3953b544fdf6" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 87
+  hash = "ea982c5ccc1b6e57bcd68c4409b240794ca2b916855c097c0d128d4d6a27a197"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-eae6-4ab7-16a4", "3ee109f2-f2bd-4b7c-e3c9"]
+  primitives = ["str"]
+}
+field _tests : function id "emerge/kinds/spec/emit.eg#_tests" uuid "3ee109f2-d84c-4b68-6152-43a1fdaeef5d" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 103
+  hash = "b019fedc54ac0adb924a5e0bc6015e898be8c1c66a49b38343527e99fef6aa68"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-09c7-8776-1e62", "3ee109f2-282d-eed8-764b", "3ee109f2-359c-08c3-0a35", "3ee109f2-b0ed-53a9-a3fa", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-f2bd-4b7c-e3c9"]
+  primitives = ["get", "has", "len", "replace", "str"]
+}
+field _manifest : function id "emerge/kinds/spec/emit.eg#_manifest" uuid "3ee109f2-903f-3f8e-9885-59af7e8400ad" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 130
+  hash = "731ef883aac2ea8662e5da4a04728d6f2f1e5490991adc01a448c7a053eadd63"
+  connects = ["3ee109f2-3806-a1e0-cfbb", "3ee109f2-620b-bd0d-225b", "3ee109f2-8e19-421f-4d95", "3ee109f2-b0ed-53a9-a3fa", "3ee109f2-d0e6-3e7f-887a", "3ee109f2-eae6-4ab7-16a4", "3ee109f2-f2bd-4b7c-e3c9", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["bytes", "hex", "map", "replace", "sha256"]
+}
+field out : function id "emerge/kinds/spec/emit.eg#out" uuid "3ee109f2-f533-2421-e9d2-321ca48c6ce5" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 146
+  hash = "b4ef56d88fca673da87068a9eaae0573f0e1de63c14d0ce3a23f69654cfc45c1"
+  connects = ["3ee109f2-02ed-3371-5873", "3ee109f2-0342-0cb4-bc13", "3ee109f2-08fc-e746-9bb5", "3ee109f2-09c7-8776-1e62", "3ee109f2-16b9-b7d0-7b70", "3ee109f2-1e8f-fe21-caf8", "3ee109f2-282d-eed8-764b", "3ee109f2-4082-89ac-6506", "3ee109f2-4d81-e6e4-4653", "3ee109f2-4ddf-62f1-b098", "3ee109f2-58f1-75da-7661", "3ee109f2-7484-64cf-d497", "3ee109f2-8117-463f-c631", "3ee109f2-903f-3f8e-9885", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-d84c-4b68-6152", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["has", "len", "push", "str"]
+}
+field write_out : function id "emerge/kinds/spec/emit.eg#write_out" uuid "3ee109f2-f616-9cac-7bce-06494918244b" {
+  does = ""
+  file = "emerge/kinds/spec/emit.eg"
+  line = 196
+  hash = "455ddda5d6062789401b921e4b0a0876b1015e7b5b379152c54934f5bab31aab"
+  connects = ["3ee109f2-2719-48be-440c", "3ee109f2-d7ff-e64c-7572", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["make_dir", "push", "write_file"]
+}
+field _list : function id "emerge/kinds/spec/end_state.eg#_list" uuid "3ee109f2-4578-e39c-da2b-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/end_state.eg"
+  line = 8
+  hash = "fd972471f0dad5b41a25fb516efec0526536a91d3530619b7c7c96eacbae8b50"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field of : function id "emerge/kinds/spec/end_state.eg#of" uuid "3ee109f2-628a-b87e-720f-58eba5f8b632" {
+  does = ""
+  file = "emerge/kinds/spec/end_state.eg"
+  line = 15
+  hash = "4ec117065cbec1b5ef9c31f9b1162293a7f61668c55d8ab13d8573bc3650976e"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-09c7-8776-1e62", "3ee109f2-4578-e39c-da2b", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "len", "push"]
+}
+field _gap : function id "emerge/kinds/spec/gaps.eg#_gap" uuid "3ee109f2-8e96-3e06-32fd-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/gaps.eg"
+  line = 25
+  hash = "a029e81c13c12b2ebed5d8d6ba2786c03e903a700ad92c766fdb3f425eeeb896"
+  connects = []
+  primitives = []
+}
+field _downstream : function id "emerge/kinds/spec/gaps.eg#_downstream" uuid "3ee109f2-007b-d21b-29d2-392a1f5ecf57" {
+  does = "everything that waits on a node, transitively, along the plan's edges (from giver to taker)"
+  file = "emerge/kinds/spec/gaps.eg"
+  line = 30
+  hash = "daf8125d0300e5d9be7a06d5434400650d861cd0e2c401fe9638b5091073208c"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-61f5-9014-8318", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["has", "keys", "len", "push", "slice"]
+}
+field _level : function id "emerge/kinds/spec/gaps.eg#_level" uuid "3ee109f2-873c-90eb-af18-30f3ccecfb2f" {
+  does = ""
+  file = "emerge/kinds/spec/gaps.eg"
+  line = 46
+  hash = "13fc104b06e1d34e97aac01af260a9395c02af59f7ca7483ca5a6721deb4d307"
+  connects = ["3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field of : function id "emerge/kinds/spec/gaps.eg#of" uuid "3ee109f2-08fc-e746-9bb5-4ec3d525ad8e" {
+  does = ""
+  file = "emerge/kinds/spec/gaps.eg"
+  line = 48
+  hash = "412cd5d6257b7ea12fbf6a41a271677c85bce55765c01e21524aa66df37ab6fc"
+  connects = ["3ee109f2-007b-d21b-29d2", "3ee109f2-0342-0cb4-bc13", "3ee109f2-09c7-8776-1e62", "3ee109f2-0bee-5639-5ad1", "3ee109f2-1392-e00d-3cc1", "3ee109f2-1bee-15b3-3db9", "3ee109f2-2408-0927-c934", "3ee109f2-282d-eed8-764b", "3ee109f2-61f5-9014-8318", "3ee109f2-628a-b87e-720f", "3ee109f2-7484-64cf-d497", "3ee109f2-75fb-aed2-d8a7", "3ee109f2-80ac-99e8-5bcc", "3ee109f2-873c-90eb-af18", "3ee109f2-8e96-3e06-32fd", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-e234-ae72-6889", "3ee109f2-fbd1-5ae5-5012", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "has", "join", "keys", "len", "map", "push", "sort_by", "str"]
+}
+field starts_with_text : function id "emerge/kinds/spec/gaps.eg#starts_with_text" uuid "3ee109f2-e234-ae72-6889-67365a0815f1" {
+  does = ""
+  file = "emerge/kinds/spec/gaps.eg"
+  line = 104
+  hash = "ac63c0c8754154db60f732ada0ed383386deb0b9a6e4a2b93e69b47746cd37a8"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["len", "slice"]
+}
 field _starts : function id "emerge/kinds/spec/genesis.eg#_starts" uuid "3ee109f2-07e8-5a9e-9fc5-67365a0815f1" {
   does = "emerge/kinds/spec/genesis.eg — an idea mapped onto the genesis template: only the components the idea needs, with what they depend on, and the DAG layer by layer from each component's relationships. Genesis is the one template (raid/pipeline/idearium/spec-engine/templates/genesis.spec); nothing here copies it. Deterministic, no model. James Brooks, 2026-12-06: \"we have a genesis template. i didnt ask for a new one.\" · \"like the system has to map the idea onto a spec and integrate the relevant components. not every component gets copies only onces needed for the idea.\" · \"dag from every layer from the relationship from each component\" · \"okay now use a competent naming scheme emerge/kinds/spec/genesis.eg\" Which components an idea needs is the idea's own choice (the person in the workshop, or a build agent behind its gate: SE4, SE10); this file takes that choice and integrates it: never guesses it. Map: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE1, SE6. Spec: emerge/emerge/spec/spec-kind.spec MOD-SPEC-GENESIS. Test: emerge/kinds/spec/tests/genesis.eg. read(text)                  → genesis as values: { version, spine, roots, binds, axioms, domains, files, schemas } needed(g, picks)            → { components, added, unknown } the picked components and every one they depend on, in genesis's order layers(components)          → [[path]] layer 0 depends on nothing; each next layer on the ones before it edges(components)           → [{ from, to }] from what a component depends on, to it map_idea(g, idea, picks)    → { idea, components, layers, edges, added, unknown } the idea's spec, from genesis"
   file = "emerge/kinds/spec/genesis.eg"
@@ -12728,4 +13160,316 @@ field map_idea : function id "emerge/kinds/spec/genesis.eg#map_idea" uuid "3ee10
   hash = "e164840979ef9a9e5f1630d1cfc86d2077bfc3c145a43afda632d88cf0edefae"
   connects = ["3ee109f2-1b46-8243-dbdf", "3ee109f2-c58a-2fbe-b362", "3ee109f2-d4e1-b4dd-7a78"]
   primitives = []
+}
+field canonical : function id "emerge/kinds/spec/identity.eg#canonical" uuid "3ee109f2-a3f2-fa70-2e3b-bd1a8340e139" {
+  does = ""
+  file = "emerge/kinds/spec/identity.eg"
+  line = 10
+  hash = "c93feb527686151a53301bd0273af9f8fe18d8a2eb1000d5cfaa9077af0e6634"
+  connects = ["3ee109f2-45e7-90bf-6131"]
+  primitives = []
+}
+field of : function id "emerge/kinds/spec/identity.eg#of" uuid "3ee109f2-02ed-3371-5873-414f780de397" {
+  does = ""
+  file = "emerge/kinds/spec/identity.eg"
+  line = 12
+  hash = "338d6d57229ad8888b7da789c41de172aaf3b5dfbea511ea313f931544e8af3a"
+  connects = ["3ee109f2-3806-a1e0-cfbb", "3ee109f2-620b-bd0d-225b", "3ee109f2-a3f2-fa70-2e3b", "3ee109f2-d0e6-3e7f-887a"]
+  primitives = ["bytes", "hex", "sha256"]
+}
+field _list : function id "emerge/kinds/spec/intent.eg#_list" uuid "3ee109f2-736e-175d-c47b-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/intent.eg"
+  line = 7
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field of : function id "emerge/kinds/spec/intent.eg#of" uuid "3ee109f2-1bee-15b3-3db9-b20d53ecaf92" {
+  does = ""
+  file = "emerge/kinds/spec/intent.eg"
+  line = 13
+  hash = "15db2f7650c98bdf8104734d249fec2546e68e01065f15ddcad3bb16f4154d95"
+  connects = ["3ee109f2-736e-175d-c47b", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "push"]
+}
+field _in : function id "emerge/kinds/spec/relationalfield.eg#_in" uuid "3ee109f2-4403-e7e7-25b9-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 22
+  hash = "6ba01ca3535e1fa6688452166bbaa669a42f3101b97720cd97f7cde83b7d4646"
+  connects = []
+  primitives = []
+}
+field _list : function id "emerge/kinds/spec/relationalfield.eg#_list" uuid "3ee109f2-c52b-af85-24f9-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 29
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _add : function id "emerge/kinds/spec/relationalfield.eg#_add" uuid "3ee109f2-49df-92ca-8527-9d3f89e933e9" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 35
+  hash = "aa1a7849d6a05d73982ae6471ca0827542ec8e88f975cb335ec733c6bb710312"
+  connects = ["3ee109f2-4403-e7e7-25b9", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["push"]
+}
+field _axioms : function id "emerge/kinds/spec/relationalfield.eg#_axioms" uuid "3ee109f2-b115-55bf-7d76-48adb73edd15" {
+  does = "the axioms the spec names: its axioms block's named list and each axiom field (axioms.eg reads their checks)"
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 44
+  hash = "e3a634e7cc4f5b082e8a87e5d3feac04401c81cc18f890804d993aa702937074"
+  connects = ["3ee109f2-09c7-8776-1e62", "3ee109f2-282d-eed8-764b", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-c52b-af85-24f9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "map", "push", "str"]
+}
+field of : function id "emerge/kinds/spec/relationalfield.eg#of" uuid "3ee109f2-58f1-75da-7661-4a2da7f524b5" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 52
+  hash = "c87abd6c4be5ced15d114a8043d9faec8d8b4518d0f7900678ea497c8f8510ac"
+  connects = ["3ee109f2-09c7-8776-1e62", "3ee109f2-282d-eed8-764b", "3ee109f2-4403-e7e7-25b9", "3ee109f2-49df-92ca-8527", "3ee109f2-4ddf-62f1-b098", "3ee109f2-61f5-9014-8318", "3ee109f2-b115-55bf-7d76", "3ee109f2-b19a-d88e-3867", "3ee109f2-badc-9ebd-0d9e", "3ee109f2-c52b-af85-24f9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "has", "keys", "map", "push", "str"]
+}
+field blocks : function id "emerge/kinds/spec/relationalfield.eg#blocks" uuid "3ee109f2-af6d-d63f-1c99-4807ebe90029" {
+  does = "each block's own relational field: it holds when its schema is met (block.eg, filled or synthesized); a block that does not hold stops only what takes from it (the end state takes from the parts)"
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 95
+  hash = "060afca1648487790a7a28dad48aa86d1274162cb1cc25c7e280efcbfd120b8f"
+  connects = ["3ee109f2-45e7-90bf-6131", "3ee109f2-dc5b-8644-2011", "3ee109f2-fbd1-5ae5-5012"]
+  primitives = ["push"]
+}
+field missing : function id "emerge/kinds/spec/relationalfield.eg#missing" uuid "3ee109f2-36e3-f7c6-8a57-fe63ff0b1e8f" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 107
+  hash = "7e838b8b50f5cd6ad9f7cdd08dfa1212635c900db5849b4b623d1ee1d0c5ec7e"
+  connects = ["3ee109f2-61f5-9014-8318", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["keys", "push"]
+}
+field weaker : function id "emerge/kinds/spec/relationalfield.eg#weaker" uuid "3ee109f2-80d0-ac5d-5610-4b68a13dc92c" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 121
+  hash = "4fdec4a3deee7f7b901402b6f447605a21da6415bcf764bb9f62adab4c42e790"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-4403-e7e7-25b9", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["len", "push"]
+}
+field _after : function id "emerge/kinds/spec/relationalfield.eg#_after" uuid "3ee109f2-bb8f-fab0-ceba-2f25c2b7958a" {
+  does = "everything downstream of a node along the fields"
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 138
+  hash = "9f18a099c84965928604ce0d7fff807eae776d0a00c42ba81acc5d9833df3c40"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-4403-e7e7-25b9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["len", "push", "slice"]
+}
+field judge : function id "emerge/kinds/spec/relationalfield.eg#judge" uuid "3ee109f2-3375-ef75-3a8e-2c796feeb80f" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 151
+  hash = "66c5bfcb8055744b28f31f7e66f3aefe31c0b3fd3f0b2ac470517162304b22c3"
+  connects = ["3ee109f2-4403-e7e7-25b9", "3ee109f2-bb8f-fab0-ceba", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field _q : function id "emerge/kinds/spec/relationalfield.eg#_q" uuid "3ee109f2-3b56-48be-debf-0ace9c8a47a0" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 166
+  hash = "b37b13245f9915fd7d64ffe753775dccf7b622c736f68d3006babbfd1cc70b0c"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-b0ed-53a9-a3fa"]
+  primitives = ["replace", "str"]
+}
+field write : function id "emerge/kinds/spec/relationalfield.eg#write" uuid "3ee109f2-8117-463f-c631-7f3bb110f0bf" {
+  does = ""
+  file = "emerge/kinds/spec/relationalfield.eg"
+  line = 168
+  hash = "cb214bdddb51e9a444b3bd5df66531feeddfc5010c929bd4fe8a88c7266f1b45"
+  connects = ["3ee109f2-1392-e00d-3cc1", "3ee109f2-3806-a1e0-cfbb", "3ee109f2-3b56-48be-debf", "3ee109f2-620b-bd0d-225b", "3ee109f2-b0ed-53a9-a3fa", "3ee109f2-d0e6-3e7f-887a", "3ee109f2-dd83-7b99-3426", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["bytes", "hex", "join", "map", "replace", "sha256", "slice"]
+}
+field close : function id "emerge/kinds/spec/reuse.eg#close" uuid "3ee109f2-bd3c-b655-aa58-9c28dda12639" {
+  does = ""
+  file = "emerge/kinds/spec/reuse.eg"
+  line = 13
+  hash = "8e9e35da08228e589babbd5245993db307bbf787a7a4c23f0b0587b7a4ab7085"
+  connects = ["3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "push"]
+}
+field from_pillar : function id "emerge/kinds/spec/reuse.eg#from_pillar" uuid "3ee109f2-3489-e551-78ab-3d475495b431" {
+  does = ""
+  file = "emerge/kinds/spec/reuse.eg"
+  line = 31
+  hash = "798adef3cfefef4cc4fbb2ccbdf50639d14af69b2f5e597988e11384aa45ae9e"
+  connects = ["3ee109f2-32e6-ec12-4151", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field _first : function id "emerge/kinds/spec/reuse.eg#_first" uuid "3ee109f2-32e6-ec12-4151-59d3fe3032bb" {
+  does = ""
+  file = "emerge/kinds/spec/reuse.eg"
+  line = 35
+  hash = "a633f6c08700c8a0dbc8f2e0345571bc5b9e253812bede3ab24e283a2f98f0e4"
+  connects = ["3ee109f2-0342-0cb4-bc13"]
+  primitives = ["len"]
+}
+field _list : function id "emerge/kinds/spec/shape.eg#_list" uuid "3ee109f2-ce30-4155-c63c-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 22
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _named : function id "emerge/kinds/spec/shape.eg#_named" uuid "3ee109f2-f828-0f51-05ad-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 28
+  hash = "b1a3bd3bb6a292d752fd51e21086dd398a7ed8a90efa8077399bc0f5f4b4b14a"
+  connects = []
+  primitives = []
+}
+field shape_of : function id "emerge/kinds/spec/shape.eg#shape_of" uuid "3ee109f2-2f2c-7f8c-5fc7-19ab77726444" {
+  does = "the shape box of the spec kind, read as values. The kind carries its handler as a code box (its body text): text_kinds are the kinds read as text, the registry's own (handler.eg registry().text_kinds, from emerge/kinds/schema.eg code_kind) when the handler asks. shape_of(kind_text) reads with [\"code\"], the schema's code_kind today, for a caller that has no registry (the tests)."
+  file = "emerge/kinds/spec/shape.eg"
+  line = 38
+  hash = "2f45c7b6404dcb5c79de880ef2bd92ca183e91d27b9ab5a0e1d9f2c2f8af1387"
+  connects = ["3ee109f2-07c5-76eb-870a"]
+  primitives = []
+}
+field shape_in : function id "emerge/kinds/spec/shape.eg#shape_in" uuid "3ee109f2-07c5-76eb-870a-37474dd16cca" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 39
+  hash = "23c33819a8a6f00ae187d5573096e291fa616a9a93d39311256f1c335da7f1f8"
+  connects = ["3ee109f2-b738-35ce-ba73", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-e671-b31c-87fd", "3ee109f2-f828-0f51-05ad"]
+  primitives = ["get"]
+}
+field schemas_from : function id "emerge/kinds/spec/shape.eg#schemas_from" uuid "3ee109f2-e671-b31c-87fd-3e44113e955b" {
+  does = "a box's boxes = [...] and its schema boxes, read as values; every named box must have a schema of its own"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 52
+  hash = "6e06661df3ae8c0e8054c14962d3e2fe1254704a4155a7d946c7a277c7ff98d5"
+  connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-ce30-4155-c63c", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "has"]
+}
+field check_box : function id "emerge/kinds/spec/shape.eg#check_box" uuid "3ee109f2-30e0-dadd-3185-3c86df155a76" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 64
+  hash = "f08cad5c552737bd40694fbe508b25a740f7fa611455cb653e663efffb504b4c"
+  connects = ["3ee109f2-7f4f-5075-c404"]
+  primitives = []
+}
+field read : function id "emerge/kinds/spec/shape.eg#read" uuid "3ee109f2-7484-64cf-d497-4cc65afd96af" {
+  does = "a spec file: exactly one field, of kind spec; anything else is said, never guessed"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 67
+  hash = "de8fae8a82cd99a7adf56f009a229721e365f5b79a3b1f6927d8994c8cb8f4ce"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-b738-35ce-ba73"]
+  primitives = ["len"]
+}
+field block : function id "emerge/kinds/spec/shape.eg#block" uuid "3ee109f2-badc-9ebd-0d9e-3b37d02c56b6" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 74
+  hash = "3427b6f255a4b5123d82a8e674475f101dccc3a53bc1828633812e031b871056"
+  connects = ["3ee109f2-f828-0f51-05ad"]
+  primitives = []
+}
+field items : function id "emerge/kinds/spec/shape.eg#items" uuid "3ee109f2-09c7-8776-1e62-b78bbb69a4f0" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 76
+  hash = "bbf26a1e967eef0c9b09695c5a4c2e9c96d5579aa326ab40301f1ad8322a9e4c"
+  connects = ["3ee109f2-dc5b-8644-2011"]
+  primitives = ["push"]
+}
+field _has_part : function id "emerge/kinds/spec/shape.eg#_has_part" uuid "3ee109f2-1ec4-30fb-a1e9-9afd4e65175c" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 85
+  hash = "e8051e83aeb24a1b922d5001401242ec56ca14b35f97f1788802856bd3c3921b"
+  connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-f828-0f51-05ad"]
+  primitives = ["has"]
+}
+field _box : function id "emerge/kinds/spec/shape.eg#_box" uuid "3ee109f2-7f4f-5075-c404-d8776eac6052" {
+  does = "one box against its schema; the refusals, each naming where"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 88
+  hash = "455674acffbc1119e4ee2c0bdd4265f1213cbc6b15a40e9ada22ffd06f16b27a"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1ec4-30fb-a1e9", "3ee109f2-282d-eed8-764b", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["has", "len", "push", "str"]
+}
+field check : function id "emerge/kinds/spec/shape.eg#check" uuid "3ee109f2-4d81-e6e4-4653-0aeb806ecfe3" {
+  does = "a spec's text against the shape: every box the shape names, each against its own schema"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 117
+  hash = "969e97cb3dd2ccfc2dbec1a297c40f730c50d70eac7bb450a367f95e586a87d6"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-7f4f-5075-c404", "3ee109f2-b738-35ce-ba73", "3ee109f2-dc5b-8644-2011", "3ee109f2-f828-0f51-05ad", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["join", "len", "map", "push", "str"]
+}
+field check_file : function id "emerge/kinds/spec/shape.eg#check_file" uuid "3ee109f2-aa6d-6410-7dda-d8a9e144dae0" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 140
+  hash = "976636ab463fa5c1c8b6acbb9bd1c3dd29a2845d26a9795bb91dccb98c28fbb9"
+  connects = ["3ee109f2-2f2c-7f8c-5fc7", "3ee109f2-315e-b42d-4e8b", "3ee109f2-4d81-e6e4-4653"]
+  primitives = ["read_file"]
+}
+field _in : function id "emerge/kinds/spec/template.eg#_in" uuid "3ee109f2-f4bb-d813-e77f-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/template.eg"
+  line = 26
+  hash = "6ba01ca3535e1fa6688452166bbaa669a42f3101b97720cd97f7cde83b7d4646"
+  connects = []
+  primitives = []
+}
+field _no : function id "emerge/kinds/spec/template.eg#_no" uuid "3ee109f2-3134-2f9c-17da-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/template.eg"
+  line = 33
+  hash = "5874d9d806e0d907c7930fe8122a6c83035bb0a442c0e40f0aa3c45db7215cb1"
+  connects = []
+  primitives = []
+}
+field read : function id "emerge/kinds/spec/template.eg#read" uuid "3ee109f2-dc91-bbd0-98e9-8a0e4047e1b4" {
+  does = "the one field of kind template in a file, read through shape.eg's reader"
+  file = "emerge/kinds/spec/template.eg"
+  line = 36
+  hash = "8fa9959c49c1a1b362f373e32a55bea612066e91645591ff082abcf48a555d61"
+  connects = ["3ee109f2-3134-2f9c-17da", "3ee109f2-b738-35ce-ba73", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-e671-b31c-87fd"]
+  primitives = ["get"]
+}
+field _narrow : function id "emerge/kinds/spec/template.eg#_narrow" uuid "3ee109f2-06c6-b856-d8d1-ffea18e469b5" {
+  does = "one schema laid over another of the same name: needs joined (the kind's first), at_least the higher, each kept; a change is said"
+  file = "emerge/kinds/spec/template.eg"
+  line = 52
+  hash = "4b0f954135c4f9208c2ae182f6c9e6459ae5ab8f70aadb45a136f970adf62a25"
+  connects = ["3ee109f2-dc5b-8644-2011", "3ee109f2-f4bb-d813-e77f"]
+  primitives = ["push"]
+}
+field bound : function id "emerge/kinds/spec/template.eg#bound" uuid "3ee109f2-4443-8348-9703-be84cfea0615" {
+  does = "the kind's shape with the template laid over it: every block the kind asks for stays, the template's added after, in its order"
+  file = "emerge/kinds/spec/template.eg"
+  line = 66
+  hash = "796e8021cfb0f7e3a2db6280a92a5874b2a024669640bbec343f4f7b4bb6dc19"
+  connects = ["3ee109f2-06c6-b856-d8d1", "3ee109f2-3134-2f9c-17da", "3ee109f2-61f5-9014-8318", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011", "3ee109f2-f4bb-d813-e77f"]
+  primitives = ["has", "keys", "push"]
+}
+field bound_file : function id "emerge/kinds/spec/template.eg#bound_file" uuid "3ee109f2-9e89-2464-9160-005eec96d9af" {
+  does = ""
+  file = "emerge/kinds/spec/template.eg"
+  line = 88
+  hash = "522474d1744c32bce73422d02bf1fa82aaa2e7dbb9213b7e584b6de8b87e3ab3"
+  connects = ["3ee109f2-2f2c-7f8c-5fc7", "3ee109f2-315e-b42d-4e8b", "3ee109f2-4443-8348-9703", "3ee109f2-dc91-bbd0-98e9"]
+  primitives = ["read_file"]
+}
+field bound_default : function id "emerge/kinds/spec/template.eg#bound_default" uuid "3ee109f2-8f08-12df-993b-0084f74b9cb9" {
+  does = "a new system's shape: the kind's shape with the template it names as its default_schema laid over it (genesis, SE1 c); the kind's shape alone, said, when it names none. The path is the kind file's data, never this file's (his: \"nothing in the core should be hardcoded\")."
+  file = "emerge/kinds/spec/template.eg"
+  line = 92
+  hash = "ff5bb3afa4b4be774a772a0da22fb6a01aa67d5e5c1f27292bda286bbb8181f1"
+  connects = ["3ee109f2-2f2c-7f8c-5fc7", "3ee109f2-3134-2f9c-17da", "3ee109f2-315e-b42d-4e8b", "3ee109f2-4443-8348-9703", "3ee109f2-dc91-bbd0-98e9"]
+  primitives = ["read_file"]
 }

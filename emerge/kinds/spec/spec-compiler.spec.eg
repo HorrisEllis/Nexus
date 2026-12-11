@@ -1,0 +1,161 @@
+// emerge/kinds/spec/spec-compiler.spec.eg — the spec compiler's own spec, compiled by it (SE11, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec).
+// SPEC_COMPILER.spec's own bootstrap: "When the compiler can compile this file and produce correct output, the loop is closed."
+// James Brooks, 2026-12-11: "just get the spec compiler completed." Each part is one module of emerge/kinds/spec/, its takes and gives what
+// it is handed and what it answers; tests/self.eg compiles this file and holds the hand-written modules to it: every module a part uses is a
+// part before it in the DAG (the map and the terrain agree, his 2026-12-10 "map and terrain bridged"), and the axiom below holds of every
+// module's text. No body is stated here: each part's body is its hand-written module, so the gaps are exactly the bodies, one per part.
+field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3-7c050fa8ccd6" {
+  field identity : identity id "spec.spec_compiler.identity" uuid "79e35983-fb67-430d-84f1-baeecb8f51bb" {
+    name = "spec_compiler"
+    kind = "spec"
+    file = "emerge/kinds/spec/compile.eg"
+  }
+  field context : context id "spec.spec_compiler.context" uuid "39e184e2-f559-4d85-a09d-55e7b41756d9" {
+    sources = ["docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec", "emerge/emerge/spec/spec-kind.spec", "emerge/kinds/spec.eg"]
+    history = "the old spec compiler (raid/pipeline/idearium/spec-engine/spec-compiler), rebuilt from Emerge's own primitives: fields and kinds (his 2026-12-06)"
+    relationships = ["emerge/kinds/spec.eg: the kind whose shape every spec is checked against", "pillar/contracts/contracts.eg: a reuse source", "raid/pipeline: runs the .pipeline it writes"]
+  }
+  field intent : intent id "spec.spec_compiler.intent" uuid "a34a0af2-c376-4b56-9cc1-89df9d037c6f" {
+    functions = ["compile", "report", "write"]
+    capabilities = ["check a spec against its kind's shape", "find every gap between its contract and its end state", "reuse before generating", "order it as a DAG", "put a relational field on every edge", "check the axioms it names", "emit what is determined", "hand each hole to the build agents as a step"]
+    purpose = "map first, then each part chunked automatically: a spec compiled into Emerge code and the steps that fill what it does not state"
+  }
+  field contract : contract id "spec.spec_compiler.contract" uuid "adb374a8-a35c-498f-a211-255e800d71e4" {
+    holds = ["no model: what it gives is determined by the spec alone", "the same spec compiles to the same bytes", "every gap is named, never guessed", "it imports nothing of another system's"]
+  }
+  field end_state : end_state id "spec.spec_compiler.end_state" uuid "f3bc92e0-12d3-4c09-9922-3926750ef331" {
+    field compiled : expectation id "spec.spec_compiler.end_state.compiled" uuid "9c22a5b4-7dbf-44e6-8677-07a66ca887b2" {
+      needs = ["compiled"]
+    }
+    field bounded : expectation id "spec.spec_compiler.end_state.bounded" uuid "d9fd13de-4432-4c57-8c23-9406c6b4e05e" {
+      needs = ["bound"]
+    }
+  }
+  field parts : parts id "spec.spec_compiler.parts" uuid "c59a4e58-3817-42ec-9aed-4abfcbadeeb8" {
+    field shape : part id "spec.spec_compiler.parts.shape" uuid "41f518cd-51f8-4bbf-bfe9-5c51e21060a6" {
+      file = "emerge/kinds/spec/shape.eg"
+      takes = ["kind text", "spec text"]
+      gives = ["shape", "spec"]
+      fails = "a kind with no shape, or a file that is not exactly one spec"
+      level = 0
+    }
+    field template : part id "spec.spec_compiler.parts.template" uuid "7e9c9fd8-c5b6-4c4b-a0cf-2cce06e0c09f" {
+      file = "emerge/kinds/spec/template.eg"
+      takes = ["shape"]
+      gives = ["bound"]
+      fails = "a template that changes a block, or of another kind"
+      level = 1
+    }
+    field block : part id "spec.spec_compiler.parts.block" uuid "5d0163f5-18b1-402e-9824-30f42c6c8560" {
+      file = "emerge/kinds/spec/block.eg"
+      takes = ["shape"]
+      gives = ["blocks"]
+      fails = "a synthesized block that does not meet its schema"
+      level = 1
+    }
+    field identity : part id "spec.spec_compiler.parts.identity" uuid "08603435-8f92-4f3a-ab6c-407da88079d5" {
+      file = "emerge/kinds/spec/identity.eg"
+      takes = ["spec"]
+      gives = ["identity"]
+      fails = "a spec that does not write back canonically"
+      level = 1
+    }
+    field context : part id "spec.spec_compiler.parts.context" uuid "5f2bbc91-97d1-4327-baef-5deec1fb5254" {
+      file = "emerge/kinds/spec/context.eg"
+      takes = ["spec"]
+      gives = ["context"]
+      fails = "a source that cannot be read"
+      level = 1
+    }
+    field intent : part id "spec.spec_compiler.parts.intent" uuid "ab1c7459-5b17-4208-8488-3d16718585f7" {
+      file = "emerge/kinds/spec/intent.eg"
+      takes = ["spec"]
+      gives = ["intent"]
+      fails = "no purpose"
+      level = 1
+    }
+    field contract : part id "spec.spec_compiler.parts.contract" uuid "bf28a479-ae33-4eb4-a952-4b7ef1c196c4" {
+      file = "emerge/kinds/spec/contract.eg"
+      takes = ["spec"]
+      gives = ["constraints"]
+      fails = "a contract that states nothing that must hold"
+      level = 1
+    }
+    field end_state : part id "spec.spec_compiler.parts.end_state" uuid "f718e925-7110-465d-979c-dfc00da70f49" {
+      file = "emerge/kinds/spec/end_state.eg"
+      takes = ["spec"]
+      gives = ["expectations"]
+      fails = "an expectation that names no give"
+      level = 1
+    }
+    field chain : part id "spec.spec_compiler.parts.chain" uuid "818aba91-9044-4cbc-8f2f-38a55fe45a0e" {
+      file = "emerge/kinds/spec/chain.eg"
+      takes = ["spec"]
+      gives = ["plan"]
+      fails = "a need no part gives, left unsaid"
+      level = 1
+    }
+    field axioms : part id "spec.spec_compiler.parts.axioms" uuid "62b132bc-85dc-440b-ad5b-cddbe09a0927" {
+      file = "emerge/kinds/spec/axioms.eg"
+      takes = ["spec"]
+      gives = ["axiom checks"]
+      fails = "an axiom named with no check, left unsaid"
+      level = 1
+    }
+    field gaps : part id "spec.spec_compiler.parts.gaps" uuid "8af8a1b1-1559-4582-974b-e9ae7c66ca8a" {
+      file = "emerge/kinds/spec/gaps.eg"
+      takes = ["blocks", "plan", "context", "intent", "constraints", "expectations"]
+      gives = ["gaps"]
+      fails = "a hole counted twice, or not at all"
+      level = 2
+    }
+    field dag : part id "spec.spec_compiler.parts.dag" uuid "7e66aacc-04cf-492e-a8f2-974835adcee1" {
+      file = "emerge/kinds/spec/dag.eg"
+      takes = ["plan"]
+      gives = ["dag"]
+      fails = "a cycle not named exactly"
+      level = 2
+    }
+    field reuse : part id "spec.spec_compiler.parts.reuse" uuid "17a6d759-5a16-4a74-be70-d8c3119c70b7" {
+      file = "emerge/kinds/spec/reuse.eg"
+      takes = ["gaps"]
+      gives = ["closed"]
+      fails = "a gap closed without naming its entry"
+      level = 3
+    }
+    field relationalfield : part id "spec.spec_compiler.parts.relationalfield" uuid "7462455f-370d-47bf-955b-2ed25086d2bb" {
+      file = "emerge/kinds/spec/relationalfield.eg"
+      takes = ["dag", "blocks"]
+      gives = ["fields"]
+      fails = "a field checking less than the one before it"
+      level = 3
+    }
+    field emit : part id "spec.spec_compiler.parts.emit" uuid "bdf3dd18-1599-4fd0-8606-b71d2b08e032" {
+      file = "emerge/kinds/spec/emit.eg"
+      takes = ["dag", "gaps", "fields", "identity"]
+      gives = ["emitted"]
+      fails = "two emits of one spec that differ"
+      level = 4
+    }
+    field briefs : part id "spec.spec_compiler.parts.briefs" uuid "02b24ef7-174f-4dce-ad79-8043c477beda" {
+      file = "emerge/kinds/spec/briefs.eg"
+      takes = ["emitted", "dag"]
+      gives = ["pipeline"]
+      fails = "a step carrying more than its part"
+      level = 5
+    }
+    field compile : part id "spec.spec_compiler.parts.compile" uuid "3750b1df-c9fb-42e0-8d8f-4c7fdb7f972d" {
+      file = "emerge/kinds/spec/compile.eg"
+      takes = ["closed", "axiom checks", "pipeline"]
+      gives = ["compiled"]
+      fails = "a phase skipped or run out of order"
+      level = 6
+    }
+  }
+  field axioms : axioms id "spec.spec_compiler.axioms" uuid "95a39dfe-3098-479f-a4aa-31036219f82e" {
+    field no_model : axiom id "spec.spec_compiler.axioms.no_model" uuid "ad483ff6-09d8-4db0-8c84-df8a0e297ebe" {
+      says = "deterministic, no model (CC-002): no module reaches a model door or the network"
+      refuses = ["door(", "fetch(", "http_get(", "http_post("]
+    }
+  }
+}

@@ -4,7 +4,7 @@
 use "../shape.eg" as SH
 use "../gaps.eg" as G
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
 fn base(): string = read_file(FIXTURE)
 

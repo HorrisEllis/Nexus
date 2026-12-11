@@ -1,5 +1,5 @@
 // emerge/kinds/spec/genesis.template.eg — genesis in Emerge: the default schema, the shape every new system's spec is checked against (SE1
-// slice c, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). A template (template.eg): laid over the spec kind's shape (spec.kind.eg),
+// slice c, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). A template (template.eg): laid over the spec kind's shape (emerge/kinds/spec.eg),
 // it adds the blocks a new system has and names the laws its spec must state. Deterministic data, no code.
 // James Brooks, 2026-12-10: "the genesis spec is only for a new systems. a contraint for the shape of the structure, then the field is what
 // builds or synthesizes" · "genesis as the default schema?" · "specs, schemas, templates, define the shape of the structure of the field."

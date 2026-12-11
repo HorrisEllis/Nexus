@@ -5,7 +5,7 @@ use "../shape.eg" as S
 use "../template.eg" as T
 use "../block.eg" as B
 
-let SHAPE = S.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = S.shape_of(read_file("emerge/kinds/spec.eg"))
 
 fn piece(name: string): string {
   let o = "\{"

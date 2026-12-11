@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.885: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-885-2026-12-11-spec-compiler-se11-wired : section id "changelog.0.60.885.s-0-60-885-2026-12-11-spec-compiler-se11-wired" uuid "675e892b-e395-4f1d-9542-5ee72d1df6b1" {
+  # 0.60.885 — 2026-12-11 — the spec compiler compiles itself (SE11), and opening a spec compiles it
+  James, 2026-12-11: "just get the spec compiler completed. did you integrate the core logic into emerge?"
+
+  - emerge/kinds/spec/compile.eg: a spec through every phase in order (its shape, its gaps, reuse first, the DAG, a relational field on every
+    edge, its axioms, what is determined emitted, each open hole a step of a .pipeline), with a report a person reads.
+  - SE11: emerge/kinds/spec/spec-compiler.spec.eg, the compiler's own spec, compiled by it: its gaps are exactly the 17 bodies and the two
+    texts it is handed; every module uses only the parts the spec puts before it (map and terrain agree); its no-model axiom holds of every
+    module; twice the same bytes. 6/6.
+  - Wired into Emerge: the spec kind is now emerge/kinds/spec.eg (where Emerge finds a kind), it runs, and its handler compiles the spec it
+    opens; with --out the files and the .pipeline are written. Emerge's units file lists the 17 modules.
+  - Every suite of the spec compiler: 92 passed, 0 failed.
+  - For him: should a spec name what it is handed from outside? Is code-piece.eg the runner for each hole's step? The old compiler's
+    comparison and archive are his call (SE_D4).
+}

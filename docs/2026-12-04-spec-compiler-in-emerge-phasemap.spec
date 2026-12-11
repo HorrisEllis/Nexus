@@ -442,7 +442,7 @@ spec:
         to-orchestrator-phasemap.spec). The compiler writes the .pipeline into the owning system's folder, never COS's (§5.9).
 
     SE11_it_compiles_itself:
-      status: OPEN
+      status: "DONE 0.60.885: emerge/kinds/spec/spec-compiler.spec.eg compiled by emerge/kinds/spec/compile.eg: shape met, no cycle, 32 relational fields none missing or weaker, its gaps exactly the 17 bodies plus the two texts it is handed; every module uses only parts the DAG puts before it; its no-model axiom holds of every module; twice byte-equal; 6/6. Opening a spec compiles it (the spec kind runs, emerge/kinds/spec.eg's handler). Open, his: the old compiler compared on the specs that matter and archived (SE_D4)"
       depends_on: [SE10_the_gaps_to_the_agents]
       axioms: ["SPEC_COMPILER.spec's own bootstrap: 'When the compiler can compile this file and produce correct output, the loop is closed.'"]
       files: [emerge/kinds/spec/spec-compiler.spec.eg]
@@ -751,3 +751,30 @@ spec:
 #     run: two holes emitted, 1 passed 4 failed; both filled, 5/5.
 #   - The coder's readings, to confirm: each step's runner is raid/pipeline/code-piece.eg (Emerge's core first, then the model ladder; a
 #     refused try branches by attempt.eg and cos/automation/deps.eg); the gate on each step is its edge tests in S.test.eg.
+
+# ── ADDENDUM 2026-12-11 (0.60.885) — SE11 done; the spec compiler wired into Emerge ──
+# James, 2026-12-11: "just get the spec compiler completed. did you integrate the core logic into emerge?"
+#   - emerge/kinds/spec/compile.eg joins every phase in order: compile(spec_text, shape, sources, checks, dir) → shape check, gaps, reuse (only
+#     what no source fills goes on), DAG, relational fields (missing, weaker), axioms, the emitted files, the .pipeline of the open holes;
+#     report() in lines a person reads; write() puts the files and the .pipeline where the caller says.
+#   - SE11: emerge/kinds/spec/spec-compiler.spec.eg, the compiler's own spec (each part one module, its takes and gives), compiled by it.
+#     tests/self.eg 6/6: it compiles (shape met, no cycle, 32 fields, none missing or weaker); its gaps are exactly the 17 bodies plus the two
+#     texts it is handed (the kind's and the spec's: no part gives them, the caller does, and the spec kind has no field for "handed in": asked
+#     of him); map and terrain agree (every module a part uses is a part before it; mutation: dag made to take spec, caught by name, "dag uses
+#     chain, which the spec does not put before it"); it imports nothing of another system's; its no-model axiom holds of every module; twice
+#     byte-equal. "Determined output equal to the hand-written" is read as: what the spec determines (its order and edges) agrees with the
+#     hand-written modules' own imports; the modules are not signature files, so a byte comparison of bodies does not apply (coder's reading).
+#   - Wired: the spec kind moved from emerge/kinds/spec/spec.kind.eg to emerge/kinds/spec.eg, where the kinds registry finds a kind (one
+#     <kind>.eg in kinds_dir, AD14); runs = true; its handler (a code box in the kind's file) compiles the spec it opens, with --out <dir>
+#     writing the emitted files and the .pipeline (--pipelines, --system). Run: open emerge/kinds/spec/spec-compiler.spec.eg --out <dir> wrote
+#     39 files; the handler run alone printed its report ("spec spec_compiler: compiled", the order, 19 gaps by tension). Found: open's
+#     child process does not pass the handler's printed lines to the console (the files are written, the exit is the handler's); open.eg's
+#     own, not changed here.
+#   - shape.eg: shape_in(kind_text, text_kinds), since the kind now carries its handler as a code box; shape_of(kind_text) reads with
+#     ["code"] (the kinds schema's code_kind today); the handler reads code_kind from emerge/kinds/schema.eg.
+#   - emerge/emerge/emerge.units.eg remade by raid/core/make_cores.eg: the 17 spec modules (and lang/cie/js_survey.eg) added, nothing
+#     removed; the other systems' units it remade were restored (their drift is theirs).
+#   - Every suite: shape 7, template 5, block 7, identity 3, chain 7, genesis_template 7, genesis 3, context_intent 4, contract_end_state 4,
+#     gaps 4, reuse 4, dag 4, relationalfield 6, axioms 4, emit 6, briefs 5, self 6 = 92 passed, 0 failed.
+#   - Open, his: the old compiler compared on the specs that matter and archived (SE_D4); "handed in" inputs as a spec field; whether each
+#     .pipeline step's runner is raid/pipeline/code-piece.eg; drawbridges and schemas as reuse sources; map and terrain read back (SE9's expansion).

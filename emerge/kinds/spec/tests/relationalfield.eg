@@ -6,7 +6,7 @@ use "../dag.eg" as D
 use "../relationalfield.eg" as RF
 use "../../core/box.eg" as BX
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
 fn spec_of(t: string): map = SH.read(t).spec
 

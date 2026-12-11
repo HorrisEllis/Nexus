@@ -9,7 +9,7 @@ fn spec_of(t: string): map = SH.read(t).spec
 fn base(): string = read_file(FIXTURE)
 
 test "context: the sources it names are opened, each said found or not" {
-  let t = replace(base(), "    sources = []\n", "    sources = [\"emerge/kinds/spec/spec.kind.eg\", \"emerge/kinds/spec/no-such-file.eg\"]\n")
+  let t = replace(base(), "    sources = []\n", "    sources = [\"emerge/kinds/spec.eg\", \"emerge/kinds/spec/no-such-file.eg\"]\n")
   let c = C.of(spec_of(t))
   expect len(c.sources) == 2 and c.sources[0].found and not c.sources[1].found, str(c.sources)
   expect len(c.gaps) == 1 and find_text(c.gaps[0].why, "no-such-file.eg cannot be read") >= 0, str(c.gaps)

@@ -5,7 +5,7 @@ use "../shape.eg" as S
 use "../template.eg" as T
 use "../block.eg" as B
 
-let KIND = "emerge/kinds/spec/spec.kind.eg"
+let KIND = "emerge/kinds/spec.eg"
 let SYS = T.bound_default(KIND)
 let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
 

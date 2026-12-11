@@ -6,7 +6,7 @@ use "../gaps.eg" as G
 use "../reuse.eg" as R
 use "../../../../pillar/contracts/contracts.eg" as P
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
 
 // the end state also needs a gap record, which no part gives and pillar:gap does

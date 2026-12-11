@@ -1,7 +1,7 @@
 // emerge/kinds/spec/shape.eg — a spec checked against its kind's shape (SE1, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec;
 // MOD-SPEC-SHAPE in emerge/emerge/spec/spec-kind.spec). Deterministic, no model.
 // James Brooks, 2026-12-10: "like specs should be fields i feel like." · "specs, schemas, templates, define the shape of the structure of the
-// field." The shape is the spec kind's data (spec.kind.eg, its shape box): this file holds none of it, so a box added there is checked here
+// field." The shape is the spec kind's data (emerge/kinds/spec.eg, its shape box): this file holds none of it, so a box added there is checked here
 // with no change to this file (his, 2026-12-11: "nothing in the core should be hardcoded").
 // A spec is a box file: one field of kind spec, its boxes named as the shape names them. A box the shape asks for and the spec does not have is
 // refused by name, with the line of the box that should hold it; nothing is guessed and nothing is filled in here (filling is SE2 on).
@@ -32,9 +32,12 @@ fn _named(boxes: list, name: string): any {
   return null
 }
 
-/** the shape box of the spec kind, read as values */
-fn shape_of(kind_text: string): map {
-  let p = bx.parse(kind_text, [])
+/** the shape box of the spec kind, read as values. The kind carries its handler as a code box (its body text): text_kinds are the kinds
+ *  read as text, the registry's own (handler.eg registry().text_kinds, from emerge/kinds/schema.eg code_kind) when the handler asks.
+ *  shape_of(kind_text) reads with ["code"], the schema's code_kind today, for a caller that has no registry (the tests). */
+fn shape_of(kind_text: string): map = shape_in(kind_text, ["code"])
+fn shape_in(kind_text: string, text_kinds: list): map {
+  let p = bx.parse(kind_text, text_kinds)
   if not p.ok { return { ok: false, boxes: [], schemas: {}, why: "the spec kind does not read: " + p.why } }
   let kind = _named(p.boxes, "spec")
   if kind == null { return { ok: false, boxes: [], schemas: {}, why: "the kind file declares no spec kind" } }

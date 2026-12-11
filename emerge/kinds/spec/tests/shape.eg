@@ -3,7 +3,7 @@
 // SE1's proof (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec): "a whole spec passes; each box removed in turn is refused by name".
 use "../shape.eg" as S
 
-let KIND = "emerge/kinds/spec/spec.kind.eg"
+let KIND = "emerge/kinds/spec.eg"
 let SHAPE = S.shape_of(read_file(KIND))
 
 // a whole spec, box by box, so a test can leave one out

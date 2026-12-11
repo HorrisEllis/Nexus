@@ -7,7 +7,7 @@ use "../emit.eg" as EM
 use "../dag.eg" as D
 use "../briefs.eg" as BR
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
 // store's body stated; format's and reader's are the two holes
 fn one_body(): string = replace(base(), "      fails = \"nothing stored\"\n", "      fails = \"nothing stored\"\n      body = \"return \{ bytes: \\\"abc\\\" \}\"\n")

@@ -5,7 +5,7 @@ use "../shape.eg" as SH
 use "../identity.eg" as ID
 use "../chain.eg" as CH
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
 
 fn spec() = SH.read(read_file(FIXTURE)).spec

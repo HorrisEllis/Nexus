@@ -6,7 +6,7 @@ use "../shape.eg" as SH
 use "../emit.eg" as EM
 use "../../core/box.eg" as BX
 
-let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
 
 // store and format have their bodies stated; reader's is left a hole
