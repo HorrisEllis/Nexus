@@ -118,7 +118,7 @@ spec:
   # ── The phases: smallest unit first (§3.5), each its own file; depends_on is the DAG; gates say what each must pass before the next ──
   phases:
     SE0_the_census_and_the_old_noise:
-      status: OPEN
+      status: "DONE 0.60.877: the census below; drops settled on his laws (his 2026-12-11: 'i just need the core finished')"
       depends_on: []
       axioms: ["§8.6 reuse before build", "§3.3 map before build", "do not guess"]
       files: [docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec]
@@ -127,9 +127,52 @@ spec:
         below), drop (his "old noise"), or gap (behaviour no phase yet covers). Nothing is ported line by line.
       relationalfield_out: "every engine of the old compiler has a mark, and every 'drop' is his"
       proof: "the census table in this map, each engine with its mark and the phase that keeps it"
+      # ── The census, 2026-12-11 (0.60.877; his: "get the compiler done. might be a branch with some work in ti"). No branch, worktree or
+      #    stash in Nexus, Emerge, Emergence or EmergentGraphics holds Emerge-side work on this map: built so far is SE6's decompose.eg
+      #    (0.60.774) and genesis.eg (map_idea). Read from each engine's own header and sections, raid/pipeline/idearium/spec-engine/.
+      #    Marks: keep (its behaviour becomes the named phase), reuse (Emerge already has it, §8.6: nothing ported), drop (PROPOSED: his
+      #    to confirm, the old noise), gap (behaviour no phase covers yet). Nothing is ported line by line.
+      census:
+        spec-compiler/compiler/kg-builder.js (615):        "keep → SE1, SE6: a spec read as a graph of modules, events, schemas; in Emerge the spec is a field and its graph WARP 2's (field/process.eg)"
+        spec-compiler/compiler/invariants-engine.js (572): "keep → SE7: the graph's hard guarantees, read as the relational field on every edge; violations are named, never thrown"
+        spec-compiler/compiler/gap-field-engine.js (656):  "keep → SE4: gaps derived from violations and the graph, never authored"
+        spec-compiler/compiler/baseline-tracker.js (302):  "reuse → field/relationship.eg: every measure against its own baseline (§11.5) already lives there"
+        spec-compiler/compiler/ring-buffer.js (446):       "reuse → WARP 2 links and the ledger (lang/cie/ledger_warp.eg): causal memory, every change from its cause"
+        spec-compiler/compiler/pipeline.js (557):          "reuse → field/process.eg: the compiler as a stream of steps, each a WARP 2 link"
+        spec-compiler/warp/index.js (132):                 "reuse → field/process.eg (the same, in JS)"
+        spec-compiler/compiler/reply-engine.js (457):      "keep → SE10: what runs next, from the gaps (with cos/automation/deps.eg)"
+        spec-compiler/compiler/tier-contract.js (321):     "keep → SE9, SE10: the line between what is determined (emitted, T0/T1) and what goes to an agent (T2)"
+        spec-compiler/compiler/emit-emerge.js (178):       "keep → SE9: emit .eg and .test.eg for what is determined"
+        spec-compiler/compiler/t2-gate.js (291):           "keep → SE10: a model fills what is not determined, checked before it lands"
+        spec-compiler/compiler/model.js (89):              "keep → SE10: the model behind one interface (the ladder, smallest first)"
+        spec-compiler/chunk/index.js (367):                "keep → SE10: the smallest brief a small model needs for one unit (briefs.eg)"
+        spec-engine/chunk-dispatch.js (354):               "keep → SE10: a brief's retries and its verification on disk"
+        spec-engine/compiler-t0.js (321):                  "keep → SE9: the file tree first, a build that writes nothing fails"
+        spec-engine/templates.js (322):                    "keep → SE1: templates, genesis the one (his 2026-12-06: 'we have a genesis template')"
+        spec-engine/warp-build-dispatch.js (232):          "reuse → field/process.eg"
+        spec-compiler/build-spec.js (118):                 "keep → SE11: build any project from its spec, one command"
+        spec-compiler/compiler/emit.js (739):              "drop (§17.13 Emerge only): TypeScript emitters (package.json, tsconfig, .ts); Emerge only (§17.13)"
+        spec-compiler/compiler/index.js (734):             "drop (§17.13 Emerge only): the TypeScript T0/T1 compiler; its Emerge half is emit-emerge.js (kept)"
+        spec-compiler/compiler/target.js (81):             "drop (§17.13) the language choice (Emerge only); keep → SE5 its 'what is already built'"
+        spec-compiler/compiler/host.js (158):              "drop (sovereignty 2026-12-09, no servers between systems): a host to report to; replaced by each system's drawbridge, direct through its core"
+        spec-compiler/lib/compiler.js (123):               "drop (sovereignty 2026-12-09): the HTTP door (POST /api/spec-compiler/*); no servers between systems (2026-12-09)"
+        spec-compiler/compiler/emerge-check.js (68):       "drop (no command line in the background, his 2026-12-11; §17.13): shells out to Emerge's command line; in Emerge the check is native (<cie>/check.eg)"
+        spec-compiler/events-compiler.js (84):             "drop (architecture 2026-12-10, input runs through WARP 2): a taxonomy of the JS stream's events; events are WARP 2 links now"
+        spec-compiler/verify.js (280):                     "drop (no new JS, §17.13): a JS smoke test; each phase brings its .test.eg"
+        spec-engine/guardian-extract.js (88):              "drop (SE1, a spec is an Emerge file): prose chunks to YAML for a bridge that is gone; a spec is an Emerge file (SE1)"
+        spec-engine/index.js (2218), its sections:
+          create, chunks, prompts, file tree first:      "keep → SE1 (a spec and its blocks), SE9 (file tree first), SE10 (a chunk's prompt is its brief)"
+          next pending chunk, its dependency check:      "keep → SE6 (the DAG decides what is ready)"
+          storage (JSON manifests, sidecars, Cortex mirror tables, caches, archive/expand, soft-delete): "drop (persistence is .eg node files, his 2026-11-14; no JSON, 2026-11-01): the manifests, sidecars, tables and archive"
+          agent per chunk, the dispatch's return address: "keep → SE10"
+          ingest a repo or zip into a spec, root hash:  "gap: the reverse direction, an artifact read back into its spec (his 2026-12-11 end state first: 'drop in any file and the canvas reverse engineers it'); no SE phase holds it"
+        spec-engine/phase-specs.cjs, phase-ledger.cjs:   "not the compiler: the phase tools every map uses; out of this census"
+      census_open:
+        - "the drops, settled 2026-12-11 (his: \"i dont know . i just need the core finished\"): each rests on a law of his already written, cited on its line, not on the coder's taste"
+        - "the one gap (ingest, the reverse direction) goes with EGX's end-state-first, after the core, his order (2026-12-11: \"this is way later. until the core is finished\")"
 
     SE1_a_spec_is_an_emerge_file:
-      status: OPEN
+      status: "BUILDING: slice a built 0.60.877 (the spec kind and its shape as data, spec.kind.eg; shape.eg checks a spec, 7/7); b blocks and templates, c genesis as the default schema"
       depends_on: [SE0_the_census_and_the_old_noise]
       axioms: ["§5.18 the gate is the file", "A_D1 the kind is declared", "§16.8 his names only"]
       files: [emerge/kinds/spec/spec.kind.eg, emerge/kinds/spec/shape.eg, emerge/kinds/spec/tests/shape.eg, emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg, "idearium/spec-engine/blocks.yaml (config, read by route)", "idearium/spec-engine/templates/ (config, read by route)"]
@@ -137,7 +180,7 @@ spec:
         The shape of a spec as boxes: identity (kind, file name), context (history, relationships), intent (functions, capabilities, purpose),
         contract, end state, parts (each with takes, gives, fails, level), axioms named. Read and checked by Emerge (schema kind), refused with
         its line when a box is missing.
-      gate_in: "SE0's marks"
+      relationalfield_in: "SE0's marks"
       relationalfield_out: "a spec with every box passes; one missing box is refused naming it"
       proof: "shape tests: a whole spec passes; each box removed in turn is refused by name"
       expanded_2026_12_04_templates_and_schemas_as_blocks: >-

@@ -1,0 +1,46 @@
+// emerge/kinds/spec/spec.kind.eg — the spec kind, and the shape every spec is checked against (SE1, docs/2026-12-04-spec-compiler-in-emerge-
+// phasemap.spec). The shape is data, here only: shape.eg reads it and holds none of it (his law, 2026-12-11: "nothing in the core should be
+// hardcoded"). Change a spec's shape here, never in the code that checks it.
+// James Brooks, 2026-12-06: "rebuild the spec compiler from emerge primitives. fields, kinds". 2026-12-10: "like specs should be fields i feel
+// like." · "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything dynamic."
+// The boxes are the map's own words for SE1 (his, 2026-12-04): identity (kind, file name), context (history, relationships), intent (functions,
+// capabilities, purpose), contract, end state, parts (each with takes, gives, fails, level), axioms named.
+//
+// Each box of the shape is a schema: needs = the fields (or boxes) a spec's box of that name must hold; at_least = how many fields or boxes it
+// holds at minimum; each = the name of the box every inner box is, checked against that box's own needs.
+
+field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
+  body = "fields"
+  runs = false
+  does = "a spec: the shape of the structure of a field, its boxes filled by him or synthesized by the compiler, else a gap named"
+
+  field shape : schema id "kind.spec.shape" uuid "08269421-b7be-4066-9485-3ceae9d764dd" {
+    boxes = ["identity", "context", "intent", "contract", "end_state", "parts", "axioms"]
+
+    field identity : schema id "kind.spec.shape.identity" uuid "fabb1012-4201-4bf2-b447-e61883316513" {
+      needs = ["kind", "file"]
+    }
+    field context : schema id "kind.spec.shape.context" uuid "2cda2eea-3026-4401-9005-1c9652c1e05d" {
+      needs = ["history", "relationships"]
+    }
+    field intent : schema id "kind.spec.shape.intent" uuid "d939b042-c3fe-44d1-93d7-084b10fef969" {
+      needs = ["functions", "capabilities", "purpose"]
+    }
+    field contract : schema id "kind.spec.shape.contract" uuid "46de120a-c801-4adc-b220-8d0d6ee4ade5" {
+      at_least = 1
+    }
+    field end_state : schema id "kind.spec.shape.end_state" uuid "cc15bf25-8184-4b14-830c-04a81e24b975" {
+      at_least = 1
+    }
+    field parts : schema id "kind.spec.shape.parts" uuid "3ee3318c-8443-4fe5-b113-b608961866ed" {
+      at_least = 1
+      each = "part"
+    }
+    field part : schema id "kind.spec.shape.part" uuid "8d97a39b-f5f6-44a7-a71e-7de9a858cc33" {
+      needs = ["takes", "gives", "fails", "level"]
+    }
+    field axioms : schema id "kind.spec.shape.axioms" uuid "b9a37899-ef58-4fa2-ae17-16a139039ab7" {
+      at_least = 1
+    }
+  }
+}

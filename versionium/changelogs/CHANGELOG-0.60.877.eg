@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.877: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-877-2026-12-11-spec-compiler-census-and-shape : section id "changelog.0.60.877.s-0-60-877-2026-12-11-spec-compiler-census-and-shape" uuid "ff8b2059-0abd-4e6e-b0de-e3da262f6050" {
+  # 0.60.877 — 2026-12-11 — the spec compiler in Emerge begins: the census of the old one (SE0), and a spec's shape checked by Emerge (SE1 a)
+  James, 2026-12-11: "rename it. also get the compiler done. might be a branch with some work in ti" · "i dont know . i just need the core finished"
+
+  - No branch, worktree or stash in Nexus, Emerge, Emergence or EmergentGraphics held Emerge-side work on the spec compiler. What was built
+    before: SE6's decompose.eg (0.60.774) and genesis.eg (0.60.755).
+  - SE0 done: the old JS compiler read engine by engine and marked in the map (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec):
+    14 keep (each the phase that carries it), 5 reuse (Emerge already has them: relationship.eg, the WARP 2 ledger, process.eg), 9 drop plus
+    index.js's storage, 1 gap. Each drop rests on a law of his already written, cited on its line (§17.13 Emerge only; no servers between
+    systems, 2026-12-09; persistence as .eg files, no JSON). The gap (a repo or file read back into its spec) goes with EGX's end state first,
+    after the core, his order.
+  - SE1 slice a: emerge/kinds/spec/spec.kind.eg declares the spec kind and its shape as data: identity, context, intent, contract, end state,
+    parts (each takes, gives, fails, level) and axioms, the map's words. emerge/kinds/spec/shape.eg checks a spec file against it: every
+    missing box is refused by name with its line, a short box names what it lacks. The checker holds none of the shape: a box added to the kind
+    is checked with no change to the code (tested). Test: emerge/kinds/spec/tests/shape.eg 7/7, one mutation caught.
+  - Renamed with gate_out: the maps' gate_in is relationalfield_in; spec-kind.spec's gate_pipeline is relationalfield_pipeline (only the
+    dropped JS compiler read that key).
+}

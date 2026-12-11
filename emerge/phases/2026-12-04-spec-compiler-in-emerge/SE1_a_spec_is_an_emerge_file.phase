@@ -9,11 +9,11 @@ intent: null
 summary: SE1_a_spec_is_an_emerge_file (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1796418849159
+exported_at: 1796993504340
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796418849159
-lastSeenAt: 1796418849159
+firstSeenAt: 1796993504340
+lastSeenAt: 1796993504340
 fingerprint: null
 payload:
   id: SE1_a_spec_is_an_emerge_file
@@ -32,4 +32,4 @@ payload:
     - SE0_the_census_and_the_old_noise
   blocks: []
   spec: null
-  graph: 9fbe3cd0177b708f
+  graph: 9a8117c3467e01f2

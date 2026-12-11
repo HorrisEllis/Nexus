@@ -9,11 +9,11 @@ intent: null
 summary: SE10_the_gaps_to_the_agents (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796417913766
+exported_at: 1796993310109
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913766
-lastSeenAt: 1796417913766
+firstSeenAt: 1796993310109
+lastSeenAt: 1796993310109
 fingerprint: null
 payload:
   id: SE10_the_gaps_to_the_agents
@@ -28,4 +28,4 @@ payload:
     - SE9_emit_what_is_determined
   blocks: []
   spec: null
-  graph: 08fcd1b5875f7e7f
+  graph: cd8002c4d048650f

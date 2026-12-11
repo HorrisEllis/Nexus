@@ -24,7 +24,7 @@ modules:
       - "layers(components) → [[path]] layer 0 depends on nothing inside the idea; each next layer only on layers before it; a cycle is said"
       - "edges(components) → [{ from, to }]"
       - "map_idea(g, idea, picks) → { idea, from, components, layers, edges, added, unknown }"
-    gate_pipeline:
+    relationalfield_pipeline:
       - "genesis is read, never copied: the template stays raid/pipeline/idearium/spec-engine/templates/genesis.spec"
       - "only the picked components and their depends closure are taken; a pick genesis does not have is returned as unknown, never invented"
     behavioral_contracts:
@@ -35,3 +35,21 @@ modules:
     open:
       - "which components an idea needs is the idea's choice (the workshop, or a build agent behind its gate: SE4, SE10); never guessed here"
       - "his: the specs rebuilt as .eg (\"we need to rebuild the specs i feel like. each use a eg\"), a system kind with a core and a module core (\"maybe\"), the field workshop dynamic toward the compiler"
+  MOD-SPEC-SHAPE:
+    id: module:emerge:spec-shape
+    path: emerge/kinds/spec/shape.eg
+    kind: emerge/kinds/spec/spec.kind.eg (the spec kind and its shape, as data; shape.eg holds none of it)
+    phase: SE1_a_spec_is_an_emerge_file (slice a, 0.60.877)
+    state: built 0.60.877
+    test: emerge/kinds/spec/tests/shape.eg (7 passed; one mutation caught: a missing field let through, two tests failed)
+    his: "like specs should be fields i feel like." · "specs, schemas, templates, define the shape of the structure of the field." · "nothing in the core should be hardcoded" · "i just need the core finished"
+    exports:
+      - "shape_of(kind_text) → { ok, boxes, schemas: { <name>: { needs, at_least, each } }, why } read from the spec kind's shape box"
+      - "check(spec_text, shape) → { ok, spec, refused: [{ box, line, why }], why } every box the shape names, each against its own schema; every refusal, not the first"
+      - "check_file(path, kind_path)"
+    relationalfield_pipeline:
+      - "the shape is the kind's data: a box added to spec.kind.eg is checked with no change to shape.eg (tested)"
+      - "a missing box is refused by name with the spec's line; a short box names what it lacks with its own line"
+    open:
+      - "slice b: blocks and templates (block.eg, template.eg): each box filled or synthesized, else a gap (his 2026-12-04)"
+      - "slice c: genesis.spec as an Emerge file of field boxes, the default schema (his 2026-12-10)"

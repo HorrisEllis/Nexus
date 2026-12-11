@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913722
+exported_at: 1796993504320
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913722
-lastSeenAt: 1796417913722
+firstSeenAt: 1796993504320
+lastSeenAt: 1796993504320
 fingerprint: null
 payload:
   for: SE0_the_census_and_the_old_noise
@@ -50,7 +50,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 0 · ready
+      - layer 0
       - 'depends on (0): —'
       - >-
         needed by (1): SE1_a_spec_is_an_emerge_file · all downstream 11 · finishing it unlocks

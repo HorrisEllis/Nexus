@@ -420,7 +420,7 @@ phases:
       button, so every existing screen (Ideas, the workbench, Spec Builder, Phases, the Code tab) can be a step without changing it. The step's gate
       checks what came back (each declared field present; else it stays held and says which is missing). Because it is a step like any other,
       it is placed, reordered, removed, edited and debugged on the canvas, and every hold and continue is in the run's ledger.
-    gate_in: "PC13's pipeline runs today with its gap answered in a field"
+    relationalfield_in: "PC13's pipeline runs today with its gap answered in a field"
     relationalfield_out: "a page step holds the run, shows the page, and continues on his click with his values; a restart while held keeps it held"
     proof: >-
       page.eg's tests (a step with fields; one without; values missing → still held, the missing named); a two-step pipeline run end to end in

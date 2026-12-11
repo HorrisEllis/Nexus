@@ -1,0 +1,101 @@
+// emerge/kinds/spec/shape.eg — a spec checked against its kind's shape (SE1, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec;
+// MOD-SPEC-SHAPE in emerge/emerge/spec/spec-kind.spec). Deterministic, no model.
+// James Brooks, 2026-12-10: "like specs should be fields i feel like." · "specs, schemas, templates, define the shape of the structure of the
+// field." The shape is the spec kind's data (spec.kind.eg, its shape box): this file holds none of it, so a box added there is checked here
+// with no change to this file (his, 2026-12-11: "nothing in the core should be hardcoded").
+// A spec is a box file: one field of kind spec, its boxes named as the shape names them. A box the shape asks for and the spec does not have is
+// refused by name, with the line of the box that should hold it; nothing is guessed and nothing is filled in here (filling is SE2 on).
+//
+//   shape_of(kind_text)     → { ok, boxes: [name], schemas: { <name>: { needs, at_least, each } }, why } the shape, read from the kind file
+//   check(spec_text, shape) → { ok, spec, refused: [{ box, line, why }], why } every refusal, not only the first
+//   check_file(path, kind_path) → the same, from two files
+use "../core/box.eg" as bx
+
+fn _list(v: any): list {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  return [v]
+}
+
+fn _named(boxes: list, name: string): any {
+  for b in boxes {
+    if b.name == name { return b }
+  }
+  return null
+}
+
+/** the shape box of the spec kind, read as values */
+fn shape_of(kind_text: string): map {
+  let p = bx.parse(kind_text, [])
+  if not p.ok { return { ok: false, boxes: [], schemas: {}, why: "the spec kind does not read: " + p.why } }
+  let kind = _named(p.boxes, "spec")
+  if kind == null { return { ok: false, boxes: [], schemas: {}, why: "the kind file declares no spec kind" } }
+  let sh = _named(kind.boxes, "shape")
+  if sh == null { return { ok: false, boxes: [], schemas: {}, why: "the spec kind declares no shape box" } }
+  var schemas = {}
+  for s in sh.boxes {
+    schemas[s.name] = { needs: _list(get(s.fields, "needs", [])), at_least: get(s.fields, "at_least", 0), each: get(s.fields, "each", null) }
+  }
+  let boxes = _list(get(sh.fields, "boxes", []))
+  for n in boxes {
+    if not has(schemas, n) { return { ok: false, boxes: [], schemas: {}, why: "the shape names a box \"" + n + "\" with no schema of its own" } }
+  }
+  return { ok: true, boxes: boxes, schemas: schemas, why: "" }
+}
+
+fn _has_part(b: map, name: string): bool = has(b.fields, name) or _named(b.boxes, name) != null
+
+/** one box against its schema; the refusals, each naming where */
+fn _box(b: map, path: string, schema: map, schemas: map): list {
+  var out = []
+  for need in schema.needs {
+    if not _has_part(b, need) {
+      out = push(out, { box: path + "." + need, line: b.line, why: path + " has no " + need })
+    }
+  }
+  let count = len(b.order) + len(b.boxes)
+  if count < schema.at_least {
+    out = push(out, { box: path, line: b.line, why: path + " holds " + str(count) + ", it needs at least " + str(schema.at_least) })
+  }
+  if schema.each != null {
+    if not has(schemas, schema.each) {
+      out = push(out, { box: path, line: b.line, why: "the shape names \"" + schema.each + "\" for each of " + path + ", with no schema of its own" })
+    } else {
+      for inner in b.boxes {
+        if inner.name != schema.each {
+          out = push(out, { box: path + "." + inner.name, line: inner.line, why: path + " holds " + schema.each + " boxes only, found " + inner.name })
+        } else {
+          let id = inner.id ?? inner.name
+          out = out + _box(inner, path + "." + id, schemas[schema.each], schemas)
+        }
+      }
+    }
+  }
+  return out
+}
+
+/** a spec's text against the shape: every box the shape names, each against its own schema */
+fn check(spec_text: string, shape: map): map {
+  if not shape.ok { return { ok: false, spec: null, refused: [], why: shape.why } }
+  let p = bx.parse(spec_text, [])
+  if not p.ok { return { ok: false, spec: null, refused: [], why: "the spec does not read: " + p.why } }
+  var spec = null
+  for b in p.boxes {
+    if b.kind == "spec" and spec == null { spec = b }
+  }
+  if spec == null { return { ok: false, spec: null, refused: [], why: "no field of kind spec in the file (field <name> : spec id \"…\" uuid \"…\" \{)" } }
+  var refused = []
+  for name in shape.boxes {
+    let b = _named(spec.boxes, name)
+    if b == null {
+      refused = push(refused, { box: name, line: spec.line, why: "the spec " + spec.name + " has no " + name + " box" })
+    } else {
+      refused = refused + _box(b, name, shape.schemas[name], shape.schemas)
+    }
+  }
+  var why = ""
+  if len(refused) > 0 { why = join(map(refused, fn(r) = "line " + str(r.line) + ": " + r.why), "; ") }
+  return { ok: len(refused) == 0, spec: spec.name, refused: refused, why: why }
+}
+
+fn check_file(path: string, kind_path: string): map = check(read_file(path), shape_of(read_file(kind_path)))
