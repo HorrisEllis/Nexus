@@ -25,6 +25,10 @@ this repository (`HorrisEllis/Nexus`) or in `HorrisEllis/Emerge`. Where a claim 
 | The law: `docs/AXIOMS-v3.1.md`, and every rule in `docs/CLAUDE.md`, each quoted from him | |
 | Every decision, recorded with his words, the date, and what was on the table | |
 
+**What is not his: SISO's event.** SISO (Event → Gate → Stream, `lib/siso/`) is his mentor's work, on which he built. His line, 2026-12-10:
+"i own the process, he owns the even" (the event). WARP 2, which maps the process of each event, is his, written fresh on the field's
+primitives and importing nothing from SISO (`emerge/emerge/field/warp.eg`; `warp/spec/warp-2.spec`, ADDENDUM 2026-12-10).
+
 **How the code was written.** 1163 commits on `main` since the repository was created (2026-09-25). Most are
 authored as "Claude": the code was written by an AI coding assistant working to his direction, one release at a time.
 That is the point, not a caveat: directing an AI coder to production quality is the skill on show. The design, the

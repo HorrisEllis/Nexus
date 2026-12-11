@@ -608,3 +608,10 @@ spec:
 # Its name, his (2026-12-10, asked what the field graph is called): "warp 2 to map the process of each event". The graph is WARP 2, not a
 # new thing beside it: WARP 2 maps the process of each event, its fields the nodes, constraints the edges, each step a link. Item 3 of his
 # order (WARP 2 and the constraint relational field: EM2, RF1, CF1).
+
+# ── ADDENDUM 2026-12-10 — ownership: the event is his mentor's, the process is his (his words) ──
+# James, 2026-12-10, asked whether to propose merging WARP 2 with SISO: "i own the process, he owns the even" (the event). So: SISO's Event
+# (lib/siso, Event -> Gate -> Stream) is his mentor's; WARP 2, which maps the process of each event (its fields, the constraints between
+# them, each step a cause-and-effect link), is James Brooks's. The coder's note: the line holds in code only while WARP 2 does not import
+# SISO's Event; today it does not (emerge/emerge/field/warp.eg was written fresh on the field's primitives). The general idea of an event is
+# no one's; what each owns is their own design and code. How the two meet, if they are ever joined, is for him and his mentor to agree.
