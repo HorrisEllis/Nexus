@@ -57,6 +57,20 @@ box clear-glass : compartment id "compartment.clear-glass" uuid "4247a1f4-f65b-4
         about = "Clear Glass declares its own addresses by name (0.60.591, his nexus://): cmd is its command bridge (POST /cmd); its health (:7704) is the nexus-wire module. COS resolves nexus://clear-glass.cmd to it."
       }
     }
+    box processes-1 : processes id "compartment.clear-glass.runtime.processes-1" uuid "6142e92e-c4b0-4e6d-990b-e4caa430bee1" {
+      name = "clear-glass-lite"
+      cmd = "electron"
+      args = [".", "--background"]
+      cwd = "clear-glass/lite"
+      about = "CGE5 (0.60.890), James, 2026-12-11: \"like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot\" · \"make sure it runs in the background and uses what guardian used to. maybe we can strip guradian down to the smallest version to make into an inference engine\". Clear Glass Lite in the background: its provider logins, each signed-in account a model web:<id>, asked by its inference engine on :7712 (plain text). The model server (inference/door.eg) wakes it through COS when a web model is asked."
+      phase = 5
+      optional = true
+      critical = false
+      healthUrl = "http://127.0.0.1:7712/health"
+      onDemand = true
+      onDemandWhy = "Only needed when a web login is asked or signed into; the model server touches it through COS then."
+      cmdCandidates = ["{{root}}/clear-glass/lite/node_modules/.bin/electron", "{{root}}/clear-glass/node_modules/.bin/electron", "{{root}}/node_modules/.bin/electron"]
+    }
   }
   box data : data id "compartment.clear-glass.data" uuid "d7d788e8-10a1-4dc1-8758-eaa90713cf13" {
     dataDir = "clear-glass/data"

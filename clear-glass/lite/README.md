@@ -228,6 +228,21 @@ module.exports = {
 
 Auto-discovered, no registration step, same convention as the userscripts folder. This is the actual answer to "completely capable of whatever a project demands" — the built-in commands are a starting point, not the ceiling.
 
+## Inference engine — each login is a model (infer/)
+
+Guardian's ask, stripped to what an ask needs: type the prompt into the page, send it, watch the page change (a MutationObserver), and take the
+new answer once it stops changing. The answer on screen before the ask is never taken. The message box, the send button and the answer are each
+found once and remembered as a node anchor (`userData/anchors`, one line each); when a page is not understood, its window opens and your next
+click on the page names the missing part. Plain text, `127.0.0.1:7712`.
+
+```
+cgl serve                      # start in the background (no window); every command below starts it too
+cgl login claude               # the sign-in window opens; sign in as usual
+cgl models                     # web:<id> <provider> <label>, one per line
+cgl ask web:<id> what is 6x7   # the reply on stdout (or: echo "..." | cgl ask web:<id>)
+cgl rename web:<id> work       # cgl logout web:<id>
+```
+
 ## Adding a fifth provider
 
 Add one entry to `providers.js` — `id`, `name`, `url`, `hosts` (for the connection-check), `color`. Nothing else needs to change; the button grid, per-account session partitioning, and status checks all read from that one list.

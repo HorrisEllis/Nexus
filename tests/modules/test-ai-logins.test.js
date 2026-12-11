@@ -203,22 +203,26 @@ async function run() {
     assert.strictEqual(JSON.stringify(asked), JSON.stringify([{ action: 'get', name: 'ask chatgpt' }]), 'only looked at, never run');
   });
 
-  // a stand-in Clear Glass on its routes, and the chat run in this process with its own data folder
+  // CGE5 0.60.890 (expands AIL-06, 2026-12-11): the chat reaches the logins through the model server (inference's door: /api/web/* in plain text,
+  // a web ask as a job), never Clear Glass's own port. James, 2026-12-11: "opens/runs clearglass to login to add it the model server. so we can
+  // use it for copilot" · "no json! least amount of tokens." A stand-in model server here; the door's own web path is inference/test/web.test.eg.
   const glassSaw = [];
   const MODELS = [{ id: 'web:acc-1', label: 'ChatGPT · work', provider: 'chatgpt', accountId: 'acc-1' }];
-  const glass = http.createServer(async (req, res) => {
-    let body = ''; for await (const c of req) body += c; glassSaw.push([req.method, req.url, body ? JSON.parse(body) : null]);
-    const send = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
-    if (req.url === '/cli/ai/models') return send({ ok: true, models: MODELS });
-    if (req.url === '/cli/ai/logins') return send({ ok: true, logins: [{ provider: 'chatgpt', name: 'ChatGPT', askable: true, accounts: [{ id: 'acc-1', label: 'work', signedIn: true }] }] });
-    if (req.url === '/cli/ai/login') return send({ ok: true, accountId: 'acc-2', label: 'ChatGPT 2' });
-    if (req.url === '/cli/ai/logout') return send({ ok: true });
-    if (req.url === '/cli/ai/ask') return send({ ok: true, text: 'Answer from the login.', label: 'ChatGPT · work' });
-    send({ ok: false, error: 'no route' });
+  const jobs = new Map();
+  const door = http.createServer(async (req, res) => {
+    let body = ''; for await (const c of req) body += c; glassSaw.push([req.method, req.url, body]);
+    const text = (code, t) => { res.writeHead(code, { 'content-type': 'text/plain' }); res.end(t); };
+    const json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
+    if (req.url === '/api/web/models') return text(200, 'web:acc-1 chatgpt work');
+    if (req.url.startsWith('/api/web/login')) return text(200, 'web:acc-2');
+    if (req.url.startsWith('/api/web/logout') || req.url.startsWith('/api/web/rename')) return text(200, 'ok');
+    if (req.url === '/api/jobs' && req.method === 'POST') { const b = JSON.parse(body); const id = 'job-' + (jobs.size + 1); jobs.set(id, { status: 'complete', result: 'Answer from the login.', model: b.model, prompt: b.prompt }); return json({ ok: true, jobId: id }); }
+    if (req.url.startsWith('/api/jobs/')) { const j = jobs.get(req.url.slice(10)); return json(j ? { ok: true, job: j } : { ok: false }); }
+    text(404, 'no route');
   });
-  await new Promise(r => glass.listen(0, '127.0.0.1', r));
+  await new Promise(r => door.listen(0, '127.0.0.1', r));
   const chatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ail-chat-'));
-  process.env.CLEARGL_IPC_PORT = String(glass.address().port);
+  process.env.INFERENCE_PORT = String(door.address().port);
   process.env.NEXUS_CHAT_DATA = chatDir;
   const chat = require(path.join(ROOT, 'raid/copilot/chat/server.js'));
   const srv = http.createServer(chat.handle); await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -226,21 +230,23 @@ async function run() {
     const q = http.request({ host: '127.0.0.1', port: srv.address().port, path: p, method, headers: b ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } : {} },
       (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => { try { ok(JSON.parse(t)); } catch (_) { ok(t); } }); }); q.on('error', no); if (b) q.write(b); q.end(); });
 
-  await t('AIL-06', 'the chat: Logins and SIGNED IN reach Clear Glass\'s routes; a picked login answers through it; its own data folder only', async () => {
+  await t('AIL-06', 'the chat: Logins and SIGNED IN reach the model server\'s web routes (plain text); a picked login answers as a job; its own data folder only', async () => {
     const L = await C('GET', '/logins');
-    assert.strictEqual(L.logins[0].accounts[0].label, 'work');
+    assert.strictEqual(L.logins.find((l) => l.provider === 'chatgpt').accounts[0].label, 'work');
+    assert.deepStrictEqual(L.logins.map((l) => l.provider), ['claude', 'chatgpt', 'gemini', 'perplexity']);
     const r = await C('POST', '/logins', { op: 'login', provider: 'chatgpt' });
-    assert.strictEqual(r.label, 'ChatGPT 2');
-    assert.ok(glassSaw.some(([m, u, b]) => m === 'POST' && u === '/cli/ai/login' && b.provider === 'chatgpt' && !('op' in b)), 'the op is the route, not passed on');
+    assert.ok(r.ok && r.said === 'web:acc-2', JSON.stringify(r));
+    assert.ok(glassSaw.some(([m, u]) => m === 'POST' && u === '/api/web/login?p=chatgpt'), 'the op is the route, the provider its query');
     assert.match((await C('POST', '/logins', { op: 'delete' })).error, /login, logout or rename/);
     const ag = await C('GET', '/agents');
     assert.strictEqual(JSON.stringify(ag.web), JSON.stringify(MODELS));
     assert.strictEqual((await C('POST', '/pick', { web: 'web:acc-1' })).agent, 'web:acc-1');
     const said = await C('POST', '/say', { text: 'what is up?' });
     assert.strictEqual(said.reply, 'Answer from the login.'); assert.strictEqual(said.replyBy, 'ChatGPT · work');
-    const asked = glassSaw.find(([, u]) => u === '/cli/ai/ask');
-    assert.ok(asked && asked[2].model === 'web:acc-1' && asked[2].prompt === 'what is up?', 'only his words go to the login');
+    const asked = [...jobs.values()][0];
+    assert.ok(asked && asked.model === 'web:acc-1' && asked.prompt === 'what is up?', 'only his words go to the login, as a job');
     await C('POST', '/logins', { op: 'logout', provider: 'chatgpt', accountId: 'acc-1' });
+    assert.ok(glassSaw.some(([m, u]) => m === 'POST' && u === '/api/web/logout?m=web:acc-1'));
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(chatDir, 'state.json'), 'utf8')).agent, 'nexus', 'signing out the login in use goes back to Nexus');
     const comps = path.join(chatDir, 'raid', 'copilot', 'data', 'compartments');
     assert.ok(fs.existsSync(comps) && fs.readdirSync(comps).length > 0, 'the turns went to a chat compartment in the test\'s own folder, never his');
@@ -300,7 +306,7 @@ async function run() {
     assert.ok(row); assert.strictEqual(JSON.stringify(row.req({ args: ['models'], flags: {} })), JSON.stringify({ system: 'clear-glass', method: 'GET', path: '/cli/ai/models' }));
   });
 
-  srv.close(); glass.close();
+  srv.close(); door.close();
   try { fs.rmSync(chatDir, { recursive: true, force: true }); } catch (_) {}
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

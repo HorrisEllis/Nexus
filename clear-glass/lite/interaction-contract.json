@@ -5,7 +5,8 @@
   "uuid": "clear-glass-lite-contract-v1-0000-4000-0000-000000000001",
   "role": "AI provider login/session hub + local capture API + extensible CLI \u2014 decoupled fork of Clear Glass, no NEXUS dependency",
   "ports": {
-    "guardian_lite_http": 7823
+    "guardian_lite_http": 7823,
+    "infer_engine_http": 7712
   },
   "health": {
     "method": "GET",
@@ -26,6 +27,22 @@
     { "method": "DELETE", "path": "/artifacts/:id", "params": ["table (defaults to 'artifacts')"] },
     { "method": "GET",    "path": "/stats", "description": "real row counts per table actually in use, not a fixed list" }
   ],
+  "infer": {
+    "file": "infer/engine.js (its page: infer/page.js, its anchors: infer/anchors.js)",
+    "why": "James, 2026-12-11: \"no json! least amount of tokens. all cli based. make sure it runs in the background and uses what guardian used to. maybe we can strip guradian down to the smallest version to make into an inference engine\"",
+    "format": "plain text both ways, 127.0.0.1 only; each signed-in account is a model, web:<accountId>",
+    "routes": [
+      "GET /health -> ok",
+      "GET /models -> one line each: web:<id> <provider> <label>",
+      "POST /ask?m=web:<id>, body the prompt -> 200 the reply | 400 empty | 404 not signed in | 502 page not understood (window shown, the next click picks) | 504 still changing at 300 s",
+      "GET /progress?m=web:<id> -> the reply's characters so far",
+      "POST /login?p=<provider>[&a=<id>] -> web:<id>",
+      "POST /logout?m=web:<id> -> ok",
+      "POST /rename?m=web:<id>&l=<label> -> ok"
+    ],
+    "anchors": "userData/anchors, one line each: <provider> <role> <selector>; a pick replaces its line, a selector that matched is kept only where none is",
+    "background": "electron . --background: no hub window, the engine stays up with every window closed; cgl serve starts it so"
+  },
   "ipc": {
     "description": "Electron main<->renderer channels \u2014 the interaction surface guardian's own contract has no equivalent for, since guardian isn't an Electron app. contextBridge-exposed via preload.js as window.hub.*, never raw ipcRenderer in the page.",
     "channels": [
@@ -54,6 +71,7 @@
     "entry": "cli.js",
     "bin_name": "cgl",
     "commands": [
+      "serve", "models", "ask web:<id> <prompt...> (or the prompt on stdin)", "login <provider>", "logout web:<id>", "rename web:<id> <label...>",
       "status",
       "ingest '<json>'",
       "query [table] [limit]",
@@ -80,6 +98,7 @@
     "keys": {
       "guardianLiteEnabled": "boolean, default true",
       "guardianLitePort": "number, default 7823",
+      "enginePort": "number, default 7712: infer/engine.js, 127.0.0.1 only",
       "guardianLiteRetentionLimit": "number, default 0 (unlimited) \u2014 real, enforced cap per table, oldest rows trimmed by timestamp",
       "userscriptsEnabled": "boolean, default true",
       "enabledProviders": "{claude, chatgpt, gemini, perplexity: boolean}, all default true"

@@ -1,0 +1,19 @@
+// inference/web-call.eg — the calls to Clear Glass Lite's engine (CGE5): the ask sent, its progress, a route passed through. What a web model
+// is and how its answer is read are web.eg's; this file holds what needs a socket. James Brooks, 2026-12-11: "no json! least amount of tokens."
+use "./route.eg" as R
+use "./web.eg" as W
+
+fn ask(port, model, messages) = R.send_text(port, "POST", "/ask?m=" + model, W.prompt_of(messages))
+
+/** the reply's characters so far, -1 when Lite does not answer */
+fn progress(port, model) {
+  let a = R.call(port, "GET", "/progress?m=" + model, null)
+  if a.status != 200 { return -1 }
+  return num(trim(a.body))
+}
+
+/** a Lite route, passed through as text: { status, body } */
+fn pass(port, method, path, text) {
+  if text == null { return R.call(port, method, path, null) }
+  return R.call_text(port, method, path, text)
+}

@@ -184,12 +184,73 @@ const BUILTIN = {
   },
 };
 
+// ── The inference engine (infer/engine.js), plain text both ways. James, 2026-12-11: "no json! least amount of tokens. all cli
+//    based. make sure it runs in the background". These talk to the engine's port, never to guardian-lite.
+function engineCall(method, urlPath, body, timeout) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ hostname: '127.0.0.1', port: config.get('enginePort') || 7712, path: urlPath, method, timeout: timeout || 5000,
+      headers: body != null ? { 'content-type': 'text/plain; charset=utf-8', 'content-length': Buffer.byteLength(body) } : {} }, (res) => {
+      const c = []; res.on('data', d => c.push(d));
+      res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(c).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('the engine did not answer in time')); });
+    if (body != null) req.write(body);
+    req.end();
+  });
+}
+
+// Starts Clear Glass Lite in the background (no hub window) unless the engine already answers.
+async function ensureEngine() {
+  try { if ((await engineCall('GET', '/health')).text === 'ok') return true; } catch (_) {}
+  let bin;
+  try { bin = require('electron'); } catch (_) { throw new Error('electron is not installed here: run npm install in this folder'); }
+  if (typeof bin !== 'string') throw new Error('electron did not resolve to its binary');
+  require('child_process').spawn(bin, [__dirname, '--background'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    try { if ((await engineCall('GET', '/health')).text === 'ok') return true; } catch (_) {}
+  }
+  throw new Error('started Clear Glass Lite in the background, but its engine did not answer in 30s (see: cgl log)');
+}
+
+function readStdin() {
+  return new Promise((resolve) => {
+    if (process.stdin.isTTY) return resolve('');
+    const c = []; process.stdin.on('data', d => c.push(d)); process.stdin.on('end', () => resolve(Buffer.concat(c).toString('utf8')));
+  });
+}
+
+async function engineSay(method, urlPath, body, timeout) {
+  await ensureEngine();
+  const r = await engineCall(method, urlPath, body, timeout);
+  if (r.status !== 200) { console.error(r.text); process.exitCode = 1; return null; }
+  return r.text;
+}
+
+const ENGINE = {
+  serve:  { description: 'Start Clear Glass Lite in the background with its inference engine', async run() { await ensureEngine(); console.log('ok'); } },
+  models: { description: 'Signed-in accounts, one per line: web:<id> <provider> <label>', async run() { const t = await engineSay('GET', '/models'); if (t != null) console.log(t || '(none: cgl login <provider>)'); } },
+  ask:    { description: 'Ask an account: cgl ask web:<id> <prompt…>  (or the prompt on stdin)', async run(a) {
+    const m = a[0]; const prompt = a.slice(1).join(' ') || await readStdin();
+    if (!m || !prompt.trim()) { console.error('usage: cgl ask web:<id> <prompt…>'); process.exitCode = 1; return; }
+    const t = await engineSay('POST', `/ask?m=${encodeURIComponent(m)}`, prompt, 310000); if (t != null) console.log(t); } },
+  login:  { description: 'Open the sign-in window: cgl login <claude|chatgpt|gemini|perplexity>', async run(a) { const t = await engineSay('POST', `/login?p=${encodeURIComponent(a[0] || '')}`); if (t != null) console.log(t); } },
+  logout: { description: 'Sign an account out: cgl logout web:<id>', async run(a) { const t = await engineSay('POST', `/logout?m=${encodeURIComponent(a[0] || '')}`); if (t != null) console.log(t); } },
+  rename: { description: 'Rename an account: cgl rename web:<id> <label…>', async run(a) { const t = await engineSay('POST', `/rename?m=${encodeURIComponent(a[0] || '')}&l=${encodeURIComponent(a.slice(1).join(' '))}`); if (t != null) console.log(t); } },
+};
+
 async function main() {
   // Same fix as main.js — a CLI-only user (never opened the GUI) should
   // still get a real config.json on first run, not just in-memory defaults.
   config.ensureConfigFile();
 
   const [, , commandName, ...args] = process.argv;
+  if (ENGINE[commandName]) {
+    try { await ENGINE[commandName].run(args); }
+    catch (e) { console.error(e.message); logError('cli', `${commandName} failed: ${e.message}`); process.exitCode = 1; }
+    return;
+  }
   const custom = loadCustomCommands();
   // §BUG FOUND AND FIXED 2026-07-19 — a custom command with the same name
   // as a built-in silently won (object spread order), no indication to
@@ -207,7 +268,7 @@ async function main() {
     if (commandName && commandName !== 'help') console.error(`Unknown command: ${commandName}\n`);
     console.log('Clear Glass Lite CLI\n');
     console.log('Built-in commands:');
-    for (const [name, cmd] of Object.entries(BUILTIN)) console.log(`  ${name.padEnd(12)} ${cmd.description}`);
+    for (const [name, cmd] of Object.entries({ ...ENGINE, ...BUILTIN })) console.log(`  ${name.padEnd(12)} ${cmd.description}`);
     if (custom.size) {
       console.log('\nCustom commands:');
       for (const cmd of custom.values()) console.log(`  ${cmd.name.padEnd(12)} ${cmd.description || ''}`);

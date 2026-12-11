@@ -1,0 +1,30 @@
+// inference/web.eg — the web logins as models (CGE5). Each account signed in through Clear Glass Lite is a model, `web:<account id>`, asked
+// through Lite's inference engine (clear-glass/lite/infer/engine.js): Guardian's ask stripped down, its page anchored, plain text both ways.
+// James Brooks, 2026-12-11: "like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot" ·
+// "no json! least amount of tokens. all cli based. make sure it runs in the background and uses what guardian used to. maybe we can strip
+// guradian down to the smallest version to make into an inference engine".
+// Lite is one process COS supervises (clear-glass-lite); it holds every web login, so a web ask that stalls fails and says so: it is never
+// put to sleep to reload, and never routed to a local model the asker did not name.
+use "./answer.eg" as A
+
+let PROCESS = "clear-glass-lite"
+
+fn is_web(model) = model != null and type_of(model) == "string" and model starts_with "web:"
+
+/** Lite's engine port: inference's settings `web.port`, else 7712 (Lite's config enginePort) */
+fn port(s) = num(get(get(s, "web", {}), "port", 7712))
+
+/** a chat as the one message a page takes: each turn's text, the asker's last */
+fn prompt_of(messages) {
+  var parts = []
+  for m in messages { if trim(str(get(m, "content", ""))) != "" { parts = push(parts, str(m.content)) } }
+  return join(parts, "\n\n")
+}
+
+/** Lite's whole answer → { ok, text, why }: the reply is the body, a refusal names its reason */
+fn text_of(raw) {
+  let a = A.answer(raw)
+  if a.status == 200 { return { ok: true, text: a.body, why: null } }
+  if a.status == 0 { return { ok: false, text: "", why: "Clear Glass Lite closed the ask without an answer" } }
+  return { ok: false, text: "", why: "Clear Glass Lite: " + trim(a.body) }
+}

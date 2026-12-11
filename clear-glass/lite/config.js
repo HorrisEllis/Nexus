@@ -23,6 +23,8 @@ const DEFAULTS = {
   // a real number caps each table's row count, oldest rows trimmed first,
   // enforced in guardian-lite/server.js after every insert.
   guardianLiteRetentionLimit: 0,
+  // infer/engine.js — the inference engine's port (127.0.0.1 only). The model server asks it as clear-glass-lite.
+  enginePort: 7712,
   userscriptsEnabled: true,
   // Per-provider on/off — a project that only cares about Claude and
   // ChatGPT shouldn't have to see Gemini/Perplexity rows in the hub.

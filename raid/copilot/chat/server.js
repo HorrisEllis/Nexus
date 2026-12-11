@@ -41,10 +41,36 @@ const call = (method, p, body) => ask(3748, method, p, body, 30000, 'RAID');
 // AC18 0.60.861 — James, 2026-12-10: "adding in the copiliot settings all the provider logins, each login add to the models to can switch to under
 // the chat bar" · "guardian needs to be retired". The logins are Clear Glass's (its accounts, its windows); the chat asks its routes, never its
 // files (§5.15). A signed-in login is a model "web:<account>": picked under the chat bar, the message is asked in that login's own window.
+// CGE5 0.60.890 — James, 2026-12-11: "like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot" ·
+// "no json! least amount of tokens. all cli based." The logins are Clear Glass Lite's; the chat reaches them through the model server (inference's
+// door, /api/web/*, plain text), never Clear Glass's own port: a login is a model like any other, asked as a job. (AC18's glass() kept below, unused.)
 const CG_PORT = () => Number(process.env.CLEARGL_IPC_PORT || 7702);
 const glass = (method, p, body, ms = 8000) => ask(CG_PORT(), method, p, body, ms, 'Clear Glass');
+const DOOR = () => Number(process.env.INFERENCE_PORT || 3749);
+const webText = (method, p, ms = 30000) => new Promise((ok) => { const q = http.request({ host: '127.0.0.1', port: DOOR(), path: p, method, timeout: ms }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => ok({ status: r.statusCode, text: t })); });
+  q.on('error', (e) => ok({ status: 0, text: `the model server is not answering: ${e.message}` })); q.on('timeout', () => { q.destroy(); ok({ status: 0, text: 'the model server took too long' }); }); q.end(); });
+const PROVIDERS = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['gemini', 'Gemini'], ['perplexity', 'Perplexity']];
+const provName = (p) => (PROVIDERS.find(([k]) => k === p) || [p, p])[1];
+// one line each: web:<id> <provider> <label…>
+const webLines = (t) => String(t || '').split('\n').map((l) => l.match(/^(web:\S+) (\S+) (.*)$/)).filter(Boolean).map(([, id, provider, name]) => ({ id, provider, accountId: id.slice(4), name }));
+const asModel = (x) => ({ id: x.id, label: `${provName(x.provider)} · ${x.name}`, provider: x.provider, accountId: x.accountId });
 let WEB = { at: 0, list: [] };
-async function webModels(ms = 2500) { const r = await glass('GET', '/cli/ai/models', null, ms); if (r && r.ok && Array.isArray(r.models)) WEB = { at: Date.now(), list: r.models }; return WEB.list; }
+async function webModels(ms = 2500) { const r = await webText('GET', '/api/web/models', ms); if (r.status === 200) WEB = { at: Date.now(), list: webLines(r.text).map(asModel) }; return WEB.list; }
+async function webLogins() { const r = await webText('GET', '/api/web/models', 5000); if (r.status !== 200) return { ok: false, error: r.text };
+  const list = webLines(r.text); WEB = { at: Date.now(), list: list.map(asModel) };
+  return { ok: true, logins: PROVIDERS.map(([provider, name]) => ({ provider, name, askable: true, accounts: list.filter((m) => m.provider === provider).map((m) => ({ id: m.accountId, label: m.name, signedIn: true })) })) }; }
+async function webOp(op, b) { const e = encodeURIComponent;
+  const p = op === 'login' ? `/api/web/login?p=${e(b.provider || '')}${b.accountId ? '&a=' + e(b.accountId) : ''}` : op === 'logout' ? `/api/web/logout?m=web:${e(b.accountId || '')}` : `/api/web/rename?m=web:${e(b.accountId || '')}&l=${e(b.label || '')}`;
+  const r = await webText('POST', p); return r.status === 200 ? { ok: true, said: r.text } : { ok: false, error: r.text }; }
+// a web ask is a job on the model server like any other: queued, Lite woken through COS if asleep, answered by the login's page
+async function webAsk(model, prompt) {
+  const j = await ask(DOOR(), 'POST', '/api/jobs', { prompt, model, componentId: 'copilot-chat' }, 15000, 'the model server');
+  if (!j || !j.jobId) return { ok: false, why: (j && j.error) || 'the model server did not take the job' };
+  for (let i = 0; i < 400; i++) { await new Promise((r) => setTimeout(r, 1000));
+    const g = await ask(DOOR(), 'GET', '/api/jobs/' + j.jobId, null, 5000, 'the model server'); const x = g && g.job;
+    if (x && x.status === 'complete') return { ok: true, text: x.result };
+    if (x && x.status === 'failed') return { ok: false, why: x.error }; }
+  return { ok: false, why: `job ${j.jobId} still running after 400 s (the model server keeps it; it is not lost)` }; }
 const webLabel = (id) => { const m = WEB.list.find((x) => x.id === id); return m ? m.label : String(id).replace(/^web:/, 'login '); };
 // 2026-12-09 — each chat its own compartment (L1 expanded_2026_12_09_each_chat_its_own_compartment). James: "Each chat in its own compartment.
 // The chat list is built from those compartments, and delete acts on one of them." · "options for both. archive or delete." · "also uploads go
@@ -153,9 +179,9 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   if (String(agent).startsWith('web:')) {
     // 0.60.862 a2 — only his words go to a login, pasted in at once (the driver's paste): the provider's page keeps its own thread, so the
     // context built above for Nexus's own model is not sent (it ran to 4,000 characters each time)
-    const r = await glass('POST', '/cli/ai/ask', { model: agent, prompt: text }, 200000);
-    if (r && r.ok && String(r.text || '').trim()) return { text: String(r.text).trim(), by: r.label || webLabel(agent) };
-    const raw = String((r && (r.why || r.error)) || 'Clear Glass did not answer');
+    const r = await webAsk(agent, text);
+    if (r && r.ok && String(r.text || '').trim()) return { text: String(r.text).trim(), by: webLabel(agent) };
+    const raw = String((r && (r.why || r.error)) || 'the model server did not answer');
     return { text: '', by: null, error: `I couldn't get an answer from ${webLabel(agent)}: ${raw}`, raw };
   }
   // every tool's description is far more than a local model's 4096-token window (the "context exceeded" wall the builds hit): locally without
@@ -403,10 +429,10 @@ async function handleInner(req, res) {
     else if (b.use === null) P.active = null;
     writeJson(PERS, P); return send('application/json', JSON.stringify({ ok: true, ...P })); }
   // AC18 — Copilot's settings › Logins: read and change the provider logins through Clear Glass's routes (login opens its window for him)
-  if (req.url === '/logins' && req.method === 'GET') return send('application/json', JSON.stringify(await glass('GET', '/cli/ai/logins')));
+  if (req.url === '/logins' && req.method === 'GET') return send('application/json', JSON.stringify(await webLogins()));
   if (req.url === '/logins' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}
     const op = String(b.op || ''); if (!['login', 'logout', 'rename'].includes(op)) return send('application/json', JSON.stringify({ ok: false, error: 'op is login, logout or rename' }));
-    const { op: _o, ...rest } = b; const r = await glass('POST', '/cli/ai/' + op, rest, 30000);
+    const { op: _o, ...rest } = b; const r = await webOp(op, rest);
     if (op === 'logout') { const st = readJson(STATE, {}); if (st.agent === 'web:' + rest.accountId) { st.agent = 'nexus'; writeJson(STATE, st); } }
     return send('application/json', JSON.stringify(r)); }
   if (req.url === '/pick' && req.method === 'POST') { let t = ''; for await (const c of req) t += c; let b = {}; try { b = JSON.parse(t); } catch (_) {}

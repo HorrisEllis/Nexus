@@ -1,0 +1,22 @@
+// inference/web.test.eg — inference/web.eg's own checks (CGE5), the parts that run without Clear Glass Lite: what a web model is, the chat
+// made one message, Lite's answer read. The asks themselves need Lite and his sign-ins (his run).
+use "../web.eg" as W
+var passed = 0
+var failed = 0
+fn check(name, ok) {
+  if ok { passed = passed + 1 } else {
+    failed = failed + 1
+    print("  ✗ " + name)
+  }
+}
+check("WB-01 web:<id> is a web model; a local model, null and a number are not", W.is_web("web:3f2a") and not W.is_web("qwen2.5-coder:3b") and not W.is_web(null) and not W.is_web(7))
+check("WB-02 the port is inference's web.port, else 7712", W.port({}) == 7712 and W.port({ web: { port: 7800 } }) == 7800)
+check("WB-03 the chat is one message: each turn's text in order, empty turns left out",
+  W.prompt_of([{ role: "system", content: "be brief" }, { role: "user", content: "  " }, { role: "user", content: "six times seven?" }]) == "be brief\n\nsix times seven?")
+let ok = W.text_of("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\n42")
+check("WB-04 a 200 is the reply, as text", ok.ok and ok.text == "42")
+let no = W.text_of("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 9\r\n\r\nno reply\n")
+check("WB-05 a refusal is failed with Lite's reason", not no.ok and no.why == "Clear Glass Lite: no reply")
+check("WB-06 nothing at all says Lite closed it", W.text_of("").why == "Clear Glass Lite closed the ask without an answer")
+print("  " + str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

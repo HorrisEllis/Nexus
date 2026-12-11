@@ -1,0 +1,26 @@
+// CHANGELOG-0.60.890: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-890-2026-12-11-app-logins-as-models : section id "changelog.0.60.890.s-0-60-890-2026-12-11-app-logins-as-models" uuid "8b0bbffd-acab-4b89-8d7d-5bc9de02344b" {
+  # 0.60.890 — 2026-12-11 — CGE5: app logins as models, Guardian stripped down into an inference engine
+  James, 2026-12-11: "like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot" · "build it. but add the node anchor to the dom mutator to stabilize it" · "no json! least amount of tokens. all cli based. make sure it runs in the background and uses what guardian used to. maybe we can strip guradian down to the smallest version to make into an inference engine"
+
+  - What he chose (2026-12-11, asked): Lite as it is, now (JavaScript, his choice over waiting for Emerge); Claude by page login too; ChatGPT,
+    Gemini and Perplexity "Yes, my accounts, my risk".
+  - Clear Glass Lite (his upload clear-glass-lite-6, in clear-glass/lite) gains infer/: page.js is Guardian's userscript reduced to an ask
+    (injectText, submit, startWatch's MutationObserver, the STALE-REPLY baseline, the empty-turn rule, three equal reads, _replyText's fenced
+    code); the busy matches AC18 found always on are left out. anchors.js keeps each page's node anchor, one plain-text line per role; a pick
+    (the next click, armed when a part is not found) replaces it. engine.js serves plain text on 127.0.0.1:7712: health, models, ask,
+    progress, login, logout, rename; one ask at a time per account, accounts side by side.
+  - Background: electron . --background opens no window and stays up with none; cgl serve starts it so, and every engine command starts it
+    when it is down. No JSON on the wire or in a settings file.
+  - The model server: a job whose model is web:<id> goes to Lite (inference/web.eg what a web model is and how its answer is read;
+    web-call.eg the calls); Lite is woken through COS as clear-glass-lite (clear-glass's compartment.eg declares it, on demand); a stalled web
+    ask fails and says why, it is never reloaded or routed to a model he did not name. /api/web/models|login|logout|rename pass through as text.
+    answer.eg holds route.eg's answer reading, moved unchanged so it runs without a socket. door.exe 436,736 → 448,512 B (Windows build).
+  - Copilot: ⚙ › Logins and the logins under the chat bar read the model server's /api/web/*; a picked login is asked as a job
+    (POST /api/jobs, polled). AC18's route to Clear Glass's own port is kept, unused.
+  - Proof: tests/modules/clear-glass-lite-infer.test.js 6/6 (a stand-in page in jsdom: the new reply, never the old; anchors learned; a missing
+    message box shown and picked; two asks in turn; plain-text HTTP with progress growing); test-ai-logins 9/9 (AIL-06 expanded to the model
+    server); inference/test/web.test.eg 6/6 (Linux build). The door itself runs only on Windows (its sockets): built, not run here.
+  - Open: the first live ask on each provider's page, with his sign-ins. A COS models-screen row for the logins (Copilot's Logins is the screen).
+}

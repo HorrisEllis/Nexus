@@ -1,0 +1,46 @@
+// inference/answer.eg — an HTTP answer read: its status and its body, chunked or whole. Moved out of route.eg on 2026-12-11 (CGE5) with no
+// change, so what only reads an answer (web.eg, its test) runs where there is no socket (§3.5: the smallest unit its own file).
+
+/** a chunk's length, written in hex ("1a3f"); 0 when it is not one */
+fn hex_num(s) {
+  var n = 0
+  for c in split(lower(s), "") {
+    let d = index_of("0123456789abcdef", c)
+    if d < 0 { return n }
+    n = n * 16 + d
+  }
+  return n
+}
+
+/** a chunked body made whole (Transfer-Encoding: chunked: each piece its length in hex, a line, the piece) */
+fn unchunk(s) {
+  var out = ""
+  var at = 0
+  var going = true
+  while going {
+    let e = find_text(slice(s, at, len(s)), "\r\n")
+    if e < 0 { going = false }
+    else {
+      let n = hex_num(trim(slice(s, at, at + e)))
+      if n <= 0 { going = false }
+      else {
+        out = out + slice(s, at + e + 2, at + e + 2 + n)
+        at = at + e + 2 + n + 2
+      }
+    }
+  }
+  return out
+}
+
+/** a whole HTTP answer: { status, body }; status 0 when what came is not one */
+fn answer(raw) {
+  let he = find_text(raw, "\r\n\r\n")
+  let le = find_text(raw, "\r\n")
+  if he < 0 or le < 0 { return { status: 0, body: raw } }
+  let parts = split(slice(raw, 0, le), " ")
+  var st = 0
+  if len(parts) > 1 { st = num(parts[1]) }
+  var body = slice(raw, he + 4, len(raw))
+  if find_text(lower(slice(raw, 0, he)), "transfer-encoding: chunked") >= 0 { body = unchunk(body) }
+  return { status: st, body: body }
+}

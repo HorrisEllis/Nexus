@@ -99,7 +99,7 @@ function createHubWindow() {
  * rather than reopening whichever account happens to already be signed
  * into that partition.
  */
-async function openAccountWindow(providerId, accountId) {
+async function openAccountWindow(providerId, accountId, hidden) {
   const provider = getProvider(providerId); // throws on unknown id — real validation
   const isNewAccount = !accountId;
   if (isNewAccount) accountId = loginState.newAccountId();
@@ -107,12 +107,12 @@ async function openAccountWindow(providerId, accountId) {
   const key = windowKey(providerId, accountId);
   const existing = openWindows.get(key);
   if (existing && !existing.isDestroyed()) {
-    existing.show();
-    existing.focus();
-    return { accountId };
+    if (!hidden) { existing.show(); existing.focus(); }
+    return { accountId, win: existing };
   }
 
   const win = new BrowserWindow({
+    show: !hidden, // infer/engine.js asks through a hidden window; a sign-in is always shown
     width: 1280, height: 860,
     title: provider.name,
     backgroundColor: '#0a0a0f',
@@ -154,7 +154,7 @@ async function openAccountWindow(providerId, accountId) {
     win.webContents.on('did-navigate-in-page', runUserscripts);
   }
 
-  return { accountId };
+  return { accountId, win };
 }
 
 async function _accountHasCookies(providerId, accountId) {
@@ -207,7 +207,7 @@ async function renameAccount(providerId, accountId, label) {
 // ── IPC — the only surface the renderer can reach, all through preload.js's
 //    contextBridge, never direct Node/Electron access from the page ────────
 ipcMain.handle('cgl:get-status', () => getStatus());
-ipcMain.handle('cgl:open-account', (_evt, providerId, accountId) => openAccountWindow(providerId, accountId));
+ipcMain.handle('cgl:open-account', async (_evt, providerId, accountId) => ({ accountId: (await openAccountWindow(providerId, accountId)).accountId }));
 ipcMain.handle('cgl:logout', (_evt, providerId, accountId) => logoutAccount(providerId, accountId));
 ipcMain.handle('cgl:rename', (_evt, providerId, accountId, label) => renameAccount(providerId, accountId, label));
 ipcMain.handle('cgl:open-external', (_evt, url) => shell.openExternal(url));
@@ -269,6 +269,27 @@ ipcMain.handle('cgl:restart-guardian', async () => {
   }
 });
 
+// ── The inference engine (infer/engine.js): each signed-in account a model, asked through its own window, hidden unless it
+//    needs a person. James, 2026-12-11: "make sure it runs in the background and uses what guardian used to."
+const BACKGROUND = process.argv.includes('--background');
+const engineHost = {
+  async accounts() {
+    const out = [];
+    for (const p of await getStatus()) for (const a of p.accounts) out.push({ provider: p.id, id: a.id, label: a.label });
+    return out;
+  },
+  async window(providerId, accountId) {
+    const { win } = await openAccountWindow(providerId, accountId, true);
+    if (win.webContents.isLoading()) await new Promise(r => win.webContents.once('did-finish-load', r));
+    return win.webContents;
+  },
+  async show(providerId, accountId) { await openAccountWindow(providerId, accountId, false); },
+  async login(providerId, accountId) { return (await openAccountWindow(providerId, accountId || null, false)).accountId; },
+  logout: (p, a) => logoutAccount(p, a),
+  rename: (p, a, l) => renameAccount(p, a, l),
+};
+const engine = require('./infer/engine').createEngine(engineHost);
+
 app.whenReady().then(async () => {
   // §BUG FOUND AND FIXED 2026-07-19 — config.load()/get() never had a
   // side effect, so no config.json ever existed until a user opened
@@ -291,14 +312,20 @@ app.whenReady().then(async () => {
       logError('guardian-lite', e);
     }
   }
-  createHubWindow();
+  try {
+    const port = await engine.start(config.get('enginePort') || 7712);
+    logInfo('infer', `engine on 127.0.0.1:${port}${BACKGROUND ? ' (background)' : ''}`);
+  } catch (e) { logError('infer', e); }
+  if (!BACKGROUND) createHubWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createHubWindow(); });
 });
 
 app.on('window-all-closed', () => {
+  if (BACKGROUND) return; // the engine stays up with no window open
   if (process.platform !== 'darwin') app.quit();
 });
 
 app.on('before-quit', async () => {
   await guardianLite.stop();
+  await engine.stop();
 });

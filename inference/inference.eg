@@ -73,7 +73,7 @@ fn process_of(model: string): string {
 // it. James Brooks, 2026-12-06: "get inference working ... a system built running, able to be opened in cos automatically from its heartbeat.
 // full emerge." It is built here, where inference declares itself, whenever its sources changed (their hash beside the exe), so a new PC or a
 // changed door needs no step outside inference. It beats to COS as "inference" (beat.eg); COS knows it up from that beat.
-let DOOR_SOURCES = ["inference/door.eg", "inference/route.eg", "inference/engine.eg", "inference/beat.eg", "inference/jobs.eg", "inference/inference.eg",
+let DOOR_SOURCES = ["inference/door.eg", "inference/route.eg", "inference/answer.eg", "inference/web.eg", "inference/web-call.eg", "inference/engine.eg", "inference/beat.eg", "inference/jobs.eg", "inference/inference.eg",
   "inference/settings.eg", "inference/models.eg", "inference/server.eg", "emerge/kinds/convert/box-value.eg", "emerge/kinds/core/box.eg"]
 let DOOR_EXE = "inference/data/bin/door.exe"
 let EMERGE_EXE = "emerge/emerge/lang/native/bin/emerge.exe"

@@ -63,6 +63,14 @@ If you're adding a new module, ask: does it need to know the user data path? →
 
 ## Known gaps — real, not hidden
 
+- **The inference engine (`infer/`, 2026-12-11, NEXUS 0.60.890) has not run against a real provider page.** Tested at its real boundary
+  in a stand-in page (jsdom, a streamed reply, the old answer on screen, a missing composer and a pick): `tests/modules/clear-glass-lite-infer.test.js`
+  in NEXUS, 6/6. The selectors are Guardian's and warp-ui's as they stood; the live run on claude.ai, chatgpt.com, Gemini and Perplexity needs
+  real sign-ins. Its first ask on each page is the proof. The owner's words for it: "no json! least amount of tokens. all cli based. make sure it
+  runs in the background and uses what guardian used to."
+- **`infer/` couples to nothing outside this folder,** as rule 1 asks: NEXUS's model server calls its HTTP port, never its files. The test lives in
+  NEXUS (it needs jsdom, and `electron` stays the only dependency here).
+
 - **The Electron GUI was not visually run in the environment these files were originally built in** (no display server available there) — but it HAS since been run for real, by an actual user, on Windows. That run surfaced a real bug (see "Bugs found in real use" below) within the first few commands, which is exactly why "reasoned-about-correct but unwatched" code needs to be flagged as such rather than assumed correct — this repo's history now has a concrete example of why.
 - **`npm link` / global `cgl` install has not been performed** — the `bin` entry and shebang are correct by inspection, not by a completed global install test.
 - **Guardian-lite has no authentication.** It binds to `127.0.0.1` only, which is the actual mitigation — anything on the same machine can reach it, which is the accepted tradeoff for "lightweight." If a project needs this exposed beyond localhost, that needs real auth added first, not just a port change.

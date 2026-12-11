@@ -19,6 +19,8 @@ use "./settings.eg" as S
 use "./engine.eg" as E
 use "./beat.eg" as H
 use "./jobs.eg" as J
+use "./web.eg" as W
+use "./web-call.eg" as WC
 
 let KEEP_DONE = 50
 let WAKE_MS = 180000
@@ -64,9 +66,13 @@ fn read_request(c) {
   var body = ""
   if he >= 0 { body = slice(buf, he + 4, len(buf)) }
   var p = parts[1]
+  var query = ""
   let q = find_text(p, "?")
-  if q >= 0 { p = slice(p, 0, q) }
-  return { method: parts[0], path: p, body: body }
+  if q >= 0 {
+    query = slice(p, q + 1, len(p))
+    p = slice(p, 0, q)
+  }
+  return { method: parts[0], path: p, query: query, body: body }
 }
 
 fn reason(code) {
@@ -76,6 +82,13 @@ fn reason(code) {
   if code == 501 { return "Not Implemented" }
   if code == 502 { return "Bad Gateway" }
   return "Error"
+}
+
+/** a plain-text answer (the web routes, CGE5) */
+fn reply_text(c, code, text) {
+  net_send(c, "HTTP/1.1 " + str(code) + " " + reason(code) + "\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: " + str(byte_len(text)) +
+    "\r\nConnection: close\r\n\r\n" + text)
+  net_close(c)
 }
 
 fn reply(c, code, value) {
@@ -145,6 +158,7 @@ fn fail(j, why) {
  *  model not yet tried, one already up first (no wake to wait on), else the next in the store; "ask me", or none left, fails it as before.
  *  James, 2026-12-06: "okay, needs to load another model no reason to get stuck like that" · "should be a router not a ladder" */
 fn reroute(st, j, why) {
+  if get(j, "web", false) { return fail(j, why) }
   let s = S.merge(st.defaults, S.overrides(I.FILE))
   var hat = "copilot"
   if j.hat != null and has(s.intents, j.hat) { hat = j.hat }
@@ -180,6 +194,11 @@ fn reroute(st, j, why) {
  *  which asks the same messages again); past RELOADS, routed on */
 fn reload(st, j, why) {
   var x = j
+  if get(x, "web", false) {
+    if x.h >= 0 { net_close(x.h) }
+    x.h = -1
+    return fail(x, why + " (a web login is not reloaded: Clear Glass Lite holds every login)")
+  }
   if x.h >= 0 { net_close(x.h) }
   x.h = -1
   x.raw = ""
@@ -198,6 +217,23 @@ fn reload(st, j, why) {
 fn advance(st, j) {
   let now = now_ms()
   var x = j
+  if x.status == "queued" and W.is_web(x.asked) {
+    // a web login (CGE5): no pick, no card to clear; Lite woken through COS when it is not up
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    x.model = x.asked
+    x.web = true
+    x.port = W.port(s)
+    x.process = W.PROCESS
+    x.status = "waking"
+    J.keep(x)
+    if not E.up(x.port) {
+      let w = E.wake(st.cos, x.process)
+      if not w.ok { return fail(x, "Clear Glass Lite is not running and could not be woken: " + w.why) }
+      x.woke = now
+      print("inference: " + x.id + " woke " + x.process + " through COS")
+    }
+    x.checked = 0
+  }
   if x.status == "queued" {
     let s = S.merge(st.defaults, S.overrides(I.FILE))
     let p = pick(s, st.names, x.asked, x.hat)
@@ -241,13 +277,15 @@ fn advance(st, j) {
       if x.woke > 0 and now - x.woke > WAKE_MS { return reroute(st, x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
       return x
     }
-    let h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature, get(x, "grammar", null))
+    var h = null
+    if get(x, "web", false) { h = WC.ask(x.port, x.model, x.messages) }
+    else { h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature, get(x, "grammar", null)) }
     if h == null { return reroute(st, x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
     x.h = h
     x.raw = ""
     x.status = "running"
     x.moved = now
-    x.decoded = E.progress(x.port)
+    if get(x, "web", false) { x.decoded = WC.progress(x.port, x.model) } else { x.decoded = E.progress(x.port) }
     J.keep(x)
     return x
   }
@@ -256,7 +294,8 @@ fn advance(st, j) {
     if got == null {
       if now - x.checked >= 5000 {
         x.checked = now
-        let n = E.progress(x.port)
+        var n = -1
+        if get(x, "web", false) { n = WC.progress(x.port, x.model) } else { n = E.progress(x.port) }
         if n >= 0 and n != x.decoded {
           x.decoded = n
           x.moved = now
@@ -272,7 +311,8 @@ fn advance(st, j) {
     }
     net_close(x.h)
     x.h = -1
-    let t = E.text_of(x.raw)
+    var t = null
+    if get(x, "web", false) { t = W.text_of(x.raw) } else { t = E.text_of(x.raw) }
     x.raw = ""
     if not t.ok { return fail(x, t.why) }
     x.result = t.text
@@ -344,6 +384,19 @@ fn handle(st0, c, rq) {
   }
   if m == "POST" and p == "/api/jobs/tools" {
     reply(c, 501, { ok: false, error: "not in inference's door yet: the bridge's tool loop (inference/ollama/lib/ollama-client.js dispatchWithTools) has not moved into Emerge (PC25)" })
+    return st
+  }
+  // the web logins (CGE5), plain text passed through to Clear Glass Lite's engine: models, login, logout, rename
+  if p starts_with "/api/web/" {
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    let op = slice(p, 9, len(p))
+    var path = "/" + op
+    if rq.query != "" { path = path + "?" + rq.query }
+    if (m == "GET" and op == "models") or (m == "POST" and (op == "login" or op == "logout" or op == "rename")) {
+      let a = WC.pass(W.port(s), m, path, null)
+      if a.status == 0 { reply_text(c, 502, "Clear Glass Lite is not running on :" + str(W.port(s)) + " (COS starts it as clear-glass-lite)") }
+      else { reply_text(c, a.status, a.body) }
+    } else { reply_text(c, 404, "no web route " + m + " " + p) }
     return st
   }
   let b = body_of(rq)

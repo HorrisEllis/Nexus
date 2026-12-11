@@ -58,7 +58,7 @@ phases:
       is removed (his: "this setting in the settings is redundant"), with what it showed (reachable or not) moved to COS's systems list.
     proof: "a port changed in COS is the one Clear Glass uses, with no setting of its own"
   CGE5_sign_in_buttons_like_app_passwords:
-    status: MAPPED 2026-12-11 (expanded: Clear Glass Lite as the login helper; see ADDENDUM 2026-12-11)
+    status: BUILT 0.60.890 (live run on his sign-ins open; see ADDENDUM 2026-12-11, built)
     depends_on: [CGE3_web_models_as_engines, TN4_tools_and_the_forge_are_data]
     files: [inference/providers.json, clear-glass/src/accounts/login-portal.js, cos/ui/models/index.html]
     james: '"with login to agent buttons in the model server like theyre app passwords that link straight to the login for the agents to login for guardian. like how the login with chatgpt, claude like its the login portals like app passwords but with the standard provider login" (2026-11-26)'
@@ -156,3 +156,24 @@ addendum_2026_11_29_internet:
 # Proof: from the model server's screen he signs in to a provider by its button, its row turns signed in, it appears in Copilot's model menu, and
 # a message to it comes back as that provider's answer; a closed window still answers (hidden); sign-out removes it from the menu.
 
+
+# ADDENDUM 2026-12-11, built (0.60.890) — CGE5: Guardian stripped down into Lite's inference engine; plain text; in the background (his)
+# James, 2026-12-11, after the plan above: "build it. but add the node anchor to the dom mutator to stabilize it" · "clearglass. cleardriver" ·
+# then, mid-build: "no json! least amount of tokens. all cli based. make sure it runs in the background and uses what guardian used to. maybe we
+# can strip guradian down to the smallest version to make into an inference engine".
+# What changed from the plan above, by his newer words (§8.8): no JSON on the wire or in a settings file (the plan's /logins, /ask {login,prompt}
+# became plain-text routes, the site table lives in the page code); the ask is Guardian's own (guardian/userscript-claude.js injectText, submit,
+# startWatch, _replyText, _nexusAnchor), not warp-ui's orchestrate.js; Lite runs with no window (--background) and a CLI (cgl serve|models|ask|
+# login|logout|rename). The coder's reading of "clearglass. cleardriver": Lite is Clear Glass's and its driver is this page ask, to confirm.
+# Built:
+#   clear-glass/lite/infer/page.js     the ask in the page: anchor first, then each provider's selectors; the old answer never taken; settled on
+#                                      three equal reads, the page quiet 1.2 s and not answering; nothing found → the next click picks it
+#   clear-glass/lite/infer/anchors.js  userData/anchors, one line per provider and role
+#   clear-glass/lite/infer/engine.js   127.0.0.1:7712, plain text: /health /models /ask /progress /login /logout /rename
+#   clear-glass/lite/main.js, cli.js, config.js (enginePort), interaction-contract.json, README.md, CLAUDE.md
+#   inference/web.eg, web-call.eg, answer.eg (route.eg's answer reading moved, unchanged), route.eg (send_text, call_text), door.eg (web jobs,
+#     /api/web/*), inference.eg (DOOR_SOURCES)
+#   clear-glass/compartment.eg (process clear-glass-lite, on demand), raid/copilot/chat/server.js and index.html (through the model server)
+# Proof: tests/modules/clear-glass-lite-infer.test.js 6/6; test-ai-logins 9/9 (AIL-06 expanded); inference/test/web.test.eg 6/6.
+# Not done here, said: the door runs only on Windows (built, 448,512 B, not run); the cos/ui/models row (Copilot's ⚙ › Logins is the screen
+# today); the live sign-in and ask on each provider, his.
