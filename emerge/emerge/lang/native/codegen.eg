@@ -772,6 +772,9 @@ let BUILTINS = {
   surface_rate: ["rt_b_surface_rate", 1, 1],                   // the tick's rate (2026-12-05, EGX motion); Windows only, like the surface door
   surface_dropped: ["rt_b_surface_dropped", 0, 0],             // the paths of files dropped on the window (2026-12-10, after "drop")
   surface_corners: ["rt_b_surface_corners", 1, 1],           // the window's corners, as Looking Glass asks (2026-12-10)
+  // the speaker door (2026-12-11, Emergence's map P3; his "it needs to be live"): 16-bit PCM to the card through a ring; Windows only so far
+  speaker_open: ["rt_b_speaker_open", 2, 2], speaker_room: ["rt_b_speaker_room", 0, 0], speaker_write: ["rt_b_speaker_write", 1, 1],
+  speaker_close: ["rt_b_speaker_close", 0, 0],
   net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1],
   net_poll: ["rt_b_net_poll", 1, 1],
   // the door's side (CIE10, 2026-12-02 his "Replace node with emerge"): listen, accept, read what arrived
@@ -799,6 +802,7 @@ fn rt_name_of(name, b) {
 fn surface_gate(name) {
   if name == "surface_open" { WINDOWED = true }
   if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
+  if name starts_with "speaker_" and TARGET != "windows" { refuse("{name} (the speaker door is answered on Windows so far; --target windows)") }
   if name starts_with "net_" and TARGET != "windows" { refuse("{name} (localhost sockets are answered on Windows so far; --target windows)") }
   if name == "proc_pid" and TARGET != "windows" { refuse("proc_pid (Windows only so far; --target windows)") }
   if name == "env_set" and TARGET != "windows" { refuse("env_set (Windows only so far; --target windows)") }

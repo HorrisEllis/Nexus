@@ -1,0 +1,25 @@
+// CHANGELOG-0.60.888: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-888-2026-12-11-the-speaker-door : section id "changelog.0.60.888.s-0-60-888-2026-12-11-the-speaker-door" uuid "5c1e7a42-9b3d-4f08-a6e2-1d8f3b70c888" {
+  # 0.60.888 — 2026-12-11 — the speaker door: Emerge's runtime plays sound
+  James, 2026-12-11: "it needs to be live" · "its lagging" · "a real-time audio thread of its own … do it. as quick as possible" · 2026-12-10: "Realtime or it's worthless"
+
+  - Four builtins, Windows only (any other target refuses them by name, as the surface door does): speaker_open(rate, channels) → true,
+    or false when the card refuses · speaker_room() → frames it can take now · speaker_write(bytes) → frames taken (16-bit little-endian
+    PCM, channels interleaved; what does not fit is not taken) · speaker_close(). Emergence's map, ADDENDUM 2026-12-10 (b) P3, as written.
+  - Under them: WINMM's plain waveOut, no COM. One VirtualAlloc block: the device handle, WAVEFORMATEX, 32 WAVEHDRs, 32 buffers of 256
+    frames (5.8 ms each at 44.1 kHz; 8 of 1024 queued 186 ms, his "its lagging"). The timer runs at 1 ms while the speaker is open
+    (timeBeginPeriod), handed back at speaker_close, so an engine that sleeps between top-ups keeps a small lead.
+  - A door only: the sound is computed by the program. Its first user is Looking Glass's Emergence: the music zip's engine
+    (apps/emergence/zips-src/music/engine/main.eg) runs as its own process, told notes and knobs over the packet door, and tops the
+    speaker up to its lead.
+  - Proof (Looking Glass apps/emergence tests/live.eg, built with this compiler): the engine builds from the zip's source and starts
+    (about 1 s), plays a held note with a knob turned while it sounds, and quits cleanly when told. The wobble bass makes 3730 ms of sound
+    in 1294 ms (engine test).
+  - Found: the live test and a running Emergence both took UDP port 47810; the test's quit reached the running canvas's engine. Fixed in
+    Looking Glass (the canvas takes the first free port), not here.
+  - The Emergence repository's core/ copy got a second door the same morning (audio_open, audio_write, audio_free, audio_close; its commit
+    75827e9, "not yet tested"). Emergence builds with this compiler (Looking Glass build.sh EMERGE_BIN), so that copy is unused: one door
+    is this one.
+  - 0.60.887 stays the old spec compiler's archive, as 0.60.886 named it.
+}

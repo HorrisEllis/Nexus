@@ -490,6 +490,139 @@ fn rt_b_surface_dropped() {
   return l
 }
 
+// ── the speaker door (2026-12-11; Emergence's map, ADDENDUM 2026-12-10 (b) P3: "speaker_open(rate, channels) · speaker_room() · speaker_write
+// (samples) · speaker_close(). Windows: waveOutOpen with a ring of buffers"). James Brooks, 2026-12-11: "it needs to be live" · "Realtime or
+// it's worthless" (2026-12-10) · "do not lose a single bit of capability from eravos canva". A door only: the sound is computed by the
+// program (Emerge's own engine); this hands 16-bit PCM to the card. WINMM's plain waveOut, no COM: the engine's own device layer (EMG29a)
+// replaces what is under these four words without the program changing.
+//   speaker_open(rate, channels) → true | false (the card refused) · speaker_room() → frames it can take now (0 while the ring is full)
+//   speaker_write(bytes) → frames taken: 16-bit little-endian samples, channels interleaved; what does not fit is not taken (write the rest
+//   when there is room) · speaker_close() → the ring stopped and handed back
+// One VirtualAlloc block: +0 the device handle · +16 WAVEFORMATEX (18 bytes) · +128 SP_N WAVEHDRs of 48 bytes · +4096 SP_N buffers.
+// 32 buffers of 256 frames (5.8 ms each at 44.1 kHz): the program keeps as few queued as it can bear; the ring only bounds it (2026-12-11,
+// his "its lagging": 8 of 1024 queued 186 ms).
+let SP_N = 32
+let SP_FRAMES = 256
+var sp_mem = 0
+var sp_dev = 0
+var sp_ch = 0
+var sp_next = 0
+
+fn sp_put(a, v, n) {
+  var i = 0
+  var x = v
+  while i < n {
+    mem_set8(a + i, x & 255)
+    x = x >> 8
+    i = i + 1
+  }
+  return 0
+}
+fn sp_hdr(i) = sp_mem + 128 + i * 48
+fn sp_buf(i) = sp_mem + 4096 + i * SP_FRAMES * sp_ch * 2
+// a buffer is free when it was never sent, or the card is done with it (WHDR_DONE, dwFlags +24 bit 0)
+fn sp_free(i) {
+  let h = sp_hdr(i)
+  if mem_get8(h + 28) == 0 { return 1 }
+  return mem_get8(h + 24) & 1
+}
+
+fn rt_b_speaker_open(rv, cv) {
+  let rate = win_need_num(rv, "speaker_open: the rate")
+  let ch = win_need_num(cv, "speaker_open: the channels")
+  if rate < 8000 or rate > 192000 { rt_fail("speaker_open: the rate is 8000 to 192000") }
+  if ch < 1 or ch > 2 { rt_fail("speaker_open: 1 or 2 channels") }
+  if sp_dev != 0 { rt_fail("speaker_open: the speaker is open already (speaker_close first)") }
+  sp_ch = ch
+  if sp_mem == 0 { sp_mem = win_call("VirtualAlloc", 0, 4096 + SP_N * SP_FRAMES * 4, 12288, 4, 0, 0, 0) }
+  if sp_mem == 0 { rt_fail("speaker_open: no memory for the ring") }
+  let fmt = sp_mem + 16
+  sp_put(fmt, 1, 2)
+  sp_put(fmt + 2, ch, 2)
+  sp_put(fmt + 4, rate, 4)
+  sp_put(fmt + 8, rate * ch * 2, 4)
+  sp_put(fmt + 12, ch * 2, 2)
+  sp_put(fmt + 14, 16, 2)
+  sp_put(fmt + 16, 0, 2)
+  mem_set(sp_mem, 0)
+  if win_dw(win_call("WINMM.dll:waveOutOpen", sp_mem, 4294967295, fmt, 0, 0, 0, 0)) != 0 { return FALSE }
+  sp_dev = mem_get(sp_mem)
+  // the timer at 1 ms while the speaker is open (2026-12-11, his "do it. as quick as possible": an engine waking every 15.6 ms cannot keep a
+  // small lead): Sleep, select and the window timer then wake within a millisecond. Given back at speaker_close.
+  win_call("WINMM.dll:timeBeginPeriod", 1, 0, 0, 0, 0, 0, 0)
+  var i = 0
+  while i < SP_N {
+    let h = sp_hdr(i)
+    mem_set(h, sp_buf(i))
+    sp_put(h + 8, SP_FRAMES * ch * 2, 4)
+    sp_put(h + 12, 0, 4)
+    mem_set(h + 16, 0)
+    sp_put(h + 24, 0, 4)
+    sp_put(h + 28, 0, 4)
+    mem_set(h + 32, 0)
+    mem_set(h + 40, 0)
+    win_call("WINMM.dll:waveOutPrepareHeader", sp_dev, h, 48, 0, 0, 0, 0)
+    i = i + 1
+  }
+  sp_next = 0
+  return TRUE
+}
+
+fn rt_b_speaker_room() {
+  if sp_dev == 0 { return rt_mknum(0) }
+  var n = 0
+  var i = 0
+  while i < SP_N {
+    if sp_free(i) == 1 { n = n + 1 }
+    i = i + 1
+  }
+  return rt_mknum(n * SP_FRAMES)
+}
+
+fn rt_b_speaker_write(b) {
+  if sp_dev == 0 { rt_fail("speaker_write: the speaker is not open (speaker_open first)") }
+  if rt_kind(b) != K_BYTES { rt_fail2("speaker_write: the samples must be bytes (16-bit PCM), got ", rt_type_name(b)) }
+  let frame = sp_ch * 2
+  let total = mem_get(b + 8)
+  var at = 0
+  while total - at >= frame and sp_free(sp_next) == 1 {
+    var n = total - at
+    if n > SP_FRAMES * frame { n = SP_FRAMES * frame }
+    var whole = 0
+    while whole + frame <= n { whole = whole + frame }
+    let h = sp_hdr(sp_next)
+    mem_copy(sp_buf(sp_next), b + 16 + at, whole)
+    sp_put(h + 8, whole, 4)
+    sp_put(h + 24, 2, 4)                // WHDR_PREPARED, its DONE cleared
+    sp_put(h + 28, 1, 4)                // sent once: dwLoops is ours to mark it (no loop flag is set, so the card reads none)
+    win_call("WINMM.dll:waveOutWrite", sp_dev, h, 48, 0, 0, 0, 0)
+    at = at + whole
+    sp_next = sp_next + 1
+    if sp_next == SP_N { sp_next = 0 }
+  }
+  var frames = 0
+  var c = 0
+  while c + frame <= at {
+    c = c + frame
+    frames = frames + 1
+  }
+  return rt_mknum(frames)
+}
+
+fn rt_b_speaker_close() {
+  if sp_dev == 0 { return NULL }
+  win_call("WINMM.dll:waveOutReset", sp_dev, 0, 0, 0, 0, 0, 0)
+  var i = 0
+  while i < SP_N {
+    win_call("WINMM.dll:waveOutUnprepareHeader", sp_dev, sp_hdr(i), 48, 0, 0, 0, 0)
+    i = i + 1
+  }
+  win_call("WINMM.dll:waveOutClose", sp_dev, 0, 0, 0, 0, 0, 0)
+  win_call("WINMM.dll:timeEndPeriod", 1, 0, 0, 0, 0, 0, 0)
+  sp_dev = 0
+  return NULL
+}
+
 // ── localhost sockets (2026-12-02, the demo's bridge to COS's HTTP routes on :7799; the same piece as CIE10 and GIT5) ──
 // To this machine only (127.0.0.1): a program reaches another system through its API routes (AXIOMS §5.9), never outside the machine yet.
 //   net_open(port) → handle | null (refused) · net_send(h, text) → bytes sent (fewer when the connection went) · net_recv(h) → text, read until the
