@@ -1,0 +1,24 @@
+.welcome-mark {
+  font-family: var(--font-display);
+  font-size: 68px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, var(--cyan), var(--violet), var(--magenta));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mark-shift 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .welcome-mark { animation: none; background-position: 0% center; } }
+@keyframes mark-shift {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+.welcome-sub {
+  color: var(--paper-dim);
+  font-size: 14px;
+  margin: 10px 0 44px;
+  letter-spacing: 0.05em;
+}

@@ -1,0 +1,45 @@
+/* ── Tokens ──────────────────────────────────────────────────────────────
+   Subject: Warp's own domain — Effects flowing through an interconnected
+   Drawbridge network. Bright, colorful, in motion — the background IS
+   that network, literally, not a decorative pattern.
+   bg-1/bg-2   deep indigo-violet gradient ends (not flat black)
+   paper       bright warm-white text
+   cyan/magenta/amber/violet   the four accent hues traveling the network
+   display: a rounded geometric sans — energetic, not the blueprint serif
+   body:    clean humanist sans
+   mono:    contract data only
+─────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --bg-1: #150C2E;
+  --bg-2: #1F1250;
+  --ink-2: #241a4d;
+  --grid: #382a6e;
+  --paper: #F5F2FF;
+  --paper-dim: #B3A6E0;
+
+  --cyan: #4FE3C1;
+  --magenta: #FF5DA2;
+  --amber: #FFC857;
+  --violet: #9D7BFF;
+
+  --teal: #4FE3C1;
+  --rust: #FF5D7A;
+
+  --titlebar-h: 32px;
+
+  --font-display: Futura, 'Century Gothic', 'Segoe UI', sans-serif;
+  --font-body: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-1);
+  color: var(--paper);
+  font-family: var(--font-body);
+  overflow: hidden; /* the network canvas + screens manage their own scroll */
+}

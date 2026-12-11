@@ -1,0 +1,16 @@
+{
+  "name": "warp-ui",
+  "version": "0.1.0",
+  "description": "Electron UI for Warp — an AI-assisted Contract builder for Drawbridges. Same architectural shape as clear-glass-lite: main/preload/renderer, a local HTTP+SSE engine (contract-engine) the renderer and any future CLI both talk to, zero NEXUS/Guardian wiring by default.",
+  "main": "main.js",
+  "author": "James Brooks (Erosmancer)",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "NODE_ENV=development electron ."
+  },
+  "dependencies": {
+    "electron": "^42.5.0"
+  }
+}

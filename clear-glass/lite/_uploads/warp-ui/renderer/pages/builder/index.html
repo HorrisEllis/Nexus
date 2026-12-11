@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Warp — Contract Builder</title>
+<link rel="stylesheet" href="../../shared/styles/tokens.css" />
+<link rel="stylesheet" href="../../shared/styles/network-bg.css" />
+<link rel="stylesheet" href="../../shared/styles/titlebar.css" />
+<link rel="stylesheet" href="../../shared/styles/components.css" />
+<link rel="stylesheet" href="builder.css" />
+</head>
+<body>
+  <canvas id="network-bg"></canvas>
+
+  <div class="app-shell">
+    <div class="app-titlebar">
+      <span class="app-titlebar__label">Warp</span>
+      <div class="app-titlebar__controls">
+        <button id="win-minimize" class="win-btn" aria-label="Minimize">─</button>
+        <button id="win-close" class="win-btn win-btn--close" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <section class="page-builder">
+      <header class="builder-titlebar">
+        <div class="builder-titlebar__mark">WARP</div>
+        <div class="builder-titlebar__label">Contract Builder</div>
+        <div class="builder-titlebar__status">
+          <span id="engine-dot" class="dot dot--off"></span>
+          <span id="engine-label">engine: checking…</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="pane pane--input">
+          <label class="field-label" for="project-name">Project name</label>
+          <input id="project-name" class="text-input" type="text" placeholder="e.g. drawbridge-cache-network" />
+
+          <label class="field-label" for="intent">Intent — describe what this Drawbridge should do</label>
+          <textarea id="intent" class="text-area" rows="6" placeholder="e.g. Take an incoming request Effect and produce a cache-key Effect, rejecting anything missing a stable id."></textarea>
+
+          <button id="draft-btn" class="btn btn--primary">Draft Contract</button>
+          <p id="draft-error" class="error-text" hidden></p>
+
+          <h2 class="section-heading">Saved contracts</h2>
+          <ul id="contract-list" class="contract-list">
+            <li class="empty-note">Nothing saved yet.</li>
+          </ul>
+        </section>
+
+        <section class="pane pane--draft">
+          <div class="drafting-card" id="drafting-card">
+            <div class="corner corner--tl"></div>
+            <div class="corner corner--tr"></div>
+            <div class="corner corner--bl"></div>
+            <div class="corner corner--br"></div>
+
+            <div class="card-empty" id="card-empty">
+              Describe an intent on the left, then draft. The contract fills in field by field, live.
+            </div>
+
+            <div class="card-fields" id="card-fields" hidden>
+              <div class="leaf" data-field="goal">
+                <div class="leaf__label">goal</div>
+                <div class="leaf__value" id="field-goal"></div>
+              </div>
+              <div class="leaf" data-field="expects">
+                <div class="leaf__label">expects</div>
+                <div class="leaf__value" id="field-expects"></div>
+              </div>
+              <div class="leaf" data-field="end_state">
+                <div class="leaf__label">end_state</div>
+                <div class="leaf__value" id="field-end_state"></div>
+              </div>
+              <div class="leaf" data-field="schema">
+                <div class="leaf__label">schema</div>
+                <pre class="leaf__value leaf__value--mono" id="field-schema"></pre>
+              </div>
+              <div class="leaf leaf--version" data-field="version">
+                <div class="leaf__label">version</div>
+                <div class="leaf__value leaf__value--mono" id="field-version"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="save-btn" class="btn btn--accent" hidden>Save Contract</button>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script src="../../shared/scripts/network-background.js"></script>
+  <script src="../../shared/scripts/titlebar.js"></script>
+  <script src="builder.js"></script>
+</body>
+</html>

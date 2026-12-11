@@ -1,0 +1,47 @@
+{
+  "name": "warp-ui",
+  "version": "0.1.0",
+  "http_routes": {
+    "base": "http://127.0.0.1:<contractEnginePort, default 7940>",
+    "routes": [
+      { "method": "POST", "path": "/draft", "body": { "intent": "string, required", "projectName": "string, optional" }, "returns": "{ ok, contract }" },
+      { "method": "POST", "path": "/save", "body": { "projectName": "string, required", "contract": "object, required" }, "returns": "{ ok, path }" },
+      { "method": "GET", "path": "/contracts", "returns": "{ ok, contracts }" },
+      { "method": "GET", "path": "/verdict", "returns": "{ ok, verdict, passed, total, leaves }" },
+      { "method": "GET", "path": "/channel", "returns": "text/event-stream — events: draft.start, draft.complete, draft.error, contract.saved" },
+      { "method": "GET", "path": "/health", "returns": "{ ok, uptime, providers }" }
+    ]
+  },
+  "ipc_channels": [
+    { "channel": "config:get", "direction": "renderer -> main", "returns": "full config object" },
+    { "channel": "config:set", "direction": "renderer -> main", "args": ["key", "value"] },
+    { "channel": "log:tail", "direction": "renderer -> main", "args": ["n"], "returns": "string" },
+    { "channel": "log:clear", "direction": "renderer -> main" },
+    { "channel": "engine:port", "direction": "renderer -> main", "returns": "number" }
+  ],
+  "config_keys": {
+    "contractEnginePort": "number, default 7940",
+    "ollamaHost": "string, default 127.0.0.1",
+    "ollamaPort": "number, default 11434",
+    "ollamaModel": "string, default llama3"
+  },
+  "provider_handshake_shape": {
+    "id": "string",
+    "rating": { "tier": "string", "cost": "number|null", "capability": "number|null" },
+    "method": "single-shot | agentic",
+    "handshake": {
+      "kind": "ollama | http | guardian-queue | ...",
+      "streams": "boolean — true only if this provider can emit intermediate steps",
+      "connect": "() => Promise<boolean>",
+      "call": "(payload) => Promise<string>"
+    }
+  },
+  "contract_shape": {
+    "goal": "string — intent, one sentence",
+    "expects": "string — condition the incoming Effect must satisfy",
+    "end_state": "string — condition the output must satisfy",
+    "schema": { "requiredKeys": "string[]", "types": "{ [key]: string }" },
+    "version": "string — semver-ish, bump invalidates cached QC results"
+  },
+  "note": "Every claim above is cross-checked against the real code in this package, not transcribed from memory — same convention clear-glass-lite established."
+}

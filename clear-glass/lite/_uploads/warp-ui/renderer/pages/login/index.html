@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Warp — Connect an assistant</title>
+<link rel="stylesheet" href="../../shared/styles/tokens.css" />
+<link rel="stylesheet" href="../../shared/styles/network-bg.css" />
+<link rel="stylesheet" href="../../shared/styles/titlebar.css" />
+<link rel="stylesheet" href="../../shared/styles/components.css" />
+<link rel="stylesheet" href="../../shared/styles/layout.css" />
+<link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <canvas id="network-bg"></canvas>
+
+  <div class="app-shell">
+    <div class="app-titlebar">
+      <span class="app-titlebar__label">Warp</span>
+      <div class="app-titlebar__controls">
+        <button id="win-minimize" class="win-btn" aria-label="Minimize">─</button>
+        <button id="win-close" class="win-btn win-btn--close" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <section class="screen screen--login">
+      <h1 class="screen-title">Connect an assistant</h1>
+      <p class="screen-sub">Log in with at least one, the normal way — nothing else to configure.</p>
+      <div id="provider-rows"></div>
+      <button id="login-next-btn" class="btn btn--primary btn--wide" disabled>Next</button>
+    </section>
+  </div>
+
+  <script src="../../shared/scripts/network-background.js"></script>
+  <script src="../../shared/scripts/titlebar.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

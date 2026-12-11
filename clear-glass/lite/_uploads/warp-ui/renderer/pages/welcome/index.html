@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Warp — Contract Builder</title>
+<link rel="stylesheet" href="../../shared/styles/tokens.css" />
+<link rel="stylesheet" href="../../shared/styles/network-bg.css" />
+<link rel="stylesheet" href="../../shared/styles/titlebar.css" />
+<link rel="stylesheet" href="../../shared/styles/components.css" />
+<link rel="stylesheet" href="../../shared/styles/layout.css" />
+<link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <canvas id="network-bg"></canvas>
+
+  <div class="app-shell">
+    <div class="app-titlebar">
+      <span class="app-titlebar__label">Warp</span>
+      <div class="app-titlebar__controls">
+        <button id="win-minimize" class="win-btn" aria-label="Minimize">─</button>
+        <button id="win-close" class="win-btn win-btn--close" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <section class="screen screen--welcome">
+      <div class="welcome-mark">WARP</div>
+      <p class="welcome-sub">Contract Builder</p>
+      <button id="begin-btn" class="btn btn--primary btn--wide">Let's begin</button>
+    </section>
+  </div>
+
+  <script src="../../shared/scripts/network-background.js"></script>
+  <script src="../../shared/scripts/titlebar.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

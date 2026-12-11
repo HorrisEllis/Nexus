@@ -576,3 +576,7 @@ phases_addendum_2026_11_22:
 # Found by the tests: in Emerge "{{" is an escaped brace, so the seeded macro held {prompt} and his words would never have gone in. Fixed ("\{\{prompt\}\}"), and AC18-05 now checks the length.
 # Changed from Guardian's selectors (the coder's): ChatGPT busy no longer includes [class*="loading"], and Gemini's no longer [aria-label*="Stop"] (both match parts that are always on the page, so an ask would never settle); ChatGPT's stop button added. Not checked on the live sites.
 # Not done: slices b and c; the live sign-in and ask (his machine); his existing ChatGPT/Gemini logins made in 0.60.861 have no bookmark yet: Open / Sign in on each, under Copilot's ⚙ › Logins, makes it.
+# ADDENDUM 2026-12-11 — AC18 superseded as the road by CGE5's Clear Glass Lite (his: "clearglass isn't meant to need the renderer" · "like app logins.
+# opens/runs clearglass to login to add it the model server. so we can use it for copilot"). Slices a and a2 stay (§0.3); slice b (inference and RAID
+# routing) is built through the model server's web models instead (docs/2026-11-26-clear-glass-engine-phasemap.spec, ADDENDUM 2026-12-11).
+

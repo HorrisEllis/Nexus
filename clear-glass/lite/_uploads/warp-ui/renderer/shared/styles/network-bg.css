@@ -1,0 +1,14 @@
+#network-bg {
+  position: fixed;
+  top: var(--titlebar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  display: block;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}

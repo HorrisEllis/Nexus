@@ -58,7 +58,7 @@ phases:
       is removed (his: "this setting in the settings is redundant"), with what it showed (reachable or not) moved to COS's systems list.
     proof: "a port changed in COS is the one Clear Glass uses, with no setting of its own"
   CGE5_sign_in_buttons_like_app_passwords:
-    status: OPEN
+    status: MAPPED 2026-12-11 (expanded: Clear Glass Lite as the login helper; see ADDENDUM 2026-12-11)
     depends_on: [CGE3_web_models_as_engines, TN4_tools_and_the_forge_are_data]
     files: [inference/providers.json, clear-glass/src/accounts/login-portal.js, cos/ui/models/index.html]
     james: '"with login to agent buttons in the model server like theyre app passwords that link straight to the login for the agents to login for guardian. like how the login with chatgpt, claude like its the login portals like app passwords but with the standard provider login" (2026-11-26)'
@@ -124,3 +124,35 @@ addendum_2026_11_29_internet:
         - 'index_of("github") == { tool: "clear-glass.search-engine", site: "github.com" }'
         - 'index_of("ui images") == { tool: "clear-glass.search-engine", site: "images" }'
       proof: "Copilot asked to find a GitHub repo for a canvas library opens it through Clear Glass, reads its README, and answers with the link; the calls show on the canvas"
+
+# ADDENDUM 2026-12-11 — CGE5 and CGE3 expanded: app logins through Clear Glass Lite, each login a model in the model server (his)
+# James, 2026-12-11, first: "clearglass isn't meant to need the renderer. like the copilot chat settings for logins, lkke it was meant to be
+# extremely light version of clearglass that doesnt need to run the entire engine. like you could also hook yourself in. like the login buttons are
+# meant to be their then it opens the login for provider in clearglass light an d then adds to th model menu in the chat when sucessfully added."
+# Then, uploading clear-glass-lite-6.zip and warp-ui_12.zip: "like app logins. opens/runs clearglass to login to add it the model server. so we can
+# use it for copilot"
+# What the uploads are (read whole, 2026-12-11): clear-glass-lite (Electron, 2,731 lines, Electron its only dependency): a login hub, one window and
+# one persist: partition per account, an account counted signed in only once its partition holds a cookie for the provider's hosts, userscripts,
+# guardian-lite (a local capture API). warp-ui (1,305 lines): the same logins plus the ask (login/automation/orchestrate.js: type once into the
+# account's window, hidden when none is open, wait for the answer to settle, read it back; selectors lifted from Guardian's userscripts for ChatGPT
+# and Gemini), and a contract builder. Both say they were not run live.
+# The gap he named: AC18 slices a and a2 (docs/2026-11-13-one-place-for-accounts-phasemap.spec) put the lite hub and the ask inside full Clear Glass,
+# so they need the whole engine ("requires: Clear Glass running"). That is kept (§0.3) and superseded as the road once this works.
+# His decisions, 2026-12-11, asked with the options side by side:
+#   - the helper: "Lite as-is, now" (his upload as the light helper at the edge, started by COS; an Emerge rebuild with a WebView2 door later). This
+#     departs from his 2026-12-10 "emerge code only" by his own choice for now; the Emerge rebuild stays open.
+#   - Claude: "Claude by page login too" (the coder said the supported route is an API key, and that driving claude.ai's page can break and may go
+#     against its terms; his call, made knowing it).
+#   - ChatGPT, Gemini, Perplexity by their pages: "Yes, my accounts, my risk" (the coder said their terms restrict automated use).
+# Mapped, by his axioms: Clear Glass Lite lives at clear-glass/lite/ (Clear Glass's, §5.15), one engine process COS supervises (SR2, like each
+# llama-server), asked by the model server through its route the way inference/engine.eg asks an engine (/health; /logins; /login {provider}, which
+# opens the provider's sign-in window for him; /ask {login, prompt}, which types in the account's own window, hidden when closed, and reads the
+# answer back). The model server (inference) lists each signed-in login as a model (inference/models.eg, kind web), so Copilot's menu under the chat
+# bar (SIGNED IN, already drawn from the web models) and RAID's routing get it with no change of their own. The model server's screen
+# (cos/ui/models) shows one row per provider and account, like app passwords, with Sign in. Selectors for Claude and Perplexity are lifted from
+# guardian/userscript-claude.js and userscript-perplexity.js, as warp-ui lifted ChatGPT's and Gemini's.
+# Order: lite at clear-glass/lite with the engine face (backend) → the model server's web models (inference) → the route and command row → the
+# screen; then the live sign-in and ask, on his machine.
+# Proof: from the model server's screen he signs in to a provider by its button, its row turns signed in, it appears in Copilot's model menu, and
+# a message to it comes back as that provider's answer; a closed window still answers (hidden); sign-out removes it from the menu.
+
