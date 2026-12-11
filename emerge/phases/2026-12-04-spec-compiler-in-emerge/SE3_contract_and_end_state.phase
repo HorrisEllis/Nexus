@@ -7,11 +7,11 @@ intent: null
 summary: SE3_contract_and_end_state (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796417913749
+exported_at: 1796996612649
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913749
-lastSeenAt: 1796417913749
+firstSeenAt: 1796996612649
+lastSeenAt: 1796996612649
 fingerprint: null
 payload:
   id: SE3_contract_and_end_state
@@ -26,4 +26,4 @@ payload:
     - SE1_a_spec_is_an_emerge_file
   blocks: []
   spec: null
-  graph: 2eba823f93170db2
+  graph: 78a34b2353d6f0a0

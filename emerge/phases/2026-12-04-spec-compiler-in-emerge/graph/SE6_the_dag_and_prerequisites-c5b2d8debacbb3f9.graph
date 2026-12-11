@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913758
+exported_at: 1796996612660
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913758
-lastSeenAt: 1796417913758
+firstSeenAt: 1796996612660
+lastSeenAt: 1796996612660
 fingerprint: null
 payload:
   for: SE6_the_dag_and_prerequisites
@@ -48,14 +48,13 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
-    blockedBy:
-      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+    blockedBy: []
     unlocks:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
     conflicts: []
     dangling: []
     lines:
-      - layer 4 · blocked by SE4_the_gaps
+      - layer 4 · ready
       - 'depends on (1): SE4_the_gaps · all upstream 5'
       - >-
         needed by (1): SE7_a_gate_on_every_edge · all downstream 5 · finishing it unlocks

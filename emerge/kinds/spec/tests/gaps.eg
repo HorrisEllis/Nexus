@@ -1,0 +1,65 @@
+// emerge/kinds/spec/tests/gaps.eg — every gap between the contract and the end state (MOD-SPEC-GAPS, SE4). Run from the repository's folder:
+// emerge.exe emerge/kinds/spec/tests/gaps.eg -o <exe> --test --target windows, then the exe.
+// SE4's proof: "a fixture spec with three known holes yields exactly those three gaps, at their levels".
+use "../shape.eg" as SH
+use "../gaps.eg" as G
+
+let SHAPE = SH.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
+fn base(): string = read_file(FIXTURE)
+
+fn ids(r: map): list = map(r.gaps, fn(g) = g.id)
+
+fn has_id(r: map, id: string): bool {
+  for g in r.gaps {
+    if g.id == id { return true }
+  }
+  return false
+}
+
+fn find(r: map, id: string): any {
+  for g in r.gaps {
+    if g.id == id { return g }
+  }
+  return null
+}
+
+// bodies stated for store and format; reader's left out
+fn with_two_bodies(t: string): string {
+  let a = replace(t, "      fails = \"nothing stored\"\n", "      fails = \"nothing stored\"\n      body = \"fn store(b) = b\"\n")
+  return replace(a, "      fails = \"bytes that are not the format\"\n", "      fails = \"bytes that are not the format\"\n      body = \"fn format(b) = b\"\n")
+}
+
+test "nothing stated but the shape: each part's body is a gap one level inside it, the most pressed first" {
+  let r = G.of(base(), SHAPE)
+  expect not r.ok and len(r.gaps) == 3, json(ids(r))
+  expect r.gaps[0].id == "body:store.body" and r.gaps[0].tension == 3 and r.gaps[0].level == 1, json(r.gaps[0])
+  expect find(r, "body:format.body").level == 2 and find(r, "body:reader.body").level == 3, json(ids(r))
+  expect find(r, "body:reader.body").tension == 1, json(find(r, "body:reader.body"))
+}
+
+test "three known holes yield exactly those three gaps, at their levels" {
+  var t = with_two_bodies(base())
+  t = replace(t, "      needs = [\"text\"]\n", "      needs = [\"text\", \"proof\"]\n")
+  t = replace(t, "    sources = []\n", "")
+  let r = G.of(t, SHAPE)
+  expect len(r.gaps) == 3, json(ids(r))
+  expect has_id(r, "body:reader.body") and has_id(r, "chain:proof") and has_id(r, "context:context.sources"), json(ids(r))
+  expect find(r, "body:reader.body").level == 3 and find(r, "chain:proof").level == 0, json(r.gaps)
+}
+
+test "every gap names what is missing and the constraint it blocks (pillar:gap's own fails)" {
+  var t = replace(base(), "    purpose = \"Emerge reads its own text\"\n", "")
+  t = replace(t, "    holds = [\"nothing is read that was not written\", \"the text keeps its causes\"]\n", "    says = \"x\"\n")
+  let r = G.of(t, SHAPE)
+  for g in r.gaps {
+    expect len(str(g.missingVariable)) > 0 and len(str(g.affectedConstraint)) > 0 and len(g.source) > 0, json(g)
+  }
+  expect has_id(r, "intent:intent.purpose") and has_id(r, "contract:contract.holds") and not has_id(r, "shape:intent"), json(ids(r))
+}
+
+test "a whole spec with every body stated has no gap" {
+  let t = replace(with_two_bodies(base()), "      fails = \"a form with no text\"\n", "      fails = \"a form with no text\"\n      body = \"fn reader(f) = f\"\n")
+  let r = G.of(t, SHAPE)
+  expect r.ok and len(r.gaps) == 0, json(ids(r))
+}

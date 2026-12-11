@@ -1,0 +1,31 @@
+// emerge/kinds/spec/tests/contract_end_state.eg — a spec's contract and end state, read (SE3). Run from the repository's folder:
+// emerge.exe emerge/kinds/spec/tests/contract_end_state.eg -o <exe> --test --target windows, then the exe.
+use "../shape.eg" as SH
+use "../contract.eg" as K
+use "../end_state.eg" as E
+
+let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
+fn spec_of(t: string): map = SH.read(t).spec
+fn base(): string = read_file(FIXTURE)
+
+test "contract: each thing that must hold is a constraint, in the spec's words" {
+  let k = K.of(spec_of(base()))
+  expect len(k.constraints) == 2 and k.constraints[0].says == "nothing is read that was not written", str(k.constraints)
+  expect len(k.gaps) == 0
+}
+
+test "contract: one that states nothing that must hold is a gap" {
+  let k = K.of(spec_of(replace(base(), "    holds = [\"nothing is read that was not written\", \"the text keeps its causes\"]\n", "    says = \"x\"\n")))
+  expect len(k.gaps) == 1 and k.gaps[0].box == "contract.holds", str(k.gaps)
+}
+
+test "end state: each expectation with the gives it needs" {
+  let e = E.of(spec_of(base()))
+  expect len(e.expectations) == 1 and e.expectations[0].name == "reads_own" and e.expectations[0].needs == ["text"], str(e.expectations)
+  expect len(e.gaps) == 0
+}
+
+test "end state: an expectation that names no give is a gap naming it" {
+  let e = E.of(spec_of(replace(base(), "      needs = [\"text\"]\n", "      needs = []\n")))
+  expect len(e.gaps) == 1 and e.gaps[0].box == "end_state.reads_own", str(e.gaps)
+}

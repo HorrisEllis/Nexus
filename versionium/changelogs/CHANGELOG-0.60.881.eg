@@ -1,0 +1,17 @@
+// CHANGELOG-0.60.881: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-881-2026-12-11-spec-compiler-se2-se4 : section id "changelog.0.60.881.s-0-60-881-2026-12-11-spec-compiler-se2-se4" uuid "815fdc2d-2021-40f8-ad3f-2bb031e9a4b6" {
+  # 0.60.881 — 2026-12-11 — the spec compiler in Emerge: a spec's context, intent, contract and end state read (SE2, SE3), every gap between them (SE4)
+  James, 2026-12-11: "just get the spec compiler completed. did you integrate the core logic into emerge? done with the zip?"
+
+  - SE2: emerge/kinds/spec/context.eg (history, relationships, and each source the context names, opened to see it is there; a context naming
+    none, or a source that cannot be read, is a gap) and intent.eg (functions, capabilities and purpose as declared; no purpose is a gap). 4/4.
+  - SE3: emerge/kinds/spec/contract.eg (each thing that must hold, a constraint in the spec's words) and end_state.eg (each expectation and the
+    gives it needs; one naming none is a gap). 4/4.
+  - SE4: emerge/kinds/spec/gaps.eg gathers every gap the readers find, in pillar:gap's shape (missingVariable, affectedConstraint, source,
+    level), one per hole, each with its tension (what waits on it, transitively; his "tension is how i create"), the most pressed first. A
+    part whose body the spec does not state is a gap one level inside it: what the build agents fill (SE10). 4/4; three known holes give
+    exactly three gaps at their levels.
+  - Answered: the spec compiler is Emerge code but not yet wired into Emerge (the spec kind does not run; not in emerge.units.eg): that is
+    SE9/SE11. The zip: done; its 03 patches are already in Nexus or superseded.
+}

@@ -1,0 +1,34 @@
+// emerge/kinds/spec/tests/context_intent.eg — a spec's context and intent, determined (SE2). Run from the repository's folder:
+// emerge.exe emerge/kinds/spec/tests/context_intent.eg -o <exe> --test --target windows, then the exe.
+use "../shape.eg" as SH
+use "../context.eg" as C
+use "../intent.eg" as I
+
+let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
+fn spec_of(t: string): map = SH.read(t).spec
+fn base(): string = read_file(FIXTURE)
+
+test "context: the sources it names are opened, each said found or not" {
+  let t = replace(base(), "    sources = []\n", "    sources = [\"emerge/kinds/spec/spec.kind.eg\", \"emerge/kinds/spec/no-such-file.eg\"]\n")
+  let c = C.of(spec_of(t))
+  expect len(c.sources) == 2 and c.sources[0].found and not c.sources[1].found, str(c.sources)
+  expect len(c.gaps) == 1 and find_text(c.gaps[0].why, "no-such-file.eg cannot be read") >= 0, str(c.gaps)
+  expect c.history == "narrow.test.eg's end state", str(c.history)
+}
+
+test "context: one that names no sources is a gap" {
+  let c = C.of(spec_of(replace(base(), "    sources = []\n", "")))
+  expect len(c.gaps) == 1 and c.gaps[0].box == "context.sources", str(c.gaps)
+  expect len(C.of(spec_of(base())).gaps) == 0
+}
+
+test "intent: as the spec declares it; one word alone is a list of one" {
+  let i = I.of(spec_of(replace(base(), "    functions = [\"read\"]\n", "    functions = \"read\"\n")))
+  expect i.functions == ["read"] and i.capabilities == ["read its own text"] and i.purpose == "Emerge reads its own text", str(i)
+  expect len(i.gaps) == 0
+}
+
+test "intent: no purpose is a gap" {
+  let i = I.of(spec_of(replace(base(), "    purpose = \"Emerge reads its own text\"\n", "")))
+  expect len(i.gaps) == 1 and i.gaps[0].box == "intent.purpose", str(i.gaps)
+}

@@ -118,3 +118,43 @@ modules:
       - "the blocks are read through shape.eg (read, block, items); a takes, gives or needs written as one string counts as a list of one"
     open:
       - "lib/intent-flow.js archived when chain.eg passes the same tests (IF-05 among them), the map's SE3 expansion"
+  MOD-SPEC-CONTEXT:
+    id: module:emerge:spec-context
+    path: emerge/kinds/spec/context.eg
+    phase: SE2_identity_context_intent (0.60.881)
+    state: built 0.60.881
+    test: emerge/kinds/spec/tests/context_intent.eg (4 passed, with MOD-SPEC-INTENT)
+    exports: ["of(spec) → { history, relationships, sources: [{ name, found }], gaps }"]
+    relationalfield_pipeline: ["context names its sources: none named is a gap; each named source is opened, one that cannot be read is a gap naming it"]
+  MOD-SPEC-INTENT:
+    id: module:emerge:spec-intent
+    path: emerge/kinds/spec/intent.eg
+    phase: SE2_identity_context_intent (0.60.881)
+    state: built 0.60.881
+    exports: ["of(spec) → { functions, capabilities, purpose, gaps }"]
+    relationalfield_pipeline: ["intent as the spec declares it, nothing inferred; no purpose is a gap"]
+  MOD-SPEC-CONTRACT:
+    id: module:emerge:spec-contract
+    path: emerge/kinds/spec/contract.eg
+    phase: SE3_contract_and_end_state (0.60.881)
+    state: built 0.60.881
+    test: emerge/kinds/spec/tests/contract_end_state.eg (4 passed, with MOD-SPEC-END-STATE)
+    exports: ["of(spec) → { constraints: [{ says, line }], gaps }"]
+    relationalfield_pipeline: ["each thing that must hold is a constraint in the spec's words; a contract stating none is a gap"]
+  MOD-SPEC-END-STATE:
+    id: module:emerge:spec-end-state
+    path: emerge/kinds/spec/end_state.eg
+    phase: SE3_contract_and_end_state (0.60.881)
+    state: built 0.60.881
+    exports: ["of(spec) → { expectations: [{ name, needs, line }], gaps }"]
+    relationalfield_pipeline: ["every end-state item names at least one give, or it is a gap naming it"]
+  MOD-SPEC-GAPS:
+    id: module:emerge:spec-gaps
+    path: emerge/kinds/spec/gaps.eg
+    phase: SE4_the_gaps (0.60.881)
+    state: built 0.60.881
+    test: emerge/kinds/spec/tests/gaps.eg (4 passed)
+    his: "all the gaps inbetween the contract and the end state" · "my brain hates gaps but tension is how i create."
+    exports: ["of(spec_text, shape) → { ok, spec, gaps: [{ id, missingVariable, affectedConstraint, source, level, tension, line }], why }"]
+    relationalfield_pipeline: ["every gap names missingVariable and affectedConstraint (pillar:gap)", "one gap per hole", "tension = what waits on it, transitively; most pressed first"]
+    open: ["shadow space and Intelligence's gap tools (SE4's expansion), by their owners' routes"]

@@ -7,11 +7,11 @@ intent: null
 summary: SE4_the_gaps (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796417913752
+exported_at: 1796996612653
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913752
-lastSeenAt: 1796417913752
+firstSeenAt: 1796996612653
+lastSeenAt: 1796996612653
 fingerprint: null
 payload:
   id: SE4_the_gaps
@@ -27,4 +27,4 @@ payload:
     - SE3_contract_and_end_state
   blocks: []
   spec: null
-  graph: 713b45fc2d4bcac7
+  graph: 32bcfd40cf0c4d4c

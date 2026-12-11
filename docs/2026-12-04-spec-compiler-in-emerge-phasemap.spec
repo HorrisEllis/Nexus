@@ -203,7 +203,7 @@ spec:
         named. The coder's reading, to confirm when built: the .eg replaces the text file (one copy, §5.9), its version line and addenda kept
         as boxes; nothing named by the coder (§16.8). Architecture: docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10.
     SE2_identity_context_intent:
-      status: "BUILDING: identity.eg built 0.60.879 (merged from the 2026-12-09–11 sessions; canonical form and SHA-256, 3/3); context.eg and intent.eg open"
+      status: "DONE 0.60.881: identity.eg 0.60.879 (canonical form, SHA-256, 3/3); context.eg (history, relationships, each named source opened, a gap when none is named or one cannot be read) and intent.eg (as declared) 0.60.881, 4/4"
       depends_on: [SE1_a_spec_is_an_emerge_file]
       axioms: ["§7.8 ledgers, not logs", "§5.17 systems announce themselves"]
       files: [emerge/kinds/spec/identity.eg, emerge/kinds/spec/context.eg, emerge/kinds/spec/intent.eg]
@@ -214,7 +214,7 @@ spec:
       proof: "deterministic: compiled twice, byte-equal"
 
     SE3_contract_and_end_state:
-      status: "BUILDING: chain.eg built 0.60.879 (merged from the 2026-12-09–11 sessions; the bidirectional plan, gaps reported not refused, 7/7); every end-state item an expectation naming its needs, in the spec kind's shape; contract.eg and end_state.eg as files of their own open"
+      status: "DONE 0.60.881: chain.eg 0.60.879 (the bidirectional plan, 7/7); contract.eg (each thing that must hold, a constraint) and end_state.eg (each expectation and the gives it needs; one naming none is a gap) 0.60.881, 4/4"
       depends_on: [SE1_a_spec_is_an_emerge_file]
       axioms: ["§3.3 map before build", "EMB6 the end state first (docs/2026-10-17-pieces-not-order-phasemap.spec)"]
       files: [emerge/kinds/spec/contract.eg, emerge/kinds/spec/end_state.eg]
@@ -232,7 +232,7 @@ spec:
         Emerge (emerge/kinds/spec/chain.eg), not re-invented, and lib/intent-flow.js archived when it passes the same tests (IF-05 among them).
 
     SE4_the_gaps:
-      status: OPEN
+      status: "DONE 0.60.881: gaps.eg gathers every gap in pillar:gap's shape (missingVariable, affectedConstraint, source, level, tension), one per hole, most pressed first; 4/4. Shadow space and Intelligence's gap tools (the expansion) not yet joined: their census is open"
       depends_on: [SE2_identity_context_intent, SE3_contract_and_end_state]
       axioms: ["his 2026-12-04: all the gaps inbetween the contract and the end state", "§1.2 nothing silently fails"]
       files: [emerge/kinds/spec/gaps.eg, emerge/kinds/spec/tests/gaps.eg]
@@ -689,3 +689,18 @@ spec:
 #   - Proof: tests/genesis_template.eg 7/7 (a whole new system passes; a program's spec shows each genesis block as a gap; a hook without needs
 #     and an unstated law are gaps naming them; no SISO primitive or dropped law asked); one mutation caught (the default ignored, 1/7).
 #     Every spec suite: 39 tests green.
+
+# ── ADDENDUM 2026-12-11 (0.60.881) — SE2, SE3 and SE4 done ──
+# James, 2026-12-11: "just get the spec compiler completed." · "did you integrate the core logic into emerge?" (answered: not yet; the spec
+# kind does not run and the modules are not in emerge.units.eg; wiring it in is SE9/SE11's) · "done with the zip?" (yes: the 03 patches are
+# already in Nexus or superseded; 02, 04, 05 are not Nexus code).
+#   - SE2: emerge/kinds/spec/context.eg (the context's history, relationships and named sources, each source opened; none named, or one
+#     unreadable, is a gap) and intent.eg (as declared). tests/context_intent.eg 4/4.
+#   - SE3: emerge/kinds/spec/contract.eg (each thing that must hold, a constraint) and end_state.eg (each expectation and its needs; one
+#     naming no give is a gap: SE3's relationalfield_out). tests/contract_end_state.eg 4/4.
+#   - SE4: emerge/kinds/spec/gaps.eg gathers the gaps every reader finds (shape, chain, context, intent, contract, end_state, and each part
+#     whose body is not stated, one level inside it) in pillar:gap's shape, one per hole (a shape gap over a block is dropped when a reader names
+#     the hole inside it), weighted by tension (what waits on it, transitively), the most pressed first. tests/gaps.eg 4/4: three known holes
+#     give exactly three gaps at their levels (SE4's proof).
+#   - Open in SE4's expansion: shadow space and Intelligence's gap tools read the structure around a gap; their census (which tool serves
+#     which part) is not done, and they are reached by their owners' routes, never copied.

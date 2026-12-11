@@ -1,0 +1,21 @@
+// emerge/kinds/spec/contract.eg — a spec's contract, read as constraints (SE3, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec): each
+// thing that must hold (pillar:constraint), in the spec's own words. Deterministic, no model.
+// James Brooks, 2026-12-04: "each contract should plan birectionally from the end state to the contract." (the plan is chain.eg's)
+//   of(spec) → { constraints: [{ says, line }], gaps: [{ box, line, why }] }   a contract that states nothing that must hold is a gap
+use "./shape.eg" as SH
+
+fn _list(v: any): list {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  return [v]
+}
+
+fn of(spec: map): map {
+  let c = SH.block(spec, "contract")
+  if c == null { return { constraints: [], gaps: [{ box: "contract", line: spec.line, why: "the spec " + spec.name + " has no contract box" }] } }
+  var out = []
+  for h in _list(get(c.fields, "holds", [])) { out = push(out, { says: h, line: c.line }) }
+  var gaps = []
+  if len(out) == 0 { gaps = push(gaps, { box: "contract.holds", line: c.line, why: "the contract states nothing that must hold" }) }
+  return { constraints: out, gaps: gaps }
+}

@@ -1,0 +1,27 @@
+// emerge/kinds/spec/end_state.eg — a spec's end state, read (SE3, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec): each thing true
+// when done (pillar:expectation), and the gives it needs. Deterministic, no model.
+// SE3's relationalfield_out: "every end-state item is reachable in principle: it names at least one give". Whether a part gives it is
+// chain.eg's (a need with no giver is a gap there, reported, not refused).
+//   of(spec) → { expectations: [{ name, needs, line }], gaps: [{ box, line, why }] }   an expectation that names no give is a gap
+use "./shape.eg" as SH
+
+fn _list(v: any): list {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  if v == "" { return [] }
+  return [v]
+}
+
+fn of(spec: map): map {
+  let e = SH.block(spec, "end_state")
+  if e == null { return { expectations: [], gaps: [{ box: "end_state", line: spec.line, why: "the spec " + spec.name + " has no end_state box" }] } }
+  var out = []
+  var gaps = []
+  for x in SH.items(e, "expectation") {
+    let needs = _list(get(x.fields, "needs", []))
+    out = push(out, { name: x.name, needs: needs, line: x.line })
+    if len(needs) == 0 { gaps = push(gaps, { box: "end_state." + x.name, line: x.line, why: "the end-state item " + x.name + " names no give it needs" }) }
+  }
+  if len(out) == 0 { gaps = push(gaps, { box: "end_state", line: e.line, why: "the end state holds no expectation" }) }
+  return { expectations: out, gaps: gaps }
+}
