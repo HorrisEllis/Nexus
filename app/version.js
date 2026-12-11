@@ -52,4 +52,7 @@
 // What COS's exe carries since 0.11.0: its service rebuilt on Emerge's service manager (cos-svc.exe and service-host/cos.service.eg, CA9 c,
 // 0.60.700), the pulse layer every system beats into (PR4 b, c, 0.60.701–702), and the supervisor's API layer on 127.0.0.1:7800, answering
 // from the core in .eg boxes (CA11a, 0.60.836), with the double-click files to switch to and reinstall COS's service.
-module.exports = { version: '0.12.0' };
+// 0.13.0 (Nexus 0.60.893): James, 2026-12-11: "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP". A dropped zip, with a Nexus folder
+// linked, now updates that folder when he presses Switch: Nexus stopped, the release copied over it (every data/ folder, node_modules and .git
+// left alone, nothing deleted, each replaced file kept), Nexus started again; Roll back undoes it (store.updateLinked, rollbackLinked).
+module.exports = { version: '0.13.0' };
