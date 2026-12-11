@@ -241,7 +241,11 @@ cgl login claude               # the sign-in window opens; sign in as usual
 cgl models                     # web:<id> <provider> <label>, one per line
 cgl ask web:<id> what is 6x7   # the reply on stdout (or: echo "..." | cgl ask web:<id>)
 cgl rename web:<id> work       # cgl logout web:<id>
+cgl ledger                     # every event: <seq> <ms> <event> <model> <detail>
 ```
+
+Each route is a `.command` node in `nodes/command/` with the events it emits. The engine serves only what a node declares, and
+writes only the events a node lists.
 
 ## Adding a fifth provider
 

@@ -177,3 +177,14 @@ addendum_2026_11_29_internet:
 # Proof: tests/modules/clear-glass-lite-infer.test.js 6/6; test-ai-logins 9/9 (AIL-06 expanded); inference/test/web.test.eg 6/6.
 # Not done here, said: the door runs only on Windows (built, 448,512 B, not run); the cos/ui/models row (Copilot's ⚙ › Logins is the screen
 # today); the live sign-in and ask on each provider, his.
+
+# ADDENDUM 2026-12-11, expanded (0.60.891) — CGE5: the engine's drawbridge, .command nodes with events (his)
+# James, 2026-12-11: ".command nodes... with events". Asked with four readings side by side (register them in Clear Glass's registry; the
+# commands are node files the engine reads; events instead of polling; drawbridge hooks), and the format (Emerge box, or the current node
+# envelope). His answers: "drawbridge is the crf-cie-eg of the relevant system" and "Current node envelope".
+# Built: clear-glass/lite/nodes/command/cg.lite.{serve,health,models,ask,progress,login,logout,rename,ledger}.command (the registry and the
+# contract, each with its emits); clear-glass/lite/infer/registry.js (reads them; the event gate; the ledger, plain text, append only);
+# engine.js serves only declared routes and emits only listed events; GET /ledger, cgl ledger.
+# The nodes sit in Lite's folder, not clear-glass/data/nodes/command: Lite runs alone (its CLAUDE.md rule 1), and the coder's reading is that
+# Lite's drawbridge is its own; to confirm whether they should also be listed in Clear Glass's registry.
+# Proof: tests/modules/clear-glass-lite-infer.test.js IN-07, IN-08 (8/8).

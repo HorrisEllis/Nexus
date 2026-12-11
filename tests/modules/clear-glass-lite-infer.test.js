@@ -16,6 +16,7 @@ const LITE = path.join(__dirname, '../../clear-glass/lite');
 const { createEngine } = require(path.join(LITE, 'infer/engine.js'));
 const anchors = require(path.join(LITE, 'infer/anchors.js'));
 const { script, SITES } = require(path.join(LITE, 'infer/page.js'));
+const registry = require(path.join(LITE, 'infer/registry.js'));
 
 let passed = 0, failed = 0;
 async function test(name, fn) {
@@ -115,6 +116,31 @@ function call(port, method, p, body) {
       assert.strictEqual(no.status, 404); assert.ok(/no signed-in account web:zz/.test(no.text));
       assert.strictEqual((await call(port, 'POST', '/ask?m=web:a1', '  ')).status, 400);
     } finally { await e.stop(); }
+  });
+
+  // 2026-12-11 — James: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant system" (in the current node envelope)
+  await test('IN-07 the drawbridge: every route the engine serves is a .command node, every node a route; a route no node declares is refused', async () => {
+    const reg = registry.load(path.join(LITE, 'nodes/command'));
+    const src = fs.readFileSync(path.join(LITE, 'infer/engine.js'), 'utf8');
+    const served = [...src.matchAll(/key === '(GET|POST) (\/\w+)'/g)].map(m => m[1] + ' ' + m[2]).sort();
+    const declared = reg.commands.filter(n => n.payload.method !== 'CLI').map(n => n.payload.method + ' ' + n.payload.path).sort();
+    assert.deepStrictEqual(served, declared);
+    for (const n of reg.commands) { assert.ok(n.envelope === 1 && n.type === 'command' && /^cg\.lite\./.test(n.id) && n.system === 'clear-glass', n.id); assert.ok(Array.isArray(n.payload.emits), n.id + ' emits'); }
+    assert.deepStrictEqual(reg.byId('cg.lite.ask').payload.emits.slice(0, 5), ['ask.queued', 'ask.typed', 'ask.sent', 'ask.reply', 'ask.done']);
+    const e = createEngine(host(page()), fast); const port = await e.start(0);
+    try { const r = await call(port, 'GET', '/secret'); assert.strictEqual(r.status, 404); assert.match(r.text, /no \.command node declares it/); } finally { await e.stop(); }
+  });
+
+  await test('IN-08 the events: an ask writes queued, typed, sent, reply, done to the ledger in order; an event its node does not list is refused', async () => {
+    const file = path.join(tmp, 'ledger-08');
+    const p = page(); const e = createEngine(host(p), Object.assign({ ledgerFile: file }, fast));
+    await e.ask('web:a1', 'count the events');
+    const lines = e.ledger.since(0).split('\n');
+    assert.deepStrictEqual(lines.map(l => l.split(' ')[2]).filter(x => x.startsWith('ask.')), ['ask.queued', 'ask.typed', 'ask.sent', 'ask.reply', 'ask.done']);
+    assert.ok(lines.every((l, i) => Number(l.split(' ')[0]) === i + 1 && l.split(' ')[3] === 'web:a1'), lines.join('\n'));
+    assert.strictEqual(e.emit('cg.lite.ask', 'login.opened', 'web:a1', 'x'), null, 'ask does not list login.opened');
+    assert.strictEqual(e.ledger.since(lines.length), '', 'nothing written for the refused event');
+    assert.strictEqual(registry.ledger(file).emit(registry.load(path.join(LITE, 'nodes/command')).byId('cg.lite.ask'), 'ask.done', 'web:a1', 'resumed').split(' ')[0], String(lines.length + 1), 'the sequence carries on after a restart');
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

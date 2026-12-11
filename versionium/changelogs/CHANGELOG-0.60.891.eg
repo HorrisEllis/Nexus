@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.891: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-891-2026-12-11-the-engines-drawbridge : section id "changelog.0.60.891.s-0-60-891-2026-12-11-the-engines-drawbridge" uuid "f2406dd0-8a28-42df-93d5-9c7e0f2681ab" {
+  # 0.60.891 — 2026-12-11 — CGE5 expanded: Clear Glass Lite's engine has its drawbridge (.command nodes with events)
+  James, 2026-12-11: ".command nodes... with events" · asked which reading: "drawbridge is the crf-cie-eg of the relevant system", in the current node envelope
+
+  - Asked with four readings side by side (register them, commands are nodes, events instead of polling, drawbridge hooks); his answer is
+    the drawbridge: the registry, the contract and the event gate with its ledger, in the node envelope Clear Glass's 91 .command nodes use.
+  - clear-glass/lite/nodes/command/: cg.lite.serve, health, models, ask, progress, login, logout, rename, ledger. Each names its method, path,
+    params, what it returns, its grammar, and the events it emits.
+  - infer/registry.js reads them. The engine serves only a route a node declares (else 404, "no .command node declares it"); an event its
+    node does not list is refused and said; each event is a ledger line, <seq> <ms> <event> <model> <detail>, append only, its sequence carried
+    over a restart. An ask writes ask.queued, ask.typed, ask.sent, ask.reply, ask.done (or ask.failed), with anchor.learned and anchor.picked;
+    login.opened, logout.done, rename.done, engine.started. Read: GET /ledger?since=<seq>, cgl ledger [since].
+  - Proof: tests/modules/clear-glass-lite-infer.test.js 8/8 (IN-07: the routes served equal the nodes declared, an undeclared route refused;
+    IN-08: an ask's events in order, an unlisted event refused with nothing written, the sequence carried on).
+  - Open: the model server still reads /progress for a stall; reading the ledger instead is the next step if he wants it.
+}
