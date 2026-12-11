@@ -999,5 +999,10 @@ spec:
 #     emerge/emerge/lang/cie/js/chunks.eg reads them for a JavaScript file). Not designed or built; nothing named.
 #   - UUIDs: "proper uui right?" Reading: crypto.randomUUID maps to a proper UUID (RFC 4122 version 4), not to uid() (which gives prefix-16
 #     hex). Whether a UUID is load-bearing (the core) or a layer: to confirm. The re-encoder refuses crypto's calls by name until then (0.60.869).
+#   - The shape and the field. "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything
+#     dynamic. like giving creativity a structure." Reading: specs, schemas and templates are the constraint (what must be there, where it
+#     goes, what a filled part must hold); the field is what moves inside it, filling, synthesizing and adapting, each layer upon the last.
+#     Neither alone: a shape with no field is static, a field with no shape is formless. This is genesis's role for a new system (genesis.spec
+#     ADDENDUM 2026-12-10) and SE1's for every spec (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec: blocks filled or synthesized).
 #   - Said and withdrawn the same moment: "what about using the intelligence system for the learning. wait". Kept here, not acted on.
 # Not yet built, said: all of the above.
