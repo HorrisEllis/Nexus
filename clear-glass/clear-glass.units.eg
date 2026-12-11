@@ -1,6 +1,254 @@
 // clear-glass/clear-glass.units.eg — the core file of clear-glass, its units: every component and function in its .eg files, each with
 // a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.
 
+field page_of : function id "clear-glass/src/ai/ask.eg#page_of" uuid "f4305ed9-cb21-b65f-cba7-30f3ccecfb2f" {
+  does = "a provider's seeded selectors ({ composer, send, answer, busy }); {} when Clear Glass seeds none for it"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 12
+  hash = "a39e7aaf875c4e01b99097d8eee1429983aef3f14a33480ae4642dafbb78a4da"
+  connects = ["3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field askable : function id "clear-glass/src/ai/ask.eg#askable" uuid "f4305ed9-e7a5-ef36-3c7e-2101517108f7" {
+  does = "the providers whose login macro and site settings are seeded at login"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 15
+  hash = "bc8f00ea48454fe722252d0358d0ee91074c1acb103fb6153d9b442bb9d0b313"
+  connects = ["3ee109f2-61f5-9014-8318"]
+  primitives = ["keys"]
+}
+field read_script : function id "clear-glass/src/ai/ask.eg#read_script" uuid "f4305ed9-55bc-05f8-b305-1adb0c06307a" {
+  does = "the script read in the page (it runs there, in the page's language): how many answers, whether busy, the newest answer's text"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 18
+  hash = "c10484f0beee5b15fd932f3a135ae7cded158acbd856cf98042d62c4efd893b5"
+  connects = ["3ee109f2-b1a0-1e4a-dd26"]
+  primitives = ["json"]
+}
+field seed_macro : function id "clear-glass/src/ai/ask.eg#seed_macro" uuid "f4305ed9-d9e3-ca9b-b0f8-30f3ccecfb2f" {
+  does = "the macro a provider's login bookmark is bound to: wait for the chat box, paste his words, send. page: { composer, send }"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 24
+  hash = "d5c31ed6844643afd7a63f4266318c7e3692f2ecc14fa9dbb17dc01e876bd6af"
+  connects = ["3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field lacks : function id "clear-glass/src/ai/ask.eg#lacks" uuid "f4305ed9-17b9-c4b2-a805-2c1b34a4f827" {
+  does = "what a login still lacks before Copilot's chat can ask it; empty when it can be asked"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 41
+  hash = "28ac40e4a827b3bb00c05f3e88630efadcd82eeab4191dfe8a551e6bf0009161"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "push", "str", "trim"]
+}
+field settle : function id "clear-glass/src/ai/ask.eg#settle" uuid "f4305ed9-47e0-a052-ccd0-2f2059047f9f" {
+  does = "one look at the page after sending: \"done\" once a new answer is there, the page is not busy, and its text held for one look; else \"wait\""
+  file = "clear-glass/src/ai/ask.eg"
+  line = 53
+  hash = "bfa4f87d1cb20e76d24a15d97cc8bbd7a2288e479ebcbf7a0d440e46dcbf3500"
+  connects = ["3ee109f2-7962-1b93-aff9"]
+  primitives = ["trim"]
+}
+field _go : function id "clear-glass/src/ai/ask.eg#_go" uuid "f4305ed9-ee54-0e99-010c-e3b0c44298fc" {
+  does = ""
+  file = "clear-glass/src/ai/ask.eg"
+  line = 62
+  hash = "096733417d4b097333a3d87ae7fab199028bf5ccf704c9be85131a04feacc04b"
+  connects = []
+  primitives = []
+}
+field _fail : function id "clear-glass/src/ai/ask.eg#_fail" uuid "f4305ed9-5fef-ba9a-6ff0-30f3ccecfb2f" {
+  does = ""
+  file = "clear-glass/src/ai/ask.eg"
+  line = 63
+  hash = "a39dd50792a32163743d3961bf84a721235ded65846ba66cd7e25f8e6b5332f7"
+  connects = ["3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get"]
+}
+field _setting : function id "clear-glass/src/ai/ask.eg#_setting" uuid "f4305ed9-3064-d0a8-ef69-1f36210a9899" {
+  does = ""
+  file = "clear-glass/src/ai/ask.eg"
+  line = 64
+  hash = "615ca13ddc7467911aeed62bff5a19d1c4baed9d16901edf7656adc6aca92f39"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "str", "trim"]
+}
+field ask_start : function id "clear-glass/src/ai/ask.eg#ask_start" uuid "f4305ed9-915c-af77-54e7-d7f996cba7fe" {
+  does = "the ask's first step. m: the model (logins.models); bookmark: its bookmark; settings: its site's settings; prompt: his words"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 71
+  hash = "d8fb664c4c9ef1ff70203e4ee64c9c89e13aa63d8faf117bb28834775fef87c0"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-7962-1b93-aff9", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-17b9-c4b2-a805", "f4305ed9-3064-d0a8-ef69", "f4305ed9-5fef-ba9a-6ff0", "f4305ed9-ee54-0e99-010c"]
+  primitives = ["get", "join", "len", "trim"]
+}
+field ask_next : function id "clear-glass/src/ai/ask.eg#ask_next" uuid "f4305ed9-2ed4-d8a6-758b-5c81ca4652bb" {
+  does = "the next step, from what the last one saw: { act, st } to go on, or { done } with the answer or the reason there is none"
+  file = "clear-glass/src/ai/ask.eg"
+  line = 85
+  hash = "b3dcb311b6293da35e0fc5e5622f6f6c89dd40810049c293929c5a409c004690"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-b795-bd76-af7b", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-e60c-1c7d-73e1", "f4305ed9-47e0-a052-ccd0", "f4305ed9-55bc-05f8-b305", "f4305ed9-5fef-ba9a-6ff0", "f4305ed9-ee54-0e99-010c"]
+  primitives = ["clone", "get", "idiv", "str", "trim"]
+}
+field _signed : function id "clear-glass/src/ai/door.eg#_signed" uuid "f4305ed9-a7a9-671a-515a-e08701c47e82" {
+  does = ""
+  file = "clear-glass/src/ai/door.eg"
+  line = 11
+  hash = "b648a72ed98cc9fd1e7924485814ac9abac087475073eb0b3f980d20ad258c31"
+  connects = ["3ee109f2-dd2b-03ef-7db4", "f4305ed9-c0a8-7eb8-ce40"]
+  primitives = ["get"]
+}
+field logins : function id "clear-glass/src/ai/door.eg#logins" uuid "f4305ed9-b66b-3219-f11b-b349bfc95174" {
+  does = "{ ok, logins } — every provider with its logins, each signed in or not, with its bookmark and macro"
+  file = "clear-glass/src/ai/door.eg"
+  line = 18
+  hash = "4de3655762541b072f13374c6d32e748ba2fe1ec07c75803d8dae6d28ef7de2a"
+  connects = ["f4305ed9-3423-8cc3-8ac0", "f4305ed9-a7a9-671a-515a", "f4305ed9-e7a5-ef36-3c7e"]
+  primitives = []
+}
+field models : function id "clear-glass/src/ai/door.eg#models" uuid "f4305ed9-0a36-efc3-1f78-085c34ac683f" {
+  does = "{ ok, models } — the signed-in logins whose bookmark has a macro: the models under the chat bar"
+  file = "clear-glass/src/ai/door.eg"
+  line = 21
+  hash = "e62a6980a2910668b587d26d9f321fcb85a6453fe402c4da909b6271ee3cac50"
+  connects = ["f4305ed9-8a95-4cbf-6a2a", "f4305ed9-a7a9-671a-515a", "f4305ed9-e7a5-ef36-3c7e"]
+  primitives = []
+}
+field _account : function id "clear-glass/src/ai/door.eg#_account" uuid "f4305ed9-45c1-6f2f-6367-e3b0c44298fc" {
+  does = ""
+  file = "clear-glass/src/ai/door.eg"
+  line = 23
+  hash = "22a1d5fa31230c14237109ae5ce46a3bc647d0671c626548433af5b603d7873d"
+  connects = []
+  primitives = []
+}
+field start : function id "clear-glass/src/ai/door.eg#start" uuid "f4305ed9-4205-9d8b-86b6-365a3d9398c4" {
+  does = "the first step of op (login | logout | rename | ask) for body; { act, st } or { done }"
+  file = "clear-glass/src/ai/door.eg"
+  line = 29
+  hash = "d8e9cd206e16ac99ad2aba5625ed2f79322104f38963ae2810858c6281f88f3c"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-367a-dff1-46fe", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-0a36-efc3-1f78", "f4305ed9-0ddc-24e7-a1a8", "f4305ed9-1f27-b4a2-ea9c", "f4305ed9-45c1-6f2f-6367", "f4305ed9-7634-d5d4-2025", "f4305ed9-915c-af77-54e7", "f4305ed9-9fa9-c526-8157"]
+  primitives = ["find", "get", "str"]
+}
+field next : function id "clear-glass/src/ai/door.eg#next" uuid "f4305ed9-7935-5a12-aa88-6a4d4c2127eb" {
+  does = "the next step of a run started by start"
+  file = "clear-glass/src/ai/door.eg"
+  line = 59
+  hash = "8d923abc24792d0c953cfaadd65224cb0585558c35ad06404e10db9adfefe4c7"
+  connects = ["3ee109f2-282d-eed8-764b", "f4305ed9-2ed4-d8a6-758b", "f4305ed9-842b-073d-5c04", "f4305ed9-8a8f-15e6-3ad9", "f4305ed9-947c-ece2-27b2"]
+  primitives = ["str"]
+}
+field _go : function id "clear-glass/src/ai/login.eg#_go" uuid "f4305ed9-0515-71a7-a737-e3b0c44298fc" {
+  does = ""
+  file = "clear-glass/src/ai/login.eg"
+  line = 11
+  hash = "19e6615f080bd4bd5a5ea98856fdc6a20a3ff2cdd53e59f0a89fb78231a4d0c1"
+  connects = []
+  primitives = []
+}
+field login_start : function id "clear-glass/src/ai/login.eg#login_start" uuid "f4305ed9-0ddc-24e7-a1a8-13db99dc44b1" {
+  does = "the login's first step. p: { id, name, url }; accounts: every account; acc: the account he chose (null for a new login); bookmarks; macros: the names of the macros there are; settings: the provider's site settings now"
+  file = "clear-glass/src/ai/login.eg"
+  line = 15
+  hash = "006e832f857a6d7031b44e7e81f85611e1a5e598abed20b2d48c29883e2510f8"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-7962-1b93-aff9", "3ee109f2-b19a-d88e-3867", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-3356-d140-a5c9", "f4305ed9-8a8f-15e6-3ad9", "f4305ed9-8ba5-13f5-aa7c", "f4305ed9-cb21-b65f-cba7", "f4305ed9-d9e3-ca9b-b0f8"]
+  primitives = ["filter", "get", "has", "str", "trim"]
+}
+field login_next : function id "clear-glass/src/ai/login.eg#login_next" uuid "f4305ed9-8a8f-15e6-3ad9-a8f76104b83d" {
+  does = "the next step, from what the last one saw: { act, st }, or { done }"
+  file = "clear-glass/src/ai/login.eg"
+  line = 49
+  hash = "ec5d5f2c2aac3d884a3c30d4923e264aa172e5bd8d91d3d8772d9804d6baaa45"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-61f5-9014-8318", "3ee109f2-b795-bd76-af7b", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-0515-71a7-a737"]
+  primitives = ["clone", "get", "keys", "len", "str"]
+}
+field logout_start : function id "clear-glass/src/ai/login.eg#logout_start" uuid "f4305ed9-7634-d5d4-2025-e187aa7e9564" {
+  does = "signing out: the jar cleared, the account unlinked from the provider; the account and its bookmark are kept (§0.3)"
+  file = "clear-glass/src/ai/login.eg"
+  line = 89
+  hash = "fce02a1174497ceb0f106c68a6343b8ffb18ab2e220366f505a5bb2b110a974c"
+  connects = ["f4305ed9-0515-71a7-a737"]
+  primitives = []
+}
+field logout_next : function id "clear-glass/src/ai/login.eg#logout_next" uuid "f4305ed9-842b-073d-5c04-815926547d86" {
+  does = ""
+  file = "clear-glass/src/ai/login.eg"
+  line = 94
+  hash = "62fd753829cfb9236a235a6f49562fd6190f6915b093fa16aaa3cbbd1513e753"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-b795-bd76-af7b", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-0515-71a7-a737"]
+  primitives = ["clone", "get", "str"]
+}
+field rename_start : function id "clear-glass/src/ai/login.eg#rename_start" uuid "f4305ed9-9fa9-c526-8157-a38f12c4c27a" {
+  does = "a login's new name"
+  file = "clear-glass/src/ai/login.eg"
+  line = 107
+  hash = "e5dd0f6b49adbc065481470e6cd07fcf39bbefe568e274f26273b800e3706cd3"
+  connects = ["3ee109f2-7962-1b93-aff9", "f4305ed9-0515-71a7-a737"]
+  primitives = ["trim"]
+}
+field rename_next : function id "clear-glass/src/ai/login.eg#rename_next" uuid "f4305ed9-947c-ece2-27b2-abc01c7cb885" {
+  does = ""
+  file = "clear-glass/src/ai/login.eg"
+  line = 113
+  hash = "f21f54d3e2c831aa157185957ee06c7b597139a480153e9114dad17e9921b2ff"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "str"]
+}
+field bookmark_of : function id "clear-glass/src/ai/logins.eg#bookmark_of" uuid "f4305ed9-8ba5-13f5-aa7c-abc01c7cb885" {
+  does = "the login's bookmark: the one linked to the account, tagged \"model\" and on the provider's site (its url starts with the provider's); null when none"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 11
+  hash = "12a6cbe9d1faba5360fb697847bd71e77fae698c4327e08692af55d40684e130"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "str"]
+}
+field logins : function id "clear-glass/src/ai/logins.eg#logins" uuid "f4305ed9-3423-8cc3-8ac0-5fa4f2be3976" {
+  does = "a provider's logins: each account linked to it ({ id, label, signedIn, bookmark, macro }), and whether Clear Glass seeds its macro"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 19
+  hash = "412ea0432ddb2d70898a63057e498bcb1a8ce0f4e11a3cde36da4d79ef8ea1d7"
+  connects = ["3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-8ba5-13f5-aa7c"]
+  primitives = ["get", "push"]
+}
+field models : function id "clear-glass/src/ai/logins.eg#models" uuid "f4305ed9-8a95-4cbf-6a2a-6ec67c4861eb" {
+  does = "the models: one per signed-in login whose bookmark has a macro bound; id \"web:<account>\""
+  file = "clear-glass/src/ai/logins.eg"
+  line = 42
+  hash = "c24a15ec05816aff0815c316b3f75f659e2e257bba2d6a5ea8f2848a3c0f842d"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "f4305ed9-3423-8cc3-8ac0"]
+  primitives = ["push", "str", "trim"]
+}
+field model_of : function id "clear-glass/src/ai/logins.eg#model_of" uuid "f4305ed9-1f27-b4a2-ea9c-e3b0c44298fc" {
+  does = "the login a model id names; null when it names none (signed out, removed, or not a web model)"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 55
+  hash = "3e92954af682328019ea75d234a7a3957d43ce6130a5f4669b7191d7a9bf0631"
+  connects = []
+  primitives = []
+}
+field new_label : function id "clear-glass/src/ai/logins.eg#new_label" uuid "f4305ed9-3356-d140-a5c9-07e04ff9ee82" {
+  does = "a new login's name: the provider's name, then a number when it already has logins (\"ChatGPT\", \"ChatGPT 2\")"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 61
+  hash = "20e075bd01d983937ff753d14fda11cc963ca5b0c5a975a973891b6d915d6488"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["get", "len", "map", "str"]
+}
+field answer : function id "clear-glass/src/ai/logins.eg#answer" uuid "f4305ed9-4ff5-ac36-ee11-1f36210a9899" {
+  does = "what the page script gave back, as an answer: text, or the reason there is none (never an empty answer passed as one)"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 70
+  hash = "099f2024b04658bf06be12e1f97eb0b8db17968845c683a36a46f70a10517c48"
+  connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "str", "trim"]
+}
+field signed_of : function id "clear-glass/src/ai/logins.eg#signed_of" uuid "f4305ed9-c0a8-7eb8-ce40-6f8130d73450" {
+  does = "0.60.862 a2 — whether each login is signed in, decided here (it was door.js's): signed in when its jar holds a sign-in cookie on the site of a provider it is linked to. The bridge reads the jars and says, per account, the sites its sign-in cookies are on (session-hub's isAuthCookie and siteOf, the one test); per provider, its sites. { accountId: true|false } for each account linked to a provider"
+  file = "clear-glass/src/ai/logins.eg"
+  line = 83
+  hash = "56d49f998feb5d75c6f56043259a02f25aa3dc8d6e077238380490e984e2e2a5"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-f9b3-c606-197e"]
+  primitives = ["any", "get", "len"]
+}
 field _bare : function id "clear-glass/src/driver/cleardriver.eg#_bare" uuid "f4305ed9-0045-1412-618f-b3aa9f699bd6" {
   does = ""
   file = "clear-glass/src/driver/cleardriver.eg"
@@ -29,31 +277,63 @@ field learned : function id "clear-glass/src/driver/cleardriver.eg#learned" uuid
   does = "what was picked on the site: { <the element's key>: <what it holds> }"
   file = "clear-glass/src/driver/cleardriver.eg"
   line = 56
-  hash = "4c68bf8bc581d63651f4e35881102d0073938b2f07915bfbc0362575bebb4062"
+  hash = "c223563cbd15526d26053407e619bd3ddc27926fe9a8d6faa6725d50d851011c"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-61f5-9014-8318", "3ee109f2-dd83-7b99-3426"]
   primitives = ["keys", "len", "slice", "str"]
 }
-field profile_for : function id "clear-glass/src/driver/cleardriver.eg#profile_for" uuid "f4305ed9-8466-85fd-0728-e2fc06d41cdf" {
-  does = "the profile the page opens in: the bookmark's account's (the job may name one it is in); no account, the default profile"
+field opens_in : function id "clear-glass/src/driver/cleardriver.eg#opens_in" uuid "f4305ed9-6eb5-17ec-9895-e2fc06d41cdf" {
+  does = "where the page opens: where its bookmark opens (0.60.859). James Brooks, 2026-12-10: \"Nope. So bookmarks are hooked into the cookies. They open the account they linked to.\" No account: the job's own window. An account in the default profile: the default window. Any other account: its own window, acct-<account>, with its own session and its sign-in restored (the bookmarks bar's account windows). Never refused. (0.60.745's profile_for refused an account in no profile, and 0.60.858 refused one in another profile; both superseded, §8.8.)"
   file = "clear-glass/src/driver/cleardriver.eg"
-  line = 65
-  hash = "bcba26bfde76780e37de41c44337fdd8e420bc5d422ac09d48e22b40882624a9"
+  line = 68
+  hash = "82d1e095572a307f935f4311bc2fbd1f807c6a283ef97f6f4976daae68b5c527"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-6c2f-3c62-135d"]
   primitives = ["get", "index_of", "str"]
 }
-field plan : function id "clear-glass/src/driver/cleardriver.eg#plan" uuid "f4305ed9-7be1-3dbb-da4b-0f5854878b78" {
+field plan : function id "clear-glass/src/driver/cleardriver.eg#plan" uuid "f4305ed9-7be1-3dbb-da4b-5c968118cc68" {
   does = ""
   file = "clear-glass/src/driver/cleardriver.eg"
-  line = 77
-  hash = "71ae300649af7ed45803c237f404ff7c549e7144332ad0d93eb88585d06ab3dc"
-  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-367a-dff1-46fe", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-61f5-9014-8318", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-f9b3-c606-197e", "3ee109f2-fe94-4dc4-d616", "f4305ed9-11fa-62de-f49d", "f4305ed9-6c2f-3c62-135d", "f4305ed9-8466-85fd-0728"]
+  line = 83
+  hash = "7a3c6d07dce35235887cbd6732918fc2825b0f09bfe327775602216e330f35a6"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-367a-dff1-46fe", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-61f5-9014-8318", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-f9b3-c606-197e", "3ee109f2-fe94-4dc4-d616", "f4305ed9-11fa-62de-f49d", "f4305ed9-6c2f-3c62-135d", "f4305ed9-6eb5-17ec-9895"]
   primitives = ["any", "filter", "find", "get", "keys", "len", "map"]
+}
+field place : function id "clear-glass/src/driver/cleardriver.eg#place" uuid "f4305ed9-7a8c-afac-d3ac-c67f75f342f3" {
+  does = ""
+  file = "clear-glass/src/driver/cleardriver.eg"
+  line = 109
+  hash = "f69ab91ef1691ec17a30cfb26106f94e27a8a7122b58dda44d19d8be01fa2d22"
+  connects = ["3ee109f2-10ed-c9d7-5246", "3ee109f2-282d-eed8-764b", "3ee109f2-367a-dff1-46fe", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["find", "get", "lower", "push", "str", "trim"]
+}
+field pickable : function id "clear-glass/src/driver/cleardriver.eg#pickable" uuid "f4305ed9-5eaa-2ca9-a946-3149bc32bd35" {
+  does = ""
+  file = "clear-glass/src/driver/cleardriver.eg"
+  line = 121
+  hash = "b0ca81f62c044bc10d10af25152d79a5a53c601c0cfedaebbf59bba2e07d599f"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-7962-1b93-aff9"]
+  primitives = ["len", "trim"]
+}
+field values_of : function id "clear-glass/src/driver/cleardriver.eg#values_of" uuid "f4305ed9-7adb-dadb-2a88-d28dcc0f2c00" {
+  does = ""
+  file = "clear-glass/src/driver/cleardriver.eg"
+  line = 129
+  hash = "be0b509146d1d05c2ef418b6a78a0e4476add79d3ffd5125a56fd10085dfd127"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-61f5-9014-8318", "3ee109f2-7962-1b93-aff9", "3ee109f2-db63-825d-f419", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426"]
+  primitives = ["index_of", "keys", "len", "push", "slice", "split", "trim"]
+}
+field may_submit : function id "clear-glass/src/driver/cleardriver.eg#may_submit" uuid "f4305ed9-f8f5-73ee-836d-2604082502ec" {
+  does = "may it submit by itself (0.60.859)? Only when his settings say auto (site, else global) and the run left nothing undone: every value in, nothing failed, nothing missing, no gap. Otherwise held, and why. James Brooks, 2026-12-10: \"This is an autonous system. I'm not a baby sitter\""
+  file = "clear-glass/src/driver/cleardriver.eg"
+  line = 149
+  hash = "5da57ea010a70084e390598a5b2641b64754b6db97f2ce6d6fbe23be696a1e45"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "len"]
 }
 field _ids : function id "clear-glass/src/profiles/profiles.eg#_ids" uuid "f4305ed9-6941-81e1-79d4-538e632a0447" {
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 14
-  hash = "f62eabeda9dfc7901a59eb824b084f9968d9f04b416bda91f76b47f851d055a2"
+  hash = "87da9ab6cc20355f628f9ecfd548dcb41d58ec944bff7cf3e1a2555bc047b4fd"
   connects = ["3ee109f2-61f5-9014-8318", "3ee109f2-dd2b-03ef-7db4"]
   primitives = ["get", "keys"]
 }
@@ -61,7 +341,7 @@ field _with : function id "clear-glass/src/profiles/profiles.eg#_with" uuid "f43
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 16
-  hash = "de023e45248c99439967f5aef3d68ce0bf3029ad9841f8253b2c697bd0df0c3b"
+  hash = "b7afd2d312fbadf2a86b1bd59ba19ea63ae3b68f84283928a6bce4ddddbf3870"
   connects = ["3ee109f2-b795-bd76-af7b", "3ee109f2-dd2b-03ef-7db4"]
   primitives = ["clone", "get"]
 }
@@ -69,7 +349,7 @@ field _provs : function id "clear-glass/src/profiles/profiles.eg#_provs" uuid "f
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 22
-  hash = "d50442ee3a747a897e5a19dfd70515ab065698f29643ea2e785676785f9bd793"
+  hash = "c10d6c7eaac5264f118d942f443533ccb993e95d1bf54d0e4baf55478381cd12"
   connects = ["3ee109f2-dd2b-03ef-7db4"]
   primitives = ["get"]
 }
@@ -77,7 +357,7 @@ field _exists : function id "clear-glass/src/profiles/profiles.eg#_exists" uuid 
   does = "the account already in this profile that holds one of this account's providers, or null does the account still exist? The op's info lists the live accounts; an op without info (older callers) counts every id as live"
   file = "clear-glass/src/profiles/profiles.eg"
   line = 26
-  hash = "c413425410529c88ad4d940888c49b979facc951c098a6f3e3a3a8d2107cb026"
+  hash = "fafa42d146d06c761ce19576ce060bde3ce4f097ddd7f10a194810398523cc95"
   connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-dd2b-03ef-7db4"]
   primitives = ["get", "has"]
 }
@@ -85,7 +365,7 @@ field clash : function id "clear-glass/src/profiles/profiles.eg#clash" uuid "f43
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 32
-  hash = "7405c6837cec14861cca99f97da8fe9f62b604ab304ab78b0620a37fbe476c70"
+  hash = "dbdfb45f4e0d68821c63bd72bf8e43216e6df1fff0aaf20bba70a02525c3fccf"
   connects = ["3ee109f2-5b21-a47a-b0ec", "f4305ed9-f963-c07e-48e1"]
   primitives = ["index_of"]
 }
@@ -93,7 +373,7 @@ field _new : function id "clear-glass/src/profiles/profiles.eg#_new" uuid "f4305
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 44
-  hash = "c8476281a9ad4174811e1cae50ef8d0df3e2ef93c2b759593faf65c16b0bc65f"
+  hash = "9090d90cdc4a9600cfb9677e1d6e78ae89330b232da6330eb47633939050b2ca"
   connects = []
   primitives = []
 }
@@ -101,7 +381,7 @@ field ensure : function id "clear-glass/src/profiles/profiles.eg#ensure" uuid "f
   does = "first run, and whenever an account is new: each account joins the default profile, or its own when the default already holds that provider"
   file = "clear-glass/src/profiles/profiles.eg"
   line = 48
-  hash = "dc14240ca8fe251b90fc823437118dcc21bb38c93262fcf90cd5003b229d482f"
+  hash = "d83adbb691b1fb823ed8b5dc51594fa3ae5a15cf353160b6653caa89098e2afa"
   connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-b795-bd76-af7b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-617e-8a4e-543e", "f4305ed9-6941-81e1-79d4", "f4305ed9-8615-d41d-17e2", "f4305ed9-95fc-5fab-6137"]
   primitives = ["clone", "get", "has", "push"]
 }
@@ -109,7 +389,7 @@ field apply : function id "clear-glass/src/profiles/profiles.eg#apply" uuid "f43
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 78
-  hash = "85853bfd34113f45ea68631c2e7eb3a21d78d8a418ec7f5cf019fb00a2cc9d7c"
+  hash = "5df77e95ac28987b409b960d46ff4ef68db0e92758129f6e6da7563a60620038"
   connects = ["3ee109f2-10ed-c9d7-5246", "3ee109f2-282d-eed8-764b", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-7962-1b93-aff9", "3ee109f2-b19a-d88e-3867", "3ee109f2-b795-bd76-af7b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-617e-8a4e-543e", "f4305ed9-67ba-2c74-58cb", "f4305ed9-68c2-deeb-47eb", "f4305ed9-6941-81e1-79d4", "f4305ed9-8615-d41d-17e2", "f4305ed9-95fc-5fab-6137"]
   primitives = ["clone", "filter", "get", "has", "index_of", "lower", "push", "str", "trim"]
 }
@@ -117,7 +397,7 @@ field signs_in : function id "clear-glass/src/profiles/profiles.eg#signs_in" uui
   does = "does this cookie name look like a sign-in on any site? Names only: a value never reaches this file"
   file = "clear-glass/src/profiles/profiles.eg"
   line = 142
-  hash = "7d4fff2440acabcc3acd9e67b77426d902a596d676bc1143e68d74b7f6e2a6f6"
+  hash = "b21050dd46b90e8a7bfdfcc84a8db64f6c333152a540cf77315f12825c117874"
   connects = ["3ee109f2-10ed-c9d7-5246", "3ee109f2-5b21-a47a-b0ec"]
   primitives = ["index_of", "lower"]
 }
@@ -125,7 +405,7 @@ field logins : function id "clear-glass/src/profiles/profiles.eg#logins" uuid "f
   does = "every login in this profile, like a browser's list: each site with a sign-in cookie in its jar or a saved password. James Brooks, 2026-11-22: \"Now all of the rest of them. You know... like an actual browser.\" · \"I didn't say account providers. I said logins.\" A password belongs to its account's profile; one with no account belongs to the default profile."
   file = "clear-glass/src/profiles/profiles.eg"
   line = 154
-  hash = "387c3dfe2f08f3f47c4ff09c0a18684b72e49d2708efabc3603749be1a6db171"
+  hash = "5ab3505442e07721eb9cae448df11a775152ddb00537dc6a5fe544ab3810241f"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-61f5-9014-8318", "3ee109f2-8df9-c43f-40db", "3ee109f2-b795-bd76-af7b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-98a9-a554-971c"]
   primitives = ["clone", "get", "index_of", "keys", "len", "push", "sort", "str"]
 }
@@ -133,7 +413,7 @@ field _groups : function id "clear-glass/src/profiles/profiles.eg#_groups" uuid 
   does = "one login can span domains: these sites are one account. A provider's group keeps the provider's existing account id."
   file = "clear-glass/src/profiles/profiles.eg"
   line = 181
-  hash = "bc9ad098ae5a00ddb38c68e08f8a81df952c7cddf5a9123a07c8a7e965acd7dd"
+  hash = "07eba1b3695640b2f55e4bfed76e6b5b0c9b608667ee84c2483102cdfda287e9"
   connects = []
   primitives = []
 }
@@ -141,7 +421,7 @@ field _group : function id "clear-glass/src/profiles/profiles.eg#_group" uuid "f
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 193
-  hash = "710b2455f52b3f2d36a81da92f9c2dbefc2da709b1310049d9aa862b7e1dfc53"
+  hash = "ccfceb431f41aa68f31de17d2b7305d7db781f8f7da2e1c2381ba1d21acc2a74"
   connects = ["3ee109f2-5b21-a47a-b0ec", "f4305ed9-06cf-a700-0c50"]
   primitives = ["index_of"]
 }
@@ -149,7 +429,7 @@ field _not_logins : function id "clear-glass/src/profiles/profiles.eg#_not_login
   does = "sites whose session-named cookie is a visitor or ad id, not a login; a saved password still shows them"
   file = "clear-glass/src/profiles/profiles.eg"
   line = 199
-  hash = "7c9192877cb9c7649acc2c1d42f55b899b0897a716346b3e555c4fbc2ff8920e"
+  hash = "db6014ac3abacb2bdaa73e203706f6286e3baaa522553d413a77ce6bf7b14715"
   connects = []
   primitives = []
 }
@@ -157,7 +437,7 @@ field _linked : function id "clear-glass/src/profiles/profiles.eg#_linked" uuid 
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 201
-  hash = "1318cf8af3647d04c59b83c3ea53f09ca1bdf9c860e6cfca8e10afb3a4fa8990"
+  hash = "be3923671bb941d321bf9a63bddd4da6a5417f522b777dc5140e8e56e2e3a1b3"
   connects = ["3ee109f2-5b21-a47a-b0ec", "f4305ed9-f963-c07e-48e1"]
   primitives = ["index_of"]
 }
@@ -165,7 +445,7 @@ field site_accounts : function id "clear-glass/src/profiles/profiles.eg#site_acc
   does = "one account per login per site group, like a browser. James Brooks, 2026-11-23: \"accounts are per cookie/login, which are per per site. like firefox. then we can have ids per profile, per account linked to the cookies/logins for each website. uuids that way guardian can identify where to route without needing the login or cookie info.\" An id, once given, never changes; a provider's first id is its existing account's."
   file = "clear-glass/src/profiles/profiles.eg"
   line = 212
-  hash = "67dc3b80d621951ffdce3fd2ebd96c336f7e3a13fd31b1ae6de0b7e6f065c23b"
+  hash = "4f2255162c901c917aae18b2b8b32b6efa3cf295998c66a200fee8ced4967e96"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-61f5-9014-8318", "3ee109f2-8df9-c43f-40db", "3ee109f2-b19a-d88e-3867", "3ee109f2-b795-bd76-af7b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "f4305ed9-8f2f-4a5a-ee9f", "f4305ed9-d035-a7ec-7d24", "f4305ed9-d6db-4cf2-1f94"]
   primitives = ["clone", "get", "has", "index_of", "keys", "len", "push", "sort"]
 }
@@ -173,7 +453,7 @@ field resolve : function id "clear-glass/src/profiles/profiles.eg#resolve" uuid 
   does = ""
   file = "clear-glass/src/profiles/profiles.eg"
   line = 243
-  hash = "71251785226c492f54b54875665ad66159cc0b270f420c1ca8d017f5a60e75c2"
+  hash = "ce4fc9ac4a8c74e43cacc071e62e53a632e587b1a5772bb7fc27f00234c666a9"
   connects = ["3ee109f2-5b21-a47a-b0ec", "3ee109f2-61f5-9014-8318", "3ee109f2-8df9-c43f-40db", "3ee109f2-b19a-d88e-3867", "3ee109f2-dd2b-03ef-7db4"]
   primitives = ["get", "has", "index_of", "keys", "sort"]
 }

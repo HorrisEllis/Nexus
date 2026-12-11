@@ -5,7 +5,7 @@ field js_files : function id "cos/census/graph.eg#js_files" uuid "8aaa2506-2274-
   does = "every .js file under dir, relative to root"
   file = "cos/census/graph.eg"
   line = 52
-  hash = "11353f76f160a692b1d3dea77738d72765c30e38800fe7c5cc33b81fb2f5d1b4"
+  hash = "6e627cad83082b9e28d049353641697b0744f2bc1b15dbe1cd0ac7de830ed6c9"
   connects = ["3ee109f2-061c-0cc3-58c2", "3ee109f2-8a67-955c-3fa1", "3ee109f2-dc5b-8644-2011"]
   primitives = ["is_dir", "list_dir", "push"]
 }
@@ -13,7 +13,7 @@ field files_by : function id "cos/census/graph.eg#files_by" uuid "8aaa2506-3969-
   does = "files named …suffix under dir; when under is given, only inside a folder of that name"
   file = "cos/census/graph.eg"
   line = 65
-  hash = "f1789babd49e71bea04b8f931e64eb7835ba6474550df0f922e14e0c6c697064"
+  hash = "2fad42da3f3d32f7697a0d8bdd07d11c0879728052fdacf63bd4b294eff8ee4b"
   connects = ["3ee109f2-061c-0cc3-58c2", "3ee109f2-8a67-955c-3fa1", "3ee109f2-dc5b-8644-2011"]
   primitives = ["is_dir", "list_dir", "push"]
 }
@@ -21,7 +21,7 @@ field writes : function id "cos/census/graph.eg#writes" uuid "8aaa2506-188b-840b
   does = ""
   file = "cos/census/graph.eg"
   line = 79
-  hash = "b9741ab2fda5211701af283a598c24c75102228adf9a7f566f1e358c3a0eff70"
+  hash = "40236f24b4f40bbde1e45d820beb0883e211dae97aa6a92a6e7c90f2bc4e0a15"
   connects = ["3ee109f2-fd7a-bdc9-4057"]
   primitives = ["find_text"]
 }
@@ -29,7 +29,7 @@ field named_on : function id "cos/census/graph.eg#named_on" uuid "8aaa2506-7368-
   does = "the name a line gives the store, when it names one: const X = … / let X = … / var X = … (else null)"
   file = "cos/census/graph.eg"
   line = 85
-  hash = "fc52b0a5b5ac1ac16d31593d4d83e5be4ee1da1e1183b31527e55d22ac2a91b4"
+  hash = "e6bdcd23b70348830c5bbe00d9830ab9abb552cf5a1744451e2a570fdddb6461"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-db63-825d-f419", "3ee109f2-dd83-7b99-3426", "3ee109f2-fd7a-bdc9-4057"]
   primitives = ["find_text", "len", "slice", "split"]
 }
@@ -37,7 +37,7 @@ field writes_store : function id "cos/census/graph.eg#writes_store" uuid "8aaa25
   does = "does this file write the store the token names: on the token's own line, or through the name that line gives it"
   file = "cos/census/graph.eg"
   line = 110
-  hash = "e5f25c7091a852f2c645834610dc21a8f4c1e940643aef312f2478bee47be296"
+  hash = "5a5e2545505b94cfeb01427e42655c9dfd2128ad5844834b0f7c4c89c2950d64"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dc5b-8644-2011", "3ee109f2-fd7a-bdc9-4057", "8aaa2506-188b-840b-ec31", "8aaa2506-7368-fda4-528c"]
   primitives = ["find_text", "len", "push"]
 }
@@ -45,7 +45,7 @@ field literals_ending : function id "cos/census/graph.eg#literals_ending" uuid "
   does = "the literals in text that end with suffix (…_edges, …_nodes), read between quotes"
   file = "cos/census/graph.eg"
   line = 125
-  hash = "4b897683c33a095287ebca0895464e65b0a12cc9658aab7978908d6b381f9e38"
+  hash = "56d975c5f17f4bf97c4bd45e5586b368d0d75deeda67d0f1225361a534671a85"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-db63-825d-f419", "3ee109f2-dc5b-8644-2011", "3ee109f2-fd7a-bdc9-4057"]
   primitives = ["find_text", "len", "push", "split"]
 }
@@ -53,7 +53,7 @@ field lines_of : function id "cos/census/graph.eg#lines_of" uuid "8aaa2506-10f2-
   does = ""
   file = "cos/census/graph.eg"
   line = 142
-  hash = "76a9b786fd601dc2d26306f44ea4fb5e2a6dbb91598db19ef882801fcc1ca1f1"
+  hash = "5ae5d0493f439e5ad0773c9f50ab171af320359e8b6f5665381d760cb2028eec"
   connects = ["3ee109f2-315e-b42d-4e8b", "3ee109f2-db63-825d-f419"]
   primitives = ["read_file", "split"]
 }
@@ -61,7 +61,7 @@ field rows_of : function id "cos/census/graph.eg#rows_of" uuid "8aaa2506-a84c-21
   does = "rows read from data; { rows, why }"
   file = "cos/census/graph.eg"
   line = 150
-  hash = "cea2e137540bda8075dcf1f9707b85832e21803e0ffd1d3ec776d86ca65a9dc0"
+  hash = "275bb4840f4926780a61b8d0766978125750c2de84cb9291bf9d0aadc400cb2b"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-061c-0cc3-58c2", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-315e-b42d-4e8b", "3ee109f2-5f24-65ec-49a5", "3ee109f2-61f5-9014-8318", "3ee109f2-8a67-955c-3fa1", "3ee109f2-a576-745e-e963", "3ee109f2-db63-825d-f419", "3ee109f2-dc5b-8644-2011", "8aaa2506-10f2-c7d1-1814", "8aaa2506-3969-199e-5df6"]
   primitives = ["is_dir", "join", "keys", "len", "list_dir", "path_exists", "push", "read_file", "split", "str", "type_of"]
 }
@@ -69,7 +69,7 @@ field census : function id "cos/census/graph.eg#census" uuid "8aaa2506-3b5f-70e3
   does = ""
   file = "cos/census/graph.eg"
   line = 204
-  hash = "a8361832d3947bb2b83b5155f45de09663997f5bf1f5a068b16126faf3ad0e36"
+  hash = "c2975b90a2b82d2cfd2e060bb7a0bfba3dde9d2dd6767931ce36fff842f75273"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-315e-b42d-4e8b", "3ee109f2-61f5-9014-8318", "3ee109f2-8df9-c43f-40db", "3ee109f2-b19a-d88e-3867", "3ee109f2-db63-825d-f419", "3ee109f2-dc5b-8644-2011", "3ee109f2-fd7a-bdc9-4057", "8aaa2506-2274-7e9d-0d76", "8aaa2506-5138-7011-ee72", "8aaa2506-a5a1-761c-ea5f", "8aaa2506-a84c-2196-6c0e"]
   primitives = ["find_text", "has", "keys", "len", "push", "read_file", "sort", "split"]
 }
@@ -77,7 +77,7 @@ field store_text : function id "cos/census/graph.eg#store_text" uuid "8aaa2506-2
   does = ""
   file = "cos/census/graph.eg"
   line = 250
-  hash = "489d8058af153448c2ac07c0873f032c921f42061b60048794c0499bd2c19a5e"
+  hash = "c49a06144a5cea1cdac9b28da75755fe3f7c9f723cda9c1525f349e841e25fcd"
   connects = ["3ee109f2-1392-e00d-3cc1"]
   primitives = ["join"]
 }
@@ -85,7 +85,7 @@ field to_markdown : function id "cos/census/graph.eg#to_markdown" uuid "8aaa2506
   does = ""
   file = "cos/census/graph.eg"
   line = 258
-  hash = "48011e0113dd34b2504cdc53d241a802275a6b130683a68fa8ae189642f7b557"
+  hash = "bb4add88a658317a9719a3ad3ea11a54789a2c7c8eae68a9ef433fde3ea9b3ae"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "8aaa2506-2a4d-7ac0-05cc"]
   primitives = ["join", "len", "str"]
 }
@@ -93,7 +93,7 @@ field own_records : function id "cos/cli.eg#own_records" uuid "8aaa2506-4de0-1bb
   does = ""
   file = "cos/cli.eg"
   line = 11
-  hash = "a0f0f37cd4c8a22c9eefae07b54b9dfe52ba6a5ddb9941516b9c84a723aa006c"
+  hash = "10ee49f6edff54bebc211e1e6e23b1cd90c37cbd179a6b7c874e5ad9196912c8"
   connects = ["3ee109f2-dc5b-8644-2011"]
   primitives = ["push"]
 }
@@ -101,7 +101,7 @@ field hooks : function id "cos/cli.eg#hooks" uuid "8aaa2506-8483-1594-b149-cc45b
   does = ""
   file = "cos/cli.eg"
   line = 17
-  hash = "1169036e7edf95f544471c4a5405bc43fba4c445e4e147ac59df9773c133014f"
+  hash = "49be10b64020b5328b5578ed4c0f89eb1b34d2c47da10b0f63db5f56825ca1f9"
   connects = ["3ee109f2-dc5b-8644-2011", "8aaa2506-4de0-1bb4-983e"]
   primitives = ["push"]
 }
@@ -253,7 +253,7 @@ field any_of : function id "cos/sovereign/card.eg#any_of" uuid "8aaa2506-7c18-17
   does = ""
   file = "cos/sovereign/card.eg"
   line = 15
-  hash = "087343ca168327a6a34d74f4bf61a7f0a5cac2b6e005b5c2a357262c3da8e586"
+  hash = "277c4fffe5cb506afc1aea70632b22a416dfd053099772f41ff289c11c0ba396"
   connects = ["3ee109f2-a576-745e-e963"]
   primitives = ["path_exists"]
 }
@@ -261,7 +261,7 @@ field command_nodes : function id "cos/sovereign/card.eg#command_nodes" uuid "8a
   does = ""
   file = "cos/sovereign/card.eg"
   line = 20
-  hash = "2e54b437c6514e49a7772d1c6e085bd3eef515ec60667833f2bacab1597f7435"
+  hash = "a7b770c570c7afc63569b7c9e66d8dfe8c54c15ea19d363834eea91632f33973"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-8a67-955c-3fa1", "3ee109f2-a576-745e-e963"]
   primitives = ["filter", "len", "list_dir", "path_exists"]
 }
@@ -269,7 +269,7 @@ field one : function id "cos/sovereign/card.eg#one" uuid "8aaa2506-75e0-00ff-389
   does = ""
   file = "cos/sovereign/card.eg"
   line = 25
-  hash = "19be92528d01397cb0a822d1c13874c4fab36aabac9162f9de4265107eb59107"
+  hash = "6732c3d9651dbc0ea3069e60df9e1cd915b5ea8be995dd049d4849305c7142ee"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-a576-745e-e963", "3ee109f2-dc5b-8644-2011", "8aaa2506-7c18-17de-c44c", "8aaa2506-8770-83c1-ad24"]
   primitives = ["len", "path_exists", "push"]
 }
@@ -277,7 +277,7 @@ field card : function id "cos/sovereign/card.eg#card" uuid "8aaa2506-f957-3825-6
   does = ""
   file = "cos/sovereign/card.eg"
   line = 50
-  hash = "5e500a1b50e175b582020b7603c8bc24ded59ed84083765a53f2bd358c15a20d"
+  hash = "b39c894482471343043891bf4edd9670eac9fc59621260e290dc3d48396f1407"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-a576-745e-e963", "3ee109f2-dc5b-8644-2011", "8aaa2506-75e0-00ff-3895"]
   primitives = ["len", "path_exists", "push"]
 }
@@ -285,7 +285,7 @@ field worse : function id "cos/sovereign/card.eg#worse" uuid "8aaa2506-ec17-d7e4
   does = "the ratchet: each part may only improve"
   file = "cos/sovereign/card.eg"
   line = 66
-  hash = "eeca0e47d928ae1aefbf17dcdf19d5238ef324c2eaed734471a503a5d32b45f2"
+  hash = "6a70fd7a1bc77e99b62db9ae8dc46d151e5f2686dcee3d80a15365e654b0d4fa"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-367a-dff1-46fe", "3ee109f2-dc5b-8644-2011"]
   primitives = ["find", "push", "str"]
 }
@@ -293,7 +293,7 @@ field first : function id "cos/sovereign/location.eg#first" uuid "8aaa2506-2bfd-
   does = ""
   file = "cos/sovereign/location.eg"
   line = 16
-  hash = "a7a0c782710f1d7e84d4674571da98dafcba2b0e61a1dc0a218b385ec6f5126b"
+  hash = "d6354fa595a0fa69d411a556e3c7e243533a424ebf33df3c1513916cb4a656c1"
   connects = ["3ee109f2-db63-825d-f419"]
   primitives = ["split"]
 }
@@ -301,7 +301,7 @@ field locations : function id "cos/sovereign/location.eg#locations" uuid "8aaa25
   does = ""
   file = "cos/sovereign/location.eg"
   line = 21
-  hash = "b6b62be67479d7329676c7bc354cc4391cf53887c1114336c5a77b8a153f12bf"
+  hash = "e9dc00fbbd495ccd77b370e1becccf70f22740f60be8e8b95b14a41485bc82e5"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-061c-0cc3-58c2", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "6cbc0712-eb9a-6a44-4e69", "8aaa2506-2bfd-2066-c147", "8aaa2506-75e0-00ff-3895"]
   primitives = ["get", "has", "is_dir", "join", "len", "push", "str"]
 }
@@ -309,7 +309,7 @@ field is_data : function id "cos/sovereign/storage.eg#is_data" uuid "8aaa2506-ec
   does = ""
   file = "cos/sovereign/storage.eg"
   line = 13
-  hash = "5087995169bf30032bf6e7efd41d1d19339d4214db547f4f0299b6dc628b657c"
+  hash = "8c9ac64a917695eb0b1f5b172275122adcaf9217aabb7f3cebe29e84f5639ecf"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-db63-825d-f419"]
   primitives = ["index_of", "len", "split"]
 }
@@ -317,7 +317,7 @@ field read_status : function id "cos/sovereign/storage.eg#read_status" uuid "8aa
   does = ""
   file = "cos/sovereign/storage.eg"
   line = 23
-  hash = "923f5d31aa6c27b24abf8203d79fb40422ae8829fd1d3a72644e102d2e0ee79a"
+  hash = "57d74b97945200aa76132f7874a4d91e4b4d1ed239878eb7c4b9883f2aaaea98"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426", "8aaa2506-ec3a-d6bf-2d02"]
   primitives = ["len", "push", "slice"]
 }
@@ -325,7 +325,7 @@ field low_drive : function id "cos/sovereign/storage.eg#low_drive" uuid "8aaa250
   does = ""
   file = "cos/sovereign/storage.eg"
   line = 53
-  hash = "a7675c9d25ef2da0d52790df5447c2fa69a80ff2e85aeb98416c257e06de8acd"
+  hash = "2de7c57ce66b2de1f98ed980edab013986a9f79e667073edf2cee2b30d3fe885"
   connects = []
   primitives = []
 }
@@ -333,7 +333,7 @@ field verdict : function id "cos/sovereign/storage.eg#verdict" uuid "8aaa2506-71
   does = ""
   file = "cos/sovereign/storage.eg"
   line = 63
-  hash = "e155074227af9d39fbe648ba4f0b10fc70a300588411b32459d253363eb74e1e"
+  hash = "df9994626848fa7e6450e9d7e966327473be1497f700f9baf7f3a52f0637d1ff"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4", "8aaa2506-5c75-9fa8-bbb9", "8aaa2506-a70e-6b3c-96cd"]
   primitives = ["get", "str"]
 }
@@ -341,7 +341,7 @@ field indent : function id "cos/ui/run-console-preview/gap-tries.eg#indent" uuid
   does = "indent(line: string) -> num — the spaces before the first other character"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 8
-  hash = "ae407356d45c5b5492c9cba93d55b204e1a7707ca7bfdce5f5cc8cc875a0fe27"
+  hash = "773b734ce3bc2988b17d30f6348f616337cf491596ec9aeeded084696982fb07"
   connects = ["3ee109f2-0342-0cb4-bc13"]
   primitives = ["len"]
 }
@@ -349,7 +349,7 @@ field unquote : function id "cos/ui/run-console-preview/gap-tries.eg#unquote" uu
   does = "unquote(v: string) -> string — a YAML scalar without its quotes ('it''s' is it's)"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 15
-  hash = "b163092d10f349e06d8ec655e1357fe299a370b607ccdce52fe6e6fb5c79d2e0"
+  hash = "75913a94e597c8301e8469eb8611e0cc5952b58a0907d00025aa2e01ecddafaa"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-7962-1b93-aff9", "3ee109f2-db63-825d-f419", "3ee109f2-dd83-7b99-3426"]
   primitives = ["join", "len", "slice", "split", "trim"]
 }
@@ -357,7 +357,7 @@ field value_at : function id "cos/ui/run-console-preview/gap-tries.eg#value_at" 
   does = "value_at(lines: list, i: num, rest: string) -> map — a key's value starting on line i: a plain or quoted scalar, or a block (>- folded with spaces, | kept line by line) made of the lines indented deeper than the key; { text, next } where next is the first line after it"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 24
-  hash = "3e39ebbc17d533874b50d502c058dafd6db63e30f96df09fcef13b1627116c15"
+  hash = "a44a87c2e97e539c8b3bc9d0cc47b0ad4bb520953f53eb649a8421eab479f73c"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426", "8aaa2506-1a89-83c0-d5c2", "8aaa2506-6a25-9ce0-c424"]
   primitives = ["join", "len", "push", "slice", "trim"]
 }
@@ -365,7 +365,7 @@ field verdict_kind : function id "cos/ui/run-console-preview/gap-tries.eg#verdic
   does = "verdict_kind(said: string) -> string — \"contract\" when it compiled but gave the wrong answers, \"compile\" when Emerge refused it, \"gate\" when the build's own gate refused it before running (a whole-structure parameter, an overfit literal), \"passed\" when nothing was said against it"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 41
-  hash = "0294a23cef501555b758768fd8303fdc89a7734814cf9bc88f03aaa023c434fa"
+  hash = "f47705cf86b9915dc9c6d6a39e4a0702e770da12c75de35dd72d74ce4ed033d8"
   connects = ["3ee109f2-7962-1b93-aff9"]
   primitives = ["trim"]
 }
@@ -373,7 +373,7 @@ field list_under : function id "cos/ui/run-console-preview/gap-tries.eg#list_und
   does = "list_under(lines: list, key: string) -> list — the \"- item\" lines directly under \"key:\" (struggle kinds, blockedBy)"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 50
-  hash = "bbdf68ea027469461fe3435cc9bb060301e915dea80a69fb55d0bba524fa761c"
+  hash = "198125fb8b162bed2f79df3fa935b43cf7af01a8f5929c1498e42af882f55a66"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426", "8aaa2506-1a89-83c0-d5c2", "8aaa2506-6a25-9ce0-c424"]
   primitives = ["len", "push", "slice", "trim"]
 }
@@ -381,7 +381,7 @@ field tries : function id "cos/ui/run-console-preview/gap-tries.eg#tries" uuid "
   does = "tries(gap_text: string) -> map — { status, tries: [{ n, at, model, body, said, fix, ms, kind }], struggles, helpers, models: { model: count } }"
   file = "cos/ui/run-console-preview/gap-tries.eg"
   line = 69
-  hash = "10eef97c469409c0a0a9ce53001ca35038daeefda5022efee437bc0334932265"
+  hash = "05919c4b55c855fbdfe91f40e9d0886f0052e3ed30663f2203748283e1764caf"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-db63-825d-f419", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426", "8aaa2506-1a89-83c0-d5c2", "8aaa2506-6a25-9ce0-c424", "8aaa2506-997a-c4ec-4857", "8aaa2506-ce1f-4937-46af", "8aaa2506-cf65-5d06-4f61"]
   primitives = ["len", "push", "slice", "split", "str", "trim"]
 }
@@ -389,7 +389,7 @@ field sig : function id "cos/ui/run-console-preview/open-loop.eg#sig" uuid "8aaa
   does = "sig(kind: string, said: string) -> string — what kind of way a try took: its verdict kind and its message without numbers or positions, so \"main.eg:196:30: error: x\" and \"main.eg:12:4: error: x\" are the same way"
   file = "cos/ui/run-console-preview/open-loop.eg"
   line = 12
-  hash = "152bb0470da9bfe17282bf269054bcb28177efc5aecacc099d4a25822d9064cf"
+  hash = "aada904250ae1a4df29acd32d3354100607b02f57a14ddf1a2c7b5ed0a17fe80"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-db63-825d-f419"]
   primitives = ["len", "split", "str", "trim"]
 }
@@ -397,7 +397,7 @@ field ways : function id "cos/ui/run-console-preview/open-loop.eg#ways" uuid "8a
   does = "ways(tries: list) -> list — the tries grouped into the ways they took, wherever a way comes back (2026-11-29: grouped only side by side, changes' 153 tries read as 139 ways; the models alternate between the same few). In the order each way first appeared; each { way, kind, first, last, count, models, at } where at holds the positions of its tries in the list (first/last are try numbers as the ledger writes them)"
   file = "cos/ui/run-console-preview/open-loop.eg"
   line = 28
-  hash = "339e5694cb5aaca8085893ac6711d3facdd6614e5f77743ca334ba980394fcd9"
+  hash = "8db52d45eb16abfd40406ba530dcdb304c34803f424e148268d270df2f7545d3"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-dc5b-8644-2011", "8aaa2506-f756-8477-81ed"]
   primitives = ["len", "push"]
 }
@@ -405,7 +405,7 @@ field most : function id "cos/ui/run-console-preview/open-loop.eg#most" uuid "8a
   does = "most(ws: list) -> map — the way taken the most times"
   file = "cos/ui/run-console-preview/open-loop.eg"
   line = 54
-  hash = "243ffa79b2b9aa82dd2a52e4524f33a8e88b88c04a2102e002adcd8f5e90691f"
+  hash = "8e8538a03cb54b43d4fb30fe851e00868223f00178325f3b2b24827db8f7346f"
   connects = []
   primitives = []
 }
@@ -413,7 +413,7 @@ field branches : function id "cos/ui/run-console-preview/open-loop.eg#branches" 
   does = "branches(node: map) -> list — node is { name, met, tries, ways, struggles, helpers, helpers_met, blocks }. For an open loop (not met), his Section 0's seven questions in his order, each { q, finding, move }: what the node's evidence answers, and the branch it proposes. [] when met."
   file = "cos/ui/run-console-preview/open-loop.eg"
   line = 62
-  hash = "efdc247220f8a9c94917d54ccfef287404bf110b5f2a9c559c942880b33ca823"
+  hash = "04c5043bb88699424bc13d3b619372c538a001bc0ae2ebcdcc25748a5ec0cf94"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-dc5b-8644-2011", "8aaa2506-effc-501d-ba49"]
   primitives = ["len", "push", "str"]
 }
@@ -421,7 +421,7 @@ field constraint_of_piece : function id "cos/ui/run-console-preview/progress.eg#
   does = "constraint_of_piece(said: string, tries: num, struggles: list) -> map — why a piece is not met, in his three words: an error (it does not compile), a gap (it compiles but the answer is wrong), a constraint (what holds it: the same way asked again and again, what it struggles with)"
   file = "cos/ui/run-console-preview/progress.eg"
   line = 9
-  hash = "48499cdacda9ec12ed64f139a8e93f8fce8736c6c21e782727b439c07afeb4bb"
+  hash = "2e89de7987bf35c75c3440f46a67c4330b66f6c873d19727e38375df06aa1378"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-7962-1b93-aff9", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426"]
   primitives = ["push", "slice", "str", "trim"]
 }
@@ -429,7 +429,7 @@ field backwards : function id "cos/ui/run-console-preview/progress.eg#backwards"
   does = "backwards(phase: map) -> map — phase is { id, landed, depends: [{ id, met }], pieces: [{ name, status, tries, causedBy, said, struggles }] }. The end state is met when the phase landed. It needs every dependency met and every top-level function passed; each function needs its helpers. Gives { id, end, needs: [...], have, need } where have/need count what is met against what is required (the delta)."
   file = "cos/ui/run-console-preview/progress.eg"
   line = 25
-  hash = "10afa927715b8d6874d41ac8177390bc5825e2147e7addac0196ecd49bb6afac"
+  hash = "8c382ba2fe907eb15b68831376332342166ba857a247b624e773747210f627ae"
   connects = ["3ee109f2-dc5b-8644-2011", "8aaa2506-1f9f-da8f-cbbc"]
   primitives = ["push"]
 }

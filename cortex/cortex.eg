@@ -10,7 +10,7 @@ field cortex : compartment id "core.cortex" uuid "0af23b5b-eef4-ec7f-b9d0-b248f5
   ui = []
   uses = ["raid/raid.eg", "versionium/versionium.eg"]
   units = "cortex/cortex.units.eg"
-  calls = ["emerge/emerge/emerge.eg"]
+  calls = []
   field way-in : drawbridge id "core.cortex.way-in" uuid "cd4a4ae6-2f0c-8cdd-ef6e-bc32bae3eaf4" {
     system = "cortex"
     exe = "cortex/cortex.exe"

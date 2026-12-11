@@ -1,0 +1,9 @@
+field e1 : joined id "b.1" uuid "e5abe9cf-dab3-8623-c7ae-825ccd7379f3" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "e5abe9cfdab38623c7ae825ccd7379f367dff77097422f1a73a8e1e9290f8044"
+  field body : body id "b.1.body" uuid "8c4a82be-6047-f681-7246-03f292bd587a" {
+    hooks = ["echo", "broken"]
+    name = "sys"
+  }
+}

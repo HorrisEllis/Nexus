@@ -191,6 +191,21 @@ field clear-glass : compartment id "core.clear-glass" uuid "8b616ba0-f720-0a44-2
       method = "POST"
       path = "/cli/macros/record/stop"
     }
+    field glass.cleardriver : hook id "core.clear-glass.hook.glass.cleardriver" uuid "62dca39f-8586-3dbc-b2dc-cbf884cfcd66" {
+      does = null
+      method = "GET"
+      path = "/cli/cleardriver/sites"
+    }
+    field glass.ai : hook id "core.clear-glass.hook.glass.ai" uuid "b068d525-6b1c-9f9e-ab7d-6b67fdb54fb2" {
+      does = null
+      method = "GET"
+      path = "/cli/ai/logins"
+    }
+    field glass.bookmark-tags : hook id "core.clear-glass.hook.glass.bookmark-tags" uuid "5b23b6ab-b15c-b153-a659-c02b9ccd0047" {
+      does = "set a Clear Glass bookmark's tags (the whole list; none clears them). Tag job boards \"jobs\" for opp boards"
+      method = "PUT"
+      path = "/cli/bookmarks/"
+    }
     field glass.about : hook id "core.clear-glass.hook.glass.about" uuid "ec811b11-9fe2-12be-02fc-730d30b24bfe" {
       does = "which Nexus, Clear Glass and Electron are running; --check asks whether a newer Electron, Clear Glass or Nexus exists (read-only, installs nothing)"
       method = "GET"

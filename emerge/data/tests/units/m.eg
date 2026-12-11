@@ -1,0 +1,5 @@
+/** adds one, the way the ledger counts */
+fn helper(x) = x + 1
+// says it
+// twice over
+fn twice() = print("x")

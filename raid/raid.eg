@@ -44,6 +44,16 @@ field raid : compartment id "core.raid" uuid "be9c8adb-3216-9610-c775-2997bff42e
       method = "POST"
       path = "/api/git/clone"
     }
+    field opp.boards : hook id "core.raid.hook.opp.boards" uuid "14860a5e-cba6-b714-005d-0c62e8a0ee79" {
+      does = "the job boards you bookmarked in Clear Glass (tagged \"jobs\"), the list Copilot searches"
+      method = "GET"
+      path = "/api/opportunity/boards"
+    }
+    field opp.sells : hook id "core.raid.hook.opp.sells" uuid "07ca58ca-1d44-0bbe-aedc-6e454a30c12a" {
+      does = "what sells: each service across the listings captured, how many, and its prices"
+      method = "GET"
+      path = "/api/opportunity/sells"
+    }
     field opp.contacts : hook id "core.raid.hook.opp.contacts" uuid "906b70f5-69e2-6f18-93cc-2f25efdfdeb2" {
       does = "the contacts behind your job applications: who, role, email, phone, the job, its status"
       method = "GET"

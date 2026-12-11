@@ -1,0 +1,248 @@
+field e1 : transition id "field.1" uuid "a428d008-f8ae-1be8-7b08-1f91e25f44d8" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "a428d008f8ae1be87b081f91e25f44d82c14ba83c43c1ec5be208fd1dd4b2bea"
+  field body : body id "field.1.body" uuid "0d4368af-8aa4-1dc4-b0cf-278e0a7067a8" {
+    cause = "the field read turbulent"
+    id = "t1"
+    message = "admitted: every constraint holds over the next state"
+    name = "svc"
+    field set : map id "field.1.body.set" uuid "82d6dea6-1763-bc93-202e-de286bf83d92" {
+      field process : map id "field.1.body.set.process" uuid "1b01d735-5573-0117-df79-1f7e7ba97e21" {
+        restart_min_ms = 10000
+      }
+    }
+  }
+}
+field e2 : rejected id "field.2" uuid "310b0e63-308b-4566-a6e2-ee3e08f96100" {
+  seq = 2
+  prev = "a428d008f8ae1be87b081f91e25f44d82c14ba83c43c1ec5be208fd1dd4b2bea"
+  hash = "310b0e63308b4566a6e2ee3e08f96100c8387a5707796bb9ef131db9c0c50e28"
+  field body : body id "field.2.body" uuid "e2f3006e-cbe1-c480-4f26-ba1f9822a762" {
+    cause = "too close"
+    constraint = "restart-floor"
+    id = "t2"
+    message = "refused by restart-floor (process.restart_min_ms 200 is under 1000)"
+    name = "svc"
+    field set : map id "field.2.body.set" uuid "457569c1-2f0b-c0dd-2bbd-56e1fee08416" {
+      field process : map id "field.2.body.set.process" uuid "d59de83d-2ca4-0d22-f69f-14eece0049c6" {
+        restart_min_ms = 200
+      }
+    }
+  }
+}
+field e3 : rejected id "field.3" uuid "0376aac8-6414-72dc-8dd4-b67251d9421c" {
+  seq = 3
+  prev = "310b0e63308b4566a6e2ee3e08f96100c8387a5707796bb9ef131db9c0c50e28"
+  hash = "0376aac8641472dc8dd4b67251d9421c84a6f2cafe97c7727d0cd6596e406d33"
+  field body : body id "field.3.body" uuid "448cc109-0310-b962-e952-32f50d187569" {
+    cause = "skip the check"
+    constraint = "check-before-land"
+    id = "t3"
+    message = "refused by check-before-land (a step lands only once its check passed)"
+    name = "svc"
+    field set : map id "field.3.body.set" uuid "75c7e1c6-bf3e-c079-18a2-358958893fa8" {
+      step = "landed"
+    }
+  }
+}
+field e4 : gap id "field.4" uuid "5caab36a-d7c6-ba66-5faa-d0c371f558a6" {
+  seq = 4
+  prev = "0376aac8641472dc8dd4b67251d9421c84a6f2cafe97c7727d0cd6596e406d33"
+  hash = "5caab36ad7c6ba665faad0c371f558a62d8a54f4f65b562e774a51a90f244019"
+  field body : body id "field.4.body" uuid "ae801b9a-9326-bd8c-c023-560c6e050098" {
+    cause = "mode forgotten"
+    constraint = "mode-known"
+    id = "t4"
+    message = "a gap: mode-known cannot tell (mode is not known)"
+    name = "svc"
+    field set : map id "field.4.body.set" uuid "cf3b90aa-1ec4-6073-427a-6d7144bdd327" {
+      mode = null
+    }
+  }
+}
+field e5 : rejected id "field.5" uuid "f1ca189f-0ef1-7404-d72d-f0f273c0a8d3" {
+  seq = 5
+  prev = "5caab36ad7c6ba665faad0c371f558a62d8a54f4f65b562e774a51a90f244019"
+  hash = "f1ca189f0ef17404d72df0f273c0a8d371a50de7d370631f0d86d4d84a504fe7"
+  field body : body id "field.5.body" uuid "456f62dd-b3d8-7bcf-d497-d9233a7b4b37" {
+    cause = null
+    constraint = "cause"
+    id = "t5"
+    message = "refused by cause (nothing exists without its cause)"
+    name = "svc"
+    field set : map id "field.5.body.set" uuid "a93674c5-2cc7-3656-fd8c-8db4bbc6983f" {
+      mode = "service"
+    }
+  }
+}
+field e6 : rejected id "field.6" uuid "449917fb-e6be-e715-677d-f1498c2b38b6" {
+  seq = 6
+  prev = "f1ca189f0ef17404d72df0f273c0a8d371a50de7d370631f0d86d4d84a504fe7"
+  hash = "449917fbe6bee715677df1498c2b38b67ffbd054d7d44b96e4d8d9da9a76e35c"
+  field body : body id "field.6.body" uuid "5958a117-bb31-cc45-8dd8-885a8198abac" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r0"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.6.body.set" uuid "29ae72a7-bd25-0f5b-b579-2948ca6ee00f" {
+      field process : map id "field.6.body.set.process" uuid "07bc04a6-68d9-a4d5-7d2b-7c8c926734c5" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e7 : rejected id "field.7" uuid "f6968825-9778-0399-e43c-8e5a5fe2a11d" {
+  seq = 7
+  prev = "449917fbe6bee715677df1498c2b38b67ffbd054d7d44b96e4d8d9da9a76e35c"
+  hash = "f696882597780399e43c8e5a5fe2a11d6abb2ef3b597bc1fa98e9acaf5307c46"
+  field body : body id "field.7.body" uuid "c4a010b2-2fe1-c268-14c9-e4de602f79e2" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r1"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.7.body.set" uuid "513966fb-03c5-eba4-0619-c8204f873ef1" {
+      field process : map id "field.7.body.set.process" uuid "73fc78de-ca3a-e63b-17bc-c6e920cf2496" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e8 : rejected id "field.8" uuid "9c973709-e4de-ac84-83e6-cb96a6d35ec8" {
+  seq = 8
+  prev = "f696882597780399e43c8e5a5fe2a11d6abb2ef3b597bc1fa98e9acaf5307c46"
+  hash = "9c973709e4deac8483e6cb96a6d35ec82360079dc5c8d52e8b39a85e69b3e4ec"
+  field body : body id "field.8.body" uuid "26602991-5cdd-594d-3278-70b299d99516" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r2"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.8.body.set" uuid "049ecabf-6346-1d4d-1843-7ccb3a497372" {
+      field process : map id "field.8.body.set.process" uuid "166d8f8f-925d-5a47-4d91-edb326b4f682" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e9 : rejected id "field.9" uuid "abbd49c7-8413-5a97-aa13-ded13b906152" {
+  seq = 9
+  prev = "9c973709e4deac8483e6cb96a6d35ec82360079dc5c8d52e8b39a85e69b3e4ec"
+  hash = "abbd49c784135a97aa13ded13b9061523247dd9f01650dcc1d4aaedc60ce82b4"
+  field body : body id "field.9.body" uuid "99800bac-0f2b-dda6-f0cb-f0349b8b37ac" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r3"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.9.body.set" uuid "4468b2c5-5678-f593-838e-8c4545db1e60" {
+      field process : map id "field.9.body.set.process" uuid "cb55c8b5-7f60-88fc-32cb-315629cd2490" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e10 : rejected id "field.10" uuid "1ef87028-bacf-598f-d21b-c9a6aef184fc" {
+  seq = 10
+  prev = "abbd49c784135a97aa13ded13b9061523247dd9f01650dcc1d4aaedc60ce82b4"
+  hash = "1ef87028bacf598fd21bc9a6aef184fcf2bd13da98fdef8c7236b3dcf48cc0e4"
+  field body : body id "field.10.body" uuid "acaf8b81-68ef-2210-b888-0ec10344428f" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r4"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.10.body.set" uuid "15c0ae4e-7089-2baf-9197-924793776537" {
+      field process : map id "field.10.body.set.process" uuid "ffe0bf49-cf48-0dfa-70cf-28024e4c3b88" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e11 : rejected id "field.11" uuid "dae0666b-1a26-9cd1-93e1-b053792e7245" {
+  seq = 11
+  prev = "1ef87028bacf598fd21bc9a6aef184fcf2bd13da98fdef8c7236b3dcf48cc0e4"
+  hash = "dae0666b1a269cd193e1b053792e72453f4752b9a6e0b0f7e5678e48be1c0e9c"
+  field body : body id "field.11.body" uuid "ca4dcd8d-0f0f-aaa9-9186-342e567a56c7" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r5"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.11.body.set" uuid "41a4a27f-0260-6956-ad30-3fbcca02c064" {
+      field process : map id "field.11.body.set.process" uuid "7e353a83-529d-8796-c97d-dbd2e82b3faa" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e12 : rejected id "field.12" uuid "4fcb4803-24cd-7f9e-ed53-9910b4c942fd" {
+  seq = 12
+  prev = "dae0666b1a269cd193e1b053792e72453f4752b9a6e0b0f7e5678e48be1c0e9c"
+  hash = "4fcb480324cd7f9eed539910b4c942fdf26aac9b8d2ffa5468d2dc475946bd04"
+  field body : body id "field.12.body" uuid "e7db6401-af5d-beec-402b-8dc11494fdf6" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r6"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.12.body.set" uuid "5792344e-57a2-f583-0af6-a4f18aed3f1f" {
+      field process : map id "field.12.body.set.process" uuid "fec27955-a843-0e24-7c3c-968f5e76dcaf" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e13 : rejected id "field.13" uuid "a0ce387b-5415-4a30-a68d-061edd9e4f36" {
+  seq = 13
+  prev = "4fcb480324cd7f9eed539910b4c942fdf26aac9b8d2ffa5468d2dc475946bd04"
+  hash = "a0ce387b54154a30a68d061edd9e4f364b59c864bed1dc0421d4a3aa5ff08dd9"
+  field body : body id "field.13.body" uuid "f7dc66e0-9fe4-49f4-6d99-11671938b084" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r7"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.13.body.set" uuid "310ac4b7-f739-ffff-15f8-df4ab67775c8" {
+      field process : map id "field.13.body.set.process" uuid "5fc2caf9-2be1-a439-c253-8bef5f0cc786" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e14 : rejected id "field.14" uuid "8b2ea6fc-51c0-0a6e-c054-0b68c618aa3b" {
+  seq = 14
+  prev = "a0ce387b54154a30a68d061edd9e4f364b59c864bed1dc0421d4a3aa5ff08dd9"
+  hash = "8b2ea6fc51c00a6ec0540b68c618aa3bf80164a6175a861ef0f684f46b5dd048"
+  field body : body id "field.14.body" uuid "6085d682-8371-9056-17c2-df80b69bd769" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r8"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.14.body.set" uuid "c2ae776f-7578-7062-9ee6-8562cefb6110" {
+      field process : map id "field.14.body.set.process" uuid "82b24434-92f4-d27f-9870-b08e3d216455" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}
+field e15 : rejected id "field.15" uuid "5536a3f6-0624-61a2-3cb4-39ac854f11a2" {
+  seq = 15
+  prev = "8b2ea6fc51c00a6ec0540b68c618aa3bf80164a6175a861ef0f684f46b5dd048"
+  hash = "5536a3f6062461a23cb439ac854f11a2a777dc720dcbd89d6d0e72ca3b37e217"
+  field body : body id "field.15.body" uuid "72f5a6ba-424f-e2c1-831d-7a74ad3ec3fd" {
+    cause = "storm"
+    constraint = "restart-floor"
+    id = "r9"
+    message = "refused by restart-floor (process.restart_min_ms 1 is under 1000)"
+    name = "svc"
+    field set : map id "field.15.body.set" uuid "ec4dda6b-5efe-1ac1-b1c6-5b4bccb687f1" {
+      field process : map id "field.15.body.set.process" uuid "6ac60831-f1e9-0ebf-4db4-ecffdabedb53" {
+        restart_min_ms = 1
+      }
+    }
+  }
+}

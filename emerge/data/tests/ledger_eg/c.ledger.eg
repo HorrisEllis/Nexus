@@ -1,0 +1,18 @@
+field e1 : transition id "c.1" uuid "d7628ca9-b257-d6f7-8755-aa73881a69ff" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "d7628ca9b257d6f78755aa73881a69fff2f13b6af2c9f6914ffe280160794bcc"
+  field body : body id "c.1.body" uuid "8224b656-1629-4e7b-df2e-4694510d9394" {
+    n = 9
+    name = "pump"
+  }
+}
+field e2 : transition id "c.2" uuid "b0365caf-2364-4524-a228-1ccad50f6163" {
+  seq = 2
+  prev = "d7628ca9b257d6f78755aa73881a69fff2f13b6af2c9f6914ffe280160794bcc"
+  hash = "b0365caf23644524a2281ccad50f6163a1b9ce5053ced3536ba724f43c829469"
+  field body : body id "c.2.body" uuid "1da30d13-6ece-816b-76ec-2f253131b1e4" {
+    n = 2
+    name = "pump"
+  }
+}

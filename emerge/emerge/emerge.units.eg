@@ -6729,18 +6729,42 @@ field declare_module : function id "emerge/emerge/lang/native/codegen.eg#declare
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-4ddb-b847-dff3", "3ee109f2-7d78-f4d5-1b7e", "3ee109f2-b19a-d88e-3867", "3ee109f2-b298-d6f5-ced6", "3ee109f2-b5ab-b0f1-c694", "3ee109f2-c51a-2ece-cce6"]
   primitives = ["has", "len"]
 }
-field compile_bundle : function id "emerge/emerge/lang/native/codegen.eg#compile_bundle" uuid "3ee109f2-3921-8893-b7c7-806f9b017974" {
+field compile_bundle : function id "emerge/emerge/lang/native/codegen.eg#compile_bundle" uuid "3ee109f2-3921-8893-b7c7-cda0f0440596" {
   does = ""
   file = "emerge/emerge/lang/native/codegen.eg"
   line = 1610
-  hash = "c2e459caca14ed7fbd9cf53af3b43469c7a592e060725a7f1da6729958e587cf"
-  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-06ba-1ef4-b29d", "3ee109f2-1835-c57b-9899", "3ee109f2-335d-c8de-e4fc", "3ee109f2-46e4-0387-1c9e", "3ee109f2-4ddb-b847-dff3", "3ee109f2-521c-2f03-386f", "3ee109f2-53c2-9876-60b4", "3ee109f2-54ed-feaf-e4dc", "3ee109f2-6027-b79a-c2a7", "3ee109f2-6605-d324-47ea", "3ee109f2-66be-c5d8-0971", "3ee109f2-6a04-959d-3730", "3ee109f2-7d78-f4d5-1b7e", "3ee109f2-8df9-c43f-40db", "3ee109f2-a918-d520-ef53", "3ee109f2-b19a-d88e-3867", "3ee109f2-b298-d6f5-ced6", "3ee109f2-b500-b040-f16c", "3ee109f2-b5ab-b0f1-c694", "3ee109f2-b61d-f3af-c465", "3ee109f2-b6e6-2f99-d02e", "3ee109f2-b899-5c62-7190", "3ee109f2-b955-4114-cc2f", "3ee109f2-b9fb-9569-cc12", "3ee109f2-ca7e-bf86-7020", "3ee109f2-caca-6461-8bae", "3ee109f2-ce70-c130-4ae5", "3ee109f2-dc5b-8644-2011", "3ee109f2-eca8-152a-ab2a", "3ee109f2-f221-9cc9-d1d2", "3ee109f2-f345-ace1-45ee", "3ee109f2-f45a-ff0a-a20f"]
+  hash = "5b6baa92c4fd857d4d38f5dadf7a8090ac882e8ae0aa8acc7cb79c6ce1191ed0"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-06ba-1ef4-b29d", "3ee109f2-1835-c57b-9899", "3ee109f2-335d-c8de-e4fc", "3ee109f2-46e4-0387-1c9e", "3ee109f2-4ddb-b847-dff3", "3ee109f2-521c-2f03-386f", "3ee109f2-53c2-9876-60b4", "3ee109f2-54ed-feaf-e4dc", "3ee109f2-6027-b79a-c2a7", "3ee109f2-6605-d324-47ea", "3ee109f2-66be-c5d8-0971", "3ee109f2-6a04-959d-3730", "3ee109f2-7d78-f4d5-1b7e", "3ee109f2-8ca8-3583-4025", "3ee109f2-8df9-c43f-40db", "3ee109f2-a918-d520-ef53", "3ee109f2-b19a-d88e-3867", "3ee109f2-b298-d6f5-ced6", "3ee109f2-b500-b040-f16c", "3ee109f2-b5ab-b0f1-c694", "3ee109f2-b61d-f3af-c465", "3ee109f2-b6e6-2f99-d02e", "3ee109f2-b899-5c62-7190", "3ee109f2-b955-4114-cc2f", "3ee109f2-b9fb-9569-cc12", "3ee109f2-ca7e-bf86-7020", "3ee109f2-caca-6461-8bae", "3ee109f2-ce70-c130-4ae5", "3ee109f2-dc5b-8644-2011", "3ee109f2-eca8-152a-ab2a", "3ee109f2-f221-9cc9-d1d2", "3ee109f2-f345-ace1-45ee", "3ee109f2-f45a-ff0a-a20f"]
   primitives = ["has", "int", "len", "push", "raise", "sort"]
+}
+field ru_item : function id "emerge/emerge/lang/native/codegen.eg#ru_item" uuid "3ee109f2-5d11-21ba-d144-e3b0c44298fc" {
+  does = "── RB1: a program carries only what it reaches ─────────────────────────────────────────────────────────────────────────────────────── James Brooks, 2026-12-11: \"Okay so runtime should be broken down\" · \"Changing the paradigm. Reinventing computer science\" (docs/2026-11-06-cie-eg-build-phasemap.spec RB1). The code is cut into units at `cuts` (each function, lambda, module start, thunk, the start block); the data into units at each label (an alignment just before a label goes with it). A unit's references (rel32, abs64) are its edges. Only the units reachable from the start block (code unit 0, _start) are kept, in their order: the runtime, the prelude and every embedded module no longer ride along whole. A reference to a name no unit defines (a Windows import) is left to the assembler. Walked in place (2026-12-11, his \"Fix it. Optimize it.\"): the first build of this pass copied every unit into its own list and kept the reached set under text keys, which cost the compiler's self-build 1.45 s (1.8 s to 3.2 s). Here a unit is a range of indices over one index space (the code, then the data), the owner of each label is found in one pass, the reached set is a list of flags, and only the kept ranges are copied once, into the output."
+  file = "emerge/emerge/lang/native/codegen.eg"
+  line = 1730
+  hash = "4011d9bb4b6f82b8484a5ef13bb15a17b8be8bf3e325d54312f44bf03173bcf9"
+  connects = []
+  primitives = []
+}
+field ru_is : function id "emerge/emerge/lang/native/codegen.eg#ru_is" uuid "3ee109f2-3007-f4f4-44a5-878df76d1a3d" {
+  does = ""
+  file = "emerge/emerge/lang/native/codegen.eg"
+  line = 1735
+  hash = "d93e47b70cf58fa07652269456f8b9bbcd9ba6a90951c5dc969420d787f83d67"
+  connects = ["3ee109f2-5f24-65ec-49a5", "3ee109f2-b19a-d88e-3867"]
+  primitives = ["has", "type_of"]
+}
+field keep_reached : function id "emerge/emerge/lang/native/codegen.eg#keep_reached" uuid "3ee109f2-8ca8-3583-4025-d8030cfddf2a" {
+  does = ""
+  file = "emerge/emerge/lang/native/codegen.eg"
+  line = 1737
+  hash = "59413c1191b46d03c6241b7cbe6fad6114d3a5149e9169e8d16d30dfa3f8c63e"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-3007-f4f4-44a5", "3ee109f2-5d11-21ba-d144", "3ee109f2-5f24-65ec-49a5", "3ee109f2-b19a-d88e-3867", "3ee109f2-dd2b-03ef-7db4"]
+  primitives = ["get", "has", "len", "type_of"]
 }
 field win_start : function id "emerge/emerge/lang/native/codegen.eg#win_start" uuid "3ee109f2-6a04-959d-3730-cee96c0e73e4" {
   does = "_start on Windows, after entry_sp is kept: the memory handler is registered (AddVectoredExceptionHandler(1, win_veh)), then win_entry (rt_win.eg) builds the argc/argv block rt.eg reads and its address becomes entry_sp. At entry rsp is 8 mod 16 (after the loader's call)."
   file = "emerge/emerge/lang/native/codegen.eg"
-  line = 1716
+  line = 1822
   hash = "1bb2f98a4b50f16c961bce339007675d8de4278379e100084eddaaf3251cbf5b"
   connects = ["3ee109f2-521c-2f03-386f", "3ee109f2-54ed-feaf-e4dc", "3ee109f2-6027-b79a-c2a7", "3ee109f2-6605-d324-47ea", "3ee109f2-b899-5c62-7190", "3ee109f2-ca7e-bf86-7020", "3ee109f2-caca-6461-8bae", "3ee109f2-f221-9cc9-d1d2", "3ee109f2-f345-ace1-45ee"]
   primitives = []
@@ -6748,7 +6772,7 @@ field win_start : function id "emerge/emerge/lang/native/codegen.eg#win_start" u
 field win_wndproc_thunk : function id "emerge/emerge/lang/native/codegen.eg#win_wndproc_thunk" uuid "3ee109f2-66be-c5d8-0971-210805b0804f" {
   does = "win_wndproc_thunk(hwnd, msg, wparam, lparam in rcx rdx r8 r9) → the runtime's win_wndproc (rt_win.eg), raw code called the code generator's way (arguments pushed in order, the caller pops). Windows keeps rbx rbp rsi rdi across a call; the runtime's code does not, so the thunk keeps them. Only a program whose runtime has win_wndproc (every Windows program: rt_win.eg) gets it."
   file = "emerge/emerge/lang/native/codegen.eg"
-  line = 1735
+  line = 1841
   hash = "f23f83b31aba50858f182f855583739a5bdd2bdb2de52cf5ab4543adf0e5f2a2"
   connects = ["3ee109f2-1335-6754-cd2f", "3ee109f2-6027-b79a-c2a7", "3ee109f2-b899-5c62-7190", "3ee109f2-f345-ace1-45ee"]
   primitives = []
@@ -6756,7 +6780,7 @@ field win_wndproc_thunk : function id "emerge/emerge/lang/native/codegen.eg#win_
 field win_svc_thunks : function id "emerge/emerge/lang/native/codegen.eg#win_svc_thunks" uuid "3ee109f2-b500-b040-f16c-699d2ece9a15" {
   does = "AD12 (emerge.adaptive.spec; 2026-12-04, his \"rebuild nssm in emerge and from the bottom up\"): Windows' side of a service, raw code that runs on Windows' threads and touches nothing of the runtime's heap, only the page rt_win.eg's service_start filled (svc_mem): [0] the service table · [32] SERVICE_STATUS · [64] the status handle · [72] the start event · [80] the stop event. win_svc_dispatch(svc_mem in rcx)  a thread: StartServiceCtrlDispatcherA(table); returns when the service has stopped, or at once when the program was not started by Windows (1063) win_svc_main(argc, argv)          Windows' call into the service: RegisterServiceCtrlHandlerExA(name, win_svc_ctrl, svc_mem), the status RUNNING reported, the start event raised win_svc_ctrl(ctrl, type, data, svc_mem)  on STOP (1) or SHUTDOWN (5): STOP_PENDING reported, the stop event raised; NO_ERROR always"
   file = "emerge/emerge/lang/native/codegen.eg"
-  line = 1754
+  line = 1860
   hash = "a124f6a364834018fbfc845064d5787bfcd6ea9bc80887e32b53be68bf7b1299"
   connects = ["3ee109f2-1335-6754-cd2f", "3ee109f2-521c-2f03-386f", "3ee109f2-54b4-bf16-77d7", "3ee109f2-7d78-f4d5-1b7e", "3ee109f2-b19a-d88e-3867", "3ee109f2-b899-5c62-7190", "3ee109f2-ca7e-bf86-7020"]
   primitives = ["has"]
@@ -6764,7 +6788,7 @@ field win_svc_thunks : function id "emerge/emerge/lang/native/codegen.eg#win_svc
 field win_veh : function id "emerge/emerge/lang/native/codegen.eg#win_veh" uuid "3ee109f2-a918-d520-ef53-17b5891b6a9a" {
   does = "win_veh(EXCEPTION_POINTERS* in rcx) → -1 (continue) or 0 (search on). An access violation inside the reserved heap [w_lo, w_hi) commits the 16 MiB around it and the faulting instruction runs again: the heap is taken as it is touched, as Linux's MAP_NORESERVE is. Anything else is not this handler's (0), so a real fault still ends the program."
   file = "emerge/emerge/lang/native/codegen.eg"
-  line = 1823
+  line = 1929
   hash = "db63e165192fc7f58b6d3ccb99e25378c0abe837f96cf6a9c4949c8413c32e4a"
   connects = ["3ee109f2-1335-6754-cd2f", "3ee109f2-148d-5834-a95a", "3ee109f2-4ebd-55d3-9236", "3ee109f2-521c-2f03-386f", "3ee109f2-54b4-bf16-77d7", "3ee109f2-54ed-feaf-e4dc", "3ee109f2-7d78-f4d5-1b7e", "3ee109f2-b899-5c62-7190", "3ee109f2-ca7e-bf86-7020", "3ee109f2-d143-e821-a491", "3ee109f2-d2e0-2abf-73e7", "3ee109f2-f221-9cc9-d1d2"]
   primitives = []
@@ -12728,4 +12752,60 @@ field map_idea : function id "emerge/kinds/spec/genesis.eg#map_idea" uuid "3ee10
   hash = "e164840979ef9a9e5f1630d1cfc86d2077bfc3c145a43afda632d88cf0edefae"
   connects = ["3ee109f2-1b46-8243-dbdf", "3ee109f2-c58a-2fbe-b362", "3ee109f2-d4e1-b4dd-7a78"]
   primitives = []
+}
+field _list : function id "emerge/kinds/spec/shape.eg#_list" uuid "3ee109f2-ce30-4155-c63c-82b4a5ffdfc3" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 14
+  hash = "922007f5036aa154f97d8b4d0fb11b115e975ced185cdcd8bc7412e4a66b56e7"
+  connects = ["3ee109f2-5f24-65ec-49a5"]
+  primitives = ["type_of"]
+}
+field _named : function id "emerge/kinds/spec/shape.eg#_named" uuid "3ee109f2-f828-0f51-05ad-e3b0c44298fc" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 20
+  hash = "2f0c0db97ef9d4bf8ddb2c49afe2a2a3f588648c1bcd9fdbec8ad1fa3075a1d2"
+  connects = []
+  primitives = []
+}
+field shape_of : function id "emerge/kinds/spec/shape.eg#shape_of" uuid "3ee109f2-2f2c-7f8c-5fc7-6a0e73684ec4" {
+  does = "the shape box of the spec kind, read as values"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 28
+  hash = "42c963367e65b34e8425b96a81e18c1b7e83fb052b92c736df05c104657b18e5"
+  connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-b738-35ce-ba73", "3ee109f2-ce30-4155-c63c", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-f828-0f51-05ad"]
+  primitives = ["get", "has"]
+}
+field _has_part : function id "emerge/kinds/spec/shape.eg#_has_part" uuid "3ee109f2-1ec4-30fb-a1e9-9afd4e65175c" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 46
+  hash = "e8051e83aeb24a1b922d5001401242ec56ca14b35f97f1788802856bd3c3921b"
+  connects = ["3ee109f2-b19a-d88e-3867", "3ee109f2-f828-0f51-05ad"]
+  primitives = ["has"]
+}
+field _box : function id "emerge/kinds/spec/shape.eg#_box" uuid "3ee109f2-7f4f-5075-c404-d8776eac6052" {
+  does = "one box against its schema; the refusals, each naming where"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 49
+  hash = "bdea582ba6fa6aae09adbf0eb49fb330092853d57d8c0742e320235dbce8ad50"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1ec4-30fb-a1e9", "3ee109f2-282d-eed8-764b", "3ee109f2-b19a-d88e-3867", "3ee109f2-dc5b-8644-2011"]
+  primitives = ["has", "len", "push", "str"]
+}
+field check : function id "emerge/kinds/spec/shape.eg#check" uuid "3ee109f2-4d81-e6e4-4653-0aeb806ecfe3" {
+  does = "a spec's text against the shape: every box the shape names, each against its own schema"
+  file = "emerge/kinds/spec/shape.eg"
+  line = 78
+  hash = "969e97cb3dd2ccfc2dbec1a297c40f730c50d70eac7bb450a367f95e586a87d6"
+  connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-7f4f-5075-c404", "3ee109f2-b738-35ce-ba73", "3ee109f2-dc5b-8644-2011", "3ee109f2-f828-0f51-05ad", "3ee109f2-fe94-4dc4-d616"]
+  primitives = ["join", "len", "map", "push", "str"]
+}
+field check_file : function id "emerge/kinds/spec/shape.eg#check_file" uuid "3ee109f2-aa6d-6410-7dda-d8a9e144dae0" {
+  does = ""
+  file = "emerge/kinds/spec/shape.eg"
+  line = 101
+  hash = "976636ab463fa5c1c8b6acbb9bd1c3dd29a2845d26a9795bb91dccb98c28fbb9"
+  connects = ["3ee109f2-2f2c-7f8c-5fc7", "3ee109f2-315e-b42d-4e8b", "3ee109f2-4d81-e6e4-4653"]
+  primitives = ["read_file"]
 }

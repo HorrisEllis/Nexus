@@ -1,0 +1,6 @@
+use "./o.eg" as O
+fn helper(x) = x + 1
+fn main() {
+  print(str(helper(2)))
+  return O.far(1)
+}

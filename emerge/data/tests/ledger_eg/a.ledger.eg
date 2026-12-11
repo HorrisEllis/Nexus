@@ -1,0 +1,22 @@
+field e1 : transition id "a.1" uuid "da22a936-887d-ee1c-1bd1-4a222caac001" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "da22a936887dee1c1bd14a222caac001d5190c80f1d8292bfd5856f3464a90c9"
+  field body : body id "a.1.body" uuid "199a8d44-3643-ff92-dd95-b91a287e0c54" {
+    cause = null
+    name = "pump"
+    field set : map id "a.1.body.set" uuid "5dba74b5-94bd-c10d-97df-697ccc5196df" {
+      level = 1
+    }
+  }
+}
+field e2 : rejected id "a.2" uuid "64efe931-d6d5-53da-b6b0-def8bc0b409c" {
+  seq = 2
+  prev = "da22a936887dee1c1bd14a222caac001d5190c80f1d8292bfd5856f3464a90c9"
+  hash = "64efe931d6d553dab6b0def8bc0b409cd4ddcb6fbf251d5dde0d1c58592bda8a"
+  field body : body id "a.2.body" uuid "41af1d76-ce36-e8b5-8206-154843766e13" {
+    constraint = "not_over"
+    message = "over 2"
+    name = "pump"
+  }
+}
