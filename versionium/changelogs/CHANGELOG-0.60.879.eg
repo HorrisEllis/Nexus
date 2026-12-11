@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.879: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-879-2026-12-11-rb1-walked-in-place : section id "changelog.0.60.879.s-0-60-879-2026-12-11-rb1-walked-in-place" uuid "117818ab-3d68-4d8d-a0af-b961677760b0" {
+  # 0.60.879 — 2026-12-11 — RB1 optimized: the pass walks the program in place
+  James, 2026-12-11: "Fix it. Optimize it."
+
+  - Why: 0.60.878's pass made the compiler's self-build 1.45 s slower (1.8 s to 3.2 s, measured three times each). It copied every unit into
+    its own list and kept the reached set under text keys.
+  - What: codegen.eg keep_reached now treats a unit as a range of indices over one index space (the code, then the data), finds each label's
+    owner in one pass, keeps the reached set as a list of flags, and copies only the kept ranges, once, into the output.
+  - Measured: self-build 1.82, 1.84, 1.82 s (0.60.877: 1.81, 1.78, 1.73 s; 0.60.878: 3.32, 3.24, 3.19 s). Program running speed unchanged
+    by RB1 (the animation: 17.1/17.5 s before, 17.7/17.2 s after; noise).
+  - Proof: every program byte-identical to 0.60.878's output (15 of 15 compared: hello, examples, spec, WARP 2 field, EGX core and fluid,
+    Emergence; and the compiler on both targets); fixed point f032faed (Linux), ceab9d4b (Windows); Nexus 71, EGX 872 and the goldens,
+    Emergence 179, the wobble bass's samples hash unchanged.
+}

@@ -896,3 +896,8 @@ James, 2026-12-11: "Okay so runtime should be broken down" · "Changing the para
   (Linux), 41598934 (Windows). Spec 16, field 55, EGX 872 and the goldens, Emergence 179, the riff's hash: all as before.
 - RB2 (rt.eg in its own files) stays mapped: RB1 gave the size; RB2 gives the shape his §3.5 asks for.
 
+## ADDENDUM 2026-12-11 (0.60.879) — RB1 optimized
+James, 2026-12-11: "Fix it. Optimize it."
+- 0.60.878's pass cost the self-build 1.45 s (copies of every unit, text keys). Rewritten to walk in place (index ranges, one owner pass, flags).
+- Self-build back to 1.82 s (before RB1: 1.78 s). Every program byte-identical to 0.60.878's (15/15). Fixed point f032faed / ceab9d4b.
+
