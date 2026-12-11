@@ -1059,6 +1059,18 @@ spec:
 #    Idearium ideas (its screen: IH1); RAID's routing screen (RAID10). Copilot pulls a repo or uploads a zip into a blank COS compartment and
 #    Idearium, and pushes, through RAID (GH1, GH5).
 #
+# 7b. Three projects, one architecture.
+#    "this is paradigm shift right? look at emergence, emergentgprahics, and emerge. like with those we have adaptive ui," · "emerge, adaptive
+#    code" · "emergent graphics adaptive ui" · "emergence is the adaptive application framework." · "Everything is a zip that builds from
+#    that core: each kind is a new domain, contraint for the edges of the nodes, the fields as nodes, kinds, faces, even how you interact.
+#    Take a zip out and what it did is gone."
+#    Reading: Emerge (adaptive code), EmergentGraphics (adaptive UI) and Emergence (the adaptive application framework) are the same
+#    architecture at three levels; in Emergence each zip brings a kind, a new domain, its fields as nodes and the constraints for their
+#    edges, and the core relates them. Their own specs say so (Emerge docs/the-core.eg; EmergentGraphics egx.spec and
+#    apps/emergence/spec/emergence.map.spec, ADDENDUM 2026-12-10). The coder's view, asked whether it is a paradigm shift: one model at every
+#    layer with cause tracking built in is not a pattern the coder knows elsewhere (live systems, constraint layout and plugins each exist on
+#    their own); proven when the field graph runs under all three, not before.
+#
 # 8. Also said. "proper uui right?": crypto.randomUUID maps to an RFC 4122 version 4 UUID, not uid(); core or layer, to confirm. Said and
 #    withdrawn the same moment: "what about using the intelligence system for the learning. wait".
 #

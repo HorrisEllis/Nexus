@@ -176,7 +176,9 @@ former server.js" · "this can't be lost. i mean this is fucking huge right?"
 What it is: one architecture for every layer. Each node is a field, each edge is defined by constraints, the relational field holds the
 relationships between constraint fields, and a core is defined by its kind, so no separate kernel, engine or runtime exists. Every request
 runs through WARP 2 as one cause-and-effect chain, each step kept in its compartment, and a specification and the project it describes are
-one thing read two ways. The ideas and the calls are his; the readings and the record are the coder's.
+one thing read two ways. Three projects carry it at three levels, his words: "emerge, adaptive code" · "emergent graphics adaptive ui" ·
+"emergence is the adaptive application framework." In Emergence "each kind is a new domain, contraint for the edges of the nodes, the fields
+as nodes". The ideas and the calls are his; the readings and the record are the coder's.
 
 Check it: `docs/architecture-spec/architecture-spec.spec` ADDENDUM 2026-12-10 (consolidated) holds every quote with the coder's reading
 beside it; `git log -S "nodes should be fields" -- docs/architecture-spec/architecture-spec.spec` gives the commit and its date. Status, said
