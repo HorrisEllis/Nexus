@@ -1,7 +1,7 @@
 spec:
   meta:
     name:        architecture-spec
-    version:     0.15.0   # 2026-12-04: addendum at the end — his day's laws (the version stays: a JavaScript test pins it, and no JavaScript is changed for it) · 0.15.0 2026-11-03: addendum — boundaries: one door per system (the component registry: spine, event bus, contract; CLI, API and UI through it), per system and sovereign, COS the orchestrator (his); 0.14.0 2026-10-31: addendum — every piece traced to its origin; phased only (his); the gaps measured; 0.13.0 2026-10-30: addendum — behaviour schemas, .benchmark, data pipelines, the dependency gate (his); 0.12.0 2026-10-17: addendum — the registry as the drawbridge; NODE_SYSTEM begun (P33a)
+    version:     0.15.0   # 2026-12-10: addendum at the end — each system's part, layers that nest, proper UUIDs (his; moved from genesis) · 2026-12-04: addendum at the end — his day's laws (the version stays: a JavaScript test pins it, and no JavaScript is changed for it) · 0.15.0 2026-11-03: addendum — boundaries: one door per system (the component registry: spine, event bus, contract; CLI, API and UI through it), per system and sovereign, COS the orchestrator (his); 0.14.0 2026-10-31: addendum — every piece traced to its origin; phased only (his); the gaps measured; 0.13.0 2026-10-30: addendum — behaviour schemas, .benchmark, data pipelines, the dependency gate (his); 0.12.0 2026-10-17: addendum — the registry as the drawbridge; NODE_SYSTEM begun (P33a)
     extends:     genesis-devkit-v1-0000-2026-0710-jamesbrooks-001  # idearium/spec-engine/templates/genesis.spec v1.3.0 — the default template of a system spec since 0.39.286; since 1.3.0 the architecture of the system template, section by section (Domain 0a)
     foundation:  TBD — no runtime exists yet, unassigned until first real implementation
     port:        TBD — no runtime process exists yet
@@ -976,3 +976,28 @@ spec:
 #     New requests are measured against what was built before (§8.8): "i don't always want what was built."
 # Not yet built, said: the beat as one packet (native Emerge has no datagram yet), the supervisor's tiny ledger, a ledger in every executable,
 # the service layers each carrying their own code. Tidied here: nothing removed; the earlier pulse wording stands, superseded by this addendum.
+
+# ── ADDENDUM 2026-12-10 — each system's part; layers that nest on the core; proper UUIDs (his; recorded, not yet built) ──
+# James, 2026-12-10: "this needs to be in the architecture spec not genesis." · "the genesis spec is only for a new systems. a contraint for the
+# shape of the structure, then the field is what builds or synthesizes". Moved here from genesis.spec's ADDENDUM 2026-12-10 the same day
+# (genesis keeps the load-bearing core and CRF-CIE-EG enforced: they shape a new system). The quotes are his, verbatim; the readings are the
+# coder's, and the ones marked "to confirm" are his to settle.
+#   - Each system's part:
+#       "cortex for memory systems, graphs, and knowledge."
+#       "cos for compartment"
+#       "intelligence system should integrate into raid. for the reasoning and decision making. the hub for contracts, routing,"
+#       "versionium iteration, versioning, and system backup"
+#       "remember with idearium for ideas"
+#     Reading: Cortex holds memory, graphs and knowledge; COS holds and supervises compartments; the intelligence system becomes part of
+#     RAID, which reasons, decides and routes and is the hub for contracts (2026-12-09 "raid is the reasoning, routing, decision making
+#     system"; RAID4 in docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec); Versionium iterates, versions and backs up systems;
+#     Idearium holds ideas. Intelligence into RAID is not mapped as a phase yet.
+#   - Layers defined like a switch, nesting on the core. "what about making the ability to define those like how js has error logging? like
+#     you enable it and its like a nesting doll, like it creates the seperate files, and dependancies." Reading to confirm: a project declares
+#     its core's load-bearing primitives the way a program turns on error logging, one switch; once on, each layer is made as its own file,
+#     nested on the one beneath it (core, then each layer upon the last), with its dependencies written down (uses / used_by, as
+#     emerge/emerge/lang/cie/js/chunks.eg reads them for a JavaScript file). Not designed or built; nothing named.
+#   - UUIDs: "proper uui right?" Reading: crypto.randomUUID maps to a proper UUID (RFC 4122 version 4), not to uid() (which gives prefix-16
+#     hex). Whether a UUID is load-bearing (the core) or a layer: to confirm. The re-encoder refuses crypto's calls by name until then (0.60.869).
+#   - Said and withdrawn the same moment: "what about using the intelligence system for the learning. wait". Kept here, not acted on.
+# Not yet built, said: all of the above.
