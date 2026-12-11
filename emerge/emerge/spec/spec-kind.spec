@@ -49,6 +49,8 @@ modules:
       - "check_file(path, kind_path)"
       - "schemas_from(box) → { ok, boxes, schemas, why } the one reader of a box of schemas (the kind's shape; a template) — 0.60.878"
       - "check_box(b, path, schema, schemas) → [{ box, line, why }] the one block checker (a filled block and a synthesized one) — 0.60.878"
+      - "read(text) → { ok, spec, why }; block(spec, name); items(blk, kind) — the spec readers chain.eg uses, 0.60.879"
+      - "each is checked by the inner fields' KIND (field <name> : <kind>), 0.60.879; it was by name"
     relationalfield_pipeline:
       - "the shape is the kind's data: a box added to spec.kind.eg is checked with no change to shape.eg (tested)"
       - "a missing box is refused by name with the spec's line; a short box names what it lacks with its own line"
@@ -87,3 +89,30 @@ modules:
       - "block.eg holds no synthesizer: they are the caller's, by block name; each sees the spec, the block as written, and the blocks settled before it"
     open:
       - "the synthesizers: SE2 (identity, context, intent), SE3 (contract, end state), SE10 (a build agent behind its relational field)"
+  MOD-SPEC-IDENTITY:
+    id: module:emerge:spec-identity
+    path: emerge/kinds/spec/identity.eg
+    phase: SE2_identity_context_intent (0.60.879)
+    state: built 0.60.879 (written in the 2026-12-09–11 sessions, merged on his "Yes, merge it")
+    test: emerge/kinds/spec/tests/identity.eg (3 passed)
+    exports:
+      - "canonical(spec) → the spec in box.eg's one canonical form"
+      - "of(spec) → { id, uuid, hash } hash the SHA-256 of the canonical form, hex"
+    relationalfield_pipeline:
+      - "the same spec gives the same hash every time, however spaced; one changed value gives another"
+    open:
+      - "context.eg, intent.eg (SE2's other files)"
+  MOD-SPEC-CHAIN:
+    id: module:emerge:spec-chain
+    path: emerge/kinds/spec/chain.eg
+    phase: SE3_contract_and_end_state (0.60.879)
+    state: built 0.60.879 (written in the 2026-12-09–11 sessions; merged on his "Yes, merge it", rewired to read through shape.eg)
+    test: emerge/kinds/spec/tests/chain.eg (7 passed; one mutation caught: the backward pass removed, 3/7)
+    his: "each contract should plan birectionally from the end state to the contract." · "Yes the same way I reason. Bidirectional causal changing."
+    exports:
+      - "plan(spec) → { edges: [{ from, to, carries }], layers: [[name]], gaps: [{ need, wanted_by }], side_effects: [{ give, by }], reachable, holds }"
+    relationalfield_pipeline:
+      - "backward from each expectation's needs, forward from each part's gives; a need with no giver is a gap, a give nothing needs a side effect: reported, never refused"
+      - "the blocks are read through shape.eg (read, block, items); a takes, gives or needs written as one string counts as a list of one"
+    open:
+      - "lib/intent-flow.js archived when chain.eg passes the same tests (IF-05 among them), the map's SE3 expansion"

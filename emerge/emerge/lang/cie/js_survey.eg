@@ -1,0 +1,39 @@
+// js_survey.eg — how much of a JavaScript tree from_js.eg re-encodes whole. Usage: js_survey <root> <list>
+use "./from_js.eg" as FJ
+fn main() {
+  let av = args()
+  var files = 0
+  var whole = 0
+  var parse_fail = 0
+  var refused_files = 0
+  var refusals = 0
+  var lines_whole = 0
+  var lines_all = 0
+  var why = {}
+  for f in split(read_file(av[1]), "\n") {
+    if len(f) > 0 {
+    let t = read_file(av[0] + "/" + f)
+    let n = len(split(t, "\n"))
+    files = files + 1
+    lines_all = lines_all + n
+    var r = { ok: false, refused: [], why: "threw" }
+    try { r = FJ.translate(t, f, "js.eg") } else e { r = { ok: false, refused: [], why: "threw" } }
+    if r.ok { whole = whole + 1; lines_whole = lines_whole + n }
+    else if len(r.refused) == 0 { parse_fail = parse_fail + 1 }
+    else {
+      refused_files = refused_files + 1
+      refusals = refusals + len(r.refused)
+      for x in r.refused {
+        let k = slice(str(x), 0, 40)
+        why[k] = get(why, k, 0) + 1
+      }
+    }
+    }
+  }
+  print("files " + str(files) + ", whole " + str(whole) + ", with refusals " + str(refused_files) + ", unparsed " + str(parse_fail))
+  print("lines " + str(lines_all) + ", in whole files " + str(lines_whole))
+  print("refusals " + str(refusals))
+  let top = sort_by(map(keys(why), fn(k) = { k: k, n: why[k] }), fn(x) = 0 - x.n)
+  for x in slice(top, 0, 12) { print("  " + str(x.n) + "  " + x.k) }
+}
+main()

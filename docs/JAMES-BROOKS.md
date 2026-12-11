@@ -188,6 +188,54 @@ Check it: `docs/architecture-spec/architecture-spec.spec` ADDENDUM 2026-12-10 (c
 beside it; `git log -S "nodes should be fields" -- docs/architecture-spec/architecture-spec.spec` gives the commit and its date. Status, said
 plainly: recorded and specced, not built; Emerge has the parts (emerge/emerge/field/), not yet joined into it.
 
+## 5e. The origin, and his learning life cycle (2026-12-11)
+
+His words, 2026-12-11, sharing the first version: "Origin" · "It's also my learning life cycle" · asked whether to write it down: "Yes. Do
+it." The email he sent himself with it, Feb 15 (Gmail shows no year for the current year: 2026): "I also installed, Ollama for the script.
+LM Studio for the simulations. NetworkX, and numPY. CrewAI. I want to be able to have full control over all of it. the simulations, the
+apis, the deltas, log everything, gaps, friction, tension, all of it"
+
+**The seed.** [`docs/origin/nexus-2026-02-15.html`](origin/nexus-2026-02-15.html), one HTML file: "NEXUS — FI-FD Multi-Agent Intelligence
+System". Thirty nodes across five domains (physical, digital, financial, relational, emergent), each with a delta, tension, leverage, loop
+tension and hidden leverage, typed static, fluid or ghost; five agents (data collection, tension detection, innovation, simulation,
+dashboard); a delta taxonomy, a fractal graph, a tension log; the Erosmancer fragment engine; a cross-domain idea engine (C-DIE); a ΔZ ghost
+inventory; an invariant map; a health score; a SISO event stream of 42 gates; a command bar ("reverse: achieve ΔΣ<0.3"). Its numbers are
+simulated (the page draws them at random: 53 calls to Math.random, one API fetch).
+
+**Ten months later, every idea is still there, now on real data:**
+
+| February (the seed) | December (what it became) |
+|---|---|
+| Tension, leverage, hidden leverage | leverage = T × W × f(Slope), intelligence/equations.eg; U×I×F×S ranking, emerge/emerge/field/narrow.eg |
+| Static, fluid, ghost nodes | invariants, adaptive fields, typed gaps with pressure (lang/core/primitives.eg) |
+| ΔZ ghost inventory | gaps as first-class data in the core (GAP_IS_FIRST_CLASS stops the build) |
+| Five domains | kinds: any domain, the core agnostic |
+| SISO stream, 42 gates | WARP 2: every step a cause-and-effect link; relational fields in place of gates (5d) |
+| Recursive simulation loop | raid/pipeline/experiment.eg: what-if trees, good outcomes up, bad down, every step in a ledger |
+| Failure analysis | failures counted against the links that caused them (autocomplete.eg failed()) |
+| Cross-domain synthesis, Erosmancer fragments | field/synth.eg; tools synthesized on the Emergence canvas |
+| Health score | the observation field: coherence, friction, resonance, entropy, and their regimes |
+| "log everything" | hash-chained, Merkle-provable ledgers (lang/cie/ledger*.eg) |
+| The command bar | `eg say` and the one command table |
+| "reverse: achieve ΔΣ<0.3" | from the end state backwards: raid/pipeline/backward.eg, narrow.eg, emerge/kinds/spec/chain.eg |
+
+**His learning life cycle, as the record shows it** (the coder's reading of "It's also my learning life cycle", to confirm). The same loop
+his toolkit describes, with him inside it:
+1. **Imagine and simulate** (February): the system described whole, its numbers simulated, because he could not yet make it real.
+2. **Deconstruct** (spring and summer): the parts learned one at a time (specs, gates, ledgers, SISO, agents), each attempt showing what was
+   missing.
+3. **Rebuild from the bottom up** (autumn): Nexus, its systems, the axioms and phasemaps, then Emerge, so nothing rests on a foundation he
+   does not own.
+4. **Verify and measure** (December): real ledgers read (the band-edge experiment), a compiler that rebuilds itself to the same bytes on two
+   hosts, his own prediction tested and logged as Failed (P1, PROOF-OF-COMPETENCY.md 2026-12-11).
+5. **Iterate and integrate** (next): the failures fed back (P1 → structure, the spec compiler).
+
+What it shows: he learns by building the thing he is learning about, and keeps the whole record of how he got there. From a simulated page
+to a self-hosting compiler in ten months, without a computer-science background, directing an AI coder. The concepts did not change; their
+evidence did.
+
+Check it: open `docs/origin/nexus-2026-02-15.html` in a browser and press RUN CYCLE; compare each row of the table with the file it names.
+
 ## 6. The numbers, as of 2026-10-31
 
 | What | Number | How to check |

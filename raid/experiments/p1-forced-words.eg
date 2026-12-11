@@ -1,0 +1,100 @@
+// raid/experiments/p1-forced-words.eg — P1 measured (CHANGELOG-0.60.819: "at least 30% of the compiler's words forced", no model).
+// Run from the repository root (about 11 minutes, 6 GB for Node):
+//   node --max-old-space-size=6000 emerge/emerge/lang/eg.js run raid/experiments/p1-forced-words.eg . raid/experiments/p1-train.txt raid/experiments/p1-held.txt
+// The file lists are fixtures (git ls-files at 0.60.873): every checked .eg except _archive, changelogs, the *_text.eg copies and the native
+// compiler (read in); the native compiler (held out).
+// Held out: the native compiler (lang/native/*.eg, not the *_text.eg copies). Read in: every other checked .eg in Nexus.
+// A word is FORCED when coding.eg's own rule writes it: the top prediction's share >= SURE (0.9), a cause of DEPTH (2) words or more,
+// and a name only if it was already written in this file. Forced and right = forced; forced and wrong = a wrong write.
+use "../../emerge/emerge/lang/core/autocomplete.eg" as AC
+
+let BARS = [0.9, 0.8, 0.7, 0.5]
+
+fn lines_of(path: string): list {
+  var out = []
+  for l in split(read_file(path), "\n") { if len(l) > 0 { out = push(out, l) } }
+  return out
+}
+
+fn main() {
+  let av = args()
+  let root = av[0]
+  var a = AC.start()
+  var trained = 0
+  var skipped = 0
+  for f in lines_of(av[1]) {
+    try {
+      a = AC.read_text(a, read_file(root + "/" + f), f)
+      trained = trained + 1
+    } else e { skipped = skipped + 1 }
+  }
+  print("read in: " + str(trained) + " files, " + str(a.words) + " words; skipped (the lexer refused them): " + str(skipped))
+  var total = 0
+  var top1 = 0
+  var forced = [0, 0, 0, 0]
+  var wrong = [0, 0, 0, 0]
+  var nl_forced = 0
+  let SUPPORT = [1, 3, 5, 10]
+  var sup_right = [0, 0, 0, 0]
+  var sup_wrong = [0, 0, 0, 0]
+  for f in lines_of(av[2]) {
+    let ws = AC.words_of(read_file(root + "/" + f))
+    var named = {}
+    var ff = 0
+    var i = 1
+    while i < len(ws) {
+      var s = i - 3
+      if s < 0 { s = 0 }
+      let p = AC.predict(a, slice(ws, s, i), 1)
+      if len(p.words) > 0 {
+        let w = p.words[0].word
+        let right = w == ws[i]
+        if right { top1 = top1 + 1 }
+        var allowed = p.depth >= 2
+        if allowed and AC.kind_of(a, w) == "IDENT" and not has(named, w) { allowed = false }
+        if allowed {
+          var b = 0
+          while b < len(BARS) {
+            if p.words[0].share >= BARS[b] {
+              if right { forced[b] = forced[b] + 1 } else { wrong[b] = wrong[b] + 1 }
+            }
+            b = b + 1
+          }
+          if p.words[0].share >= 0.9 {
+            var q = 0
+            while q < len(SUPPORT) {
+              if p.words[0].times >= SUPPORT[q] {
+                if right { sup_right[q] = sup_right[q] + 1 } else { sup_wrong[q] = sup_wrong[q] + 1 }
+              }
+              q = q + 1
+            }
+          }
+          if right and p.words[0].share >= 0.9 {
+            ff = ff + 1
+            if w == "\n" { nl_forced = nl_forced + 1 }
+          }
+        }
+      }
+      named[ws[i - 1]] = true
+      total = total + 1
+      i = i + 1
+    }
+    named[ws[len(ws) - 1]] = true
+    print(f + ": " + str(len(ws)) + " words, forced at 0.9: " + str(ff))
+  }
+  print("held-out words: " + str(total))
+  print("top-1 right (any confidence): " + str(top1))
+  var b = 0
+  while b < len(BARS) {
+    print("bar " + str(BARS[b]) + ": forced right " + str(forced[b]) + ", forced wrong " + str(wrong[b]))
+    b = b + 1
+  }
+  print("of the forced at 0.9, line breaks: " + str(nl_forced))
+  var q = 0
+  while q < len(SUPPORT) {
+    print("bar 0.9, seen at least " + str(SUPPORT[q]) + " times: right " + str(sup_right[q]) + ", wrong " + str(sup_wrong[q]))
+    q = q + 1
+  }
+}
+
+main()

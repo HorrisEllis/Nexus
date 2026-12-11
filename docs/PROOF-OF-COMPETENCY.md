@@ -2079,3 +2079,68 @@ number", not "it proves his method". The next run has its prediction registered 
 (40, 30, 20 readings; 24 hours), built the instrument and judged the result. A false gap here means only "flagged above the band", not a
 labelled fault: there is no ground truth of which readings were real faults. Limits found: a pair both at zero can read as a break when one
 usually idles at zero and the other does not; a lasting level shift keeps flagging until the window catches up (RAID's to name).
+
+## 2026-12-11 — P1 measured: how much of the compiler the autocomplete can write with no model; his prediction did not hold, and why
+
+**The issue.** At 0.60.839 the autocomplete wrote 0 words in every coding run ("its 10 MB of what it knows is never sure enough at 0.9").
+**His prediction, written before the run** (versionium/changelogs/CHANGELOG-0.60.819.eg, 2026-12-09): "P1 (at least 30% of the compiler's
+words forced) to be measured first, no model."
+**The run.** The autocomplete (emerge/emerge/lang/core/autocomplete.eg) read 445 checked .eg files (433,730 words; 12 refused by the lexer
+and counted) and predicted every word of the native compiler (18 files, 92,191 words) it had never read. A word counts as forced only under
+coding.eg's own rule (share ≥ 0.9, a cause of 2 words or more, a name only if already written in that file).
+
+| Rule | Forced and right | Forced and wrong | Share of the compiler forced | Right when it forced |
+|---|---|---|---|---|
+| Today's rule (a link seen once is enough) | 8,464 | 5,133 | 9.2% | 62% |
+| Seen at least 3 times | 5,772 | 1,457 | 6.3% | 80% |
+| Seen at least 5 times | 5,020 | 789 | 5.4% | 86% |
+| Seen at least 10 times | 4,156 | 510 | 4.5% | 89% |
+
+Top-1 right at any confidence: 24,776 (26.9%). Of the 8,464 forced at today's rule, 2,115 are line breaks.
+**To repeat** (from the repository root, about 11 minutes):
+`node --max-old-space-size=6000 emerge/emerge/lang/eg.js run raid/experiments/p1-forced-words.eg . raid/experiments/p1-train.txt raid/experiments/p1-held.txt`
+**Grade B, Failed.** His prediction was written first and run by the coder; 30% was not reached (9.2%). Kept and counted (rules of evidence).
+**Grade C** for the minimum-evidence rule: chosen after the first result (post-hoc). It cut wrong writes 85% (5,133 → 789) and kept 59% of the
+right ones. What it may claim: "it changed this number".
+**What it says, plainly.** Counting which word followed which cannot reach 30% with trust: a link seen once looks certain (share 1.0). The rest
+has to come from structure, his "from the end state backwards": the spec's end state narrowed onto the code (narrow.eg), the kinds and the
+grammar. That run's prediction is his to register first (docs/FRAMEWORK-THREADS.md).
+**Bias named.** The coder wrote the measurement, chose the held-out set (the native compiler) and the bars, and reads the result. The coder's
+first native run ran out of memory because the measurement made no regions (one pass for the whole run), not a runtime fault; it was run
+under the interpreter instead.
+
+## 2026-12-11 — Reproducible across hosts: the same compiler, the same frames, on Linux and on Windows
+
+**The claim.** Emerge builds the same bytes wherever it runs.
+**The run** (Linux x86-64, Nexus 0.60.873, Looking-Glass L-111):
+- `emerge/emerge/lang/native/bin/emerge emerge.eg -o stage2` → SHA-256 `51d6012a…`, equal to the committed `bin/emerge` (the fixed point).
+- `… emerge.eg -o stage2.exe --target windows` built on Linux → `3ccde56b…`, byte-identical to the committed `bin/emerge.exe` built on Windows.
+- EGX's two test scenes rendered on Linux (`tests/render_bmp.eg`) → `rect.bmp` and `panel.bmp` byte-identical to the goldens made on Windows.
+- Emergence built from source on Linux with Nexus's compiler: 179 checks passed, 0 failed (emergence 39, layers 73, restart 6, shape 25,
+  engine 9, why 27); WARP 2 and the field: 55 passed, 0 failed.
+**Grade C.** Measured, no prediction written first. What it may claim: "the same source gave the same bytes on two hosts".
+**Bias named.** The coder chose what to build and compared the hashes; the commands above repeat it.
+
+## 2026-12-11 — The spec compiler's first piece in Emerge: his bidirectional method as code
+
+**His words.** 2026-12-04: "each contract should plan birectionally from the end state to the contract." · 2026-10-29: "Yes the same way I
+reason. Bidirectional causal changing." · 2026-12-10: "specs, schemas, templates, define the shape of the structure of the field."
+**Built** (emerge/kinds/spec/: template.eg, shape.eg, identity.eg, chain.eg; SE1, SE2, SE3 of docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec):
+a spec is one field file checked against a template that is itself a field file; a missing block is refused by name; its identity is a hash of
+its canonical form; its contract is planned backward from the end state and forward from the parts, a need with no giver reported as a gap,
+a give nothing needs named as a side effect.
+**To repeat:** `node emerge/emerge/lang/eg.js test emerge/kinds/spec/tests/compile.eg` → 9 passed, 0 failed (also 9/9 built native).
+**Grade D** as proof of his method (no measurement of improvement); the tests show it does what SE1 to SE3 ask. SE0 (his marks on the old
+compiler) was not done first; the files are new and touch nothing old.
+
+## 2026-12-11 — The origin: a simulated system in February, the same concepts measured on real data in December
+
+**His words.** 2026-12-11: "Origin" · "It's also my learning life cycle". His email to himself, Feb 15 2026, with the file: "I want to be able
+to have full control over all of it. the simulations, the apis, the deltas, log everything, gaps, friction, tension, all of it".
+**The evidence.** `docs/origin/nexus-2026-02-15.html` (SHA-256 403151acd7caac93…): the first Nexus, one page, its numbers simulated. Twelve of
+its concepts traced to the December code that does them for real, row by row: docs/JAMES-BROOKS.md 5e.
+**What it may claim.** Continuity of vision, checkable: the same concepts in the first artifact and in the code ten months later; and the
+change in their evidence, from simulated (Math.random) to measured (COS's ledger, 2026-12-09; P1 and the cross-host rebuild, 2026-12-11).
+**Grade D** for any improvement claim (no measurement compares the two); the continuity itself is a matter of record, open to anyone.
+**Bias named.** The coder chose the twelve pairs and wrote the reading of "learning life cycle" (marked to confirm in 5e). FI-FD is not spelled
+out in the file; its meaning is his to give.

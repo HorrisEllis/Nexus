@@ -7,7 +7,7 @@
 // capabilities, purpose), contract, end state, parts (each with takes, gives, fails, level), axioms named.
 //
 // Each box of the shape is a schema: needs = the fields (or boxes) a spec's box of that name must hold; at_least = how many fields or boxes it
-// holds at minimum; each = the name of the box every inner box is, checked against that box's own needs.
+// holds at minimum; each = the kind every inner box is (field <name> : <kind>; each its own name), checked against that kind's schema (by kind since 0.60.879: was by name).
 
 field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
   body = "fields"
@@ -31,6 +31,13 @@ field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
     }
     field end_state : schema id "kind.spec.shape.end_state" uuid "cc15bf25-8184-4b14-830c-04a81e24b975" {
       at_least = 1
+      each = "expectation"
+    }
+    // 2026-12-11, his "Yes, merge it" (the zip's chain.eg reads these): each end-state item is an expectation (the map's word, SE3:
+    // "the end state (each thing true when done, as pillar:expectation)") and names the gives it needs (SE3: "every end-state item names
+    // the gives it needs").
+    field expectation : schema id "kind.spec.shape.expectation" uuid "389127b4-b9e8-4e17-a43f-4e3bbb232f68" {
+      needs = ["needs"]
     }
     field parts : schema id "kind.spec.shape.parts" uuid "3ee3318c-8443-4fe5-b113-b608961866ed" {
       at_least = 1

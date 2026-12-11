@@ -1,0 +1,33 @@
+// emerge/kinds/spec/tests/identity.eg — a spec's identity (MOD-SPEC-IDENTITY, SE2). The test is the 2026-12-09–11 sessions' (their compile.eg),
+// merged 0.60.879 on his "Yes, merge it". Run from the repository's folder: emerge.exe emerge/kinds/spec/tests/identity.eg -o <exe> --test
+// --target windows, then the exe.
+use "../shape.eg" as SH
+use "../identity.eg" as ID
+
+fn spec() = SH.read(read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")).spec
+
+test "SE2: the same spec gives the same identity every time; one changed value gives another" {
+  let a = ID.of(spec())
+  let b = ID.of(spec())
+  expect a.hash == b.hash
+  expect len(a.hash) == 64
+  var s = spec()
+  var i = SH.block(s, "intent")
+  i.fields.purpose = "Emerge reads any text"
+  var kept = []
+  for x in s.boxes {
+    if x.name == "intent" { kept = push(kept, i) } else { kept = push(kept, x) }
+  }
+  s.boxes = kept
+  expect ID.of(s).hash != a.hash
+}
+
+test "SE2: spacing on the page does not change the identity" {
+  let spaced = replace(read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg"), "    purpose = \"Emerge", "    purpose   =   \"Emerge")
+  expect ID.of(SH.read(spaced).spec).hash == ID.of(spec()).hash
+}
+
+test "SE2: the identity carries the spec's own id and uuid" {
+  let a = ID.of(spec())
+  expect a.id == "spec.reader" and a.uuid == "5e200000-0000-4000-8000-000000000001", str(a)
+}

@@ -13,6 +13,10 @@
 //                             a template, template.eg). One reader for both, so a template is read exactly as the kind's shape is.
 //   check_box(b, path, schema, schemas) → [{ box, line, why }] one block against its schema (block.eg checks a filled block and a
 //                             synthesized one with this same call: his 2026-12-04, "a filled block and a synthesized one pass the same gate")
+//   read(text)              → { ok, spec, why } a spec file: one field of kind spec (the spec field, box.eg's form)
+//   block(spec, name)       → the spec's block of that name, or null
+//   items(blk, kind)        → the fields of that kind inside a block ([] for a missing block)
+//   read, block and items came with the 2026-12-09–11 sessions' spec compiler (his "Yes, merge it", 2026-12-11), merged here
 use "../core/box.eg" as bx
 
 fn _list(v: any): list {
@@ -56,6 +60,25 @@ fn schemas_from(sh: map): map {
 
 fn check_box(b: map, path: string, schema: map, schemas: map): list = _box(b, path, schema, schemas)
 
+/** a spec file: exactly one field, of kind spec; anything else is said, never guessed */
+fn read(text: string): map {
+  let r = bx.parse(text, [])
+  if not r.ok { return { ok: false, spec: null, why: r.why } }
+  if len(r.boxes) != 1 or r.boxes[0].kind != "spec" { return { ok: false, spec: null, why: "a spec file holds one field of kind spec" } }
+  return { ok: true, spec: r.boxes[0], why: "" }
+}
+
+fn block(spec: map, name: string): any = _named(spec.boxes, name)
+
+fn items(blk: any, kind: string): list {
+  var out = []
+  if blk == null { return out }
+  for b in blk.boxes {
+    if b.kind == kind { out = push(out, b) }
+  }
+  return out
+}
+
 fn _has_part(b: map, name: string): bool = has(b.fields, name) or _named(b.boxes, name) != null
 
 /** one box against its schema; the refusals, each naming where */
@@ -75,8 +98,8 @@ fn _box(b: map, path: string, schema: map, schemas: map): list {
       out = push(out, { box: path, line: b.line, why: "the shape names \"" + schema.each + "\" for each of " + path + ", with no schema of its own" })
     } else {
       for inner in b.boxes {
-        if inner.name != schema.each {
-          out = push(out, { box: path + "." + inner.name, line: inner.line, why: path + " holds " + schema.each + " boxes only, found " + inner.name })
+        if inner.kind != schema.each {
+          out = push(out, { box: path + "." + inner.name, line: inner.line, why: path + " holds " + schema.each + " boxes only, found a " + inner.kind + " (" + inner.name + ")" })
         } else {
           let id = inner.id ?? inner.name
           out = out + _box(inner, path + "." + id, schemas[schema.each], schemas)

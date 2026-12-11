@@ -57,7 +57,7 @@ test "a box that is there but short is refused naming what it lacks, with its li
 test "every part carries takes, gives, fails and level; parts holds parts only" {
   let short = S.check(replace(spec_without(""), "      level = 0\n", ""), SHAPE)
   expect not short.ok and short.refused[0].box == "parts.s.part.add.level", short.why
-  let stray = S.check(replace(spec_without(""), "    field part : part id", "    field piece : part id"), SHAPE)
+  let stray = S.check(replace(spec_without(""), "    field part : part id", "    field part : piece id"), SHAPE)
   expect not stray.ok and find_text(stray.why, "holds part boxes only") >= 0, stray.why
 }
 

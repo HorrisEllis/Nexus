@@ -1,0 +1,22 @@
+// CHANGELOG-0.60.879: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-879-2026-12-11-spec-compiler-merged : section id "changelog.0.60.879.s-0-60-879-2026-12-11-spec-compiler-merged" uuid "6fef7676-b96a-43c2-bc4d-8315986b9a82" {
+  # 0.60.879 — 2026-12-11 — the 2026-12-09–11 sessions' spec compiler merged in: a spec's identity (SE2), its contract planned from both ends (SE3)
+  James, 2026-12-11, attaching "James Brooks - Everything 2026-12-11.zip", then asked whether to keep the committed SE1 and bring in identity.eg
+  and chain.eg with expectation and needs added to the spec kind: "Yes, merge it"
+
+  - Found: the zip held spec compiler work from the 12-09 to 12-11 sessions, a patch at 0.60.873 never committed (why 0.60.877's search of every
+    branch found none). It built SE1 its own way; the committed SE1 (0.60.877–878) was kept.
+  - emerge/kinds/spec/identity.eg (SE2): a spec's canonical form and its SHA-256; the same spec gives the same hash however it is spaced, one
+    changed value gives another. tests/identity.eg 3/3.
+  - emerge/kinds/spec/chain.eg (SE3), his 2026-12-04 "each contract should plan birectionally from the end state to the contract": backward from
+    each expectation's needs, forward from each part's gives; the edges, the build order, the gaps (a need with no giver) and the side effects
+    (a give nothing needs), reported, never refused. Rewired to read through shape.eg; a takes, gives or needs written as one string counts as
+    a list of one. tests/chain.eg 7/7; one mutation caught (the backward pass removed, 3/7).
+  - emerge/kinds/spec/spec.kind.eg: the end state holds expectation boxes, each naming its needs (the map's words for SE3), on his yes.
+  - Found by the merge and fixed: shape.eg checked a block's inner fields by name, so every part had to be called "part"; box.eg's form is
+    field <name> : <kind>, and the chain needs distinct names, so it now checks the kind. 0.60.877's stray-part test changed with it.
+  - Applied as they were: the origin (docs/origin/nexus-2026-02-15.html), JAMES-BROOKS.md 5e, PROOF-OF-COMPETENCY.md's new entries, the P1
+    experiment (raid/experiments/p1-*), emerge/emerge/lang/cie/js_survey.eg.
+  - Every spec suite: shape 7/7, template 5/5, block 7/7, identity 3/3, chain 7/7, genesis 3/3.
+}

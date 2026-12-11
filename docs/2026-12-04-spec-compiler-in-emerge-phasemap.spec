@@ -203,7 +203,7 @@ spec:
         named. The coder's reading, to confirm when built: the .eg replaces the text file (one copy, §5.9), its version line and addenda kept
         as boxes; nothing named by the coder (§16.8). Architecture: docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10.
     SE2_identity_context_intent:
-      status: OPEN
+      status: "BUILDING: identity.eg built 0.60.879 (merged from the 2026-12-09–11 sessions; canonical form and SHA-256, 3/3); context.eg and intent.eg open"
       depends_on: [SE1_a_spec_is_an_emerge_file]
       axioms: ["§7.8 ledgers, not logs", "§5.17 systems announce themselves"]
       files: [emerge/kinds/spec/identity.eg, emerge/kinds/spec/context.eg, emerge/kinds/spec/intent.eg]
@@ -214,7 +214,7 @@ spec:
       proof: "deterministic: compiled twice, byte-equal"
 
     SE3_contract_and_end_state:
-      status: OPEN
+      status: "BUILDING: chain.eg built 0.60.879 (merged from the 2026-12-09–11 sessions; the bidirectional plan, gaps reported not refused, 7/7); every end-state item an expectation naming its needs, in the spec kind's shape; contract.eg and end_state.eg as files of their own open"
       depends_on: [SE1_a_spec_is_an_emerge_file]
       axioms: ["§3.3 map before build", "EMB6 the end state first (docs/2026-10-17-pieces-not-order-phasemap.spec)"]
       files: [emerge/kinds/spec/contract.eg, emerge/kinds/spec/end_state.eg]
@@ -649,3 +649,24 @@ spec:
 #     before the code (CLAUDE.md 2026-10-18); it was regenerated after, with the map.
 #   - Open, his to place: Idearium's blocks.yaml (the 11 blocks) is YAML; "emerge replaces yaml" with "the respective system" reads as a template
 #     .eg kept by Idearium (the pipeline's module, under RAID), not written here. Slice c: genesis.spec as an Emerge file, the default schema.
+
+# ── ADDENDUM 2026-12-11 (0.60.879) — the 2026-12-09–11 sessions' spec compiler merged in: SE2 identity, SE3 the bidirectional chain ──
+# James, 2026-12-11, attaching "James Brooks - Everything 2026-12-11.zip" and, asked to keep the committed SE1 and bring in identity.eg and chain.eg
+# with expectation/needs added to the spec kind: "Yes, merge it". The zip held spec compiler work from other sessions (12-09 to 12-11) made as a
+# patch at 0.60.873 and never committed, which is why 0.60.877's search of every branch found none. It built SE1 its own way (a template
+# alone, block present or missing); the committed SE1 (0.60.877–878: the kind's shape as the floor, templates over it, filled/synthesized/gap)
+# was kept, and from the zip:
+#   - emerge/kinds/spec/identity.eg (SE2): a spec's canonical form and SHA-256, as written there. tests/identity.eg 3/3.
+#   - emerge/kinds/spec/chain.eg (SE3, his "each contract should plan birectionally from the end state to the contract"): backward from each
+#     expectation's needs, forward from each part's gives; edges, build-order layers, gaps and side effects, reported not refused. Rewired to
+#     read through shape.eg (read, block, items, added there); a takes, gives or needs written as one string counts as a list of one.
+#     tests/chain.eg 7/7 (the zip's SE3 tests, their fixture given what the kind's shape asks); one mutation caught (backward pass removed, 3/7).
+#   - spec.kind.eg: end_state holds expectation boxes, each naming its needs (the map's words, SE3: "pillar:expectation", "names the gives
+#     it needs"), added on his yes.
+#   - Found by the merge and fixed: shape.eg checked a block's inner fields by NAME (every part called part); box.eg's form is
+#     field <name> : <kind>, and the chain needs distinct names for its nodes, so `each` is now checked by KIND. 0.60.877's stray-part test
+#     changed with it (a part of the wrong kind refused, where it was a part of the wrong name). The coder's call by box.eg's own format (§16.8
+#     not touched: no name added).
+#   - Applied as they were: docs/origin/nexus-2026-02-15.html, JAMES-BROOKS.md 5e, PROOF-OF-COMPETENCY.md's entries, raid/experiments/p1-*,
+#     emerge/emerge/lang/cie/js_survey.eg. The zip's own template.eg, shape.eg, se1.template.eg and compile.eg were not taken (superseded by
+#     the committed SE1; kept in the zip, §0.3).

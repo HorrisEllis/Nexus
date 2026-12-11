@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — FI-FD Multi-Agent Intelligence System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&display=swap');
+:root {
+  --void:#03030a;--deep:#070710;--base:#0c0c18;--plate:#111120;--lift:#161628;
+  --border:#1f1f38;--border-hi:#2d2d50;--muted:#3a3a64;--dim:#5a5a8a;
+  --text:#8888bb;--bright:#c0c0e8;--white:#eeeeff;
+  --g:#00ff88;--g-dim:rgba(0,255,136,.12);--g-glow:rgba(0,255,136,.35);
+  --r:#ff3366;--r-dim:rgba(255,51,102,.12);--r-glow:rgba(255,51,102,.35);
+  --y:#ffcc00;--y-dim:rgba(255,204,0,.12);
+  --b:#3388ff;--b-dim:rgba(51,136,255,.10);
+  --p:#aa44ff;--p-dim:rgba(170,68,255,.12);
+  --o:#ff8800;--c:#00ccff;--c-dim:rgba(0,204,255,.10);
+  --layer-phys:#ff8844;--layer-dig:#44aaff;--layer-fin:#00ff88;
+  --layer-rel:#ff44aa;--layer-emg:#aa44ff;
+  --agent1:#00ffcc;--agent2:#ff4488;--agent3:#ffaa00;--agent4:#44aaff;--agent5:#cc44ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--void);color:var(--text);font-family:'DM Mono',monospace;font-size:11px;line-height:1.5;min-height:100vh;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);}
+.app{display:grid;grid-template-columns:210px 1fr 270px;grid-template-rows:50px 1fr 130px;height:100vh;}
+.topbar{grid-column:1/-1;background:var(--deep);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:14px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:5px;color:var(--white);flex-shrink:0;}
+.logo span{color:var(--g);}
+.logo sub{font-size:10px;letter-spacing:1px;color:var(--dim);font-family:'DM Mono',monospace;}
+.topbar-pills{display:flex;align-items:center;gap:8px;flex:1;overflow:hidden;}
+.pill{display:flex;align-items:center;gap:5px;background:var(--plate);border:1px solid var(--border);padding:3px 8px;font-size:9px;color:var(--dim);letter-spacing:1px;white-space:nowrap;}
+.pill .dot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.pill.on .dot{background:var(--g);box-shadow:0 0 5px var(--g-glow);animation:blink 2s ease-in-out infinite;}
+.pill.warn .dot{background:var(--y);box-shadow:0 0 5px rgba(255,204,0,.5);}
+.pill.alert .dot{background:var(--r);box-shadow:0 0 5px var(--r-glow);animation:blink .7s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.top-right{display:flex;align-items:center;gap:7px;margin-left:auto;}
+.iter-box{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--g);letter-spacing:2px;padding:0 10px;border-left:1px solid var(--border);}
+.iter-box small{font-size:9px;color:var(--dim);font-family:'DM Mono',monospace;letter-spacing:1px;}
+.btn{background:var(--plate);border:1px solid var(--border);color:var(--dim);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;padding:4px 10px;cursor:pointer;text-transform:uppercase;transition:all .15s;}
+.btn:hover{border-color:var(--g);color:var(--g);background:var(--g-dim);}
+.btn.primary{background:var(--g-dim);border-color:var(--g);color:var(--g);}
+.btn.danger:hover{border-color:var(--r);color:var(--r);background:var(--r-dim);}
+.btn.warn-btn:hover{border-color:var(--y);color:var(--y);background:var(--y-dim);}
+.btn.api-btn-top:hover{border-color:var(--c);color:var(--c);background:var(--c-dim);}
+.sidebar-left{background:var(--deep);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sb-title{padding:7px 12px;font-size:9px;letter-spacing:2px;color:var(--muted);border-bottom:1px solid var(--border);text-transform:uppercase;display:flex;justify-content:space-between;}
+.agent-list{flex:1;overflow-y:auto;}
+.agent-item{padding:8px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative;}
+.agent-item:hover{background:var(--plate);}
+.agent-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;}
+.agent-item[data-agent="1"]::before{background:var(--agent1);}
+.agent-item[data-agent="2"]::before{background:var(--agent2);}
+.agent-item[data-agent="3"]::before{background:var(--agent3);}
+.agent-item[data-agent="4"]::before{background:var(--agent4);}
+.agent-item[data-agent="5"]::before{background:var(--agent5);}
+.agent-name{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--bright);letter-spacing:1px;text-transform:uppercase;margin-bottom:1px;}
+.agent-sub{font-size:9px;color:var(--dim);}
+.agent-row{display:flex;align-items:center;gap:6px;margin-top:5px;}
+.badge{font-size:8px;padding:1px 5px;border:1px solid var(--border);color:var(--muted);letter-spacing:.5px;flex-shrink:0;}
+.badge.running{border-color:var(--g);color:var(--g);background:var(--g-dim);}
+.badge.waiting{border-color:var(--y);color:var(--y);background:var(--y-dim);}
+.badge.idle{border-color:var(--muted);color:var(--muted);}
+.badge.alert{border-color:var(--r);color:var(--r);background:var(--r-dim);}
+.mini-bar{flex:1;height:2px;background:var(--border);overflow:hidden;}
+.mini-fill{height:100%;background:var(--g);transition:width .5s ease;}
+.phase-strip{padding:6px 12px;border-top:1px solid var(--border);font-size:9px;color:var(--muted);letter-spacing:1px;}
+.phase-label{color:var(--bright);margin-bottom:3px;font-size:10px;}
+.phase-steps{display:flex;gap:3px;}
+.phase-step{flex:1;height:3px;background:var(--border);transition:background .4s;}
+.phase-step.done{background:var(--g);}
+.phase-step.active{background:var(--y);animation:blink .8s infinite;}
+.center{background:var(--base);display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.sim-pulse{position:absolute;inset:0;pointer-events:none;border:1px solid transparent;z-index:5;}
+.sim-pulse.running{animation:sim-ring 2s ease-in-out infinite;}
+@keyframes sim-ring{0%,100%{border-color:rgba(0,255,136,.25);}50%{border-color:rgba(0,255,136,.05);}}
+.tab-bar{display:flex;border-bottom:1px solid var(--border);background:var(--deep);flex-shrink:0;overflow-x:auto;}
+.tab{padding:8px 13px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);cursor:pointer;border-right:1px solid var(--border);transition:all .15s;white-space:nowrap;position:relative;flex-shrink:0;}
+.tab:hover{color:var(--bright);background:var(--plate);}
+.tab.active{color:var(--g);background:var(--base);}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--g);}
+.tab-panels{flex:1;overflow:hidden;position:relative;}
+.tab-panel{position:absolute;inset:0;overflow-y:auto;display:none;padding:13px;}
+.tab-panel.active{display:block;}
+.sec{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--bright);margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+.sec::before{content:'';display:block;width:3px;height:12px;background:var(--g);}
+.sec.r::before{background:var(--r);}
+.sec.y::before{background:var(--y);}
+.sec.b::before{background:var(--b);}
+.sec.p::before{background:var(--p);}
+.sec.c::before{background:var(--c);}
+.node-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:7px;margin-bottom:12px;}
+.node-card{background:var(--plate);border:1px solid var(--border);padding:8px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.node-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--border);transition:background .4s;}
+.node-card.t-low::after{background:var(--g);}
+.node-card.t-mid::after{background:var(--y);}
+.node-card.t-high::after{background:var(--r);box-shadow:0 0 8px var(--r-glow);}
+.node-card:hover{border-color:var(--border-hi);transform:translateY(-1px);}
+.nc-layer{font-size:7px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.nc-name{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--bright);margin-bottom:4px;}
+.nc-delta{font-size:9px;margin-bottom:3px;}
+.nc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.ncm{font-size:9px;}
+.ncm-l{color:var(--dim);}
+.ncm-v{font-weight:500;}
+.ncm-v.h{color:var(--r);}
+.ncm-v.m{color:var(--y);}
+.ncm-v.l{color:var(--g);}
+.ncm-v.p{color:var(--p);}
+.nc-deltas{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px;}
+.delta-tag{font-size:8px;padding:1px 4px;border:1px solid var(--border);color:var(--muted);}
+.delta-tag.active{border-color:var(--r);color:var(--r);background:var(--r-dim);}
+.layer-block{margin-bottom:13px;}
+.layer-header{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.layer-phys{background:rgba(255,136,68,.1);border-left:2px solid var(--layer-phys);color:var(--layer-phys);}
+.layer-dig{background:rgba(68,170,255,.1);border-left:2px solid var(--layer-dig);color:var(--layer-dig);}
+.layer-fin{background:rgba(0,255,136,.1);border-left:2px solid var(--layer-fin);color:var(--layer-fin);}
+.layer-rel{background:rgba(255,68,170,.1);border-left:2px solid var(--layer-rel);color:var(--layer-rel);}
+.layer-emg{background:rgba(170,68,255,.1);border-left:2px solid var(--layer-emg);color:var(--layer-emg);}
+.delta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px;}
+.delta-chip{background:var(--plate);border:1px solid var(--border);padding:5px 7px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:1px;}
+.delta-chip:hover{border-color:var(--border-hi);}
+@keyframes delta-fire{0%{background:rgba(255,51,102,.2);}100%{background:var(--plate);}}
+.delta-chip.firing{animation:delta-fire .5s ease;}
+.dc-code{font-size:9px;color:var(--r);letter-spacing:1px;font-weight:700;}
+.dc-name{font-size:9px;color:var(--bright);}
+.dc-val{font-size:8px;color:var(--dim);}
+.dc-bar{height:2px;background:var(--border);margin-top:3px;overflow:hidden;}
+.dc-fill{height:100%;background:var(--r);transition:width .5s ease;}
+.dc-fill.low{background:var(--g);}
+.dc-fill.mid{background:var(--y);}
+.dc-fill.high{background:var(--r);}
+.hm-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:11px;}
+.hm-cell{aspect-ratio:1;cursor:pointer;transition:all .2s;position:relative;}
+.hm-cell:hover{transform:scale(1.4);z-index:10;}
+.hm-cell:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--plate);border:1px solid var(--border-hi);color:var(--bright);font-size:8px;white-space:nowrap;padding:2px 5px;pointer-events:none;z-index:20;}
+.canvas-wrap{background:var(--plate);border:1px solid var(--border);overflow:hidden;}
+#fractalCanvas{display:block;width:100%;}
+.log-stream{font-size:10px;line-height:1.7;}
+.log-entry{display:flex;gap:7px;padding:2px 0;border-bottom:1px solid rgba(31,31,56,.5);align-items:baseline;animation:log-in .3s ease;}
+@keyframes log-in{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:none;}}
+.le-time{color:var(--muted);flex-shrink:0;width:50px;}
+.le-ag{width:18px;flex-shrink:0;text-align:center;font-size:9px;}
+.le-type{width:78px;flex-shrink:0;font-size:9px;text-transform:uppercase;letter-spacing:.5px;}
+.le-type.delta{color:var(--b);}
+.le-type.tension{color:var(--r);}
+.le-type.invariant{color:var(--g);}
+.le-type.ghost{color:var(--p);}
+.le-type.innovation{color:var(--y);}
+.le-type.gate{color:var(--dim);}
+.le-type.api{color:var(--c);}
+.le-msg{flex:1;color:var(--bright);}
+.le-val{flex-shrink:0;min-width:36px;text-align:right;}
+.inno-list{display:flex;flex-direction:column;gap:7px;}
+.inno-card{background:var(--plate);border:1px solid var(--border);border-left:2px solid var(--y);padding:8px 10px;animation:log-in .4s ease;}
+.inno-node{font-size:10px;color:var(--y);margin-bottom:2px;}
+.inno-desc{font-size:10px;color:var(--bright);margin-bottom:4px;line-height:1.4;}
+.inno-meta{font-size:9px;color:var(--g);display:flex;gap:10px;flex-wrap:wrap;}
+.sim-graph{position:relative;height:110px;background:var(--plate);border:1px solid var(--border);overflow:hidden;}
+#simCanvas{width:100%;height:100%;display:block;}
+.progress-bar{height:2px;background:var(--border);overflow:hidden;margin:7px 0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--b));transition:width .3s ease;}
+.api-section{margin-bottom:14px;}
+.api-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.api-card{background:var(--plate);border:1px solid var(--border);padding:10px;cursor:pointer;transition:all .2s;position:relative;}
+.api-card:hover{border-color:var(--border-hi);}
+.api-card.connected{border-color:var(--g);background:rgba(0,255,136,.05);}
+.api-card.connecting{border-color:var(--y);background:rgba(255,204,0,.05);}
+.api-card.error{border-color:var(--r);}
+.api-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.api-name{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--bright);}
+.api-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.api-card.connected .api-dot{background:var(--g);box-shadow:0 0 6px var(--g-glow);animation:blink 2s infinite;}
+.api-card.connecting .api-dot{background:var(--y);animation:blink .5s infinite;}
+.api-card.error .api-dot{background:var(--r);}
+.api-domain{font-size:8px;color:var(--dim);letter-spacing:1px;margin-bottom:3px;}
+.api-endpoint{font-size:9px;color:var(--muted);margin-bottom:5px;word-break:break-all;line-height:1.3;}
+.api-card.connected .api-endpoint{color:var(--text);}
+.api-actions{display:flex;gap:4px;flex-wrap:wrap;}
+.api-btn{font-size:8px;padding:2px 7px;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:.5px;transition:all .15s;}
+.api-btn:hover{border-color:var(--g);color:var(--g);}
+.api-btn.act{border-color:var(--g);color:var(--g);background:var(--g-dim);}
+.api-btn.rm:hover{border-color:var(--r);color:var(--r);background:var(--r-dim);}
+.api-log-mini{margin-top:5px;max-height:55px;overflow-y:auto;font-size:9px;line-height:1.6;}
+.apm-entry{color:var(--dim);padding:1px 0;}
+.apm-entry.ok{color:var(--g);}
+.apm-entry.err{color:var(--r);}
+.apm-entry.info{color:var(--b);}
+.api-add-btn{grid-column:1/-1;background:transparent;border:1px dashed var(--border);color:var(--dim);font-family:'DM Mono',monospace;font-size:10px;padding:10px;cursor:pointer;text-align:center;letter-spacing:1px;transition:all .2s;}
+.api-add-btn:hover{border-color:var(--c);color:var(--c);}
+.api-config-panel{background:var(--deep);border:1px solid var(--border);padding:12px;margin-top:8px;display:none;}
+.api-config-panel.open{display:block;}
+.cfg-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+.cfg-label{font-size:9px;color:var(--dim);width:80px;flex-shrink:0;letter-spacing:.5px;}
+.cfg-input{flex:1;background:var(--plate);border:1px solid var(--border);color:var(--bright);font-family:'DM Mono',monospace;font-size:9px;padding:4px 7px;outline:none;}
+.cfg-input:focus{border-color:var(--b);}
+.cfg-select{flex:1;background:var(--plate);border:1px solid var(--border);color:var(--bright);font-family:'DM Mono',monospace;font-size:9px;padding:4px 7px;outline:none;cursor:pointer;}
+.cfg-save{background:var(--g-dim);border:1px solid var(--g);color:var(--g);font-family:'DM Mono',monospace;font-size:9px;padding:5px 12px;cursor:pointer;letter-spacing:1px;width:100%;margin-top:4px;}
+.cfg-save:hover{background:var(--g);color:var(--void);}
+.cfg-cancel{background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'DM Mono',monospace;font-size:9px;padding:4px 12px;cursor:pointer;letter-spacing:1px;width:100%;margin-top:3px;}
+.cfg-cancel:hover{border-color:var(--r);color:var(--r);}
+.sidebar-right{background:var(--deep);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.panel{border-bottom:1px solid var(--border);flex-shrink:0;}
+.panel-hd{padding:7px 12px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;}
+.panel-bd{padding:7px 12px;}
+.sentinel-wrap{text-align:center;padding:10px;}
+.sentinel-score{font-family:'Bebas Neue',sans-serif;font-size:50px;line-height:1;color:var(--g);transition:color .5s;text-shadow:0 0 20px var(--g-glow);}
+.sentinel-score.warn{color:var(--y);text-shadow:0 0 20px rgba(255,204,0,.4);}
+.sentinel-score.alert{color:var(--r);text-shadow:0 0 20px var(--r-glow);}
+.sentinel-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+.sentinel-phase{font-size:9px;color:var(--dim);margin-top:4px;line-height:1.3;}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(31,31,56,.6);font-size:10px;}
+.mrow:last-child{border-bottom:none;}
+.ml{color:var(--dim);}
+.mv{color:var(--bright);font-weight:500;}
+.mv.g{color:var(--g);}
+.mv.r{color:var(--r);}
+.mv.y{color:var(--y);}
+.mv.b{color:var(--b);}
+.mv.p{color:var(--p);}
+.mv.c{color:var(--c);}
+.inv-list{max-height:90px;overflow-y:auto;}
+.inv-row{display:flex;align-items:center;gap:5px;padding:2px 0;font-size:9px;border-bottom:1px solid rgba(31,31,56,.4);}
+.inv-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.inv-dot.static{background:var(--g);}
+.inv-dot.fluid{background:var(--y);}
+.inv-dot.ghost{background:var(--p);}
+.inv-name{flex:1;color:var(--bright);}
+.inv-type{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.ghost-list{max-height:70px;overflow-y:auto;}
+.ghost-row{display:flex;justify-content:space-between;padding:2px 0;font-size:9px;border-bottom:1px solid rgba(31,31,56,.4);}
+.ghost-id{color:var(--p);}
+.bottombar{grid-column:1/-1;background:var(--deep);border-top:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.bb-hd{padding:4px 12px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.stream-flow{color:var(--g);animation:flow-blink 1.2s steps(1) infinite;}
+@keyframes flow-blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.event-stream{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;gap:5px;padding:7px 12px;white-space:nowrap;}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--plate);border:1px solid var(--border);padding:2px 7px;font-size:9px;color:var(--dim);flex-shrink:0;animation:chip-in .3s ease;}
+@keyframes chip-in{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:none;}}
+.chip .ct{color:var(--b);}
+.chip.gate-ev .ct{color:var(--g);}
+.chip.tension-ev .ct{color:var(--r);}
+.chip.innov-ev .ct{color:var(--y);}
+.chip.api-ev .ct{color:var(--c);}
+.chip.ghost-ev .ct{color:var(--p);}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-hi);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar">
+  <div class="logo">NEXUS<span>.</span><sub>FI-FD</sub></div>
+  <div class="topbar-pills">
+    <div class="pill on" id="pSys"><div class="dot"></div><span>ONLINE</span></div>
+    <div class="pill"    id="pIter"><div class="dot"></div><span id="pIterLabel">IDLE</span></div>
+    <div class="pill"    id="pSim"><div class="dot"></div><span id="pSimLabel">SIM READY</span></div>
+    <div class="pill"    id="pApi"><div class="dot"></div><span id="pApiLabel">APIs: 0 LIVE</span></div>
+  </div>
+  <div class="top-right">
+    <div class="iter-box"><small>ITER</small> <span id="iterNum">000</span></div>
+    <button class="btn primary" id="btnRun">▶ RUN CYCLE</button>
+    <button class="btn warn-btn" id="btnSim">⟳ SIMULATE</button>
+    <button class="btn api-btn-top" id="btnApi">⚡ POLL APIS</button>
+    <button class="btn danger" id="btnReset">✕ RESET</button>
+  </div>
+</header>
+<aside class="sidebar-left">
+  <div class="sb-title">Agents <span id="gateCount" style="color:var(--g)">0 gates</span></div>
+  <div class="agent-list">
+    <div class="agent-item" data-agent="1"><div class="agent-name">Data Collection</div><div class="agent-sub">Signal Ingestion + API Feed</div><div class="agent-row"><div class="badge idle" id="badge1">IDLE</div><div class="mini-bar"><div class="mini-fill" id="bar1" style="width:0%"></div></div></div></div>
+    <div class="agent-item" data-agent="2"><div class="agent-name">Tension Detect</div><div class="agent-sub">FI-FD Failure Analysis</div><div class="agent-row"><div class="badge idle" id="badge2">IDLE</div><div class="mini-bar"><div class="mini-fill" id="bar2" style="width:0%"></div></div></div></div>
+    <div class="agent-item" data-agent="3"><div class="agent-name">Innovation</div><div class="agent-sub">Synthesis + Countermeasures</div><div class="agent-row"><div class="badge idle" id="badge3">IDLE</div><div class="mini-bar"><div class="mini-fill" id="bar3" style="width:0%"></div></div></div></div>
+    <div class="agent-item" data-agent="4"><div class="agent-name">Simulation</div><div class="agent-sub">Recursive Feedback Loop</div><div class="agent-row"><div class="badge idle" id="badge4">IDLE</div><div class="mini-bar"><div class="mini-fill" id="bar4" style="width:0%"></div></div></div></div>
+    <div class="agent-item" data-agent="5"><div class="agent-name">Dashboard</div><div class="agent-sub">Intelligence Output</div><div class="agent-row"><div class="badge idle" id="badge5">IDLE</div><div class="mini-bar"><div class="mini-fill" id="bar5" style="width:0%"></div></div></div></div>
+  </div>
+  <div class="phase-strip">
+    <div class="phase-label" id="phaseLabel">Phase 0: Baseline</div>
+    <div class="phase-steps">
+      <div class="phase-step" id="ph0"></div><div class="phase-step" id="ph1"></div>
+      <div class="phase-step" id="ph2"></div><div class="phase-step" id="ph3"></div>
+      <div class="phase-step" id="ph4"></div><div class="phase-step" id="ph5"></div>
+    </div>
+  </div>
+</aside>
+<main class="center">
+  <div class="sim-pulse" id="simPulse"></div>
+  <div class="tab-bar">
+    <div class="tab active" data-tab="nodes">Node Map</div>
+    <div class="tab" data-tab="deltas">Δ Taxonomy</div>
+    <div class="tab" data-tab="heatmap">Heatmap</div>
+    <div class="tab" data-tab="fractal">Fractal Graph</div>
+    <div class="tab" data-tab="log">Tension Log</div>
+    <div class="tab" data-tab="innovation">Innovation</div>
+    <div class="tab" data-tab="simulation">Simulation</div>
+    <div class="tab" data-tab="erosmancer">Erosmancer</div>
+    <div class="tab" data-tab="cdie">C-DIE</div>
+    <div class="tab" data-tab="api">API Connectors</div>
+  </div>
+  <div class="tab-panels">
+    <div class="tab-panel active" id="tab-nodes">
+      <div class="sec">Active Nodes — All Layers</div>
+      <div class="node-grid" id="nodeGrid"></div>
+    </div>
+    <div class="tab-panel" id="tab-deltas">
+      <div class="sec">FI-FD Delta Taxonomy — Full Layer Map</div>
+      <div style="display:flex;gap:9px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn" id="btnDeltaCascade" style="flex:1;min-width:140px">⚡ CASCADE SCAN</button>
+        <button class="btn warn-btn" id="btnDeltaEarlyWarn" style="flex:1;min-width:140px">⚠ EARLY WARNING</button>
+        <button class="btn api-btn-top" id="btnDeltaIntervene" style="flex:1;min-width:140px">🎯 INTERVENE</button>
+      </div>
+      <div id="deltaCascadePanel" style="background:var(--deep);border:1px solid var(--border);padding:10px;margin-bottom:12px;display:none">
+        <div style="font-size:10px;color:var(--r);margin-bottom:6px;font-weight:700">ACTIVE CASCADE CHAINS</div>
+        <div id="cascadeChainList"></div>
+      </div>
+      <div id="deltaEarlyWarnPanel" style="background:var(--deep);border:1px solid var(--border);padding:10px;margin-bottom:12px;display:none">
+        <div style="font-size:10px;color:var(--y);margin-bottom:6px;font-weight:700">EARLY WARNING SIGNALS</div>
+        <div id="earlyWarnList"></div>
+      </div>
+      <div class="layer-block"><div class="layer-header layer-phys">⚙ Physical &amp; Industrial</div><div class="delta-grid" id="dl-PHYS"></div></div>
+      <div class="layer-block"><div class="layer-header layer-dig">⬡ Digital &amp; Technological</div><div class="delta-grid" id="dl-DIG"></div></div>
+      <div class="layer-block"><div class="layer-header layer-fin">◈ Financial &amp; Economic</div><div class="delta-grid" id="dl-FIN"></div></div>
+      <div class="layer-block"><div class="layer-header layer-rel">◉ Relational &amp; Psychological</div><div class="delta-grid" id="dl-REL"></div></div>
+      <div class="layer-block"><div class="layer-header layer-emg">✦ Emergent &amp; Hybrid</div><div class="delta-grid" id="dl-EMG"></div></div>
+    </div>
+    <div class="tab-panel" id="tab-heatmap">
+      <div class="sec r">Physical</div><div class="hm-grid" id="hm-PHYS"></div>
+      <div class="sec b">Digital</div><div class="hm-grid" id="hm-DIG"></div>
+      <div class="sec">Financial</div><div class="hm-grid" id="hm-FIN"></div>
+      <div class="sec" style="--g:var(--layer-rel)">Relational</div><div class="hm-grid" id="hm-REL"></div>
+      <div class="sec p">Emergent</div><div class="hm-grid" id="hm-EMG"></div>
+    </div>
+    <div class="tab-panel" id="tab-fractal">
+      <div class="sec">Cross-Domain Influence Graph — Fractal</div>
+      <div class="canvas-wrap"><canvas id="fractalCanvas" height="380"></canvas></div>
+    </div>
+    <div class="tab-panel" id="tab-log">
+      <div class="sec r">High-Tension Log</div>
+      <div class="log-stream" id="tensionLog"><div class="log-entry"><span class="le-time">--:--:--</span><span class="le-ag">—</span><span class="le-type gate">SYSTEM</span><span class="le-msg">Awaiting first cycle.</span><span class="le-val"></span></div></div>
+    </div>
+    <div class="tab-panel" id="tab-innovation">
+      <div class="sec y">Innovation Candidates &amp; Countermeasures</div>
+      <div class="inno-list" id="innovationList"><div style="color:var(--dim);font-size:10px;padding:16px 0">No interventions yet. Run a cycle.</div></div>
+    </div>
+    <div class="tab-panel" id="tab-simulation">
+      <div class="sec">Recursive Simulation — FI-FD Convergence Flow</div>
+      <div class="progress-bar"><div class="progress-fill" id="simProgress" style="width:0%"></div></div>
+      <div class="sim-graph"><canvas id="simCanvas"></canvas></div>
+      <div style="margin-top:11px;"><div class="sec p" style="font-size:11px">ΔZ Ghost Inventory</div>
+      <div class="ghost-list" id="ghostListSim"><div style="color:var(--dim);font-size:9px;padding:4px 0">None detected.</div></div></div>
+    </div>
+    <div class="tab-panel" id="tab-erosmancer">
+      <div class="sec y">Erosmancer Engine — Fragment Evolution &amp; Synthesis</div>
+      <div style="display:flex;gap:9px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn primary" id="btnErosRun" style="flex:1;min-width:140px">▶ RUN EROSMANCER</button>
+        <button class="btn" id="btnErosInject" style="flex:1;min-width:140px">⚡ INJECT DELTAS</button>
+        <button class="btn warn-btn" id="btnErosEvolve" style="flex:1;min-width:140px">⟳ EVOLVE</button>
+        <button class="btn danger" id="btnErosClear" style="flex:1;min-width:140px">✕ CLEAR</button>
+      </div>
+      <div class="sec" style="--g:var(--agent3)">Fragment Library <span id="erosFragCount" style="color:var(--dim);font-size:9px;margin-left:7px">0 fragments</span></div>
+      <div class="node-grid" id="erosFragGrid" style="margin-bottom:16px;max-height:280px;overflow-y:auto"></div>
+      <div class="sec c">Meta-Ideas <span id="erosMetaCount" style="color:var(--dim);font-size:9px;margin-left:7px">0 synthesized</span></div>
+      <div id="erosMetaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:16px"></div>
+      <div class="sec b">Lens Spectrum Analysis</div>
+      <div id="erosLensChart" style="background:var(--plate);border:1px solid var(--border);padding:10px;margin-bottom:12px">
+        <canvas id="erosLensCanvas" height="120"></canvas>
+      </div>
+    </div>
+    <div class="tab-panel" id="tab-cdie">
+      <div class="sec" style="--g:var(--agent4)">C-DIE Engine — Cross-Domain Idea Synthesis</div>
+      <div style="display:flex;gap:9px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn primary" id="btnCdieRun" style="flex:1;min-width:140px">▶ RUN C-DIE</button>
+        <button class="btn" id="btnCdieInject" style="flex:1;min-width:140px">⚡ ADD IDEAS</button>
+        <button class="btn warn-btn" id="btnCdieProject" style="flex:1;min-width:140px">⟳ PROJECT</button>
+        <button class="btn danger" id="btnCdieClear" style="flex:1;min-width:140px">✕ CLEAR</button>
+      </div>
+      <div class="sec">Idea Library <span id="cdieIdeaCount" style="color:var(--dim);font-size:9px;margin-left:7px">0 ideas</span></div>
+      <div class="node-grid" id="cdieIdeaGrid" style="margin-bottom:16px;max-height:240px;overflow-y:auto"></div>
+      <div class="sec" style="--g:var(--agent2)">Synthesis Graph — Cross-Domain Bridges</div>
+      <div class="canvas-wrap" style="margin-bottom:16px"><canvas id="cdieSynthCanvas" height="280"></canvas></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <div class="sec r">Failure Risk Scan</div>
+          <div id="cdieRiskList" style="max-height:120px;overflow-y:auto"></div>
+        </div>
+        <div>
+          <div class="sec">Trajectory Projections</div>
+          <div id="cdieTrajList" style="max-height:120px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div class="sec y" style="margin-top:12px">Ranked Compound Outputs</div>
+      <div id="cdieRankedList"></div>
+    </div>
+    <div class="tab-panel" id="tab-api">
+      <div class="sec c">API Connectors — Live Data Feeds</div>
+      <div class="api-section">
+        <div class="api-grid" id="apiGrid" data-apis="[]">
+          <button class="api-add-btn" id="apiAddBtn">+ Add API Connector</button>
+        </div>
+      </div>
+      <div class="api-config-panel" id="apiConfigPanel" data-edit-idx="-1">
+        <div class="sec b" style="font-size:11px;margin-bottom:9px">Configure Connector</div>
+        <div class="cfg-row"><span class="cfg-label">Name</span><input class="cfg-input" id="cfgName" placeholder="e.g. Alpha Vantage"/></div>
+        <div class="cfg-row"><span class="cfg-label">Endpoint URL</span><input class="cfg-input" id="cfgUrl" placeholder="https://api.example.com/v1/data"/></div>
+        <div class="cfg-row"><span class="cfg-label">API Key</span><input class="cfg-input" id="cfgKey" placeholder="Bearer token or API key" type="password"/></div>
+        <div class="cfg-row"><span class="cfg-label">Method</span><select class="cfg-select" id="cfgMethod"><option>GET</option><option>POST</option></select></div>
+        <div class="cfg-row"><span class="cfg-label">Layer</span><select class="cfg-select" id="cfgLayer"><option value="FIN">Financial</option><option value="PHYS">Physical</option><option value="DIG">Digital</option><option value="REL">Relational</option><option value="EMG">Emergent</option></select></div>
+        <div class="cfg-row"><span class="cfg-label">Delta Codes</span><input class="cfg-input" id="cfgDeltas" placeholder="ΔV,ΔT,ΔP (comma separated)"/></div>
+        <div class="cfg-row"><span class="cfg-label">Poll Interval</span><select class="cfg-select" id="cfgPoll"><option value="0">Manual only</option><option value="30">30 sec</option><option value="60">1 min</option><option value="300">5 min</option></select></div>
+        <div class="cfg-row"><span class="cfg-label">JSON Path</span><input class="cfg-input" id="cfgPath" placeholder="data.price → ΔV (dot notation)"/></div>
+        <button class="cfg-save" id="cfgSave">SAVE CONNECTOR</button>
+        <button class="cfg-cancel" id="cfgCancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</main>
+<aside class="sidebar-right">
+  <div class="panel"><div class="panel-hd">ΔΣ Sentinel Score</div>
+    <div class="sentinel-wrap">
+      <div class="sentinel-score" id="sentinelScore">—</div>
+      <div class="sentinel-label">System Health</div>
+      <div class="sentinel-phase" id="sentinelPhase">Awaiting cycle</div>
+    </div>
+  </div>
+  <div class="panel"><div class="panel-hd">Live Metrics</div><div class="panel-bd">
+    <div class="mrow"><span class="ml">Nodes</span><span class="mv" id="mNodes">—</span></div>
+    <div class="mrow"><span class="ml">High Tension</span><span class="mv r" id="mHT">—</span></div>
+    <div class="mrow"><span class="ml">Avg Δ</span><span class="mv b" id="mDelta">—</span></div>
+    <div class="mrow"><span class="ml">Loop Tension</span><span class="mv r" id="mLoop">—</span></div>
+    <div class="mrow"><span class="ml">Hidden Leverage</span><span class="mv p" id="mHidLev">—</span></div>
+    <div class="mrow"><span class="ml">Avg Leverage</span><span class="mv y" id="mLev">—</span></div>
+    <div class="mrow"><span class="ml">Innovations</span><span class="mv g" id="mInnov">—</span></div>
+    <div class="mrow"><span class="ml">Ghost Nodes</span><span class="mv p" id="mGhost">—</span></div>
+    <div class="mrow"><span class="ml">APIs Live</span><span class="mv c" id="mApiLive">0</span></div>
+    <div class="mrow"><span class="ml">Iterations</span><span class="mv" id="mIter">0</span></div>
+  </div></div>
+  <div class="panel"><div class="panel-hd">Invariant Map</div><div class="panel-bd" style="padding:5px 12px">
+    <div class="inv-list" id="invariantList"><div style="color:var(--dim);font-size:9px;padding:4px 0">Awaiting cycle...</div></div>
+  </div></div>
+  <div class="panel" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+    <div class="panel-hd">ΔZ Ghost Inventory</div>
+    <div class="panel-bd" style="flex:1;overflow-y:auto;padding:5px 12px">
+      <div class="ghost-list" id="ghostSidebar"><div style="color:var(--dim);font-size:9px;padding:4px 0">None detected.</div></div>
+    </div>
+  </div>
+</aside>
+<footer class="bottombar">
+  <div class="bb-hd">
+    <span>Event Stream</span>
+    <span><span class="stream-flow">▶▶▶</span> <span id="streamLabel">SISO/Stream idle</span></span>
+    <span style="margin-left:auto;color:var(--muted)">E→DOM · <span id="gateCountBB">0</span> Gates</span>
+  </div>
+  <div class="event-stream" id="eventStream">
+    <div class="chip"><span class="ct">INIT</span><span>system.boot</span></div>
+  </div>
+  <div style="border-top:1px solid var(--border);padding:7px 12px;display:flex;gap:8px;align-items:center">
+    <input type="text" id="commandInput" placeholder="⌘ Command: 'set ΔX=0.8 layer=FIN', 'target: reduce tension by 50%', 'add delta ΔCustom', 'reverse: achieve ΔΣ<0.3'" 
+      style="flex:1;background:var(--plate);border:1px solid var(--border);color:var(--bright);font-family:'DM Mono',monospace;font-size:10px;padding:6px 10px;outline:none"/>
+    <button class="btn primary" id="btnExecuteCmd" style="padding:6px 14px">EXECUTE</button>
+    <button class="btn" id="btnCmdHelp" style="padding:6px 14px">?</button>
+  </div>
+</footer>
+</div>
+<script>
+// ════════════════════════════════════════════════════════════
+// NEXUS FI-FD — Pure SISO/UI Architecture (Bailey 2025)
+// DOM is State. Events trigger Gates. Gates read/write DOM.
+// No JS state objects. No virtual DOM. No reconciliation.
+// ════════════════════════════════════════════════════════════
+
+class NexusEvent {
+  constructor(type,data={}){this.type=type;this.data=data;this.timestamp=Date.now();this.id=Math.random().toString(36).slice(2,8);this._proc=new Set();}
+  wasProcessedBy(n){return this._proc.has(n);}
+  markProcessedBy(n){this._proc.add(n);}
+}
+class Gate{matches(e){return false;}transform(e,s){}}
+class NexusStream{
+  constructor(){this.gates=[];this.queue=[];this.processing=false;}
+  register(g){this.gates.push(g);return this;}
+  emit(e){this.queue.push(e);if(!this.processing)this._drain();}
+  _drain(){
+    this.processing=true;
+    while(this.queue.length){
+      const e=this.queue.shift();
+      for(const g of this.gates){
+        if(!e.wasProcessedBy(g.constructor.name)&&g.matches(e)){
+          e.markProcessedBy(g.constructor.name);
+          g.transform(e,this);
+        }
+      }
+    }
+    this.processing=false;
+  }
+}
+
+// ── FI-FD TAXONOMY ──────────────────────────────────────────
+const TAXONOMY={
+  PHYS:[
+    {code:'ΔX',name:'Resource Extraction',desc:'Outflow vs replenishment'},
+    {code:'ΔF',name:'Fractal Recurrence',desc:'Repeated failure across scales'},
+    {code:'ΔK',name:'Energy Loss',desc:'Friction, dissipation'},
+    {code:'ΔD',name:'Dependency Collapse',desc:'Single node failures'},
+    {code:'ΔP',name:'Phase Transition',desc:'Tipping points'},
+    {code:'ΔL',name:'Logic-Reality Div.',desc:'Model vs actual'},
+    {code:'ΔB',name:'Sensor Bias',desc:'Measurement drift'},
+    {code:'ΔN',name:'Keystone Shortage',desc:'Essential resource shortage'},
+    {code:'ΔQ',name:'Quantization Loss',desc:'Coarse measurement'},
+    {code:'ΔEN',name:'Entropy/Transit Decay',desc:'Flow collapse'},
+  ],
+  DIG:[
+    {code:'ΔB',name:'Algorithmic Bias',desc:'Model drift'},
+    {code:'ΔEN',name:'Digital Entropy',desc:'System decay'},
+    {code:'ΔD',name:'Tech Dependency',desc:'Brittle stack'},
+    {code:'ΔV',name:'Variance/Volatility',desc:'Signal instability'},
+    {code:'ΔQ',name:'Signal Quantization',desc:'Data precision loss'},
+    {code:'ΔL',name:'Code Logic Divergence',desc:'Runtime vs spec'},
+    {code:'ΔC',name:'Sync Consistency',desc:'State drift'},
+    {code:'ΔVC',name:'Veracity Decay',desc:'Insight rot'},
+    {code:'ΔDP',name:'Decoherence',desc:'System fragmentation'},
+    {code:'ΔBW',name:'Bandwidth/Throughput',desc:'Capacity ceiling'},
+  ],
+  FIN:[
+    {code:'ΔT',name:'Momentum Decay',desc:'Trajectory collapse'},
+    {code:'ΔRL',name:'Contractual Risk',desc:'Reliability erosion'},
+    {code:'ΔP',name:'Liquidity Phase',desc:'Bubble formation'},
+    {code:'ΔA',name:'Arbitrage Divergence',desc:'Market inefficiency'},
+    {code:'ΔS',name:'Currency Stability',desc:'FX symmetry break'},
+    {code:'ΔX',name:'Capital Flight',desc:'Extraction event'},
+    {code:'ΔBs',name:'Adverse Selection',desc:'Risk pooling failure'},
+    {code:'ΔV',name:'Hypervolatility',desc:'Market variance spike'},
+    {code:'ΔM',name:'Margin Gap',desc:'Cost-revenue divergence'},
+    {code:'ΔTR',name:'Trade Reliability',desc:'Treaty/trade drift'},
+  ],
+  REL:[
+    {code:'ΔS',name:'Effort Symmetry',desc:'Somatic imbalance'},
+    {code:'ΔR',name:'Relational Authority',desc:'Decision alignment'},
+    {code:'ΔG',name:'Influence Pull',desc:'Gravity drift'},
+    {code:'ΔQ',name:'Idea Decay',desc:'Cognitive quantization'},
+    {code:'ΔEN',name:'Shared Reality Drift',desc:'Media entropy'},
+    {code:'ΔID',name:'Identity Cohesion',desc:'Polarization signal'},
+    {code:'ΔC',name:'Diplomatic Drift',desc:'Treaty consistency'},
+    {code:'ΔL',name:'Value Alignment',desc:'Moral logic gap'},
+    {code:'ΔX',name:'Talent Churn',desc:'Extraction event'},
+    {code:'ΔBt',name:'Trust Erosion',desc:'Brand bias'},
+  ],
+  EMG:[
+    {code:'ΔKP',name:'Paradigm Stability',desc:'Knowledge persistence'},
+    {code:'ΔCDP',name:'Constrained Disorder',desc:'Fragility index'},
+    {code:'ΔZ',name:'Ghost Nodes',desc:'Zero-footprint influence'},
+    {code:'ΔM',name:'Mimicry',desc:'Signal spoofing'},
+    {code:'ΔE',name:'Emergent Synergy',desc:'Cross-domain virus'},
+    {code:'ΔJP',name:'Jolt/Surprise',desc:'Black swan trigger'},
+    {code:'ΔIN',name:'Interference Node',desc:'Cross-domain noise'},
+    {code:'ΔRA',name:'Reflex Asymmetry',desc:'Feedback misalignment'},
+    {code:'ΔSF',name:'Shadow Friction',desc:'Hidden resistance'},
+    {code:'ΔAC',name:'Integrity Decay',desc:'Anti-corruption signal'},
+    {code:'ΔTR',name:'Temporal Ripple',desc:'Historical feedback'},
+    {code:'ΔPS',name:'Phase Shift',desc:'Qualitative change'},
+    {code:'ΔRC',name:'Recursive Collapse',desc:'Self-similar failure'},
+    {code:'ΔFI',name:'Feedback Instability',desc:'Positive feedback loops'},
+    {code:'ΔCR',name:'Cognitive Resonance',desc:'Belief amplification'},
+    {code:'ΔSU',name:'Systemic Undercurrent',desc:'Hidden momentum'},
+    {code:'ΔEL',name:'Emergent Lag',desc:'Response delay'},
+    {code:'ΔMC',name:'Meta-Context Drift',desc:'Rule shift'},
+    {code:'ΔVO',name:'Void Oscillation',desc:'Oscillatory instability'},
+    {code:'ΔEX',name:'Exotic Trigger',desc:'Unpredictable event'},
+  ]
+};
+
+const LAYER_NAMES={PHYS:'Physical',DIG:'Digital',FIN:'Financial',REL:'Relational',EMG:'Emergent'};
+const LAYER_COLORS={PHYS:'255,136,68',DIG:'68,170,255',FIN:'0,255,136',REL:'255,68,170',EMG:'170,68,255'};
+
+// ── EROSMANCER LENSES ────────────────────────────────────────
+const EROSMANCER_LENSES=['systems','game_theory','dynamics','info','evolution'];
+const LENS_COLORS={systems:'#ff8844',game_theory:'#44aaff',dynamics:'#00ff88',info:'#ff44aa',evolution:'#aa44ff'};
+
+let erosFragments=[];
+let erosMetaIdeas=[];
+
+// ── C-DIE DOMAINS & LENSES ────────────────────────────────────
+const CDIE_DOMAINS=[
+  'Systems','Game Theory','Dynamics','Info Theory','Evolution',
+  'Networks','Behavioral Econ','Control Theory','Optimization','Decision Theory',
+  'ML','Thermodynamics','Probability','Complex Adaptive','Cognitive Science',
+  'Complexity','Cybernetics','Operations Research','Evolutionary Game Theory','Innovation',
+  'Physics','Economics','Biology','Linguistics','Psychology',
+  'Sociology','Philosophy','Engineering','AI','Ecology'
+];
+const DOMAIN_COLORS={
+  'Systems':'#ff8844','Game Theory':'#44aaff','Dynamics':'#00ff88','Info Theory':'#ff44aa','Evolution':'#aa44ff',
+  'Networks':'#ffaa00','Behavioral Econ':'#00ccff','Control Theory':'#ff4488','Optimization':'#88ff44','Decision Theory':'#4488ff',
+  'ML':'#aa44ff','Thermodynamics':'#ff8844','Probability':'#44aaff','Complex Adaptive':'#00ff88','Cognitive Science':'#ff44aa',
+  'Complexity':'#aa44ff','Cybernetics':'#ffaa00','Operations Research':'#00ccff','Evolutionary Game Theory':'#ff4488','Innovation':'#88ff44',
+  'Physics':'#ff8844','Economics':'#44aaff','Biology':'#00ff88','Linguistics':'#ff44aa','Psychology':'#aa44ff',
+  'Sociology':'#ffaa00','Philosophy':'#00ccff','Engineering':'#ff4488','AI':'#88ff44','Ecology':'#4488ff'
+};
+const CDIE_LENSES=['systems_thinking','game_theory','dynamical_systems','information_theory','evolutionary'];
+
+let cdieIdeas=[];
+let cdieSynthGraph={nodes:[],edges:[]};
+let cdieProjections={};
+let cdieRisks={};
+let cdieRanked=[];
+let cdieEnvironment={feedback:1.0,market:1.0,time:0};
+
+const NODE_DEFS={
+  PHYS:['EXTRACTION_RATE','FRACTAL_RECUR','ENERGY_FLOW','KEYSTONE_INPUT','PHASE_BOUNDARY','SENSOR_MATRIX'],
+  DIG: ['ALGO_BIAS','SYNC_LAYER','BANDWIDTH_CAP','CODE_DIVERGE','DECOHERENCE','DATA_ENTROPY'],
+  FIN: ['CREDIT_SPREAD','YIELD_CURVE','LIQUIDITY_PH','CAPITAL_FLOW','MARGIN_STRUCT','FX_SYMMETRY'],
+  REL: ['TRUST_SCORE','AUTHORITY_VEC','INFLUENCE_PULL','IDENTITY_COH','VALUE_ALIGN','TALENT_FLOW'],
+  EMG: ['GHOST_NET','PARADIGM_STA','FEEDBACK_INST','RECURSIVE_COL','EMERGENT_SYN','EXOTIC_TRIG'],
+};
+
+const INNOV_TEMPLATES=[
+  (n,l)=>`Flatten recursive loop in ${n} via fractal reset — isolate ${l} cascade origin`,
+  (n,l)=>`Redistribute load from ${n} to adjacent low-tension nodes; inject negative feedback`,
+  (n,l)=>`Quarantine ghost influence at ${n} — deploy minimal-trace ΔZ probe`,
+  (n,l)=>`Reinforce ${l}-layer boundary at ${n}; invariant-constrained rebalancing`,
+  (n,l)=>`Exploit hidden leverage at ${n}: cross-domain covariance via ΔIN suppression`,
+  (n,l)=>`Stabilize ${n} positive feedback (ΔFI) by inserting damping node`,
+  (n,l)=>`Reset invariant anchor at ${n}; recalibrate Δ baseline from long-period trace`,
+  (n,l)=>`ΔEX mitigation at ${n}: exotic-trigger buffer, anomaly detection +σ3`,
+];
+
+// ── CASCADE DEPENDENCIES ──────────────────────────────────────
+const CASCADE_RULES={
+  'ΔX':[{target:'ΔM',weight:0.9,lag:'hours-days'},{target:'ΔS',weight:0.8,lag:'days-weeks'},{target:'ΔTr',weight:0.6,lag:'days-weeks'}],
+  'ΔTr':[{target:'ΔL',weight:0.8,lag:'immediate-days'},{target:'ΔCd',weight:0.9,lag:'immediate-days'},{target:'ΔP',weight:0.7,lag:'weeks'}],
+  'ΔV':[{target:'ΔPsy',weight:0.7,lag:'immediate-days'},{target:'ΔS',weight:0.8,lag:'days-weeks'},{target:'ΔPh',weight:0.8,lag:'weeks-months'}],
+  'ΔCx':[{target:'ΔN',weight:0.9,lag:'immediate'},{target:'ΔL',weight:0.7,lag:'days-weeks'},{target:'ΔCd',weight:0.8,lag:'days-weeks'}],
+  'ΔI':[{target:'ΔBW',weight:0.9,lag:'immediate-hours'},{target:'ΔS',weight:0.8,lag:'hours-days'},{target:'ΔN',weight:0.8,lag:'immediate'}],
+  'ΔC':[{target:'ΔP',weight:0.8,lag:'days-weeks'},{target:'ΔL',weight:0.6,lag:'weeks'},{target:'ΔF',weight:0.7,lag:'weeks-months'}],
+  'ΔNR':[{target:'ΔV',weight:0.9,lag:'immediate-hours'},{target:'ΔBR',weight:0.7,lag:'hours-days'},{target:'ΔAtt',weight:0.8,lag:'days'}],
+  'ΔAtt':[{target:'ΔMP',weight:0.9,lag:'immediate'},{target:'ΔTr',weight:0.7,lag:'days-weeks'},{target:'ΔI_intim',weight:0.8,lag:'weeks'}],
+};
+
+const EARLY_WARNING_THRESHOLDS={
+  critical_slowing:2.0,    // recovery time > 2x baseline
+  variance_inflation:1.5,  // σ² > 1.5x baseline
+  flickering_count:3,      // >3 transitions in window
+  correlation_spike:0.7,   // ρ > 0.7 when baseline <0.3
+  snr_decline:0.5,         // SNR < 0.5
+  gradient_flatten:0.2     // gradient < 0.2x baseline
+};
+
+let deltaState={};  // Current delta values
+let cascadeHistory=[];
+let userEndState=null;  // Target end-state for reverse causal mapping
+let customDeltas=[];    // User-defined deltas
+
+const COUNTERMEASURES=[
+  'Flatten fractal / reset recursion',
+  'Redistribute load / capital',
+  'Reinforce boundary / autonomy',
+  'Insert negative feedback node',
+  'Quarantine ghost node (ΔZ)',
+  'Stabilize positive loop (ΔFI)',
+  'Anomaly detection +σ3',
+  'Invariant anchor recalibration',
+  'Cross-domain covariance hedge',
+  'Isolate ΔRC self-similar failure',
+];
+
+const PHASE_LABELS=[
+  'Phase 0: Baseline / Somatic',
+  'Phase 1: Collect Δ + Invariants',
+  'Phase 2: Node + Loop Tension',
+  'Phase 3: Countermeasures',
+  'Phase 4: Recursive Feedback',
+  'Phase 5: ΔΣ Quiescence Check',
+];
+
+// DOM helpers — SISO/UI: state is DOM
+function getApis(){try{return JSON.parse(document.getElementById('apiGrid').dataset.apis||'[]');}catch{return[];}}
+function setApis(a){document.getElementById('apiGrid').dataset.apis=JSON.stringify(a);}
+
+// ════════════════════════════════════════════════════════════
+// GATES — each does one thing (single responsibility)
+// ════════════════════════════════════════════════════════════
+
+class TabGate extends Gate{
+  matches(e){return e.type==='ui:tab'&&!e.wasProcessedBy('TabGate');}
+  transform(e,s){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    const t=document.querySelector(`[data-tab="${e.data.tab}"]`);
+    const p=document.getElementById(`tab-${e.data.tab}`);
+    if(t)t.classList.add('active');if(p)p.classList.add('active');
+    if(e.data.tab==='fractal')s.emit(new NexusEvent('render:fractal'));
+    if(e.data.tab==='simulation')s.emit(new NexusEvent('render:sim'));
+    if(e.data.tab==='deltas')s.emit(new NexusEvent('render:taxonomy'));
+    if(e.data.tab==='api')s.emit(new NexusEvent('render:api'));
+  }
+}
+
+class ChipGate extends Gate{
+  matches(e){return e.type==='emit:chip'&&!e.wasProcessedBy('ChipGate');}
+  transform(e,s){
+    const bar=document.getElementById('eventStream');
+    const c=document.createElement('div');
+    c.className=`chip ${e.data.cls||''}`;
+    c.innerHTML=`<span class="ct">${e.data.type}</span><span>${e.data.label}</span>`;
+    bar.appendChild(c);
+    while(bar.children.length>28)bar.removeChild(bar.firstChild);
+    bar.scrollLeft=bar.scrollWidth;
+  }
+}
+
+class AgentGate extends Gate{
+  matches(e){return e.type==='agent:status'&&!e.wasProcessedBy('AgentGate');}
+  transform(e,s){
+    const{id,status,progress}=e.data;
+    const badge=document.getElementById(`badge${id}`);
+    const bar=document.getElementById(`bar${id}`);
+    if(!badge||!bar)return;
+    badge.className=`badge ${status}`;badge.textContent=status.toUpperCase();
+    bar.style.width=`${progress}%`;
+    bar.style.background={running:'var(--g)',waiting:'var(--y)',idle:'var(--muted)',alert:'var(--r)'}[status]||'var(--g)';
+  }
+}
+
+class PhaseGate extends Gate{
+  matches(e){return e.type==='phase:update'&&!e.wasProcessedBy('PhaseGate');}
+  transform(e,s){
+    const{phase}=e.data;
+    document.getElementById('phaseLabel').textContent=PHASE_LABELS[phase]||'';
+    for(let i=0;i<6;i++){
+      const el=document.getElementById(`ph${i}`);
+      if(el)el.className=`phase-step ${i<phase?'done':i===phase?'active':''}`;
+    }
+  }
+}
+
+class NodeGate extends Gate{
+  matches(e){return e.type==='node:update'&&!e.wasProcessedBy('NodeGate');}
+  transform(e,s){
+    const{node:n}=e.data;
+    const grid=document.getElementById('nodeGrid');
+    let card=document.getElementById(`nd-${n.id}`);
+    const tc=n.tension>7?'t-high':n.tension>3.5?'t-mid':'t-low';
+    const tv=n.tension>7?'h':n.tension>3.5?'m':'l';
+    const dtags=(n.activeDeltas||[]).map(d=>`<span class="delta-tag active">${d}</span>`).join('');
+    if(!card){card=document.createElement('div');card.className='node-card';card.id=`nd-${n.id}`;grid.appendChild(card);}
+    card.className=`node-card ${tc}`;card.dataset.tension=n.tension;card.dataset.layer=n.layer;card.dataset.name=n.name;
+    card.innerHTML=`<div class="nc-layer">${n.layer}</div><div class="nc-name">${n.name}</div>
+      <div class="nc-delta" style="color:var(--r);font-size:9px">Δ=${n.delta.toFixed(3)} · T=${n.tension.toFixed(2)}</div>
+      <div class="nc-metrics">
+        <div class="ncm"><span class="ncm-l">LEV </span><span class="ncm-v ${tv}">${n.leverage.toFixed(1)}</span></div>
+        <div class="ncm"><span class="ncm-l">LOOP </span><span class="ncm-v ${tv}">${n.loopTension.toFixed(2)}</span></div>
+        <div class="ncm"><span class="ncm-l">TYPE </span><span class="ncm-v ${n.invariantType==='static'?'l':n.invariantType==='ghost'?'p':'m'}">${n.invariantType.toUpperCase()}</span></div>
+        <div class="ncm"><span class="ncm-l">HIDLEV </span><span class="ncm-v p">${n.hiddenLev.toFixed(2)}</span></div>
+      </div><div class="nc-deltas">${dtags}</div>`;
+  }
+}
+
+class TaxonomyGate extends Gate{
+  matches(e){return e.type==='render:taxonomy'&&!e.wasProcessedBy('TaxonomyGate');}
+  transform(e,s){
+    Object.entries(TAXONOMY).forEach(([layer,deltas])=>{
+      const c=document.getElementById(`dl-${layer}`);
+      if(!c||c.children.length>0)return;
+      deltas.forEach(d=>{
+        const chip=document.createElement('div');
+        chip.className='delta-chip';chip.dataset.code=d.code;chip.dataset.layer=layer;
+        chip.innerHTML=`<div class="dc-code">${d.code}</div><div class="dc-name">${d.name}</div><div class="dc-val">${d.desc}</div><div class="dc-bar"><div class="dc-fill low" style="width:5%"></div></div>`;
+        c.appendChild(chip);
+      });
+    });
+  }
+}
+
+class TaxonomyFireGate extends Gate{
+  matches(e){return e.type==='taxonomy:fire'&&!e.wasProcessedBy('TaxonomyFireGate');}
+  transform(e,s){
+    const{code,layer,value}=e.data;
+    document.querySelectorAll(`.delta-chip[data-code="${code}"][data-layer="${layer}"]`).forEach(chip=>{
+      chip.classList.add('firing');
+      const fill=chip.querySelector('.dc-fill');
+      const pct=Math.min(100,value*10);
+      fill.style.width=`${pct}%`;
+      fill.className=`dc-fill ${pct>70?'high':pct>40?'mid':'low'}`;
+      chip.querySelector('.dc-val').textContent=`${code}=${value.toFixed(2)}`;
+      setTimeout(()=>chip.classList.remove('firing'),600);
+    });
+  }
+}
+
+class HeatmapGate extends Gate{
+  matches(e){return e.type==='heatmap:update'&&!e.wasProcessedBy('HeatmapGate');}
+  transform(e,s){
+    const{layer,cells}=e.data;
+    const c=document.getElementById(`hm-${layer}`);if(!c)return;
+    cells.forEach((cell,i)=>{
+      let el=c.children[i];
+      if(!el){el=document.createElement('div');el.className='hm-cell';c.appendChild(el);}
+      const t=cell.tension;
+      const h=t>7?0:t>3.5?30:130,s2=60+Math.min(t*5,30),l2=20+Math.min(t*3,25);
+      el.style.background=`hsl(${h},${s2}%,${l2}%)`;
+      el.style.opacity=0.25+Math.min(t/10,0.75);
+      el.dataset.tip=`${cell.name}: Δ=${cell.delta.toFixed(2)} T=${cell.tension.toFixed(1)}`;
+    });
+  }
+}
+
+class LogGate extends Gate{
+  matches(e){return e.type==='log:entry'&&!e.wasProcessedBy('LogGate');}
+  transform(e,s){
+    const c=document.getElementById('tensionLog');
+    const{node,delta,tension,agentId,logType}=e.data;
+    const time=new Date().toTimeString().slice(0,8);
+    const en=document.createElement('div');en.className='log-entry';
+    const tc=tension>7?'var(--r)':tension>3.5?'var(--y)':'var(--g)';
+    en.innerHTML=`<span class="le-time">${time}</span><span class="le-ag" style="color:var(--agent${agentId})">A${agentId}</span><span class="le-type ${logType}">${logType.toUpperCase()}</span><span class="le-msg">${node}</span><span class="le-val" style="color:${tc}">${tension.toFixed(2)}</span>`;
+    c.insertBefore(en,c.firstChild);
+    while(c.children.length>100)c.removeChild(c.lastChild);
+  }
+}
+
+class SentinelGate extends Gate{
+  matches(e){return e.type==='sentinel:update'&&!e.wasProcessedBy('SentinelGate');}
+  transform(e,s){
+    const{score,phase}=e.data;
+    const el=document.getElementById('sentinelScore');
+    el.textContent=score.toFixed(1);
+    el.className=`sentinel-score ${score>75?'':score>45?'warn':'alert'}`;
+    document.getElementById('sentinelPhase').textContent=phase||'';
+  }
+}
+
+class MetricsGate extends Gate{
+  matches(e){return e.type==='metrics:update'&&!e.wasProcessedBy('MetricsGate');}
+  transform(e,s){
+    const d=e.data;
+    document.getElementById('mNodes').textContent=d.nodes;
+    document.getElementById('mHT').textContent=d.highTension;
+    document.getElementById('mDelta').textContent=d.avgDelta.toFixed(3);
+    document.getElementById('mLoop').textContent=d.loopTension.toFixed(2);
+    document.getElementById('mHidLev').textContent=d.hiddenLev.toFixed(2);
+    document.getElementById('mLev').textContent=d.avgLev.toFixed(2);
+    document.getElementById('mInnov').textContent=d.innovations;
+    document.getElementById('mGhost').textContent=d.ghosts;
+    document.getElementById('mApiLive').textContent=d.apisLive;
+    document.getElementById('mIter').textContent=d.iterations;
+    document.getElementById('iterNum').textContent=String(d.iterations).padStart(3,'0');
+    document.getElementById('pIterLabel').textContent=`ITER ${d.iterations}`;
+  }
+}
+
+class InvariantGate extends Gate{
+  matches(e){return e.type==='invariant:update'&&!e.wasProcessedBy('InvariantGate');}
+  transform(e,s){
+    const list=document.getElementById('invariantList');list.innerHTML='';
+    e.data.nodes.forEach(n=>{
+      const r=document.createElement('div');r.className='inv-row';
+      r.innerHTML=`<div class="inv-dot ${n.type}"></div><div class="inv-name">${n.name}</div><div class="inv-type">${n.type}</div>`;
+      list.appendChild(r);
+    });
+  }
+}
+
+class GhostGate extends Gate{
+  matches(e){return e.type==='ghost:update'&&!e.wasProcessedBy('GhostGate');}
+  transform(e,s){
+    const{ghosts}=e.data;
+    const render=(id)=>{
+      const c=document.getElementById(id);if(!c)return;c.innerHTML='';
+      if(!ghosts.length){c.innerHTML='<div style="color:var(--dim);font-size:9px;padding:4px 0">None detected.</div>';return;}
+      ghosts.forEach(g=>{
+        const r=document.createElement('div');r.className='ghost-row';
+        r.innerHTML=`<span class="ghost-id">ΔZ·${g.id}</span><span style="color:var(--dim)">${g.layer}·ΔZ=${g.dz.toFixed(3)}</span>`;
+        c.appendChild(r);
+      });
+    };
+    render('ghostSidebar');render('ghostListSim');
+  }
+}
+
+class InnovationGate extends Gate{
+  matches(e){return e.type==='innovation:add'&&!e.wasProcessedBy('InnovationGate');}
+  transform(e,s){
+    const list=document.getElementById('innovationList');
+    const empty=list.querySelector('div[style]');if(empty)empty.remove();
+    const{node,layer,desc,deltaReduction,leverage,countermeasure}=e.data;
+    const card=document.createElement('div');card.className='inno-card';
+    card.innerHTML=`<div class="inno-node">⚡ ${layer}::${node} · LEV=${leverage.toFixed(1)}</div><div class="inno-desc">${desc}</div><div class="inno-meta"><span>▼Δ=${deltaReduction.toFixed(3)}</span><span style="color:var(--b)">${countermeasure}</span><span style="color:var(--dim)">conf=${Math.floor(60+Math.random()*35)}%</span></div>`;
+    list.insertBefore(card,list.firstChild);
+    while(list.children.length>16)list.removeChild(list.lastChild);
+  }
+}
+
+class StreamLabelGate extends Gate{
+  matches(e){return e.type==='stream:label'&&!e.wasProcessedBy('StreamLabelGate');}
+  transform(e,s){
+    document.getElementById('streamLabel').textContent=e.data.label;
+    document.getElementById('gateCountBB').textContent=e.data.gateCount;
+    document.getElementById('gateCount').textContent=`${e.data.gateCount} gates`;
+  }
+}
+
+class SysStatusGate extends Gate{
+  matches(e){return e.type==='system:status'&&!e.wasProcessedBy('SysStatusGate');}
+  transform(e,s){
+    const{iterStatus,simStatus,simLabel,apiStatus,apiLabel}=e.data;
+    if(iterStatus!==undefined)document.getElementById('pIter').className=`pill ${iterStatus}`;
+    if(simStatus!==undefined){document.getElementById('pSim').className=`pill ${simStatus}`;if(simLabel)document.getElementById('pSimLabel').textContent=simLabel;}
+    if(apiStatus!==undefined){document.getElementById('pApi').className=`pill ${apiStatus}`;if(apiLabel)document.getElementById('pApiLabel').textContent=apiLabel;}
+    document.getElementById('simPulse').className=`sim-pulse ${iterStatus==='on'?'running':''}`;
+  }
+}
+
+class ProgressGate extends Gate{
+  matches(e){return e.type==='progress:update'&&!e.wasProcessedBy('ProgressGate');}
+  transform(e,s){document.getElementById('simProgress').style.width=`${e.data.pct}%`;}
+}
+
+class FractalGate extends Gate{
+  matches(e){return e.type==='render:fractal'&&!e.wasProcessedBy('FractalGate');}
+  transform(e,s){
+    const canvas=document.getElementById('fractalCanvas');if(!canvas)return;
+    canvas.width=canvas.parentElement.offsetWidth;canvas.height=380;
+    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+    // Read nodes from DOM — DOM is state
+    const cards=Array.from(document.querySelectorAll('.node-card'));
+    const W=canvas.width,H=canvas.height;
+    if(cards.length<2){
+      ctx.fillStyle='rgba(90,90,138,0.4)';ctx.font='10px DM Mono';ctx.textAlign='center';
+      ctx.fillText('Run a cycle to generate fractal graph',W/2,H/2);return;
+    }
+    const nodes=cards.map((c,i)=>{
+      const layer=c.dataset.layer||'FIN';
+      const name=c.dataset.name||'';
+      const tension=parseFloat(c.dataset.tension)||2;
+      const angle=(i/cards.length)*Math.PI*2;
+      const r=90+Math.sin(angle*3)*25+tension*3.5;
+      return{x:W/2+Math.cos(angle)*r*(0.85+i%5*0.08),y:H/2+Math.sin(angle)*r*0.6,name,tension,layer};
+    });
+    // Fractal edges
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i],b=nodes[j];
+        const dx=b.x-a.x,dy=b.y-a.y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist>230||Math.random()>0.42)continue;
+        const t=(a.tension+b.tension)/20;
+        const col=LAYER_COLORS[a.layer]||'136,136,200';
+        ctx.strokeStyle=`rgba(${col},${0.05+t*0.2})`;ctx.lineWidth=0.3+t*1.1;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);
+        const mx=(a.x+b.x)/2+(Math.random()-.5)*45,my=(a.y+b.y)/2+(Math.random()-.5)*45;
+        ctx.quadraticCurveTo(mx,my,b.x,b.y);ctx.stroke();
+      }
+    }
+    // Nodes
+    nodes.forEach(n=>{
+      const col=LAYER_COLORS[n.layer]||'136,136,200';
+      const t=Math.min(n.tension/10,1);const size=3+t*7;
+      ctx.shadowBlur=10+t*8;ctx.shadowColor=`rgba(${col},0.7)`;
+      ctx.fillStyle=`rgba(${col},${0.5+t*0.5})`;
+      ctx.beginPath();ctx.arc(n.x,n.y,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      if(n.name){ctx.fillStyle='rgba(192,192,232,0.6)';ctx.font='8px DM Mono';ctx.textAlign='center';ctx.fillText(n.name.slice(0,10),n.x,n.y+size+9);}
+    });
+    // Legend
+    ctx.font='9px DM Mono';ctx.textAlign='left';let lx=8;
+    Object.entries(LAYER_COLORS).forEach(([l,col])=>{
+      ctx.fillStyle=`rgba(${col},0.9)`;ctx.fillRect(lx,6,7,7);
+      ctx.fillStyle='rgba(192,192,232,0.55)';ctx.fillText(LAYER_NAMES[l]||l,lx+10,13);lx+=80;
+    });
+  }
+}
+
+class SimRenderGate extends Gate{
+  matches(e){return e.type==='render:sim'&&!e.wasProcessedBy('SimRenderGate');}
+  transform(e,s){
+    const canvas=document.getElementById('simCanvas');if(!canvas)return;
+    const p=canvas.parentElement;canvas.width=p.offsetWidth;canvas.height=p.offsetHeight;
+    const ctx=canvas.getContext('2d');
+    let hist;try{hist=JSON.parse(canvas.dataset.history||'[]');}catch{hist=[];}
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const W=canvas.width,H=canvas.height;
+    if(hist.length<2){ctx.fillStyle='rgba(90,90,138,0.4)';ctx.font='10px DM Mono';ctx.textAlign='center';ctx.fillText('Run simulation to view convergence',W/2,H/2);return;}
+    const maxV=Math.max(...hist.map(h=>Math.max(h.avgTension||0,h.avgDelta||0,h.loopTension||0)),0.1);
+    ctx.strokeStyle='rgba(31,31,56,0.8)';ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=H*(i/4);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    const draw=(key,color,dash=[])=>{
+      ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash(dash);ctx.beginPath();
+      hist.forEach((h,i)=>{const x=(i/(hist.length-1))*W;const y=H-((h[key]||0)/maxV)*H*0.82;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+      ctx.stroke();ctx.setLineDash([]);
+    };
+    draw('avgDelta','rgba(51,136,255,0.9)');
+    draw('avgTension','rgba(255,51,102,0.9)');
+    draw('loopTension','rgba(255,136,0,0.8)',[4,4]);
+    draw('sentinel','rgba(0,255,136,0.65)',[3,6]);
+    ctx.font='9px DM Mono';ctx.textAlign='left';
+    const leg=[['Avg Δ','rgba(51,136,255,0.9)'],['Tension','rgba(255,51,102,0.9)'],['Loop T','rgba(255,136,0,.8)'],['ΔΣ','rgba(0,255,136,0.7)']];
+    let lx=6;leg.forEach(([n,c])=>{ctx.fillStyle=c;ctx.fillText(n,lx,13);lx+=n.length*6+12;});
+  }
+}
+
+// ── API GATES ────────────────────────────────────────────────
+
+// Standalone render — called directly to avoid gate cache collisions
+function renderApiGrid(){
+  const apis=getApis();
+  const grid=document.getElementById('apiGrid');
+  const addBtn=document.getElementById('apiAddBtn');
+  if(!grid||!addBtn)return;
+  Array.from(grid.querySelectorAll('.api-card')).forEach(c=>c.remove());
+  apis.forEach((api,idx)=>{
+    const card=document.createElement('div');
+    card.className=`api-card ${api.status||'idle'}`;card.dataset.idx=idx;
+    card.innerHTML=`
+      <div class="api-card-header"><div class="api-name">${api.name||'Unnamed'}</div><div class="api-dot"></div></div>
+      <div class="api-domain">${api.layer||'—'} LAYER · ${api.method||'GET'} · <span style="color:var(--p)">${api.deltas||'—'}</span></div>
+      <div class="api-endpoint">${api.url||'No URL configured'}</div>
+      <div class="api-actions">
+        <button class="api-btn act" data-action="poll" data-idx="${idx}">POLL</button>
+        <button class="api-btn" data-action="edit" data-idx="${idx}">EDIT</button>
+        <button class="api-btn rm" data-action="remove" data-idx="${idx}">✕</button>
+      </div>
+      <div class="api-log-mini" id="apiLog${idx}"><div class="apm-entry info">Ready · ${api.status||'idle'}</div></div>`;
+    grid.insertBefore(card,addBtn);
+  });
+}
+
+class ApiRenderGate extends Gate{
+  matches(e){return e.type==='render:api'&&!e.wasProcessedBy('ApiRenderGate');}
+  transform(e,s){renderApiGrid();}
+}
+
+class ApiPollGate extends Gate{
+  matches(e){return e.type==='api:poll'&&!e.wasProcessedBy('ApiPollGate');}
+  transform(e,s){
+    const{idx}=e.data;const apis=getApis();const api=apis[idx];if(!api)return;
+    if(!api.url){s.emit(new NexusEvent('api:log',{idx,msg:'No URL configured.',cls:'err'}));return;}
+    apis[idx].status='connecting';setApis(apis);renderApiGrid();
+    s.emit(new NexusEvent('emit:chip',{type:'API',label:api.name,cls:'api-ev'}));
+    s.emit(new NexusEvent('log:entry',{node:`API::${api.name}`,delta:0,tension:0,agentId:1,logType:'api'}));
+    const headers={'Content-Type':'application/json'};
+    if(api.key)headers['Authorization']=`Bearer ${api.key}`;
+    const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),7000));
+    const fetchP=fetch(api.url,{method:api.method||'GET',headers}).then(r=>r.json());
+    Promise.race([fetchP,timeout])
+      .then(data=>{
+        const apis2=getApis();apis2[idx].status='connected';apis2[idx].lastPoll=new Date().toTimeString().slice(0,8);setApis(apis2);
+        renderApiGrid();
+        s.emit(new NexusEvent('api:log',{idx,msg:`✓ ${apis2[idx].lastPoll} — data received`,cls:'ok'}));
+        s.emit(new NexusEvent('api:inject',{api:apis2[idx],data,synthetic:false}));
+        s.emit(new NexusEvent('emit:chip',{type:'API ✓',label:api.name,cls:'api-ev gate-ev'}));
+      })
+      .catch(err=>{
+        const apis2=getApis();apis2[idx].status='error';setApis(apis2);renderApiGrid();
+        const msg=err.message==='timeout'?'Request timeout':
+          (err.message.includes('fetch')||err.message.includes('CORS'))?
+          'CORS blocked — use backend proxy in production':err.message;
+        s.emit(new NexusEvent('api:log',{idx,msg,cls:'err'}));
+        s.emit(new NexusEvent('emit:chip',{type:'API ✗',label:api.name,cls:'tension-ev'}));
+        s.emit(new NexusEvent('api:inject',{api,data:null,synthetic:true}));
+      });
+  }
+}
+
+class ApiLogGate extends Gate{
+  matches(e){return e.type==='api:log'&&!e.wasProcessedBy('ApiLogGate');}
+  transform(e,s){
+    const logEl=document.getElementById(`apiLog${e.data.idx}`);if(!logEl)return;
+    const entry=document.createElement('div');entry.className=`apm-entry ${e.data.cls||''}`;entry.textContent=e.data.msg;
+    logEl.insertBefore(entry,logEl.firstChild);while(logEl.children.length>5)logEl.removeChild(logEl.lastChild);
+  }
+}
+
+class ApiInjectGate extends Gate{
+  matches(e){return e.type==='api:inject'&&!e.wasProcessedBy('ApiInjectGate');}
+  transform(e,s){
+    const{api,data,synthetic}=e.data;
+    let val=Math.random()*8+0.5;
+    if(data&&!synthetic){
+      const raw=JSON.stringify(data);const nums=raw.match(/[\d]+\.?[\d]*/g);
+      if(nums&&nums.length)val=Math.abs(parseFloat(nums[nums.length>>1]))%10+0.1;
+    }
+    (api.deltas||'ΔV').split(',').map(d=>d.trim()).forEach(code=>{
+      s.emit(new NexusEvent('taxonomy:fire',{code,layer:api.layer||'FIN',value:val}));
+      s.emit(new NexusEvent('log:entry',{node:`${api.name}::${code}${synthetic?' [synthetic]':''}`,delta:val,tension:val*0.75,agentId:1,logType:'api'}));
+    });
+    const live=getApis().filter(a=>a.status==='connected').length;
+    document.getElementById('mApiLive').textContent=live;
+    s.emit(new NexusEvent('system:status',{apiStatus:live>0?'on':'',apiLabel:`APIs: ${live} LIVE`}));
+  }
+}
+
+class ApiEditGate extends Gate{
+  matches(e){return e.type==='api:edit'&&!e.wasProcessedBy('ApiEditGate');}
+  transform(e,s){
+    const{idx}=e.data;const apis=getApis();const api=idx>=0&&idx<apis.length?apis[idx]:{};
+    document.getElementById('cfgName').value=api.name||'';
+    document.getElementById('cfgUrl').value=api.url||'';
+    document.getElementById('cfgKey').value=api.key||'';
+    document.getElementById('cfgMethod').value=api.method||'GET';
+    document.getElementById('cfgLayer').value=api.layer||'FIN';
+    document.getElementById('cfgDeltas').value=api.deltas||'';
+    document.getElementById('cfgPoll').value=api.poll||'0';
+    document.getElementById('cfgPath').value=api.path||'';
+    document.getElementById('apiConfigPanel').dataset.editIdx=idx;
+    document.getElementById('apiConfigPanel').classList.add('open');
+  }
+}
+
+class ApiSaveGate extends Gate{
+  matches(e){return e.type==='api:save'&&!e.wasProcessedBy('ApiSaveGate');}
+  transform(e,s){
+    const apis=getApis();
+    const rawIdx=document.getElementById('apiConfigPanel').dataset.editIdx;
+    const idx=parseInt(rawIdx,10);
+    const entry={
+      name:(document.getElementById('cfgName').value||'Unnamed').trim(),
+      url:(document.getElementById('cfgUrl').value||'').trim(),
+      key:(document.getElementById('cfgKey').value||'').trim(),
+      method:document.getElementById('cfgMethod').value||'GET',
+      layer:document.getElementById('cfgLayer').value||'FIN',
+      deltas:(document.getElementById('cfgDeltas').value||'').trim(),
+      poll:document.getElementById('cfgPoll').value||'0',
+      path:(document.getElementById('cfgPath').value||'').trim(),
+      status:'idle',
+    };
+    if(Number.isInteger(idx)&&idx>=0&&idx<apis.length){apis[idx]=entry;}
+    else{apis.push(entry);}
+    setApis(apis);
+    document.getElementById('apiConfigPanel').classList.remove('open');
+    renderApiGrid();
+    s.emit(new NexusEvent('emit:chip',{type:'SAVED',label:entry.name,cls:'api-ev gate-ev'}));
+  }
+}
+
+class ApiRemoveGate extends Gate{
+  matches(e){return e.type==='api:remove'&&!e.wasProcessedBy('ApiRemoveGate');}
+  transform(e,s){const apis=getApis();apis.splice(e.data.idx,1);setApis(apis);renderApiGrid();}
+}
+
+// ── EROSMANCER GATES ─────────────────────────────────────────
+
+class ErosmancerRunGate extends Gate{
+  matches(e){return e.type==='eros:run'&&!e.wasProcessedBy('ErosmancerRunGate');}
+  async transform(e,s){
+    s.emit(new NexusEvent('emit:chip',{type:'EROS',label:'fragmenting deltas',cls:'innov-ev'}));
+    // Generate deltas from current system state
+    const cards=Array.from(document.querySelectorAll('.node-card'));
+    const deltas=cards.slice(0,8).map((c,i)=>{
+      const tension=parseFloat(c.dataset.tension)||2;
+      const layer=c.dataset.layer||'EMG';
+      return{
+        id:`delta_${Date.now()}_${i}`,
+        domain:layer.toLowerCase(),
+        relevance:Math.random()*0.5+0.5,
+        novelty:(tension/10)*0.7+Math.random()*0.3,
+        feedback_type:tension>7?'reinforcing':tension>3.5?'balancing':'neutral',
+        trajectory_sensitivity:tension/10
+      };
+    });
+    // Fragment each delta
+    deltas.forEach(delta=>{
+      const frag=erosFragmentDelta(delta);
+      erosScoreFragment(frag);
+      erosD20Evaluation(frag);
+      erosFragments.push(frag);
+    });
+    // Trajectory feedback
+    erosFragments.forEach(f=>f.loop_type=Math.random()>0.5?'reinforcing':'balancing');
+    // Synthesize meta-ideas
+    erosMetaIdeas=erosSynthesizeMetaIdeas(erosFragments);
+    s.emit(new NexusEvent('eros:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'EROS',label:`${erosFragments.length} fragments`,cls:'gate-ev'}));
+  }
+}
+
+class ErosmancerInjectGate extends Gate{
+  matches(e){return e.type==='eros:inject'&&!e.wasProcessedBy('ErosmancerInjectGate');}
+  transform(e,s){
+    const domains=['social_dynamics','innovation','complexity','emergence','adaptation'];
+    for(let i=0;i<5;i++){
+      const delta={
+        id:`delta_inject_${Date.now()}_${i}`,
+        domain:domains[i%domains.length],
+        relevance:Math.random()*0.5+0.5,
+        novelty:Math.random()*0.6+0.4,
+        feedback_type:['reinforcing','balancing','neutral'][Math.floor(Math.random()*3)],
+        trajectory_sensitivity:Math.random()
+      };
+      const frag=erosFragmentDelta(delta);
+      erosScoreFragment(frag);
+      erosD20Evaluation(frag);
+      erosFragments.push(frag);
+    }
+    erosMetaIdeas=erosSynthesizeMetaIdeas(erosFragments);
+    s.emit(new NexusEvent('eros:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'INJECT',label:'5 deltas',cls:'innov-ev'}));
+  }
+}
+
+class ErosmancerEvolveGate extends Gate{
+  matches(e){return e.type==='eros:evolve'&&!e.wasProcessedBy('ErosmancerEvolveGate');}
+  transform(e,s){
+    erosFragments=erosEvolutionaryAdapt(erosFragments,0.5);
+    erosMetaIdeas=erosSynthesizeMetaIdeas(erosFragments);
+    s.emit(new NexusEvent('eros:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'EVOLVE',label:`${erosFragments.length} variants`,cls:'gate-ev'}));
+  }
+}
+
+class ErosmancerRenderGate extends Gate{
+  matches(e){return e.type==='eros:render'&&!e.wasProcessedBy('ErosmancerRenderGate');}
+  transform(e,s){
+    // Render fragments
+    const grid=document.getElementById('erosFragGrid');grid.innerHTML='';
+    document.getElementById('erosFragCount').textContent=`${erosFragments.length} fragments`;
+    erosFragments.slice().sort((a,b)=>b.compound-a.compound).slice(0,24).forEach(frag=>{
+      const card=document.createElement('div');
+      card.className='node-card';
+      const cScore=frag.compound||0;
+      const tc=cScore>4?'t-high':cScore>2?'t-mid':'t-low';
+      card.className=`node-card ${tc}`;
+      const topLens=Object.entries(frag.lens_scores||{}).sort((a,b)=>b[1]-a[1])[0];
+      const lensName=topLens?topLens[0]:'—';
+      const lensScore=topLens?topLens[1].toFixed(2):'—';
+      card.innerHTML=`
+        <div class="nc-layer" style="color:${LENS_COLORS[lensName]||'var(--muted)'}">${lensName.toUpperCase()}</div>
+        <div class="nc-name">${frag.id.slice(0,18)}</div>
+        <div class="nc-delta" style="color:var(--g);font-size:9px">C=${cScore.toFixed(2)} · ${frag.domain||'—'}</div>
+        <div class="nc-metrics">
+          <div class="ncm"><span class="ncm-l">REL </span><span class="ncm-v l">${(frag.relevance||0).toFixed(2)}</span></div>
+          <div class="ncm"><span class="ncm-l">NOV </span><span class="ncm-v y">${(frag.novelty||0).toFixed(2)}</span></div>
+          <div class="ncm"><span class="ncm-l">LOOP </span><span class="ncm-v ${frag.loop_type==='reinforcing'?'h':'l'}">${(frag.loop_type||'—').slice(0,4).toUpperCase()}</span></div>
+          <div class="ncm"><span class="ncm-l">LENS </span><span class="ncm-v" style="color:${LENS_COLORS[lensName]||'var(--muted)'}">${lensScore}</span></div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    // Render meta-ideas
+    const metaGrid=document.getElementById('erosMetaGrid');metaGrid.innerHTML='';
+    document.getElementById('erosMetaCount').textContent=`${erosMetaIdeas.length} synthesized`;
+    erosMetaIdeas.slice().sort((a,b)=>b.compound_score-a.compound_score).slice(0,12).forEach(meta=>{
+      const card=document.createElement('div');
+      card.style.cssText='background:var(--plate);border:1px solid var(--border);padding:8px;border-left:2px solid var(--c)';
+      card.innerHTML=`
+        <div style="font-size:9px;color:var(--c);margin-bottom:3px">${meta.id.slice(0,24)}</div>
+        <div style="font-size:10px;color:var(--bright);margin-bottom:4px">C=${meta.compound_score.toFixed(2)}</div>
+        <div style="font-size:8px;color:var(--dim)">${meta.components.length} components</div>`;
+      metaGrid.appendChild(card);
+    });
+    // Render lens chart
+    erosRenderLensChart();
+  }
+}
+
+class ErosmancerClearGate extends Gate{
+  matches(e){return e.type==='eros:clear'&&!e.wasProcessedBy('ErosmancerClearGate');}
+  transform(e,s){
+    erosFragments=[];
+    erosMetaIdeas=[];
+    s.emit(new NexusEvent('eros:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'CLEAR',label:'erosmancer reset',cls:''}));
+  }
+}
+
+// ── C-DIE GATES ──────────────────────────────────────────────
+
+class CdieRunGate extends Gate{
+  matches(e){return e.type==='cdie:run'&&!e.wasProcessedBy('CdieRunGate');}
+  transform(e,s){
+    s.emit(new NexusEvent('emit:chip',{type:'C-DIE',label:'8-layer pipeline',cls:'innov-ev'}));
+    // Layer 2: Delta Engine - Cross-domain amplification
+    cdieIdeas=cdieComputeCrossDelta(cdieIdeas);
+    // Layer 2.5: Apply 5 universal lenses
+    cdieIdeas=cdieApplyLenses(cdieIdeas);
+    // Layer 3: Synthesis Matrix - Graph construction
+    cdieSynthGraph=cdieSynthesizeEdges(cdieIdeas);
+    // Layer 4: Trajectory & Dynamical Projection
+    cdieProjections=cdieProjectTrajectories(cdieIdeas,cdieEnvironment.time||1);
+    // Layer 5: Failure Mode Scanner
+    cdieRisks=cdieFailureScan(cdieIdeas);
+    // Layer 6: Compounding & Amplification
+    const compounds=cdieCompoundOutputs(cdieIdeas);
+    cdieRanked=cdieRankOutputs(compounds);
+    // Dynamic weighting based on environment
+    cdieIdeas=cdieDynamicWeighting(cdieIdeas,cdieEnvironment);
+    s.emit(new NexusEvent('cdie:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'C-DIE',label:`${cdieIdeas.length} synthesized`,cls:'gate-ev'}));
+    s.emit(new NexusEvent('log:entry',{node:'C-DIE::Pipeline',delta:cdieIdeas.length,tension:cdieRanked[0]?.value||0,agentId:4,logType:'innovation'}));
+  }
+}
+
+class CdieInjectGate extends Gate{
+  matches(e){return e.type==='cdie:inject'&&!e.wasProcessedBy('CdieInjectGate');}
+  transform(e,s){
+    // Generate synthetic ideas with rich metadata
+    for(let i=0;i<5;i++){
+      const domain=CDIE_DOMAINS[Math.floor(Math.random()*CDIE_DOMAINS.length)];
+      const subdomains=['feedback_loops','emergence','strategy','signaling','attractors','entropy','overfitting','bias','resilience'];
+      const subdomain=subdomains[Math.floor(Math.random()*subdomains.length)];
+      cdieIdeas.push({
+        name:`${domain}_${subdomain}_${Date.now()}_${i}`,
+        domain,
+        subdomain,
+        delta:Math.random()*0.7+0.3,
+        signal_to_noise:Math.random()*0.4+0.6,
+        leverage:Math.random()*1.2+0.8,
+        failure_modes:{
+          structural:Math.random()*0.3,
+          temporal:Math.random()*0.25,
+          coupling:Math.random()*0.2
+        },
+        lens_scores:{},
+        cross_delta:null,
+        priority:0,
+        trajectory_beta:0.05+Math.random()*0.05
+      });
+    }
+    s.emit(new NexusEvent('cdie:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'INJECT',label:'5 ideas · 50+ domains',cls:'innov-ev'}));
+  }
+}
+
+class CdieProjectGate extends Gate{
+  matches(e){return e.type==='cdie:project'&&!e.wasProcessedBy('CdieProjectGate');}
+  transform(e,s){
+    cdieProjections=cdieProjectTrajectories(cdieIdeas,5);
+    s.emit(new NexusEvent('cdie:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'PROJECT',label:'t=5',cls:'innov-ev'}));
+  }
+}
+
+class CdieRenderGate extends Gate{
+  matches(e){return e.type==='cdie:render'&&!e.wasProcessedBy('CdieRenderGate');}
+  transform(e,s){
+    // Render ideas
+    const grid=document.getElementById('cdieIdeaGrid');grid.innerHTML='';
+    document.getElementById('cdieIdeaCount').textContent=`${cdieIdeas.length} ideas · ${CDIE_DOMAINS.length} domains`;
+    cdieIdeas.forEach(idea=>{
+      const card=document.createElement('div');
+      card.className='node-card';
+      const prio=idea.priority||(idea.delta*idea.signal_to_noise*idea.leverage);
+      const tc=prio>1.2?'t-high':prio>0.6?'t-mid':'t-low';
+      card.className=`node-card ${tc}`;
+      const topLens=Object.entries(idea.lens_scores||{}).sort((a,b)=>b[1]-a[1])[0];
+      const lensTag=topLens?`<span style="font-size:7px;color:var(--p);margin-left:4px">${topLens[0].slice(0,8)}</span>`:'';
+      card.innerHTML=`
+        <div class="nc-layer" style="color:${DOMAIN_COLORS[idea.domain]||'var(--muted)'}">${idea.domain}${lensTag}</div>
+        <div class="nc-name" style="font-size:10px">${idea.name.slice(0,24)}</div>
+        <div class="nc-delta" style="color:var(--b);font-size:9px">Δ=${idea.delta.toFixed(2)} · S/N=${idea.signal_to_noise.toFixed(2)}</div>
+        <div class="nc-metrics" style="grid-template-columns:1fr 1fr;gap:2px">
+          <div class="ncm"><span class="ncm-l">LEV </span><span class="ncm-v y">${idea.leverage.toFixed(2)}</span></div>
+          <div class="ncm"><span class="ncm-l">PRIO </span><span class="ncm-v ${tc==='t-high'?'h':tc==='t-mid'?'m':'l'}">${prio.toFixed(2)}</span></div>
+          <div class="ncm"><span class="ncm-l">X-Δ </span><span class="ncm-v b">${(idea.cross_delta||idea.delta).toFixed(2)}</span></div>
+          <div class="ncm"><span class="ncm-l">FAIL </span><span class="ncm-v r">${(Object.values(idea.failure_modes).reduce((a,b)=>a+b,0)/3).toFixed(2)}</span></div>
+        </div>`;
+      if(idea.subdomain){
+        const sub=document.createElement('div');
+        sub.style.cssText='font-size:7px;color:var(--dim);margin-top:3px;letter-spacing:0.5px';
+        sub.textContent=idea.subdomain.toUpperCase();
+        card.appendChild(sub);
+      }
+      grid.appendChild(card);
+    });
+    // Render synthesis graph
+    cdieRenderSynthGraph();
+    // Render risks
+    const riskList=document.getElementById('cdieRiskList');riskList.innerHTML='';
+    Object.entries(cdieRisks).sort((a,b)=>b[1]-a[1]).slice(0,8).forEach(([name,risk])=>{
+      const r=document.createElement('div');
+      r.style.cssText='display:flex;justify-content:space-between;padding:3px 0;font-size:9px;border-bottom:1px solid rgba(31,31,56,.4)';
+      const riskClass=risk>0.3?'r':risk>0.15?'y':'g';
+      r.innerHTML=`<span style="color:var(--bright)">${name.slice(0,18)}</span><span style="color:var(--${riskClass})">${risk.toFixed(3)}</span>`;
+      riskList.appendChild(r);
+    });
+    // Render trajectories
+    const trajList=document.getElementById('cdieTrajList');trajList.innerHTML='';
+    Object.entries(cdieProjections).sort((a,b)=>b[1]-a[1]).slice(0,8).forEach(([name,val])=>{
+      const r=document.createElement('div');
+      r.style.cssText='display:flex;justify-content:space-between;padding:3px 0;font-size:9px;border-bottom:1px solid rgba(31,31,56,.4)';
+      r.innerHTML=`<span style="color:var(--bright)">${name.slice(0,18)}</span><span style="color:var(--g)">${val.toFixed(3)}</span>`;
+      trajList.appendChild(r);
+    });
+    // Render ranked with bridge annotations
+    const rankedList=document.getElementById('cdieRankedList');rankedList.innerHTML='';
+    cdieRanked.slice(0,10).forEach((item,i)=>{
+      const idea=cdieIdeas.find(x=>x.name===item.idea);
+      const bridges=cdieSynthGraph.edges.filter(e=>e.source===item.idea||e.target===item.idea).length;
+      const card=document.createElement('div');
+      card.style.cssText='background:var(--plate);border:1px solid var(--border);border-left:2px solid var(--y);padding:7px 10px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center';
+      card.innerHTML=`
+        <div>
+          <div style="font-size:10px;color:var(--bright);margin-bottom:2px">#${i+1} ${item.idea.slice(0,28)}</div>
+          <div style="font-size:8px;color:var(--dim)">${idea?.domain||'—'} · ${bridges} bridges · ${idea?.subdomain||'compound value'}</div>
+        </div>
+        <div style="font-size:14px;color:var(--y);font-weight:700">${item.value.toFixed(2)}</div>`;
+      rankedList.appendChild(card);
+    });
+  }
+}
+
+class CdieClearGate extends Gate{
+  matches(e){return e.type==='cdie:clear'&&!e.wasProcessedBy('CdieClearGate');}
+  transform(e,s){
+    cdieIdeas=[];cdieSynthGraph={nodes:[],edges:[]};cdieProjections={};cdieRisks={};cdieRanked=[];
+    s.emit(new NexusEvent('cdie:render'));
+    s.emit(new NexusEvent('emit:chip',{type:'CLEAR',label:'c-die reset',cls:''}));
+  }
+}
+
+// ── DELTA CASCADE GATES ───────────────────────────────────────
+
+class DeltaCascadeGate extends Gate{
+  matches(e){return e.type==='delta:cascade'&&!e.wasProcessedBy('DeltaCascadeGate');}
+  transform(e,s){
+    // Scan current delta state for cascade triggers
+    const chains=[];
+    Object.entries(deltaState).forEach(([code,value])=>{
+      if(value>0.5&&CASCADE_RULES[code]){
+        const cascades=CASCADE_RULES[code];
+        cascades.forEach(c=>{
+          const targetValue=(deltaState[c.target]||0)+value*c.weight*0.3;
+          chains.push({
+            trigger:code,
+            target:c.target,
+            weight:c.weight,
+            lag:c.lag,
+            predicted:Math.min(targetValue,1),
+            risk:value*c.weight
+          });
+        });
+      }
+    });
+    // Sort by risk
+    chains.sort((a,b)=>b.risk-a.risk);
+    cascadeHistory=chains.slice(0,20);
+    // Render cascade panel
+    const panel=document.getElementById('deltaCascadePanel');
+    panel.style.display='block';
+    const list=document.getElementById('cascadeChainList');
+    list.innerHTML='';
+    chains.slice(0,10).forEach(chain=>{
+      const item=document.createElement('div');
+      item.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(31,31,56,.5);font-size:9px';
+      const riskColor=chain.risk>0.7?'var(--r)':chain.risk>0.4?'var(--y)':'var(--g)';
+      item.innerHTML=`
+        <div style="flex:1">
+          <span style="color:var(--r)">${chain.trigger}</span>
+          <span style="color:var(--dim);margin:0 5px">→</span>
+          <span style="color:var(--b)">${chain.target}</span>
+          <span style="color:var(--dim);font-size:8px;margin-left:6px">${chain.lag}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="color:var(--dim)">W=${chain.weight.toFixed(2)}</span>
+          <span style="color:${riskColor};font-weight:700">${(chain.risk*100).toFixed(0)}%</span>
+        </div>`;
+      list.appendChild(item);
+    });
+    s.emit(new NexusEvent('emit:chip',{type:'CASCADE',label:`${chains.length} chains`,cls:'tension-ev'}));
+    s.emit(new NexusEvent('log:entry',{node:'Δ::CASCADE_SCAN',delta:chains.length,tension:chains[0]?.risk||0,agentId:2,logType:'tension'}));
+  }
+}
+
+class DeltaEarlyWarnGate extends Gate{
+  matches(e){return e.type==='delta:earlywarn'&&!e.wasProcessedBy('DeltaEarlyWarnGate');}
+  transform(e,s){
+    const warnings=[];
+    // Critical slowing down detection
+    const recoveryTimes=Object.entries(deltaState).map(([code,val])=>({
+      code,
+      recovery:val>0.3?(val*5+Math.random()*2):1
+    }));
+    recoveryTimes.forEach(rt=>{
+      if(rt.recovery>EARLY_WARNING_THRESHOLDS.critical_slowing){
+        warnings.push({
+          type:'Critical Slowing',
+          delta:rt.code,
+          severity:Math.min(rt.recovery/3,1),
+          desc:'Recovery time > 2× baseline — phase transition risk'
+        });
+      }
+    });
+    // Variance inflation
+    Object.entries(deltaState).forEach(([code,val])=>{
+      const variance=Math.random()*val*2;
+      if(variance>EARLY_WARNING_THRESHOLDS.variance_inflation&&val>0.4){
+        warnings.push({
+          type:'Variance Inflation',
+          delta:code,
+          severity:Math.min(variance/2,1),
+          desc:'Volatility increasing — instability approaching'
+        });
+      }
+    });
+    // Correlation spikes
+    const activeCodes=Object.entries(deltaState).filter(([_,v])=>v>0.3).map(([c])=>c);
+    if(activeCodes.length>3){
+      warnings.push({
+        type:'Correlation Spike',
+        delta:'Multi-Δ',
+        severity:0.7,
+        desc:`${activeCodes.length} deltas moving together — contagion risk`
+      });
+    }
+    // SNR decline
+    const noiseDelta=deltaState['ΔN']||0;
+    if(noiseDelta>EARLY_WARNING_THRESHOLDS.snr_decline){
+      warnings.push({
+        type:'SNR Decline',
+        delta:'ΔN',
+        severity:noiseDelta,
+        desc:'Signal-to-noise ratio critical — decision paralysis risk'
+      });
+    }
+    warnings.sort((a,b)=>b.severity-a.severity);
+    // Render panel
+    const panel=document.getElementById('deltaEarlyWarnPanel');
+    panel.style.display='block';
+    const list=document.getElementById('earlyWarnList');
+    list.innerHTML='';
+    warnings.slice(0,8).forEach(warn=>{
+      const item=document.createElement('div');
+      item.style.cssText='background:rgba(255,204,0,.08);border-left:2px solid var(--y);padding:6px 8px;margin-bottom:5px';
+      const sevColor=warn.severity>0.7?'var(--r)':warn.severity>0.4?'var(--y)':'var(--g)';
+      item.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+          <span style="font-size:9px;color:var(--y);font-weight:700">${warn.type}</span>
+          <span style="font-size:10px;color:${sevColor};font-weight:700">${(warn.severity*100).toFixed(0)}%</span>
+        </div>
+        <div style="font-size:9px;color:var(--bright);margin-bottom:2px">${warn.delta}</div>
+        <div style="font-size:8px;color:var(--dim);line-height:1.3">${warn.desc}</div>`;
+      list.appendChild(item);
+    });
+    s.emit(new NexusEvent('emit:chip',{type:'WARNING',label:`${warnings.length} signals`,cls:'innov-ev'}));
+  }
+}
+
+class DeltaInterveneGate extends Gate{
+  matches(e){return e.type==='delta:intervene'&&!e.wasProcessedBy('DeltaInterveneGate');}
+  transform(e,s){
+    // Generate interventions for high-risk deltas
+    const highRisk=Object.entries(deltaState).filter(([_,v])=>v>0.7).map(([c])=>c);
+    highRisk.forEach(code=>{
+      const interventions=[
+        `${code}: Enforce recovery protocol — 48hr cooldown period`,
+        `${code}: Redistribute load across adjacent low-tension nodes`,
+        `${code}: Insert negative feedback damping mechanism`,
+        `${code}: Quarantine cascade origin — isolate affected subsystem`,
+        `${code}: Deploy early-stage countermeasure before amplification`
+      ];
+      const selected=interventions[Math.floor(Math.random()*interventions.length)];
+      s.emit(new NexusEvent('log:entry',{
+        node:`INTERVENTION::${code}`,
+        delta:deltaState[code],
+        tension:deltaState[code],
+        agentId:3,
+        logType:'innovation'
+      }));
+      s.emit(new NexusEvent('innovation:add',{
+        node:code,
+        layer:'FI-FD',
+        desc:selected,
+        deltaReduction:deltaState[code]*0.4,
+        leverage:8+Math.random()*2,
+        countermeasure:'Cascade interrupt'
+      }));
+    });
+    s.emit(new NexusEvent('emit:chip',{type:'INTERVENE',label:`${highRisk.length} protocols`,cls:'gate-ev'}));
+  }
+}
+
+// ── COMMAND PROCESSING GATES ──────────────────────────────────
+
+class CommandExecuteGate extends Gate{
+  matches(e){return e.type==='cmd:execute'&&!e.wasProcessedBy('CommandExecuteGate');}
+  transform(e,s){
+    const cmd=e.data.command.toLowerCase().trim();
+    s.emit(new NexusEvent('emit:chip',{type:'CMD',label:cmd.slice(0,24),cls:'api-ev'}));
+    
+    // SET DELTA: set ΔX=0.8 layer=FIN
+    if(cmd.startsWith('set ')){
+      const parts=cmd.slice(4).split(/\s+/);
+      let code='',value=0,layer='';
+      parts.forEach(p=>{
+        if(p.includes('=')){
+          const [k,v]=p.split('=');
+          if(k.startsWith('δ')||k.startsWith('Δ'))code=k;
+          else if(k==='layer')layer=v.toUpperCase();
+          else value=parseFloat(v)||0;
+        }
+      });
+      if(code){
+        deltaState[code]=Math.min(Math.max(value,0),1);
+        s.emit(new NexusEvent('taxonomy:fire',{code,layer:layer||'EMG',value}));
+        s.emit(new NexusEvent('log:entry',{node:`CMD::SET ${code}`,delta:value,tension:value,agentId:1,logType:'gate'}));
+        s.emit(new NexusEvent('emit:chip',{type:'SET',label:`${code}=${value.toFixed(2)}`,cls:'gate-ev'}));
+      }
+    }
+    
+    // TARGET: target: reduce tension by 50%, target ΔΣ<0.3
+    else if(cmd.includes('target')||cmd.includes('goal')||cmd.includes('end-state')){
+      const match=cmd.match(/(?:reduce|achieve|reach|get)\s+(?:tension|δσ|Δσ|stress)?\s*(?:by|to|<|>)?\s*([\d.]+)/i);
+      if(match){
+        const targetVal=parseFloat(match[1]);
+        userEndState={type:'tension_reduction',target:targetVal,timestamp:Date.now()};
+        s.emit(new NexusEvent('log:entry',{node:'CMD::TARGET',delta:targetVal,tension:0,agentId:5,logType:'gate'}));
+        s.emit(new NexusEvent('emit:chip',{type:'TARGET',label:`ΔΣ→${targetVal.toFixed(2)}`,cls:'innov-ev'}));
+        // Trigger reverse causal mapping
+        s.emit(new NexusEvent('cmd:reverse',{target:userEndState}));
+      }
+    }
+    
+    // ADD DELTA: add delta ΔCustom layer=REL weight=0.7
+    else if(cmd.includes('add delta')||cmd.includes('new delta')){
+      const parts=cmd.split(/\s+/);
+      let code='',layer='EMG',weight=0.5,desc='Custom delta';
+      parts.forEach((p,i)=>{
+        if(p.startsWith('δ')||p.startsWith('Δ'))code=p;
+        if(p.includes('layer='))layer=p.split('=')[1].toUpperCase();
+        if(p.includes('weight='))weight=parseFloat(p.split('=')[1])||0.5;
+        if(p.includes('desc=')||p.includes('name='))desc=parts.slice(i+1).join(' ').replace(/['"]/g,'');
+      });
+      if(code){
+        customDeltas.push({code,layer,weight,desc,value:0});
+        TAXONOMY[layer]=TAXONOMY[layer]||[];
+        TAXONOMY[layer].push({code,name:desc,desc:`User-defined: ${desc}`});
+        s.emit(new NexusEvent('render:taxonomy'));
+        s.emit(new NexusEvent('log:entry',{node:`CMD::ADD ${code}`,delta:0,tension:0,agentId:5,logType:'gate'}));
+        s.emit(new NexusEvent('emit:chip',{type:'ADD Δ',label:code,cls:'innov-ev'}));
+      }
+    }
+    
+    // REVERSE CAUSAL: reverse: achieve X by manipulating Y
+    else if(cmd.includes('reverse')||cmd.includes('backtrack')){
+      s.emit(new NexusEvent('cmd:reverse',{target:userEndState||{type:'default',target:0.3}}));
+    }
+    
+    // INJECT DATA: inject tension=0.8 domain=relational
+    else if(cmd.includes('inject')){
+      const parts=cmd.split(/\s+/);
+      let tension=Math.random()*0.5+0.5,domain='general';
+      parts.forEach(p=>{
+        if(p.includes('tension='))tension=parseFloat(p.split('=')[1])||0.5;
+        if(p.includes('domain='))domain=p.split('=')[1];
+      });
+      // Create synthetic node
+      const layer=domain.includes('relat')?'REL':domain.includes('finan')?'FIN':domain.includes('digit')?'DIG':'EMG';
+      s.emit(new NexusEvent('node:update',{node:{
+        id:`inject_${Date.now()}`,
+        name:`Injected_${domain}`,
+        layer,
+        delta:tension*0.8,
+        leverage:5+Math.random()*3,
+        tension,
+        loopTension:tension*0.6,
+        hiddenLev:Math.random()*2,
+        invariantType:'fluid',
+        activeDeltas:[]
+      }}));
+      s.emit(new NexusEvent('emit:chip',{type:'INJECT',label:`T=${tension.toFixed(2)}`,cls:'tension-ev'}));
+    }
+    
+    // SCOPE CHANGE: scope: personal, scope: organizational
+    else if(cmd.includes('scope')){
+      const match=cmd.match(/scope:\s*(\w+)/i);
+      if(match){
+        const scope=match[1];
+        s.emit(new NexusEvent('log:entry',{node:`CMD::SCOPE ${scope}`,delta:0,tension:0,agentId:5,logType:'gate'}));
+        s.emit(new NexusEvent('emit:chip',{type:'SCOPE',label:scope,cls:'gate-ev'}));
+        // Filter relevant deltas based on scope
+        const scopeMap={
+          personal:['REL','EMG'],
+          relational:['REL'],
+          organizational:['DIG','FIN','PHYS'],
+          financial:['FIN'],
+          technical:['DIG','PHYS']
+        };
+        const layers=scopeMap[scope.toLowerCase()]||['EMG'];
+        s.emit(new NexusEvent('scope:change',{scope,layers}));
+      }
+    }
+    
+    // RUN ENGINE: run fifd, run erosmancer, run cdie, run all
+    else if(cmd.includes('run')){
+      if(cmd.includes('fifd')||cmd.includes('fi-fd'))s.emit(new NexusEvent('system:run'));
+      else if(cmd.includes('eros'))s.emit(new NexusEvent('eros:run'));
+      else if(cmd.includes('cdie')||cmd.includes('c-die'))s.emit(new NexusEvent('cdie:run'));
+      else if(cmd.includes('all')){
+        setTimeout(()=>s.emit(new NexusEvent('system:run')),100);
+        setTimeout(()=>s.emit(new NexusEvent('eros:run')),1000);
+        setTimeout(()=>s.emit(new NexusEvent('cdie:run')),2000);
+      }
+    }
+    
+    // HELP
+    else if(cmd.includes('help')||cmd==='?'){
+      s.emit(new NexusEvent('cmd:help'));
+    }
+    
+    else{
+      s.emit(new NexusEvent('log:entry',{node:'CMD::UNKNOWN',delta:0,tension:0,agentId:5,logType:'gate'}));
+      s.emit(new NexusEvent('emit:chip',{type:'ERROR',label:'unknown command',cls:'tension-ev'}));
+    }
+  }
+}
+
+class CommandReverseGate extends Gate{
+  matches(e){return e.type==='cmd:reverse'&&!e.wasProcessedBy('CommandReverseGate');}
+  transform(e,s){
+    const target=e.data.target||{type:'default',target:0.3};
+    s.emit(new NexusEvent('emit:chip',{type:'REVERSE',label:'causal mapping',cls:'innov-ev'}));
+    
+    // Reverse causal mapping: what deltas must change to reach target?
+    const currentTension=Object.values(deltaState).reduce((sum,v)=>sum+v,0)/Object.keys(deltaState).length;
+    const delta_needed=currentTension-(target.target||0.3);
+    
+    // Find highest-leverage deltas to modify
+    const candidates=Object.entries(deltaState)
+      .filter(([_,v])=>v>0.3)
+      .sort((a,b)=>b[1]-a[1])
+      .slice(0,5);
+    
+    candidates.forEach(([code,value])=>{
+      const reduction=Math.min(value,delta_needed*0.3);
+      const path=findCausalPath(code,target);
+      s.emit(new NexusEvent('innovation:add',{
+        node:code,
+        layer:'REVERSE',
+        desc:`Reverse causal: Reduce ${code} by ${(reduction*100).toFixed(0)}% → Target ΔΣ=${target.target.toFixed(2)} via ${path}`,
+        deltaReduction:reduction,
+        leverage:10+Math.random()*5,
+        countermeasure:'Reverse engineered'
+      }));
+      s.emit(new NexusEvent('log:entry',{
+        node:`REVERSE::${code}`,
+        delta:reduction,
+        tension:value,
+        agentId:3,
+        logType:'innovation'
+      }));
+    });
+    
+    s.emit(new NexusEvent('emit:chip',{type:'REVERSE',label:`${candidates.length} paths`,cls:'gate-ev'}));
+  }
+}
+
+class CommandHelpGate extends Gate{
+  matches(e){return e.type==='cmd:help'&&!e.wasProcessedBy('CommandHelpGate');}
+  transform(e,s){
+    const help=[
+      'SET DELTA: set ΔX=0.8 layer=FIN',
+      'TARGET END-STATE: target: reduce tension by 50%',
+      'TARGET END-STATE: target ΔΣ<0.3',
+      'ADD CUSTOM DELTA: add delta ΔStress layer=REL weight=0.7',
+      'REVERSE CAUSAL: reverse: achieve low tension',
+      'INJECT DATA: inject tension=0.8 domain=relational',
+      'CHANGE SCOPE: scope: personal | organizational | financial',
+      'RUN ENGINE: run fifd | run erosmancer | run cdie | run all',
+      'CASCADE: cascade scan | early warning | intervene',
+      'API: poll apis | add api connector',
+      'EVOLVE: evolve erosmancer fragments',
+      'PROJECT: project cdie trajectories',
+      'CLEAR: clear deltas | clear erosmancer | clear cdie'
+    ];
+    help.forEach((h,i)=>{
+      setTimeout(()=>{
+        s.emit(new NexusEvent('log:entry',{
+          node:`HELP::${h.split(':')[0]}`,
+          delta:0,
+          tension:0,
+          agentId:5,
+          logType:'gate'
+        }));
+      },i*100);
+    });
+    s.emit(new NexusEvent('emit:chip',{type:'HELP',label:`${help.length} commands`,cls:''}));
+  }
+}
+
+function findCausalPath(delta,target){
+  // Simplified causal path finder
+  const paths=['damping feedback','load redistribution','cascade isolation','negative loop insertion'];
+  return paths[Math.floor(Math.random()*paths.length)];
+}
+
+// ════════════════════════════════════════════════════════════
+// STREAM ASSEMBLY — 43 Gates (27 FI-FD + 5 Eros + 5 C-DIE + 3 Cascade + 3 Command)
+// ════════════════════════════════════════════════════════════
+const stream=new NexusStream();
+stream
+  .register(new TabGate()).register(new ChipGate()).register(new AgentGate()).register(new PhaseGate())
+  .register(new NodeGate()).register(new TaxonomyGate()).register(new TaxonomyFireGate())
+  .register(new HeatmapGate()).register(new LogGate()).register(new SentinelGate())
+  .register(new MetricsGate()).register(new InvariantGate()).register(new GhostGate())
+  .register(new InnovationGate()).register(new StreamLabelGate()).register(new SysStatusGate())
+  .register(new ProgressGate()).register(new FractalGate()).register(new SimRenderGate())
+  .register(new ApiRenderGate()).register(new ApiPollGate()).register(new ApiLogGate())
+  .register(new ApiInjectGate()).register(new ApiEditGate()).register(new ApiSaveGate())
+  .register(new ApiRemoveGate())
+  .register(new ErosmancerRunGate()).register(new ErosmancerInjectGate())
+  .register(new ErosmancerEvolveGate()).register(new ErosmancerRenderGate())
+  .register(new ErosmancerClearGate())
+  .register(new CdieRunGate()).register(new CdieInjectGate())
+  .register(new CdieProjectGate()).register(new CdieRenderGate())
+  .register(new CdieClearGate())
+  .register(new DeltaCascadeGate()).register(new DeltaEarlyWarnGate())
+  .register(new DeltaInterveneGate())
+  .register(new CommandExecuteGate()).register(new CommandReverseGate())
+  .register(new CommandHelpGate());
+
+// ════════════════════════════════════════════════════════════
+// FI-FD ENGINE
+// ════════════════════════════════════════════════════════════
+function generateNodes(){
+  const nodes=[];
+  Object.entries(NODE_DEFS).forEach(([layer,names])=>{
+    names.forEach(name=>{
+      const delta=Math.random()*9+0.1;
+      const leverage=Math.random()*9+1;
+      const loopFactor=Math.random()<0.2?2.5+Math.random()*2:1;
+      const loopTension=delta*leverage*loopFactor/4;
+      const tension=delta*leverage/4;
+      const hiddenLev=Math.random()<0.15?(Math.random()*8+2):(Math.random()*1.5);
+      const invType=hiddenLev>3?'ghost':Math.random()<0.35?'static':'fluid';
+      const layerDeltas=TAXONOMY[layer]||[];
+      const activeDeltas=layerDeltas.filter(()=>Math.random()<(tension>7?0.6:tension>3.5?0.3:0.08)).slice(0,3).map(d=>d.code);
+      nodes.push({id:`${layer}_${name}`,name,layer,delta,leverage,tension,loopTension,hiddenLev,invariantType:invType,activeDeltas});
+    });
+  });
+  return nodes;
+}
+
+// ════════════════════════════════════════════════════════════
+// EROSMANCER ENGINE — Fragment Evolution System
+// ════════════════════════════════════════════════════════════
+
+function erosFragmentDelta(delta){
+  return{
+    id:`frag_${delta.id}_0`,
+    source:delta.id,
+    domain:delta.domain||'general',
+    relevance:delta.relevance||1,
+    novelty:delta.novelty||1,
+    feedback_type:delta.feedback_type||'neutral',
+    trajectory_sensitivity:delta.trajectory_sensitivity||0.5,
+    lens_scores:{},
+    compound:0
+  };
+}
+
+function erosScoreFragment(fragment){
+  const scores={};
+  EROSMANCER_LENSES.forEach(lens=>{
+    scores[lens]=Math.random()*fragment.relevance;
+  });
+  scores.compound=Object.values(scores).reduce((a,b)=>a+b,0)*fragment.novelty;
+  fragment.lens_scores=scores;
+  fragment.compound=scores.compound;
+  return fragment;
+}
+
+function erosD20Evaluation(fragment){
+  const result={};
+  EROSMANCER_LENSES.forEach(lens=>{
+    const roll=Math.floor(Math.random()*20)+1;
+    const weight=fragment.relevance;
+    result[lens]=roll*weight/20;
+  });
+  result.compound=Object.values(result).reduce((a,b)=>a+b,0);
+  fragment.lens_scores=result;
+  fragment.compound=result.compound;
+  return fragment;
+}
+
+function erosSynthesizeMetaIdeas(fragments){
+  const metaIdeas=[];
+  for(let i=0;i<fragments.length&&i<10;i++){
+    for(let j=i+1;j<fragments.length&&j<10;j++){
+      const combined=fragments[i].compound+fragments[j].compound;
+      metaIdeas.push({
+        id:`meta_${fragments[i].id}_${fragments[j].id}`,
+        components:[fragments[i].id,fragments[j].id],
+        compound_score:combined,
+        timestamp:new Date().toISOString()
+      });
+    }
+  }
+  return metaIdeas;
+}
+
+function erosEvolutionaryAdapt(fragments,retainRatio=0.5){
+  const sorted=fragments.slice().sort((a,b)=>b.compound-a.compound);
+  const retainCount=Math.max(1,Math.floor(sorted.length*retainRatio));
+  const retained=sorted.slice(0,retainCount);
+  const newVariants=[];
+  retained.forEach(frag=>{
+    const variant={...frag};
+    variant.id=frag.id+'_v';
+    variant.novelty=Math.min(1,Math.max(0,frag.novelty+(Math.random()-0.5)*0.2));
+    newVariants.push(variant);
+  });
+  return[...retained,...newVariants];
+}
+
+function erosRenderLensChart(){
+  const canvas=document.getElementById('erosLensCanvas');
+  if(!canvas||!erosFragments.length)return;
+  canvas.width=canvas.parentElement.offsetWidth-20;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const W=canvas.width,H=canvas.height;
+  // Aggregate lens scores
+  const aggScores={};
+  EROSMANCER_LENSES.forEach(lens=>aggScores[lens]=0);
+  erosFragments.forEach(f=>{
+    Object.entries(f.lens_scores||{}).forEach(([lens,score])=>{
+      if(aggScores[lens]!==undefined)aggScores[lens]+=score;
+    });
+  });
+  const maxScore=Math.max(...Object.values(aggScores),0.1);
+  const barWidth=(W-60)/EROSMANCER_LENSES.length;
+  EROSMANCER_LENSES.forEach((lens,i)=>{
+    const score=aggScores[lens];
+    const barHeight=(score/maxScore)*(H-25);
+    const x=30+i*barWidth;
+    const y=H-barHeight-15;
+    ctx.fillStyle=LENS_COLORS[lens]||'rgba(136,136,200,0.7)';
+    ctx.fillRect(x,y,barWidth-8,barHeight);
+    ctx.fillStyle='rgba(192,192,232,0.6)';
+    ctx.font='9px DM Mono';
+    ctx.textAlign='center';
+    ctx.fillText(lens.slice(0,6),x+(barWidth-8)/2,H-3);
+    ctx.fillText(score.toFixed(1),x+(barWidth-8)/2,y-4);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// C-DIE ENGINE — Cross-Domain Idea Synthesis (8-Layer Architecture)
+// ════════════════════════════════════════════════════════════
+
+// Layer 1: Input prioritization
+function cdiePrioritizeInput(idea){
+  // I_priority = Δ · (S/N) · L
+  idea.priority=idea.delta*idea.signal_to_noise*idea.leverage;
+  return idea;
+}
+
+// Layer 2: Delta Engine - Cross-domain amplification
+function cdieComputeCrossDelta(ideas){
+  return ideas.map(idea=>{
+    const otherDeltas=ideas.filter(i=>i.domain!==idea.domain).map(i=>i.delta);
+    const avgOther=otherDeltas.length?otherDeltas.reduce((a,b)=>a+b,0)/otherDeltas.length:0;
+    // Δ_cross = Δ_domain + mean(Δ_other_domains)
+    const cross_delta=idea.delta+avgOther*0.5;
+    return{...idea,cross_delta};
+  });
+}
+
+// Layer 2.5: Apply 5 universal lenses
+function cdieApplyLenses(ideas){
+  return ideas.map(idea=>{
+    const scores={};
+    CDIE_LENSES.forEach(lens=>{
+      // Score based on domain affinity + delta amplification
+      const affinity=Math.random()*0.5+0.5;
+      scores[lens]=(idea.delta+idea.cross_delta)*affinity;
+    });
+    idea.lens_scores=scores;
+    return idea;
+  });
+}
+
+// Layer 3: Synthesis Matrix - High-value bridge identification
+function cdieSynthesizeEdges(ideas){
+  const nodes=ideas.map(i=>({id:i.name,idea:i}));
+  const edges=[];
+  for(let i=0;i<ideas.length;i++){
+    for(let j=i+1;j<ideas.length;j++){
+      const i1=ideas[i],i2=ideas[j];
+      // Delta similarity
+      const similarity=1/(1+Math.abs(i1.delta-i2.delta));
+      // Failure probability
+      const failProb=(Object.values(i1.failure_modes).reduce((a,b)=>a+b,0)+
+                      Object.values(i2.failure_modes).reduce((a,b)=>a+b,0))/6+0.01;
+      // H_bridge = similarity · leverage_multiplier / failure_prob
+      const bridgeValue=similarity*(i1.leverage+i2.leverage)/failProb;
+      // Only keep high-value bridges
+      if(bridgeValue>1.2){
+        edges.push({source:i1.name,target:i2.name,weight:bridgeValue});
+      }
+    }
+  }
+  return{nodes,edges};
+}
+
+// Layer 4: Trajectory & Dynamical Projection
+function cdieProjectTrajectories(ideas,t=1,beta=0.05){
+  const projections={};
+  ideas.forEach(idea=>{
+    // V_{t+n} = Δ_i · R_i · e^(β·t)
+    const reinforcement=idea.leverage;
+    const trajectory_beta=idea.trajectory_beta||beta;
+    projections[idea.name]=(idea.cross_delta||idea.delta)*reinforcement*Math.exp(trajectory_beta*t);
+  });
+  return projections;
+}
+
+// Layer 5: Failure Mode Scanner
+function cdieFailureScan(ideas){
+  const risks={};
+  ideas.forEach(idea=>{
+    const failVals=Object.values(idea.failure_modes);
+    // F_prob = Σ(Δ_i · S_i · W_i)
+    const sensitivity=1+Math.random()*0.5;
+    const weight=idea.leverage;
+    const riskScore=failVals.reduce((sum,val)=>sum+idea.delta*val*sensitivity*weight,0);
+    risks[idea.name]=riskScore;
+  });
+  return risks;
+}
+
+// Layer 6: Compounding & Amplification
+function cdieCompoundOutputs(ideas){
+  return ideas.map(idea=>{
+    // O_{t+1} = O_t + Σ(Δ_i · L_i · C_i)
+    const compoundingMultiplier=1+Math.random()*0.3;
+    return{
+      idea:idea.name,
+      value:(idea.cross_delta||idea.delta)*idea.leverage*compoundingMultiplier
+    };
+  });
+}
+
+// Layer 7: Ranking & Output
+function cdieRankOutputs(outputs){
+  // Rank by leverage × novelty × risk-adjusted reward
+  return outputs.slice().sort((a,b)=>b.value-a.value);
+}
+
+// Dynamic Weighting (adaptive control)
+function cdieDynamicWeighting(ideas,env){
+  return ideas.map(idea=>{
+    // Δ'_i = Δ_i · f_env(E_t)
+    const envFactor=env.feedback||1.0;
+    const marketFactor=env.market||1.0;
+    idea.delta=idea.delta*envFactor;
+    idea.leverage=idea.leverage*marketFactor;
+    idea.priority=idea.delta*idea.signal_to_noise*idea.leverage;
+    return idea;
+  });
+}
+
+function cdieRenderSynthGraph(){
+  const canvas=document.getElementById('cdieSynthCanvas');
+  if(!canvas||!cdieSynthGraph.nodes.length)return;
+  canvas.width=canvas.parentElement.offsetWidth;
+  canvas.height=280;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const W=canvas.width,H=canvas.height;
+  // Position nodes in a force-directed-ish layout
+  const nodePos={};
+  cdieSynthGraph.nodes.forEach((n,i)=>{
+    const angle=(i/cdieSynthGraph.nodes.length)*Math.PI*2;
+    const r=Math.min(W,H)*0.35;
+    nodePos[n.id]={x:W/2+Math.cos(angle)*r,y:H/2+Math.sin(angle)*r,idea:n.idea};
+  });
+  // Draw edges with weight-based styling
+  cdieSynthGraph.edges.forEach(e=>{
+    const src=nodePos[e.source];
+    const tgt=nodePos[e.target];
+    if(!src||!tgt)return;
+    const w=Math.min(e.weight/6,1);
+    ctx.strokeStyle=`rgba(0,204,255,${0.1+w*0.5})`;
+    ctx.lineWidth=0.3+w*3;
+    ctx.beginPath();
+    ctx.moveTo(src.x,src.y);
+    // Curved edges for aesthetics
+    const mx=(src.x+tgt.x)/2+(Math.random()-0.5)*30;
+    const my=(src.y+tgt.y)/2+(Math.random()-0.5)*30;
+    ctx.quadraticCurveTo(mx,my,tgt.x,tgt.y);
+    ctx.stroke();
+  });
+  // Draw nodes with domain-based colors
+  Object.entries(nodePos).forEach(([id,pos])=>{
+    const col=DOMAIN_COLORS[pos.idea.domain]||'136,136,200';
+    const size=4+(pos.idea.leverage||1)*3;
+    const rgb=col.replace('#','').match(/.{2}/g).map(h=>parseInt(h,16)).join(',');
+    ctx.fillStyle=`rgba(${rgb},0.85)`;
+    ctx.shadowBlur=6+size;ctx.shadowColor=`rgba(${rgb},0.5)`;
+    ctx.beginPath();
+    ctx.arc(pos.x,pos.y,size,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    // Label
+    ctx.fillStyle='rgba(192,192,232,0.7)';
+    ctx.font='7px DM Mono';
+    ctx.textAlign='center';
+    ctx.fillText(id.slice(0,14),pos.x,pos.y+size+9);
+  });
+  // Legend: Top 3 domains
+  const domainCounts={};
+  cdieSynthGraph.nodes.forEach(n=>{
+    const d=n.idea.domain;
+    domainCounts[d]=(domainCounts[d]||0)+1;
+  });
+  const topDomains=Object.entries(domainCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  ctx.font='8px DM Mono';ctx.textAlign='left';let lx=8;
+  topDomains.forEach(([d,count])=>{
+    const col=DOMAIN_COLORS[d]||'136,136,200';
+    const rgb=col.replace('#','').match(/.{2}/g).map(h=>parseInt(h,16)).join(',');
+    ctx.fillStyle=`rgba(${rgb},0.9)`;ctx.fillRect(lx,6,6,6);
+    ctx.fillStyle='rgba(192,192,232,0.6)';ctx.fillText(`${d} (${count})`,lx+9,12);lx+=d.length*5+35;
+  });
+}
+
+let globalIter=0,isRunning=false,simHistory=[];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const TICK=68;
+
+async function runCycle(){
+  if(isRunning)return;isRunning=true;globalIter++;
+  stream.emit(new NexusEvent('system:status',{iterStatus:'on',simStatus:'on',simLabel:'CYCLE ACTIVE'}));
+  stream.emit(new NexusEvent('phase:update',{phase:0}));
+
+  // A1 — Data Collection
+  stream.emit(new NexusEvent('agent:status',{id:1,status:'running',progress:5}));
+  stream.emit(new NexusEvent('stream:label',{label:'A1 · ingesting signal across all 5 layers...',gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('phase:update',{phase:1}));
+  await delay(TICK);
+  const nodes=generateNodes();
+  // Inject live API signals
+  getApis().filter(a=>a.status==='connected').forEach(api=>{
+    (api.deltas||'').split(',').forEach(code=>stream.emit(new NexusEvent('taxonomy:fire',{code:code.trim(),layer:api.layer||'FIN',value:Math.random()*8+0.5})));
+  });
+  for(let p=20;p<=100;p+=20){stream.emit(new NexusEvent('agent:status',{id:1,status:'running',progress:p}));await delay(TICK/4);}
+  nodes.forEach(n=>stream.emit(new NexusEvent('node:update',{node:n})));
+  Object.keys(NODE_DEFS).forEach(layer=>stream.emit(new NexusEvent('heatmap:update',{layer,cells:nodes.filter(n=>n.layer===layer)})));
+  stream.emit(new NexusEvent('emit:chip',{type:'Δ',label:`${nodes.length} nodes`,cls:''}));
+  stream.emit(new NexusEvent('agent:status',{id:1,status:'idle',progress:100}));
+
+  // A2 — Tension Detection (FI-FD)
+  stream.emit(new NexusEvent('agent:status',{id:2,status:'running',progress:5}));
+  stream.emit(new NexusEvent('stream:label',{label:'A2 · FI-FD tension · loops · hidden leverage · ghost detection...',gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('phase:update',{phase:2}));
+  await delay(TICK);
+  const sorted=nodes.slice().sort((a,b)=>b.tension-a.tension);
+  const highT=sorted.filter(n=>n.tension>7);
+  const ghosts=nodes.filter(n=>n.invariantType==='ghost');
+  const avgDelta=nodes.reduce((s,n)=>s+n.delta,0)/nodes.length;
+  const avgLev=nodes.reduce((s,n)=>s+n.leverage,0)/nodes.length;
+  const loopTension=nodes.reduce((s,n)=>s+n.loopTension,0)/nodes.length;
+  const hiddenLev=nodes.reduce((s,n)=>s+n.hiddenLev,0)/nodes.length;
+  let prog=10;
+  for(const n of sorted.slice(0,8)){
+    stream.emit(new NexusEvent('log:entry',{node:`${n.layer}::${n.name}`,delta:n.delta,tension:n.tension,agentId:2,logType:n.tension>7?'tension':n.invariantType==='ghost'?'ghost':'delta'}));
+    n.activeDeltas.forEach(code=>{
+      stream.emit(new NexusEvent('taxonomy:fire',{code,layer:n.layer,value:n.tension}));
+      // Update delta state for cascade detection
+      deltaState[code]=(deltaState[code]||0)+n.tension/10;
+      deltaState[code]=Math.min(deltaState[code],1);
+    });
+    stream.emit(new NexusEvent('emit:chip',{type:n.tension>7?'TENSION':'Δ',label:`${n.name} ${n.tension.toFixed(1)}`,cls:n.tension>7?'tension-ev':''}));
+    prog+=10;stream.emit(new NexusEvent('agent:status',{id:2,status:'running',progress:Math.min(prog,95)}));await delay(TICK);
+  }
+  ghosts.slice(0,4).forEach(n=>{
+    stream.emit(new NexusEvent('log:entry',{node:`ΔZ·${n.name.slice(0,8)}`,delta:n.hiddenLev,tension:n.hiddenLev,agentId:2,logType:'ghost'}));
+    stream.emit(new NexusEvent('emit:chip',{type:'ΔZ',label:n.name,cls:'ghost-ev'}));
+  });
+  stream.emit(new NexusEvent('agent:status',{id:2,status:'idle',progress:100}));
+
+  // A3 — Innovation & Countermeasures
+  stream.emit(new NexusEvent('agent:status',{id:3,status:'running',progress:5}));
+  stream.emit(new NexusEvent('stream:label',{label:'A3 · synthesizing countermeasures for high-leverage failure nodes...',gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('phase:update',{phase:3}));
+  await delay(TICK);
+  const targets=[...highT.slice(0,4),...ghosts.slice(0,2)];
+  for(let i=0;i<Math.min(targets.length,5);i++){
+    const n=targets[i];
+    const tmpl=INNOV_TEMPLATES[Math.floor(Math.random()*INNOV_TEMPLATES.length)];
+    stream.emit(new NexusEvent('innovation:add',{node:n.name,layer:n.layer,desc:tmpl(n.name,n.layer),deltaReduction:n.delta*(0.3+Math.random()*0.5),leverage:n.leverage,countermeasure:COUNTERMEASURES[Math.floor(Math.random()*COUNTERMEASURES.length)]}));
+    stream.emit(new NexusEvent('log:entry',{node:`${n.layer}::${n.name}`,delta:n.delta,tension:n.tension,agentId:3,logType:'innovation'}));
+    stream.emit(new NexusEvent('emit:chip',{type:'INNOV',label:n.name,cls:'innov-ev'}));
+    stream.emit(new NexusEvent('agent:status',{id:3,status:'running',progress:20+(i+1)*16}));await delay(TICK);
+  }
+  stream.emit(new NexusEvent('agent:status',{id:3,status:'idle',progress:100}));
+
+  // A4 — Recursive Simulation
+  stream.emit(new NexusEvent('agent:status',{id:4,status:'running',progress:5}));
+  stream.emit(new NexusEvent('stream:label',{label:'A4 · feeding outputs as inputs — recursive simulation...',gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('phase:update',{phase:4}));
+  await delay(TICK);
+  const sentinel=Math.max(0,Math.min(100,100-loopTension*5.5-hiddenLev*2));
+  simHistory.push({avgDelta,avgTension:nodes.reduce((s,n)=>s+n.tension,0)/nodes.length,loopTension,hiddenLev,sentinel,iter:globalIter});
+  if(simHistory.length>40)simHistory.shift();
+  document.getElementById('simCanvas').dataset.history=JSON.stringify(simHistory);
+  for(let p=15;p<=100;p+=18){stream.emit(new NexusEvent('progress:update',{pct:p}));stream.emit(new NexusEvent('agent:status',{id:4,status:'running',progress:p}));await delay(TICK/2);}
+  stream.emit(new NexusEvent('render:sim'));
+  const ghostList=ghosts.slice(0,6).map(n=>({id:n.name.slice(0,7),layer:n.layer,dz:n.hiddenLev*(0.8+Math.random()*0.4)}));
+  stream.emit(new NexusEvent('ghost:update',{ghosts:ghostList}));
+  stream.emit(new NexusEvent('agent:status',{id:4,status:'idle',progress:100}));await delay(TICK);
+
+  // A5 — Dashboard
+  stream.emit(new NexusEvent('agent:status',{id:5,status:'running',progress:20}));
+  stream.emit(new NexusEvent('stream:label',{label:'A5 · rendering intelligence output...',gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('phase:update',{phase:5}));
+  await delay(TICK);
+  stream.emit(new NexusEvent('sentinel:update',{score:sentinel,phase:sentinel>75?'Quiescence — invariants stable':sentinel>45?'Elevated tension — monitoring loops':'CRITICAL — recursive collapse risk'}));
+  const innovations=document.querySelectorAll('.inno-card').length;
+  const apisLive=getApis().filter(a=>a.status==='connected').length;
+  stream.emit(new NexusEvent('metrics:update',{nodes:nodes.length,highTension:highT.length,avgDelta,loopTension,hiddenLev,avgLev,innovations,ghosts:ghostList.length,apisLive,iterations:globalIter}));
+  stream.emit(new NexusEvent('invariant:update',{nodes:[
+    ...nodes.filter(n=>n.invariantType==='static').slice(0,5).map(n=>({name:n.name,type:'static'})),
+    ...nodes.filter(n=>n.invariantType==='fluid').slice(0,4).map(n=>({name:n.name,type:'fluid'})),
+    ...nodes.filter(n=>n.invariantType==='ghost').slice(0,2).map(n=>({name:n.name,type:'ghost'})),
+  ]}));
+  stream.emit(new NexusEvent('render:fractal'));
+  stream.emit(new NexusEvent('render:taxonomy'));
+  stream.emit(new NexusEvent('agent:status',{id:5,status:'idle',progress:100}));
+  stream.emit(new NexusEvent('log:entry',{node:'SYSTEM::ΔΣ Sentinel',delta:avgDelta,tension:100-sentinel,agentId:5,logType:'invariant'}));
+
+  const fin=sentinel<45?'alert':sentinel<75?'warn':'on';
+  stream.emit(new NexusEvent('system:status',{iterStatus:fin,simStatus:'on',simLabel:`ΔΣ=${sentinel.toFixed(1)}`}));
+  stream.emit(new NexusEvent('stream:label',{label:`Cycle ${globalIter} complete · ΔΣ=${sentinel.toFixed(1)} · LoopT=${loopTension.toFixed(2)} · HidLev=${hiddenLev.toFixed(2)} · Ghost=${ghostList.length}`,gateCount:stream.gates.length}));
+  stream.emit(new NexusEvent('emit:chip',{type:'ΔΣ',label:sentinel.toFixed(1),cls:sentinel<45?'tension-ev':sentinel<75?'innov-ev':'gate-ev'}));
+  isRunning=false;
+}
+
+async function runSimulation(){
+  if(isRunning)return;isRunning=true;
+  stream.emit(new NexusEvent('system:status',{iterStatus:'warn',simStatus:'on',simLabel:'SIM RUNNING'}));
+  stream.emit(new NexusEvent('emit:chip',{type:'SIM',label:'recursive·start',cls:'innov-ev'}));
+  stream.emit(new NexusEvent('ui:tab',{tab:'simulation'}));
+  simHistory=[];
+  for(let i=0;i<24;i++){
+    const nodes=generateNodes();
+    const avgDelta=nodes.reduce((s,n)=>s+n.delta,0)/nodes.length;
+    const avgTension=Math.max(0,nodes.reduce((s,n)=>s+n.tension,0)/nodes.length*(1-i*0.025));
+    const loopTension=Math.max(0,avgTension*(1.4-i*0.045));
+    const hiddenLev=Math.max(0,nodes.reduce((s,n)=>s+n.hiddenLev,0)/nodes.length*(1-i*0.022));
+    const sentinel=Math.max(0,Math.min(100,100-loopTension*4.5-hiddenLev*1.5+i*1.3));
+    simHistory.push({avgDelta,avgTension,loopTension,hiddenLev,sentinel,iter:i+1});
+    document.getElementById('simCanvas').dataset.history=JSON.stringify(simHistory);
+    stream.emit(new NexusEvent('progress:update',{pct:(i+1)/24*100}));
+    stream.emit(new NexusEvent('render:sim'));
+    await delay(80);
+  }
+  stream.emit(new NexusEvent('system:status',{iterStatus:'on',simStatus:'on',simLabel:'CONVERGED'}));
+  stream.emit(new NexusEvent('emit:chip',{type:'SIM',label:'converged',cls:'gate-ev'}));
+  isRunning=false;
+}
+
+function pollAllApis(){
+  const apis=getApis();
+  stream.emit(new NexusEvent('emit:chip',{type:'API',label:`polling ${apis.length}`,cls:'api-ev'}));
+  apis.forEach((_,idx)=>setTimeout(()=>stream.emit(new NexusEvent('api:poll',{idx})),idx*500));
+}
+
+function resetSystem(){
+  // SISO/UI: reset = clear DOM (state lives in DOM)
+  document.getElementById('nodeGrid').innerHTML='';
+  document.getElementById('tensionLog').innerHTML='<div class="log-entry"><span class="le-time">--:--:--</span><span class="le-ag">—</span><span class="le-type gate">SYSTEM</span><span class="le-msg">Reset. Awaiting cycle.</span><span class="le-val"></span></div>';
+  document.getElementById('innovationList').innerHTML='<div style="color:var(--dim);font-size:10px;padding:16px 0">No interventions yet. Run a cycle.</div>';
+  document.getElementById('eventStream').innerHTML='<div class="chip"><span class="ct">RESET</span><span>system.clear</span></div>';
+  document.getElementById('sentinelScore').textContent='—';document.getElementById('sentinelScore').className='sentinel-score';
+  document.getElementById('sentinelPhase').textContent='Awaiting cycle';
+  ['1','2','3','4','5'].forEach(id=>stream.emit(new NexusEvent('agent:status',{id,status:'idle',progress:0})));
+  ['PHYS','DIG','FIN','REL','EMG'].forEach(layer=>{const el=document.getElementById(`hm-${layer}`);if(el)el.innerHTML='';});
+  document.getElementById('simCanvas').dataset.history='[]';
+  stream.emit(new NexusEvent('render:sim'));stream.emit(new NexusEvent('progress:update',{pct:0}));
+  stream.emit(new NexusEvent('ghost:update',{ghosts:[]}));stream.emit(new NexusEvent('invariant:update',{nodes:[]}));
+  stream.emit(new NexusEvent('phase:update',{phase:0}));
+  stream.emit(new NexusEvent('metrics:update',{nodes:0,highTension:0,avgDelta:0,loopTension:0,hiddenLev:0,avgLev:0,innovations:0,ghosts:0,apisLive:0,iterations:0}));
+  stream.emit(new NexusEvent('system:status',{iterStatus:'',simStatus:'',simLabel:'SIM READY',apiStatus:'',apiLabel:'APIs: 0 LIVE'}));
+  stream.emit(new NexusEvent('stream:label',{label:'SISO/Stream idle',gateCount:stream.gates.length}));
+  document.querySelectorAll('.dc-fill').forEach(el=>{el.style.width='5%';el.className='dc-fill low';});
+  globalIter=0;simHistory=[];isRunning=false;
+}
+
+// ── WIRE DOM → STREAM ────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>stream.emit(new NexusEvent('ui:tab',{tab:tab.dataset.tab}))));
+document.getElementById('btnRun').addEventListener('click',()=>runCycle());
+document.getElementById('btnSim').addEventListener('click',()=>runSimulation());
+document.getElementById('btnApi').addEventListener('click',()=>pollAllApis());
+document.getElementById('btnReset').addEventListener('click',()=>resetSystem());
+
+document.getElementById('apiGrid').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-action]');if(!btn)return;
+  const action=btn.dataset.action,idx=parseInt(btn.dataset.idx);
+  if(action==='poll')stream.emit(new NexusEvent('api:poll',{idx}));
+  if(action==='edit')stream.emit(new NexusEvent('api:edit',{idx}));
+  if(action==='remove')stream.emit(new NexusEvent('api:remove',{idx}));
+});
+document.getElementById('apiAddBtn').addEventListener('click',()=>stream.emit(new NexusEvent('api:edit',{idx:-1})));
+document.getElementById('cfgSave').addEventListener('click',()=>stream.emit(new NexusEvent('api:save',{})));
+document.getElementById('cfgCancel').addEventListener('click',()=>document.getElementById('apiConfigPanel').classList.remove('open'));
+
+// Erosmancer controls
+document.getElementById('btnErosRun').addEventListener('click',()=>stream.emit(new NexusEvent('eros:run',{})));
+document.getElementById('btnErosInject').addEventListener('click',()=>stream.emit(new NexusEvent('eros:inject',{})));
+document.getElementById('btnErosEvolve').addEventListener('click',()=>stream.emit(new NexusEvent('eros:evolve',{})));
+document.getElementById('btnErosClear').addEventListener('click',()=>stream.emit(new NexusEvent('eros:clear',{})));
+
+// C-DIE controls
+document.getElementById('btnCdieRun').addEventListener('click',()=>stream.emit(new NexusEvent('cdie:run',{})));
+document.getElementById('btnCdieInject').addEventListener('click',()=>stream.emit(new NexusEvent('cdie:inject',{})));
+document.getElementById('btnCdieProject').addEventListener('click',()=>stream.emit(new NexusEvent('cdie:project',{})));
+document.getElementById('btnCdieClear').addEventListener('click',()=>stream.emit(new NexusEvent('cdie:clear',{})));
+
+// Delta cascade controls
+document.getElementById('btnDeltaCascade').addEventListener('click',()=>stream.emit(new NexusEvent('delta:cascade',{})));
+document.getElementById('btnDeltaEarlyWarn').addEventListener('click',()=>stream.emit(new NexusEvent('delta:earlywarn',{})));
+document.getElementById('btnDeltaIntervene').addEventListener('click',()=>stream.emit(new NexusEvent('delta:intervene',{})));
+
+// Command system
+document.getElementById('btnExecuteCmd').addEventListener('click',()=>{
+  const input=document.getElementById('commandInput');
+  const command=input.value.trim();
+  if(command){
+    stream.emit(new NexusEvent('cmd:execute',{command}));
+    input.value='';
+  }
+});
+document.getElementById('commandInput').addEventListener('keypress',(e)=>{
+  if(e.key==='Enter'){
+    document.getElementById('btnExecuteCmd').click();
+  }
+});
+document.getElementById('btnCmdHelp').addEventListener('click',()=>stream.emit(new NexusEvent('cmd:help',{})));
+
+// Init — seed defaults if no APIs stored, then render directly (bypasses gate cache)
+if(getApis().length===0){
+  setApis([
+    {name:'Alpha Vantage',url:'https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=MSFT&apikey=demo',method:'GET',layer:'FIN',deltas:'ΔV,ΔT',status:'idle',key:'',poll:'0',path:''},
+    {name:'FRED API',url:'https://api.stlouisfed.org/fred/series/observations?series_id=DGS10&api_key=abcdefghijklmnopqrstuvwxyz123456&file_type=json',method:'GET',layer:'FIN',deltas:'ΔP,ΔS,ΔRL',status:'idle',key:'',poll:'0',path:''},
+    {name:'Open-Meteo',url:'https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&current_weather=true',method:'GET',layer:'PHYS',deltas:'ΔK,ΔX,ΔEN',status:'idle',key:'',poll:'0',path:'current_weather.temperature'},
+    {name:'CoinGecko',url:'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd',method:'GET',layer:'EMG',deltas:'ΔV,ΔEX,ΔJP',status:'idle',key:'',poll:'0',path:'bitcoin.usd'},
+    {name:'REST Countries',url:'https://restcountries.com/v3.1/name/germany?fields=population',method:'GET',layer:'REL',deltas:'ΔID,ΔG,ΔS',status:'idle',key:'',poll:'0',path:''},
+    {name:'Custom Node',url:'',method:'GET',layer:'EMG',deltas:'ΔZ,ΔRC,ΔFI',status:'idle',key:'',poll:'0',path:''},
+  ]);
+}
+stream.emit(new NexusEvent('stream:label',{label:`SISO/Stream ready · ${stream.gates.length} Gates registered · FI-FD taxonomy loaded`,gateCount:stream.gates.length}));
+stream.emit(new NexusEvent('render:taxonomy'));
+renderApiGrid();
+</script>
+</body>
+</html>
