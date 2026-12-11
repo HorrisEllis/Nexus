@@ -63,6 +63,14 @@ spec:
         existing compartment, its remote set), and push and pull on request from COS as well as Idearium. GH3 keeps sync (off | manual |
         on-change, fast-forward pull only). Placement to settle when built (§5.15): this phase names lib/repo-github.js, and his 2026-11-03 rule
         says lib is not for what a system uses, so its home is a system's own folder (Idearium's or Versionium's), the coder's reading, to confirm.
+      expanded_2026_12_10_copilot_through_raid: >-
+        James, 2026-12-10: "i want be able to have copilot pull repos from git or upload zips into compartments.eg. like say: I want to create
+        a new system in cos. or i want to upload a project to cos. i want to pull a repo from my github. then it pulls into a blank cos
+        compartment and idearium." · "what about having raid handle that?" · "okay". Expanded: said in Copilot's chat, the request goes to RAID
+        (Copilot already hands his words to RAID, logged in Idearium first: raid/pipeline/run.eg, IH6). RAID routes each part to its owner: COS
+        makes the blank compartment (COS holds compartments), the repo is pulled into it (this phase) or the zip unpacked into it (today
+        Idearium's repo.import-archive, JS: rewritten in Emerge, RAID9), Idearium gets the idea. Its home is the owning system's own folder,
+        not lib/ (§5.15; this phase's lib/repo-github.js is superseded). Architecture: architecture-spec ADDENDUM 2026-12-10.
     GH2_the_context_brief_at_the_root:
       status: OPEN
       depends_on: [GH1_a_compartment_gets_its_github_repo]
@@ -121,6 +129,9 @@ spec:
         (github.sync) and RAID as every write does (§5.2); the token is never an argument or an answer. No GitHub write a person
         could not make from the repo's Settings.
       proof: "the tool lists in the catalogue; status/link/sync run through the routes against a bare remote; a sync on a repo with github.sync off is refused with why"
+      expanded_2026_12_10_copilot_pushes: >-
+        James, 2026-12-10: "can have copilot push changes." · "okay". Expanded: Copilot is one of the agents with this tool; its push goes
+        through RAID like every write, under the repo's own github.sync (GH3); a diverged remote is said, never forced.
     GH6_send_a_requested_file:
       status: OPEN
       depends_on: [GH5_a_github_agent_tool]

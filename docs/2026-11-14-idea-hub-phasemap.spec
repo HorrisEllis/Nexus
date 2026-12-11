@@ -61,6 +61,13 @@ phases:
         in the same list. The Ideas tab and the Notes tab stay; the hub is one view over both. Enterprise grade, in order after this slice:
         status lifecycle, owners and links (Perspect's chain, IH6), history per idea (Versionium, IH2), export.
       files: [raid/idearium/ui/js/app.js, raid/idearium/ui/index.html]
+    expanded_2026_12_10_a_screen_to_see_them:
+      his: '"also need a ui for the ideas so i can see them." · "remember with idearium for ideas" (2026-12-10)'
+      does: >-
+        The hub view of 2026-12-07 above, made where his screens are now made: "all ui and applications are made in looking glass" (his,
+        2026-12-10, EmergentGraphics LEDGER L-103), an EmergentGraphics face over Idearium's ideas, read through Idearium's door, never copied
+        (§5.9). Ideas are Idearium's (architecture-spec ADDENDUM 2026-12-10). Coder's reading, to confirm: the same list (where it came from,
+        the date he said it, what it became), on the RAID screens of RAID10.
   IH2_backed_up:
     depends_on: [IH1_journal_in_the_void]
     does: "Every journal node goes to Versionium as a change (only the change); a restore brings back any day."

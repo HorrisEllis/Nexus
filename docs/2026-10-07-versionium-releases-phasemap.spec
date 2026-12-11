@@ -172,6 +172,14 @@ spec:
         own CHANGELOG-*.md (167) and lib/version.js lines read into release nodes; the files stay.
       proof: "a phase landed → one release node written by cortex, its notes listing that phase's commits; the backfill reads every CHANGELOG into a node and loses none"
 
+      expanded_2026_12_10_versionium_from_an_editable_framework: >-
+        James, 2026-12-10: "like have a changelog created from a schema, or .framework that i can edit." · "versionium iteration, versioning,
+        and system backup" · "okay". Expanded, and the owner changed by his newer word (§8.8): the release notes are Versionium's, not
+        Cortex's (Cortex is memory, graphs and knowledge: architecture-spec ADDENDUM 2026-12-10); the walk from the commits stays as written.
+        The changelog's shape is a .framework he edits (as raid/pipeline/frameworks/run.framework): its sections, their order and what fills
+        each (his words, the commits, the files, the tests); reorder or add a section and the next changelog follows. The changelogs already
+        are field boxes (versionium/changelogs/CHANGELOG-*.eg). versionium/lib/release-notes.js (RN2's first form, JS) is rewritten in Emerge.
+        Coder's reading, to confirm: a schema or a .framework, his words name both; one file, the .framework, with a schema per section.
     RN3_releases_section:
       systems: [idearium, brainos]
       status: MAPPED

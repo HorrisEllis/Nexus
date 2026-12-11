@@ -150,6 +150,15 @@ spec:
         templates) and Emerge's schema kind (emerge/kinds/schema.eg). They are read through Idearium's door, never copied (§5.9); Emerge
         holds the block's kind and checks a block against its schema. Files added: emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg.
 
+      expanded_2026_12_10_genesis_the_default_schema_specs_as_fields: >-
+        James, 2026-12-10: "like specs should be fields i feel like." · "what about implimenting that structure in emerge. genesis as the
+        default schema?" · "specs, schemas, templates, define the shape of the structure of the field. the field is what makes everything
+        dynamic. like giving creativity a structure." · "okay. this would also make emerge immensely easier," Expanded (phases expand): first,
+        genesis.spec (raid/pipeline/idearium/spec-engine/templates/genesis.spec) rewritten as an Emerge file of field boxes, the default schema:
+        the shape every new system's spec is checked against, read by MOD-SPEC-GENESIS (emerge/kinds/spec/genesis.eg, built 0.60.755) from the
+        .eg instead of the text. Then every spec a field file in that shape: each box filled by him or synthesized by the compiler, else a gap
+        named. The coder's reading, to confirm when built: the .eg replaces the text file (one copy, §5.9), its version line and addenda kept
+        as boxes; nothing named by the coder (§16.8). Architecture: docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-10.
     SE2_identity_context_intent:
       status: OPEN
       depends_on: [SE1_a_spec_is_an_emerge_file]

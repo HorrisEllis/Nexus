@@ -339,6 +339,13 @@ spec:
         supervisor screens. They are replaced, screen by screen, by the Emerge canvas (DB32), never rewritten in JavaScript.
       gate_out: "cos/ui holds no pipeline, canvas or run screen; each opens from RAID"
       proof: "a pipeline opened, run and edited from RAID's screens; COS's cockpit shows only supervision"
+      expanded_2026_12_10_routing_per_system: >-
+        James, 2026-12-10: "then raid could have a ui for the routing per system, intents per system, methods, commands and frameworks per
+        intent." Expanded: among RAID's screens, one of its routing: each system, its intents, and per intent the methods, commands and
+        frameworks that answer it. The screen reads RAID's own route files and editing it edits them (as raid/pipeline/frameworks/run.framework
+        is edited and the run follows); nothing hardcoded. Made in EmergentGraphics (his "all ui and applications are made in looking glass").
+        RAID is the hub for contracts and routing, the intelligence system part of it (architecture-spec ADDENDUM 2026-12-10). Coder's
+        reading, to confirm: where the route files live (one per system, each system's own, §5.16).
     RAID11_idearium_server_retired:
       status: MAPPED
       depends_on: [RAID6_one_engine, RAID7_one_build, RAID8_specs_and_maps_the_pipelines, RAID9_repositories_the_pipelines, RAID10_one_set_of_screens]
