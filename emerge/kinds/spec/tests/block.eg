@@ -1,0 +1,91 @@
+// emerge/kinds/spec/tests/block.eg — each block of a spec filled, synthesized, or a gap named (MOD-SPEC-BLOCK, SE1 slice b).
+// Run from the repository's folder: emerge.exe emerge/kinds/spec/tests/block.eg -o <exe> --test --target windows, then the exe.
+// The synthesizers here are test fixtures: what derives a block is the caller's (SE2 on), never block.eg's.
+use "../shape.eg" as S
+use "../template.eg" as T
+use "../block.eg" as B
+
+let SHAPE = S.shape_of(read_file("emerge/kinds/spec/spec.kind.eg"))
+
+fn piece(name: string): string {
+  let o = "\{"
+  let c = "\}"
+  if name == "identity" { return "  field identity : identity id \"s.identity\" uuid \"u-1\" {o}\n    kind = \"spec\"\n    file = \"water.eg\"\n  {c}\n" }
+  if name == "context" { return "  field context : context id \"s.context\" uuid \"u-2\" {o}\n    history = \"asked 2026-12-11\"\n    relationships = [\"ledger\"]\n  {c}\n" }
+  if name == "intent" { return "  field intent : intent id \"s.intent\" uuid \"u-3\" {o}\n    functions = [\"add\"]\n    capabilities = [\"count\"]\n    purpose = \"how much water i drink each day\"\n  {c}\n" }
+  if name == "contract" { return "  field contract : contract id \"s.contract\" uuid \"u-4\" {o}\n    takes = \"a drink\"\n  {c}\n" }
+  if name == "end_state" { return "  field end_state : end_state id \"s.end\" uuid \"u-5\" {o}\n    holds = \"each day's total is known\"\n  {c}\n" }
+  if name == "parts" { return "  field parts : parts id \"s.parts\" uuid \"u-6\" {o}\n    field part : part id \"s.part.add\" uuid \"u-7\" {o}\n      takes = \"ml\"\n      gives = \"total\"\n      fails = \"a negative amount\"\n      level = 0\n    {c}\n  {c}\n" }
+  if name == "axioms" { return "  field axioms : axioms id \"s.axioms\" uuid \"u-8\" {o}\n    named = [\"§1.1 nothing exists until proven\"]\n  {c}\n" }
+  return ""
+}
+
+fn spec_without(left_out: string): string {
+  var s = "field water : spec id \"spec.water\" uuid \"u-0\" \{\n"
+  for n in SHAPE.boxes {
+    if n != left_out { s = s + piece(n) }
+  }
+  return s + "\}\n"
+}
+
+fn states(r: map): string = join(map(r.blocks, fn(b) = b.name + ":" + b.state), ",")
+
+// an end state derived from the intent settled before it: the synthesizer sees the blocks settled so far
+fn end_from_intent(given: map): any {
+  for b in given.blocks {
+    if b.name == "intent" { return "field end_state : end_state id \"s.end\" uuid \"u-5\" \{\n  holds = \"known: " + b.box.fields.purpose + "\"\n\}\n" }
+  }
+  return null
+}
+
+test "a whole spec: every block filled, in the shape's order" {
+  let r = B.blocks(spec_without(""), SHAPE, {})
+  expect r.ok and r.spec == "water" and len(r.gaps) == 0, r.why
+  expect states(r) == "identity:filled,context:filled,intent:filled,contract:filled,end_state:filled,parts:filled,axioms:filled", states(r)
+}
+
+test "each block left out with no synthesizer is a gap, named, with the spec's line" {
+  for n in SHAPE.boxes {
+    let r = B.blocks(spec_without(n), SHAPE, {})
+    expect not r.ok and len(r.gaps) == 1 and r.gaps[0].box == n and r.gaps[0].line == 1, n + ": " + r.why
+  }
+}
+
+test "a block left out is synthesized from the blocks before it, and checked by the same schema" {
+  let r = B.blocks(spec_without("end_state"), SHAPE, { end_state: end_from_intent })
+  expect r.ok, r.why
+  expect r.blocks[4].state == "synthesized" and r.blocks[4].box.fields.holds == "known: how much water i drink each day", str(r.blocks[4].box.fields)
+  let short = B.blocks(spec_without("end_state"), SHAPE, { end_state: fn(g) = "field end_state : end_state id \"s.end\" uuid \"u-5\" \{\n\}\n" })
+  expect not short.ok and short.gaps[0].box == "end_state" and find_text(short.why, "synthesized short") >= 0, short.why
+}
+
+test "a synthesizer that gives nothing, or the wrong block, leaves a gap that says so" {
+  let none = B.blocks(spec_without("axioms"), SHAPE, { axioms: fn(g) = null })
+  expect not none.ok and find_text(none.why, "gave nothing") >= 0, none.why
+  let wrong = B.blocks(spec_without("axioms"), SHAPE, { axioms: fn(g) = "field rules : axioms id \"s.r\" uuid \"u-9\" \{\n  named = [\"x\"]\n\}\n" })
+  expect not wrong.ok and find_text(wrong.why, "gave a rules, not a axioms") >= 0, wrong.why
+}
+
+test "a block the spec wrote short is handed to its synthesizer, and keeps its own line" {
+  let src = replace(spec_without(""), "    purpose = \"how much water i drink each day\"\n", "")
+  let left = B.blocks(src, SHAPE, {})
+  expect not left.ok and left.gaps[0].box == "intent" and left.gaps[0].line > 1 and find_text(left.why, "intent has no purpose") >= 0, left.why
+  let fill = fn(g) = "field intent : intent id \"s.intent\" uuid \"u-3\" \{\n  functions = " + str(len(g.block.fields.functions)) + "\n  capabilities = [\"count\"]\n  purpose = \"derived\"\n\}\n"
+  let r = B.blocks(src, SHAPE, { intent: fill })
+  expect r.ok and r.blocks[2].state == "synthesized" and r.blocks[2].line == left.gaps[0].line, r.why
+}
+
+test "a template's block is a block like any other: a gap when missing, filled when stated" {
+  let tmpl = "field water-system : template id \"t.water\" uuid \"t-0\" \{\n  of = \"spec\"\n  boxes = [\"events\"]\n  field events : schema id \"t.water.events\" uuid \"t-1\" \{\n    at_least = 1\n  \}\n\}\n"
+  let shape = T.bound(SHAPE, T.read(tmpl))
+  let without = B.blocks(spec_without(""), shape, {})
+  expect not without.ok and without.gaps[0].box == "events", without.why
+  let stated = replace(spec_without(""), "field water : spec id \"spec.water\" uuid \"u-0\" \{\n", "field water : spec id \"spec.water\" uuid \"u-0\" \{\n  field events : events id \"s.ev\" uuid \"u-10\" \{\n    drank = \"ml\"\n  \}\n")
+  let r = B.blocks(stated, shape, {})
+  expect r.ok and r.blocks[7].name == "events" and r.blocks[7].state == "filled", r.why
+}
+
+test "what is not a spec is said, not guessed" {
+  expect not B.blocks("field x : section id \"x\" uuid \"y\" \{\n\}\n", SHAPE, {}).ok
+  expect not B.blocks(spec_without(""), { ok: false, why: "no shape" }, {}).ok
+}

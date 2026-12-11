@@ -1,0 +1,87 @@
+// emerge/kinds/spec/block.eg — each block of a spec filled, synthesized, or a gap named (SE1 slice b, docs/2026-12-04-spec-compiler-in-
+// emerge-phasemap.spec; MOD-SPEC-BLOCK in emerge/emerge/spec/spec-kind.spec). Deterministic, no model.
+// James Brooks, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." ·
+// "like each block can be gated, also." · 2026-12-10: "specs should be fields". The map's words (SE1, expanded 2026-12-04): "Each block is
+// either filled (the person or the spec states it) or synthesized (the compiler derives it from the others, or it becomes a gap)."
+// The blocks a spec has, and each one's schema, come from the shape it is given (the spec kind's, or a template laid over it: template.eg);
+// this file holds none. It holds no synthesizer either: what derives a block is the caller's (SE2 on, a build agent behind its relational
+// field: SE10), handed in by the block's name. A synthesized block is checked by the same schema as a filled one (shape.eg check_box, one
+// call for both), so nothing derived lands unchecked; what neither the spec states nor a synthesizer gives whole is a gap, named with its line.
+//
+//   blocks(spec_text, shape, synth) → { ok, spec, blocks: [{ name, state, line, box, why }], gaps: [{ box, line, why }], why }
+//       state is "filled", "synthesized" or "gap"; blocks in the shape's order; ok when there is no gap.
+//       synth: { <block name>: fn(given) → the block as Emerge text (one field), or null when it cannot }. given = { spec, block, blocks }:
+//       the spec's field, the block as the spec wrote it (null when missing, short when partial), and the blocks settled before it.
+//   blocks_file(path, shape, synth) → the same, from a file
+use "../core/box.eg" as bx
+use "./shape.eg" as S
+
+fn _named(boxes: list, name: string): any {
+  for b in boxes {
+    if b.name == name { return b }
+  }
+  return null
+}
+
+fn _whys(refused: list): string = join(map(refused, fn(r) = r.why), "; ")
+
+/** what a synthesizer gave, read and checked by the block's own schema: { ok, box, why } */
+fn _synthesized(text: any, name: string, shape: map): map {
+  if text == null or text == "" { return { ok: false, box: null, why: "its synthesizer gave nothing" } }
+  let p = bx.parse(str(text), [])
+  if not p.ok { return { ok: false, box: null, why: "what its synthesizer gave does not read: " + p.why } }
+  if len(p.boxes) != 1 { return { ok: false, box: null, why: "its synthesizer gave " + str(len(p.boxes)) + " fields, not one" } }
+  let b = p.boxes[0]
+  if b.name != name { return { ok: false, box: null, why: "its synthesizer gave a " + b.name + ", not a " + name } }
+  let r = S.check_box(b, name, shape.schemas[name], shape.schemas)
+  if len(r) > 0 { return { ok: false, box: null, why: "synthesized short: " + _whys(r) } }
+  return { ok: true, box: b, why: "" }
+}
+
+/** every block the shape names: filled when the spec states it whole, else synthesized when its synthesizer gives it whole, else a gap */
+fn blocks(spec_text: string, shape: map, synth: map): map {
+  if not shape.ok { return { ok: false, spec: null, blocks: [], gaps: [], why: shape.why } }
+  let p = bx.parse(spec_text, [])
+  if not p.ok { return { ok: false, spec: null, blocks: [], gaps: [], why: "the spec does not read: " + p.why } }
+  var spec = null
+  for b in p.boxes {
+    if b.kind == shape.of and spec == null { spec = b }
+  }
+  if spec == null { return { ok: false, spec: null, blocks: [], gaps: [], why: "no field of kind " + shape.of + " in the file" } }
+  var out = []
+  var gaps = []
+  for name in shape.boxes {
+    let given = _named(spec.boxes, name)
+    var line = spec.line
+    var why = "the spec " + spec.name + " has no " + name + " box"
+    var settled = false
+    if given != null {
+      line = given.line
+      let r = S.check_box(given, name, shape.schemas[name], shape.schemas)
+      if len(r) == 0 {
+        out = push(out, { name: name, state: "filled", line: line, box: given, why: "" })
+        settled = true
+      } else {
+        why = _whys(r)
+      }
+    }
+    if not settled and has(synth, name) {
+      let made = _synthesized(synth[name]({ spec: spec, block: given, blocks: out }), name, shape)
+      if made.ok {
+        out = push(out, { name: name, state: "synthesized", line: line, box: made.box, why: "" })
+        settled = true
+      } else {
+        why = why + "; " + made.why
+      }
+    }
+    if not settled {
+      out = push(out, { name: name, state: "gap", line: line, box: given, why: why })
+      gaps = push(gaps, { box: name, line: line, why: why })
+    }
+  }
+  var all = ""
+  if len(gaps) > 0 { all = join(map(gaps, fn(g) = "line " + str(g.line) + ": " + g.why), "; ") }
+  return { ok: len(gaps) == 0, spec: spec.name, blocks: out, gaps: gaps, why: all }
+}
+
+fn blocks_file(path: string, shape: map, synth: map): map = blocks(read_file(path), shape, synth)

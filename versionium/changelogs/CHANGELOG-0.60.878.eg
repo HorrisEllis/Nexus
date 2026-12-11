@@ -1,0 +1,24 @@
+// CHANGELOG-0.60.878: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-878-2026-12-11-spec-blocks-and-templates : section id "changelog.0.60.878.s-0-60-878-2026-12-11-spec-blocks-and-templates" uuid "e63be478-35fa-46e8-9d6f-b7fcefae3b8a" {
+  # 0.60.878 — 2026-12-11 — the spec compiler in Emerge: a spec's blocks filled, synthesized or a gap, and templates that bound a spec (SE1 b)
+  James, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." · asked
+  where templates live: "the respective system." · 2026-12-11: "Yes, start SE1 b"
+
+  - emerge/kinds/spec/template.eg: a template is an Emerge file (field <name> : template, of = the kind it bounds, boxes = its blocks, a
+    schema box for each), kept by the system it bounds and read from there. bound() lays it over the spec kind's shape: the kind's blocks all
+    stay, the template's come after in its order; a block both name is narrowed (needs joined, the higher at_least), never dropped or
+    changed (a template that changes what a block holds is refused, naming it). This file holds no template and no block.
+  - emerge/kinds/spec/block.eg: blocks() marks every block of a spec, in the shape's order: filled when the spec states it whole; else
+    synthesized when its synthesizer gives it whole; else a gap, named with its line (the block's own, or the spec's when it is missing).
+    A synthesized block is checked by the same schema as a filled one (his 2026-12-04: "each block can be gated, also"). The synthesizers are
+    the caller's, handed in by block name (SE2 on, SE10); block.eg holds none. A synthesizer sees the spec, the block as written (short or
+    missing) and the blocks settled before it.
+  - emerge/kinds/spec/shape.eg: its reader and its checker made the one both use (schemas_from, check_box); shape_of now says which kind
+    the shape is of. Behaviour unchanged: shape 7/7.
+  - Tests: emerge/kinds/spec/tests/template.eg 5/5, tests/block.eg 7/7. Two mutations caught: a synthesized block landing unchecked (block
+    6/7), a template's needs dropped when it narrows (template 4/5).
+  - Not done here, his to place: Idearium's blocks.yaml (meta, purpose, axioms, schema, api, events, integration, failure_modes,
+    build_order, tests, registry) is YAML in Idearium; "emerge replaces yaml" and "the respective system" say it becomes a template .eg kept
+    by its owner, which has not been written. Genesis as the default schema is slice c.
+}

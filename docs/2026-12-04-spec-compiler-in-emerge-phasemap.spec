@@ -172,7 +172,7 @@ spec:
         - "the one gap (ingest, the reverse direction) goes with EGX's end-state-first, after the core, his order (2026-12-11: \"this is way later. until the core is finished\")"
 
     SE1_a_spec_is_an_emerge_file:
-      status: "BUILDING: slice a built 0.60.877 (the spec kind and its shape as data, spec.kind.eg; shape.eg checks a spec, 7/7); b blocks and templates, c genesis as the default schema"
+      status: "BUILDING: slice a built 0.60.877 (the spec kind and its shape as data, spec.kind.eg; shape.eg checks a spec, 7/7); slice b built 0.60.878 (template.eg lays a template over the kind's shape, 5/5; block.eg marks each block filled, synthesized or a gap, 7/7); c genesis as the default schema"
       depends_on: [SE0_the_census_and_the_old_noise]
       axioms: ["§5.18 the gate is the file", "A_D1 the kind is declared", "§16.8 his names only"]
       files: [emerge/kinds/spec/spec.kind.eg, emerge/kinds/spec/shape.eg, emerge/kinds/spec/tests/shape.eg, emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg, "idearium/spec-engine/blocks.yaml (config, read by route)", "idearium/spec-engine/templates/ (config, read by route)"]
@@ -632,3 +632,20 @@ spec:
 #     to the core's constraints and its baseline. The phase names keep their ids until renamed with him (§16.8).
 #   - The workshop: Idearium's idea-to-spec workshop rebuilt here in Emerge, its screen in EmergentGraphics; the input runs through WARP 2,
 #     every step a link in the warp chain and kept in the request's compartment. The 2026-10-05 workshop maps: superseded, to confirm.
+
+# ── ADDENDUM 2026-12-11 (0.60.878) — SE1 slice b built: templates bound a spec, each block filled, synthesized or a gap ──
+# James, 2026-12-11: "Yes, start SE1 b" (after the coder named it next). What it builds is his of 2026-12-04: "yes but uses templates and schemas to
+# define boundaries for the spec. each as blocks to fill in or synthesize." · "the respective system." · "like each block can be gated, also."
+#   - emerge/kinds/spec/template.eg (MOD-SPEC-TEMPLATE): a template is an Emerge file (field <name> : template, of, boxes, a schema box per block),
+#     kept by the system it bounds; bound() lays it over the spec kind's shape. The kind is the floor: its blocks all stay; a template adds blocks
+#     and narrows the kind's (needs joined, the higher at_least), and one that would change what a block holds is refused, naming it.
+#   - emerge/kinds/spec/block.eg (MOD-SPEC-BLOCK): every block of a spec, in the shape's order, is filled (the spec states it whole), synthesized
+#     (its synthesizer gives it whole) or a gap named with its line. A synthesized block passes the same schema as a filled one (shape.eg
+#     check_box, one call for both). The synthesizers are the caller's, by block name (SE2 on, SE10); block.eg holds none.
+#   - shape.eg gives both its one reader (schemas_from) and checker (check_box); behaviour unchanged, 7/7.
+#   - Proof: tests/template.eg 5/5, tests/block.eg 7/7; two mutations caught (a synthesized block landing unchecked; a template's needs dropped).
+#   - The coder's, decided by his axioms: the kind's shape as the floor a template cannot lower (§5.18 the gate is the file: a spec of kind spec
+#     always meets the spec kind); the words filled, synthesized and gap are his and the map's (§16.8). The coder did not run the phase graph
+#     before the code (CLAUDE.md 2026-10-18); it was regenerated after, with the map.
+#   - Open, his to place: Idearium's blocks.yaml (the 11 blocks) is YAML; "emerge replaces yaml" with "the respective system" reads as a template
+#     .eg kept by Idearium (the pipeline's module, under RAID), not written here. Slice c: genesis.spec as an Emerge file, the default schema.

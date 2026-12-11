@@ -47,9 +47,43 @@ modules:
       - "shape_of(kind_text) → { ok, boxes, schemas: { <name>: { needs, at_least, each } }, why } read from the spec kind's shape box"
       - "check(spec_text, shape) → { ok, spec, refused: [{ box, line, why }], why } every box the shape names, each against its own schema; every refusal, not the first"
       - "check_file(path, kind_path)"
+      - "schemas_from(box) → { ok, boxes, schemas, why } the one reader of a box of schemas (the kind's shape; a template) — 0.60.878"
+      - "check_box(b, path, schema, schemas) → [{ box, line, why }] the one block checker (a filled block and a synthesized one) — 0.60.878"
     relationalfield_pipeline:
       - "the shape is the kind's data: a box added to spec.kind.eg is checked with no change to shape.eg (tested)"
       - "a missing box is refused by name with the spec's line; a short box names what it lacks with its own line"
     open:
-      - "slice b: blocks and templates (block.eg, template.eg): each box filled or synthesized, else a gap (his 2026-12-04)"
+      - "slice b: built 0.60.878, MOD-SPEC-TEMPLATE and MOD-SPEC-BLOCK below"
       - "slice c: genesis.spec as an Emerge file of field boxes, the default schema (his 2026-12-10)"
+  MOD-SPEC-TEMPLATE:
+    id: module:emerge:spec-template
+    path: emerge/kinds/spec/template.eg
+    phase: SE1_a_spec_is_an_emerge_file (slice b, 0.60.878)
+    state: built 0.60.878 (not 0.60.754's template.eg, which copied genesis hollow and became genesis.eg by his correction)
+    test: emerge/kinds/spec/tests/template.eg (5 passed; one mutation caught: a template's needs dropped when it narrows, 4/5)
+    his: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize." · "the respective system." · "no emerge replaces yaml." · "nothing in the core should be hardcoded"
+    exports:
+      - "read(text) → { ok, name, id, of, boxes, schemas, why } the one field of kind template, read by shape.eg's schemas_from"
+      - "bound(shape, template) → a shape (shape.eg's form, from: [kind, template id]) the kind's blocks, then the template's; or { ok: false, why }"
+      - "bound_file(kind_path, template_path)"
+    relationalfield_pipeline:
+      - "the kind's shape is the floor: every block it asks for stays; a template adds blocks and narrows the kind's (needs joined, the higher at_least)"
+      - "a template that changes what a block holds (each), bounds another kind, says no of, or names a block with no schema is refused, naming it"
+    open:
+      - "no real template written yet: Idearium's blocks.yaml as a template .eg, kept by Idearium (his 'the respective system'), is his to place"
+  MOD-SPEC-BLOCK:
+    id: module:emerge:spec-block
+    path: emerge/kinds/spec/block.eg
+    phase: SE1_a_spec_is_an_emerge_file (slice b, 0.60.878)
+    state: built 0.60.878
+    test: emerge/kinds/spec/tests/block.eg (7 passed; one mutation caught: a synthesized block landing unchecked, 6/7)
+    his: "each as blocks to fill in or synthesize." · "like each block can be gated, also."
+    exports:
+      - "blocks(spec_text, shape, synth) → { ok, spec, blocks: [{ name, state, line, box, why }], gaps: [{ box, line, why }], why } state filled, synthesized or gap"
+      - "blocks_file(path, shape, synth)"
+    relationalfield_pipeline:
+      - "a block is filled when the spec states it whole, synthesized when its synthesizer gives it whole, else a gap named with its line"
+      - "a synthesized block passes the same schema as a filled one (shape.eg check_box); a synthesizer that gives nothing, the wrong block, or a short one leaves a gap that says so"
+      - "block.eg holds no synthesizer: they are the caller's, by block name; each sees the spec, the block as written, and the blocks settled before it"
+    open:
+      - "the synthesizers: SE2 (identity, context, intent), SE3 (contract, end state), SE10 (a build agent behind its relational field)"

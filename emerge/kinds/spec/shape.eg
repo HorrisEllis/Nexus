@@ -9,6 +9,10 @@
 //   shape_of(kind_text)     → { ok, boxes: [name], schemas: { <name>: { needs, at_least, each } }, why } the shape, read from the kind file
 //   check(spec_text, shape) → { ok, spec, refused: [{ box, line, why }], why } every refusal, not only the first
 //   check_file(path, kind_path) → the same, from two files
+//   schemas_from(box)       → { ok, boxes, schemas, why } any box that names boxes = [...] and holds a schema box for each (the kind's shape;
+//                             a template, template.eg). One reader for both, so a template is read exactly as the kind's shape is.
+//   check_box(b, path, schema, schemas) → [{ box, line, why }] one block against its schema (block.eg checks a filled block and a
+//                             synthesized one with this same call: his 2026-12-04, "a filled block and a synthesized one pass the same gate")
 use "../core/box.eg" as bx
 
 fn _list(v: any): list {
@@ -32,16 +36,25 @@ fn shape_of(kind_text: string): map {
   if kind == null { return { ok: false, boxes: [], schemas: {}, why: "the kind file declares no spec kind" } }
   let sh = _named(kind.boxes, "shape")
   if sh == null { return { ok: false, boxes: [], schemas: {}, why: "the spec kind declares no shape box" } }
+  let r = schemas_from(sh)
+  if not r.ok { return { ok: false, boxes: [], schemas: {}, why: "the shape " + r.why } }
+  return { ok: true, of: kind.name, boxes: r.boxes, schemas: r.schemas, why: "" }
+}
+
+/** a box's boxes = [...] and its schema boxes, read as values; every named box must have a schema of its own */
+fn schemas_from(sh: map): map {
   var schemas = {}
   for s in sh.boxes {
     schemas[s.name] = { needs: _list(get(s.fields, "needs", [])), at_least: get(s.fields, "at_least", 0), each: get(s.fields, "each", null) }
   }
   let boxes = _list(get(sh.fields, "boxes", []))
   for n in boxes {
-    if not has(schemas, n) { return { ok: false, boxes: [], schemas: {}, why: "the shape names a box \"" + n + "\" with no schema of its own" } }
+    if not has(schemas, n) { return { ok: false, boxes: [], schemas: {}, why: "names a box \"" + n + "\" with no schema of its own" } }
   }
   return { ok: true, boxes: boxes, schemas: schemas, why: "" }
 }
+
+fn check_box(b: map, path: string, schema: map, schemas: map): list = _box(b, path, schema, schemas)
 
 fn _has_part(b: map, name: string): bool = has(b.fields, name) or _named(b.boxes, name) != null
 
