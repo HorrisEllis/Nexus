@@ -6,14 +6,14 @@ context: >-
   pipeline phase SE10_the_gaps_to_the_agents of
   docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec
 intent: null
-summary: SE10_the_gaps_to_the_agents (?) — 2 file(s)
+summary: SE10_the_gaps_to_the_agents (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796997323681
+exported_at: 1796999658050
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796997323681
-lastSeenAt: 1796997323681
+firstSeenAt: 1796999658050
+lastSeenAt: 1796999658050
 fingerprint: null
 payload:
   id: SE10_the_gaps_to_the_agents
@@ -24,8 +24,9 @@ payload:
   files:
     - emerge/kinds/spec/briefs.eg
     - cos/automation/deps.eg
+    - raid/pipeline/code-piece.eg
   depends_on:
     - SE9_emit_what_is_determined
   blocks: []
   spec: null
-  graph: d056ee6d7140633c
+  graph: ee6fdf27288fc74e

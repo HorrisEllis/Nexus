@@ -25,10 +25,10 @@ fn file(r: map, path: string): any {
 test "each part its own file; a stated body as stated, every other body a marked hole with its brief" {
   let r = EM.out(two_bodies(), SHAPE)
   expect r.ok and map(r.holes, fn(h) = h.part) == ["reader"], r.why
-  expect find_text(file(r, "store.eg"), "return \{ bytes: \"abc\" \}") >= 0, file(r, "store.eg")
-  expect find_text(file(r, "reader.eg"), "gap \"body:reader.body: the body of reader is not stated; its brief is reader.brief.eg\" pressure") >= 0, file(r, "reader.eg")
-  expect file(r, "reader.brief.eg") != null and file(r, "store.brief.eg") == null
-  expect map(r.files, fn(f) = f.path) == ["store.eg", "format.eg", "reader.eg", "reader.brief.eg", "reader.bundle.eg", "reader.test.eg", "reader.relationalfields.eg", "reader.emitted.eg"], json(map(r.files, fn(f) = f.path))
+  expect find_text(file(r, "store.body.eg"), "return \{ bytes: \"abc\" \}") >= 0 and find_text(file(r, "store.eg"), "use \"./store.body.eg\" as BODY") >= 0, file(r, "store.body.eg")
+  expect find_text(file(r, "reader.body.eg"), "gap \"body:reader.body: the body of reader is not stated; its brief is reader.brief.eg\" pressure") >= 0, file(r, "reader.body.eg")
+  expect file(r, "reader.brief.eg") != null and file(r, "store.brief.eg") == null and file(r, "reader.ask.eg") != null and file(r, "store.ask.eg") == null
+  expect map(r.files, fn(f) = f.path) == ["store.eg", "store.body.eg", "format.eg", "format.body.eg", "reader.eg", "reader.body.eg", "reader.brief.eg", "reader.ask.eg", "reader.bundle.eg", "reader.test.eg", "reader.check.eg", "reader.relationalfields.eg", "reader.emitted.eg"], json(map(r.files, fn(f) = f.path))
 }
 
 test "the same spec emitted twice is byte-equal" {
@@ -54,7 +54,9 @@ test "the brief carries only its part, its neighbours and what its fields requir
 test "the manifest records each file with its SHA-256, and the holes" {
   let r = EM.out(two_bodies(), SHAPE)
   let m = BX.parse(file(r, "reader.emitted.eg"), []).boxes[0]
-  expect m.kind == "emitted" and len(m.boxes) == 7 and m.fields.holes == ["reader"], json(m.fields)
+  expect m.kind == "emitted" and m.fields.holes == ["reader"], json(m.fields)
+  let n = len(r.files) - 1
+  expect len(m.boxes) == n and n == 12, str(len(m.boxes)) + " of " + str(len(r.files))
   expect m.boxes[0].fields.path == "store.eg" and m.boxes[0].fields.sha256 == hex(sha256(bytes(file(r, "store.eg")))), json(m.boxes[0].fields)
 }
 

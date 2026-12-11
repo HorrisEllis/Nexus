@@ -38,7 +38,7 @@ fn compile(spec_text: string, shape: map, sources: list, checks: map, dir: strin
   let d = D.of(spec, {})
   let rf = RF.of(spec)
   let ax = AX.of(spec, checks)
-  let em = EM.out(spec_text, shape)
+  let em = EM.out_in(spec_text, shape, dir, "")
   var pipeline = null
   if em.ok {
     // only the holes no source filled go on to be generated (SE5)

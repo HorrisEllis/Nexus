@@ -52,20 +52,19 @@ test "it compiles itself: its shape met, no cycle, a field on every edge, none w
   let c = compiled()
   expect c.ok, c.why
   expect c.shape.ok and c.dag.cycle == null and len(c.missing) == 0 and len(c.weaker) == 0, json(c.weaker)
-  expect slice(c.dag.order, 0, 3) == ["gap:kind text", "gap:spec text", "shape"] and c.dag.order[len(c.dag.order) - 3] == "compile", json(c.dag.order)
+  expect c.dag.order[0] == "shape" and len(filter(c.dag.order, fn(n) = starts_with_text(n, "gap:"))) == 0 and c.dag.order[len(c.dag.order) - 3] == "compile", json(c.dag.order)
 }
-
-// what it is handed from outside (the kind's text, the spec's text) no part gives: the compiler names both as gaps, which is true; a spec
-// has no field yet for "handed in" (asked of him, 0.60.885)
-test "its gaps are exactly the bodies it does not state, one per part, and the two texts it is handed" {
+// what it is handed from outside (the kind's text, the spec's text): named in its parts block as handed (his 2026-12-11 "yes?" to a field
+// for it, 0.60.886), so neither is a gap; before, both were (0.60.885)
+test "its gaps are exactly the bodies it does not state, one per part; the two texts it is handed are named, not gaps" {
   let c = compiled()
   let names = map(parts(), fn(p) = p.name)
-  expect len(names) == 17 and len(c.gaps) == 19, json(map(c.gaps, fn(g) = g.id))
-  expect map(slice(c.gaps, 0, 2), fn(g) = g.id) == ["chain:kind text", "chain:spec text"], json(map(c.gaps, fn(g) = g.id))
+  expect len(names) == 17 and len(c.gaps) == 17, json(map(c.gaps, fn(g) = g.id))
+  expect len(filter(c.gaps, fn(g) = g.source == "chain")) == 0, "the two texts it is handed are named handed (0.60.886), so no gap: " + json(map(c.gaps, fn(g) = g.id))
   for g in c.gaps {
     expect (g.source == "body" and _in(names, replace(replace(g.id, "body:", ""), ".body", ""))) or g.source == "chain", g.id
   }
-  expect len(c.pipeline.tasks) == 18 and c.pipeline.tasks[17].id == "whole", str(len(c.pipeline.tasks))
+  expect len(c.pipeline.tasks) == 17 * 2 + 1 and c.pipeline.tasks[34].id == "whole", str(len(c.pipeline.tasks))
 }
 
 test "map and terrain agree: every module a part uses is a part before it in the DAG" {
@@ -101,7 +100,7 @@ test "the axiom it names holds of every hand-written module" {
 test "compiled twice, it is the same bytes" {
   let a = compiled().emitted.files
   let b = compiled().emitted.files
-  expect len(a) == len(b) and len(a) == 17 + 17 + 4, str(len(a))
+  expect len(a) == len(b) and len(a) == 17 * 4 + 5, str(len(a))
   var i = 0
   while i < len(a) {
     expect a[i].text == b[i].text, a[i].path

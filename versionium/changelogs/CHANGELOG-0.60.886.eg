@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.886: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-886-2026-12-11-spec-pipeline-on-the-engine : section id "changelog.0.60.886.s-0-60-886-2026-12-11-spec-pipeline-on-the-engine" uuid "0b6a1f3e-5d27-4c8e-9a41-7f2c3e88d886" {
+  # 0.60.886 — 2026-12-11 — each compiled spec's pipeline runs on the automation engine, its steps agnostic
+  James, 2026-12-11: "i want each pipeline to use the automation engine. like can you expand each steps." · "not step spec." · "the steps are agnostic." · "yes?" · "copilot is in raid"
+
+  - Each hole of a compiled spec is two steps the engine already has: <part>-fill, a script step running raid/pipeline/code-piece.eg
+    (one function, any function) on the hole's question <part>.ask.eg, its model the step's agent ladder ({{vars.agent}}), gate emerge;
+    <part>-check, a script step running the emitted S.check.eg on the part's own edges, gate build-pieces. whole checks every edge, gate check.
+    A fill waits on the check of every hole it takes from. A spec-only step program was written and removed the same turn ("not step spec").
+  - emit.eg: each part's body is its own file (<part>.body.eg), each hole's question <part>.ask.eg, S.check.eg the fields as one program.
+  - The pipeline passes raid/automation/pipeline.js validate(); its checks ran through raid/automation/scripts.js before filling: format
+    missing 1, reader missing 2, whole 1 of 5. The fill by a model through the engine is not yet proven (the 3b was still on the first hole).
+  - A spec names what its caller hands it (parts: handed = [...]); such a need is not a gap. The compiler's own spec: 17 gaps, its bodies.
+  - Emerge's core coding loop (lang/core/coding.eg) no longer ends a run on a model line the lexer cannot split; that try fails and the next
+    is told. A test reproduces the crash without the guard.
+  - Found in the first run: briefs.eg wrote {vars.agent} (Emerge strings fill in braces), so no model reached the step; the test now checks it.
+  - Tests: spec suite 99 passed, 0 failed; coding 7/0; code-piece 4/4. Copilot's place: RAID (his).
+}

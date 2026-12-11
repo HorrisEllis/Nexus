@@ -197,17 +197,17 @@ modules:
     id: module:emerge:spec-emit
     path: emerge/kinds/spec/emit.eg
     phase: SE9_emit_what_is_determined (0.60.884)
-    state: built 0.60.884
-    test: emerge/kinds/spec/tests/emit.eg (6 passed); the emitted S.test.eg built and run (holes fail, filled pass)
-    exports: ["out(spec_text, shape) → { ok, spec, files: [{ path, text }], holes: [{ part, gap, tension }], why }", "write_out(r, dir) → [path]"]
+    state: built 0.60.884; expanded 0.60.886 (each part's body its own file, each hole's question <part>.ask.eg, S.check.eg the fields as one program the engine runs)
+    test: emerge/kinds/spec/tests/emit.eg (6 passed, 0.60.886); the emitted S.test.eg built and run (holes fail, filled pass)
+    exports: ["out(spec_text, shape) → { ok, spec, files: [{ path, text }], holes: [{ part, gap, tension }], why }", "out_in(spec_text, shape, dir, model) → the same, its questions writing into dir", "body_name(spec, part)", "examples_of(spec, p)", "write_out(r, dir) → [path]"]
     relationalfield_pipeline: ["each part its own file", "a hole is Emerge's gap statement naming its gap and its brief", "twice byte-equal", "each file's SHA-256 in the manifest"]
   MOD-SPEC-BRIEFS:
     id: module:emerge:spec-briefs
     path: emerge/kinds/spec/briefs.eg
     phase: SE10_the_gaps_to_the_agents (0.60.884)
-    state: built 0.60.884
-    test: emerge/kinds/spec/tests/briefs.eg (5 passed)
-    exports: ["plan(r, dir, prereqs) → pipeline payload", "envelope(p, system)", "file_text(e)", "write_to(e, folder) → path"]
+    state: built 0.60.884; expanded 0.60.886 (his "expand each steps" · "the steps are agnostic": per hole <part>-fill, a script step running raid/pipeline/code-piece.eg on its question, gate emerge; <part>-check, a script step running S.check.eg, gate build-pieces; whole, gate check)
+    test: emerge/kinds/spec/tests/briefs.eg (7 passed, 0.60.886); validated by raid/automation/pipeline.js validate(); its steps run by raid/automation/scripts.js
+    exports: ["plan(r, dir, prereqs) → pipeline payload", "task_id(part, step)", "envelope(p, system)", "file_text(e)", "write_to(e, folder) → path"]
     relationalfield_pipeline: ["every hole is a step", "no step's input carries more than its part", "each step waits on the holes it takes from"]
     open: ["the runner per step (raid/pipeline/code-piece.eg): coder's reading, to confirm"]
   MOD-SPEC-COMPILE:

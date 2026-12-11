@@ -51,6 +51,25 @@ test "SE3: a need no part gives is a gap, reported and not refused" {
   expect r.ok, r.why
 }
 
+test "a need the spec names as handed from outside is not a gap: the caller gives it (his 2026-12-11, \"yes?\")" {
+  var s = spec()
+  var e = SH.block(s, "end_state")
+  var item = e.boxes[0]
+  item.fields.needs = ["text", "proof"]
+  e.boxes = [item]
+  var pb = SH.block(s, "parts")
+  pb.fields.handed = ["proof"]
+  var kept = []
+  for x in s.boxes {
+    if x.name == "end_state" { kept = push(kept, e) } else if x.name == "parts" { kept = push(kept, pb) } else { kept = push(kept, x) }
+  }
+  s.boxes = kept
+  let p = CH.plan(s)
+  expect len(p.gaps) == 0 and p.from_outside == [{ need: "proof", wanted_by: "reads_own" }] and p.handed == ["proof"], json(p)
+  let r = SH.check(ID.canonical(s), SHAPE)
+  expect r.ok, r.why
+}
+
 test "an end-state item that names no needs is refused by the shape, naming it" {
   let src = replace(read_file(FIXTURE), "      needs = [\"text\"]\n", "")
   let r = SH.check(src, SHAPE)

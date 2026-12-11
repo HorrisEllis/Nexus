@@ -1,4 +1,4 @@
-// emerge/kinds/spec/tests/briefs.eg — every hole a step, its brief only its part (MOD-SPEC-BRIEFS, SE10). Run from the repository's folder:
+// emerge/kinds/spec/tests/briefs.eg — every hole a fill and a check on the automation engine, agnostic steps (0.60.886) (MOD-SPEC-BRIEFS, SE10). Run from the repository's folder:
 // emerge.exe emerge/kinds/spec/tests/briefs.eg -o <exe> --test --target windows, then the exe.
 // SE10's proof: "a fixture spec with two holes compiles to a pipeline of two steps; filled and gated, the whole spec's tests pass" (the second
 // half run on the emitted files: the map's ADDENDUM 0.60.884).
@@ -6,6 +6,7 @@ use "../shape.eg" as SH
 use "../emit.eg" as EM
 use "../dag.eg" as D
 use "../briefs.eg" as BR
+use "../../core/box.eg" as BX
 
 let SHAPE = SH.shape_of(read_file("emerge/kinds/spec.eg"))
 fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
@@ -13,36 +14,57 @@ fn base(): string = read_file("emerge/kinds/spec/tests/fixtures/reader.spec.eg")
 fn one_body(): string = replace(base(), "      fails = \"nothing stored\"\n", "      fails = \"nothing stored\"\n      body = \"return \{ bytes: \\\"abc\\\" \}\"\n")
 
 fn planned(): map {
-  let r = EM.out(one_body(), SHAPE)
+  let r = EM.out_in(one_body(), SHAPE, "out/reader", "")
   return BR.plan(r, "out/reader", D.of(SH.read(one_body()).spec, {}).prereqs)
 }
 
-test "two holes compile to a pipeline of two steps, and the whole spec's tests after them" {
+test "two holes: each a fill step and a check step, and the whole spec's check after them" {
   let p = planned()
-  expect p.format == "nexus-pipeline" and map(p.tasks, fn(t) = t.id) == ["fill-format", "fill-reader", "whole"], json(map(p.tasks, fn(t) = t.id))
-  expect p.tasks[2].depends_on == ["fill-format", "fill-reader"], json(p.tasks[2].depends_on)
+  expect p.format == "nexus-pipeline" and map(p.tasks, fn(t) = t.id) == ["format-fill", "format-check", "reader-fill", "reader-check", "whole"], json(map(p.tasks, fn(t) = t.id))
+  expect p.tasks[4].depends_on == ["format-check", "reader-check"] and p.tasks[1].depends_on == ["format-fill"], json(map(p.tasks, fn(t) = t.depends_on))
 }
 
-test "each step waits on the holes it takes from, through stated parts too" {
+test "each fill waits on the checks of the holes it takes from, through stated parts too" {
   let p = planned()
-  expect p.tasks[0].depends_on == [] and p.tasks[1].depends_on == ["fill-format"], json(map(p.tasks, fn(t) = t.depends_on))
+  expect p.tasks[0].depends_on == [] and p.tasks[2].depends_on == ["format-check"], json(map(p.tasks, fn(t) = t.depends_on))
 }
 
-test "no step's input carries more than its part: its brief, its file, its tests" {
+test "the steps are agnostic: script steps and gate types the engine has; the spec is only in their arguments" {
   let p = planned()
-  let i = p.tasks[1].step.config.input
-  expect i.brief == "out/reader/reader.brief.eg" and i.file == "out/reader/reader.eg" and i.tests == "out/reader/reader.test.eg", json(i)
-  expect sort_by(keys(i), fn(k) = k) == ["brief", "file", "fn", "gap", "params", "tension", "tests"], json(keys(i))
+  for t in p.tasks {
+    expect t.step.type == "script" and keys(t.step.config.input) == ["args"] and not has(t, "gives"), t.id
+  }
+  expect p.tasks[2].step.config.script == "raid/pipeline/code-piece.eg" and p.tasks[2].step.config.input.args == "out/reader/reader.ask.eg \{\{vars.agent\}\}" and find_text(json(p.tasks[2].step), "\{\{vars.agent\}\}") >= 0, json(p.tasks[2].step)
+  expect p.tasks[3].step.config.script == "out/reader/reader.check.eg" and p.tasks[3].step.config.input.args == "reader", json(p.tasks[3].step)
+  expect map(p.tasks, fn(t) = t.gate.type) == ["emerge", "build-pieces", "emerge", "build-pieces", "check"], json(map(p.tasks, fn(t) = t.gate))
+  expect has(p.vars, "agent"), json(p.vars)
+}
+
+test "a fill's question is its part only, and writes into its body file" {
+  let r = EM.out_in(one_body(), SHAPE, "out/reader", "")
+  var ask = ""
+  for f in r.files {
+    if f.path == "reader.ask.eg" { ask = f.text }
+  }
+  let q = BX.parse(ask, []).boxes[0].fields
+  expect q.name == "reader_reader" and q.params == ["have"] and q.into == "out/reader/reader.body.eg", json(q)
+  expect q.examples == ["has(reader_reader(\{\"form\": \"form\"\}), \"text\")", "has(reader_reader(\{\"form\": \"form\"\}), \"log\")"], json(q.examples)
+  expect find_text(q.does, "abc") < 0 and not has(q, "model"), q.does
 }
 
 test "the pipeline is a node envelope, read back the same" {
   let e = BR.envelope(planned(), "emerge")
   expect e.envelope == 1 and e.type == "pipeline" and e.id == "spec-reader" and e.payload.format == "nexus-pipeline"
   let back = parse_json(BR.file_text(e))
-  expect back.payload.tasks[1].id == "fill-reader" and back.summary == "2 holes to fill", json(back.summary)
+  expect back.payload.tasks[2].id == "reader-fill" and back.summary == "2 holes to fill", json(back.summary)
 }
 
-test "a spec with no hole is a pipeline of one step: its tests" {
+test "a task id the engine takes, cut to 41" {
+  expect BR.task_id("a part.name", "fill") == "a-part-name-fill"
+  expect len(BR.task_id("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", "check")) == 41
+}
+
+test "a spec with no hole is a pipeline of one step: its check" {
   var t = replace(one_body(), "      fails = \"bytes that are not the format\"\n", "      fails = \"bytes that are not the format\"\n      body = \"return \{ form: have.bytes \}\"\n")
   t = replace(t, "      fails = \"a form with no text\"\n", "      fails = \"a form with no text\"\n      body = \"return \{ text: have.form, log: \\\"read\\\" \}\"\n")
   let p = BR.plan(EM.out(t, SHAPE), "out/reader", D.of(SH.read(t).spec, {}).prereqs)

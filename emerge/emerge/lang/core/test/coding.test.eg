@@ -26,6 +26,12 @@ test "his expectation is what catches it: the same line fails when he says what 
   expect r.passed != true and r.check != "", str(r)
 }
 
+test "a model line the lexer cannot split fails that try; it never ends the run (2026-12-11, the first fill through the automation engine)" {
+  let open = fn(words, grammar, heat) = { text: "let s = \"abc", why: null }
+  let r = C.code(AC.start(), open, "a name", "fn named(t) \{\n", {})
+  expect r.passed != true and find_text(str(r.why), "could not be read") >= 0, str(r)
+}
+
 // the gate's memory (his, 2026-12-09: "gates as working memory" · "just ledger.eg" · "coresname.ledge.eg"): one <name>.ledger.eg, read first, written by every try
 use "../../cie/ledger_eg.eg" as LE
 fn _gate(n: string): string {

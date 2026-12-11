@@ -32,6 +32,8 @@ field spec_compiler : spec id "spec.spec_compiler" uuid "d9cf70b2-c27d-4457-a9a3
     }
   }
   field parts : parts id "spec.spec_compiler.parts" uuid "c59a4e58-3817-42ec-9aed-4abfcbadeeb8" {
+    // what its caller hands it (his, 2026-12-11: "yes?"): the kind's text and the spec's, read by the handler, given by no part
+    handed = ["kind text", "spec text"]
     field shape : part id "spec.spec_compiler.parts.shape" uuid "41f518cd-51f8-4bbf-bfe9-5c51e21060a6" {
       file = "emerge/kinds/spec/shape.eg"
       takes = ["kind text", "spec text"]

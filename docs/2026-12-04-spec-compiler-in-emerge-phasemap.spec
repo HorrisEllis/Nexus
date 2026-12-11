@@ -102,7 +102,7 @@ spec:
         A spec is an Emerge file of kind spec (boxes, AD2), checked by Emerge's own checker, using Pillar's primitives as its vocabulary; the
         compiler is the spec kind's handler (AD3), not a separate program. YAML is not read.
     SE_D4_the_old_compiler_stays_until_replaced:
-      status: "PROPOSED (the coder's reading of his CIE_D7; his to confirm)"
+      status: "DECIDED 2026-12-11 (his): \"The old spec compiler. Comparing it against the new one and archiving it is your call. do it.\" (was PROPOSED, the coder's reading of his CIE_D7; acted on 0.60.887)"
       text: >-
         idearium/spec-engine/spec-compiler keeps serving Idearium until the Emerge compiler gives the same determined output on the specs
         that matter (SE10's proof); then it is archived (§0.3), not deleted.
@@ -426,7 +426,7 @@ spec:
       status: "DONE 0.60.884: emerge/kinds/spec/briefs.eg plan(): one step per hole, each waiting on the holes it takes from, its input only its brief, file and tests, then the whole spec's tests; a nexus-pipeline node envelope written to the owning system's folder; 5/5. Two holes emitted, 1 pass 4 fail; both filled, 5/5. The runner per step (raid/pipeline/code-piece.eg) is the coder's reading, to confirm. cos/automation/deps.eg not changed (it already grows branches)"
       depends_on: [SE9_emit_what_is_determined]
       axioms: ["his 2026-12-04: The rest are gaps that need filled in by the build agents", "CC-004 one node per chunk", "IF22 the ladder"]
-      files: [emerge/kinds/spec/briefs.eg, cos/automation/deps.eg]
+      files: [emerge/kinds/spec/briefs.eg, cos/automation/deps.eg, raid/pipeline/code-piece.eg]
       does: >-
         Each open gap becomes one step of a pipeline in COS (a .pipeline the compiler writes), its brief only its part, takes, gives, tests
         and neighbours; the ladder per step: Pillar reuse, then the graphs' predictive table (GL1, word by word, each word a gate), then a small
@@ -440,6 +440,15 @@ spec:
         does. Each system keeps its own pipelines in its own folder and serves them; COS imports them by route and runs them (already built:
         cos/pipeline/index.js sync() with registry.json pipelineSources, Idearium and Clear Glass so far, docs/2026-10-25-automation-engine-
         to-orchestrator-phasemap.spec). The compiler writes the .pipeline into the owning system's folder, never COS's (§5.9).
+      expanded_2026_12_11_engine_steps: >-
+        James, 2026-12-11: "i want each pipeline to use the automation engine. like can you expand each steps." · "not step spec." · "the
+        steps are agnostic." (0.60.886) Each hole is two steps the engine already has, and the spec is only in their arguments: <part>-fill,
+        a script step running raid/pipeline/code-piece.eg (one function, any function: Emerge's core first, then the model the step's agent
+        ladder hands each attempt as {{vars.agent}}, IF22; his examples built and run natively) on the hole's question <part>.ask.eg (an
+        Emerge field: its name, does, examples (it gives each give), into: its body file), gate emerge; <part>-check, a script step running
+        the emitted S.check.eg on the part's own edges, gate build-pieces (missing at most 0). whole runs S.check.eg on every field, gate
+        check. A fill waits on the check of every hole it takes from. A step program for spec steps (raid/pipeline/spec-step.eg) was
+        written and removed the same turn: his "not step spec".
 
     SE11_it_compiles_itself:
       status: "DONE 0.60.885: emerge/kinds/spec/spec-compiler.spec.eg compiled by emerge/kinds/spec/compile.eg: shape met, no cycle, 32 relational fields none missing or weaker, its gaps exactly the 17 bodies plus the two texts it is handed; every module uses only parts the DAG puts before it; its no-model axiom holds of every module; twice byte-equal; 6/6. Opening a spec compiles it (the spec kind runs, emerge/kinds/spec.eg's handler). Open, his: the old compiler compared on the specs that matter and archived (SE_D4)"
@@ -778,3 +787,21 @@ spec:
 #     gaps 4, reuse 4, dag 4, relationalfield 6, axioms 4, emit 6, briefs 5, self 6 = 92 passed, 0 failed.
 #   - Open, his: the old compiler compared on the specs that matter and archived (SE_D4); "handed in" inputs as a spec field; whether each
 #     .pipeline step's runner is raid/pipeline/code-piece.eg; drawbridges and schemas as reuse sources; map and terrain read back (SE9's expansion).
+
+# ── ADDENDUM 2026-12-11 (0.60.886) — SE10 expanded: each hole two engine steps; a spec names what it is handed; SE_D4 his ──
+# James, 2026-12-11: "i want each pipeline to use the automation engine. like can you expand each steps." · "not step spec." · "the steps
+# are agnostic." · "yes?" (to: should a spec be able to name what it's handed from outside?) · "copilot is in raid" · on SE_D4: "The old spec
+# compiler. Comparing it against the new one and archiving it is your call. do it." · "i told you to" (said when the coder parked it).
+#   - SE10 expanded (see expanded_2026_12_11_engine_steps): per hole <part>-fill (script raid/pipeline/code-piece.eg on <part>.ask.eg,
+#     gate emerge) and <part>-check (script S.check.eg <part>, gate build-pieces); whole (gate check). Validated by the engine; checks run
+#     through its script runner before filling (format missing 1, reader 2, whole 1/5). OPEN: the fill by a model through the engine (the
+#     3b took over 15 minutes on the first hole and was stopped to spare his usage); run it next, then the gates open or hold.
+#   - chain.eg: parts' handed = [...]; a need named there is from outside, not a gap; emit hands it to every check (HANDED). The self-spec
+#     names its two: its gaps are the 17 bodies.
+#   - Emerge's core (lang/core/coding.eg): a model line with an unterminated string ended code-piece.eg's run; now it fails that try only.
+#   - SE_D4 DECIDED (his). 0.60.887, next: the comparison harness is written (_archive/2026-12-11-old-spec-compiler/compare.js, not yet
+#     run: it needs js-yaml resolved from the Nexus folder); then the move, with its live callers: Idearium's api/index.js (6554, 10372),
+#     compiler-bridge.js 233, phase-specs.cjs 46 (specIds), the HTTP callers (guardian/server.js 3089, lib/build-pipeline.js 109,
+#     lib/spec-collect.js 136, raid/copilot/module-builder.js 702), tests/modules/test-substrate-spec.test.js, tests/nexus-full-audit.js,
+#     lib/cli/diagnose.js. Found reading it: kg-builder drops a dep whose id it does not know when it has no name (no edge, no BLACK).
+#     Of the specs that matter, 18 have modules; cos-console.spec, cos-design-v1.7.0.spec and cos.spec are not YAML (neither compiler reads them).

@@ -2081,8 +2081,8 @@ payload:
       data/tests/adapt/svc.ledger: 2ba60c4b3c8bcc47d9df973a109973637b0a78e291b0a8859a1ff89435583bfe
       data/tests/api/core/field.ledger.eg: ff70bf15d5fd75b796a1e6e95167a2dd288b8510c2242901610dd87f3c719e2b
       data/tests/api/service.ledger.eg: 7efc60f5bc0a82adc9aaf7ac529813cd108614d010321fcbdd3ee339887f9d1a
-      data/tests/coding/add2.ledger.eg: ffb598c7847f9c27f91f44ec01304871d28e071af002cc317f555f6e92873dc3
-      data/tests/coding/add3.ledger.eg: bf1ec9a78be3cacbb13b56868567d41d4662cb9abb49530a5edf801422cc15a6
+      data/tests/coding/add2.ledger.eg: 7cef7749a14e71a4444ed93dc050a8b2b657ea9930fa44d3f029b008ef4fc6b5
+      data/tests/coding/add3.ledger.eg: 1759fb883cea728d509b8e2cdedfcab225667460e6709aa4cef6597fb3f0544c
       data/tests/convert-json/big.json: 8d8113742a554fba0752f0a50512c9730c8f26ebdd19b9d469f01170b5d4e305
       data/tests/convert-json/good.eg: 4708f26da5cc0f600d61bf15e07c400b7c8d418b68d4ed97898562bf943a3010
       data/tests/convert-json/good.json: 8ac949ae55a08f9e33198ed57500e80538cd6a02090535b96560cf8df670a042
@@ -2356,12 +2356,12 @@ payload:
       emerge/lang/contract.js: e43d8aa5dcf48fedc48c2c9be6a435445dee4c0457b4acf9a042d05c6fe48bbc
       emerge/lang/core/autocomplete.eg: 498e76d36fea9e178e0b448df2a127cd20a796214ac61c2a8d1e9c36a8757113
       emerge/lang/core/autocorrect.eg: c19da6f460052cdeeea8c57266d83bc0ca5c79e9d6b9222c2ec013a0612c5e7c
-      emerge/lang/core/coding.eg: 886b3aefeea3ff17fb439499561525047dff3b05934c5464b8a19beaf00962e8
+      emerge/lang/core/coding.eg: 6a66bd03a3424a793e919fec424787027cf440c1e684d95b14b4848fe6b37b12
       emerge/lang/core/prelude.eg: fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a
       emerge/lang/core/primitives.eg: 823a084d774b127849854920c75a984eba2963b8a6b81e86115f8f8cba73cbdd
       emerge/lang/core/selftest.eg: 7a1b4f60fde76fb51565a73b189279bd4d1f3f8312e0a17d4a30b53f0c9bb56b
       emerge/lang/core/test/autocomplete.test.eg: c361cf77496f9fae7bf93071303889d331eb8f46137a96fc6151d5b2674e36e6
-      emerge/lang/core/test/coding.test.eg: 7bb086a21aaf5bd2ab4baa74732182727330714fa2a2d997697c95ba6f925c12
+      emerge/lang/core/test/coding.test.eg: da058c4da616eb38ea418168a3f3cdb07370b6324b5c9e346ac5665bf1203f7f
       emerge/lang/core/when.eg: 01da9a67a84a14e5ea0f942720d0777abb5cfc55ec231eb8d43dd0add083ba05
       emerge/lang/eg.js: f172bb8396cc84867f19d2817f3ec924a7ace6f38bb5949ec8ebe30ca09b0296
       emerge/lang/emerge-lang.spec: 73c268cfd197ccd48a1da1dbdcd78593890a0405a14c33cede6c52a8169c3ebd
@@ -2563,7 +2563,7 @@ payload:
       emerge/spec/emerge.spec: 400e575daf30aef13f0e3533cffec73574cd2073162ed027a7b0cb16b3f1709b
       emerge/spec/learn.spec: 5c8c7cac46202f07da01ac633c7f1cffb0be16913f292aec1b56faaf9df3dab5
       emerge/spec/say.spec: 7f17496fa8456580ed8f6f662e6aecf5d1c047436937c916d958736af535d82d
-      emerge/spec/spec-kind.spec: 5aca71630b9a07853f0d2a90bb7344c88ee1c0d2f4761bed03853e7a876a08cc
+      emerge/spec/spec-kind.spec: f2b9f7c840bf5409a43550ac862afcbc7c2ea0af87dec5f5ab2f2be114c82a43
       emerge/template/nexus-system.template.json: 0f3c413e0a8c753745a0de4b2148873a8c32765164fd3133b5afe7957e3684b8
       emerge/test/core.test.js: ad5ab8278ac6286beb8fca7d1e19b24f8f095a900b016d8ad95af878bb64d935
       emerge/test/debug.test.js: 134084ce638d0c122e60cbef2f391035925acacfd97baa74902faa403586b9c6
@@ -2608,13 +2608,13 @@ payload:
       kinds/spec.eg: 49ef9ab37ed49620ce0fc12fb4d1d951f6db26bc7f127c0b52c743db7ec25a70
       kinds/spec/axioms.eg: 2876215367b30e47b0b61fc8712c54c1656174e5cbf345e1108fe856d9cd8a31
       kinds/spec/block.eg: 5f7897916158eefd363f0ff06179a25bbc64539b540e045d7b48564b94e730f1
-      kinds/spec/briefs.eg: 3428ff4e9f487406e46047d96270ea06ee333ecf005cd8a9831df820285f7e3b
-      kinds/spec/chain.eg: d3f8fb136da7e454f3dd8772e0c88454bbc860207f98e811b2148b3a5f70be49
-      kinds/spec/compile.eg: a8d1da3d03592bd1f01395f45a754a3791905adfaaefa521a003c0cdeeeb6559
+      kinds/spec/briefs.eg: 50cbec81d05dfe56bb9ab680ec0dfc285f2cbfbbfba6294f0bcda2c80b7ce70b
+      kinds/spec/chain.eg: c8c19abab40bc835cec8fb2a4bb4ef407bd92015432916b18ba72075577f6fbd
+      kinds/spec/compile.eg: 3123dc3af6df4b6e1660da49b6ca8957c974623259cc820b61a0b4e8a77991fc
       kinds/spec/context.eg: 6e500d0c57b9beccf4924a4adfb6b56c960c93075701402af9c22fc7aea6af4e
       kinds/spec/contract.eg: 252056662528ec165536e9613c9a815b79365f84288c926eb0160ac683002203
       kinds/spec/dag.eg: 71d19ee4fa7db22755d0a9691ab95209b56891f35a3b6d47eddb27004a641a42
-      kinds/spec/emit.eg: 0c3c04553a69b896946151e8485c6439fc14e7335e66cd0651064421f5f3786c
+      kinds/spec/emit.eg: c76fe626e91cf317fd9b6d102d8540f9429f4261f7b8adb6d989e74ae55ac209
       kinds/spec/end_state.eg: 7c44ebaee816a1fe7b9caf6dcaeb01bef22a2c6f467d69ee4f066ccfe0f3f047
       kinds/spec/gaps.eg: 6edb794f8b422fcbbfa3f525525c375688297edfc6da71b29df4393b50688d88
       kinds/spec/genesis.eg: dae84596d1770a5544cd503dc8fda9aed2190b1abed704d60e29211b8dcbb7ef
@@ -2624,16 +2624,16 @@ payload:
       kinds/spec/relationalfield.eg: 842eb32417067b83c6912c92021c6dd1b387412303c7374be6cbb6b483451c61
       kinds/spec/reuse.eg: 4df7cf144a0c8a23979cbe84e748881e87e8ee0af48011fc797931184abcb0c6
       kinds/spec/shape.eg: e0d160ecc9ca9267609355fc2fd1ea264e1cf8bc3f6ee1311bfb7637dded283a
-      kinds/spec/spec-compiler.spec.eg: 82967c67bad85c7d2b8ce3bf8043d0bbf2992876ac8e8d6083b678e2c08a4b1f
+      kinds/spec/spec-compiler.spec.eg: f4526e5c45f2f128b72b1b149e1e55cd943379cb84f615ec1820e010c493b544
       kinds/spec/template.eg: 46fbc6d8d4882728b6a39ac0d2060cc71650251caaaaca319c23cb6ea0a6a0f5
       kinds/spec/tests/axioms.eg: 570bb7ed3898b27735d8eb9a18007399d7d0ac803c0954ea651d3398986e6f36
       kinds/spec/tests/block.eg: cb87bf06f1366f0a7348acc42abe242fe17c93c49d13427f83c4955db0decbbe
-      kinds/spec/tests/briefs.eg: 892fc75465060b6707b8dab6b99928835f5ac68725429c0dc2a13f8785552048
-      kinds/spec/tests/chain.eg: d28a4d37920bd2b47f7a618458d2c2c03e7b634188ad6d77d66c91070776ba32
+      kinds/spec/tests/briefs.eg: 5b836cbbf1b7c90568396bb09f787a81736511fcbf7034bf9aaac706c80b7b5b
+      kinds/spec/tests/chain.eg: 90d5358277d59a7e308ef7a68223db3c4ee7df152b146e62d1bcc9e34929cd91
       kinds/spec/tests/context_intent.eg: 4a1234a3db797388fae20af6b07b8de649a0ddb96366bbcad63c86b23bc9a2af
       kinds/spec/tests/contract_end_state.eg: 0dd3df5973f6c4940e8e9855fc2acaa45d872a42dd30b9a9622dbe47be1981a5
       kinds/spec/tests/dag.eg: d023989bc8d947645ec3b0045ed4584d48bf03c87acdeaec7cb4c0d647cf82a8
-      kinds/spec/tests/emit.eg: d79d1108a91f0d80199c39996e1e99e9945a827785f56e999a9070f190c10a5f
+      kinds/spec/tests/emit.eg: 445c0349c7e3d4b2c9eb17bbbc6ff6699449e42c75bf0e3d0487c3ea9f01aa11
       kinds/spec/tests/fixtures/reader.spec.eg: a53299fee7daecf52ffa244a5017714bb0afb9c2b7172bf0ffe0bd4b214750ad
       kinds/spec/tests/gaps.eg: 7b99a6fc7412b4975dd045d562ff92ee7215e606f81960570d7b249bfdd3589a
       kinds/spec/tests/genesis.eg: b21e4fd2ec8d00a4e15241e3776b043febb3f392f66b008c8a48cb07be957196
@@ -2641,7 +2641,7 @@ payload:
       kinds/spec/tests/identity.eg: 69069f4231034d37750cc898148a8fffb5327089f4029e55d65677e5b487a8f5
       kinds/spec/tests/relationalfield.eg: c8cd1ed2f01114bcaf9e5ea32d51fbdecc2804a236489e2273012194a0148e62
       kinds/spec/tests/reuse.eg: 9592db719d9e14a6501bceac2330741f81a317e220f1344a2a8ad0485f3435a6
-      kinds/spec/tests/self.eg: ee721c65c0bb8b514367e784f5325c3567d5f879cf5edb9eab2c9cabd4a43e13
+      kinds/spec/tests/self.eg: e8e873de8bc8bdc612563c9e365bfb51779beabe34302122a805a218fdd476c2
       kinds/spec/tests/shape.eg: ebcb52c4269bb245f47660c1146f86e199f1027b53f0d3185654af58d1a30ec4
       kinds/spec/tests/template.eg: 79a11b7b91e4523fcd80fdda6c35d66f6d090c453a05812dc0e3ef489eeb7a16
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
@@ -2826,7 +2826,7 @@ payload:
       phases/2026-11-29-warp-2-constraint-relational-field/graph/W4_a_request_translated_into_the_field-e98daeed5cf58374.graph: d8e1f67c5c82b45ba64e5e37331af1a309a71a800c94c6d691fcf5ced3b1d53f
       phases/2026-11-29-warp-2-constraint-relational-field/graph/W5_the_channel_at_the_hub-aa37ff576a42db16.graph: 37938e9700a8b47cc3dc488925adf0b3134d247ce1f9d016eed5a5086bbb4bd8
       phases/2026-11-29-warp-2-constraint-relational-field/graph/_superseded/W2_a_field_per_layer_by_synthesis-4fb424cfbc75f617.graph: b64777e904580a65e36f9cd8ad1cfd6f905f4814769e5111561ac9929b39f323
-      phases/2026-12-04-spec-compiler-in-emerge/SE10_the_gaps_to_the_agents.phase: 61cdc0b90963ee96aefd164a3a84db0f49997f2519653c7aa79206023e82bc1e
+      phases/2026-12-04-spec-compiler-in-emerge/SE10_the_gaps_to_the_agents.phase: f8d348393389c63eb16fa026712968e306c2cb239456f9bf38de10573b6f4b1e
       phases/2026-12-04-spec-compiler-in-emerge/SE11_it_compiles_itself.phase: d15cd31e8c5e59691375d7a64fb7df5c576c188ad873b0bc0bd97c23867d9e38
       phases/2026-12-04-spec-compiler-in-emerge/SE1_a_spec_is_an_emerge_file.phase: a918a0a2952034f43c6f5aeccf66dc7b2b10a70b6ff91fa7769f597f5cf9abe2
       phases/2026-12-04-spec-compiler-in-emerge/SE2_identity_context_intent.phase: f1284715eed5c46275ad3e1251f3a59c0f157fe8a6a3572ed66cae95977595c9
@@ -2837,7 +2837,7 @@ payload:
       phases/2026-12-04-spec-compiler-in-emerge/SE7_a_gate_on_every_edge.phase: 6f550b3f56a26070bdc30fd6960b8cb4dd6bfeee07282293dc7351c616593486
       phases/2026-12-04-spec-compiler-in-emerge/SE8_the_axioms_as_gates.phase: 58347b1dd9911f5e0ff1ded23a1e7aebe7ed9743a330e5af7fd756145f3d323c
       phases/2026-12-04-spec-compiler-in-emerge/SE9_emit_what_is_determined.phase: a44300fef8b8b15efabd96e599b3b7bfe530dd5008c62195c32b497cd030b5dd
-      phases/2026-12-04-spec-compiler-in-emerge/graph/SE10_the_gaps_to_the_agents-d056ee6d7140633c.graph: 172a374208671ddf138e5dac2b69eb479eaae12c4e0b49222e5585936ee9fa9d
+      phases/2026-12-04-spec-compiler-in-emerge/graph/SE10_the_gaps_to_the_agents-ee6fdf27288fc74e.graph: 30d7f008dff002983508098e606f688e69b8f5ba927389ce0cb409259dbef914
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE11_it_compiles_itself-d2c7862c8ed316e4.graph: ce76a9f78a8493baae41ff3ca2cbfa18ae6300bc4fbaa71cc3e4176a37b234e6
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE1_a_spec_is_an_emerge_file-65b120fbc03c9ae8.graph: 657623041da9dffadbb2c7aca5b147e9aa24efb4514fedcfca4e4a42fda09688
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE2_identity_context_intent-4868f3a78e595157.graph: 4b2b79d51910af25cd2be4947154e26febdfec13e02252d69c51085a29448f4f
@@ -2850,6 +2850,7 @@ payload:
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE9_emit_what_is_determined-ecd99485aec0788e.graph: ff9830a9912674e3ebe24e93a70e509d5dceb0c93b95b539a228974a54fe1164
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE10_the_gaps_to_the_agents-08fcd1b5875f7e7f.graph: b2eb78bc57768a7542cbce79fb35b9f6b38057f7f44ecda79eccc7faffff9c12
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE10_the_gaps_to_the_agents-cd8002c4d048650f.graph: bab3aa70c82bbb06ea526493997d6922b63cefdbfae8fb542d3319e291ad1011
+      phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE10_the_gaps_to_the_agents-d056ee6d7140633c.graph: 172a374208671ddf138e5dac2b69eb479eaae12c4e0b49222e5585936ee9fa9d
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE11_it_compiles_itself-86a8757b0b03767b.graph: 33cc242946007de0801a1af7fd98d3668e4c1a0d4f6f0944e675b07af9f31512
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE1_a_spec_is_an_emerge_file-5d0f3b70598a0cb1.graph: 1a16fc1984bf0a72109bf2f71ecf7acdf0bcecdbf7e3404d87ddfe2a8dfe3046
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE1_a_spec_is_an_emerge_file-6b3a2383c9ae3d90.graph: c13a787bca1b011b44576701b72e9e6475da051bc4b65632284fbae027e5927a

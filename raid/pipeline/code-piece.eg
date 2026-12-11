@@ -7,9 +7,13 @@
 // Each function is a gate with its own memory (his, 2026-12-09: "gates as working memory" · "just ledger.eg" · "no reason to name things so
 // messy." · "use the uuid if you have to. or the cores name, as the name. like coresname.ledge.eg"):
 // raid/data/gates/<name>.ledger.eg, the function's own name (its uuid only when it has no plain name), read before the first try and written by every try (lang/core/coding.eg tries()).
-//   eg run raid/pipeline/code-piece.eg <file.json>   { name, params, does, examples, model, door?, tries? }
+//   eg run raid/pipeline/code-piece.eg <file> [model]   { name, params, does, examples, model, door?, tries?, into? }   (a model given wins)
+//     the question is JSON, or an Emerge field file (its first field's values: 0.60.886, so the spec compiler's holes ask in Emerge, no .json);
+//     into: a file to write the function into when it passes (the automation engine's step leaves it on disk for the next step: his 2026-12-11
+//     "i want each pipeline to use the automation engine" · "the steps are agnostic"; this stays one function, any function)
 //     → one line: { ok, text, by_autocomplete, by_model, tries, remembered, why }
 use "./coding.eg" as CO
+use "../../emerge/kinds/core/box.eg" as bx
 
 fn start_of(name: string, params: list): string = "fn " + name + "(" + join(params, ", ") + ") \{\n"
 
@@ -50,15 +54,32 @@ test "what to write carries the examples" {
   expect find_text(ask_of({ does: "lowercase it", examples: ["slug(\"A\") == \"a\""] }), "slug(\"A\") == \"a\"") >= 0
 }
 
+/** the question: JSON, or an Emerge field file (its first field's values) */
+fn question_of(text: string): map {
+  if starts_q(trim(text), "\{") { return parse_json(text) }
+  let r = bx.parse(text, [])
+  if not r.ok or len(r.boxes) == 0 { return {} }
+  return r.boxes[0].fields
+}
+fn starts_q(s: string, p: string): bool = len(s) >= len(p) and slice(s, 0, len(p)) == p
+
+test "a question reads as JSON or as an Emerge field" {
+  expect question_of("\{\"name\": \"slug\"\}").name == "slug"
+  expect question_of("field slug : ask id \"ask.slug\" uuid \"u\" \{\n  name = \"slug\"\n  params = [\"t\"]\n\}\n").params == ["t"]
+}
+
 let a = args()
 if len(a) > 0 {
-  let q = parse_json(read_file(a[0]))
-  let r = CO.code(".", str(get(q, "door", "http://127.0.0.1:3749")), str(q.model), ask_of(q), start_of(q.name, get(q, "params", [])),
+  var q = question_of(read_file(a[0]))
+  if len(a) > 1 and trim(a[1]) != "" { q.model = trim(a[1]) }   // the step's model: the engine's agent ladder hands each attempt one ({{vars.agent}})
+  let r = CO.code(".", str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "")), ask_of(q), start_of(q.name, get(q, "params", [])),
     { tested: map(get(q, "examples", []), fn(x) = str(x)), tries: num(get(q, "tries", 2)), ledger: gate_of(".", str(q.name)) })
   var by_ac = 0
   var by_model = 0
   for t in r.tries { by_ac = by_ac + t.by_autocomplete; by_model = by_model + t.by_model }
   var why = null
   if not r.passed and len(r.tries) > 0 { why = str(r.tries[len(r.tries) - 1].check) }
-  print(json({ ok: r.passed, text: r.text, by_autocomplete: by_ac, by_model: by_model, tries: len(r.tries), remembered: get(r, "remembered", false), why: why }))
+  var into = null
+  if r.passed and str(get(q, "into", "")) != "" { into = str(q.into); write_file(into, r.text + "\n") }
+  print(json({ ok: r.passed, text: r.text, by_autocomplete: by_ac, by_model: by_model, tries: len(r.tries), remembered: get(r, "remembered", false), why: why, into: into }))
 }
