@@ -315,7 +315,7 @@ app.whenReady().then(async () => {
   try {
     const port = await engine.start(config.get('enginePort') || 7712);
     logInfo('infer', `engine on 127.0.0.1:${port}${BACKGROUND ? ' (background)' : ''}`);
-    engine.emit('cg.lite.serve', 'engine.started', '-', `127.0.0.1:${port}${BACKGROUND ? ' background' : ''}`);
+    engine.emit('engine.started', '-', '-', `127.0.0.1:${port}${BACKGROUND ? ' background' : ''}`);
   } catch (e) { logError('infer', e); }
   if (!BACKGROUND) createHubWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createHubWindow(); });

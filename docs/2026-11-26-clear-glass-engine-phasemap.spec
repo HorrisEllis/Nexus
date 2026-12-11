@@ -188,3 +188,23 @@ addendum_2026_11_29_internet:
 # The nodes sit in Lite's folder, not clear-glass/data/nodes/command: Lite runs alone (its CLAUDE.md rule 1), and the coder's reading is that
 # Lite's drawbridge is its own; to confirm whether they should also be listed in Clear Glass's registry.
 # Proof: tests/modules/clear-glass-lite-infer.test.js IN-07, IN-08 (8/8).
+
+# ADDENDUM 2026-12-11, expanded again (0.60.892) — the drawbridge is inference.eg; every ask a .job, every answer a .response (his)
+# James, 2026-12-11, after 0.60.891: "the core.eg file is the drawbridge" · "inference." · ".job .response. look at clearglass downlaod manager."
+# The coder's reading, acted on: the web logins' drawbridge is the model server's core file, inference/inference.eg (in hooks web_models,
+# web_login, web_logout, web_rename, web_events, web_jobs, web_job), and Lite is the engine behind them, as llama-server is behind a local model.
+# 0.60.891's .command nodes and their gate are archived (clear-glass/lite/_archive/2026-12-11-command-nodes, §0.3). Each ask is
+# userData/jobs/<id>.job, rewritten as it moves; each answer userData/responses/<id>.response, raw, fsynced first (the source of truth, as
+# clear-glass/src/downloads/artifact-chat-index.js); a job a restart left unfinished is marked interrupted; the ledger is the index and names
+# the job; the model server's job id rides on both (&j=). Node envelope, no JSON. Proof: clear-glass-lite-infer IN-07..IN-10; web.test.eg 11/11.
+#
+# CGE6 (mapped, not built; his, 2026-12-11: "also using the adblocker. like in the raid chat. they neeed to be able to step into the copilot hat.
+#   be used in the pipeline, emerge, etc")
+#   depends_on: [CGE5_sign_in_buttons_like_app_passwords]
+#   files: clear-glass/lite/main.js (the account windows' session), clear-glass/src/adblock/engine.js + lists.js (Clear Glass's adblocker, to be
+#     reached, not copied, unless his Lite rule 1 says copy), inference/settings.eg (INTENTS, intents.<hat>.first), inference/door.eg (pick: a
+#     web:<id> as a hat's first), raid/copilot/chat/server.js (the hat), raid/pipeline (a step's model)
+#   does: (a) the adblocker on every Lite account window, as in the RAID chat; (b) a web login can be a hat's model (copilot first; the
+#     intent routing's first/then may name web:<id>), so Copilot's hat, the pipeline's steps and Emerge's builds ask it like any model.
+#   to confirm with him: whether Lite carries its own copy of the adblocker (Lite runs alone) or asks Clear Glass's; whether "then: another model"
+#     may route from a web login to a local one.

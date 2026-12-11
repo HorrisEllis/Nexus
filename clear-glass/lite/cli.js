@@ -237,7 +237,9 @@ const ENGINE = {
     const t = await engineSay('POST', `/ask?m=${encodeURIComponent(m)}`, prompt, 310000); if (t != null) console.log(t); } },
   login:  { description: 'Open the sign-in window: cgl login <claude|chatgpt|gemini|perplexity>', async run(a) { const t = await engineSay('POST', `/login?p=${encodeURIComponent(a[0] || '')}`); if (t != null) console.log(t); } },
   logout: { description: 'Sign an account out: cgl logout web:<id>', async run(a) { const t = await engineSay('POST', `/logout?m=${encodeURIComponent(a[0] || '')}`); if (t != null) console.log(t); } },
-  ledger: { description: 'The engine\'s event ledger: cgl ledger [since]  (<seq> <ms> <event> <model> <detail>)', async run(a) { const t = await engineSay('GET', `/ledger?since=${encodeURIComponent(a[0] || '0')}`); if (t != null) console.log(t || '(empty)'); } },
+  jobs:   { description: 'Every ask, one line each: <job> <state> <model> <asked_at>', async run() { const t = await engineSay('GET', '/jobs'); if (t != null) console.log(t || '(none)'); } },
+  job:    { description: 'One ask\'s .job, or with --response its .response: cgl job <job> [--response]', async run(a) { const t = await engineSay('GET', `/${a.includes('--response') ? 'response' : 'job'}?id=${encodeURIComponent(a[0] || '')}`); if (t != null) console.log(t); } },
+  ledger: { description: 'The engine\'s event ledger: cgl ledger [since]  (<seq> <ms> <event> <model> <job> <detail>)', async run(a) { const t = await engineSay('GET', `/ledger?since=${encodeURIComponent(a[0] || '0')}`); if (t != null) console.log(t || '(empty)'); } },
   rename: { description: 'Rename an account: cgl rename web:<id> <label…>', async run(a) { const t = await engineSay('POST', `/rename?m=${encodeURIComponent(a[0] || '')}&l=${encodeURIComponent(a.slice(1).join(' '))}`); if (t != null) console.log(t); } },
 };
 

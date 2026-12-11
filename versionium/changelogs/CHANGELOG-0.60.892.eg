@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.892: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-892-2026-12-11-the-drawbridge-is-inference : section id "changelog.0.60.892.s-0-60-892-2026-12-11-the-drawbridge-is-inference" uuid "48cfafa4-311c-4989-90cb-7881e86eb1a9" {
+  # 0.60.892 — 2026-12-11 — CGE5: the drawbridge is inference.eg; every ask a .job, every answer a .response
+  James, 2026-12-11: "the core.eg file is the drawbridge" · "inference." · ".job .response. look at clearglass downlaod manager." · "push and commit. and merge."
+
+  - inference/inference.eg gains the web logins' in hooks (web_models, web_login, web_logout, web_rename, web_events, web_jobs, web_job),
+    inference/cli.eg their rows; web.eg reads Lite's plain text back (lines, events, jobs, why, query). Lite is the engine behind them.
+  - 0.60.891's .command nodes and registry.js are archived (clear-glass/lite/_archive/2026-12-11-command-nodes, with why).
+  - clear-glass/lite/infer/records.js: userData/jobs/<id>.job rewritten as the ask moves (queued, typed, sent, answering, done, failed,
+    interrupted); userData/responses/<id>.response, raw, fsynced before the job points at it, with its sha256; node envelope, | blocks for
+    the texts, no JSON; read back by records.read. infer/ledger.js: <seq> <ms> <event> <model> <job> <detail>.
+  - Lite: GET /jobs, /job?id=, /response?id=; POST /ask takes &j=<the model server's job>; cgl jobs, cgl job <id> [--response].
+  - Proof: clear-glass-lite-infer 10/10 (IN-08 the .job and .response, IN-09 interrupted on restart, IN-10 a failed .job with its reason);
+    test-ai-logins 9/9; inference/test/web.test.eg 11/11 (Linux); door.exe built for Windows (465,408 B), not run here.
+  - Found: inference/cli.eg does not pass the checker today (chats/ledger.eg:72, "seen" is a let), before this release; not fixed here.
+  - Mapped, not built: CGE6, his "also using the adblocker. like in the raid chat. they neeed to be able to step into the copilot hat. be
+    used in the pipeline, emerge, etc".
+}

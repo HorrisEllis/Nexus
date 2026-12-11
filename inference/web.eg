@@ -28,3 +28,61 @@ fn text_of(raw) {
   if a.status == 0 { return { ok: false, text: "", why: "Clear Glass Lite closed the ask without an answer" } }
   return { ok: false, text: "", why: "Clear Glass Lite: " + trim(a.body) }
 }
+
+// ── what the model server's web hooks read back (inference.eg web_*; CGE5 0.60.892) ──
+
+/** Lite's /models text → [{ model, provider, label }], one per line `web:<id> <provider> <label…>` */
+fn lines(text) {
+  var out = []
+  for l in split(str(text), "\n") {
+    let t = trim(l)
+    let a = find_text(t, " ")
+    if t starts_with "web:" and a > 0 {
+      let rest = slice(t, a + 1, len(t))
+      let b = find_text(rest, " ")
+      if b > 0 { out = push(out, { model: slice(t, 0, a), provider: slice(rest, 0, b), label: slice(rest, b + 1, len(rest)) }) }
+    }
+  }
+  return out
+}
+
+/** Lite's ledger text → [{ seq, ms, event, model, job, detail }], one per line `<seq> <ms> <event> <model> <job> <detail…>` */
+fn events(text) {
+  var out = []
+  for l in split(str(text), "\n") {
+    let p = split(trim(l), " ")
+    if len(p) >= 5 {
+      var d = ""
+      if len(p) > 5 { d = join(slice(p, 5, len(p)), " ") }
+      out = push(out, { seq: num(p[0]), ms: num(p[1]), event: p[2], model: p[3], job: p[4], detail: d })
+    }
+  }
+  return out
+}
+
+/** Lite's /jobs text → [{ job, state, model, asked }], one per line `<job> <state> <model> <asked_at>` */
+fn jobs(text) {
+  var out = []
+  for l in split(str(text), "\n") {
+    let p = split(trim(l), " ")
+    if len(p) == 4 { out = push(out, { job: p[0], state: p[1], model: p[2], asked: num(p[3]) }) }
+  }
+  return out
+}
+
+/** null on a 200, else why: Lite's own reason, or that it is not running */
+fn why(a) {
+  if a.status == 200 { return null }
+  if a.status == 0 { return "Clear Glass Lite is not running (COS starts it as " + PROCESS + ")" }
+  return "Clear Glass Lite: " + trim(a.body)
+}
+
+/** a label made safe for a query: spaces as %20, & ? # % = escaped */
+fn query(s) {
+  var out = ""
+  for c in split(str(s), "") {
+    if c == " " { out = out + "%20" } else if c == "&" { out = out + "%26" } else if c == "?" { out = out + "%3F" } else if c == "#" { out = out + "%23" }
+    else if c == "%" { out = out + "%25" } else if c == "=" { out = out + "%3D" } else { out = out + c }
+  }
+  return out
+}

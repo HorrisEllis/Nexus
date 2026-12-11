@@ -8,6 +8,8 @@ use "./server.eg" as V
 use "./chats/claude-export.eg" as CC
 use "./chats/chatgpt-export.eg" as CG
 use "./chats/ledger.eg" as CL
+use "./web.eg" as W
+use "./web-call.eg" as WC
 
 let FILE = "inference/data/settings.json"
 let OWN = "inference/data"
@@ -206,6 +208,49 @@ component Inference {
       let r = CL.append(dir + "/chats.ledger", msgs)
       emit out answer { hook: "chats", ok: true, value: { read: len(msgs), added: r.added, skipped: r.skipped, head: r.head }, why: null }
     }
+  }
+
+  // CGE5 (0.60.892), 2026-12-11 — the web logins are the model server's: each account signed in through Clear Glass Lite is a model web:<id>,
+  // and these are their ways in. James Brooks, 2026-12-11: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant
+  // system" · "the core.eg file is the drawbridge" · "inference." Lite is the engine behind them (as llama-server is behind a local model), on
+  // :7712 in plain text; it keeps every event of every ask in its ledger, read here by web_events. An ask itself goes as a job (the door's
+  // POST /api/jobs, model web:<id>), so it is queued, stall-checked and kept on disk like every other model's.
+  //   events an ask writes: ask.queued, ask.typed, ask.sent, ask.reply, ask.done | ask.failed, anchor.learned, anchor.picked
+  //   the others: login.opened, logout.done, rename.done, engine.started; each line names its job
+  // Every ask is a .job and every answer a .response in Lite's data, as Clear Glass's downloads manager keeps them (his, the same day: ".job
+  // .response. look at clearglass downlaod manager."): web_jobs lists them, web_job reads one (its .job, or its .response).
+  in web_models(q: { home: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/models", null)
+    emit out answer { hook: "web_models", ok: a.status == 200, value: W.lines(a.body), why: W.why(a) }
+  }
+  in web_login(q: { home: string, provider: string, account: any }) {
+    var p = "/login?p=" + q.provider
+    if q.account != null and q.account != "" { p = p + "&a=" + str(q.account) }
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", p, "")
+    emit out answer { hook: "web_login", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_logout(q: { home: string, model: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", "/logout?m=" + q.model, "")
+    emit out answer { hook: "web_logout", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_rename(q: { home: string, model: string, label: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", "/rename?m=" + q.model + "&l=" + W.query(q.label), "")
+    emit out answer { hook: "web_rename", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_events(q: { home: string, since: num }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/ledger?since=" + str(q.since), null)
+    emit out answer { hook: "web_events", ok: a.status == 200, value: W.events(a.body), why: W.why(a) }
+  }
+
+  in web_jobs(q: { home: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/jobs", null)
+    emit out answer { hook: "web_jobs", ok: a.status == 200, value: W.jobs(a.body), why: W.why(a) }
+  }
+  in web_job(q: { home: string, job: string, response: bool }) {
+    var p = "/job?id=" + q.job
+    if q.response { p = "/response?id=" + q.job }
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", p, null)
+    emit out answer { hook: "web_job", ok: a.status == 200, value: a.body, why: W.why(a) }
   }
 
   out answer: { hook: string, ok: bool, value: any, why: any }

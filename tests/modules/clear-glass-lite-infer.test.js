@@ -16,7 +16,7 @@ const LITE = path.join(__dirname, '../../clear-glass/lite');
 const { createEngine } = require(path.join(LITE, 'infer/engine.js'));
 const anchors = require(path.join(LITE, 'infer/anchors.js'));
 const { script, SITES } = require(path.join(LITE, 'infer/page.js'));
-const registry = require(path.join(LITE, 'infer/registry.js'));
+const records = require(path.join(LITE, 'infer/records.js'));
 
 let passed = 0, failed = 0;
 async function test(name, fn) {
@@ -118,29 +118,50 @@ function call(port, method, p, body) {
     } finally { await e.stop(); }
   });
 
-  // 2026-12-11 — James: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant system" (in the current node envelope)
-  await test('IN-07 the drawbridge: every route the engine serves is a .command node, every node a route; a route no node declares is refused', async () => {
-    const reg = registry.load(path.join(LITE, 'nodes/command'));
+  // 2026-12-11 — James: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant system" · "the core.eg file is the
+  // drawbridge" · "inference." · ".job .response. look at clearglass downlaod manager."
+  await test('IN-07 the drawbridge is inference.eg: a web_* in hook for each account route Lite serves; Lite refuses any other route', async () => {
+    const core = fs.readFileSync(path.join(__dirname, '../../inference/inference.eg'), 'utf8');
+    for (const h of ['web_models', 'web_login', 'web_logout', 'web_rename', 'web_events', 'web_jobs', 'web_job']) assert.ok(new RegExp(`\\n  in ${h}\\(`).test(core), h);
     const src = fs.readFileSync(path.join(LITE, 'infer/engine.js'), 'utf8');
-    const served = [...src.matchAll(/key === '(GET|POST) (\/\w+)'/g)].map(m => m[1] + ' ' + m[2]).sort();
-    const declared = reg.commands.filter(n => n.payload.method !== 'CLI').map(n => n.payload.method + ' ' + n.payload.path).sort();
-    assert.deepStrictEqual(served, declared);
-    for (const n of reg.commands) { assert.ok(n.envelope === 1 && n.type === 'command' && /^cg\.lite\./.test(n.id) && n.system === 'clear-glass', n.id); assert.ok(Array.isArray(n.payload.emits), n.id + ' emits'); }
-    assert.deepStrictEqual(reg.byId('cg.lite.ask').payload.emits.slice(0, 5), ['ask.queued', 'ask.typed', 'ask.sent', 'ask.reply', 'ask.done']);
-    const e = createEngine(host(page()), fast); const port = await e.start(0);
-    try { const r = await call(port, 'GET', '/secret'); assert.strictEqual(r.status, 404); assert.match(r.text, /no \.command node declares it/); } finally { await e.stop(); }
+    for (const [r, h] of [['/models', 'web_models'], ['/login', 'web_login'], ['/logout', 'web_logout'], ['/rename', 'web_rename'], ['/ledger', 'web_events'], ['/jobs', 'web_jobs'], ['/job', 'web_job'], ['/response', 'web_job']])
+      assert.ok(src.includes(`'${r === '/models' || r === '/ledger' || r === '/jobs' || r === '/job' || r === '/response' ? 'GET' : 'POST'} ${r}'`) && core.includes(`"${r}`), `${r} ↔ ${h}`);
+    const e = createEngine(host(page()), Object.assign({ root: path.join(tmp, 'r07') }, fast)); const port = await e.start(0);
+    try { const r = await call(port, 'GET', '/secret'); assert.strictEqual(r.status, 404); assert.match(r.text, /no route GET \/secret/); } finally { await e.stop(); }
   });
 
-  await test('IN-08 the events: an ask writes queued, typed, sent, reply, done to the ledger in order; an event its node does not list is refused', async () => {
-    const file = path.join(tmp, 'ledger-08');
-    const p = page(); const e = createEngine(host(p), Object.assign({ ledgerFile: file }, fast));
-    await e.ask('web:a1', 'count the events');
-    const lines = e.ledger.since(0).split('\n');
-    assert.deepStrictEqual(lines.map(l => l.split(' ')[2]).filter(x => x.startsWith('ask.')), ['ask.queued', 'ask.typed', 'ask.sent', 'ask.reply', 'ask.done']);
-    assert.ok(lines.every((l, i) => Number(l.split(' ')[0]) === i + 1 && l.split(' ')[3] === 'web:a1'), lines.join('\n'));
-    assert.strictEqual(e.emit('cg.lite.ask', 'login.opened', 'web:a1', 'x'), null, 'ask does not list login.opened');
-    assert.strictEqual(e.ledger.since(lines.length), '', 'nothing written for the refused event');
-    assert.strictEqual(registry.ledger(file).emit(registry.load(path.join(LITE, 'nodes/command')).byId('cg.lite.ask'), 'ask.done', 'web:a1', 'resumed').split(' ')[0], String(lines.length + 1), 'the sequence carries on after a restart');
+  await test('IN-08 every ask a .job, every answer a .response (the downloads manager\'s way): the response first, the job pointing at it; events name the job', async () => {
+    const root = path.join(tmp, 'r08');
+    const p = page({ reply: 'line one\n  line two: kept' }); const e = createEngine(host(p), Object.assign({ root }, fast));
+    const text = await e.ask('web:a1', 'two lines please', 'job-door-7');
+    assert.strictEqual(text, 'line one\n  line two: kept');
+    const [n] = e.records.list();
+    assert.ok(n && n.type === 'job' && n.payload.state === 'done' && n.payload.door_job === 'job-door-7' && n.payload.prompt === 'two lines please', JSON.stringify(n));
+    assert.strictEqual(n.payload.response, path.join('responses', `${n.id}.response`));
+    const r = records.read(fs.readFileSync(path.join(root, n.payload.response), 'utf8'));
+    assert.ok(r.type === 'response' && r.payload.text === text && r.payload.job_id === n.id && /^sha256:[0-9a-f]{64}$/.test(r.payload.content_hash), JSON.stringify(r));
+    assert.ok(!fs.readFileSync(path.join(root, n.payload.response), 'utf8').trim().startsWith('{'), 'node envelope, not JSON');
+    const ev = e.ledger.since(0).split('\n').map(l => l.split(' '));
+    assert.deepStrictEqual(ev.filter(x => x[2].startsWith('ask.')).map(x => x[2]), ['ask.queued', 'ask.typed', 'ask.sent', 'ask.reply', 'ask.done']);
+    assert.ok(ev.filter(x => x[2].startsWith('ask.')).every(x => x[4] === n.id), 'each ask event names its job');
+  });
+
+  await test('IN-09 nothing in flight lives only in memory: a job a restart left unfinished is marked interrupted and said', async () => {
+    const root = path.join(tmp, 'r09');
+    const rec = records.create(root);
+    rec.job({ id: 'job-half', model: 'web:a1', provider: 'claude', state: 'sent', prompt: 'hi', asked_at: 1 });
+    const e = createEngine(host(page()), Object.assign({ root }, fast));
+    const n = e.records.list().find(x => x.id === 'job-half');
+    assert.strictEqual(n.payload.state, 'interrupted'); assert.match(n.payload.why, /stopped while it was sent/);
+    assert.match(e.ledger.since(0), /ask\.failed - job-half interrupted/);
+  });
+
+  await test('IN-10 a failed ask is a failed .job with its reason', async () => {
+    const root = path.join(tmp, 'r10');
+    const p = page({ composer: false }); const e = createEngine(host(p), Object.assign({ root }, fast));
+    await assert.rejects(e.ask('web:a1', 'hi'));
+    const [n] = e.records.list();
+    assert.ok(n.payload.state === 'failed' && /no composer found/.test(n.payload.why), JSON.stringify(n.payload));
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

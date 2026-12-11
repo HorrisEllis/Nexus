@@ -278,7 +278,7 @@ fn advance(st, j) {
       return x
     }
     var h = null
-    if get(x, "web", false) { h = WC.ask(x.port, x.model, x.messages) }
+    if get(x, "web", false) { h = WC.ask(x.port, x.model, x.messages, x.id) }
     else { h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature, get(x, "grammar", null)) }
     if h == null { return reroute(st, x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
     x.h = h
