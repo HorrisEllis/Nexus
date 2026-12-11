@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.874: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-874-2026-12-11-autocorrect-no-hardcoded-keywords : section id "changelog.0.60.874.s-0-60-874-2026-12-11-autocorrect-no-hardcoded-keywords" uuid "db530dcf-c191-4430-b886-48f5a9ae0b95" {
+  # 0.60.874 — 2026-12-11 — the autocorrect takes Emerge's keywords from front.eg: nothing hardcoded
+  James, 2026-12-11: "nothing in the core should be hardcoded."
+
+  - Found: lang/core/autocorrect.eg hand-copied Emerge's keywords in two places — RESERVED (the reserved words it renames when a body
+    declares one as a name) and the statement-keyword list inside needs_return (which decides a line is a statement, not a bare expression
+    to return). A hand copy drifts the moment the language changes.
+  - Fixed: both now come from the one place keywords are defined, lang/native/front.eg's KEYWORDS (read cross-module as NF.KEYWORDS).
+    reserved() = keys(NF.KEYWORDS); needs_return walks KEYWORDS, skipping only the few that can head an expression (not, true, false, null).
+    A word reserved by the lexer is reserved by the autocorrect, and the two can never diverge.
+  - Proof: autocorrect's own tests pass 2/2 (Rust-read-back and single-expression-return, unchanged); coding.eg (the consumer) builds with it.
+    The compiler binary is unchanged — autocorrect is not embedded in emerge.exe — so no bootstrap; emerge.cos relocked (only autocorrect.eg's
+    hash moved).
+  - Still hardcoded, left for his call: de_rust's Rust patterns (Vec::new(), .clone(), …). Those are foreign-language data, not an Emerge fact,
+    so they cannot derive from the core; by the same law they belong in a zip, not hardcoded here — a structural move to confirm first.
+}

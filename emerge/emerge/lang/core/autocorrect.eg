@@ -1,6 +1,9 @@
 // lang/core/autocorrect.eg — the autocorrect, in Emerge's core beside the autocomplete (moved 2026-12-09 from cos/build/autocorrect.eg, which was copied
 // 2026-12-03 from idearium/lib/autocorrect.eg, EMB3). James, 2026-12-09: "autocorrect should be a module right? warp 2 into the core?" · "do it" ·
 // "build it into the core." Idearium's copy still serves its built JS until those callers move.
+// James, 2026-12-11: "nothing in the core should be hardcoded." The keyword facts below come from front.eg (the one place Emerge's
+// keywords are defined), never a hand-copied list.
+use "../native/front.eg" as NF
 // replace_all(t: string, a: string, b: string) -> string — every a in t becomes b. Use join(split(t, a), b).
 fn replace_all(t: any, a: any, b: any): any {
   return join(split(t, a), b)
@@ -133,13 +136,15 @@ fn fixes_in(t: any): any {
 // 2026-11-26 — EMB13's overfit was held 39 tries on one compiler error: `expected a variable name after let, found "matches"`. Emerge reserves
 // words a small model reaches for as names (matches, contains, record, gap, state, test). A reserved word the body declares as a name
 // (let w, var w, for w in) is renamed everywhere it stands as a whole word outside strings: w becomes w_.
-let RESERVED = ["matches", "contains", "starts_with", "ends_with", "record", "gap", "state", "test", "expect", "try", "emit", "send", "with", "promote", "whatif", "axiom", "invariant", "constraint", "template", "component", "spawn", "wire", "on", "use", "as", "skip"]
+// The reserved words ARE Emerge's keywords — taken from front.eg (James, 2026-12-11: "nothing in the core should be hardcoded"), never a
+// hand-copied list: a word reserved by the lexer is reserved here, and the two can never drift.
+fn reserved() = keys(NF.KEYWORDS)
 let WORD = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
 
 // declared_reserved(t: string) -> list — the reserved words t declares as names (after "let ", "var " or "for ")
 fn declared_reserved(t: any): any {
   var out = []
-  for w in RESERVED {
+  for w in reserved() {
     if t contains ("let " + w + " ") or t contains ("let " + w + "=") or t contains ("var " + w + " ") or t contains ("var " + w + "=") or t contains ("for " + w + " ") {
       out = push(out, w)
     }
@@ -193,8 +198,12 @@ fn needs_return(t: any): any {
   for l in split(str(t), "\n") { if len(trim(l)) > 0 { lines = push(lines, trim(l)) } }
   if len(lines) != 1 { return "" }
   let e = lines[0]
-  for w in ["return", "let ", "var ", "if ", "for ", "while ", "emit ", "record ", "gap ", "expect ", "}}", "{{"] {
-    if e starts_with w { return "" }
+  if e starts_with "}}" or e starts_with "{{" { return "" }
+  // a line that begins with a keyword is a statement, not a bare expression to return — Emerge's keywords from front.eg (nothing
+  // hardcoded), save the few that can HEAD an expression (not, true, false, null), which a lone line may legitimately be
+  let heads = { not: 1, true: 1, false: 1, null: 1 }
+  for w in keys(NF.KEYWORDS) {
+    if not has(heads, w) and (e == w or e starts_with (w + " ")) { return "" }
   }
   if (" " + e + " ") contains " return " { return "" }
   let bare = replace_all(replace_all(replace_all(replace_all(e, "==", ""), "!=", ""), "<=", ""), ">=", "")
