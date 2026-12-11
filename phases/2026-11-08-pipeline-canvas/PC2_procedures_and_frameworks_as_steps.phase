@@ -9,11 +9,11 @@ intent: null
 summary: PC2_procedures_and_frameworks_as_steps (library) — 4 file(s)
 system: idearium
 tags: []
-exported_at: 1796551406712
+exported_at: 1796825539216
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796551406712
-lastSeenAt: 1796551406712
+firstSeenAt: 1796825539216
+lastSeenAt: 1796825539216
 fingerprint: null
 payload:
   id: PC2_procedures_and_frameworks_as_steps
@@ -35,4 +35,4 @@ payload:
   blocks:
     - MOD-PC-PROCEDURE-STEP
   spec: cos/spec/pipeline-canvas.spec
-  graph: d73ccc090642751b
+  graph: 8a1267b730b9cb01

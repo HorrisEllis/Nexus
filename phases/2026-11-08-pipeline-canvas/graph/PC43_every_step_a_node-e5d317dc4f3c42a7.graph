@@ -7,11 +7,11 @@ intent: null
 summary: 3 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796420450304
+exported_at: 1796825539625
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796420450304
-lastSeenAt: 1796420450304
+firstSeenAt: 1796825539625
+lastSeenAt: 1796825539625
 fingerprint: null
 payload:
   for: PC43_every_step_a_node
@@ -70,9 +70,6 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
         files:
           - cos/build/emerge-build.js
-      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
-        files:
-          - cos/ui/automation/index.html
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC32_axioms_conditions_triggers_schedule_and_retries_
         files:
           - cos/build/emerge-build.js
@@ -80,6 +77,9 @@ payload:
         files:
           - cos/build/emerge-build.js
           - cos/ui/automation/index.html
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+        files:
+          - cos/build/build-phase.js
     dangling: []
     lines:
       - layer 1 · blocked by PC40a_branch_fix_and_return
