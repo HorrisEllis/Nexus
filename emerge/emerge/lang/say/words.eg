@@ -73,16 +73,16 @@ let words = [
   },
   {
     forms: ["never negative", "non negative", "non-negative", "never below zero", "cant go negative", "never goes negative"],
-    means: "a gate: the value never drops below zero",
-    does: "gate:nonneg",
+    means: "a constraint: the value never drops below zero",
+    does: "constraint:nonneg",
     from: [
       { said: "need to use nexus as persitent storage, each interaction gated, that way each gate can be a different agent, using the ledgers or previous conversations, or anything as a way to use nexus for consistencey across domains. a tool to request lines from a file to copy to the worksurface or a new file to edit so it can be tiny amounts of code. like i want to make nexus hold as much as possible, as much data, and checkpoints that can save our progress the better. need to be able to change the intent map and routing. like all data in the repo needs to persist. mapping, gathering context from the dependancies look at the phases from today, get this working with new context gathering methods, and intent routing, all the phases from today and yesterday that will idearium working. profiles in clearlgas that can link to hats. multiaccunt setup in clearglass, using porofiles?", date: "2026-07-11", where: "Nexus docs/his-words Q0008 · idearium/api/index.js:3708" }
     ]
   },
   {
     forms: ["at most", "no more than", "max", "maximum", "capped at"],
-    means: "a gate: the value never goes above the number (the number is an option in the node file); inside an if, a comparison",
-    does: "gate:max",
+    means: "a constraint: the value never goes above the number (the number is an option in the node file); inside an if, a comparison",
+    does: "constraint:max",
     from: [
       { said: "need to use nexus as persitent storage, each interaction gated, that way each gate can be a different agent, using the ledgers or previous conversations, or anything as a way to use nexus for consistencey across domains. a tool to request lines from a file to copy to the worksurface or a new file to edit so it can be tiny amounts of code. like i want to make nexus hold as much as possible, as much data, and checkpoints that can save our progress the better. need to be able to change the intent map and routing. like all data in the repo needs to persist. mapping, gathering context from the dependancies look at the phases from today, get this working with new context gathering methods, and intent routing, all the phases from today and yesterday that will idearium working. profiles in clearlgas that can link to hats. multiaccunt setup in clearglass, using porofiles?", date: "2026-07-11", where: "Nexus docs/his-words Q0008 · idearium/api/index.js:3708" }
     ]
@@ -131,7 +131,7 @@ let words = [
   },
   {
     forms: ["friction", "with friction", "frictional", "resists", "resistance"],
-    means: "a gate resists at a cost instead of refusing: the change goes through and its cost is counted (a soft constraint)",
+    means: "a soft constraint resists at a cost instead of refusing: the change goes through and its cost is counted (a soft constraint)",
     does: "friction",
     from: [
       { said: "autopilot needs a massive update — it's not encompassing enough. All logs, error logs, ledgers, event types, gaps, tension, friction, sigmas, changes. All movement.", date: "2026-08-08", where: "Nexus docs/his-words Q0039 · lib/movement.js:8" },

@@ -8,7 +8,7 @@
 // Each task gives conditions; each condition needs the tasks that give it; a task needs conditions. So one graph, never a line: any task
 // whose needs are all met can run, side by side with any other.
 //   from_phases(root, map)   → { conditions, tasks } one task per phase (from "phase"), and one condition per phase, "<id>.done", its
-//                               check the phase's gate_out (or proof), met when the phase is built, done or closed; a phase's depends_on
+//                               check the phase's relationalfield_out (once gate_out; his 2026-12-11: "rename it") (or proof), met when the phase is built, done or closed; a phase's depends_on
 //                               become its task's needs
 //   from_framework(fw, end)  → { conditions, tasks } one task per step of a .framework (framework.eg's block), its takes the conditions it
 //                               needs ("has.<type>"), its gives the ones it meets; the method is the framework itself
@@ -59,7 +59,7 @@ fn from_phases(root, mp) {
   for id in ids {
     let p = P.of(root, mp + "::" + id)
     if p.ok {
-      var check = P.field(split(p.text, "\n"), "gate_out")
+      var check = P.field(split(p.text, "\n"), "relationalfield_out")
       if check == null or check == "" { check = p.proof }
       let met = finished(p.status)
       var st = "open"

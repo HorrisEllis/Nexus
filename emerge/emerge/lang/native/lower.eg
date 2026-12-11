@@ -20,7 +20,7 @@ let RX = "__regex"
 let REGEX_PATH = "<cie>/regex.eg"
 let JSONM = "__json"
 let JSON_PATH = "<cie>/json.eg"
-// observe() → __observe.report(__world.entries(), __prims, __world.gate_block_at()): lang/cie/observe.eg, the observer in Emerge (CIE7)
+// observe() → __observe.report(__world.entries(), __prims, __world.relationalfield_block_at()): lang/cie/observe.eg, the observer in Emerge (CIE7)
 let OBS = "__observe"
 let OBS_PATH = "<cie>/observe.eg"
 // ledger_why(n) → __debug.why_builtin(__world.entries(), n): lang/cie/debug.eg, the debugger in Emerge (CIE7 slice b)
@@ -271,7 +271,7 @@ fn rw(n) {
     if is_observe(n) {
       return mk("Call", n, { callee: mk("Member", n, { obj: ident(n, OBS), name: "report" }),
         args: [wcall(n, "entries", []), map_(n, [ent("observe", prim(n, "observe")), ent("gaps", prim(n, "gaps")), ent("signals", prim(n, "signals"))]),
-          wcall(n, "gate_block_at", [])] })
+          wcall(n, "relationalfield_block_at", [])] })
     }
     if is_ledger_why(n) {
       return mk("Call", n, { callee: mk("Member", n, { obj: ident(n, DBG), name: "why_builtin" }), args: [wcall(n, "entries", []), rw(n.args[0])] })

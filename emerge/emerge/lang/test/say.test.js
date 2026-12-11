@@ -32,7 +32,7 @@ t('a sentence in his words becomes a compartment that checks, runs and passes it
   const r = say(INBOX);
   ok(r.ok && r.name === 'inbox', JSON.stringify(r).slice(0, 300));
   ok(lang.compileSource(r.source, 'inbox.eg').errors.length === 0, 'checker errors');
-  for (const want of ['use "./inbox.node" as node', 'compartment Inbox', 'intent = "every message counted once"', 'state { messages: start.messages }', 'constraint messages_never_negative hard', 'on "inbox.message"', 'state.messages += o.message_messages_by', 'record "inbox.message"', 'test "Inbox keeps its gates"'])
+  for (const want of ['use "./inbox.node" as node', 'compartment Inbox', 'intent = "every message counted once"', 'state { messages: start.messages }', 'constraint messages_never_negative hard', 'on "inbox.message"', 'state.messages += o.message_messages_by', 'record "inbox.message"', 'test "Inbox keeps its constraints"'])
     ok(r.source.includes(want), 'missing: ' + want);
   const x = runFile(r.source, 'inbox', r.node);
   ok(x.run.status === 0 && /Inbox \{messages: 1\}/.test(x.run.stdout), 'run: ' + x.run.stdout + x.run.stderr);
@@ -55,7 +55,7 @@ t('a sovereign system is a component with a door; at most N is a boundary; log i
   ok(JSON.parse(r.node).payload.options.max_coins === 100, 'max_coins is not a lever in the node file');
 });
 
-t('events on a component, add and remove by a number, and its test checks the gate', () => {
+t('events on a component, add and remove by a number, and its test checks the constraint', () => {
   const r = say('a component called Meter with level. when a tick arrives add 5 to level. when a drain comes remove 2 from level. never negative. test first');
   ok(r.ok, r.report);
   for (const want of ['in tick(x: { value: num })', 'state.level += o.tick_level_by', 'state.level -= o.drain_level_by', 'boundary level_never_negative', 'expect Meter.state.level >= 0'])
@@ -133,7 +133,7 @@ t('every number he says is a named lever in the node file, never a literal in th
   for (const lit of ['3', '0.1', '40', '0.7', '50']) ok(!new RegExp('[^.\\w]' + lit.replace('.', '\\.') + '(?![\\w.])').test(code), 'a said number is hardcoded: ' + lit);
 });
 
-t('friction resists at a cost (a soft gate); compound grows by its rate; a ripple sets off the next event', () => {
+t('friction resists at a cost (a soft constraint); compound grows by its rate; a ripple sets off the next event', () => {
   const r = say(GARDEN);
   for (const want of ['constraint plants_at_most soft { state.plants <= o.max_plants }', 'state.plants += state.plants * o.plants_rate', 'emit "garden.bloom" { plants: state.plants }', 'on "garden.bloom" (e) { print("ripple: bloom", e) }'])
     ok(r.source.includes(want), 'missing: ' + want);

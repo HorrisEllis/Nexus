@@ -855,7 +855,7 @@ order: >-
 # executable file. with its .dag. one dependancy with its list of conditions?" · then: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec"
 # Built: two kinds (emerge/kinds/condition.eg, data; emerge/kinds/task.eg, runs its run field, exit 0 done) and RAID's reader
 # (raid/pipeline/tasks.eg): from_phases (every phase of a map a task, its depends_on the task's needs, a "<id>.done" condition checked by its
-# gate_out, met when built, done or closed), from_framework (every step of a .framework a task, its takes the conditions it needs, its gives the
+# relationalfield_out, met when built, done or closed), from_framework (every step of a .framework a task, its takes the conditions it needs, its gives the
 # ones it meets), join, ready, layers, problems (a need nothing gives; a cycle), done, write (each node its own .condition or .task file).
 # Proven: raid/pipeline/test/tasks.test.eg 5/5 on the real drawbridge map (DB27 before DB28 before DB29) and the real end-state framework.
 # Found by building it: (1) the framework's "fail" step takes the contract and gives it back (it refines it), so a condition is met once any

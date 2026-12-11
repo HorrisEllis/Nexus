@@ -98,7 +98,7 @@ class Parser {
    * contract <id> {
    *   version = "1.0.0"
    *   text { encoding = "utf-8"  normalization = "nfc" }
-   *   gate { block_at = 0.9  max_steps = 100000  checkpoint_every = 256 }
+   *   relationalfield { block_at = 0.9  max_steps = 100000  checkpoint_every = 256 }   (or rf { … }; gate { } is refused)
    *   road Counter.changed -> Display.show
    * }
    * lang/contract.js checks it and gives its canonical form and hash; every refusal is a syntax error at the line it names.
@@ -109,14 +109,16 @@ class Parser {
     if (this.contractSeen) this.err(`a program has one contract — ${this.contractSeen} is already declared`, t);
     this.contractSeen = id.v;
     this.expectOp('{', 'to open the contract');
-    const raw = { id: id.v, text: {}, gate: {}, roads: [] };
+    const raw = { id: id.v, text: {}, relationalfield: {}, roads: [] };
     const once = new Set();
     this.skipNL();
     while (!this.isOp('}')) {
       if (this.is('EOF')) this.err('unterminated contract — missing "}"', t);
       const k = this.peek();
-      const word = k.t === 'IDENT' || k.t === 'KW' ? k.v : null;
-      if (word === 'version' || word === 'text' || word === 'gate') {
+      const said = k.t === 'IDENT' || k.t === 'KW' ? k.v : null;
+      if (said === 'gate') this.err(Contract.NO_GATE, k);
+      const word = said !== null && Object.prototype.hasOwnProperty.call(Contract.RELATIONALFIELD_WORDS, said) ? Contract.RELATIONALFIELD_WORDS[said] : said;
+      if (word === 'version' || word === 'text' || word === 'relationalfield') {
         if (once.has(word)) this.err(`the contract's ${word} is written twice`, k);
         once.add(word);
         this.next();
@@ -135,7 +137,7 @@ class Parser {
         const to = this.parseRoadEnd();
         raw.roads.push({ from: from.v, to: to.v, at: { line: from.line, col: from.col } });
       } else {
-        this.err(`a contract holds version, text { }, gate { } and road Component.hook -> Component.hook — found ${describe(k)}`, k);
+        this.err(`a contract holds version, text { }, relationalfield { } (or rf { }) and road Component.hook -> Component.hook — found ${describe(k)}`, k);
       }
       this.endStmt();
     }
@@ -149,7 +151,7 @@ class Parser {
     return this.node('Contract', t, { id: id.v, contract, hash: Contract.contractHash(contract), roadAt: raw.roads.map(r => r.at) });
   }
 
-  /** text { key = "value" … } · gate { key = number … }: one setting per key, on one line or several */
+  /** text { key = "value" … } · relationalfield { key = number … }: one setting per key, on one line or several */
   parseContractSettings(which) {
     this.expectOp('{', `to open the contract's ${which}`);
     const out = {};
@@ -163,7 +165,7 @@ class Parser {
       if (which === 'text') {
         if (v.t !== 'STR' || v.v === null) this.err(`text.${k.v} is a plain string`, v);
       } else if (v.t !== 'NUM') {
-        this.err(`gate.${k.v} is a number`, v);
+        this.err(`${which}.${k.v} is a number`, v);
       }
       out[k.v] = this.next().v;
       this.skipNL();

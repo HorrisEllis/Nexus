@@ -1,0 +1,54 @@
+// lang/cie/test/contract.test.eg — the contract's relational field block, tested natively.
+// James Brooks, 2026-12-10: "we stop using gates. we use relational fields". 2026-12-11: the block once written gate { … } is
+// relationalfield { … }, with rf { … } as its short form ("rf?" · "relationalfield?" · both).
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/cie/test/contract.test.eg -o <exe> --test, then the exe.
+use "../contract.eg" as C
+
+fn refusal(src) {
+  try { C.parse_contract(src) } else e { return e.message }
+  return null
+}
+
+fn refusal_of_raw(r) {
+  try { C.normalize(r) } else e { return e.message }
+  return null
+}
+
+let FULL = "contract m \{\n  version = \"1.0.0\"\n  relationalfield \{ block_at = 0.75  max_steps = 50  checkpoint_every = 8 \}\n  road A.x -> B.y\n\}"
+let SHORT = "contract m \{\n  version = \"1.0.0\"\n  rf \{ block_at = 0.75  max_steps = 50  checkpoint_every = 8 \}\n  road A.x -> B.y\n\}"
+
+test "relationalfield \{ \} is read into the contract: its settings replace the primitives' defaults" {
+  let c = C.parse_contract(FULL)
+  expect c.relationalfield.block_at == 0.75 and c.relationalfield.max_steps == 50 and c.relationalfield.checkpoint_every == 8, str(c)
+  expect not has(c, "gate"), str(c)
+}
+
+test "rf \{ \} is the same block: the same contract, the same hash" {
+  let a = C.parse_contract(FULL)
+  let b = C.parse_contract(SHORT)
+  expect C.contract_hash(a) == C.contract_hash(b), str(b)
+}
+
+test "a contract without the block takes the primitives' defaults" {
+  let c = C.parse_contract("contract m \{\n  version = \"1.0.0\"\n\}")
+  expect c.relationalfield.block_at == 0.9 and c.relationalfield.max_steps == 100000 and c.relationalfield.checkpoint_every == 256, str(c)
+}
+
+test "a gate \{ \} is refused, and the refusal names what to write instead" {
+  let why = refusal("contract m \{\n  version = \"1.0.0\"\n  gate \{ max_steps = 5 \}\n\}")
+  expect why != null and find_text(why, "relationalfield") >= 0, str(why)
+  let raw = refusal_of_raw({ id: "m", version: "1.0.0", text: {}, gate: { max_steps: 5 }, roads: [] })
+  expect raw != null and find_text(raw, "relationalfield") >= 0, str(raw)
+}
+
+test "relationalfield and rf are one block: writing both is writing it twice" {
+  let why = refusal("contract m \{\n  version = \"1.0.0\"\n  relationalfield \{ max_steps = 5 \}\n  rf \{ max_steps = 6 \}\n\}")
+  expect why != null and find_text(why, "twice") >= 0, str(why)
+}
+
+test "its settings are still checked: an unknown one, a pressure outside [0, 1], a count below 1" {
+  expect find_text(str(refusal("contract m \{\n  version = \"1.0.0\"\n  rf \{ speed = 3 \}\n\}")), "no setting") >= 0
+  expect find_text(str(refusal("contract m \{\n  version = \"1.0.0\"\n  rf \{ block_at = 1.5 \}\n\}")), "[0, 1]") >= 0
+  expect find_text(str(refusal("contract m \{\n  version = \"1.0.0\"\n  rf \{ max_steps = 0 \}\n\}")), "at least 1") >= 0
+}
+

@@ -268,8 +268,8 @@ fn start(seed, version, raw_contract) {
   if raw_contract != null {
     _contract = C.normalize(raw_contract)
     _contract_hash = C.contract_hash(_contract)
-    MAX_STEPS = _contract.gate.max_steps
-    CHECKPOINT_EVERY = _contract.gate.checkpoint_every
+    MAX_STEPS = _contract.relationalfield.max_steps
+    CHECKPOINT_EVERY = _contract.relationalfield.checkpoint_every
     body.text = _contract.text
     body.contract = { id: _contract.id, version: _contract.version }
     body.contract_hash = _contract_hash
@@ -615,10 +615,10 @@ fn member_of(name, field) {
 fn spent() = _spent
 fn unrouted() = _unrouted
 fn entries() = _entries
-/** the contract's gate.block_at, or null without a contract: the observe() builtin measures against it (lang/runtime.js OP) */
-fn gate_block_at() {
+/** the contract's relationalfield.block_at (relational fields replace gates, 2026-12-10), or null without a contract: the observe() builtin measures against it (lang/runtime.js OP) */
+fn relationalfield_block_at() {
   if _contract == null { return null }
-  return _contract.gate.block_at
+  return _contract.relationalfield.block_at
 }
 /** ledger_verify(): every hash, link, seq and checkpoint (4.4), through lang/cie/ledger.eg */
 fn verify() = L.verify(_entries).ok
@@ -692,7 +692,7 @@ fn _drain(at) {
       deliveries += 1
       if deliveries > MAX_STEPS {
         var note = ""
-        if _contract != null { note = " (contract {_contract.id}: gate.max_steps)" }
+        if _contract != null { note = " (contract {_contract.id}: relationalfield.max_steps)" }
         raise("signal storm — more than {MAX_STEPS} deliveries in one drain{note}")
       }
       let sig = cx.queue[0]

@@ -159,7 +159,7 @@ fn is_content(toks, i, forms) = i < len(toks) and not (lex.filler contains toks[
 
 fn understand(sentence) {
   let forms = all_forms()
-  m = { kind: null, name: null, intent: null, fields: [], gates: [], friction: false, handlers: [], door: false,
+  m = { kind: null, name: null, intent: null, fields: [], constraints: [], friction: false, handlers: [], door: false,
             record: false, test: false, whatifs: [], options: [], gaps_used: false, tension_said: false, used: [], gaps: [] }
   var handler = "change"
   for clause in clauses(sentence) {
@@ -235,9 +235,9 @@ fn understand(sentence) {
           if len(rest) > 0 { m.intent = join(rest, " ") }
         } else if act == "fields" {
           mode = "fields"
-        } else if act == "gate:nonneg" {
-          m.gates = push(m.gates, { kind: "nonneg", field: focus, opt: null })
-        } else if act == "gate:max" or act starts_with "cmp:" {
+        } else if act == "constraint:nonneg" {
+          m.constraints = push(m.constraints, { kind: "nonneg", field: focus, opt: null })
+        } else if act == "constraint:max" or act starts_with "cmp:" {
           var cmp = "<="
           if act starts_with "cmp:" { cmp = slice(act, 4) }
           if mode == "cond" {
@@ -250,7 +250,7 @@ fn understand(sentence) {
               cond.opt = option("{handler}_{cond.field ?? "value"}_{word}", n)
               mode = "then"
             }
-          } else if act == "gate:max" {
+          } else if act == "constraint:max" {
             let n = take_number()
             if n == null {
               m.gaps = push(m.gaps, { what: "the number for at most", say: "at most <number>" })
@@ -260,7 +260,7 @@ fn understand(sentence) {
                 add_field(focus)
                 i += 1
               }
-              m.gates = push(m.gates, { kind: "max", field: focus, n: n })
+              m.constraints = push(m.constraints, { kind: "max", field: focus, n: n })
             }
           } else {
             m.gaps = push(m.gaps, { what: "\"{f.form}\" compares, but there is no if before it", say: "if <field> {f.form} <number> then …" })
@@ -408,7 +408,7 @@ fn understand(sentence) {
     if len(steps) > 0 { add_steps(handler, steps) }
   }
   var gs = []
-  for g in m.gates {
+  for g in m.constraints {
     if g.kind == "max" and g.field == null and len(m.fields) == 0 { m.gaps = push(m.gaps, { what: "what at most applies to", say: "<field> at most <number>" }) }
     var targets = m.fields
     if g.field != null { targets = [g.field] }
@@ -418,12 +418,12 @@ fn understand(sentence) {
       gs = push(gs, { kind: g.kind, field: f, opt: opt })
     }
   }
-  m.gates = gs
+  m.constraints = gs
   if m.kind == null { m.gaps = push(m.gaps, { what: "what it is", say: "a compartment, component, sovereign system or program" }) }
   if m.name == null { m.gaps = push(m.gaps, { what: "what it is called", say: "called <Name>" }) }
   if m.kind == "compartment" and len(m.fields) == 0 { m.gaps = push(m.gaps, { what: "what it holds", say: "with <field>" }) }
   if m.kind == "component" and not m.door and len(m.handlers) == 0 { m.gaps = push(m.gaps, { what: "how it is reached", say: "with a door, or when <event> add <field>" }) }
-  if m.kind == "component" and m.friction { m.gaps = push(m.gaps, { what: "friction is a compartment's gate (a component's boundary always holds)", say: "a compartment called …" }) }
+  if m.kind == "component" and m.friction { m.gaps = push(m.gaps, { what: "friction is a compartment's soft constraint (a component's boundary always holds)", say: "a compartment called …" }) }
   if m.gaps_used and not m.tension_said { option("tension", 0.5) }
   return m
 }
@@ -435,11 +435,12 @@ fn state_line(m) {
   for f in m.fields { parts = push(parts, "{f}: start.{f}") }
   return "state " + ob() + " " + join(parts, ", ") + " " + cb()
 }
-// the gates, each on one field; a max gate reads its option (named in understand)
-fn gates(m) {
+// the constraints, each on one field; a max constraint reads its option (named in understand). Once called gates (his, 2026-12-10: "we stop
+// using gates. we use relational fields"): each is a constraint on its field, and the relational field is read between them
+fn field_constraints(m) {
   var out = []
   var seen = []
-  for g in m.gates {
+  for g in m.constraints {
     let f = g.field
     let key = "{g.kind}:{f}"
     if not (seen contains key) {
@@ -505,7 +506,7 @@ fn source(m) {
     L = push(L, "print(\"hello from\", name)")
     return join(L, "\n") + "\n"
   }
-  let gs = gates(m)
+  let gs = field_constraints(m)
   L = push(L, "use \"./{low}.node\" as node")
   L = push(L, "let o = node.payload.options")
   L = push(L, "let start = node.payload.start")
@@ -583,7 +584,7 @@ fn source(m) {
   if len(m.fields) > 0 { L = push(L, "print(\"{n}\", {n}.state)") }
   if m.test {
     L = push(L, "")
-    L = push(L, "test \"{n} keeps its gates\" " + ob())
+    L = push(L, "test \"{n} keeps its constraints\" " + ob())
     for h in m.handlers { L = push(L, "  emit \"{low}.{h.name}\" " + payload(m)) }
     var checks = 0
     if not m.friction {
@@ -694,9 +695,9 @@ if a[0] == "say" {
     src = source(m)
     if m.kind != "program" { nd = node(m) }
   }
-  // RD9 (2026-11-14): the meaning too, so a contract can be made from it (RAID, by Emerge's route): what it is, its end state, its gates
+  // RD9 (2026-11-14): the meaning too, so a contract can be made from it (RAID, by Emerge's route): what it is, its end state, its constraints
   // and fields, and what was not understood (a gap is named, never guessed). His: "only emerge based contracts that need emerges code"
-  let meaning = { kind: m.kind, name: m.name, intent: m.intent, fields: m.fields, gates: m.gates, events: len(m.handlers), test: m.test, record: m.record, gaps: m.gaps }
+  let meaning = { kind: m.kind, name: m.name, intent: m.intent, fields: m.fields, constraints: m.constraints, events: len(m.handlers), test: m.test, record: m.record, gaps: m.gaps }
   print(json({ ok: len(m.gaps) == 0, name: lower(m.name ?? ""), source: src, node: nd, report: report(m), meaning: meaning }))
 } else if a[0] == "teach" {
   print(json(teach(at(a, 1, ""), at(a, 2, ""))))

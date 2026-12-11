@@ -10,11 +10,11 @@
 //
 //   node(id, space, constraints)     a node: its candidates (the space before narrowing) and its own boundaries
 //   edge(id, from, to, check)        a relation between two nodes: check(a, b) holds for a pair of their candidates
-//   contract(pulls, whole)           the end state: pulls [{ id, node, check(v) }] pulled back onto the nodes they name; whole(values) checked at
-//                                    the system gate once every node is one (outcomes that are not local, GATE-CRF-NARROW-002)
+//   contract(pulls, whole)           the end state: pulls [{ id, node, check(v) }] pulled back onto the nodes they name; whole(values) read by
+//                                    the relational field over the whole once every node is one (outcomes that are not local, GATE-CRF-NARROW-002)
 //   dag(nodes, edges)                → the DAG to narrow
 //   space(n)                         → the candidates its own boundaries admit (refused ones named, with why)
-//   narrow(d, c, o)                  → { nodes: { <id>: one | few | gap }, order, derived, gate, rounds } — o.pick(id, ranked) is the template or
+//   narrow(d, c, o)                  → { nodes: { <id>: one | few | gap }, order, derived, relationalfield, rounds } — o.pick(id, ranked) is the template or
 //                                    small model for a node left at a few; it is never called for a node narrowed to one
 //   admit(r, id, v)                  → { ok, why } — a candidate outside the narrowed space is refused (GATE-CRF-NARROW-001)
 //   weighting(u, i, f, s)            → Urgency × Importance × Fidelity × Slope (his, innovation toolkit)
@@ -209,16 +209,17 @@ fn narrow(d: map, c: map, o: map): map {
       out[id] = { status: "few", ranked: r.ranked, why: r.why, candidates: r.candidates, chosen: chosen, refused: s.refused }
     }
   }
-  // the system gate: the end state over the whole, only once every node is one
-  var gate = { checked: false, holds: null, why: "not every node is one: the end state waits" }
+  // the relational field over the whole (his, 2026-12-10: "we stop using gates. we use relational fields"): the end state read across
+  // every node together, only once every node is one
+  var rf = { checked: false, holds: null, why: "not every node is one: the end state waits" }
   if derived and c.whole != null {
     let r = c.whole(values)
-    gate = { checked: true, holds: not _refused(r) and not _unknown(r), why: _why(r ?? "the end state holds over the whole") }
-    if not gate.holds { derived = false }
+    rf = { checked: true, holds: not _refused(r) and not _unknown(r), why: _why(r ?? "the end state holds over the whole") }
+    if not rf.holds { derived = false }
   } else if derived {
-    gate = { checked: false, holds: null, why: "no end state over the whole was given" }
+    rf = { checked: false, holds: null, why: "no end state over the whole was given" }
   }
-  return { nodes: out, order: order, values: values, derived: derived, gate: gate, rounds: rounds }
+  return { nodes: out, order: order, values: values, derived: derived, relationalfield: rf, rounds: rounds }
 }
 
 fn admit(r: map, id: string, v: any): map {

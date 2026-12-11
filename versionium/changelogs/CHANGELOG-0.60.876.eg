@@ -1,0 +1,27 @@
+// CHANGELOG-0.60.876: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-876-2026-12-11-relationalfield-replaces-gate : section id "changelog.0.60.876.s-0-60-876-2026-12-11-relationalfield-replaces-gate" uuid "ca0bd6c3-3db6-4009-833d-8b7ee6a4bb35" {
+  # 0.60.876 — 2026-12-11 — the contract's gate { } is relationalfield { } (rf { } its short form); the core's last gates replaced
+  James, 2026-12-11: "did you get the relational field replacing gates?" · "do it." · the word: "rf?" · "relationalfield?" · both.
+  (2026-12-10: "we stop using gates. we use relational fields". 0.60.872 replaced CRF-CIE-EG's gate and WARP 2's as_gate; this finishes it.)
+
+  - Emerge's syntax: a contract's settings block is relationalfield { block_at  max_steps  checkpoint_every }, and rf { … } is the same
+    block. Both written is the block twice, refused. gate { … } is refused with a message naming what to write. Defaults unchanged.
+  - lang/cie/contract.eg holds the words (RELATIONALFIELD_WORDS) and the refusal (NO_GATE). front.eg and the JS scaffold
+    (lang/parser.js, lang/contract.js) read them from there, never retyped (his law, 2026-12-11: nothing in the core hardcoded).
+  - lang/cie/world.eg reads the run's limits from the contract's relationalfield; gate_block_at() is relationalfield_block_at(), and
+    lower.eg's observe() follows. The canonical form's key changed, so every contract's hash changed with it.
+  - field/narrow.eg: the "system gate" is the relational field over the whole; its result key gate is relationalfield.
+  - lang/say/say.eg and words.eg: the "gates" said on a field were constraints all along (they write constraint … hard), so they are
+    named constraints now. His quoted words are kept verbatim.
+  - emerge.units.eg remade: crf.eg#gate and world.eg#gate_block_at no longer listed.
+  - The phase maps' gate_out (what a phase must meet before the next) is relationalfield_out (his: "rename it"), in 8 maps and genesis's
+    template; raid/pipeline/tasks.eg reads it (tasks 5/5, a phase's condition read from it, checked). Still saying gate: the maps'
+    gate_pipeline key, and SE7/SE8's titles.
+  - Proof: the compiler rebuilt to its fixed point (stage 2 = stage 3, f6ddcada); the new lang/cie/test/contract.test.eg 6/6, with one
+    mutation caught (gate let through, its test failed); components.eg written with rf { } equals its world.eg form hash for hash (same
+    contract hash, the checkpoint at 5); every CRF-CIE-EG, field and compiler suite as before (self's arity check failing as before);
+    the scaffold's contract 8/8 (CT-08: contract.eg and the JS give the same hash and refusals) and say 16/16.
+  - Kept for him: "gate" in his own words (coding.eg's intelligent gates, rt.eg's regions per gate pass), the GATE-… requirement ids,
+    and the axioms that still say gate (§5.18). Emergence's old compiler copy (core/) is untouched.
+}

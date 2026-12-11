@@ -41,7 +41,7 @@ version 1.5.0
 //     today: emerge/data/services/COS.exe (built 2026-12-07) running cos/app/service-host/cos.service.eg, whose run box still starts node.exe
 //     lib/nexus/autopilot.js. It updates itself: a service whose Emerge or .eg is newer than what runs is rebuilt and restarted (CA9 addendum).
 //   - the catalog below is generated from cos/archetype/nexus-system (server.js and JS files); it moves to this shape when the archetype is
-//     rebuilt as a core (a compartment.eg, its database, its EGX face), one system proven first (DB27's gate_out).
+//     rebuilt as a core (a compartment.eg, its database, its EGX face), one system proven first (DB27's relationalfield_out).
 // PROPOSED 1.6.0 (2026-10-31, NEXUS 0.60.322 — mapped, not applied; the version line moves when SE2 and DO2a are built). James: "map all of
 // whats missing from all of this, to the architecture spec and genesis spec." · "like it all builds from the origin as a foundation/core like
 // the system.js, which needs the config." · "anything new, spec, any changes, fixes, or additions is phased only." What genesis lacks, and what

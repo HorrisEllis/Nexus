@@ -719,7 +719,7 @@ stays the ratchet; the wall is the proof.
         crossing, hash-chained, with its causal parent). This replaces the system's server.js: no port between systems; COS supervises each
         core as a subsystem. Relationships, events, components and interactions are not added to a system, they are what its core is. One
         system first (RAID, the hub; RAID4 makes its way in its own core).
-      gate_out: "one system answers every ask through its core with no server.js, run alone; its ledger holds every crossing"
+      relationalfield_out: "one system answers every ask through its core with no server.js, run alone; its ledger holds every crossing"
     DB28_every_crossing_measured_versioned_reversible:
       status: MAPPED
       depends_on: [DB27_crf_cie_eg_is_each_systems_core]
@@ -737,7 +737,7 @@ stays the ratchet; the wall is the proof.
         (VR7's baseline-then-delta, here in the core), its tests run as the gate. (c) Iteration: each version's deviation compared with the last
         says whether a change made it better or worse. (d) Reversibility: any component or the whole system played back from the event ledger
         to an earlier version.
-      gate_out: "a component changed, run, measured against its own baseline, kept as a delta, and reversed from the ledger, in one system"
+      relationalfield_out: "a component changed, run, measured against its own baseline, kept as a delta, and reversed from the ledger, in one system"
       expanded_2026_12_09_the_spec_is_the_core_each_change_an_addendum:
         his: >-
           "need to expand the specs with addendums each time we expand. just like emerge. the spec is the core, each addition is a new
@@ -753,7 +753,7 @@ stays the ratchet; the wall is the proof.
           carrying: the new version, the addendum it answers (spec and addendum id), what changed (the delta, DB28 b), and the snapshot taken
           for it in Versionium. The four must agree, or the change is refused: no change without an addendum, no addendum without its change.
           Lineage, relationships, events, changes and iterations are then all read from that one ledger, in the core of every system.
-        gate_out: "a change in one system: its ledger entry names the version, the spec addendum and the Versionium snapshot; a change with no addendum is refused"
+        relationalfield_out: "a change in one system: its ledger entry names the version, the spec addendum and the Versionium snapshot; a change with no addendum is refused"
     DB29_components_core_modules_additive_through_the_regression_gate:
       status: MAPPED
       depends_on: [DB27_crf_cie_eg_is_each_systems_core, DB28_every_crossing_measured_versioned_reversible]
@@ -762,7 +762,7 @@ stays the ratchet; the wall is the proof.
         A system's components are one file each, the minimal core of its capability; anything added is a module beside them, never an edit
         inside a core file. Every change is additive and passes the regression gate first: the component's tests, and its deviation against its
         baseline (DB28), or it is refused with the reason, nothing written.
-      gate_out: "a change that breaks a component's tests or deviates past its band is refused; an addition that passes lands as a module"
+      relationalfield_out: "a change that breaks a component's tests or deviates past its band is refused; an addition that passes lands as a module"
     DB30_architect_manages_the_architecture_on_the_canvas:
       status: MAPPED
       depends_on: [DB27_crf_cie_eg_is_each_systems_core]
@@ -771,7 +771,7 @@ stays the ratchet; the wall is the proof.
         Architect is what he meant it to be (2026-12-04): where Nexus's architecture is designed and managed. It reads every system's core
         (components, contract, events, relationships, each crossing's deviation, each version) and draws it on the canvas, where he manages the
         systems: what each owns, what is added as a module, what a change did. It reads by asking each system's core, never its files.
-      gate_out: "the canvas shows every system's components, interactions and their deviation from what the cores say, and a change made there passes the regression gate"
+      relationalfield_out: "the canvas shows every system's components, interactions and their deviation from what the cores say, and a change made there passes the regression gate"
     DB31_the_encoder_open_ended_the_compiler_carries_it_features_by_flag:
       status: MAPPED
       his: "i want this done. what if we make the encoder modular? like leave it open ended? like the compiler can update the encoder when you run old versions of emerge through it. · the compiler does this. maybe have flags or options to enable these as features. (2026-12-09)"
@@ -785,7 +785,7 @@ stays the ratchet; the wall is the proof.
         options the compiler enables: the ledger, the deviation (DB28 a), the deltas and versions (DB28 b), reversal (DB28 d), the regression
         gate (DB29), each a flag or a declared option of the system's core, so a system turns on what it needs and a feature lands once, in
         the compiler, for every system.
-      gate_out: "an older program runs and builds through the current compiler, upgraded and recorded; a system's core built with and without a feature flag, both run"
+      relationalfield_out: "an older program runs and builds through the current compiler, upgraded and recorded; a system's core built with and without a feature flag, both run"
       expanded_2026_12_09_each_aspect_a_module:
         his: "also yes we make each aspect a module: cfr-cie-eg each a module we can edit, change, manage, upgrade or remove using the compiler. (2026-12-09, the same hour)"
         reading: >-
@@ -794,7 +794,7 @@ stays the ratchet; the wall is the proof.
           deltas, reversal and the regression gate. Each is one module the compiler can edit, change, manage, upgrade or remove: a system's
           core is the modules it declares, and the compiler builds it from them. So the encoder upgrade in (b) is one case of a module upgraded
           by the compiler, and the flags of (c) are modules on or off.
-        gate_out: "one aspect of CRF-CIE-EG added, upgraded and removed through the compiler, a system built with and without it, every step in the ledger"
+        relationalfield_out: "one aspect of CRF-CIE-EG added, upgraded and removed through the compiler, a system built with and without it, every step in the ledger"
       expanded_2026_12_09_egx_the_test_surface:
         his: "yes its replacing utf-8. i also need looking glass/emergentgraphics updated through the compiler as the test surface. (2026-12-09)"
         reading: >-
@@ -802,7 +802,7 @@ stays the ratchet; the wall is the proof.
           builds are in EGX's own change ledger (EmergentGraphics/data/changes), so the compiler's every change is tried on a whole real
           program (text, fonts, layers, motion) and not only on the compiler's tests. The encoder change (UTF-8 replaced, (a)) is proven on
           EGX's text first: the same glyphs, the same frames.
-        gate_out: "EGX rebuilt by the new emerge.exe, its programs byte-equal to the last compiler's, its tests pass, each build an entry in EGX's ledger"
+        relationalfield_out: "EGX rebuilt by the new emerge.exe, its programs byte-equal to the last compiler's, its tests pass, each build an entry in EGX's ledger"
 
   # ── ADDENDUM 2026-12-09 (0.60.812) — DB28's first slice built: the change ledger (his "yes.") ──
   # emerge/emerge/lang/cie/change.eg + change_cli.eg (bin/change.exe); crf-cie-eg.spec MOD-CHANGE. RAID is baselined (version 1). Open: the
@@ -836,7 +836,7 @@ stays the ratchet; the wall is the proof.
         node, as can any domain), and built piece by piece like a torrent: each node planned, building or done, filled in any order, its
         missing pieces and what waits on them shown. An edit on the canvas is an ask through the owning module, so it lands in RAID's change
         ledger. cos/ui/automation (32 files, the same count as raid/automation) is compared first and removed if a leftover copy.
-      gate_out: "raid/canvas draws a pipeline and a workflow from their own modules; a node edited on it lands as a change in RAID's ledger; cos/ui/canvas retired"
+      relationalfield_out: "raid/canvas draws a pipeline and a workflow from their own modules; a node edited on it lands as a change in RAID's ledger; cos/ui/canvas retired"
 
   # ── ADDENDUM 2026-12-09 (after 0.60.813) — DB31 (c) per project (his) ──
   # James, 2026-12-09 (while 0.60.813 was being built): "crf-cie-eg is what the drawbridge was. i want raid to be able to run different frameworks for its reasoning. the relational field is what exists between nodes. the constraint field is what defines the boundary. optional flags or features per project. imagine how valuable that is. it fixes major problems with coding today and slm would have way less complexity to manage. sigmas to compare pillar components to a new request." · "hardcoding has to each its place. emerge is modular and fluid by nature. adaptive."
@@ -995,7 +995,7 @@ stays the ratchet; the wall is the proof.
   # - why now: a system as an always-on server cost what this test showed (Idearium 552 MB, the top consumer in COS's memory-pressure notes;
   #   an on-demand server not woken left the build's first step held). Servers were useful for boundaries; the contract keeps the boundary.
   # - "until we sort out the rest of the refactor": the servers stay where they are until each system's core can answer directly; none is
-  #   removed before its core answers its whole contract (gate_out above).
+  #   removed before its core answers its whole contract (relationalfield_out above).
   # Read (the coder's, to confirm): his "outsourcing the neural network" as Nexus doing the reasoning a model's weights do (the framework,
   # the field, WARP 2's causes and expectations, the compiler), so the model only chooses where those leave more than one answer (T27).
 

@@ -213,7 +213,7 @@ phases:
       relationship.eg between() over every crossing's two ends, against its own history. Fields and edges are added and removed while it runs;
       nothing hardcoded; any event from any source is read only by its id and values (SISO's included: his "i own the process, he owns the
       even"). No gate: a refusal or gap is the edge's constraints relating the crossing, named, and the event stays where it was.
-    gate_out: "an event's process end to end; a refused crossing leaves the event where it was; unknown is a gap; fields and edges change while it runs; any source; an edge's relational field from its crossings"
+    relationalfield_out: "an event's process end to end; a refused crossing leaves the event where it was; unknown is a gap; fields and edges change while it runs; any source; an edge's relational field from its crossings"
     proof: "test/process.test.eg 8/8; with the stay-where-it-was rule broken on purpose, its test fails"
     next: "slice c: Emergence's zips bring their fields and edge constraints into it"
 

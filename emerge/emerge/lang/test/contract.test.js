@@ -35,7 +35,7 @@ component Display {
 }
 `;
 const contractOf = (body, id = 'counter_main') => `contract ${id} {\n${body}\n}\n`;
-const MAIN = contractOf('  version = "1.0.0"\n  gate { max_steps = 50  checkpoint_every = 8 }\n  road Counter.changed -> Display.show');
+const MAIN = contractOf('  version = "1.0.0"\n  relationalfield { max_steps = 50  checkpoint_every = 8 }\n  road Counter.changed -> Display.show');
 const hashOf = src => parse(src, 'main.eg').items.find(i => i.type === 'Contract').hash;
 const refusal = src => { try { parse(src, 'main.eg'); return null; } catch (e) { return e.message; } };
 
@@ -54,7 +54,7 @@ t('CT-01 the block parses, its road delivers, both backends agree, and the hash 
   assert.strictEqual(r.rt.contract.hash, h);
 });
 
-t('CT-02 the gate settings replace the primitives for the run: max_steps is the storm limit, named as the contract\'s', () => {
+t('CT-02 the relationalfield settings replace the primitives for the run: max_steps is the storm limit, named as the contract\'s', () => {
   const PING = `
 component Ping {
   id = "demo.ping"
@@ -64,25 +64,25 @@ component Ping {
   out again: { n: num }
 }
 `;
-  const src = contractOf('  version = "1.0.0"\n  gate { max_steps = 3 }\n  road Ping.again -> Ping.hit') + PING + 'send Ping.hit { n: 0 }\n';
+  const src = contractOf('  version = "1.0.0"\n  rf { max_steps = 3 }\n  road Ping.again -> Ping.hit') + PING + 'send Ping.hit { n: 0 }\n';
   const r = both(src);
   assert.notStrictEqual(r.code, 0);
   assert.match(r.err, /signal storm — more than 3 deliveries/);
-  assert.match(r.err, /contract counter_main: gate\.max_steps/);
+  assert.match(r.err, /contract counter_main: relationalfield\.max_steps/);
 });
 
 t('CT-03 refusals at parse: a road end not an identifier, an unknown setting, other text, no version, bad semver, a road twice, out of range, two contracts', () => {
   const cases = [
     ['road "x" -> Display.show', /a road end is Component\.hook/],
-    ['version = "1.0.0"\n  gate { speed = 3 }', /gate has no setting "speed"/],
+    ['version = "1.0.0"\n  relationalfield { speed = 3 }', /relationalfield has no setting "speed"/],
     ['version = "1.0.0"\n  text { encoding = "latin-1" }', /only "utf-8" is spoken/],
     ['road Counter.changed -> Display.show', /has no version/],
     ['version = "1.0"', /is not semver/],
     ['version = "01.0.0"', /is not semver/],
     ['version = "1.0.0"\n  road A.x -> B.y\n  road A.x -> B.y', /written twice/],
-    ['version = "1.0.0"\n  gate { block_at = 1.5 }', /a pressure is in \[0, 1\]/],
-    ['version = "1.0.0"\n  gate { max_steps = 0 }', /a whole number, at least 1/],
-    ['version = "1.0.0"\n  gate { checkpoint_every = 2.5 }', /a whole number, at least 1/],
+    ['version = "1.0.0"\n  relationalfield { block_at = 1.5 }', /a pressure is in \[0, 1\]/],
+    ['version = "1.0.0"\n  relationalfield { max_steps = 0 }', /a whole number, at least 1/],
+    ['version = "1.0.0"\n  relationalfield { checkpoint_every = 2.5 }', /a whole number, at least 1/],
     ['version = "1.0.0"\n  version = "1.0.1"', /written twice/],
     ['version = "1.0.0"\n  limit = 3', /a contract holds version/],
   ];
@@ -99,9 +99,9 @@ t('CT-04 changing the contract changes its hash; the order roads are written in 
   const reordered = hashOf(contractOf('version = "1.0.0"\n  road C.z -> D.w\n  road A.x -> B.y'));
   const bumped = hashOf(contractOf('version = "1.0.1"\n  road A.x -> B.y\n  road C.z -> D.w'));
   const moreRoads = hashOf(contractOf('version = "1.0.0"\n  road A.x -> B.y\n  road C.z -> D.w\n  road E.v -> F.u'));
-  const gate = hashOf(contractOf('version = "1.0.0"\n  gate { block_at = 0.8 }\n  road A.x -> B.y\n  road C.z -> D.w'));
+  const rfh = hashOf(contractOf('version = "1.0.0"\n  rf { block_at = 0.8 }\n  road A.x -> B.y\n  road C.z -> D.w'));
   assert.strictEqual(a, reordered);
-  assert.strictEqual(new Set([a, bumped, moreRoads, gate]).size, 4);
+  assert.strictEqual(new Set([a, bumped, moreRoads, rfh]).size, 4);
   assert.match(a, /^[0-9a-f]{64}$/);
 });
 
@@ -112,7 +112,7 @@ t('CT-05 no contract: the genesis entry is as it was (no contract fields), and t
   assert.deepStrictEqual(Object.keys(g.body).sort(), ['chain_id', 'seed', 'text', 'version']);
   assert.strictEqual(r.rt.contract, null);
   const P = build.primitives();
-  assert.deepStrictEqual(C.DEFAULTS.gate, { block_at: P.observe.gaps.block_at, max_steps: P.dispatch.max_deliveries, checkpoint_every: P.ledger.checkpoint_every });
+  assert.deepStrictEqual(C.DEFAULTS.relationalfield, { block_at: P.observe.gaps.block_at, max_steps: P.dispatch.max_deliveries, checkpoint_every: P.ledger.checkpoint_every });
 });
 
 t('CT-06 a road is checked like a wire: one to a hook that is not there is a check error; a road and a wire for the same pair is declared twice', () => {
@@ -147,16 +147,16 @@ function viaEmerge(sources) {
 t('CT-08 contract.eg gives the same hash as the scaffold, byte for byte, and refuses what it refuses', () => {
   const good = [
     MAIN,
-    contractOf('  version = "1.0.0"\n  text   { encoding = "utf-8"  normalization = "nfc" }\n  gate   { block_at = 0.9  max_steps = 100000  checkpoint_every = 256 }\n  road Counter.changed -> Display.show', 'emerge_main'),
-    contractOf('version = "2.1.0-rc.1+build.7"\n  gate { block_at = 0.75 }\n  road Z.a -> Y.b\n  road A.b -> C.d'),
-    contractOf('version = "0.0.1"  // a comment\n  gate { max_steps = 100_000 }'),
+    contractOf('  version = "1.0.0"\n  text   { encoding = "utf-8"  normalization = "nfc" }\n  relationalfield { block_at = 0.9  max_steps = 100000  checkpoint_every = 256 }\n  road Counter.changed -> Display.show', 'emerge_main'),
+    contractOf('version = "2.1.0-rc.1+build.7"\n  rf { block_at = 0.75 }\n  road Z.a -> Y.b\n  road A.b -> C.d'),
+    contractOf('version = "0.0.1"  // a comment\n  relationalfield { max_steps = 100_000 }'),
   ];
   const bad = [
     contractOf('road "x" -> Display.show'),
-    contractOf('version = "1.0.0"\n  gate { speed = 3 }'),
+    contractOf('version = "1.0.0"\n  relationalfield { speed = 3 }'),
     contractOf('version = "1.0"'),
     contractOf('version = "1.0.0"\n  road A.x -> B.y\n  road A.x -> B.y'),
-    contractOf('version = "1.0.0"\n  gate { block_at = 1.5 }'),
+    contractOf('version = "1.0.0"\n  relationalfield { block_at = 1.5 }'),
     contractOf('version = "1.0.0"\n  text { normalization = "nfd" }'),
   ];
   const got = viaEmerge([...good, ...bad]);

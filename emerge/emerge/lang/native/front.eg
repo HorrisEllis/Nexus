@@ -722,8 +722,9 @@ fn parse_shape() {
   want_op("\}", "to close the shape")
   return { fields: fields, line: st.line, col: st.col }
 }
-/** contract <id> { version = "…"  text { … }  gate { … }  road A.h -> B.h } (lang/parser.js parseContract): kept raw, normalised and hashed at run
- *  time by lang/cie/contract.eg, so the two backends hash the same canonical form */
+/** contract <id> { version = "…"  text { … }  relationalfield { … } (or rf { … })  road A.h -> B.h } (lang/parser.js parseContract): kept raw,
+ *  normalised and hashed at run time by lang/cie/contract.eg, so the two backends hash the same canonical form. The words that open the
+ *  relational field block, and the refusal of a gate, are contract.eg's (CT.RELATIONALFIELD_WORDS, CT.NO_GATE): never retyped here. */
 var contract_seen = null
 fn parse_contract_block() {
   let t = next()
@@ -731,7 +732,7 @@ fn parse_contract_block() {
   if contract_seen != null { perr("a program has one contract — {contract_seen} is already declared", t) }
   contract_seen = id.v
   want_op("\{", "to open the contract")
-  var raw = { id: id.v, text: {}, gate: {}, roads: [] }
+  var raw = { id: id.v, text: {}, relationalfield: {}, roads: [] }
   var road_at = []
   var once = {}
   skip_nl()
@@ -740,7 +741,9 @@ fn parse_contract_block() {
     let k = peek(0)
     var word = null
     if k.t == "IDENT" or k.t == "KW" { word = k.v }
-    if word == "version" or word == "text" or word == "gate" {
+    if word == "gate" { perr(CT.NO_GATE, k) }
+    if word != null and has(CT.RELATIONALFIELD_WORDS, word) { word = CT.RELATIONALFIELD_WORDS[word] }
+    if word == "version" or word == "text" or word == "relationalfield" {
       if has(once, word) { perr("the contract's {word} is written twice", k) }
       once[word] = true
       next()
@@ -761,7 +764,7 @@ fn parse_contract_block() {
           if word == "text" {
             if sv.t != "STR" or sv.v == null { perr("text.{sk} is a plain string", sv) }
           } else if sv.t != "NUM" {
-            perr("gate.{sk} is a number", sv)
+            perr("{word}.{sk} is a number", sv)
           }
           out[sk] = sv.v
           end_stmt()
@@ -782,7 +785,7 @@ fn parse_contract_block() {
       raw.roads[len(raw.roads)] = { from: "{a}.{b}", to: "{c2}.{d}" }
       road_at = push(road_at, { line: ra.line, col: ra.col })
     } else {
-      perr("a contract holds version, text \{ \}, gate \{ \} and road Component.hook -> Component.hook — found {describe(k)}", k)
+      perr("a contract holds version, text \{ \}, relationalfield \{ \} (or rf \{ \}) and road Component.hook -> Component.hook — found {describe(k)}", k)
     }
     end_stmt()
   }

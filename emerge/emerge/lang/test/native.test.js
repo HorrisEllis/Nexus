@@ -291,7 +291,7 @@ for (const [name, c] of Object.entries(CASES)) {
   const LEDGER_EG = path.join(LANG, 'cie', 'ledger.eg');
   const JSON_EG = path.join(LANG, 'native', 'json.eg');
   fs.writeFileSync(path.join(dir, 'prog.eg'), [
-    'contract demo_main {', '  version = "1.0.0"', '  gate { checkpoint_every = 5 }', '  road Counter.changed -> Display.show', '}',
+    'contract demo_main {', '  version = "1.0.0"', '  rf { checkpoint_every = 5 }', '  road Counter.changed -> Display.show', '}',
     'component Counter {', '  id = "demo.counter"', '  namespace = "demo"', '  version = "1.0.0"', '  state { n: 0 }',
     '  in bump(x: { by: num }) {', '    state.n += x.by', '    emit out changed { count: state.n }', '  }', '  out changed: { count: num }', '}',
     'component Display {', '  id = "demo.display"', '  namespace = "demo"', '  version = "1.0.0"', '  in show(v: { count: num }) { print("count {v.count}") }', '}',

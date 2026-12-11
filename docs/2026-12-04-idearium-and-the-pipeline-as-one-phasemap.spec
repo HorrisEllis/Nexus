@@ -83,7 +83,7 @@ spec:
         what it is, who calls it, and its owner by IP_D2: Idearium (ideas to repos, projects, the pipeline, its engine) or the system whose job
         it is; plus what already does it elsewhere (a duplicate is archived, not moved). The Orchestrator's first reading is in PC7's addendum
         of 2026-12-04 (docs/2026-11-08-pipeline-canvas-phasemap.spec).
-      gate_out: "every file has an owner or is marked a duplicate, named; none unknown"
+      relationalfield_out: "every file has an owner or is marked a duplicate, named; none unknown"
       proof: "the census node, read by IP2–IP6"
     IP1_the_end_state_plans_the_pipeline:
       status: OPEN
@@ -95,7 +95,7 @@ spec:
         condition, file, dependency and step needed; forward from what exists; where they meet is the plan; what nothing reaches is a named gap
         (gaps.eg). The gates and steps are figured from that, each with the context it needs, all gathered when RAID creates the pipeline and
         written to disk (§ persistence). plan.eg's fixed 8-step shape is superseded (kept, §0.3).
-      gate_out: "RQ2's request plans to a pipeline whose steps and gates come from its contract, with RQ1 found as a precondition before any step runs"
+      relationalfield_out: "RQ2's request plans to a pipeline whose steps and gates come from its contract, with RQ1 found as a precondition before any step runs"
       proof: "the same request planned twice gives the same DAG; a precondition removed shows as a gap, named; no step calls a route to fetch context"
     IP2_the_pipeline_and_engine_into_idearium:
       status: OPEN
@@ -105,7 +105,7 @@ spec:
       does: >-
         cos/automation and cos/pipeline move into Idearium through Idearium's refactor tool (idearium/refactor), each caller moved first; COS
         starts, stops and watches Idearium as any system and reaches its pipelines through its routes.
-      gate_out: "every pipeline in Automation lists and runs from Idearium; COS holds none of the engine"
+      relationalfield_out: "every pipeline in Automation lists and runs from Idearium; COS holds none of the engine"
       proof: "the pipeline and engine tests pass from their new home; COS boots with no require into them"
     IP3_idearium_features_to_their_owners:
       status: OPEN
@@ -113,7 +113,7 @@ spec:
       axioms: ["§5.9", "§5.16 each registry its own", "IP_D2"]
       files: [idearium/api/index.js, idearium/lib, idearium/repo]
       does: "each feature the census gives another owner moves there, Idearium calling it through RAID and that system's drawbridge"
-      gate_out: "Idearium holds only ideas to repos, projects, the pipeline and its engine"
+      relationalfield_out: "Idearium holds only ideas to repos, projects, the pipeline and its engine"
       proof: "the census node's rows all closed"
     IP4_the_orchestrator_retired:
       status: OPEN
@@ -123,7 +123,7 @@ spec:
       does: >-
         The useful parts move to their owners (the MCP tools: where, asked; /cfr/*: Intelligence's; spec-drift, sigma-writer: by the census);
         each of the ~80 callers moves to COS or the owner; then orchestrator/ is archived and COS stops declaring it.
-      gate_out: "no file outside _archive reaches 127.0.0.1:9000 or 'orchestrator'"
+      relationalfield_out: "no file outside _archive reaches 127.0.0.1:9000 or 'orchestrator'"
       proof: "the census grep returns nothing; Versionium's sigma trigger reads the field from Intelligence"
     IP5_loom_retired:
       status: OPEN
@@ -131,7 +131,7 @@ spec:
       axioms: ["IP_D4", "§0.3"]
       files: [loom]
       does: "the 33 files that require loom/ are moved off it (each to the system whose job it is), then loom/ is archived"
-      gate_out: "no require of loom/ outside _archive"
+      relationalfield_out: "no require of loom/ outside _archive"
       proof: "the grep returns nothing; every system boots without it"
     IP6_versionium_reads_only_its_own:
       status: OPEN
@@ -141,7 +141,7 @@ spec:
       does: >-
         Versionium stops loading Cortex's memory store (data/cortex/memory, 1.1 GB) at every boot (its legacy migration); it reads only its own
         data, so a build's snapshot does not wait 13–20 minutes on it.
-      gate_out: "Versionium answers its health within seconds of starting"
+      relationalfield_out: "Versionium answers its health within seconds of starting"
       proof: "the timed wake (809 s on 2026-12-04) repeated after: under 10 s"
 
   # ── ADDENDUM 2026-12-04 — Architect (his) ────────────────────────────────────────────────────────────────────────────────────
@@ -177,7 +177,7 @@ spec:
   # ledger); `eg run idearium/refactor/apply.eg undo IP2` puts it all back.
   # Found by the tool's own test run: idearium/package.json says "type": "module", so COS's CommonJS read as ES modules under idearium/
   # (the first apply failed and was undone whole). Each moved folder now carries { "type": "commonjs" }; the tool does this for any move.
-  # Not yet (IP2's gate_out): COS still requires the engine from its new home (cos/manager → ../../idearium/automation), a crossing named,
+  # Not yet (IP2's relationalfield_out): COS still requires the engine from its new home (cos/manager → ../../idearium/automation), a crossing named,
   # until Idearium serves the automation routes itself; the routes keep their /api/cos/automation names. 425 lines are left for a person,
   # nearly all comments, docs and route names that say "cos/automation" (the plan file lists each). The 7 other pipeline tests that failed
   # before the move were not run as proof. COS answered after the move with the code it had loaded; its next reload proves its requires.
@@ -259,7 +259,7 @@ spec:
         is RAID's own core, the hub: the request comes in, is translated, routed and decided there, and the pipeline and Idearium are reached as
         its modules by direct call, not over RAID's own port (raid/pipeline/run.eg _log_idea calls Idearium's core, not http://127.0.0.1:4800).
         (c) Idearium's tables move from Cortex's store into RAID's own data (one writer, RAID). COS supervises RAID as one subsystem.
-      gate_out: "nothing in raid/ calls 127.0.0.1:4800; raid/idearium is raid/pipeline/idearium; RAID's ideas are in RAID's data"
+      relationalfield_out: "nothing in raid/ calls 127.0.0.1:4800; raid/idearium is raid/pipeline/idearium; RAID's ideas are in RAID's data"
       proof: "a Copilot request runs end to end through the pipeline with RAID's ideas logged by direct call; the pipeline, Idearium and RAID tests pass from the new paths"
 
   # ── ADDENDUM 2026-12-09 — every aspect of Idearium the pipeline's, built from Emerge (his; RAID5–RAID11 written; nothing above changed) ──
@@ -285,7 +285,7 @@ spec:
         One row per feature of Idearium and per file of the automation engine: what it is, who calls it, the slice that carries it (RAID6–RAID11),
         and what it is built from in Emerge (an existing kind, a new one, or the build to write). A duplicate (Idearium's lib copy of the build,
         two autocorrects, two canvases) names the one copy it folds into. Extends IP0's census; does not repeat it.
-      gate_out: "every file has its slice and its Emerge base, or is a named duplicate; none unknown"
+      relationalfield_out: "every file has its slice and its Emerge base, or is a named duplicate; none unknown"
       proof: "the census node, read by RAID6–RAID11"
     RAID6_one_engine:
       status: MAPPED
@@ -296,7 +296,7 @@ spec:
         RAID's run (run.eg, the .task graph) is the one runner. The automation engine's step kinds (workflow, macro, script, agent, cron, gate)
         are a .task's do; its reuse, ladder, constraints and run ledger hold for every task. The engine runs as the pipeline's own, not inside
         COS's process: COS starts, watches and restarts it. engine.js and pipeline.js are then rewritten in Emerge by the build, piece by piece.
-      gate_out: "COS requires nothing in raid/automation; a .task whose do is a workflow runs through run.eg"
+      relationalfield_out: "COS requires nothing in raid/automation; a .task whose do is a workflow runs through run.eg"
       proof: "the engine's tests pass from the pipeline; a Fiverr workflow and a build pipeline both run as tasks; COS boots without the engine"
     RAID7_one_build:
       status: MAPPED
@@ -307,7 +307,7 @@ spec:
         raid/pipeline/build is the one coding loop. Idearium's copy of the rung is archived; its build button calls the pipeline's build directly.
         The core's autocomplete and its grammar (lang/core/coding.eg) become a step of the rung before the model; RAID's coding tasks are handed
         to it. What it learned (raid/data/build: 1,976 runs, the gap chains, ways, notes, the repair stream) keeps counting.
-      gate_out: "one rung in Nexus; RAID's coding task, Idearium's build and the engine's build step all reach it"
+      relationalfield_out: "one rung in Nexus; RAID's coding task, Idearium's build and the engine's build step all reach it"
       proof: "a phase built through the rung with the autocomplete writing words before the model, its passed pieces in the same stream"
     RAID8_specs_and_maps_the_pipelines:
       status: MAPPED
@@ -317,7 +317,7 @@ spec:
       does: >-
         The spec engine (phase ledger, phase graphs, spec compiler, templates) and the phase store become the pipeline's: where an end state
         and its conditions come from. Moved by the refactor tool; then rewritten in Emerge by the build, the phase ledger first.
-      gate_out: "every phase-ledger and phase-specs call works from the new place; the spec compiler's suites pass"
+      relationalfield_out: "every phase-ledger and phase-specs call works from the new place; the spec compiler's suites pass"
       proof: "this map's phases logged and graphed from the new place"
     RAID9_repositories_the_pipelines:
       status: MAPPED
@@ -327,7 +327,7 @@ spec:
       does: >-
         Repositories (import, scan, snapshot and restore, roadmap, proof run, deviation, file state, watcher) become the pipeline's: the material
         a task works on and the proof that it held. Moved by the refactor tool; then rewritten in Emerge by the build.
-      gate_out: "a repository imports, snapshots and restores from the new place"
+      relationalfield_out: "a repository imports, snapshots and restores from the new place"
       proof: "the repo suites pass from the new place; a snapshot restored byte for byte"
     RAID10_one_set_of_screens:
       status: MAPPED
@@ -337,7 +337,7 @@ spec:
       does: >-
         Idearium's screens and COS's pipeline screens are one set, the pipeline's, served from RAID's own way in (RAID4 b). COS keeps only its
         supervisor screens. They are replaced, screen by screen, by the Emerge canvas (DB32), never rewritten in JavaScript.
-      gate_out: "cos/ui holds no pipeline, canvas or run screen; each opens from RAID"
+      relationalfield_out: "cos/ui holds no pipeline, canvas or run screen; each opens from RAID"
       proof: "a pipeline opened, run and edited from RAID's screens; COS's cockpit shows only supervision"
       expanded_2026_12_10_routing_per_system: >-
         James, 2026-12-10: "then raid could have a ui for the routing per system, intents per system, methods, commands and frameworks per
@@ -354,7 +354,7 @@ spec:
       does: >-
         Each of Idearium's routes is RAID's, answered by RAID's core through its drawbridge (the interaction contract), directly or on RAID's one
         port; every caller of 127.0.0.1:4800 is moved; then index.js is archived and :4800 is retired.
-      gate_out: "nothing in Nexus reaches 127.0.0.1:4800; every Idearium feature answers from RAID"
+      relationalfield_out: "nothing in Nexus reaches 127.0.0.1:4800; every Idearium feature answers from RAID"
       proof: "the census's rows all closed; a Copilot request runs end to end with Idearium's server not running"
   # ── ADDENDUM 2026-12-09 (later) — the go-ahead for RAID6 and RAID10; the build learns quickly; the Emerge workshop (his) ──
   # James, 2026-12-09: "move the canvas from cos. same with the automation engine/" (the go-ahead for RAID6 and RAID10) · "like i want that
@@ -378,7 +378,7 @@ spec:
         the Emerge canvas: a spec is built from kinds, block by block, for planning any end state; the spec is Emerge (the spec compiler speaks
         Emerge's primitives, the order of 2026-12-04); what is planned there is what the pipeline builds. A spec finished there is a product he
         can sell: it carries its end state, conditions, tasks and proof.
-      gate_out: "a spec made in the workshop, from kinds, compiles as Emerge and plans a pipeline run"
+      relationalfield_out: "a spec made in the workshop, from kinds, compiles as Emerge and plans a pipeline run"
       proof: "one spec built there end to end, the plan it makes run by the pipeline; the old workshop and UI editor archived"
 
   # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────

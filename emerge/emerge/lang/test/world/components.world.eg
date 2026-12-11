@@ -1,7 +1,7 @@
 // components.world.eg — components.eg written on lang/cie/world.eg: what lower.eg turns contract / component / send / emit out into (slice c).
 use "../../cie/world.eg" as world
 
-world.start(0, args()[0], { id: "demo_main", version: "1.0.0", text: {}, gate: { checkpoint_every: 5 }, roads: [{ from: "Counter.changed", to: "Display.show" }] })
+world.start(0, args()[0], { id: "demo_main", version: "1.0.0", text: {}, relationalfield: { checkpoint_every: 5 }, roads: [{ from: "Counter.changed", to: "Display.show" }] })
 
 let counter_bump = fn(s, x) {
   var st = s

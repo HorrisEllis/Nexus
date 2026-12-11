@@ -146,7 +146,7 @@ let observe = {
     field_persist: 5,                                                           // entries a regime must hold
     crystal_types: { refusal: "logical", unrouted: "structural" },
     crystal_pressure: { refusal: 0.5, unrouted: 0.4 },                          // × the crystal's confidence
-    block_at: 0.9,                                                              // the contract's gate.block_at (CIE-EG §6.1) supersedes this once it exists
+    block_at: 0.9,                                                              // the contract's relationalfield.block_at (CIE-EG §6.1) supersedes this once it exists
     tension: { weight_pressure: 0.5, weight_age: 0.25, weight_repeat: 0.25, age_cap: 1024, repeat_cap: 5, medium: 0.4, high: 0.7, critical: 0.9 }
   }
 }

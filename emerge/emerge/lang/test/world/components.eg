@@ -2,7 +2,7 @@
 // components.world.eg is the same program on lang/cie/world.eg; both give the same output and ledger, hash for hash (native.test).
 contract demo_main {
   version = "1.0.0"
-  gate { checkpoint_every = 5 }
+  rf { checkpoint_every = 5 }
   road Counter.changed -> Display.show
 }
 component Counter {

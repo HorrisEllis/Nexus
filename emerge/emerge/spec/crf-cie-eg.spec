@@ -2096,3 +2096,19 @@ spec:
 #   cause from outside, kept once as a root) or else the entry before it; a ledger that does not verify is refused whole. No writer changed.
 #   build.eg's entries now name their cause (the main file built). Carried by the compiler as <cie>/ledger_warp.eg.
 # - Not yet: the contract's gate { … } block (Emerge's syntax; its new word is his to name); a core defined by its kind (world.eg).
+
+# ── ADDENDUM 2026-12-11 (0.60.876) — the contract's gate { } is relationalfield { } (rf { } its short form); no gates left in the core ──
+# His, 2026-12-11: "did you get the relational field replacing gates?" · "do it." · the word: "rf?" · "relationalfield?" · both. So §6.1's
+# example reads relationalfield { block_at = 0.9  max_steps = 100000  checkpoint_every = 256 } (or rf { … }), its defaults unchanged.
+# - lang/cie/contract.eg: the block is read into the contract's relationalfield key; relationalfield and rf are one block (both written:
+#   "written twice"); gate { } is refused, the refusal naming what to write. The words and the refusal live there only
+#   (RELATIONALFIELD_WORDS, NO_GATE); front.eg and the scaffold (lang/parser.js, lang/contract.js) read them from it, never retype them.
+# - lang/cie/world.eg: MAX_STEPS and CHECKPOINT_EVERY from _contract.relationalfield; gate_block_at() is relationalfield_block_at()
+#   (lower.eg's observe() call follows). The canonical form's key changed, so every contract's hash changed with it.
+# - field/narrow.eg: the system gate is the relational field over the whole: its result key gate is relationalfield.
+# - lang/say/say.eg, words.eg: the gates said on a field were constraints all along (they write constraint … hard): gates → constraints,
+#   gate:nonneg/gate:max → constraint:nonneg/constraint:max; his own quoted words kept verbatim.
+# - emerge.units.eg remade (raid/core/make_cores.eg): crf.eg#gate and world.eg#gate_block_at are gone from it.
+# - Kept, for him to say: "gates" in his own words (coding.eg's "intelligent gates, gates as working memory"), rt.eg's memory regions "per
+#   gate pass" ("Regions per gate", his), the GATE-… requirement ids, and the axioms that still say gate (§5.18), read as the relational
+#   field they stand for. Emergence's old compiler copy (core/) still has gate { } in its own test world, untouched.

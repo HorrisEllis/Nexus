@@ -168,10 +168,10 @@ function createRuntime(opts = {}) {
   // the core rules: lang/core/primitives.eg, built. Read once per runtime, so a program sees one consistent set.
   const P = build.primitives();
   rt.primitives = P;
-  // the program's contract (CIE-EG 6.1, phase CIE1): its gate settings replace the primitives' for this run; its hash goes into the
+  // the program's contract (CIE-EG 6.1, phase CIE1): its relationalfield settings replace the primitives' for this run; its hash goes into the
   // genesis entry and every checkpoint. No contract: the primitives' values, and the ledger exactly as before.
   const contract = opts.contract && opts.contract.contract ? opts.contract : null;
-  const gate = contract ? contract.contract.gate
+  const rf = contract ? contract.contract.relationalfield
     : {   // read when used, never at creation: the seed-mode build (bootstrap) has no primitives to read yet
         get max_steps() { return P.dispatch.max_deliveries; },
         get checkpoint_every() { return P.ledger.checkpoint_every; },
@@ -179,7 +179,7 @@ function createRuntime(opts = {}) {
       };
   rt.contract = contract ? { ...contract.contract, hash: contract.hash } : null;
   /** what observe reads: the primitives, with the contract's block_at in place of observe.gaps.block_at (the primitive says it supersedes it) */
-  const OP = contract ? { ...P, observe: { ...P.observe, gaps: { ...P.observe.gaps, block_at: gate.block_at } } } : P;
+  const OP = contract ? { ...P, observe: { ...P.observe, gaps: { ...P.observe.gaps, block_at: rf.block_at } } } : P;
 
   // ── errors & location ──
   rt.at = (line, file) => { rt.line = line; if (file !== undefined) rt.file = file; };
@@ -483,7 +483,7 @@ function createRuntime(opts = {}) {
     W.ledger.push(entry);
     if (kind === 'gap') W.gapEntries++;
     if (kind === 'checkpoint') W.lastCkpt = entry.seq;
-    else if (!W.inCkpt && W.ledger.length - W.lastCkpt >= gate.checkpoint_every) checkpoint();
+    else if (!W.inCkpt && W.ledger.length - W.lastCkpt >= rf.checkpoint_every) checkpoint();
     return entry;
   }
   rt.append = append;
@@ -798,7 +798,7 @@ function createRuntime(opts = {}) {
     let deliveries = 0;
     try {
       while (cx.queue.length) {
-        if (++deliveries > gate.max_steps) err(`signal storm — more than ${gate.max_steps} deliveries in one drain${contract ? ` (contract ${contract.contract.id}: gate.max_steps)` : ''}`);
+        if (++deliveries > rf.max_steps) err(`signal storm — more than ${rf.max_steps} deliveries in one drain${contract ? ` (contract ${contract.contract.id}: relationalfield.max_steps)` : ''}`);
         deliver(cx, cx.queue.shift());
       }
     } catch (e) {

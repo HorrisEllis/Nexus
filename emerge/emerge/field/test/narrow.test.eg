@@ -59,7 +59,7 @@ test "a DAG that narrows to one is derived with zero model calls, the end state 
   expect r.derived == true, str(r)
   expect calls == 0, "no model, no template: the field already knows (" + str(calls) + " calls)"
   expect r.values.store == "file" and r.values.format == "eg" and r.values.reader == "eg", str(r.values)
-  expect r.gate.checked == true and r.gate.holds == true, str(r.gate)
+  expect r.relationalfield.checked == true and r.relationalfield.holds == true, str(r.relationalfield)
 }
 
 test "one left at three candidates is ranked by his weighting, and only that node asks the chooser" {
@@ -112,7 +112,7 @@ test "unknown is never a pass: one candidate a boundary cannot tell about is a g
 test "the end state over the whole refuses what every local boundary allowed" {
   let c = N.contract([{ id: "own-text", node: "reader", check: reads_eg }], fn(vs) = "the whole is refused")
   let r = N.narrow(store_dag(), c, {})
-  expect r.gate.checked == true and r.gate.holds == false and r.derived == false, str(r.gate)
+  expect r.relationalfield.checked == true and r.relationalfield.holds == false and r.derived == false, str(r.relationalfield)
 }
 
 test "the same DAG and contract give the same narrowing; every removal names what removed it" {

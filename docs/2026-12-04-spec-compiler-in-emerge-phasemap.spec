@@ -125,7 +125,7 @@ spec:
       does: >-
         The old compiler read engine by engine against what this map determines: each engine marked keep (its behaviour becomes a phase
         below), drop (his "old noise"), or gap (behaviour no phase yet covers). Nothing is ported line by line.
-      gate_out: "every engine of the old compiler has a mark, and every 'drop' is his"
+      relationalfield_out: "every engine of the old compiler has a mark, and every 'drop' is his"
       proof: "the census table in this map, each engine with its mark and the phase that keeps it"
 
     SE1_a_spec_is_an_emerge_file:
@@ -138,7 +138,7 @@ spec:
         contract, end state, parts (each with takes, gives, fails, level), axioms named. Read and checked by Emerge (schema kind), refused with
         its line when a box is missing.
       gate_in: "SE0's marks"
-      gate_out: "a spec with every box passes; one missing box is refused naming it"
+      relationalfield_out: "a spec with every box passes; one missing box is refused naming it"
       proof: "shape tests: a whole spec passes; each box removed in turn is refused by name"
       expanded_2026_12_04_templates_and_schemas_as_blocks: >-
         James, 2026-12-04: "yes but uses templates and schemas to define boundaries for the spec. each as blocks to fill in or synthesize."
@@ -167,7 +167,7 @@ spec:
       does: >-
         Each determined: identity's canonical form and hash (pillar:identity); context from the ledgers and links already recorded
         (pillar:history, pillar:link), never re-read whole (the 2026-12-04 forensic audit); intent as the spec declares it.
-      gate_out: "the same spec gives the same identity hash every time; context names its sources"
+      relationalfield_out: "the same spec gives the same identity hash every time; context names its sources"
       proof: "deterministic: compiled twice, byte-equal"
 
     SE3_contract_and_end_state:
@@ -178,7 +178,7 @@ spec:
       does: >-
         The contract (each thing that must hold, as pillar:constraint) and the end state (each thing true when done, as pillar:expectation),
         read and checked: every end-state item names the gives it needs.
-      gate_out: "every end-state item is reachable in principle: it names at least one give"
+      relationalfield_out: "every end-state item is reachable in principle: it names at least one give"
       proof: "a spec whose end state names a give no part could supply is reported, not refused (that is a gap, SE4)"
       expanded_2026_12_04_bidirectional: >-
         James, 2026-12-04: "each contract should plan birectionally from the end state to the contract." His method, already built once:
@@ -197,7 +197,7 @@ spec:
         Between the contract and the end state: every give the end state needs that no part, no Pillar entry and no existing file provides is a
         gap (pillar:gap: what is missing, which constraint it blocks, its source). Gaps at every level (pillar:level): a part's own missing body
         is a gap inside its parent's.
-      gate_out: "every gap names missingVariable and affectedConstraint (pillar:gap's own fails)"
+      relationalfield_out: "every gap names missingVariable and affectedConstraint (pillar:gap's own fails)"
       proof: "a fixture spec with three known holes yields exactly those three gaps, at their levels"
       expanded_2026_12_04_shadow_space_and_tension: >-
         James, 2026-12-04: "shadow space reasoning, by filling in gaps surrounding structure, look at intelligence system, immense gap tools
@@ -221,7 +221,7 @@ spec:
       does: >-
         Each gap looked up in Pillar by its takes, gives and tests: a match closes the gap with that entry (nothing generated), said in the
         ledger. Every passed part is added to Pillar afterwards (his: functions and primitives in Pillar and Emerge), so reuse grows.
-      gate_out: "a gap closed by reuse names the Pillar entry and its version"
+      relationalfield_out: "a gap closed by reuse names the Pillar entry and its version"
       proof: "a fixture gap Pillar already fills is closed without a model; one it does not fill stays open"
       expanded_2026_12_04_nexus_first: >-
         James, 2026-12-04: "schemas or pillar, or checks the drawbridge also maybe like each component registy. from nexus first, then only
@@ -239,7 +239,7 @@ spec:
       does: >-
         Every part and every gap ordered by what it takes (a give before its taker); each node's prerequisites listed; tied to the phases
         (each node names its phase, and a phase's depends_on agrees with its nodes'); a cycle refused with the cycle named.
-      gate_out: "a topological order exists, or the cycle is named; every phase's depends_on agrees with its nodes"
+      relationalfield_out: "a topological order exists, or the cycle is named; every phase's depends_on agrees with its nodes"
       proof: "fixture: a cycle is named exactly; a phase whose depends_on contradicts its nodes is reported"
       expanded_2026_12_04_decompose_anything_with_edges: >-
         James, 2026-12-04: "like the decomposition can work on anything with defined edges, like using the contraint fielsd". The DAG and
@@ -342,7 +342,7 @@ spec:
         One gate per edge of the DAG (pillar:gate over pillar:constraint): what the taker requires of the give (its type, its shape, its
         tests, the axioms the spec names), each gate built on the gates before it (a later gate assumes what the earlier ones proved). The gates
         are emitted as Emerge tests and as field judges (RF1), so the pipeline runs them.
-      gate_out: "every edge has a gate; no gate checks less than the one before it"
+      relationalfield_out: "every edge has a gate; no gate checks less than the one before it"
       proof: "fixture: removing an edge's gate is reported; a body that breaks a gate is refused at that edge, not at the end"
       expanded_2026_12_04_each_block_gated: >-
         James, 2026-12-04: "like each block can be gated, also." Every block gets its gate too, not only the edges: a block passes when it
@@ -357,7 +357,7 @@ spec:
       does: >-
         The axioms a spec names become gates on the edges they govern (editable design and build axioms, his 2026-12-04: design philosophy,
         quality checks, what enterprise grade means and how it is enforced). A spec naming an axiom with no check is a gap, said.
-      gate_out: "every axiom a spec names has a check or is a named gap"
+      relationalfield_out: "every axiom a spec names has a check or is a named gap"
       proof: "fixture: an axiom with a check refuses a body that breaks it; one without is listed as a gap"
 
     SE9_emit_what_is_determined:
@@ -369,7 +369,7 @@ spec:
         For each part: its own file with its signature, its box, its tests and its gates; bodies only where the spec states them; the bundle
         file that wires a component's parts; the phase map's entries. Each file recorded with its hash (CC-005, through the ledger). Every
         open gap left as a marked hole with its brief beside it.
-      gate_out: "everything emitted passes Emerge's checker; each hole names its gap"
+      relationalfield_out: "everything emitted passes Emerge's checker; each hole names its gap"
       proof: "the same spec emitted twice is byte-equal; the emitted tests run and the holes fail as expected"
 
       expanded_2026_12_10_map_and_terrain_bridged: >-
@@ -388,7 +388,7 @@ spec:
         Each open gap becomes one step of a pipeline in COS (a .pipeline the compiler writes), its brief only its part, takes, gives, tests
         and neighbours; the ladder per step: Pillar reuse, then the graphs' predictive table (GL1, word by word, each word a gate), then a small
         model; each filled body passes the gates SE7 emitted before it is kept; refused, the step grows its branches (deps.eg).
-      gate_out: "every gap is a step; no step's brief carries more than its part"
+      relationalfield_out: "every gap is a step; no step's brief carries more than its part"
       proof: "a fixture spec with two holes compiles to a pipeline of two steps; filled and gated, the whole spec's tests pass"
       expanded_2026_12_04_cos_automates_systems: >-
         James, 2026-12-04: "the reason i chose cos as the pipeline, that way it can automate systems, also. not just code. like each system
@@ -406,7 +406,7 @@ spec:
       does: >-
         This compiler's own spec, written as a kind spec file, compiled by it: the determined parts emitted equal to the hand-written ones, the
         gaps exactly the bodies not yet stated. Then the old compiler's outputs compared on the specs that matter (SE_D4).
-      gate_out: "it compiles itself; its gaps are listed and nothing else differs"
+      relationalfield_out: "it compiles itself; its gaps are listed and nothing else differs"
       proof: "byte-equal determined output; the gap list matches; the old compiler archived on his word"
 
   # ── ADDENDUM 2026-12-04 (later the same day) — his correction: it is Idearium's, it speaks his grammar, it is for people who don't code ──

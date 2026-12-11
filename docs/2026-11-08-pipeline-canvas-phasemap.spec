@@ -421,7 +421,7 @@ phases:
       checks what came back (each declared field present; else it stays held and says which is missing). Because it is a step like any other,
       it is placed, reordered, removed, edited and debugged on the canvas, and every hold and continue is in the run's ledger.
     gate_in: "PC13's pipeline runs today with its gap answered in a field"
-    gate_out: "a page step holds the run, shows the page, and continues on his click with his values; a restart while held keeps it held"
+    relationalfield_out: "a page step holds the run, shows the page, and continues on his click with his values; a restart while held keeps it held"
     proof: >-
       page.eg's tests (a step with fields; one without; values missing → still held, the missing named); a two-step pipeline run end to end in
       Clear Glass (never Playwright): step 1 a page step on Idearium's Ideas, he types, clicks Continue, step 2 reads his words from vars; the
