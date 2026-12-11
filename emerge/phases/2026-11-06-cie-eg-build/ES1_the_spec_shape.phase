@@ -7,11 +7,11 @@ intent: null
 summary: ES1_the_spec_shape (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1796397649287
+exported_at: 1797009439778
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796397649287
-lastSeenAt: 1796397649287
+firstSeenAt: 1797009439778
+lastSeenAt: 1797009439778
 fingerprint: null
 payload:
   id: ES1_the_spec_shape
@@ -26,4 +26,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: 00420f35b8640e9e
+  graph: 786a479cc69e6537

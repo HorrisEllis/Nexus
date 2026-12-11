@@ -1,0 +1,21 @@
+// CHANGELOG-0.60.889: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-889-2026-12-11-a-program-carries-only-what-it-reaches : section id "changelog.0.60.889.s-0-60-889-2026-12-11-a-program-carries-only-what-it-reaches" uuid "3a0f3890-24a4-4703-a273-e1c594ea4b62" {
+  # 0.60.889 — 2026-12-11 — RB1: a program carries only what it reaches
+  James, 2026-12-11: "Okay so runtime should be broken down" · "Changing the paradigm. Reinventing computer science" · "Fix it. Optimize it." · "Yes."
+
+  - Why: the domain tests of the same day measured every Emerge program carrying the whole runtime and prelude; a hello world was 192,613 bytes.
+  - What: codegen.eg compile_bundle records where each unit of code starts (the start block, each thunk, each module start, each function,
+    each lambda). keep_reached cuts the data at its labels too, takes every rel32 and abs64 as an edge, and keeps only the units reachable
+    from _start. It walks the program in place (index ranges, one owner pass, the reached set as flags). A program's meaning does not change.
+  - Sizes on 0.60.888: hello 192,613 → 29,677 B; the compiler 1,886,974 → 1,529,822 B (Linux), 1,953,792 → 1,548,288 B (Windows);
+    Emergence.exe 770,048 → 532,992 B; inference core 412,468 → 281,124; core maker 933,245 → 434,997; encode 554,590 → 220,768; change
+    575,270 → 252,350; lineage-view 437,646 → 177,008; door.exe 603,648 → 436,736.
+  - Proof: stage 1 (built by 0.60.888) → stage 2 → stage 3, stage 2 == stage 3 on Linux (d3cbea0c…) and Windows (80bac260…). Every suite gives
+    the same result with 0.60.888's compiler and this one: 41 Nexus suites (17 the spec compiler's), EGX 872 and the golden frames, Emergence's.
+    Self-build 1.96 s with both.
+  - Found, not from RB1: Emergence's layers suite needs over 6 GB at Looking Glass 01953da with either compiler (73/73 at 231a4aa with either);
+    live.eg's engine check needs Windows (the speaker door).
+  - History: first built on branch rb1-runtime-reach from 0.60.877, as 0.60.878 and 0.60.879, numbers main had already used; that branch is kept.
+  - Lock: the compiler's 7 entries only (codegen.eg, both binaries, their lineages and hashes), as 0.60.888 did.
+}

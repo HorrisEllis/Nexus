@@ -7,11 +7,11 @@ intent: null
 summary: 4 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794349253353
+exported_at: 1797009439771
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794349253353
-lastSeenAt: 1794349253353
+firstSeenAt: 1797009439771
+lastSeenAt: 1797009439771
 fingerprint: null
 payload:
   for: CIE13_native_system_primitives
@@ -89,6 +89,10 @@ payload:
         files:
           - emerge/emerge/lang/native/rt.eg
           - emerge/emerge/lang/native/codegen.eg
+      - with: docs/2026-11-06-cie-eg-build-phasemap.spec::RB2_the_runtime_in_pieces
+        files:
+          - emerge/emerge/lang/native/rt.eg
+          - emerge/emerge/lang/native/codegen.eg
     dangling: []
     lines:
       - layer 7 · ready
@@ -111,6 +115,7 @@ payload:
       - >-
         same files as CIE12_windows with no order between them: emerge/emerge/lang/native/rt.eg,
         emerge/emerge/lang/native/codegen.eg
+      - … and 1 more phases sharing its files without an order
     edges:
       - from: docs/2026-11-06-cie-eg-build-phasemap.spec::CIE_D1_remove_the_javascript_now
         kind: declared
