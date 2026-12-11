@@ -1095,3 +1095,10 @@ the unit that is stored, sent, judged by CRF-CIE-EG and written in the ledger. T
 412 B (7 B a move); a binary packet of values in the kind's shape order would be 2–4x smaller than JSON; provenance (CRF-CIE-EG's form, +37 B
 per text) is cheap when one hash proves a whole batch. Open: whether a primitive the receiver lacks travels by its hash (sent once, then named);
 the binary form of a packet; the uuids (half of every structured .eg file today).
+Then, the same day: "All layers mutate. Egx. Emergence. Emerge." Reading (to confirm): mutation, a change with its cause, is not one layer's
+feature but the property of all three: Emergence (zips add domains, tools, mods, packs to a blank core; edit mode; the canvas ledger replayed),
+EGX (components dropped in or out and composed; fluid and morph; scenes as editable .eg), Emerge (the compiler rebuilds itself every release to a
+proven fixed point; the autocorrect's rules and the contract's words held as data; kinds dropped in; RB1). Open, found the same day: a zip can
+change Emergence's and EGX's layers but not yet Emerge's own (0.60.875 open: "load lang/foreign as an actual dropped-in zip once the autocorrect
+is zip-aware"); each layer keeps its own ledger, so a why chain that crosses the layers (a pixel → the zip → the component → the compiler build)
+is not built.
