@@ -1,0 +1,15 @@
+// CHANGELOG-0.60.884: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-884-2026-12-11-spec-compiler-se9-se10 : section id "changelog.0.60.884.s-0-60-884-2026-12-11-spec-compiler-se9-se10" uuid "70728071-f4aa-4ec9-b59b-3ee61747ddeb" {
+  # 0.60.884 — 2026-12-11 — the spec compiler in Emerge: what is determined emitted (SE9), the gaps to the build agents (SE10)
+  James, 2026-12-11: "just get the spec compiler completed." · 2026-12-04: "The rest are gaps that need filled in by the build agents."
+
+  - SE9: emerge/kinds/spec/emit.eg. Each part its own file, its body as the spec states it, else a hole written as Emerge's own gap
+    statement naming its gap and its brief; a brief per hole; the bundle wiring the parts in the DAG's order; the relational fields as Emerge
+    tests; a manifest with each file's SHA-256. The same spec emitted twice is byte-equal. 6/6. The emitted tests, built: the holes fail at
+    their own edges; filled, every test passes.
+  - SE10: emerge/kinds/spec/briefs.eg. Every hole a step of a .pipeline (the node envelope COS's engine and the canvas read), each step
+    waiting on the holes it takes from and carrying only its brief, its file and its tests; a last step runs the whole spec's tests. 5/5. A
+    spec with two holes compiles to two steps; both filled, its tests pass.
+  - To confirm (the coder's reading): each step's runner is raid/pipeline/code-piece.eg (Emerge's core first, then the model ladder).
+}

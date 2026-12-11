@@ -404,7 +404,7 @@ spec:
       proof: "fixture: an axiom with a check refuses a body that breaks it; one without is listed as a gap"
 
     SE9_emit_what_is_determined:
-      status: OPEN
+      status: "DONE 0.60.884: emerge/kinds/spec/emit.eg out(): each part its own file (run(have), its body as stated or Emerge's own gap statement as the hole), a brief per hole, the bundle in DAG order, the relational fields as Emerge tests, the fields file, a manifest with each file's SHA-256; twice byte-equal; 6/6. Emitted and built: 2 pass, the hole's 3 fail; filled, 5/5. Open: map and terrain bridged (the 2026-12-10 expansion: a project change read back into its spec)"
       depends_on: [SE5_reuse_from_pillar_first, SE7_a_gate_on_every_edge]
       axioms: ["CC-002 (the old compiler's): zero model tokens", "§3.5 each part its own file", "his bundles (emerge.adaptive.spec, 2026-12-04)"]
       files: [emerge/kinds/spec/emit.eg, emerge/kinds/spec/tests/emit.eg]
@@ -423,7 +423,7 @@ spec:
         (warp-2.spec ADDENDUM 2026-12-10). To confirm: both ways, or the spec leading and the project reported back. Architecture:
         architecture-spec ADDENDUM 2026-12-10 (consolidated), part 6.
     SE10_the_gaps_to_the_agents:
-      status: OPEN
+      status: "DONE 0.60.884: emerge/kinds/spec/briefs.eg plan(): one step per hole, each waiting on the holes it takes from, its input only its brief, file and tests, then the whole spec's tests; a nexus-pipeline node envelope written to the owning system's folder; 5/5. Two holes emitted, 1 pass 4 fail; both filled, 5/5. The runner per step (raid/pipeline/code-piece.eg) is the coder's reading, to confirm. cos/automation/deps.eg not changed (it already grows branches)"
       depends_on: [SE9_emit_what_is_determined]
       axioms: ["his 2026-12-04: The rest are gaps that need filled in by the build agents", "CC-004 one node per chunk", "IF22 the ladder"]
       files: [emerge/kinds/spec/briefs.eg, cos/automation/deps.eg]
@@ -734,3 +734,20 @@ spec:
 #     HELD on his 2026-11-06 word; emerge/emerge/field/axioms.eg untouched.
 #   - Coder's reading, to confirm: an axiom's check as text a body must not hold / must hold is the simplest data form; richer checks are
 #     handed in by the system that owns them.
+
+# ── ADDENDUM 2026-12-11 (0.60.884) — SE9 and SE10 done ──
+# James, 2026-12-11: "just get the spec compiler completed." · 2026-12-04: "The rest are gaps that need filled in by the build agents."
+#   - SE9: emerge/kinds/spec/emit.eg (its function is out(): emit is a keyword). For a spec S: <part>.eg per part (TAKES, GIVES, run(have) →
+#     its gives; the body as stated, else Emerge's own `gap "<id>: …" pressure <p> type structural` as the hole), <part>.brief.eg per hole,
+#     S.bundle.eg (the parts wired in DAG order: through(last, have)), S.test.eg (each relational field as tests: on each edge the giver gives
+#     what the taker takes; a gap node fails at its edge; the end state's needs), S.relationalfields.eg, S.emitted.eg (each file's SHA-256, the
+#     holes, the unmet needs). A spec short of its shape, or with a cycle, emits nothing. tests/emit.eg 6/6 (twice byte-equal); mutation (holes
+#     not seen) caught 3/6. Proof run: the fixture with store and format stated, emitted, its S.test.eg built by emerge.exe: 2 passed, the
+#     hole's 3 failed; reader filled by hand: 5/5.
+#   - SE10: emerge/kinds/spec/briefs.eg. plan() makes one step per hole (fill-<part>), each waiting on the holes it takes from (through stated
+#     parts too), its input only its brief, its file, its tests; a last step waits on every fill: the whole spec's tests. envelope() wraps it
+#     in the node envelope every .pipeline is (JSON, which is YAML); write_to() puts it in the owning system's folder, which the caller names.
+#     It imports nothing of RAID's or COS's (Emerge is the language). tests/briefs.eg 5/5; mutation (dependencies dropped) caught 4/5. Proof
+#     run: two holes emitted, 1 passed 4 failed; both filled, 5/5.
+#   - The coder's readings, to confirm: each step's runner is raid/pipeline/code-piece.eg (Emerge's core first, then the model ladder; a
+#     refused try branches by attempt.eg and cos/automation/deps.eg); the gate on each step is its edge tests in S.test.eg.

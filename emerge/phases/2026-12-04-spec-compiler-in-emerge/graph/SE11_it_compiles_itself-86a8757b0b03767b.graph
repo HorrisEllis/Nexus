@@ -7,11 +7,11 @@ intent: null
 summary: 1 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913768
+exported_at: 1796997323684
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913768
-lastSeenAt: 1796417913768
+firstSeenAt: 1796997323684
+lastSeenAt: 1796997323684
 fingerprint: null
 payload:
   for: SE11_it_compiles_itself
@@ -43,13 +43,12 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
     downstream: []
-    blockedBy:
-      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE10_the_gaps_to_the_agents
+    blockedBy: []
     unlocks: []
     conflicts: []
     dangling: []
     lines:
-      - layer 8 · blocked by SE10_the_gaps_to_the_agents
+      - layer 8 · ready
       - 'depends on (1): SE10_the_gaps_to_the_agents · all upstream 10'
       - 'needed by (0): —'
     edges:

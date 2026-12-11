@@ -1,0 +1,72 @@
+// emerge/kinds/spec/briefs.eg — every hole a step of a pipeline, its brief only its part (SE10, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec).
+// Deterministic, no model: this writes the .pipeline; the filling is the build agents' (RAID's pipeline runs it in COS's engine).
+// James Brooks, 2026-12-04: "The rest are gaps that need filled in by the build agents." · "the reason i chose cos as the pipeline, that way it
+// can automate systems, also. not just code. like each system could have its own pipeline." · 2026-12-11: "just get the spec compiler completed."
+// The .pipeline is the node envelope every pipeline file is (raid/pipeline/runs.eg node(); Clear Glass's and COS's .pipeline files): written as
+// JSON, which is YAML, so the engine and the canvas read it. This file imports nothing of RAID's or COS's (Emerge is the language; each system
+// its own): it writes their format as data, and the system that owns the folder serves the file (each system keeps its own pipelines).
+// Each step: one hole; it waits on the holes it takes from (the DAG, through stated parts too); its input is that hole's brief and nothing else
+// (its part, takes, gives, fails, level, neighbours, what its fields require: emit.eg's S.brief.eg), the file to fill, and the tests that judge
+// it (the relational fields as tests, emit.eg's S.test.eg). The runner named per step is raid/pipeline/code-piece.eg (Emerge's core first, then
+// the model ladder, smallest first; a refused try branches, attempt.eg and cos/automation/deps.eg): the coder's reading of SE10's ladder, to
+// confirm. A last step waits on every fill: the whole spec's tests pass.
+//   plan(r, dir, prereqs) → the pipeline (payload) for emit.eg's result r, its files under dir; prereqs: dag.eg's { <node>: [node] }
+//   envelope(p, system)   → the node envelope around it                    file_text(e) → its text
+//   write_to(e, folder)   → the path written: <folder>/<pipeline id>.pipeline (the owning system's pipelines folder, the caller's)
+
+fn _in(xs: list, x: any): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+/** the holes a node waits on, through any node between them */
+fn _holes_before(node: string, prereqs: map, holes: list): list {
+  var seen = []
+  var out = []
+  var todo = get(prereqs, node, [])
+  while len(todo) > 0 {
+    let n = todo[0]
+    todo = slice(todo, 1, len(todo))
+    if not _in(seen, n) {
+      seen = push(seen, n)
+      if _in(holes, n) { out = push(out, "fill-" + n) } else {
+        for m in get(prereqs, n, []) { todo = push(todo, m) }
+      }
+    }
+  }
+  return sort_by(out, fn(x) = x)
+}
+
+fn plan(r: map, dir: string, prereqs: map): map {
+  let holes = map(r.holes, fn(h) = h.part)
+  let tests = dir + "/" + r.spec + ".test.eg"
+  var tasks = []
+  for h in r.holes {
+    tasks = push(tasks, { id: "fill-" + h.part, label: "Fill " + h.part, depends_on: _holes_before(h.part, prereqs, holes), gives: [h.part + ".eg"],
+      step: { type: "script", config: { script: "raid/pipeline/code-piece.eg",
+        input: { gap: h.gap, tension: h.tension, brief: dir + "/" + h.part + ".brief.eg", file: dir + "/" + h.part + ".eg", fn: "run", params: ["have"], tests: tests } } } })
+  }
+  tasks = push(tasks, { id: "whole", label: "The whole spec's tests pass", depends_on: map(tasks, fn(t) = t.id),
+    step: { type: "log", config: { message: "every hole of " + r.spec + " filled; its tests: " + tests } } })
+  let id = "spec-" + r.spec
+  return { id: id, format: "nexus-pipeline", version: 1, name: "fill: " + r.spec,
+    description: "compiled from the spec " + r.spec + " (emerge/kinds/spec/briefs.eg): one step per hole, each with only its brief",
+    endState: { says: "every relational field of " + r.spec + " holds: its tests pass", from: dir + "/" + r.spec + ".emitted.eg", by: ["whole"] },
+    vars: { spec: r.spec, dir: dir }, tasks: tasks }
+}
+
+fn envelope(p: map, system: string): map {
+  return { envelope: 1, uuid: "spec-pipeline-" + p.id, type: "pipeline", id: p.id, context: "compiled by Emerge's spec compiler (emerge/kinds/spec/briefs.eg)",
+    intent: p.description, summary: str(len(p.tasks) - 1) + " holes to fill", system: system, tags: ["pipeline", "spec"], payload: p }
+}
+
+fn file_text(e: map): string = json(e) + "\n"
+
+fn write_to(e: map, folder: string): string {
+  make_dir(folder)
+  let path = folder + "/" + e.id + ".pipeline"
+  write_file(path, file_text(e))
+  return path
+}

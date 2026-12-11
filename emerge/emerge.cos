@@ -2554,7 +2554,7 @@ payload:
       emerge/spec/emerge.spec: 400e575daf30aef13f0e3533cffec73574cd2073162ed027a7b0cb16b3f1709b
       emerge/spec/learn.spec: 5c8c7cac46202f07da01ac633c7f1cffb0be16913f292aec1b56faaf9df3dab5
       emerge/spec/say.spec: 7f17496fa8456580ed8f6f662e6aecf5d1c047436937c916d958736af535d82d
-      emerge/spec/spec-kind.spec: 41a8b5a05a042952867603709ecd3ebf5edd51854ed80e95356721380a539522
+      emerge/spec/spec-kind.spec: 15382155dc67fdacb17e70a28e34b267b37c8dc220d51faf0362b7bb6b3f7174
       emerge/template/nexus-system.template.json: 0f3c413e0a8c753745a0de4b2148873a8c32765164fd3133b5afe7957e3684b8
       emerge/test/core.test.js: ad5ab8278ac6286beb8fca7d1e19b24f8f095a900b016d8ad95af878bb64d935
       emerge/test/debug.test.js: 134084ce638d0c122e60cbef2f391035925acacfd97baa74902faa403586b9c6
@@ -2598,10 +2598,12 @@ payload:
       kinds/service.eg: b959aba420ae111135183c38670b29a1e27c7db6c18588827570173017e5bacc
       kinds/spec/axioms.eg: 2876215367b30e47b0b61fc8712c54c1656174e5cbf345e1108fe856d9cd8a31
       kinds/spec/block.eg: 5f7897916158eefd363f0ff06179a25bbc64539b540e045d7b48564b94e730f1
+      kinds/spec/briefs.eg: 3428ff4e9f487406e46047d96270ea06ee333ecf005cd8a9831df820285f7e3b
       kinds/spec/chain.eg: 7eddddc3ef755f3d36d8fb2f362e6f4c292f236c32eac49665e076d6019ec8c1
       kinds/spec/context.eg: 6e500d0c57b9beccf4924a4adfb6b56c960c93075701402af9c22fc7aea6af4e
       kinds/spec/contract.eg: 252056662528ec165536e9613c9a815b79365f84288c926eb0160ac683002203
       kinds/spec/dag.eg: 71d19ee4fa7db22755d0a9691ab95209b56891f35a3b6d47eddb27004a641a42
+      kinds/spec/emit.eg: 0c3c04553a69b896946151e8485c6439fc14e7335e66cd0651064421f5f3786c
       kinds/spec/end_state.eg: 7c44ebaee816a1fe7b9caf6dcaeb01bef22a2c6f467d69ee4f066ccfe0f3f047
       kinds/spec/gaps.eg: 6edb794f8b422fcbbfa3f525525c375688297edfc6da71b29df4393b50688d88
       kinds/spec/genesis.eg: dae84596d1770a5544cd503dc8fda9aed2190b1abed704d60e29211b8dcbb7ef
@@ -2615,10 +2617,12 @@ payload:
       kinds/spec/template.eg: f3e7bb6d24a48d0efba20799536847cfe9fa02aab8f316a612159ba0e6a521e4
       kinds/spec/tests/axioms.eg: 570bb7ed3898b27735d8eb9a18007399d7d0ac803c0954ea651d3398986e6f36
       kinds/spec/tests/block.eg: 9568f7cb1f4c4e9bc74a69025263e209c65a2c308fc2f27faefd36a274e28e5e
+      kinds/spec/tests/briefs.eg: fe1b67ca62eae4b717785aa220fc6633e81d085cfff534738e7db6d05362be70
       kinds/spec/tests/chain.eg: c2a2498c72da483e4eadbecaa3bc0948c6e03790596b1996f862002925ad37ce
       kinds/spec/tests/context_intent.eg: 74f3a63e0205306557823f007c2a413bfcace39331157a45bf73394186a7ee59
       kinds/spec/tests/contract_end_state.eg: 0dd3df5973f6c4940e8e9855fc2acaa45d872a42dd30b9a9622dbe47be1981a5
       kinds/spec/tests/dag.eg: d023989bc8d947645ec3b0045ed4584d48bf03c87acdeaec7cb4c0d647cf82a8
+      kinds/spec/tests/emit.eg: 8733628cfa66ab9d6213b76349d5f6d8588f1acf5f7266ca94320931041c8981
       kinds/spec/tests/fixtures/reader.spec.eg: a53299fee7daecf52ffa244a5017714bb0afb9c2b7172bf0ffe0bd4b214750ad
       kinds/spec/tests/gaps.eg: 332297a8aaa582536fb0a14189e590cbc856d619c5f4a37fd75150827e41c4e1
       kinds/spec/tests/genesis.eg: b21e4fd2ec8d00a4e15241e3776b043febb3f392f66b008c8a48cb07be957196
@@ -2810,7 +2814,7 @@ payload:
       phases/2026-11-29-warp-2-constraint-relational-field/graph/W4_a_request_translated_into_the_field-e98daeed5cf58374.graph: d8e1f67c5c82b45ba64e5e37331af1a309a71a800c94c6d691fcf5ced3b1d53f
       phases/2026-11-29-warp-2-constraint-relational-field/graph/W5_the_channel_at_the_hub-aa37ff576a42db16.graph: 37938e9700a8b47cc3dc488925adf0b3134d247ce1f9d016eed5a5086bbb4bd8
       phases/2026-11-29-warp-2-constraint-relational-field/graph/_superseded/W2_a_field_per_layer_by_synthesis-4fb424cfbc75f617.graph: b64777e904580a65e36f9cd8ad1cfd6f905f4814769e5111561ac9929b39f323
-      phases/2026-12-04-spec-compiler-in-emerge/SE10_the_gaps_to_the_agents.phase: f921613cbbf61fb9e4605dad2ef134bb4caf2e43d646a395fb6517462b6b01eb
+      phases/2026-12-04-spec-compiler-in-emerge/SE10_the_gaps_to_the_agents.phase: 61cdc0b90963ee96aefd164a3a84db0f49997f2519653c7aa79206023e82bc1e
       phases/2026-12-04-spec-compiler-in-emerge/SE11_it_compiles_itself.phase: 9e4dcbcc705f05a046d42ae9a49318d21a4bc3f7309b83faf1f92e1c5caa3acc
       phases/2026-12-04-spec-compiler-in-emerge/SE1_a_spec_is_an_emerge_file.phase: 0384683c67fd002f6cf45bed7709f80ff8a923f30ac5671cc9de79882caaabd3
       phases/2026-12-04-spec-compiler-in-emerge/SE2_identity_context_intent.phase: f1284715eed5c46275ad3e1251f3a59c0f157fe8a6a3572ed66cae95977595c9
@@ -2820,9 +2824,9 @@ payload:
       phases/2026-12-04-spec-compiler-in-emerge/SE6_the_dag_and_prerequisites.phase: ed7e0f94a482170c35e4c1de85a84d47244e03bf3b4167a9f018a29b395aea8c
       phases/2026-12-04-spec-compiler-in-emerge/SE7_a_gate_on_every_edge.phase: 6f550b3f56a26070bdc30fd6960b8cb4dd6bfeee07282293dc7351c616593486
       phases/2026-12-04-spec-compiler-in-emerge/SE8_the_axioms_as_gates.phase: 58347b1dd9911f5e0ff1ded23a1e7aebe7ed9743a330e5af7fd756145f3d323c
-      phases/2026-12-04-spec-compiler-in-emerge/SE9_emit_what_is_determined.phase: ffcccf0603065f431d9f11670a90df0c9ee8cc0c58c9d0528e3c9c9d9a87c840
-      phases/2026-12-04-spec-compiler-in-emerge/graph/SE10_the_gaps_to_the_agents-cd8002c4d048650f.graph: bab3aa70c82bbb06ea526493997d6922b63cefdbfae8fb542d3319e291ad1011
-      phases/2026-12-04-spec-compiler-in-emerge/graph/SE11_it_compiles_itself-86a8757b0b03767b.graph: 2c6d106d604a96f2313aaa8db5f391f332ba867b028effdb811b46e76faf2523
+      phases/2026-12-04-spec-compiler-in-emerge/SE9_emit_what_is_determined.phase: a44300fef8b8b15efabd96e599b3b7bfe530dd5008c62195c32b497cd030b5dd
+      phases/2026-12-04-spec-compiler-in-emerge/graph/SE10_the_gaps_to_the_agents-d056ee6d7140633c.graph: 172a374208671ddf138e5dac2b69eb479eaae12c4e0b49222e5585936ee9fa9d
+      phases/2026-12-04-spec-compiler-in-emerge/graph/SE11_it_compiles_itself-86a8757b0b03767b.graph: 33cc242946007de0801a1af7fd98d3668e4c1a0d4f6f0944e675b07af9f31512
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE1_a_spec_is_an_emerge_file-6b3a2383c9ae3d90.graph: c13a787bca1b011b44576701b72e9e6475da051bc4b65632284fbae027e5927a
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE2_identity_context_intent-4868f3a78e595157.graph: 4b2b79d51910af25cd2be4947154e26febdfec13e02252d69c51085a29448f4f
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE3_contract_and_end_state-78a34b2353d6f0a0.graph: 7589591f7f43084ba32afc012c6d2596e10e38027c7b5fad27d50a35bc3d56eb
@@ -2831,8 +2835,9 @@ payload:
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE6_the_dag_and_prerequisites-e5c201fbb296fe34.graph: b0f127af86f24e67e4a52cf625b49a6172a0f246fb1b10e2dd3168d2a439bf21
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE7_a_gate_on_every_edge-c91ddce9ab461a8a.graph: 0325fa6cc8c462c3c68d569eddafa75dd5cda90d36a086f5a7d8abd819c4f1f6
       phases/2026-12-04-spec-compiler-in-emerge/graph/SE8_the_axioms_as_gates-3a44a4663282abe7.graph: 97f98d3eabb2d6b6a075590f4caa74e52b20c132116edf465fe27ca86e53dd92
-      phases/2026-12-04-spec-compiler-in-emerge/graph/SE9_emit_what_is_determined-bf23546f1aa951f4.graph: 31de7deb0250e148542b263570a47c5f9c23b0e911ce3a1b74a98ac5a03b229e
+      phases/2026-12-04-spec-compiler-in-emerge/graph/SE9_emit_what_is_determined-ecd99485aec0788e.graph: ff9830a9912674e3ebe24e93a70e509d5dceb0c93b95b539a228974a54fe1164
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE10_the_gaps_to_the_agents-08fcd1b5875f7e7f.graph: b2eb78bc57768a7542cbce79fb35b9f6b38057f7f44ecda79eccc7faffff9c12
+      phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE10_the_gaps_to_the_agents-cd8002c4d048650f.graph: bab3aa70c82bbb06ea526493997d6922b63cefdbfae8fb542d3319e291ad1011
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE1_a_spec_is_an_emerge_file-5d0f3b70598a0cb1.graph: 1a16fc1984bf0a72109bf2f71ecf7acdf0bcecdbf7e3404d87ddfe2a8dfe3046
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE1_a_spec_is_an_emerge_file-9a8117c3467e01f2.graph: 3f29da5b445d351fe1fa3d7ea1bef391136fd21da63cb0b4f03a14a8eea1b2ab
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE1_a_spec_is_an_emerge_file-9fbe3cd0177b708f.graph: a8d02115ad3a12c3e004cb086b94d24ec6c07b84c81ea039f7430e16ea34d84a
@@ -2844,6 +2849,7 @@ payload:
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE5_reuse_from_pillar_first-f94ba9ea14d27ca1.graph: 6e7926ff20cf7ef16c8fc8417ea4654ec5aaa5c4dcae45d1e6866d7e0bdf0f77
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE6_the_dag_and_prerequisites-c5b2d8debacbb3f9.graph: 7c66cc75103d8ee93448308a147e21c25264d658ed28a0b073f3321a8897fbb7
       phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE8_the_axioms_as_gates-8ad38254472aef45.graph: 12622dbea338de02e9972b16165354878042943c7842b685bf301d1cb9753bdc
+      phases/2026-12-04-spec-compiler-in-emerge/graph/_superseded/SE9_emit_what_is_determined-bf23546f1aa951f4.graph: 31de7deb0250e148542b263570a47c5f9c23b0e911ce3a1b74a98ac5a03b229e
       phases/2026-12-06-session-timeline/TL10_missing_work_brought_in.phase: 90a03add5b5b7793b3c50369547e8e15f0eb8123b171bbd31e50ee783482383b
       phases/2026-12-06-session-timeline/TL11_what_crf_cie_eg_is.phase: c96a90ee199d9aa36fbdb433082133f9dd8ec5f2c3fc3b5fbb70f491b67011b2
       phases/2026-12-06-session-timeline/TL12_the_lineage_of_a_build.phase: f7d549bac14af7b95d59ac57db14cd23990781709a65adba11ccd02703c9eb01
