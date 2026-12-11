@@ -1006,3 +1006,45 @@ spec:
 #     ADDENDUM 2026-12-10) and SE1's for every spec (docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec: blocks filled or synthesized).
 #   - Said and withdrawn the same moment: "what about using the intelligence system for the learning. wait". Kept here, not acted on.
 # Not yet built, said: all of the above.
+
+# ── ADDENDUM 2026-12-10 (b) — one workflow: input through WARP 2, relational fields instead of gates, every step kept in its compartment ──
+# James, 2026-12-10, verbatim: "this needs to be written down. this is huge." · "mirgrating ideariun and emerge." · "modular by desine. would
+# give warp 2 a cause." · "relational fields replace gates, which would make them completely fluid and adaptive. not static boxes." · "we stop
+# using gates. we use relational fields". The workflow, his words:
+#   "inpuit runs through warp 2. intelligent gates but as relational fields as a gate, saves progress and data to compartment, and loggs to
+#   warp chain. step one log idea to a new build compartment. compartments linked to requests. ... step 2 send to raid ... step 3 raid runs a
+#   intent mapped to a method (framework, macro, command, etc.) ... step 4 saves" · "The idea from idearium, gets analyzed and sent to the
+#   next step in the workflow, can be anything, in this case would be the spec compiler."
+# And the structure the spec compiler builds (his, the same day): "the file tree would be the project name creates the name of the ciore file
+# <projectname>.eg is the core. the core is the primitives that define the shape of the structure of the field, then each field for each layer
+# is gated, each new field would be a new block in the spec, like a module, each component for each core stays with the core. each core is a
+# bundle of its components, then each component is a bundle of its primitives, the a bundle of each function, gated and use the core as a warp
+# 2 field. -> each core is a new contrant field, like a new module?"
+# The coder's reading (the ones marked "to confirm" are his):
+#   - No gates. Every place Nexus says gate (a phase's gate_in / gate_out, SE7 "a gate on every edge", the regression gate DB29, the axioms
+#     as gates SE8) becomes a relational field: it relates what arrives to the core's constraints and to its own baseline (§11.5: sigma the
+#     deviation, delta the gap past its band) and lets it through, shapes it, or names the gap. Fluid and adaptive, not a fixed box. It
+#     relates deterministically from the core's constraints first; a model is asked only where the constraints do not decide (the coder's
+#     caution, to confirm: cost and speed). The word "gate" is retired from new work; existing uses are renamed as they are touched.
+#   - WARP 2 gets a cause (emerge/emerge/field/warp.eg, his). The input is the root link; every step is a link (cause → effect, its values),
+#     each passing its relational field first; an expectation not met in time is a gap naming both ends. The warp chain is the one history.
+#   - Every step keeps its progress and data in the request's compartment (persistence, his 2026-11-14), so a run resumes from disk. One build
+#     compartment per request, linked to it (today raid/pipeline/genesis-compartment.eg makes it from genesis).
+#   - The workflow: (1) the idea is logged into a new build compartment, linked to the request; (2) it is sent to RAID; (3) RAID runs the
+#     intent it maps to a method: a framework, a macro, a command (RAID's routing screen, RAID10 expanded 2026-12-10); (4) the result is saved.
+#     Between each step, a relational field; each step's progress and data in the compartment; each step a link in the warp chain. What
+#     follows an idea is whatever its analysis says ("can be anything"); here, the spec compiler. Built today in part: Copilot's words logged
+#     in Idearium first, the compartment from genesis, his yes, then the pipeline (raid/pipeline/run.eg, 0.60.761; IH6).
+#   - The structure, nested: <projectname>.eg is the core, only the primitives that shape the field (genesis the default schema of what a core
+#     must have: SE1 expanded 2026-12-10). Each layer is a field, related to the layer under it by a relational field; each new field is a new
+#     block of the spec, a module. A core is a bundle of its components and keeps them with it; a component a bundle of its primitives; a
+#     primitive a bundle of functions. The core acts as a WARP 2 field over all of it. His question "each core is a new contrant field, like a
+#     new module?": the coder's answer, yes: a component that grows parts of its own becomes a core, its own <name>.eg and constraint field,
+#     nested in its parent (the nesting layers, ADDENDUM 2026-12-10 above). To confirm: <projectname>.eg replaces <system>/compartment.eg
+#     as the core's name (genesis PROPOSED 1.7.0 THE_CORE_IS_THE_COMPARTMENT).
+#   - The migration: Idearium's idea-to-spec workshop and its spec compiler (raid/pipeline/idearium/ui/workshop.html, lib/workshop.js,
+#     spec-engine/*.cjs) rebuilt in Emerge entirely, the screen in EmergentGraphics; mapped in docs/2026-12-04-spec-compiler-in-emerge-
+#     phasemap.spec (ADDENDUM 2026-12-10 there). The October workshop maps (2026-10-05 idea-to-spec, spec-workshop-rebuild) are written for
+#     the JavaScript workshop: superseded by it, to confirm.
+#   - Native Emerge cannot yet wait on a person or call the host (open since 0.60.862); a live workshop needs both. Said, not solved here.
+# Not yet built, said: the relational field in place of every gate; the workflow end to end; the nested cores; the migration.

@@ -569,3 +569,16 @@ spec:
 # Help me get money. That's one thing I wanted to put as the end state and the nexus does everything it can in its power to achieve the outcome"
 # Read: the first real end state for SE3 is his income. Every run's contract names it; RAID ranks work by what moves it. Talking to ChatGPT
 # through Nexus (logged) is Clear Glass's provider tabs with the chat's turns kept (data/chat/turns.jsonl), not a new road. Not built.
+
+# ── ADDENDUM 2026-12-10 — Idearium and Emerge migrate: the spec compiler and its workshop rebuilt in Emerge, relational fields not gates ──
+# James, 2026-12-10: "idea -> spec workshop in idearium rebuild for emerge entirely like what we just talked about." · "how does that sound to
+# rebuild ideariums spec compiler?" · "this needs to be written down. this is huge." · "mirgrating ideariun and emerge." · "we stop using
+# gates. we use relational fields". Written in full, with the workflow and the structure, in docs/architecture-spec/architecture-spec.spec
+# ADDENDUM 2026-12-10 (b); here, what it changes in this map (each expands its phase when built; none is new yet):
+#   - SE1: the core is <projectname>.eg (to confirm, against compartment.eg); genesis the default schema of what a core must have.
+#   - SE6: the layers nested: each layer a field, each new field a new block of the spec, a module; core → components → primitives →
+#     functions, each a bundle of the next; a component that grows its own parts becomes a core of its own.
+#   - SE7 and SE8: no gates. "a gate on every edge" and "the axioms as gates" become relational fields on every edge, relating each arrival
+#     to the core's constraints and its baseline. The phase names keep their ids until renamed with him (§16.8).
+#   - The workshop: Idearium's idea-to-spec workshop rebuilt here in Emerge, its screen in EmergentGraphics; the input runs through WARP 2,
+#     every step a link in the warp chain and kept in the request's compartment. The 2026-10-05 workshop maps: superseded, to confirm.
