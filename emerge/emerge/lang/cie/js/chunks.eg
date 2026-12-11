@@ -98,11 +98,16 @@ fn report(text) {
       let e = M.program(p.body, [])
       for r in e.refused { if not (missing contains r) { missing = push(missing, r) } }
     }
+    // the compiler (emit.eg _fs, 0.60.869) refuses the calls it cannot map, by name: a call it refused is not counted again here
     for c in _node_calls(toks, from, to) {
-      if has(NODE, c) {
-        if NODE[c] == "" { missing = push(missing, c + " (Emerge has no primitive for it)") } else { parts = push(parts, c + " → " + NODE[c]) }
-      } else if TEXT contains c { missing = push(missing, c + " (text: to write in Emerge from split and join)") }
-      else { missing = push(missing, c + " (not mapped yet)") }
+      var named = false
+      for x in missing { if find_text(x, c) >= 0 { named = true } }
+      if has(NODE, c) and NODE[c] != "" and not named { parts = push(parts, c + " → " + NODE[c]) }
+      else if not named {
+        if has(NODE, c) { missing = push(missing, c + " (Emerge has no primitive for it)") }
+        else if TEXT contains c { missing = push(missing, c + " (text: to write in Emerge from split and join)") }
+        else { missing = push(missing, c + " (not mapped yet)") }
+      }
     }
     for m in missing {
       // a refusal names its line; the part is what follows it, so the same part on two lines is counted as one part

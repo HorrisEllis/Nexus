@@ -19,7 +19,7 @@ payload:
   repo:
     url: https://github.com/HorrisEllis/emerge
     commit: f02324025d60b9fe8a38e201f65770e2f13f0079
-    lockedAt: '2026-12-10'
+    lockedAt: '2026-12-11'
     path: emerge/
     note: >-
       the snapshot changes only by a new lock (scripts/emerge-lock.js --write). Since 2026-11-05 (EAS_D6, his "A": Emerge is a system in Nexus, emerge/ its
@@ -1545,7 +1545,7 @@ payload:
       data/changes/blobs/ffcccf0603065f431d9f11670a90df0c9ee8cc0c58c9d0528e3c9c9d9a87c840: ffcccf0603065f431d9f11670a90df0c9ee8cc0c58c9d0528e3c9c9d9a87c840
       data/changes/blobs/ffd700cf04be6fe8d51e2ffb8a2e37bc3fa95a6679a4102fa35e8494c2350eae: ffd700cf04be6fe8d51e2ffb8a2e37bc3fa95a6679a4102fa35e8494c2350eae
       data/changes/blobs/ffe6d18b0e4420cf5d16b4d4bcae7a617a8e1b7f55830b69b828f4f06bda09a4: ffe6d18b0e4420cf5d16b4d4bcae7a617a8e1b7f55830b69b828f4f06bda09a4
-      data/changes/builds: da35d3e84db6b7340155daf0bf4ec9442cb7e492fc75e79bc1fc3ea40a2212e3
+      data/changes/builds: 621c44d7b8143e36830434c10122a7ba50143a8069a8b68abb3d15c1d056817c
       data/changes/ledger: ec931da9bb61a232e15a508e3047f7b2a618240ba68b69942c1bf0728b7a398c
       data/changes/versions/1: 346969db94b6b8f289b199f34ae9806a72b524549319f296adacb101bfd64b2f
       data/emerge-linux2: e5a89cf76908d0fafd9b374e3d686ed04c9dc3f969af62c71b66b0898ffd9073
@@ -2273,11 +2273,14 @@ payload:
       emerge/lang/cie/form_utf16.eg: 001fb1e665022d85c0890970296fb0aac6fc00cce667227ac87355fc7eb60e3e
       emerge/lang/cie/form_utf8.eg: ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6
       emerge/lang/cie/from_js.eg: f02d9e85af368faa626c9d82eb546afe66c8f49f75554b35fd3637c4cbcfbbf0
-      emerge/lang/cie/js/emit.eg: c899249a4967c35dace5d5b604f4dd0d2ffd6dd28315984962548bac23ddc3fa
-      emerge/lang/cie/js/js.eg: 0609a89fdcc3865751217642f2947b7aed2f46cede60a5ee2733152a54fd3ff1
+      emerge/lang/cie/js/chunks.eg: 9918e53020117ac926db7295ac878ee35ab205ea5a4ce0be4709bde388064d83
+      emerge/lang/cie/js/emit.eg: b67a179d82a13e6e118dae131c72166d0271aeccda91121f31b6c9fa35328994
+      emerge/lang/cie/js/js.eg: 6cf4e93f9e64960203a9459f03832e82c31ec9a92c6cf0357cdabb6c3406c873
       emerge/lang/cie/js/lex.eg: 8c9cd2f337bcb703564a928f316da2ea3cebe9ca2424c6916fe109c79745c1af
-      emerge/lang/cie/js/parse.eg: fe46af5fc8122477706f9c904ec90787e936fd564ef763abae4b3ff65deeb2ae
-      emerge/lang/cie/js/test/destructure.test.eg: 5d4813560f7494087e9c13d54c0a4a71b6cac4bddcf96c1bed1dcd10d4e2342e
+      emerge/lang/cie/js/parse.eg: bd46ec58d6cca07c2878cc498f4f4b4b2835ba98e2817858adac3550c8364486
+      emerge/lang/cie/js/test/chunks.test.eg: 5c5396f2f626f2250c18ae6b583eddfe920ff2b5cc43c279b3cc2e6e240e90d8
+      emerge/lang/cie/js/test/destructure.test.eg: f26eff11b9547f0acae871f6fb941bcf1f1580c73aec3c3b2499dab541dc8c58
+      emerge/lang/cie/js/test/node.test.eg: d72106456994e78fe840345c013d0fd4f800912e4c258e01fbb670633052797d
       emerge/lang/cie/js/test/spec_digest.eg: 75620d67b06d45de2fcbf181d8dc08d86353be53ab6bbce8c1b7ec49291e734d
       emerge/lang/cie/js/test/spec_digest.test.eg: c829ab2ed28f0836a24f2294a0ece9cc7d1459a981d4c8a843fda7fb1300b3d8
       emerge/lang/cie/ledger.eg: b636ba173e9c3176e7b74fff0441e61da3f151632946d6a57fc4d36c660bd52e

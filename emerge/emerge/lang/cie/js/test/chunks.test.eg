@@ -23,7 +23,7 @@ test "a missing part is named, not guessed" {
   let r = C.report(SRC)
   expect not r.chunks[2].ready
   expect find_text(str(r.chunks[2].missing), "async") >= 0, repr(r.chunks[2].missing)
-  expect find_text(str(r.chunks[3].missing), "crypto.randomUUID (Emerge has no primitive for it)") >= 0, repr(r.chunks[3].missing)
+  expect find_text(str(r.chunks[3].missing), "crypto.randomUUID (no Emerge mapping chosen yet)") >= 0, repr(r.chunks[3].missing)
 }
 
 test "the tally counts each missing part across the chunks" {

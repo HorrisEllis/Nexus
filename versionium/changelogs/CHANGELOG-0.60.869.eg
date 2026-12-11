@@ -1,0 +1,21 @@
+// CHANGELOG-0.60.869: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-869-2026-12-10-node-s-fs-is-the-core : section id "changelog.0.60.869.s-0-60-869-2026-12-10-node-s-fs-is-the-core" uuid "6f1d3c2a-8b47-4e0e-9a5d-2c7e81f04b69" {
+  # 0.60.869 — 2026-12-10 — Node's fs is the core: the compiler writes fs's calls as the core's own primitives
+  James, 2026-12-10: "okay. we need to continue replacing node with the core"
+
+  - lang/cie/js/emit.eg _fs: fs.readFileSync(p, 'utf8') → read_file, writeFileSync → write_file, appendFileSync → append_file,
+    existsSync → path_exists, readdirSync → list_dir, mkdirSync(p, { recursive: true }) → make_dir, unlinkSync and
+    rmSync(p, { recursive: true, force: true }) → remove_path, renameSync → move_path. Each is the native runtime's own (rt.eg rt_b_*).
+  - const fs = require('fs') is dropped, with a comment: the core is always there.
+  - A call whose options the primitive does not take (mkdirSync without recursive, readFileSync without utf8: a Buffer) is refused by
+    name; so is an fs call with no primitive (mkdtempSync, statSync, copyFileSync …). Nothing guessed.
+  - Where a primitive is wider than Node, the primitive's behaviour runs: list_dir of a missing folder is [], remove_path of a missing
+    path and move_path into a missing folder succeed, where Node throws.
+  - Found and stopped: path.join(a, b) had been written join(path, a), a list's join, silently wrong. path's and crypto's calls are now
+    refused by name until their Emerge home is chosen (asked). A string's own methods on a name that is not the module still pass.
+  - lang/cie/js/chunks.eg: a Node call the compiler refused is not counted again.
+  - Versionium, all 25 files: 177 of 316 chunks ready (was 175); require('fs') 8 → 0. Most needed now: require of a module 22,
+    path.join 15, new Map 14, spreads 14 + 14, new Set 12, async 13, require("path") 8, require("../config.js") 6, crypto.createHash 5.
+  - js/test/node.test.eg 7/7 (new); chunks 5/5, destructure 16/16, spec_digest 7/7.
+}
