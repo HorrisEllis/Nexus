@@ -2341,7 +2341,7 @@ payload:
       emerge/lang/components.js: 68286225eccd91ff0b40880e685218c1edc2987ac19d8b1abd911d50e85204b7
       emerge/lang/contract.js: 15018cc99f723f7bf25ea8a81bd8d7266ff414b21e13f5223f71b0bc7d0c3395
       emerge/lang/core/autocomplete.eg: 498e76d36fea9e178e0b448df2a127cd20a796214ac61c2a8d1e9c36a8757113
-      emerge/lang/core/autocorrect.eg: 2712d1ca5935dcd052c30f15c9066e13a6f9093beb63e620dbcc7ca10acc1519
+      emerge/lang/core/autocorrect.eg: c19da6f460052cdeeea8c57266d83bc0ca5c79e9d6b9222c2ec013a0612c5e7c
       emerge/lang/core/coding.eg: 886b3aefeea3ff17fb439499561525047dff3b05934c5464b8a19beaf00962e8
       emerge/lang/core/prelude.eg: fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a
       emerge/lang/core/primitives.eg: 89375c0d376ddbafff5b82056d27391de6457d225d79d8afbf4b618be3706b8e
@@ -2367,6 +2367,7 @@ payload:
       emerge/lang/examples/primitives.eg: bd82f6fec322527b80562403cac88d0a867b11376bb0cbff15378294875b00eb
       emerge/lang/examples/tests.eg: 4df6451b5fb4350f0331a5c5398bf89abb6dafa5ca417dfbec2f7dd2dfd5498b
       emerge/lang/examples/whatif.eg: 4aa2f0c0e624339bbe29b8a8b885928587b4cdc4fef5b5c7ecabfa67087ee3e3
+      emerge/lang/foreign.eg: 61bd468ac3e69f12a74ea204b940c61475df9985b5e8d8c05466b349d36d1cc0
       emerge/lang/his-grammar.yaml: 3ace2aac062e18ae9a98b4cc54cfb75bcd1844bef7ef5d75c43750df70a7648d
       emerge/lang/ide.js: e372892a199e92d7237555b4dee1fa84eba6f28c42c30fe2f891a3650d432338
       emerge/lang/index.js: bc6c662bdaf3e38d106165fb3e3988f6d28eba82a0b71397e823fa89a0e46848

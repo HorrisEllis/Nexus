@@ -1,0 +1,18 @@
+// CHANGELOG-0.60.875: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-875-2026-12-11-foreign-rules-out-of-core : section id "changelog.0.60.875.s-0-60-875-2026-12-11-foreign-rules-out-of-core" uuid "b0c54126-4a63-42fa-a994-d0610d8d9fc9" {
+  # 0.60.875 — 2026-12-11 — the autocorrect's foreign-language rules moved out of the core into data (lang/foreign.eg)
+  James, 2026-12-11: "The one hardcoded thing still in the core is de_rust — and you're right that it's better not hardcoded too. finish that."
+
+  - de_rust hardcoded Rust's rewrite rules (let mut → var, Vec::new() → [], .clone() dropped, a type after a name dropped, …) in the core
+    autocorrect (lang/core/autocorrect.eg). Rust is not an Emerge fact, so by his law it does not belong hardcoded in the core.
+  - The rules are now DATA in lang/foreign.eg (out of lang/core/): one entry per language — its swaps, in order, and whether a type after a
+    let/var name is dropped. de_rust and the new de_foreign apply whatever that data gives them; the autocorrect logic carries no foreign
+    strings. Adding a language is adding an entry in lang/foreign.eg, never editing the core; take the entry out and its rewriting is gone —
+    the step toward each language being a dropped-in zip once the autocorrect loads zips.
+  - Proof: autocorrect's tests pass 2/2 (the Rust-read-back test unchanged, now driven by the data); coding.eg (the consumer) builds. The
+    compiler binary is unchanged (autocorrect is not embedded), no bootstrap; emerge.cos relocked (autocorrect.eg's hash moved, lang/foreign.eg
+    added).
+  - With this, nothing in the core autocorrect is hardcoded: its reserved words and statement keywords come from front.eg (0.60.874), its
+    foreign-language rules from lang/foreign.eg.
+}
