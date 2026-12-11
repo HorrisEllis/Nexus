@@ -605,4 +605,6 @@ spec:
 #     threshold learned from its own baseline (wave.eg), none hardcoded (his 2026-12-08); every change a WARP 2 link, so any earlier state can
 #     be replayed or reverted; a kind it has never seen is opened by its declaration, not by new code; the graph's own shape is a field too, so
 #     the graph can change how it relates without the compiler changing.
-# Item 3 of his order (WARP 2 and the constraint relational field: EM2, RF1, CF1). The phase that builds the graph: to be named with him.
+# Its name, his (2026-12-10, asked what the field graph is called): "warp 2 to map the process of each event". The graph is WARP 2, not a
+# new thing beside it: WARP 2 maps the process of each event, its fields the nodes, constraints the edges, each step a link. Item 3 of his
+# order (WARP 2 and the constraint relational field: EM2, RF1, CF1).
