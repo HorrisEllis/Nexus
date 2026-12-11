@@ -2144,3 +2144,16 @@ change in their evidence, from simulated (Math.random) to measured (COS's ledger
 **Grade D** for any improvement claim (no measurement compares the two); the continuity itself is a matter of record, open to anyone.
 **Bias named.** The coder chose the twelve pairs and wrote the reading of "learning life cycle" (marked to confirm in 5e). FI-FD is not spelled
 out in the file; its meaning is his to give.
+## 2026-12-11 — "the runtime should be broken down": his smallest-unit law, measured (0.60.889)
+**His words.** "Test every major domain" · then, reading the result that every program carried the whole runtime: "Okay so runtime should be broken
+down" · "Changing the paradigm. Reinventing computer science".
+**The call.** The alternative on the table was leaving the runtime as one piece that rides along with every program (as it had since the native
+compiler began). He applied his own law, §3.5 ("every component is broken down as much as possible"), to the runtime itself.
+**What a stranger can run.** Build any program with Nexus 0.60.889's `emerge/emerge/lang/native/bin/emerge` and with 0.60.888's:
+- `print("Hello, world!")`: 192,613 → 29,677 bytes (6.5x smaller). Rust 341,000, static C 706,576, Go 1,433,784 (same machine, stripped).
+- the compiler itself: 1,886,974 → 1,529,822 bytes (Linux), 1,953,792 → 1,548,288 (Windows); it rebuilds itself byte for byte (d3cbea0c…).
+- Emergence.exe: 770,048 → 532,992 bytes.
+- Nothing about meaning changed: 41 Nexus suites (17 of them the spec compiler's), EmergentGraphics 872 and its golden frames, Emergence's suites: the same results as 0.60.888's compiler.
+**The domain tests that led to it** (same day; predictions written first, judged by the coder: grade C): his scenes at 1080p 1.6–68x smaller than
+WebP lossless (8 of 8); his wobble bass riff 226 bytes, 205x smaller than Opus 64k and exact; his panel animated 120 frames, 581 bytes, 11x smaller
+than AV1. Losses kept: photos 7x bigger than JPEG (no model for captured images); structured data 2.8x bigger than JSON (the uuids are half of it).

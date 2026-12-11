@@ -1080,3 +1080,25 @@ spec:
 # Missing: the graph of fields joined by constraints with its relational field in the warp chain; Nexus's kernels, engines and runtimes as
 # kinds; the spec and the project bridged.
 # Not yet built, said: all of the above except what is named built.
+
+## ADDENDUM 2026-12-11 — the core declares its primitives bundle; .eg as one data packet; the packet the smallest unit of batched primitives (his)
+James Brooks, 2026-12-11, in order: "Okay so runtime should be broken down" · "A core defines the primitives bundle. Could be anything. Kernal
+engine runtime" · "Oh man, Claude, you know what I realized is like, imagine EG is one data packet." · "The packet would the smallest unit of
+batched primitives."
+Context: said the day the domain tests measured .eg against every format (docs: BENCHMARKS.md 2026-12-11) and RB1 cut every program to what it
+reaches (0.60.889, docs/2026-11-06-cie-eg-build-phasemap.spec RB1, RB2). Built on part 4 above (2026-12-10: "each core is a bundle of its
+components, then each component is a bundle of its primitives, the a bundle of each function").
+Reading (the coder's, to confirm): one structure at every scale. A core declares the bundle of primitives it is made of (RB2); a program
+carries only the part of its core's bundle it reaches (RB1); the packet is the smallest batch of primitives that means something on its own:
+the unit that is stored, sent, judged by CRF-CIE-EG and written in the ledger. The same unit for code and for data. Measured the same day
+(messages shaped like the drawbridge's, WARP 2's, a game's; grade C): with the kinds installed at both ends, a 60-move game as one packet is
+412 B (7 B a move); a binary packet of values in the kind's shape order would be 2–4x smaller than JSON; provenance (CRF-CIE-EG's form, +37 B
+per text) is cheap when one hash proves a whole batch. Open: whether a primitive the receiver lacks travels by its hash (sent once, then named);
+the binary form of a packet; the uuids (half of every structured .eg file today).
+Then, the same day: "All layers mutate. Egx. Emergence. Emerge." Reading (to confirm): mutation, a change with its cause, is not one layer's
+feature but the property of all three: Emergence (zips add domains, tools, mods, packs to a blank core; edit mode; the canvas ledger replayed),
+EGX (components dropped in or out and composed; fluid and morph; scenes as editable .eg), Emerge (the compiler rebuilds itself every release to a
+proven fixed point; the autocorrect's rules and the contract's words held as data; kinds dropped in; RB1). Open, found the same day: a zip can
+change Emergence's and EGX's layers but not yet Emerge's own (0.60.875 open: "load lang/foreign as an actual dropped-in zip once the autocorrect
+is zip-aware"); each layer keeps its own ledger, so a why chain that crosses the layers (a pixel → the zip → the component → the compiler build)
+is not built.
