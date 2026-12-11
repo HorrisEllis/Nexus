@@ -2085,3 +2085,14 @@ spec:
 # (native/ledger_eg_text.eg) is regenerated with embed.eg and its use paths named <cie>/<emerge>: a change to ledger_eg.eg reaches compiled
 # programs only after that and a rebuild to the fixed point (found when the source fix did not reach the service). Proven: lineage 7/7 (was
 # 4/7), service 14/14, adapt 9/9, ledger_eg 3/3; the compiler at its fixed point. Open: lower.eg for self.test; proc_run native on Windows.
+
+# ── ADDENDUM 2026-12-10 (0.60.872) — no gates: the constraint field; every ledger entry a WARP 2 link ──
+# His, 2026-12-10: "we stop using gates. we use relational fields" · "contraint fields are structured fields defined by their edges. like
+# nodes" · "nodes should be fields. edges defined by constraints." · asked to update Emerge's core and CRF-CIE-EG: "yes".
+# - lang/cie/crf.eg: gate(name, ledger, seed, constraints) is now constraint_field(...); cross returns { field, verdict, seq }. A crossing
+#   with no cause is refused and written as rejected (constraint "cause"): WARP 2's rule, nothing exists without its cause.
+# - field/warp.eg: as_gate removed (a constraint belongs to an edge: field/process.eg).
+# - lang/cie/ledger_warp.eg (new module): any ledger read as WARP 2 links, each entry from the cause its body names (an earlier entry, or a
+#   cause from outside, kept once as a root) or else the entry before it; a ledger that does not verify is refused whole. No writer changed.
+#   build.eg's entries now name their cause (the main file built). Carried by the compiler as <cie>/ledger_warp.eg.
+# - Not yet: the contract's gate { … } block (Emerge's syntax; its new word is his to name); a core defined by its kind (world.eg).

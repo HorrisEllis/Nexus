@@ -76,14 +76,14 @@ fn adapt_at(b, path) {
   if not has(vs, rd.regime) { return kept(b, rd, "the field reads " + rd.regime + "; it declares no variant for it: its own fields") }
   let nb = laid(b, vs[rd.regime])
   let why = "the field reads " + rd.regime + " (coherence " + str(rd.coherence) + ", friction " + str(rd.friction) + ", resonance " + str(rd.resonance) + ", entropy " + str(rd.entropy) + " at entry " + str(rd.seq) + "): its " + rd.regime + " variant"
-  // the variant crosses the box's CRF-CIE-EG gate: what it changes is set; the box's own constraints judge the whole next state
+  // the variant crosses into the box's constraint field (CRF-CIE-EG): what it changes is set; the box's own constraints judge the whole next state
   let before = view(b)
   let after = view(nb)
   var set = {}
   for k, v in after {
     if not has(before, k) or json(before[k]) != json(v) { set[k] = v }
   }
-  let g = C.gate(b.id, path, before, get(b.fields, "constraints", []))
+  let g = C.constraint_field(b.id, path, before, get(b.fields, "constraints", []))
   let r = C.cross(g, { id: "adapt-" + rd.regime, set: set, cause: why })
   if not r.verdict.admitted { return kept(b, rd, why + ", not taken: " + r.verdict.why) }
   return { box: nb, reading: rd, variant: rd.regime, why: why }

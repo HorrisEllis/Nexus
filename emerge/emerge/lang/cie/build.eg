@@ -96,7 +96,9 @@ fn write(sys, b) {
   let h = LF.open_ledger(path).head
   let body = { compiler: str(get(b, "compiler", "")), version: str(get(b, "version", "")), target: str(get(b, "target", "")),
     main: str(get(b, "main", "")), output: str(get(b, "output", "")), hash: str(get(b, "hash", "")), bytes: get(b, "bytes", 0),
-    lineage: str(get(b, "lineage", "")), from_version: from_version(sys), unversioned: unversioned(sys, get(b, "modules", [])) }
+    lineage: str(get(b, "lineage", "")), from_version: from_version(sys), unversioned: unversioned(sys, get(b, "modules", [])),
+    // its cause (WARP 2, 2026-12-10; ledger_warp.eg reads it): the main file built, from outside this ledger
+    cause: "main " + str(get(b, "main", "")) }
   let e = L.entry(h.seq + 1, "build", body, h.hash)
   LF.write_entry(path, e)
   if LF.open_ledger(path).count != e.seq { raise("build: {path} did not take entry {e.seq}: the build is not recorded") }

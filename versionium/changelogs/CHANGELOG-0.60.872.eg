@@ -1,0 +1,21 @@
+// CHANGELOG-0.60.872: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-872-2026-12-10-no-gates-in-crf-cie-eg : section id "changelog.0.60.872.s-0-60-872-2026-12-10-no-gates-in-crf-cie-eg" uuid "7d78275a-4013-4969-b50b-0017f5266ecb" {
+  # 0.60.872 — 2026-12-10 — Emerge's core and CRF-CIE-EG updated: no gates; every ledger entry a WARP 2 link from its cause
+  James, 2026-12-10: "i meant updating emerge. the core and crf-cie-eg" · "yes" · "we stop using gates. we use relational fields" ·
+  "contraint fields are structured fields defined by their edges. like nodes"
+
+  - lang/cie/crf.eg: what was a gate is a constraint field, constraint_field(name, ledger, seed, constraints); cross returns
+    { field, verdict, seq }. A crossing with no cause is refused and written as rejected (constraint "cause"). Its one caller outside,
+    kinds/core/adapt.eg, moved with it.
+  - field/warp.eg: as_gate removed; a constraint belongs to an edge (field/process.eg).
+  - lang/cie/ledger_warp.eg (new): links(name, entries) reads any ledger as WARP 2 links, each entry from the cause it names (an earlier
+    entry, or a cause from outside kept once as a root) or the entry before it; a ledger that does not verify is refused whole; chain(l, seq)
+    an entry's causes back to its root. No writer changed. build.eg's entries now name their cause (the main file built).
+  - The compiler carries crf.eg, build.eg, warp.eg as changed and <cie>/ledger_warp.eg; fixed point (9af1c7169cab9d32…); bin rebuilt.
+  - Proof: crf 7/7 (new: no cause refused; with that rule switched off its test failed), ledger_warp 3/3; build 3, change 6, convert 3,
+    encoder 12, ledger_eg 3, ledger_v2 5, units 5, world_to 4; field 9 suites; lineage 7, lineage_view 4, relationships 4; adapt and
+    drawbridge kinds 9/9 each; EmergentGraphics' 16 suites pass, both frames equal golden. self.test's arity check fails, and failed the same
+    way with the compiler from before this release (the interpreter's primitives against the native ones; not touched here).
+  - Not yet: the contract's gate { … } block, Emerge's syntax, waits for his word for it; a core defined by its kind (world.eg).
+}

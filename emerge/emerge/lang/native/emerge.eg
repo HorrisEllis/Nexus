@@ -41,6 +41,8 @@ use "./build_text.eg" as build_text
 use "./convert_text.eg" as convert_text
 use "./synth_text.eg" as synth_text
 use "./check_text.eg" as check_text
+// every ledger read as WARP 2 links, each entry from its cause (W6 d; regenerate: embed.eg ../cie/ledger_warp.eg ledger_warp_text.eg)
+use "./ledger_warp_text.eg" as ledger_warp_text
 // WARP 2, carried so every program links what it makes to its cause (his, 2026-12-09: "okay. build in warp 2."); the field, its causal
 // layer and the wave it reads, as their own files (regenerate: embed.eg ../../field/<m>.eg field_<m>_text.eg for field, causal, wave, warp)
 use "./field_field_text.eg" as field_field_text
@@ -78,7 +80,7 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // reads the compiler's own code, so it stays with the compiler, not carried (regenerate each as the others: embed.eg ../cie/<m>.eg <m>_text.eg,
   // its uses mapped to <cie>/ and <field>/)
   "<cie>/crf.eg": crf_text.TEXT, "<cie>/ledger_eg.eg": ledger_eg_text.TEXT, "<cie>/change.eg": change_text.TEXT, "<cie>/build.eg": build_text.TEXT, "<cie>/convert.eg": convert_text.TEXT,
-  "<cie>/synth.eg": synth_text.TEXT, "<cie>/check.eg": check_text.TEXT,
+  "<cie>/synth.eg": synth_text.TEXT, "<cie>/check.eg": check_text.TEXT, "<cie>/ledger_warp.eg": ledger_warp_text.TEXT,
   // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
   "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
   "<field>/warp.eg": field_warp_text.TEXT,
