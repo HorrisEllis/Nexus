@@ -172,7 +172,7 @@ spec:
         - "the one gap (ingest, the reverse direction) goes with EGX's end-state-first, after the core, his order (2026-12-11: \"this is way later. until the core is finished\")"
 
     SE1_a_spec_is_an_emerge_file:
-      status: "BUILDING: slice a built 0.60.877 (the spec kind and its shape as data, spec.kind.eg; shape.eg checks a spec, 7/7); slice b built 0.60.878 (template.eg lays a template over the kind's shape, 5/5; block.eg marks each block filled, synthesized or a gap, 7/7); c genesis as the default schema"
+      status: "DONE 0.60.880: slice a 0.60.877 (the spec kind's shape as data, shape.eg); b 0.60.878 (template.eg, block.eg: filled, synthesized or a gap); c 0.60.880 (genesis.template.eg, Emerge's genesis, the kind's default_schema for a new system; template.eg bound_default)"
       depends_on: [SE0_the_census_and_the_old_noise]
       axioms: ["§5.18 the gate is the file", "A_D1 the kind is declared", "§16.8 his names only"]
       files: [emerge/kinds/spec/spec.kind.eg, emerge/kinds/spec/shape.eg, emerge/kinds/spec/tests/shape.eg, emerge/kinds/spec/block.eg, emerge/kinds/spec/template.eg, "idearium/spec-engine/blocks.yaml (config, read by route)", "idearium/spec-engine/templates/ (config, read by route)"]
@@ -670,3 +670,22 @@ spec:
 #   - Applied as they were: docs/origin/nexus-2026-02-15.html, JAMES-BROOKS.md 5e, PROOF-OF-COMPETENCY.md's entries, raid/experiments/p1-*,
 #     emerge/emerge/lang/cie/js_survey.eg. The zip's own template.eg, shape.eg, se1.template.eg and compile.eg were not taken (superseded by
 #     the committed SE1; kept in the zip, §0.3).
+
+# ── ADDENDUM 2026-12-11 (0.60.880) — SE1 slice c: genesis in Emerge, the default schema; SE1 done ──
+# James, 2026-12-11: "continue." Asked how Emerge's genesis relates to raid/pipeline/idearium/spec-engine/templates/genesis.spec (read by about
+# ten readers): "just make a new emerge specific copy". Asked what it carries (v1.5.0's SISO spine and gates, or 1.7.0 and the 2026-12-10
+# architecture): "replace it with all emerge". This settles expanded_2026_12_10's "to confirm": not a replacement of the text file; a new copy,
+# Emerge's own.
+#   - emerge/kinds/spec/genesis.template.eg: a template over the spec kind's shape. A new system's spec has a core (file, kind, primitives:
+#     his "the system.eg file is meant to be the core" · "core would be defined by kind" · "the load brearing primitives"), a compartment
+#     (file; "the compartment is for cos"), a drawbridge of hooks (does, needs; CRF_CIE_EG_IS_THE_CONTRACT), a database of indexes (tables;
+#     "a database to manage the backend index' and tables for each index"), a ledger, and its axioms block stating each of 37 laws.
+#   - The laws: genesis v1.5.0, 1.6.0 and 1.7.0's, carried unless SISO's (SPINE_IS_WARP, SCHEMA_IS_BASELINE, ONE_PRODUCER_PER_SIGNAL), machinery
+#     Emerge replaced (FOUNDATION_IMMUTABLE, NODE_INDEX_IS_JAA, KERNEL_NEVER_CHUNKED) or the compiler's chunking (MANIFEST_BEFORE_CHUNK,
+#     NO_UNDECLARED_RESIDUE, CONTEXT_IS_NEIGHBOURS_ONLY, NO_SILENT_SKIP, ROUTE_IS_PROVENANCE: SE9–SE10's). THE_CORE_IS_THE_COMPARTMENT is
+#     superseded by his 2026-12-10 word (the core block). The rule is the coder's reading of "all emerge", to confirm; each dropped law is
+#     named in the file so he can put one back.
+#   - The default is data: spec.kind.eg names default_schema; template.eg bound_default reads it (no path in code).
+#   - Proof: tests/genesis_template.eg 7/7 (a whole new system passes; a program's spec shows each genesis block as a gap; a hook without needs
+#     and an unstated law are gaps naming them; no SISO primitive or dropped law asked); one mutation caught (the default ignored, 1/7).
+#     Every spec suite: 39 tests green.

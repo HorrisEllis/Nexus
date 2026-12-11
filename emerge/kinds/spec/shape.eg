@@ -42,7 +42,7 @@ fn shape_of(kind_text: string): map {
   if sh == null { return { ok: false, boxes: [], schemas: {}, why: "the spec kind declares no shape box" } }
   let r = schemas_from(sh)
   if not r.ok { return { ok: false, boxes: [], schemas: {}, why: "the shape " + r.why } }
-  return { ok: true, of: kind.name, boxes: r.boxes, schemas: r.schemas, why: "" }
+  return { ok: true, of: kind.name, boxes: r.boxes, schemas: r.schemas, default_schema: get(kind.fields, "default_schema", null), why: "" }
 }
 
 /** a box's boxes = [...] and its schema boxes, read as values; every named box must have a schema of its own */

@@ -68,11 +68,13 @@ modules:
       - "read(text) → { ok, name, id, of, boxes, schemas, why } the one field of kind template, read by shape.eg's schemas_from"
       - "bound(shape, template) → a shape (shape.eg's form, from: [kind, template id]) the kind's blocks, then the template's; or { ok: false, why }"
       - "bound_file(kind_path, template_path)"
+      - "bound_default(kind_path) → the kind's shape with its default_schema laid over it (genesis.template.eg, SE1 c, 0.60.880); the kind's shape alone, said, when it names none"
     relationalfield_pipeline:
       - "the kind's shape is the floor: every block it asks for stays; a template adds blocks and narrows the kind's (needs joined, the higher at_least)"
       - "a template that changes what a block holds (each), bounds another kind, says no of, or names a block with no schema is refused, naming it"
     open:
-      - "no real template written yet: Idearium's blocks.yaml as a template .eg, kept by Idearium (his 'the respective system'), is his to place"
+      - "the first real template: emerge/kinds/spec/genesis.template.eg (0.60.880), Emerge's genesis, the default schema for a new system; tests/genesis_template.eg 7/7, one mutation caught"
+      - "Idearium's blocks.yaml as a template .eg, kept by Idearium (his 'the respective system'), is his to place"
   MOD-SPEC-BLOCK:
     id: module:emerge:spec-block
     path: emerge/kinds/spec/block.eg

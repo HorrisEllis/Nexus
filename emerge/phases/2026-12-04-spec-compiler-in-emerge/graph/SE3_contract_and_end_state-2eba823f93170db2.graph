@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1796417913749
+exported_at: 1796995742216
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796417913749
-lastSeenAt: 1796417913749
+firstSeenAt: 1796995742216
+lastSeenAt: 1796995742216
 fingerprint: null
 payload:
   for: SE3_contract_and_end_state
@@ -48,13 +48,12 @@ payload:
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE8_the_axioms_as_gates
       - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
-    blockedBy:
-      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+    blockedBy: []
     unlocks: []
     conflicts: []
     dangling: []
     lines:
-      - layer 2 · blocked by SE1_a_spec_is_an_emerge_file
+      - layer 2 · ready
       - 'depends on (1): SE1_a_spec_is_an_emerge_file · all upstream 2'
       - 'needed by (1): SE4_the_gaps · all downstream 8'
     edges:

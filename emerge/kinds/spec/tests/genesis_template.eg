@@ -1,0 +1,88 @@
+// emerge/kinds/spec/tests/genesis_template.eg — genesis in Emerge, the default schema (SE1 c): genesis.template.eg laid over the spec kind's
+// shape, by the kind's own default_schema. Run from the repository's folder: emerge.exe emerge/kinds/spec/tests/genesis_template.eg -o <exe>
+// --test --target windows, then the exe.
+use "../shape.eg" as S
+use "../template.eg" as T
+use "../block.eg" as B
+
+let KIND = "emerge/kinds/spec/spec.kind.eg"
+let SYS = T.bound_default(KIND)
+let FIXTURE = "emerge/kinds/spec/tests/fixtures/reader.spec.eg"
+
+fn has_item(xs: list, x: any): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+// a new system's blocks, the axioms block written from the shape's own list (so this test names no law itself)
+fn system_blocks(): string {
+  let o = "\{"
+  let c = "\}"
+  var s = "  field core : core id \"sys.core\" uuid \"g-1\" {o}\n    file = \"water.eg\"\n    kind = \"system\"\n    primitives = [\"amount\"]\n  {c}\n"
+  s = s + "  field compartment : compartment id \"sys.comp\" uuid \"g-2\" {o}\n    file = \"water/compartment.eg\"\n  {c}\n"
+  s = s + "  field drawbridge : drawbridge id \"sys.db\" uuid \"g-3\" {o}\n    field add : hook id \"sys.db.add\" uuid \"g-4\" {o}\n      does = \"adds a drink\"\n      needs = [\"ml\"]\n    {c}\n  {c}\n"
+  s = s + "  field database : database id \"sys.data\" uuid \"g-5\" {o}\n    field drinks : index id \"sys.data.drinks\" uuid \"g-6\" {o}\n      tables = [\"drink\"]\n    {c}\n  {c}\n"
+  s = s + "  field ledger : ledger id \"sys.ledger\" uuid \"g-7\" {o}\n    holds = \"every drink with its cause\"\n  {c}\n"
+  return s
+}
+
+fn axioms_block(): string {
+  var s = "  field axioms : axioms id \"spec.reader.axioms\" uuid \"5e200000-0000-4000-8000-00000000000c\" \{\n"
+  for law in SYS.schemas.axioms.needs { s = s + "    " + law + " = \"held\"\n" }
+  return s + "  \}\n"
+}
+
+fn whole_system(): string {
+  let base = read_file(FIXTURE)
+  let old_axioms = "  field axioms : axioms id \"spec.reader.axioms\" uuid \"5e200000-0000-4000-8000-00000000000c\" \{\n    named = [\"§1.1 nothing exists until proven\"]\n  \}\n"
+  return replace(base, old_axioms, system_blocks() + axioms_block())
+}
+
+test "genesis is the kind's default schema, read from the kind's data" {
+  expect SYS.ok, SYS.why
+  expect SYS.from[1] == "template.genesis", str(SYS.from)
+  expect len(SYS.boxes) == 12 and SYS.boxes[7] == "core" and SYS.boxes[11] == "ledger", str(SYS.boxes)
+}
+
+test "all emerge: no SISO primitive and no dropped law is asked of a new system" {
+  let needs = SYS.schemas.axioms.needs
+  expect len(needs) == 37, str(len(needs))
+  for gone in ["SPINE_IS_WARP", "SCHEMA_IS_BASELINE", "ONE_PRODUCER_PER_SIGNAL", "FOUNDATION_IMMUTABLE", "NODE_INDEX_IS_JAA", "KERNEL_NEVER_CHUNKED", "THE_CORE_IS_THE_COMPARTMENT"] {
+    expect not has_item(needs, gone), gone
+  }
+  for siso in ["Event", "Gate", "Stream", "StreamLog"] {
+    for k in keys(SYS.schemas) { expect not has_item(SYS.schemas[k].needs, siso), k + " needs " + siso }
+  }
+}
+
+test "a whole new system's spec: every block filled" {
+  let r = B.blocks(whole_system(), SYS, {})
+  expect r.ok, r.why
+  expect len(r.blocks) == 12
+}
+
+test "a program's spec is not a new system: each block genesis adds is a gap, named" {
+  let r = B.blocks(read_file(FIXTURE), SYS, {})
+  expect not r.ok
+  var names = []
+  for g in r.gaps { names = push(names, g.box) }
+  expect join(names, ",") == "axioms,core,compartment,drawbridge,database,ledger", join(names, ",")
+}
+
+test "a hook that does not say what it needs is a gap that names it" {
+  let r = B.blocks(replace(whole_system(), "      needs = [\"ml\"]\n", ""), SYS, {})
+  expect not r.ok and r.gaps[0].box == "drawbridge" and find_text(r.why, "has no needs") >= 0, r.why
+}
+
+test "a law left unstated is a gap that names the law" {
+  let r = B.blocks(replace(whole_system(), "    EMERGE_RUNS_IT = \"held\"\n", ""), SYS, {})
+  expect not r.ok and r.gaps[0].box == "axioms" and find_text(r.why, "axioms has no EMERGE_RUNS_IT") >= 0, r.why
+}
+
+test "a kind that names no default schema is bounded by its own shape, and says so" {
+  let bare = replace(read_file(KIND), "  default_schema = \"emerge/kinds/spec/genesis.template.eg\"\n", "")
+  let sh = S.shape_of(bare)
+  expect sh.ok and sh.default_schema == null, sh.why
+}

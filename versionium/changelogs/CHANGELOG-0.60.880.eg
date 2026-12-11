@@ -1,0 +1,19 @@
+// CHANGELOG-0.60.880: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-880-2026-12-11-genesis-in-emerge : section id "changelog.0.60.880.s-0-60-880-2026-12-11-genesis-in-emerge" uuid "1729e45c-92d3-4975-a00b-dbbc75f668af" {
+  # 0.60.880 — 2026-12-11 — genesis in Emerge, the default schema for a new system (SE1 c); SE1 done
+  James, 2026-12-11: "continue." · asked how Emerge's genesis relates to raid/pipeline/idearium/spec-engine/templates/genesis.spec: "just make a new
+  emerge specific copy" · asked what it carries, the old SISO spine and gates or 1.7.0 and the 2026-12-10 architecture: "replace it with all emerge"
+
+  - emerge/kinds/spec/genesis.template.eg: Emerge's genesis, a template over the spec kind's shape. A new system's spec has a core (file, kind,
+    primitives), a compartment (file), a drawbridge of hooks (each does and needs), a database of indexes (each its tables), a ledger, and its
+    axioms block stating each of 37 laws. Every block traced to his words or a kind file's own vocabulary, in the file's header.
+  - The laws: genesis v1.5.0, 1.6.0 and 1.7.0's, carried unless SISO's (his mentor's: SPINE_IS_WARP, SCHEMA_IS_BASELINE,
+    ONE_PRODUCER_PER_SIGNAL), machinery Emerge replaced (FOUNDATION_IMMUTABLE, NODE_INDEX_IS_JAA, KERNEL_NEVER_CHUNKED) or the compiler's
+    chunking (five, SE9–SE10's). THE_CORE_IS_THE_COMPARTMENT is superseded by his 2026-12-10 word. That rule is the coder's reading of "all
+    emerge", to confirm; every dropped law is named so one can be put back.
+  - The default is data: spec.kind.eg's default_schema names it; template.eg bound_default lays it over the kind's shape. No path in code.
+  - genesis.spec is unchanged; its readers keep reading it. His 2026-12-06 "we have a genesis template. i didnt ask for a new one." is
+    answered by his newer ask (§8.8): this copy is his, asked for today, and Emerge's only.
+  - Tests: tests/genesis_template.eg 7/7, one mutation caught (the default ignored, 1/7). All seven spec suites: 39 tests green.
+}

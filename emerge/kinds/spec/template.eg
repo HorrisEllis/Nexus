@@ -19,6 +19,7 @@
 //   bound(shape, template)   → a shape (shape.eg's form, with from: [the kind, the template]) the kind's shape with the template laid over it;
 //                              { ok: false, why } naming the block when the template would drop or change what the kind asks
 //   bound_file(kind_path, template_path) → the same, from two files
+//   bound_default(kind_path) → the kind's shape with its default_schema (genesis.template.eg, SE1 c) laid over it
 use "../core/box.eg" as bx
 use "./shape.eg" as S
 
@@ -85,3 +86,12 @@ fn bound(shape: map, t: map): map {
 }
 
 fn bound_file(kind_path: string, template_path: string): map = bound(S.shape_of(read_file(kind_path)), read(read_file(template_path)))
+
+/** a new system's shape: the kind's shape with the template it names as its default_schema laid over it (genesis, SE1 c); the kind's shape
+ *  alone, said, when it names none. The path is the kind file's data, never this file's (his: "nothing in the core should be hardcoded"). */
+fn bound_default(kind_path: string): map {
+  let sh = S.shape_of(read_file(kind_path))
+  if not sh.ok { return _no(sh.why) }
+  if sh.default_schema == null { return { ok: true, of: sh.of, boxes: sh.boxes, schemas: sh.schemas, from: [sh.of], why: "the kind names no default schema" } }
+  return bound(sh, read(read_file(sh.default_schema)))
+}

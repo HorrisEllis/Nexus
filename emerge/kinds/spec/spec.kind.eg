@@ -13,6 +13,9 @@ field spec : kind id "kind.spec" uuid "25de7beb-c66b-4c90-ad83-deafa8681c9f" {
   body = "fields"
   runs = false
   does = "a spec: the shape of the structure of a field, its boxes filled by him or synthesized by the compiler, else a gap named"
+  // his 2026-12-10, "genesis as the default schema?", and 2026-12-11, "just make a new emerge specific copy" (SE1 c): the template a new
+  // system's spec is bounded by when none other is named. Data here, never a path in the code (template.eg bound_default reads it).
+  default_schema = "emerge/kinds/spec/genesis.template.eg"
 
   field shape : schema id "kind.spec.shape" uuid "08269421-b7be-4066-9485-3ceae9d764dd" {
     boxes = ["identity", "context", "intent", "contract", "end_state", "parts", "axioms"]
