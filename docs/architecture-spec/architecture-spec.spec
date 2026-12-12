@@ -1183,3 +1183,17 @@ Gaps, 2026-12-12 (lib/gap-field.js, location = this addendum): closed 4 by his a
   Idearium's EGX compartment vs the architect/ system deleted), uncertainty 1 (WARP 2 updated: partly), missing_context 2 (Emergence's part
   for the system and copilot not found in emergence.map.spec; inference and diagnostic unplaced), missing_dependency 5 (Loom's callers,
   Architect's callers, Orchestrator's callers, Idearium's pages rebuilt in EGX before the move, the gap types not enforced in report()).
+Then, the same day (his): "each systems core is the systems runtime. also its crf-cie-eg, the drawbridge." · "each system hooks into raids
+  core, and interact through it using an interaction contract that must update with the system using the crf-cie-eg." · "cos supervises."
+  Built on: 2026-12-09 (Nexus/CLAUDE.md, Sovereignty: "stop using a server and start calling through each systems core, using the interaction
+  contract for direct calling" · "cos is the superviser"); 2026-12-04 ("Call the drawbridge crf-cie-eg"); AXIOMS §5.16.
+  Reading (to confirm): one file per system, <system>/<system>.eg, is at once its runtime (what COS starts), its drawbridge (CRF-CIE-EG: every
+  ask in and answer out crosses it, in the ledger) and its hook into RAID's core (raid/core/field.eg). Systems interact only through RAID, each
+  by its interaction contract; the contract changes when the system changes, carried by CRF-CIE-EG, never edited by hand.
+  Checked 2026-12-12: cores exist for clear-glass, cortex, diagnostic, inference, raid, cos, versionium (made by raid/core/make_cores.eg), but
+  each runs from a Node entry beside it (server.js, index.js): the core describes the system, it does not run it. guardian and intelligence
+  have no core. Every interaction-contract.json is a static file no code writes; versionium and inference have none.
+  Gaps filed (6): missing_dependency 4 (core is not the runtime; guardian, intelligence without a core; contracts not updated with their
+  system), ambiguity 1 (the contract a file of its own, or the core's hooks as the contract, "no second list"), missing_context 1 (the gap
+  field's dedup key, domain::type::source, merged 3 of these gaps into others; their counts were reset and they were filed again under their
+  own system or domain). Open from this addendum: 17 (missing_dependency 9, ambiguity 4, missing_context 3, uncertainty 1).
