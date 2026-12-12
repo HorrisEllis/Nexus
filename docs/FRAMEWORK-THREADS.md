@@ -1035,3 +1035,24 @@ Status: **conceptual** (nothing ran). Readings and imports are the coder's, to j
 - Correction, 2026-12-12 (the coder's): this thread's sources called the recipe encoder "EMG33". EMG33 is his own lossless format
   (emerge/media/emg33.eg, in progress in a parallel session), the residual's natural home here in place of Emerge FLAC. The recipe encoder
   is unmapped. The gate in Hostile (b) then reads: recipe + residual must be smaller than EMG33 alone.
+
+## T29 — "i need all the help i can get.": EMG33 on new material, its prediction registered before the run, 2026-12-12 (open)
+His words, 2026-12-12: "okay but im saying our own audio file, our own encoder." · (on the grade C result, asked whether to register a prediction
+for new recordings first) "yes. i need all the help i can get." The method is his (end state first; hostile verification; a prediction written
+before the result, kept if it fails: TRUTH_OVER_COHERENCE). The design under test is the coder's (emerge/media/emg33.spec).
+Status: **open**. Written and committed before any file below was chosen, fetched or encoded.
+- **The encoder, fixed:** emerge/media/emg33.eg as at Nexus 0.60.897 (sha256 3ce1c9d84797b5ba…). No change to it before the run ends.
+- **The material, by a rule fixed now:** ESC-50 (github.com/karolpiczak/ESC-50, environmental sounds, 5 s, 44.1 kHz mono 16-bit WAV). For each
+  target 0, 5, 10, 15, 20, 25, 30, 35, 40, 45 (two from each of its five groups: animals, natural, human non-speech, interior, exterior), the
+  first row of meta/esc50.csv with that target. 10 files. None was ever used for tuning.
+- **The bar, fixed:** the smallest of FLAC 1.4 --lax -l 32 -r 15 -b 8192 -e -p -A subdivide_tukey(6), FLAC 1.4 -8 -e -p with the four
+  apodizations of map (w), WavPack (ffmpeg) level 8, WavPack 5 -hh -x6, each file decoded and checked bit-identical. xz -9e of the WAV is
+  measured beside it but is not in the bar.
+- **Predictions (the coder's; grade B at most, the same hands run it):**
+  - P1: every EMG33 file decodes to PCM identical to the source, 10 of 10.
+  - P2: EMG33 is smaller than the bar on at least 8 of 10.
+  - P3: the median saving against the bar is at least 2.0 %.
+  - P4: xz -9e is smaller than EMG33 on at most 2 of 10 (clips padded with digital silence are its known weak case, map (x), T29's cause).
+  - Why these bars: the held-out music median was 4.88 % (lowest 0.92 %); environmental sound is noisier and many clips are padded with
+    silence, so the margins are expected lower. Each prediction fails if outside its bar; a failure is kept and its cause named.
+- **Evidence:** open.
