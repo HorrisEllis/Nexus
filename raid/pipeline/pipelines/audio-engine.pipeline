@@ -1,0 +1,600 @@
+# The audio engine in Emerge, as a pipeline on his canvas. James, 2026-12-11: "we had this all specced" · "like emerge is meant to build the
+# smallest possible eg file. smallest primitives, for the smallest core. like you should be using emerge in nexus so you improve it" ·
+# "thats the point of the  canvas in cos. the pipeline and workflow."
+# The spec: Eravos-Canvas specs/eravos.engine.spec EN3, "each component's kernel written in Emerge against its contract; checked equal
+# (bit-close) to today's JavaScript kernel by its own tests and the null render". ERAVOS has 115 components; 49 carry a kernel with its test (3 075 lines
+# of JavaScript). Each is a step here, in the order of how many of v1's tools stand on it, sent to the Build pipeline (a local model writes
+# it, the gates check it). What Emerge lacks while doing it is a gap step that improves Emerge itself, not a workaround in the app.
+# Two were ported by the coder by hand before this pipeline (Looking-Glass branch claude/audio-engine-delay-line): logged done; they move
+# into Emerge with the rest once kernels_home is set.
+envelope: 1
+uuid: nexus-export-pipeline-audio-engine
+type: pipeline
+id: audio-engine
+context: RAID › pipelines (synced into COS's automation canvas)
+intent: >-
+  ERAVOS's engine rebuilt in Emerge one component's kernel at a time, each proven against v1's own JavaScript, every gap met fixed in Emerge.
+summary: 49 kernels in the order v1's tools use them, Emerge's gaps as steps, his placement held at a gate
+system: raid
+tags:
+  - pipeline
+  - audio-engine
+  - emerge
+  - eravos
+source: raid/pipeline/pipelines
+occurrences: 1
+payload:
+  id: audio-engine
+  format: nexus-pipeline
+  version: 1
+  name: The audio engine in Emerge
+  description: >-
+    eravos.engine.spec EN3, run on the canvas: each component a Build request (its kernel ported line for line, its own checks, bit-close
+    against v1's kernel). His placement holds at its gate; Emerge's gaps hold until the release that closes each is set.
+  vars:
+    # his
+    kernels_home: ''   # where the kernels live in Emerge (the coder's reading: emerge/audio/<id>.eg, one primitive a file; to confirm)
+    model: 'huihui_ai/qwen2.5-coder-abliterate:3b'   # who writes each kernel (the Build pipeline's ladder climbs from it)
+    # Emerge's gaps met while porting (the release that closes each)
+    done_gap_floats: ''   # a number with a fraction is boxed, 16 bytes each (rt.eg rt_fbox): every kernel wraps itself in regions; 0.72x real time
+    done_gap_math: ''     # sin, cos, tan, exp, ln, pow written in the app (Emergence's engine/math.eg); they are Emerge's
+    done_gap_push: ''     # push copies the whole list (n pushes cost n^2/2)
+    done_gap_int_num: ''  # an int and a num never mix in + or min (int() and num() everywhere)
+  settings:
+    parallel: 1
+  tasks:
+    - id: kernels-home
+      label: 'Yours · where the kernels live in Emerge (reading: emerge/audio/<id>.eg, one primitive a file)'
+      depends_on: []
+      step: { type: log, config: { message: 'kernels_home={{vars.kernels_home}}' } }
+      gate: { matches: 'kernels_home=\S' }
+      onFail: hold
+    - id: gap-floats
+      label: 'Emerge · numbers with a fraction unboxed (no region in a kernel; faster than real time)'
+      depends_on: [kernels-home]
+      step: { type: log, config: { message: 'done_gap_floats={{vars.done_gap_floats}}' } }
+      gate: { matches: 'done_gap_floats=0\.60\.' }
+      onFail: hold
+    - id: gap-math
+      label: 'Emerge · sin, cos, tan, exp, ln, pow its own (the app''s math.eg retired)'
+      depends_on: [kernels-home]
+      step: { type: log, config: { message: 'done_gap_math={{vars.done_gap_math}}' } }
+      gate: { matches: 'done_gap_math=0\.60\.' }
+      onFail: hold
+    - id: gap-push
+      label: 'Emerge · push without copying the list'
+      depends_on: [kernels-home]
+      step: { type: log, config: { message: 'done_gap_push={{vars.done_gap_push}}' } }
+      gate: { matches: 'done_gap_push=0\.60\.' }
+      onFail: hold
+    - id: gap-int-num
+      label: 'Emerge · int and num mix where the value is clear'
+      depends_on: [kernels-home]
+      step: { type: log, config: { message: 'done_gap_int_num={{vars.done_gap_int_num}}' } }
+      gate: { matches: 'done_gap_int_num=0\.60\.' }
+      onFail: hold
+    - id: filter-svf
+      label: 'Done · filter-svf (39 tools), by hand: Looking-Glass 545ba30, tests/filter-svf.eg 29/29, -138 to -151 dB against v1'
+      depends_on: []
+      step: { type: log, config: { message: 'filter-svf: Looking-Glass 545ba30, tests/filter-svf.eg 29/29, -138 to -151 dB against v1' } }
+    - id: lfo
+      label: 'lfo · 25 of v1''s tools stand on it'
+      depends_on: [gap-math]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component lfo's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/lfo/lfo.js against its lfo.contract.json and lfo.spec, into {{vars.kernels_home}}. Prove it with the checks of lfo.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-lfo'
+            model: '{{vars.model}}'
+    - id: pattern-store
+      label: 'pattern-store · 24 of v1''s tools stand on it'
+      depends_on: [lfo]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component pattern-store's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/pattern-store/pattern-store.js against its pattern-store.contract.json and pattern-store.spec, into {{vars.kernels_home}}. Prove it with the checks of pattern-store.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-pattern-store'
+            model: '{{vars.model}}'
+    - id: osc-va
+      label: 'osc-va · 23 of v1''s tools stand on it'
+      depends_on: [pattern-store]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component osc-va's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/osc-va/osc-va.js against its osc-va.contract.json and osc-va.spec, into {{vars.kernels_home}}. Prove it with the checks of osc-va.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-osc-va'
+            model: '{{vars.model}}'
+    - id: env-adsr
+      label: 'env-adsr · 18 of v1''s tools stand on it'
+      depends_on: [osc-va]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component env-adsr's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/env-adsr/env-adsr.js against its env-adsr.contract.json and env-adsr.spec, into {{vars.kernels_home}}. Prove it with the checks of env-adsr.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-env-adsr'
+            model: '{{vars.model}}'
+    - id: spectral-features
+      label: 'spectral-features · 15 of v1''s tools stand on it'
+      depends_on: [env-adsr]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component spectral-features's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/spectral-features/spectral-features.js against its spectral-features.contract.json and spectral-features.spec, into {{vars.kernels_home}}. Prove it with the checks of spectral-features.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-spectral-features'
+            model: '{{vars.model}}'
+    - id: delay-line
+      label: 'Done · delay-line (15 tools), by hand: Looking-Glass 4cdb197, tests/delay-line.eg 15/15, -144 dB against v1'
+      depends_on: []
+      step: { type: log, config: { message: 'delay-line: Looking-Glass 4cdb197, tests/delay-line.eg 15/15, -144 dB against v1' } }
+    - id: stereo-tools
+      label: 'stereo-tools · 14 of v1''s tools stand on it'
+      depends_on: [spectral-features]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component stereo-tools's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/stereo-tools/stereo-tools.js against its stereo-tools.contract.json and stereo-tools.spec, into {{vars.kernels_home}}. Prove it with the checks of stereo-tools.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-stereo-tools'
+            model: '{{vars.model}}'
+    - id: seed-registry
+      label: 'seed-registry · 13 of v1''s tools stand on it'
+      depends_on: [stereo-tools]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component seed-registry's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/seed-registry/seed-registry.js against its seed-registry.contract.json and seed-registry.spec, into {{vars.kernels_home}}. Prove it with the checks of seed-registry.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-seed-registry'
+            model: '{{vars.model}}'
+    - id: onset-detector
+      label: 'onset-detector · 13 of v1''s tools stand on it'
+      depends_on: [seed-registry]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component onset-detector's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/onset-detector/onset-detector.js against its onset-detector.contract.json and onset-detector.spec, into {{vars.kernels_home}}. Prove it with the checks of onset-detector.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-onset-detector'
+            model: '{{vars.model}}'
+    - id: scale-key
+      label: 'scale-key · 12 of v1''s tools stand on it'
+      depends_on: [onset-detector]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component scale-key's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/scale-key/scale-key.js against its scale-key.contract.json and scale-key.spec, into {{vars.kernels_home}}. Prove it with the checks of scale-key.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-scale-key'
+            model: '{{vars.model}}'
+    - id: unison-stack
+      label: 'unison-stack · 11 of v1''s tools stand on it'
+      depends_on: [scale-key]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component unison-stack's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/unison-stack/unison-stack.js against its unison-stack.contract.json and unison-stack.spec, into {{vars.kernels_home}}. Prove it with the checks of unison-stack.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-unison-stack'
+            model: '{{vars.model}}'
+    - id: osc-wavetable
+      label: 'osc-wavetable · 9 of v1''s tools stand on it'
+      depends_on: [unison-stack]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component osc-wavetable's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/osc-wavetable/osc-wavetable.js against its osc-wavetable.contract.json and osc-wavetable.spec, into {{vars.kernels_home}}. Prove it with the checks of osc-wavetable.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-osc-wavetable'
+            model: '{{vars.model}}'
+    - id: multiband-splitter
+      label: 'multiband-splitter · 9 of v1''s tools stand on it'
+      depends_on: [osc-wavetable]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component multiband-splitter's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/multiband-splitter/multiband-splitter.js against its multiband-splitter.contract.json and multiband-splitter.spec, into {{vars.kernels_home}}. Prove it with the checks of multiband-splitter.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-multiband-splitter'
+            model: '{{vars.model}}'
+    - id: energy-curve
+      label: 'energy-curve · 9 of v1''s tools stand on it'
+      depends_on: [multiband-splitter]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component energy-curve's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/energy-curve/energy-curve.js against its energy-curve.contract.json and energy-curve.spec, into {{vars.kernels_home}}. Prove it with the checks of energy-curve.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-energy-curve'
+            model: '{{vars.model}}'
+    - id: random-source
+      label: 'random-source · 7 of v1''s tools stand on it'
+      depends_on: [energy-curve]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component random-source's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/random-source/random-source.js against its random-source.contract.json and random-source.spec, into {{vars.kernels_home}}. Prove it with the checks of random-source.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-random-source'
+            model: '{{vars.model}}'
+    - id: osc-sub
+      label: 'osc-sub · 7 of v1''s tools stand on it'
+      depends_on: [random-source]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component osc-sub's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/osc-sub/osc-sub.js against its osc-sub.contract.json and osc-sub.spec, into {{vars.kernels_home}}. Prove it with the checks of osc-sub.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-osc-sub'
+            model: '{{vars.model}}'
+    - id: osc-noise
+      label: 'osc-noise · 7 of v1''s tools stand on it'
+      depends_on: [osc-sub]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component osc-noise's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/osc-noise/osc-noise.js against its osc-noise.contract.json and osc-noise.spec, into {{vars.kernels_home}}. Prove it with the checks of osc-noise.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-osc-noise'
+            model: '{{vars.model}}'
+    - id: filter-formant
+      label: 'filter-formant · 7 of v1''s tools stand on it'
+      depends_on: [osc-noise]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component filter-formant's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/filter-formant/filter-formant.js against its filter-formant.contract.json and filter-formant.spec, into {{vars.kernels_home}}. Prove it with the checks of filter-formant.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-filter-formant'
+            model: '{{vars.model}}'
+    - id: envelope-follower
+      label: 'envelope-follower · 7 of v1''s tools stand on it'
+      depends_on: [filter-formant]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component envelope-follower's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/envelope-follower/envelope-follower.js against its envelope-follower.contract.json and envelope-follower.spec, into {{vars.kernels_home}}. Prove it with the checks of envelope-follower.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-envelope-follower'
+            model: '{{vars.model}}'
+    - id: tension-meter
+      label: 'tension-meter · 6 of v1''s tools stand on it'
+      depends_on: [envelope-follower]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component tension-meter's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/tension-meter/tension-meter.js against its tension-meter.contract.json and tension-meter.spec, into {{vars.kernels_home}}. Prove it with the checks of tension-meter.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-tension-meter'
+            model: '{{vars.model}}'
+    - id: pitch-tracker
+      label: 'pitch-tracker · 6 of v1''s tools stand on it'
+      depends_on: [tension-meter]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component pitch-tracker's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/pitch-tracker/pitch-tracker.js against its pitch-tracker.contract.json and pitch-tracker.spec, into {{vars.kernels_home}}. Prove it with the checks of pitch-tracker.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-pitch-tracker'
+            model: '{{vars.model}}'
+    - id: saturator-tape
+      label: 'saturator-tape · 5 of v1''s tools stand on it'
+      depends_on: [pitch-tracker]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component saturator-tape's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/saturator-tape/saturator-tape.js against its saturator-tape.contract.json and saturator-tape.spec, into {{vars.kernels_home}}. Prove it with the checks of saturator-tape.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-saturator-tape'
+            model: '{{vars.model}}'
+    - id: modal-resonator
+      label: 'modal-resonator · 5 of v1''s tools stand on it'
+      depends_on: [saturator-tape]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component modal-resonator's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/modal-resonator/modal-resonator.js against its modal-resonator.contract.json and modal-resonator.spec, into {{vars.kernels_home}}. Prove it with the checks of modal-resonator.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-modal-resonator'
+            model: '{{vars.model}}'
+    - id: ensemble-core
+      label: 'ensemble-core · 5 of v1''s tools stand on it'
+      depends_on: [modal-resonator]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component ensemble-core's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/ensemble-core/ensemble-core.js against its ensemble-core.contract.json and ensemble-core.spec, into {{vars.kernels_home}}. Prove it with the checks of ensemble-core.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-ensemble-core'
+            model: '{{vars.model}}'
+    - id: voice-allocator
+      label: 'voice-allocator · 4 of v1''s tools stand on it'
+      depends_on: [ensemble-core]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component voice-allocator's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/voice-allocator/voice-allocator.js against its voice-allocator.contract.json and voice-allocator.spec, into {{vars.kernels_home}}. Prove it with the checks of voice-allocator.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-voice-allocator'
+            model: '{{vars.model}}'
+    - id: oscillator-population
+      label: 'oscillator-population · 4 of v1''s tools stand on it'
+      depends_on: [voice-allocator]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component oscillator-population's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/oscillator-population/oscillator-population.js against its oscillator-population.contract.json and oscillator-population.spec, into {{vars.kernels_home}}. Prove it with the checks of oscillator-population.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-oscillator-population'
+            model: '{{vars.model}}'
+    - id: early-reflections
+      label: 'early-reflections · 4 of v1''s tools stand on it'
+      depends_on: [oscillator-population]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component early-reflections's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/early-reflections/early-reflections.js against its early-reflections.contract.json and early-reflections.spec, into {{vars.kernels_home}}. Prove it with the checks of early-reflections.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-early-reflections'
+            model: '{{vars.model}}'
+    - id: tape-transport
+      label: 'tape-transport · 3 of v1''s tools stand on it'
+      depends_on: [early-reflections]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component tape-transport's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/tape-transport/tape-transport.js against its tape-transport.contract.json and tape-transport.spec, into {{vars.kernels_home}}. Prove it with the checks of tape-transport.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-tape-transport'
+            model: '{{vars.model}}'
+    - id: saturator-tube
+      label: 'saturator-tube · 3 of v1''s tools stand on it'
+      depends_on: [tape-transport]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component saturator-tube's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/saturator-tube/saturator-tube.js against its saturator-tube.contract.json and saturator-tube.spec, into {{vars.kernels_home}}. Prove it with the checks of saturator-tube.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-saturator-tube'
+            model: '{{vars.model}}'
+    - id: ratio-set
+      label: 'ratio-set · 3 of v1''s tools stand on it'
+      depends_on: [saturator-tube]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component ratio-set's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/ratio-set/ratio-set.js against its ratio-set.contract.json and ratio-set.spec, into {{vars.kernels_home}}. Prove it with the checks of ratio-set.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-ratio-set'
+            model: '{{vars.model}}'
+    - id: karplus-string
+      label: 'karplus-string · 3 of v1''s tools stand on it'
+      depends_on: [ratio-set]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component karplus-string's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/karplus-string/karplus-string.js against its karplus-string.contract.json and karplus-string.spec, into {{vars.kernels_home}}. Prove it with the checks of karplus-string.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-karplus-string'
+            model: '{{vars.model}}'
+    - id: filter-ladder
+      label: 'filter-ladder · 3 of v1''s tools stand on it'
+      depends_on: [karplus-string]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component filter-ladder's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/filter-ladder/filter-ladder.js against its filter-ladder.contract.json and filter-ladder.spec, into {{vars.kernels_home}}. Prove it with the checks of filter-ladder.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-filter-ladder'
+            model: '{{vars.model}}'
+    - id: bitcrusher
+      label: 'bitcrusher · 3 of v1''s tools stand on it'
+      depends_on: [filter-ladder]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component bitcrusher's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/bitcrusher/bitcrusher.js against its bitcrusher.contract.json and bitcrusher.spec, into {{vars.kernels_home}}. Prove it with the checks of bitcrusher.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-bitcrusher'
+            model: '{{vars.model}}'
+    - id: pattern-field
+      label: 'pattern-field · 2 of v1''s tools stand on it'
+      depends_on: [bitcrusher]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component pattern-field's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/pattern-field/pattern-field.js against its pattern-field.contract.json and pattern-field.spec, into {{vars.kernels_home}}. Prove it with the checks of pattern-field.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-pattern-field'
+            model: '{{vars.model}}'
+    - id: masking-analyzer
+      label: 'masking-analyzer · 2 of v1''s tools stand on it'
+      depends_on: [pattern-field]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component masking-analyzer's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/masking-analyzer/masking-analyzer.js against its masking-analyzer.contract.json and masking-analyzer.spec, into {{vars.kernels_home}}. Prove it with the checks of masking-analyzer.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-masking-analyzer'
+            model: '{{vars.model}}'
+    - id: beat-tracker
+      label: 'beat-tracker · 2 of v1''s tools stand on it'
+      depends_on: [masking-analyzer]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component beat-tracker's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/beat-tracker/beat-tracker.js against its beat-tracker.contract.json and beat-tracker.spec, into {{vars.kernels_home}}. Prove it with the checks of beat-tracker.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-beat-tracker'
+            model: '{{vars.model}}'
+    - id: bbd-line
+      label: 'bbd-line · 2 of v1''s tools stand on it'
+      depends_on: [beat-tracker]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component bbd-line's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/bbd-line/bbd-line.js against its bbd-line.contract.json and bbd-line.spec, into {{vars.kernels_home}}. Prove it with the checks of bbd-line.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-bbd-line'
+            model: '{{vars.model}}'
+    - id: vocal-tract
+      label: 'vocal-tract · 1 of v1''s tools stand on it'
+      depends_on: [bbd-line]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component vocal-tract's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/vocal-tract/vocal-tract.js against its vocal-tract.contract.json and vocal-tract.spec, into {{vars.kernels_home}}. Prove it with the checks of vocal-tract.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-vocal-tract'
+            model: '{{vars.model}}'
+    - id: panner
+      label: 'panner · 1 of v1''s tools stand on it'
+      depends_on: [vocal-tract]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component panner's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/panner/panner.js against its panner.contract.json and panner.spec, into {{vars.kernels_home}}. Prove it with the checks of panner.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-panner'
+            model: '{{vars.model}}'
+    - id: lyric-shape
+      label: 'lyric-shape · 1 of v1''s tools stand on it'
+      depends_on: [panner]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component lyric-shape's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/lyric-shape/lyric-shape.js against its lyric-shape.contract.json and lyric-shape.spec, into {{vars.kernels_home}}. Prove it with the checks of lyric-shape.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-lyric-shape'
+            model: '{{vars.model}}'
+    - id: key-detector
+      label: 'key-detector · 1 of v1''s tools stand on it'
+      depends_on: [lyric-shape]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component key-detector's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/key-detector/key-detector.js against its key-detector.contract.json and key-detector.spec, into {{vars.kernels_home}}. Prove it with the checks of key-detector.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-key-detector'
+            model: '{{vars.model}}'
+    - id: amp-chain
+      label: 'amp-chain · 1 of v1''s tools stand on it'
+      depends_on: [key-detector]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component amp-chain's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/amp-chain/amp-chain.js against its amp-chain.contract.json and amp-chain.spec, into {{vars.kernels_home}}. Prove it with the checks of amp-chain.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-amp-chain'
+            model: '{{vars.model}}'
+    - id: wave-table
+      label: 'wave-table · 0 of v1''s tools stand on it'
+      depends_on: [amp-chain]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component wave-table's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/wave-table/wave-table.js against its wave-table.contract.json and wave-table.spec, into {{vars.kernels_home}}. Prove it with the checks of wave-table.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-wave-table'
+            model: '{{vars.model}}'
+    - id: progression
+      label: 'progression · 0 of v1''s tools stand on it'
+      depends_on: [wave-table]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component progression's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/progression/progression.js against its progression.contract.json and progression.spec, into {{vars.kernels_home}}. Prove it with the checks of progression.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-progression'
+            model: '{{vars.model}}'
+    - id: pitch-path
+      label: 'pitch-path · 0 of v1''s tools stand on it'
+      depends_on: [progression]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component pitch-path's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/pitch-path/pitch-path.js against its pitch-path.contract.json and pitch-path.spec, into {{vars.kernels_home}}. Prove it with the checks of pitch-path.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-pitch-path'
+            model: '{{vars.model}}'
+    - id: note-release
+      label: 'note-release · 0 of v1''s tools stand on it'
+      depends_on: [pitch-path]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component note-release's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/note-release/note-release.js against its note-release.contract.json and note-release.spec, into {{vars.kernels_home}}. Prove it with the checks of note-release.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-note-release'
+            model: '{{vars.model}}'
+    - id: mod-tree
+      label: 'mod-tree · 0 of v1''s tools stand on it'
+      depends_on: [note-release]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component mod-tree's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/mod-tree/mod-tree.js against its mod-tree.contract.json and mod-tree.spec, into {{vars.kernels_home}}. Prove it with the checks of mod-tree.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-mod-tree'
+            model: '{{vars.model}}'
+    - id: curve-edit
+      label: 'curve-edit · 0 of v1''s tools stand on it'
+      depends_on: [mod-tree]
+      step:
+        type: pipeline
+        config:
+          pipeline: Build
+          vars:
+            words: "Port ERAVOS component curve-edit's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/curve-edit/curve-edit.js against its curve-edit.contract.json and curve-edit.spec, into {{vars.kernels_home}}. Prove it with the checks of curve-edit.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
+            name: 'audio-curve-edit'
+            model: '{{vars.model}}'
