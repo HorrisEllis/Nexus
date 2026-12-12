@@ -1,0 +1,9 @@
+// models.ask.eg — the question for the hole body:models.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field models : ask id "ask.the_timeline.models" uuid "0a3edd14-a71f-8871-0d54-b30cb89a32b7" {
+  name = "the_timeline_models"
+  params = ["have"]
+  does = "The body of the part models of the spec the_timeline. It takes have, a map holding: a working pipeline. It returns a map holding each thing it gives: genesis. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives a working pipeline; not a part whose held phases are not all done is not done; axiom nothing_lost; gives the architecture; gives what stands."
+  examples = ["has(the_timeline_models({\"a working pipeline\": \"a working pipeline\"}), \"genesis\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/models.body.eg"
+}

@@ -1,0 +1,4 @@
+fn the_timeline_architecture(have: map): map {
+  gap "body:architecture.body: the body of architecture is not stated; its brief is architecture.brief.eg" pressure 1 type structural
+  return {}
+}

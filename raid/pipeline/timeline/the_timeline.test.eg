@@ -1,0 +1,64 @@
+// the_timeline.test.eg — the relational fields of spec the_timeline as Emerge tests: on each edge the giver gives what the taker takes.
+// A hole fails here, at its own edge, until its body is filled. Emitted.
+use "./the_timeline.bundle.eg" as B
+let HANDED = {}
+
+test "built->architecture: built gives what stands" {
+  expect has(B.through("built", HANDED), "what stands"), "built gives no what stands"
+}
+
+test "built->shown: built gives what stands" {
+  expect has(B.through("built", HANDED), "what stands"), "built gives no what stands"
+}
+
+test "architecture->boundaries: architecture gives the architecture" {
+  expect has(B.through("architecture", HANDED), "the architecture"), "architecture gives no the architecture"
+}
+
+test "architecture->audio: architecture gives the architecture" {
+  expect has(B.through("architecture", HANDED), "the architecture"), "architecture gives no the architecture"
+}
+
+test "architecture->pipeline: architecture gives the architecture" {
+  expect has(B.through("architecture", HANDED), "the architecture"), "architecture gives no the architecture"
+}
+
+test "boundaries->boundaries_held: boundaries gives boundaries held" {
+  expect has(B.through("boundaries", HANDED), "boundaries held"), "boundaries gives no boundaries held"
+}
+
+test "audio->graphics: audio gives audio of his own" {
+  expect has(B.through("audio", HANDED), "audio of his own"), "audio gives no audio of his own"
+}
+
+test "pipeline->models: pipeline gives a working pipeline" {
+  expect has(B.through("pipeline", HANDED), "a working pipeline"), "pipeline gives no a working pipeline"
+}
+
+test "graphics->eravos_v2_made: graphics gives eravos v2" {
+  expect has(B.through("graphics", HANDED), "eravos v2"), "graphics gives no eravos v2"
+}
+
+test "shown->is_shown: shown gives shown" {
+  expect has(B.through("shown", HANDED), "shown"), "shown gives no shown"
+}
+
+test "models->reaches_genesis: models gives genesis" {
+  expect has(B.through("models", HANDED), "genesis"), "models gives no genesis"
+}
+
+test "end state reaches_genesis has genesis" {
+  expect has(B.through("models", HANDED), "genesis"), "reaches_genesis needs genesis"
+}
+
+test "end state is_shown has shown" {
+  expect has(B.through("models", HANDED), "shown"), "is_shown needs shown"
+}
+
+test "end state eravos_v2_made has eravos v2" {
+  expect has(B.through("models", HANDED), "eravos v2"), "eravos_v2_made needs eravos v2"
+}
+
+test "end state boundaries_held has boundaries held" {
+  expect has(B.through("models", HANDED), "boundaries held"), "boundaries_held needs boundaries held"
+}

@@ -1,0 +1,9 @@
+// built.ask.eg — the question for the hole body:built.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field built : ask id "ask.the_timeline.built" uuid "26083eae-b82c-72e5-1168-d6db9a886ec2" {
+  name = "the_timeline_built"
+  params = ["have"]
+  does = "The body of the part built of the spec the_timeline. It takes have, a map holding: . It returns a map holding each thing it gives: what stands. It refuses: a part whose held phases are not all done is not done."
+  examples = ["has(the_timeline_built({}), \"what stands\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/built.body.eg"
+}

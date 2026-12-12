@@ -1,0 +1,138 @@
+// docs/2026-12-12-the-timeline.spec.eg — every open idea in one timeline, in his order, as a spec of the spec kind: compiled by Emerge's spec
+// compiler (emerge/kinds/spec/compile.eg). Change this file and compile it again, and the rest follows: the parts, the order, the gaps and the
+// .pipeline of what is open on his canvas.
+// James Brooks, 2026-12-12: "IM SAYING THE 12-10. DO THOSE. THEN ZOOMING OUT, CAN YOU CONSOLIDATE THESE IDEAS INTO ONE TIMELINE FOR ME, IN PHASES
+// SO WE DONT LOSE THEM?" · "UPDATE THE SPEC SHOULD UPDATE THE RESR" · "LIKE THE EMERGE SPEC". Superseded and kept (§0.3):
+// docs/_archive/2026-12-12-the-timeline-phasemap.spec (the YAML first draft). Each part names the phases that hold its work in the maps that own
+// them (holds); this file indexes them, it never copies them. The order between parts is his (2026-12-04, 2026-12-09, 2026-12-10, 2026-12-12).
+field the_timeline : spec id "spec.the_timeline" uuid "c19b71d2-6152-4cb7-9300-31e5cb7eab07" {
+  field identity : identity id "spec.the_timeline.identity" uuid "11554755-5f73-4493-b4f7-08daacfee9ba" {
+    name = "the_timeline"
+    kind = "spec"
+    file = "docs/2026-12-12-the-timeline.spec.eg"
+  }
+  field context : context id "spec.the_timeline.context" uuid "c582bdc5-5a3e-45b5-b352-60d8112620c8" {
+    sources = ["docs/architecture-spec/architecture-spec.spec", "docs/CLAUDE.md"]
+    history = "his orders, in his words: 2026-12-04 (COS stable, the pipeline with Emerge, the spec compiler), 2026-12-09 (raid, warp, intelligence; crf-cie-eg; the core; strict boundaries), 2026-12-10 (the architecture), 2026-12-12 (the 12-10 first)"
+    relationships = ["docs/architecture-spec/architecture-spec.spec: the 2026-12-10 and 2026-12-11 addenda", "each phase named in a part's holds, in the map that owns it", "raid/pipeline/pipelines: where the .pipeline of what is open goes"]
+    his = ["IM SAYING THE 12-10. DO THOSE. THEN ZOOMING OUT, CAN YOU CONSOLIDATE THESE IDEAS INTO ONE TIMELINE FOR ME, IN PHASES SO WE DONT LOSE THEM?", "UPDATE THE SPEC SHOULD UPDATE THE RESR", "LIKE THE EMERGE SPEC"]
+  }
+  field intent : intent id "spec.the_timeline.intent" uuid "7b1dfbad-e793-49e6-9f2a-33e6ac7a2d17" {
+    functions = ["order", "hold", "report"]
+    capabilities = ["every open idea in one place", "the order his words set", "what is open as steps on his canvas"]
+    purpose = "lose nothing: every idea in one timeline, each stage holding the phases that do it"
+  }
+  field contract : contract id "spec.the_timeline.contract" uuid "8f75fc86-c9b5-4782-8765-43936699e418" {
+    holds = ["every idea he named is in a part, or named as a gap", "a part holds phases by id and never copies them", "the order between parts is his"]
+  }
+  field end_state : end_state id "spec.the_timeline.end_state" uuid "bc2a152e-ac34-4630-a064-7df55bdc11ad" {
+    field reaches_genesis : expectation id "spec.the_timeline.end_state.reaches_genesis" uuid "ae2939d2-f053-4503-ac71-00d034c0b10e" {
+      needs = ["genesis"]
+    }
+    field is_shown : expectation id "spec.the_timeline.end_state.is_shown" uuid "d2be7bd3-0203-4583-a26f-8bdfb1d899e8" {
+      needs = ["shown"]
+    }
+    field eravos_v2_made : expectation id "spec.the_timeline.end_state.eravos_v2_made" uuid "f4ff0e32-4a50-4a82-91d5-79c3dd85350c" {
+      needs = ["eravos v2"]
+    }
+    field boundaries_held : expectation id "spec.the_timeline.end_state.boundaries_held" uuid "00969d21-c3e9-4cc1-9178-569ad3f91a22" {
+      needs = ["boundaries held"]
+    }
+  }
+  field parts : parts id "spec.the_timeline.parts" uuid "8007a5b7-e3dc-42fe-8d3f-107ffbae49de" {
+    field built : part id "spec.the_timeline.parts.built" uuid "abadcaed-2ad0-4076-945a-c978818c89ad" {
+      does = "the field graph, CRF-CIE-EG, the kinds, the spec compiler, EMG33, five audio kernels, the attacked benchmark"
+      takes = []
+      gives = ["what stands"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 0
+      state = "built"
+      holds = ["W6_warp_2_maps_the_process_of_each_event", "AD15_crf_cie_eg_the_gate", "SE1_a_spec_is_an_emerge_file", "SE11_it_compiles_itself", "EMG33_our_own_format"]
+      his = ["IM SAYING THE 12-10. DO THOSE."]
+      open = []
+    }
+    field architecture : part id "spec.the_timeline.parts.architecture" uuid "4ad776cf-e74a-4e7f-8b84-d352aa74a785" {
+      does = "the 12-10 architecture finished in Emerge"
+      takes = ["what stands"]
+      gives = ["the architecture"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 1
+      state = "open"
+      holds = ["W8_gates_read_as_relational_fields", "RB2_the_runtime_in_pieces", "PIL7_pillar_in_emerge", "W7_a_change_propagates", "RAID4_raid_the_hub_the_pipeline_its_module_idearium_the_pipelines", "RAID10_one_set_of_screens", "SE9_emit_what_is_determined", "GH1_a_compartment_gets_its_github_repo", "GH5_a_github_agent_tool"]
+      his = ["IM SAYING THE 12-10. DO THOSE.", "nodes should be fields. edges defined by constraints.", "we stop using gates. we use relational fields", "A core defines the primitives bundle.", "UPDATE THE SPEC SHOULD UPDATE THE RESR", "LIKE THE EMERGE SPEC"]
+      open = ["relational fields, not gates: W8, the 53 files; AXIOMS 5.18 words his", "a core declares its bundle: RB2; kinds for kernels, engines, runtimes; Pillar as a declared bundle (PIL7)", "the system's .eg file is the core, replacing server.js; the nesting switch: GAP, no phase (genesis.spec ADDENDUM 2026-12-10)", "one workflow through WARP 2: native Emerge waiting on a person and calling the host; RAID4", "a change propagates across the layers, a why chain across them: W7", "map and terrain bridged, the spec leading (his 2026-12-12): SE9", "each system's part on screen: RAID10, IH1, GH1, GH5", "the packet, .eg as one data packet: GAP, no phase"]
+    }
+    field boundaries : part id "spec.the_timeline.parts.boundaries" uuid "ca64ba2d-c901-4844-81be-1d68e1bd9a88" {
+      does = "strict boundaries"
+      takes = ["the architecture"]
+      gives = ["boundaries held"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 2
+      state = "open"
+      holds = []
+      his = ["then we need to start enforcing strict boundaries.", "A. it should have been that from the start. I told you emerge should be mine."]
+      open = ["CRF-CIE-EG as Emerge's own encoding, UTF-8 only at the edge (crf-cie-eg.spec ADDENDUM 2026-12-09): GAP, its phases", "no system reaching into another's files (the boundary ratchet)", "every borrowed standard said and asked about"]
+    }
+    field audio : part id "spec.the_timeline.parts.audio" uuid "2652d52b-918d-4399-bff1-cb2bccbd1cd8" {
+      does = "audio on its own stack"
+      takes = ["the architecture"]
+      gives = ["audio of his own"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 2
+      state = "open"
+      holds = ["EMG33a_options_and_calls", "EMG33b_graph_search_first_proof"]
+      his = ["we had this all specced", "thats the point of the  canvas in cos. the pipeline and workflow.", "we could make them options or calls so they can be dynamic?"]
+      open = ["the 44 remaining ERAVOS kernels through raid/pipeline/pipelines/audio-engine.pipeline, each exact against v1", "EMG33a: options and calls, the relation between graph, residual and body", "EMG33b: the recipe encoder's first proof (T28 P1), then P2-P4", "EMG33's header: raw-byte hashes for tiny files (his call)", "EMG33 against Monkey's Audio and OptimFROG", "the FLAC 149,247 figure that did not reproduce (157,465 here)"]
+    }
+    field pipeline : part id "spec.the_timeline.parts.pipeline" uuid "930388cd-b8c5-438f-91a4-98d6d2ce4e61" {
+      does = "the pipeline working with Emerge"
+      takes = ["the architecture"]
+      gives = ["a working pipeline"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 2
+      state = "open"
+      holds = []
+      his = ["cos being stable and optimized, then the pipeline working with emerge", "what if we use nexus to attack it also?"]
+      open = ["COS stable and optimised: heartbeat PR6, deltas PR4, load balancing CP6", "RAID's process a .pipeline he edits", "the coding run with local models (EMB2)", "Nexus attacking its own claims as a pipeline: GAP, its phase"]
+    }
+    field graphics : part id "spec.the_timeline.parts.graphics" uuid "d998768d-7ad1-4bef-9d20-559b9d80b887" {
+      does = "graphics and ERAVOS v2"
+      takes = ["audio of his own"]
+      gives = ["eravos v2"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 3
+      state = "open"
+      holds = []
+      his = ["yes we need to also continue looking glass and update it after we finish emerge.", "i want to replace eravos canvas"]
+      open = ["EmergentGraphics and Emergence on the new Emerge", "ERAVOS v2 on his own stack", "Emergence EMG48-EMG63: parity, worlds, beach and ocean", "the 0.6 MB a frame left to free (run.eg)"]
+    }
+    field shown : part id "spec.the_timeline.parts.shown" uuid "322d22c6-ac3f-4b74-bff4-aa2edcb367bd" {
+      does = "shown and paid, beside every stage"
+      takes = ["what stands"]
+      gives = ["shown"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 1
+      state = "open"
+      holds = []
+      his = ["The biggest problem, right, is I've not really shown anybody this.", "I need to be paid, at all."]
+      open = ["the proof shown: the listening room, the benchmark zip, one post", "the Fiverr autofill's first live run", "Clear Glass Lite's live logins (CGE5), CGE6", "the patent question on EMG33's stage selection, before more is public"]
+    }
+    field models : part id "spec.the_timeline.parts.models" uuid "71a69e79-a669-439a-8022-7cc37a03b16c" {
+      does = "local models and genesis"
+      takes = ["a working pipeline"]
+      gives = ["genesis"]
+      fails = "a part whose held phases are not all done is not done"
+      level = 3
+      state = "open"
+      holds = []
+      his = ["need to focus on the coding with local models until we can train a base model.", "maybe genesis can be a end goal"]
+      open = ["the training ledger (OL10)", "a base model for Emerge", "genesis.spec built whole (MG2)"]
+    }
+  }
+  field axioms : axioms id "spec.the_timeline.axioms" uuid "1f2b50c4-12c0-47ab-bb0f-ef07e56caddb" {
+    field nothing_lost : axiom id "spec.the_timeline.axioms.nothing_lost" uuid "a37db404-7f81-4f2c-b346-c061822243f1" {
+      says = "§0.3 nothing is lost: a stage is superseded and kept, never deleted"
+      refuses = []
+    }
+  }
+}

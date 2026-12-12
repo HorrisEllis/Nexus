@@ -1,0 +1,15 @@
+// graphics.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field graphics : brief id "brief.the_timeline.graphics" uuid "e9ddf929-95a6-c0c8-b230-f5f7ec2ad8f8" {
+  spec = "the_timeline"
+  gap = "body:graphics.body"
+  tension = 1
+  takes = ["audio of his own"]
+  gives = ["eravos v2"]
+  fails = ["a part whose held phases are not all done is not done"]
+  level = 3
+  after = ["audio"]
+  before = ["eravos_v2_made"]
+  requires = ["gives audio of his own", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives the architecture", "gives what stands"]
+  file = "graphics.eg"
+  tests = "the_timeline.test.eg"
+}

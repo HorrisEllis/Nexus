@@ -1,0 +1,9 @@
+// audio.ask.eg — the question for the hole body:audio.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field audio : ask id "ask.the_timeline.audio" uuid "323d7b67-ecc2-734d-94b3-07bb9ea6a147" {
+  name = "the_timeline_audio"
+  params = ["have"]
+  does = "The body of the part audio of the spec the_timeline. It takes have, a map holding: the architecture. It returns a map holding each thing it gives: audio of his own. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives the architecture; not a part whose held phases are not all done is not done; axiom nothing_lost; gives what stands."
+  examples = ["has(the_timeline_audio({\"the architecture\": \"the architecture\"}), \"audio of his own\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/audio.body.eg"
+}

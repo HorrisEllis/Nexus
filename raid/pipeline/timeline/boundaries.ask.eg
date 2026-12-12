@@ -1,0 +1,9 @@
+// boundaries.ask.eg — the question for the hole body:boundaries.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field boundaries : ask id "ask.the_timeline.boundaries" uuid "387ca97a-e369-283d-590b-b2efbc7eaf74" {
+  name = "the_timeline_boundaries"
+  params = ["have"]
+  does = "The body of the part boundaries of the spec the_timeline. It takes have, a map holding: the architecture. It returns a map holding each thing it gives: boundaries held. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives the architecture; not a part whose held phases are not all done is not done; axiom nothing_lost; gives what stands."
+  examples = ["has(the_timeline_boundaries({\"the architecture\": \"the architecture\"}), \"boundaries held\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/boundaries.body.eg"
+}

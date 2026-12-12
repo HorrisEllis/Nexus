@@ -1,0 +1,10 @@
+// graphics.eg — part graphics of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f), emitted by emerge/kinds/spec/emit.eg.
+// takes: audio of his own · gives: eravos v2 · fails: a part whose held phases are not all done is not done · level 3
+// the field audio->graphics requires: gives audio of his own; not a part whose held phases are not all done is not done; axiom nothing_lost; gives the architecture; gives what stands
+// its body is graphics.body.eg: as the spec states it, or the hole the build agents fill (graphics.ask.eg)
+use "./graphics.body.eg" as BODY
+
+let TAKES = ["audio of his own"]
+let GIVES = ["eravos v2"]
+
+fn run(have: map): map = BODY.the_timeline_graphics(have)

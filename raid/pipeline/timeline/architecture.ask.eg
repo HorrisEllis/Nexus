@@ -1,0 +1,9 @@
+// architecture.ask.eg — the question for the hole body:architecture.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field architecture : ask id "ask.the_timeline.architecture" uuid "b023c327-2f34-c113-1668-47d5903a5143" {
+  name = "the_timeline_architecture"
+  params = ["have"]
+  does = "The body of the part architecture of the spec the_timeline. It takes have, a map holding: what stands. It returns a map holding each thing it gives: the architecture. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives what stands; not a part whose held phases are not all done is not done; axiom nothing_lost."
+  examples = ["has(the_timeline_architecture({\"what stands\": \"what stands\"}), \"the architecture\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/architecture.body.eg"
+}

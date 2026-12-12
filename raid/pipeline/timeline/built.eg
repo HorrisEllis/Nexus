@@ -1,0 +1,9 @@
+// built.eg — part built of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f), emitted by emerge/kinds/spec/emit.eg.
+// takes:  · gives: what stands · fails: a part whose held phases are not all done is not done · level 0
+// its body is built.body.eg: as the spec states it, or the hole the build agents fill (built.ask.eg)
+use "./built.body.eg" as BODY
+
+let TAKES = []
+let GIVES = ["what stands"]
+
+fn run(have: map): map = BODY.the_timeline_built(have)

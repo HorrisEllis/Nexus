@@ -1,0 +1,9 @@
+// shown.ask.eg — the question for the hole body:shown.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field shown : ask id "ask.the_timeline.shown" uuid "ec2f66bf-b852-9f21-497c-7d95108c5b9f" {
+  name = "the_timeline_shown"
+  params = ["have"]
+  does = "The body of the part shown of the spec the_timeline. It takes have, a map holding: what stands. It returns a map holding each thing it gives: shown. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives what stands; not a part whose held phases are not all done is not done; axiom nothing_lost."
+  examples = ["has(the_timeline_shown({\"what stands\": \"what stands\"}), \"shown\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/shown.body.eg"
+}

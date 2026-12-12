@@ -1,0 +1,15 @@
+// pipeline.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field pipeline : brief id "brief.the_timeline.pipeline" uuid "70bc4e02-faee-ca6e-8a0d-2912c7f30d07" {
+  spec = "the_timeline"
+  gap = "body:pipeline.body"
+  tension = 2
+  takes = ["the architecture"]
+  gives = ["a working pipeline"]
+  fails = ["a part whose held phases are not all done is not done"]
+  level = 2
+  after = ["architecture"]
+  before = ["models"]
+  requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+  file = "pipeline.eg"
+  tests = "the_timeline.test.eg"
+}
