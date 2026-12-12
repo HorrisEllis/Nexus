@@ -515,6 +515,14 @@ phases:
       the program's own (<project>.eg), or both nested (the program's core inside the platform's); (b) whether the declaration is a box in the
       core file (`field primitives : bundle ...`), read as data like spec.kind.eg's shape.
     proof: "the same programs byte-identical before and after (hello, the compiler's fixed point, EGX goldens, the riff's hash); the Windows bundle chosen by the core's declaration, not by the compiler's if; each primitive file's bytes listed"
+    decided_2026_12_12: >-
+      His answers to the two readings (2026-12-12, asked which core declares the bundle and how): (a) "Both, nested": the platform's core
+      (Linux, Windows, bare metal, WebAssembly) declares the primitives it gives, and the program's own <project>.eg core sits inside it and
+      declares its own. (b) "bundles are every level to optimize. change one and you change the shipe": a bundle is declared at every level
+      (function, primitive, component, core, platform), each level's bundle made of the level below, so the whole shape is the bundles nested,
+      and changing one bundle changes the shape above it (with W7, the change propagates). The coder's reading of (b), to confirm: each level
+      declares its bundle as data in its own file, and the compiler links by walking the nested declarations; nothing about bundles is fixed
+      in the compiler.
 
 order: "CIE1 built. Then, his CIE_D1: CIE2 → CIE3 → CIE4 → CIE5 → (CIE6, CIE7) → CIE8 → CIE9, CIE10 → CIE11 → CIE12. MOD-STORE's schema (PIL2's other prerequisite) waits."
 

@@ -235,6 +235,7 @@ phases:
     relationalfield_out: "a change reaches every dependent in order; a broken one stops the flow there, named; the walk is a chain of links each from its cause; unknown is a gap"
   W8_gates_read_as_relational_fields:
     status: OPEN
+    status_slice_a: "BUILT 2026-12-12 — a region mark called gate renamed mark (door.eg, kinds/process.eg, kinds/service.eg, native/tests/region.eg); pulse.eg's fixed limit before it has learned renamed the floor (its test 5/5, region 6/6, door builds for Windows); emerge/emerge/field/gates.census.eg lists the 47 files left, each with why: another domain's word (the envelope's gate), a test of the refusal itself, RAID's pipeline format (waits on his §5.18), or comments to read in slice b. His: 'build the rest'"
     at: "2026-12-12"
     james: '"also pillar should be hooked into nexus" · "i mean emergfe" · (asked which of four to build first) all four: "Pillar hooked into Emerge, Propagation, Leftover gates to fields, Map and terrain bridged" (2026-12-12) · 2026-12-10: "we stop using gates. we use relational fields"'
     depends_on: [W6_warp_2_maps_the_process_of_each_event]

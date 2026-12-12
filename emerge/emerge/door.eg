@@ -6,7 +6,7 @@
 //   every route node (data/nodes/route): matched by method and path; its command runs when its handler is in Emerge. Slice a: none is yet, so a
 //   matched route answers 501 naming the command and the JavaScript file that still holds it (lib/compiler.js, lib/lang.js, lib/handoff.js,
 //   lib/modules.js) — said, never faked. Those move one by one (slices b…), then COS runs emerge.exe here in place of node server.js (his yes).
-// One request at a time on 127.0.0.1; each request one pass in its own memory region (regions per gate). Windows target (net_* builtins).
+// One request at a time on 127.0.0.1; each request one pass in its own memory region (a region per request). Windows target (net_* builtins).
 // Build: emerge.exe door.eg -o door.exe --target windows · Run: door.exe [port] [root]   (defaults 4900 and the folder it runs in)
 use "<cie>/json.eg" as js
 
@@ -164,7 +164,7 @@ if srv == null {
   exit(1)
 }
 print("[emerge] door in Emerge listening on http://127.0.0.1:" + str(port))
-let gate = region_begin()
+let mark = region_begin()
 while true {
   let c = net_accept(srv)
   if c != null {
@@ -176,5 +176,5 @@ while true {
       "\r\nConnection: close\r\n\r\n" + body)
     net_close(c)
   }
-  region_end(gate, 0)
+  region_end(mark, 0)
 }

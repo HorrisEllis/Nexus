@@ -135,7 +135,7 @@ field pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
     // ── a system that answers when asked (no beat of its own, e.g. a model's engine) ── 2026-12-04, James Brooks: "can we rebuilt it in eg? so
     // its adaptive/" · asked where it lives: "Inside pulse". Before, COS's supervisor (JS) gave every start a fixed 30 s, so a 3b that always
     // loads in ~35 s was called degraded. Here how long a system takes to answer after it starts is a metric of its own (answer_ms), learned
-    // from its own starts (§11.5): late only past its own band; until it has `learn` starts, late past expect_ms × misses (the gate as before).
+    // from its own starts (§11.5): late only past its own band; until it has `learn` starts, late past expect_ms × misses (the floor, as before).
     //   answered(st, name, took_ms, now) → the measure of this start against its past ones (null while still learning); kept in its ring
     //   late(st, name, waited_ms)        → { late, limit_ms, why }: whether a start still waiting is past what this system takes
 
@@ -156,10 +156,10 @@ field pulse : kind id "kind.pulse" uuid "7f2d4c81-9a3e-4b57-8c16-2e5a0b9d4f13" {
     }
 
     fn late(st, name, waited_ms) {
-      let gate = st.expect_ms * st.misses
-      if not has(st.systems, name) { return { late: waited_ms > gate, limit_ms: gate, why: "no start of its own yet: the gate, " + str(gate) + " ms" } }
+      let floor = st.expect_ms * st.misses
+      if not has(st.systems, name) { return { late: waited_ms > floor, limit_ms: floor, why: "no start of its own yet: the floor, " + str(floor) + " ms" } }
       let r = get(st.systems[name].metrics, "answer_ms", [])
-      if len(r) < st.learn { return { late: waited_ms > gate, limit_ms: gate, why: "learning (" + str(len(r)) + " of " + str(st.learn) + " starts): the gate, " + str(gate) + " ms" } }
+      if len(r) < st.learn { return { late: waited_ms > floor, limit_ms: floor, why: "learning (" + str(len(r)) + " of " + str(st.learn) + " starts): the floor, " + str(floor) + " ms" } }
       let b = W.baseline(r)
       let limit = b.crest + st.at_swings * b.swing
       return { late: waited_ms > limit, limit_ms: limit, why: "its own starts: crest " + str(b.crest) + " ms, swing " + str(b.swing) + " ms" }

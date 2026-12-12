@@ -84,9 +84,9 @@ field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a
       if ap != null { answering = api.open(ap, rec) }
       var ps = process.begin(p, layer(b, "unwind_sequence"), rec, dir + "/" + name + ".out", a)
       // 2026-12-06, found: with no pass here every 200 ms turn's values were never freed (the native heap is one bump region, freed only at a
-      // gate's region_end, rt.eg); COS's service grew ~2 GB per 20 min, to 39 GB. The gate's mark is taken once and every turn ends at it,
+      // region's region_end, rt.eg); COS's service grew ~2 GB per 20 min, to 39 GB. The region's mark is taken once and every turn ends at it,
       // keeping only the two states (as EGX's lg1 and play do).
-      let gate = region_begin()
+      let mark = region_begin()
       var going = true
       while going {
         going = process.step(ps, 200)
@@ -94,7 +94,7 @@ field service : kind id "kind.service" uuid "21a3116a-0f96-4bb7-ab34-ea4a813969a
           pulse.step(hearing)
           api.step(answering)
         }
-        let kept = region_end(gate, { ps: ps, hearing: hearing, answering: answering })
+        let kept = region_end(mark, { ps: ps, hearing: hearing, answering: answering })
         ps = kept.ps
         hearing = kept.hearing
         answering = kept.answering
