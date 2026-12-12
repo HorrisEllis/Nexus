@@ -172,6 +172,38 @@ box nexus : atlas id "nexus.atlas" uuid "8d4376be-df22-47d4-b7bb-3ebf2e24ce1b" a
     > is everything right now. And getting COS to stop crashing." (2026-12-04)
 
     The big migrations wait until Nexus can do them itself. Until then: the pipeline working, and COS not crashing.
+
+    ### Nexus's shape, 2026-12-12 (his; the wording above is kept)
+    *Mapped in `docs/architecture-spec/architecture-spec.spec`, ADDENDUM 2026-12-12. Not built yet: what exists today is said under each layer.
+    Everything missing or unknown is a gap with its type, in the gap field (`lib/gap-field.js`).*
+
+    > "raid is the core, cortex is above. using raid as the event bus, raid connects directory to the service one layer below cos supervuiser."
+    > · "each systems core is the systems runtime. also its crf-cie-eg, the drawbridge." · "each system hooks into raids core, and interact
+    > through it using an interaction contract that must update with the system using the crf-cie-eg." · "cos supervises." (2026-12-12)
+
+    The layers, bottom up:
+    - **The service**, one layer below COS's supervisor. RAID connects to it directly.
+    - **RAID, the core and the event bus.** Every system hooks into it and reaches the others only through it, by its interaction contract.
+      Its modules: intelligence, the pipeline, the automation engine (workflow), the canvas, copilot, Clear Glass ("Clear Glass in RAID. as a
+      module."), and WARP 2 ("yes as a module for reasoning, and the pipeline"). Today RAID's core, `raid/core/field.eg`, is already built on
+      Emerge's field (`field.eg` and `warp.eg`, carried in emerge.exe); the canvas, pipeline editor and workflow pages are still in `cos/ui/`.
+    - **Cortex, above RAID**, using RAID as its event bus: the book keeper of every system, graphs, memory, models, learning, failure modes,
+      "well organized and sorted and tracked and tagged". Copilot reads all of it. "raid would merge" with Cortex (his answer, 2026-12-12).
+    - **COS supervises, and COS is Nexus.** COS and Compartment OS are one project ("compartment os and cos are the same project", 2026-12-11).
+      Idearium and Versionium merge into it. Idearium's repo management, compartment controls, architect, spatial void and spec workshop
+      become one EGX compartment that runs in EGX without Electron. Add system takes a folder, a zip or a git URL (to build).
+    - **Each system's core**, `<system>/<system>.eg`, is its runtime and its drawbridge (CRF-CIE-EG), and its interaction contract updates
+      with it. Today cores exist for clear-glass, cortex, diagnostic, inference, raid, cos and versionium, but each still runs from a Node
+      entry beside it; guardian and intelligence have none; every `interaction-contract.json` is a static file.
+    - **Emergence, the single UI** for the entire system, built for the system and for copilot; EGX makes it adaptive, changing for each
+      system ("then we can use egx to create a adaptive ui that changes for each system").
+    - **Inference** holds Guardian as an engine, until Clear Glass's native features replace it.
+    - **Emerge** holds Pillar; lib and Pillar merge as much as possible.
+    - **Retired and deleted**, each after its callers are moved or retired: Loom, Architect (the system), Orchestrator.
+
+    The gap types are his (2026-12-06, made system wide 2026-12-12: "anywhere there is something missing, or unknown, we impliment a gap.
+    for the models, for data, for the system. track the gap with the gap types."): ambiguity, uncertainty, missing dependency, missing
+    context. This shape's open gaps, 2026-12-12: 18 (missing dependency 9, ambiguity 4, missing context 4, uncertainty 1).
   }
 
   box what-nexus-is : section id "atlas.what-nexus-is" uuid "ef795492-3e8c-436a-b1e0-9295f77d0c84" {

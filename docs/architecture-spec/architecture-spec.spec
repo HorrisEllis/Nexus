@@ -1197,3 +1197,14 @@ Then, the same day (his): "each systems core is the systems runtime. also its cr
   system), ambiguity 1 (the contract a file of its own, or the core's hooks as the contract, "no second list"), missing_context 1 (the gap
   field's dedup key, domain::type::source, merged 3 of these gaps into others; their counts were reset and they were filed again under their
   own system or domain). Open from this addendum: 17 (missing_dependency 9, ambiguity 4, missing_context 3, uncertainty 1).
+Then (his, 2026-12-12): "WARP 2's code: does it move into RAID, yes as a module for reasoning, and the pipeline" · "warp 2 is built into the
+  core already isn't it? WARP 2 build on Emerge's field?" · "then we can use egx to create a adaptive ui that changes for each system" · "i want
+  this all upading the atlas and the architcture spec/".
+  Answered from the code (2026-12-12): yes. RAID's core, raid/core/field.eg, is built on Emerge's field: use "<field>/field.eg" and
+  "<field>/warp.eg", carried in emerge.exe; raid/reasoning/front-door.eg, raid/reasoning/relationship.eg and raid/pipeline/backward.eg use it
+  too. WARP 2's translate (W4) answers on RAID's drawbridge route /api/raid/field/translate, still served by Cortex's server.
+  Gaps: closed 1 (WARP 2's code: a RAID module for reasoning and the pipeline). Filed 2: ambiguity (which of emerge/emerge/field moves: all of
+  it, or Emerge keeps the field primitives and RAID holds WARP 2's process), missing_context (what each system gives EGX's adaptive UI to adapt
+  to: its core, its interaction contract, its component registry). Open from this addendum: 18.
+  The atlas: docs/atlases/nexus.atlas.eg, "Read this first", gained "Nexus's shape, 2026-12-12" (the wording above it kept); README.md and
+  docs/atlases/nexus-atlas.md rendered from it by emerge/kinds/atlas.eg (opened with emerge/kinds/core/open.eg, built by native emerge.exe).

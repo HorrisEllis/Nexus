@@ -161,6 +161,38 @@ CIE-EG component with hooks; health is a field reading. CA9 ([`docs/2026-11-02-c
 
 The big migrations wait until Nexus can do them itself. Until then: the pipeline working, and COS not crashing.
 
+### Nexus's shape, 2026-12-12 (his; the wording above is kept)
+*Mapped in [`docs/architecture-spec/architecture-spec.spec`](docs/architecture-spec/architecture-spec.spec), ADDENDUM 2026-12-12. Not built yet: what exists today is said under each layer.
+Everything missing or unknown is a gap with its type, in the gap field ([`lib/gap-field.js`](lib/gap-field.js)).*
+
+> "raid is the core, cortex is above. using raid as the event bus, raid connects directory to the service one layer below cos supervuiser."
+> · "each systems core is the systems runtime. also its crf-cie-eg, the drawbridge." · "each system hooks into raids core, and interact
+> through it using an interaction contract that must update with the system using the crf-cie-eg." · "cos supervises." (2026-12-12)
+
+The layers, bottom up:
+- **The service**, one layer below COS's supervisor. RAID connects to it directly.
+- **RAID, the core and the event bus.** Every system hooks into it and reaches the others only through it, by its interaction contract.
+  Its modules: intelligence, the pipeline, the automation engine (workflow), the canvas, copilot, Clear Glass ("Clear Glass in RAID. as a
+  module."), and WARP 2 ("yes as a module for reasoning, and the pipeline"). Today RAID's core, [`raid/core/field.eg`](raid/core/field.eg), is already built on
+  Emerge's field (`field.eg` and `warp.eg`, carried in emerge.exe); the canvas, pipeline editor and workflow pages are still in [`cos/ui/`](cos/ui/).
+- **Cortex, above RAID**, using RAID as its event bus: the book keeper of every system, graphs, memory, models, learning, failure modes,
+  "well organized and sorted and tracked and tagged". Copilot reads all of it. "raid would merge" with Cortex (his answer, 2026-12-12).
+- **COS supervises, and COS is Nexus.** COS and Compartment OS are one project ("compartment os and cos are the same project", 2026-12-11).
+  Idearium and Versionium merge into it. Idearium's repo management, compartment controls, architect, spatial void and spec workshop
+  become one EGX compartment that runs in EGX without Electron. Add system takes a folder, a zip or a git URL (to build).
+- **Each system's core**, `<system>/<system>.eg`, is its runtime and its drawbridge (CRF-CIE-EG), and its interaction contract updates
+  with it. Today cores exist for clear-glass, cortex, diagnostic, inference, raid, cos and versionium, but each still runs from a Node
+  entry beside it; guardian and intelligence have none; every `interaction-contract.json` is a static file.
+- **Emergence, the single UI** for the entire system, built for the system and for copilot; EGX makes it adaptive, changing for each
+  system ("then we can use egx to create a adaptive ui that changes for each system").
+- **Inference** holds Guardian as an engine, until Clear Glass's native features replace it.
+- **Emerge** holds Pillar; lib and Pillar merge as much as possible.
+- **Retired and deleted**, each after its callers are moved or retired: Loom, Architect (the system), Orchestrator.
+
+The gap types are his (2026-12-06, made system wide 2026-12-12: "anywhere there is something missing, or unknown, we impliment a gap.
+for the models, for data, for the system. track the gap with the gap types."): ambiguity, uncertainty, missing dependency, missing
+context. This shape's open gaps, 2026-12-12: 18 (missing dependency 9, ambiguity 4, missing context 4, uncertainty 1).
+
 ---
 
 ## What Nexus is (rewritten 2026-12-04)
@@ -199,15 +231,15 @@ call, quoted in "What Nexus is becoming" above.
 | [`cos`](cos) | 7799 | up (the supervisor) · 80,174 JS / 5,962 .eg | the supervisor, the pipeline, automation, the service host, remote access | an operating system; its service rebuilt in Emerge (CA9) | [atlas](docs/atlases/cos-atlas.md) · [spec](cos/spec) · [folder](cos) |
 | [`cortex`](cortex) | 3748 | up · 14,779 JS | memory, the books, RAID (routing and decisions) | stays; RAID decides what every request needs | [atlas](docs/atlases/cortex-atlas.md) · [spec](cortex/spec) · [folder](cortex) |
 | [`emerge`](emerge) | 4900 | up, on demand · 32,488 JS / 17,785 .eg | the language, its compiler, emerge.exe, the field | every system on emerge.exe, routed per component (DB1) | [spec](emerge/emerge/spec) · [folder](emerge) |
-| [`idearium`](idearium) | 4800 | up, on demand · 61,422 JS / 807 .eg | ideas, specs, repos, phases, this atlas | his own workspace; its pipeline code moves to COS (PC33) | [atlas](docs/atlases/idearium-atlas.md) · [spec](raid/idearium/spec) · [folder](idearium) |
+| [`idearium`](idearium) | 4800 | up, on demand · 61,422 JS / 807 .eg | ideas, specs, repos, phases, this atlas | his own workspace; its pipeline code moves to COS (PC33) | [atlas](docs/atlases/idearium-atlas.md) · [spec](raid/pipeline/idearium/spec) · [folder](idearium) |
 | model engines | 9942–10809 | declared, on demand | the model server's engines (llama-server): the 3b and 7b coders, smallthinker, llama3.2 3b, DeepSeek Coder v2 lite | the only models loaded are the ones a run needs | [folder](inference) |
 | [`versionium`](versionium) | 3754 | degraded · 3,197 JS | every change and version recorded | stays | [atlas](docs/atlases/versionium-atlas.md) · [spec](versionium/spec) · [folder](versionium) |
 | [`intelligence`](intelligence) | 3753 | declared, on demand · 18,068 JS | CFR, sigma, RFR2, the causal field | its field already ported to Emerge (RF1, CF1, EM2) | [atlas](docs/atlases/intelligence-atlas.md) · [spec](intelligence/spec) · [folder](intelligence) |
 | [`diagnostic`](diagnostic) | 7825 | declared, on demand · 4,001 JS | ledgers, gaps, heal loop |  | [atlas](docs/atlases/diagnostic-atlas.md) · [spec](diagnostic/spec) · [folder](diagnostic) |
 | [`guardian`](guardian) | 7820 | declared, on demand · 30,740 JS | provider tabs and jobs | only when a provider is needed (CS4); into the model server as an engine (PC25) | [atlas](docs/atlases/guardian-atlas.md) · [spec](guardian/spec) · [folder](guardian) |
 | [`clear-glass`](clear-glass) | 7704 | declared, on demand · 65,836 JS | his browser; UI tests drive it | only when a provider is needed (CS4) | [atlas](docs/atlases/clear-glass-atlas.md) · [spec](clear-glass/spec) · [folder](clear-glass) |
-| [`copilot`](copilot) | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | [atlas](docs/atlases/copilot-atlas.md) · [spec](inference/copilot/spec) · [folder](copilot) |
-| `ollama-bridge` | 3749 | declared, on demand · 2,645 JS | the old door to Ollama | replaced by the model server (PC25) | [atlas](docs/atlases/ollama-atlas.md) · [spec](inference/ollama/spec) |
+| [`copilot`](copilot) | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | [atlas](docs/atlases/copilot-atlas.md) · [spec](raid/copilot/spec) · [folder](copilot) |
+| `ollama-bridge` | 3749 | declared, on demand · 2,645 JS | the old door to Ollama | replaced by the model server (PC25) | [atlas](docs/atlases/ollama-atlas.md) · [spec](inference/ollama/spec) · [folder](ollama) |
 | [`orchestrator`](orchestrator) | 9000 | declared, not running · 10,382 JS | the old engine and UI server | its automation engine moved to COS | [atlas](docs/atlases/orchestrator-atlas.md) · [spec](orchestrator/spec) · [folder](orchestrator) |
 | [`architect`](architect) | 3747 | declared, on demand · 1,830 JS | hooks, blueprints, the block canvas | "Tab in idearium" (2026-12-04); its canvas becomes the pipeline canvas | [atlas](docs/atlases/architect-atlas.md) · [spec](architect/spec) · [folder](architect) |
 | [`loom`](loom) | 3752 | declared, on demand · 10,046 JS | the old combined registry | "Loom is going to be removed" (2026-11-03); each system's registry is its own | [atlas](docs/atlases/loom-atlas.md) · [spec](loom/spec) · [folder](loom) |
@@ -324,7 +356,7 @@ His order, in his words, with what it means here. The detail and the dates are i
    - **Compartments are constraint fields.** "compartments in cos are the constaint fields that define the structure. hold the resuable components."
      The reusable components are the first file in the compartment.
    - **One source of truth, split by owner.** "raid has idearium with the specs. cos has the templates". Today the templates (genesis.spec and the
-     rest) sit in [`raid/idearium/spec-engine/templates/`](raid/idearium/spec-engine/templates/); they move to COS.
+     rest) sit in [`raid/pipeline/idearium/spec-engine/templates/`](raid/pipeline/idearium/spec-engine/templates/); they move to COS.
    - **Inference is the first seed.** "inference needs built using genesis. could be the first full emergent system." Its server an Emerge program
      run by emerge.exe, its drawbridge to COS's supervisor and to RAID, its own database; it runs only the model a contract asks for ("it only runs
      the model it needs. contract driven" · "raid should be in charge of that. dag and contract hub").
@@ -374,7 +406,7 @@ The October picture of this (Copilot as the router, Guardian first, Loom as the 
 - **Each system's own component registry**, served by that system: "The drawbridge is the the component registry, which is also the event bus,
   and interaction contract and bridge into the compartment." (2026-11-03). The system registry connects them; COS uses it to orchestrate.
 - **The maps.** The specs and phasemaps (`docs/*-phasemap.spec`, each system's `<system>/spec/`), the phase ledger
-  ([`raid/idearium/phases/LEDGER.jsonl`](raid/idearium/phases/LEDGER.jsonl)), the session ledger ([`docs/SESSION-LEDGER.jsonl`](docs/SESSION-LEDGER.jsonl)), and these atlases.
+  ([`raid/pipeline/idearium/phases/LEDGER.jsonl`](raid/pipeline/idearium/phases/LEDGER.jsonl)), the session ledger ([`docs/SESSION-LEDGER.jsonl`](docs/SESSION-LEDGER.jsonl)), and these atlases.
 - **The field.** CIE-EG's ledger read as a field (coherence, friction, resonance, entropy; why, at, blame) is how a run, and soon the service,
   says what state it is in and why.
 
@@ -456,7 +488,7 @@ Each directory is described in its own section: the twelve kernels under **The m
 - **Every measured run** (Emerge, Nexus, his framework): [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 - **His law:** [`docs/AXIOMS-v3.1.md`](docs/AXIOMS-v3.1.md). **His framework:** [`docs/innovation-toolkit-main.md`](docs/innovation-toolkit-main.md).
 - **The working contract** (his rules, each with his words and date): [`CLAUDE.md`](CLAUDE.md), whole in [`docs/CLAUDE.md`](docs/CLAUDE.md).
-- **What happened, session by session:** [`docs/SESSION-LEDGER.jsonl`](docs/SESSION-LEDGER.jsonl). **Every phase written, expanded, built or closed:** [`raid/idearium/phases/LEDGER.jsonl`](raid/idearium/phases/LEDGER.jsonl).
+- **What happened, session by session:** [`docs/SESSION-LEDGER.jsonl`](docs/SESSION-LEDGER.jsonl). **Every phase written, expanded, built or closed:** [`raid/pipeline/idearium/phases/LEDGER.jsonl`](raid/pipeline/idearium/phases/LEDGER.jsonl).
 - **Every release in his words:** the changelog ledger below, and [`lib/version.js`](lib/version.js).
 
 ---
