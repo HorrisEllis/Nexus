@@ -1,0 +1,25 @@
+// CHANGELOG-0.60.894: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-894-2026-12-12-emerge-s-own-maths-and-the-kernels-exact : section id "changelog.0.60.894.s-0-60-894-2026-12-12-emerge-s-own-maths-and-the-kernels-exact" uuid "dafd191f-20eb-4168-9926-962d9ed5d3c9" {
+  # 0.60.894 — 2026-12-12 — Emerge's own maths, a float buffer; the audio engine's kernels in Emerge, exact
+  James Brooks, 2026-12-11: "i want to continue. i want the audio engine done in relatinon with the spec. i then wnat the lossless encoder" ·
+  earlier the same day: "like emerge is meant to build the smallest possible eg file. smallest primitives, for the smallest core. like you
+  should be using emerge in nexus so you improve it" · (asked where the kernels live) "that would be emerge right?"
+
+  - The spec: Eravos-Canvas specs/eravos.engine.spec EN3 (his, 2026-11-24): "each component's kernel written in Emerge against its contract;
+    checked equal (bit-close) to today's JavaScript kernel". Kept, and made stricter: every sample equal, bit for bit.
+  - Emerge (fixed in Emerge, §17.13): rt.eg f64_hi, f64_lo, f64_make, floats, float_get, float_set, float_len. lang/core/math.eg, carried as
+    <emerge>/math.eg: sin, cos, tan (with the long reduction), exp, expm1, ln, log2, log10, pow, tanh, atan, atan2, asin; JavaScript's round,
+    imul, hypot, fround (f32). fdlibm's algorithms (Sun, 1993; FreeBSD msun), their notice kept: a borrowed standard, said. Where V8 12.4 differs
+    from fdlibm (one division in pow, exp(1)), V8 is followed: ERAVOS v1 runs on V8.
+  - emerge/audio/, the kernels' home (his): delay-line and filter-svf moved from Looking Glass (545ba30) and made exact: their state in float
+    buffers, the line and the outputs rounded to float32 where v1 writes Float32Arrays, the calls v1 makes (Math.pow, Math.tan, Math.round).
+    tests/kit.eg (the golden read as bit patterns, the exact comparison); tests/oracle/*.mjs run v1's own kernel (a cross-check, not product).
+  - raid/pipeline/pipelines/audio-engine.pipeline: kernels_home = emerge/audio/<id>.eg; done_gap_math = 0.60.894; the two kernels logged exact.
+  - Proof: lang/test/math/math.test.eg: 1 256 inputs x 18 functions, 22 391 equal to V8 bit for bit, 203 -0 in V8 (nums keep no sign of zero),
+    14 NaN payloads, 0 differ. emerge/audio/tests/delay-line.eg 16/16 (DL-10: 36 000 samples, 0 differ from v1). tests/filter-svf.eg 32/32
+    (SVF-10: 48 000 samples, 0 differ). Compiler fixed point cffb16eb (stages 1-3 identical); emerge.exe cross-built.
+  - Open, said: arithmetic on fractions still boxes (gap-floats half closed); selfhost stage 0 fails before and after (the JS interpreter lacks
+    append_bytes); Looking Glass's music zip still carries its own copies (it moves to emerge/audio with its next build); 46 kernels to go.
+  - The coder's part: the port and the tests. The direction, the spec and the calls are his.
+}

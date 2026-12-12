@@ -1,0 +1,241 @@
+// emerge/audio/filter-svf.eg — ERAVOS's state-variable filter (Eravos-Canvas tools/music/components/filter-svf, eravos.component.filter-svf
+// 1.0.0) in Emerge, line for line: the zero-delay-feedback (trapezoidal) SVF as Andrew Simper published it (Cytomic, 2013). A kernel of the
+// specced engine (eravos.engine.spec EN3: "each component's kernel written in Emerge against its contract; checked equal (bit-close) to
+// today's JavaScript kernel"), and the most used: 39 of v1's tools stand on it.
+// James Brooks, 2026-12-11: "we had this all specced" · "like emerge is meant to build the smallest possible eg file. smallest primitives,
+// for the smallest core. like you should be using emerge in nexus so you improve it".
+// Moved 2026-12-12 into Emerge, the kernels' home (his: "that would be emerge right?"), from Looking Glass 545ba30 (where it was within
+// -138 dB of v1), and made exact: Emerge's own maths are V8's (Math.pow, Math.tan, Math.round, not stand-ins), the state is float buffers,
+// and what v1 writes into a Float32Array is rounded as v1's is (M.f32).
+//   modes   0 lowpass · 1 highpass · 2 bandpass · 3 notch · 4 peak · 5 bell · 6 low shelf · 7 high shelf · 8 all-pass
+//   stages  1 · 2 · 3 (12 · 24 · 36 dB/oct, lowpass, highpass and bandpass); the resonance on the last stage
+//   knobs   frequency (Hz) · detune (cents) · resonance 0..1 · gain (dB) · mode · stages — each a number or a float buffer (one a sample)
+//
+//   fresh(sr) → a filter · set_rate(f, sr) · reset(f) · process(f, ins, outs, n, p)  ins, outs: a float buffer per channel (v1's Float32Arrays)
+//   PARAMS · defaults()
+use "<emerge>/math.eg" as M
+
+let MAX_CH = 2
+let MAX_ST = 3
+let LO = 16
+let HI = 20000
+let KB = 1.4142135623730951       // Math.SQRT2
+let KMIN = 0.002
+let TINY = 0.00000000000000000001
+
+let PARAMS = [
+  { name: "frequency", default: 1000.0, min: 16.0, max: 20000.0 }, { name: "detune", default: 0.0, min: -9600.0, max: 9600.0 },
+  { name: "resonance", default: 0.0, min: 0.0, max: 1.0 }, { name: "gain", default: 0.0, min: -36.0, max: 36.0 },
+  { name: "mode", default: 0.0, min: 0.0, max: 8.0 }, { name: "stages", default: 1.0, min: 1.0, max: 3.0 }]
+
+fn defaults() {
+  var p = {}
+  for d in PARAMS { p[d.name] = d.default }
+  return p
+}
+
+// the coefficients' slots in one float buffer (v1's a1, a2, a3, kk per stage; m0, m1, m2; the last inputs; sr; vb, vl)
+let A1 = 0         // 0..2
+let A2 = 3         // 3..5
+let A3 = 6         // 6..8
+let KK = 9         // 9..11
+let M0 = 12
+let M1 = 13
+let M2 = 14
+let LAST_F = 15
+let LAST_R = 16
+let LAST_G = 17
+let LAST_M = 18
+let LAST_S = 19
+let SR = 20
+let VB = 21
+let VL = 22
+
+fn fresh(sr) {
+  let c = floats(23)
+  float_set(c, LAST_F, -1.0)
+  float_set(c, LAST_R, -1.0)
+  float_set(c, LAST_G, -1000000000.0)
+  float_set(c, LAST_M, -1.0)
+  float_set(c, LAST_S, -1.0)
+  float_set(c, SR, sr)
+  return { c: c, ic1: floats(MAX_CH * MAX_ST), ic2: floats(MAX_CH * MAX_ST) }
+}
+fn set_rate(f, sr) {
+  float_set(f.c, SR, sr)
+  float_set(f.c, LAST_F, -1.0)
+  return null
+}
+fn reset(f) {
+  var i = 0
+  while i < MAX_CH * MAX_ST {
+    float_set(f.ic1, i, 0.0)
+    float_set(f.ic2, i, 0.0)
+    i += 1
+  }
+  return null
+}
+
+fn hz(f, cents, rate) {
+  let x = f * M.pow(2, cents / 1200)
+  return min(min(HI, rate * 0.49), max(LO, x))
+}
+
+fn coeffs(c, fc, res, gain_db, mode, stages) {
+  if fc == float_get(c, LAST_F) and res == float_get(c, LAST_R) and gain_db == float_get(c, LAST_G) and mode == float_get(c, LAST_M) and stages == float_get(c, LAST_S) { return null }
+  float_set(c, LAST_F, fc)
+  float_set(c, LAST_R, res)
+  float_set(c, LAST_G, gain_db)
+  float_set(c, LAST_M, mode)
+  float_set(c, LAST_S, stages)
+  var r = res
+  if res < 0 { r = 0 } else if res > 1 { r = 1 }
+  let k_res = max(KMIN, KB * (1 - r))
+  let A = M.pow(10, gain_db / 40)
+  let t = M.tan(M.PI * fc / float_get(c, SR))
+  var s = 0
+  while s < MAX_ST {
+    var k = KB
+    if s == stages - 1 { k = k_res }
+    var g = t
+    if mode == 5 { k = k_res / A }
+    if mode == 6 { g = t / sqrt(A) } else if mode == 7 { g = t * sqrt(A) }
+    float_set(c, KK + s, k)
+    let a1 = 1 / (1 + g * (g + k))
+    let a2 = g * a1
+    float_set(c, A1 + s, a1)
+    float_set(c, A2 + s, a2)
+    float_set(c, A3 + s, g * a2)
+    s += 1
+  }
+  let k = float_get(c, KK)
+  var m0 = 1.0
+  var m1 = -2 * k
+  var m2 = 0.0
+  if mode == 0 {
+    m0 = 0
+    m1 = 0
+    m2 = 1
+  } else if mode == 1 {
+    m0 = 1
+    m1 = 0 - k
+    m2 = -1
+  } else if mode == 2 {
+    m0 = 0
+    m1 = k
+    m2 = 0
+  } else if mode == 3 {
+    m0 = 1
+    m1 = 0 - k
+    m2 = 0
+  } else if mode == 4 {
+    m0 = 1
+    m1 = 0 - k
+    m2 = -2
+  } else if mode == 5 {
+    m0 = 1
+    m1 = k * (A * A - 1)
+    m2 = 0
+  } else if mode == 6 {
+    m0 = 1
+    m1 = k * (A - 1)
+    m2 = A * A - 1
+  } else if mode == 7 {
+    m0 = A * A
+    m1 = k * (1 - A) * A
+    m2 = 1 - A * A
+  }
+  float_set(c, M0, m0)
+  float_set(c, M1, m1)
+  float_set(c, M2, m2)
+  return null
+}
+
+/** one sample through one stage of one channel (state slot i): band and low into VB and VL. c, ic1, ic2 are the filter's buffers, taken
+ *  once a block by process (a map's field costs a lookup; 2026-12-12, his "speed it up. optimize it.") */
+fn tick(c, ic1b, ic2b, i, s, v0) {
+  let ic1 = float_get(ic1b, i)
+  let ic2 = float_get(ic2b, i)
+  let a2 = float_get(c, A2 + s)
+  let v3 = v0 - ic2
+  let v1 = float_get(c, A1 + s) * ic1 + a2 * v3
+  let v2 = ic2 + a2 * ic1 + float_get(c, A3 + s) * v3
+  var c1 = 2 * v1 - ic1
+  var c2 = 2 * v2 - ic2
+  if c1 < TINY and c1 > 0 - TINY { c1 = 0 }
+  if c2 < TINY and c2 > 0 - TINY { c2 = 0 }
+  float_set(ic1b, i, c1)
+  float_set(ic2b, i, c2)
+  float_set(c, VB, v1)
+  float_set(c, VL, v2)
+  return null
+}
+fn mix(c, v0) = float_get(c, M0) * v0 + float_get(c, M1) * float_get(c, VB) + float_get(c, M2) * float_get(c, VL)
+fn stage_out(c, mode, v0, s) {
+  let k = float_get(c, KK + s)
+  if mode == 0 { return float_get(c, VL) }
+  if mode == 1 { return v0 - k * float_get(c, VB) - float_get(c, VL) }
+  return k * float_get(c, VB)
+}
+fn cascades(mode) = mode == 0 or mode == 1 or mode == 2
+
+/** a knob: [varying, value at j] for a number or a float buffer */
+fn knob_len(a) {
+  if type_of(a) == "bytes" { return float_len(a) }
+  if type_of(a) == "list" { return len(a) }
+  return 1
+}
+fn knob(a, j) {
+  if type_of(a) == "bytes" {
+    if float_len(a) > 1 { return float_get(a, j) }
+    return float_get(a, 0)
+  }
+  if type_of(a) == "list" {
+    if len(a) > 1 { return a[j] }
+    return a[0]
+  }
+  return a
+}
+
+/** n samples through the filter, written into outs (v1's process(ins, outs, n, P)) */
+fn process(f, ins, outs, n, p) {
+  let mark = region_begin()
+  let c = f.c
+  let ic1b = f.ic1
+  let ic2b = f.ic2
+  let sr = float_get(c, SR)
+  let chs = min(MAX_CH, len(outs))
+  let varying = knob_len(p.frequency) > 1 or knob_len(p.detune) > 1 or knob_len(p.resonance) > 1 or knob_len(p.gain) > 1
+  let mode = max(0, min(8, M.round(knob(p.mode, 0))))
+  var stages = 1
+  if cascades(mode) { stages = max(1, min(MAX_ST, M.round(knob(p.stages, 0)))) }
+  if not varying { coeffs(c, hz(knob(p.frequency, 0), knob(p.detune, 0), sr), knob(p.resonance, 0), knob(p.gain, 0), mode, stages) }
+  var j = 0
+  while j < n {
+    if varying { coeffs(c, hz(knob(p.frequency, j), knob(p.detune, j), sr), knob(p.resonance, j), knob(p.gain, j), mode, stages) }
+    var ch = 0
+    while ch < chs {
+      var inp = null
+      if ch < len(ins) { inp = ins[ch] }
+      if inp == null and len(ins) > 0 { inp = ins[0] }
+      var x = 0
+      if inp != null { x = float_get(inp, j) }
+      if stages == 1 {
+        tick(c, ic1b, ic2b, ch * MAX_ST, 0, x)
+        float_set(outs[ch], j, M.f32(mix(c, x)))
+      } else {
+        var s = 0
+        while s < stages {
+          tick(c, ic1b, ic2b, ch * MAX_ST + s, s, x)
+          x = stage_out(c, mode, x, s)
+          s += 1
+        }
+        float_set(outs[ch], j, M.f32(x))
+      }
+      ch += 1
+    }
+    j += 1
+  }
+  region_end(mark, null)
+  return null
+}

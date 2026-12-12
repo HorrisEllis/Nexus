@@ -33,11 +33,11 @@ payload:
     against v1's kernel). His placement holds at its gate; Emerge's gaps hold until the release that closes each is set.
   vars:
     # his
-    kernels_home: ''   # where the kernels live in Emerge (the coder's reading: emerge/audio/<id>.eg, one primitive a file; to confirm)
+    kernels_home: 'emerge/audio/<id>.eg'   # his, 2026-12-11: "that would be emerge right?" (set 0.60.894; one kernel a file, tests/ beside)
     model: 'huihui_ai/qwen2.5-coder-abliterate:3b'   # who writes each kernel (the Build pipeline's ladder climbs from it)
     # Emerge's gaps met while porting (the release that closes each)
     done_gap_floats: ''   # a number with a fraction is boxed, 16 bytes each (rt.eg rt_fbox): every kernel wraps itself in regions; 0.72x real time
-    done_gap_math: ''     # sin, cos, tan, exp, ln, pow written in the app (Emergence's engine/math.eg); they are Emerge's
+    done_gap_math: '0.60.894'     # sin, cos, tan, exp, ln, pow written in the app (Emergence's engine/math.eg); they are Emerge's
     done_gap_push: ''     # push copies the whole list (n pushes cost n^2/2)
     done_gap_int_num: ''  # an int and a num never mix in + or min (int() and num() everywhere)
   settings:
@@ -74,20 +74,13 @@ payload:
       gate: { matches: 'done_gap_int_num=0\.60\.' }
       onFail: hold
     - id: filter-svf
-      label: 'Done · filter-svf (39 tools), by hand: Looking-Glass 545ba30, tests/filter-svf.eg 29/29, -138 to -151 dB against v1'
+      label: 'Done · filter-svf (39 tools), by hand, in Emerge: emerge/audio/filter-svf.eg, tests/filter-svf.eg 32/32, exact against v1 (48 000 samples, 0 differ; 0.60.894)'
       depends_on: []
-      step: { type: log, config: { message: 'filter-svf: Looking-Glass 545ba30, tests/filter-svf.eg 29/29, -138 to -151 dB against v1' } }
+      step: { type: log, config: { message: 'filter-svf: emerge/audio/filter-svf.eg, tests/filter-svf.eg 32/32, exact against v1 (0.60.894)' } }
     - id: lfo
-      label: 'lfo · 25 of v1''s tools stand on it'
-      depends_on: [gap-math]
-      step:
-        type: pipeline
-        config:
-          pipeline: Build
-          vars:
-            words: "Port ERAVOS component lfo's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/lfo/lfo.js against its lfo.contract.json and lfo.spec, into {{vars.kernels_home}}. Prove it with the checks of lfo.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
-            name: 'audio-lfo'
-            model: '{{vars.model}}'
+      label: 'Done · lfo (25 tools), by hand, in Emerge: emerge/audio/lfo.eg, tests/lfo.eg: 63 510 values, v1''s own test scenarios and more, 0 differ (0.60.895)'
+      depends_on: []
+      step: { type: log, config: { message: 'lfo: emerge/audio/lfo.eg, exact against v1 (0.60.895)' } }
     - id: pattern-store
       label: 'pattern-store · 24 of v1''s tools stand on it'
       depends_on: [lfo]
@@ -100,27 +93,13 @@ payload:
             name: 'audio-pattern-store'
             model: '{{vars.model}}'
     - id: osc-va
-      label: 'osc-va · 23 of v1''s tools stand on it'
-      depends_on: [pattern-store]
-      step:
-        type: pipeline
-        config:
-          pipeline: Build
-          vars:
-            words: "Port ERAVOS component osc-va's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/osc-va/osc-va.js against its osc-va.contract.json and osc-va.spec, into {{vars.kernels_home}}. Prove it with the checks of osc-va.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
-            name: 'audio-osc-va'
-            model: '{{vars.model}}'
+      label: 'Done · osc-va (23 tools), by hand, in Emerge: emerge/audio/osc-va.eg, tests/osc-va.eg: 82 000 samples, 0 differ (0.60.895)'
+      depends_on: []
+      step: { type: log, config: { message: 'osc-va: emerge/audio/osc-va.eg, exact against v1 (0.60.895)' } }
     - id: env-adsr
-      label: 'env-adsr · 18 of v1''s tools stand on it'
-      depends_on: [osc-va]
-      step:
-        type: pipeline
-        config:
-          pipeline: Build
-          vars:
-            words: "Port ERAVOS component env-adsr's kernel to Emerge, line for line: Eravos-Canvas tools/music/components/env-adsr/env-adsr.js against its env-adsr.contract.json and env-adsr.spec, into {{vars.kernels_home}}. Prove it with the checks of env-adsr.test.mjs, and bit-close against v1's kernel on fixed inputs (eravos.engine.spec EN3). What Emerge lacks is a gap, not a workaround."
-            name: 'audio-env-adsr'
-            model: '{{vars.model}}'
+      label: 'Done · env-adsr (18 tools), by hand, in Emerge: emerge/audio/env-adsr.eg, tests/env-adsr.eg: 98 648 levels, 0 differ (0.60.895)'
+      depends_on: []
+      step: { type: log, config: { message: 'env-adsr: emerge/audio/env-adsr.eg, exact against v1 (0.60.895)' } }
     - id: spectral-features
       label: 'spectral-features · 15 of v1''s tools stand on it'
       depends_on: [env-adsr]
@@ -133,9 +112,9 @@ payload:
             name: 'audio-spectral-features'
             model: '{{vars.model}}'
     - id: delay-line
-      label: 'Done · delay-line (15 tools), by hand: Looking-Glass 4cdb197, tests/delay-line.eg 15/15, -144 dB against v1'
+      label: 'Done · delay-line (15 tools), by hand, in Emerge: emerge/audio/delay-line.eg, tests/delay-line.eg 16/16, exact against v1 (36 000 samples, 0 differ; 0.60.894)'
       depends_on: []
-      step: { type: log, config: { message: 'delay-line: Looking-Glass 4cdb197, tests/delay-line.eg 15/15, -144 dB against v1' } }
+      step: { type: log, config: { message: 'delay-line: emerge/audio/delay-line.eg, tests/delay-line.eg 16/16, exact against v1 (0.60.894)' } }
     - id: stereo-tools
       label: 'stereo-tools · 14 of v1''s tools stand on it'
       depends_on: [spectral-features]

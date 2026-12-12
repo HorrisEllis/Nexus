@@ -41,6 +41,38 @@ payload:
       BUILDING.md: 0f731e6adb999e44cb19c42b9d9435684f1083b810fa2cc5c17d8eb0183959ba
       CIE-EG_Specification_v0_3_1.md: 7e0f3480eb841965e7431395c51f9d093f20eda70c58cbf2e366502a808f0de4
       HANDOFF.md: ffe6d18b0e4420cf5d16b4d4bcae7a617a8e1b7f55830b69b828f4f06bda09a4
+      audio/audio.spec: 9268461feefe2e9eff2737cd2490921bd9644af5aafd6f190eb878d8a80c5da1
+      audio/delay-line.eg: eec27bd8d9c5e0784580280aee8162dbf9c4c88e73df5b73d96113321aedc856
+      audio/env-adsr.eg: cef1946c121371fb717c88d4892f6869d68aeb403ef0fa6d932f0a4e52d3fb83
+      audio/filter-svf.eg: 16aa5e3294d47755a3ee236d1dc72169d15228c887ac9f632700c7c3016ee981
+      audio/lfo.eg: ea5f0458cd44c23ee1b658ae1473cd23acfb6d54f2861039868015e64b78c6d1
+      audio/osc-va.eg: db59348431e36377ca56306bc64a391507227954b3a3fc0d4d83a9bcfa7d29c9
+      audio/tests/delay-line.eg: ce46f1cd293d07f710d3ffa6ec5394dc9d1916e11170048157b13e8f8f2ff8e4
+      audio/tests/env-adsr.eg: 44c285697e11eebe62035367244db6b5181f423b7fdf8f714667305031873822
+      audio/tests/filter-svf.eg: 4be7d22cefb333beecb441ad0c863106886fc182bc5c72301480d60072829043
+      audio/tests/golden/delay-line-a.bits: 73011177637c8f4cda1486f5cbf8d5c704b9bc6fe6e647c68bb5fe25362fe683
+      audio/tests/golden/delay-line-b.bits: bddd95bb829d0f4940e991b7065679d169af871e1dbb034f2a897fcab0b7f29a
+      audio/tests/golden/delay-line-c.bits: 931e7ad7b6de89dcb74d51e67c506d85344fb3359e7d65ecfcb85ae23783bad8
+      audio/tests/golden/env-adsr.bits: b9a4bfa206cd24e3a40d0795ed3a6b9f88e7eecb37db0c344bb1e34254c294bd
+      audio/tests/golden/filter-svf-a.bits: b969bb87cfd2f4b4599ecd105702558d10b1382391ac11ddd9c5f4b6c66493aa
+      audio/tests/golden/filter-svf-b.bits: 35114b3709cf8b8116b2dbf6f730516683e447e5014f011c8f9ff93de0c1d503
+      audio/tests/golden/filter-svf-c.bits: eff8e98b483479e5e107475a6028eff22110f5ab23e3d066e0e95004f213483a
+      audio/tests/golden/filter-svf-d.bits: c8fdb0da0a1a0db20693bc2300dc5289d2b3dcc358bc8bb64b35a52901cc3239
+      audio/tests/golden/filter-svf-e.bits: 15430d9223fe81981e1cab79e87ce9189ea4bb807079a60ca498c92e6ea6b907
+      audio/tests/golden/filter-svf-f.bits: ddfae6f7580d6b65e9d6d82f9b4494a08b053ddde769725ba73d28cb0fe063db
+      audio/tests/golden/filter-svf-g.bits: a5199dbb8d7b106db5b94eedcd2105b510e975be5d00052875bb07922a624b1a
+      audio/tests/golden/filter-svf-h.bits: 736e92db28c6cd403cd6c5fdacc2d54fce6d628fd663b9b5253b4a9e4df62a83
+      audio/tests/golden/lfo.bits: 7b6aa6b9f39aa54d3c7b430134d7d344665237cdb030550e982872fe85052ddb
+      audio/tests/golden/osc-va.bits: ed9fe9003d85b148a9c11c8997b5eb3221204fc53e6f43e3829e18283466adb3
+      audio/tests/kit.eg: 769919e285c177657dc49e062ba7420f926254183b23db15a4a124460463f000
+      audio/tests/lfo.eg: b8748ba4fedf77c2faa6ca47965068fb2f36b94456811c6ecd4f6a059e4161ab
+      audio/tests/oracle/delay-line.mjs: 771053df6935d955bf7adbd6275f12648f41a1e8c0ef9fde37d85fae68d26bc3
+      audio/tests/oracle/env-adsr.mjs: ae9d40bcf12330e6f6e862e3737beef42dd562468216df48998451af49cb287a
+      audio/tests/oracle/filter-svf.mjs: b95aab4f69c5709069e6936625db7c2bdd7007a65c4f3e394f2584cbe790c551
+      audio/tests/oracle/lfo.mjs: 98fda2f1bb4690c4c23f204532365f51753ecc7255328a3c7f8fded8035de184
+      audio/tests/oracle/osc-va.mjs: cd8f32aeb5bb84721717b1b0ed3c4cb459133bc666eb92e639b52a697f5cbd4e
+      audio/tests/osc-va.eg: a0b068c6b9d308127300fcc7eae92689a5bd6bd6f6ccdebbbe8495edd4cde2d3
+      audio/tests/speed.eg: b488c869cde12d9b61f91c54216c0f445e00bfa84a837a10db5cb30d8556f81e
       bench/README.md: e2df532dbc3855f09f2f1536151dee04b61d7e00fee50e311e134c5ee9de1385
       bench/bench.js: 599bc6da86ce25b87c129dd00822ffde9d1e9fdb7399c2c30dde0a0e8a35fffc
       bench/build-data/emb3-run.log: 20392d35e8bb0470c66a5929651619328277df81bcdbaad7ebb3785c5c214056
@@ -2109,7 +2141,6 @@ payload:
       data/tests/ledger_warp/a.ledger.eg: 5d0ef37989d69005d02da0f43e369d4b46ac6af15090c0665315a60e0bd6215e
       data/tests/ledger_warp/b.ledger.eg: e33be8399a876b13fe3b5311a0e3d730ce6878638a41346f467af1fad901d2d5
       data/tests/ledger_warp/c.ledger.eg: 7b4a1b698c8f9ab11ac836812fa2ee0ea8de72273e0c2308129ecc892e54c784
-      data/tests/lineage/program.exe.lineage: bc567496c679635546dab99cbcf6bcdc6332a646ee18c62539e742d2cbe66b25
       data/tests/lineage/program.exe.lineage.html: bba8d45c9f03a32e20a7346388cc3521b943d9baccceaada9c0c7cfd2a956a89
       data/tests/packet/sender.eg: bb17d283b1bcc3b4da12c1edafd2f5c735d00c3b6fe03291efa4e54908c65886
       data/tests/packet/sender.exe: 2c61d7d436b20927036ff4ef1cd106890e5eb23d11cb248dea16b2c90d24a85f
@@ -2357,6 +2388,7 @@ payload:
       emerge/lang/core/autocomplete.eg: 498e76d36fea9e178e0b448df2a127cd20a796214ac61c2a8d1e9c36a8757113
       emerge/lang/core/autocorrect.eg: c19da6f460052cdeeea8c57266d83bc0ca5c79e9d6b9222c2ec013a0612c5e7c
       emerge/lang/core/coding.eg: 6a66bd03a3424a793e919fec424787027cf440c1e684d95b14b4848fe6b37b12
+      emerge/lang/core/math.eg: 403b86500ab6eaeab5288f1e046ff4ffd065e3f1cf5724b82d092bbde3ba124a
       emerge/lang/core/prelude.eg: fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a
       emerge/lang/core/primitives.eg: 823a084d774b127849854920c75a984eba2963b8a6b81e86115f8f8cba73cbdd
       emerge/lang/core/selftest.eg: 7a1b4f60fde76fb51565a73b189279bd4d1f3f8312e0a17d4a30b53f0c9bb56b
@@ -2394,13 +2426,13 @@ payload:
       emerge/lang/native/bin/change.exe: ca111b98bead96bf9d6a954dab033faf4367903cf94fd3f86b044fffce4bed3c
       emerge/lang/native/bin/change.exe.lineage: 678e04fddc40da8efc30e5af550622de5445ad8bf75ca2665ee63feaff419402
       emerge/lang/native/bin/change.exe.sha256: c18c39131b4be223d5169fd3e3ae4b6645147d3b9d7680ed46f182bac7f7393e
-      emerge/lang/native/bin/emerge: d3cbea0cabfdd96c97ea9548f2b7fe5a4938a4821c6755f4fd6c5657eed9e010
-      emerge/lang/native/bin/emerge.exe: 80bac2607b1dbbd7fccc08665bada572773615754b977cecab232427cad8b1ed
-      emerge/lang/native/bin/emerge.exe.lineage: 188e6eec1dc1ffb372a3beed483acd269a51dd04db1f5bac16493852a3cb3a9d
+      emerge/lang/native/bin/emerge: eed8ea33554c6467aefdd992107f4f377e86659ca30941273ac86fec73dc379b
+      emerge/lang/native/bin/emerge.exe: 38c22dda290ddf5b9f9a12fcf72169dc75fcdcc478bac188c5ab66353a21e999
+      emerge/lang/native/bin/emerge.exe.lineage: 59d948d34eb82d2abe62fc3519af1f478cce44fe4e8c2519cd590209c30b85c8
       emerge/lang/native/bin/emerge.exe.lineage.html: 1903ca2e3dae10f0eec222dc8e1ec7a18484764c457463ea7f07702b55c6d57c
-      emerge/lang/native/bin/emerge.exe.sha256: 979e0c642e9b14798d967a638890052383164192b895d1c40cf73f881e676558
-      emerge/lang/native/bin/emerge.lineage: ece273242cfe5c603b600fdbe0509a27a62478fb56e26a81320c806d245c9e08
-      emerge/lang/native/bin/emerge.sha256: be9cb2dd0bf10c470ec482f7740dd41819d2e5240b3c946006e2ddf44c1ae472
+      emerge/lang/native/bin/emerge.exe.sha256: 413cae52cdced7a44ff5477ce2c0c350f0a174b540b674d2215c4eba66ac80e2
+      emerge/lang/native/bin/emerge.lineage: bacef2d5d96fe281269dd1290adafa590cbad3497ff3d2135f7359329b21a189
+      emerge/lang/native/bin/emerge.sha256: 474db1e0c9533ec6dcc489d3b0b79b7072b58a0022f63df599f8c99ed0bc4d1e
       emerge/lang/native/bin/encode.exe: 01871d91ecb6d92e4fa3d827ab0d279e8c71cd85e289d074e44f6839f828f192
       emerge/lang/native/bin/encode.exe.lineage: 8687c651e160f24739e88fe2a46a61a79cf97b396a9a907f8f04c7e6942ddf90
       emerge/lang/native/bin/encode.exe.sha256: edf68106904aa12abfb3e3e77f31ea1775db3c0b7d9e7015ce42fe4c227404ea
@@ -2413,7 +2445,7 @@ payload:
       emerge/lang/native/change_text.eg: 1b3894e4436de9d23cb5563c2756b00f9386a497fb46a878f6e2fb65b4e2624d
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
       emerge/lang/native/check_text.eg: 0624e2cdb3e08f1b11c36cf1cd67a903c55674623ece08fd791281f16a872132
-      emerge/lang/native/codegen.eg: 564c6d027c18d078e785f7457edd1733739216fbe67438b113a15514af5d6bd5
+      emerge/lang/native/codegen.eg: 992eb68ccd0fcfb3d64337e68dcead37035c044f814b828af6a8b6a3152c4499
       emerge/lang/native/contract_text.eg: c582e9b8ecc0e9f07d292a4e2bc7f7c50c536a1ff9e697c38a9d1566fb7bdf00
       emerge/lang/native/convert_text.eg: 67423d9cd08cff100ae7d14716e434239d589a61be3b124fb13a7a2a5667f1b1
       emerge/lang/native/crf_text.eg: 8c3f6d225013ec149b6fd4a9382abe744f69425ebf5db7825504e2a58a7fbd28
@@ -2421,7 +2453,7 @@ payload:
       emerge/lang/native/defaults.eg: c7bcbc3ff81f7cf28103b2f509aab42f767d48ef8f3d3ebdbfb519f59ea6c935
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: c72c0978c437bb7eaa255ba179a582a97e4cfd24bc7410a845b4feafa5a3f200
+      emerge/lang/native/emerge.eg: cb189bf3df9bfbcad1550cd087934db242f56b87e11d6ce2b7413a00eb6b0259
       emerge/lang/native/encoder_text.eg: 5c4880ee506a7c24d87fcc4ce7b996b8b63f5f0f71a3515012d08a7b247e4e75
       emerge/lang/native/field_causal_text.eg: a8b9674090b6db9d272ba938c2dd2ff225fe4b08e745ec3a4298105e0fb93775
       emerge/lang/native/field_field_text.eg: 476ccc7a8b316694530b6d447d4fdce15e3f7ecbfd174bb3a990e3f5ae24f34f
@@ -2447,6 +2479,7 @@ payload:
       emerge/lang/native/lineage_view.eg: a9a719bc06b73a06b3b5f8d5a6fd3baba1ef073af017d68eae35bf24eae7f9c2
       emerge/lang/native/lineage_view_main.eg: 4db6a518e9e6c6d6d3d26ca29676a87f86c03cc3381f212dc60fd739093ac1a9
       emerge/lang/native/lower.eg: b1b16de4cf52e8ca6b1377a1313060751357cfdd63b9e2132d499c7d1b56320d
+      emerge/lang/native/math_text.eg: b50e63d73be9a4bf7de2749f7f35dfdfb51bef3eb191e07be1c23731632f4303
       emerge/lang/native/milestone.eg: 9adeb1a116cd66794300242ce23c56affdf2bdbaa72a8aa4f6aaf1cb73af92d8
       emerge/lang/native/observe_text.eg: 4ac45757eafc17dab60d0f6a082ffd7ccedb397ffb6ef8a47d9e37677a8ff28e
       emerge/lang/native/pe.eg: edac28ebc03360e30e1893c476fc00a6286a6e55d541fe78aec01393e34f7cba
@@ -2454,8 +2487,8 @@ payload:
       emerge/lang/native/primitives_text.eg: 775617cf798667e61797fc35b3dff908b9fbcc96a1f9b2e364ca6ab84e18db69
       emerge/lang/native/regex_text.eg: 134c6af605dda86df6fb7bd9d96ee895e93bffb6bc9243ebcd659883b355730d
       emerge/lang/native/relationships.eg: 1535370ecb63e5148d2780212e30cb8d8982d2d1f06791b7b3d26c9cd4deea6b
-      emerge/lang/native/rt.eg: 88fd10505a275a5a324ebc10a5d8ed579f0d2c7132d38fd9398fd5fc87274fe6
-      emerge/lang/native/rt_text.eg: 7343bc0257b60c3ddd6c1b164dfc2ebcf0bebfe129f8af1fe7497ff462e14f4b
+      emerge/lang/native/rt.eg: 8ac4e14face97432cddc940de0591b7980949c4de382685e5f76c8d6a0731eee
+      emerge/lang/native/rt_text.eg: 7fecfcc1f70b2c2440f0b7d589af93f4ab57dd32a1fc3d69456d61e405bcb62a
       emerge/lang/native/rt_win.eg: 87e61abf0cd83f5490098ad7976e3c29b9848909a509d2f315650e7c489fef07
       emerge/lang/native/rt_win_text.eg: 39030076fa6ad791e6b662d57f880593bdd9223e7899ae0d277b8d3d540b9426
       emerge/lang/native/synth_text.eg: f858308da3908a5f20c7a9359696f7770f620de00584599a91140f5b0b65d7e4
@@ -2469,7 +2502,7 @@ payload:
       emerge/lang/native/window.eg: 5793ede2dca2b91cab47de7658dd8305805763d856cb7a1dcc0b519a851af849
       emerge/lang/native/window.exe: 30ee0157b84df39dc89341a44918dd406ce901c8c281649cb46a06ee5808ee32
       emerge/lang/native/world_text.eg: bc6effbdb9b29072165e34e0749619930725f4686cd64d2ffef5f9188da5f9f4
-      emerge/lang/native/x64.eg: e0ab26508f708c05cb4c27bed288db92e9a4802c99618f52f745e5a7e6044e17
+      emerge/lang/native/x64.eg: d077b450f144001eb35ee23de75088797334f3258fcc2a54afa53b9b5878d941
       emerge/lang/parser.js: e2c69714722f6e938cc5ea97b5099e44f10cd271d66cf9d426a6a6f6be9e8554
       emerge/lang/raid/data/requests/test-run-idea/run.eg: 792e2e3d1caaa3402cf944a075a0a546a5be79480c5f700d7ac087ee8435f917
       emerge/lang/runtime.js: eaa4f620e8813775642bfc2fa239ab28ae6fc27b7cd93fdf23d6348cdfd51a2f
@@ -2486,6 +2519,9 @@ payload:
       emerge/lang/test/lang.test.js: d83b13730559b82c3998658c214c9a9d66ec1857c114de214e24981986765b93
       emerge/lang/test/learn.test.js: 11108ab4bbaae852fc490f9f9e621710169d2b9fcfd55c6b63388e07c30d5884
       emerge/lang/test/ledger.test.js: 69f33e267c4750a1755dd501dfc84e95f468f3fc414be457519c1251b97982a9
+      emerge/lang/test/math/math.ref: b7a609317b1710f2f0d90696eb6461aa4c7312ccb8ac6a07df8c08d046d5dcb2
+      emerge/lang/test/math/math.test.eg: cdf4d3febcbba2998cc156850e55f11ebeb9024f031b2bb2b3622e5042b093c3
+      emerge/lang/test/math/oracle.mjs: 18e0045ee6cc9bbc8fb3c74832f65647b19035c0595c5253dcb5026889edd7e1
       emerge/lang/test/native.test.js: 652690b1117c1bba687644e6b209f2482e2e6781821078fd8bfab95488f43f1a
       emerge/lang/test/say.test.js: 41ae3ba30330db963ac382bf6c505fe2605bfe34368848bb7956821d896d954e
       emerge/lang/test/selfhost.test.js: 3a62125ea6848f1cffcfa137dc41a63c705e9d42ccd2f7b8c810c88fc6a272fb
@@ -2657,6 +2693,41 @@ payload:
       kinds/tests/pulse.eg: bf467030af1ada33d7c46efca3ec5c7f6ff2883fc83847fb2a77fa1ed51854cc
       kinds/tests/service.eg: cba1897a4ff7a2c3594fe0719a98e3f840844028ae3fe0f2f740e52e73f91f77
       kinds/unwind_sequence.eg: cd2f948261655b4ad2e8a7d2bb89dd72c552d1e3b5c474bfe6971ff59ed9a44b
+      media/.gitignore: 181314065df2f2fdaf920b1a8b5311daa216a2d6489a06ada5b49cc514d89417
+      media/flac.eg: 2a1a6f487ef5b9be41aff84b189c644d702af3907f237d113d2873f1d90b3280
+      media/media.spec: 79ad4e54e2db17a4b39eb600b2b84150383cd961d5cb0b7a12f9c5b5196eed12
+      media/tests/flac.eg: 666f799903c6749f92ff92f5bb0af06826a786597525e56bb0acfaf21bd71aae
+      media/tests/golden/clip16.ff.flac: 2c63cd7c8e9e14e23f364aa5cbf74f3e3d34dc04800d9fa2b68ac8e360064005
+      media/tests/golden/clip16.ff.pcm: 34a55cc4564922ad79769c99c6625ce947b1df0492efdc66a96c92423801618e
+      media/tests/golden/clip16.in: 49b3e541c49ef96bf899e462e0fcb5c8f03204ce212753e99a5d4a6b0439242b
+      media/tests/golden/clip16.v1.flac: d5db6d8782e57eaadc6899f23d62889dad1eb5f24c1f308d12fc24fd1ede70c2
+      media/tests/golden/clip16.v1.pcm: 34a55cc4564922ad79769c99c6625ce947b1df0492efdc66a96c92423801618e
+      media/tests/golden/mono16-short.ff.flac: f8abdf345ab99e730c1ae403c180d69413a0131753ef3d16ae3fd52ae745ba0e
+      media/tests/golden/mono16-short.ff.pcm: c690be9d08a9ee4747f8a36c0bd3d92a71e04067a622fd9a903ad5802b472965
+      media/tests/golden/mono16-short.in: 7972c6670b9679ec80b7fdd3651d5a43da0ca9c0e741cf70cd600f55e543b9f7
+      media/tests/golden/mono16-short.v1.flac: f08435d63e27ca334ab47e1891071a321528cb82c3515b1c455e07248f82f151
+      media/tests/golden/mono16-short.v1.pcm: c690be9d08a9ee4747f8a36c0bd3d92a71e04067a622fd9a903ad5802b472965
+      media/tests/golden/noise24.ff.flac: 96d862970ad80ed3ea58b76f2a239e87f464b092f1147ea9a7167c29fd5ca2cf
+      media/tests/golden/noise24.ff.pcm: 39b5749f3f0b5e61a4c428f6e9c6ad259ab76f7cf93144548b7d0c697f1fb8c9
+      media/tests/golden/noise24.in: dbdccb5785e0fe6304b1eae66cdb50ce4d6828d43f9d3ab8a5d914ee269bff5f
+      media/tests/golden/noise24.v1.flac: 6d05d54e1675dca6262ff43159103702b4f6210b6bbb47a573e9183a1270bb03
+      media/tests/golden/noise24.v1.pcm: 39b5749f3f0b5e61a4c428f6e9c6ad259ab76f7cf93144548b7d0c697f1fb8c9
+      media/tests/golden/silence.ff.flac: d8ab71ed31d0982ce2ae71611b846adb142a95b8c925d77e536910c742be2887
+      media/tests/golden/silence.ff.pcm: ccd14f3a85d0efe94c117e87a2dbb0c54cf5e5d3142846224865be0a91d106b8
+      media/tests/golden/silence.in: 0fc786a2cefc0deb64d258110ce5d8ecaf068d5a352398fc89eef78148b49346
+      media/tests/golden/silence.v1.flac: 6ba804157f827eacec1300ccfc9b43bae63bbf0acd448891760e926a536d3d5d
+      media/tests/golden/silence.v1.pcm: ccd14f3a85d0efe94c117e87a2dbb0c54cf5e5d3142846224865be0a91d106b8
+      media/tests/golden/stereo16.ff.flac: 213d6bcfda9bb203b69ab36e80e843d4cc2f0cc29a60b4a0dd0a33bfbe788957
+      media/tests/golden/stereo16.ff.pcm: 030560de5f7a323f5d70cdf1ab1264d240bb56569439a43668be40e3febef141
+      media/tests/golden/stereo16.in: 59b7789330a1937be37af0508a185e89809f828a39354f522fdfbb7d8273b820
+      media/tests/golden/stereo16.v1.flac: ce3a39df99d1cd029b8a1e9c61cba9f10b9b7e2388fd473b02de1cc0cb3c90cd
+      media/tests/golden/stereo16.v1.pcm: 030560de5f7a323f5d70cdf1ab1264d240bb56569439a43668be40e3febef141
+      media/tests/golden/stereo24.ff.flac: 6f6c9b74b4813fd31eaeacb87ce52cd7ea00e0273ff8e2bd0f63bf4c303e13fc
+      media/tests/golden/stereo24.ff.pcm: 014928e5450379f52ba5dca6ab1e97cc1014b4233dddd236aa3ce8b5b77ceec8
+      media/tests/golden/stereo24.in: 6473eb84b87f788cba2acec86ee1525904cf1d0728b7c506c0f58810dfcca04e
+      media/tests/golden/stereo24.v1.flac: a049db814aa0710630f17da60899e4e6b3ce10dc24ceacf72b6930bbfc00832f
+      media/tests/golden/stereo24.v1.pcm: 014928e5450379f52ba5dca6ab1e97cc1014b4233dddd236aa3ce8b5b77ceec8
+      media/tests/oracle/flac.mjs: 6d09ab6e2eff59e34b21bea7c27d275628e5ce9f77af27e526423dbb0a855d89
       phases/2026-10-02-emerge-field-memory-build/CRF1_the_axioms_as_constraints.phase: 13c3b994136bfec388cd90ae7efa9cbad774ee3e322b1da43017f35a698f5351
       phases/2026-10-02-emerge-field-memory-build/MR11_rewind_the_mind.phase: c44b8244be70392b63c2877e78b42a50a03ecfb3f19185593318f84579c050ed
       phases/2026-10-02-emerge-field-memory-build/graph/CRF1_the_axioms_as_constraints-6b50ac38551278d5.graph: 17ea2b7310d84aaf6c10a4ad43c29e087a52ac47ac744f0e4143148e90d8c126

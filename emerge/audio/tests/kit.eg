@@ -1,0 +1,84 @@
+// emerge/audio/tests/kit.eg — what every kernel's test shares: v1's golden (input and output as bit patterns, written by tests/oracle/<id>.mjs)
+// read into float buffers, and the exact comparison (eravos.engine.spec EN3, made exact 2026-12-12: every sample v1's, bit for bit).
+use "<emerge>/math.eg" as M
+
+fn mark_of(name, ok) = [name, ok]
+fn near(a, b, tol) = a - b <= tol and b - a <= tol
+fn db(ratio) = 10 * M.log10(ratio)
+
+/** tests/golden/<file>: one line a sample, "x_hi x_lo y_hi y_lo" → [x, y] float buffers of n */
+fn golden(file, n) {
+  let x = floats(n)
+  let y = floats(n)
+  var i = 0
+  for l in split(read_file("tests/golden/" + file), "\n") {
+    if l != "" and i < n {
+      let w = split(l, " ")
+      float_set(x, i, f64_make(num(w[0]), num(w[1])))
+      float_set(y, i, f64_make(num(w[2]), num(w[3])))
+      i += 1
+    }
+  }
+  return [x, y]
+}
+/** how many of n samples of y differ from g by any bit (a zero and a zero are the same: nums keep no sign of zero), and the worst gap */
+fn differ(y, g, n) {
+  var count = 0
+  var worst = 0.0
+  var j = 0
+  while j < n {
+    let a = float_get(y, j)
+    let b = float_get(g, j)
+    if (f64_hi(a) != f64_hi(b) or f64_lo(a) != f64_lo(b)) and not (a == 0 and b == 0) {
+      count += 1
+      worst = max(worst, M.fabs(a - b))
+    }
+    j += 1
+  }
+  return { count: count, worst: worst }
+}
+/** a section's results printed and counted: [passed, failed] added to tally */
+fn report(results, tally) {
+  for g in results {
+    if g[1] {
+      tally[0] += 1
+      print("  " + g[0])
+    } else {
+      tally[1] += 1
+      print("FAIL " + g[0])
+    }
+  }
+  return tally
+}
+/** tests/golden/<file>: one value a line, "hi lo" → a float buffer */
+fn values(file) {
+  let ls = split(read_file("tests/golden/" + file), "\n")
+  var n = 0
+  for l in ls { if l != "" { n += 1 } }
+  let g = floats(n)
+  var i = 0
+  for l in ls {
+    if l != "" {
+      let w = split(l, " ")
+      float_set(g, i, f64_make(num(w[0]), num(w[1])))
+      i += 1
+    }
+  }
+  return g
+}
+/** a replay against a golden: each value is checked as it is made (eq(r, v)), the first difference kept */
+fn replay(g) = { g: g, at: 0, differ: 0, first: -1 }
+fn eq(r, v) {
+  let i = r.at
+  var same = false
+  if i < float_len(r.g) {
+    let w = float_get(r.g, i)
+    same = (f64_hi(v) == f64_hi(w) and f64_lo(v) == f64_lo(w)) or (v == 0 and w == 0)
+  }
+  if not same {
+    r.differ = r.differ + 1
+    if r.first < 0 { r.first = i }
+  }
+  r.at = i + 1
+  return null
+}

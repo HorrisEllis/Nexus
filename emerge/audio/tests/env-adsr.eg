@@ -1,0 +1,57 @@
+// emerge/audio/tests/env-adsr.eg — ERAVOS's ADSR in Emerge (emerge/audio/env-adsr.eg) through every scenario of v1's own env-adsr.test.mjs and
+// more (tests/oracle/env-adsr.mjs, the same list in the same order): every level must equal v1's, bit for bit (eravos.engine.spec EN3).
+// James Brooks, 2026-12-11: "we had this all specced".
+use "../env-adsr.eg" as E
+use "./kit.eg" as K
+
+let SR = 48000
+var r = K.replay(K.values("env-adsr.bits"))
+fn run(e, n) {
+  let m = region_begin()
+  var i = 0
+  while i < n {
+    K.eq(r, E.next(e))
+    i += 1
+  }
+  region_end(m, null)
+  return null
+}
+var e = E.fresh()
+E.set(e, 0.1, 0.2, 0.5, 0.3, SR)
+E.gate(e, true)
+run(e, 5000)
+e = E.fresh()
+E.set(e, 0.001, 0.2, 0.5, 0.3, SR)
+E.gate(e, true)
+run(e, 48)
+run(e, 9600)
+run(e, 24000)
+E.gate(e, false)
+run(e, 14400)
+run(e, 4000)
+e = E.fresh()
+E.set(e, 0.05, 0.1, 0.8, 0.5, SR)
+E.gate(e, true)
+run(e, 14400)
+E.gate(e, false)
+run(e, 4800)
+E.gate(e, true)
+run(e, 4800)
+e = E.fresh()
+E.set(e, 0.003, 0.01, 1, 0.01, SR)
+for k in 0..50 {
+  E.gate(e, k % 2 == 0)
+  run(e, 300)
+}
+e = E.fresh()
+E.set(e, 0, -1, 1.7, 0, 44100)
+E.gate(e, true)
+run(e, 200)
+E.gate(e, false)
+run(e, 400)
+E.set(e, 2, 3, -0.2, 4, null)
+E.gate(e, true)
+run(e, 2000)
+print("env-adsr: {r.at} levels against v1's {float_len(r.g)}: {r.differ} differ (first at {r.first})")
+if r.differ > 0 or r.at != float_len(r.g) { exit(1) }
+print("env-adsr: 1 passed, 0 failed")

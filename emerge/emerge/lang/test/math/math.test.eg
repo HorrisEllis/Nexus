@@ -1,0 +1,64 @@
+// lang/test/math/math.test.eg — Emerge's own maths (<emerge>/math.eg) against V8's, bit for bit, on 1 240 fixed inputs (math.ref, written by
+// oracle.mjs with Node 22's V8 12.4). Each of the 18 functions must give V8's exact double, except where Emerge's nums differ by design:
+// a result of -0 is the num 0 (nums keep no sign of zero), and a NaN is told as NaN, not by its payload bits (JavaScript cannot tell NaNs
+// apart; V8's asin gives 0x7FFC…, Emerge's one NaN is 0x7FF8…): both counted apart and never hidden.
+// James Brooks, 2026-12-11: "like you should be using emerge in nexus so you improve it".
+//   emerge math.test.eg -o build/math-test && build/math-test   (from this folder: it reads math.ref beside it)
+use "<emerge>/math.eg" as M
+
+let NAMES = ["sin", "cos", "tan", "exp", "expm1", "ln", "log2", "log10", "tanh", "atan", "asin", "pow", "atan2", "pow2", "f32", "round",
+  "imul", "hypot"]
+fn bits(x) = "{f64_hi(x)} {f64_lo(x)}"
+fn of(w, i) = f64_make(num(w[i]), num(w[i + 1]))
+fn absv(x) {
+  if x < 0 { return 0 - x }
+  return x
+}
+
+var passed = 0
+var failed = 0
+var neg_zero = 0
+var nan_payload = 0     // NaN where V8 gives NaN, its payload bits aside (JavaScript cannot tell NaNs apart)
+var shown = 0
+var differ = {}
+for n in NAMES { differ[n] = 0 }
+var rows = 0
+for line in split(read_file("math.ref"), "\n") {
+  if len(line) > 0 {
+    let w = split(line, " ")
+    let x = of(w, 0)
+    let y = of(w, 2)
+    let a = absv(x)
+    var l = x
+    if x <= 0 { l = 0 - x }
+    if l == 0 { l = 1.0 }
+    var sx = x
+    if a > 1 { sx = x / 1000000.0 }
+    let got = [M.sin(x), M.cos(x), M.tan(x), M.exp(x), M.expm1(x), M.ln(l), M.log2(l), M.log10(l), M.tanh(x), M.atan(x), M.asin(sx),
+      M.pow(a, y), M.atan2(x, y), M.pow(2, y * 3), M.f32(x), M.round(x * 100), M.imul(floor(x * 1000000), 1103515245),
+      M.hypot([x, y])]
+    var i = 0
+    while i < len(NAMES) {
+      let want = "{w[4 + 2 * i]} {w[5 + 2 * i]}"
+      if bits(got[i]) == want {
+        passed += 1
+      } else if want == "2147483648 0" and got[i] == 0 {
+        neg_zero += 1
+      } else if M.is_nan(f64_make(num(w[4 + 2 * i]), num(w[5 + 2 * i]))) and M.is_nan(got[i]) {
+        nan_payload += 1
+      } else {
+        failed += 1
+        differ[NAMES[i]] += 1
+        if shown < 10 {
+          print("  {NAMES[i]}({x}, {y}): got {got[i]} ({bits(got[i])}), V8 {want}")
+          shown += 1
+        }
+      }
+      i += 1
+    }
+    rows += 1
+  }
+}
+for n in NAMES { if differ[n] > 0 { print("  {n}: {differ[n]} of {rows} differ from V8") } }
+print("math: {rows} inputs x {len(NAMES)} functions: {passed} equal to V8 bit for bit, {neg_zero} are -0 in V8 (0 here: nums keep no sign of zero), {nan_payload} NaN as V8's (payload aside), {failed} differ")
+if failed > 0 { raise("math: {failed} results differ from V8") }

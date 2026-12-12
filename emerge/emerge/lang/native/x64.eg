@@ -125,6 +125,7 @@ fn mov_r8_rr(s) = [0x49, 0x89, modrm(3, s, 0)]                 // mov r8, s
 fn mov_r9_rr(s) = [0x49, 0x89, modrm(3, s, 1)]                 // mov r9, s
 let CCU = { b: 0x2, ae: 0x3, be: 0x6, a: 0x7 }
 fn setcc_u(cc) = [0x0F, 0x90 + CCU[cc], 0xC0]                  // setb/setae/setbe/seta al
+fn jcc_u(cc) = [0x0F, 0x80 + CCU[cc]]                           // ja/jae/jb/jbe + { rel32 } (2026-12-12, the fast paths)
 
 // ── the assembler ────────────────────────────────────────────────────────────
 // the size of a raw item: a list of byte ints and/or bytes values

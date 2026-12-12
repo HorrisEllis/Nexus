@@ -40,6 +40,7 @@ fn f_trunc(a) = 0
 fn f_lt(a, b) = 0
 fn f_le(a, b) = 0
 fn f_eq(a, b) = 0
+fn f_fround(a) = 0
 
 let NULL = 2
 let FALSE = 10
@@ -2384,6 +2385,60 @@ fn rt_b_sqrt(x) {
   let b = rt_fbits(x)
   if f_lt(b, 0) { rt_fail("sqrt of a negative num") }
   return rt_fnum(f_sqrt(b))
+}
+// 2026-12-12 — a double's two 32-bit words, as numbers (0 to 2^32 - 1), and a double made from them. The smallest primitives a maths
+// library stands on: Emerge's own sin, exp, ln and pow (<emerge>/math.eg) read and build doubles word by word, the way fdlibm does, so their
+// answers are the bits V8 gives (ERAVOS v1's kernels are checked against V8's Math). James Brooks, 2026-12-11: "like emerge is meant to build
+// the smallest possible eg file. smallest primitives, for the smallest core." A negative zero made by f64_make is the num 0 (nums keep no
+// sign of zero).
+fn rt_b_f64_hi(x) {
+  if not rt_isnum(x) { rt_fail2("f64_hi needs a num, got ", rt_type_name(x)) }
+  return rt_mknum(shr_u(rt_fbits(x), 32))
+}
+fn rt_b_f64_lo(x) {
+  if not rt_isnum(x) { rt_fail2("f64_lo needs a num, got ", rt_type_name(x)) }
+  return rt_mknum(rt_fbits(x) & 4294967295)
+}
+fn rt_b_f64_make(h, l) {
+  let hw = rt_word(h, "f64_make (its high word)")
+  let lw = rt_word(l, "f64_make (its low word)")
+  return rt_fnum((hw << 32) | lw)
+}
+// 2026-12-12 — a float buffer: n doubles side by side in raw memory (bytes, 8 a number), read and written in place. The gap the audio engine
+// met first (Looking Glass map ADDENDUM 2026-12-11 (m): "the real fix is a float buffer in Emerge's runtime (a list of unboxed numbers),
+// which every kernel will want"): a list keeps a box per fractional number and a region walks every item of a list made before it, so a
+// 20-second delay line cost a walk of 960 000 items a block. Here nothing is boxed while kept, and a region never walks the buffer.
+//   floats(n) → a buffer of n zeros · float_get(b, i) → the number at i · float_set(b, i, x) writes it · float_len(b) → n
+fn rt_fbuf(b, what) {
+  if rt_kind(b) != K_BYTES { rt_fail2(what, " needs the buffer floats() made") }
+  return mem_get(b + 8) >> 3
+}
+fn rt_fbuf_at(b, iv, what) {
+  let n = rt_fbuf(b, what)
+  if (iv & 7) != 1 { rt_fail2(what, ": the index must be a whole num") }
+  let i = iv >> 3
+  if i < 0 or i >= n { rt_fail2(what, ": the index is outside the buffer") }
+  return b + 16 + i * 8
+}
+fn rt_b_floats(nv) {
+  if (nv & 7) != 1 { rt_fail("floats: the count must be a whole num") }
+  let n = nv >> 3
+  if n < 0 or n > 268435456 { rt_fail("floats: 0 to 268435456 numbers") }
+  return rt_bytes_new(n * 8)
+}
+fn rt_b_float_get(b, iv) { return rt_fnum(mem_get(rt_fbuf_at(b, iv, "float_get"))) }
+fn rt_b_float_set(b, iv, x) {
+  let p = rt_fbuf_at(b, iv, "float_set")
+  if not rt_isnum(x) { rt_fail2("float_set needs a num, got ", rt_type_name(x)) }
+  mem_set(p, rt_fbits(x))
+  return NULL
+}
+fn rt_b_float_len(b) { return rt_mknum(rt_fbuf(b, "float_len")) }
+// 2026-12-12 — fround(x): x rounded to the nearest float32 (ties to even, subnormals, overflow to Infinity), as JavaScript's Math.fround: the
+// CPU's own conversion (cvtsd2ss, cvtss2sd), emitted in place by codegen; this is its slow path (a value not a num raises by name).
+fn rt_b_fround(x) {
+  if not rt_isnum(x) { rt_fail2("fround needs a num, got ", rt_type_name(x)) }
+  return rt_fnum(f_fround(rt_fbits(x)))
 }
 fn rt_b_floor(x) {
   if (x & 7) == 1 { return x }

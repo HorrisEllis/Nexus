@@ -901,3 +901,25 @@ James, 2026-12-11: "Okay so runtime should be broken down" · "Changing the para
   suites. Found, not from RB1: Emergence's layers suite needs over 6 GB at Looking Glass 01953da with either compiler (73/73 at 231a4aa with
   either); live.eg's engine check needs Windows.
 - RB2 (the core declares its primitives bundle) stays mapped, waiting on his two readings.
+
+## ADDENDUM 2026-12-12 — 0.60.894: Emerge's own maths, the word primitives, a float buffer (the audio engine's gaps, closed in Emerge)
+His words, 2026-12-11: "i want the audio engine done in relatinon with the spec" · "like emerge is meant to build the smallest possible eg
+file. smallest primitives, for the smallest core. like you should be using emerge in nexus so you improve it" · (asked where the kernels
+live) "that would be emerge right?"
+- What the audio engine met (Looking Glass map ADDENDUM 2026-12-11 (m), (t); raid/pipeline/pipelines/audio-engine.pipeline gap steps):
+  no sin/exp/ln of Emerge's own (the app wrote series within 1e-7), no float buffer (a list boxes each fraction and a region walks the
+  whole list a block). Fixed in Emerge, not in the app (§17.13).
+- Built: rt.eg f64_hi, f64_lo, f64_make (a double's two 32-bit words, the smallest primitives a maths library stands on) and floats,
+  float_get, float_set, float_len (n doubles in raw memory, nothing boxed while kept, never walked by a region). lang/core/math.eg, carried
+  as <emerge>/math.eg: fdlibm's algorithms through those words, so equal to V8 (v1's kernels are checked against V8's Math); where V8 12.4
+  differs from fdlibm (pow's one division, exp(1)) V8 is followed and the line says so. A borrowed standard, said (his rule 2026-12-09):
+  fdlibm and FreeBSD msun, their notice kept in the file.
+- Proof: lang/test/math/math.test.eg (oracle.mjs, Node 22 / V8 12.4): 1 256 inputs x 18 functions, 22 391 bit for bit, 203 -0 (nums
+  keep no sign of zero), 14 NaN payloads, 0 differ. Fixed point cffb16eb, stages 1-3 identical; emerge.exe cross-built on Linux.
+- Not closed, said: arithmetic on fractions still boxes (16 bytes an op; kernels run in a region a block). gap-floats is half closed:
+  storage flat, arithmetic boxed. Selfhost stage 0 fails before and after this change (the JS interpreter lacks append_bytes).
+
+## ADDENDUM 2026-12-12 (b) — 0.60.896: the compiler's fast paths (his: "speed it up. optimize it.")
+- Measured first: every operation a runtime call (loop step 24.5 ns, float multiply-add 122 ns). Now the common cases are machine code in place
+  and everything else the runtime's as before, so every result is the same (all suites; EGX golden frames byte for byte). Numbers in
+  docs/BENCHMARKS.md and CHANGELOG-0.60.896. Next lever, said: unboxed fractional locals (type inference in codegen), a map-field cache.
