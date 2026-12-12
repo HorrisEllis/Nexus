@@ -1213,3 +1213,25 @@ Then (his, 2026-12-12): "we need to start doing some contracting, some infrastru
   given; a caller giving neither keeps its old key. test-gap-field 20/20. The addendum's gaps: 18 distinct keys, each counted once. Filed: the
   Clear Glass gig autofill failing in run-all (missing_dependency, this._gigSiteKey), and "contracting" (ambiguity: RAID contracts for the
   infrastructure moves, paid contracting work, or both). Open from this addendum: 19.
+Then (his, 2026-12-12), answering what "contracting" meant: "no. i mean start reducing noise from nexus. that was the point of all of this." ·
+  "the goal is once they're soverien, we can manage them with cos. like move them around especially. seperate them litterally." · "then we
+  need raid to have the atlas for every single system, every core, every kind, every field, every world, compartment, schema, spec, template,
+  every file, version, iteration, deviation, gap, everything routes through raid and its pipeline."
+  The purpose of this addendum, in his words: reducing the noise. The order it sets (the coder's reading, his to correct):
+    1. Sovereign: each system stands alone in its own folder; it reaches another only through RAID's core by its interaction contract, and what
+       two share is a component in lib or Pillar that requires no system.
+    2. Separated: COS manages the systems and moves them, literally: a system's folder can be put anywhere and COS still supervises it.
+    3. Known: RAID holds the atlas of everything: every system, core, kind, field, world, compartment, schema, spec, template, file, version,
+       iteration, deviation and gap; everything routes through RAID and its pipeline.
+  The noise, measured 2026-12-12 (git ls-files, .js/.cjs/.eg, tests, data, phases and _archive left out): 2,013 requires/uses cross from one
+    top-level folder into another, in 86 pairs. 1,340 go into lib. lib reaches back into the systems 320 times (cortex 87, cos 82, raid 60,
+    intelligence 40), so lib is not yet a shared base. Out of each system: raid 942, lib 320, guardian 144, orchestrator 111, clear-glass 85,
+    cortex 85, cos 76, intelligence 73, diagnostic 46, loom 34, versionium 30, inference 28. This number is the baseline (§11.5): each step of
+    the separation is measured against it, toward 0 crossings outside RAID's core and the shared components.
+  What RAID knows today: raid/core/systems.eg (the systems, as he named them 2026-12-09) and units for 6 systems (clear-glass, cortex, cos,
+    diagnostic, raid, versionium; 839 in RAID's own). Elsewhere: the atlas (docs/atlases/nexus.atlas.eg, rendered by emerge/kinds/atlas.eg;
+    lib/atlas-generate.js on Loom's scanners), kinds (emerge/kinds, 31), versions (Versionium), gaps (Cortex's gap field). COS can already
+    import a folder outside Nexus (cos/manager/add-system.js), but a moved system breaks every relative require it has into another folder.
+  Gaps: closed 1 ("contracting": his answer, reducing the noise). Filed 3, missing_dependency, high: COS cannot move systems apart (the 2,013
+    crossings); lib reaches into the systems (320); RAID has no atlas of everything. Open from this addendum: 21 (missing_dependency 12,
+    ambiguity 4, missing_context 4, uncertainty 1).
