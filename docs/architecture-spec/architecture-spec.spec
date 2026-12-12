@@ -1158,3 +1158,28 @@ Loom's scanners, read 2026-12-12 (loom/scanners): capability-map (the capability
   source-map (components, hooks, wires), spec-map (specs against capabilities), event-taxonomy-map, closed-door (built but never wired),
   dangling-report (requires that point at nothing), stub-finder (built fake), mock-data-finder (fake data standing in), wiring-gaps.
   Most of them are gap finders: when Loom goes, what they find goes into the gap field with its type, not lost (to confirm with him).
+Answered, 2026-12-12 (his, in order): "Clear Glass in RAID. as a module." · "then we have emergence a sinlge ui for the entire system, built
+  for the system and copilot. specced already some of this." · "Idearium moving into COS. the repo managementment, compartment controls,
+  architect, spacial void, spec worshop becomes a egx compartment which runs the probam in egx withouth electron." · "Guardian an engine inside
+  of Inference, until we replace it with the clearglasss native features." · "orchastrator deleted." · "pillar inside of emerge." · "warp
+  renamed to warp 2, assuming it has een updated, raid module." · "lib and pillar merge as much as possible" · "raid is the core, cortex is
+  above. using raid as the event bus, raid connects directory to the service one layer below cos supervuiser."
+The shape, as it now stands (the coder's reading of his answers; the layers bottom up):
+  service       one layer below COS's supervisor; RAID connects to it directly.
+  RAID          the core and the event bus. Modules: intelligence, pipeline, automation engine (workflow), canvas, copilot, clear-glass,
+                WARP 2 (renamed from warp).
+  Cortex        above RAID, using RAID as its event bus: the book keeper (graphs, memory, models, learning, failure modes); copilot reads it.
+  COS           = Nexus; its supervisor runs it all. Idearium and Versionium merge into it. Idearium's repo management, compartment
+                controls, architect, spatial void and spec workshop become one EGX compartment, run in EGX without Electron (Looking Glass).
+  Emergence     the single UI for the entire system, built for the system and for copilot (Looking Glass, apps/emergence).
+  Inference     Guardian an engine inside it, until Clear Glass's native features replace it.
+  Emerge        Pillar inside it; lib and Pillar merged as much as possible.
+  Deleted       Loom, Architect (the system), Orchestrator: each after its callers are moved or retired.
+Checked 2026-12-12: WARP 2 is partly updated (W2 synth.eg and W4 translate.eg built 2026-12-02; W1, W3 open); warp/ holds only its spec, its
+  code is in emerge/emerge/field. Orchestrator is required by 47 test files, lib (16), scripts, cortex/self-heal, loom/maps, raid/reasoning,
+  raid/copilot, lib/ui/brainos, and orchestrator/cos-ui-door.js serves COS UI.
+Gaps, 2026-12-12 (lib/gap-field.js, location = this addendum): closed 4 by his answers (clear-glass, Idearium, the placement, how RAID and Cortex
+  run). Open 11: ambiguity 3 (WARP 2's code: move into RAID or built on Emerge's field; lib + Pillar across the Emerge boundary; "architect" in
+  Idearium's EGX compartment vs the architect/ system deleted), uncertainty 1 (WARP 2 updated: partly), missing_context 2 (Emergence's part
+  for the system and copilot not found in emergence.map.spec; inference and diagnostic unplaced), missing_dependency 5 (Loom's callers,
+  Architect's callers, Orchestrator's callers, Idearium's pages rebuilt in EGX before the move, the gap types not enforced in report()).
