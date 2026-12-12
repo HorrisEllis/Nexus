@@ -11,8 +11,10 @@
 //   ledger      the hash-chained ledger (ledger.eg's format, ledger_file.eg's file): one entry per version, kind "baseline" or "change"
 //   blobs/<sha> each file's bytes, stored once by its SHA-256: the baseline stores every file, a change only what is new (the deltas)
 //   versions/<n> the whole system at version n, path → sha (so any version is restored whole: reversal)
-//   asks/<n>    the ask for Versionium's snapshot of version n, kept in the system's own data until Versionium's drawbridge reads it
-//               (no system writes into another's folder; Versionium carries no drawbridge yet, said)
+//   asks/<n>    the ask recording version n in Versionium, kept in the system's own data until Versionium's drawbridge reads it
+//               (no system writes into another's folder). A box for Versionium's commit hook, in CRF-CIE-EG (OH1a, 2026-12-12, his "The
+//               drawbridge first"); its hook was "snapshot", which Versionium never offered (its hooks: commit, history), and its form JSON
+//               (decided by his axioms §17.12 and §8.6: a version recorded is a commit, the hook that exists reused)
 //
 //   baseline(sys, by, why)                    → { ok, version: 1, files } the whole system, first; refused when a baseline exists
 //   add(sys, change)                          → { ok, version, delta } | { ok: false, why }
@@ -26,7 +28,8 @@
 //   check(sys)                                → ledger.eg's verify of the whole chain
 use "./ledger.eg" as L
 use "./ledger_file.eg" as LF
-// MOD-ENCODER: a version is written in CRF-CIE-EG, its cause the version of this system it records (the asks stay UTF-8: Versionium reads them)
+// MOD-ENCODER: a version is written in CRF-CIE-EG, its cause the version of this system it records. (Was: "the asks stay UTF-8: Versionium
+// reads them"; superseded 2026-12-12 by his "The drawbridge first": the asks are CRF-CIE-EG too, OH1a, kept here §0.3.)
 use "./encoder.eg" as E
 
 let SKIP = ["node_modules", ".git", "_archive", "data"]
@@ -118,9 +121,19 @@ fn _append(sys, kind, body) {
   return e
 }
 
+fn _uuid(t) {
+  let h = hex(sha256(bytes(t)))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-" + slice(h, 12, 16) + "-" + slice(h, 16, 20) + "-" + slice(h, 20, 32)
+}
+fn _q(v) = replace(str(v), "\"", "'")
+
 fn _ask(sys, n, files_hash) {
   let p = home(sys) + "/asks/" + str(n)
-  write_file(p, json({ to: "versionium", ask: "snapshot", system: sys, version: n, files: "versions/" + str(n), files_hash: files_hash }))
+  let id = "change." + _q(sys) + ".v" + str(n)
+  let text = "field ask : ask id \"" + id + "\" uuid \"" + _uuid(id) + "\" \{\n  hook = \"commit\"\n  message = \"version " + str(n) +
+    " of " + _q(sys) + "\"\n  system = \"" + _q(sys) + "\"\n  version = " + str(n) + "\n  files = \"versions/" + str(n) +
+    "\"\n  files_hash = \"" + files_hash + "\"\n\}\n"
+  E.write_text(p, text, [E.cause("change-ledger " + str(sys) + " version " + str(n))])
   return "asks/" + str(n)
 }
 

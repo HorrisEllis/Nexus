@@ -39,7 +39,9 @@ spec:
   phases:
 
     OH1a_emerge_askers_write_crf:
-      status: MAPPED
+      status: "BUILT 0.60.898: the one Emerge asker for another system (lang/cie/change.eg's Versionium ask) writes a CRF-CIE-EG box for the commit
+        hook (was JSON, for a snapshot hook never offered); the others named in files: write no drawbridge ask (unwind_sequence speaks HTTP;
+        service, hook, door, way-in only in tests). Proven end to end through Versionium's drawbridge"
       his_words: ["The drawbridge first", "emerge should be enforcing crf-cie-eg."]
       depends_on: []
       axioms: ["his 2026-12-09: CRF-CIE-EG is Emerge's own encoding, UTF-8 only an adapter at the edge", "§5.16 the drawbridge is the only way in", "§1.2 nothing silently fails"]

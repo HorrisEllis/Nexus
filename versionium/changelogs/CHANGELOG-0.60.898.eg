@@ -1,0 +1,27 @@
+// CHANGELOG-0.60.898: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-898-2026-12-12-the-other-half-mapped-oh1a : section id "changelog.0.60.898.s-0-60-898-2026-12-12-the-other-half-mapped-oh1a" uuid "33cdd948-c90d-4166-b895-e68a42a78677" {
+  # 0.60.898 — 2026-12-12 — the other half of the 12-10 mapped; OH1a built; the drawbridge runs this machine's build
+  James Brooks, 2026-12-12: "finish the other half of the 12-10". Asked the open readings side by side: map and terrain "Both ways"; the
+  CRF-CIE-EG edge "The drawbridge first"; the first kernel, engine or runtime as a kind "The audio engine".
+
+  - Read first: the done half is larger than the architecture spec's "Missing" line said: no gates in Emerge's core (0.60.872, 0.60.876), the
+    field graph (field/process.eg, W6), every ledger as WARP 2 links, the spec compiler SE1-SE11.
+  - Mapped: docs/2026-12-12-architecture-other-half-phasemap.spec, OH1a-OH5, each with its graph; registered; the phase ledger logged; his
+    calls recorded in architecture-spec ADDENDUM 2026-12-12.
+  - Found mapping (the coder's): the JavaScript askers (Clear Glass's bridge, lib/agent-build-loop.js, lib/versionium-record.js) write plain
+    text; they go through Emerge's own encoder program (OH1b) before the drawbridge refuses (OH1c), so nothing breaks and no JS encoder is written.
+  - OH1a built: lang/cie/change.eg's ask to Versionium is a box for Versionium's commit hook, in CRF-CIE-EG, its cause named. Before: JSON, for
+    a hook named snapshot that Versionium never offered (its hooks: commit, history), so it could never be answered. Decided by his axioms
+    §17.12 (a version is recorded in Versionium) and §8.6 (the hook that exists, reused). test/change.test.eg 6/6 (the ask begins C0 C1, reads
+    back, names commit and the version).
+  - Fixed on the way (lang/cie/crf.eg): the drawbridge took <name>.exe whenever it existed. A repository carrying the Windows build beside the
+    Linux one handed Linux the Windows program; the kernel refused it (EACCES), the child exited 127, and Versionium's commit never answered.
+    This machine's build (no .exe) is now taken first where it exists; on Windows nothing changes. Very likely the cause of the morning's
+    "cannot read commit" (0.60.897's record not delivered): the same call, the same machine; not re-run through lib/versionium-record.js, said.
+  - Proof, end to end: Emerge's change ledger wrote the ask (CRF-CIE-EG); versionium ask commit admitted it and recorded it (ok, seq 8, its
+    hash); versionium ask history read it back (version 2). crf.test 7/7, encoder.test 12/12, way-in 3/3, change 6/6. Compiler fixed point
+    852d9307 (stages 2-3 identical); emerge.exe cross-built.
+  - Open, said: the kinds' box tests (kinds/tests/drawbridge.eg, service.eg) do not run here: their opener (kinds/core/open.eg) does not compile
+    on this machine with the compiler before or after this change, and prints no reason; not traced. OH1b, OH1c, OH2, OH3, OH4 to build; OH5 his.
+}
