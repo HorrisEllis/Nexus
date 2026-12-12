@@ -1,0 +1,76 @@
+// emerge/audio/env-adsr.eg — ERAVOS's ADSR envelope (Eravos-Canvas tools/music/components/env-adsr, eravos.component.env-adsr) in Emerge, line
+// for line: a linear attack to 1, then decay and release each falling 60 dB in their time. A kernel of the specced engine (eravos.engine.spec
+// EN3); 18 of v1's tools stand on it. James Brooks, 2026-12-11: "we had this all specced". Exact against v1 (tests/env-adsr.eg).
+// (v1's adsrSchedule and adsrRelease drive a Web Audio AudioParam; they are the automation verbs' work, not this kernel's.)
+//   fresh() → an envelope · set(e, a, d, s, r, rate) · gate(e, open) · next(e) → level · reset(e) · level(e) · stage(e) (0 idle · 1 attack ·
+//   2 decay/sustain · 3 release) · done(e)
+use "<emerge>/math.eg" as M
+
+let LN1000 = 6.907755278982137
+let A = 0
+let D = 1
+let S = 2
+let RL = 3
+let SR = 4
+let A_INC = 5
+let D_K = 6
+let R_K = 7
+let ST = 8
+let LV = 9
+
+fn fresh() {
+  let e = floats(10)
+  set(e, 0.01, 0.3, 0.7, 0.5, 48000)
+  return e
+}
+fn set(e, a, d, s, r, rate) {
+  if rate != null and rate != 0 { float_set(e, SR, rate) }
+  let sr = float_get(e, SR)
+  let aa = max(0.0005, a)
+  let dd = max(0.001, d)
+  var ss = s
+  if s < 0 { ss = 0 } else if s > 1 { ss = 1 }
+  let rr = max(0.001, r)
+  float_set(e, A, aa)
+  float_set(e, D, dd)
+  float_set(e, S, ss)
+  float_set(e, RL, rr)
+  float_set(e, A_INC, 1 / (aa * sr))
+  float_set(e, D_K, M.exp((0 - LN1000) / (dd * sr)))
+  float_set(e, R_K, M.exp((0 - LN1000) / (rr * sr)))
+  return null
+}
+fn gate(e, open) {
+  if open { float_set(e, ST, 1.0) } else if float_get(e, ST) != 0 { float_set(e, ST, 3.0) }
+  return null
+}
+fn next(e) {
+  let st = float_get(e, ST)
+  var lv = float_get(e, LV)
+  if st == 1 {
+    lv = lv + float_get(e, A_INC)
+    if lv >= 1 {
+      lv = 1
+      float_set(e, ST, 2.0)
+    }
+  } else if st == 2 {
+    let s = float_get(e, S)
+    lv = s + (lv - s) * float_get(e, D_K)
+  } else if st == 3 {
+    lv = lv * float_get(e, R_K)
+    if lv < 0.00001 {
+      lv = 0
+      float_set(e, ST, 0.0)
+    }
+  }
+  float_set(e, LV, lv)
+  return lv
+}
+fn reset(e) {
+  float_set(e, LV, 0.0)
+  float_set(e, ST, 0.0)
+  return null
+}
+fn level(e) = float_get(e, LV)
+fn stage(e) = float_get(e, ST)
+fn done(e) = float_get(e, ST) == 0

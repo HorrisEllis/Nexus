@@ -1,0 +1,16 @@
+// CHANGELOG-0.60.895: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-895-2026-12-12-three-more-kernels-exact-and-flac-in-emerge : section id "changelog.0.60.895.s-0-60-895-2026-12-12-three-more-kernels-exact-and-flac-in-emerge" uuid "984cd4f8-8ccc-48ca-ad98-ee6cfea23d91" {
+  # 0.60.895 — 2026-12-12 — three more kernels exact against v1; FLAC in Emerge
+  James Brooks, 2026-12-11: "i want to continue. i want the audio engine done in relatinon with the spec. i then wnat the lossless encoder"
+
+  - emerge/audio: lfo.eg (25 tools), osc-va.eg (23), env-adsr.eg (18), each line for line from v1, its state in a float buffer. Proved by replay:
+    tests/oracle/<id>.mjs runs every scenario of v1's own <id>.test.mjs and more; Emerge's test runs the same list and every value must be v1's:
+    lfo 63 510 values, osc-va 82 000 samples, env-adsr 98 648 levels, 0 differ. Five kernels exact now (with filter-svf and delay-line).
+  - emerge/media/flac.eg (EMG27, his "we make our own ffmeg."): v1's own encoder carried over line for line, a decoder for any FLAC beside it.
+    tests/flac.eg 24/24: Emerge writes v1's bytes byte for byte (6 cases), decodes v1's and ffmpeg's level-12 files (LPC to order 14, mid/side)
+    to ffmpeg's integers, and round-trips losslessly. Its home in Emerge is the coder's reading: to confirm. A borrowed format, said: FLAC.
+  - audio-engine.pipeline: lfo, osc-va, env-adsr logged done (PB-02 round-trips).
+  - Open, said: 44 kernels to go; EMG33 (his own format; its name his); v1's FLAC encoder is fixed-predictor only (LPC is the stronger next step).
+  - The coder's part: the ports, the decoder and the tests. The direction, the specs and the calls are his.
+}

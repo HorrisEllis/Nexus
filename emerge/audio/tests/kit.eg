@@ -50,3 +50,35 @@ fn report(results, tally) {
   }
   return tally
 }
+/** tests/golden/<file>: one value a line, "hi lo" → a float buffer */
+fn values(file) {
+  let ls = split(read_file("tests/golden/" + file), "\n")
+  var n = 0
+  for l in ls { if l != "" { n += 1 } }
+  let g = floats(n)
+  var i = 0
+  for l in ls {
+    if l != "" {
+      let w = split(l, " ")
+      float_set(g, i, f64_make(num(w[0]), num(w[1])))
+      i += 1
+    }
+  }
+  return g
+}
+/** a replay against a golden: each value is checked as it is made (eq(r, v)), the first difference kept */
+fn replay(g) = { g: g, at: 0, differ: 0, first: -1 }
+fn eq(r, v) {
+  let i = r.at
+  var same = false
+  if i < float_len(r.g) {
+    let w = float_get(r.g, i)
+    same = (f64_hi(v) == f64_hi(w) and f64_lo(v) == f64_lo(w)) or (v == 0 and w == 0)
+  }
+  if not same {
+    r.differ = r.differ + 1
+    if r.first < 0 { r.first = i }
+  }
+  r.at = i + 1
+  return null
+}

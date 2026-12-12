@@ -41,13 +41,19 @@ payload:
       BUILDING.md: 0f731e6adb999e44cb19c42b9d9435684f1083b810fa2cc5c17d8eb0183959ba
       CIE-EG_Specification_v0_3_1.md: 7e0f3480eb841965e7431395c51f9d093f20eda70c58cbf2e366502a808f0de4
       HANDOFF.md: ffe6d18b0e4420cf5d16b4d4bcae7a617a8e1b7f55830b69b828f4f06bda09a4
+      audio/audio.spec: b67f9218a8d922c14a8b10d9e8fe15f0e9c70b2a75fc3e600d6dd24dded2f56f
       audio/delay-line.eg: 68040dc8b36c022e95375fcf353107d1c43444690fad74a3f7865539d77bf4c0
+      audio/env-adsr.eg: cef1946c121371fb717c88d4892f6869d68aeb403ef0fa6d932f0a4e52d3fb83
       audio/filter-svf.eg: 62271ff3cadd826350fd4707fdb591cc64d42b0323fd12a74a04afff06a12e5d
+      audio/lfo.eg: ea5f0458cd44c23ee1b658ae1473cd23acfb6d54f2861039868015e64b78c6d1
+      audio/osc-va.eg: db59348431e36377ca56306bc64a391507227954b3a3fc0d4d83a9bcfa7d29c9
       audio/tests/delay-line.eg: ce46f1cd293d07f710d3ffa6ec5394dc9d1916e11170048157b13e8f8f2ff8e4
+      audio/tests/env-adsr.eg: 44c285697e11eebe62035367244db6b5181f423b7fdf8f714667305031873822
       audio/tests/filter-svf.eg: 4be7d22cefb333beecb441ad0c863106886fc182bc5c72301480d60072829043
       audio/tests/golden/delay-line-a.bits: 73011177637c8f4cda1486f5cbf8d5c704b9bc6fe6e647c68bb5fe25362fe683
       audio/tests/golden/delay-line-b.bits: bddd95bb829d0f4940e991b7065679d169af871e1dbb034f2a897fcab0b7f29a
       audio/tests/golden/delay-line-c.bits: 931e7ad7b6de89dcb74d51e67c506d85344fb3359e7d65ecfcb85ae23783bad8
+      audio/tests/golden/env-adsr.bits: b9a4bfa206cd24e3a40d0795ed3a6b9f88e7eecb37db0c344bb1e34254c294bd
       audio/tests/golden/filter-svf-a.bits: b969bb87cfd2f4b4599ecd105702558d10b1382391ac11ddd9c5f4b6c66493aa
       audio/tests/golden/filter-svf-b.bits: 35114b3709cf8b8116b2dbf6f730516683e447e5014f011c8f9ff93de0c1d503
       audio/tests/golden/filter-svf-c.bits: eff8e98b483479e5e107475a6028eff22110f5ab23e3d066e0e95004f213483a
@@ -56,9 +62,16 @@ payload:
       audio/tests/golden/filter-svf-f.bits: ddfae6f7580d6b65e9d6d82f9b4494a08b053ddde769725ba73d28cb0fe063db
       audio/tests/golden/filter-svf-g.bits: a5199dbb8d7b106db5b94eedcd2105b510e975be5d00052875bb07922a624b1a
       audio/tests/golden/filter-svf-h.bits: 736e92db28c6cd403cd6c5fdacc2d54fce6d628fd663b9b5253b4a9e4df62a83
-      audio/tests/kit.eg: 87f9f4061a781c316de65a743d363daa5b90185c771b7138356beaf8912e2122
+      audio/tests/golden/lfo.bits: 7b6aa6b9f39aa54d3c7b430134d7d344665237cdb030550e982872fe85052ddb
+      audio/tests/golden/osc-va.bits: ed9fe9003d85b148a9c11c8997b5eb3221204fc53e6f43e3829e18283466adb3
+      audio/tests/kit.eg: 769919e285c177657dc49e062ba7420f926254183b23db15a4a124460463f000
+      audio/tests/lfo.eg: b8748ba4fedf77c2faa6ca47965068fb2f36b94456811c6ecd4f6a059e4161ab
       audio/tests/oracle/delay-line.mjs: 771053df6935d955bf7adbd6275f12648f41a1e8c0ef9fde37d85fae68d26bc3
+      audio/tests/oracle/env-adsr.mjs: ae9d40bcf12330e6f6e862e3737beef42dd562468216df48998451af49cb287a
       audio/tests/oracle/filter-svf.mjs: b95aab4f69c5709069e6936625db7c2bdd7007a65c4f3e394f2584cbe790c551
+      audio/tests/oracle/lfo.mjs: 98fda2f1bb4690c4c23f204532365f51753ecc7255328a3c7f8fded8035de184
+      audio/tests/oracle/osc-va.mjs: cd8f32aeb5bb84721717b1b0ed3c4cb459133bc666eb92e639b52a697f5cbd4e
+      audio/tests/osc-va.eg: a0b068c6b9d308127300fcc7eae92689a5bd6bd6f6ccdebbbe8495edd4cde2d3
       bench/README.md: e2df532dbc3855f09f2f1536151dee04b61d7e00fee50e311e134c5ee9de1385
       bench/bench.js: 599bc6da86ce25b87c129dd00822ffde9d1e9fdb7399c2c30dde0a0e8a35fffc
       bench/build-data/emb3-run.log: 20392d35e8bb0470c66a5929651619328277df81bcdbaad7ebb3785c5c214056
@@ -2679,6 +2692,41 @@ payload:
       kinds/tests/pulse.eg: bf467030af1ada33d7c46efca3ec5c7f6ff2883fc83847fb2a77fa1ed51854cc
       kinds/tests/service.eg: cba1897a4ff7a2c3594fe0719a98e3f840844028ae3fe0f2f740e52e73f91f77
       kinds/unwind_sequence.eg: cd2f948261655b4ad2e8a7d2bb89dd72c552d1e3b5c474bfe6971ff59ed9a44b
+      media/.gitignore: 181314065df2f2fdaf920b1a8b5311daa216a2d6489a06ada5b49cc514d89417
+      media/flac.eg: 2a1a6f487ef5b9be41aff84b189c644d702af3907f237d113d2873f1d90b3280
+      media/media.spec: 79ad4e54e2db17a4b39eb600b2b84150383cd961d5cb0b7a12f9c5b5196eed12
+      media/tests/flac.eg: 666f799903c6749f92ff92f5bb0af06826a786597525e56bb0acfaf21bd71aae
+      media/tests/golden/clip16.ff.flac: 2c63cd7c8e9e14e23f364aa5cbf74f3e3d34dc04800d9fa2b68ac8e360064005
+      media/tests/golden/clip16.ff.pcm: 34a55cc4564922ad79769c99c6625ce947b1df0492efdc66a96c92423801618e
+      media/tests/golden/clip16.in: 49b3e541c49ef96bf899e462e0fcb5c8f03204ce212753e99a5d4a6b0439242b
+      media/tests/golden/clip16.v1.flac: d5db6d8782e57eaadc6899f23d62889dad1eb5f24c1f308d12fc24fd1ede70c2
+      media/tests/golden/clip16.v1.pcm: 34a55cc4564922ad79769c99c6625ce947b1df0492efdc66a96c92423801618e
+      media/tests/golden/mono16-short.ff.flac: f8abdf345ab99e730c1ae403c180d69413a0131753ef3d16ae3fd52ae745ba0e
+      media/tests/golden/mono16-short.ff.pcm: c690be9d08a9ee4747f8a36c0bd3d92a71e04067a622fd9a903ad5802b472965
+      media/tests/golden/mono16-short.in: 7972c6670b9679ec80b7fdd3651d5a43da0ca9c0e741cf70cd600f55e543b9f7
+      media/tests/golden/mono16-short.v1.flac: f08435d63e27ca334ab47e1891071a321528cb82c3515b1c455e07248f82f151
+      media/tests/golden/mono16-short.v1.pcm: c690be9d08a9ee4747f8a36c0bd3d92a71e04067a622fd9a903ad5802b472965
+      media/tests/golden/noise24.ff.flac: 96d862970ad80ed3ea58b76f2a239e87f464b092f1147ea9a7167c29fd5ca2cf
+      media/tests/golden/noise24.ff.pcm: 39b5749f3f0b5e61a4c428f6e9c6ad259ab76f7cf93144548b7d0c697f1fb8c9
+      media/tests/golden/noise24.in: dbdccb5785e0fe6304b1eae66cdb50ce4d6828d43f9d3ab8a5d914ee269bff5f
+      media/tests/golden/noise24.v1.flac: 6d05d54e1675dca6262ff43159103702b4f6210b6bbb47a573e9183a1270bb03
+      media/tests/golden/noise24.v1.pcm: 39b5749f3f0b5e61a4c428f6e9c6ad259ab76f7cf93144548b7d0c697f1fb8c9
+      media/tests/golden/silence.ff.flac: d8ab71ed31d0982ce2ae71611b846adb142a95b8c925d77e536910c742be2887
+      media/tests/golden/silence.ff.pcm: ccd14f3a85d0efe94c117e87a2dbb0c54cf5e5d3142846224865be0a91d106b8
+      media/tests/golden/silence.in: 0fc786a2cefc0deb64d258110ce5d8ecaf068d5a352398fc89eef78148b49346
+      media/tests/golden/silence.v1.flac: 6ba804157f827eacec1300ccfc9b43bae63bbf0acd448891760e926a536d3d5d
+      media/tests/golden/silence.v1.pcm: ccd14f3a85d0efe94c117e87a2dbb0c54cf5e5d3142846224865be0a91d106b8
+      media/tests/golden/stereo16.ff.flac: 213d6bcfda9bb203b69ab36e80e843d4cc2f0cc29a60b4a0dd0a33bfbe788957
+      media/tests/golden/stereo16.ff.pcm: 030560de5f7a323f5d70cdf1ab1264d240bb56569439a43668be40e3febef141
+      media/tests/golden/stereo16.in: 59b7789330a1937be37af0508a185e89809f828a39354f522fdfbb7d8273b820
+      media/tests/golden/stereo16.v1.flac: ce3a39df99d1cd029b8a1e9c61cba9f10b9b7e2388fd473b02de1cc0cb3c90cd
+      media/tests/golden/stereo16.v1.pcm: 030560de5f7a323f5d70cdf1ab1264d240bb56569439a43668be40e3febef141
+      media/tests/golden/stereo24.ff.flac: 6f6c9b74b4813fd31eaeacb87ce52cd7ea00e0273ff8e2bd0f63bf4c303e13fc
+      media/tests/golden/stereo24.ff.pcm: 014928e5450379f52ba5dca6ab1e97cc1014b4233dddd236aa3ce8b5b77ceec8
+      media/tests/golden/stereo24.in: 6473eb84b87f788cba2acec86ee1525904cf1d0728b7c506c0f58810dfcca04e
+      media/tests/golden/stereo24.v1.flac: a049db814aa0710630f17da60899e4e6b3ce10dc24ceacf72b6930bbfc00832f
+      media/tests/golden/stereo24.v1.pcm: 014928e5450379f52ba5dca6ab1e97cc1014b4233dddd236aa3ce8b5b77ceec8
+      media/tests/oracle/flac.mjs: 6d09ab6e2eff59e34b21bea7c27d275628e5ce9f77af27e526423dbb0a855d89
       phases/2026-10-02-emerge-field-memory-build/CRF1_the_axioms_as_constraints.phase: 13c3b994136bfec388cd90ae7efa9cbad774ee3e322b1da43017f35a698f5351
       phases/2026-10-02-emerge-field-memory-build/MR11_rewind_the_mind.phase: c44b8244be70392b63c2877e78b42a50a03ecfb3f19185593318f84579c050ed
       phases/2026-10-02-emerge-field-memory-build/graph/CRF1_the_axioms_as_constraints-6b50ac38551278d5.graph: 17ea2b7310d84aaf6c10a4ad43c29e087a52ac47ac744f0e4143148e90d8c126

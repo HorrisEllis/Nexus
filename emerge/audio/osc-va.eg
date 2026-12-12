@@ -1,0 +1,43 @@
+// emerge/audio/osc-va.eg — ERAVOS's virtual-analogue oscillator (Eravos-Canvas tools/music/components/osc-va, eravos.component.osc-va) in
+// Emerge, line for line: polyBLEP saw, pulse (DC out, scaled back into -1..1), square and triangle, each a pure function of the phase and its
+// step. A kernel of the specced engine (eravos.engine.spec EN3); 23 of v1's tools stand on it. James Brooks, 2026-12-11: "we had this all
+// specced". Exact against v1 (tests/osc-va.eg).
+//   blep(t, dt) · saw(ph, dt) · pulse(ph, dt, w) · square(ph, dt) · tri(ph) · sample(shape, ph, dt, w)   shapes 0 saw · 1 pulse · 2 square · 3 triangle
+
+fn blep(t0, dt) {
+  var t = t0
+  if t < dt {
+    t = t / dt
+    return t + t - t * t - 1
+  }
+  if t > 1 - dt {
+    t = (t - 1) / dt
+    return t * t + t + t + 1
+  }
+  return 0
+}
+fn saw(ph, dt) = 2 * ph - 1 - blep(ph, dt)
+fn pulse(ph, dt, w0) {
+  var w = w0
+  if w < 0.02 { w = 0.02 } else if w > 0.98 { w = 0.98 }
+  var v = -1
+  if ph < w { v = 1 }
+  v = v + blep(ph, dt)
+  var p2 = ph - w
+  if p2 < 0 { p2 = p2 + 1 }
+  v = v - blep(p2, dt)
+  var scale = 2 - 2 * w
+  if w > 0.5 { scale = 2 * w }
+  return (v - (2 * w - 1)) / scale
+}
+fn square(ph, dt) = pulse(ph, dt, 0.5)
+fn tri(ph) {
+  if ph < 0.5 { return 4 * ph - 1 }
+  return 3 - 4 * ph
+}
+fn sample(shape, ph, dt, w) {
+  if shape == 0 { return saw(ph, dt) }
+  if shape == 1 { return pulse(ph, dt, w) }
+  if shape == 2 { return square(ph, dt) }
+  return tri(ph)
+}

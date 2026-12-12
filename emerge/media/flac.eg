@@ -1,0 +1,605 @@
+// emerge/media/flac.eg — FLAC in Emerge: ERAVOS v1's own encoder carried over line for line (Eravos-Canvas tools/music/core/codecs.js: fixed
+// predictors 0-4 per channel, Rice2 at partition order 0, CONSTANT and VERBATIM where they are smaller, CRC-8 and CRC-16, TPDF dither at 16
+// bits with v1's seeded generator), and a decoder beside it that reads any FLAC: LPC, fixed, constant and verbatim subframes, wasted bits,
+// partitioned Rice and Rice2 with escapes, left/side, side/right and mid/side stereo, both CRCs checked.
+// James Brooks, 2026-12-11: "i then wnat the lossless encoder" · 2026-12-10 (Looking Glass map EMG27): "we make our own ffmeg." · "encoding and
+// decoding the audio source." EMG27 as mapped: "flac (Eravos's own encoder carried to Emerge, a decoder beside it)"; "lossless round trips
+// sample-identical; Eravos's files decode equal to Eravos's". Its home here (Emerge, agnostic, beside emerge/audio) is the coder's reading of
+// his "you should be using emerge in nexus": to confirm; Looking Glass's media zip (EMG27's zips-src/media/) wraps it.
+// A borrowed standard, said (his rule, 2026-12-09): the FLAC format (Xiph.Org, RFC 9639) is another's; this reads and writes it at the edge.
+// EMG33, his own format, is the next step and stays his to name.
+//
+//   encode(chans, n, sr, bps) → bytes       chans: a float buffer per channel (-1..1), quantised as v1 does (16: TPDF dither, seed 7; 24: none)
+//   encode_ints(ints, n, sr, bps) → bytes   ints: a list of whole numbers per channel, already quantised
+//   decode(b) → { sr, channels, bps, n, samples }   samples: a float buffer of whole numbers per channel; a bad CRC or a broken stream
+//                                                   raises by name
+//   quantise(chans, n, bps) → ints          v1's quant(), interleaved order (the same dither as its WAV and AIFF)
+use "<emerge>/math.eg" as M
+
+// ── lists made once, filled by index (push copies the whole list) ─────────────────────
+fn zeros(n) {
+  var out = []
+  var block = [0]
+  var m = n
+  while m > 0 {
+    if (m & 1) == 1 { out = out + block }
+    m = m >> 1
+    if m > 0 { block = block + block }
+  }
+  return out
+}
+
+// ── v1's quantiser and its generator ──────────────────────────────────────
+/** v1's rng(seed): mulberry32, as words (0..2^32-1); next(g) → 0 ≤ x < 1 */
+fn rng(seed) = { a: M.word32(seed) }
+fn next(g) {
+  g.a = M.word32(g.a + 1831565813)
+  var t = M.word32(M.imul(g.a ^ (g.a >> 15), 1 | g.a))
+  t = M.word32(t + M.imul(t ^ (t >> 7), 61 | t)) ^ t
+  return (t ^ (t >> 14)) / 4294967296
+}
+fn clamp1(x) {
+  if x < -1 { return -1 }
+  if x > 1 { return 1 }
+  return x
+}
+/** v1's quant(x, bits, rnd): TPDF dither at 16 bits and under, rounded, clamped to the word */
+fn quant(x, bits, g) {
+  let m = M.pow(2, bits - 1) - 1
+  var d = 0
+  if bits <= 16 and g != null {
+    let r1 = next(g)
+    let r2 = next(g)
+    d = (r1 - r2) / m
+  }
+  return max(0 - m - 1, min(m, M.round(clamp1(x + d) * m)))
+}
+fn quantise(chans, n, bps) {
+  let nc = min(8, len(chans))
+  var g = null
+  if bps == 16 { g = rng(7) }
+  var ints = []
+  for c in 0..nc { ints = ints + [zeros(n)] }
+  var i = 0
+  while i < n {
+    var c = 0
+    while c < nc {
+      let row = ints[c]
+      row[i] = quant(float_get(chans[c], i), bps, g)
+      c += 1
+    }
+    i += 1
+  }
+  return ints
+}
+
+// ── the bit writer (v1's BitWriter: at most 24 bits a step into a 31-bit accumulator) ───────
+// The bytes go into a float buffer made once, never replaced: a region (one a frame) frees what a frame made, and a buffer is never walked by
+// it. Its size is bounded before writing: a frame is never larger than VERBATIM (the encoder picks VERBATIM when Rice would be larger) plus
+// its header, subframe headers and CRC; going past it raises by name (never silent).
+fn writer(cap) = { buf: floats(cap), cap: cap, pos: 0, acc: 0, nb: 0 }
+fn put_byte(w, v) {
+  if w.pos >= w.cap { raise("flac: the encoder's output passed its bound ({w.cap} bytes)") }
+  float_set(w.buf, w.pos, v)
+  w.pos = w.pos + 1
+  return null
+}
+fn wbits(w, v, n) {
+  if n > 24 {
+    wbits(w, floor(v / 16777216), n - 24)
+    wbits(w, v % 16777216, 24)
+    return null
+  }
+  if n == 0 { return null }
+  w.acc = (w.acc << n) | (v & ((1 << n) - 1))
+  w.nb = w.nb + n
+  while w.nb >= 8 {
+    w.nb = w.nb - 8
+    put_byte(w, (w.acc >> w.nb) & 255)
+  }
+  w.acc = w.acc & ((1 << w.nb) - 1)
+  return null
+}
+fn sbits(w, v, n) {
+  if v < 0 { return wbits(w, v + M.pow(2, n), n) }
+  return wbits(w, v, n)
+}
+fn unary(w, q0) {
+  var q = q0
+  while q >= 24 {
+    wbits(w, 0, 24)
+    q = q - 24
+  }
+  return wbits(w, 1, q + 1)
+}
+fn align(w) {
+  if w.nb != 0 { wbits(w, 0, 8 - w.nb) }
+  return null
+}
+
+// ── CRC-8 (x^8+x^2+x+1) and CRC-16 (x^16+x^15+x^2+1), v1's tables ───────────────────
+fn crc_tables() {
+  var t8 = zeros(256)
+  var t16 = zeros(256)
+  for i in 0..256 {
+    var c = i
+    for k in 0..8 {
+      if (c & 128) != 0 { c = ((c << 1) ^ 7) & 255 } else { c = (c << 1) & 255 }
+    }
+    t8[i] = c
+    var d = i << 8
+    for k in 0..8 {
+      if (d & 32768) != 0 { d = ((d << 1) ^ 32773) & 65535 } else { d = (d << 1) & 65535 }
+    }
+    t16[i] = d
+  }
+  return [t8, t16]
+}
+let CRC = crc_tables()
+fn crc8_list(b, from, to) {
+  let t = CRC[0]
+  var c = 0
+  var i = from
+  while i < to {
+    c = t[c ^ float_get(b, i)]
+    i += 1
+  }
+  return c
+}
+fn crc16_list(b, from, to) {
+  let t = CRC[1]
+  var c = 0
+  var i = from
+  while i < to {
+    c = ((c << 8) ^ t[(c >> 8) ^ float_get(b, i)]) & 65535
+    i += 1
+  }
+  return c
+}
+
+/** FLAC's "UTF-8" coded frame number */
+fn utf8num(w, v) {
+  if v < 128 { return wbits(w, v, 8) }
+  var n = 6
+  if v < 2048 { n = 2 } else if v < 65536 { n = 3 } else if v < 2097152 { n = 4 } else if v < 67108864 { n = 5 }
+  wbits(w, ((65280 >> n) & 255) | (v >> (6 * (n - 1))), 8)
+  var i = n - 2
+  while i >= 0 {
+    wbits(w, 128 | ((v >> (6 * i)) & 63), 8)
+    i -= 1
+  }
+  return null
+}
+
+fn pred(x, o, i, ord) {
+  if ord == 0 { return 0 }
+  if ord == 1 { return x[o + i - 1] }
+  if ord == 2 { return 2 * x[o + i - 1] - x[o + i - 2] }
+  if ord == 3 { return 3 * x[o + i - 1] - 3 * x[o + i - 2] + x[o + i - 3] }
+  return 4 * x[o + i - 1] - 6 * x[o + i - 2] + 4 * x[o + i - 3] - x[o + i - 4]
+}
+fn zigzag(v) {
+  if v >= 0 { return 2 * v }
+  return -2 * v - 1
+}
+/** v1's flacSubframe(w, x, bps), x the n samples of channel list x from o */
+fn subframe(w, x, o, n, bps) {
+  var constant = true
+  var i = 1
+  while i < n and constant {
+    if x[o + i] != x[o] { constant = false }
+    i += 1
+  }
+  if constant {
+    wbits(w, 0, 1)
+    wbits(w, 0, 6)
+    wbits(w, 0, 1)
+    return sbits(w, x[o], bps)
+  }
+  var best_ord = -1
+  var best_r = []
+  var best_sum = 0
+  var ord = 0
+  while ord <= 4 and ord < n {
+    var r = zeros(n - ord)
+    var sum = 0
+    i = ord
+    while i < n {
+      let e = x[o + i] - pred(x, o, i, ord)
+      r[i - ord] = e
+      sum = sum + M.fabs(e)
+      i += 1
+    }
+    if best_ord < 0 or sum < best_sum {
+      best_ord = ord
+      best_r = r
+      best_sum = sum
+    }
+    ord += 1
+  }
+  let rn = len(best_r)
+  let mean = best_sum / max(1, rn)
+  var k = 0
+  if mean > 0 { k = max(0, floor(M.log2(mean * 0.69 + 1))) }
+  k = min(30, k)
+  var est = rn * (k + 1)
+  for v in best_r { est = est + (zigzag(v) >> k) }
+  if est > n * bps {
+    wbits(w, 0, 1)
+    wbits(w, 1, 6)
+    wbits(w, 0, 1)
+    i = 0
+    while i < n {
+      sbits(w, x[o + i], bps)
+      i += 1
+    }
+    return null
+  }
+  wbits(w, 0, 1)
+  wbits(w, 8 | best_ord, 6)
+  wbits(w, 0, 1)
+  i = 0
+  while i < best_ord {
+    sbits(w, x[o + i], bps)
+    i += 1
+  }
+  wbits(w, 1, 2)
+  wbits(w, 0, 4)
+  wbits(w, k, 5)
+  let pk = M.pow(2, k)
+  for v in best_r {
+    let u = zigzag(v)
+    unary(w, floor(u / pk))
+    if k != 0 { wbits(w, u % pk, k) }
+  }
+  return null
+}
+
+/** v1's flac(buf, bps) from whole numbers: STREAMINFO (blocks of 4096, MD5 left zero, as v1), then a frame a block */
+fn encode_ints(ints, n, sr, bps) {
+  let nc = len(ints)
+  let BS = 4096
+  let frames = floor((n + BS - 1) / BS)
+  let w = writer(ceil_div(n * nc * bps, 8) + frames * (24 + nc * 2) + 64)
+  wbits(w, 1716281667, 32)                       // fLaC
+  wbits(w, 1, 1)
+  wbits(w, 0, 7)
+  wbits(w, 34, 24)
+  wbits(w, BS, 16)
+  wbits(w, BS, 16)
+  wbits(w, 0, 24)
+  wbits(w, 0, 24)
+  wbits(w, sr, 20)
+  wbits(w, nc - 1, 3)
+  wbits(w, bps - 1, 5)
+  wbits(w, n, 36)
+  for i in 0..4 { wbits(w, 0, 32) }
+  var f = 0
+  var s = 0
+  while s < n {
+    let m = region_begin()
+    let blen = min(BS, n - s)
+    let h0 = w.pos
+    wbits(w, 16382, 14)
+    wbits(w, 0, 1)
+    wbits(w, 0, 1)
+    wbits(w, 7, 4)
+    wbits(w, 0, 4)
+    wbits(w, nc - 1, 4)
+    if bps == 16 { wbits(w, 4, 3) } else { wbits(w, 6, 3) }
+    wbits(w, 0, 1)
+    utf8num(w, f)
+    wbits(w, blen - 1, 16)
+    wbits(w, crc8_list(w.buf, h0, w.pos), 8)
+    for c in 0..nc { subframe(w, ints[c], s, blen, bps) }
+    align(w)
+    wbits(w, crc16_list(w.buf, h0, w.pos), 16)
+    region_end(m, null)
+    f += 1
+    s += BS
+  }
+  var out = zeros(w.pos)
+  var i = 0
+  while i < w.pos {
+    out[i] = float_get(w.buf, i)
+    i += 1
+  }
+  return bytes(out)
+}
+fn ceil_div(a, b) = floor((a + b - 1) / b)
+fn encode(chans, n, sr, bps) = encode_ints(quantise(chans, n, bps), n, sr, bps)
+
+// ── the decoder ───────────────────────────────────────────
+fn reader(b) = { b: b, pos: 0, end: len(b) * 8 }
+/** n bits (n ≤ 48), unsigned, most significant first */
+fn rbits(r, n) {
+  var v = 0
+  var left = n
+  while left > 0 {
+    if r.pos >= r.end { raise("flac: the stream ends inside a field") }
+    let byte = r.b[r.pos >> 3]
+    let off = r.pos & 7
+    let avail = 8 - off
+    var take = left
+    if avail < take { take = avail }
+    let part = (byte >> (avail - take)) & ((1 << take) - 1)
+    v = v * (1 << take) + part
+    r.pos = r.pos + take
+    left = left - take
+  }
+  return v
+}
+fn rsigned(r, n) {
+  if n == 0 { return 0 }
+  let v = rbits(r, n)
+  if v >= M.pow(2, n - 1) { return v - M.pow(2, n) }
+  return v
+}
+/** zeros up to the first 1, the 1 read */
+fn runary(r) {
+  var q = 0
+  while true {
+    if r.pos >= r.end { raise("flac: the stream ends inside a unary code") }
+    let off = r.pos & 7
+    let rest = r.b[r.pos >> 3] & ((1 << (8 - off)) - 1)
+    if rest == 0 {
+      q = q + 8 - off
+      r.pos = r.pos + 8 - off
+    } else {
+      var bit = 7 - off
+      while ((rest >> bit) & 1) == 0 {
+        bit -= 1
+        q += 1
+      }
+      r.pos = r.pos + (7 - off - bit) + 1
+      return q
+    }
+  }
+  return q
+}
+fn ralign(r) {
+  if (r.pos & 7) != 0 { r.pos = r.pos + 8 - (r.pos & 7) }
+  return null
+}
+fn crc8_bytes(b, from, to) {
+  let t = CRC[0]
+  var c = 0
+  var i = from
+  while i < to {
+    c = t[c ^ b[i]]
+    i += 1
+  }
+  return c
+}
+fn crc16_bytes(b, from, to) {
+  let t = CRC[1]
+  var c = 0
+  var i = from
+  while i < to {
+    c = ((c << 8) ^ t[(c >> 8) ^ b[i]]) & 65535
+    i += 1
+  }
+  return c
+}
+/** the residual of a block (partitioned Rice or Rice2, escapes), written into out from `at` */
+fn residual(r, out, at, blocksize, order) {
+  let method = rbits(r, 2)
+  if method > 1 { raise("flac: residual coding method {method} is reserved") }
+  var pbits = 4
+  var esc = 15
+  if method == 1 {
+    pbits = 5
+    esc = 31
+  }
+  let porder = rbits(r, 4)
+  let parts = 1 << porder
+  var j = at
+  var p = 0
+  while p < parts {
+    var count = blocksize >> porder
+    if p == 0 { count = count - order }
+    let k = rbits(r, pbits)
+    var i = 0
+    if k == esc {
+      let raw = rbits(r, 5)
+      while i < count {
+        out[j] = rsigned(r, raw)
+        j += 1
+        i += 1
+      }
+    } else {
+      let pk = M.pow(2, k)
+      while i < count {
+        let u = runary(r) * pk + rbits(r, k)
+        if (u % 2) == 0 { out[j] = u / 2 } else { out[j] = 0 - (u + 1) / 2 }
+        j += 1
+        i += 1
+      }
+    }
+    p += 1
+  }
+  return null
+}
+fn subframe_read(r, blocksize, bps0) {
+  if rbits(r, 1) != 0 { raise("flac: a subframe's padding bit is not zero") }
+  let kind = rbits(r, 6)
+  var wasted = 0
+  if rbits(r, 1) == 1 { wasted = runary(r) + 1 }
+  let bps = bps0 - wasted
+  var x = zeros(blocksize)
+  if kind == 0 {
+    let v = rsigned(r, bps)
+    var i = 0
+    while i < blocksize {
+      x[i] = v
+      i += 1
+    }
+  } else if kind == 1 {
+    var i = 0
+    while i < blocksize {
+      x[i] = rsigned(r, bps)
+      i += 1
+    }
+  } else if kind >= 8 and kind <= 12 {
+    let order = kind - 8
+    var i = 0
+    while i < order {
+      x[i] = rsigned(r, bps)
+      i += 1
+    }
+    residual(r, x, order, blocksize, order)
+    i = order
+    while i < blocksize {
+      x[i] = x[i] + pred(x, 0, i, order)
+      i += 1
+    }
+  } else if kind >= 32 {
+    let order = kind - 31
+    var i = 0
+    while i < order {
+      x[i] = rsigned(r, bps)
+      i += 1
+    }
+    let prec = rbits(r, 4) + 1
+    if prec == 16 { raise("flac: an LPC precision of 15 is invalid") }
+    let shift = rsigned(r, 5)
+    if shift < 0 { raise("flac: a negative LPC shift") }
+    var coef = zeros(order)
+    i = 0
+    while i < order {
+      coef[i] = rsigned(r, prec)
+      i += 1
+    }
+    residual(r, x, order, blocksize, order)
+    let sh = M.pow(2, shift)
+    i = order
+    while i < blocksize {
+      var sum = 0
+      var j = 0
+      while j < order {
+        sum = sum + coef[j] * x[i - 1 - j]
+        j += 1
+      }
+      x[i] = x[i] + floor(sum / sh)
+      i += 1
+    }
+  } else {
+    raise("flac: subframe type {kind} is reserved")
+  }
+  if wasted > 0 {
+    let f = M.pow(2, wasted)
+    var i = 0
+    while i < blocksize {
+      x[i] = x[i] * f
+      i += 1
+    }
+  }
+  return x
+}
+fn decode(b) {
+  let r = reader(b)
+  if rbits(r, 32) != 1716281667 { raise("flac: not a FLAC stream (no fLaC)") }
+  var sr = 0
+  var nc = 0
+  var bps = 0
+  var total = 0
+  var last = false
+  while not last {
+    last = rbits(r, 1) == 1
+    let kind = rbits(r, 7)
+    let size = rbits(r, 24)
+    let start = r.pos
+    if kind == 0 {
+      rbits(r, 16)
+      rbits(r, 16)
+      rbits(r, 24)
+      rbits(r, 24)
+      sr = rbits(r, 20)
+      nc = rbits(r, 3) + 1
+      bps = rbits(r, 5) + 1
+      total = rbits(r, 36)
+    }
+    r.pos = start + size * 8
+  }
+  var samples = []
+  for c in 0..nc { samples = samples + [floats(total)] }
+  var at = 0
+  while at < total and r.pos + 32 <= r.end {
+    let m = region_begin()
+    let h0 = r.pos >> 3
+    if rbits(r, 14) != 16382 { raise("flac: lost the frame sync at byte {h0}") }
+    rbits(r, 1)
+    rbits(r, 1)
+    let bs_code = rbits(r, 4)
+    let sr_code = rbits(r, 4)
+    let assign = rbits(r, 4)
+    let ss_code = rbits(r, 3)
+    rbits(r, 1)
+    // the frame (or sample) number, FLAC's "UTF-8"
+    let first = rbits(r, 8)
+    var more = 0
+    if first >= 192 {
+      var t = first
+      while (t & 128) != 0 {
+        more += 1
+        t = (t << 1) & 255
+      }
+      more = more - 1
+    }
+    for i in 0..more { rbits(r, 8) }
+    var blocksize = 0
+    if bs_code == 1 { blocksize = 192 } else if bs_code >= 2 and bs_code <= 5 { blocksize = 576 * (1 << (bs_code - 2)) }
+    else if bs_code == 6 { blocksize = rbits(r, 8) + 1 } else if bs_code == 7 { blocksize = rbits(r, 16) + 1 }
+    else if bs_code >= 8 { blocksize = 256 * (1 << (bs_code - 8)) } else { raise("flac: block size code 0 is reserved") }
+    if sr_code == 12 { rbits(r, 8) } else if sr_code == 13 or sr_code == 14 { rbits(r, 16) }
+    var fbps = bps
+    if ss_code == 1 { fbps = 8 } else if ss_code == 2 { fbps = 12 } else if ss_code == 4 { fbps = 16 } else if ss_code == 5 { fbps = 20 }
+    else if ss_code == 6 { fbps = 24 } else if ss_code == 7 { fbps = 32 }
+    let crc_at = r.pos >> 3
+    if rbits(r, 8) != crc8_bytes(b, h0, crc_at) { raise("flac: the frame header's CRC-8 does not match at byte {h0}") }
+    var chans = []
+    var c = 0
+    let fnc = max(1, min(8, assign + 1))
+    var count = fnc
+    if assign >= 8 { count = 2 }
+    while c < count {
+      var cb = fbps
+      if (assign == 8 and c == 1) or (assign == 9 and c == 0) or (assign == 10 and c == 1) { cb = fbps + 1 }
+      chans = chans + [subframe_read(r, blocksize, cb)]
+      c += 1
+    }
+    ralign(r)
+    let end = r.pos >> 3
+    if rbits(r, 16) != crc16_bytes(b, h0, end) { raise("flac: a frame's CRC-16 does not match at byte {h0}") }
+    if assign >= 8 {
+      let a = chans[0]
+      let s = chans[1]
+      var i = 0
+      while i < blocksize {
+        if assign == 8 { s[i] = a[i] - s[i] }
+        else if assign == 9 { a[i] = a[i] + s[i] }
+        else {
+          let mid = a[i] * 2 + M.fabs(s[i]) % 2
+          let side = s[i]
+          a[i] = floor((mid + side) / 2)
+          s[i] = floor((mid - side) / 2)
+        }
+        i += 1
+      }
+    }
+    c = 0
+    while c < len(chans) and c < nc {
+      let dst = samples[c]
+      let src = chans[c]
+      var i = 0
+      while i < blocksize and at + i < total {
+        float_set(dst, at + i, src[i])
+        i += 1
+      }
+      c += 1
+    }
+    region_end(m, null)
+    at = at + blocksize
+  }
+  return { sr: sr, channels: nc, bps: bps, n: total, samples: samples }
+}

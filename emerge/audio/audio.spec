@@ -22,7 +22,14 @@ axioms: ["§17.13 a missing capability is built into Emerge (the maths, the floa
 kernels:
   filter-svf: { status: BUILT, at: "2026-12-12", version: 0.60.894, tools: 39, proof: "tests/filter-svf.eg 32/32; SVF-10 8 scenes, 48 000 samples, 0 differ" }
   delay-line: { status: BUILT, at: "2026-12-12", version: 0.60.894, tools: 15, proof: "tests/delay-line.eg 16/16; DL-10 3 scenes, 36 000 samples, 0 differ" }
-  next: "lfo (25) · pattern-store (24) · osc-va (23) · env-adsr (18) · spectral-features (15) · stereo-tools (14) · … (the pipeline's order)"
+  lfo: { status: BUILT, at: "2026-12-12", version: 0.60.895, tools: 25, proof: "tests/lfo.eg: v1's own test scenarios and more, 63 510 values, 0 differ" }
+  osc-va: { status: BUILT, at: "2026-12-12", version: 0.60.895, tools: 23, proof: "tests/osc-va.eg: v1's renders and more, 82 000 samples, 0 differ" }
+  env-adsr: { status: BUILT, at: "2026-12-12", version: 0.60.895, tools: 18, proof: "tests/env-adsr.eg: v1's scenarios and more, 98 648 levels, 0 differ" }
+  next: "pattern-store (24) · spectral-features (15) · stereo-tools (14) · seed-registry · onset-detector · scale-key · unison-stack · … (the
+    pipeline's order; 44 to go)"
+  proof_by_replay: "a kernel whose v1 test drives it sample by sample (lfo, osc-va, env-adsr) is replayed: the oracle runs every scenario of
+    v1's <id>.test.mjs and more, Emerge's test runs the same list in the same order, and every value must be v1's; equal on v1's own inputs,
+    v1's own checks hold for it"
 
 open:
   - "arithmetic on fractions boxes (16 bytes an op): every process() runs in a region a block; filter-svf ~2.4x real time mono. gap-floats is
