@@ -490,16 +490,41 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   function hookState(name, now = Date.now()) {
     try { const st = JSON.parse(fs.readFileSync(path.join(HOOK, `${name}.state`), 'utf8')); return now - Number(st.at) < 5000 ? st : null; } catch (_) { return null; }
   }
+  // SR1 (2026-12-11, his "make it an eg file hooked into the service"): ask a system's own /stop drawbridge hook before any OS kill. The hook
+  // (inference/stop.eg) drains in-flight work and exits, freeing its port with no kill; the exit reaches onExit as normal (stopped, or respawn
+  // when restarting). A system with no hook (404, an error, or no answer in time) falls straight through to the OS kill the caller does today,
+  // unchanged. `handled` runs when the hook owns the shutdown (a 200), `plain` when it does not.
+  const STOP_HOOK_GRACE_MS = 16000;   // the door's drain budget (stop.eg DRAIN_MS 15s) + margin, before the OS-kill fallback
+  function _askStopHook(s, handled, plain) {
+    const port = _portOf(s.decl); if (!port) return plain();
+    let settled = false; const finish = (ok) => { if (settled) return; settled = true; (ok ? handled : plain)(); };
+    try {
+      const req = require('http').request({ host: '127.0.0.1', port, path: '/stop', method: 'POST', timeout: 2500 }, (res) => {
+        res.resume(); res.on('end', () => finish(res.statusCode === 200)); });
+      req.on('error', () => finish(false));
+      req.on('timeout', () => { try { req.destroy(); } catch (_) {} finish(false); });
+      req.end();
+    } catch (_) { finish(false); }
+  }
   function stop(name, { by = 'person' } = {}) {
     const s = must(name);
     if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'stop', by); return { ...view(s), said: 'the session hook was asked to stop it' }; }
     clearTimers(s); if (!running(s)) { if (s.state !== 'circuit-open') s.state = 'stopped'; return { ...view(s), said: 'not running' }; }
-    _unpauseForExit(s); s.state = 'stopping'; s.by = by; const p = s.proc; try { p.kill('SIGTERM'); } catch (_) {}
-    later(s, P.stopGraceMs, () => { if (s.proc === p) try { p.kill('SIGKILL'); } catch (_) {} }); return view(s);
+    _unpauseForExit(s); s.state = 'stopping'; s.by = by; const p = s.proc;
+    _askStopHook(s,
+      () => { write('stop', name, 'asked its stop hook (/stop); it drains and exits, OS kill only as fallback', { by: 'rule:clean-stop' });
+              later(s, STOP_HOOK_GRACE_MS, () => { if (s.proc === p) { try { p.kill('SIGTERM'); } catch (_) {} try { p.kill('SIGKILL'); } catch (_) {} } }); },
+      () => { try { p.kill('SIGTERM'); } catch (_) {} later(s, P.stopGraceMs, () => { if (s.proc === p) try { p.kill('SIGKILL'); } catch (_) {} }); });
+    return view(s);
   }
   function restart(name, { by = 'person' } = {}) { const s = must(name);
     if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'restart', by); return { ...view(s), said: 'the session hook was asked to restart it' }; }
-    if (!running(s)) return start(name, { by }); _unpauseForExit(s); s.state = 'restarting'; s.by = by; try { s.proc.kill('SIGTERM'); } catch (_) {} return view(s); }
+    if (!running(s)) return start(name, { by }); _unpauseForExit(s); s.state = 'restarting'; s.by = by; const p = s.proc;
+    _askStopHook(s,
+      () => { write('restart', name, 'asked its stop hook (/stop); it drains and exits, then COS restarts it', { by: 'rule:clean-stop' });
+              later(s, STOP_HOOK_GRACE_MS, () => { if (s.proc === p) { try { p.kill('SIGTERM'); } catch (_) {} try { p.kill('SIGKILL'); } catch (_) {} } }); },
+      () => { try { p.kill('SIGTERM'); } catch (_) {} });
+    return view(s); }
   // 2026-11-25 (his: "you need to fix it so cos can shut it down" · "this is meant to be autonomous"): a declared process already answering on its
   // port, with no process held (started by an earlier manager, or before it was declared), is adopted, never started a second time, so COS can
   // stop it, idle it out and count its memory. The model server's engines were found so: running, unknown to COS, unstoppable but by hand.
