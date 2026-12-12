@@ -71,3 +71,9 @@ open:
   - "real 24-bit and high-rate material untested for size (round trips proven); the bounds at 2^20 limit prediction on 24-bit loud signals"
   - "decode speed: 1.6-2.2x real time is enough to play, not to play many at once; the next levers are the compiler's (unboxed locals, a dot
      product in place) — each a primitive his to name"
+
+## ADDENDUM 2026-12-12 — version 2 mapped: options in the header, calls on the decoder, the graph beside the residual (his; not built)
+James Brooks, 2026-12-12: "GRAPH OVER A FIELD?" · "WHAT WOULD THAT DO?" · "we could make them options or calls so they can be dynamic?" · "yes".
+Mapped in Looking Glass apps/emergence map as EMG33a and EMG33b (addendum (aa)). Planned header lines, each a CRF-CIE-EG "key value": mode
+(lossless | graph | hybrid), budget, kinds, gate; a graph section beside the body. Decoder calls: play, stems, edit, graph. A file without a
+mode line is mode lossless, so every version 1 file stays valid. The names are the coder's, to be renamed by him (§16.8). Nothing here is built.
