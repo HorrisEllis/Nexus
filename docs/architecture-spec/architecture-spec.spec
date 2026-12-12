@@ -1146,3 +1146,15 @@ Order (the coder's proposal): (1) Add system from a zip or git in COS, one impor
 RAID modules, their pages out of cos/ui; intelligence into RAID; (3) Loom and Architect: callers moved or retired, then both deleted
 (git keeps their history); (4) Versionium and Idearium into COS; (5) Cortex as the book keeper, copilot reading it; (6) COS and Idearium in Emerge.
 Not yet built, said: all of it.
+Answered, 2026-12-12 (his): "raid would merge" — with Cortex: "cortex. I appreciate you not assuming." So RAID and Cortex are one system:
+  the field and event bus with the long-term book keeper (graphs, memory, models, learning, failure modes) inside it.
+Also his, the same day: "anywhere there is something missing, or unknown, we impliment a gap. for the models, for data, for the system. track
+  the gap with the gap types." The types are his, 2026-12-06 (docs/2026-11-25-break-anything-down-phasemap.spec, expanded_2026_12_06_gap_types_
+  system_wide): ambiguity, uncertainty, missing dependency, missing context. Nothing missing or unknown is guessed or left as prose: it is filed
+  through lib/gap-field.js report() with its type. This addendum's open points were filed so on 2026-12-12 (7 gaps, gaps table,
+  location = this addendum): 2 ambiguity (clear-glass in RAID; Idearium into COS), 2 missing_context (where the unplaced systems go; how RAID and
+  Cortex run as one), 3 missing_dependency (Loom's scanners' callers; Architect's callers; the types not enforced in report()).
+Loom's scanners, read 2026-12-12 (loom/scanners): capability-map (the capability/consumer registry), phasemap-map (the phasemap layer),
+  source-map (components, hooks, wires), spec-map (specs against capabilities), event-taxonomy-map, closed-door (built but never wired),
+  dangling-report (requires that point at nothing), stub-finder (built fake), mock-data-finder (fake data standing in), wiring-gaps.
+  Most of them are gap finders: when Loom goes, what they find goes into the gap field with its type, not lost (to confirm with him).
