@@ -9,6 +9,9 @@ use "./rt_text.eg" as rt_text
 use "./rt_win_text.eg" as rt_win_text
 use "./prelude_text.eg" as prelude_text
 use "./box_text.eg" as box_text
+// 2026-12-12 — Emerge's own maths (lang/core/math.eg: fdlibm's sin, exp, ln, pow … through f64_hi/f64_lo/f64_make), carried as <emerge>/math.eg
+// (regenerate: embed.eg ../core/math.eg math_text.eg). James Brooks, 2026-12-11: "you should be using emerge in nexus so you improve it".
+use "./math_text.eg" as math_text
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
 use "./lineage.eg" as lineage
@@ -87,7 +90,7 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // WARP 2 maps the process of each event (W6): fields the nodes, constraints the edges
   "<field>/synth.eg": field_synth_text.TEXT, "<field>/relationship.eg": field_relationship_text.TEXT, "<field>/process.eg": field_process_text.TEXT,
   // his own box format (emerge/kinds/core/box.eg, A_D5), carried so a program anywhere reads and writes .eg boxes; no JSON (his, 2026-12-02)
-  "<emerge>/box.eg": box_text.TEXT }
+  "<emerge>/box.eg": box_text.TEXT, "<emerge>/math.eg": math_text.TEXT }
 // The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.
 let VERSION = "1.13.0"
 // emerge prog.eg --test: the program's test blocks run after it, as eg test does (CIE5); only the main file's tests, as eg test
