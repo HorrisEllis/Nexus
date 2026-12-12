@@ -1249,6 +1249,7 @@ fn gen_builtin_call(name, args) {
   if name == "float_get" and len(args) == 2 { return gen_float_get(args) }
   if name == "float_set" and len(args) == 3 { return gen_float_set(args) }
   if name == "fround" and len(args) == 1 { return gen_fround(args) }
+  if name == "idiv" and len(args) == 2 { return gen_idiv(args) }
   if (name == "f64_hi" or name == "f64_lo") and len(args) == 1 { return gen_f64_word(name, args) }
   if name == "f64_make" and len(args) == 2 { return gen_f64_word(name, args) }
   let b = get(BUILTINS, name)
@@ -1303,6 +1304,48 @@ fn gen_float_get(args) {
   push_rax()
   e(x.push(x.RCX))
   call_rt("rt_b_float_get", 2)
+  e({ label: done })
+  return null
+}
+// idiv in place (2026-12-12, Nexus 0.60.897; EMG33's decoder spent most of its time in the call): two small nums, the divisor not zero,
+// divided by the CPU and floored (the remainder's sign against the divisor's) as rt_floor_div does; anything else (an int, a num beyond the
+// small range, a zero divisor) goes to rt_idiv, which answers or raises by name as before.
+fn gen_idiv(args) {
+  let slow = fresh("is")
+  let done = fresh("id")
+  let fin = fresh("if")
+  gen(args[0])
+  push_rax()
+  gen(args[1])
+  e(x.mov_rr(x.RCX, x.RAX))
+  e(x.pop(x.RAX))
+  need_small(x.RAX, slow)
+  need_small(x.RCX, slow)
+  e(x.mov_rr(x.RDX, x.RCX))
+  e(x.shift_imm(x.SAR, x.RDX, 3))
+  e(x.alu_imm(7, x.RDX, 0))
+  e(x.jcc("eq"))
+  e({ rel32: slow })
+  e(x.mov_rr(x.RCX, x.RDX))
+  e(x.shift_imm(x.SAR, x.RAX, 3))
+  e(x.cqo())
+  e(x.idiv_r(x.RCX))
+  e(x.alu_imm(7, x.RDX, 0))
+  e(x.jcc("eq"))
+  e({ rel32: fin })
+  e(x.alu_rr(x.XOR, x.RDX, x.RCX))
+  e(x.jcc("ns"))
+  e({ rel32: fin })
+  e(x.alu_imm(5, x.RAX, 1))
+  e({ label: fin })
+  e(x.shift_imm(x.SHL, x.RAX, 3))
+  e(x.alu_imm(1, x.RAX, 1))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  e(x.push(x.RCX))
+  call_rt("rt_idiv", 2)
   e({ label: done })
   return null
 }

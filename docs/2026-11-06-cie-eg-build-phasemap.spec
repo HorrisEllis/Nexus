@@ -923,3 +923,11 @@ live) "that would be emerge right?"
 - Measured first: every operation a runtime call (loop step 24.5 ns, float multiply-add 122 ns). Now the common cases are machine code in place
   and everything else the runtime's as before, so every result is the same (all suites; EGX golden frames byte for byte). Numbers in
   docs/BENCHMARKS.md and CHANGELOG-0.60.896. Next lever, said: unboxed fractional locals (type inference in codegen), a map-field cache.
+
+## ADDENDUM 2026-12-12 (c) — 0.60.897: idiv in place (found by EMG33's decoder; his: "okay but im saying our own audio file, our own encoder.")
+- Measured first (§11.5): EMG33's weight update spent most of its time in the call to rt_idiv (25 ns a call, one per filter tap). Now two small
+  nums with a divisor not zero are divided by the CPU and floored in place (the remainder's sign against the divisor's, as rt_floor_div);
+  ints, nums beyond the small range and a zero divisor go to rt_idiv as before (a division by zero still raises by name). Checked: 187 pairs
+  floored correctly (signs, ±(2^53-1), ints on the runtime's path); every suite as before. Fixed point e6268833.
+- Also measured, not a compiler change: a map's field costs 78 ns to read and write, a float buffer's 9, a call 7. EMG33 keeps its per-sample
+  state in float buffers for that reason (emerge/media/emg33.eg). The map-field cache stays the named lever (0.60.896 (b)).

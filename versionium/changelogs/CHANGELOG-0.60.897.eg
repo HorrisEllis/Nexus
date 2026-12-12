@@ -1,0 +1,33 @@
+// CHANGELOG-0.60.897: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-897-2026-12-12-emg33-our-own-lossless-format : section id "changelog.0.60.897.s-0-60-897-2026-12-12-emg33-our-own-lossless-format" uuid "7ce76c89-d257-4754-8d87-231f20f22577" {
+  # 0.60.897 — 2026-12-12 — EMG33: our own lossless audio format and encoder, in Emerge
+  James Brooks, 2026-12-12: "okay but im saying our own audio file, our own encoder." · (asked how it should compress) "ourur encoder" ·
+  2026-12-10 (EMG33 as mapped): "we make the encoding, the file extension, and the audio engine, and the druve'". Author of the direction:
+  James Brooks. The design, the port, the tests and the measurement: the coder's, named so. The name and extension: his to give.
+
+  - emerge/media/emg33.eg: our own file and encoder. Per channel: the block's linear prediction (order 0-32, sent), then three normalised LMS
+    stages (32, 16, 4 taps); the coded value is the stage output with the smallest recent error, chosen by encoder and decoder alike, so
+    nothing is sent for it; adaptive range coding (bit length by context, three bits under it modelled, the rest raw). Mid/side for two
+    channels, the shared low zero bits removed. 8, 16, 24 bits; 1-8 channels; WAV in and out at the edge.
+  - The header is a CRF-CIE-EG text (its cause named, its own SHA-256); body_sha256 and pcm_sha256 in it, so every byte proves itself.
+    read(b) refuses a broken file with its cause; decode(b) raises it.
+  - Borrowed, said: ideas only (Levinson's recursion, the normalised LMS filter, cascades as Monkey's Audio and OptimFROG use them, range
+    coding with LZMA's carry). The selection by both sides' recent error is this encoder's own; whether it exists elsewhere was not searched.
+  - Proof: tests/emg33.eg 24/24 (15 round trips; the header; tampering, 40 single-byte changes: all refused; WAV -> EMG33 -> WAV). 17
+    recordings encoded and decoded by Emerge, PCM identical to the source. Emerge's body equals the tuning prototype's byte for byte on 13 files.
+  - Measured against FLAC 1.4 and WavPack at their strongest (Looking Glass map (x)'s corpus and seven held-out recordings): smaller than the
+    best of them on all 17. Held out (never tuned on): median 4.88 % smaller, 0.92 % to 9.00 %. Tuned on: median 1.77 %, 0.09 % (the riff,
+    127 bytes) to 37.6 % (silence with clicks).
+  - Bias, said: tuned and measured by the same hands on the 10-file corpus (post-hoc there); the held-out seven chosen by the coder before
+    their results, from the same library, all decoded from Ogg Vorbis. No real 24-bit masters, no Monkey's Audio or OptimFROG.
+  - native/codegen.eg: idiv in place for two small nums (floored as rt_floor_div; anything else the runtime's, zero still raises). 187 pairs
+    checked; every suite as before (math 0 differ from V8, kernels exact against v1, flac 24/24, native lineage/relationships/lineage_view/
+    region, Looking Glass core 93, fluid 523, components 33, builder 33, relations 24, motion 18, morph 12, layers 9, synthwave 7, golden
+    frames byte for byte; Emergence 39, layers 74, restart 6, shape 25, engine 12, why 27, play 27, nodes 17, delay-line 15, filter-svf 29;
+    panels PN-02 failing before and after). Fixed point e6268833.
+  - Speed in Emerge, one core: encode 1.1-1.3x real time (44.1 kHz stereo), decode 1.6-2.2x; orchestra 20 s encode 43.6 -> 17.4 s, decode
+    36.4 -> 11.5 s after three changes (per-sample state in float buffers, measured: a map field 78 ns, a buffer 9; pow2 a table; idiv in place).
+  - Cost, said: the format is symmetric (the decoder runs the same filters), so it decodes far slower than FLAC; no seek table yet.
+  - Open: the name and extension (his); levels (fast / max) in the same layout; the graph riding along; a seek table.
+}
