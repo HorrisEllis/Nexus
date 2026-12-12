@@ -9,18 +9,22 @@ intent: null
 summary: W4_a_request_translated_into_the_field (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796213436668
+exported_at: 1797086368443
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796213436668
-lastSeenAt: 1796213436668
+firstSeenAt: 1797086368443
+lastSeenAt: 1797086368443
 fingerprint: null
 payload:
   id: W4_a_request_translated_into_the_field
   map: docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec
   repo: null
   layer: null
-  status: OPEN
+  status: >-
+    "BUILT 2026-12-02 (slice a, the chat's front door) — emerge/emerge/field/translate.eg, test 7/7;
+    wired in copilot/chat/server.js reply(): intent, signal from his turns, 590 maps/specs/atlases,
+    recall answered from his turns, an unknown or ambiguous request one question. Next: config per
+    system (W3), RAID's intake (RQ3-RQ5), the pipeline's request analysis"
   files:
     - emerge/emerge/field/translate.eg
     - emerge/emerge/field/test/translate.test.eg
@@ -30,4 +34,4 @@ payload:
   blocks:
     - MOD-CRF-TRANSLATE
   spec: warp/spec/warp-2.spec
-  graph: e98daeed5cf58374
+  graph: 0a75faf18c012416

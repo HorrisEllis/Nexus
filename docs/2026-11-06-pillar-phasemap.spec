@@ -160,6 +160,25 @@ phases:
       the results file is his commit; the scorer's output is the result. Predictions T7-P1..P3, failure recorded as failure. The runner talks to
       Ollama over HTTP, which native Emerge cannot yet do (CIE10 sockets): a JS harness is unavoidable until CIE10, said here, removed there.
 
+  PIL7_pillar_in_emerge:
+    status: OPEN
+    at: "2026-12-12"
+    james: '"also pillar should be hooked into nexus" · "i mean emergfe" · (asked which of four to build first) all four: "Pillar hooked into Emerge, Propagation, Leftover gates to fields, Map and terrain bridged" (2026-12-12)'
+    depends_on: [PIL2_contracts, W6_warp_2_maps_the_process_of_each_event, RB2_the_runtime_in_pieces]
+    axioms: ["EAS_D8 his 'One kernel, merged'", "§5.9 sovereignty: Pillar owns its files; Emerge carries a copy, regenerated, never edited", "§8.6 reuse before build", "§3.5 one file per addition"]
+    files: [pillar/contracts/contracts.eg, emerge/emerge/lang/native/emerge.eg, emerge/emerge/lang/native/pillar_contracts_text.eg, emerge/emerge/lang/native/embed.eg, emerge/kinds/spec/reuse.eg, emerge/kinds/spec/tests/reuse.eg]
+    does: >-
+      Emerge carries Pillar's contracts as <pillar>/contracts.eg, as it carries <cie>/ and <field>/: every Emerge program anywhere reaches
+      Pillar by that one name, never by a path into pillar/. The spec compiler's reuse (SE5) closes a gap from Pillar first by default, and
+      its test stops reaching into pillar/ by a relative path (today's crossing, kinds/spec/tests/reuse.eg). The carried copy is regenerated
+      by embed.eg from Pillar's own file; a check fails when it drifts. The compiler rebuilt to its fixed point.
+    relationalfield_out: "a program using <pillar>/contracts.eg compiles from any folder; reuse closes a gap from Pillar with no path into pillar/; the carried copy equals Pillar's file; the compiler reproduces itself; every suite unchanged"
+    open: "whether Pillar's other parts (map, cli) are carried too, or only its contracts (the coder's reading: contracts only, what other programs use)"
+    recast_2026_12_12: >-
+      His, the same day, when the coder proposed adding <pillar>/ to the compiler's fixed table of carried libraries: "THE ARCHITECTURRE" ·
+      "IM SAYING THE 12-10. DO THOSE." Recast by his architecture (2026-12-10 part 2, 2026-12-11 "A core defines the primitives bundle"):
+      Pillar is not added to a hardcoded table. Emerge's core declares the bundles it stands on (<cie>, <field>, <pillar>) as data, and the
+      compiler reads that declaration (RB2). This phase waits on RB2_the_runtime_in_pieces and is done through it.
 order: "PIL1 → PIL2 → (PIL3, PIL4) → PIL5; PIL6 after PIL3. PIL_D2 settled before a server.js is added."
 # ── ADDENDUM 2026-11-06 — the field generates code (his) ──
 # James, 2026-11-06: "im saying to generate code. using primitives or invariants to define the shape of the field, which would define the possibility
