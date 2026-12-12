@@ -589,11 +589,289 @@ fn gen_binary(n) {
   if op == ".." { return gen_builtin_call("range", [n.l, n.r]) }
   let f = get(DYN_OPS, op)
   if f == null { refuse("operator {op}") }
+  if has(FAST_OPS, op) { return gen_fast_binary(op, f, n) }
+  if has(BIT_OPS, op) { return gen_fast_bits(op, f, n) }
   gen(n.l)
   push_rax()
   gen(n.r)
   push_rax()
   call_rt(f, 2)
+  return null
+}
+
+// ── fast paths (2026-12-12, his: "speed it up. optimize it."): the common cases of + - * / and the comparisons done in place, in machine
+// code, and everything else through the runtime as before, so every result is the runtime's to the bit. Measured first (§11.5): an empty
+// loop's step (i < N, i += 1) cost 24.5 ns and a float multiply-add 122 ns, each op a call into rt.eg that dispatched on the type, and a
+// condition a call to rt_truth.
+//   small nums (tag 001) on both sides: + and - on the words (the operands under 2^52 so the result stays a num), comparisons by one cmp
+//   nums of any form (a small num or a boxed double, K_FLT): + - * / and < <= > >= in SSE2; a result that is whole and within 2^53 becomes a
+//   small num (as rt_fnum: nums are normalised, so the integer branches of rt_add/rt_mul/rt_div give the same bits), otherwise it is boxed by
+//   the bump allocator in place (rt_hp, rt_he); a division by the num 0, an int, a string … go to the runtime, which raises or concatenates.
+let FAST_OPS = { "+": 0x58, "-": 0x5C, "*": 0x59, "/": 0x5E, "<": "lt", "<=": "le", ">": "gt", ">=": "ge", "==": "eq", "!=": "ne" }
+let TEST_RAX_7 = [0x48, 0xA9, 0x07, 0x00, 0x00, 0x00]                 // test rax, 7
+let TEST_RCX_7 = [0x48, 0xF7, 0xC1, 0x07, 0x00, 0x00, 0x00]           // test rcx, 7
+// jump to l unless rax's tag is 001 (a small num)
+fn need_small(reg, l) {
+  e(x.mov_rr(x.RDX, reg))
+  e(x.alu_imm(4, x.RDX, 7))
+  e(x.alu_imm(7, x.RDX, 1))
+  e(x.jcc("ne"))
+  e({ rel32: l })
+}
+// jump to l unless |reg's num| < 2^52 (tag already 001): reg sar 55 is 0 or -1
+fn need_under_2_52(reg, l) {
+  e(x.mov_rr(x.RDX, reg))
+  e(x.shift_imm(x.SAR, x.RDX, 55))
+  e(x.alu_imm(0, x.RDX, 1))
+  e(x.alu_imm(7, x.RDX, 1))
+  e(x.jcc_u("a"))
+  e({ rel32: l })
+}
+// the num in rax (xmm 0) or rcx (xmm 1) as a double, or a jump to l: a small num converted, a K_FLT's bits loaded
+fn load_double(reg, l) {
+  let small = fresh("fd")
+  let done = fresh("fe")
+  if reg == x.RAX { e(TEST_RAX_7) } else { e(TEST_RCX_7) }
+  e(x.jcc("ne"))
+  e({ rel32: small })
+  e(x.load8(x.RDX, reg, 0))
+  e(x.alu_imm(7, x.RDX, 7))
+  e(x.jcc("ne"))
+  e({ rel32: l })
+  if reg == x.RAX { e([0xF2, 0x0F, 0x10, 0x40, 0x08]) } else { e([0xF2, 0x0F, 0x10, 0x49, 0x08]) }   // movsd xmm, [reg+8]
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: small })
+  e(x.mov_rr(x.RDX, reg))
+  e(x.alu_imm(4, x.RDX, 7))
+  e(x.alu_imm(7, x.RDX, 1))
+  e(x.jcc("ne"))
+  e({ rel32: l })
+  e(x.mov_rr(x.RDX, reg))
+  e(x.shift_imm(x.SAR, x.RDX, 3))
+  if reg == x.RAX { e([0xF2, 0x48, 0x0F, 0x2A, 0xC2]) } else { e([0xF2, 0x48, 0x0F, 0x2A, 0xCA]) }  // cvtsi2sd xmm, rdx
+  e({ label: done })
+}
+// xmm0 as a num value in rax: whole and |v| <= 2^53 → a small num (rt_fnum's rule); otherwise boxed in place; jumps to done
+fn box_double(slow_alloc, done) {
+  let boxed = fresh("fb")
+  e([0xF2, 0x48, 0x0F, 0x2C, 0xD0])                   // cvttsd2si rdx, xmm0
+  e([0xF2, 0x48, 0x0F, 0x2A, 0xCA])                   // cvtsi2sd xmm1, rdx
+  e([0x66, 0x0F, 0x2E, 0xC1])                         // ucomisd xmm0, xmm1
+  e(x.jcc("ne"))
+  e({ rel32: boxed })
+  e([0x0F, 0x8A])                                     // jp (unordered: NaN)
+  e({ rel32: boxed })
+  e(x.mov_ri64(x.RCX, le64i(9007199254740992i)))
+  e(x.alu_rr(x.CMP, x.RDX, x.RCX))
+  e(x.jcc("gt"))
+  e({ rel32: boxed })
+  e(x.neg_r(x.RCX))
+  e(x.alu_rr(x.CMP, x.RDX, x.RCX))
+  e(x.jcc("lt"))
+  e({ rel32: boxed })
+  e(x.shift_imm(x.SHL, x.RDX, 3))
+  e(x.alu_imm(1, x.RDX, 1))
+  e(x.mov_rr(x.RAX, x.RDX))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: boxed })
+  e(x.load_rip(x.RAX))
+  e({ rel32: rt_global("rt_hp") })
+  e([0x48, 0x8D, 0x50, 0x10])                         // lea rdx, [rax+16]
+  e([0x48, 0x3B, 0x15])                               // cmp rdx, [rip+rt_he]
+  e({ rel32: rt_global("rt_he") })
+  e(x.jcc_u("a"))
+  e({ rel32: slow_alloc })
+  e(x.store_rip(x.RDX))
+  e({ rel32: rt_global("rt_hp") })
+  e([0x48, 0xC7, 0x00, 0x07, 0x00, 0x00, 0x00])       // mov qword [rax], K_FLT
+  e([0xF2, 0x0F, 0x11, 0x40, 0x08])                   // movsd [rax+8], xmm0
+  e(x.jmp())
+  e({ rel32: done })
+}
+// & | ^ >> on two words (small nums 0 ≤ n < 2^32; a count 0..31 for >>), done on the tagged form in place (2026-12-12): n·8+1 & m·8+1 is
+// (n & m)·8+1, | likewise, ^ needs its tag put back, >> shifts the value past the tag; anything else (a negative num, a wider one, an int,
+// a float) is the runtime's, which works the word out or raises by name, as before.
+let BIT_OPS = { "&": 1, "|": 1, "^": 1, ">>": 1 }
+// jump to l unless reg holds a small num 0 ≤ n < 2^32 (its word shifted right 35 is 0, its tag 001)
+fn need_word(reg, l) {
+  need_small(reg, l)
+  e(x.mov_rr(x.RDX, reg))
+  e(x.shift_imm(x.SHR, x.RDX, 35))
+  e(x.jcc("ne"))
+  e({ rel32: l })
+}
+fn gen_fast_bits(op, f, n) {
+  let slow = fresh("bs")
+  let done = fresh("bd")
+  gen(n.l)
+  push_rax()
+  gen(n.r)
+  e(x.mov_rr(x.RCX, x.RAX))
+  e(x.pop(x.RAX))
+  need_word(x.RAX, slow)
+  if op == ">>" {
+    need_small(x.RCX, slow)
+    e(x.mov_rr(x.RDX, x.RCX))
+    e(x.shift_imm(x.SHR, x.RDX, 3))
+    e(x.alu_imm(7, x.RDX, 31))
+    e(x.jcc_u("a"))
+    e({ rel32: slow })
+    e(x.push(x.RCX))
+    e(x.mov_rr(x.RCX, x.RDX))
+    e(x.shift_imm(x.SHR, x.RAX, 3))
+    e(x.shift_cl(x.SHR, x.RAX))
+    e(x.shift_imm(x.SHL, x.RAX, 3))
+    e(x.alu_imm(1, x.RAX, 1))
+    e(x.pop(x.RCX))
+  } else {
+    need_word(x.RCX, slow)
+    if op == "&" { e(x.alu_rr(x.AND, x.RAX, x.RCX)) }
+    else if op == "|" { e(x.alu_rr(x.OR, x.RAX, x.RCX)) }
+    else {
+      e(x.alu_rr(x.XOR, x.RAX, x.RCX))
+      e(x.alu_imm(1, x.RAX, 1))
+    }
+  }
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  e(x.push(x.RCX))
+  call_rt(f, 2)
+  e({ label: done })
+  return null
+}
+// f64_hi, f64_lo, f64_make in place (2026-12-12): a num's double split into its words, or two words made a double, normalised and boxed as
+// rt_fnum would; a value not a num (or a word outside 0..2^32-1) is the runtime's, which raises by name
+fn gen_f64_word(name, args) {
+  let slow = fresh("ws")
+  let done = fresh("wd")
+  let slow_alloc = fresh("wa")
+  if name == "f64_make" {
+    gen(args[0])
+    push_rax()
+    gen(args[1])
+    e(x.mov_rr(x.RCX, x.RAX))
+    e(x.pop(x.RAX))
+    need_word(x.RAX, slow)
+    need_word(x.RCX, slow)
+    e(x.mov_rr(x.RDX, x.RAX))
+    e(x.shift_imm(x.SHR, x.RDX, 3))
+    e(x.shift_imm(x.SHL, x.RDX, 32))
+    e(x.push(x.RCX))
+    e(x.shift_imm(x.SHR, x.RCX, 3))
+    e(x.alu_rr(x.OR, x.RDX, x.RCX))
+    e(x.pop(x.RCX))
+    e([0x66, 0x48, 0x0F, 0x6E, 0xC2])                 // movq xmm0, rdx
+    box_double(slow_alloc, done)
+    e({ label: slow_alloc })
+    e(MOVQ_RAX_X0)
+    push_rax()
+    call_rt("rt_fbox", 1)
+    e(x.jmp())
+    e({ rel32: done })
+    e({ label: slow })
+    push_rax()
+    e(x.push(x.RCX))
+    call_rt("rt_b_f64_make", 2)
+    e({ label: done })
+    return null
+  }
+  gen(args[0])
+  load_double(x.RAX, slow)
+  e([0x66, 0x48, 0x0F, 0x7E, 0xC2])                   // movq rdx, xmm0
+  if name == "f64_hi" { e(x.shift_imm(x.SHR, x.RDX, 32)) } else { e([0x89, 0xD2]) }   // shr rdx, 32 · mov edx, edx
+  e(x.shift_imm(x.SHL, x.RDX, 3))
+  e(x.alu_imm(1, x.RDX, 1))
+  e(x.mov_rr(x.RAX, x.RDX))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  if name == "f64_hi" { call_rt("rt_b_f64_hi", 1) } else { call_rt("rt_b_f64_lo", 1) }
+  e({ label: done })
+  return null
+}
+fn gen_fast_binary(op, f, n) {
+  gen(n.l)
+  push_rax()
+  gen(n.r)
+  return fast_tail(op, f)
+}
+// the left operand on the stack, the right in rax → the result in rax
+fn fast_tail(op, f) {
+  let slow = fresh("fs")
+  let done = fresh("fz")
+  let floats_path = fresh("ff")
+  e(x.mov_rr(x.RCX, x.RAX))
+  e(x.pop(x.RAX))
+  let cmp = type_of(FAST_OPS[op]) == "string"
+  // both small nums
+  need_small(x.RAX, floats_path)
+  need_small(x.RCX, floats_path)
+  if cmp {
+    e(x.alu_rr(x.CMP, x.RAX, x.RCX))
+    e(x.setcc(FAST_OPS[op]))
+    e(x.movzx_rax_al())
+    e(x.shift_imm(x.SHL, x.RAX, 3))
+    e(x.alu_imm(0, x.RAX, 10))                        // FALSE 10, TRUE 18
+    e(x.jmp())
+    e({ rel32: done })
+  } else if op == "+" or op == "-" {
+    need_under_2_52(x.RAX, floats_path)
+    need_under_2_52(x.RCX, floats_path)
+    if op == "+" {
+      e(x.alu_rr(x.ADD, x.RAX, x.RCX))
+      e(x.alu_imm(5, x.RAX, 1))
+    } else {
+      e(x.alu_rr(x.SUB, x.RAX, x.RCX))
+      e(x.alu_imm(0, x.RAX, 1))
+    }
+    e(x.jmp())
+    e({ rel32: done })
+  }
+  e({ label: floats_path })
+  if op == "==" or op == "!=" {
+    e(x.jmp())
+    e({ rel32: slow })
+  } else {
+    if op == "/" {
+      e(x.alu_imm(7, x.RCX, 1))                       // the num 0: the runtime raises "division by zero"
+      e(x.jcc("eq"))
+      e({ rel32: slow })
+    }
+    load_double(x.RAX, slow)
+    e([0x66, 0x0F, 0x28, 0xD0])                       // movapd xmm2, xmm0 (load_double of rcx writes xmm1 only)
+    load_double(x.RCX, slow)
+    e([0x66, 0x0F, 0x28, 0xC2])                       // movapd xmm0, xmm2
+    if cmp {
+      // NaN compares false: a < b is ucomisd b, a then seta; a <= b setae; a > b ucomisd a, b seta; a >= b setae
+      if op == "<" or op == "<=" { e([0x66, 0x0F, 0x2E, 0xC8]) } else { e([0x66, 0x0F, 0x2E, 0xC1]) }
+      if op == "<" or op == ">" { e([0x0F, 0x97, 0xC0]) } else { e([0x0F, 0x93, 0xC0]) }
+      e(x.movzx_rax_al())
+      e(x.shift_imm(x.SHL, x.RAX, 3))
+      e(x.alu_imm(0, x.RAX, 10))
+      e(x.jmp())
+      e({ rel32: done })
+    } else {
+      e([0xF2, 0x0F, FAST_OPS[op], 0xC1])             // addsd / subsd / mulsd / divsd xmm0, xmm1
+      let slow_alloc = fresh("fa")
+      box_double(slow_alloc, done)
+      e({ label: slow_alloc })
+      e(MOVQ_RAX_X0)
+      push_rax()
+      call_rt("rt_fbox", 1)
+      e(x.jmp())
+      e({ rel32: done })
+    }
+  }
+  e({ label: slow })
+  push_rax()
+  e(x.push(x.RCX))
+  call_rt(f, 2)
+  e({ label: done })
   return null
 }
 fn gen_raw_binary(n) {
@@ -631,10 +909,29 @@ fn test_truth(who) {
     e(x.test_rr(x.RAX, x.RAX))
     return null
   }
+  // true and false decided in place (2026-12-12, the fast paths above); anything else is the runtime's, which raises by name
+  let yes = fresh("tt")
+  let slow = fresh("ts")
+  let done = fresh("td")
+  e(x.alu_imm(7, x.RAX, 18))
+  e(x.jcc("eq"))
+  e({ rel32: yes })
+  e(x.alu_imm(7, x.RAX, 10))
+  e(x.jcc("ne"))
+  e({ rel32: slow })
+  e(x.mov_ri(x.RAX, 0))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: yes })
+  e(x.mov_ri(x.RAX, 1))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
   push_rax()
   lea_label(str_label(who))
   push_rax()
   call_rt("rt_truth", 2)
+  e({ label: done })
   e(x.test_rr(x.RAX, x.RAX))
 }
 fn load_bool(b) {
@@ -747,7 +1044,7 @@ let BUILTINS = {
   write_file: ["rt_b_write_file", 2, 2], write_bytes: ["rt_b_write_bytes", 2, 2], append_file: ["rt_b_append_file", 2, 2], append_bytes: ["rt_b_append_bytes", 2, 2], chmod_exec: ["rt_b_chmod_exec", 1, 1],
   args: ["rt_b_args", 0, 0], idiv: ["rt_idiv", 2, 2], shr_u: ["rt_shr_u", 2, 2], floor: ["rt_b_floor", 1, 1],
   utf8: ["rt_b_utf8", 1, 1], sqrt: ["rt_b_sqrt", 1, 1], f64_hi: ["rt_b_f64_hi", 1, 1], f64_lo: ["rt_b_f64_lo", 1, 1], f64_make: ["rt_b_f64_make", 2, 2],
-  floats: ["rt_b_floats", 1, 1], float_get: ["rt_b_float_get", 2, 2], float_set: ["rt_b_float_set", 3, 3], float_len: ["rt_b_float_len", 1, 1],
+  floats: ["rt_b_floats", 1, 1], float_get: ["rt_b_float_get", 2, 2], float_set: ["rt_b_float_set", 3, 3], float_len: ["rt_b_float_len", 1, 1], fround: ["rt_b_fround", 1, 1],
   truthy: ["rt_b_truthy", 2, 2], split: ["rt_b_split", 2, 2],
   find_text: ["rt_b_find_text", 2, 2], sha256: ["rt_b_sha256", 1, 1], freeze: ["rt_b_freeze", 1, 1],
   upper: ["rt_b_upper", 1, 1], lower: ["rt_b_lower", 1, 1], __exit: ["rt_b_exit", 1, 1],
@@ -814,7 +1111,7 @@ fn surface_gate(name) {
 // builtins that take any number of arguments: the arguments go to the runtime as one list
 let VARIADIC = { print: "rt_print", eprint: "rt_eprint", min: "rt_b_min", max: "rt_b_max" }
 let INTRINSICS = { mem_get: 1, mem_set: 2, mem_get8: 1, mem_set8: 2, mem_copy: 3, sys6: 6, add_ovf: 2, sub_ovf: 2,
-  mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1,
+  mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1, f_fround: 1,
   f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8, win_call12: 13, win_wndproc_addr: 0, win_code_addr: 1 }
 // IEEE double operations on 64-bit patterns (SSE2): rax = first operand, rcx = second → xmm0, xmm1
 let MOVQ_X0_RAX = [0x66, 0x48, 0x0F, 0x6E, 0xC0]
@@ -949,6 +1246,11 @@ fn gen_builtin_call(name, args) {
     call_direct(p.label, len(args))
     return null
   }
+  if name == "float_get" and len(args) == 2 { return gen_float_get(args) }
+  if name == "float_set" and len(args) == 3 { return gen_float_set(args) }
+  if name == "fround" and len(args) == 1 { return gen_fround(args) }
+  if (name == "f64_hi" or name == "f64_lo") and len(args) == 1 { return gen_f64_word(name, args) }
+  if name == "f64_make" and len(args) == 2 { return gen_f64_word(name, args) }
   let b = get(BUILTINS, name)
   if b == null { refuse("the builtin {name}") }
   surface_gate(name)
@@ -961,6 +1263,103 @@ fn gen_builtin_call(name, args) {
     k += 1
   }
   call_rt(rt_name_of(name, b), b[2])
+  return null
+}
+
+// float_get and float_set in place (2026-12-12, the fast paths): a float buffer (K_BYTES) and a small-num index inside it read or write the
+// double directly; anything else (a wrong kind, an index outside, a value not a num) goes to rt_b_float_get / rt_b_float_set, which raise
+// by name as before. A small num n is n·8+1, so its byte offset in the buffer is the word minus 1.
+fn gen_float_get(args) {
+  let slow = fresh("gs")
+  let done = fresh("gd")
+  let slow_alloc = fresh("ga")
+  gen(args[0])
+  push_rax()
+  gen(args[1])
+  e(x.mov_rr(x.RCX, x.RAX))
+  e(x.pop(x.RAX))
+  e(TEST_RAX_7)
+  e(x.jcc("ne"))
+  e({ rel32: slow })
+  e(x.load8(x.RDX, x.RAX, 0))
+  e(x.alu_imm(7, x.RDX, 4))
+  e(x.jcc("ne"))
+  e({ rel32: slow })
+  need_small(x.RCX, slow)
+  e(x.mov_rr(x.RDX, x.RCX))
+  e(x.alu_imm(5, x.RDX, 1))
+  e([0x48, 0x3B, 0x50, 0x08])                         // cmp rdx, [rax+8]
+  e(x.jcc_u("ae"))
+  e({ rel32: slow })
+  e([0xF2, 0x0F, 0x10, 0x44, 0x10, 0x10])             // movsd xmm0, [rax+rdx+16]
+  box_double(slow_alloc, done)
+  e({ label: slow_alloc })
+  e(MOVQ_RAX_X0)
+  push_rax()
+  call_rt("rt_fbox", 1)
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  e(x.push(x.RCX))
+  call_rt("rt_b_float_get", 2)
+  e({ label: done })
+  return null
+}
+fn gen_fround(args) {
+  let slow = fresh("rs")
+  let done = fresh("rd")
+  let slow_alloc = fresh("ra")
+  gen(args[0])
+  load_double(x.RAX, slow)
+  e([0xF2, 0x0F, 0x5A, 0xC0])                         // cvtsd2ss xmm0, xmm0
+  e([0xF3, 0x0F, 0x5A, 0xC0])                         // cvtss2sd xmm0, xmm0
+  box_double(slow_alloc, done)
+  e({ label: slow_alloc })
+  e(MOVQ_RAX_X0)
+  push_rax()
+  call_rt("rt_fbox", 1)
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  call_rt("rt_b_fround", 1)
+  e({ label: done })
+  return null
+}
+fn gen_float_set(args) {
+  let slow = fresh("ss")
+  let done = fresh("sd")
+  gen(args[0])
+  push_rax()
+  gen(args[1])
+  push_rax()
+  gen(args[2])
+  load_double(x.RAX, slow)                            // the value as a double in xmm0 (rax kept)
+  e(x.load(x.RCX, x.RSP, 0))                          // the index
+  need_small(x.RCX, slow)
+  e(x.load(x.RSI, x.RSP, 8))                          // the buffer
+  e([0x48, 0xF7, 0xC6, 0x07, 0x00, 0x00, 0x00])       // test rsi, 7
+  e(x.jcc("ne"))
+  e({ rel32: slow })
+  e(x.load8(x.RDX, x.RSI, 0))
+  e(x.alu_imm(7, x.RDX, 4))
+  e(x.jcc("ne"))
+  e({ rel32: slow })
+  e(x.mov_rr(x.RDX, x.RCX))
+  e(x.alu_imm(5, x.RDX, 1))
+  e([0x48, 0x3B, 0x56, 0x08])                         // cmp rdx, [rsi+8]
+  e(x.jcc_u("ae"))
+  e({ rel32: slow })
+  e([0xF2, 0x0F, 0x11, 0x44, 0x16, 0x10])             // movsd [rsi+rdx+16], xmm0
+  e(x.alu_imm(0, x.RSP, 16))
+  e(x.mov_ri(x.RAX, 2))                               // null
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  call_rt("rt_b_float_set", 3)
+  e({ label: done })
   return null
 }
 
@@ -1097,6 +1496,13 @@ fn gen_intrinsic(name, args) {
     e(x.sha256_block_code())
     return null
   }
+  if name == "f_fround" {
+    gen(args[0])
+    e(MOVQ_X0_RAX)
+    e([0xF2, 0x0F, 0x5A, 0xC0, 0xF3, 0x0F, 0x5A, 0xC0])   // cvtsd2ss, cvtss2sd: the nearest float32 (2026-12-12)
+    e(MOVQ_RAX_X0)
+    return null
+  }
   if name == "f_sqrt" or name == "f_of_int" or name == "f_trunc" {
     gen(args[0])
     if name == "f_sqrt" {
@@ -1187,8 +1593,7 @@ fn gen_assign(n) {
         e(x.pop(x.RAX))
         raw_assign_op(n.op)
       } else {
-        push_rax()
-        call_rt(assign_op_fn(n.op), 2)
+        fast_tail(slice(n.op, 0, 1), assign_op_fn(n.op))       // += -= *= /= take the fast paths too (2026-12-12)
       }
     }
     store_name(tg.name)
@@ -1216,8 +1621,7 @@ fn gen_assign(n) {
       if tg.type == "Index" { call_rt("rt_index", 2) } else { call_rt("rt_member", 2) }
       push_rax()
       gen(n.expr)
-      push_rax()
-      call_rt(assign_op_fn(n.op), 2)
+      fast_tail(slice(n.op, 0, 1), assign_op_fn(n.op))
     }
     push_rax()
     call_rt(setter, 3)

@@ -151,23 +151,21 @@ fn coeffs(c, fc, res, gain_db, mode, stages) {
   return null
 }
 
-/** one sample through one stage of one channel (state slot i): band and low into VB and VL */
-fn tick(f, i, s, v0) {
-  let c = f.c
-  let ic1 = float_get(f.ic1, i)
-  let ic2 = float_get(f.ic2, i)
-  let a1 = float_get(c, A1 + s)
+/** one sample through one stage of one channel (state slot i): band and low into VB and VL. c, ic1, ic2 are the filter's buffers, taken
+ *  once a block by process (a map's field costs a lookup; 2026-12-12, his "speed it up. optimize it.") */
+fn tick(c, ic1b, ic2b, i, s, v0) {
+  let ic1 = float_get(ic1b, i)
+  let ic2 = float_get(ic2b, i)
   let a2 = float_get(c, A2 + s)
-  let a3 = float_get(c, A3 + s)
   let v3 = v0 - ic2
-  let v1 = a1 * ic1 + a2 * v3
-  let v2 = ic2 + a2 * ic1 + a3 * v3
+  let v1 = float_get(c, A1 + s) * ic1 + a2 * v3
+  let v2 = ic2 + a2 * ic1 + float_get(c, A3 + s) * v3
   var c1 = 2 * v1 - ic1
   var c2 = 2 * v2 - ic2
   if c1 < TINY and c1 > 0 - TINY { c1 = 0 }
   if c2 < TINY and c2 > 0 - TINY { c2 = 0 }
-  float_set(f.ic1, i, c1)
-  float_set(f.ic2, i, c2)
+  float_set(ic1b, i, c1)
+  float_set(ic2b, i, c2)
   float_set(c, VB, v1)
   float_set(c, VL, v2)
   return null
@@ -203,6 +201,8 @@ fn knob(a, j) {
 fn process(f, ins, outs, n, p) {
   let mark = region_begin()
   let c = f.c
+  let ic1b = f.ic1
+  let ic2b = f.ic2
   let sr = float_get(c, SR)
   let chs = min(MAX_CH, len(outs))
   let varying = knob_len(p.frequency) > 1 or knob_len(p.detune) > 1 or knob_len(p.resonance) > 1 or knob_len(p.gain) > 1
@@ -221,12 +221,12 @@ fn process(f, ins, outs, n, p) {
       var x = 0
       if inp != null { x = float_get(inp, j) }
       if stages == 1 {
-        tick(f, ch * MAX_ST, 0, x)
+        tick(c, ic1b, ic2b, ch * MAX_ST, 0, x)
         float_set(outs[ch], j, M.f32(mix(c, x)))
       } else {
         var s = 0
         while s < stages {
-          tick(f, ch * MAX_ST + s, s, x)
+          tick(c, ic1b, ic2b, ch * MAX_ST + s, s, x)
           x = stage_out(c, mode, x, s)
           s += 1
         }

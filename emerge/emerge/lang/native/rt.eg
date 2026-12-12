@@ -40,6 +40,7 @@ fn f_trunc(a) = 0
 fn f_lt(a, b) = 0
 fn f_le(a, b) = 0
 fn f_eq(a, b) = 0
+fn f_fround(a) = 0
 
 let NULL = 2
 let FALSE = 10
@@ -2433,6 +2434,12 @@ fn rt_b_float_set(b, iv, x) {
   return NULL
 }
 fn rt_b_float_len(b) { return rt_mknum(rt_fbuf(b, "float_len")) }
+// 2026-12-12 — fround(x): x rounded to the nearest float32 (ties to even, subnormals, overflow to Infinity), as JavaScript's Math.fround: the
+// CPU's own conversion (cvtsd2ss, cvtss2sd), emitted in place by codegen; this is its slow path (a value not a num raises by name).
+fn rt_b_fround(x) {
+  if not rt_isnum(x) { rt_fail2("fround needs a num, got ", rt_type_name(x)) }
+  return rt_fnum(f_fround(rt_fbits(x)))
+}
 fn rt_b_floor(x) {
   if (x & 7) == 1 { return x }
   if rt_is_flt(x) { return rt_fnum(rt_f_floor(mem_get(x + 8))) }

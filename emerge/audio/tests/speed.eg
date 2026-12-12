@@ -1,0 +1,89 @@
+// emerge/audio/tests/speed.eg — each kernel's speed against real time (§11.5: every measure against its own baseline), one channel at 48 kHz,
+// blocks of 128, ten seconds of sound each. 2026-12-12, his: "speed it up. optimize it." Baseline before the compiler's fast paths: filter-svf
+// 7.5x real time (2026-12-12, the same bench).   (from emerge/audio) emerge tests/speed.eg -o build/t-speed && build/t-speed
+use "<emerge>/math.eg" as M
+use "../filter-svf.eg" as F
+use "../delay-line.eg" as D
+use "../lfo.eg" as L
+use "../osc-va.eg" as V
+use "../env-adsr.eg" as E
+
+let SR = 48000
+let BLOCKS = 3750
+let x = floats(128)
+let y = floats(128)
+var i = 0
+while i < 128 {
+  float_set(x, i, M.f32(M.sin(i * 0.1) * 0.5))
+  i += 1
+}
+fn report(name, ms) {
+  print("  {name}: 10 s of sound in {ms} ms = {M.round(10000 / max(1, ms))}x real time")
+  return null
+}
+var t = now_ms()
+let f = F.fresh(SR)
+var p = F.defaults()
+p.frequency = 800.0
+p.resonance = 0.5
+var b = 0
+while b < BLOCKS {
+  F.process(f, [x], [y], 128, p)
+  b += 1
+}
+report("filter-svf (lowpass, 1 stage)", now_ms() - t)
+t = now_ms()
+p.stages = 3
+b = 0
+while b < BLOCKS {
+  F.process(f, [x], [y], 128, p)
+  b += 1
+}
+report("filter-svf (lowpass, 3 stages)", now_ms() - t)
+t = now_ms()
+let line = D.fresh(SR, 1.0)
+var q = D.defaults()
+q.modDepth = 2.0
+b = 0
+while b < BLOCKS {
+  D.process(line, [x], [y], 128, q)
+  b += 1
+}
+report("delay-line (tape, damp, LFO)", now_ms() - t)
+t = now_ms()
+let l = L.fresh()
+L.set(l, { shape: 0, rate: 3.0 }, SR)
+L.reset(l)
+b = 0
+let m1 = region_begin()
+while b < BLOCKS * 128 {
+  L.next(l)
+  b += 1
+  if b % 128 == 0 { region_end(m1, null) }
+}
+report("lfo (sine)", now_ms() - t)
+t = now_ms()
+var ph = 0.0
+let dt = 220.0 / SR
+b = 0
+let m2 = region_begin()
+while b < BLOCKS * 128 {
+  V.saw(ph, dt)
+  ph = ph + dt
+  if ph >= 1 { ph = ph - 1 }
+  b += 1
+  if b % 128 == 0 { region_end(m2, null) }
+}
+report("osc-va (saw)", now_ms() - t)
+t = now_ms()
+let e = E.fresh()
+E.set(e, 0.01, 0.3, 0.7, 0.5, SR)
+E.gate(e, true)
+b = 0
+let m3 = region_begin()
+while b < BLOCKS * 128 {
+  E.next(e)
+  b += 1
+  if b % 128 == 0 { region_end(m3, null) }
+}
+report("env-adsr", now_ms() - t)

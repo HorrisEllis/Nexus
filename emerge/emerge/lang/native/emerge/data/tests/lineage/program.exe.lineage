@@ -1,0 +1,33 @@
+field e1 : build.begin id "program.1" uuid "7a3a086e-190e-7718-ef4f-f7e844034c2f" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "7a3a086e190e7718ef4ff7e844034c2f98570f6bc82f27e616dccfeedda421b4"
+  field body : body id "program.1.body" uuid "4ef7c07b-cfa8-499f-f64c-814f25f161c3" {
+    compiler = "emerge"
+    main = "main.eg"
+    target = "windows"
+    version = "test"
+  }
+}
+field e2 : build.module id "program.2" uuid "4c064044-7829-340d-e198-0437abbd24d6" {
+  seq = 2
+  prev = "7a3a086e190e7718ef4ff7e844034c2f98570f6bc82f27e616dccfeedda421b4"
+  hash = "4c0640447829340de1980437abbd24d6ed3141e2a6bf518b7d12ff0de4268e6f"
+  field body : body id "program.2.body" uuid "404e46f2-ec74-3dc5-c395-7c4d0c420026" {
+    cause = "m0"
+    hash = "cdffd5dd8ca8126c0482ba994814b9014cc9e973435d399f1cf1f69479e6b907"
+    id = "rt"
+    path = "<runtime>/rt.eg"
+    uses = []
+  }
+}
+field e3 : build.refused id "program.3" uuid "38136549-a6b8-a816-f1e1-44e32998860c" {
+  seq = 3
+  prev = "4c0640447829340de1980437abbd24d6ed3141e2a6bf518b7d12ff0de4268e6f"
+  hash = "38136549a6b8a816f1e144e32998860c663bd0814c7e38a3115436fb79b4c878"
+  field body : body id "program.3.body" uuid "eb24f171-2e93-e093-c4e0-ba8ff759f7b9" {
+    id = "m0"
+    layer = "field"
+    why = "refused by hashed (module m0 has no source hash)"
+  }
+}

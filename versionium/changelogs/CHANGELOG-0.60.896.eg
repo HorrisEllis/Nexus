@@ -1,0 +1,26 @@
+// CHANGELOG-0.60.896: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-896-2026-12-12-the-compiler-s-fast-paths : section id "changelog.0.60.896.s-0-60-896-2026-12-12-the-compiler-s-fast-paths" uuid "7c6614cd-d965-409b-baec-22bb126c6a22" {
+  # 0.60.896 — 2026-12-12 — the compiler's fast paths: every program faster, every result the same
+  James Brooks, 2026-12-12: "speed it up. optimize it." · "did you finish the engine" (no: five of 49 kernels, EN4 not started; next, with
+  his "i want a audio engine for looking glass. that way it can replace electron. also so the canvas dkesnt rely on the toosl")
+
+  - Measured first (§11.5): every operation was a call into rt.eg dispatching on the type; an empty loop's step 24.5 ns, a float multiply-add
+    122 ns, a float compare 31 ns, each condition a call to rt_truth.
+  - native/codegen.eg (x64.eg jcc_u): + - * / and < <= > >= == != in place: two small nums on their words (operands under 2^52); nums of any
+    form in SSE2, the result whole and within 2^53 made a small num and otherwise boxed by the bump allocator in place (rt_fnum's rule, so the
+    runtime's integer branches give the same bits); true and false tested in place; += -= *= /= on the same paths; & | ^ >> on words;
+    float_get, float_set, f64_hi, f64_lo, f64_make in place. Everything else is the runtime's as before (a division by the num 0 still raises).
+  - rt.eg fround (the CPU's float32 conversion, as Math.fround); <emerge>/math.eg's f32 is it (the word-by-word version replaced, same answers);
+    sin, cos, tan keep their reduction in a float buffer, not a new list each call.
+  - emerge/audio: filter-svf takes its buffers once a block; delay-line resolves its knobs once a block and works out exp and pow again only when
+    their knob moves (the same knob, the same number: still exact). tests/speed.eg, each kernel against real time.
+  - Proof: every suite as before: emerge/audio (exact against v1), media/flac 24/24, lang/test/math 0 differ from V8, native lineage/relationships,
+    Looking Glass core 93, fluid 523, components 33, builder 33, relations, motion, morph, layers, synthwave, golden frames byte for byte;
+    Emergence 39, layers 74, restart, shape, engine, why, play. Fixed point eed8ea33 (stages 2-3 identical), emerge.exe and a windowed program
+    cross-built.
+  - Faster: loop step 24.5 -> 3.5 ns; float multiply-add 122 -> 26 ns; float compare 31 -> 3.5 ns; float_get+add+set 106 -> 12.5 ns; sin 608 ->
+    365 ns, exp 460 -> 298 ns; filter-svf 8x -> 44x real time, lfo 8x -> 37x, delay-line 2x -> 7x, osc-va 37x -> 96x, env-adsr 40x -> 99x; the
+    compiler's own self-build 2.70 -> 2.47 s.
+  - Cost, said: inline code is larger: the compiler 1.57 -> 2.40 MB, programs larger likewise. Left: a box per fractional intermediate.
+}

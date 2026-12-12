@@ -918,3 +918,8 @@ live) "that would be emerge right?"
   keep no sign of zero), 14 NaN payloads, 0 differ. Fixed point cffb16eb, stages 1-3 identical; emerge.exe cross-built on Linux.
 - Not closed, said: arithmetic on fractions still boxes (16 bytes an op; kernels run in a region a block). gap-floats is half closed:
   storage flat, arithmetic boxed. Selfhost stage 0 fails before and after this change (the JS interpreter lacks append_bytes).
+
+## ADDENDUM 2026-12-12 (b) — 0.60.896: the compiler's fast paths (his: "speed it up. optimize it.")
+- Measured first: every operation a runtime call (loop step 24.5 ns, float multiply-add 122 ns). Now the common cases are machine code in place
+  and everything else the runtime's as before, so every result is the same (all suites; EGX golden frames byte for byte). Numbers in
+  docs/BENCHMARKS.md and CHANGELOG-0.60.896. Next lever, said: unboxed fractional locals (type inference in codegen), a map-field cache.

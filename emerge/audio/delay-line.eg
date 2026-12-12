@@ -45,6 +45,14 @@ let XF = 4
 let LFO_PH = 5
 let LP = 6        // 6, 7: the damp's state per channel (v1's lp, Float64Array)
 let HP = 8        // 8, 9: the low cut's (v1's hp)
+// 2026-12-12 (his "speed it up. optimize it."): v1 works out exp and pow every sample; the same knob gives the same number, so each is kept
+// with the knob it came from and worked out again only when the knob moves: the answers are v1's, bit for bit (tests/delay-line.eg DL-10)
+let C_DMP = 10    // the damp it was worked out for, and a_l
+let C_AL = 11
+let C_LC = 12     // the low cut, and a_h
+let C_AH = 13
+let C_DDB = 14    // the drive in dB, and its gain
+let C_DR = 15
 
 fn ceil_of(x) {
   let f = floor(x)
@@ -57,7 +65,10 @@ fn fresh(sr, max_seconds) {
   var ms = max_seconds
   if ms == null or ms == 0 { ms = 20.0 }
   let size = ceil_of(ms * sr) + 8
-  let st = floats(10)
+  let st = floats(16)
+  float_set(st, C_DMP, -1.0)
+  float_set(st, C_LC, -1.0)
+  float_set(st, C_DDB, -1.0)
   float_set(st, D, -1.0)
   float_set(st, XF, 1.0)
   return { sr: sr, size: size, bufs: [floats(size), floats(size)], st: st, sm_k: 1.0 - M.exp(-1.0 / (0.08 * sr)), xf_step: 1.0 / (0.03 * sr) }
@@ -128,12 +139,37 @@ fn v(a, j) {
   }
   return a
 }
+// a knob resolved once a block (2026-12-12, his "speed it up. optimize it."): its per-sample buffer, or null when it holds one value for the
+// block, and that value. kv(b, c, j) is then v1's v(A, j) without asking the knob's kind every sample.
+fn knob_buf(a) {
+  if type_of(a) == "bytes" {
+    if float_len(a) > 1 { return a }
+    return null
+  }
+  if type_of(a) == "list" and len(a) > 1 {
+    let b = floats(len(a))
+    var i = 0
+    while i < len(a) {
+      float_set(b, i, a[i])
+      i += 1
+    }
+    return b
+  }
+  return null
+}
+fn kv(b, c, j) {
+  if b == null { return c }
+  return float_get(b, j)
+}
 
 /** n samples through the line, written into outs (v1's process(ins, outs, n, P)) */
 fn process(line, ins, outs, n, p) {
   let size = line.size
   let sr = line.sr
   let st = line.st
+  let sm_k = line.sm_k                           // taken once a block: a map's field costs a lookup (2026-12-12, his "speed it up.")
+  let xf_step = line.xf_step
+  let bufs = line.bufs
   let mark = region_begin()                    // every number made in the block is freed at its end; the state is in buffers
   let chs = min(MAX_CH, len(outs))
   var mode = 0
@@ -145,11 +181,31 @@ fn process(line, ins, outs, n, p) {
   var d_new = float_get(st, D_NEW)
   var xf = float_get(st, XF)
   var lfo_ph = float_get(st, LFO_PH)
+  let b_sync = knob_buf(p.sync)
+  let c_sync = v(p.sync, 0)
+  let b_bpm = knob_buf(p.bpm)
+  let c_bpm = v(p.bpm, 0)
+  let b_time = knob_buf(p.time)
+  let c_time = v(p.time, 0)
+  let b_md = knob_buf(p.modDepth)
+  let c_md = v(p.modDepth, 0)
+  let b_mr = knob_buf(p.modRate)
+  let c_mr = v(p.modRate, 0)
+  let b_fb = knob_buf(p.feedback)
+  let c_fb = v(p.feedback, 0)
+  let b_mix = knob_buf(p.mix)
+  let c_mix = v(p.mix, 0)
+  let b_dmp = knob_buf(p.damp)
+  let c_dmp = v(p.damp, 0)
+  let b_lc = knob_buf(p.lowcut)
+  let c_lc = v(p.lowcut, 0)
+  let b_dr = knob_buf(p.drive)
+  let c_dr = v(p.drive, 0)
   var j = 0
   while j < n {
-    let beats = v(p.sync, j)
-    let bpm = max(20, v(p.bpm, j))
-    var sec = v(p.time, j)
+    let beats = kv(b_sync, c_sync, j)
+    let bpm = max(20, kv(b_bpm, c_bpm, j))
+    var sec = kv(b_time, c_time, j)
     if beats > 0 { sec = beats * 60 / bpm }
     let t = min(size - 6, max(1, sec * sr))
     if d < 0 {
@@ -158,7 +214,7 @@ fn process(line, ins, outs, n, p) {
       d_new = t
     }
     if mode == 0 {
-      d = d + (t - d) * line.sm_k
+      d = d + (t - d) * sm_k
       xf = 1
       d_new = d
     } else if M.fabs(t - d_new) > 0.5 {
@@ -166,28 +222,46 @@ fn process(line, ins, outs, n, p) {
       d_new = t
       xf = 0
     }
-    if xf < 1 { xf = min(1, xf + line.xf_step) }
-    let depth = v(p.modDepth, j) * sr / 1000
+    if xf < 1 { xf = min(1, xf + xf_step) }
+    let depth = kv(b_md, c_md, j) * sr / 1000
     var lfo = 0
     if depth > 0 { lfo = M.sin(2 * M.PI * lfo_ph) * depth }
-    lfo_ph = lfo_ph + v(p.modRate, j) / sr
+    lfo_ph = lfo_ph + kv(b_mr, c_mr, j) / sr
     if lfo_ph >= 1 { lfo_ph = lfo_ph - 1 }
-    let fb = max(0, min(1.2, v(p.feedback, j)))
-    let mix = max(0, min(1, v(p.mix, j)))
-    let dmp = v(p.damp, j)
+    let fb = max(0, min(1.2, kv(b_fb, c_fb, j)))
+    let mix = max(0, min(1, kv(b_mix, c_mix, j)))
+    let dmp = kv(b_dmp, c_dmp, j)
     let damp_on = dmp < 20000
     var a_l = 1
-    if damp_on { a_l = 1 - M.exp(-2 * M.PI * min(sr * 0.45, max(20, dmp)) / sr) }
-    let lc = v(p.lowcut, j)
+    if damp_on {
+      if dmp != float_get(st, C_DMP) {
+        float_set(st, C_DMP, dmp)
+        float_set(st, C_AL, 1 - M.exp(-2 * M.PI * min(sr * 0.45, max(20, dmp)) / sr))
+      }
+      a_l = float_get(st, C_AL)
+    }
+    let lc = kv(b_lc, c_lc, j)
     let cut_on = lc > 1
     var a_h = 0
-    if cut_on { a_h = 1 - M.exp(-2 * M.PI * min(2000, lc) / sr) }
-    let d_db = max(0, min(24, v(p.drive, j)))
+    if cut_on {
+      if lc != float_get(st, C_LC) {
+        float_set(st, C_LC, lc)
+        float_set(st, C_AH, 1 - M.exp(-2 * M.PI * min(2000, lc) / sr))
+      }
+      a_h = float_get(st, C_AH)
+    }
+    let d_db = max(0, min(24, kv(b_dr, c_dr, j)))
     var dr = 0
-    if d_db > 0 { dr = M.pow(10, d_db / 20) }
+    if d_db > 0 {
+      if d_db != float_get(st, C_DDB) {
+        float_set(st, C_DDB, d_db)
+        float_set(st, C_DR, M.pow(10, d_db / 20))
+      }
+      dr = float_get(st, C_DR)
+    }
     var c = 0
     while c < chs {
-      let b = line.bufs[c]
+      let b = bufs[c]
       var inp = null
       if c < len(ins) { inp = ins[c] }
       if inp == null and len(ins) > 0 { inp = ins[0] }

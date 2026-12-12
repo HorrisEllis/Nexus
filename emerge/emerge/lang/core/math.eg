@@ -166,31 +166,38 @@ let NPIO2_HW = [1073291771, 1074340347, 1074977148, 1075388923, 1075800698, 1076
   1076849274, 1076971356, 1077074300, 1077177244, 1077280187, 1077383131, 1077486075, 1077589019, 1077691962, 1077794906,
   1077897850, 1077968460, 1078019932, 1078071404, 1078122876, 1078174348, 1078225820, 1078277292, 1078328763, 1078380235,
   1078431707, 1078483179, 1078534651]
-/** x reduced by π/2: [n, y0, y1], x = n·π/2 + y0 + y1 */
+// the reduction's two parts, kept in a float buffer rather than a new list each call (2026-12-12, his "speed it up. optimize it.")
+let RP = floats(2)
+fn rp(n, y0, y1) {
+  float_set(RP, 0, y0)
+  float_set(RP, 1, y1)
+  return n
+}
+/** x reduced by π/2: n returned, x = n·π/2 + y0 + y1 with y0, y1 in RP */
 fn rem_pio2(x) {
   let hx = f64_hi(x)
   let ix = hx & 2147483647
   let neg = hx >= 2147483648
-  if ix <= 1072243195 { return [0, x, 0.0] }
+  if ix <= 1072243195 { return rp(0, x, 0.0) }
   if ix < 1073928572 {
     if not neg {
       var z = x - PIO2_1
       if ix != 1073291771 {
         let y0 = z - PIO2_1T
-        return [1, y0, (z - y0) - PIO2_1T]
+        return rp(1, y0, (z - y0) - PIO2_1T)
       }
       z = z - PIO2_2
       let y0b = z - PIO2_2T
-      return [1, y0b, (z - y0b) - PIO2_2T]
+      return rp(1, y0b, (z - y0b) - PIO2_2T)
     }
     var z2 = x + PIO2_1
     if ix != 1073291771 {
       let y0 = z2 + PIO2_1T
-      return [-1, y0, (z2 - y0) + PIO2_1T]
+      return rp(-1, y0, (z2 - y0) + PIO2_1T)
     }
     z2 = z2 + PIO2_2
     let y0c = z2 + PIO2_2T
-    return [-1, y0c, (z2 - y0c) + PIO2_2T]
+    return rp(-1, y0c, (z2 - y0c) + PIO2_2T)
   }
   if ix <= 1094263291 {
     var t = fabs(x)
@@ -222,10 +229,10 @@ fn rem_pio2(x) {
       }
     }
     let y1 = (r - y0) - w
-    if neg { return [0 - n, 0 - y0, 0 - y1] }
-    return [n, y0, y1]
+    if neg { return rp(0 - n, 0 - y0, 0 - y1) }
+    return rp(n, y0, y1)
   }
-  if ix >= 2146435072 { return [0, x - x, x - x] }
+  if ix >= 2146435072 { return rp(0, x - x, x - x) }
   // all other (large) arguments: z = scalbn(|x|, ilogb(x) - 23), cut into 24-bit pieces, then the long reduction
   let e0 = (ix >> 20) - 1046
   var z = f64_make(ix - e0 * 1048576, f64_lo(x))
@@ -240,8 +247,8 @@ fn rem_pio2(x) {
   var nx = 3
   while tx[nx - 1] == 0 { nx -= 1 }
   let r = k_rem_pio2(tx, e0, nx)
-  if neg { return [0 - r[0], 0 - r[1], 0 - r[2]] }
-  return r
+  if neg { return rp(0 - r[0], 0 - r[1], 0 - r[2]) }
+  return rp(r[0], r[1], r[2])
 }
 // 2/π, 396 hex digits, 24 bits each (fdlibm's two_over_pi), and π/2 cut into 24-bit pieces (PIo2)
 let TWO_OVER_PI = [10680707, 7228996, 1387004, 2578385, 16069853, 12639074, 9804092, 4427841, 16666979, 11263675, 12935607, 2387514,
@@ -425,30 +432,32 @@ fn sin(x) {
   let ix = f64_hi(x) & 2147483647
   if ix <= 1072243195 { return k_sin(x, 0.0, 0) }
   if ix >= 2146435072 { return nan() }
-  let r = rem_pio2(x)
-  let q = r[0] & 3
-  if q == 0 { return k_sin(r[1], r[2], 1) }
-  if q == 1 { return k_cos(r[1], r[2]) }
-  if q == 2 { return 0 - k_sin(r[1], r[2], 1) }
-  return 0 - k_cos(r[1], r[2])
+  let q = rem_pio2(x) & 3
+  let y0 = float_get(RP, 0)
+  let y1 = float_get(RP, 1)
+  if q == 0 { return k_sin(y0, y1, 1) }
+  if q == 1 { return k_cos(y0, y1) }
+  if q == 2 { return 0 - k_sin(y0, y1, 1) }
+  return 0 - k_cos(y0, y1)
 }
 fn cos(x) {
   let ix = f64_hi(x) & 2147483647
   if ix <= 1072243195 { return k_cos(x, 0.0) }
   if ix >= 2146435072 { return nan() }
-  let r = rem_pio2(x)
-  let q = r[0] & 3
-  if q == 0 { return k_cos(r[1], r[2]) }
-  if q == 1 { return 0 - k_sin(r[1], r[2], 1) }
-  if q == 2 { return 0 - k_cos(r[1], r[2]) }
-  return k_sin(r[1], r[2], 1)
+  let q = rem_pio2(x) & 3
+  let y0 = float_get(RP, 0)
+  let y1 = float_get(RP, 1)
+  if q == 0 { return k_cos(y0, y1) }
+  if q == 1 { return 0 - k_sin(y0, y1, 1) }
+  if q == 2 { return 0 - k_cos(y0, y1) }
+  return k_sin(y0, y1, 1)
 }
 fn tan(x) {
   let ix = f64_hi(x) & 2147483647
   if ix <= 1072243195 { return k_tan(x, 0.0, 1) }
   if ix >= 2146435072 { return nan() }
-  let r = rem_pio2(x)
-  return k_tan(r[1], r[2], 1 - ((r[0] & 1) * 2))
+  let n = rem_pio2(x)
+  return k_tan(float_get(RP, 0), float_get(RP, 1), 1 - ((n & 1) * 2))
 }
 
 // ── exp, expm1 (e_exp.c, s_expm1.c) ───────────────
@@ -1135,33 +1144,10 @@ fn hypot(xs) {
   }
   return sqrt(sum) * mx
 }
-/** Math.fround: x rounded to the nearest float32 (ties to even), as a num. ERAVOS v1 keeps samples in Float32Arrays: a kernel rounds
- *  where v1 stores, and a test compares exactly. Built from the words: the 53-bit significand cut to 24 bits (fewer below 2^-126). */
-fn f32(x) {
-  let h = f64_hi(x)
-  let ex = (h >> 20) & 2047
-  if ex == 2047 { return x }
-  if ex == 0 { return 0.0 }
-  let e = ex - 1023
-  var neg = h >= 2147483648
-  if e > 127 {
-    if neg { return 0 - INF }
-    return INF
-  }
-  if e < -150 { return 0.0 }
-  var d = 29
-  if e < -126 { d = 29 + (-126 - e) }
-  let m = ((h & 1048575) + 1048576) * 4294967296 + f64_lo(x)
-  let p = twopk(d)
-  var q = floor(m / p)
-  let rem = m - q * p
-  let half = p / 2
-  if rem > half or (rem == half and q % 2 == 1) { q = q + 1 }
-  var r = q * twopk(d + e - 52)
-  if r >= 340282366920938463463374607431768211456.0 { r = INF }
-  if neg { return 0 - r }
-  return r
-}
+/** Math.fround: x rounded to the nearest float32 (ties to even), as a num. ERAVOS v1 keeps samples in Float32Arrays: a kernel rounds where
+ *  v1 stores, and a test compares exactly. Since 2026-12-12 the runtime's fround (the CPU's own conversion, emitted in place): the same
+ *  answers as the word-by-word version it replaced (lang/test/math), many times faster. */
+fn f32(x) = fround(x)
 fn sign(x) {
   if x > 0 { return 1 }
   if x < 0 { return -1 }

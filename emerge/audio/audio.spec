@@ -32,7 +32,8 @@ kernels:
     v1's own checks hold for it"
 
 open:
-  - "arithmetic on fractions boxes (16 bytes an op): every process() runs in a region a block; filter-svf ~2.4x real time mono. gap-floats is
-    half closed (storage flat since 0.60.894, arithmetic not)."
+  - "speed (tests/speed.eg, one channel, 48 kHz): 0.60.896 (the compiler's fast paths) filter-svf 44x real time (1 stage) / 27x (3 stages),
+    delay-line 7x (its LFO's sin a sample: Emerge's fdlibm sin 365 ns), lfo 37x, osc-va 96x, env-adsr 99x; before, 8x / 4x / 2x / 8x / 37x / 40x.
+    What is left: a box per fractional intermediate (16 bytes, ~10 ns): unboxed fractional locals (type inference in codegen) is the next lever."
   - "Looking Glass's music zip (apps/emergence/zips-src/music/engine) still carries its own copies; it takes these at its next build (EMERGE_BIN's
     tree), the Looking Glass copies then kept as superseded."
