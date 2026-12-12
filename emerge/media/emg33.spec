@@ -77,3 +77,6 @@ James Brooks, 2026-12-12: "GRAPH OVER A FIELD?" · "WHAT WOULD THAT DO?" · "we 
 Mapped in Looking Glass apps/emergence map as EMG33a and EMG33b (addendum (aa)). Planned header lines, each a CRF-CIE-EG "key value": mode
 (lossless | graph | hybrid), budget, kinds, gate; a graph section beside the body. Decoder calls: play, stems, edit, graph. A file without a
 mode line is mode lossless, so every version 1 file stays valid. The names are the coder's, to be renamed by him (§16.8). Nothing here is built.
+Corrected the same day, his question "wouldnt a gate be a relational field?": yes. The "gate" header line above is not a gate but the relation
+between the graph's, the residual's and the lossless body's fields (size, editability, speed), weighted by what the caller asks (his 2026-12-10
+"we stop using gates. we use relational fields"). Its name is his.
