@@ -245,8 +245,12 @@ class ContextManager {
     this._pagesUa(ctx.session, ua);   // a page already open keeps the UA it was made with (found under xvfb): each one is told too
     ctx.profile = { ...(ctx.profile || {}), ua, engine: true };
     ctx.fpMode = 'engine';
+    // 2026-12-11, found on his machine (chatgpt.com: ERR_CERT_AUTHORITY_INVALID): the layer's CA trust was dropped before the session left the
+    // layer's proxy, so a page already on its way came back with the layer's certificate and Chromium refused it. Off the layer first (awaited),
+    // its open connections closed, and only then Chromium's own certificate checks.
+    if (!ctx.compartment) { try { await require('../net/service').service().register(`persist:agent-${agentId}`, ctx.session, { provider: null, caller: 'person-tab', firefox: false }); } catch (_) {} }
+    try { await ctx.session.closeAllConnections(); } catch (_) {}
     try { ctx.session.setCertificateVerifyProc(null); } catch (_) {}   // Chromium's own certificate checks again (TLS3 trusted the Firefox layer's CA)
-    if (!ctx.compartment) { try { require('../net/service').service().register(`persist:agent-${agentId}`, ctx.session, { provider: null, caller: 'person-tab', firefox: false }).catch(() => {}); } catch (_) {} }
     this.sse.emit('context.fp.switched', { agentId, mode: 'engine', ua, reason, ts: Date.now() });
     return { ok: true, agentId, mode: 'engine', ua };
   }

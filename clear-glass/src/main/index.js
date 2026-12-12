@@ -3245,7 +3245,12 @@ function _identityBeforeLoad(contents) {
       const url = (details && details.url) || ''; if (!/^https?:/i.test(url) || (details && details.isMainFrame === false)) return;
       if (!ctxMgr || !siteSettings || siteSettings.get(url, 'identity') !== 'engine') return;
       const ctx = ctxMgr.contextForSession(contents.session);
-      if (ctx && !(ctx.profile && ctx.profile.engine)) ctxMgr.useEngineIdentity(ctx.id, { reason: 'site-remembered' }).catch(() => {});
+      // the load that started went out under the old identity and route (found 2026-12-11: chatgpt.com, ERR_CERT_AUTHORITY_INVALID): it is
+      // stopped, and loaded again once the switch is whole
+      if (ctx && !(ctx.profile && ctx.profile.engine)) {
+        try { contents.stop(); } catch (_) {}
+        ctxMgr.useEngineIdentity(ctx.id, { reason: 'site-remembered' }).then((r) => { if (r && r.ok && !r.already && !contents.isDestroyed()) contents.loadURL(url); }).catch(() => {});
+      }
     } catch (_) {}
   });
 }

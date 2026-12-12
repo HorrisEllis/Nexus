@@ -23,12 +23,35 @@ meta:
 phases:
   SR1_the_supervisor_is_the_service:
     status: OPEN
+    expanded_2026_12_11_clean_stop_an_eg_hook_the_service_asks: >-
+      James, 2026-12-11, after the inference door and the Copilot chat server each ignored COS's stop and left COS parked in "restarting" (an OS
+      force-kill did not take them down either), asked where the door should live — "bake the door into cos ui or the service?" — and, told the
+      door stays inference's by sovereignty and the real bug is that it never stops cleanly: "if you do, make it an eg file hooked into the
+      service." The root cause, read in the tree 2026-12-11: an Emerge system only ever SENDS signals (inference/server.eg proc_signal(pid,15)
+      then (pid,9)); nothing lets it RECEIVE a stop and close its own port. COS's stop is an OS signal the Emerge-built exe does not catch, so it
+      hangs; COS waits; the window shows "restarting" forever.
+      The clean stop, his way (an .eg hooked into the service): COS's service does not fire an OS kill at a process that ignores it. It asks the
+      system through its own drawbridge — a `stop` hook, an .eg file the system serves beside its other routes (the door already serves /health,
+      /api/web/*). The hook stops the system taking new work, lets what is in flight finish within a budget, closes its port, and exits; its
+      heartbeat stops, so COS's supervisor sees it down with no kill (§5.17 systems announce themselves — a stop is announced too). Only if the
+      hook does not answer or the port does not close within the window does the service fall back to the OS signal it sends today. Sovereign
+      (the system stops ITSELF; the service only asks — §5.9, one system's stop never reaches into another), Emerge (§17.13), its own file
+      (§3.5), reusable by every Emerge system after the door and Copilot.
+      The coder's readings, to confirm: (a) the stop hook is a drawbridge route each Emerge system serves (inference/stop.eg for the door; the
+      same shape lifted per system, not one shared process — §5.15); (b) COS's service (cos/manager/supervisor.js stop path) calls it first,
+      waits for the port to close or the heartbeat to stop, and keeps the OS proc_signal only as the timed fallback; (c) the window's Stop and
+      Restart buttons drive the same service stop, so a door or Copilot update becomes one click (stop clean → rebuild on changed sources,
+      inference.eg build_door() → start), no manual exe swap and no stuck "restarting".
+    axioms: ["§5.9 sovereignty: a system stops itself; the service asks, never reaches in", "§5.17 systems announce themselves (a stop too)",
+             "§5.18 the gate is the file", "§3.5 smallest unit first, its own file", "§17.13 Emerge only"]
     depends_on: []
-    files: [cos/manager/service.js, cos/manager/supervisor.js]
+    files: [cos/manager/service.js, cos/manager/supervisor.js, inference/stop.eg, inference/door.eg]
     does: >-
       COS's Windows service is the supervisor's own process: it starts with Windows, owns every system's process and port, and outlives the
-      window. The window (the app) is only a view on it: it never starts a second copy and never stops the service by closing.
-    proof: "after a reboot the systems are up before the window opens; closing and reopening the window changes nothing"
+      window. The window (the app) is only a view on it: it never starts a second copy and never stops the service by closing. A system is
+      stopped by its own `stop` drawbridge hook (an .eg file) that the service asks — it closes its port and exits cleanly; the OS signal is only
+      the timed fallback when the hook does not answer (expanded 2026-12-11, "make it an eg file hooked into the service").
+    proof: "after a reboot the systems are up before the window opens; closing and reopening the window changes nothing; COS's Stop closes the door through its stop hook and the port is free in under the window, with no OS kill; a door whose hook never answers is killed on the fallback, said"
   SR2_engines_beneath_the_supervisor:
     status: OPEN
     depends_on: [SR1_the_supervisor_is_the_service]

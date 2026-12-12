@@ -364,13 +364,45 @@ phases:
     proof: "each try in the node view names its method and its tool; a try with none says so"
   PC46_find_and_map_the_gaps_second:
     status: OPEN
+    expanded_2026_12_11_signal_to_noise_the_law_as_the_front_gate: >-
+      James, 2026-12-11, after Copilot took "lets build something" and built something: "needs to reject the statement, or treat the end li\ke
+      a gap." · "lets build something <gap>" · "we use gaps for empty spaces, amiguity, uncertainty, missing dependancy, file, context, etc." ·
+      pointed at the intelligence system core ("gap hunter, gap field, liminal space, all of the intelligence system"), then named the frame:
+      "signal to noise." Asked whether this step is a true gate (the build never runs on a noise request) or scores-and-builds-anyway, and whether
+      to hardcode it: "yes. nothing hardcoded. workflow steps we can edit."
+      So this second step — find and map the gaps before the next step — is Intelligence's own law made the front gate of every request. The law
+      already exists and is unused on the request path: intelligence/topo-kernel/snr.js, "Signal/Noise Root. The law of the system. Nothing
+      downstream ever sees noise." · below threshold dropped, above real. Today its eight gates (entropy, variance, consistency, fidelity,
+      causality, pattern, implicit-memory, Bayesian trust) score only the numeric relational-field signals; the request/intent never passes
+      through it. "lets build something" has no object: it fails the fidelity gate (a signal must declare its field) and the entropy gate (no
+      information), so it is dropped — held as a gap, not passed to RAID to build. The drop's reason IS the gap: the REFERENCE / DEFINITIONAL
+      gap that intelligence/liminal/index.js declares in its GAP_TYPE enum but no detector ever emits (the taxonomy's empty slot — the one piece
+      genuinely to build; every other part is reuse). The gap is held in intelligence/liminal-space (hold → resolve/dissolve) and carried through
+      intelligence/gap/predicate (predicate, truth floor, TTL, closure), and surfaced to him; the run holds at step 2 and does not proceed. He
+      fills it, or picks a branch (PC44, PC47). This is his confirmed behavior: SNR is the gate on every request, noise held back before RAID
+      sees it.
+      Nothing hardcoded (§11.5; his dynamic law, §DYNAMIC-TENSION 2026-08-23 "no hardcoded. dynamic updating over time"): the threshold, the gate
+      weights and the detector's rules live in the editable step node (the .pipeline box, PC1; edited/debugged/removed/managed as a step, PC48),
+      never baked into the code. The gates are the workflow steps he can edit: each SNR gate is a step of the gap-finder, shown and editable on
+      the canvas, method per gate agnostic (his 2026-11-20 "set the method or framework per gate or step"). Read as the relational field the law
+      stands for, not a hardwired gate (architecture-spec ADDENDUM 2026-12-10, "we stop using gates. we use relational fields").
+      The coder's readings, to confirm: (a) this step (PC46) is where signal-to-noise lives — his 2026-12-02 "find all gaps then the next step"
+      and his 2026-12-11 "signal to noise" are the same step; (b) SNR (topo-kernel) is its engine, applied to the request through an
+      intent→signal adapter so the existing gates score a request; (c) the new detector fills the REFERENCE / DEFINITIONAL slot, nothing else new.
+    axioms: ["§5.17 systems announce themselves", "§5.18 the gate is the file (read as the relational field, 2026-12-10)",
+             "§11.5 every measure against its own baseline; dynamic, not hardcoded", "§8.6 reuse before build", "§3.5 smallest unit first, its own file",
+             "§17.13 Emerge only", "his 2026-12-02 all unknown is a gap"]
     depends_on: []
-    files: [cos/build/build-phase.js, cos/build/backplan.eg]
+    files: [cos/build/build-phase.js, cos/build/backplan.eg,
+            intelligence/topo-kernel/snr.js, intelligence/liminal/index.js, intelligence/liminal-space/index.js, intelligence/gap/predicate.js,
+            raid/copilot/chat/server.js]
     james: '"need to be able to pick what my framework comes up with. also i need to be able to see the methods and tools used. also second step should be find and map missing files, context, dependancies, relationships, uncertainty and ambiguity. find all gaps then the next step. also branches for alternative timelines, ideas, fallbacks, solutions," (2026-12-02, on the node view of EMB3_the_autocorrect: "open loop · branches from section 0 (proposed, yours to take)")'
     does: >-
       The second step of every run: find and map what is missing (files, context, dependencies, relationships, uncertainty, ambiguity), every
-      gap written as a node, before the next step starts. A gap the run cannot close goes to him as a question.
-    proof: "a run on a piece with a missing file and an unclear word stops at step 2 with both gaps mapped; filled, it goes on"
+      gap written as a node, before the next step starts. A gap the run cannot close goes to him as a question. Its engine is Intelligence's SNR
+      law (topo-kernel), applied to the request itself: a request below the signal threshold is noise, held as a REFERENCE/DEFINITIONAL gap, and
+      the run does not proceed (expanded 2026-12-11, "signal to noise").
+    proof: "a run on a piece with a missing file and an unclear word stops at step 2 with both gaps mapped; filled, it goes on; 'lets build something' is dropped by SNR as a REFERENCE gap and nothing is built until he fills or branches it"
   PC47_branches_as_alternative_timelines:
     status: OPEN
     expanded_2026_12_09_an_immense_amount_branches_can_do: >-

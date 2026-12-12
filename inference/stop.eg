@@ -1,0 +1,42 @@
+// inference/stop.eg — the door's stop hook (SR1, docs/2026-11-26-cos-service-and-resources-phasemap.spec, expanded 2026-12-11).
+// James Brooks, 2026-12-11: "if you do, make it an eg file hooked into the service." · asked where the door should live, "bake the door into
+// cos ui or the service?", and told it stays inference's by sovereignty and the real bug is that it never stops cleanly.
+// COS's service asks this instead of firing an OS kill at a process that ignores it: the door stops taking new work, lets what is in flight
+// finish within a budget, then exits — its heartbeat stops, so the service sees it down with no kill (§5.17). Sovereign (the door stops ITSELF;
+// the service only asks — §5.9), its own file (§3.5). The same shape lifts to any Emerge system. Found 2026-12-11: the door only ever SENT
+// signals (server.eg proc_signal), never caught one, so COS's stop hung it in "restarting".
+
+/** how long in-flight jobs may finish before the door exits anyway (their state is on disk; a restart resumes them) */
+let DRAIN_MS = 15000
+
+/** mark the door stopping: no new work is taken, and in-flight work has until stop_by to finish */
+fn begin(st, now) {
+  var s = st
+  s.stopping = now
+  s.stop_by = now + DRAIN_MS
+  return s
+}
+
+/** is a stop under way? */
+fn is_stopping(st) = get(st, "stopping", 0) > 0
+
+/** jobs still running (not finished): the door waits on these before it exits */
+fn in_flight(st, finished) {
+  var n = 0
+  for j in st.jobs { if not finished(j) { n = n + 1 } }
+  return n
+}
+
+/** ready to exit? stopping, and nothing is in flight or the drain deadline has passed */
+fn ready(st, now, finished) {
+  if not is_stopping(st) { return false }
+  if in_flight(st, finished) == 0 { return true }
+  return now >= get(st, "stop_by", now)
+}
+
+/** the line said when it exits, for the ledger */
+fn why(st, now, finished) {
+  let n = in_flight(st, finished)
+  if n == 0 { return "all jobs finished" }
+  return "drain deadline reached; " + str(n) + " job(s) still running, kept on disk and resumed on restart"
+}
