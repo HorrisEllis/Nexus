@@ -198,6 +198,34 @@ addendum_2026_11_29_internet:
 # clear-glass/src/downloads/artifact-chat-index.js); a job a restart left unfinished is marked interrupted; the ledger is the index and names
 # the job; the model server's job id rides on both (&j=). Node envelope, no JSON. Proof: clear-glass-lite-infer IN-07..IN-10; web.test.eg 11/11.
 #
+# ADDENDUM 2026-12-11 (CGE7, mapped not built) — the web engine is the FULL Clear Glass, not Lite; keep login-as-a-model (his, §8.8 the newer wins)
+# James, 2026-12-11, after Lite failed to read chatgpt.com's answer ("no reply found on chatgpt") while the full Clear Glass's Claude login
+# answered, and he saw the real ChatGPT app answer fine: "why can't we just use the full copilot like this?" · "no hook in clearglass. the full
+# one." · (shown ClearDriver/bookmarks/element-engine already exist) "cleardriver. element engine. macros. bookmark urls. what about hooking
+# bookmarks into the cleardriver and element engine." · asked to confirm the rewire: "yes but keep the app login."
+# The decision (reverses CGE5 0.60.890–892's "logins through Clear Glass Lite"): the model server's web path points at the FULL Clear Glass's
+# AC18 door (clear-glass/src/ai/door.eg, served at :7702 /cli/ai/*), not Lite. Login-as-a-model is KEPT — that door already serves it. Lite's
+# infer engine (clear-glass/lite/infer/, CGE5) is retired as the web engine, archived not deleted (§0.3). Why: the full Clear Glass already has
+# the proven, configurable pipeline Lite reinvented and hardcoded — ClearDriver (clear-glass/src/driver/cleardriver.eg, BM2) routes a job to a
+# bookmark by url+account with fallback, the element engine (page/element-gate.js, providers/selector-assign.js) fills/reads elements PICKED PER
+# SITE (autofill.field.*, cleardriver.answer, cleardriver.busy — nothing hardcoded), and the seeded macro ("ask <provider>") pastes+sends. His
+# 2026-12-06 words are already in cleardriver.eg's header: "we only load a bookmark by url and the system knows what to do"; "fallback routing
+# from bookmarks alone"; "any site and element. Using the element engine and per site settings".
+# The contract found (clear-glass/src/ipc/bridge.js:336, ai/door.eg, ai/logins.eg, ai/ask.eg), ready to build against, no re-discovery:
+#   GET  :7702/cli/ai/models  -> { ok, models: [ { id:"web:<account>", label, provider, accountId, bookmark, macro } ] }
+#   GET  :7702/cli/ai/logins  -> { ok, logins: [ { provider, name, url, askable, accounts:[{id,label,signedIn,bookmark,macro}] } ] }
+#   POST :7702/cli/ai/ask     { model|accountId, prompt } -> { done: { ok, text, model, label } | { ok:false, why } }   (bridge _aiRun drives ask_start/ask_next to done; blocking, one call — no queue/poll)
+#   POST :7702/cli/ai/login { provider, accountId? } · /logout { accountId } · /rename { accountId, label }
+#   JSON both ways (CGE5's "no json!" was Lite's; the full door is JSON). Clear Glass (full) is woken by COS when a web model is asked, in place of clear-glass-lite.
+# The build (CGE7), its files: inference/web.eg + web-call.eg (JSON + /cli/ai/*, port 7702, PROCESS "clear-glass"; models/answer parsers rewritten
+#   from plain-text to JSON; web.eg's events/jobs drop — the full door has no ledger routes); inference/door.eg (/api/web/* -> /cli/ai/*; a web
+#   model's ask is one blocking /cli/ai/ask, not the queue/poll loop); inference.eg (web_* hooks; web_events/web_jobs/web_job retired; W.PROCESS
+#   "clear-glass"); clear-glass/lite kept, archived as the web engine (§0.3). Then rebuild door.exe (clean via the SR1 stop hook, 0.60.892) and deploy.
+# Not code, his per site (so a login actually answers, same as Lite needed): the full Clear Glass running; the login signed in with its bookmark
+# tagged "model" and a macro bound (login flow seeds it); cleardriver.allowed on for the site; and the ANSWER ELEMENT picked (cleardriver.answer)
+# so ClearDriver knows where the reply is — this is the per-site element pick, his accounts. The coder's reading of "keep the app login" as "keep
+# login-as-a-model, only swap the engine from Lite to the full Clear Glass" is to confirm.
+
 # CGE6 (mapped, not built; his, 2026-12-11: "also using the adblocker. like in the raid chat. they neeed to be able to step into the copilot hat.
 #   be used in the pipeline, emerge, etc")
 #   depends_on: [CGE5_sign_in_buttons_like_app_passwords]

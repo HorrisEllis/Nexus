@@ -56,7 +56,7 @@ fn ids_in(path) {
 
 /** each message not yet in the ledger appended, in order: { added, skipped, head } */
 fn append(path, msgs) {
-  let seen = ids_in(path)
+  var seen = ids_in(path)
   var head = LF.open_ledger(path).head
   var added = 0
   var skipped = 0

@@ -42,6 +42,15 @@ phases:
       waits for the port to close or the heartbeat to stop, and keeps the OS proc_signal only as the timed fallback; (c) the window's Stop and
       Restart buttons drive the same service stop, so a door or Copilot update becomes one click (stop clean → rebuild on changed sources,
       inference.eg build_door() → start), no manual exe swap and no stuck "restarting".
+      His follow-up, 2026-12-11, after the orphan: "thats why it should hook into the service. then service can kill it. like a sub system or
+      using the service as a field or isolated ssubsystem." The guarantee behind the hook, and the root fix: the service is the ONE long-lived
+      owner of every system — each hooks into the service as a subsystem (a field, isolated), spawned BY the service and parented to it, never by
+      an ephemeral window instance. So the graceful /stop is the first path, and the service's ownership is why a kill always works when the hook
+      does not. 2026-12-11's orphan proved the gap: Copilot (pid 11492) was spawned by a COS window instance (pid 16376) that had since died, so
+      the running service never owned it and could not stop it (Access denied, even elevated); it had to be killed by hand. The fix is that no
+      system is ever spawned by the window: the service (SR1) spawns and owns them all, matching his architecture (docs/architecture-spec,
+      "cos.exe supervises the service and systems in nexus"; "each system hooks into the service as a subsystem"). Reading to confirm: the window
+      (the app) only ever asks the service to start/stop/restart; it never spawns a system itself, so a closed or crashed window orphans nothing.
     axioms: ["§5.9 sovereignty: a system stops itself; the service asks, never reaches in", "§5.17 systems announce themselves (a stop too)",
              "§5.18 the gate is the file", "§3.5 smallest unit first, its own file", "§17.13 Emerge only"]
     depends_on: []
