@@ -94,8 +94,27 @@ class Controller {
   }
   importZip(zipPath, o = {}) { const r = this.store.importZip(this.root, zipPath, o); if (r.ok && !r.already) this.emit({ type: 'imported', project: r.project, version: r.version }); return r; }
   scanInbox(o = {}) { const rs = this.store.scanInbox(this.root, o); for (const r of rs) if (r.ok && !r.already) this.emit({ type: 'imported', project: r.project, version: r.version }); return { ok: true, results: rs }; }
-  switchTo(project, version) { return this._exclusive(project, `switching to ${version}`, () => this.sw.switchTo(this.root, project, version, this.opts)); }
-  rollback(project, { restoreData = false } = {}) { return this._exclusive(project, 'rolling back', () => this.sw.rollback(this.root, project, { ...this.opts, restoreData })); }
+  // 2026-12-11 (COS 0.13.0) — his "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP": with a folder linked, switching to an installed
+  // version updates that folder (store.updateLinked: stopped first, his data kept, each replaced file backed up) and starts it again
+  async switchTo(project, version) {
+    const st = this.store.list(this.root, project)[0];
+    if (st && st.linked && st.linked.present) return this._linkedSwap(project, `updating the linked folder to ${version}`, () => this.store.updateLinked(this.root, project, version));
+    return this._exclusive(project, `switching to ${version}`, () => this.sw.switchTo(this.root, project, version, this.opts));
+  }
+  async rollback(project, { restoreData = false } = {}) {
+    const st = this.store.list(this.root, project)[0];
+    if (st && st.linked && st.linked.present) return this._linkedSwap(project, 'rolling the linked folder back', () => this.store.rollbackLinked(this.root, project));
+    return this._exclusive(project, 'rolling back', () => this.sw.rollback(this.root, project, { ...this.opts, restoreData }));
+  }
+  async _linkedSwap(project, what, fn) {
+    const was = await this.rt.status(this.root, project);
+    if (was.running) { const s = await this.stop(project); if (s && s.ok === false) return { ok: false, error: `${project} would not stop, so nothing was changed: ${s.error}` }; }
+    const r = await this._exclusive(project, what, async () => fn());
+    this.emit({ type: 'linked.updated', project, ok: !!r.ok, version: r.to || r.version || null, error: r.error || null });
+    if (!r.ok) return r;
+    const st = was.running ? await this.start(project) : null;
+    return { ...r, started: !!(st && st.ok), ...(st && !st.ok ? { startError: st.error } : {}) };
+  }
   // MG35 — a linked folder (his own Nexus) is started in place, before any zip version
   link(project, folder) { const r = this.store.link(this.root, project, folder); if (r.ok) this.emit({ type: 'linked', project, dir: r.dir, version: r.version }); return r; }
   unlink(project) { const r = this.store.unlink(this.root, project); if (r.ok) this.emit({ type: 'unlinked', project }); return r; }
