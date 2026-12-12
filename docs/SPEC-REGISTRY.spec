@@ -2116,3 +2116,7 @@ spec:
 # ── ADDENDUM 2026-12-06 (0.60.744) — clear-glass/spec/cleardriver.spec ─────────────────────────────────────────────────────────────────
 # James, 2026-12-06: "Cleardriver. That would make it so much simpler" · "I want it agnostic." · "ClearDriver first"
     | `clear-glass/spec/cleardriver.spec` + `docs/2026-11-05-bookmark-macros-phasemap.spec` (BM2) | 1.0.0 — ClearDriver's decision in Emerge: a job to a bookmark (uuid, or url per account with the no-account fallback), each value to the element picked for its name, a site only once switched on, the submit held for him; the door into the page to build | partial | James: "yes. simple. elegant. per account. so we can do fallback routing from bookmarks alone." |
+# ADDENDUM 2026-12-12 — registered: the other half of his 2026-12-10 architecture (mapped only). James, 2026-12-12: "finish the other half of the
+# 12-10" · his calls: "Both ways" (map and terrain) · "The drawbridge first" (the CRF-CIE-EG edge) · "The audio engine" (the first kind).
+# Phases OH1a-OH5, graphs beside each owning system (…/phases/2026-12-12-architecture-other-half/).
+    | `docs/2026-12-12-architecture-other-half-phasemap.spec` | 0.0.1 mapped — the drawbridge refuses what is not CRF-CIE-EG (askers first); the audio engine as a kind; input through WARP 2; map and terrain both ways; the axioms' gate words (his) |

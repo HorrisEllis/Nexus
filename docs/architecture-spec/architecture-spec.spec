@@ -1102,3 +1102,16 @@ proven fixed point; the autocorrect's rules and the contract's words held as dat
 change Emergence's and EGX's layers but not yet Emerge's own (0.60.875 open: "load lang/foreign as an actual dropped-in zip once the autocorrect
 is zip-aware"); each layer keeps its own ledger, so a why chain that crosses the layers (a pixel → the zip → the component → the compiler build)
 is not built.
+
+## ADDENDUM 2026-12-12 — the 2026-12-10 "to confirm"s, settled by him; the other half mapped
+James Brooks, 2026-12-12: "finish the other half of the 12-10". Asked the open readings side by side, he chose:
+- Part 6, map and terrain: "Both ways" (over "the spec leads, the project reported back"). A spec's change flows into the project and a project's
+  change is written back into its spec; each crossing a WARP 2 link; a change on both sides is said, never merged silently.
+- Part 1, "emerge should be enforcing crf-cie-eg", where first: "The drawbridge first" (over "everything Emerge reads" and "only what Emerge
+  writes"). Asks are refused unless CRF-CIE-EG; source files stay UTF-8 for GitHub, editors and models. Found while mapping (the coder's): the
+  JavaScript askers move first, through Emerge's own encoder program, so the refusal breaks nothing and adds no JS encoder.
+- Part 2, the first kernel, engine or runtime re-expressed as a kind: "The audio engine" (over RAID's runner and lib/ the kernel), built with
+  Emergence's EMG21/EMG22 so it is a kind from its first line.
+Already done of the other half (read 2026-12-12): no gates in Emerge's core (0.60.872, 0.60.876); the field graph (emerge/emerge/field/process.eg,
+W6); every ledger as WARP 2 links (ledger_warp.eg); the spec compiler SE1-SE11. The "Missing" line above is superseded in part by these (kept, §0.3).
+What is left is mapped: docs/2026-12-12-architecture-other-half-phasemap.spec (OH1a-OH5).

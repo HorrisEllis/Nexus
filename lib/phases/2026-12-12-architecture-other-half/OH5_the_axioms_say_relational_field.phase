@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-12-architecture-other-half-phasemap.spec::OH5_the_axioms_say_relational_field
+type: phase
+id: docs_2026-12-12-architecture-other-half-phasemap.spec::OH5_the_axioms_say_relational_field
+context: >-
+  pipeline phase OH5_the_axioms_say_relational_field of
+  docs/2026-12-12-architecture-other-half-phasemap.spec
+intent: null
+summary: OH5_the_axioms_say_relational_field (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1797095035527
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035527
+lastSeenAt: 1797095035527
+fingerprint: null
+payload:
+  id: OH5_the_axioms_say_relational_field
+  map: docs/2026-12-12-architecture-other-half-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/AXIOMS-v3.1.md
+    - docs/CLAUDE.md
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 239470d188fd0957

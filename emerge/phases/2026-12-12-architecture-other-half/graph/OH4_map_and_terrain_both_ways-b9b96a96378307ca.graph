@@ -1,0 +1,64 @@
+envelope: 1
+uuid: nexus-export-graph-phase:OH4_map_and_terrain_both_ways:b9b96a96378307ca
+type: graph
+id: phase:OH4_map_and_terrain_both_ways:b9b96a96378307ca
+context: dependency graph of phase OH4_map_and_terrain_both_ways
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797095035525
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035525
+lastSeenAt: 1797095035525
+fingerprint: null
+payload:
+  for: OH4_map_and_terrain_both_ways
+  kind: phase
+  repo: null
+  hash: b9b96a96378307ca
+  nodes:
+    - path: emerge/emerge/lang/cie/js/chunks.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/spec/emit.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 7
+    deps:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+    dependents: []
+    upstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE0_the_census_and_the_old_noise
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE2_identity_context_intent
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE3_contract_and_end_state
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE5_reuse_from_pillar_first
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+    downstream: []
+    blockedBy:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 7 · blocked by OH3_input_through_warp_2
+      - 'depends on (2): SE9_emit_what_is_determined, OH3_input_through_warp_2 · all upstream 10'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+        kind: declared
+      - from: docs/2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+        kind: declared
