@@ -80,3 +80,8 @@ mode line is mode lossless, so every version 1 file stays valid. The names are t
 Corrected the same day, his question "wouldnt a gate be a relational field?": yes. The "gate" header line above is not a gate but the relation
 between the graph's, the residual's and the lossless body's fields (size, editability, speed), weighted by what the caller asks (his 2026-12-10
 "we stop using gates. we use relational fields"). Its name is his.
+Expanded the same day (his: "relational fields as gates to make them dynamic and fluid"; Looking Glass map (ac)). Fields, decided once by the
+encoder and written in the header: keep the graph or not (size, decode cost, the device's play budget, what the graph explains); budget and
+kinds; what edit does with the residual. Invariants, never fluid: decoded audio exact; the render identical everywhere (the kernels a file used
+pinned by hash, never changed once a file depends on them); a broken or newer file refused with its cause. A decoder never re-runs the field.
+Constraints open for him: edit is not lossless; stems carry a residual stem; decode cost weighs in, a tie keeps lossless; "auto" is the search.
