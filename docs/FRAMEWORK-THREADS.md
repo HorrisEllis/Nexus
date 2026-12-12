@@ -1002,3 +1002,33 @@ Conceptual: it shaped the plan; nothing has run.
   - P2: on the bench's units, a 3B held to the per-unit grammar from the allowed set passes the checker on the first try more often than
     held to today's fixed shapes.
   Each fails if under its bar. Evidence: open.
+
+## T28 — "using my framework?": his toolkit on "Nexus for the records of the world" (the recipe encoder), 2026-12-12 (conceptual)
+His words, 2026-12-12, after the hostile benchmark (Looking-Glass apps/emergence/docs/benchmarks/2026-12-12-eg-vs-every-codec.md) showed
+the .eg wins only on what Emerge makes, and the coder said records of the world need an encoder: "you mean like nexus for the records of the
+world?" · "using my framework?". Run by the coder through Fractal Invariance (steps 28-36), End-State Innovation, Micro to Macro and Section 10.
+Status: **conceptual** (nothing ran). Readings and imports are the coder's, to judge.
+- Meta-assessment: the problem is not "compress recordings" (FLAC, and now Emerge's own FLAC, 0.60.895, do that). It is a record that says
+  what made it, can be edited, and proves its playback. Smallness follows from that.
+- Essence: a recording = its causes (instrument, notes, settings, room) + chance (noise, breath, imperfection). A recipe holds the causes;
+  what it cannot explain is a residual.
+- Assumptions named: (1) a format stores results (who benefits: the codec ecosystem); (2) compression is lossless or lossy, a third kind is
+  missed: causal, recipe + an exact residual, lossless and smaller; (3) the encoder must explain everything, when a partial recipe still
+  shrinks the residual; (4) one model explains all, against his 2026-12-10 "core would be defined by kind": each recording routed to the kinds
+  that explain it.
+- Skeleton (the invariant at every scale): file = recipe (kinds and their constraints, a relational field) + residual (Emerge FLAC) +
+  fingerprint. The encoder is end state first: the recording is the end state; guesses are steps, each rendered and compared; sigma measures
+  the deviation, delta the gap (his CF1). The same loop at sample, note, phrase and song: fractal.
+- Compounding: every verified recipe is a crystal (EQ1) and a row of the training ledger (OL10); a base model learns to propose recipes, his
+  2026-11-20 aim, so the search gets cheaper as it is used.
+- Hostile: (a) a live voice in a room: the residual is nearly all of it, saving near zero; (b) cheating: a "recipe" as large as the data. Gate,
+  the invariant that stops it: recipe + residual must be smaller than Emerge FLAC alone, else FLAC is stored; the fingerprint makes the whole
+  exact either way; (c) cost: each guess is a render, 0.74x of real time at 0.60.896; a song's search is thousands of renders.
+- Micro to macro: micro, the riff's cutoff found from its own sound; meta, any recording as causes + chance; macro, an archive of the world as
+  explanations (stems, speech as words + a voice, screens as components).
+- Predictions, registered before any run (the coder's; grade B at most):
+  - P1: the riff rendered at an unknown cutoff, searched over the cutoff alone, is found exactly (residual zero), recipe + fingerprint under
+    2 KB against Emerge FLAC's ~170 KB.
+  - P2: on the parallel session's ten-material corpus (map (x)), synth material made by another engine: recipe + residual under 50% of FLAC.
+  - P3: acoustic instruments, 5-20% under FLAC. P4: a live voice in a room, under 5%.
+  Each fails if outside its bar. Evidence: open.
