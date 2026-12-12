@@ -1032,3 +1032,6 @@ Status: **conceptual** (nothing ran). Readings and imports are the coder's, to j
   - P2: on the parallel session's ten-material corpus (map (x)), synth material made by another engine: recipe + residual under 50% of FLAC.
   - P3: acoustic instruments, 5-20% under FLAC. P4: a live voice in a room, under 5%.
   Each fails if outside its bar. Evidence: open.
+- Correction, 2026-12-12 (the coder's): this thread's sources called the recipe encoder "EMG33". EMG33 is his own lossless format
+  (emerge/media/emg33.eg, in progress in a parallel session), the residual's natural home here in place of Emerge FLAC. The recipe encoder
+  is unmapped. The gate in Hostile (b) then reads: recipe + residual must be smaller than EMG33 alone.
