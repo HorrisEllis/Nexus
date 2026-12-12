@@ -1102,3 +1102,47 @@ proven fixed point; the autocorrect's rules and the contract's words held as dat
 change Emergence's and EGX's layers but not yet Emerge's own (0.60.875 open: "load lang/foreign as an actual dropped-in zip once the autocorrect
 is zip-aware"); each layer keeps its own ledger, so a why chain that crosses the layers (a pixel → the zip → the component → the compiler build)
 is not built.
+
+## ADDENDUM 2026-12-12 — Nexus's shape: COS, RAID, Cortex; Loom and Architect retired (his)
+James Brooks, 2026-12-11/12, in order: "cos canvas, pipepine and workflop engine need to be in raid. each as modules." · "like i want to be
+able to add a system in cos ui. and import a zip like the idearium pipeline. or pull from git like." · "i want the pipeline and workflow, and
+emerge, integrated better, espcially with ideariuunm" · then: "nexus: cos. Raid, intelligence becomes a module of raid. pipeline, automation
+engine, canvas" · "merge cos and idearium. evventually rebuild both in emerge. like the system compartments in cos ui, also map onto the former
+idearium ones." · "cortex, would have the graphs, each systems long term data. all memory, models, learning, failure modes, complete book
+keeper, well organized and sorted and tracked and tagged." · "raid would merge, clearglass a module of raid?. copilot would have access to all
+of the data." · "cos/superviser is nexus" · "raid is the relational field/event bus. each core connects through raid. like a module/" ·
+"versionmium merges with cos" · "loom gets retiredd and deleted. same with architect system". Also, 2026-12-11: "compartment os and cos are
+the same project". All logged in Idearium (raid/pipeline/idearium/data/ideas, 2026-12-11/12).
+Built on: 2026-12-04 ("raid is the reasoning engine. it all routes through it" · "its the hub") and part 4 above, 2026-12-10 ("we stop using
+gates. we use relational fields"; every core already hooks into raid/core/field.eg).
+
+Reading (the coder's, to confirm), three systems:
+  COS = Nexus itself. Its supervisor is what runs Nexus; COS and Compartment OS are one project. Into it: Idearium (its compartments and
+    COS's system compartments become one list: an Idearium project is a COS compartment), Versionium (versions, snapshots, roll back: COS
+    already rolls back a dropped zip, 0.60.893). Add system takes a folder, a zip or a git URL; the zip and the clone use the ingest Idearium
+    has (lib/zip-ingest.js, lib/repo-git.js), so one import is a COS system and an Idearium project at once. Later: both rebuilt in Emerge.
+  RAID = the relational field and event bus. Every core connects only through it. Its modules: intelligence, pipeline, automation engine
+    (workflow), canvas, copilot (raid/copilot today), clear-glass (asked, "?", to confirm).
+  Cortex = the long-term book keeper of every system: graphs, memory, models, learning, failure modes; organised, sorted, tracked, tagged.
+    Copilot reads all of it.
+  Retired and deleted: Loom, Architect.
+
+What is there today (read 2026-12-12, from the code):
+  - raid/: pipeline (.eg), automation engine (raid/automation), Idearium (raid/pipeline/idearium), copilot (raid/copilot), reasoning, core
+    (field.eg, systems.eg). The canvas, the pipeline editor and the workflow pages are still in cos/ui (canvas, pipeline-editor, pipelines,
+    automation). Idearium's process is RAID's process today (raid/raid.cos, :4800): moving Idearium to COS moves RAID's running process.
+  - intelligence/ (648 files) began as cortex/intelligence (its own header says so). cortex/ (579) holds memory, memory-systems, gap-finder.
+  - versionium/ (1,180) is its own server with changelogs every release writes (versionium/changelogs).
+  - clear-glass/ (1,816) now holds Lite and the web logins' inference (CGE5, 0.60.890-0.60.892); Guardian (666) was stripped into it.
+  - loom/ (399) is still used: its scanners (phasemap-map, capability-map, source-map, stub-finder, mock-data-finder) by lib/agent-tools,
+    lib/loom-map.js, lib/atlas-generate.js, lib/nexus-self/systems.js and 52 test files. architect/ (118): architect/service.js by lib (hooks,
+    uid, cli, contracts, nexus-self) and raid/reasoning. Deleting either breaks these until each caller is moved or retired.
+  - Not named by him (to confirm where they go): guardian, inference, orchestrator (holds cos-ui-door.js), diagnostic, pillar, lib, warp,
+    erosmancer, components; emerge stays its own (project boundaries, 2026-12-10).
+
+Open, to confirm with him: "raid would merge" (merge with what?); clear-glass in RAID (the "?"); Idearium out of RAID into COS (it reverses
+2026-12-04's "Idearium under raid/"); what of Loom's scanners lives on (in Cortex, or retired with Loom); where Architect's hooks and spec go.
+Order (the coder's proposal): (1) Add system from a zip or git in COS, one import into COS and Idearium; (2) canvas, pipeline, workflow as
+RAID modules, their pages out of cos/ui; intelligence into RAID; (3) Loom and Architect: callers moved or retired, then both deleted
+(git keeps their history); (4) Versionium and Idearium into COS; (5) Cortex as the book keeper, copilot reading it; (6) COS and Idearium in Emerge.
+Not yet built, said: all of it.
