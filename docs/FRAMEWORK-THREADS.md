@@ -1056,3 +1056,17 @@ Status: **open**. Written and committed before any file below was chosen, fetche
   - Why these bars: the held-out music median was 4.88 % (lowest 0.92 %); environmental sound is noisier and many clips are padded with
     silence, so the margins are expected lower. Each prediction fails if outside its bar; a failure is kept and its cause named.
 - **Evidence:** open.
+- **Evidence, 2026-12-12 06:41-06:47 (after the prediction's commit 51722f8c at 06:37:05):** the ten files by the rule: dog 1-100032-A-0, cat
+  1-34094-A-5, rain 1-17367-A-10, water drops 1-12653-A-15, crying baby 1-187207-A-20, footsteps 1-155858-A-25, door knock 1-101336-A-30,
+  washing machine 1-21896-A-35, helicopter 1-172649-A-40, train 1-119125-A-45. Encoder hash checked equal to the registered 3ce1c9d8… before
+  the run. Every competitor file bit-identical.
+  - P1 **held**: 10 of 10 decode identical.
+  - P2 **held**: EMG33 smaller than the bar on 10 of 10.
+  - P3 **held**: median saving 3.83 % (1.49 % train to 5.58 % crying baby); total 1,703,039 B against 1,766,991 B, 3.62 %.
+  - P4 **held**: xz smaller than EMG33 on 0 of 10 (no clip here was padded enough; the weak case was not exercised, said).
+  - Per file, the bar / EMG33 (bytes): dog 14,581 / 14,299 · cat 220,299 / 214,126 · rain 173,737 / 166,255 · water drops 186,747 / 179,384 ·
+    crying baby 179,741 / 169,708 · footsteps 202,536 / 198,045 · door knock 97,657 / 93,830 · washing machine 189,063 / 181,994 · helicopter
+    314,978 / 300,535 · train 187,652 / 184,863.
+  - Grade **B** (a prediction written first, a baseline, the numbers; run by the same hands that built it). Bias named: the coder wrote the
+    predictions, chose the selection rule and ran it; the bars were set conservatively below the music result. Grade A needs his run or a
+    stranger's.
