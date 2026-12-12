@@ -160,5 +160,22 @@ const RUN_TAG = `unit-test-${Date.now()}`;
     assert.deepStrictEqual(Object.keys(f).sort(), ['domain', 'entry', 'severity', 'system', 'type', 'uuid'].sort());
   });
 
+  await test('SG-001', '0.60.897 "seperate the gaps": two gaps of one type in one system, about different components, stay two gaps', async () => {
+    const a = gapField.report({ type: `sg-type-${RUN_TAG}`, body: 'a', source: `sg-src-${RUN_TAG}`, component: 'one' });
+    const b = gapField.report({ type: `sg-type-${RUN_TAG}`, body: 'b', source: `sg-src-${RUN_TAG}`, component: 'two' });
+    assert.strictEqual(a.created, true); assert.strictEqual(b.created, true);
+    assert.notStrictEqual(a.gap.uuid, b.gap.uuid);
+    const c = gapField.report({ type: `sg-type-${RUN_TAG}`, body: 'c', source: `sg-src-${RUN_TAG}`, component: 'two', missingVariable: 'x' });
+    assert.strictEqual(c.created, true);
+  });
+
+  await test('SG-002', '0.60.897: the same gap reported again (same component, same missingVariable) still dedups and counts', async () => {
+    const a = gapField.report({ type: `sg2-type-${RUN_TAG}`, body: 'a', source: `sg2-src-${RUN_TAG}`, component: 'one', missingVariable: 'x' });
+    const b = gapField.report({ type: `sg2-type-${RUN_TAG}`, body: 'a', source: `sg2-src-${RUN_TAG}`, component: 'one', missingVariable: 'x' });
+    assert.strictEqual(a.created, true); assert.strictEqual(b.created, false);
+    assert.strictEqual(b.gap.uuid, a.gap.uuid); assert.strictEqual(b.gap.occurrences, 2);
+    assert.strictEqual(a.gap.missingVariable, 'x');
+  });
+
   console.log(`\n${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
 })();

@@ -1208,3 +1208,8 @@ Then (his, 2026-12-12): "WARP 2's code: does it move into RAID, yes as a module 
   to: its core, its interaction contract, its component registry). Open from this addendum: 18.
   The atlas: docs/atlases/nexus.atlas.eg, "Read this first", gained "Nexus's shape, 2026-12-12" (the wording above it kept); README.md and
   docs/atlases/nexus-atlas.md rendered from it by emerge/kinds/atlas.eg (opened with emerge/kinds/core/open.eg, built by native emerge.exe).
+Then (his, 2026-12-12): "we need to start doing some contracting, some infrastructure work." · "yeah seperate the gaps."
+  0.60.897: the gaps separated. lib/gap-field.js keys a gap by domain::type::source plus its component and missingVariable (pillar:gap) when
+  given; a caller giving neither keeps its old key. test-gap-field 20/20. The addendum's gaps: 18 distinct keys, each counted once. Filed: the
+  Clear Glass gig autofill failing in run-all (missing_dependency, this._gigSiteKey), and "contracting" (ambiguity: RAID contracts for the
+  infrastructure moves, paid contracting work, or both). Open from this addendum: 19.

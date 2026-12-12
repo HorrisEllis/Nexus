@@ -1,0 +1,20 @@
+// CHANGELOG-0.60.897: each heading a section box, its text verbatim. Edit this file; there is no .md.
+
+field s-0-60-897-2026-12-12-the-gaps-separated : section id "changelog.0.60.897.s-0-60-897-2026-12-12-the-gaps-separated" uuid "c8bf9aec-0c9a-45eb-a19a-a706198f9966" {
+  # 0.60.897 — 2026-12-12 — the gaps separated: a gap is told apart by what it is about
+  James, 2026-12-12: "yeah seperate the gaps." · the same day: "anywhere there is something missing, or unknown, we impliment a gap. for the
+  models, for data, for the system. track the gap with the gap types."
+
+  - What was found: filing the open points of docs/architecture-spec/architecture-spec.spec ADDENDUM 2026-12-12 as typed gaps, 3 of 4 were
+    folded into other gaps. lib/gap-field.js keyed a gap by domain::type::source only, so two different gaps of one type in one system were
+    one gap, its count bumped. Under his rule (everything missing or unknown is a gap) that hides gaps.
+  - Now: the key adds the gap's component and its missingVariable (pillar:gap's own field, pillar/contracts/contracts.eg) when the caller gives
+    them, and the gap keeps missingVariable. A caller giving neither keeps its old key, so its dedup is unchanged. cos/manager/duties.js
+    (kernel circuit open, per system as its component) now gets one gap per system instead of one for all.
+  - Proof: tests/modules/test-gap-field.js 20/20 (SG-001 two gaps of one type and system with different components stay two; SG-002 the same
+    gap again still dedups and counts). Suites that use the gap field pass: error-capture 12/12, autonomous-repair 7/7, constant-autonomy
+    11/11, chunk-build-orchestrator 7/7, dangling-hooks 19/19, c0 3/3, c1 12/12. The addendum's 18 open gaps: 18 distinct keys, each counted once.
+  - Found, not caused by it, filed as a gap: run-all's Clear Glass gig autofill tests fail (ST-02, ST-03, ST-04, one more):
+    clear-glass/src/autofill/gig-fields.js calls this._gigSiteKey, which is not a function there.
+  - Not done: the gap types (ambiguity, uncertainty, missing dependency, missing context) are not enforced in report(); filed as a gap.
+}
