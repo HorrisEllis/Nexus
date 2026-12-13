@@ -1,0 +1,9 @@
+// build.ask.eg — the question for the hole body:build.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field build : ask id "ask.idearium_on_egx.build" uuid "de882095-9f12-f048-c28c-3bf006f5b53a" {
+  name = "idearium_on_egx_build"
+  params = ["have"]
+  does = "The body of the part build of the spec idearium_on_egx. It takes have, a map holding: plan. It returns a map holding each thing it gives: project. It refuses: a step the Emerge compiler or its test refuses, admitted. What must hold on its way in: gives plan; not a spec the compiler refuses; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_build({\"plan\": \"plan\"}), \"project\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/build.body.eg"
+}

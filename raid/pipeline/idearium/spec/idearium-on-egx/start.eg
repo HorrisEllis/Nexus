@@ -1,0 +1,10 @@
+// start.eg — part start of spec idearium_on_egx (spec.idearium.on_egx, 2c3f5e93e39cc99715b7bf29d28a58133eece5954ef7cf08a677cca571eac70d), emitted by emerge/kinds/spec/emit.eg.
+// takes: idea · gives: spec · fails: an idea that maps onto no part of genesis · level 1
+// the field keep->start requires: gives idea; not an idea not kept verbatim; axiom §1.1 nothing exists until proven; axiom nothing hardcoded
+// its body is start.body.eg: as the spec states it, or the hole the build agents fill (start.ask.eg)
+use "./start.body.eg" as BODY
+
+let TAKES = ["idea"]
+let GIVES = ["spec"]
+
+fn run(have: map): map = BODY.idearium_on_egx_start(have)

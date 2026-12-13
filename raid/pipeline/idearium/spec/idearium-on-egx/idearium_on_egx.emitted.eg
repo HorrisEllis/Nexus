@@ -1,0 +1,135 @@
+// idearium_on_egx.emitted.eg — what emit wrote for spec idearium_on_egx, each file with its SHA-256 (CC-005), each hole with its gap.
+field idearium_on_egx : emitted id "emitted.idearium_on_egx" uuid "41d20bff-6ef6-a072-f06f-691fe9b95061" {
+  spec = "spec.idearium.on_egx"
+  spec_hash = "2c3f5e93e39cc99715b7bf29d28a58133eece5954ef7cf08a677cca571eac70d"
+  field keep_eg : file id "emitted.idearium_on_egx.file.keep.eg" uuid "4358c1f0-11a5-69a1-0df5-fa0a7c4cea7a" {
+    path = "keep.eg"
+    sha256 = "ef39d62b8148786ae69d08ce5fa172012207072ffbc927c4338bc4b2f7f3b6fc"
+  }
+  field keep_body_eg : file id "emitted.idearium_on_egx.file.keep.body.eg" uuid "c0083afe-3825-28f8-543f-f79a6cbd32dc" {
+    path = "keep.body.eg"
+    sha256 = "19d636e2e9fd17cf1dbbb327413126150c1c2ec2194e90c181147c92703f1ed7"
+  }
+  field keep_brief_eg : file id "emitted.idearium_on_egx.file.keep.brief.eg" uuid "394c57dd-9662-3a58-0f5d-52bc860ce5cc" {
+    path = "keep.brief.eg"
+    sha256 = "499f012ffe8eb536e7536e67d2bcd10fc7d075c28eee1b95ed3745caaac9c8c4"
+  }
+  field keep_ask_eg : file id "emitted.idearium_on_egx.file.keep.ask.eg" uuid "4562efc5-d9e1-fe7e-04d4-d06057d64262" {
+    path = "keep.ask.eg"
+    sha256 = "40d1d5d6b70af74c0803b826be6e015204d8cbc62cc1b8be3117b592e2b4737c"
+  }
+  field start_eg : file id "emitted.idearium_on_egx.file.start.eg" uuid "29afa6f7-3636-45be-b813-c85bd3d56038" {
+    path = "start.eg"
+    sha256 = "7ae82a962adfd6be640f075cef0bb071c870d244ffcbd8877829558b501e3a98"
+  }
+  field start_body_eg : file id "emitted.idearium_on_egx.file.start.body.eg" uuid "595af82f-099a-1656-41a1-365902078a7c" {
+    path = "start.body.eg"
+    sha256 = "f53927eddc21a05bf3d2a0795db205ee7062899b3655b9f21127e08fbb390f96"
+  }
+  field start_brief_eg : file id "emitted.idearium_on_egx.file.start.brief.eg" uuid "76c648df-ff52-a1f8-6407-5c8401911fdd" {
+    path = "start.brief.eg"
+    sha256 = "cee4149facdf6b72eed97577f2dc7a2ccc84abc0bf927f39e91db712614e88c1"
+  }
+  field start_ask_eg : file id "emitted.idearium_on_egx.file.start.ask.eg" uuid "9bf7529b-1446-7ada-ce51-19092e34b417" {
+    path = "start.ask.eg"
+    sha256 = "593d73fa49b663787aedb2a659f9d58f59951857bdbf89308f10659602fc87f0"
+  }
+  field plan_eg : file id "emitted.idearium_on_egx.file.plan.eg" uuid "d99198f4-eaa2-2ead-d929-d0d79aa1d251" {
+    path = "plan.eg"
+    sha256 = "161eda9e66ab91c877c5acccd3ed7635f796acbf3d0854c2f004fd111f0fca91"
+  }
+  field plan_body_eg : file id "emitted.idearium_on_egx.file.plan.body.eg" uuid "907f2667-ac0e-c0b3-8f16-946c4f0e327e" {
+    path = "plan.body.eg"
+    sha256 = "99c2f54fe391dbedde902d37d1b0cfbb0f9b98d0f965bf440a02a36fdcc3ac0a"
+  }
+  field plan_brief_eg : file id "emitted.idearium_on_egx.file.plan.brief.eg" uuid "59a8a40a-7162-e8ed-e389-b82a4343789e" {
+    path = "plan.brief.eg"
+    sha256 = "1477bde46a1003d9daaddae96d3d010e51fec29887a6b73f0f4347c5803fd44a"
+  }
+  field plan_ask_eg : file id "emitted.idearium_on_egx.file.plan.ask.eg" uuid "73fd4911-e27f-0dbf-6dee-4fe07ceff065" {
+    path = "plan.ask.eg"
+    sha256 = "32cc9ee8922dba857ef72348d35cd7442a9e0d50a5a3ebdf7385165fc2042c3c"
+  }
+  field build_eg : file id "emitted.idearium_on_egx.file.build.eg" uuid "27239dbb-7fea-29e7-b879-3199e9a305d2" {
+    path = "build.eg"
+    sha256 = "0be2c895571f7b31352719902bf79c08393f779891ece4e9e7a9b77892b1f43d"
+  }
+  field build_body_eg : file id "emitted.idearium_on_egx.file.build.body.eg" uuid "645d6f5b-eb6a-5093-92f1-b917e6ce0c70" {
+    path = "build.body.eg"
+    sha256 = "9776b7d5caba5db81a680e52e28579e284073b8e62045ee08b0847c01efdae90"
+  }
+  field build_brief_eg : file id "emitted.idearium_on_egx.file.build.brief.eg" uuid "72aa9d6e-0fd3-d325-5ba3-375e4f49388e" {
+    path = "build.brief.eg"
+    sha256 = "a4deb6c2b6ad84f989778579a4929cbfa0c7f14b479c2d0e0ffa1f3f9792c22c"
+  }
+  field build_ask_eg : file id "emitted.idearium_on_egx.file.build.ask.eg" uuid "605e07c1-a3bd-fe2c-d4cf-2f44e666f3c3" {
+    path = "build.ask.eg"
+    sha256 = "a8ca69cc4969f6d62d950c0712379a1c40166f215d994c09aedfacafde867f26"
+  }
+  field track_eg : file id "emitted.idearium_on_egx.file.track.eg" uuid "e712f261-8aa6-fa5b-62cf-452b1a7d726b" {
+    path = "track.eg"
+    sha256 = "b41ef6f6c790c7cde60d441ebfa8d62d5fe9bc6077dbc82a6bb337d0ca800b08"
+  }
+  field track_body_eg : file id "emitted.idearium_on_egx.file.track.body.eg" uuid "1fae529c-8ea6-efe0-650a-66f2fd23f48d" {
+    path = "track.body.eg"
+    sha256 = "9a8b660b4f643b9e5e9a0b3da0f4c271e68f8155fc364d7db9fabb755bd55abf"
+  }
+  field track_brief_eg : file id "emitted.idearium_on_egx.file.track.brief.eg" uuid "d2dbbe4a-c715-b2ca-ccef-ce0ad7f109b4" {
+    path = "track.brief.eg"
+    sha256 = "4889c4de1017857e5bdf4a4ca552b16ce7515d06e15ac2a0f4e56b68eb93b04a"
+  }
+  field track_ask_eg : file id "emitted.idearium_on_egx.file.track.ask.eg" uuid "5103877c-fa85-8492-7402-16ab15df6eca" {
+    path = "track.ask.eg"
+    sha256 = "3a6860c70b7c43378cf476efa895681776134fb360f0b6c0c990c0437c7def42"
+  }
+  field deploy_eg : file id "emitted.idearium_on_egx.file.deploy.eg" uuid "c9bd9069-fcd7-f802-8aa5-2949cd77cab6" {
+    path = "deploy.eg"
+    sha256 = "a06b3acfff601b8014149e40148d0ec104ad27f9b68437f0401061ea02578de3"
+  }
+  field deploy_body_eg : file id "emitted.idearium_on_egx.file.deploy.body.eg" uuid "baaed0f8-c3c2-44ae-778c-a101ebd14a7d" {
+    path = "deploy.body.eg"
+    sha256 = "d4b842c9edee91b74f9d12cd1de717a696b4ff7579f49e4a37c94ba2e9bf51c7"
+  }
+  field deploy_brief_eg : file id "emitted.idearium_on_egx.file.deploy.brief.eg" uuid "8fbea9ef-65a8-e4ca-b432-615575ec3665" {
+    path = "deploy.brief.eg"
+    sha256 = "4dab05a3314c0e21eff855ac955144399493fa6b60a6e0a75b338b7a743eab9a"
+  }
+  field deploy_ask_eg : file id "emitted.idearium_on_egx.file.deploy.ask.eg" uuid "dc648dd9-d4a0-390e-e4e7-af981b6f89e1" {
+    path = "deploy.ask.eg"
+    sha256 = "7eec97c4a22ea5b85fe6967a4081d9d3c6350989fd5a7de4347cc20286b226cc"
+  }
+  field view_eg : file id "emitted.idearium_on_egx.file.view.eg" uuid "6582f3cc-9d4f-09dc-6963-90415e815c5c" {
+    path = "view.eg"
+    sha256 = "27309b2a06ca6dc353c201a6478b943fefc46b1124ff690b002b80953d908895"
+  }
+  field view_body_eg : file id "emitted.idearium_on_egx.file.view.body.eg" uuid "3c01bd4d-7478-a7d7-82be-34194000f535" {
+    path = "view.body.eg"
+    sha256 = "11548ac79523547209193fb82a696f0e69d0e57ce2fbd6712b9bfae8d9627998"
+  }
+  field view_brief_eg : file id "emitted.idearium_on_egx.file.view.brief.eg" uuid "ddf788e3-0c51-962a-1ecd-500ab353d02a" {
+    path = "view.brief.eg"
+    sha256 = "f62915f1440420c7a4b687ebe9c4ddf4b8ad545c55d019b8340a5239fe4ded5e"
+  }
+  field view_ask_eg : file id "emitted.idearium_on_egx.file.view.ask.eg" uuid "4b5e7ca5-bc79-40b1-b3fc-006968533202" {
+    path = "view.ask.eg"
+    sha256 = "01afc7f6de37af7cd992b189f530ce1b20995054d9303a5f195ed9afc0f42b00"
+  }
+  field idearium_on_egx_bundle_eg : file id "emitted.idearium_on_egx.file.idearium_on_egx.bundle.eg" uuid "03c0fcc9-1952-fa4a-c500-143725ffbac4" {
+    path = "idearium_on_egx.bundle.eg"
+    sha256 = "7aabbd3653a6abb555e4eaccc515da263fe6ab249db961197fb41a19edf3d970"
+  }
+  field idearium_on_egx_test_eg : file id "emitted.idearium_on_egx.file.idearium_on_egx.test.eg" uuid "d4234f1b-9dde-8448-4258-06aaf8346b09" {
+    path = "idearium_on_egx.test.eg"
+    sha256 = "417c07457609cf3ef3afdb821a213d05f670ff3221dbfe248b813a951d3fa832"
+  }
+  field idearium_on_egx_check_eg : file id "emitted.idearium_on_egx.file.idearium_on_egx.check.eg" uuid "182fb216-14e0-639f-e377-ce7e825ea79a" {
+    path = "idearium_on_egx.check.eg"
+    sha256 = "2b6db86d02ce8db0fceefee9773ebe9ca84569a0c20bf0b7a5540e6e0ed2b4c2"
+  }
+  field idearium_on_egx_relationalfields_eg : file id "emitted.idearium_on_egx.file.idearium_on_egx.relationalfields.eg" uuid "5b52d5a7-f644-fb23-d919-d37aac046b0f" {
+    path = "idearium_on_egx.relationalfields.eg"
+    sha256 = "33880020a6569212cb3addc539a442df07cfbd686abbb1c3bb7a81ebbe068430"
+  }
+  holes = ["keep", "start", "plan", "build", "track", "deploy", "view"]
+  unmet = []
+}

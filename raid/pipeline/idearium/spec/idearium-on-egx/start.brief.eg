@@ -1,0 +1,15 @@
+// start.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field start : brief id "brief.idearium_on_egx.start" uuid "f92c11a5-b022-6c86-1e2e-605de60184be" {
+  spec = "idearium_on_egx"
+  gap = "body:start.body"
+  tension = 8
+  takes = ["idea"]
+  gives = ["spec"]
+  fails = ["an idea that maps onto no part of genesis"]
+  level = 1
+  after = ["keep"]
+  before = ["plan"]
+  requires = ["gives idea", "not an idea not kept verbatim", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded"]
+  file = "start.eg"
+  tests = "idearium_on_egx.test.eg"
+}

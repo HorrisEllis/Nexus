@@ -1,0 +1,52 @@
+// idearium_on_egx.test.eg — the relational fields of spec idearium_on_egx as Emerge tests: on each edge the giver gives what the taker takes.
+// A hole fails here, at its own edge, until its body is filled. Emitted.
+use "./idearium_on_egx.bundle.eg" as B
+let HANDED = {"words": "words"}
+
+test "keep->start: keep gives idea" {
+  expect has(B.through("keep", HANDED), "idea"), "keep gives no idea"
+}
+
+test "start->plan: start gives spec" {
+  expect has(B.through("start", HANDED), "spec"), "start gives no spec"
+}
+
+test "plan->build: plan gives plan" {
+  expect has(B.through("plan", HANDED), "plan"), "plan gives no plan"
+}
+
+test "build->track: build gives project" {
+  expect has(B.through("build", HANDED), "project"), "build gives no project"
+}
+
+test "build->deploy: build gives project" {
+  expect has(B.through("build", HANDED), "project"), "build gives no project"
+}
+
+test "build->idea_to_project: build gives project" {
+  expect has(B.through("build", HANDED), "project"), "build gives no project"
+}
+
+test "track->view: track gives state" {
+  expect has(B.through("track", HANDED), "state"), "track gives no state"
+}
+
+test "deploy->deployed: deploy gives compartment" {
+  expect has(B.through("deploy", HANDED), "compartment"), "deploy gives no compartment"
+}
+
+test "view->shown: view gives view" {
+  expect has(B.through("view", HANDED), "view"), "view gives no view"
+}
+
+test "end state idea_to_project has project" {
+  expect has(B.through("view", HANDED), "project"), "idea_to_project needs project"
+}
+
+test "end state deployed has compartment" {
+  expect has(B.through("view", HANDED), "compartment"), "deployed needs compartment"
+}
+
+test "end state shown has view" {
+  expect has(B.through("view", HANDED), "view"), "shown needs view"
+}

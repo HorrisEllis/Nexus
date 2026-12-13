@@ -1,0 +1,9 @@
+// deploy.ask.eg — the question for the hole body:deploy.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field deploy : ask id "ask.idearium_on_egx.deploy" uuid "7f0778da-676c-8497-203c-e20fc0af2984" {
+  name = "idearium_on_egx_deploy"
+  params = ["have"]
+  does = "The body of the part deploy of the spec idearium_on_egx. It takes have, a map holding: project. It returns a map holding each thing it gives: compartment. It refuses: a deploy COS refuses. What must hold on its way in: gives project; not a step the Emerge compiler or its test refuses, admitted; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives plan; not a spec the compiler refuses; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_deploy({\"project\": \"project\"}), \"compartment\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/deploy.body.eg"
+}

@@ -1,0 +1,10 @@
+// view.eg — part view of spec idearium_on_egx (spec.idearium.on_egx, 2c3f5e93e39cc99715b7bf29d28a58133eece5954ef7cf08a677cca571eac70d), emitted by emerge/kinds/spec/emit.eg.
+// takes: state · gives: view · fails: a view that keeps state of its own · level 5
+// the field track->view requires: gives state; not a state shown that its core and ledger do not hold; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives project; not a step the Emerge compiler or its test refuses, admitted; gives plan; not a spec the compiler refuses; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim
+// its body is view.body.eg: as the spec states it, or the hole the build agents fill (view.ask.eg)
+use "./view.body.eg" as BODY
+
+let TAKES = ["state"]
+let GIVES = ["view"]
+
+fn run(have: map): map = BODY.idearium_on_egx_view(have)

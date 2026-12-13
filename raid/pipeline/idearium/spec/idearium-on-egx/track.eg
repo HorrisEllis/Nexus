@@ -1,0 +1,10 @@
+// track.eg — part track of spec idearium_on_egx (spec.idearium.on_egx, 2c3f5e93e39cc99715b7bf29d28a58133eece5954ef7cf08a677cca571eac70d), emitted by emerge/kinds/spec/emit.eg.
+// takes: project · gives: state · fails: a state shown that its core and ledger do not hold · level 4
+// the field build->track requires: gives project; not a step the Emerge compiler or its test refuses, admitted; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives plan; not a spec the compiler refuses; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim
+// its body is track.body.eg: as the spec states it, or the hole the build agents fill (track.ask.eg)
+use "./track.body.eg" as BODY
+
+let TAKES = ["project"]
+let GIVES = ["state"]
+
+fn run(have: map): map = BODY.idearium_on_egx_track(have)

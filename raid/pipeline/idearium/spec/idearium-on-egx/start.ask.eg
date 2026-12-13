@@ -1,0 +1,9 @@
+// start.ask.eg — the question for the hole body:start.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field start : ask id "ask.idearium_on_egx.start" uuid "4d82c7a4-147a-eda4-b5c4-03612ce1e1ac" {
+  name = "idearium_on_egx_start"
+  params = ["have"]
+  does = "The body of the part start of the spec idearium_on_egx. It takes have, a map holding: idea. It returns a map holding each thing it gives: spec. It refuses: an idea that maps onto no part of genesis. What must hold on its way in: gives idea; not an idea not kept verbatim; axiom §1.1 nothing exists until proven; axiom nothing hardcoded."
+  examples = ["has(idearium_on_egx_start({\"idea\": \"idea\"}), \"spec\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/start.body.eg"
+}

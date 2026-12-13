@@ -1,0 +1,4 @@
+fn idearium_on_egx_plan(have: map): map {
+  gap "body:plan.body: the body of plan is not stated; its brief is plan.brief.eg" pressure 1 type structural
+  return {}
+}

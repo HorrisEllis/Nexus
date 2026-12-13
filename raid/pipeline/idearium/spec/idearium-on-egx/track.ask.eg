@@ -1,0 +1,9 @@
+// track.ask.eg — the question for the hole body:track.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field track : ask id "ask.idearium_on_egx.track" uuid "152a9115-4797-ed69-c6bd-7611a5e31e89" {
+  name = "idearium_on_egx_track"
+  params = ["have"]
+  does = "The body of the part track of the spec idearium_on_egx. It takes have, a map holding: project. It returns a map holding each thing it gives: state. It refuses: a state shown that its core and ledger do not hold. What must hold on its way in: gives project; not a step the Emerge compiler or its test refuses, admitted; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives plan; not a spec the compiler refuses; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_track({\"project\": \"project\"}), \"state\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/track.body.eg"
+}

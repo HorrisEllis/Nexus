@@ -1,0 +1,9 @@
+// view.ask.eg — the question for the hole body:view.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field view : ask id "ask.idearium_on_egx.view" uuid "fed5675a-630f-164b-722c-6f6f0a1b64b9" {
+  name = "idearium_on_egx_view"
+  params = ["have"]
+  does = "The body of the part view of the spec idearium_on_egx. It takes have, a map holding: state. It returns a map holding each thing it gives: view. It refuses: a view that keeps state of its own. What must hold on its way in: gives state; not a state shown that its core and ledger do not hold; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives project; not a step the Emerge compiler or its test refuses, admitted; gives plan; not a spec the compiler refuses; gives spec; not an idea that maps onto no part of genesis; gives idea; not an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_view({\"state\": \"state\"}), \"view\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/view.body.eg"
+}

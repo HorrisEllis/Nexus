@@ -1,0 +1,15 @@
+// deploy.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field deploy : brief id "brief.idearium_on_egx.deploy" uuid "8c74deda-89f1-a6a9-4255-a856eed23dc0" {
+  spec = "idearium_on_egx"
+  gap = "body:deploy.body"
+  tension = 1
+  takes = ["project"]
+  gives = ["compartment"]
+  fails = ["a deploy COS refuses"]
+  level = 4
+  after = ["build"]
+  before = ["deployed"]
+  requires = ["gives project", "not a step the Emerge compiler or its test refuses, admitted", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+  file = "deploy.eg"
+  tests = "idearium_on_egx.test.eg"
+}

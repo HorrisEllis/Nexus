@@ -1,0 +1,15 @@
+// build.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field build : brief id "brief.idearium_on_egx.build" uuid "d2e5007a-2ed1-34a4-7b7d-19ca96859243" {
+  spec = "idearium_on_egx"
+  gap = "body:build.body"
+  tension = 6
+  takes = ["plan"]
+  gives = ["project"]
+  fails = ["a step the Emerge compiler or its test refuses, admitted"]
+  level = 3
+  after = ["plan"]
+  before = ["track", "deploy", "idea_to_project"]
+  requires = ["gives plan", "not a spec the compiler refuses", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+  file = "build.eg"
+  tests = "idearium_on_egx.test.eg"
+}

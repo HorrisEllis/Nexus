@@ -1,0 +1,15 @@
+// track.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field track : brief id "brief.idearium_on_egx.track" uuid "aec465d5-fc3e-e107-f30d-7e222a73fd70" {
+  spec = "idearium_on_egx"
+  gap = "body:track.body"
+  tension = 2
+  takes = ["project"]
+  gives = ["state"]
+  fails = ["a state shown that its core and ledger do not hold"]
+  level = 4
+  after = ["build"]
+  before = ["view"]
+  requires = ["gives project", "not a step the Emerge compiler or its test refuses, admitted", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+  file = "track.eg"
+  tests = "idearium_on_egx.test.eg"
+}

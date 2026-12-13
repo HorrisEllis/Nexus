@@ -1,0 +1,9 @@
+// keep.ask.eg — the question for the hole body:keep.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field keep : ask id "ask.idearium_on_egx.keep" uuid "4b56b686-9318-4426-440a-99e53313a59a" {
+  name = "idearium_on_egx_keep"
+  params = ["have"]
+  does = "The body of the part keep of the spec idearium_on_egx. It takes have, a map holding: words. It returns a map holding each thing it gives: idea. It refuses: an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_keep({\"words\": \"words\"}), \"idea\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/keep.body.eg"
+}

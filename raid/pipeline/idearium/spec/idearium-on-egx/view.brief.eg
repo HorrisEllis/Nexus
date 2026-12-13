@@ -1,0 +1,15 @@
+// view.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field view : brief id "brief.idearium_on_egx.view" uuid "9d069a7b-a255-1f3d-27a1-e5787de0d5f5" {
+  spec = "idearium_on_egx"
+  gap = "body:view.body"
+  tension = 1
+  takes = ["state"]
+  gives = ["view"]
+  fails = ["a view that keeps state of its own"]
+  level = 5
+  after = ["track"]
+  before = ["shown"]
+  requires = ["gives state", "not a state shown that its core and ledger do not hold", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives project", "not a step the Emerge compiler or its test refuses, admitted", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+  file = "view.eg"
+  tests = "idearium_on_egx.test.eg"
+}

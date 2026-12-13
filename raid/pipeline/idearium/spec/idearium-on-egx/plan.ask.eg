@@ -1,0 +1,9 @@
+// plan.ask.eg — the question for the hole body:plan.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field plan : ask id "ask.idearium_on_egx.plan" uuid "a18a7529-79cf-341c-39f7-8c64a71024fd" {
+  name = "idearium_on_egx_plan"
+  params = ["have"]
+  does = "The body of the part plan of the spec idearium_on_egx. It takes have, a map holding: spec. It returns a map holding each thing it gives: plan. It refuses: a spec the compiler refuses. What must hold on its way in: gives spec; not an idea that maps onto no part of genesis; axiom §1.1 nothing exists until proven; axiom nothing hardcoded; gives idea; not an idea not kept verbatim."
+  examples = ["has(idearium_on_egx_plan({\"spec\": \"spec\"}), \"plan\")"]
+  tries = 2
+  into = "raid/pipeline/idearium/spec/idearium-on-egx/plan.body.eg"
+}

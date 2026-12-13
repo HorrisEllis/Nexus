@@ -1,0 +1,65 @@
+field idearium_on_egx : relationalfields id "rf.idearium_on_egx" uuid "2f60ce9f45c5303af1f388d7b98a17f5c7024c9d4208adefd2a705069ac32269" {
+  field keep_to_start : relationalfield id "rf.idearium_on_egx.keep_to_start" uuid "cdb2ef4e1a9017c47dde5757b7f777ee" {
+    from = "keep"
+    to = "start"
+    carries = ["idea"]
+    requires = ["gives idea", "not an idea not kept verbatim", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded"]
+    builds_on = []
+  }
+  field start_to_plan : relationalfield id "rf.idearium_on_egx.start_to_plan" uuid "ecd61a1eff9465b577b251a991e232aa" {
+    from = "start"
+    to = "plan"
+    carries = ["spec"]
+    requires = ["gives spec", "not an idea that maps onto no part of genesis", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["keep->start"]
+  }
+  field plan_to_build : relationalfield id "rf.idearium_on_egx.plan_to_build" uuid "c2b00ef4938b597843bf37328509cf8b" {
+    from = "plan"
+    to = "build"
+    carries = ["plan"]
+    requires = ["gives plan", "not a spec the compiler refuses", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["start->plan"]
+  }
+  field build_to_track : relationalfield id "rf.idearium_on_egx.build_to_track" uuid "b8a687962298b4d146f03400ba8349e6" {
+    from = "build"
+    to = "track"
+    carries = ["project"]
+    requires = ["gives project", "not a step the Emerge compiler or its test refuses, admitted", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["plan->build"]
+  }
+  field build_to_deploy : relationalfield id "rf.idearium_on_egx.build_to_deploy" uuid "1da14951a88c997d20cd1aa99816d1fc" {
+    from = "build"
+    to = "deploy"
+    carries = ["project"]
+    requires = ["gives project", "not a step the Emerge compiler or its test refuses, admitted", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["plan->build"]
+  }
+  field build_to_idea_to_project : relationalfield id "rf.idearium_on_egx.build_to_idea_to_project" uuid "73db522e034a42173ca88884a6485909" {
+    from = "build"
+    to = "idea_to_project"
+    carries = ["project"]
+    requires = ["gives project", "not a step the Emerge compiler or its test refuses, admitted", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["plan->build"]
+  }
+  field track_to_view : relationalfield id "rf.idearium_on_egx.track_to_view" uuid "135207fa0820bf32bb096f254c0f26de" {
+    from = "track"
+    to = "view"
+    carries = ["state"]
+    requires = ["gives state", "not a state shown that its core and ledger do not hold", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives project", "not a step the Emerge compiler or its test refuses, admitted", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["build->track"]
+  }
+  field deploy_to_deployed : relationalfield id "rf.idearium_on_egx.deploy_to_deployed" uuid "f4bf29830acdbd11e06b8c8a21052536" {
+    from = "deploy"
+    to = "deployed"
+    carries = ["compartment"]
+    requires = ["gives compartment", "not a deploy COS refuses", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives project", "not a step the Emerge compiler or its test refuses, admitted", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["build->deploy"]
+  }
+  field view_to_shown : relationalfield id "rf.idearium_on_egx.view_to_shown" uuid "190dd08958cdf8f73402e7f113b6be1f" {
+    from = "view"
+    to = "shown"
+    carries = ["view"]
+    requires = ["gives view", "not a view that keeps state of its own", "axiom §1.1 nothing exists until proven", "axiom nothing hardcoded", "gives state", "not a state shown that its core and ledger do not hold", "gives project", "not a step the Emerge compiler or its test refuses, admitted", "gives plan", "not a spec the compiler refuses", "gives spec", "not an idea that maps onto no part of genesis", "gives idea", "not an idea not kept verbatim"]
+    builds_on = ["track->view"]
+  }
+}

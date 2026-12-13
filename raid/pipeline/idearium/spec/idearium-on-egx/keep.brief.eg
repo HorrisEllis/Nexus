@@ -1,0 +1,15 @@
+// keep.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field keep : brief id "brief.idearium_on_egx.keep" uuid "047ce1d1-a50d-3f34-3c3c-d3ea2b39ded2" {
+  spec = "idearium_on_egx"
+  gap = "body:keep.body"
+  tension = 9
+  takes = ["words"]
+  gives = ["idea"]
+  fails = ["an idea not kept verbatim"]
+  level = 0
+  after = []
+  before = ["start"]
+  requires = []
+  file = "keep.eg"
+  tests = "idearium_on_egx.test.eg"
+}

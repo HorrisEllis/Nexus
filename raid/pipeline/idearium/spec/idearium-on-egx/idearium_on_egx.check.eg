@@ -1,0 +1,48 @@
+// idearium_on_egx.check.eg — the relational fields of spec idearium_on_egx as one program the automation engine runs (a script step):
+// with a part's name, only the edges that part gives on; one JSON line { ok, passed, failed, missing, failures }; the gate judges it (build-pieces: missing at most 0). Emitted.
+use "./idearium_on_egx.bundle.eg" as B
+
+let HANDED = {"words": "words"}
+let a = args()
+var only = ""
+if len(a) > 0 { only = a[0] }
+var passed = 0
+var failed = 0
+var failures = []
+if only == "" or only == "keep" {
+  if has(B.through("keep", HANDED), "idea") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "keep->start: keep gives idea") }
+}
+if only == "" or only == "start" {
+  if has(B.through("start", HANDED), "spec") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "start->plan: start gives spec") }
+}
+if only == "" or only == "plan" {
+  if has(B.through("plan", HANDED), "plan") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "plan->build: plan gives plan") }
+}
+if only == "" or only == "build" {
+  if has(B.through("build", HANDED), "project") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "build->track: build gives project") }
+}
+if only == "" or only == "build" {
+  if has(B.through("build", HANDED), "project") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "build->deploy: build gives project") }
+}
+if only == "" or only == "build" {
+  if has(B.through("build", HANDED), "project") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "build->idea_to_project: build gives project") }
+}
+if only == "" or only == "track" {
+  if has(B.through("track", HANDED), "state") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "track->view: track gives state") }
+}
+if only == "" or only == "deploy" {
+  if has(B.through("deploy", HANDED), "compartment") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "deploy->deployed: deploy gives compartment") }
+}
+if only == "" or only == "view" {
+  if has(B.through("view", HANDED), "view") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "view->shown: view gives view") }
+}
+if only == "" {
+  if has(B.through("view", HANDED), "project") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state idea_to_project has project") }
+}
+if only == "" {
+  if has(B.through("view", HANDED), "compartment") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state deployed has compartment") }
+}
+if only == "" {
+  if has(B.through("view", HANDED), "view") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state shown has view") }
+}
+print(json({ ok: failed == 0 and passed > 0, passed: passed, failed: failed, missing: failed, failures: failures }))

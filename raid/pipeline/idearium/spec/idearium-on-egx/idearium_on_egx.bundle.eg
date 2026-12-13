@@ -1,0 +1,32 @@
+// idearium_on_egx.bundle.eg — the parts of spec idearium_on_egx (spec.idearium.on_egx, 2c3f5e93e39cc99715b7bf29d28a58133eece5954ef7cf08a677cca571eac70d) wired in the DAG's order; emitted.
+use "./keep.eg" as P0
+use "./start.eg" as P1
+use "./plan.eg" as P2
+use "./build.eg" as P3
+use "./track.eg" as P4
+use "./deploy.eg" as P5
+use "./view.eg" as P6
+
+let ORDER = ["keep", "start", "plan", "build", "track", "deploy", "view"]
+
+fn step(name: string, have: map): map {
+  if name == "keep" { return P0.run(have) }
+  if name == "start" { return P1.run(have) }
+  if name == "plan" { return P2.run(have) }
+  if name == "build" { return P3.run(have) }
+  if name == "track" { return P4.run(have) }
+  if name == "deploy" { return P5.run(have) }
+  if name == "view" { return P6.run(have) }
+  return {}
+}
+
+/** every part up to and including last, in order, each one's gives added to what the next has */
+fn through(last: string, have: map): map {
+  var h = have
+  for n in ORDER {
+    let out = step(n, h)
+    for k in keys(out) { h[k] = out[k] }
+    if n == last { return h }
+  }
+  return h
+}
