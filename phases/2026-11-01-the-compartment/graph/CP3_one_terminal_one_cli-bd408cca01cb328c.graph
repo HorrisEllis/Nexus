@@ -1,0 +1,82 @@
+envelope: 1
+uuid: nexus-export-graph-phase:CP3_one_terminal_one_cli:bd408cca01cb328c
+type: graph
+id: phase:CP3_one_terminal_one_cli:bd408cca01cb328c
+context: dependency graph of phase CP3_one_terminal_one_cli
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797167282415
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797167282415
+lastSeenAt: 1797167282415
+fingerprint: null
+payload:
+  for: CP3_one_terminal_one_cli
+  kind: phase
+  repo: null
+  hash: bd408cca01cb328c
+  nodes:
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 6
+    deps:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+    dependents:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP8_agents_in_the_compartment
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP3a_the_agent_cli
+    upstream:
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM0_the_heartbeat
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM3_readers_through_its_routes
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM4_the_seal_and_into_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM6_cos_runs_loom_in_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D4_cos_manages_loom_s_compartment
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP0_the_full_spec
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D0_a_compartment_is_all_of_it
+    downstream:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP3a_the_agent_cli
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP8_agents_in_the_compartment
+    blockedBy:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+    unlocks:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP3a_the_agent_cli
+    conflicts:
+      - with: docs/2026-11-01-the-compartment-phasemap.spec::CP10_miniworlds
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-01-the-compartment-phasemap.spec::CP5a_snapshots_per_compartment
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-01-the-compartment-phasemap.spec::CP7a_the_nexus_sync_options
+        files:
+          - idearium/cli/route-commands.js
+    dangling: []
+    lines:
+      - layer 6 · blocked by CP1_the_machine_and_its_door
+      - 'depends on (1): CP1_the_machine_and_its_door · all upstream 12'
+      - >-
+        needed by (2): CP8_agents_in_the_compartment, CP3a_the_agent_cli · finishing it unlocks
+        CP3a_the_agent_cli
+      - 'same files as CP10_miniworlds with no order between them: idearium/cli/route-commands.js'
+      - >-
+        same files as CP5a_snapshots_per_compartment with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as CP7a_the_nexus_sync_options with no order between them:
+        idearium/cli/route-commands.js
+    edges:
+      - from: docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+        kind: declared
