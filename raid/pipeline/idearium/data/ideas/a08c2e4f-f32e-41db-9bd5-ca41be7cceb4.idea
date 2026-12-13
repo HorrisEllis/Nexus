@@ -1,0 +1,15 @@
+field idea : idea id "idea.a08c2e4f-f32e-41db-9bd5-ca41be7cceb4-idea" uuid "2cd57890-2a5f-471b-8934-7c77b24012b0" {
+  uuid = "a08c2e4f-f32e-41db-9bd5-ca41be7cceb4"
+  slug = "i-want-emergence-its-own-project-but-we-can-compil"
+  text = "i want emergence its own project. but we can compile the core to update emergence' that makes it all really simple."
+  quotes = ["i want emergence its own project. but we can compile the core to update emergence' that makes it all really simple."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797187182617
+  updatedAt = 1797187182617
+  said_on = "2026-12-13"
+}
