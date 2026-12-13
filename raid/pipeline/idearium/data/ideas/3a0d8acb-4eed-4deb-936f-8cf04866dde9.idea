@@ -1,0 +1,15 @@
+field idea : idea id "idea.3a0d8acb-4eed-4deb-936f-8cf04866dde9-idea" uuid "34c31de0-2fea-45ba-8ac7-8e8ac0416155" {
+  uuid = "3a0d8acb-4eed-4deb-936f-8cf04866dde9"
+  slug = "is-this-all-good-my-framework-is-multidisciplanary"
+  text = "is this all good. my framework is multidisciplanary. like cos and idearium are a project management system. idearium to build, cos to deploy. using emerge. like i feel we need to rebuild idearium into emergentgraphics"
+  quotes = ["is this all good. my framework is multidisciplanary. like cos and idearium are a project management system. idearium to build, cos to deploy. using emerge. like i feel we need to rebuild idearium into emergentgraphics"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797193557168
+  updatedAt = 1797193557168
+  said_on = "2026-12-13"
+}
