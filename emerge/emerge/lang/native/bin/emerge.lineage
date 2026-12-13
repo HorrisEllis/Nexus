@@ -1,19 +1,19 @@
-field e1 : build.begin id "emerge.1" uuid "d2f4b774-2b6a-feaf-1677-2e1f21155f9d" {
+field e1 : build.begin id "s2.1" uuid "aa988c96-e302-fee3-d627-68c63aae5e4d" {
   seq = 1
   prev = "0000000000000000000000000000000000000000000000000000000000000000"
-  hash = "d2f4b7742b6afeaf16772e1f21155f9dbdae242e7d2c5125bf418f6f50e64b68"
-  field body : body id "emerge.1.body" uuid "7ca18058-d4b0-3ec2-3750-562134d5a782" {
+  hash = "aa988c96e302fee3d62768c63aae5e4d65a6185e19887182f146f7d0983a1241"
+  field body : body id "s2.1.body" uuid "90d89174-e5e0-d84f-53ea-080f88bfcea3" {
     compiler = "emerge"
-    main = "emerge.eg"
+    main = "emerge/emerge/lang/native/emerge.eg"
     target = "linux"
     version = "1.13.0"
   }
 }
-field e2 : build.module id "emerge.2" uuid "1674c828-18a2-6470-17e6-9b4606c4ab2c" {
+field e2 : build.module id "s2.2" uuid "69f1af38-cb39-05d7-7e3c-4143f85498c4" {
   seq = 2
-  prev = "d2f4b7742b6afeaf16772e1f21155f9dbdae242e7d2c5125bf418f6f50e64b68"
-  hash = "1674c82818a2647017e69b4606c4ab2c739dbede9559ccea91454ff4d3e7eab3"
-  field body : body id "emerge.2.body" uuid "45be189f-f6ea-81fb-50a8-a9f86a99a908" {
+  prev = "aa988c96e302fee3d62768c63aae5e4d65a6185e19887182f146f7d0983a1241"
+  hash = "69f1af38cb3905d77e3c4143f85498c44ea5088266b907f61ad046f89fbfb5ef"
+  field body : body id "s2.2.body" uuid "7d92b403-47aa-d88b-ae90-690be53671fc" {
     cause = "build"
     hash = "8ac4e14face97432cddc940de0591b7980949c4de382685e5f76c8d6a0731eee"
     id = "rt"
@@ -21,11 +21,11 @@ field e2 : build.module id "emerge.2" uuid "1674c828-18a2-6470-17e6-9b4606c4ab2c
     uses = []
   }
 }
-field e3 : build.module id "emerge.3" uuid "71b1fa26-ca21-5707-671a-e7c7df4d0de3" {
+field e3 : build.module id "s2.3" uuid "2b203a2d-b6bc-e20f-d185-9f9ce6ac1250" {
   seq = 3
-  prev = "1674c82818a2647017e69b4606c4ab2c739dbede9559ccea91454ff4d3e7eab3"
-  hash = "71b1fa26ca215707671ae7c7df4d0de376e0b987fa4e93bebfd007b3b03838dd"
-  field body : body id "emerge.3.body" uuid "58e38423-c728-84c6-6d15-b1d714b8fcd8" {
+  prev = "69f1af38cb3905d77e3c4143f85498c44ea5088266b907f61ad046f89fbfb5ef"
+  hash = "2b203a2db6bce20fd1859f9ce6ac1250837ecd54bc3e8968b2491e672581a413"
+  field body : body id "s2.3.body" uuid "64b67b10-01ca-b75d-ec92-53fdb74ef86b" {
     cause = "build"
     hash = "fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a"
     id = "prelude"
@@ -33,299 +33,299 @@ field e3 : build.module id "emerge.3" uuid "71b1fa26-ca21-5707-671a-e7c7df4d0de3
     uses = []
   }
 }
-field e4 : build.module id "emerge.4" uuid "3a4e70c2-4db0-b8a4-eab4-2f6e8806131b" {
+field e4 : build.module id "s2.4" uuid "1167fb0a-ea60-ac9f-12ca-6c83fa13c4b2" {
   seq = 4
-  prev = "71b1fa26ca215707671ae7c7df4d0de376e0b987fa4e93bebfd007b3b03838dd"
-  hash = "3a4e70c24db0b8a4eab42f6e8806131b9f408e1c1e58fd7c8bd3c5f9a9aa46e3"
-  field body : body id "emerge.4.body" uuid "59f35618-548a-6b50-a2a7-4bff7c4cf1a6" {
+  prev = "2b203a2db6bce20fd1859f9ce6ac1250837ecd54bc3e8968b2491e672581a413"
+  hash = "1167fb0aea60ac9f12ca6c83fa13c4b2688bc06da013e35e0b1807126b7cc12d"
+  field body : body id "s2.4.body" uuid "90cad3b2-17b5-b44c-774a-9f263dc55ac4" {
     cause = "m3"
     hash = "ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6"
     id = "m2"
-    path = "../cie/form_utf8.eg"
+    path = "emerge/emerge/lang/cie/form_utf8.eg"
     uses = []
   }
 }
-field e5 : build.module id "emerge.5" uuid "1a77dfe6-beac-81d5-c597-93b1c33e64ed" {
+field e5 : build.module id "s2.5" uuid "c1030815-9ad9-6422-ca7b-19bf1a486961" {
   seq = 5
-  prev = "3a4e70c24db0b8a4eab42f6e8806131b9f408e1c1e58fd7c8bd3c5f9a9aa46e3"
-  hash = "1a77dfe6beac81d5c59793b1c33e64ed942f6c429db1e43b49429e7aa093b1c8"
-  field body : body id "emerge.5.body" uuid "43d0b7ad-6a20-f309-9916-90eddd61a476" {
+  prev = "1167fb0aea60ac9f12ca6c83fa13c4b2688bc06da013e35e0b1807126b7cc12d"
+  hash = "c10308159ad96422ca7b19bf1a48696190d99d92ce0be6e9271fc5dfd545e6aa"
+  field body : body id "s2.5.body" uuid "46a31344-30db-603e-4d12-cc92cc025191" {
     cause = "m4"
     hash = "7653ffd15db21cca45ba23c636fe5bf6ceba165c8090a2c2a604a81f26793ae1"
     id = "m3"
-    path = "../cie/ledger_v2.eg"
+    path = "emerge/emerge/lang/cie/ledger_v2.eg"
     uses = ["m2"]
   }
 }
-field e6 : build.module id "emerge.6" uuid "e2e6b8ce-f28b-9daf-fe87-02999b398761" {
+field e6 : build.module id "s2.6" uuid "c036575f-de41-ae72-e141-b653d58ea74d" {
   seq = 6
-  prev = "1a77dfe6beac81d5c59793b1c33e64ed942f6c429db1e43b49429e7aa093b1c8"
-  hash = "e2e6b8cef28b9daffe8702999b39876113077f5f005d14adb0e661255243aa62"
-  field body : body id "emerge.6.body" uuid "609865f0-48e3-028d-5970-3cb9a430194a" {
+  prev = "c10308159ad96422ca7b19bf1a48696190d99d92ce0be6e9271fc5dfd545e6aa"
+  hash = "c036575fde41ae72e141b653d58ea74dee68f6fabc2d412b71fed71a1b52de76"
+  field body : body id "s2.6.body" uuid "d03c28da-2f84-ce77-af8a-c88b02a47b1c" {
     cause = "m5"
     hash = "b636ba173e9c3176e7b74fff0441e61da3f151632946d6a57fc4d36c660bd52e"
     id = "m4"
-    path = "../cie/ledger.eg"
+    path = "emerge/emerge/lang/cie/ledger.eg"
     uses = ["m3"]
   }
 }
-field e7 : build.module id "emerge.7" uuid "a26bacdc-8607-dd56-84ab-dd340f355229" {
+field e7 : build.module id "s2.7" uuid "4972f9f2-4476-437e-1afd-610918a35dc4" {
   seq = 7
-  prev = "e2e6b8cef28b9daffe8702999b39876113077f5f005d14adb0e661255243aa62"
-  hash = "a26bacdc8607dd5684abdd340f355229aa47aaee6e5960aecb3e4deb14ffc64c"
-  field body : body id "emerge.7.body" uuid "b7bc5ec9-47ba-fa46-be1c-64bf50071b02" {
+  prev = "c036575fde41ae72e141b653d58ea74dee68f6fabc2d412b71fed71a1b52de76"
+  hash = "4972f9f24476437e1afd610918a35dc4ef04e03776e3dae0dbfa32a812489dbe"
+  field body : body id "s2.7.body" uuid "d6b05df5-c49c-a8bc-ce92-4162dcc74a99" {
     cause = "m6"
     hash = "cef4e9b9382ce938a7ceb3700af706bb6c774ea2e2db4e6547ba43eeba15e969"
     id = "m5"
-    path = "../cie/contract.eg"
+    path = "emerge/emerge/lang/cie/contract.eg"
     uses = ["m4"]
   }
 }
-field e8 : build.module id "emerge.8" uuid "065ae33c-d516-ebc0-cb7b-41aa9cff3a20" {
+field e8 : build.module id "s2.8" uuid "0c255d47-5df1-f4f1-907d-6acb3a79364a" {
   seq = 8
-  prev = "a26bacdc8607dd5684abdd340f355229aa47aaee6e5960aecb3e4deb14ffc64c"
-  hash = "065ae33cd516ebc0cb7b41aa9cff3a20e6206c0c4fa7d0c610a99ca6650a90f4"
-  field body : body id "emerge.8.body" uuid "ddaec371-a867-7680-fd2e-f8785dd0e44e" {
+  prev = "4972f9f24476437e1afd610918a35dc4ef04e03776e3dae0dbfa32a812489dbe"
+  hash = "0c255d475df1f4f1907d6acb3a79364afe42a4f80bf9c4fc7dcd1691c05269f2"
+  field body : body id "s2.8.body" uuid "0abb895f-71ce-7f66-35c9-cfdfa1849ea9" {
     cause = "m76"
     hash = "3092c0ede3c4846974cfa4a132e149759ce99cb709091c3dc8633702f7d86975"
     id = "m6"
-    path = "front.eg"
+    path = "emerge/emerge/lang/native/front.eg"
     uses = ["m5"]
   }
 }
-field e9 : build.module id "emerge.9" uuid "6bf402a5-6803-96c8-3295-e695415d2506" {
+field e9 : build.module id "s2.9" uuid "32c6c06b-8d8d-ae03-3bfe-4db4a47bf04f" {
   seq = 9
-  prev = "065ae33cd516ebc0cb7b41aa9cff3a20e6206c0c4fa7d0c610a99ca6650a90f4"
-  hash = "6bf402a5680396c83295e695415d250659b1e4a3cc613ce77289a230c24a324c"
-  field body : body id "emerge.9.body" uuid "34969d7a-3650-0f3d-c24c-164737510f1c" {
+  prev = "0c255d475df1f4f1907d6acb3a79364afe42a4f80bf9c4fc7dcd1691c05269f2"
+  hash = "32c6c06b8d8dae033bfe4db4a47bf04f3be04ae636d8d72daa3e80457dcd8ad7"
+  field body : body id "s2.9.body" uuid "dd73b144-018c-671f-020e-a06f9c6033b0" {
     cause = "m10"
     hash = "d077b450f144001eb35ee23de75088797334f3258fcc2a54afa53b9b5878d941"
     id = "m7"
-    path = "x64.eg"
+    path = "emerge/emerge/lang/native/x64.eg"
     uses = []
   }
 }
-field e10 : build.module id "emerge.10" uuid "e06f1f50-29c2-783b-bf00-86d62fe79f66" {
+field e10 : build.module id "s2.10" uuid "e0e8d188-2361-472b-5814-1275feddef45" {
   seq = 10
-  prev = "6bf402a5680396c83295e695415d250659b1e4a3cc613ce77289a230c24a324c"
-  hash = "e06f1f5029c2783bbf0086d62fe79f66588a3834914cbfe2c9359cb74f536c69"
-  field body : body id "emerge.10.body" uuid "d8bf08c2-04b2-6798-6296-9290fc8bd2ae" {
+  prev = "32c6c06b8d8dae033bfe4db4a47bf04f3be04ae636d8d72daa3e80457dcd8ad7"
+  hash = "e0e8d1882361472b58141275feddef4524cc982ca81eeadcf184124040b2f9e8"
+  field body : body id "s2.10.body" uuid "3866f8f1-f24d-ca4f-42ff-6448abe19b73" {
     cause = "m10"
     hash = "6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516"
     id = "m8"
-    path = "elf.eg"
+    path = "emerge/emerge/lang/native/elf.eg"
     uses = ["m7"]
   }
 }
-field e11 : build.module id "emerge.11" uuid "4b37463c-a0dd-35c4-9b97-d5603a84359e" {
+field e11 : build.module id "s2.11" uuid "cd2b497a-e824-51cc-2c3f-8789e4504e34" {
   seq = 11
-  prev = "e06f1f5029c2783bbf0086d62fe79f66588a3834914cbfe2c9359cb74f536c69"
-  hash = "4b37463ca0dd35c49b97d5603a84359e0ead14bf575719d71d17abbda0f8e7a7"
-  field body : body id "emerge.11.body" uuid "fbc00ee5-b4d9-2c98-3c68-cf27a02b556f" {
+  prev = "e0e8d1882361472b58141275feddef4524cc982ca81eeadcf184124040b2f9e8"
+  hash = "cd2b497ae82451cc2c3f8789e4504e34578a229d53655178ea7b92a5037ce8ff"
+  field body : body id "s2.11.body" uuid "d489d992-a387-3619-a865-b3872daf60b5" {
     cause = "m10"
     hash = "edac28ebc03360e30e1893c476fc00a6286a6e55d541fe78aec01393e34f7cba"
     id = "m9"
-    path = "pe.eg"
+    path = "emerge/emerge/lang/native/pe.eg"
     uses = ["m7"]
   }
 }
-field e12 : build.module id "emerge.12" uuid "cc65770a-39b7-3422-d99c-94438a7b76f0" {
+field e12 : build.module id "s2.12" uuid "08770820-abf8-af5d-b60f-0755b757d1d0" {
   seq = 12
-  prev = "4b37463ca0dd35c49b97d5603a84359e0ead14bf575719d71d17abbda0f8e7a7"
-  hash = "cc65770a39b73422d99c94438a7b76f025abe50508fc855528dc2155cd610438"
-  field body : body id "emerge.12.body" uuid "df2bf691-f08f-edf6-5298-b7099f8b4921" {
+  prev = "cd2b497ae82451cc2c3f8789e4504e34578a229d53655178ea7b92a5037ce8ff"
+  hash = "08770820abf8af5db60f0755b757d1d0ff63be355e5bb3cdc1d4dd8742fdd159"
+  field body : body id "s2.12.body" uuid "b9d7e7de-f053-aa55-8d17-4c1384c2079e" {
     cause = "m76"
     hash = "6799b70d43794e0642f5a6ee37716c6d319e36c0d77e4b7163d09fffdca44538"
     id = "m10"
-    path = "codegen.eg"
+    path = "emerge/emerge/lang/native/codegen.eg"
     uses = ["m7", "m8", "m9"]
   }
 }
-field e13 : build.module id "emerge.13" uuid "4d146018-0a21-d8e0-acb5-beb5a2257772" {
+field e13 : build.module id "s2.13" uuid "05fc757a-b31f-9aee-ee4e-3be8070cfb93" {
   seq = 13
-  prev = "cc65770a39b73422d99c94438a7b76f025abe50508fc855528dc2155cd610438"
-  hash = "4d1460180a21d8e0acb5beb5a22577721787850af36db0a9fd7a03f197999723"
-  field body : body id "emerge.13.body" uuid "8707e5bb-7b1e-0773-c57d-c1cd257a62c8" {
+  prev = "08770820abf8af5db60f0755b757d1d0ff63be355e5bb3cdc1d4dd8742fdd159"
+  hash = "05fc757ab31f9aeeee4e3be8070cfb93fb9bffbacfdbdb7d2cf4b1692f38656a"
+  field body : body id "s2.13.body" uuid "daa5926e-e79a-36da-3ae5-022a07b3f458" {
     cause = "m76"
     hash = "7fecfcc1f70b2c2440f0b7d589af93f4ab57dd32a1fc3d69456d61e405bcb62a"
     id = "m11"
-    path = "rt_text.eg"
+    path = "emerge/emerge/lang/native/rt_text.eg"
     uses = []
   }
 }
-field e14 : build.module id "emerge.14" uuid "20e245fb-b916-72bd-a5dc-54fde1fd2c26" {
+field e14 : build.module id "s2.14" uuid "77fdf2b3-c7e6-67b3-495a-347f0be228cf" {
   seq = 14
-  prev = "4d1460180a21d8e0acb5beb5a22577721787850af36db0a9fd7a03f197999723"
-  hash = "20e245fbb91672bda5dc54fde1fd2c2632a601754c1090189178f2a34becb066"
-  field body : body id "emerge.14.body" uuid "ecc0eca2-1d7f-8ab9-6f5a-ce136c4675f0" {
+  prev = "05fc757ab31f9aeeee4e3be8070cfb93fb9bffbacfdbdb7d2cf4b1692f38656a"
+  hash = "77fdf2b3c7e667b3495a347f0be228cf03ed82b5f101b4a0be02212ffd42401c"
+  field body : body id "s2.14.body" uuid "2b649336-9dfc-97c9-b1d0-b95e0318461a" {
     cause = "m76"
     hash = "39030076fa6ad791e6b662d57f880593bdd9223e7899ae0d277b8d3d540b9426"
     id = "m12"
-    path = "rt_win_text.eg"
+    path = "emerge/emerge/lang/native/rt_win_text.eg"
     uses = []
   }
 }
-field e15 : build.module id "emerge.15" uuid "46d38e0d-542d-4a4c-b93f-4c6ec8f811d3" {
+field e15 : build.module id "s2.15" uuid "5ef7b81a-0f2d-0bd1-2da9-17afd98c315c" {
   seq = 15
-  prev = "20e245fbb91672bda5dc54fde1fd2c2632a601754c1090189178f2a34becb066"
-  hash = "46d38e0d542d4a4cb93f4c6ec8f811d3aea562467e5629aa28de13387c4a11a7"
-  field body : body id "emerge.15.body" uuid "7f1b5087-1df7-7dcc-8c81-394666cfa3d4" {
+  prev = "77fdf2b3c7e667b3495a347f0be228cf03ed82b5f101b4a0be02212ffd42401c"
+  hash = "5ef7b81a0f2d0bd12da917afd98c315c276a3e1b4a6565bfcf9e528082975e9d"
+  field body : body id "s2.15.body" uuid "e23ebcc5-e304-15bd-bf18-e30604fd6de5" {
     cause = "m76"
     hash = "f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0"
     id = "m13"
-    path = "prelude_text.eg"
+    path = "emerge/emerge/lang/native/prelude_text.eg"
     uses = []
   }
 }
-field e16 : build.module id "emerge.16" uuid "743f23e6-7b18-c068-c2f4-52f663900648" {
+field e16 : build.module id "s2.16" uuid "a8e682b8-4cd3-b56c-47c2-f7533f9fed50" {
   seq = 16
-  prev = "46d38e0d542d4a4cb93f4c6ec8f811d3aea562467e5629aa28de13387c4a11a7"
-  hash = "743f23e67b18c068c2f452f663900648f2d11a63ebd6ee579904eb312eb47307"
-  field body : body id "emerge.16.body" uuid "4fc561d1-9a3f-0a97-7f1c-77fb87d127ba" {
+  prev = "5ef7b81a0f2d0bd12da917afd98c315c276a3e1b4a6565bfcf9e528082975e9d"
+  hash = "a8e682b84cd3b56c47c2f7533f9fed50e2a7225094f331fc6db112e94ab30979"
+  field body : body id "s2.16.body" uuid "9c930e61-e0fb-12db-9008-6302bf654bd6" {
     cause = "m76"
     hash = "239bf33aaf42ada379c7ef0ba0019205ca60132fc2c6e319ee5e73c27c4067aa"
     id = "m14"
-    path = "box_text.eg"
+    path = "emerge/emerge/lang/native/box_text.eg"
     uses = []
   }
 }
-field e17 : build.module id "emerge.17" uuid "27fec481-4b5c-8a79-addf-24a077f3b046" {
+field e17 : build.module id "s2.17" uuid "0386910e-3845-feb9-63c5-8c74df133422" {
   seq = 17
-  prev = "743f23e67b18c068c2f452f663900648f2d11a63ebd6ee579904eb312eb47307"
-  hash = "27fec4814b5c8a79addf24a077f3b04680695dc79c6eaa86c4df1494726134ee"
-  field body : body id "emerge.17.body" uuid "12c6154d-18f7-17c2-9db6-5356db56ef5e" {
+  prev = "a8e682b84cd3b56c47c2f7533f9fed50e2a7225094f331fc6db112e94ab30979"
+  hash = "0386910e3845feb963c58c74df13342201c0beb86480a0e04ed6852eab1d79e5"
+  field body : body id "s2.17.body" uuid "84cdacc1-62f3-e74c-ea24-8671146636e3" {
     cause = "m76"
     hash = "b50e63d73be9a4bf7de2749f7f35dfdfb51bef3eb191e07be1c23731632f4303"
     id = "m15"
-    path = "math_text.eg"
+    path = "emerge/emerge/lang/native/math_text.eg"
     uses = []
   }
 }
-field e18 : build.module id "emerge.18" uuid "b26c0104-5253-ce86-4f36-b124ea214f89" {
+field e18 : build.module id "s2.18" uuid "31ee496e-6fa1-df09-a4c5-235062c17e02" {
   seq = 18
-  prev = "27fec4814b5c8a79addf24a077f3b04680695dc79c6eaa86c4df1494726134ee"
-  hash = "b26c01045253ce864f36b124ea214f89eb46f548d5ff65ce562090b506cb136d"
-  field body : body id "emerge.18.body" uuid "a35138bb-bed0-3640-af5e-6ef460dd75f6" {
+  prev = "0386910e3845feb963c58c74df13342201c0beb86480a0e04ed6852eab1d79e5"
+  hash = "31ee496e6fa1df09a4c5235062c17e02616d44b0c038dc9ed905fdaf50cf5883"
+  field body : body id "s2.18.body" uuid "53bc0218-0e1c-a486-ae85-a0238fb776f8" {
     cause = "m76"
     hash = "b1b16de4cf52e8ca6b1377a1313060751357cfdd63b9e2132d499c7d1b56320d"
     id = "m16"
-    path = "lower.eg"
+    path = "emerge/emerge/lang/native/lower.eg"
     uses = []
   }
 }
-field e19 : build.module id "emerge.19" uuid "d71ace07-db47-e0f5-e791-d98fdfecaa47" {
+field e19 : build.module id "s2.19" uuid "16fb2e77-1620-ee2b-15ed-e80fd27ac8ba" {
   seq = 19
-  prev = "b26c01045253ce864f36b124ea214f89eb46f548d5ff65ce562090b506cb136d"
-  hash = "d71ace07db47e0f5e791d98fdfecaa4761dc36fd9e3e4e3542eb78f9cbe34b25"
-  field body : body id "emerge.19.body" uuid "0c510f7d-a384-a537-236b-ce1f22ef0bef" {
+  prev = "31ee496e6fa1df09a4c5235062c17e02616d44b0c038dc9ed905fdaf50cf5883"
+  hash = "16fb2e771620ee2b15ede80fd27ac8baa433f0cd2ce960da951d4f986f8a4000"
+  field body : body id "s2.19.body" uuid "c72ef5ca-ef56-8400-03d5-b397a8032d3a" {
     cause = "m76"
     hash = "c7bcbc3ff81f7cf28103b2f509aab42f767d48ef8f3d3ebdbfb519f59ea6c935"
     id = "m17"
-    path = "defaults.eg"
+    path = "emerge/emerge/lang/native/defaults.eg"
     uses = []
   }
 }
-field e20 : build.module id "emerge.20" uuid "75dec6ca-373a-2048-8f43-3982ccdeba84" {
+field e20 : build.module id "s2.20" uuid "ecd8350b-96d6-1f89-63cd-084810b1984a" {
   seq = 20
-  prev = "d71ace07db47e0f5e791d98fdfecaa4761dc36fd9e3e4e3542eb78f9cbe34b25"
-  hash = "75dec6ca373a20488f433982ccdeba84904ea7b63fa9b80764f827eb569fb5f0"
-  field body : body id "emerge.20.body" uuid "f6499bb3-603f-7a89-dc49-905995e90b10" {
+  prev = "16fb2e771620ee2b15ede80fd27ac8baa433f0cd2ce960da951d4f986f8a4000"
+  hash = "ecd8350b96d61f8963cd084810b1984adcdad19c8ae08645bed82a42377b0b01"
+  field body : body id "s2.20.body" uuid "45dad2d6-bab7-52b4-5c84-063d5bb19905" {
     cause = "m19"
     hash = "e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c"
     id = "m18"
-    path = "../../../kinds/core/box.eg"
+    path = "emerge/kinds/core/box.eg"
     uses = []
   }
 }
-field e21 : build.module id "emerge.21" uuid "92a6361b-81d5-bbb5-d263-210287468282" {
+field e21 : build.module id "s2.21" uuid "cfd67462-a017-97b3-c90d-4c083e4eb7d0" {
   seq = 21
-  prev = "75dec6ca373a20488f433982ccdeba84904ea7b63fa9b80764f827eb569fb5f0"
-  hash = "92a6361b81d5bbb5d263210287468282f87e7dedda62aaaff72ec64a18693b98"
-  field body : body id "emerge.21.body" uuid "28708082-17bc-a168-8f83-411720a3457e" {
+  prev = "ecd8350b96d61f8963cd084810b1984adcdad19c8ae08645bed82a42377b0b01"
+  hash = "cfd67462a01797b3c90d4c083e4eb7d0d26118f3d9a96a7fdc0631a80226a306"
+  field body : body id "s2.21.body" uuid "8bb41a48-e602-8709-c986-9449ef090eec" {
     cause = "m25"
     hash = "e3eb5faeaf96d6d761f2f822dcd8f7dedf114a281ca181f4c1d77d475f19d3aa"
     id = "m19"
-    path = "../cie/ledger_eg.eg"
+    path = "emerge/emerge/lang/cie/ledger_eg.eg"
     uses = ["m4", "m18"]
   }
 }
-field e22 : build.module id "emerge.22" uuid "e6ef2cfc-10a8-bcdb-824b-e934fb8b6f9f" {
+field e22 : build.module id "s2.22" uuid "0a19f59c-82ea-20a8-8c3f-a112fb3265a0" {
   seq = 22
-  prev = "92a6361b81d5bbb5d263210287468282f87e7dedda62aaaff72ec64a18693b98"
-  hash = "e6ef2cfc10a8bcdb824be934fb8b6f9f1cf0ff69e8b1daabf9c75b49c984f974"
-  field body : body id "emerge.22.body" uuid "2f1fa871-a374-8e34-264d-08346be424a6" {
+  prev = "cfd67462a01797b3c90d4c083e4eb7d0d26118f3d9a96a7fdc0631a80226a306"
+  hash = "0a19f59c82ea20a88c3fa112fb3265a0217ac212aaf6a865889a4f90f3e5e549"
+  field body : body id "s2.22.body" uuid "c7206c9a-fb4f-1e34-d2e0-b3d8aab39a81" {
     cause = "m24"
     hash = "98c4ea36247e29c3b6182f927ac87033dfac91d2573fd6ba36151b1b0887f59e"
     id = "m20"
-    path = "../../field/field.eg"
+    path = "emerge/emerge/field/field.eg"
     uses = []
   }
 }
-field e23 : build.module id "emerge.23" uuid "73949935-7786-f898-2f9b-5f91a63a8a15" {
+field e23 : build.module id "s2.23" uuid "e840970a-5d26-65c6-03c7-abf6748ed023" {
   seq = 23
-  prev = "e6ef2cfc10a8bcdb824be934fb8b6f9f1cf0ff69e8b1daabf9c75b49c984f974"
-  hash = "739499357786f8982f9b5f91a63a8a1506490eadab24a924dbd3fe833300b0fe"
-  field body : body id "emerge.23.body" uuid "f6eaede4-96e8-2aac-6c55-199b8e2faab6" {
+  prev = "0a19f59c82ea20a88c3fa112fb3265a0217ac212aaf6a865889a4f90f3e5e549"
+  hash = "e840970a5d2665c603c7abf6748ed023380eea2dd1a486608c362b72c3a88bd9"
+  field body : body id "s2.23.body" uuid "d30750d5-aec8-0824-fa37-a2a3f31024e5" {
     cause = "m22"
     hash = "3d8d3bc8fd31bf129196f28b04b816b228846c7c81dd2b430cbc84f71b942fd6"
     id = "m21"
-    path = "../../field/wave.eg"
+    path = "emerge/emerge/field/wave.eg"
     uses = []
   }
 }
-field e24 : build.module id "emerge.24" uuid "1749e7b9-2d0b-21a5-8dc1-5b98c8621ad0" {
+field e24 : build.module id "s2.24" uuid "e697335f-9ad5-ed77-d634-54457e19f9fc" {
   seq = 24
-  prev = "739499357786f8982f9b5f91a63a8a1506490eadab24a924dbd3fe833300b0fe"
-  hash = "1749e7b92d0b21a58dc15b98c8621ad0ac37b20b0590dc60d7a1e3e8a7a54528"
-  field body : body id "emerge.24.body" uuid "a00a8ef5-08bb-9fe4-8a16-26c3acc555dc" {
+  prev = "e840970a5d2665c603c7abf6748ed023380eea2dd1a486608c362b72c3a88bd9"
+  hash = "e697335f9ad5ed77d63454457e19f9fc6098b973e754f3768299ff759eef0b4e"
+  field body : body id "s2.24.body" uuid "ad4db9f5-8124-c997-853e-f8b699b58a10" {
     cause = "m23"
     hash = "7e52ecb873ef83a5cd67b39715cadde4a48e7f7dc98c1a1c3ee2a6816bd0afec"
     id = "m22"
-    path = "../../field/causal.eg"
+    path = "emerge/emerge/field/causal.eg"
     uses = ["m20", "m21"]
   }
 }
-field e25 : build.module id "emerge.25" uuid "e04dab2e-f077-76fc-a366-2e5a03dc68d1" {
+field e25 : build.module id "s2.25" uuid "a1dc2bc9-ec8d-9cda-754c-25b3879c1327" {
   seq = 25
-  prev = "1749e7b92d0b21a58dc15b98c8621ad0ac37b20b0590dc60d7a1e3e8a7a54528"
-  hash = "e04dab2ef07776fca3662e5a03dc68d1963163ea8d02c29859d33111bed53fff"
-  field body : body id "emerge.25.body" uuid "000eb2d1-11f8-7e09-5008-e2f7c3e17276" {
+  prev = "e697335f9ad5ed77d63454457e19f9fc6098b973e754f3768299ff759eef0b4e"
+  hash = "a1dc2bc9ec8d9cda754c25b3879c132729f624867e76b8aefee92479ad3a1e6a"
+  field body : body id "s2.25.body" uuid "959e3eff-d0f9-b125-d605-da020a642b13" {
     cause = "m24"
     hash = "f1d0d912d59af88d43f595479de9125809a7699e2ce442f6f006ef7e7dd839ce"
     id = "m23"
-    path = "../../field/warp.eg"
+    path = "emerge/emerge/field/warp.eg"
     uses = ["m20", "m22"]
   }
 }
-field e26 : build.module id "emerge.26" uuid "84a905a1-8262-fee2-6c1d-7b2982d50b30" {
+field e26 : build.module id "s2.26" uuid "7a94a530-b26e-9905-dbe4-c2b6772bf1ee" {
   seq = 26
-  prev = "e04dab2ef07776fca3662e5a03dc68d1963163ea8d02c29859d33111bed53fff"
-  hash = "84a905a18262fee26c1d7b2982d50b30d7ca4f6b56bcf983bdd39da580fca3ea"
-  field body : body id "emerge.26.body" uuid "1afffcb9-45f5-3bce-d005-5eacd9ac4efc" {
+  prev = "a1dc2bc9ec8d9cda754c25b3879c132729f624867e76b8aefee92479ad3a1e6a"
+  hash = "7a94a530b26e9905dbe4c2b6772bf1ee4922a15a5e1a78ff4074dda72345f7e2"
+  field body : body id "s2.26.body" uuid "a3cef9a7-aba1-b79a-bf0f-fa5b60c2df93" {
     cause = "m25"
     hash = "1535370ecb63e5148d2780212e30cb8d8982d2d1f06791b7b3d26c9cd4deea6b"
     id = "m24"
-    path = "relationships.eg"
+    path = "emerge/emerge/lang/native/relationships.eg"
     uses = ["m20", "m23"]
   }
 }
-field e27 : build.module id "emerge.27" uuid "ec614ff9-145e-2ecb-d9d0-fa8f003af24c" {
+field e27 : build.module id "s2.27" uuid "4c13be50-fc60-663b-18b8-4e04cc5a61c8" {
   seq = 27
-  prev = "84a905a18262fee26c1d7b2982d50b30d7ca4f6b56bcf983bdd39da580fca3ea"
-  hash = "ec614ff9145e2ecbd9d0fa8f003af24c2fc3477f641d0447e3f13edb44de6ce4"
-  field body : body id "emerge.27.body" uuid "d8f2d069-5106-dd81-8fac-2d7bdb66d484" {
+  prev = "7a94a530b26e9905dbe4c2b6772bf1ee4922a15a5e1a78ff4074dda72345f7e2"
+  hash = "4c13be50fc60663b18b84e04cc5a61c83b4bb02aa1b32adcd3c9f5654369e50d"
+  field body : body id "s2.27.body" uuid "aeb53853-9b8d-9baf-562c-0342b61b33a5" {
     cause = "m76"
     hash = "c8c3fb97c9116590e5b55b3d231cba103ada123659013a37599fe31c7647d970"
     id = "m25"
-    path = "lineage.eg"
+    path = "emerge/emerge/lang/native/lineage.eg"
     uses = ["m4", "m19", "m24"]
   }
 }
-field e28 : build.module id "emerge.28" uuid "33fc4c94-c0cb-76d8-51ce-f22803f65855" {
+field e28 : build.module id "s2.28" uuid "7b923d05-307f-5bdd-b5ed-9bc11f8d56c1" {
   seq = 28
-  prev = "ec614ff9145e2ecbd9d0fa8f003af24c2fc3477f641d0447e3f13edb44de6ce4"
-  hash = "33fc4c94c0cb76d851cef22803f6585522a615e8f35085d68369a53cc083c759"
-  field body : body id "emerge.28.body" uuid "8f9a8f7c-6f57-1e7b-3369-88bd0e64585d" {
+  prev = "4c13be50fc60663b18b84e04cc5a61c83b4bb02aa1b32adcd3c9f5654369e50d"
+  hash = "7b923d05307f5bddb5ed9bc11f8d56c1178c655572b813f8c6fc161d0859c665"
+  field body : body id "s2.28.body" uuid "99042134-0aea-9424-f06f-ea3ab2ec2680" {
     cause = "m27"
     hash = "ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6"
     id = "m26"
@@ -333,11 +333,11 @@ field e28 : build.module id "emerge.28" uuid "33fc4c94-c0cb-76d8-51ce-f22803f658
     uses = []
   }
 }
-field e29 : build.module id "emerge.29" uuid "95449878-f677-5b76-c23c-07efe90b4903" {
+field e29 : build.module id "s2.29" uuid "8da3f5ea-017f-26af-2c4e-f1a5de7cc8cc" {
   seq = 29
-  prev = "33fc4c94c0cb76d851cef22803f6585522a615e8f35085d68369a53cc083c759"
-  hash = "95449878f6775b76c23c07efe90b49038dfb6d651a941154811e9242e9199f7b"
-  field body : body id "emerge.29.body" uuid "a77195a1-eaa4-da5e-2d0c-27eb93007cf0" {
+  prev = "7b923d05307f5bddb5ed9bc11f8d56c1178c655572b813f8c6fc161d0859c665"
+  hash = "8da3f5ea017f26af2c4ef1a5de7cc8ccd78b3f947e30cc95ef8c5e1e579741b3"
+  field body : body id "s2.29.body" uuid "e048399c-e111-8fb3-3feb-b3434e87bfc0" {
     cause = "m28"
     hash = "7653ffd15db21cca45ba23c636fe5bf6ceba165c8090a2c2a604a81f26793ae1"
     id = "m27"
@@ -345,11 +345,11 @@ field e29 : build.module id "emerge.29" uuid "95449878-f677-5b76-c23c-07efe90b49
     uses = ["m26"]
   }
 }
-field e30 : build.module id "emerge.30" uuid "bb65bdaf-559f-a45e-ec46-20a64d453e05" {
+field e30 : build.module id "s2.30" uuid "062eade2-0e08-1751-158a-a4ebe3f48c55" {
   seq = 30
-  prev = "95449878f6775b76c23c07efe90b49038dfb6d651a941154811e9242e9199f7b"
-  hash = "bb65bdaf559fa45eec4620a64d453e0598e344218b0a546095a23477073f5e9b"
-  field body : body id "emerge.30.body" uuid "3db90eab-552d-431d-d8f4-9d816cf0a164" {
+  prev = "8da3f5ea017f26af2c4ef1a5de7cc8ccd78b3f947e30cc95ef8c5e1e579741b3"
+  hash = "062eade20e081751158aa4ebe3f48c55d214a89381399e69d47dc45f7bdabd01"
+  field body : body id "s2.30.body" uuid "455feb80-8357-e82a-3d6d-9cb21ea713d4" {
     cause = "m30"
     hash = "b636ba173e9c3176e7b74fff0441e61da3f151632946d6a57fc4d36c660bd52e"
     id = "m28"
@@ -357,11 +357,11 @@ field e30 : build.module id "emerge.30" uuid "bb65bdaf-559f-a45e-ec46-20a64d453e
     uses = ["m27"]
   }
 }
-field e31 : build.module id "emerge.31" uuid "31ae42de-2622-b77e-92d7-f67ffd4fc124" {
+field e31 : build.module id "s2.31" uuid "9ae01049-bead-1e1f-626c-47158b94570b" {
   seq = 31
-  prev = "bb65bdaf559fa45eec4620a64d453e0598e344218b0a546095a23477073f5e9b"
-  hash = "31ae42de2622b77e92d7f67ffd4fc124484bc46d8aa2de229e4f974a93d6c00a"
-  field body : body id "emerge.31.body" uuid "2f752c9b-e8ef-9469-0a25-b8391723750c" {
+  prev = "062eade20e081751158aa4ebe3f48c55d214a89381399e69d47dc45f7bdabd01"
+  hash = "9ae01049bead1e1f626c47158b94570b280412244127e35f8e518538efe582c9"
+  field body : body id "s2.31.body" uuid "cea430df-d36e-7ab8-9aff-4e7a6ac06009" {
     cause = "m30"
     hash = "cef4e9b9382ce938a7ceb3700af706bb6c774ea2e2db4e6547ba43eeba15e969"
     id = "m29"
@@ -369,11 +369,11 @@ field e31 : build.module id "emerge.31" uuid "31ae42de-2622-b77e-92d7-f67ffd4fc1
     uses = ["m28"]
   }
 }
-field e32 : build.module id "emerge.32" uuid "d587576d-9eb8-c649-1883-d80d08bfc6eb" {
+field e32 : build.module id "s2.32" uuid "3f07e66c-d238-6694-88ea-51a64bf98501" {
   seq = 32
-  prev = "31ae42de2622b77e92d7f67ffd4fc124484bc46d8aa2de229e4f974a93d6c00a"
-  hash = "d587576d9eb8c6491883d80d08bfc6eb071165525a90dce3038bca6ce9bcd151"
-  field body : body id "emerge.32.body" uuid "2b20942c-7b10-37a3-0b2b-f85192293989" {
+  prev = "9ae01049bead1e1f626c47158b94570b280412244127e35f8e518538efe582c9"
+  hash = "3f07e66cd238669488ea51a64bf98501a30844459e8b78af21cc6db47ab32f49"
+  field body : body id "s2.32.body" uuid "ca24292d-a934-7a15-d29a-0d2c6c3eef45" {
     cause = "m31"
     hash = "568e3fa54566340b5503a646904f9a1caa1bda44159e58074a56f394d1de8132"
     id = "m30"
@@ -381,59 +381,59 @@ field e32 : build.module id "emerge.32" uuid "d587576d-9eb8-c649-1883-d80d08bfc6
     uses = ["m28", "m29"]
   }
 }
-field e33 : build.module id "emerge.33" uuid "52c4ed09-7e8b-ee11-e339-95fb7448edc3" {
+field e33 : build.module id "s2.33" uuid "0bb0037c-49ca-6b02-d528-176d8b1a7012" {
   seq = 33
-  prev = "d587576d9eb8c6491883d80d08bfc6eb071165525a90dce3038bca6ce9bcd151"
-  hash = "52c4ed097e8bee11e33995fb7448edc3c57f018136222043f7dfb1799f98299a"
-  field body : body id "emerge.33.body" uuid "46a71476-a4d6-6dc6-f88a-b05e52428144" {
+  prev = "3f07e66cd238669488ea51a64bf98501a30844459e8b78af21cc6db47ab32f49"
+  hash = "0bb0037c49ca6b02d528176d8b1a70123a36538b841aef7aaa6470a551c19fe6"
+  field body : body id "s2.33.body" uuid "47dcac58-818c-8169-7c8a-4b1b9a8772ba" {
     cause = "m32"
     hash = "568e3fa54566340b5503a646904f9a1caa1bda44159e58074a56f394d1de8132"
     id = "m31"
-    path = "../cie/world.eg"
+    path = "emerge/emerge/lang/cie/world.eg"
     uses = ["m4", "m5", "m30"]
   }
 }
-field e34 : build.module id "emerge.34" uuid "855c6c38-884c-f8c4-3921-cb868566cb7e" {
+field e34 : build.module id "s2.34" uuid "98c95823-c3b8-e42c-8029-c1790028951d" {
   seq = 34
-  prev = "52c4ed097e8bee11e33995fb7448edc3c57f018136222043f7dfb1799f98299a"
-  hash = "855c6c38884cf8c43921cb868566cb7e13a4cab28053c7313ccbbd9b00300c12"
-  field body : body id "emerge.34.body" uuid "3aff4196-038e-b13f-4c53-d08e4a89e7ae" {
+  prev = "0bb0037c49ca6b02d528176d8b1a70123a36538b841aef7aaa6470a551c19fe6"
+  hash = "98c95823c3b8e42c8029c1790028951d270c30d62e633fc903fc787e5f942f44"
+  field body : body id "s2.34.body" uuid "f29ab48f-0593-2695-95cd-0b4268616b52" {
     cause = "m42"
     hash = "89a5028db706f21f73a8acf10431ab362bd7ca1a02b5ecb90fe6bb11f70f6c07"
     id = "m32"
-    path = "../cie/ledger_file.eg"
+    path = "emerge/emerge/lang/cie/ledger_file.eg"
     uses = ["m4", "m31"]
   }
 }
-field e35 : build.module id "emerge.35" uuid "1d3eb141-6076-4f2a-e3f3-2180f3202af8" {
+field e35 : build.module id "s2.35" uuid "af01328d-6e47-05b9-d473-a5f1ec33fcc2" {
   seq = 35
-  prev = "855c6c38884cf8c43921cb868566cb7e13a4cab28053c7313ccbbd9b00300c12"
-  hash = "1d3eb14160764f2ae3f32180f3202af804cabf24a5a6fb6a63e63dff0ccad77b"
-  field body : body id "emerge.35.body" uuid "9e3519c0-f655-eec7-3327-7fcd0c1ea45e" {
+  prev = "98c95823c3b8e42c8029c1790028951d270c30d62e633fc903fc787e5f942f44"
+  hash = "af01328d6e4705b9d473a5f1ec33fcc22532edae11290462435c52b30371c77f"
+  field body : body id "s2.35.body" uuid "8e2a2a55-aa71-cc8a-8a07-0c225c301bcc" {
     cause = "m39"
     hash = "95c040456842fc5c95a6bd9f35f4c8b54dd4ceb0932ee69a75221ad6038a3118"
     id = "m33"
-    path = "../cie/form_crf.eg"
+    path = "emerge/emerge/lang/cie/form_crf.eg"
     uses = ["m2"]
   }
 }
-field e36 : build.module id "emerge.36" uuid "3d298e06-61ad-66f4-3e1b-08da9b9e6768" {
+field e36 : build.module id "s2.36" uuid "663b2fa0-cafb-08b8-4876-693bbbc8bc91" {
   seq = 36
-  prev = "1d3eb14160764f2ae3f32180f3202af804cabf24a5a6fb6a63e63dff0ccad77b"
-  hash = "3d298e0661ad66f43e1b08da9b9e676879b32e14cb103a2de47c570931a84717"
-  field body : body id "emerge.36.body" uuid "7e2924c8-9aa9-cf13-6bef-3a253156dc9a" {
+  prev = "af01328d6e4705b9d473a5f1ec33fcc22532edae11290462435c52b30371c77f"
+  hash = "663b2fa0cafb08b84876693bbbc8bc915dda8eec41171f4faa5cbb15735e9671"
+  field body : body id "s2.36.body" uuid "66e14fae-6333-2bc1-7f4d-773f6d79e5e2" {
     cause = "m39"
     hash = "001fb1e665022d85c0890970296fb0aac6fc00cce667227ac87355fc7eb60e3e"
     id = "m34"
-    path = "../cie/form_utf16.eg"
+    path = "emerge/emerge/lang/cie/form_utf16.eg"
     uses = []
   }
 }
-field e37 : build.module id "emerge.37" uuid "11e34d5e-1c96-bf58-3acc-ae9d68827b67" {
+field e37 : build.module id "s2.37" uuid "41220033-8527-4bf2-dcc8-335a336d5289" {
   seq = 37
-  prev = "3d298e0661ad66f43e1b08da9b9e676879b32e14cb103a2de47c570931a84717"
-  hash = "11e34d5e1c96bf583accae9d68827b673fcfa9e60143a8353f12baf491d95638"
-  field body : body id "emerge.37.body" uuid "b8157cbe-75ec-ac81-8b0c-2ea9eb1c0f91" {
+  prev = "663b2fa0cafb08b84876693bbbc8bc915dda8eec41171f4faa5cbb15735e9671"
+  hash = "4122003385274bf2dcc8335a336d5289b3c2ed244c57df21cd47bdfc59474b88"
+  field body : body id "s2.37.body" uuid "2f99b988-b8de-aa1f-f5b0-fd326fb7ddfb" {
     cause = "m39"
     hash = "98c4ea36247e29c3b6182f927ac87033dfac91d2573fd6ba36151b1b0887f59e"
     id = "m35"
@@ -441,11 +441,11 @@ field e37 : build.module id "emerge.37" uuid "11e34d5e-1c96-bf58-3acc-ae9d68827b
     uses = []
   }
 }
-field e38 : build.module id "emerge.38" uuid "cd7a3017-0aba-9b02-620f-eb1796255c3d" {
+field e38 : build.module id "s2.38" uuid "494ca648-f2b8-0429-7cbe-7a9aeda44cae" {
   seq = 38
-  prev = "11e34d5e1c96bf583accae9d68827b673fcfa9e60143a8353f12baf491d95638"
-  hash = "cd7a30170aba9b02620feb1796255c3d2c4e8fceee60b5430ef2a68d0f59eec7"
-  field body : body id "emerge.38.body" uuid "8d0707e7-5db2-864c-61cb-373027f6fb0a" {
+  prev = "4122003385274bf2dcc8335a336d5289b3c2ed244c57df21cd47bdfc59474b88"
+  hash = "494ca648f2b804297cbe7a9aeda44cae9ffa712adeaeb35812ad126b8ce9cb7a"
+  field body : body id "s2.38.body" uuid "f7bcea7f-cab3-1374-e2fa-c9958b9acc80" {
     cause = "m37"
     hash = "3d8d3bc8fd31bf129196f28b04b816b228846c7c81dd2b430cbc84f71b942fd6"
     id = "m36"
@@ -453,11 +453,11 @@ field e38 : build.module id "emerge.38" uuid "cd7a3017-0aba-9b02-620f-eb1796255c
     uses = []
   }
 }
-field e39 : build.module id "emerge.39" uuid "4cf6f9e6-b2d6-c181-71d7-75f0415b1863" {
+field e39 : build.module id "s2.39" uuid "aea164ba-36c5-bb9c-dbc7-b79b7ef3f385" {
   seq = 39
-  prev = "cd7a30170aba9b02620feb1796255c3d2c4e8fceee60b5430ef2a68d0f59eec7"
-  hash = "4cf6f9e6b2d6c18171d775f0415b18635b1d35b373daf633a0d5f2d56f3a8777"
-  field body : body id "emerge.39.body" uuid "556873f2-7882-2fae-7fa6-ab62655e7f52" {
+  prev = "494ca648f2b804297cbe7a9aeda44cae9ffa712adeaeb35812ad126b8ce9cb7a"
+  hash = "aea164ba36c5bb9cdbc7b79b7ef3f3852361e3e6ef5b7509f374e808f3217bc5"
+  field body : body id "s2.39.body" uuid "77ad4c2c-bd6e-38b3-348c-5af6a2212e6e" {
     cause = "m38"
     hash = "7e52ecb873ef83a5cd67b39715cadde4a48e7f7dc98c1a1c3ee2a6816bd0afec"
     id = "m37"
@@ -465,11 +465,11 @@ field e39 : build.module id "emerge.39" uuid "4cf6f9e6-b2d6-c181-71d7-75f0415b18
     uses = ["m35", "m36"]
   }
 }
-field e40 : build.module id "emerge.40" uuid "525edf47-235e-b5c7-bbc0-afc1309d9905" {
+field e40 : build.module id "s2.40" uuid "e705ecae-7018-4a16-8dc5-d932ffcddcc7" {
   seq = 40
-  prev = "4cf6f9e6b2d6c18171d775f0415b18635b1d35b373daf633a0d5f2d56f3a8777"
-  hash = "525edf47235eb5c7bbc0afc1309d99053c873b2eea0711c217424b3ea5705968"
-  field body : body id "emerge.40.body" uuid "39e52029-9312-6eef-401d-96c03112e9a3" {
+  prev = "aea164ba36c5bb9cdbc7b79b7ef3f3852361e3e6ef5b7509f374e808f3217bc5"
+  hash = "e705ecae70184a168dc5d932ffcddcc7f65c81bf33638301b8dcf167beb1cb26"
+  field body : body id "s2.40.body" uuid "b6d5be22-9956-ce39-b5f2-3577a1acb3c9" {
     cause = "m39"
     hash = "f1d0d912d59af88d43f595479de9125809a7699e2ce442f6f006ef7e7dd839ce"
     id = "m38"
@@ -477,23 +477,23 @@ field e40 : build.module id "emerge.40" uuid "525edf47-235e-b5c7-bbc0-afc1309d99
     uses = ["m35", "m37"]
   }
 }
-field e41 : build.module id "emerge.41" uuid "507b3422-6662-905a-4fcd-d52165e0df7a" {
+field e41 : build.module id "s2.41" uuid "997e731e-b0a0-377a-0e4d-09d1fb828f27" {
   seq = 41
-  prev = "525edf47235eb5c7bbc0afc1309d99053c873b2eea0711c217424b3ea5705968"
-  hash = "507b34226662905a4fcdd52165e0df7aa019c5f130f5e1d3b02d41cbaeb4c249"
-  field body : body id "emerge.41.body" uuid "86af4262-9899-0145-799c-300d8d5b9e9d" {
+  prev = "e705ecae70184a168dc5d932ffcddcc7f65c81bf33638301b8dcf167beb1cb26"
+  hash = "997e731eb0a0377a0e4d09d1fb828f272b989e557c2c63206b7810fed53b22fd"
+  field body : body id "s2.41.body" uuid "8a48f77c-bd43-48e1-c856-04f8a6b0b64d" {
     cause = "m41"
     hash = "a69e17a197bc3d1c7d7eb2d401595d63ed1cff500d12033acb0e9492f5f6dd87"
     id = "m39"
-    path = "../cie/encoder.eg"
+    path = "emerge/emerge/lang/cie/encoder.eg"
     uses = ["m33", "m2", "m34", "m4", "m32", "m35", "m38"]
   }
 }
-field e42 : build.module id "emerge.42" uuid "859b2a8c-65d6-be81-6611-6ed4c06bf09d" {
+field e42 : build.module id "s2.42" uuid "419c8932-a5e0-282d-ad67-ea1c4dc1d888" {
   seq = 42
-  prev = "507b34226662905a4fcdd52165e0df7aa019c5f130f5e1d3b02d41cbaeb4c249"
-  hash = "859b2a8c65d6be8166116ed4c06bf09d3993137ea999db2f9b727519095e2886"
-  field body : body id "emerge.42.body" uuid "f07202d9-e415-bb1f-1b4a-3d1622f0a2aa" {
+  prev = "997e731eb0a0377a0e4d09d1fb828f272b989e557c2c63206b7810fed53b22fd"
+  hash = "419c8932a5e0282dad67ea1c4dc1d8885eaafbbe766423eafc4ffcb3f045aa11"
+  field body : body id "s2.42.body" uuid "3812c22c-0a5e-eb6a-e566-e8c15b4f7901" {
     cause = "m41"
     hash = "87a715c3099af633c4851973e655741cd6416fbbd5a995123315fbb0461b9efc"
     id = "m40"
@@ -501,383 +501,383 @@ field e42 : build.module id "emerge.42" uuid "859b2a8c-65d6-be81-6611-6ed4c06bf0
     uses = []
   }
 }
-field e43 : build.module id "emerge.43" uuid "b200d96a-5ee6-973d-d99a-b662eccecd74" {
+field e43 : build.module id "s2.43" uuid "0d82220f-7ed3-ed05-bf77-0c65da62faf2" {
   seq = 43
-  prev = "859b2a8c65d6be8166116ed4c06bf09d3993137ea999db2f9b727519095e2886"
-  hash = "b200d96a5ee6973dd99ab662eccecd747f25f4cadfb59300c0644090d52ec4d9"
-  field body : body id "emerge.43.body" uuid "9c5245dc-c144-426b-c0cf-a66b107382f4" {
+  prev = "419c8932a5e0282dad67ea1c4dc1d8885eaafbbe766423eafc4ffcb3f045aa11"
+  hash = "0d82220f7ed3ed05bf770c65da62faf20c8c5a1217156f468ad10e1b6d4aa248"
+  field body : body id "s2.43.body" uuid "6cc99fa1-46f9-08b5-3d62-6b62749d6298" {
     cause = "m42"
     hash = "787bb97dcfb979260f48f271baf80055bbe7207a0bd54425951267ca5d70e9e4"
     id = "m41"
-    path = "../cie/change.eg"
+    path = "emerge/emerge/lang/cie/change.eg"
     uses = ["m4", "m32", "m39", "m40"]
   }
 }
-field e44 : build.module id "emerge.44" uuid "cd5cdb04-1f1b-596d-ef61-3cd494361f80" {
+field e44 : build.module id "s2.44" uuid "782d48bd-96ff-eb91-c1a4-c1dada036f16" {
   seq = 44
-  prev = "b200d96a5ee6973dd99ab662eccecd747f25f4cadfb59300c0644090d52ec4d9"
-  hash = "cd5cdb041f1b596def613cd494361f8083d4f56d7f7fb0f7cd36e21cd40c6cfc"
-  field body : body id "emerge.44.body" uuid "05442bd1-65ea-e7c8-01ac-2a69cb962cc8" {
+  prev = "0d82220f7ed3ed05bf770c65da62faf20c8c5a1217156f468ad10e1b6d4aa248"
+  hash = "782d48bd96ffeb91c1a4c1dada036f1694c4fa75fa93250b09f034d0440b364b"
+  field body : body id "s2.44.body" uuid "25e7bdaf-8c73-c6d8-f001-ec0f53e1668e" {
     cause = "m76"
     hash = "a192a6dcd171e6c68d3ed3509564da5c415481e1c6a4095ba5986b1ace7e101d"
     id = "m42"
-    path = "../cie/build.eg"
+    path = "emerge/emerge/lang/cie/build.eg"
     uses = ["m4", "m32", "m41", "m40"]
   }
 }
-field e45 : build.module id "emerge.45" uuid "f9fcfded-f858-ea86-2f73-d0210af70211" {
+field e45 : build.module id "s2.45" uuid "3dbcb2cf-a518-7d43-cf2d-443d1c440ce7" {
   seq = 45
-  prev = "cd5cdb041f1b596def613cd494361f8083d4f56d7f7fb0f7cd36e21cd40c6cfc"
-  hash = "f9fcfdedf858ea862f73d0210af702118a256bd24fbcbbc0db463b48da4a093d"
-  field body : body id "emerge.45.body" uuid "89c932f4-d0de-a827-26ee-3e79e5f0e419" {
+  prev = "782d48bd96ffeb91c1a4c1dada036f1694c4fa75fa93250b09f034d0440b364b"
+  hash = "3dbcb2cfa5187d43cf2d443d1c440ce71474523211a03cde85ba92446d957bdd"
+  field body : body id "s2.45.body" uuid "9cc8d404-09aa-39a9-06f8-7ba8bde9e4da" {
     cause = "m76"
     hash = "bc6effbdb9b29072165e34e0749619930725f4686cd64d2ffef5f9188da5f9f4"
     id = "m43"
-    path = "world_text.eg"
+    path = "emerge/emerge/lang/native/world_text.eg"
     uses = []
   }
 }
-field e46 : build.module id "emerge.46" uuid "6ff1a59b-9c01-77c4-47a5-45e4dd25d6c0" {
+field e46 : build.module id "s2.46" uuid "1163fda2-a58e-dcfd-ec47-477d8178a51f" {
   seq = 46
-  prev = "f9fcfdedf858ea862f73d0210af702118a256bd24fbcbbc0db463b48da4a093d"
-  hash = "6ff1a59b9c0177c447a545e4dd25d6c06c1e021333f5e418edf42d86c10b8e67"
-  field body : body id "emerge.46.body" uuid "222085cf-a4f8-807e-17d5-21810396566e" {
+  prev = "3dbcb2cfa5187d43cf2d443d1c440ce71474523211a03cde85ba92446d957bdd"
+  hash = "1163fda2a58edcfdec47477d8178a51fdc58bafc7d584f62655e8827529b0166"
+  field body : body id "s2.46.body" uuid "16ff77e7-52d6-3e4f-b8ba-13c7b5ba4eb4" {
     cause = "m76"
     hash = "4101a592d9c642536b8b0654acfabbe7fbe901611f3dbb298a643af57b3d927c"
     id = "m44"
-    path = "ledger_text.eg"
+    path = "emerge/emerge/lang/native/ledger_text.eg"
     uses = []
   }
 }
-field e47 : build.module id "emerge.47" uuid "f0cdaae9-4235-08d7-01bd-56e992f9baea" {
+field e47 : build.module id "s2.47" uuid "e61ee64e-df0b-599c-10b6-7ad41a6c4ed9" {
   seq = 47
-  prev = "6ff1a59b9c0177c447a545e4dd25d6c06c1e021333f5e418edf42d86c10b8e67"
-  hash = "f0cdaae9423508d701bd56e992f9baea0adfb02ab0a7f18ffc67dd7b9bee8570"
-  field body : body id "emerge.47.body" uuid "00bb62b0-afe6-227d-4cd1-36c861637971" {
+  prev = "1163fda2a58edcfdec47477d8178a51fdc58bafc7d584f62655e8827529b0166"
+  hash = "e61ee64edf0b599c10b67ad41a6c4ed9e7668272238c3eba17b801f0d1d77f4c"
+  field body : body id "s2.47.body" uuid "7f82c8fb-7d0a-4a67-f6d6-a1d6d2292c3a" {
     cause = "m76"
     hash = "25882f73fd75132b97925d5e7042081f1ace8e08080ffb8ded4f1208880c0a17"
     id = "m45"
-    path = "ledger_v2_text.eg"
+    path = "emerge/emerge/lang/native/ledger_v2_text.eg"
     uses = []
   }
 }
-field e48 : build.module id "emerge.48" uuid "18e87fd5-8b4c-4a1c-196b-c5ef19d10907" {
+field e48 : build.module id "s2.48" uuid "db3c8fdd-868a-defe-8c5a-cdf87a37d515" {
   seq = 48
-  prev = "f0cdaae9423508d701bd56e992f9baea0adfb02ab0a7f18ffc67dd7b9bee8570"
-  hash = "18e87fd58b4c4a1c196bc5ef19d10907561987b34c07604b8bfea120f125b4e6"
-  field body : body id "emerge.48.body" uuid "01220b04-fe30-5043-9a6e-f7da5de543ba" {
+  prev = "e61ee64edf0b599c10b67ad41a6c4ed9e7668272238c3eba17b801f0d1d77f4c"
+  hash = "db3c8fdd868adefe8c5acdf87a37d515b89ad104a5ebcfadba92028e99f7a8c2"
+  field body : body id "s2.48.body" uuid "a4f4f8de-22ae-81a6-1e92-3e9a56cb0963" {
     cause = "m76"
     hash = "06138336d63edbc55b3a44d4acd2dfe22d9b586ff5bb6b98c504ba7322d12f36"
     id = "m46"
-    path = "ledger_file_text.eg"
+    path = "emerge/emerge/lang/native/ledger_file_text.eg"
     uses = []
   }
 }
-field e49 : build.module id "emerge.49" uuid "99aededc-029c-6519-5652-810a854c8612" {
+field e49 : build.module id "s2.49" uuid "195ec262-9e12-ad22-14ff-674666de6358" {
   seq = 49
-  prev = "18e87fd58b4c4a1c196bc5ef19d10907561987b34c07604b8bfea120f125b4e6"
-  hash = "99aededc029c65195652810a854c8612f3e88d4a09ab966ba16b34797d4897db"
-  field body : body id "emerge.49.body" uuid "c8095b1a-7c93-6bfc-6563-3df3c1b22f1f" {
+  prev = "db3c8fdd868adefe8c5acdf87a37d515b89ad104a5ebcfadba92028e99f7a8c2"
+  hash = "195ec2629e12ad2214ff674666de635817548cfe64d9719640e1dbb78801bd03"
+  field body : body id "s2.49.body" uuid "fd9e9d02-1b41-45c5-6aff-99a7340bde0c" {
     cause = "m76"
     hash = "c582e9b8ecc0e9f07d292a4e2bc7f7c50c536a1ff9e697c38a9d1566fb7bdf00"
     id = "m47"
-    path = "contract_text.eg"
+    path = "emerge/emerge/lang/native/contract_text.eg"
     uses = []
   }
 }
-field e50 : build.module id "emerge.50" uuid "b4d20a58-8b20-b620-cf76-bd61457868dd" {
+field e50 : build.module id "s2.50" uuid "ec164080-3447-9741-ea95-a98d85119a91" {
   seq = 50
-  prev = "99aededc029c65195652810a854c8612f3e88d4a09ab966ba16b34797d4897db"
-  hash = "b4d20a588b20b620cf76bd61457868dd36e19affa2fb15c5e712ccd5f7987d79"
-  field body : body id "emerge.50.body" uuid "13a60d31-37f6-f4b2-c90e-b5bd5bceb47a" {
+  prev = "195ec2629e12ad2214ff674666de635817548cfe64d9719640e1dbb78801bd03"
+  hash = "ec16408034479741ea95a98d85119a916510a61cbbbb3206d210f36d4af3a0d8"
+  field body : body id "s2.50.body" uuid "250079b7-b15e-63fb-0ec0-f0aa1bb31b31" {
     cause = "m76"
     hash = "134c6af605dda86df6fb7bd9d96ee895e93bffb6bc9243ebcd659883b355730d"
     id = "m48"
-    path = "regex_text.eg"
+    path = "emerge/emerge/lang/native/regex_text.eg"
     uses = []
   }
 }
-field e51 : build.module id "emerge.51" uuid "cd793f60-ab26-c2d3-14f5-9888141b6961" {
+field e51 : build.module id "s2.51" uuid "81b18630-027e-15cc-b56e-a073bd28cd13" {
   seq = 51
-  prev = "b4d20a588b20b620cf76bd61457868dd36e19affa2fb15c5e712ccd5f7987d79"
-  hash = "cd793f60ab26c2d314f59888141b696193f93ceecb7b28eaf0b7262b26465877"
-  field body : body id "emerge.51.body" uuid "7e1fc810-cc74-cf55-a5be-1139f0f333b7" {
+  prev = "ec16408034479741ea95a98d85119a916510a61cbbbb3206d210f36d4af3a0d8"
+  hash = "81b18630027e15ccb56ea073bd28cd13371ec5037ba10f4f93ee0de64522c486"
+  field body : body id "s2.51.body" uuid "380e31cd-b3c2-18a8-7593-48c168085e08" {
     cause = "m76"
     hash = "81527daa0561579fd71f64090ebf5e68c096a2da95f5401e6c42a7a15602ea37"
     id = "m49"
-    path = "json_text.eg"
+    path = "emerge/emerge/lang/native/json_text.eg"
     uses = []
   }
 }
-field e52 : build.module id "emerge.52" uuid "9ae07f1d-c58e-6176-d7a5-99048581f0e4" {
+field e52 : build.module id "s2.52" uuid "2caedbce-1c84-cffc-ef1b-f93ffe9cb350" {
   seq = 52
-  prev = "cd793f60ab26c2d314f59888141b696193f93ceecb7b28eaf0b7262b26465877"
-  hash = "9ae07f1dc58e6176d7a599048581f0e434aed640b00a30b5dd4ab3ac9bd51e7e"
-  field body : body id "emerge.52.body" uuid "6014c150-89d0-99c2-119d-b7caede8ca56" {
+  prev = "81b18630027e15ccb56ea073bd28cd13371ec5037ba10f4f93ee0de64522c486"
+  hash = "2caedbce1c84cffcef1bf93ffe9cb350b762a974dfdb0dcbc237294e1878a9f0"
+  field body : body id "s2.52.body" uuid "d7ec7e6b-cb53-7553-c0d7-cea9bc6e8702" {
     cause = "m76"
     hash = "4ac45757eafc17dab60d0f6a082ffd7ccedb397ffb6ef8a47d9e37677a8ff28e"
     id = "m50"
-    path = "observe_text.eg"
+    path = "emerge/emerge/lang/native/observe_text.eg"
     uses = []
   }
 }
-field e53 : build.module id "emerge.53" uuid "3747fefb-f526-fcc9-85d5-d7c2f8f7845c" {
+field e53 : build.module id "s2.53" uuid "78b29cd4-6b79-2e44-eb9b-da2b947bcb15" {
   seq = 53
-  prev = "9ae07f1dc58e6176d7a599048581f0e434aed640b00a30b5dd4ab3ac9bd51e7e"
-  hash = "3747fefbf526fcc985d5d7c2f8f7845cc11f203ad94257ebea561cfaead91f36"
-  field body : body id "emerge.53.body" uuid "951097a6-934b-0eb0-2aca-fdbba0ae7ca6" {
+  prev = "2caedbce1c84cffcef1bf93ffe9cb350b762a974dfdb0dcbc237294e1878a9f0"
+  hash = "78b29cd46b792e44eb9bda2b947bcb15ff14d6c0cad46568858d7ac5f166ea43"
+  field body : body id "s2.53.body" uuid "a5613d91-cdc0-cd9c-6fb5-a731aaec1443" {
     cause = "m76"
     hash = "ef120bd428b0e4450f07beb7e0c7bc4bf3e96d19261dd066ea2fe813470c1b98"
     id = "m51"
-    path = "debug_text.eg"
+    path = "emerge/emerge/lang/native/debug_text.eg"
     uses = []
   }
 }
-field e54 : build.module id "emerge.54" uuid "b564864c-4d57-4341-d400-a8e3d793b0f3" {
+field e54 : build.module id "s2.54" uuid "e5f1d85d-fa4b-d492-04d6-7dd75b12fc1e" {
   seq = 54
-  prev = "3747fefbf526fcc985d5d7c2f8f7845cc11f203ad94257ebea561cfaead91f36"
-  hash = "b564864c4d574341d400a8e3d793b0f3e2c871c3028eef7f7829cc968688a113"
-  field body : body id "emerge.54.body" uuid "e6533ed4-d132-3495-308d-6b64f0faadaa" {
+  prev = "78b29cd46b792e44eb9bda2b947bcb15ff14d6c0cad46568858d7ac5f166ea43"
+  hash = "e5f1d85dfa4bd49204d67dd75b12fc1e9898159796e84e6f8eba9fb4ed681154"
+  field body : body id "s2.54.body" uuid "a0ff80c4-8ebf-cd58-39bf-8723efa49e89" {
     cause = "m76"
     hash = "775617cf798667e61797fc35b3dff908b9fbcc96a1f9b2e364ca6ab84e18db69"
     id = "m52"
-    path = "primitives_text.eg"
+    path = "emerge/emerge/lang/native/primitives_text.eg"
     uses = []
   }
 }
-field e55 : build.module id "emerge.55" uuid "c9623a1f-c3be-261c-e31f-a58bfd4c34a6" {
+field e55 : build.module id "s2.55" uuid "a5255ccc-6bee-4eeb-e106-88be7c12ff83" {
   seq = 55
-  prev = "b564864c4d574341d400a8e3d793b0f3e2c871c3028eef7f7829cc968688a113"
-  hash = "c9623a1fc3be261ce31fa58bfd4c34a609b9da7efdf50b8f71ce68fce5d38f55"
-  field body : body id "emerge.55.body" uuid "bb67f484-d44d-c737-2706-3fe5dba97dfe" {
+  prev = "e5f1d85dfa4bd49204d67dd75b12fc1e9898159796e84e6f8eba9fb4ed681154"
+  hash = "a5255ccc6bee4eebe10688be7c12ff837ca78aeb53927a6c326b5801bf297717"
+  field body : body id "s2.55.body" uuid "5c8d5a0d-888b-36a2-8034-86874c428be0" {
     cause = "m76"
     hash = "5c4880ee506a7c24d87fcc4ce7b996b8b63f5f0f71a3515012d08a7b247e4e75"
     id = "m53"
-    path = "encoder_text.eg"
+    path = "emerge/emerge/lang/native/encoder_text.eg"
     uses = []
   }
 }
-field e56 : build.module id "emerge.56" uuid "015ed89b-fb0c-13ee-1b54-3be0c3d7eb2b" {
+field e56 : build.module id "s2.56" uuid "d9ef5b72-d6ac-eb0c-ff4e-49ee79ea2526" {
   seq = 56
-  prev = "c9623a1fc3be261ce31fa58bfd4c34a609b9da7efdf50b8f71ce68fce5d38f55"
-  hash = "015ed89bfb0c13ee1b543be0c3d7eb2b09c5338ec59f17fbc4eed72aa3ac91d3"
-  field body : body id "emerge.56.body" uuid "6a66005c-6a57-23e0-123d-fe663c04fc6c" {
+  prev = "a5255ccc6bee4eebe10688be7c12ff837ca78aeb53927a6c326b5801bf297717"
+  hash = "d9ef5b72d6aceb0cff4e49ee79ea252645db1ff0de73620610b12db2eb9f3567"
+  field body : body id "s2.56.body" uuid "a52aab55-5a9e-7890-977d-bac9a4cbdbc6" {
     cause = "m76"
     hash = "bb0e2adf713411df5949962f7a9b834ab6176f0bf83f0fb704b6b47347e7e850"
     id = "m54"
-    path = "form_crf_text.eg"
+    path = "emerge/emerge/lang/native/form_crf_text.eg"
     uses = []
   }
 }
-field e57 : build.module id "emerge.57" uuid "5bcdaf26-aba4-9496-93ee-77d372f436b1" {
+field e57 : build.module id "s2.57" uuid "e258c5d9-d6b1-ceac-0f31-5a47475fa4a3" {
   seq = 57
-  prev = "015ed89bfb0c13ee1b543be0c3d7eb2b09c5338ec59f17fbc4eed72aa3ac91d3"
-  hash = "5bcdaf26aba4949693ee77d372f436b124a85e16de8804b7b53b0115234036f0"
-  field body : body id "emerge.57.body" uuid "55f967ad-87d6-dbb7-aa54-4d169c246e0f" {
+  prev = "d9ef5b72d6aceb0cff4e49ee79ea252645db1ff0de73620610b12db2eb9f3567"
+  hash = "e258c5d9d6b1ceac0f315a47475fa4a31d9b706f1e79b24da6242dab13ce9bad"
+  field body : body id "s2.57.body" uuid "01a9f8be-9a7a-15ff-aaad-1d254fd09480" {
     cause = "m76"
     hash = "b69e7a93018d1c6d2f52cdd70c17d8bc63fb5f7cf76024db73b375b5a26ab8f8"
     id = "m55"
-    path = "form_utf8_text.eg"
+    path = "emerge/emerge/lang/native/form_utf8_text.eg"
     uses = []
   }
 }
-field e58 : build.module id "emerge.58" uuid "e35a18cc-5b5a-0d8e-bd23-584fa1797569" {
+field e58 : build.module id "s2.58" uuid "de098862-be11-fb3d-3d62-6813cd058d44" {
   seq = 58
-  prev = "5bcdaf26aba4949693ee77d372f436b124a85e16de8804b7b53b0115234036f0"
-  hash = "e35a18cc5b5a0d8ebd23584fa179756921f8a568754b4a1b10ff4e933c37b861"
-  field body : body id "emerge.58.body" uuid "20a42941-28bb-3413-9cb8-601fa3cc3453" {
+  prev = "e258c5d9d6b1ceac0f315a47475fa4a31d9b706f1e79b24da6242dab13ce9bad"
+  hash = "de098862be11fb3d3d626813cd058d44467e993617a20bed4f0076fb63d53a47"
+  field body : body id "s2.58.body" uuid "25a072c3-7ed9-4b71-2433-47fc5781ab21" {
     cause = "m76"
     hash = "be5ffcb7eb99b3bd1ec746e16a3b4379741032436f06df2b55371b78ec1ea06f"
     id = "m56"
-    path = "form_utf16_text.eg"
+    path = "emerge/emerge/lang/native/form_utf16_text.eg"
     uses = []
   }
 }
-field e59 : build.module id "emerge.59" uuid "a29f9a9a-c8c0-741b-e007-20cebe973a79" {
+field e59 : build.module id "s2.59" uuid "2e7c58f8-e9ce-7b0b-cf96-43b9e13da475" {
   seq = 59
-  prev = "e35a18cc5b5a0d8ebd23584fa179756921f8a568754b4a1b10ff4e933c37b861"
-  hash = "a29f9a9ac8c0741be00720cebe973a796da0dc384e79390f840cc4a111a58b3a"
-  field body : body id "emerge.59.body" uuid "89f7fe11-c1b2-9869-8a54-c5f3a1714cc4" {
+  prev = "de098862be11fb3d3d626813cd058d44467e993617a20bed4f0076fb63d53a47"
+  hash = "2e7c58f8e9ce7b0bcf9643b9e13da475133ba2e9a2fa4de3a052a46eaf59ed03"
+  field body : body id "s2.59.body" uuid "c242ee46-a59e-2e6a-8e5e-9f803caf23a4" {
     cause = "m76"
-    hash = "2e79fb785add6c14c3427da9a5963ab9762f3a6d03726d4e119066e45fb334fb"
+    hash = "f0cbdb08a39b9bf78feea776245e0d74b243809f3728ec380ea850c1044fa2b4"
     id = "m57"
-    path = "crf_text.eg"
+    path = "emerge/emerge/lang/native/crf_text.eg"
     uses = []
   }
 }
-field e60 : build.module id "emerge.60" uuid "7b651dc2-7d35-447d-ac50-dc163b4d4de8" {
+field e60 : build.module id "s2.60" uuid "cd029222-a7d6-b8b1-e769-e7f2bdcd9e76" {
   seq = 60
-  prev = "a29f9a9ac8c0741be00720cebe973a796da0dc384e79390f840cc4a111a58b3a"
-  hash = "7b651dc27d35447dac50dc163b4d4de8ec5abd499fbb20d09e1723971fc91b7b"
-  field body : body id "emerge.60.body" uuid "a7e3804c-83f5-4270-740e-7db06743401d" {
+  prev = "2e7c58f8e9ce7b0bcf9643b9e13da475133ba2e9a2fa4de3a052a46eaf59ed03"
+  hash = "cd029222a7d6b8b1e769e7f2bdcd9e76977b2cc5f506ed08a3d4a3b77d814032"
+  field body : body id "s2.60.body" uuid "eeb5126c-5856-b95f-3b66-c132a73e2aa8" {
     cause = "m76"
     hash = "67a8b005b58281d4028af281a1b8b8eebcaa9cc7a0adeb2858d357445455e7ad"
     id = "m58"
-    path = "ledger_eg_text.eg"
+    path = "emerge/emerge/lang/native/ledger_eg_text.eg"
     uses = []
   }
 }
-field e61 : build.module id "emerge.61" uuid "7d9bb9a8-a1c8-3f93-fb42-84e4d7299ca0" {
+field e61 : build.module id "s2.61" uuid "b35841d5-733c-9dc9-0882-6f56b8098b91" {
   seq = 61
-  prev = "7b651dc27d35447dac50dc163b4d4de8ec5abd499fbb20d09e1723971fc91b7b"
-  hash = "7d9bb9a8a1c83f93fb4284e4d7299ca01c1333363e592d17ad67ea047100a41a"
-  field body : body id "emerge.61.body" uuid "47c90188-65bc-efba-582e-7ada0cf99fcf" {
+  prev = "cd029222a7d6b8b1e769e7f2bdcd9e76977b2cc5f506ed08a3d4a3b77d814032"
+  hash = "b35841d5733c9dc908826f56b8098b91696099cbd9b213a88d13f4d90c38810d"
+  field body : body id "s2.61.body" uuid "2714baed-dc6f-9247-7b17-e842b3e41adc" {
     cause = "m76"
     hash = "831795bffc4c9f7fe4edb4b9830ec5862cfcad72dbd825096ccc225b775d7603"
     id = "m59"
-    path = "change_text.eg"
+    path = "emerge/emerge/lang/native/change_text.eg"
     uses = []
   }
 }
-field e62 : build.module id "emerge.62" uuid "246c66ea-fbca-5edd-8ced-70ebae03a2d5" {
+field e62 : build.module id "s2.62" uuid "fad78eb8-44f5-b1c0-d1b5-7cecb0cadede" {
   seq = 62
-  prev = "7d9bb9a8a1c83f93fb4284e4d7299ca01c1333363e592d17ad67ea047100a41a"
-  hash = "246c66eafbca5edd8ced70ebae03a2d5945dba6022b1a4fa22b5acadd2b36cb5"
-  field body : body id "emerge.62.body" uuid "fd9fc99b-ba8e-2fbb-b763-262ff439756d" {
+  prev = "b35841d5733c9dc908826f56b8098b91696099cbd9b213a88d13f4d90c38810d"
+  hash = "fad78eb844f5b1c0d1b57cecb0cadede60211bd6a8d613d8b1096b872d7e578f"
+  field body : body id "s2.62.body" uuid "92e0623b-a4bc-4c79-48cc-add3bfe30693" {
     cause = "m76"
     hash = "35134f604cf88adf8199cfa5e68f209bb20daac53fc20e2595bb54956a6a1e75"
     id = "m60"
-    path = "build_text.eg"
+    path = "emerge/emerge/lang/native/build_text.eg"
     uses = []
   }
 }
-field e63 : build.module id "emerge.63" uuid "2118a20e-66dc-7633-ac26-57ce02a7c2f0" {
+field e63 : build.module id "s2.63" uuid "82abb302-cd12-3b9b-5d79-6a97c38d8d38" {
   seq = 63
-  prev = "246c66eafbca5edd8ced70ebae03a2d5945dba6022b1a4fa22b5acadd2b36cb5"
-  hash = "2118a20e66dc7633ac2657ce02a7c2f002596fefc90161144a503e065010e69b"
-  field body : body id "emerge.63.body" uuid "348b8545-1be0-6a31-be25-5891b5bc053a" {
+  prev = "fad78eb844f5b1c0d1b57cecb0cadede60211bd6a8d613d8b1096b872d7e578f"
+  hash = "82abb302cd123b9b5d796a97c38d8d388cbc2a7b71fbff86c2897835bd1491e9"
+  field body : body id "s2.63.body" uuid "a85da7e8-6646-fd44-647d-5910a08a43ad" {
     cause = "m76"
     hash = "67423d9cd08cff100ae7d14716e434239d589a61be3b124fb13a7a2a5667f1b1"
     id = "m61"
-    path = "convert_text.eg"
+    path = "emerge/emerge/lang/native/convert_text.eg"
     uses = []
   }
 }
-field e64 : build.module id "emerge.64" uuid "5423b887-4643-4320-03c5-73ceb91b75de" {
+field e64 : build.module id "s2.64" uuid "70146f9f-52bb-4413-5579-630fc7a7f29a" {
   seq = 64
-  prev = "2118a20e66dc7633ac2657ce02a7c2f002596fefc90161144a503e065010e69b"
-  hash = "5423b8874643432003c573ceb91b75de1ee05a43bbf0161e1c3099ec668fb870"
-  field body : body id "emerge.64.body" uuid "e919d542-3b39-e030-b824-63faaea137b4" {
+  prev = "82abb302cd123b9b5d796a97c38d8d388cbc2a7b71fbff86c2897835bd1491e9"
+  hash = "70146f9f52bb44135579630fc7a7f29a286c4f3114499e592af295cf0d647498"
+  field body : body id "s2.64.body" uuid "49c291e5-f34f-7f19-f5d5-e5610152942b" {
     cause = "m76"
     hash = "f858308da3908a5f20c7a9359696f7770f620de00584599a91140f5b0b65d7e4"
     id = "m62"
-    path = "synth_text.eg"
+    path = "emerge/emerge/lang/native/synth_text.eg"
     uses = []
   }
 }
-field e65 : build.module id "emerge.65" uuid "a6ede642-08af-c11c-ea22-5274e8fe9c55" {
+field e65 : build.module id "s2.65" uuid "97c7f59d-c5a7-17ef-7e00-dfa80fe1b25f" {
   seq = 65
-  prev = "5423b8874643432003c573ceb91b75de1ee05a43bbf0161e1c3099ec668fb870"
-  hash = "a6ede64208afc11cea225274e8fe9c555c95c81a74ad889f6721a1e768aa06b7"
-  field body : body id "emerge.65.body" uuid "e5e07c45-af9c-386d-8768-b4121a701934" {
+  prev = "70146f9f52bb44135579630fc7a7f29a286c4f3114499e592af295cf0d647498"
+  hash = "97c7f59dc5a717ef7e00dfa80fe1b25f4fb2f2fbfef7f72f7e9ea45aa493ed84"
+  field body : body id "s2.65.body" uuid "e2df0818-e771-4620-8d1a-610c10fb7903" {
     cause = "m76"
     hash = "0624e2cdb3e08f1b11c36cf1cd67a903c55674623ece08fd791281f16a872132"
     id = "m63"
-    path = "check_text.eg"
+    path = "emerge/emerge/lang/native/check_text.eg"
     uses = []
   }
 }
-field e66 : build.module id "emerge.66" uuid "d5f98498-5d8e-f5ff-64f8-d88e58a5baf7" {
+field e66 : build.module id "s2.66" uuid "caef37e7-f58a-5135-0b85-3d14174838a5" {
   seq = 66
-  prev = "a6ede64208afc11cea225274e8fe9c555c95c81a74ad889f6721a1e768aa06b7"
-  hash = "d5f984985d8ef5ff64f8d88e58a5baf7e40fd4cf804d895a49f036353ae0ecaa"
-  field body : body id "emerge.66.body" uuid "f153a95c-9077-402d-fa31-182acd6dd72a" {
+  prev = "97c7f59dc5a717ef7e00dfa80fe1b25f4fb2f2fbfef7f72f7e9ea45aa493ed84"
+  hash = "caef37e7f58a51350b853d14174838a58223849b01b2165c44d31f4629af0a51"
+  field body : body id "s2.66.body" uuid "0ff085a9-7cc9-7c09-bfdb-fafb6f7fdd6b" {
     cause = "m76"
     hash = "1af8ace54a9e8d9b4c874f712c5a110507a401640407201743be296193cf7fb5"
     id = "m64"
-    path = "ledger_warp_text.eg"
+    path = "emerge/emerge/lang/native/ledger_warp_text.eg"
     uses = []
   }
 }
-field e67 : build.module id "emerge.67" uuid "be75858d-81fa-b30a-cde1-9c65407780d0" {
+field e67 : build.module id "s2.67" uuid "d438d127-3697-22df-f2ef-01d946e1ee20" {
   seq = 67
-  prev = "d5f984985d8ef5ff64f8d88e58a5baf7e40fd4cf804d895a49f036353ae0ecaa"
-  hash = "be75858d81fab30acde19c65407780d04c67cbfb1417e57a6c4d0de0c287f23b"
-  field body : body id "emerge.67.body" uuid "e7a8769b-7630-3aa4-ed02-44a0ba809142" {
+  prev = "caef37e7f58a51350b853d14174838a58223849b01b2165c44d31f4629af0a51"
+  hash = "d438d127369722dff2ef01d946e1ee20d0006db371f9b8629be381ca6dce484c"
+  field body : body id "s2.67.body" uuid "45d13c06-30f9-3cc1-7558-e3a00f0b0750" {
     cause = "m76"
     hash = "476ccc7a8b316694530b6d447d4fdce15e3f7ecbfd174bb3a990e3f5ae24f34f"
     id = "m65"
-    path = "field_field_text.eg"
+    path = "emerge/emerge/lang/native/field_field_text.eg"
     uses = []
   }
 }
-field e68 : build.module id "emerge.68" uuid "f4d5bf72-2961-eef5-ab33-04caacba37c6" {
+field e68 : build.module id "s2.68" uuid "d811860a-8fc2-df0e-b4dc-c3548c5d70fd" {
   seq = 68
-  prev = "be75858d81fab30acde19c65407780d04c67cbfb1417e57a6c4d0de0c287f23b"
-  hash = "f4d5bf722961eef5ab3304caacba37c6fbf356a4a0cd431cf139306114e2c256"
-  field body : body id "emerge.68.body" uuid "27fdf4c3-3011-db36-207e-a538e041204f" {
+  prev = "d438d127369722dff2ef01d946e1ee20d0006db371f9b8629be381ca6dce484c"
+  hash = "d811860a8fc2df0eb4dcc3548c5d70fd2ebd9c63e5e397d4d8e8b98b70160c77"
+  field body : body id "s2.68.body" uuid "8230e410-ead3-a8d5-130a-526c4cc36019" {
     cause = "m76"
     hash = "a8b9674090b6db9d272ba938c2dd2ff225fe4b08e745ec3a4298105e0fb93775"
     id = "m66"
-    path = "field_causal_text.eg"
+    path = "emerge/emerge/lang/native/field_causal_text.eg"
     uses = []
   }
 }
-field e69 : build.module id "emerge.69" uuid "12904314-febd-1694-44c4-2735fe99ea57" {
+field e69 : build.module id "s2.69" uuid "02bcfdd2-c82d-f663-966e-412102957bb8" {
   seq = 69
-  prev = "f4d5bf722961eef5ab3304caacba37c6fbf356a4a0cd431cf139306114e2c256"
-  hash = "12904314febd169444c42735fe99ea5712bb63bd2ab4bca4272e5c81ecf11d0a"
-  field body : body id "emerge.69.body" uuid "1132ac22-9b4a-ec6d-c544-7bca6a4fc7c9" {
+  prev = "d811860a8fc2df0eb4dcc3548c5d70fd2ebd9c63e5e397d4d8e8b98b70160c77"
+  hash = "02bcfdd2c82df663966e412102957bb8eb41b067e321bea8e82dd83e9b487e1f"
+  field body : body id "s2.69.body" uuid "3bcdf0d3-1e41-b848-901e-e65793da28ea" {
     cause = "m76"
     hash = "36ba88a28859b2090b2ebd3a0ab24634a026b849c7c4f43082b4ee2d19da66b5"
     id = "m67"
-    path = "field_wave_text.eg"
+    path = "emerge/emerge/lang/native/field_wave_text.eg"
     uses = []
   }
 }
-field e70 : build.module id "emerge.70" uuid "bfd3e03b-784f-c7f5-5767-482715c82180" {
+field e70 : build.module id "s2.70" uuid "2b72db68-b495-b6b8-840f-7fd8f1ff64f7" {
   seq = 70
-  prev = "12904314febd169444c42735fe99ea5712bb63bd2ab4bca4272e5c81ecf11d0a"
-  hash = "bfd3e03b784fc7f55767482715c821807652b9583a0ba4994c2a8b9abfb356c6"
-  field body : body id "emerge.70.body" uuid "9728b2cc-250d-a2e2-2f89-9da1dcee2328" {
+  prev = "02bcfdd2c82df663966e412102957bb8eb41b067e321bea8e82dd83e9b487e1f"
+  hash = "2b72db68b495b6b8840f7fd8f1ff64f775bee1c1cbead08488c56167d11c3388"
+  field body : body id "s2.70.body" uuid "986dd309-aa7e-9473-7d9e-2532ae1ce16b" {
     cause = "m76"
     hash = "69fc499389250ef00f4bfd9dfc9b8ac78d3896deef248bd43f630c77b8491096"
     id = "m68"
-    path = "field_warp_text.eg"
+    path = "emerge/emerge/lang/native/field_warp_text.eg"
     uses = []
   }
 }
-field e71 : build.module id "emerge.71" uuid "fa2b8a9a-3642-4f91-d03b-be68c49d2ae7" {
+field e71 : build.module id "s2.71" uuid "7b4f7573-3b49-6989-c11a-1cf6887ec40e" {
   seq = 71
-  prev = "bfd3e03b784fc7f55767482715c821807652b9583a0ba4994c2a8b9abfb356c6"
-  hash = "fa2b8a9a36424f91d03bbe68c49d2ae7d6b4a54d87b2ea460219793716b11acf"
-  field body : body id "emerge.71.body" uuid "dff7e1dc-d366-c363-7db1-a8f8fe994cb8" {
+  prev = "2b72db68b495b6b8840f7fd8f1ff64f775bee1c1cbead08488c56167d11c3388"
+  hash = "7b4f75733b496989c11a1cf6887ec40ecede4a70f1de778bcf03cb96a3a4896b"
+  field body : body id "s2.71.body" uuid "e7bc34fa-51d1-ee04-b8c4-6fa99505beb2" {
     cause = "m76"
     hash = "25e669bedc253e1acb1bdd5cfed01ddb4b5b2caede00f7dbd48708972c077947"
     id = "m69"
-    path = "field_synth_text.eg"
+    path = "emerge/emerge/lang/native/field_synth_text.eg"
     uses = []
   }
 }
-field e72 : build.module id "emerge.72" uuid "1d53b745-d0fb-5d74-9520-b124c09f5d2e" {
+field e72 : build.module id "s2.72" uuid "0d30d704-0dd5-c3c4-c9b0-24bf1161a01f" {
   seq = 72
-  prev = "fa2b8a9a36424f91d03bbe68c49d2ae7d6b4a54d87b2ea460219793716b11acf"
-  hash = "1d53b745d0fb5d749520b124c09f5d2e03bd985991d104d25e2a25f81d1ca773"
-  field body : body id "emerge.72.body" uuid "85a22531-42cb-4eec-566f-d5da78dbad94" {
+  prev = "7b4f75733b496989c11a1cf6887ec40ecede4a70f1de778bcf03cb96a3a4896b"
+  hash = "0d30d7040dd5c3c4c9b024bf1161a01f6ebcdaf691335946f0ae57d2af85b182"
+  field body : body id "s2.72.body" uuid "85e21396-a67b-8a5c-b79f-2daae4f538f2" {
     cause = "m76"
     hash = "7aa65948fec9bda6416b505f8406beb07ad07226c4cfa2d381a7202b4c843552"
     id = "m70"
-    path = "field_relationship_text.eg"
+    path = "emerge/emerge/lang/native/field_relationship_text.eg"
     uses = []
   }
 }
-field e73 : build.module id "emerge.73" uuid "967253bc-f5c4-f6d0-eeef-1b88b10aa1f6" {
+field e73 : build.module id "s2.73" uuid "80b574ee-693d-36b2-466d-ada77e7963a5" {
   seq = 73
-  prev = "1d53b745d0fb5d749520b124c09f5d2e03bd985991d104d25e2a25f81d1ca773"
-  hash = "967253bcf5c4f6d0eeef1b88b10aa1f697aee39f263e611bf36637263ae46b93"
-  field body : body id "emerge.73.body" uuid "5466ff4f-67c8-0da0-d073-061c7bdcedb3" {
+  prev = "0d30d7040dd5c3c4c9b024bf1161a01f6ebcdaf691335946f0ae57d2af85b182"
+  hash = "80b574ee693d36b2466dada77e7963a5fd5a314e9fb8d59f2313cec469ccc952"
+  field body : body id "s2.73.body" uuid "33668b36-55e7-d2a1-4962-6c15410a54f7" {
     cause = "m76"
     hash = "f878cfe90f72f820a7586964817ee00d34f42c1e70ac04dd640547c584eca0f9"
     id = "m71"
-    path = "field_process_text.eg"
+    path = "emerge/emerge/lang/native/field_process_text.eg"
     uses = []
   }
 }
-field e74 : build.module id "emerge.74" uuid "27d5c053-1a31-39ef-44c4-2d186c615830" {
+field e74 : build.module id "s2.74" uuid "c6b58339-1563-24cf-8bbd-e582cd2410d2" {
   seq = 74
-  prev = "967253bcf5c4f6d0eeef1b88b10aa1f697aee39f263e611bf36637263ae46b93"
-  hash = "27d5c0531a3139ef44c42d186c61583018a5c5ac08808a355cc343e466629733"
-  field body : body id "emerge.74.body" uuid "c5bcfc0a-6bf8-5c8d-3495-97331a352258" {
+  prev = "80b574ee693d36b2466dada77e7963a5fd5a314e9fb8d59f2313cec469ccc952"
+  hash = "c6b58339156324cf8bbde582cd2410d289d5407276162a0c1e4bb8be870d9a49"
+  field body : body id "s2.74.body" uuid "c940d601-7389-8203-8256-945a9c5afed3" {
     cause = "m73"
     hash = "c3e6716a8a5c9200d44eabe6a29fbb8e1ab2ac45a8d27fd7afb255bc713c01f6"
     id = "m72"
@@ -885,61 +885,61 @@ field e74 : build.module id "emerge.74" uuid "27d5c053-1a31-39ef-44c4-2d186c6158
     uses = []
   }
 }
-field e75 : build.module id "emerge.75" uuid "e11ee957-f698-cde9-4856-3cf6e8b1069a" {
+field e75 : build.module id "s2.75" uuid "f91ad625-5816-c965-e22b-6c3af957afec" {
   seq = 75
-  prev = "27d5c0531a3139ef44c42d186c61583018a5c5ac08808a355cc343e466629733"
-  hash = "e11ee957f698cde948563cf6e8b1069afa638e8f5b78f7ef61f6d63c4f1f51d1"
-  field body : body id "emerge.75.body" uuid "5d620727-6c7c-2f18-4113-d5cc2a291e31" {
+  prev = "c6b58339156324cf8bbde582cd2410d289d5407276162a0c1e4bb8be870d9a49"
+  hash = "f91ad6255816c965e22b6c3af957afec99c3cdf207d3daac546a238bdcf07f1a"
+  field body : body id "s2.75.body" uuid "dccf8978-7b23-fbfb-a704-aebfa05e2262" {
     cause = "m76"
     hash = "c6a3f519d642eec9238447ae66def0d1d10dc31ec01d24a31e97c6969d99c5b0"
     id = "m73"
-    path = "../cie/check.eg"
+    path = "emerge/emerge/lang/cie/check.eg"
     uses = ["m72"]
   }
 }
-field e76 : build.module id "emerge.76" uuid "bca71230-c2e5-a875-e1f7-887e76999f80" {
+field e76 : build.module id "s2.76" uuid "c452b774-e45c-1fab-ff7e-60268c52e180" {
   seq = 76
-  prev = "e11ee957f698cde948563cf6e8b1069afa638e8f5b78f7ef61f6d63c4f1f51d1"
-  hash = "bca71230c2e5a875e1f7887e76999f8012a1b1c076ebff346d9a1414ada7ee1f"
-  field body : body id "emerge.76.body" uuid "30240e4c-e3c6-6ed8-68fe-0bb1610acdef" {
+  prev = "f91ad6255816c965e22b6c3af957afec99c3cdf207d3daac546a238bdcf07f1a"
+  hash = "c452b774e45c1fabff7e60268c52e1804093906751dd9225911560283feddcbd"
+  field body : body id "s2.76.body" uuid "30e604c5-9553-d934-73f0-e5c1349336ac" {
     cause = "m76"
     hash = "32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf"
     id = "m74"
-    path = "check_env_text.eg"
+    path = "emerge/emerge/lang/native/check_env_text.eg"
     uses = []
   }
 }
-field e77 : build.module id "emerge.77" uuid "e7e3a516-48ae-30e1-9f32-a0e0f56fe553" {
+field e77 : build.module id "s2.77" uuid "1c83c20f-f2da-c24a-c53e-d06d7b021154" {
   seq = 77
-  prev = "bca71230c2e5a875e1f7887e76999f8012a1b1c076ebff346d9a1414ada7ee1f"
-  hash = "e7e3a51648ae30e19f32a0e0f56fe55355441a525b60a13d98fd6baca0411c12"
-  field body : body id "emerge.77.body" uuid "63e1ca52-f47d-e541-414b-d1f458087e93" {
+  prev = "c452b774e45c1fabff7e60268c52e1804093906751dd9225911560283feddcbd"
+  hash = "1c83c20ff2dac24ac53ed06d7b0211541617022b81496c4c70ee4ff6ca9d28cf"
+  field body : body id "s2.77.body" uuid "a74df81c-55e7-1b1b-a9c9-54acac8bba0e" {
     cause = "m76"
     hash = "87a715c3099af633c4851973e655741cd6416fbbd5a995123315fbb0461b9efc"
     id = "m75"
-    path = "json.eg"
+    path = "emerge/emerge/lang/native/json.eg"
     uses = []
   }
 }
-field e78 : build.module id "emerge.78" uuid "f27142c9-0eb9-b31a-a006-8fb1670852d6" {
+field e78 : build.module id "s2.78" uuid "f8bc7247-df0b-44e1-181f-f9748d1e2833" {
   seq = 78
-  prev = "e7e3a51648ae30e19f32a0e0f56fe55355441a525b60a13d98fd6baca0411c12"
-  hash = "f27142c90eb9b31aa0068fb1670852d6282c90f7cf31562cd77e30db57de433b"
-  field body : body id "emerge.78.body" uuid "0fc005bd-6d4e-165f-d89d-e736e1856004" {
+  prev = "1c83c20ff2dac24ac53ed06d7b0211541617022b81496c4c70ee4ff6ca9d28cf"
+  hash = "f8bc7247df0b44e1181ff9748d1e2833ae1a5894df3970d1342f9dc2e38a8b7d"
+  field body : body id "s2.78.body" uuid "7144dbfb-9765-5492-4108-65a7c57c4533" {
     cause = "build"
     hash = "cb189bf3df9bfbcad1550cd087934db242f56b87e11d6ce2b7413a00eb6b0259"
     id = "m76"
-    path = "emerge.eg"
+    path = "emerge/emerge/lang/native/emerge.eg"
     uses = ["m6", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m25", "m42", "m43", "m44", "m45", "m46", "m47", "m48", "m49", "m50", "m51", "m52", "m53", "m54", "m55", "m56", "m57", "m58", "m59", "m60", "m61", "m62", "m63", "m64", "m65", "m66", "m67", "m68", "m69", "m70", "m71", "m73", "m74", "m75", "m18"]
   }
 }
-field e79 : build.output id "emerge.79" uuid "b0afc9c4-0597-84fa-1519-7ef6a2c19076" {
+field e79 : build.output id "s2.79" uuid "e7bb0653-3f8b-b643-247a-d38f48c09663" {
   seq = 79
-  prev = "f27142c90eb9b31aa0068fb1670852d6282c90f7cf31562cd77e30db57de433b"
-  hash = "b0afc9c4059784fa15197ef6a2c1907628398f91e625ec8d84e97d82ae263392"
-  field body : body id "emerge.79.body" uuid "92b68219-bfe5-04f7-18ac-6bc461c9942a" {
-    bytes = 2406390
-    hash = "852d9307e8ef85861561b397e4f87ea809db2191891b532c3d3bacc4a5359c82"
-    path = "bin/emerge"
+  prev = "f8bc7247df0b44e1181ff9748d1e2833ae1a5894df3970d1342f9dc2e38a8b7d"
+  hash = "e7bb06533f8bb643247ad38f48c096630f2733ff0384a3727596e78f8ff829fd"
+  field body : body id "s2.79.body" uuid "48cdbf03-b31f-5b8c-3d77-8e8df37556e6" {
+    bytes = 2406382
+    hash = "986448ff659e4f92c3ae12a72429265ab4538b6a31659fd3c81b065d81225ae4"
+    path = "/tmp/s2"
   }
 }
