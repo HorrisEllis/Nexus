@@ -1,0 +1,52 @@
+envelope: 1
+uuid: nexus-export-graph-phase:OH3_input_through_warp_2:59fd35e2e0155e2e
+type: graph
+id: phase:OH3_input_through_warp_2:59fd35e2e0155e2e
+context: dependency graph of phase OH3_input_through_warp_2
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797095035523
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035523
+lastSeenAt: 1797095035523
+fingerprint: null
+payload:
+  for: OH3_input_through_warp_2
+  kind: phase
+  repo: null
+  hash: 59fd35e2e0155e2e
+  nodes:
+    - path: emerge/emerge/field/process.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: raid/pipeline/run.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH4_map_and_terrain_both_ways
+    upstream: []
+    downstream:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH4_map_and_terrain_both_ways
+    blockedBy: []
+    unlocks:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH4_map_and_terrain_both_ways
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (1): OH4_map_and_terrain_both_ways · finishing it unlocks
+        OH4_map_and_terrain_both_ways
+    edges: []

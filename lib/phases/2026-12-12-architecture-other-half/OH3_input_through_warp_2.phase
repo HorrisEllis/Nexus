@@ -1,0 +1,28 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+type: phase
+id: docs_2026-12-12-architecture-other-half-phasemap.spec::OH3_input_through_warp_2
+context: pipeline phase OH3_input_through_warp_2 of docs/2026-12-12-architecture-other-half-phasemap.spec
+intent: null
+summary: OH3_input_through_warp_2 (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1797095035523
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035523
+lastSeenAt: 1797095035523
+fingerprint: null
+payload:
+  id: OH3_input_through_warp_2
+  map: docs/2026-12-12-architecture-other-half-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - raid/pipeline/run.eg
+    - emerge/emerge/field/process.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 59fd35e2e0155e2e

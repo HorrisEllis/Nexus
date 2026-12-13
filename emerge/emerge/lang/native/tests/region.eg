@@ -13,22 +13,22 @@ fn check(name, ok) {
 var kept = {}
 var cache = {}
 var old = { list: [1], inner: { a: 1 } }
-let gate = region_begin()
+let mark = region_begin()
 var st = { n: 0 }
 for i in 0..50 {
   kept["scene"] = { key: "k" + str(i), px: bytes([i % 256, 2, 3]) }     // R-01: a module map given a value made in the pass
   cache = { last: "frame " + str(i) }                                   // R-02: a module variable set to a value made in the pass
-  old.list = push(old.list, "item " + str(i))                          // R-03: a value made before the gate, grown in the pass
-  old.inner["b" + str(i)] = [i, "x" + str(i)]                          // R-04: a map made before the gate, given new entries
+  old.list = push(old.list, "item " + str(i))                          // R-03: a value made before the mark, grown in the pass
+  old.inner["b" + str(i)] = [i, "x" + str(i)]                          // R-04: a map made before the mark, given new entries
   var junk = []
   for j in 0..200 { junk = push(junk, { s: "garbage " + str(j) }) }   // what overwrites freed memory
   st.n = i
-  st = region_end(gate, st)
+  st = region_end(mark, st)
 }
 check("R-01 a module map's value made in a pass survives it", type_of(kept["scene"]) == "map" and kept["scene"].key == "k49" and kept["scene"].px[0] == 49)
 check("R-02 a module variable's value made in a pass survives it", cache.last == "frame 49")
-check("R-03 a list made before the gate, grown in passes, holds every item", len(old.list) == 51 and old.list[50] == "item 49" and old.list[1] == "item 0")
-check("R-04 a map made before the gate keeps every entry the passes gave it", len(keys(old.inner)) == 51 and old.inner["b49"][1] == "x49" and old.inner["b0"][0] == 0)
+check("R-03 a list made before the mark, grown in passes, holds every item", len(old.list) == 51 and old.list[50] == "item 49" and old.list[1] == "item 0")
+check("R-04 a map made before the mark keeps every entry the passes gave it", len(keys(old.inner)) == 51 and old.inner["b49"][1] == "x49" and old.inner["b0"][0] == 0)
 check("R-05 what is handed on is handed on", st.n == 49)
 // R-06: memory is still freed: 2000 passes that keep nothing new (each makes ~10 KB) end; measured 2026-12-05 at a peak of 1.3 MB for the whole program
 let g2 = region_begin()

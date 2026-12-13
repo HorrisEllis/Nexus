@@ -1,0 +1,15 @@
+// shown.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field shown : brief id "brief.the_timeline.shown" uuid "2b9efb2e-e43e-7f5f-bcf8-678a8e969563" {
+  spec = "the_timeline"
+  gap = "body:shown.body"
+  tension = 1
+  takes = ["what stands"]
+  gives = ["shown"]
+  fails = ["a part whose held phases are not all done is not done"]
+  level = 1
+  after = ["built"]
+  before = ["is_shown"]
+  requires = ["gives what stands", "not a part whose held phases are not all done is not done", "axiom nothing_lost"]
+  file = "shown.eg"
+  tests = "the_timeline.test.eg"
+}

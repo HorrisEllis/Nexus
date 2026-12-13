@@ -179,6 +179,15 @@ phases:
     supersedes: [CE1_the_compartment_machine, CE1a_cos_answers_on_a_route, CE2_the_shell_is_declared, CE3_the_handshake, CON8_nexus_server_hook]
     files: [cos/host, cos/compartment, cos/manager/server.js]
     interface: [route]
+    expanded_2026_12_13: >-
+      His, 2026-12-13, after "Each system needs to be its own" (Emerge moved to its own repository as its source): "Okay but then each system is
+      contained in compartment os. In its own compartment then managed by cos like a virtual machine. They aren't static. They can be moved,
+      ran, start, stopped." What exists for it (read 2026-12-13): every system walled by COS (CP1a, DONE 0.60.355); pause and resume (CP5b,
+      DONE 0.60.362 on Linux, Windows unproven); each system's core file joined to RAID's field and announced to COS (DB27, PARTLY). What this
+      phase adds by his words: the compartment is the system's machine, run like a virtual machine: started, stopped, run, and moved (to
+      another folder or machine) with its core, its data and its ledger, so a system is never pinned to where it was made. Emerge is the first
+      system made its own (its repository its source), so it is the first compartment to prove it. CS7_spawn_despawn_and_balance (shelved
+      2026-11-07 as one of his top-of-the-head ideas) is picked up here by his words, not written again.
     does: "every compartment's machine (process or VM), behind its wall, declared shell, reached only through its server.js and its interaction contract, the handshake verifying both; COS answers it on a route (DO6 does this for each Nexus system)"
     proof: "a fixture compartment and a Nexus system each started walled, their handshake from their contract, reached only by their door"
   CP2_the_window:
@@ -268,6 +277,21 @@ phases:
       the base (every compartment its Idearium repo, both ways); his addition is COS as where his projects live and are managed, and, when a
       system is imported, a choice to make its compartment an Idearium compartment too. Settled 2026-11-05, asked with three choices (on by default, ask each time, off by default): "Ask each time" (the import form asks every time, no default). Files to add when
       built: cos/ui (the import form's option), cos/manager/add-system (the option carried), idearium/repo (the ingest under the compartment).
+
+  CP12_each_project_its_own_core_and_bus:
+    status: "REDUNDANT 2026-12-13, kept (§0.3): what it maps already exists. raid/core/field.eg (DB27, 0.60.831-0.60.833): the core is WARP 2's field; every module a node; its word expands only when asked (nesting); discover(root, depth) hooks every core file under a root, and a new one announces itself as a COS compartment; every ask crosses through CRF-CIE-EG and a refused one is kept. raid/core/make_cores.eg writes the core files. His, 2026-12-13: \"It's what it does now. Look at it. Stop mapping redundancy\". The coder mapped this before reading field.eg: the mistake his rule names (\"Never build what exists\"); the text below is kept as written."
+    status_before: MAPPED
+    at: "2026-12-13"
+    his_words: ["I want nexus, specifically cos to be able to give a clear line of seperate between projects and when use each core as an event bus. Then update the phasemaps to reflect new changes. (2026-12-13)", "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for the modules. (2026-12-09)", "i want the core files made for each system. (2026-12-09)"]
+    confirmed: "his, 2026-12-13, on the reading below: \"Yes the core is the foundation of any project.\" Still open (his): whether COS refuses a crossing that skips a way in, or only shows it."
+    his_2026_12_13_later: "Out for a walk. The core is a field. What each project stems from. Build the same way recurcisely. Built Bottom up, planned top down."
+    read_with_it: "the coder's reading of the line above, to confirm: a project's core is not a file of settings but a field (as RAID's core is WARP 2's field, raid/core/field.eg); each project stems from the core above it, its own core a field nested in that one, and the same build repeats at every level (RB2, his 2026-12-12: 'Both, nested', 'bundles are every level'); every level is planned top down (the spec compiler decomposing to the smallest unit) and built bottom up (each piece narrowed by its constraints, emerge.spec ADDENDUM 2026-12-13)."
+    reading: "the coder's (confirmed above): every project COS holds (Nexus's systems and each imported or specced project alike) is a compartment with its own core file (<project>/<project>.eg, as raid/core/make_cores.eg makes for the 14 systems); that core is the project's event bus: what happens inside a project goes through its own core, and nothing crosses to another project except through that project's way in (its drawbridge hooks). COS draws the line: for any file, event or agent act it says which project it belongs to and which core carries it, and refuses (names) a crossing that skips a way in."
+    depends_on: [CP9_cos_and_idearium_one_link, "docs/2026-10-17-system-drawbridge-phasemap.spec DB27"]
+    axioms: ["§5.9-§5.16 sovereignty: each system owns its data, reached only by its way in", "his 2026-12-09: no servers between systems; direct calls through each system's core"]
+    files: [raid/core/make_cores.eg, raid/core/field.eg, cos/cos.eg, "cos/<the project line, its file name the coder's until he names it>.eg"]
+    does: "slice a: make_cores.eg writes a core for a project as it does for a system (an imported project's compartment and its hooks); slice b: COS answers 'whose is this, and which core carries it' for a path, an event or an act; slice c: a crossing between projects that does not go through the other's way in is refused and named (the walls COS already keeps, cos.walls, read per project)."
+    relationalfield_out: "every project has one core and one bus; every crossing between projects goes through a way in; COS names the owner of anything asked"
 
   CP10_miniworlds:
     status: OPEN

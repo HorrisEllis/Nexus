@@ -7,11 +7,11 @@ intent: null
 summary: CP7a_the_nexus_sync_options (?) — 9 file(s)
 system: idearium
 tags: []
-exported_at: 1793564674594
+exported_at: 1797167282552
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793564674594
-lastSeenAt: 1793564674594
+firstSeenAt: 1797167282552
+lastSeenAt: 1797167282552
 fingerprint: null
 payload:
   id: CP7a_the_nexus_sync_options
@@ -35,4 +35,4 @@ payload:
   blocks:
     - MOD-CP-NEXUS-SYNC
   spec: cos/spec/compartment.spec
-  graph: 1be2627af84365cb
+  graph: e4604d0e71da2b36

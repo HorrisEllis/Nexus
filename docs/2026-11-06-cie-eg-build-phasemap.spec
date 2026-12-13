@@ -515,6 +515,25 @@ phases:
       the program's own (<project>.eg), or both nested (the program's core inside the platform's); (b) whether the declaration is a box in the
       core file (`field primitives : bundle ...`), read as data like spec.kind.eg's shape.
     proof: "the same programs byte-identical before and after (hello, the compiler's fixed point, EGX goldens, the riff's hash); the Windows bundle chosen by the core's declaration, not by the compiler's if; each primitive file's bytes listed"
+    status_slice_a: "BUILT 2026-12-13 (0.60.901): each platform's core declares its runtime bundle as data (emerge/emerge/lang/native/platforms.eg); the compiler joins the parts the target's bundle names, the hardcoded if target == windows gone; programs byte-identical before and after on both targets (emg33-cli, terrain, narrow tests); compiler fixed point 3e87c7ed"
+    status_slice_a_corrected: "2026-12-13 (0.60.902), his: \"Nothing should be hard coded.\" The bundles table in platforms.eg was itself a hardcode; each platform's core is now its own box file (emerge/kinds/core/platforms/linux.eg, windows.eg), read when a program is built; a missing core, or a part the compiler does not carry, is refused by name. Programs byte-identical again on both targets; fixed point 09e9b3ce. Found, not yet fixed: codegen.eg's own target list (\"no target plan9 (linux, windows)\"), the next hardcode."
+    status_slice_a2: "BUILT 2026-12-13 (0.60.903), his: \"Let's get that and everything that the core need implimented to the core.\" Every decision the compiler made by the target's name comes from the platform core file: bundle, system, suffix, backslashes, doors; codegen holds no target list. 5 programs x 2 targets byte-identical; fixed point bd680c78. Still in code, said: the command line's default target (linux) and the systems the code generator can write for (linux, kernel32: what it is able to emit, not a list of platforms)."
+    expanded_2026_12_13: >-
+      His words that drive the slices after a: "Everything I said today is for emerge. Each layer as a constrain field, each relational field
+      is the interaction point between points. Each component is a bundle of its previous layer. Each component is a field, structured by the
+      bundle of then previous but not strictly limited by it ... That's each component, each layer, each core, each project." · "Yeah that's
+      why we need to change it. The compiler updates previous iterations automatically and the language encoder is modular. A field also. The
+      shape of the structure is the constraints. The field is the contents." Read (the coder's, to confirm): slice b, the program's own core
+      (<project>.eg) declares its bundle nested in the platform's; slice c, rt.eg split into its parts by what they do, each a member of the
+      bundle; with W7, a changed bundle propagates to what was built from it.
+    decided_2026_12_12: >-
+      His answers to the two readings (2026-12-12, asked which core declares the bundle and how): (a) "Both, nested": the platform's core
+      (Linux, Windows, bare metal, WebAssembly) declares the primitives it gives, and the program's own <project>.eg core sits inside it and
+      declares its own. (b) "bundles are every level to optimize. change one and you change the shipe": a bundle is declared at every level
+      (function, primitive, component, core, platform), each level's bundle made of the level below, so the whole shape is the bundles nested,
+      and changing one bundle changes the shape above it (with W7, the change propagates). The coder's reading of (b), to confirm: each level
+      declares its bundle as data in its own file, and the compiler links by walking the nested declarations; nothing about bundles is fixed
+      in the compiler.
 
 order: "CIE1 built. Then, his CIE_D1: CIE2 → CIE3 → CIE4 → CIE5 → (CIE6, CIE7) → CIE8 → CIE9, CIE10 → CIE11 → CIE12. MOD-STORE's schema (PIL2's other prerequisite) waits."
 
@@ -923,3 +942,11 @@ live) "that would be emerge right?"
 - Measured first: every operation a runtime call (loop step 24.5 ns, float multiply-add 122 ns). Now the common cases are machine code in place
   and everything else the runtime's as before, so every result is the same (all suites; EGX golden frames byte for byte). Numbers in
   docs/BENCHMARKS.md and CHANGELOG-0.60.896. Next lever, said: unboxed fractional locals (type inference in codegen), a map-field cache.
+
+## ADDENDUM 2026-12-12 (c) — 0.60.897: idiv in place (found by EMG33's decoder; his: "okay but im saying our own audio file, our own encoder.")
+- Measured first (§11.5): EMG33's weight update spent most of its time in the call to rt_idiv (25 ns a call, one per filter tap). Now two small
+  nums with a divisor not zero are divided by the CPU and floored in place (the remainder's sign against the divisor's, as rt_floor_div);
+  ints, nums beyond the small range and a zero divisor go to rt_idiv as before (a division by zero still raises by name). Checked: 187 pairs
+  floored correctly (signs, ±(2^53-1), ints on the runtime's path); every suite as before. Fixed point e6268833.
+- Also measured, not a compiler change: a map's field costs 78 ns to read and write, a float buffer's 9, a call 7. EMG33 keeps its per-sample
+  state in float buffers for that reason (emerge/media/emg33.eg). The map-field cache stays the named lever (0.60.896 (b)).

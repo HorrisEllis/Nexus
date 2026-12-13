@@ -1,0 +1,15 @@
+// boundaries.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field boundaries : brief id "brief.the_timeline.boundaries" uuid "48b35d2a-e770-d9ae-9854-5b4eabf456d7" {
+  spec = "the_timeline"
+  gap = "body:boundaries.body"
+  tension = 1
+  takes = ["the architecture"]
+  gives = ["boundaries held"]
+  fails = ["a part whose held phases are not all done is not done"]
+  level = 2
+  after = ["architecture"]
+  before = ["boundaries_held"]
+  requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+  file = "boundaries.eg"
+  tests = "the_timeline.test.eg"
+}

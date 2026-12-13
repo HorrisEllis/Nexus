@@ -1,0 +1,15 @@
+// audio.brief.eg — the brief for one hole: only its part, its neighbours and what its fields require (SE9, for SE10).
+field audio : brief id "brief.the_timeline.audio" uuid "cfc7266e-f808-281a-5c0e-d081738b08b1" {
+  spec = "the_timeline"
+  gap = "body:audio.body"
+  tension = 2
+  takes = ["the architecture"]
+  gives = ["audio of his own"]
+  fails = ["a part whose held phases are not all done is not done"]
+  level = 2
+  after = ["architecture"]
+  before = ["graphics"]
+  requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+  file = "audio.eg"
+  tests = "the_timeline.test.eg"
+}

@@ -25,9 +25,23 @@ var WIN_IMPORTS = {}
 // 2026-12-10 — a program whose own code opens a window (surface_open) is written as a Windows GUI program (PE subsystem 2), so Windows opens
 // no console window beside it; every other program stays a console one (3). James Brooks: "i don't want the console/command prompt popping up."
 var WINDOWED = false
-fn set_target(t) {
-  if t != "linux" and t != "windows" { raise("emerge: no target {t} (linux, windows)") }
-  TARGET = t
+// the doors this platform answers, and every door any platform declares (both read from the platforms' cores, emerge.eg)
+var DOORS_HERE = []
+var DOORS_ANY = []
+fn set_target(c, any) {
+  // a system is what this code generator can write for: the Linux kernel (ELF) or KERNEL32 (PE32+); the platform's core names it
+  if c.system != "linux" and c.system != "kernel32" { raise("emerge: the {c.name} core asks for system {c.system}; this code generator writes for linux and kernel32") }
+  TARGET = c.system
+  DOORS_HERE = c.doors
+  DOORS_ANY = any
+  return null
+}
+fn door_of(name, doors) {
+  for d in doors {
+    if d ends_with "_" {
+      if name starts_with d { return d }
+    } else if name == d { return d }
+  }
   return null
 }
 
@@ -1035,6 +1049,7 @@ fn gen_lambda(n) {
 // ── calls ────────────────────────────────────────────────────────────────────
 // builtin name → [runtime function, fewest arguments, most arguments]
 let BUILTINS = {
+  built_for: ["rt_b_len", 0, 0],
   len: ["rt_b_len", 1, 1], str: ["rt_b_str", 1, 1], repr: ["rt_b_repr", 1, 1], type_of: ["rt_b_type_of", 1, 1],
   json: ["rt_b_json", 1, 1],
   int: ["rt_b_int", 1, 1], num: ["rt_b_num", 1, 1], has: ["rt_b_has", 2, 2], get: ["rt_b_get", 2, 3],
@@ -1095,17 +1110,13 @@ let WIN_PROC = { proc_run: "rt_w_proc_run", proc_start: "rt_w_proc_start", proc_
   remove_path: "rt_w_remove_path", move_path: "rt_w_move_path",   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
   packet_listen: "rt_w_packet_listen", packet_send: "rt_w_packet_send", packet_read: "rt_w_packet_read", packet_close: "rt_w_packet_close" }   // PR4 a: WS2_32 UDP   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
 fn rt_name_of(name, b) {
-  if TARGET == "windows" and has(WIN_PROC, name) { return WIN_PROC[name] }
+  if TARGET == "kernel32" and has(WIN_PROC, name) { return WIN_PROC[name] }
   return b[0]
 }
 fn surface_gate(name) {
   if name == "surface_open" { WINDOWED = true }
-  if name starts_with "surface_" and TARGET != "windows" { refuse("{name} (the surface door is answered on Windows so far; --target windows)") }
-  if name starts_with "speaker_" and TARGET != "windows" { refuse("{name} (the speaker door is answered on Windows so far; --target windows)") }
-  if name starts_with "net_" and TARGET != "windows" { refuse("{name} (localhost sockets are answered on Windows so far; --target windows)") }
-  if name == "proc_pid" and TARGET != "windows" { refuse("proc_pid (Windows only so far; --target windows)") }
-  if name == "env_set" and TARGET != "windows" { refuse("env_set (Windows only so far; --target windows)") }
-  if name starts_with "service_" and TARGET != "windows" { refuse("{name} (a Windows service, AD12; --target windows)") }
+  let d = door_of(name, DOORS_ANY)
+  if d != null and door_of(name, DOORS_HERE) == null { refuse("{name} (the {d} door is not declared by this platform's core; it is answered where a core declares it)") }
   return null
 }
 // builtins that take any number of arguments: the arguments go to the runtime as one list
@@ -1249,8 +1260,12 @@ fn gen_builtin_call(name, args) {
   if name == "float_get" and len(args) == 2 { return gen_float_get(args) }
   if name == "float_set" and len(args) == 3 { return gen_float_set(args) }
   if name == "fround" and len(args) == 1 { return gen_fround(args) }
+  if name == "idiv" and len(args) == 2 { return gen_idiv(args) }
   if (name == "f64_hi" or name == "f64_lo") and len(args) == 1 { return gen_f64_word(name, args) }
   if name == "f64_make" and len(args) == 2 { return gen_f64_word(name, args) }
+  // the system this program was written for, as its code generator knew it (his 2026-12-13: "It's agnostic": a program reads where it
+  // stands, nothing chooses it)
+  if name == "built_for" and len(args) == 0 { return gen_str({ type: "Str", parts: [TARGET] }) }
   let b = get(BUILTINS, name)
   if b == null { refuse("the builtin {name}") }
   surface_gate(name)
@@ -1303,6 +1318,48 @@ fn gen_float_get(args) {
   push_rax()
   e(x.push(x.RCX))
   call_rt("rt_b_float_get", 2)
+  e({ label: done })
+  return null
+}
+// idiv in place (2026-12-12, Nexus 0.60.897; EMG33's decoder spent most of its time in the call): two small nums, the divisor not zero,
+// divided by the CPU and floored (the remainder's sign against the divisor's) as rt_floor_div does; anything else (an int, a num beyond the
+// small range, a zero divisor) goes to rt_idiv, which answers or raises by name as before.
+fn gen_idiv(args) {
+  let slow = fresh("is")
+  let done = fresh("id")
+  let fin = fresh("if")
+  gen(args[0])
+  push_rax()
+  gen(args[1])
+  e(x.mov_rr(x.RCX, x.RAX))
+  e(x.pop(x.RAX))
+  need_small(x.RAX, slow)
+  need_small(x.RCX, slow)
+  e(x.mov_rr(x.RDX, x.RCX))
+  e(x.shift_imm(x.SAR, x.RDX, 3))
+  e(x.alu_imm(7, x.RDX, 0))
+  e(x.jcc("eq"))
+  e({ rel32: slow })
+  e(x.mov_rr(x.RCX, x.RDX))
+  e(x.shift_imm(x.SAR, x.RAX, 3))
+  e(x.cqo())
+  e(x.idiv_r(x.RCX))
+  e(x.alu_imm(7, x.RDX, 0))
+  e(x.jcc("eq"))
+  e({ rel32: fin })
+  e(x.alu_rr(x.XOR, x.RDX, x.RCX))
+  e(x.jcc("ns"))
+  e({ rel32: fin })
+  e(x.alu_imm(5, x.RAX, 1))
+  e({ label: fin })
+  e(x.shift_imm(x.SHL, x.RAX, 3))
+  e(x.alu_imm(1, x.RAX, 1))
+  e(x.jmp())
+  e({ rel32: done })
+  e({ label: slow })
+  push_rax()
+  e(x.push(x.RCX))
+  call_rt("rt_idiv", 2)
   e({ label: done })
   return null
 }
@@ -1406,7 +1463,7 @@ fn gen_intrinsic(name, args) {
     return null
   }
   // CIE12: on Windows a system call is a call of the runtime's win_sys6 (rt_win.eg), which answers it through KERNEL32
-  if name == "sys6" and TARGET == "windows" {
+  if name == "sys6" and TARGET == "kernel32" {
     push_args(args)
     call_label(rt_label("win_sys6"), 6)
     return null
@@ -1416,7 +1473,7 @@ fn gen_intrinsic(name, args) {
   // The name is "Function" (KERNEL32) or "DLL:Function" (2026-11-30, his E4: "allow others … compatability is important"): USER32 and GDI32
   // for the surface door. win_call12 is the same with twelve arguments.
   if name == "win_call" or name == "win_call12" {
-    if TARGET != "windows" { refuse("{name} outside the Windows target") }
+    if TARGET != "kernel32" { refuse("{name} outside the Windows target") }
     let nm = args[0]
     if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: {name} takes the function's name as a plain string") }
     var dll = "KERNEL32.dll"
@@ -1456,7 +1513,7 @@ fn gen_intrinsic(name, args) {
   // the address of the window procedure's entry (win_wndproc_thunk below), for RegisterClassExA
   // AD12: the address of one of the service's raw entries (win_svc_thunks below), named by a plain string
   if name == "win_code_addr" {
-    if TARGET != "windows" { refuse("win_code_addr outside the Windows target") }
+    if TARGET != "kernel32" { refuse("win_code_addr outside the Windows target") }
     let nm = args[0]
     if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: win_code_addr takes the entry's name as a plain string") }
     if nm.parts[0] != "win_svc_main" and nm.parts[0] != "win_svc_dispatch" { raise("native: win_code_addr knows win_svc_main and win_svc_dispatch, not {nm.parts[0]}") }
@@ -1465,7 +1522,7 @@ fn gen_intrinsic(name, args) {
     return null
   }
   if name == "win_wndproc_addr" {
-    if TARGET != "windows" { refuse("win_wndproc_addr outside the Windows target") }
+    if TARGET != "kernel32" { refuse("win_wndproc_addr outside the Windows target") }
     e(x.lea_rip(x.RAX))
     e({ rel32: "win_wndproc_thunk" })
     return null
@@ -2052,7 +2109,7 @@ fn compile_bundle(bundle) {
   e({ label: "_start" })
   e(x.mov_rr(x.RAX, x.RSP))
   store_global("entry_sp")
-  if TARGET == "windows" { win_start() }
+  if TARGET == "kernel32" { win_start() }
   for m in bundle.modules {
     e(x.call())
     e({ rel32: "init:" + m.id })
@@ -2063,7 +2120,7 @@ fn compile_bundle(bundle) {
       store_global(rt_global("rt_roots"))
     }
   }
-  if TARGET == "windows" {
+  if TARGET == "kernel32" {
     e(x.and_rsp_16())
     e(x.sub_rsp(32))
     e(x.mov_ri(x.RCX, 0))
@@ -2077,7 +2134,7 @@ fn compile_bundle(bundle) {
   // RB1: where each unit of code starts (the start block, each thunk, each module's start, each function, each lambda), so only the
   // units the program reaches are kept (keep_reached, below)
   var cuts = [0]
-  if TARGET == "windows" {
+  if TARGET == "kernel32" {
     cuts = push(cuts, len(code))
     win_veh()
     cuts = push(cuts, len(code))
@@ -2107,7 +2164,7 @@ fn compile_bundle(bundle) {
   cuts = push(cuts, len(code))
   gen_thunks()
   var items = keep_reached(code, cuts, data)
-  if TARGET == "windows" {
+  if TARGET == "kernel32" {
     if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
     WIN_IMPORTS["KERNEL32.dll"]["ExitProcess"] = true
     WIN_IMPORTS["KERNEL32.dll"]["AddVectoredExceptionHandler"] = true

@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-12-architecture-other-half-phasemap.spec::OH1b_js_askers_through_emerges_encoder
+type: phase
+id: docs_2026-12-12-architecture-other-half-phasemap.spec::OH1b_js_askers_through_emerges_encoder
+context: >-
+  pipeline phase OH1b_js_askers_through_emerges_encoder of
+  docs/2026-12-12-architecture-other-half-phasemap.spec
+intent: null
+summary: OH1b_js_askers_through_emerges_encoder (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1797095035514
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035514
+lastSeenAt: 1797095035514
+fingerprint: null
+payload:
+  id: OH1b_js_askers_through_emerges_encoder
+  map: docs/2026-12-12-architecture-other-half-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/emerge/lang/cie/encode_cli.eg
+    - clear-glass/src/copilot/bridge.js
+    - clear-glass/lite/infer/engine.js
+    - lib/agent-build-loop.js
+    - lib/versionium-record.js
+  depends_on:
+    - OH1a_emerge_askers_write_crf
+  blocks: []
+  spec: null
+  graph: e3885c6d7e0db3fe

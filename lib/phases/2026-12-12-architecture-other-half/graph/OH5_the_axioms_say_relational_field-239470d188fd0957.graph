@@ -1,0 +1,47 @@
+envelope: 1
+uuid: nexus-export-graph-phase:OH5_the_axioms_say_relational_field:239470d188fd0957
+type: graph
+id: phase:OH5_the_axioms_say_relational_field:239470d188fd0957
+context: dependency graph of phase OH5_the_axioms_say_relational_field
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797095035527
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797095035527
+lastSeenAt: 1797095035527
+fingerprint: null
+payload:
+  for: OH5_the_axioms_say_relational_field
+  kind: phase
+  repo: null
+  hash: 239470d188fd0957
+  nodes:
+    - path: docs/AXIOMS-v3.1.md
+      role: changes
+      exists: true
+      system: null
+    - path: docs/CLAUDE.md
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents: []
+    upstream: []
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - 'needed by (0): —'
+    edges: []

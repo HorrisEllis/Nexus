@@ -1,0 +1,217 @@
+envelope: 1
+uuid: nexus-export-graph-phase:CP6f_raid_balances_load:40b85dbf8f295460
+type: graph
+id: phase:CP6f_raid_balances_load:40b85dbf8f295460
+context: dependency graph of phase CP6f_raid_balances_load
+intent: null
+summary: 26 node(s), 1 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797167282525
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797167282525
+lastSeenAt: 1797167282525
+fingerprint: null
+payload:
+  for: CP6f_raid_balances_load
+  kind: phase
+  repo: null
+  hash: 40b85dbf8f295460
+  nodes:
+    - path: cos/manager/contract.json
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/resources.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/supervisor.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/usage.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/spec/compartment.spec
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/resources/index.html
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/ui/resources/page.js
+      role: changes
+      exists: true
+      system: cos
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: lib/raid-port.js
+      role: changes
+      exists: true
+      system: lib
+    - path: tests/modules/test-cos-resources-page.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: tests/modules/test-cos-resources.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: cos/manager/add-system.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/manager/automation-door.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: guardian/api-dispatch.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/lib/dispatcher.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/server.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: raid/automation/routes.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: cos/manager/eg-build/allocate.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/suspend.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/manager/when.js
+      role: uses
+      exists: true
+      system: cos
+    - path: emerge/emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: emerge
+    - path: lib/nexus-self/systems.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/test-sandbox.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/versionium-record.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: cos/manager/resources.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: cos/manager/supervisor.js
+      to: emerge/emerge/lang/runtime.js
+      kind: requires
+    - from: cos/manager/supervisor.js
+      to: cos/manager/eg-build/allocate.js
+      kind: requires
+    - from: cos/manager/supervisor.js
+      to: cos/manager/when.js
+      kind: requires
+    - from: cos/manager/supervisor.js
+      to: cos/manager/suspend.js
+      kind: requires
+    - from: lib/raid-port.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: tests/modules/test-cos-resources.test.js
+      to: lib/test-sandbox.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/manager/resources.js
+      kind: requires
+    - from: cos/manager/add-system.js
+      to: cos/manager/supervisor.js
+      kind: requires
+    - from: cortex/boot.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: guardian/api-dispatch.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: guardian/lib/dispatcher.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: guardian/server.js
+      to: lib/raid-port.js
+      kind: requires
+    - from: raid/automation/routes.js
+      to: lib/raid-port.js
+      kind: requires
+  crossings:
+    - from: cos/manager/supervisor.js
+      to: emerge/emerge/lang/runtime.js
+      fromSystem: cos
+      toSystem: emerge
+      kind: system
+      known: false
+  ready: true
+  dag:
+    layer: 8
+    deps:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP6a_caps_priority_accounting
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP6b_raid_approves_what_cos_does_by_rule
+    dependents: []
+    upstream:
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM0_the_heartbeat
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM3_readers_through_its_routes
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM4_the_seal_and_into_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM6_cos_runs_loom_in_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D4_cos_manages_loom_s_compartment
+      - docs/2026-10-31-system-doors-phasemap.spec::DO_D9_registry_then_cos_through_the_door
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1a_every_system_walled_by_cos
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP6a_caps_priority_accounting
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP6b_raid_approves_what_cos_does_by_rule
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D5_every_system_into_cos
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D6_resources_per_compartment
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 8
+      - >-
+        depends on (2): CP6a_caps_priority_accounting, CP6b_raid_approves_what_cos_does_by_rule ·
+        all upstream 15
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-01-the-compartment-phasemap.spec::CP6a_caps_priority_accounting
+        kind: declared
+      - from: docs/2026-11-01-the-compartment-phasemap.spec::CP6b_raid_approves_what_cos_does_by_rule
+        kind: declared

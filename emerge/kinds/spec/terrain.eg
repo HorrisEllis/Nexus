@@ -1,0 +1,136 @@
+// emerge/kinds/spec/terrain.eg — the map read back from the terrain: whether the phases a spec's part holds are done, read from the maps
+// that own them (OH4a, docs/2026-12-12-architecture-other-half-phasemap.spec). James Brooks, 2026-12-10: "think we could potentially have it
+// so you change the spec and it changes the project. map and terrain bridged" · 2026-12-12: "Both ways" · "UPDATE THE SPEC SHOULD UPDATE THE
+// RESR". A part's state is written by hand today (state = "built"); this reads what its held phases say and names where the two disagree.
+use "../core/box.eg" as bx
+// Pure: no I/O. The maps are handed in as { path, text } (the caller reads them); nothing is known here that is not handed in.
+// The words a status may start with, and what each means, are data (status-words.eg), handed in; none are written here.
+// Unknown is never done (§1.2, TRUTH_OVER_COHERENCE): a phase no map holds, or a status no word below reads, is a gap that says so.
+//   status_in(text, id)          → the status line's value under the key id, or null when the key is not there
+//   words_from(text)             → { ok, done, decided, open }: the status words read from their box
+//   state_of(status, words)      → "done" | "decided" | "open" | "unknown", by the status's first word
+//   find(maps, id, words)        → { id, found, status, state, map }: the first map that holds the key
+//   part(maps, holds, written, words) → { state, disagree, why, each, unknown }: the held phases read, and the part's state from them
+
+
+fn _indent(line: string): int {
+  var n = 0
+  while n < len(line) and slice(line, n, n + 1) == " " { n = n + 1 }
+  return n
+}
+
+fn _first_word(s: string): string {
+  let t = trim(s)
+  var n = 0
+  while n < len(t) {
+    let c = slice(t, n, n + 1)
+    if c == " " or c == "," or c == ";" or c == "(" or c == "—" or c == "-" { return slice(t, 0, n) }
+    n = n + 1
+  }
+  return t
+}
+
+fn _unquote(s: string): string {
+  let t = trim(s)
+  if len(t) >= 2 and (slice(t, 0, 1) == "\"" or slice(t, 0, 1) == "'") { return slice(t, 1, len(t) - 1) }
+  return t
+}
+
+// Only the stretch after the key is split into lines, so a map read for many ids is not split whole each time (the first run over the
+// timeline's 19 maps ran out of memory doing that, 2026-12-13).
+fn _from_key(text: string, id: string): string {
+  var rest = text
+  while true {
+    let at = find_text(rest, id + ":")
+    if at < 0 { return "" }
+    var s = at
+    while s > 0 and slice(rest, s - 1, s) == " " { s = s - 1 }
+    if s == 0 or slice(rest, s - 1, s) == "\n" { return slice(rest, s, len(rest)) }
+    rest = slice(rest, at + len(id) + 1, len(rest))
+  }
+  return ""
+}
+
+fn status_in(text: string, id: string): any {
+  let from = _from_key(text, id)
+  if from == "" { return null }
+  var end = find_text(from, "\n\n\n")
+  if end < 0 { end = len(from) }
+  if end > 20000 { end = 20000 }
+  let ls = split(slice(from, 0, end), "\n")
+  var i = 0
+  while i < len(ls) {
+    let l = ls[i]
+    if trim(l) == id + ":" {
+      let base = _indent(l)
+      var j = i + 1
+      while j < len(ls) {
+        let m = ls[j]
+        if trim(m) != "" and _indent(m) <= base { return null }
+        let t = trim(m)
+        if find_text(t, "status:") == 0 { return _unquote(slice(t, 7, len(t))) }
+        j = j + 1
+      }
+      return null
+    }
+    i = i + 1
+  }
+  return null
+}
+
+fn _in(xs: list, x: string): bool {
+  for y in xs {
+    if y == x { return true }
+  }
+  return false
+}
+
+// the words, read from their box (emerge/kinds/spec/status-words.eg, or any text of that shape the caller hands in)
+fn words_from(text: string): map {
+  let r = bx.parse(text, [])
+  if not r.ok { return { ok: false, why: r.why } }
+  let b = bx.find(r.boxes, "spec.status_words")
+  if b == null { return { ok: false, why: "no box spec.status_words" } }
+  return { ok: true, done: get(b.fields, "done", []), decided: get(b.fields, "decided", []), open: get(b.fields, "open", []) }
+}
+
+fn state_of(status: any, words: map): string {
+  if status == null { return "unknown" }
+  let w = lower(_first_word(str(status)))
+  if _in(words.done, w) { return "done" }
+  if _in(words.decided, w) { return "decided" }
+  if _in(words.open, w) { return "open" }
+  return "unknown"
+}
+
+fn find(maps: list, id: string, words: map): map {
+  for m in maps {
+    let s = status_in(m.text, id)
+    if s != null { return { id: id, found: true, status: s, state: state_of(s, words), map: m.path } }
+  }
+  return { id: id, found: false, status: null, state: "unknown", map: null }
+}
+
+fn part(maps: list, holds: list, written: string, words: map): map {
+  var each = []
+  var unknown = []
+  var open = 0
+  for h in holds {
+    let f = find(maps, h, words)
+    each = push(each, f)
+    if f.state == "unknown" { unknown = push(unknown, f) }
+    if f.state == "open" { open = open + 1 }
+  }
+  if len(holds) == 0 { return { state: written, disagree: false, why: "holds no phase: the written state stands", each: each, unknown: unknown } }
+  var st = "built"
+  var why = "every held phase is done"
+  if open > 0 {
+    st = "open"
+    why = str(open) + " of " + str(len(holds)) + " held phases open"
+  }
+  if len(unknown) > 0 {
+    st = "gap"
+    why = str(len(unknown)) + " held phase(s) not read: " + join(map(unknown, fn(u) = u.id), ", ")
+  }
+  return { state: st, disagree: st != written, why: why, each: each, unknown: unknown }
+}

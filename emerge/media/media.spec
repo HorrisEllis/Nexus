@@ -16,6 +16,19 @@ flac:
   open: "the MD5 in STREAMINFO is left zero, as v1 (allowed); v1's encoder is fixed-predictor only: ffmpeg's LPC files are smaller (stereo16
     ~31 KB of audio frames against v1's 36 KB) — a stronger encoder (LPC, partitions, stereo) is EMG33's 'our own compression after'"
 
-next:
+next (superseded 2026-12-12 by the ADDENDUM below, kept §0.3):
   EMG33_our_own_format: "his: the header in CRF-CIE-EG, the samples lossless first, our own compression after; tempo, tags and the graph that
     made the sound ride along; its size against FLAC and WavPack on the same files. Open, his: the extension's name."
+
+# ── ADDENDUM 2026-12-12 (0.60.897) — EMG33 built: our own format and encoder (his) ──
+# James Brooks, 2026-12-12: "okay but im saying our own audio file, our own encoder." · "ourur encoder".
+emg33:
+  status: BUILT
+  at: "2026-12-12"
+  version: 0.60.897
+  spec: emg33.spec (its own file: layout, stages, proof, bias, open)
+  what: "emg33.eg — block linear prediction, a cascade of three normalised LMS filters, the coded stage chosen by both sides' recent error,
+    adaptive range coding; the header CRF-CIE-EG; every byte proven (header, body, PCM)"
+  proof: "tests/emg33.eg 24/24; 17 recordings round trip PCM-identical; smaller than FLAC's and WavPack's strongest on all 17 (held-out median
+    4.88 %, tuned median 1.77 %)"
+  open: "the name and extension (his); levels; the graph riding along; a seek table; decode 1.6-2.2x real time in stereo"

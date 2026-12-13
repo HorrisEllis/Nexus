@@ -18,11 +18,11 @@ box pulse-answers : test id "test.kinds.pulse" uuid "5b8e2f40-7c1d-4a93-9e62-0d4
   if path_exists(rec) { remove_path(rec) }
   var st = { rec: rec, tiny: DIR + "/answers.pulse", expect_ms: 10000, misses: 3, window: 16, learn: 4, at_swings: 1, systems: {} }
 
-  // before any start: the gate, as before (30 s)
+  // before any start: the floor, as before (30 s)
   let first = pulse.late(st, "model-3b", 31000)
-  if check("PU-01", "a system never started is late past the gate (expect_ms × misses)", first.late and first.limit_ms == 30000, first.why) { passed = passed + 1 } else { failed = failed + 1 }
+  if check("PU-01", "a system never started is late past the floor (expect_ms × misses)", first.late and first.limit_ms == 30000, first.why) { passed = passed + 1 } else { failed = failed + 1 }
 
-  // its own starts: ~35 s each, slower than the gate
+  // its own starts: ~35 s each, slower than the floor
   for t in [34000, 36000, 35000, 37000, 34500] { pulse.answered(st, "model-3b", t, now_ms()) }
   let usual = pulse.late(st, "model-3b", 35500)
   if check("PU-02", "learned from its own starts: 35.5 s is not late for a system that takes ~35 s", not usual.late and usual.limit_ms > 35500, usual.why + " limit " + str(usual.limit_ms)) { passed = passed + 1 } else { failed = failed + 1 }
@@ -34,7 +34,7 @@ box pulse-answers : test id "test.kinds.pulse" uuid "5b8e2f40-7c1d-4a93-9e62-0d4
   if check("PU-04", "a start far past its band is measured as a gap (sigma, delta)", m != null and m.gap and m.delta > 0, "no measure") { passed = passed + 1 } else { failed = failed + 1 }
 
   let other = pulse.late(st, "fast-system", 31000)
-  if check("PU-05", "each system its own: another one still uses the gate", other.late and other.limit_ms == 30000, other.why) { passed = passed + 1 } else { failed = failed + 1 }
+  if check("PU-05", "each system its own: another one still uses the floor", other.late and other.limit_ms == 30000, other.why) { passed = passed + 1 } else { failed = failed + 1 }
 
   print("  " + str(passed) + " passed, " + str(failed) + " failed")
   if failed > 0 { exit(1) }

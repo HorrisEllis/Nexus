@@ -203,8 +203,10 @@ fn ask(db, rec, root, hook, ask_path) {
   }
   // admitted: the system's own program answers (the ask file handed on as it is: one file, read by both)
   var exe = at(root, get(db.fields, "exe", null))
-  // one name on every machine: where there is no <name>.exe, the same program without .exe (Linux builds carry none)
-  if exe != null and not path_exists(exe) and len(exe) > 4 and slice(exe, len(exe) - 4, len(exe)) == ".exe" and path_exists(slice(exe, 0, len(exe) - 4)) {
+  // one name on every machine: the same program without .exe is this machine's build where it exists (Linux builds carry none), and is
+  // taken first. (Was: only where there is no <name>.exe. A repository that carries the Windows build beside the Linux one then handed Linux
+  // the Windows program, refused by the kernel (EACCES, exit 127): Versionium's commit never answered, 2026-12-12, found in OH1a.)
+  if exe != null and len(exe) > 4 and slice(exe, len(exe) - 4, len(exe)) == ".exe" and path_exists(slice(exe, 0, len(exe) - 4)) {
     exe = slice(exe, 0, len(exe) - 4)
   }
   if exe == null or not path_exists(exe) {

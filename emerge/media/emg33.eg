@@ -1,0 +1,1045 @@
+// emerge/media/emg33.eg — EMG33: our own lossless audio format and its encoder, in Emerge (Looking Glass apps/emergence map EMG33).
+// James Brooks, 2026-12-12: "okay but im saying our own audio file, our own encoder." · (asked how it compresses) "ourur encoder" ·
+// 2026-12-10 (EMG33 as mapped): "we make the encoding, the file extension, and the audio engine, and the druve'" — "the header in CRF-CIE-EG,
+// the samples lossless first, our own compression after". The name and the extension are his (§16.8): until he names it, the map's id.
+//
+// What is ours and what is borrowed, said (his rule, 2026-12-09): the file layout, the bitstream, this encoder and decoder, their constants
+// and the stage selection are ours, written here. The ideas under them are published prior art, used as ideas and not as code: linear
+// prediction by Levinson's recursion (1947), the normalised LMS adaptive filter (Widrow), cascades of such filters (as Monkey's Audio and
+// OptimFROG do), range coding (Martin 1979; the carry handling as in LZMA). The way the cascade is used here — every stage's output kept,
+// and the one with the smallest recent error coded, chosen by encoder and decoder alike from what both have already seen, so nothing is
+// sent — is this encoder's own (whether it is new anywhere: not searched; said, not claimed).
+//
+// The format (version 1; the coder's layout):
+//   bytes 0-3     the header's length, big-endian
+//   header        a CRF-CIE-EG text (<cie>/form_crf.eg: it carries its relations and proves itself by its SHA-256): lines "key value"
+//                 format, version, rate, channels, bits, samples, shift, stereo, block, prec, stages, steps, select, modelled, pcm_sha256,
+//                 body_sha256 (so every byte of the file is proven: the header by its own hash, the body by this, the audio by pcm_sha256)
+//   body          one range-coded stream: per block of `block` samples, each channel's prediction coefficients; then the samples,
+//                 channels interleaved, each the coded output of one stage of that channel's cascade
+// Per channel, per sample: x (mid/side for two channels: m = floor((l+r)/2), s = l - r; the shared low zero bits of every sample removed)
+// → v0 = x - the block's linear prediction (order 0-32, coefficients `prec` bits, chosen by the encoder per block and sent)
+// → v1 = v0 - NLMS(32) · v2 = v1 - NLMS(16) · v3 = v2 - NLMS(4) (each predicts from its own input's past, adapts after the sample)
+// → one of v0..v3 is coded: the one whose recent mean |v| (a fast and a slow tracker, the later stages lightly penalised) is smallest.
+// The coded value: its bit length by an adaptive model (one per channel and per context, the context from the running mean), the first
+// `modelled` bits under the leading one by adaptive bit models, the rest raw. Every number stays whole and under 2^53 (bounded where it
+// could grow), so the stream is exact in Emerge and anywhere else that follows it.
+//
+//   encode_wav(b) → bytes                         a WAV file (8, 16 or 24-bit PCM, 1-8 channels) to EMG33
+//   encode_ints(chans, n, sr, bits) → bytes       chans: a float buffer of whole numbers per channel
+//   read(b) → { ok: true, sr, channels, bits, n, samples, header } | { ok: false, why }   samples: a float buffer per channel; the PCM's
+//                                                 SHA-256 checked against the header's; a broken file refused with its cause
+//   decode(b) → the same, raising "emg33: <why>" on a refusal
+//   to_wav(d) → bytes                             a decoded file as WAV (the edge)
+use "<cie>/form_crf.eg" as CRF
+use "<cie>/form_utf8.eg" as U8
+
+let FORMAT = "EMG33"
+let VERSION = 2
+let BLOCK = 16384
+let PREC = 13
+let LPCMAX = 32
+let ORDS = [0, 2, 4, 8, 12, 16, 20, 24, 32]
+let STAGES = [32, 16, 4]
+let STEPS = [4, 4, 4]
+let SEL_FAST = 3
+let SEL_SLOW = 7
+let SEL_PEN = 4
+let MODELLED = 3
+let NSYM = 34
+let NCTX = 22
+let P32 = 4294967296
+let P24 = 16777216
+
+fn pow2_table() {
+  var t = []
+  var v = 1
+  var i = 0
+  while i <= 52 {
+    t = t + [v]
+    v = v * 2
+    i += 1
+  }
+  return t
+}
+let P2 = pow2_table()
+fn pow2(k) = P2[k]
+fn clampv(v, m) {
+  if v > m { return m }
+  if v < 0 - m { return 0 - m }
+  return v
+}
+fn absv(v) {
+  if v < 0 { return 0 - v }
+  return v
+}
+fn zeros(n) {
+  var out = []
+  var block = [0]
+  var m = n
+  while m > 0 {
+    if m % 2 == 1 { out = out + block }
+    m = idiv(m, 2)
+    if m > 0 { block = block + block }
+  }
+  return out
+}
+
+// ── the range coder: 32-bit range, carry through a cache byte; numbers kept whole (low < 2^41) ──────────
+// Its state and its output share one float buffer (a map's field costs 78 ns to read and write, a buffer's 9: measured, 2026-12-12):
+// R_LOW R_RANGE R_CACHE R_CSIZE R_POS R_CAP, then the bytes from R_OUT.
+let R_LOW = 0
+let R_RANGE = 1
+let R_CACHE = 2
+let R_CSIZE = 3
+let R_POS = 4
+let R_CAP = 5
+let R_OUT = 8
+fn coder(cap) {
+  let r = floats(cap + R_OUT)
+  float_set(r, R_RANGE, 4294967295)
+  float_set(r, R_CSIZE, 1)
+  float_set(r, R_CAP, cap)
+  return r
+}
+fn put(r, v) {
+  let pos = float_get(r, R_POS)
+  if pos >= float_get(r, R_CAP) { raise("emg33: the encoder's output passed its bound ({float_get(r, R_CAP)} bytes)") }
+  float_set(r, R_OUT + pos, v)
+  float_set(r, R_POS, pos + 1)
+  return null
+}
+fn shiftlow(r) {
+  let low = float_get(r, R_LOW)
+  let lo32 = low % P32
+  if lo32 < 4278190080 or low >= P32 {
+    let carry = idiv(low, P32)
+    var c = float_get(r, R_CACHE)
+    var cs = float_get(r, R_CSIZE)
+    while cs > 0 {
+      put(r, (c + carry) % 256)
+      c = 255
+      cs = cs - 1
+    }
+    float_set(r, R_CSIZE, 0)
+    float_set(r, R_CACHE, idiv(low, P24) % 256)
+  }
+  float_set(r, R_CSIZE, float_get(r, R_CSIZE) + 1)
+  float_set(r, R_LOW, (low % P24) * 256)
+  return null
+}
+fn enc(r, cum, f, tot) {
+  let q = idiv(float_get(r, R_RANGE), tot)
+  float_set(r, R_LOW, float_get(r, R_LOW) + q * cum)
+  var range = q * f
+  while range < P24 {
+    range = range * 256
+    shiftlow(r)
+  }
+  float_set(r, R_RANGE, range)
+  return null
+}
+fn enc_bits(r, v, n0) {
+  var n = n0
+  while n > 0 {
+    var t = n
+    if t > 16 { t = 16 }
+    n = n - t
+    let p = P2[t]
+    enc(r, idiv(v, P2[n]) % p, 1, p)
+  }
+  return null
+}
+fn flush(r) {
+  for i in 0..5 { shiftlow(r) }
+  return null
+}
+fn coded_bytes(r) {
+  let n = float_get(r, R_POS)
+  var out = zeros(n)
+  var i = 0
+  while i < n {
+    out[i] = float_get(r, R_OUT + i)
+    i += 1
+  }
+  return bytes(out)
+}
+
+// the decoder's state, a float buffer: D_CODE D_RANGE D_Q D_POS D_END; the bytes are passed beside it
+let D_CODE = 0
+let D_RANGE = 1
+let D_Q = 2
+let D_POS = 3
+let D_END = 4
+fn decoder(b, at) {
+  let d = floats(8)
+  float_set(d, D_RANGE, 4294967295)
+  float_set(d, D_POS, at)
+  float_set(d, D_END, len(b))
+  for i in 0..5 { float_set(d, D_CODE, (float_get(d, D_CODE) * 256 + inb(d, b)) % P32) }
+  return d
+}
+fn inb(d, b) {
+  let pos = float_get(d, D_POS)
+  float_set(d, D_POS, pos + 1)
+  if pos < float_get(d, D_END) { return b[pos] }
+  return 0
+}
+fn dget(d, tot) {
+  let q = idiv(float_get(d, D_RANGE), tot)
+  float_set(d, D_Q, q)
+  let v = idiv(float_get(d, D_CODE), q)
+  if v < tot { return v }
+  return tot - 1
+}
+fn ddec(d, b, cum, f) {
+  let q = float_get(d, D_Q)
+  var code = float_get(d, D_CODE) - q * cum
+  var range = q * f
+  while range < P24 {
+    range = range * 256
+    code = (code * 256 + inb(d, b)) % P32
+  }
+  float_set(d, D_CODE, code)
+  float_set(d, D_RANGE, range)
+  return null
+}
+fn dec_bits(d, b, n0) {
+  var n = n0
+  var v = 0
+  while n > 0 {
+    var t = n
+    if t > 16 { t = 16 }
+    n = n - t
+    let p = P2[t]
+    let x = dget(d, p)
+    ddec(d, b, x, 1)
+    v = v * p + x
+  }
+  return v
+}
+
+// ── a channel: one float buffer at fixed offsets (its scalars, trackers, block coefficients, stages, models) ──────────
+let C_MEAN = 0
+let C_O = 1
+let C_SH = 2
+let C_LM = 8
+let C_LS = 16
+let C_V = 24
+let C_PR = 32
+let C_C = 40
+let C_REP = 39   // 1: the "repeat the last sample" candidate is on (version 2, EMG33c)
+let REP = 4      // its index among the candidates: after the three stages (C_V + REP, C_LM + REP, C_LS + REP)
+let C_ST = 80
+// a stage at its base: n, sh, pos, en, then the weights (n), then the history twice over (2n), so its last n values are contiguous
+let S_N = 0
+let S_SH = 1
+let S_POS = 2
+let S_EN = 3
+let S_W = 4
+fn stage_size(n) = 4 + 3 * n
+fn stage_bases() {
+  var out = []
+  var at = C_ST
+  for n in STAGES {
+    out = out + [at]
+    at = at + stage_size(n)
+  }
+  return out
+}
+let SB = stage_bases()
+fn models_at() {
+  var at = C_ST
+  for n in STAGES { at = at + stage_size(n) }
+  return at
+}
+let C_F = models_at()
+let C_BP = C_F + NCTX * (NSYM + 1)
+let C_SIZE = C_BP + NCTX * NSYM * 32
+let NS = len(STAGES)
+
+fn channel_state() {
+  let p = floats(C_SIZE)
+  float_set(p, C_MEAN, 256)
+  var k = 0
+  while k < NS {
+    float_set(p, SB[k] + S_N, STAGES[k])
+    float_set(p, SB[k] + S_SH, STEPS[k])
+    k += 1
+  }
+  var c = 0
+  while c < NCTX {
+    var s = 0
+    while s < NSYM {
+      float_set(p, C_F + c * (NSYM + 1) + s, 1)
+      s += 1
+    }
+    float_set(p, C_F + c * (NSYM + 1) + NSYM, NSYM)
+    c += 1
+  }
+  var i = 0
+  while i < NCTX * NSYM * 32 {
+    float_set(p, C_BP + i, 2048)
+    i += 1
+  }
+  return p
+}
+fn st_pred(p, base) {
+  let n = float_get(p, base + S_N)
+  let h = base + S_W + n + float_get(p, base + S_POS)
+  let w = base + S_W
+  var a = 0
+  var i = 0
+  while i < n {
+    a = a + float_get(p, w + i) * float_get(p, h + i)
+    i += 1
+  }
+  return idiv(a, 65536)
+}
+fn st_up(p, base, in0, e0) {
+  var input = in0
+  if input > 1048576 { input = 1048576 } else if input < -1048576 { input = -1048576 }
+  var e = e0
+  if e > 16777216 { e = 16777216 } else if e < -16777216 { e = -16777216 }
+  let n = float_get(p, base + S_N)
+  let pos = float_get(p, base + S_POS)
+  let en = float_get(p, base + S_EN)
+  let w = base + S_W
+  let hb = base + S_W + n
+  if e != 0 {
+    var g = idiv(e * P2[30 - float_get(p, base + S_SH)], en + n * 64)
+    if g > 1073741824 { g = 1073741824 } else if g < -1073741824 { g = -1073741824 }
+    let h = hb + pos
+    var i = 0
+    while i < n {
+      var nw = float_get(p, w + i) + idiv(g * float_get(p, h + i), 16384)
+      if nw > 67108864 { nw = 67108864 } else if nw < -67108864 { nw = -67108864 }
+      float_set(p, w + i, nw)
+      i += 1
+    }
+  }
+  let old = float_get(p, hb + pos + n - 1)
+  float_set(p, base + S_EN, en + input * input - old * old)
+  var np = pos - 1
+  if np < 0 { np = n - 1 }
+  float_set(p, base + S_POS, np)
+  float_set(p, hb + np, input)
+  float_set(p, hb + np + n, input)
+  return null
+}
+fn pick(p) {
+  var k = 0
+  var best = (float_get(p, C_LM) + float_get(p, C_LS)) * 256
+  var j = 1
+  while j <= NS + float_get(p, C_REP) {
+    let sc = (float_get(p, C_LM + j) + float_get(p, C_LS + j)) * (256 + SEL_PEN * j)
+    if sc < best {
+      best = sc
+      k = j
+    }
+    j += 1
+  }
+  return k
+}
+let TR_UP = P2[SEL_SLOW - SEL_FAST]
+let TR_DF = P2[SEL_FAST]
+let TR_DS = P2[SEL_SLOW]
+fn track(p) {
+  var j = 0
+  while j <= NS + float_get(p, C_REP) {
+    var a = float_get(p, C_V + j)
+    if a < 0 { a = 0 - a }
+    let lm = float_get(p, C_LM + j)
+    let ls = float_get(p, C_LS + j)
+    float_set(p, C_LM + j, lm + a * 16 - idiv(lm, TR_DF))
+    float_set(p, C_LS + j, ls + idiv(a * 16, TR_UP) - idiv(ls, TR_DS))
+    j += 1
+  }
+  return null
+}
+fn adapt(p) {
+  var k = 0
+  while k < NS {
+    st_up(p, SB[k], float_get(p, C_V + k), float_get(p, C_V + k + 1))
+    k += 1
+  }
+  return track(p)
+}
+
+fn nbits(v) {
+  var b = 0
+  var t = 1
+  while v >= t {
+    t = t * 2
+    b += 1
+  }
+  return b
+}
+fn ctx_of(mean) {
+  let c = nbits(idiv(mean, 16))
+  if c > 21 { return 21 }
+  return c
+}
+fn m_up(p, base, s) {
+  float_set(p, base + s, float_get(p, base + s) + 24)
+  var tot = float_get(p, base + NSYM) + 24
+  if tot > 65472 {
+    tot = 0
+    var i = 0
+    while i < NSYM {
+      let v = idiv(float_get(p, base + i) + 1, 2)
+      float_set(p, base + i, v)
+      tot = tot + v
+      i += 1
+    }
+  }
+  float_set(p, base + NSYM, tot)
+  return null
+}
+fn bp_after(p, at, bit) {
+  var q = float_get(p, at)
+  if bit == 1 { q = q - idiv(q, 32) } else { q = q + idiv(4096 - q, 32) }
+  if q < 16 { q = 16 }
+  if q > 4080 { q = 4080 }
+  float_set(p, at, q)
+  return null
+}
+
+// ── one coded value ──────────
+fn code_value(r, p, e) {
+  var u = 2 * e
+  if e < 0 { u = 0 - 2 * e - 1 }
+  let mean = float_get(p, C_MEAN)
+  let c = ctx_of(mean)
+  let base = C_F + c * (NSYM + 1)
+  let b = nbits(u)
+  var cum = 0
+  var i = 0
+  while i < b {
+    cum = cum + float_get(p, base + i)
+    i += 1
+  }
+  enc(r, cum, float_get(p, base + b), float_get(p, base + NSYM))
+  m_up(p, base, b)
+  if b > 1 {
+    var k = b - 1
+    let low = u - P2[k]
+    var cb = 1
+    var j = 0
+    let bb = C_BP + (c * NSYM + b) * 32
+    while j < MODELLED and k > 0 {
+      k = k - 1
+      let bit = idiv(low, P2[k]) % 2
+      let q = float_get(p, bb + cb)
+      if bit == 1 { enc(r, q, 4096 - q, 4096) } else { enc(r, 0, q, 4096) }
+      bp_after(p, bb + cb, bit)
+      cb = cb * 2 + bit
+      j += 1
+    }
+    if k > 0 { enc_bits(r, low % P2[k], k) }
+  }
+  float_set(p, C_MEAN, mean + u - idiv(mean, 16))
+  return null
+}
+fn read_value(d, b0, p) {
+  let mean = float_get(p, C_MEAN)
+  let c = ctx_of(mean)
+  let base = C_F + c * (NSYM + 1)
+  let v = dget(d, float_get(p, base + NSYM))
+  var b = 0
+  var cu = 0
+  while cu + float_get(p, base + b) <= v {
+    cu = cu + float_get(p, base + b)
+    b += 1
+  }
+  ddec(d, b0, cu, float_get(p, base + b))
+  m_up(p, base, b)
+  var u = b
+  if b > 1 {
+    var k = b - 1
+    var low = 0
+    var cb = 1
+    var j = 0
+    let bb = C_BP + (c * NSYM + b) * 32
+    while j < MODELLED and k > 0 {
+      k = k - 1
+      let q = float_get(p, bb + cb)
+      let x = dget(d, 4096)
+      var bit = 0
+      if x >= q {
+        bit = 1
+        ddec(d, b0, q, 4096 - q)
+      } else {
+        ddec(d, b0, 0, q)
+      }
+      bp_after(p, bb + cb, bit)
+      low = low * 2 + bit
+      cb = cb * 2 + bit
+      j += 1
+    }
+    if k > 0 { low = low * P2[k] + dec_bits(d, b0, k) }
+    u = P2[b - 1] + low
+  }
+  float_set(p, C_MEAN, mean + u - idiv(mean, 16))
+  if u % 2 == 1 { return 0 - idiv(u + 1, 2) }
+  return idiv(u, 2)
+}
+
+// ── the block's linear prediction (encoder: doubles, in a fixed order; the decoder only reads the whole coefficients) ──────────
+fn mylog2(x0) {
+  var x = x0
+  var e = 0
+  while x >= 2 {
+    x = x / 2
+    e += 1
+  }
+  while x < 1 {
+    x = x * 2
+    e = e - 1
+  }
+  let y = (x - 1) / (x + 1)
+  let y2 = y * y
+  var t = y
+  var s = 0.0
+  var k = 1
+  while k <= 19 {
+    s = s + t / k
+    t = t * y2
+    k += 2
+  }
+  return e + 2 * s * 1.4426950408889634
+}
+fn round_away(t) {
+  var a = t
+  if a < 0 { a = 0 - a }
+  var f = floor(a)
+  if a - f >= 0.5 { f = f + 1 }
+  if t < 0 { return 0 - f }
+  return f
+}
+fn lpc_pred_at(xs, c, at, o, sh, i) {
+  if o == 0 { return 0 }
+  var acc = 0
+  var j = 1
+  var top = o
+  if i < top { top = i }
+  while j <= top {
+    acc = acc + float_get(c, at + j) * float_get(xs, i - j)
+    j += 1
+  }
+  return idiv(acc, P2[sh])
+}
+fn lpc_pred(xs, p, i) = lpc_pred_at(xs, p, C_C, float_get(p, C_O), float_get(p, C_SH), i)
+/** chooses the block's order and coefficients; writes them into the channel (C_O, C_SH, C_C) */
+fn lpc_block(xs, start, blen, p, win, q) {
+  let half = pow2(PREC - 1)
+  var j = 0
+  while j < blen {
+    let t = (2 * j - (blen - 1)) / (blen + 1)
+    float_set(win, j, float_get(xs, start + j) * (1 - t * t))
+    j += 1
+  }
+  let r = floats(LPCMAX + 1)
+  var k = 0
+  while k <= LPCMAX {
+    var s = 0.0
+    var i = k
+    while i < blen {
+      s = s + float_get(win, i) * float_get(win, i - k)
+      i += 1
+    }
+    float_set(r, k, s)
+    k += 1
+  }
+  float_set(p, C_O, 0)
+  float_set(p, C_SH, 0)
+  if float_get(r, 0) == 0 { return null }
+  float_set(r, 0, float_get(r, 0) * (1.0 + 0.000000001))
+  // Levinson's recursion; lp holds each order's coefficients (row i at i * (LPCMAX + 1))
+  let lp = floats((LPCMAX + 1) * (LPCMAX + 1))
+  let cur = floats(LPCMAX + 1)
+  let nx = floats(LPCMAX + 1)
+  var err = float_get(r, 0)
+  var i = 1
+  while i <= LPCMAX {
+    var acc = float_get(r, i)
+    j = 1
+    while j < i {
+      acc = acc - float_get(cur, j) * float_get(r, i - j)
+      j += 1
+    }
+    let kk = acc / err
+    j = 1
+    while j < i {
+      float_set(nx, j, float_get(cur, j) - kk * float_get(cur, i - j))
+      j += 1
+    }
+    float_set(nx, i, kk)
+    j = 1
+    while j <= i {
+      float_set(cur, j, float_get(nx, j))
+      float_set(lp, i * (LPCMAX + 1) + j, float_get(nx, j))
+      j += 1
+    }
+    err = err * (1 - kk * kk)
+    if err <= 0 { err = 0.000000001 }
+    i += 1
+  }
+  var best = -1
+  var oi = 0
+  while oi < len(ORDS) {
+    let o = ORDS[oi]
+    if o <= LPCMAX {
+      var sh = 0
+      if o > 0 {
+        var mx = 0.0
+        j = 1
+        while j <= o {
+          var a = float_get(lp, o * (LPCMAX + 1) + j)
+          if a < 0 { a = 0 - a }
+          if a > mx { mx = a }
+          j += 1
+        }
+        sh = PREC - 1
+        while sh > 0 and mx * pow2(sh) >= half { sh = sh - 1 }
+        j = 1
+        while j <= o {
+          var v = round_away(float_get(lp, o * (LPCMAX + 1) + j) * pow2(sh))
+          if v > half - 1 { v = half - 1 }
+          if v < 0 - half { v = 0 - half }
+          float_set(q, j, v)
+          j += 1
+        }
+      }
+      var s = 0
+      j = 0
+      while j < blen {
+        let e = float_get(xs, start + j) - lpc_pred_at(xs, q, 0, o, sh, start + j)
+        s = s + absv(e)
+        j += 1
+      }
+      let cost = blen * mylog2(s / blen + 1.0) + o * PREC
+      if best < 0 or cost < best {
+        best = cost
+        float_set(p, C_O, o)
+        float_set(p, C_SH, sh)
+        j = 1
+        while j <= o {
+          float_set(p, C_C + j, float_get(q, j))
+          j += 1
+        }
+      }
+    }
+    oi += 1
+  }
+  return null
+}
+
+// ── the header (CRF-CIE-EG) ──────────
+fn header_text(h) {
+  var t = ""
+  for k in ["format", "version", "rate", "channels", "bits", "samples", "shift", "stereo", "block", "prec", "stages", "steps", "select",
+      "modelled", "pcm_sha256", "body_sha256"] {
+    t = t + k + " " + str(get(h, k)) + "\n"
+  }
+  return t
+}
+fn header_bytes(h) = CRF.encode(U8.decode(bytes(header_text(h))).points, [{ kind: "cause", value: "emerge/media/emg33.eg version {VERSION}" }])
+fn be32(v) = [idiv(v, 16777216) % 256, idiv(v, 65536) % 256, idiv(v, 256) % 256, v % 256]
+
+/** the canonical PCM (interleaved, little-endian; 8-bit unsigned, 16 and 24 signed): what pcm_sha256 is the hash of */
+fn pcm_bytes(chans, nc, n, bits) {
+  let bw = idiv(bits, 8)
+  var out = zeros(n * nc * bw)
+  var i = 0
+  var at = 0
+  while i < n {
+    var c = 0
+    while c < nc {
+      var v = float_get(chans[c], i)
+      if bits == 8 {
+        out[at] = v + 128
+        at += 1
+      } else {
+        if v < 0 { v = v + pow2(bits) }
+        var k = 0
+        while k < bw {
+          out[at] = v % 256
+          v = idiv(v, 256)
+          at += 1
+          k += 1
+        }
+      }
+      c += 1
+    }
+    i += 1
+  }
+  return bytes(out)
+}
+
+// ── the encoder ──────────
+fn encode_ints(chans, n, sr, bits) {
+  let nc = len(chans)
+  if nc < 1 or nc > 8 { raise("emg33: {nc} channels: 1 to 8 are carried") }
+  if bits != 8 and bits != 16 and bits != 24 { raise("emg33: {bits}-bit samples: 8, 16 and 24 are carried") }
+  // the shared low zero bits of every sample
+  var shift = 24
+  var any = false
+  var c = 0
+  while c < nc and shift > 0 {
+    var i = 0
+    while i < n and shift > 0 {
+      let v = float_get(chans[c], i)
+      if v != 0 {
+        any = true
+        while shift > 0 and v % pow2(shift) != 0 { shift = shift - 1 }
+      }
+      i += 1
+    }
+    c += 1
+  }
+  if not any { shift = 0 }
+  let ps = pow2(shift)
+  var xs = []
+  c = 0
+  while c < nc {
+    xs = xs + [floats(n)]
+    c += 1
+  }
+  var stereo = "none"
+  if nc == 2 { stereo = "ms" }
+  var i = 0
+  while i < n {
+    if nc == 2 {
+      let l = idiv(float_get(chans[0], i), ps)
+      let rr = idiv(float_get(chans[1], i), ps)
+      float_set(xs[0], i, idiv(l + rr, 2))
+      float_set(xs[1], i, l - rr)
+    } else {
+      c = 0
+      while c < nc {
+        float_set(xs[c], i, idiv(float_get(chans[c], i), ps))
+        c += 1
+      }
+    }
+    i += 1
+  }
+  var st = []
+  c = 0
+  while c < nc {
+    st = st + [channel_state()]
+    c += 1
+  }
+  let blocks = idiv(n + BLOCK - 1, BLOCK)
+  let r = coder(n * nc * 6 + blocks * nc * 64 + 1024)
+  let win = floats(BLOCK)
+  let q = floats(LPCMAX + 1)
+  var s0 = 0
+  while s0 < n {
+    let m = region_begin()
+    let blen = min(BLOCK, n - s0)
+    c = 0
+    while c < nc {
+      let p = st[c]
+      lpc_block(xs[c], s0, blen, p, win, q)
+      let o = float_get(p, C_O)
+      enc_bits(r, o, 6)
+      if o > 0 {
+        enc_bits(r, float_get(p, C_SH), 4)
+        var j = 1
+        while j <= o {
+          enc_bits(r, float_get(p, C_C + j) + P2[PREC - 1], PREC)
+          j += 1
+        }
+      }
+      // EMG33c (his, 2026-12-13: "sigmas and deltas", "nothing hardcoded"): the block measures what repeating would cost against what its
+      // prediction would cost; the candidate is offered only where that delta says it pays. No threshold: the smaller estimate wins.
+      var e_rep = 0
+      var e_lpc = 0
+      var t = s0
+      while t < s0 + blen {
+        let xt = float_get(xs[c], t)
+        var xq = 0
+        if t > 0 { xq = float_get(xs[c], t - 1) }
+        e_rep = e_rep + nbits(absv(xt - xq))
+        e_lpc = e_lpc + nbits(absv(xt - lpc_pred(xs[c], p, t)))
+        t += 1
+      }
+      var offer = 0
+      if e_rep < e_lpc { offer = 1 }
+      float_set(p, C_REP, offer)
+      enc_bits(r, offer, 1)
+      c += 1
+    }
+    i = s0
+    while i < s0 + blen {
+      c = 0
+      while c < nc {
+        let p = st[c]
+        let x = float_get(xs[c], i)
+        float_set(p, C_V, x - lpc_pred(xs[c], p, i))
+        var k = 0
+        while k < NS {
+          float_set(p, C_V + k + 1, float_get(p, C_V + k) - st_pred(p, SB[k]))
+          k += 1
+        }
+        var xp = 0
+        if i > 0 { xp = float_get(xs[c], i - 1) }
+        float_set(p, C_V + REP, x - xp)
+        code_value(r, p, float_get(p, C_V + pick(p)))
+        adapt(p)
+        c += 1
+      }
+      i += 1
+    }
+    region_end(m, null)
+    s0 = s0 + BLOCK
+  }
+  flush(r)
+  let h = { format: FORMAT, version: VERSION, rate: sr, channels: nc, bits: bits, samples: n, shift: shift, stereo: stereo, block: BLOCK,
+    prec: PREC, stages: join(STAGES, ","), steps: join(STEPS, ","), select: "{SEL_FAST},{SEL_SLOW},{SEL_PEN}", modelled: MODELLED,
+    pcm_sha256: hex(sha256(pcm_bytes(chans, nc, n, bits))), body_sha256: "" }
+  let body = coded_bytes(r)
+  h.body_sha256 = hex(sha256(body))
+  let hb = header_bytes(h)
+  return bytes([bytes(be32(len(hb))), hb, body])
+}
+
+/** a WAV file's PCM (format 1 or extensible), by its chunks */
+fn wav_read(b) {
+  if len(b) < 12 or utf8(slice(b, 0, 4)) != "RIFF" or utf8(slice(b, 8, 12)) != "WAVE" { raise("emg33: not a WAV file") }
+  var at = 12
+  var nc = 0
+  var sr = 0
+  var bits = 0
+  var dat = -1
+  var dlen = 0
+  while at + 8 <= len(b) {
+    let id = utf8(slice(b, at, at + 4))
+    let cl = b[at + 4] + b[at + 5] * 256 + b[at + 6] * 65536 + b[at + 7] * 16777216
+    if id == "fmt " {
+      nc = b[at + 10] + b[at + 11] * 256
+      sr = b[at + 12] + b[at + 13] * 256 + b[at + 14] * 65536 + b[at + 15] * 16777216
+      bits = b[at + 22] + b[at + 23] * 256
+    }
+    if id == "data" {
+      dat = at + 8
+      dlen = min(cl, len(b) - dat)
+      at = len(b)
+    } else {
+      at = at + 8 + cl + cl % 2
+    }
+  }
+  if dat < 0 or nc == 0 { raise("emg33: the WAV file has no fmt or data chunk") }
+  let bw = idiv(bits, 8)
+  let n = idiv(dlen, bw * nc)
+  var chans = []
+  for c in 0..nc { chans = chans + [floats(n)] }
+  var i = 0
+  var o = dat
+  while i < n {
+    var c = 0
+    while c < nc {
+      var v = 0
+      if bw == 1 {
+        v = b[o] - 128
+      } else if bw == 2 {
+        v = b[o] + b[o + 1] * 256
+        if v >= 32768 { v = v - 65536 }
+      } else {
+        v = b[o] + b[o + 1] * 256 + b[o + 2] * 65536
+        if v >= 8388608 { v = v - 16777216 }
+      }
+      float_set(chans[c], i, v)
+      o = o + bw
+      c += 1
+    }
+    i += 1
+  }
+  return { chans: chans, n: n, sr: sr, bits: bits }
+}
+fn encode_wav(b) {
+  let w = wav_read(b)
+  return encode_ints(w.chans, w.n, w.sr, w.bits)
+}
+
+// ── the decoder ──────────
+fn csv_nums(s) {
+  var out = []
+  for part in split(s, ",") { out = out + [num(part)] }
+  return out
+}
+fn no(why) = { ok: false, why: why }
+fn read(b) {
+  if len(b) < 4 { return no("too short to hold a header") }
+  let hl = b[0] * 16777216 + b[1] * 65536 + b[2] * 256 + b[3]
+  if 4 + hl > len(b) { return no("the header runs past the end of the file") }
+  let hd = CRF.decode(slice(b, 4, 4 + hl))
+  if not hd.ok { return no("the header is not a CRF-CIE-EG text: {hd.refused.why}") }
+  var h = {}
+  for line in split(utf8(U8.encode(hd.points)), "\n") {
+    if line != "" {
+      let sp = split(line, " ")
+      if len(sp) != 2 { return no("a header line is not \"key value\": {line}") }
+      h[sp[0]] = sp[1]
+    }
+  }
+  for k in ["format", "version", "rate", "channels", "bits", "samples", "shift", "stereo", "block", "prec", "stages", "steps", "select",
+      "modelled", "pcm_sha256", "body_sha256"] {
+    if not has(h, k) { return no("the header has no {k}") }
+  }
+  let body_hash = hex(sha256(slice(b, 4 + hl, len(b))))
+  if body_hash != h.body_sha256 { return no("the body's SHA-256 {body_hash} is not the header's {h.body_sha256}") }
+  if get(h, "format", "") != FORMAT { return no("the header names format {get(h, "format", "none")}") }
+  if num(h.version) > VERSION { return no("version {h.version} is newer than this decoder ({VERSION})") }
+  let nc = num(h.channels)
+  let n = num(h.samples)
+  let bits = num(h.bits)
+  let shift = num(h.shift)
+  let block = num(h.block)
+  let prec = num(h.prec)
+  if nc < 1 or nc > 8 or (bits != 8 and bits != 16 and bits != 24) or shift < 0 or shift > 23 or block < 1 or prec < 2 or prec > 16 or
+      n < 0 or (h.stereo != "ms" and h.stereo != "none") or (h.stereo == "ms" and nc != 2) {
+    return no("the header's numbers are outside versions 1 and 2's ranges")
+  }
+  if h.stages != join(STAGES, ",") or h.steps != join(STEPS, ",") or h.select != "{SEL_FAST},{SEL_SLOW},{SEL_PEN}" or
+      num(h.modelled) != MODELLED {
+    return no("this file's stage settings ({h.stages} / {h.steps} / {h.select} / {h.modelled}) are not versions 1 and 2's")
+  }
+  let d = decoder(b, 4 + hl)
+  let lim = P2[bits]
+  var st = []
+  var xs = []
+  var c = 0
+  while c < nc {
+    st = st + [channel_state()]
+    xs = xs + [floats(n)]
+    c += 1
+  }
+  var s0 = 0
+  while s0 < n {
+    let m = region_begin()
+    let blen = min(block, n - s0)
+    c = 0
+    while c < nc {
+      let p = st[c]
+      let o = dec_bits(d, b, 6)
+      if o > LPCMAX {
+        region_end(m, null)
+        return no("block {idiv(s0, block)}, channel {c}: a prediction order of {o} (at most {LPCMAX}): the body is damaged")
+      }
+      float_set(p, C_O, o)
+      float_set(p, C_SH, 0)
+      if o > 0 {
+        float_set(p, C_SH, dec_bits(d, b, 4))
+        var j = 1
+        while j <= o {
+          float_set(p, C_C + j, dec_bits(d, b, prec) - P2[prec - 1])
+          j += 1
+        }
+      }
+      if num(h.version) >= 2 { float_set(p, C_REP, dec_bits(d, b, 1)) }
+      c += 1
+    }
+    var i = s0
+    while i < s0 + blen {
+      c = 0
+      while c < nc {
+        let p = st[c]
+        var k = 0
+        while k < NS {
+          float_set(p, C_PR + k, st_pred(p, SB[k]))
+          k += 1
+        }
+        let ks = pick(p)
+        let gv = read_value(d, b, p)
+        var xp = 0
+        if i > 0 { xp = float_get(xs[c], i - 1) }
+        var x = 0
+        if ks == REP and float_get(p, C_REP) == 1 {
+          x = gv + xp
+          float_set(p, C_V, x - lpc_pred(xs[c], p, i))
+        } else {
+          float_set(p, C_V + ks, gv)
+          k = ks - 1
+          while k >= 0 {
+            float_set(p, C_V + k, float_get(p, C_V + k + 1) + float_get(p, C_PR + k))
+            k = k - 1
+          }
+          x = float_get(p, C_V) + lpc_pred(xs[c], p, i)
+        }
+        float_set(p, C_V + REP, x - xp)
+        if x > lim or x < 0 - lim {
+          region_end(m, null)
+          return no("sample {i}, channel {c}: {x} is outside {bits} bits: the body is damaged")
+        }
+        float_set(xs[c], i, x)
+        k = 0
+        while k < NS {
+          float_set(p, C_V + k + 1, float_get(p, C_V + k) - float_get(p, C_PR + k))
+          k += 1
+        }
+        adapt(p)
+        c += 1
+      }
+      i += 1
+    }
+    region_end(m, null)
+    s0 = s0 + block
+  }
+  if float_get(d, D_POS) > float_get(d, D_END) + 4 { return no("the body ended before its samples did") }
+  // back to PCM: mid/side undone, the shift restored
+  let ps = pow2(shift)
+  var out = []
+  c = 0
+  while c < nc {
+    out = out + [floats(n)]
+    c += 1
+  }
+  var i = 0
+  while i < n {
+    if h.stereo == "ms" {
+      let mm = float_get(xs[0], i)
+      let ss = float_get(xs[1], i)
+      let sum = 2 * mm + (ss - 2 * idiv(ss, 2))
+      float_set(out[0], i, idiv(sum + ss, 2) * ps)
+      float_set(out[1], i, idiv(sum - ss, 2) * ps)
+    } else {
+      c = 0
+      while c < nc {
+        float_set(out[c], i, float_get(xs[c], i) * ps)
+        c += 1
+      }
+    }
+    i += 1
+  }
+  let got = hex(sha256(pcm_bytes(out, nc, n, bits)))
+  if got != h.pcm_sha256 { return no("the decoded PCM's SHA-256 {got} is not the header's {h.pcm_sha256}") }
+  return { ok: true, sr: num(h.rate), channels: nc, bits: bits, n: n, samples: out, header: h }
+}
+
+fn decode(b) {
+  let d = read(b)
+  if not d.ok { raise("emg33: {d.why}") }
+  return d
+}
+
+/** a decoded file as a WAV file (format 1, 44-byte header): the edge */
+fn le(v, k) {
+  var out = []
+  var x = v
+  var i = 0
+  while i < k {
+    out = out + [x % 256]
+    x = idiv(x, 256)
+    i += 1
+  }
+  return out
+}
+fn to_wav(dd) {
+  let pcm = pcm_bytes(dd.samples, dd.channels, dd.n, dd.bits)
+  let bw = idiv(dd.bits, 8)
+  let hdr = [82, 73, 70, 70] + le(36 + len(pcm), 4) + [87, 65, 86, 69, 102, 109, 116, 32] + le(16, 4) + le(1, 2) + le(dd.channels, 2) +
+    le(dd.sr, 4) + le(dd.sr * dd.channels * bw, 4) + le(dd.channels * bw, 2) + le(dd.bits, 2) + [100, 97, 116, 97] + le(len(pcm), 4)
+  return bytes([bytes(hdr), pcm])
+}

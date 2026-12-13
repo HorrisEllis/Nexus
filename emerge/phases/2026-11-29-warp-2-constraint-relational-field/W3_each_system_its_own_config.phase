@@ -9,11 +9,11 @@ intent: null
 summary: W3_each_system_its_own_config (?) — 2 file(s)
 system: idearium
 tags: []
-exported_at: 1796213436666
+exported_at: 1797086368440
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1796213436666
-lastSeenAt: 1796213436666
+firstSeenAt: 1797086368440
+lastSeenAt: 1797086368440
 fingerprint: null
 payload:
   id: W3_each_system_its_own_config
@@ -29,4 +29,4 @@ payload:
   blocks:
     - MOD-CRF-CONFIG
   spec: warp/spec/warp-2.spec
-  graph: da1b9c56d44ed850
+  graph: 260f4ad791e387a1

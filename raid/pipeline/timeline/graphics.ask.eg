@@ -1,0 +1,9 @@
+// graphics.ask.eg — the question for the hole body:graphics.body: one function, asked of raid/pipeline/code-piece.eg by the automation engine.
+field graphics : ask id "ask.the_timeline.graphics" uuid "d3ce3aaf-70e1-2804-83fb-991cdc2aa52b" {
+  name = "the_timeline_graphics"
+  params = ["have"]
+  does = "The body of the part graphics of the spec the_timeline. It takes have, a map holding: audio of his own. It returns a map holding each thing it gives: eravos v2. It refuses: a part whose held phases are not all done is not done. What must hold on its way in: gives audio of his own; not a part whose held phases are not all done is not done; axiom nothing_lost; gives the architecture; gives what stands."
+  examples = ["has(the_timeline_graphics({\"audio of his own\": \"audio of his own\"}), \"eravos v2\")"]
+  tries = 2
+  into = "raid/pipeline/timeline/graphics.body.eg"
+}

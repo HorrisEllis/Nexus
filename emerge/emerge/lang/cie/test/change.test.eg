@@ -57,6 +57,11 @@ test "a change is a new version: its delta from the last, its addendum named, th
   expect len(h) == 2
   expect h[1].body.addendum == "x.1"
   expect h[1].body.versionium == "asks/2"
+  // OH1a: the ask is a box for Versionium's commit hook, in CRF-CIE-EG (its first two bytes C0 C1), proving itself
+  let ask = read_bytes(sys + "/data/changes/asks/2")
+  expect ask[0] == 192 and ask[1] == 193
+  let back = E.read(ask)
+  expect back.ok == true and find_text(back.text, "hook = \"commit\"") >= 0 and find_text(back.text, "version = 2") >= 0, back.text
   expect C.check(sys).ok == true
   expect C.add(sys, { spec: sys + "/spec/s.spec", addendum: "x.1", why: "again", by: "t", tests: ok_tests }).ok == false
   remove_path(sys)

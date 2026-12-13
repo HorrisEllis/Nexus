@@ -1,0 +1,10 @@
+// audio.eg — part audio of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f), emitted by emerge/kinds/spec/emit.eg.
+// takes: the architecture · gives: audio of his own · fails: a part whose held phases are not all done is not done · level 2
+// the field architecture->audio requires: gives the architecture; not a part whose held phases are not all done is not done; axiom nothing_lost; gives what stands
+// its body is audio.body.eg: as the spec states it, or the hole the build agents fill (audio.ask.eg)
+use "./audio.body.eg" as BODY
+
+let TAKES = ["the architecture"]
+let GIVES = ["audio of his own"]
+
+fn run(have: map): map = BODY.the_timeline_audio(have)

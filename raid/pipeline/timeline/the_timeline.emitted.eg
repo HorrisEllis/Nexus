@@ -1,0 +1,151 @@
+// the_timeline.emitted.eg — what emit wrote for spec the_timeline, each file with its SHA-256 (CC-005), each hole with its gap.
+field the_timeline : emitted id "emitted.the_timeline" uuid "233be9a7-0c1c-8cdf-f57c-6cd239469745" {
+  spec = "spec.the_timeline"
+  spec_hash = "0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f"
+  field built_eg : file id "emitted.the_timeline.file.built.eg" uuid "bf879583-e63e-6dfe-8521-2383222dd1b5" {
+    path = "built.eg"
+    sha256 = "5896b558200fc33fe5bb4d23afc6ecd6c3eca67e77c07c767ec0dee617b143c5"
+  }
+  field built_body_eg : file id "emitted.the_timeline.file.built.body.eg" uuid "2ab23289-966b-73d6-87b9-58871c0c3550" {
+    path = "built.body.eg"
+    sha256 = "615ea33fecb655e56a2de91f77ef17c2739965e89fd9bf63421dab406a075e97"
+  }
+  field built_brief_eg : file id "emitted.the_timeline.file.built.brief.eg" uuid "6eedf69d-5b31-0735-fb8b-7866d613ea8a" {
+    path = "built.brief.eg"
+    sha256 = "c8adcbf995ada824adfaca4f2be50a97a5b6f4a4a6953d35bc9a0497c5e7279a"
+  }
+  field built_ask_eg : file id "emitted.the_timeline.file.built.ask.eg" uuid "4189ee5f-a2bf-44a4-1bc2-9a9fdd7a6679" {
+    path = "built.ask.eg"
+    sha256 = "f420f4ee090907126e763af7e006278e743e312a7225d7460369c005fbf8c46b"
+  }
+  field architecture_eg : file id "emitted.the_timeline.file.architecture.eg" uuid "a9c01321-29b4-ff74-3b96-717908aa23b4" {
+    path = "architecture.eg"
+    sha256 = "5b56aeb3f20fecaa44dd6867bd2a8aed0dfda954cb06b42ca0d87793bde695d4"
+  }
+  field architecture_body_eg : file id "emitted.the_timeline.file.architecture.body.eg" uuid "9b28b801-7cb1-05fb-6101-5fa8c5aa2719" {
+    path = "architecture.body.eg"
+    sha256 = "d45a72cb45e86dde890a3118a437031151e6730dc6228d215c7b57bac8b66e30"
+  }
+  field architecture_brief_eg : file id "emitted.the_timeline.file.architecture.brief.eg" uuid "749fba01-ae88-4aaf-76c0-333e93695f42" {
+    path = "architecture.brief.eg"
+    sha256 = "83f67ddba63ee2e089238b18a571ffe1771cbb0b2d3778d724bc8c34ad25bf47"
+  }
+  field architecture_ask_eg : file id "emitted.the_timeline.file.architecture.ask.eg" uuid "bc97fc01-da8c-f36c-68e4-57d8f52e2f4e" {
+    path = "architecture.ask.eg"
+    sha256 = "4bf4d76b5718552331a6a283e544cce9d713064c38553fb8bc7300f407f3b2ee"
+  }
+  field boundaries_eg : file id "emitted.the_timeline.file.boundaries.eg" uuid "49acef22-a4ae-5d96-459f-16c1fd735c1b" {
+    path = "boundaries.eg"
+    sha256 = "1b65d9a8debe99adc252d578be529ae0d78cd0dbee040becfeb172e9a44049fd"
+  }
+  field boundaries_body_eg : file id "emitted.the_timeline.file.boundaries.body.eg" uuid "344533ad-41ea-a1c3-0411-8c6f25a1cb1c" {
+    path = "boundaries.body.eg"
+    sha256 = "e97aac1a4695fb498f1e40bfa66a781064eb92c3f6b217c57300445ff55218bd"
+  }
+  field boundaries_brief_eg : file id "emitted.the_timeline.file.boundaries.brief.eg" uuid "19be1c88-afda-848b-97c7-317516c5d022" {
+    path = "boundaries.brief.eg"
+    sha256 = "7cd188129285a2edc046b8bf0a733a87ba4a5f933b431ac1fc24550e63312dfd"
+  }
+  field boundaries_ask_eg : file id "emitted.the_timeline.file.boundaries.ask.eg" uuid "e5905ecf-6f7b-d391-b03c-1c63243fdf26" {
+    path = "boundaries.ask.eg"
+    sha256 = "2ddf4458fd43cb70acffdd774fd0e354a43d9034274ff8627c92977ce4b19857"
+  }
+  field audio_eg : file id "emitted.the_timeline.file.audio.eg" uuid "a181677e-28e4-9944-b504-41a3277be52e" {
+    path = "audio.eg"
+    sha256 = "c0fd8dfea8ee67f1f4a1f6d76ef2144495bbab8e1f083592203eb87dfe04e93f"
+  }
+  field audio_body_eg : file id "emitted.the_timeline.file.audio.body.eg" uuid "1969bdd6-4b62-7ca3-8273-69b0072a90b7" {
+    path = "audio.body.eg"
+    sha256 = "371bf1d8f30ca96e5e8dff2607ca3d8d44f7b6795f3770f43a20f78a21bf9569"
+  }
+  field audio_brief_eg : file id "emitted.the_timeline.file.audio.brief.eg" uuid "dd549d4c-9fdb-163c-2d6e-e08863dd8707" {
+    path = "audio.brief.eg"
+    sha256 = "60eab6ec6a771dc6ca8a38f02cb6428ba6f21c48a8aec01ccf15c98715964087"
+  }
+  field audio_ask_eg : file id "emitted.the_timeline.file.audio.ask.eg" uuid "94695407-01b9-30a3-40a7-7e9fbdfe122d" {
+    path = "audio.ask.eg"
+    sha256 = "a835e12c2300bbaa7c58fb0670f8883a895fc9bfb5066ed26c44ac862e7871ab"
+  }
+  field pipeline_eg : file id "emitted.the_timeline.file.pipeline.eg" uuid "f2495b5b-b652-2e67-b70e-5004891f1b41" {
+    path = "pipeline.eg"
+    sha256 = "5cfc2f87cf5d343131478b22793786395a4c1d79d570e3639aed624dd3dafc27"
+  }
+  field pipeline_body_eg : file id "emitted.the_timeline.file.pipeline.body.eg" uuid "9efd0af1-b01a-5e1b-df51-296f923fbe93" {
+    path = "pipeline.body.eg"
+    sha256 = "cd8c78837bd06427f2885c5610d6051e89bf57787e0e1e78c62b55ba0e58bba9"
+  }
+  field pipeline_brief_eg : file id "emitted.the_timeline.file.pipeline.brief.eg" uuid "b315f5d6-7209-ead8-ac5d-aae4ff4f3be5" {
+    path = "pipeline.brief.eg"
+    sha256 = "ec7d32be4698b11dfddedb6e41d34c25d21066b11c4b6fedb6d190484adce919"
+  }
+  field pipeline_ask_eg : file id "emitted.the_timeline.file.pipeline.ask.eg" uuid "b8e7b7ec-3ecb-6a01-b6b6-6537869aff50" {
+    path = "pipeline.ask.eg"
+    sha256 = "9a46ff886afe672c6c5f12edf72e24dbc44fd9102e907e87124988348071e2a7"
+  }
+  field graphics_eg : file id "emitted.the_timeline.file.graphics.eg" uuid "38cfad3b-7451-b3d9-1cd6-77a0bbb3985a" {
+    path = "graphics.eg"
+    sha256 = "8b27a9a79039120fcdfaede06069a51840b3c0d7673fd4f3b89cffeec8b87d0a"
+  }
+  field graphics_body_eg : file id "emitted.the_timeline.file.graphics.body.eg" uuid "fb0d59ab-821b-7484-4397-f6bce52e44d0" {
+    path = "graphics.body.eg"
+    sha256 = "4e96abb5be49ae77527737ec547de88b2687f78e7a1f31cd42321fbe88b320cf"
+  }
+  field graphics_brief_eg : file id "emitted.the_timeline.file.graphics.brief.eg" uuid "7e9fabc2-4f21-eaf2-42f9-3712e92623b7" {
+    path = "graphics.brief.eg"
+    sha256 = "fcc18a6cab28912cd43d82a5d2112bfe2e6bd6778fb11a6dc12237c95360caa2"
+  }
+  field graphics_ask_eg : file id "emitted.the_timeline.file.graphics.ask.eg" uuid "d0b65a5f-d575-1bca-0b07-d7c485839a6a" {
+    path = "graphics.ask.eg"
+    sha256 = "a020555ffc9e10f76a062869e7f16f61c98bbbfbf21a32707b83ac39f3ba580f"
+  }
+  field shown_eg : file id "emitted.the_timeline.file.shown.eg" uuid "a00264ab-fd4d-33f9-ba5f-6c793222825c" {
+    path = "shown.eg"
+    sha256 = "0cf5eaa343aecba1083c28fd6f47d39c647bc3a75fbcd569cdef9425a28a171e"
+  }
+  field shown_body_eg : file id "emitted.the_timeline.file.shown.body.eg" uuid "cdf7c9a3-4e58-7007-4bac-36f39b383f8b" {
+    path = "shown.body.eg"
+    sha256 = "02ab9cc002736b2779b550dfa34576335514f91f3fd3fdd35b716b158affdee7"
+  }
+  field shown_brief_eg : file id "emitted.the_timeline.file.shown.brief.eg" uuid "ba8b7ee6-e94a-1bb3-e812-83a03c4220b4" {
+    path = "shown.brief.eg"
+    sha256 = "ed245aa7af49405091b382bd25435de425d8a655d1c57bf2b936d5525b3ebf3d"
+  }
+  field shown_ask_eg : file id "emitted.the_timeline.file.shown.ask.eg" uuid "110c70c2-fb2d-e907-dd92-6ca097d30978" {
+    path = "shown.ask.eg"
+    sha256 = "cd1b1c68bc30db775bf6cc2605ed125a80e3695d25a2a4fd74d5928ba615426e"
+  }
+  field models_eg : file id "emitted.the_timeline.file.models.eg" uuid "6d436198-8a07-9308-bd9e-861153e29210" {
+    path = "models.eg"
+    sha256 = "d4a3e84be6851d378e43b991ada13450dc05e3971907355542e5536f12dc9f1c"
+  }
+  field models_body_eg : file id "emitted.the_timeline.file.models.body.eg" uuid "a4cf2281-f436-06b3-c3a1-463ef30fd929" {
+    path = "models.body.eg"
+    sha256 = "a1d161f70074d7b82a6ea3a8ad59fc00958317404aeed4d809818f59a5219139"
+  }
+  field models_brief_eg : file id "emitted.the_timeline.file.models.brief.eg" uuid "66e4d05b-9c27-925b-3b2e-004dc0fe68e8" {
+    path = "models.brief.eg"
+    sha256 = "959ae5c3384758e0f8b32e20b7b43f7cf07df9ed9526eb63faafaf6e62dc4842"
+  }
+  field models_ask_eg : file id "emitted.the_timeline.file.models.ask.eg" uuid "1578c99f-edf3-e409-6078-c5ef258e586b" {
+    path = "models.ask.eg"
+    sha256 = "7ea00164fe75a0e26caf56f0ca551c2755c434715e6a3c4bc77860b8aa6b9307"
+  }
+  field the_timeline_bundle_eg : file id "emitted.the_timeline.file.the_timeline.bundle.eg" uuid "dd30a8bc-7171-0f0c-e413-84b552046e1a" {
+    path = "the_timeline.bundle.eg"
+    sha256 = "f7fa35a00b0faaa54421ab6e6592802e13cda15671995c78d8b46e2fd263af40"
+  }
+  field the_timeline_test_eg : file id "emitted.the_timeline.file.the_timeline.test.eg" uuid "aab82b9f-6be9-38d0-0fad-138d788e538a" {
+    path = "the_timeline.test.eg"
+    sha256 = "82ff9cfa7072597c953d60d8f098a71fd4848f19963e6a9bf84243cf76847242"
+  }
+  field the_timeline_check_eg : file id "emitted.the_timeline.file.the_timeline.check.eg" uuid "0c88182d-8638-9ee5-fd29-3292819cd142" {
+    path = "the_timeline.check.eg"
+    sha256 = "b218406167245f0677df06a73dbe52f9df538106df424351acf8d58422959c0c"
+  }
+  field the_timeline_relationalfields_eg : file id "emitted.the_timeline.file.the_timeline.relationalfields.eg" uuid "b452dba9-3475-debc-0d63-452b517c1dbd" {
+    path = "the_timeline.relationalfields.eg"
+    sha256 = "02c2bb742a0127d2bb2befa9a6c03e3a7254790f7b9c0e87b3da40ee0e97dd03"
+  }
+  holes = ["built", "architecture", "boundaries", "audio", "pipeline", "graphics", "shown", "models"]
+  unmet = []
+}

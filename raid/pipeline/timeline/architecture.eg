@@ -1,0 +1,10 @@
+// architecture.eg — part architecture of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f), emitted by emerge/kinds/spec/emit.eg.
+// takes: what stands · gives: the architecture · fails: a part whose held phases are not all done is not done · level 1
+// the field built->architecture requires: gives what stands; not a part whose held phases are not all done is not done; axiom nothing_lost
+// its body is architecture.body.eg: as the spec states it, or the hole the build agents fill (architecture.ask.eg)
+use "./architecture.body.eg" as BODY
+
+let TAKES = ["what stands"]
+let GIVES = ["the architecture"]
+
+fn run(have: map): map = BODY.the_timeline_architecture(have)

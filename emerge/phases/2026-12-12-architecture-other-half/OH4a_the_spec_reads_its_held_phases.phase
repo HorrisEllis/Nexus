@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-12-architecture-other-half-phasemap.spec::OH4a_the_spec_reads_its_held_phases
+type: phase
+id: docs_2026-12-12-architecture-other-half-phasemap.spec::OH4a_the_spec_reads_its_held_phases
+context: >-
+  pipeline phase OH4a_the_spec_reads_its_held_phases of
+  docs/2026-12-12-architecture-other-half-phasemap.spec
+intent: null
+summary: OH4a_the_spec_reads_its_held_phases (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1797166719391
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797166719391
+lastSeenAt: 1797166719391
+fingerprint: null
+payload:
+  id: OH4a_the_spec_reads_its_held_phases
+  map: docs/2026-12-12-architecture-other-half-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - emerge/kinds/spec/terrain.eg
+    - emerge/kinds/spec/tests/terrain.eg
+  depends_on:
+    - SE9_emit_what_is_determined
+  blocks: []
+  spec: null
+  graph: e42b2ee7432f94fe

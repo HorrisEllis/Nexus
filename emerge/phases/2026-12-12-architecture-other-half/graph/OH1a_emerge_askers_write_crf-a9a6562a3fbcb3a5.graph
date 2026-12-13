@@ -1,0 +1,70 @@
+envelope: 1
+uuid: nexus-export-graph-phase:OH1a_emerge_askers_write_crf:a9a6562a3fbcb3a5
+type: graph
+id: phase:OH1a_emerge_askers_write_crf:a9a6562a3fbcb3a5
+context: dependency graph of phase OH1a_emerge_askers_write_crf
+intent: null
+summary: 6 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797166719375
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797166719375
+lastSeenAt: 1797166719375
+fingerprint: null
+payload:
+  for: OH1a_emerge_askers_write_crf
+  kind: phase
+  repo: null
+  hash: a9a6562a3fbcb3a5
+  nodes:
+    - path: emerge/kinds/hook.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/service.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/tests/drawbridge.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/unwind_sequence.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: inference/door.eg
+      role: changes
+      exists: true
+      system: inference
+    - path: versionium/way-in.eg
+      role: changes
+      exists: true
+      system: versionium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH1b_js_askers_through_emerges_encoder
+    upstream: []
+    downstream:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH1b_js_askers_through_emerges_encoder
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH1c_the_drawbridge_refuses_what_is_not_crf
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH2_the_audio_engine_a_kind
+    blockedBy: []
+    unlocks:
+      - docs/2026-12-12-architecture-other-half-phasemap.spec::OH1b_js_askers_through_emerges_encoder
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0
+      - 'depends on (0): —'
+      - >-
+        needed by (1): OH1b_js_askers_through_emerges_encoder · all downstream 3 · finishing it
+        unlocks OH1b_js_askers_through_emerges_encoder
+    edges: []

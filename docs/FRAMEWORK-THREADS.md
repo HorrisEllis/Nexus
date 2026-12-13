@@ -1002,3 +1002,71 @@ Conceptual: it shaped the plan; nothing has run.
   - P2: on the bench's units, a 3B held to the per-unit grammar from the allowed set passes the checker on the first try more often than
     held to today's fixed shapes.
   Each fails if under its bar. Evidence: open.
+
+## T28 — "using my framework?": his toolkit on "Nexus for the records of the world" (the recipe encoder), 2026-12-12 (conceptual)
+His words, 2026-12-12, after the hostile benchmark (Looking-Glass apps/emergence/docs/benchmarks/2026-12-12-eg-vs-every-codec.md) showed
+the .eg wins only on what Emerge makes, and the coder said records of the world need an encoder: "you mean like nexus for the records of the
+world?" · "using my framework?". Run by the coder through Fractal Invariance (steps 28-36), End-State Innovation, Micro to Macro and Section 10.
+Status: **conceptual** (nothing ran). Readings and imports are the coder's, to judge.
+- Meta-assessment: the problem is not "compress recordings" (FLAC, and now Emerge's own FLAC, 0.60.895, do that). It is a record that says
+  what made it, can be edited, and proves its playback. Smallness follows from that.
+- Essence: a recording = its causes (instrument, notes, settings, room) + chance (noise, breath, imperfection). A recipe holds the causes;
+  what it cannot explain is a residual.
+- Assumptions named: (1) a format stores results (who benefits: the codec ecosystem); (2) compression is lossless or lossy, a third kind is
+  missed: causal, recipe + an exact residual, lossless and smaller; (3) the encoder must explain everything, when a partial recipe still
+  shrinks the residual; (4) one model explains all, against his 2026-12-10 "core would be defined by kind": each recording routed to the kinds
+  that explain it.
+- Skeleton (the invariant at every scale): file = recipe (kinds and their constraints, a relational field) + residual (Emerge FLAC) +
+  fingerprint. The encoder is end state first: the recording is the end state; guesses are steps, each rendered and compared; sigma measures
+  the deviation, delta the gap (his CF1). The same loop at sample, note, phrase and song: fractal.
+- Compounding: every verified recipe is a crystal (EQ1) and a row of the training ledger (OL10); a base model learns to propose recipes, his
+  2026-11-20 aim, so the search gets cheaper as it is used.
+- Hostile: (a) a live voice in a room: the residual is nearly all of it, saving near zero; (b) cheating: a "recipe" as large as the data. Gate,
+  the invariant that stops it: recipe + residual must be smaller than Emerge FLAC alone, else FLAC is stored; the fingerprint makes the whole
+  exact either way; (c) cost: each guess is a render, 0.74x of real time at 0.60.896; a song's search is thousands of renders.
+- Micro to macro: micro, the riff's cutoff found from its own sound; meta, any recording as causes + chance; macro, an archive of the world as
+  explanations (stems, speech as words + a voice, screens as components).
+- Predictions, registered before any run (the coder's; grade B at most):
+  - P1: the riff rendered at an unknown cutoff, searched over the cutoff alone, is found exactly (residual zero), recipe + fingerprint under
+    2 KB against Emerge FLAC's ~170 KB.
+  - P2: on the parallel session's ten-material corpus (map (x)), synth material made by another engine: recipe + residual under 50% of FLAC.
+  - P3: acoustic instruments, 5-20% under FLAC. P4: a live voice in a room, under 5%.
+  Each fails if outside its bar. Evidence: open.
+- Correction, 2026-12-12 (the coder's): this thread's sources called the recipe encoder "EMG33". EMG33 is his own lossless format
+  (emerge/media/emg33.eg, in progress in a parallel session), the residual's natural home here in place of Emerge FLAC. The recipe encoder
+  is unmapped. The gate in Hostile (b) then reads: recipe + residual must be smaller than EMG33 alone.
+
+## T29 — "i need all the help i can get.": EMG33 on new material, its prediction registered before the run, 2026-12-12 (open)
+His words, 2026-12-12: "okay but im saying our own audio file, our own encoder." · (on the grade C result, asked whether to register a prediction
+for new recordings first) "yes. i need all the help i can get." The method is his (end state first; hostile verification; a prediction written
+before the result, kept if it fails: TRUTH_OVER_COHERENCE). The design under test is the coder's (emerge/media/emg33.spec).
+Status: **open**. Written and committed before any file below was chosen, fetched or encoded.
+- **The encoder, fixed:** emerge/media/emg33.eg as at Nexus 0.60.897 (sha256 3ce1c9d84797b5ba…). No change to it before the run ends.
+- **The material, by a rule fixed now:** ESC-50 (github.com/karolpiczak/ESC-50, environmental sounds, 5 s, 44.1 kHz mono 16-bit WAV). For each
+  target 0, 5, 10, 15, 20, 25, 30, 35, 40, 45 (two from each of its five groups: animals, natural, human non-speech, interior, exterior), the
+  first row of meta/esc50.csv with that target. 10 files. None was ever used for tuning.
+- **The bar, fixed:** the smallest of FLAC 1.4 --lax -l 32 -r 15 -b 8192 -e -p -A subdivide_tukey(6), FLAC 1.4 -8 -e -p with the four
+  apodizations of map (w), WavPack (ffmpeg) level 8, WavPack 5 -hh -x6, each file decoded and checked bit-identical. xz -9e of the WAV is
+  measured beside it but is not in the bar.
+- **Predictions (the coder's; grade B at most, the same hands run it):**
+  - P1: every EMG33 file decodes to PCM identical to the source, 10 of 10.
+  - P2: EMG33 is smaller than the bar on at least 8 of 10.
+  - P3: the median saving against the bar is at least 2.0 %.
+  - P4: xz -9e is smaller than EMG33 on at most 2 of 10 (clips padded with digital silence are its known weak case, map (x), T29's cause).
+  - Why these bars: the held-out music median was 4.88 % (lowest 0.92 %); environmental sound is noisier and many clips are padded with
+    silence, so the margins are expected lower. Each prediction fails if outside its bar; a failure is kept and its cause named.
+- **Evidence:** open.
+- **Evidence, 2026-12-12 06:41-06:47 (after the prediction's commit 51722f8c at 06:37:05):** the ten files by the rule: dog 1-100032-A-0, cat
+  1-34094-A-5, rain 1-17367-A-10, water drops 1-12653-A-15, crying baby 1-187207-A-20, footsteps 1-155858-A-25, door knock 1-101336-A-30,
+  washing machine 1-21896-A-35, helicopter 1-172649-A-40, train 1-119125-A-45. Encoder hash checked equal to the registered 3ce1c9d8… before
+  the run. Every competitor file bit-identical.
+  - P1 **held**: 10 of 10 decode identical.
+  - P2 **held**: EMG33 smaller than the bar on 10 of 10.
+  - P3 **held**: median saving 3.83 % (1.49 % train to 5.58 % crying baby); total 1,703,039 B against 1,766,991 B, 3.62 %.
+  - P4 **held**: xz smaller than EMG33 on 0 of 10 (no clip here was padded enough; the weak case was not exercised, said).
+  - Per file, the bar / EMG33 (bytes): dog 14,581 / 14,299 · cat 220,299 / 214,126 · rain 173,737 / 166,255 · water drops 186,747 / 179,384 ·
+    crying baby 179,741 / 169,708 · footsteps 202,536 / 198,045 · door knock 97,657 / 93,830 · washing machine 189,063 / 181,994 · helicopter
+    314,978 / 300,535 · train 187,652 / 184,863.
+  - Grade **B** (a prediction written first, a baseline, the numbers; run by the same hands that built it). Bias named: the coder wrote the
+    predictions, chose the selection rule and ran it; the bars were set conservatively below the music result. Grade A needs his run or a
+    stranger's.

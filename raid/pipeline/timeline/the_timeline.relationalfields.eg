@@ -1,0 +1,79 @@
+field the_timeline : relationalfields id "rf.the_timeline" uuid "7d6f5e3216fcc57fc3628b5b4ecb0728c92edb3b1461fbcedda96e139767ee42" {
+  field built_to_architecture : relationalfield id "rf.the_timeline.built_to_architecture" uuid "3ea2788668fee91ef2fce1bb23458295" {
+    from = "built"
+    to = "architecture"
+    carries = ["what stands"]
+    requires = ["gives what stands", "not a part whose held phases are not all done is not done", "axiom nothing_lost"]
+    builds_on = []
+  }
+  field built_to_shown : relationalfield id "rf.the_timeline.built_to_shown" uuid "71747ffd0666c174ea1aed2db0786eeb" {
+    from = "built"
+    to = "shown"
+    carries = ["what stands"]
+    requires = ["gives what stands", "not a part whose held phases are not all done is not done", "axiom nothing_lost"]
+    builds_on = []
+  }
+  field architecture_to_boundaries : relationalfield id "rf.the_timeline.architecture_to_boundaries" uuid "e26e9594bfb4eba358ce2d9cdc3e7151" {
+    from = "architecture"
+    to = "boundaries"
+    carries = ["the architecture"]
+    requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+    builds_on = ["built->architecture"]
+  }
+  field architecture_to_audio : relationalfield id "rf.the_timeline.architecture_to_audio" uuid "54780c28624b72be5ce2c1b813d59336" {
+    from = "architecture"
+    to = "audio"
+    carries = ["the architecture"]
+    requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+    builds_on = ["built->architecture"]
+  }
+  field architecture_to_pipeline : relationalfield id "rf.the_timeline.architecture_to_pipeline" uuid "08f1127231fd9726cf7c98728b395f81" {
+    from = "architecture"
+    to = "pipeline"
+    carries = ["the architecture"]
+    requires = ["gives the architecture", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+    builds_on = ["built->architecture"]
+  }
+  field boundaries_to_boundaries_held : relationalfield id "rf.the_timeline.boundaries_to_boundaries_held" uuid "db6d916aa347081a5a53b159cede37ab" {
+    from = "boundaries"
+    to = "boundaries_held"
+    carries = ["boundaries held"]
+    requires = ["gives boundaries held", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives the architecture", "gives what stands"]
+    builds_on = ["architecture->boundaries"]
+  }
+  field audio_to_graphics : relationalfield id "rf.the_timeline.audio_to_graphics" uuid "91c1c647c6e2747a0b7f2dfc85af6ba5" {
+    from = "audio"
+    to = "graphics"
+    carries = ["audio of his own"]
+    requires = ["gives audio of his own", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives the architecture", "gives what stands"]
+    builds_on = ["architecture->audio"]
+  }
+  field pipeline_to_models : relationalfield id "rf.the_timeline.pipeline_to_models" uuid "a3a7dc4f1335ea5c1421399e58a092ed" {
+    from = "pipeline"
+    to = "models"
+    carries = ["a working pipeline"]
+    requires = ["gives a working pipeline", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives the architecture", "gives what stands"]
+    builds_on = ["architecture->pipeline"]
+  }
+  field graphics_to_eravos_v2_made : relationalfield id "rf.the_timeline.graphics_to_eravos_v2_made" uuid "8335cff3ddbd17f4786445bb63e84163" {
+    from = "graphics"
+    to = "eravos_v2_made"
+    carries = ["eravos v2"]
+    requires = ["gives eravos v2", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives audio of his own", "gives the architecture", "gives what stands"]
+    builds_on = ["audio->graphics"]
+  }
+  field shown_to_is_shown : relationalfield id "rf.the_timeline.shown_to_is_shown" uuid "c2f0b89b96f359f4c7b837861de72318" {
+    from = "shown"
+    to = "is_shown"
+    carries = ["shown"]
+    requires = ["gives shown", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives what stands"]
+    builds_on = ["built->shown"]
+  }
+  field models_to_reaches_genesis : relationalfield id "rf.the_timeline.models_to_reaches_genesis" uuid "2a7b22a390edfd1f3e5f2d138398d190" {
+    from = "models"
+    to = "reaches_genesis"
+    carries = ["genesis"]
+    requires = ["gives genesis", "not a part whose held phases are not all done is not done", "axiom nothing_lost", "gives a working pipeline", "gives the architecture", "gives what stands"]
+    builds_on = ["pipeline->models"]
+  }
+}

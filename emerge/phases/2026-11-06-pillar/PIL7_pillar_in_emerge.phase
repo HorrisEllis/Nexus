@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-pillar-phasemap.spec::PIL7_pillar_in_emerge
+type: phase
+id: docs_2026-11-06-pillar-phasemap.spec::PIL7_pillar_in_emerge
+context: pipeline phase PIL7_pillar_in_emerge of docs/2026-11-06-pillar-phasemap.spec
+intent: null
+summary: PIL7_pillar_in_emerge (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1797086568179
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797086568179
+lastSeenAt: 1797086568179
+fingerprint: null
+payload:
+  id: PIL7_pillar_in_emerge
+  map: docs/2026-11-06-pillar-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - pillar/contracts/contracts.eg
+    - emerge/emerge/lang/native/emerge.eg
+    - emerge/emerge/lang/native/pillar_contracts_text.eg
+    - emerge/emerge/lang/native/embed.eg
+    - emerge/kinds/spec/reuse.eg
+    - emerge/kinds/spec/tests/reuse.eg
+  depends_on:
+    - PIL2_contracts
+    - W6_warp_2_maps_the_process_of_each_event
+    - RB2_the_runtime_in_pieces
+  blocks: []
+  spec: null
+  graph: 524a5b9d7dd276af

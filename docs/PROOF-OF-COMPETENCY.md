@@ -2157,3 +2157,50 @@ compiler began). He applied his own law, §3.5 ("every component is broken down 
 **The domain tests that led to it** (same day; predictions written first, judged by the coder: grade C): his scenes at 1080p 1.6–68x smaller than
 WebP lossless (8 of 8); his wobble bass riff 226 bytes, 205x smaller than Opus 64k and exact; his panel animated 120 frames, 581 bytes, 11x smaller
 than AV1. Losses kept: photos 7x bigger than JPEG (no model for captured images); structured data 2.8x bigger than JSON (the uuids are half of it).
+
+## 2026-12-12 — EMG33, our own lossless audio format: smaller than FLAC and WavPack at their strongest, on 27 of 27 recordings (0.60.897)
+**His words.** "can you do a comparative differential measurement between file extensions. each by size and use the best compression settings
+possible." · "you have to test with variation, one expierence, one time, in one envirement, with one system, isn't much validity, per se" ·
+"benchmark again" · "okay but im saying our own audio file, our own encoder." · "relational fields as gates to make them dynamic and fluid" ·
+(registering a prediction first) "yes. i need all the help i can get."
+**The issue.** Emerge's only lossless encoder (v1's FLAC, carried over) was the largest lossless output on all ten materials of map (x): median
+57.6 % of the WAV against 36.2 % for FLAC's strongest. Recordings had no format of his.
+**His solution.** A format of his own (EMG33, mapped 2026-12-10: "we make the encoding, the file extension"), tested his way: every competitor at
+its strongest, variation across materials (his "one expierence … isn't much validity"), losses kept, the bias named, a prediction registered
+before the last run. The predictor design is the coder's recommendation, accepted (emerge/media/emg33.spec).
+**Baseline.** Per recording, the smallest of FLAC 1.4 (maximum non-subset search, and the tuned subset) and WavPack (level 8, and -hh -x6).
+**Result.**
+- Tuning set, 10 recordings: smaller on 10 of 10, median 1.77 % (0.09 % to 37.6 %). Grade **C** (post-hoc on the set it was tuned on).
+- Held out, 7 recordings never tuned on: smaller on 7 of 7, median 4.88 % (0.92 % to 9.00 %). Grade **C** (no prediction written first).
+- ESC-50, 10 environmental sounds chosen by a rule committed before the run (T29): smaller on 10 of 10, median 3.83 % (1.49 % to 5.58 %), all
+  four registered predictions held. Grade **B**.
+- Every EMG33 file decodes to PCM identical to its source (27 of 27, checked through ffmpeg); 24/24 unit tests; 40 of 40 single-byte corruptions
+  refused with their cause.
+**Losses, kept.** Silence with clicks: xz 504 B against EMG33 7,376 B. A 0.1 s sound: 7 bytes over WavPack. Pure silence: 39 bytes over WavPack
+(the 385-byte header). Decoding 1.6-2.2x real time in stereo, far slower than FLAC. Monkey's Audio and OptimFROG not measured.
+**To repeat.** Encode with Nexus 0.60.897's emerge/media/emg33.eg (encode_wav / decode); competitors: flac --lax -l 32 -r 15 -b 8192 -e -p -A
+"subdivide_tukey(6)"; flac -8 -e -p -A "tukey(5e-1);partial_tukey(2);punchout_tukey(3);subdivide_tukey(6)"; ffmpeg -c:a wavpack
+-compression_level 8; wavpack -hh -x6. Material: map (x)'s corpus, the seven held-out librosa clips (map (y)), ESC-50 by T29's rule.
+**Bias named.** The coder designed EMG33, chose the held-out set and the ESC-50 rule, wrote the predictions and ran every test. Grade A needs his
+run or a stranger's.
+
+## 2026-12-13 — "Nothing hardcoded", measured: his call turned a one-signal hack into an adaptive part of EMG33 (0.60.900)
+**His words.** "Also what ChatGPT said about the boundary. Like we need to test the variance. Different images, video, sound, etc." · "Each
+problem or constraint can be solved. Self correcting?" · "The spec is the structure, that defines the constraints. The field is what's filled
+in. That's what makes it handle complexity. And nothing hardcoded" · "So yeah, so sigmas and deltas" · "Add it to proof of competency."
+**The issue.** His variance test (17 new signals) found EMG33's boundary: on a square wave WavPack was 8.9x smaller (38,203 against 339,875
+bytes); on a clipped signal 1.27x smaller.
+**The alternative tried first (the coder's).** Attempt 1: a fixed fifth candidate, "repeat the last sample", always on. Square 339,875 -> 10,411.
+But four other signals grew (pink noise +0.19 %, up to 1,329 bytes) and its registered prediction failed.
+**His call.** Nothing hardcoded; sigmas and deltas: the candidate offered per block only where the block's own measured delta (what repeating
+would cost against what its prediction would cost) says it pays, one bit per block, no threshold.
+**Result.** Attempt 2, merged as EMG33 format version 2: square 339,875 -> 10,414 (now 3.7x under WavPack; it was 8.9x over); impulses 1,802
+-> 819; the other 15 signals within +1 to +18 bytes of version 1, where attempt 1 cost up to 1,329. All 17 bit-exact. Smallest of FLAC (strongest
+settings), WavPack 8 and ALAC on 16 of 17 (was 15). Grade **C**: its own registered prediction failed narrowly (clipped +4 bytes; four signals
+over the 4-byte bound registered), logged with what it taught.
+**What it shows.** The difference between his rule and the alternative is measured on the same 17 signals: the hardcode paid on one signal
+and charged the rest; his adaptive version kept the win and cut the charge by about 100x.
+**To repeat.** Nexus 0.60.900 (f36b2d19), Emerge main 3f27a04: emerge/media/emg33.eg; the signals and the judge are Looking-Glass
+apps/emergence/docs/benchmarks/variance-make.sh and variance-run.py; attempt 1 is emg33c-attempt1.patch beside them; both predictions and
+results in Looking-Glass's map (EMG33c).
+**Bias named.** The coder wrote both attempts, both predictions and the judging script, and ran every test.

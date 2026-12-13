@@ -1,0 +1,50 @@
+// emerge/kinds/core/shape_cli.eg — a spec and a core it shapes synced both ways, written as CRF-CIE-EG with the link in their relations (OH4).
+//   shape <spec> <spec_id> <core> <core_id>
+// The core's relations carry shaped_by (the spec and the part) and synced (the mark both last agreed on); the spec's carry shapes and
+// synced for each core it shapes, so either side alone still knows the last agreement.
+// The last line printed is the verdict as JSON; the exit code is 0 only when it is ok. His, 2026-12-13: "Crf-cie-eg is everything".
+use "./shape.eg" as S
+use "../../emerge/lang/cie/encoder.eg" as E
+use "../../emerge/lang/cie/form_utf8.eg" as U8
+
+fn rel_of(rels, kind) {
+  for r in rels {
+    if r.kind == kind { return r.value }
+  }
+  return null
+}
+fn points_of(text) = U8.decode(bytes(text)).points
+
+let a = args()
+var verdict = { ok: false, why: "usage: shape <spec> <spec_id> <core> <core_id>" }
+if len(a) == 4 {
+  let sp = a[0]
+  let cp = a[2]
+  let spec_read = E.read(read_bytes(sp))
+  let core_read = E.read(read_bytes(cp))
+  // the mark both last agreed on is kept on both sides: in the core's relations, and in the spec's against this core, so an edit that
+  // loses one side's relations (a plain-text editor) still finds it on the other
+  let link = cp + "#" + a[3]
+  var synced = rel_of(core_read.relations, "synced")
+  if synced == null {
+    for x in spec_read.relations {
+      if x.kind == "synced" and x.value starts_with (link + "=") { synced = slice(x.value, len(link) + 1, len(x.value)) }
+    }
+  }
+  let r = S.sync(read_file(sp), a[1], read_file(cp), a[3], synced)
+  verdict = { ok: r.ok, action: r.action, why: r.why, synced: r.synced }
+  if r.ok {
+    let by = { kind: "by", value: "James Brooks, 2026-12-13: Crf-cie-eg is everything" }
+    write_bytes(cp, E.write(points_of(r.core_text), "crf-cie-eg", [{ kind: "shaped_by", value: sp + "#" + a[1] }, { kind: "synced", value: r.synced }, by]))
+    var shapes = []
+    for x in spec_read.relations {
+      if x.kind == "shapes" and x.value != link { shapes = push(shapes, x) }
+      if x.kind == "synced" and not x.value starts_with (link + "=") { shapes = push(shapes, x) }
+    }
+    shapes = push(shapes, { kind: "shapes", value: link })
+    shapes = push(shapes, { kind: "synced", value: link + "=" + r.synced })
+    write_bytes(sp, E.write(points_of(r.spec_text), "crf-cie-eg", push(shapes, by)))
+  }
+}
+print(json(verdict))
+if not verdict.ok { exit(1) }

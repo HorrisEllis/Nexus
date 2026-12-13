@@ -2112,3 +2112,9 @@ spec:
 # - Kept, for him to say: "gates" in his own words (coding.eg's "intelligent gates, gates as working memory"), rt.eg's memory regions "per
 #   gate pass" ("Regions per gate", his), the GATE-… requirement ids, and the axioms that still say gate (§5.18), read as the relational
 #   field they stand for. Emergence's old compiler copy (core/) still has gate { } in its own test world, untouched.
+
+# ── ADDENDUM 2026-12-12 (0.60.898) — the drawbridge runs this machine's build; the change ledger's ask is CRF-CIE-EG (OH1a) ──
+# His, 2026-12-12: "finish the other half of the 12-10" · "The drawbridge first". lang/cie/crf.eg ask(): where <name> without .exe exists it is
+# taken before <name>.exe (a repository carrying both handed Linux the Windows build: EACCES, exit 127). lang/cie/change.eg: the ask for
+# Versionium is a box for its commit hook in CRF-CIE-EG (was JSON for a snapshot hook never offered). Map:
+# docs/2026-12-12-architecture-other-half-phasemap.spec OH1a; the refusal of what is not CRF-CIE-EG at the drawbridge is OH1c, after OH1b.

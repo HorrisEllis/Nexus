@@ -217,6 +217,36 @@ phases:
     proof: "test/process.test.eg 8/8; with the stay-where-it-was rule broken on purpose, its test fails"
     next: "slice c: Emergence's zips bring their fields and edge constraints into it"
 
+  W7_a_change_propagates:
+    status: OPEN
+    at: "2026-12-12"
+    james: '"also pillar should be hooked into nexus" · "i mean emergfe" · (asked which of four to build first) all four: "Pillar hooked into Emerge, Propagation, Leftover gates to fields, Map and terrain bridged" (2026-12-12) · earlier the same day: "also didn\'t emerge get built? it should propogaqte" · 2026-12-02 (W_D1): "changing it once would propogate"'
+    depends_on: [W6_warp_2_maps_the_process_of_each_event, PIL7_pillar_in_emerge]
+    spec: warp/spec/warp-2.spec
+    axioms: ["§11.5 every measure against its own baseline", "§5.9 each project reached through its own build, never its files", "TRUTH_OVER_COHERENCE: a broken dependent is said, never hidden"]
+    files: [emerge/emerge/field/propagate.eg, emerge/emerge/field/test/propagate.test.eg]
+    does: >-
+      A change to Emerge flows to what stands on it, through W6's graph: each dependent (Emerge itself, EmergentGraphics, Emergence, Nexus's
+      .eg systems) a field; an edge "stands on" defined by constraints handed in as data (it builds; its suites pass at their own baseline;
+      its goldens are equal); the change an event that begins at Emerge and steps across each edge in dependency order, each crossing a
+      WARP 2 link from the step before. A refused crossing names what broke and the event stays there; the ones after it are not stepped.
+      Slice a: the engine, pure (no builds, no I/O), proven with stand-in constraints. Slice b: the runner on his machine that builds and
+      tests each dependent and hands the results in (COS's, through its drawbridge).
+    relationalfield_out: "a change reaches every dependent in order; a broken one stops the flow there, named; the walk is a chain of links each from its cause; unknown is a gap"
+  W8_gates_read_as_relational_fields:
+    status: OPEN
+    status_slice_a: "BUILT 2026-12-12 — a region mark called gate renamed mark (door.eg, kinds/process.eg, kinds/service.eg, native/tests/region.eg); pulse.eg's fixed limit before it has learned renamed the floor (its test 5/5, region 6/6, door builds for Windows); emerge/emerge/field/gates.census.eg lists the 47 files left, each with why: another domain's word (the envelope's gate), a test of the refusal itself, RAID's pipeline format (waits on his §5.18), or comments to read in slice b. His: 'build the rest'"
+    at: "2026-12-12"
+    james: '"also pillar should be hooked into nexus" · "i mean emergfe" · (asked which of four to build first) all four: "Pillar hooked into Emerge, Propagation, Leftover gates to fields, Map and terrain bridged" (2026-12-12) · 2026-12-10: "we stop using gates. we use relational fields"'
+    depends_on: [W6_warp_2_maps_the_process_of_each_event]
+    axioms: ["his 2026-12-10 architecture, part 3", "§16.8 his names only", "§0.3 the old kept in history"]
+    files: [emerge/emerge/field/gates.census.eg]   # the census of the 53 Emerge .eg files that say gate (2026-12-12: gate 129, gates 28, Gate 8, gated 7, GATE 4, gate_before_land 2, gatetype 1, GATE_BEFORE_CROSS 1); each file it names joins files: when its slice changes it
+    does: >-
+      Each place Emerge's code says gate is read: where it is a fixed pass or fail, it becomes an edge's constraints in a field (field.eg
+      propose, process.eg) so the relation adapts; where it is only a word, the word follows his. Slice a: the census written as a table
+      (file, line, what it does, field or word). The laws that name gates (AXIOMS §5.18) are his to rewrite, not the coder's.
+    relationalfield_out: "every gate in Emerge read and either a field's constraint or renamed; every suite unchanged"
+    open: "§5.18's wording (his)"
 decisions:
   W_D1_one_engine_an_api_channel_a_config_per_system:
     status: DECIDED 2026-12-02

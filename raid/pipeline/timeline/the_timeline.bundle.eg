@@ -1,0 +1,34 @@
+// the_timeline.bundle.eg — the parts of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f) wired in the DAG's order; emitted.
+use "./built.eg" as P0
+use "./architecture.eg" as P1
+use "./boundaries.eg" as P2
+use "./audio.eg" as P3
+use "./pipeline.eg" as P4
+use "./graphics.eg" as P5
+use "./shown.eg" as P6
+use "./models.eg" as P7
+
+let ORDER = ["built", "architecture", "boundaries", "audio", "pipeline", "graphics", "shown", "models"]
+
+fn step(name: string, have: map): map {
+  if name == "built" { return P0.run(have) }
+  if name == "architecture" { return P1.run(have) }
+  if name == "boundaries" { return P2.run(have) }
+  if name == "audio" { return P3.run(have) }
+  if name == "pipeline" { return P4.run(have) }
+  if name == "graphics" { return P5.run(have) }
+  if name == "shown" { return P6.run(have) }
+  if name == "models" { return P7.run(have) }
+  return {}
+}
+
+/** every part up to and including last, in order, each one's gives added to what the next has */
+fn through(last: string, have: map): map {
+  var h = have
+  for n in ORDER {
+    let out = step(n, h)
+    for k in keys(out) { h[k] = out[k] }
+    if n == last { return h }
+  }
+  return h
+}

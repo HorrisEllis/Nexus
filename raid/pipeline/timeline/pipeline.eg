@@ -1,0 +1,10 @@
+// pipeline.eg — part pipeline of spec the_timeline (spec.the_timeline, 0af15123a707e14547a25913a0fc577757b5fea573ca3f53c99da0149c1e1e2f), emitted by emerge/kinds/spec/emit.eg.
+// takes: the architecture · gives: a working pipeline · fails: a part whose held phases are not all done is not done · level 2
+// the field architecture->pipeline requires: gives the architecture; not a part whose held phases are not all done is not done; axiom nothing_lost; gives what stands
+// its body is pipeline.body.eg: as the spec states it, or the hole the build agents fill (pipeline.ask.eg)
+use "./pipeline.body.eg" as BODY
+
+let TAKES = ["the architecture"]
+let GIVES = ["a working pipeline"]
+
+fn run(have: map): map = BODY.the_timeline_pipeline(have)

@@ -1,0 +1,57 @@
+// the_timeline.check.eg — the relational fields of spec the_timeline as one program the automation engine runs (a script step):
+// with a part's name, only the edges that part gives on; one JSON line { ok, passed, failed, missing, failures }; the gate judges it (build-pieces: missing at most 0). Emitted.
+use "./the_timeline.bundle.eg" as B
+
+let HANDED = {}
+let a = args()
+var only = ""
+if len(a) > 0 { only = a[0] }
+var passed = 0
+var failed = 0
+var failures = []
+if only == "" or only == "built" {
+  if has(B.through("built", HANDED), "what stands") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "built->architecture: built gives what stands") }
+}
+if only == "" or only == "built" {
+  if has(B.through("built", HANDED), "what stands") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "built->shown: built gives what stands") }
+}
+if only == "" or only == "architecture" {
+  if has(B.through("architecture", HANDED), "the architecture") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "architecture->boundaries: architecture gives the architecture") }
+}
+if only == "" or only == "architecture" {
+  if has(B.through("architecture", HANDED), "the architecture") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "architecture->audio: architecture gives the architecture") }
+}
+if only == "" or only == "architecture" {
+  if has(B.through("architecture", HANDED), "the architecture") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "architecture->pipeline: architecture gives the architecture") }
+}
+if only == "" or only == "boundaries" {
+  if has(B.through("boundaries", HANDED), "boundaries held") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "boundaries->boundaries_held: boundaries gives boundaries held") }
+}
+if only == "" or only == "audio" {
+  if has(B.through("audio", HANDED), "audio of his own") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "audio->graphics: audio gives audio of his own") }
+}
+if only == "" or only == "pipeline" {
+  if has(B.through("pipeline", HANDED), "a working pipeline") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "pipeline->models: pipeline gives a working pipeline") }
+}
+if only == "" or only == "graphics" {
+  if has(B.through("graphics", HANDED), "eravos v2") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "graphics->eravos_v2_made: graphics gives eravos v2") }
+}
+if only == "" or only == "shown" {
+  if has(B.through("shown", HANDED), "shown") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "shown->is_shown: shown gives shown") }
+}
+if only == "" or only == "models" {
+  if has(B.through("models", HANDED), "genesis") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "models->reaches_genesis: models gives genesis") }
+}
+if only == "" {
+  if has(B.through("models", HANDED), "genesis") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state reaches_genesis has genesis") }
+}
+if only == "" {
+  if has(B.through("models", HANDED), "shown") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state is_shown has shown") }
+}
+if only == "" {
+  if has(B.through("models", HANDED), "eravos v2") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state eravos_v2_made has eravos v2") }
+}
+if only == "" {
+  if has(B.through("models", HANDED), "boundaries held") { passed = passed + 1 } else { failed = failed + 1; failures = push(failures, "end state boundaries_held has boundaries held") }
+}
+print(json({ ok: failed == 0 and passed > 0, passed: passed, failed: failed, missing: failed, failures: failures }))
