@@ -1,0 +1,15 @@
+field idea : idea id "idea.7a30d77b-2504-484e-8922-644128c1c750-idea" uuid "fb32bd6f-0dda-4d8c-8093-3551e65b9b0e" {
+  uuid = "7a30d77b-2504-484e-8922-644128c1c750"
+  slug = "genesis-is-a-spec-so-what-do-entry"
+  text = "genesis is a spec so what do entry??"
+  quotes = ["genesis is a spec so what do entry??"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797188884972
+  updatedAt = 1797188884972
+  said_on = "2026-12-13"
+}

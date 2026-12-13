@@ -1,0 +1,15 @@
+field idea : idea id "idea.42739c61-ed36-48ac-af3f-9e9fae412559-idea" uuid "9dc3fae1-4a49-40b2-8c0b-eb0598769da9" {
+  uuid = "42739c61-ed36-48ac-af3f-9e9fae412559"
+  slug = "okay-i-just-want-each-project-to-be-its-own"
+  text = "okay i just want each project to be its own."
+  quotes = ["okay i just want each project to be its own."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797188884938
+  updatedAt = 1797188884938
+  said_on = "2026-12-13"
+}
