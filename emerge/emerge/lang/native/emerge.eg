@@ -317,7 +317,7 @@ fn main() {
   }
   var main_path = ""
   var out = ""
-  var target = "linux"
+  var target = ""
   var i = 0
   while i < len(a) {
     if a[i] == "-o" and i + 1 < len(a) {
@@ -336,6 +336,12 @@ fn main() {
       main_path = a[i]
       i += 1
     }
+  }
+  // no target named: the core this compiler stands on (his 2026-12-13: "It's agnostic"; nothing chooses it)
+  if target == "" {
+    let h = platforms.here()
+    if not h.ok { raise("emerge: {h.why}") }
+    target = h.name
   }
   // the platform's core decides what the compiler used to decide by the target's name (his 2026-12-13: "Nothing should be hard coded.")
   let pcore = platforms.core(target)

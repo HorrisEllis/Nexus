@@ -2426,13 +2426,13 @@ payload:
       emerge/lang/native/bin/change.exe: ca111b98bead96bf9d6a954dab033faf4367903cf94fd3f86b044fffce4bed3c
       emerge/lang/native/bin/change.exe.lineage: 678e04fddc40da8efc30e5af550622de5445ad8bf75ca2665ee63feaff419402
       emerge/lang/native/bin/change.exe.sha256: c18c39131b4be223d5169fd3e3ae4b6645147d3b9d7680ed46f182bac7f7393e
-      emerge/lang/native/bin/emerge: bd680c78077f8f685ac6d2099380eaffa299e2786cc7d20a17ab8b60e041bb92
-      emerge/lang/native/bin/emerge.exe: 79371cb5eead8be4bcab369c3ebe1f4f805ccbc362985867fe5d2501f53a037d
-      emerge/lang/native/bin/emerge.exe.lineage: f10a15fc115563f568301a8e322b4d28ecd43866458bfddd259dfeefab0c416f
+      emerge/lang/native/bin/emerge: d8fa77ff54f0e5f97a7119bc89bfec09e6be80bba629a4536bf937b035e62474
+      emerge/lang/native/bin/emerge.exe: a76f26ec49a9d4262f05815535f7b12001e849c99ac38a2f9e91f4f27c4b8d43
+      emerge/lang/native/bin/emerge.exe.lineage: 378061bfa722b7e3532eff25067fb4f383b3d7c3a18ce24353ed38c655705945
       emerge/lang/native/bin/emerge.exe.lineage.html: 1903ca2e3dae10f0eec222dc8e1ec7a18484764c457463ea7f07702b55c6d57c
-      emerge/lang/native/bin/emerge.exe.sha256: 76d8a6e5d6fd9c21d1f5adfc790a88557bd9353b326c4c1f7b5896eb8276859e
-      emerge/lang/native/bin/emerge.lineage: f43e81da784b328481738e2eabefc09c540ea9fabff0843a4dcf227f74164e77
-      emerge/lang/native/bin/emerge.sha256: 91ac9d52d6b651a9112cad97b67c4f14f0325d06a7495f72a35eb165ff5f0997
+      emerge/lang/native/bin/emerge.exe.sha256: 1fa51c9d841a7917679bcc2c77181cb77b0327c3830de9adc37458edb4a916c1
+      emerge/lang/native/bin/emerge.lineage: 729e59c6c267f8e381b70fde58cf251cc21560dc5bd169932d955c17b488e437
+      emerge/lang/native/bin/emerge.sha256: 351734675929851ec278f4c8908257326e7af4a1e5b91408263dc15a9448b174
       emerge/lang/native/bin/encode.exe: 01871d91ecb6d92e4fa3d827ab0d279e8c71cd85e289d074e44f6839f828f192
       emerge/lang/native/bin/encode.exe.lineage: 8687c651e160f24739e88fe2a46a61a79cf97b396a9a907f8f04c7e6942ddf90
       emerge/lang/native/bin/encode.exe.sha256: edf68106904aa12abfb3e3e77f31ea1775db3c0b7d9e7015ce42fe4c227404ea
@@ -2445,7 +2445,7 @@ payload:
       emerge/lang/native/change_text.eg: 831795bffc4c9f7fe4edb4b9830ec5862cfcad72dbd825096ccc225b775d7603
       emerge/lang/native/check_env_text.eg: 32e6eda27da4a6b78ca24b5ef862dc6e289bf9470b87207158691c550321bfaf
       emerge/lang/native/check_text.eg: 0624e2cdb3e08f1b11c36cf1cd67a903c55674623ece08fd791281f16a872132
-      emerge/lang/native/codegen.eg: 4e23f6a295ea7cc273c4da1e9662869139c4aecfa26a2d593709e30469a13a9e
+      emerge/lang/native/codegen.eg: 6a13e1ff5300b4f20e0edea64234b3f152918f0c56e87b4282b61cf3519ca673
       emerge/lang/native/contract_text.eg: c582e9b8ecc0e9f07d292a4e2bc7f7c50c536a1ff9e697c38a9d1566fb7bdf00
       emerge/lang/native/convert_text.eg: 67423d9cd08cff100ae7d14716e434239d589a61be3b124fb13a7a2a5667f1b1
       emerge/lang/native/crf_text.eg: f0cbdb08a39b9bf78feea776245e0d74b243809f3728ec380ea850c1044fa2b4
@@ -2453,7 +2453,7 @@ payload:
       emerge/lang/native/defaults.eg: c7bcbc3ff81f7cf28103b2f509aab42f767d48ef8f3d3ebdbfb519f59ea6c935
       emerge/lang/native/elf.eg: 6cde0b848c06618474392eb5638d599082fdbbdf617b172c57562a2124c18516
       emerge/lang/native/embed.eg: d5d91204dbb3796042e6a5bd5a47ab46a6e994c7c6815da2488205e762aeebac
-      emerge/lang/native/emerge.eg: 9f6623cad89e62ed904f7935321c266785bbf2c8e0a6cfb7f2b6e500d12c4bb4
+      emerge/lang/native/emerge.eg: f48229e99bc7d4acfbda3bf8c08ad5a88b4a1811d31b3dc88139a8920d8e5123
       emerge/lang/native/encoder_text.eg: 5c4880ee506a7c24d87fcc4ce7b996b8b63f5f0f71a3515012d08a7b247e4e75
       emerge/lang/native/field_causal_text.eg: a8b9674090b6db9d272ba938c2dd2ff225fe4b08e745ec3a4298105e0fb93775
       emerge/lang/native/field_field_text.eg: 476ccc7a8b316694530b6d447d4fdce15e3f7ecbfd174bb3a990e3f5ae24f34f
@@ -2484,7 +2484,7 @@ payload:
       emerge/lang/native/observe_text.eg: 4ac45757eafc17dab60d0f6a082ffd7ccedb397ffb6ef8a47d9e37677a8ff28e
       emerge/lang/native/pe.eg: edac28ebc03360e30e1893c476fc00a6286a6e55d541fe78aec01393e34f7cba
       emerge/lang/native/prelude_text.eg: f26369aeb3715a82610a2a262db38534ba411f75a1a62f5c2879fda72089e1d0
-      emerge/lang/native/platforms.eg: d1b602a8cd043b1ebee658b81348a48f03f33dee1dd6c990289777e8e77503e9
+      emerge/lang/native/platforms.eg: cbdfaae1b317fc492231533670b09b6577f2b478675c7349fe3c4d52b09827c7
       emerge/lang/native/primitives_text.eg: 775617cf798667e61797fc35b3dff908b9fbcc96a1f9b2e364ca6ab84e18db69
       emerge/lang/native/regex_text.eg: 134c6af605dda86df6fb7bd9d96ee895e93bffb6bc9243ebcd659883b355730d
       emerge/lang/native/relationships.eg: 1535370ecb63e5148d2780212e30cb8d8982d2d1f06791b7b3d26c9cd4deea6b

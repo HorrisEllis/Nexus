@@ -4,6 +4,7 @@
 // program is built. A platform with no core file, or a core that declares no bundle, is refused by name; nothing is assumed in its place.
 //   core(target)   → { ok, name, parts, system, suffix, backslashes, doors, why }   the platform's core, every field required
 //   all_doors()    → every door any platform's core declares
+//   here()         → { ok, name, why }: the core whose system is the one this compiler was built for (the default; nothing chosen)
 //   bundle(target) → { ok, parts, why }
 use "../../../kinds/core/box.eg" as bx
 
@@ -38,6 +39,21 @@ fn all_doors() {
     }
   }
   return out
+}
+
+// the core this compiler stands on: the one whose system is the one this compiler was built for. Nothing is chosen: read from where it runs.
+// More than one such core, or none, is said; then --target names it.
+fn here() {
+  var found = []
+  for f in list_dir("emerge/kinds/core/platforms") {
+    if f ends_with ".eg" {
+      let c = core(slice(f, 0, len(f) - 3))
+      if c.ok and c.system == built_for() { found = push(found, c.name) }
+    }
+  }
+  if len(found) == 1 { return { ok: true, name: found[0], why: "" } }
+  if len(found) == 0 { return { ok: false, name: "", why: "no core declares system {built_for()}, the one this compiler was built for" } }
+  return { ok: false, name: "", why: "more than one core declares system {built_for()}: {join(found, ", ")}; name one with --target" }
 }
 
 fn bundle(target) {

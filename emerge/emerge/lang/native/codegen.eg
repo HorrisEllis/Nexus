@@ -1049,6 +1049,7 @@ fn gen_lambda(n) {
 // ── calls ────────────────────────────────────────────────────────────────────
 // builtin name → [runtime function, fewest arguments, most arguments]
 let BUILTINS = {
+  built_for: ["rt_b_len", 0, 0],
   len: ["rt_b_len", 1, 1], str: ["rt_b_str", 1, 1], repr: ["rt_b_repr", 1, 1], type_of: ["rt_b_type_of", 1, 1],
   json: ["rt_b_json", 1, 1],
   int: ["rt_b_int", 1, 1], num: ["rt_b_num", 1, 1], has: ["rt_b_has", 2, 2], get: ["rt_b_get", 2, 3],
@@ -1262,6 +1263,9 @@ fn gen_builtin_call(name, args) {
   if name == "idiv" and len(args) == 2 { return gen_idiv(args) }
   if (name == "f64_hi" or name == "f64_lo") and len(args) == 1 { return gen_f64_word(name, args) }
   if name == "f64_make" and len(args) == 2 { return gen_f64_word(name, args) }
+  // the system this program was written for, as its code generator knew it (his 2026-12-13: "It's agnostic": a program reads where it
+  // stands, nothing chooses it)
+  if name == "built_for" and len(args) == 0 { return gen_str({ type: "Str", parts: [TARGET] }) }
   let b = get(BUILTINS, name)
   if b == null { refuse("the builtin {name}") }
   surface_gate(name)
