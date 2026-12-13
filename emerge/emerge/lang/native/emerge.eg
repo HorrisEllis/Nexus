@@ -7,6 +7,7 @@ use "./front.eg" as front
 use "./codegen.eg" as cg
 use "./rt_text.eg" as rt_text
 use "./rt_win_text.eg" as rt_win_text
+use "./platforms.eg" as platforms
 use "./prelude_text.eg" as prelude_text
 use "./box_text.eg" as box_text
 // 2026-12-12 — Emerge's own maths (lang/core/math.eg: fdlibm's sin, exp, ln, pow … through f64_hi/f64_lo/f64_make), carried as <emerge>/math.eg
@@ -347,9 +348,19 @@ fn main() {
     if out ends_with ".eg" { out = slice(out, 0, len(out) - 3) }
     if target == "windows" { out = out + ".exe" }
   }
-  // CIE12: on Windows the runtime is rt.eg with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls)
-  var rt_src = rt_text.TEXT
-  if target == "windows" { rt_src = rt_src + "\n" + rt_win_text.TEXT }
+  // RB2 slice a: the runtime is the bundle the platform's core declares (platforms.eg), its parts joined in order; on Windows that is rt.eg
+  // with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls), as before (CIE12)
+  let part_text = { rt: rt_text.TEXT, rt_win: rt_win_text.TEXT }
+  let declared = platforms.bundle(target)
+  if declared == null { raise("emerge: no platform core declares a runtime bundle for target {target}") }
+  var rt_src = ""
+  var pi = 0
+  for pn in declared {
+    if not has(part_text, pn) { raise("emerge: the {target} core's bundle names {pn}, which this compiler does not carry") }
+    if pi > 0 { rt_src = rt_src + "\n" }
+    rt_src = rt_src + part_text[pn]
+    pi += 1
+  }
   load("<runtime>/rt.eg", true, rt_src)
   load_as("<prelude>", false, prelude_text.TEXT, "prelude")
   MAIN_PATH = normalize(main_path)

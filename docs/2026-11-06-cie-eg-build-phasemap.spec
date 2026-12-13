@@ -515,6 +515,15 @@ phases:
       the program's own (<project>.eg), or both nested (the program's core inside the platform's); (b) whether the declaration is a box in the
       core file (`field primitives : bundle ...`), read as data like spec.kind.eg's shape.
     proof: "the same programs byte-identical before and after (hello, the compiler's fixed point, EGX goldens, the riff's hash); the Windows bundle chosen by the core's declaration, not by the compiler's if; each primitive file's bytes listed"
+    status_slice_a: "BUILT 2026-12-13 (0.60.901): each platform's core declares its runtime bundle as data (emerge/emerge/lang/native/platforms.eg); the compiler joins the parts the target's bundle names, the hardcoded if target == windows gone; programs byte-identical before and after on both targets (emg33-cli, terrain, narrow tests); compiler fixed point 3e87c7ed"
+    expanded_2026_12_13: >-
+      His words that drive the slices after a: "Everything I said today is for emerge. Each layer as a constrain field, each relational field
+      is the interaction point between points. Each component is a bundle of its previous layer. Each component is a field, structured by the
+      bundle of then previous but not strictly limited by it ... That's each component, each layer, each core, each project." · "Yeah that's
+      why we need to change it. The compiler updates previous iterations automatically and the language encoder is modular. A field also. The
+      shape of the structure is the constraints. The field is the contents." Read (the coder's, to confirm): slice b, the program's own core
+      (<project>.eg) declares its bundle nested in the platform's; slice c, rt.eg split into its parts by what they do, each a member of the
+      bundle; with W7, a changed bundle propagates to what was built from it.
     decided_2026_12_12: >-
       His answers to the two readings (2026-12-12, asked which core declares the bundle and how): (a) "Both, nested": the platform's core
       (Linux, Windows, bare metal, WebAssembly) declares the primitives it gives, and the program's own <project>.eg core sits inside it and
