@@ -48,3 +48,38 @@ Open (his):
   2. "then each projects": the projects outside Nexus (Looking Glass, Emergence, ...) hooked into RAID too, as SV5 reads it?
   3. intelligence's parts: all into RAID as modules, or some into Cortex (its memory side)?
   4. Where to begin: SV0 (the counter) first, or SV2 (versionium end to end) first?
+
+// ── 2026-12-13 (b) — start with what is between the systems; intelligence a module of RAID (his) ──
+// James Brooks, 2026-12-13: "just start with inbetween each system. look at the phases for making intelligence a module for raid."
+// Open 1 ANSWERED: the gates between the systems first (not every gate inside one).
+
+The between, measured 2026-12-13 (lib/system-boundary.js census, requires only; an .eg `use` is not counted, a route call is not):
+  184 system to system, 255 lib up into a system, 790 systems into lib. The system-to-system pairs, most first: raid→cortex 19,
+  cortex→raid 13, raid→emerge 11, orchestrator→cortex 10, raid→intelligence 10, raid→cos 9, clear-glass→cos 8, cos→emerge 8,
+  guardian→intelligence 8, intelligence→cortex 7, orchestrator→raid 7, raid→loom 7, clear-glass→emerge 6, cos→raid 6, intelligence→emerge 5,
+  versionium→cortex 5, then 26 pairs of 4 or fewer. (On 2026-11-13 the same census gave 150 system to system.)
+  Each of these becomes, in turn, a relation in RAID's field: the asking system asks RAID by the other's hook (field.eg hook_in, the
+  crossing in the ledger), never a require into its folder. Into emerge: Emerge is the language every system is written in, not a system
+  to ask (open 5).
+
+The phases for intelligence as a module of RAID, found (none is a phase of its own yet):
+  - raid/core/systems.eg (2026-12-09, his: "i feel like the intelligence system should be a module of raid") already lists "intelligence"
+    among RAID's modules, so make_cores gives it no core; its folder is still intelligence/ at the top (648 files).
+  - architecture-spec ADDENDUM 2026-12-12: "intelligence becomes a module of raid"; today: "intelligence isn't a system anymore".
+  - intelligence/phases/ (its own 30-odd maps, 2026-08 to 2026-11, e.g. 2026-11-05-sovereignty SV5, 2026-11-26-raid-queue-and-signal-field
+    RQ3-RQ7) and docs/2026-11-05-intelligence-data-pipeline-phasemap.spec: they build inside intelligence; none moves it.
+  - Not in systems.eg: inference (named a system 2026-12-12, guardian its engine). Filed here as missing (open 6).
+  What reaches into intelligence/ by require, 2026-12-13: 70 files (tests 32, lib 17, raid 8, guardian 6, orchestrator 4, versionium 1,
+  diagnostic 1, architect 1); 350 files name the path at all (specs, docs, data). Out of it: cortex 7, emerge 5.
+
+  IM1 intelligence moves under RAID: intelligence/ → raid/intelligence/, one move, every require and path to it changed with it (the 70,
+      then the 350 names); raid→intelligence (10) stops being a crossing. Proof: the census's raid→intelligence pair gone, its tests passing.
+  IM2 the systems that reached into it ask RAID instead: guardian (8, and guardian goes into inference as its engine), diagnostic (4),
+      versionium (3); orchestrator (4) and architect (2) are not moved, they go with SV3.
+  IM3 what intelligence reached for: cortex (7) through RAID's field (cortex hooked in), not a require.
+  IM4 its hooks join RAID's core: raid.eg's word names intelligence's hooks; its interaction-contract.json and registry-components.js fold
+      into RAID's (one contract, one registry).
+
+Open (his), added:
+  5. Requires into emerge/ (the language): allowed like lib, or asked through RAID too?
+  6. inference is not in raid/core/systems.eg: add it as a system (with guardian its engine)?
