@@ -1,0 +1,15 @@
+field idea : idea id "idea.cf411b06-ff69-4da9-a498-e32f70fc9f15-idea" uuid "badb70a5-5ac2-4685-8f3b-75323ae4183f" {
+  uuid = "cf411b06-ff69-4da9-a498-e32f70fc9f15"
+  slug = "like-look-at-those-benchmarks-like-where-do-i-go-n"
+  text = "like look at those benchmarks. like where do i go next? like changes should always be the deepest as possible when there is a problem. look at todays proof of competency entry."
+  quotes = ["like look at those benchmarks. like where do i go next? like changes should always be the deepest as possible when there is a problem. look at todays proof of competency entry."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797189713823
+  updatedAt = 1797189713823
+  said_on = "2026-12-13"
+}
