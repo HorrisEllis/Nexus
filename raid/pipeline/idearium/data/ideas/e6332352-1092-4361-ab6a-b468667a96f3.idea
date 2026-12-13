@@ -1,0 +1,15 @@
+field idea : idea id "idea.e6332352-1092-4361-ab6a-b468667a96f3-idea" uuid "7b22d74b-7155-45a6-88cf-d97b0838c653" {
+  uuid = "e6332352-1092-4361-ab6a-b468667a96f3"
+  slug = "like-i-want-outputs-to-be-their-own-thing-changes-"
+  text = "like i want outputs to be their own thing. changes to emerge need to go to the spec first when needed then ripple to the core. then update emergent graphics. what about an api for both?"
+  quotes = ["like i want outputs to be their own thing. changes to emerge need to go to the spec first when needed then ripple to the core. then update emergent graphics. what about an api for both?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797190036071
+  updatedAt = 1797190036071
+  said_on = "2026-12-13"
+}
