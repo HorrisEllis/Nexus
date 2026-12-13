@@ -1,0 +1,15 @@
+field idea : idea id "idea.7c8b7109-b6a7-437a-9df9-31398eaa4708-idea" uuid "472e3c90-d16e-4dd7-8a8d-8b9afe688f63" {
+  uuid = "7c8b7109-b6a7-437a-9df9-31398eaa4708"
+  slug = "okay-i-need-to-be-able-to-make-these-compartments-"
+  text = "okay i need to be able to make these compartments in cos. like cos ui should be importing from the cores of each project. reading the crf-cie-eg."
+  quotes = ["okay i need to be able to make these compartments in cos. like cos ui should be importing from the cores of each project. reading the crf-cie-eg."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797191239032
+  updatedAt = 1797191239032
+  said_on = "2026-12-13"
+}

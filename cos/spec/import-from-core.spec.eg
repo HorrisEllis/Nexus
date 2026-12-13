@@ -1,0 +1,78 @@
+// cos/spec/import-from-core.spec.eg — a compartment made in COS from a project's own core, read as CRF-CIE-EG (compiled by Emerge's spec
+// compiler, kinds/spec/compile.eg). MAPPED: no part built.
+// James Brooks, 2026-12-13: "okay i need to be able to make these compartments in cos. like cos ui should be importing from the cores of each
+// project. reading the crf-cie-eg." · earlier the same day: "idearium and cos tracks projects." · "each system needs to be its own." ·
+// "managed by cos like a virtual machine ... moved, ran, start, stopped."
+// Found before writing it (read in the code, 2026-12-13): COS's Add system already imports a folder outside Nexus (cos/manager/add-system.js
+// checkImport, SC4), and the supervisor reads a folder's compartment.eg through Emerge (cos/declaration/read.eg, bin/read.exe) or its .cos /
+// compartment.json. Nothing reads a project's core. Two projects have one (Emergence: emergence.core.eg; Emerge: kinds/core/emerge.eg);
+// EmergentGraphics and Pillar have none yet (Emerge's emerge.spec API1, pillar.spec PA1). No core says how its project runs yet.
+field import_from_core : spec id "spec.cos.import_from_core" uuid "73fbe4f8-5ddc-402d-992e-6c059a0fe848" {
+  field identity : identity id "spec.cos.import_from_core.identity" uuid "c652f471-eaf1-4e42-916c-6933d98841c3" {
+    name = "import_from_core"
+    kind = "program"
+    file = "cos/declaration/read.eg"
+  }
+  field context : context id "spec.cos.import_from_core.context" uuid "ed6b2bdc-c943-4f62-8083-3a6008de0879" {
+    sources = ["cos/declaration/read.eg", "cos/manager/add-system.js", "cos/manager/supervisor.js"]
+    history = "COS imports outside folders by their .cos node, compartment.json or compartment.eg (SC4, 0.60.380; compartment.eg through Emerge 0.60.770). A project's core (CRF-CIE-EG, 0.60.908 for Emerge, 2026-12-13 for Emergence) is not read."
+    relationships = ["each project's core: what it is, what it stands on (pinned by hash), what it offers (API1)", "COS's supervisor: runs, starts, stops what it declares", "COS's UI: the Add system form", "<emerge>/box.eg and read_file: the core read as CRF-CIE-EG"]
+    his = ["okay i need to be able to make these compartments in cos. like cos ui should be importing from the cores of each project. reading the crf-cie-eg.", "idearium and cos tracks projects.", "managed by cos like a virtual machine ... moved, ran, start, stopped."]
+  }
+  field intent : intent id "spec.cos.import_from_core.intent" uuid "afd3933b-cca0-4ea6-b440-e93529ab563e" {
+    functions = ["read", "import"]
+    capabilities = ["find a project's core in a folder", "read it as CRF-CIE-EG, its causes kept", "make the compartment from it in COS's UI, one click, no typing", "show what the core says: what it stands on, what it offers, how it runs, what is missing"]
+    purpose = "every project made a COS compartment from its own core, so COS tracks it, runs it, starts and stops it, and nothing about it is typed in twice"
+  }
+  field contract : contract id "spec.cos.import_from_core.contract" uuid "0bdf9eac-b0b5-4dca-b13c-c378bca49f88" {
+    holds = ["the core is the only source: COS writes nothing into the project's folder", "read by Emerge, not JavaScript (his 2026-12-05: no json, emerge only)", "nothing hardcoded: which file is a core is read from its kind (a top box of kind core), never a file name list", "a core with no way to run is imported as a compartment that is tracked, not run, and the gap is named", "a pin whose hash does not match is shown, never hidden"]
+  }
+  field end_state : end_state id "spec.cos.import_from_core.end_state" uuid "a0bacaef-dabd-4483-9a1f-4592f785e098" {
+    field imported : expectation id "spec.cos.import_from_core.end_state.imported" uuid "3057e62d-63be-436a-bc93-c91cf21c9e95" {
+      needs = ["compartment"]
+    }
+    field shown : expectation id "spec.cos.import_from_core.end_state.shown" uuid "51a6ee07-0979-41d1-ab1b-484de601e497" {
+      needs = ["view"]
+    }
+  }
+  field parts : parts id "spec.cos.import_from_core.parts" uuid "701dc076-0fb1-4905-9ac7-b3a80b91b1b5" {
+    // handed in by the person, given by no part: the project's folder (picked in COS's UI)
+    handed = ["folder"]
+    field find : part id "spec.cos.import_from_core.parts.find" uuid "eb414636-6861-47e5-8808-96b2f025ff85" {
+      takes = ["folder"]
+      gives = ["core text"]
+      fails = "no file in the folder whose top box is of kind core"
+      level = 0
+    }
+    field read : part id "spec.cos.import_from_core.parts.read" uuid "ac9be79c-55f4-439b-888c-e2dc36a70118" {
+      takes = ["core text"]
+      gives = ["core"]
+      fails = "a core that does not decode as CRF-CIE-EG or does not parse as boxes"
+      level = 1
+    }
+    field declare : part id "spec.cos.import_from_core.parts.declare" uuid "c64bb6bd-e4a8-4feb-a0ee-f6a5bb120dea" {
+      takes = ["core"]
+      gives = ["declaration", "gaps"]
+      fails = "a declaration with a field the core does not state"
+      level = 2
+      open = ["a core's way to run (a box of kind run: entry, command, port, health) is new: no core has one yet; until then, tracked not run"]
+    }
+    field add : part id "spec.cos.import_from_core.parts.add" uuid "4cbf6a9f-dce7-4b80-99b8-a18e4c5ffbbe" {
+      takes = ["declaration"]
+      gives = ["compartment"]
+      fails = "a name already declared, or a folder already imported"
+      level = 3
+      reuse = "cos/manager/add-system.js checkImport and runImport (SC4), with a core as one more way a folder declares itself"
+    }
+    field view : part id "spec.cos.import_from_core.parts.view" uuid "1de2e786-afc5-4f7a-80a2-4eeb993ebeac" {
+      takes = ["core", "gaps"]
+      gives = ["view"]
+      fails = "a pin, offer or gap of the core not shown"
+      level = 3
+      open = ["COS's UI Add system form: 'from a project's core', a folder picked, the core shown before the one click"]
+    }
+  }
+  field axioms : axioms id "spec.cos.import_from_core.axioms" uuid "194aa3df-22a0-4b10-a1f6-3b97bd57bae7" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+  }
+}
