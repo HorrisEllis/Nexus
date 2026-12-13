@@ -7,6 +7,9 @@
 // checkImport, SC4), and the supervisor reads a folder's compartment.eg through Emerge (cos/declaration/read.eg, bin/read.exe) or its .cos /
 // compartment.json. Nothing reads a project's core. Two projects have one (Emergence: emergence.core.eg; Emerge: kinds/core/emerge.eg);
 // EmergentGraphics and Pillar have none yet (Emerge's emerge.spec API1, pillar.spec PA1). No core says how its project runs yet.
+// Later the same day (his): a new project starts as a spec on genesis (EmergentGraphics spec/new-project.spec.eg), and genesis already has a
+// compartment block, "the compartment is for cos" (his 2026-12-10, Emerge kinds/spec/genesis.template.eg). So the way to run that declare
+// reads is that block, not a new one.
 field import_from_core : spec id "spec.cos.import_from_core" uuid "73fbe4f8-5ddc-402d-992e-6c059a0fe848" {
   field identity : identity id "spec.cos.import_from_core.identity" uuid "c652f471-eaf1-4e42-916c-6933d98841c3" {
     name = "import_from_core"

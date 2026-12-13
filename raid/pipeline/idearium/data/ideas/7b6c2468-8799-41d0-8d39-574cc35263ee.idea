@@ -1,0 +1,15 @@
+field idea : idea id "idea.7b6c2468-8799-41d0-8d39-574cc35263ee-idea" uuid "3313e7a4-432f-4d2e-86d8-41b9cf03ea6c" {
+  uuid = "7b6c2468-8799-41d0-8d39-574cc35263ee"
+  slug = "im-saying-when-we-make-a-new-project-in-the-studio"
+  text = "im saying. when we make a new project in the studio. it starts with a core like i want that to be a spec. like the spec defines the structure for the fields. i want to be able to pick genesis and have it build from the bottom up. the core, which would be the foundation, what the ui would interact with through the crf-cie-eg using the relational field. makes the ui disposable. but the same eg file can adapt and change which is the point of crf-cie-eg is so it doesnt break the rest of the project, can be reversed, iterations that don't regress, stable debugging from warp and the event ledgers. its all tracked in the core and build from it like a  event bus but its the relational field"
+  quotes = ["im saying. when we make a new project in the studio. it starts with a core like i want that to be a spec. like the spec defines the structure for the fields. i want to be able to pick genesis and have it build from the bottom up. the core, which would be the foundation, what the ui would interact with through the crf-cie-eg using the relational field. makes the ui disposable. but the same eg file can adapt and change which is the point of crf-cie-eg is so it doesnt break the rest of the project, can be reversed, iterations that don't regress, stable debugging from warp and the event ledgers. its all tracked in the core and build from it like a  event bus but its the relational field"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797191673740
+  updatedAt = 1797191673740
+  said_on = "2026-12-13"
+}
