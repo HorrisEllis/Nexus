@@ -28,6 +28,33 @@ spec:
   components: []   # the idea's components, as they are added to registry-components.js
   generated: [interaction-contract (GET /contract), event-taxonomy, node-index, bundles]
 
+# ── ADDENDUM 2026-12-13 — the layers, and what builds them: emergence, not a model (his) ──
+# James Brooks, 2026-12-13, asked whether Nexus should code Emerge with the 3B models, layer by layer: "Okay we need to separate the layers I
+# feel like I'm getting them confused. With emerges core. I'm thinking of: Each layer is a bundle of its next layer beneath it. Or each layer,
+# builds each piece of the next, relational field to relational field. Builds from the bottom up, constraints for the field would be defined by
+# the schema or spec right? From the spec compiler, using the smallest representable unit for each piece." Then, on the coder's reading below:
+# "Yes this is emergence. It's not reliant on 3bs. Builds in structure using the meaning not the words".
+# Three relations between layers, kept apart (the coder's separation of his words, confirmed by his "Yes"):
+#   bundle      what a layer IS: a bundle of pieces of the layer beneath (RB2, his 2026-12-12: "Both, nested"; "bundles are every level").
+#   build       how a layer COMES TO BE: each piece built from the pieces beneath, relational field to relational field, bottom up.
+#   constraint  what keeps a piece RIGHT: the spec (what the whole must do, its contract), the schema (the shape each piece must have), the
+#               template (a default fill); his 2026-12-10: "specs, schemas, templates, define the shape of the structure of the field."
+# The spec compiler goes top down (the spec decomposed to the smallest representable unit for each piece); the building goes bottom up from
+# those units. A piece is built from meaning, not words: the field narrows each node by its constraints until it is one
+# (emerge/emerge/field/narrow.eg, WARP 2, built 2026-12-09: "it calls no model"). A model is never the builder: where the constraints leave a
+# few, a small model or a template may pick among them (narrow's o.pick); where they leave none, the gap is named and asked. A layer above is
+# bundled from checked pieces, never generated.
+# Emerge's layers, bottom to top (the coder's reading from the code, put to him 2026-12-13; his "Yes"):
+#   1 bytes ........ CRF-CIE-EG, Emerge's own encoding (crf.eg, AD15) ............................................. BUILT
+#   2 language ..... .eg and the native compiler (emerge/emerge/lang/native) ......................................... BUILT
+#   3 kinds ........ emerge/kinds, one file each (AD14) .................................................................. BUILT
+#   4 fields ....... nodes are fields, edges constraints (field/process.eg, W6); narrowing (field/narrow.eg) ......... BUILT
+#   5 a core ....... defined by kind, declaring its bundle ................................................... NOT BUILT (RB2)
+#   6 a system ..... <system>.eg, the core replacing server.js ........................................ NOT BUILT (no phase yet)
+#   7 Nexus ........ the systems together
+# Open, to his reading: whether "meaning" is held only by the constraints a node carries, or also by what a piece is FOR (its place in the
+# contract); narrow.eg reads both (constraints, and the contract's pulls), and this addendum assumes both.
+
 # ── ADDENDUM 2026-12-12 — his architecture, in Emerge's own spec, with what is built and what is not (his) ──
 # James Brooks, 2026-12-12: "im saying update the emerge spec. did my architerual direction get imp,eminet" · earlier the same day: "IM SAYING THE
 # 12-10. DO THOSE." · "UPDATE THE SPEC SHOULD UPDATE THE RESR" · "LIKE THE EMERGE SPEC". This file is Emerge's system spec; it had none of his
