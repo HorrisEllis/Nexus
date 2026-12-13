@@ -454,3 +454,20 @@ spec:
   # Gates as working memory (his, 2026-12-02: "everything from the agent tools langs in the gate and or mental model"; EMB8 the gate is the
   #   context): the core loop's step in the build (raid/pipeline/code-piece.eg) reads the gate's memory first (its tries, why each failed, its
   #   best) and writes its own tries back, so the gates compound ("intelligent gates that compound").
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — RAID runs every project's tests and benchmarks, read from each project's core (his) ──
+# James Brooks, 2026-12-13: "i would love raid to be able to run tests on all these. like benchmarks. and stuff. we were testing emg33" ·
+# "like i want to make sure this is all organized, isolated, clear lines of seperation." Written before it is built.
+#   RT1 the projects say their tests .. RAID reads only what a project's own core declares (Emergence's core already names its 12 tests and
+#                                        its zips, 2026-12-13; Emerge's and EmergentGraphics' cores to declare theirs the same way). It never
+#                                        reaches into a project's folders past what its core names: the line of separation is the core.
+#   RT2 one run, every project ........ RAID builds each test with the Emerge release that project's core pins, runs it, and writes each
+#                                        result as a crossing (its cause: the project, the commit, the compiler's hash) in its ledger.
+#   RT3 benchmarks over time ........... a benchmark is a test with numbers (the codec benchmark of 2026-12-12; the audio kernels' speed; the
+#                                        compiler's fixed point and build time); each number read against its own history with sigma and delta
+#                                        (0.60.907), so a slower build or a bigger file is said, not missed.
+#   RT4 the format's benchmark ......... the audio and video .eg format against every codec (Emergence docs/benchmarks/2026-12-12), rerun by
+#                                        RAID from its scripts and recipes, kept in the repository it measures (today its files are only in his
+#                                        downloads). Its name: EMG33 today; his name for it is open (his: "emc33 needs to be named something
+#                                        different").
+# Order: RT1 → RT2 → RT3 → RT4. Proof for each before it is called built: a run listed on his screen with every project, its pass and fail.

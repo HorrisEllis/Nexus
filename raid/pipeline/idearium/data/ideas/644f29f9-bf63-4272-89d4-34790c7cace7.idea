@@ -1,0 +1,15 @@
+field idea : idea id "idea.644f29f9-bf63-4272-89d4-34790c7cace7-idea" uuid "d2214f31-6ab3-48de-8a9b-fd13ce205f25" {
+  uuid = "644f29f9-bf63-4272-89d4-34790c7cace7"
+  slug = "like-i-want-to-make-sure-this-is-all-organized-iso"
+  text = "like i want to make sure this is all organized, isolated, clear lines of seperation. like emergence got built using emerge, and the ui didn't use egx originally and now is."
+  quotes = ["like i want to make sure this is all organized, isolated, clear lines of seperation. like emergence got built using emerge, and the ui didn't use egx originally and now is."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797188547868
+  updatedAt = 1797188547868
+  said_on = "2026-12-13"
+}
