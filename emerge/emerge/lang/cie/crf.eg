@@ -14,6 +14,8 @@
 // one record. Nothing here holds numbers of its own: the observer's tunables are lang/core/primitives.eg's.
 //   constraint_field(name, ledger, seed, constraints) → a constraint field (seed: its state before any crossing)
 //   cross(g, t)        → { field, verdict: { admitted, refused, gaps, why }, seq }    t: { id, set: { <key>: value }, cause } (cause required)
+//   measured(g)        → the field with sigmas and deltas on (MOD-SIGMA-DELTA, sigma_delta.eg; his 2026-12-13): cross then also gives
+//                        measure: { declared: { sigma, delta, … }, learned: { <path>: { sigma, delta, … } }, drift }, written with the crossing
 //   state_of(g)        → the state
 //   reading(path)      → null (an empty ledger) · { ok: false, why } · { ok, regime, coherence, friction, resonance, entropy, seq, hold }
 //   entries_of(path)   → the ledger's entries, parsed
@@ -31,6 +33,7 @@ use "./ledger.eg" as L
 use "./observe.eg" as OB
 use "../core/primitives.eg" as PR
 use "../../../kinds/core/box.eg" as bx
+use "./sigma_delta.eg" as SD
 
 /** the value at a dotted path of a map, or null */
 fn at_path(m, p) {
@@ -66,7 +69,16 @@ fn as_check(c) {
 fn constraint_field(name, ledger, seed, constraints) {
   var cs = []
   for c in constraints { cs = push(cs, as_check(c)) }
-  return { name: name, ledger: ledger, field: F.field(seed, cs) }
+  return { name: name, ledger: ledger, field: F.field(seed, cs), constraints: constraints }
+}
+
+/** the field with sigmas and deltas on (MOD-SIGMA-DELTA, lang/cie/sigma_delta.eg): every crossing from here is measured against the
+ *  spec's bands and against what this field learned from its own ledger; the measure is written with the crossing. Off unless asked. */
+fn measured(g) {
+  var ng = {}
+  for k, x in g { ng[k] = x }
+  ng.measure = SD.start(g.name, get(g, "constraints", []), entries_of(g.ledger))
+  return ng
 }
 
 fn state_of(g) = F.state_of(g.field)
@@ -88,10 +100,19 @@ fn cross(g, t) {
   var body = { name: g.name, id: get(t, "id", null), cause: get(t, "cause", null), set: get(t, "set", {}), message: v.why }
   if kind == "rejected" { body.constraint = v.refused[0].id }
   if kind == "gap" { body.constraint = v.gaps[0].id }
+  var mr = null
+  if has(g, "measure") {
+    var next = clone(F.state_of(g.field))
+    for k in keys(get(t, "set", {})) { next[k] = t.set[k] }
+    mr = SD.measure(g.measure, next, get(t, "set", {}))
+    body.measure = SD.brief(mr)
+  }
   let seq = write(g.ledger, kind, body)
   var ng = {}
   for k, x in g { ng[k] = x }
   ng.field = r.field
+  if mr != null and v.admitted { ng.measure = SD.grow(g.measure, get(t, "set", {})) }
+  if mr != null { return { field: ng, verdict: v, seq: seq, measure: mr } }
   return { field: ng, verdict: v, seq: seq }
 }
 
@@ -105,7 +126,10 @@ fn reading(path) {
   let r = OB.observe(es, { observe: PR.observe, gaps: PR.gaps, signals: PR.signals })
   if not r.ok { return { ok: false, why: "its ledger does not verify at entry " + str(r.verify.seq) + ": " + str(r.verify.reason) } }
   let n = r.field.now
-  return { ok: true, regime: n.regime, coherence: n.coherence, friction: n.friction, resonance: n.resonance, entropy: n.entropy, seq: r.head.seq, hold: r.field.hold }
+  // the last crossing's sigmas and deltas, when the field is measured (MOD-SIGMA-DELTA); null when it is not
+  var m = null
+  for e in es { if type_of(get(e, "body", null)) == "map" and has(e.body, "measure") { m = e.body.measure } }
+  return { ok: true, regime: n.regime, coherence: n.coherence, friction: n.friction, resonance: n.resonance, entropy: n.entropy, seq: r.head.seq, hold: r.field.hold, measure: m }
 }
 
 // ── the way in, from outside: a system's hooks, and an ask crossing into it (was the drawbridge kind's code) ──

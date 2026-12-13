@@ -810,6 +810,14 @@ stays the ratchet; the wall is the proof.
   # deviation of each crossing (DB28 a), the compiler calling it on every build (DB31), Versionium answering the asks (DB27), the canvas
   # drawing the ledger (DB30).
 
+  # ── ADDENDUM 2026-12-13 (0.60.907) — DB28 (a) built: sigmas and deltas, a module of CRF-CIE-EG (his) ──
+  # James Brooks, 2026-12-13: "can we add sigmas and deltas to crf--cie-eg, as a module, that would increase capability immensely" ·
+  # "changing the spec is meant to change the core and vise versa." · "this needs to start being built." Built in the Emerge repo first
+  # (c414fa3): emerge/emerge/lang/cie/sigma_delta.eg (MOD-SIGMA-DELTA, a module per DB31 c), crf.eg measured(g). Each crossing measured
+  # against the spec's bands (synth) and the field's own learned baseline from its ledger (wave, the deviation DB28 a named); drift where the
+  # learned band has gone past the declared one. Cost measured: +35 % time, +75 % ledger at 200 crossings. Open: drift driving the spec
+  # change (W7 through kinds/core/shape.eg), the compiler enabling it per system by declaration (DB31 c), Versionium (DB27).
+
   # ── ADDENDUM 2026-12-09 (0.60.813) — RAID's modules, the canvas from Emerge, the compiler carrying CRF-CIE-EG, EGX the test surface (his) ──
   # James, 2026-12-09: "copilot is the front door to nexus. raid is the orchastrator with copilot. then the pipeline is what work runs through,
   # automation engine is what maps workflows, the canvas is the map of it all. making it all explicit. node based canvas. step by step, planning,

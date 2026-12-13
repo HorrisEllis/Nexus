@@ -1,0 +1,157 @@
+// lang/cie/sigma_delta.eg — sigmas and deltas, a module of CRF-CIE-EG (MOD-SIGMA-DELTA; DB28 a, DB31 c).
+// James Brooks, 2026-12-13: "can we add sigmas and deltas to crf--cie-eg, as a module, that would increase capability immensely" · on
+// measuring against both the spec's bands and the learned baseline: "i guess?" · "this needs to start being built." · the same day:
+// "changing the spec is meant to change the core and vise versa. this is to make it future proof. changes to the core ripple out."
+// Earlier, his (2026-11-07, CF1): "Deltas measure gaps and sigmas measure deviation" · "Sigmas and deltas are how nexus finds gaps, measures
+// tension or friction. It's meant to be an agnostic way to systems think."
+// Every crossing of a measured constraint field is measured twice, by instruments Emerge already has (reused, not rewritten):
+//   declared  against what the spec declares: each data constraint with both min and max (or expected and band) is a band, measured by
+//             field/synth.eg position(): sigma the weighted deviation inside the bands (0 = as declared, 1 = at an edge), delta how many
+//             are outside or unknown (unknown is a gap, never a pass).
+//   learned   against what the core has learned: each number the crossing sets, measured by field/wave.eg measure() against the values
+//             this field admitted before (read from its own ledger): sigma its departure from the learned middle, delta how far past the
+//             band its own peaks hold. A value with no crest and trough behind it yet is not measured (measured: false), never 0.
+//   drift     where the two disagree: a declared band the learned band has gone past. The core has moved from its spec; the signal for
+//             the spec to change (or the core to be brought back). Map and terrain, read both ways (OH4).
+// Pure: the same constraints, ledger entries and state give the same measure. Nothing here writes; crf.eg writes the measure with the
+// crossing into the ledger. Nothing hardcoded: bands are the spec's, baselines the field's own.
+//   start(name, constraints, entries) → a measure: { declared: synth field or null, bands, series }   (series: path → admitted values)
+//   measure(m, next, set) → { declared, learned, drift }   next: the state the crossing would make; set: what it sets
+//   grow(m, set)          → the measure with an admitted crossing's numbers learned
+//   brief(r)              → what is written in the ledger with the crossing: { sigma, delta, learned, drift }
+use "../../field/synth.eg" as SY
+use "../../field/wave.eg" as W
+
+fn is_num(x) = x != null and type_of(x) == "num"
+
+/** the value at a dotted path of a map, or null */
+fn at_path(m, p) {
+  var v = m
+  for part in split(p, ".") {
+    if v == null or type_of(v) != "map" or not has(v, part) { return null }
+    v = v[part]
+  }
+  return v
+}
+
+/** every number in a map, by its dotted path */
+fn leaves(m, prefix) {
+  var out = {}
+  if m == null or type_of(m) != "map" { return out }
+  for k in keys(m) {
+    let v = m[k]
+    var p = k
+    if prefix != "" { p = prefix + "." + k }
+    if is_num(v) { out[p] = v }
+    else if v != null and type_of(v) == "map" {
+      let sub = leaves(v, p)
+      for q in keys(sub) { out[q] = sub[q] }
+    }
+  }
+  return out
+}
+
+/** a data constraint's band, or null: { path, lo, hi, expected, band, weight } */
+fn band_of(c) {
+  if has(c, "check") or not has(c, "field") { return null }
+  let w = get(c, "weight", 1)
+  if has(c, "expected") and is_num(c.expected) {
+    let b = get(c, "band", 0)
+    return { path: str(c.field), lo: c.expected - b, hi: c.expected + b, expected: c.expected, band: b, weight: w }
+  }
+  if has(c, "min") and has(c, "max") and is_num(c.min) and is_num(c.max) {
+    return { path: str(c.field), lo: c.min, hi: c.max, expected: (c.min + c.max) / 2, band: (c.max - c.min) / 2, weight: w }
+  }
+  return null
+}
+
+/** the numbers this field admitted before, by path, read from its ledger entries (oldest first) */
+fn series_of(name, entries) {
+  var s = {}
+  for e in entries {
+    if get(e, "kind", "") == "transition" and type_of(get(e, "body", null)) == "map" and get(e.body, "name", null) == name {
+      let ls = leaves(get(e.body, "set", {}), "")
+      for p in keys(ls) {
+        if not has(s, p) { s[p] = [] }
+        s[p] = push(s[p], ls[p])
+      }
+    }
+  }
+  return s
+}
+
+fn start(name, constraints, entries) {
+  var bands = []
+  var vars = []
+  for c in constraints {
+    let b = band_of(c)
+    if b != null {
+      bands = push(bands, b)
+      vars = push(vars, SY.variable(b.path, b.expected, b.band, b.weight))
+    }
+  }
+  var d = null
+  if len(vars) > 0 { d = SY.field(name, vars) }
+  return { declared: d, bands: bands, series: series_of(name, entries) }
+}
+
+/** one number against what this field learned of it */
+fn learned_of(values, x) {
+  let p = W.peaks(values)
+  if len(p.crests) == 0 or len(p.troughs) == 0 {
+    return { measured: false, why: "no crest and trough learned yet (" + str(len(values)) + " values): not measured, not 0" }
+  }
+  let r = W.measure(values, x, "both")
+  return { measured: true, sigma: r.sigma, delta: r.delta, tension: r.tension, gap: r.gap, lo: r.baseline.edge_lo, hi: r.baseline.edge_hi, why: r.why }
+}
+
+fn measure(m, next, set) {
+  var declared = null
+  if m.declared != null {
+    var point = {}
+    for b in m.bands {
+      let v = at_path(next, b.path)
+      if v != null { point[b.path] = v }
+    }
+    let p = SY.position(m.declared, point)
+    declared = { sigma: p.sigma, delta: p.delta, inside: p.inside, cause: p.cause, gaps: map(p.gaps, fn(g) = g.variable) }
+  }
+  var learned = {}
+  let ls = leaves(set, "")
+  for path in keys(ls) { learned[path] = learned_of(get(m.series, path, []), ls[path]) }
+  var drift = []
+  for b in m.bands {
+    let values = get(m.series, b.path, [])
+    if len(values) > 0 {
+      let l = learned_of(values, values[len(values) - 1])
+      if l.measured and (l.lo < b.lo or l.hi > b.hi) {
+        drift = push(drift, { path: b.path, declared: [b.lo, b.hi], learned: [l.lo, l.hi],
+          why: b.path + " has learned " + str(l.lo) + " to " + str(l.hi) + ", past the spec's " + str(b.lo) + " to " + str(b.hi) + ": the core has moved from its spec" })
+      }
+    }
+  }
+  return { declared: declared, learned: learned, drift: drift }
+}
+
+fn grow(m, set) {
+  var s = {}
+  for k in keys(m.series) { s[k] = m.series[k] }
+  let ls = leaves(set, "")
+  for p in keys(ls) { s[p] = push(get(s, p, []), ls[p]) }
+  return { declared: m.declared, bands: m.bands, series: s }
+}
+
+fn brief(r) {
+  var learned = {}
+  for p in keys(r.learned) {
+    let l = r.learned[p]
+    if l.measured { learned[p] = { sigma: l.sigma, delta: l.delta } } else { learned[p] = { measured: false } }
+  }
+  var sigma = null
+  var delta = null
+  if r.declared != null {
+    sigma = r.declared.sigma
+    delta = r.declared.delta
+  }
+  return { sigma: sigma, delta: delta, learned: learned, drift: map(r.drift, fn(d) = d.path) }
+}

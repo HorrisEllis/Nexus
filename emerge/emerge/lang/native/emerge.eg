@@ -39,6 +39,7 @@ use "./form_utf16_text.eg" as form_utf16_text
 // the rest of CRF-CIE-EG, carried so every program has it (his, 2026-12-09: "yes crf-cie-eg needs to be fully build into the core."): CRF-CIE-EG
 // itself (crf.eg: its gate, and the way in from outside, which was the drawbridge kind's code: "the drawbridge is litterally a redunant version of crf-cie-eg"), the change ledger and the build record, old code converted, the deterministic-first synthesizer, the checker
 use "./crf_text.eg" as crf_text
+use "./sigma_delta_text.eg" as sigma_delta_text
 use "./ledger_eg_text.eg" as ledger_eg_text
 use "./change_text.eg" as change_text
 use "./build_text.eg" as build_text
@@ -85,6 +86,8 @@ let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_te
   // its uses mapped to <cie>/ and <field>/)
   "<cie>/crf.eg": crf_text.TEXT, "<cie>/ledger_eg.eg": ledger_eg_text.TEXT, "<cie>/change.eg": change_text.TEXT, "<cie>/build.eg": build_text.TEXT, "<cie>/convert.eg": convert_text.TEXT,
   "<cie>/synth.eg": synth_text.TEXT, "<cie>/check.eg": check_text.TEXT, "<cie>/ledger_warp.eg": ledger_warp_text.TEXT,
+  // sigmas and deltas, a module of CRF-CIE-EG (MOD-SIGMA-DELTA; his 2026-12-13: "can we add sigmas and deltas to crf--cie-eg, as a module")
+  "<cie>/sigma_delta.eg": sigma_delta_text.TEXT,
   // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
   "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
   "<field>/warp.eg": field_warp_text.TEXT,
