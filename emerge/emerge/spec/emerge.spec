@@ -28,6 +28,16 @@ spec:
   components: []   # the idea's components, as they are added to registry-components.js
   generated: [interaction-contract (GET /contract), event-taxonomy, node-index, bundles]
 
+# ── ADDENDUM 2026-12-13 (evening) — Emerge is its own system; its repository is where Emerge lives (his) ──
+# James Brooks, 2026-12-13, after EMG33 version 2 was merged into Nexus: "it needs to be on the, it's not Nexus, is it? So put it on the
+# actual projects branch, you know, emerge, you know, EGX looking glass. This is what I was talking about earlier about compartment OS using
+# the core for an event bus to provide a clear line of separation, because these cannot get coupled." · on the core building itself: "That's
+# why it propagates. Each system needs to be its own."
+# Decided by his words: HorrisEllis/Emerge is Emerge's source. Emerge work is made there first; Nexus receives Emerge by its release (its
+# compiler and kinds), as any project COS runs (CS_D15), and reaches it through Emerge's core, never by holding its files as the source.
+# Until Nexus's own emerge/ folder is retired (a move his machine's builds depend on, so done with him), the two are kept equal and the
+# direction of every sync is Emerge -> Nexus. Before this, every Emerge commit was "Emerge as of Nexus"; from here it is the other way.
+
 # ── ADDENDUM 2026-12-13 (later) — every level built the same: a field structured by the bundle beneath it, not limited by it (his) ──
 # James Brooks, 2026-12-13: "Everything I said today is for emerge. Each layer as a constrain field, each relational field is the interaction
 # point between points. Each component is a bundle of its previous layer. Each component is a field, structured by the bundle of then
