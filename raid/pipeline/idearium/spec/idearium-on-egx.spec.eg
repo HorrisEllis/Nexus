@@ -1,0 +1,97 @@
+// raid/pipeline/idearium/spec/idearium-on-egx.spec.eg — Idearium rebuilt as an EmergentGraphics app: small, adaptive, fluid. Compiled by
+// Emerge's spec compiler. MAPPED: no part built. It moves to its own project (each project its own, his) when it is built.
+// James Brooks, 2026-12-13: "my framework is multidisciplanary. like cos and idearium are a project management system. idearium to build, cos
+// to deploy. using emerge. like i feel we need to rebuild idearium into emergentgraphics" · (asked to spec it) "yes but it would be way smaller
+// and adaptive. fluid and dynamic." · earlier: 2026-12-04 "yes idearium is a place for ideas to become repos ... a project manager ... a lot of
+// the features in idearium should be in other systems" · 2026-12-13 "idearium and cos tracks projects."
+// Read before writing (2026-12-13): Idearium today is about 25,000 lines in raid/pipeline/idearium outside its data, archive and vendored code
+// (the 12-04 census counted about 48,000 across repo, spec-engine, api, lib and ui), mostly JavaScript. What is already Emerge and carries over
+// whole: ideas.eg (an idea one file, kept verbatim), ideas-cli.eg; the spec compiler (Emerge kinds/spec); the pipeline (raid/pipeline/run.eg,
+// backward.eg). Smaller because Idearium does none of what another system does: the spec compiler is Emerge's, the plan RAID's, the deploy
+// COS's, the drawing EmergentGraphics'; Idearium is the arrangement of them for a person, and its UI is disposable.
+field idearium_on_egx : spec id "spec.idearium.on_egx" uuid "490d82c0-f761-4fba-b3b9-09104de68a57" {
+  field identity : identity id "spec.idearium.on_egx.identity" uuid "2a5b5560-1619-4d24-8305-25354d826966" {
+    name = "idearium"
+    kind = "program"
+    file = "idearium.eg"
+  }
+  field context : context id "spec.idearium.on_egx.context" uuid "476b3092-4535-476c-8b9f-9eabccef0cca" {
+    sources = []
+    history = "Idearium: Nexus's place for ideas to become projects, about 25,000 lines today, mostly JavaScript; merged with the pipeline under RAID on 2026-12-04 (his 'yes. merge.'); its ideas kept in Emerge since 2026-12-09 (ideas.eg)."
+    relationships = ["ideas.eg: the ideas, kept verbatim", "Emerge's spec compiler and genesis: an idea mapped onto a spec", "RAID and the pipeline: the plan, worked backward from the end state, and its steps", "EmergentGraphics: the studio and its new-project flow (spec/new-project.spec.eg)", "COS: deploys what is built (cos/spec/import-from-core.spec.eg)", "the project's core: the only place a project's state lives"]
+    his = ["idearium to build, cos to deploy. using emerge.", "i feel we need to rebuild idearium into emergentgraphics", "it would be way smaller and adaptive. fluid and dynamic."]
+  }
+  field intent : intent id "spec.idearium.on_egx.intent" uuid "ed93a446-200a-4932-bf28-5c016e6cd537" {
+    functions = ["keep", "start", "track", "deploy"]
+    capabilities = ["an idea kept in his words", "an idea started as a project on genesis and built bottom up", "every project's state read from its core and its ledger, never kept twice", "a built project handed to COS to deploy", "usable by someone who does not code"]
+    purpose = "the place ideas become projects, built from Emerge's parts and shown with EmergentGraphics, a fraction of today's size"
+  }
+  field contract : contract id "spec.idearium.on_egx.contract" uuid "82f4f0fb-7773-49e4-a354-f61683340f55" {
+    holds = ["Idearium holds no state of its own: ideas are their files, projects their cores", "nothing another system does is written here: it is called through that system's core (API1)", "the UI reaches Idearium only through its drawbridge as CRF-CIE-EG, judged by the relational field: disposable", "nothing hardcoded: the templates, the views and the steps are read as data, so it changes shape without a rebuild", "no model needed for anything deterministic; a model only chooses among a few where nothing determines it", "every act a WARP 2 link in the ledger: reversible, no regression"]
+  }
+  field end_state : end_state id "spec.idearium.on_egx.end_state" uuid "89ce9827-48d8-447e-bf74-b23fad6dfc6d" {
+    field idea_to_project : expectation id "spec.idearium.on_egx.end_state.idea_to_project" uuid "1ddd6007-3aa1-463f-8ac0-51a4a0d52818" {
+      needs = ["project"]
+    }
+    field deployed : expectation id "spec.idearium.on_egx.end_state.deployed" uuid "4b72fac3-8e65-4ea6-9338-a7e4d804b912" {
+      needs = ["compartment"]
+    }
+    field shown : expectation id "spec.idearium.on_egx.end_state.shown" uuid "250d2af5-3251-4720-986d-0ace7e8358e9" {
+      needs = ["view"]
+    }
+  }
+  field parts : parts id "spec.idearium.on_egx.parts" uuid "4ac265ad-3bf5-4717-95af-aeefb4abb0c8" {
+    // handed in by the person: their words
+    handed = ["words"]
+    field keep : part id "spec.idearium.on_egx.parts.keep" uuid "6652ddef-c18d-473a-9dec-1c6d019428b1" {
+      takes = ["words"]
+      gives = ["idea"]
+      fails = "an idea not kept verbatim"
+      level = 0
+      reuse = "raid/pipeline/idearium/ideas.eg keep (built)"
+    }
+    field start : part id "spec.idearium.on_egx.parts.start" uuid "04b72942-2e97-453d-aa96-5da0d62d1a2d" {
+      takes = ["idea"]
+      gives = ["spec"]
+      fails = "an idea that maps onto no part of genesis"
+      level = 1
+      reuse = "EmergentGraphics spec/new-project.spec.eg start (genesis.eg)"
+    }
+    field plan : part id "spec.idearium.on_egx.parts.plan" uuid "1243b4e2-031d-4620-8e8c-8d1fd701114e" {
+      takes = ["spec"]
+      gives = ["plan"]
+      fails = "a spec the compiler refuses"
+      level = 2
+      reuse = "Emerge kinds/spec/compile.eg; RAID backward.eg"
+    }
+    field build : part id "spec.idearium.on_egx.parts.build" uuid "e436035e-acce-4138-8cac-816596f4f443" {
+      takes = ["plan"]
+      gives = ["project"]
+      fails = "a step the Emerge compiler or its test refuses, admitted"
+      level = 3
+      reuse = "raid/pipeline/run.eg"
+    }
+    field track : part id "spec.idearium.on_egx.parts.track" uuid "169acc17-99a0-4d9a-b322-cbffeaf00416" {
+      takes = ["project"]
+      gives = ["state"]
+      fails = "a state shown that its core and ledger do not hold"
+      level = 4
+    }
+    field deploy : part id "spec.idearium.on_egx.parts.deploy" uuid "f37c7f14-6bb6-4f22-870b-365e5bee181d" {
+      takes = ["project"]
+      gives = ["compartment"]
+      fails = "a deploy COS refuses"
+      level = 4
+      reuse = "cos/spec/import-from-core.spec.eg"
+    }
+    field view : part id "spec.idearium.on_egx.parts.view" uuid "07a9fb14-4502-4d07-87aa-576951fcc529" {
+      takes = ["state"]
+      gives = ["view"]
+      fails = "a view that keeps state of its own"
+      level = 5
+    }
+  }
+  field axioms : axioms id "spec.idearium.on_egx.axioms" uuid "b20a5c3a-95a0-4910-869a-893cc0f508bc" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+  }
+}
