@@ -28,6 +28,25 @@ spec:
   components: []   # the idea's components, as they are added to registry-components.js
   generated: [interaction-contract (GET /contract), event-taxonomy, node-index, bundles]
 
+# ── ADDENDUM 2026-12-13 (later) — every level built the same: a field structured by the bundle beneath it, not limited by it (his) ──
+# James Brooks, 2026-12-13: "Everything I said today is for emerge. Each layer as a constrain field, each relational field is the interaction
+# point between points. Each component is a bundle of its previous layer. Each component is a field, structured by the bundle of then
+# previous but not strictly limited by it that's why it's a field. This means noise gets filtered automatically, while remaining adaptive.
+# That's each component, each layer, each core, each project. Is all built the same but in js. This is ours. Emerge is 100% mine."
+# Read against what Emerge has (the coder's reading, 2026-12-13):
+#   a layer is a constraint field ........... field/synth.eg layer(): a layer holds fields, each made of its variables (W2, built)
+#   a relational field is the interaction point between points ..... field/field.eg relate(); field/process.eg: every edge a relational field (W6)
+#   a component is a bundle of the layer beneath ...... field/synth.eg nest(): a position given up as a point for the parent layer (built, one step)
+#   structured by that bundle, not strictly limited by it ...... field.eg's soft constraints (hard: false judges without refusing) and synth's
+#                                                                bands (sigma inside a band, delta outside it): structure that bends (built)
+#   noise filtered automatically, still adaptive ...... synth: keys a field never asked about are unrequested (noise); bands learned, not fixed
+#   the same build at every level: component, layer, core, project ...... NOT BUILT as one thing: each level has its own code today
+#     (synth for layers, raid/core/field.eg for the core, make_cores for projects). The open piece is one recursive build that makes a
+#     component, a layer, a core or a project the same way, each from the bundle of the level beneath: RB2 (his 2026-12-12: "Both, nested",
+#     "bundles are every level to optimize"), docs/2026-11-06-cie-eg-build-phasemap.spec in Nexus.
+# Authorship (his rule of 2026-11-19): the architecture and every idea above are James Brooks's; the code is written by the coder under his
+# direction; Emerge is his.
+
 # ── ADDENDUM 2026-12-13 — the layers, and what builds them: emergence, not a model (his) ──
 # James Brooks, 2026-12-13, asked whether Nexus should code Emerge with the 3B models, layer by layer: "Okay we need to separate the layers I
 # feel like I'm getting them confused. With emerges core. I'm thinking of: Each layer is a bundle of its next layer beneath it. Or each layer,
