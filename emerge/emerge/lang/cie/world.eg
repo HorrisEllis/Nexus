@@ -23,13 +23,19 @@
 
 use "./ledger.eg" as L
 use "./contract.eg" as C
+// the relational field judges every event and holds the registry (his, 2026-12-13: "replace the event gate with the relational field" ·
+// "the relational field is what makes the registry work." · "this all needs to stay agnostic"): the world says what a node is (a
+// compartment's state, a hook), the field judges and relates, knowing nothing of either
+use "../../field/field.eg" as FD
 
 let ZERO = "0000000000000000000000000000000000000000000000000000000000000000"
 var MAX_STEPS = 100000
 var CHECKPOINT_EVERY = 256
 var _contract = null
 var _contract_hash = null
-var _wires = []
+// the registry's wires are relations in a relational field: a node is a hook ("<component id>.<hook>") or a signal ("signal:<name>"), its
+// value the end as declared; a wire is a relation of kind "wire" from one end to the other, in the order declared
+var _registry = FD.field({}, [])
 var _gaps = []
 var _axioms = []
 var _templates = {}
@@ -216,7 +222,7 @@ fn _snapshot() {
   var states = []
   for c in _comps { states = push(states, c.state) }
   return { comps: _comps, states: states, globals: len(_globals), entries: len(_entries), last_ckpt: _last_ckpt, gaps: len(_gaps), rng: _rng,
-    spent: _spent, unrouted: len(_unrouted), axioms: len(_axioms), ctx: len(_ctx), wires: _wires }
+    spent: _spent, unrouted: len(_unrouted), axioms: len(_axioms), ctx: len(_ctx), wires: _registry }
 }
 fn _restore(s) {
   _comps = s.comps
@@ -237,7 +243,7 @@ fn _restore(s) {
   _unrouted = slice(_unrouted, 0, s.unrouted)
   _axioms = slice(_axioms, 0, s.axioms)
   _ctx = slice(_ctx, 0, s.ctx)
-  _wires = s.wires
+  _registry = s.wires
 }
 fn whatif_branch(body, line) {
   let snap = _snapshot()
@@ -385,12 +391,13 @@ fn despawn_of(h) {
   if not _is_handle(h) { raise("despawn needs a component instance, got {type_of(h)}") }
   let c = _live(h)
   if c.template == null { raise("{h.name} was declared, not spawned — only spawned instances can be despawned") }
-  var kept = []
-  for w in _wires {
+  for w in _wire_list() {
     let touches = (not has(w.from, "signal") and w.from.comp == c.name) or (not has(w.to, "signal") and w.to.comp == c.name)
-    if touches { _append("unwire", { from: _end_text(w.from), to: _end_text(w.to), reason: "despawn" }) } else { kept = push(kept, w) }
+    if touches {
+      _append("unwire", { from: _end_text(w.from), to: _end_text(w.to), reason: "despawn" })
+      _registry = FD.unrelate(_registry, { from: w.a, to: w.b, kind: "wire", cause: "despawn" }).field
+    }
   }
-  _wires = kept
   var left = []
   for x in _comps { if x.token != c.token { left = push(left, x) } }
   _comps = left
@@ -523,8 +530,14 @@ fn connect(from, to, line) {
       raise("component {to.comp} has no in hook \"{to.hook}\"")
     }
   }
-  for w in _wires { if _same_end(w.from, from) and _same_end(w.to, to) { raise("wire {_end_text(from)} -> {_end_text(to)} is declared twice") } }
-  _wires = push(_wires, { from: from, to: to, line: line })
+  for w in _wire_list() { if _same_end(w.from, from) and _same_end(w.to, to) { raise("wire {_end_text(from)} -> {_end_text(to)} is declared twice") } }
+  let a = _end_id(from)
+  let b = _end_id(to)
+  var ends = {}
+  ends[a] = from
+  ends[b] = to
+  _registry = FD.propose(_registry, { id: "ends", set: ends, cause: line }).field
+  _registry = FD.relate(_registry, { from: a, to: b, kind: "wire", cause: line }).field
   _append("wire", { from: _end_text(from), to: _end_text(to), line: line })
 }
 /** the contract's roads: each one a wire (CIE-EG 6.1) */
@@ -536,6 +549,8 @@ fn roads(line) {
     connect({ comp: a[0], hook: a[1] }, { comp: b[0], hook: b[1] }, line)
   }
 }
+/** the registry's wires as the field holds them, in the order declared: { from, to, a, b } (a, b: the nodes' names) */
+fn _wire_list() = map(filter(_registry.relations, fn(x) = x.kind == "wire"), fn(x) = { from: _registry.nodes[x.from], to: _registry.nodes[x.to], a: x.from, b: x.to })
 fn _wire_target(to, payload) {
   if has(to, "signal") { return { kind: "signal", name: to.signal, payload: payload } }
   return { kind: "port", comp: to.comp, hook: to.hook, payload: payload }
@@ -582,7 +597,7 @@ fn components_graph() {
     }
   }
   var wires = []
-  for w in _wires {
+  for w in _wire_list() {
     let a = _end_id(w.from)
     let b = _end_id(w.to)
     let wid = "{a}->{b}"
@@ -720,7 +735,7 @@ fn _deliver(at, sig) {
   }
   if sig.kind == "out" {
     var n = 0
-    for w in _wires {
+    for w in _wire_list() {
       if not has(w.from, "signal") and w.from.comp == sig.comp and w.from.hook == sig.hook {
         cx.queue = push(cx.queue, _wire_target(w.to, sig.payload))
         n += 1
@@ -741,7 +756,7 @@ fn _deliver(at, sig) {
       }
     }
   }
-  for w in _wires {
+  for w in _wire_list() {
     if has(w.from, "signal") and _matches(w.from.signal, sig.name) {
       claimed = true
       cx.queue = push(cx.queue, _wire_target(w.to, sig.payload))
@@ -765,6 +780,20 @@ fn _deliver(at, sig) {
   }
 }
 
+// a compartment's constraint as the relational field reads one: { id, hard, cost, stops, check → null | "why" | "?why" }. A constraint that
+// reads a field that is null cannot tell (a gap, its why the field's name); one that does not hold says so by its name.
+fn _field_check(k, n) {
+  if has(k, "reads") { for f in k.reads { if not has(n, f) or n[f] == null { return "?" + f } } }
+  let check = k.check
+  if check(clone(n)) { return null }
+  return "{k.name} does not hold"
+}
+fn _field_constraints(c) = map(c.constraints, fn(k) = { id: k.name, hard: k.hard == true, cost: get(k, "cost", 0), stops: true, check: fn(n) = _field_check(k, n) })
+fn _constraint_named(c, name) {
+  for k in c.constraints { if k.name == name { return k } }
+  return null
+}
+
 fn _run_handler(at, comp, sig, run) {
   var cx = at
   var c = comp
@@ -774,37 +803,33 @@ fn _run_handler(at, comp, sig, run) {
   try { run(working, sig.payload) } else e { _ctx = slice(_ctx, 0, len(_ctx) - 1)
     raise(e.message) }
   _ctx = slice(_ctx, 0, len(_ctx) - 1)
-  var violations = []
-  for k in c.constraints {
-    // a constraint that reads a state field that is null cannot be evaluated: a gap, and the state does not change (lang/runtime.js)
-    var missing = null
-    if has(k, "reads") {
-      for f in k.reads { if missing == null and (not has(working, f) or working[f] == null) { missing = f } }
-    }
-    if missing != null {
-      let g = freeze({ id: uid("gap"), message: "{c.name}.{k.name} cannot be evaluated: state.{missing} is null", pressure: 0.8, type: "evidential", line: null, file: null })
-      _gaps = push(_gaps, g)
-      _append("gap", { compartment: c.name, signal: _label(sig), constraint: k.name, missing: missing, gap: g.id, discarded: _names(hx.buffer) })
-      cx.queue = push(cx.queue, { kind: "signal", name: "gap.opened", payload: g })
-      return null
-    }
-    let check = k.check
-    if not check(clone(working)) {
-      if k.hard {
-        var bnd = false
-        if has(k, "boundary") { bnd = k.boundary }
-        _append("rejected", { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd, reason: "{k.name} does not hold", discarded: _names(hx.buffer) })
-        cx.queue = push(cx.queue, { kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd } })
-        return null
-      }
-      violations = push(violations, { constraint: k.name, cost: k.cost })
-    }
-  }
+  // the transition the handler proposes, judged by the relational field over the compartment's constraints, in the order declared; the
+  // first that refuses or cannot tell ends it (the field's stops)
   var changes = {}
   for key in keys(working) { if not has(c.state, key) or working[key] != c.state[key] { changes[key] = working[key] } }
+  let judged = FD.propose(FD.field(c.state, _field_constraints(c)), { id: _label(sig), set: changes, cause: _label(sig) }).verdict
+  let first = judged.first
+  if first != null and first.kind == "gap" {
+    // a constraint that reads a state field that is null cannot be evaluated: a gap, and the state does not change (lang/runtime.js)
+    let missing = first.why
+    let k = { name: first.id }
+    let g = freeze({ id: uid("gap"), message: "{c.name}.{k.name} cannot be evaluated: state.{missing} is null", pressure: 0.8, type: "evidential", line: null, file: null })
+    _gaps = push(_gaps, g)
+    _append("gap", { compartment: c.name, signal: _label(sig), constraint: k.name, missing: missing, gap: g.id, discarded: _names(hx.buffer) })
+    cx.queue = push(cx.queue, { kind: "signal", name: "gap.opened", payload: g })
+    return null
+  }
+  if first != null {
+    let k = _constraint_named(c, first.id)
+    var bnd = false
+    if has(k, "boundary") { bnd = k.boundary }
+    _append("rejected", { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd, reason: "{k.name} does not hold", discarded: _names(hx.buffer) })
+    cx.queue = push(cx.queue, { kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd } })
+    return null
+  }
+  let violations = map(judged.soft, fn(v) = { constraint: v.id, cost: v.cost })
   if c.component { _check_typed(c, working) }
-  var cost = 0
-  for v in violations { cost += v.cost }
+  let cost = judged.cost
   _spent += cost
   c.state = working
   _append("transition", { compartment: c.name, signal: _label(sig), changes: changes, violations: violations, spent: _spent })

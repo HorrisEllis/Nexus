@@ -44,3 +44,31 @@ test "the same seed and the same transitions give the same field; a relation to 
   let o = F.observe(f1, { about: "freeGB", value: 0.4, source: "os" })
   expect json(F.state_of(o)) == json(F.state_of(f1)) and len(o.observations) == 1
 }
+
+// his, 2026-12-13: "replace the event gate with the relational field" · "the relational field is what makes the registry work." · "this all
+// needs to stay agnostic": a soft constraint admits at a cost, a constraint can end the judging, and a relation can be taken away
+test "a soft constraint admits at its cost; the verdict says which, and the sum" {
+  let soft = [{ id: "tidy", hard: false, cost: 2, check: fn(n) = "untidy" }, { id: "quiet", hard: false, cost: 3, check: fn(n) = "loud" }]
+  let r = F.propose(F.field({ a: 1 }, soft), { id: "t", set: { a: 2 } })
+  expect r.verdict.admitted and r.verdict.cost == 5 and len(r.verdict.soft) == 2 and r.verdict.first == null, r.verdict.why
+  expect F.state_of(r.field).a == 2
+}
+
+test "first is the first refusal or gap in declared order; a constraint that stops ends the judging there" {
+  var asked = []
+  let cs = [{ id: "one", hard: true, stops: true, check: fn(n) = "no" }, { id: "two", hard: true, check: fn(n) = "?cannot tell" }]
+  let r = F.propose(F.field({}, cs), { id: "t", set: { x: 1 } })
+  expect r.verdict.first.kind == "refused" and r.verdict.first.id == "one" and len(r.verdict.gaps) == 0, r.verdict.why
+  let r2 = F.propose(F.field({}, [cs[1], cs[0]]), { id: "t", set: { x: 1 } })
+  expect r2.verdict.first.kind == "gap" and r2.verdict.first.id == "two" and len(r2.verdict.refused) == 1
+}
+
+test "a relation can be taken away, its cause kept in the history; the relations from a node keep their order" {
+  var f = F.field({ a: 1, b: 2, c: 3 }, [])
+  f = F.relate(f, { from: "a", to: "b", kind: "wire" }).field
+  f = F.relate(f, { from: "a", to: "c", kind: "wire" }).field
+  expect json(map(F.relations_from(f, "a"), fn(x) = x.to)) == json(["b", "c"])
+  let u = F.unrelate(f, { from: "a", to: "b", kind: "wire", cause: "despawn" })
+  expect u.verdict.admitted and len(F.relations_from(u.field, "a")) == 1 and F.history_of(u.field)[2].kind == "unrelation"
+  expect not F.unrelate(u.field, { from: "a", to: "b", kind: "wire" }).verdict.admitted
+}

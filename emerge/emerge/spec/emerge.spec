@@ -28,6 +28,29 @@ spec:
   components: []   # the idea's components, as they are added to registry-components.js
   generated: [interaction-contract (GET /contract), event-taxonomy, node-index, bundles]
 
+# ── ADDENDUM 2026-12-13 (0.60.909) — the event gate replaced by the relational field; the registry is a relational field (his) ──
+# James Brooks, 2026-12-13: "crf-cie-eg is massive. can we replace the event gate in the encoder," · "replace the event gate with the
+# relational field" · "can we and should we" · "yes do it. also the relational field is what makes the registry work." · "this all needs to
+# stay agnostic". Read against the code first: the event gate module went in 0.60.748 (AD20, his "what event gate? i didn't ask for an event
+# gate."); what was left of it was world.eg's own judging loop (a handler's constraints checked one by one, beside the field), and the
+# encoder's crossings written unjudged. Both now go through the one relational field (field/field.eg), which knows nothing of what its
+# nodes are:
+#   field/field.eg ....... a constraint not hard admits at its cost (verdict.soft, verdict.cost); a constraint that stops ends the judging
+#     at its refusal or gap; verdict.first: the first refusal or gap in declared order; unrelate(f, r) and relations_from(f, node). Additive:
+#     every verdict it gave before, it still gives (field 7/7, process 8/8).
+#   lang/cie/world.eg .... every event a handler turns into a transition is proposed to a relational field over the compartment's state and
+#     its constraints (the cause: the signal); the field's verdict decides gap, rejection or transition and its cost. The registry's wires
+#     are relations in a relational field (nodes: hooks and signals; a wire: a relation of kind wire, made and taken away with its cause);
+#     delivery, components() and despawn read it.
+#   lang/cie/encoder.eg .. cross() is judged first as a WARP 2 link from its cause (body.cause, or body.root: true); a crossing with no cause
+#     is refused and nothing written. convert.eg's crossing names its cause (who converted).
+# Proof: the compiler a fixed point (bac387a4, n2 = n3); 125 lang/cie and field tests pass (the 121 before and 4 new); 27 programs with
+# compartments, components, wires, spawns, gaps, rejections and soft costs give the same output and ledger on this compiler as on 0.60.908's
+# (the 4 that failed there fail the same here); encode.exe to-crf writes the same bytes. self.test fails 1 of 3 on both compilers (its
+# backends-agree check), not this change. Not yet: lang/runtime.js (the Node reference) judges in its own loop still (it gives the same
+# results); kinds/core's own gates (crf.eg's cross over boxes) were already the field; world.eg carries field.eg, so every program with a
+# world is larger by it.
+
 # ── ADDENDUM 2026-12-13 (0.60.908) — Emerge's own core declares its bundle; the compiler is built from it (RB2 slice b; his) ──
 # James Brooks, 2026-12-13: "so everything builds from the core right? including emerge itself? nothing is hardcoded." · then: "okay were
 # working on emerge. getting all of this built into the core and encoder". Earlier the same day: "the core starts blank, crf-cie-eg the

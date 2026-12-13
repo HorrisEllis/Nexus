@@ -68,6 +68,6 @@ fn tree(dir, to, by) {
   }
   if not path_exists(dir + "/data") { make_dir(dir + "/data") }
   if not path_exists(dir + "/data/changes") { make_dir(dir + "/data/changes") }
-  let e = E.cross(dir + "/data/changes/encode", { to: to, by: by, converted: converted, kept: pl.kept, refused: refused })
+  let e = E.cross(dir + "/data/changes/encode", { cause: by, to: to, by: by, converted: converted, kept: pl.kept, refused: refused })
   return { ok: len(refused) == 0, converted: len(converted), kept: pl.kept, refused: refused, entry: e.seq }
 }

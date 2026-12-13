@@ -90,8 +90,8 @@ test "the encoder upgrades a text to its version (version 1 is the first: unchan
 test "every crossing of an edge is one entry in the ledger" {
   make_dir("data")
   let p = "data/test-encoder-" + str(now_ms()) + ".ledger"
-  E.cross(p, { from: "utf-8", to: "crf-cie-eg", source: "x" })
-  E.cross(p, { from: "crf-cie-eg", to: "utf-16le", source: "y" })
+  E.cross(p, { from: "utf-8", to: "crf-cie-eg", source: "x", cause: "a model's reply" })
+  E.cross(p, { from: "crf-cie-eg", to: "utf-16le", source: "y", cause: "a Windows path" })
   expect len(LF_count(p)) == 2
   remove_path(p)
 }
@@ -134,4 +134,16 @@ test "a root is written, and a text with causes is one WARP 2 link from each" {
 test "a text cannot cause itself (WARP 2's causal layer)" {
   let k = E.link("x", [E.cause("x")])
   expect not k.verdict.admitted
+}
+
+// his, 2026-12-13: "replace the event gate with the relational field"
+test "a crossing with no cause is refused by the relational field, and nothing is written; a root says it has none" {
+  make_dir("data")
+  let p = "data/test-encoder-cause-" + str(now_ms()) + ".ledger"
+  var refused = false
+  try { E.cross(p, { from: "utf-8", to: "crf-cie-eg" }) } else e { refused = find_text(e.message, "no cause") >= 0 }
+  expect refused and not path_exists(p)
+  E.cross(p, { from: "utf-8", to: "crf-cie-eg", root: true })
+  expect len(LF_count(p)) == 1
+  remove_path(p)
 }

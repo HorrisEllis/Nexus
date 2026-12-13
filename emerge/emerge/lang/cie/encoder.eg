@@ -17,7 +17,8 @@
 //   to_crf(b, relations)                   → { ok, bytes, read } any text in CRF-CIE-EG, its relations: what it came as, its source's hash
 //   upgrade(b)                             → { ok, bytes, from_version } a CRF-CIE-EG text brought to this encoder's version (DB31 (b))
 //   points_of(s) · text_of(points)         a string held in memory and its code points
-//   cross(ledger, body)                    → the entry: one crossing of an edge in the ledger at that path (kind encode.crossing)
+//   cross(ledger, body)                    → the entry: one crossing of an edge in the ledger at that path (kind encode.crossing), judged
+//                                            first by the relational field: body.cause names what caused it (or body.root: true)
 use "./form_crf.eg" as C
 use "./form_utf8.eg" as U8
 use "./form_utf16.eg" as U16
@@ -81,7 +82,17 @@ fn upgrade(b) {
   return { ok: true, bytes: b, from_version: r.version }
 }
 
+// A crossing is judged by the relational field before it is written (his, 2026-12-13: "replace the event gate with the relational field"):
+// it is a WARP 2 link from its cause (body.cause) to the ledger it is written in, or a root (body.root: true) that says it has none; a
+// crossing with neither is refused, and nothing is written. The encoder does not decide what a cause is: whoever crosses names it.
+fn _crossing_relations(body) {
+  if type_of(body) == "map" and has(body, "cause") and body.cause != null { return [cause(body.cause)] }
+  if type_of(body) == "map" and get(body, "root", false) == true { return [root("crossing")] }
+  return []
+}
 fn cross(path, body) {
+  let k = link(path, _crossing_relations(body))
+  if not k.verdict.admitted { raise("encoder: a crossing with no cause — " + k.verdict.why) }
   let h = LF.open_ledger(path).head
   let e = L.entry(h.seq + 1, "encode.crossing", body, h.hash)
   LF.write_entry(path, e)

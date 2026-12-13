@@ -955,3 +955,7 @@ live) "that would be emerge right?"
 # declares the 37 pieces the compiler carries (RB2's "a core defines the primitives bundle", for Emerge's own core); emerge/emerge/lang/native/
 # carry.eg writes carried.eg from it; rt_text.eg, rt_win_text.eg and the other 33 *_text.eg in files: above are gone (RB2 slice a's platform
 # cores, carried as platform pieces of the core). Open: the core starting blank and filled from the bottom; the change ledger recording carry.
+# ── ADDENDUM 2026-12-13 (0.60.909) — the event gate replaced by the relational field; the registry a relational field (his) ──
+# James Brooks, 2026-12-13: "replace the event gate with the relational field" · "yes do it. also the relational field is what makes the registry work." · "this all needs to stay agnostic". Built in the Emerge repo (3d8dc73), received here: world.eg judges every event through
+# field/field.eg and holds the registry's wires as its relations; the encoder's crossings are WARP 2 links from their cause. Emerge
+# emerge.spec ADDENDUM 2026-12-13 (0.60.909). Open: lang/runtime.js (Node reference) still judges in its own loop.

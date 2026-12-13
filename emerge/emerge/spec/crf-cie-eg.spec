@@ -2155,3 +2155,9 @@ spec:
 # wave.eg's held_after is primitives.eg's. Every CRF-CIE-EG module the compiler carries is now a piece of Emerge's own core
 # (kinds/core/emerge.eg), written into the compiler by carry.eg: emerge.spec ADDENDUM 2026-12-13 (0.60.908). Correction to 0.60.907 above:
 # the lang/cie and field tests then numbered 120, not 129.
+
+# ── ADDENDUM 2026-12-13 (0.60.909) — the event gate (§ "Interaction contract (I) and event gate (E)" above) is the relational field ──
+# His, 2026-12-13: "replace the event gate with the relational field" · "the relational field is what makes the registry work." · "this all
+# needs to stay agnostic". Where this spec says event gate, read: each event proposed to the relational field (field/field.eg) over its
+# compartment's state and constraints, the field's verdict the outcome; the component registry's wires, relations in a relational field;
+# the encoder's crossings, WARP 2 links from their cause. One judge, agnostic of what it judges: emerge.spec ADDENDUM 2026-12-13 (0.60.909).
