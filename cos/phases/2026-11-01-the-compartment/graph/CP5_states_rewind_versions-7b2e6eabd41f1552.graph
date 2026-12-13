@@ -7,11 +7,11 @@ intent: null
 summary: 0 node(s), 0 crossing(s) — not ready
 system: idearium
 tags: []
-exported_at: 1793917832756
+exported_at: 1797167282425
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793917832756
-lastSeenAt: 1793917832756
+firstSeenAt: 1797167282425
+lastSeenAt: 1797167282425
 fingerprint: null
 payload:
   for: CP5_states_rewind_versions
@@ -69,6 +69,7 @@ payload:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP10_miniworlds
       - docs/2026-11-02-cos-disk-phasemap.spec::DK4_boot_from_a_disk
       - docs/2026-11-02-cos-disk-phasemap.spec::DK5_machine_disks
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
     blockedBy:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
     unlocks:
@@ -102,7 +103,7 @@ payload:
       - >-
         needed by (7): FMR6_run_it_in_cos, CS2_test_every_version, CS6_rebuild_from_the_spec,
         CS9_every_project_a_compartment, MG7_automation_macros_and_hats,
-        MG12_the_exe_is_the_compartment_manager, CP10_miniworlds · all downstream 21 · finishing it
+        MG12_the_exe_is_the_compartment_manager, CP10_miniworlds · all downstream 22 · finishing it
         unlocks CS2_test_every_version
       - 'same files as CP6_resources with no order between them: cos/manager'
       - 'same files as CP7_settings with no order between them: cos/manager'

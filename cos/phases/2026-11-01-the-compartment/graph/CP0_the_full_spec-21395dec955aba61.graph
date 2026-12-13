@@ -7,11 +7,11 @@ intent: null
 summary: 2 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1794551934973
+exported_at: 1797167282395
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794551934973
-lastSeenAt: 1794551934973
+firstSeenAt: 1797167282395
+lastSeenAt: 1797167282395
 fingerprint: null
 payload:
   for: CP0_the_full_spec
@@ -39,6 +39,8 @@ payload:
     upstream:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP_D0_a_compartment_is_all_of_it
     downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
       - docs/2026-10-17-failure-mode-report-phasemap.spec::FMR10_it_compounds
       - docs/2026-10-17-failure-mode-report-phasemap.spec::FMR11_import_into_any_test_env
       - docs/2026-10-17-failure-mode-report-phasemap.spec::FMR6_run_it_in_cos
@@ -78,6 +80,7 @@ payload:
       - docs/2026-11-01-eravos-orchestration-tools-phasemap.spec::EO4_measure_tools
       - docs/2026-11-01-the-compartment-phasemap.spec::CP10_miniworlds
       - docs/2026-11-01-the-compartment-phasemap.spec::CP11_the_diagnostic_map
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP12_each_project_its_own_core_and_bus
       - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
       - docs/2026-11-01-the-compartment-phasemap.spec::CP2_the_window
       - docs/2026-11-01-the-compartment-phasemap.spec::CP3_one_terminal_one_cli
@@ -90,7 +93,13 @@ payload:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP9_cos_and_idearium_one_link
       - docs/2026-11-02-cos-disk-phasemap.spec::DK4_boot_from_a_disk
       - docs/2026-11-02-cos-disk-phasemap.spec::DK5_machine_disks
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
       - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+      - docs/2026-11-29-warp-2-constraint-relational-field-phasemap.spec::W5_the_channel_at_the_hub
     blockedBy: []
     unlocks:
       - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
@@ -106,7 +115,7 @@ payload:
       - layer 1 · ready
       - 'depends on (1): CP_D0_a_compartment_is_all_of_it'
       - >-
-        needed by (1): CP1_the_machine_and_its_door · all downstream 52 · finishing it unlocks
+        needed by (1): CP1_the_machine_and_its_door · all downstream 61 · finishing it unlocks
         CP1_the_machine_and_its_door
       - 'same files as CP5e_parallel with no order between them: cos/spec/compartment.spec'
       - 'same files as CP5f_benchmark with no order between them: cos/spec/compartment.spec'

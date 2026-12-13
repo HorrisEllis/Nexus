@@ -7,11 +7,11 @@ intent: null
 summary: CP5b_pause_resume (?) — 6 file(s)
 system: idearium
 tags: []
-exported_at: 1794551935041
+exported_at: 1797167282532
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794551935041
-lastSeenAt: 1794551935041
+firstSeenAt: 1797167282532
+lastSeenAt: 1797167282532
 fingerprint: null
 payload:
   id: CP5b_pause_resume
@@ -37,4 +37,4 @@ payload:
     - MOD-CP-SUSPEND
     - MOD-CP-PAUSE
   spec: cos/spec/compartment.spec
-  graph: e4a4a0cb1f15cb62
+  graph: 37d074d2cf9258ba
