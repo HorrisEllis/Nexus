@@ -1,0 +1,15 @@
+field idea : idea id "idea.5bce23da-376d-453b-b238-cb368a900c7e-idea" uuid "582c773b-8a43-4061-8965-9f17eab52323" {
+  uuid = "5bce23da-376d-453b-b238-cb368a900c7e"
+  slug = "like-egx-is-looking-glass-look-at-the-spec-the-spe"
+  text = "like egx is looking glass. look at the spec. the spec should always be updated first before anything. like everything should be tracked. also what about having you as an agent in nexus. like the claude ccode with a login."
+  quotes = ["like egx is looking glass. look at the spec. the spec should always be updated first before anything. like everything should be tracked. also what about having you as an agent in nexus. like the claude ccode with a login."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797187916744
+  updatedAt = 1797187916744
+  said_on = "2026-12-13"
+}
