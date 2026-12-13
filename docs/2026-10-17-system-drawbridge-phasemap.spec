@@ -710,7 +710,8 @@ stays the ratchet; the wall is the proof.
   # system for this exact thing" · "idearium architect canvas was more what i meant it to be".
   phases_2026_12_09:
     DB27_crf_cie_eg_is_each_systems_core:
-      status: MAPPED
+      status: "PARTLY 2026-12-09 (0.60.831-0.60.833): built: CRF-CIE-EG whole in emerge.exe and the drawbridge is crf.eg; RAID's core is WARP 2's field (raid/core/field.eg); every system's core file made (raid/core/make_cores.eg, 14) and hooked into the field, discovered and announced to COS. Left: each system answering its hooks from its own program instead of its server.js (this phase's relationalfield_out). Status line brought up to its addenda 2026-12-13; it still said MAPPED."
+      status_before: MAPPED
       depends_on: [DB26_the_ui_floats_on_the_registry]
       files: [emerge/kinds/drawbridge.eg, emerge/emerge/lang/cie/crf.eg, emerge/emerge/lang/cie/world.eg, emerge/emerge/lang/ledger.js, raid/compartment.eg]
       does: >-
