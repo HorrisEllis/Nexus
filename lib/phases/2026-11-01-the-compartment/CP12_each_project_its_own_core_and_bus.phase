@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-01-the-compartment-phasemap.spec::CP12_each_project_its_own_core_and_bus
+type: phase
+id: docs_2026-11-01-the-compartment-phasemap.spec::CP12_each_project_its_own_core_and_bus
+context: >-
+  pipeline phase CP12_each_project_its_own_core_and_bus of
+  docs/2026-11-01-the-compartment-phasemap.spec
+intent: null
+summary: CP12_each_project_its_own_core_and_bus (?) — 3 file(s)
+system: idearium
+tags: []
+exported_at: 1797167282449
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797167282449
+lastSeenAt: 1797167282449
+fingerprint: null
+payload:
+  id: CP12_each_project_its_own_core_and_bus
+  map: docs/2026-11-01-the-compartment-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED
+  files:
+    - raid/core/make_cores.eg
+    - raid/core/field.eg
+    - cos/cos.eg
+  depends_on:
+    - CP9_cos_and_idearium_one_link
+  blocks: []
+  spec: null
+  graph: bc6149e4f679555e

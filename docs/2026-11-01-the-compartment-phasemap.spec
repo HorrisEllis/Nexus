@@ -269,6 +269,17 @@ phases:
       system is imported, a choice to make its compartment an Idearium compartment too. Settled 2026-11-05, asked with three choices (on by default, ask each time, off by default): "Ask each time" (the import form asks every time, no default). Files to add when
       built: cos/ui (the import form's option), cos/manager/add-system (the option carried), idearium/repo (the ingest under the compartment).
 
+  CP12_each_project_its_own_core_and_bus:
+    status: MAPPED
+    at: "2026-12-13"
+    his_words: ["I want nexus, specifically cos to be able to give a clear line of seperate between projects and when use each core as an event bus. Then update the phasemaps to reflect new changes. (2026-12-13)", "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for the modules. (2026-12-09)", "i want the core files made for each system. (2026-12-09)"]
+    reading: "the coder's, to confirm: every project COS holds (Nexus's systems and each imported or specced project alike) is a compartment with its own core file (<project>/<project>.eg, as raid/core/make_cores.eg makes for the 14 systems); that core is the project's event bus: what happens inside a project goes through its own core, and nothing crosses to another project except through that project's way in (its drawbridge hooks). COS draws the line: for any file, event or agent act it says which project it belongs to and which core carries it, and refuses (names) a crossing that skips a way in."
+    depends_on: [CP9_cos_and_idearium_one_link, "docs/2026-10-17-system-drawbridge-phasemap.spec DB27"]
+    axioms: ["§5.9-§5.16 sovereignty: each system owns its data, reached only by its way in", "his 2026-12-09: no servers between systems; direct calls through each system's core"]
+    files: [raid/core/make_cores.eg, raid/core/field.eg, cos/cos.eg, "cos/<the project line, its file name the coder's until he names it>.eg"]
+    does: "slice a: make_cores.eg writes a core for a project as it does for a system (an imported project's compartment and its hooks); slice b: COS answers 'whose is this, and which core carries it' for a path, an event or an act; slice c: a crossing between projects that does not go through the other's way in is refused and named (the walls COS already keeps, cos.walls, read per project)."
+    relationalfield_out: "every project has one core and one bus; every crossing between projects goes through a way in; COS names the owner of anything asked"
+
   CP10_miniworlds:
     status: OPEN
     depends_on: [CP_D2_the_miniworld_is_the_meta_layer, CP1_the_machine_and_its_door, CP5_states_rewind_versions, CP9_cos_and_idearium_one_link]

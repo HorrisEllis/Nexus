@@ -1,0 +1,77 @@
+envelope: 1
+uuid: nexus-export-graph-phase:CP12_each_project_its_own_core_and_bus:bc6149e4f679555e
+type: graph
+id: phase:CP12_each_project_its_own_core_and_bus:bc6149e4f679555e
+context: dependency graph of phase CP12_each_project_its_own_core_and_bus
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797167282449
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797167282449
+lastSeenAt: 1797167282449
+fingerprint: null
+payload:
+  for: CP12_each_project_its_own_core_and_bus
+  kind: phase
+  repo: null
+  hash: bc6149e4f679555e
+  nodes:
+    - path: cos/cos.eg
+      role: changes
+      exists: true
+      system: cos
+    - path: raid/core/field.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/core/make_cores.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 7
+    deps:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP9_cos_and_idearium_one_link
+    dependents: []
+    upstream:
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM0_the_heartbeat
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM3_readers_through_its_routes
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM4_the_seal_and_into_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM6_cos_runs_loom_in_its_compartment
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D1_ollama_through_its_bridge
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D2_loom_owns_its_tables
+      - docs/2026-10-24-loom-into-cos-phasemap.spec::LM_D4_cos_manages_loom_s_compartment
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1_the_skeleton_in_emerge
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS1a_the_boundary_reads_code_not_text
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS3_emerge_at_the_top_of_nexus
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D0_a_system_not_an_idearium_module
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D1_top_level_not_cos_vendor
+      - docs/2026-10-31-emerge-as-a-system-phasemap.spec::EAS_D2_two_contracts_two_names
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP0_the_full_spec
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP1_the_machine_and_its_door
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP9_cos_and_idearium_one_link
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D0_a_compartment_is_all_of_it
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP_D1_cos_and_idearium_one_link
+    downstream: []
+    blockedBy:
+      - docs/2026-11-01-the-compartment-phasemap.spec::CP9_cos_and_idearium_one_link
+    unlocks: []
+    conflicts: []
+    dangling:
+      - DB27
+    lines:
+      - layer 7 · blocked by CP9_cos_and_idearium_one_link
+      - 'depends on (1): CP9_cos_and_idearium_one_link · all upstream 20'
+      - 'needed by (0): —'
+      - 'DANGLING depends_on: DB27'
+    edges:
+      - from: docs/2026-11-01-the-compartment-phasemap.spec::CP9_cos_and_idearium_one_link
+        kind: declared
