@@ -1,0 +1,15 @@
+field idea : idea id "idea.7e203a67-257e-460d-b714-b8b6226c17c6-idea" uuid "acb852e8-0f2b-4086-81f6-12db64c855c1" {
+  uuid = "7e203a67-257e-460d-b714-b8b6226c17c6"
+  slug = "flac-i-want-nothing-to-do-with-flac-its-ours-for-e"
+  text = "flac? i want nothing to do with flac. its ours for everything. emerge is first principles right? at every layer. think of ripple remaking applications. just that one project is proving itself. that was the first project"
+  quotes = ["flac? i want nothing to do with flac. its ours for everything. emerge is first principles right? at every layer. think of ripple remaking applications. just that one project is proving itself. that was the first project"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797191108113
+  updatedAt = 1797191108113
+  said_on = "2026-12-13"
+}
