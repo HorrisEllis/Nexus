@@ -1,0 +1,15 @@
+field idea : idea id "idea.37fefab0-28e1-4c8b-9c66-73796d84ddb6-idea" uuid "a2e5ad00-04e6-431b-823a-32250bddf42b" {
+  uuid = "37fefab0-28e1-4c8b-9c66-73796d84ddb6"
+  slug = "also-what-about-the-core-being-able-to-do-that-lik"
+  text = "also what about the core being able to do that? like it slowly rebuilds itself overtime?"
+  quotes = ["also what about the core being able to do that? like it slowly rebuilds itself overtime?"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["core", "self-rebuild", "emergent"]
+  phase = "seed"
+  became = []
+  createdAt = 1796868159456
+  updatedAt = 1796868159456
+  said_on = "2026-12-09"
+  ref = "raid/core/field.eg; emerge/emerge/lang/cie/units.eg"
+}

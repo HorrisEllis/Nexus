@@ -1,0 +1,20 @@
+field idea : idea id "idea.360b25d2-85bf-47f2-ac99-57435da5d03d-idea" uuid "30f46656-b91f-45be-84e0-142c1244f70e" {
+  uuid = "360b25d2-85bf-47f2-ac99-57435da5d03d"
+  slug = "is-the-service-and-cosexe-updated-like-what-if-we-"
+  text = "is the service and cos.exe updated? like what if we don't even use .exe for cos. we use emerge.ege for the service and then use .eg for the rest. and the core is the ui but also disposable? like i want to show off emerge using them as the same file with different representations. but contracts when it isn't being accessed."
+  quotes = ["what if we don't even use .exe for cos. we use emerge.ege for the service and then use .eg for the rest.", "the core is the ui but also disposable?", "i want to show off emerge using them as the same file with different representations. but contracts when it isn't being accessed."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["cos", "service", "emerge", "ui", "cores"]
+  phase = "seed"
+  createdAt = 1796862154747
+  updatedAt = 1796862154765
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-one-file-many-faces"
+  field became-1 : became id "idea.360b25d2-85bf-47f2-ac99-57435da5d03d-idea.became-1" uuid "48c5be21-54df-40b9-8728-76f5e6f627c8" {
+    what = "CA9 addendum: no cos.exe, emerge.exe runs the service .eg; DB27 addendum: one file, its representations, contracts when idle"
+    version = "0.60.829"
+    at = 1796862154765
+    at_iso = "2026-12-10T00:22:34.765Z"
+  }
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.968cf860-a7b1-49bc-911d-1c0f70ebb4da-idea" uuid "fb120d7e-073a-4b99-8cab-838fb11b13d4" {
+  uuid = "968cf860-a7b1-49bc-911d-1c0f70ebb4da"
+  slug = "also-want-ot-be-able-to-upload-a-spec-to-build-or-"
+  text = "also want ot be able to upload a spec to build or a zip to import my project. to give copilot tasks for."
+  quotes = ["also want ot be able to upload a spec to build or a zip to import my project. to give copilot tasks for."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796881365433
+  updatedAt = 1796881365433
+  said_on = "2026-12-10"
+}

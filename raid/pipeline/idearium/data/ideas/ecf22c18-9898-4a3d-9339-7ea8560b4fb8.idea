@@ -1,0 +1,15 @@
+field idea : idea id "idea.ecf22c18-9898-4a3d-9339-7ea8560b4fb8-idea" uuid "02a8c469-2a64-4bef-8df0-738134d0b167" {
+  uuid = "ecf22c18-9898-4a3d-9339-7ea8560b4fb8"
+  slug = "when-the-core-is-done-i-want-copilot-to-integrated"
+  text = "when the core is done. i want copilot to integrated into emerge and emergence. emergence updated. and i want to work on that."
+  quotes = ["when the core is done. i want copilot to integrated into emerge and emergence. emergence updated. and i want to work on that."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796995472117
+  updatedAt = 1796995472117
+  said_on = "2026-12-11"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.170bef21-bd09-4df6-850b-c4b26beb2fc8-idea" uuid "05f1d8b3-4d89-4a16-8def-e2f1819d92a6" {
+  uuid = "170bef21-bd09-4df6-850b-c4b26beb2fc8"
+  slug = "what-about-making-clearglass-light-from-the-curren"
+  text = "what about making clearglass light from the current version. using cleardriver, macros, and bookmarks?"
+  quotes = ["what about making clearglass light from the current version. using cleardriver, macros, and bookmarks?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796905643186
+  updatedAt = 1796905643186
+  said_on = "2026-12-10"
+}

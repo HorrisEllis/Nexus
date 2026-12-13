@@ -1,0 +1,15 @@
+field idea : idea id "idea.dbd14a69-1c11-427f-b0bb-8e9a77cf1d92-idea" uuid "47245bf1-8b5e-4ed7-8937-522402710ad9" {
+  uuid = "dbd14a69-1c11-427f-b0bb-8e9a77cf1d92"
+  slug = "what-can-we-do-to-stop-this-boundary-drift-i-have-"
+  text = "what can we do to stop this (boundary drift). i have specs, atlas, the pipeline for attention drift, idearium for tracking progress. behavioral drift engine"
+  quotes = ["what can we do to stop this (boundary drift). i have specs, atlas, the pipeline for attention drift, idearium for tracking progress. behavioral drift engine"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796904799941
+  updatedAt = 1796904799941
+  said_on = "2026-12-10"
+}

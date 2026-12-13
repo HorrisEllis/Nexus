@@ -1,0 +1,15 @@
+field idea : idea id "idea.f5649f28-86f9-43cf-975e-7a32f4595d93-idea" uuid "968ee685-f423-47fa-8ba3-86ba6dbfeeaf" {
+  uuid = "f5649f28-86f9-43cf-975e-7a32f4595d93"
+  slug = "like-emerge-adapts-to-the-user-couldnt-we-have-the"
+  text = "Like emerge adapts to the user. Couldn't we have the translator fed in code and learn from that? Primitives, components. Relationships. Behaviors. Especially using the end state pipeline for reverse engineering"
+  quotes = ["Like emerge adapts to the user. Couldn't we have the translator fed in code and learn from that? Primitives, components. Relationships. Behaviors. Especially using the end state pipeline for reverse engineering"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796901869321
+  updatedAt = 1796901869321
+  said_on = "2026-12-10"
+}

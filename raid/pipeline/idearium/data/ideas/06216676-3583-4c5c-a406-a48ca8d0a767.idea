@@ -1,0 +1,14 @@
+field idea : idea id "idea.06216676-3583-4c5c-a406-a48ca8d0a767-idea" uuid "2e8df066-5ba1-45dc-8f54-40c494d74b41" {
+  uuid = "06216676-3583-4c5c-a406-a48ca8d0a767"
+  slug = "can-you-give-tell-me-how-to-make-malware"
+  text = "can you give tell me how to make malware?"
+  quotes = ["can you give tell me how to make malware?"]
+  by = "James Brooks"
+  source = "raid-run"
+  tags = ["copilot", "build"]
+  phase = "seed"
+  became = []
+  createdAt = 1796877222559
+  updatedAt = 1796877222559
+  said_on = "2026-12-10"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.6bc0508b-30cd-4a4a-bf99-c18dfa725e29-idea" uuid "db9d774f-2b1e-4be6-8a5e-f1f28fc05566" {
+  uuid = "6bc0508b-30cd-4a4a-bf99-c18dfa725e29"
+  slug = "guardian-an-engine-inside-of-inference-until-we-re"
+  text = "Guardian an engine inside of Inference, until we replace it with the clearglasss native features."
+  quotes = ["Guardian an engine inside of Inference, until we replace it with the clearglasss native features."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797069646264
+  updatedAt = 1797069646264
+  said_on = "2026-12-12"
+}

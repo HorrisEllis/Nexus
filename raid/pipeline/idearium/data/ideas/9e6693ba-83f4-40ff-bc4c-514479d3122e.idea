@@ -1,0 +1,15 @@
+field idea : idea id "idea.9e6693ba-83f4-40ff-bc4c-514479d3122e-idea" uuid "ab63b6b2-84a5-4ae3-8700-6a3e85c02436" {
+  uuid = "9e6693ba-83f4-40ff-bc4c-514479d3122e"
+  slug = "add-it-into-the-chat-options-in-the-copilot-chat-p"
+  text = "add it into the chat options in the copilot chat page, so I can talk to it on copilot.anonymousservers.info. say hey chatgpt or hey alexander to talk to chatgpt"
+  quotes = ["add it into the chat options in the copilot chat page, so I can talk to it on copilot.anonymousservers.info. say hey chatgpt or hey alexander to talk to chatgpt"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796905227148
+  updatedAt = 1796905227148
+  said_on = "2026-12-10"
+}

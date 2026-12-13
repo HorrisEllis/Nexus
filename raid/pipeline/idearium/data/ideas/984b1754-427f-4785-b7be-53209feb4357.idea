@@ -1,0 +1,15 @@
+field idea : idea id "idea.984b1754-427f-4785-b7be-53209feb4357-idea" uuid "556d1a04-b76d-4120-82aa-80ea1f688fda" {
+  uuid = "984b1754-427f-4785-b7be-53209feb4357"
+  slug = "that-way-we-can-understand-the-relationships-then-"
+  text = "that way we can understand the relationships. then continue. i want the move on to the wobble bass ui and retro dcs"
+  quotes = ["that way we can understand the relationships. then continue. i want the move on to the wobble bass ui and retro dcs"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796926245078
+  updatedAt = 1796926245078
+  said_on = "2026-12-10"
+}

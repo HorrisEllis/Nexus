@@ -1,0 +1,15 @@
+field idea : idea id "idea.834b40d3-dd4a-491e-940d-2ead763d24df-idea" uuid "da01c365-ac52-48ca-89fe-f29b3dc9aa66" {
+  uuid = "834b40d3-dd4a-491e-940d-2ead763d24df"
+  slug = "no-i-mean-start-reducing-noise-from-nexus-that-was"
+  text = "no. i mean start reducing noise from nexus. that was the point of all of this."
+  quotes = ["no. i mean start reducing noise from nexus. that was the point of all of this."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797071563329
+  updatedAt = 1797071563329
+  said_on = "2026-12-12"
+}

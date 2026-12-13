@@ -1,0 +1,15 @@
+field idea : idea id "idea.c21ef5d5-e895-42de-aaec-a4abe3407a51-idea" uuid "fe2d771a-9424-4654-8388-d1c61be742d9" {
+  uuid = "c21ef5d5-e895-42de-aaec-a4abe3407a51"
+  slug = "i-want-the-pipeline-and-workflow-and-emerge-integr"
+  text = "i want the pipeline and workflow, and emerge, integrated better, espcially with ideariuunm"
+  quotes = ["i want the pipeline and workflow, and emerge, integrated better, espcially with ideariuunm"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797061534286
+  updatedAt = 1797061534286
+  said_on = "2026-12-12"
+}

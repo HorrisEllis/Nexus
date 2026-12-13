@@ -1,0 +1,14 @@
+field idea : idea id "idea.28651275-872d-44e0-a2f7-3c5c87014088-idea" uuid "ce9f3f67-a7d4-40d2-8926-f30963da4747" {
+  uuid = "28651275-872d-44e0-a2f7-3c5c87014088"
+  slug = "use-the-uuid-if-you-have-to-or-the-cores-name-as-t"
+  text = "use the uuid if you have to. or the cores name, as the name. like coresname.ledge.eg"
+  quotes = ["use the uuid if you have to. or the cores name, as the name. like coresname.ledge.eg"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796871746945
+  updatedAt = 1796871746945
+  said_on = "2026-12-10"
+}

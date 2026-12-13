@@ -1,0 +1,15 @@
+field idea : idea id "idea.95f89c66-36ee-4b4b-9f77-ede49b21958c-idea" uuid "03f38e73-5dea-41c5-8ae4-76f3e850ad0e" {
+  uuid = "95f89c66-36ee-4b4b-9f77-ede49b21958c"
+  slug = "the-tools-need-to-be-made-emergence-after-edit-mod"
+  text = "the tools need to be made. (emergence, after edit mode worked, 2026-12-10)"
+  quotes = ["the tools need to be made. (emergence, after edit mode worked, 2026-12-10)"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796911713244
+  updatedAt = 1796911713244
+  said_on = "2026-12-10"
+}

@@ -1,0 +1,22 @@
+field idea : idea id "idea.51d91d7b-9277-4024-ac4b-cf0a38afba38-idea" uuid "a1d396ad-495d-431b-88b9-2a06ad0b79a3" {
+  uuid = "51d91d7b-9277-4024-ac4b-cf0a38afba38"
+  slug = "also-uploads-go-to-the-respective-chats-compartmen"
+  text = "also uploads go to the respective chats compartment."
+  quotes = ["also uploads go to the respective chats compartment."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "fulfilled"
+  createdAt = 1796881364761
+  updatedAt = 1796881368394
+  said_on = "2026-12-10"
+  loop_closed = 1796881368394
+  loop_why = "0.60.842 built it: each chat its own compartment"
+  field became-1 : became id "idea.51d91d7b-9277-4024-ac4b-cf0a38afba38-idea.became-1" uuid "68dd9e9b-fdd2-4531-8ff4-51a283772686" {
+    what = "loop fulfilled: 0.60.842 built it: each chat its own compartment"
+    version = ""
+    at = 1796881368394
+    at_iso = "2026-12-10T05:42:48.394Z"
+  }
+}

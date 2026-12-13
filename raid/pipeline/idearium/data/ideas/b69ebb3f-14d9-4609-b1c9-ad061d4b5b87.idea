@@ -1,0 +1,14 @@
+field idea : idea id "idea.b69ebb3f-14d9-4609-b1c9-ad061d4b5b87-idea" uuid "81a6cc79-0b9c-4509-8278-96b132f95f53" {
+  uuid = "b69ebb3f-14d9-4609-b1c9-ad061d4b5b87"
+  slug = "architect-stays-or-becomes-a-module-of-the-pipelin"
+  text = "Architect stays, or becomes a module of the pipeline: a way to manage the architecture. Each part of Idearium is a pipeline for making ideas into projects, by hand or with the UI. James, 2026-12-09: \"architect stays maybe? or becomes a module in the pipeline. like its a way to manage the architecture each part of idearium is meant to be a pipeline for making ideas into projects either manually or with ui\""
+  quotes = ["Architect stays, or becomes a module of the pipeline: a way to manage the architecture. Each part of Idearium is a pipeline for making ideas into projects, by hand or with the UI. James, 2026-12-09: \"architect stays maybe? or becomes a module in the pipeline. like its a way to manage the architecture each part of idearium is meant to be a pipeline for making ideas into projects either manually or with ui\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796853465883
+  updatedAt = 1796853465883
+  said_on = "2026-12-09"
+}

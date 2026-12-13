@@ -1,0 +1,14 @@
+field idea : idea id "idea.9437f8fc-ec34-4798-9658-d906ebb873d1-idea" uuid "ddaeea72-1829-4bd1-8d87-aa1de4fd270d" {
+  uuid = "9437f8fc-ec34-4798-9658-d906ebb873d1"
+  slug = "eacxh-code-needs-a-database-for-node-bundles-for-c"
+  text = "eacxh code needs a database for node bundles for commands, maybe for crf-cie-eg? node bundles. event taxonomy, node taxonomy, faults and failure modes, schemas, queue, interaction ledger? like to make the system as dynamic as possible. command index, mapped to events, and their components and capabilities. like also each contracts histiry, schemas, the core uses this for the whole system. to manage the nodes and all the data. all files are physical nodes also but the database book keeps and makes it easy to manage, and track and log."
+  quotes = ["eacxh code needs a database for node bundles for commands, maybe for crf-cie-eg? node bundles. event taxonomy, node taxonomy, faults and failure modes, schemas, queue, interaction ledger? like to make the system as dynamic as possible. command index, mapped to events, and their components and capabilities. like also each contracts histiry, schemas, the core uses this for the whole system. to manage the nodes and all the data. all files are physical nodes also but the database book keeps and makes it easy to manage, and track and log."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796872512187
+  updatedAt = 1796872512187
+  said_on = "2026-12-10"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.f133189b-0775-4b98-b637-a3aba1fdd9e0-idea" uuid "f7ebd241-aed0-498b-8703-b7fb38981433" {
+  uuid = "f133189b-0775-4b98-b637-a3aba1fdd9e0"
+  slug = "maps-gaps-does-not-fill-them-in-builds-or-begins-a"
+  text = "maps gaps. does not fill them in. builds or begins a task, then builds from there, can look at it angd attack it from a different angele, what ifs"
+  quotes = ["maps gaps. does not fill them in. builds or begins a task, then builds from there, can look at it angd attack it from a different angele, what ifs"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796886391840
+  updatedAt = 1796886391840
+  said_on = "2026-12-10"
+}

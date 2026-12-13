@@ -1,0 +1,15 @@
+field idea : idea id "idea.c0fe1230-47ea-4ebd-9f99-9a59c0daa008-idea" uuid "c1af1dae-897e-4b1d-8293-e0e156ef1033" {
+  uuid = "c0fe1230-47ea-4ebd-9f99-9a59c0daa008"
+  slug = "emergence-also-need-a-context-menu-to-remove-from-"
+  text = "Emergence: also need a context menu to remove from the canvas. edit. also they need to morph like fluid does when its hitting edges"
+  quotes = ["Emergence: also need a context menu to remove from the canvas. edit. also they need to morph like fluid does when its hitting edges"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797030733143
+  updatedAt = 1797030733143
+  said_on = "2026-12-11"
+}

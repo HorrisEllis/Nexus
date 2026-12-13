@@ -1,0 +1,18 @@
+field idea : idea id "idea.7750eba2-36e8-4e09-b133-5e9e52fb419e-idea" uuid "6de82a65-d47d-4654-8e90-646cef19b414" {
+  uuid = "7750eba2-36e8-4e09-b133-5e9e52fb419e"
+  slug = "using-my-framework-emerge-cos-also-each-step-anoth"
+  text = "using my framework. emerge. cos. also. each step. another task. versionium. like i want to play/expirament. expand, list edge cases. test. record data. what if what if, negative impact branches down, and good branches up, like good outcome, bad outcome."
+  tags = ["branches", "what-if", "experiment", "simulation", "raid"]
+  phase = "seed"
+  source = "chat"
+  createdAt = 1796844190643
+  updatedAt = 1796845259593
+  said = 1796851200000
+  ref = "chat-2026-12-09-play-what-if-good-up-bad-down"
+  field became-1 : became id "idea.7750eba2-36e8-4e09-b133-5e9e52fb419e-idea.became-1" uuid "3bd7647d-01c2-4cfb-815e-c9b54a7f608c" {
+    what = "PC35 slice a: raid/pipeline/experiment.eg, what if what if, good up, bad down, edge cases, tested, recorded"
+    version = "0.60.826"
+    at = 1796845259593
+    at_iso = "2026-12-09T19:40:59.593Z"
+  }
+}

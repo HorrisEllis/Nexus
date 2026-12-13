@@ -1,0 +1,14 @@
+field idea : idea id "idea.08c29951-3ac7-4ce3-ac35-a70a7fe315a6-idea" uuid "80734c98-3fd4-4eff-8ccb-a739f7dedfa5" {
+  uuid = "08c29951-3ac7-4ce3-ac35-a70a7fe315a6"
+  slug = "all-of-it-integrated-with-copilot-building-uis-too"
+  text = "All of it integrated with Copilot, building UIs too; EmergentGraphics in Copilot. James, 2026-12-09: \"like i want all of this integrated with copilot. same with building uis. like i want emergent graphics in copilot.\""
+  quotes = ["All of it integrated with Copilot, building UIs too; EmergentGraphics in Copilot. James, 2026-12-09: \"like i want all of this integrated with copilot. same with building uis. like i want emergent graphics in copilot.\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796854590838
+  updatedAt = 1796854590838
+  said_on = "2026-12-09"
+}

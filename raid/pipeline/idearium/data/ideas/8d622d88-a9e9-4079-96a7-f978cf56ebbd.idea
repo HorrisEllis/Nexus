@@ -1,0 +1,15 @@
+field idea : idea id "idea.8d622d88-a9e9-4079-96a7-f978cf56ebbd-idea" uuid "970d19ac-86c8-4b29-8b3c-32632644056c" {
+  uuid = "8d622d88-a9e9-4079-96a7-f978cf56ebbd"
+  slug = "anywhere-there-is-something-missing-or-unknown-we-"
+  text = "anywhere there is something missing, or unknown, we impliment a gap. for the models, for data, for the system. track the gap with the gap types."
+  quotes = ["anywhere there is something missing, or unknown, we impliment a gap. for the models, for data, for the system. track the gap with the gap types."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797067425247
+  updatedAt = 1797067425247
+  said_on = "2026-12-12"
+}

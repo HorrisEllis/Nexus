@@ -1,0 +1,20 @@
+field idea : idea id "idea.f6f50146-2e9f-4362-b9ee-e677991a45c4-idea" uuid "59209de1-e325-4f32-8a00-bd217ada515a" {
+  uuid = "f6f50146-2e9f-4362-b9ee-e677991a45c4"
+  slug = "can-you-swap-the-3bs-with-abolished-i-like-them-le"
+  text = "can you swap the 3bs with abolished? i like them less bias."
+  quotes = ["can you swap the 3bs with abolished? i like them less bias."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["models"]
+  phase = "seed"
+  createdAt = 1796845259805
+  updatedAt = 1796845376042
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-abliterated"
+  field became-1 : became id "idea.f6f50146-2e9f-4362-b9ee-e677991a45c4-idea.became-1" uuid "22277cb3-5fae-48dd-837d-86ed20283822" {
+    what = "every model installed is abliterated; the catalog's one 3b row swapped (inference/ollama/ollama-runtime.js)"
+    version = "0.60.828"
+    at = 1796845376042
+    at_iso = "2026-12-09T19:42:56.042Z"
+  }
+}

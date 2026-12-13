@@ -1,0 +1,15 @@
+field idea : idea id "idea.b20a48de-292b-44f8-b7e4-a48c415c19a8-idea" uuid "9f0bdbae-4de6-4df8-83d1-fc4a071991d3" {
+  uuid = "b20a48de-292b-44f8-b7e4-a48c415c19a8"
+  slug = "then-we-need-raid-to-have-the-atlas-for-every-sing"
+  text = "then we need raid to have the atlas for every single system, every core, every kind, every field, every world, compartment, schema, spec, template, every file, version, iteration, deviation, gap, everything routes through raid and its pipeline."
+  quotes = ["then we need raid to have the atlas for every single system, every core, every kind, every field, every world, compartment, schema, spec, template, every file, version, iteration, deviation, gap, everything routes through raid and its pipeline."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797071563441
+  updatedAt = 1797071563441
+  said_on = "2026-12-12"
+}

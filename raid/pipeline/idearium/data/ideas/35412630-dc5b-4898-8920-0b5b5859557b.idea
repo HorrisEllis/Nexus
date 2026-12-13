@@ -1,0 +1,15 @@
+field idea : idea id "idea.35412630-dc5b-4898-8920-0b5b5859557b-idea" uuid "2799ebd7-4439-4151-8947-1eeecbc83273" {
+  uuid = "35412630-dc5b-4898-8920-0b5b5859557b"
+  slug = "the-is-no-cant-no-reason-it-cant"
+  text = "the is no can't. no reason it can't"
+  quotes = ["the is no can't. no reason it can't"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796885807206
+  updatedAt = 1796885807206
+  said_on = "2026-12-10"
+}

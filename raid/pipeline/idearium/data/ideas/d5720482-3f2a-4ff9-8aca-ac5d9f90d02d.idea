@@ -1,0 +1,14 @@
+field idea : idea id "idea.d5720482-3f2a-4ff9-8aca-ac5d9f90d02d-idea" uuid "0bd59f3a-3419-4111-8727-5094dbeb2d91" {
+  uuid = "d5720482-3f2a-4ff9-8aca-ac5d9f90d02d"
+  slug = "build-pc33c1coversinemerge"
+  text = "build PC33c1_covers_in_emerge"
+  quotes = ["build PC33c1_covers_in_emerge"]
+  by = "James Brooks"
+  source = "raid-run"
+  tags = ["copilot", "build"]
+  phase = "seed"
+  became = []
+  createdAt = 1796854672839
+  updatedAt = 1796854672839
+  said_on = "2026-12-09"
+}

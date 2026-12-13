@@ -1,0 +1,20 @@
+field idea : idea id "idea.c959ba99-7912-4a70-8b96-372a71990bd8-idea" uuid "c210f4e9-a6fe-4027-8531-1fdec498d4ac" {
+  uuid = "c959ba99-7912-4a70-8b96-372a71990bd8"
+  slug = "like-each-core-hooks-into-the-raid-as-the-subsyste"
+  text = "like each core hooks into the raid as the subsystems. raid can act as the event bus. the interaction point. then the the supervisser connects to the event bus. and supservises the system.,"
+  quotes = ["or should we make the replacement to the server.js. cortex.eg, idearium.eg. cos.eg, which is the compartment, the ?", "like each core hooks into the raid as the subsystems. raid can act as the event bus. the interaction point. then the the supervisser connects to the event bus. and supservises the system.,"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["raid", "cos", "cores", "event-bus"]
+  phase = "seed"
+  createdAt = 1796861903238
+  updatedAt = 1796861903253
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-raid-event-bus"
+  field became-1 : became id "idea.c959ba99-7912-4a70-8b96-372a71990bd8-idea.became-1" uuid "e24a8a59-95bb-4558-82d2-a307e7758753" {
+    what = "DB27 expanded: each core replaces server.js and hooks into RAID; RAID the event bus; COS supervises from the bus"
+    version = "0.60.829"
+    at = 1796861903253
+    at_iso = "2026-12-10T00:18:23.253Z"
+  }
+}

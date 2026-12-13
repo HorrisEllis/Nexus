@@ -1,0 +1,15 @@
+field idea : idea id "idea.2d809cf9-9d84-4494-885f-7bb4bdbd142e-idea" uuid "7f8387e6-c6ea-4a04-8252-4408057a70bd" {
+  uuid = "2d809cf9-9d84-4494-885f-7bb4bdbd142e"
+  slug = "my-framework-is-for-branching"
+  text = "my framework is for branching."
+  quotes = ["my framework is for branching."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["framework", "branches"]
+  phase = "seed"
+  became = []
+  createdAt = 1796845259968
+  updatedAt = 1796845259968
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-framework-for-branching"
+}

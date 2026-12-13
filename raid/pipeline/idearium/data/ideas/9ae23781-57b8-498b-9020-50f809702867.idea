@@ -1,0 +1,15 @@
+field idea : idea id "idea.9ae23781-57b8-498b-9020-50f809702867-idea" uuid "0b131d11-bf54-483c-8520-876dcadd376f" {
+  uuid = "9ae23781-57b8-498b-9020-50f809702867"
+  slug = "i-have-ideas-like-theyre-my-second-language"
+  text = "i have ideas like they're my second language."
+  quotes = ["i have ideas like they're my second language."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["him"]
+  phase = "seed"
+  became = []
+  createdAt = 1796845260578
+  updatedAt = 1796845260578
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-ideas-second-language"
+}

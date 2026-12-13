@@ -1,0 +1,15 @@
+field idea : idea id "idea.f7e4443b-df75-41f2-ba38-49bf0c5c1b90-idea" uuid "7fcd1675-6633-4d29-839e-cf3f2cda6030" {
+  uuid = "f7e4443b-df75-41f2-ba38-49bf0c5c1b90"
+  slug = "then-the-system-can-be-completely-managed-by-cos-i"
+  text = "then the system can be completely managed by cos. isolated. using crf-cie-eg and an event bus that cos superviser connects as a compartment."
+  quotes = ["then the system can be completely managed by cos. isolated. using crf-cie-eg and an event bus that cos superviser connects as a compartment."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["cos", "supervisor", "crf-cie-eg", "field", "compartment"]
+  phase = "seed"
+  became = []
+  createdAt = 1796867215805
+  updatedAt = 1796867215805
+  said_on = "2026-12-09"
+  ref = "raid/core/field.eg; emerge/kinds/api.eg; cos/app/service-host/cos.service.eg; CA11"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.5897e058-648b-43df-9f83-a1dd8f074498-idea" uuid "59ab4d88-3029-42e3-8bd3-908958847340" {
+  uuid = "5897e058-648b-43df-9f83-a1dd8f074498"
+  slug = "what-if-we-end-to-end-encrypt-the-encoder-that-way"
+  text = "what if we end to end encrypt the encoder that way we can makeit propietary?"
+  quotes = ["what if we end to end encrypt the encoder that way we can makeit propietary?"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["crf-cie-eg", "encoder", "proprietary", "encryption"]
+  phase = "seed"
+  became = []
+  createdAt = 1796863602891
+  updatedAt = 1796863602891
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-encrypt-the-encoder"
+}

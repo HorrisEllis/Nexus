@@ -1,0 +1,15 @@
+field idea : idea id "idea.9dc9c0d3-c91e-42ba-b9bb-91017d247901-idea" uuid "6eba60eb-99eb-4d3e-84d4-1a14fef37260" {
+  uuid = "9dc9c0d3-c91e-42ba-b9bb-91017d247901"
+  slug = "what-if-each-core-of-every-system-can-convert-its-"
+  text = "What if each core of every system can convert its own system to emerge overtime."
+  quotes = ["What if each core of every system can convert its own system to emerge overtime."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796886862958
+  updatedAt = 1796886862958
+  said_on = "2026-12-10"
+}

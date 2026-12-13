@@ -1,0 +1,14 @@
+field idea : idea id "idea.e293ede5-69b4-40ce-9cc7-3e515f293a93-idea" uuid "26245dd3-0df9-4929-863b-a101e178a84a" {
+  uuid = "e293ede5-69b4-40ce-9cc7-3e515f293a93"
+  slug = "each-gate-a-link-in-warp-2s-cause-and-effect-chain"
+  text = "Each gate a link in WARP 2's cause and effect chain; gates as working memory, mental models, intelligent gates. James, 2026-12-09: \"remember the intelligent gates, mental models, gates as working memory,\" · \"like each gate can do way more than it can now. a chain in the cause and effect chain using warp 2\""
+  quotes = ["Each gate a link in WARP 2's cause and effect chain; gates as working memory, mental models, intelligent gates. James, 2026-12-09: \"remember the intelligent gates, mental models, gates as working memory,\" · \"like each gate can do way more than it can now. a chain in the cause and effect chain using warp 2\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796855600414
+  updatedAt = 1796855600414
+  said_on = "2026-12-09"
+}

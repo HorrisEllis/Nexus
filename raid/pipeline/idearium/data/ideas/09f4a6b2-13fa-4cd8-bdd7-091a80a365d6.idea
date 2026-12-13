@@ -1,0 +1,15 @@
+field idea : idea id "idea.09f4a6b2-13fa-4cd8-bdd7-091a80a365d6-idea" uuid "42f52c8f-b5c0-4f09-8051-cdc926dbdc50" {
+  uuid = "09f4a6b2-13fa-4cd8-bdd7-091a80a365d6"
+  slug = "like-i-want-to-make-a-way-to-have-you-claude-use-t"
+  text = "like i want to make a way to have you (claude) use the pipeline. in raid. also warp 2"
+  quotes = ["like i want to make a way to have you (claude) use the pipeline. in raid. also warp 2"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796904799994
+  updatedAt = 1796904799994
+  said_on = "2026-12-10"
+}

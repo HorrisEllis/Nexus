@@ -1,0 +1,22 @@
+field idea : idea id "idea.0da768cb-435a-4291-a0f8-3b3614d49873-idea" uuid "90ac6d9b-8f51-4a96-8f0c-f10222395d34" {
+  uuid = "0da768cb-435a-4291-a0f8-3b3614d49873"
+  slug = "i-want-each-chatrequest-in-a-new-compartment-that-"
+  text = "i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats. with a new chat button."
+  quotes = ["i want each chat/request in a new compartment. that way it has a persistent work area. then i can delete old chats. with a new chat button."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "fulfilled"
+  createdAt = 1796881364394
+  updatedAt = 1796881368056
+  said_on = "2026-12-10"
+  loop_closed = 1796881368056
+  loop_why = "0.60.842 built it: each chat its own compartment"
+  field became-1 : became id "idea.0da768cb-435a-4291-a0f8-3b3614d49873-idea.became-1" uuid "958cfb5a-4d64-441e-8242-a3bbce28855b" {
+    what = "loop fulfilled: 0.60.842 built it: each chat its own compartment"
+    version = ""
+    at = 1796881368056
+    at_iso = "2026-12-10T05:42:48.056Z"
+  }
+}

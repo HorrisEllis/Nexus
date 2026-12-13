@@ -1,0 +1,15 @@
+field idea : idea id "idea.c549e735-1d1d-45ed-acb1-35e3be803152-idea" uuid "28bcf4aa-88f7-46df-8995-80951863005a" {
+  uuid = "c549e735-1d1d-45ed-acb1-35e3be803152"
+  slug = "pillar-inside-of-emerge"
+  text = "pillar inside of emerge."
+  quotes = ["pillar inside of emerge."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797069646375
+  updatedAt = 1797069646375
+  said_on = "2026-12-12"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.6e23722b-c87d-417e-b1cd-fa44f43db6a3-idea" uuid "88438175-7510-4a98-8726-229620fa3f52" {
+  uuid = "6e23722b-c87d-417e-b1cd-fa44f43db6a3"
+  slug = "orchastrator-deleted"
+  text = "orchastrator deleted."
+  quotes = ["orchastrator deleted."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797069646320
+  updatedAt = 1797069646320
+  said_on = "2026-12-12"
+}

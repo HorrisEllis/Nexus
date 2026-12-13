@@ -1,0 +1,15 @@
+field idea : idea id "idea.e2118384-1f5b-44b5-8e64-c26e8cf374ce-idea" uuid "51825609-f56c-4a32-8c33-568f496a663d" {
+  uuid = "e2118384-1f5b-44b5-8e64-c26e8cf374ce"
+  slug = "sure-then-once-switched-off-it-needs-to-be-deleted"
+  text = "Sure. Then once switched off, it needs to be deleted and use the core eg."
+  quotes = ["Sure. Then once switched off, it needs to be deleted and use the core eg."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796925185470
+  updatedAt = 1796925185470
+  said_on = "2026-12-10"
+}

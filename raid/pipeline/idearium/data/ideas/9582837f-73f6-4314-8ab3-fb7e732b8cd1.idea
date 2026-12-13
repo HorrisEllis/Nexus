@@ -1,0 +1,15 @@
+field idea : idea id "idea.9582837f-73f6-4314-8ab3-fb7e732b8cd1-idea" uuid "f6a635b6-1904-4653-8eee-ce25af26859b" {
+  uuid = "9582837f-73f6-4314-8ab3-fb7e732b8cd1"
+  slug = "what-if-we-use-the-parts-to-under-stand-chunks-bet"
+  text = "what if we use the parts to under stand chunks better?"
+  quotes = ["what if we use the parts to under stand chunks better?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796926124777
+  updatedAt = 1796926124777
+  said_on = "2026-12-10"
+}

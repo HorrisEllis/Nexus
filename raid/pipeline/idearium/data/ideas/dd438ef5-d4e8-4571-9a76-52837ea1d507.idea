@@ -1,0 +1,14 @@
+field idea : idea id "idea.dd438ef5-d4e8-4571-9a76-52837ea1d507-idea" uuid "a26386a0-6845-481f-868d-e1f1820dba89" {
+  uuid = "dd438ef5-d4e8-4571-9a76-52837ea1d507"
+  slug = "raids-run-builds-from-his-specs-phases-and-problem"
+  text = "RAID's run builds from his specs, phases and problems in Nexus, starting from RAID with its questions and his judgement, using say. James, 2026-12-09: \"you need to have it use say.\" · \"yes the pipeline and the end state first with the quesions and judgement\" · \"like the pipeline needs to start from raid. like with the questions and stuff.\" · \"like this is meant to build my ideas. like it needs to be able to build from my specs, phases, problems in nexyus.\""
+  quotes = ["RAID's run builds from his specs, phases and problems in Nexus, starting from RAID with its questions and his judgement, using say. James, 2026-12-09: \"you need to have it use say.\" · \"yes the pipeline and the end state first with the quesions and judgement\" · \"like the pipeline needs to start from raid. like with the questions and stuff.\" · \"like this is meant to build my ideas. like it needs to be able to build from my specs, phases, problems in nexyus.\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796854590671
+  updatedAt = 1796854590671
+  said_on = "2026-12-09"
+}

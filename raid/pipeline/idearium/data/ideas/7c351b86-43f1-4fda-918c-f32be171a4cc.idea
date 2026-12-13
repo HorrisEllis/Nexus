@@ -1,0 +1,14 @@
+field idea : idea id "idea.7c351b86-43f1-4fda-918c-f32be171a4cc-idea" uuid "addc19f1-d862-4c49-830f-8eb9b881be27" {
+  uuid = "7c351b86-43f1-4fda-918c-f32be171a4cc"
+  slug = "rebuild-the-spec-workshop-as-an-agnostic-emerge-wo"
+  text = "Rebuild the spec workshop as an agnostic Emerge workshop, like the UI builder: build specs to make money; built for Emerge, for planning. James, 2026-12-09: \"what if we also rebuild spec workshop as a agnostic emerge workshop. like the ui builder. I want to build specs to make money. it needs to be build for emerge for planning.\""
+  quotes = ["Rebuild the spec workshop as an agnostic Emerge workshop, like the UI builder: build specs to make money; built for Emerge, for planning. James, 2026-12-09: \"what if we also rebuild spec workshop as a agnostic emerge workshop. like the ui builder. I want to build specs to make money. it needs to be build for emerge for planning.\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796852569453
+  updatedAt = 1796852569453
+  said_on = "2026-12-09"
+}

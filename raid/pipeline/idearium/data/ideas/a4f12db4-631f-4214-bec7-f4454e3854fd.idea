@@ -1,0 +1,15 @@
+field idea : idea id "idea.a4f12db4-631f-4214-bec7-f4454e3854fd-idea" uuid "9e56d6cb-7297-4288-8426-8084a70dfed3" {
+  uuid = "a4f12db4-631f-4214-bec7-f4454e3854fd"
+  slug = "node-should-not-be-running-ontop-of-the-core-the-c"
+  text = "node should not be running ontop of the core. the core is meant to replace node.exe. we can input code files. decompose the primitives, and functions, etc, refactor and move them to pillar. preserving the relationships, dependancies, etc. which would help our end state pipeline unserstand conditinons and dependancies better."
+  quotes = ["node should not be running ontop of the core. the core is meant to replace node.exe. we can input code files. decompose the primitives, and functions, etc, refactor and move them to pillar. preserving the relationships, dependancies, etc. which would help our end state pipeline unserstand conditinons and dependancies better."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["node", "core", "pillar", "decompose", "pipeline"]
+  phase = "seed"
+  became = []
+  createdAt = 1796868159136
+  updatedAt = 1796868159136
+  said_on = "2026-12-09"
+  ref = "emerge/emerge/lang/cie/js/ (the JavaScript re-encoder); emerge/emerge/lang/cie/units.eg; Pillar"
+}

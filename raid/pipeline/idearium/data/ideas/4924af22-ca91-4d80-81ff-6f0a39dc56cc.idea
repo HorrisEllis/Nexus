@@ -1,0 +1,22 @@
+field idea : idea id "idea.4924af22-ca91-4d80-81ff-6f0a39dc56cc-idea" uuid "187ac73d-bc78-416f-822d-5ce48e76a61a" {
+  uuid = "4924af22-ca91-4d80-81ff-6f0a39dc56cc"
+  slug = "also-logging-each-new-idea-in-the-idearium-hub-as-"
+  text = "also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted."
+  quotes = ["also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "fulfilled"
+  createdAt = 1796881364937
+  updatedAt = 1796881368576
+  said_on = "2026-12-10"
+  loop_closed = 1796881368576
+  loop_why = "0.60.842 built it: ideas.eg loop and open"
+  field became-1 : became id "idea.4924af22-ca91-4d80-81ff-6f0a39dc56cc-idea.became-1" uuid "f71afa53-f7fb-4da7-86fc-dba218cf460b" {
+    what = "loop fulfilled: 0.60.842 built it: ideas.eg loop and open"
+    version = ""
+    at = 1796881368576
+    at_iso = "2026-12-10T05:42:48.576Z"
+  }
+}

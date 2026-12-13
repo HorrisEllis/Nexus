@@ -1,0 +1,15 @@
+field idea : idea id "idea.1bc5c6a5-f8ab-4549-84f2-f3258eb41891-idea" uuid "9a0424ee-edf5-4b4a-80b8-052543a4f186" {
+  uuid = "1bc5c6a5-f8ab-4549-84f2-f3258eb41891"
+  slug = "the-menu-pills-add-ideas-music-editable-too"
+  text = "the menu pills (add, ideas, music) editable too"
+  quotes = ["the menu pills (add, ideas, music) editable too"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796912330236
+  updatedAt = 1796912330236
+  said_on = "2026-12-10"
+}

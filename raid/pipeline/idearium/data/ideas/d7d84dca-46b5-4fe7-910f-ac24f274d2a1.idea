@@ -1,0 +1,15 @@
+field idea : idea id "idea.d7d84dca-46b5-4fe7-910f-ac24f274d2a1-idea" uuid "c17f1662-4bcd-4385-8f30-dc0b23d91a3a" {
+  uuid = "d7d84dca-46b5-4fe7-910f-ac24f274d2a1"
+  slug = "everything-needs-to-be-editable-but-tools-need-the"
+  text = "everything needs to be editable. but tools need the keys. or what about strings. or wait waht about a drampad mode for each tool."
+  quotes = ["everything needs to be editable. but tools need the keys. or what about strings. or wait waht about a drampad mode for each tool."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796901868875
+  updatedAt = 1796901868875
+  said_on = "2026-12-10"
+}

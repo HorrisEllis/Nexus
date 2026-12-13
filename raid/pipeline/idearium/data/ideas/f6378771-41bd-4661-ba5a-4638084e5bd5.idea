@@ -1,0 +1,15 @@
+field idea : idea id "idea.f6378771-41bd-4661-ba5a-4638084e5bd5-idea" uuid "06dcdde6-0793-4089-8b07-a3ac9c6ae044" {
+  uuid = "f6378771-41bd-4661-ba5a-4638084e5bd5"
+  slug = "nexus-cos-raid-intelligence-becomes-a-module-of-ra"
+  text = "nexus: cos. Raid, intelligence becomes a module of raid. pipeline, automation engine, canvas"
+  quotes = ["nexus: cos. Raid, intelligence becomes a module of raid. pipeline, automation engine, canvas"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797066490420
+  updatedAt = 1797066490420
+  said_on = "2026-12-12"
+}

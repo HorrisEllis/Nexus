@@ -1,0 +1,15 @@
+field idea : idea id "idea.617a3cd7-feed-4e1d-bf9a-b2f7f3138839-idea" uuid "61db2ddb-5451-477f-8954-7b8c3caacd8b" {
+  uuid = "617a3cd7-feed-4e1d-bf9a-b2f7f3138839"
+  slug = "emerge-is-basically-the-bottom-layer-emergence-the"
+  text = "emerge is basically the bottom layer, emergence the top, emergent graphics is the framework to build the applications and interfaces, emergence is a test surface, and all three interacting with each other."
+  quotes = ["emerge is basically the bottom layer, emergence the top, emergent graphics is the framework to build the applications and interfaces, emergence is a test surface, and all three interacting with each other."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797183018649
+  updatedAt = 1797183018649
+  said_on = "2026-12-13"
+}

@@ -1,0 +1,20 @@
+field idea : idea id "idea.31811ccf-1160-49a3-bcca-5c59070cd172-idea" uuid "07ce46fc-d77c-46ee-850f-2f93c0d02d18" {
+  uuid = "31811ccf-1160-49a3-bcca-5c59070cd172"
+  slug = "what-about-momentum"
+  text = "what about momentum."
+  quotes = ["what about momentum.", "instead of way, i mean, momentum.", "inner-critic"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["names", "framework"]
+  phase = "seed"
+  createdAt = 1796845260248
+  updatedAt = 1796845260256
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-momentum"
+  field became-1 : became id "idea.31811ccf-1160-49a3-bcca-5c59070cd172-idea.became-1" uuid "0130dff7-37c5-4a89-8e97-a5c4a4675507" {
+    what = "his names in the code: framework, check, momentum (inner-critic: where it goes is asked)"
+    version = "0.60.828"
+    at = 1796845260256
+    at_iso = "2026-12-09T19:41:00.256Z"
+  }
+}

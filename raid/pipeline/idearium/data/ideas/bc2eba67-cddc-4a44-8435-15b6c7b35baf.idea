@@ -1,0 +1,18 @@
+field idea : idea id "idea.bc2eba67-cddc-4a44-8435-15b6c7b35baf-idea" uuid "c6103558-9ef5-4902-8b97-e1d012031ace" {
+  uuid = "bc2eba67-cddc-4a44-8435-15b6c7b35baf"
+  slug = "if-they-are-all-one-system-they-wouldnt-need-to-ca"
+  text = "if they are all one system, they wouldn't need to call idearium"
+  tags = ["raid", "idearium", "sovereignty", "one-system"]
+  phase = "seed"
+  source = "chat"
+  createdAt = 1796844190664
+  updatedAt = 1796845259600
+  said = 1796851200000
+  ref = "chat-2026-12-09-one-system-no-call"
+  field became-1 : became id "idea.bc2eba67-cddc-4a44-8435-15b6c7b35baf-idea.became-1" uuid "8d79ff33-aa2b-49bc-8e8f-422c7ad2472b" {
+    what = "Idearium's own module keeps ideas (raid/pipeline/idearium/ideas.eg); RAID no longer calls Idearium's server"
+    version = "0.60.826"
+    at = 1796845259600
+    at_iso = "2026-12-09T19:40:59.600Z"
+  }
+}

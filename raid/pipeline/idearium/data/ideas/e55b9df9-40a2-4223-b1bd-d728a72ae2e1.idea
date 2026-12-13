@@ -1,0 +1,20 @@
+field idea : idea id "idea.e55b9df9-40a2-4223-b1bd-d728a72ae2e1-idea" uuid "4d7c2abc-2f9e-4384-88b9-806b3f620a88" {
+  uuid = "e55b9df9-40a2-4223-b1bd-d728a72ae2e1"
+  slug = "i-want-systems-to-anounce-themselves-to-the-cos-ui"
+  text = "i want systems to anounce themselves to the cos ui as a new system. maybe the use cos api route? no json file. at all"
+  quotes = ["i want systems to anounce themselves to the cos ui as a new system. maybe the use cos api route? no json file. at all"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["announce", "cos", "ui", "json"]
+  phase = "seed"
+  createdAt = 1796866134805
+  updatedAt = 1796866134817
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-announce-no-json"
+  field became-1 : became id "idea.e55b9df9-40a2-4223-b1bd-d728a72ae2e1-idea.became-1" uuid "a2813748-364d-4cfc-8be5-58e4151b9597" {
+    what = "PR8 (announce-pulse map); AD7b no JSON at all (emerge.adaptive.spec)"
+    version = "0.60.834"
+    at = 1796866134817
+    at_iso = "2026-12-10T01:28:54.817Z"
+  }
+}

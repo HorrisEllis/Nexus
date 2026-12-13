@@ -1,0 +1,15 @@
+field idea : idea id "idea.107d8de6-c6f4-4c64-b3f2-d93238d9dae9-idea" uuid "2e0f0ca3-dc99-49b0-8eaf-6d7ca2722412" {
+  uuid = "107d8de6-c6f4-4c64-b3f2-d93238d9dae9"
+  slug = "i-want-to-remove-node-from-each-system"
+  text = "i want to remove node from each system"
+  quotes = ["i want to remove node from each system"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796922087302
+  updatedAt = 1796922087302
+  said_on = "2026-12-10"
+}

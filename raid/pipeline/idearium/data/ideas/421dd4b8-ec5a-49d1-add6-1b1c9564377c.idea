@@ -1,0 +1,15 @@
+field idea : idea id "idea.421dd4b8-ec5a-49d1-add6-1b1c9564377c-idea" uuid "6a470f69-15b5-4a63-8927-00d5061e146e" {
+  uuid = "421dd4b8-ec5a-49d1-add6-1b1c9564377c"
+  slug = "all-ui-and-applications-are-made-in-looking-glass-"
+  text = "all ui and applications are made in looking glass. unless we merge the two?"
+  quotes = ["all ui and applications are made in looking glass. unless we merge the two?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796902055561
+  updatedAt = 1796902055561
+  said_on = "2026-12-10"
+}

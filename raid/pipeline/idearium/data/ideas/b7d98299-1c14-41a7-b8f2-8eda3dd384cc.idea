@@ -1,0 +1,15 @@
+field idea : idea id "idea.b7d98299-1c14-41a7-b8f2-8eda3dd384cc-idea" uuid "9aa35f04-50ad-44c3-8313-675d9ac53108" {
+  uuid = "b7d98299-1c14-41a7-b8f2-8eda3dd384cc"
+  slug = "no-use-looking-glass-for-the-ui-and-application-ad"
+  text = "no use looking glass (for the ui and application additions, 2026-12-10)"
+  quotes = ["no use looking glass (for the ui and application additions, 2026-12-10)"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796901912621
+  updatedAt = 1796901912621
+  said_on = "2026-12-10"
+}

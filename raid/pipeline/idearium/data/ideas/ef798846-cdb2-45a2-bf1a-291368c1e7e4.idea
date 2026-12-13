@@ -1,0 +1,15 @@
+field idea : idea id "idea.ef798846-cdb2-45a2-bf1a-291368c1e7e4-idea" uuid "bdd84f2d-a365-443e-868d-f90fe4a095ee" {
+  uuid = "ef798846-cdb2-45a2-bf1a-291368c1e7e4"
+  slug = "make-a-tally-counter"
+  text = "make a tally counter"
+  quotes = ["make a tally counter"]
+  by = "James Brooks"
+  source = "raid-run"
+  tags = ["copilot", "build"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796883498087
+  updatedAt = 1796883498087
+  said_on = "2026-12-10"
+}

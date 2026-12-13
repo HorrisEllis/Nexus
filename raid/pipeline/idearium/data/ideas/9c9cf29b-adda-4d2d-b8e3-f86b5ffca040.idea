@@ -1,0 +1,15 @@
+field idea : idea id "idea.9c9cf29b-adda-4d2d-b8e3-f86b5ffca040-idea" uuid "50eaccf5-c1f6-456b-8860-e64dff31e48d" {
+  uuid = "9c9cf29b-adda-4d2d-b8e3-f86b5ffca040"
+  slug = "adaptive-engine-that-changes-or-morphs-from-whats-"
+  text = "adaptive engine that changes or morphs from whats being asked from the webpage"
+  quotes = ["adaptive engine that changes or morphs from whats being asked from the webpage"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796920446020
+  updatedAt = 1796920446020
+  said_on = "2026-12-10"
+}

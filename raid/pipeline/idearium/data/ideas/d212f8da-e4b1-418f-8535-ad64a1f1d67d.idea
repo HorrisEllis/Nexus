@@ -1,0 +1,15 @@
+field idea : idea id "idea.d212f8da-e4b1-418f-8535-ad64a1f1d67d-idea" uuid "4ee34dfc-d353-46df-8dcf-6fff9cccb1b0" {
+  uuid = "d212f8da-e4b1-418f-8535-ad64a1f1d67d"
+  slug = "changing-the-spec-is-meant-to-change-the-core-and-"
+  text = "changing the spec is meant to change the core and vise versa. this is to make it future proof. changes to the core ripple out."
+  quotes = ["changing the spec is meant to change the core and vise versa. this is to make it future proof. changes to the core ripple out."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797183291306
+  updatedAt = 1797183291306
+  said_on = "2026-12-13"
+}

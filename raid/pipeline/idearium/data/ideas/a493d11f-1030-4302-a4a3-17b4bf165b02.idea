@@ -1,0 +1,15 @@
+field idea : idea id "idea.a493d11f-1030-4302-a4a3-17b4bf165b02-idea" uuid "143c66a5-885f-497c-8b40-d2d63233b227" {
+  uuid = "a493d11f-1030-4302-a4a3-17b4bf165b02"
+  slug = "gap-hunter-and-liminal-space-reader-in-the-intelli"
+  text = "gap hunter and liminal space reader in the intelligence sytem. signal to noise from raud"
+  quotes = ["gap hunter and liminal space reader in the intelligence sytem. signal to noise from raud"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796886390858
+  updatedAt = 1796886390858
+  said_on = "2026-12-10"
+}

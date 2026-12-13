@@ -1,0 +1,15 @@
+field idea : idea id "idea.8bd0746c-f412-4650-a0ed-a6816e3decfd-idea" uuid "5c461dab-c2b7-45a5-868a-90c5364d239a" {
+  uuid = "8bd0746c-f412-4650-a0ed-a6816e3decfd"
+  slug = "okay-can-we-work-on-the-architecture-like-i-want-e"
+  text = "okay. can we work on the architecture? like i want each system soverien"
+  quotes = ["okay. can we work on the architecture? like i want each system soverien"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797177990159
+  updatedAt = 1797177990159
+  said_on = "2026-12-13"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.b8598879-41dd-4717-953c-618de80f79b2-idea" uuid "01a3a93d-0293-49c9-8cf1-b24991228a96" {
+  uuid = "b8598879-41dd-4717-953c-618de80f79b2"
+  slug = "the-personality-being-more-thoughtout-would-be-nic"
+  text = "the personality being more thoughtout would be niccce at some point."
+  quotes = ["the personality being more thoughtout would be niccce at some point."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796881367862
+  updatedAt = 1796881367862
+  said_on = "2026-12-10"
+}

@@ -1,0 +1,22 @@
+field idea : idea id "idea.4181eb33-cb63-4fce-8f0f-3dc94375dd01-idea" uuid "fe230a34-4588-4a49-8c72-4799332519ea" {
+  uuid = "4181eb33-cb63-4fce-8f0f-3dc94375dd01"
+  slug = "delete-a-chat-options-for-both-archive-or-delete"
+  text = "delete a chat: options for both. archive or delete."
+  quotes = ["delete a chat: options for both. archive or delete."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "fulfilled"
+  createdAt = 1796881364579
+  updatedAt = 1796881368224
+  said_on = "2026-12-10"
+  loop_closed = 1796881368224
+  loop_why = "0.60.842 built it: each chat its own compartment"
+  field became-1 : became id "idea.4181eb33-cb63-4fce-8f0f-3dc94375dd01-idea.became-1" uuid "b3a15eed-0528-4008-843b-815467fa8ddc" {
+    what = "loop fulfilled: 0.60.842 built it: each chat its own compartment"
+    version = ""
+    at = 1796881368224
+    at_iso = "2026-12-10T05:42:48.224Z"
+  }
+}

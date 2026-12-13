@@ -1,0 +1,14 @@
+field idea : idea id "idea.63782db8-2935-4289-9c6e-8e23cf6c1a34-idea" uuid "f533f125-5795-4c39-8d8d-5bebaad107d4" {
+  uuid = "63782db8-2935-4289-9c6e-8e23cf6c1a34"
+  slug = "no-reason-to-name-things-so-messy"
+  text = "no reason to name things so messy."
+  quotes = ["no reason to name things so messy."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796871746912
+  updatedAt = 1796871746912
+  said_on = "2026-12-10"
+}

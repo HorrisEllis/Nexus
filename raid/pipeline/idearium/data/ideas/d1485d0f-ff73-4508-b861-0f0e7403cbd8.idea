@@ -1,0 +1,15 @@
+field idea : idea id "idea.d1485d0f-ff73-4508-b861-0f0e7403cbd8-idea" uuid "1284cef5-15d0-407f-81e9-4dfc2db3fe12" {
+  uuid = "d1485d0f-ff73-4508-b861-0f0e7403cbd8"
+  slug = "figures-it-out-using-my-framework-and-all-innovati"
+  text = "figures it out using my framework. and all innovation toolkits"
+  quotes = ["figures it out using my framework. and all innovation toolkits"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796885807569
+  updatedAt = 1796885807569
+  said_on = "2026-12-10"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.e8920907-277b-446b-97a0-7115dc399cdb-idea" uuid "0125ed4f-a285-4166-843b-f18569d4e256" {
+  uuid = "e8920907-277b-446b-97a0-7115dc399cdb"
+  slug = "like-the-end-state-can-be-a-phase-a-spec-something"
+  text = "like the end state can be a phase. a spec, something in nexus that needs to be fixed."
+  quotes = ["like the end state can be a phase. a spec, something in nexus that needs to be fixed."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["end-state", "experiment", "phases"]
+  phase = "seed"
+  became = []
+  createdAt = 1796845375901
+  updatedAt = 1796845375901
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-end-state-a-phase"
+}

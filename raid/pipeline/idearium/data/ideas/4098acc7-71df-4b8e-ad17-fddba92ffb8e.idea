@@ -1,0 +1,15 @@
+field idea : idea id "idea.4098acc7-71df-4b8e-ad17-fddba92ffb8e-idea" uuid "b21daede-56d7-4098-85cc-514c197978e7" {
+  uuid = "4098acc7-71df-4b8e-ad17-fddba92ffb8e"
+  slug = "in-the-compartment-that-raid-creates-from-the-requ"
+  text = "in the compartment that raid creates from the request, has a task ledger, and index/database for each task to do one by one. .task executable file."
+  quotes = ["in the compartment that raid creates from the request, has a task ledger, and index/database for each task to do one by one. .task executable file."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796881366028
+  updatedAt = 1796881366028
+  said_on = "2026-12-10"
+}

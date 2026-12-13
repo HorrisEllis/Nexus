@@ -1,0 +1,15 @@
+field idea : idea id "idea.1d84dfa0-efae-4933-9681-eea1192b1aed-idea" uuid "6f004939-8c33-42f4-8e40-97f0eac68d10" {
+  uuid = "1d84dfa0-efae-4933-9681-eea1192b1aed"
+  slug = "hostile-attack-would-be-a-task-also"
+  text = "hostile attack would be a .task also."
+  quotes = ["hostile attack would be a .task also."]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["tasks", "framework"]
+  phase = "seed"
+  became = []
+  createdAt = 1796845259880
+  updatedAt = 1796845259880
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-hostile-task"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.c2d5c37c-e1b8-4095-b7a1-b5dd6aa5c588-idea" uuid "10de8337-0dfc-4a87-803c-c626393775fa" {
+  uuid = "c2d5c37c-e1b8-4095-b7a1-b5dd6aa5c588"
+  slug = "we-could-always-the-uuids-as-identifyers-like-the-"
+  text = "we could always the uuids as identifyers. like the last 2 could connect connected components, the first 5 could be the core they are connected to?"
+  quotes = ["we could always the uuids as identifyers. like the last 2 could connect connected components, the first 5 could be the core they are connected to?"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["crf-cie-eg", "encoder", "uuid", "routing", "field"]
+  phase = "seed"
+  became = []
+  createdAt = 1796864427229
+  updatedAt = 1796864427229
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-uuid-as-address"
+}

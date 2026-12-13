@@ -1,0 +1,14 @@
+field idea : idea id "idea.c10e9ba2-f99a-4b7b-a445-fc0fc3d50ba4-idea" uuid "59a09a90-2934-4b94-82dc-182dd700922e" {
+  uuid = "c10e9ba2-f99a-4b7b-a445-fc0fc3d50ba4"
+  slug = "give-emerge-the-learning-tools-and-the-graphs-or-m"
+  text = "Give Emerge the learning tools and the graphs, or merge Idearium with Emerge; the build using the autocomplete, can't is not an answer. James, 2026-12-09: \"like basically, can't isn't an answer. it fixes and solves the issue, branches.\" · \"like using the autocomplete also. like no reason it can't figure it out.\" · \"what about giving emerge the learnig tools, graph, or just merging idearium with emerge\""
+  quotes = ["Give Emerge the learning tools and the graphs, or merge Idearium with Emerge; the build using the autocomplete, can't is not an answer. James, 2026-12-09: \"like basically, can't isn't an answer. it fixes and solves the issue, branches.\" · \"like using the autocomplete also. like no reason it can't figure it out.\" · \"what about giving emerge the learnig tools, graph, or just merging idearium with emerge\""]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  became = []
+  createdAt = 1796855471171
+  updatedAt = 1796855471171
+  said_on = "2026-12-09"
+}

@@ -1,0 +1,20 @@
+field idea : idea id "idea.f97aa136-ab72-4cb2-bd9c-5ef0a6a41ad4-idea" uuid "8c021073-b88b-4f7b-893b-012973843b86" {
+  uuid = "f97aa136-ab72-4cb2-bd9c-5ef0a6a41ad4"
+  slug = "can-we-rebuild-the-pipeline-can-canvas-in-emerge"
+  text = "can we rebuild the pipeline can canvas in emerge?"
+  quotes = ["can we rebuild the pipeline can canvas in emerge?"]
+  by = "James Brooks"
+  source = "chat"
+  tags = ["pipeline", "canvas", "emerge"]
+  phase = "seed"
+  createdAt = 1796861903751
+  updatedAt = 1796861903758
+  said_on = "2026-12-09"
+  ref = "chat-2026-12-09-pipeline-canvas-in-emerge"
+  field became-1 : became id "idea.f97aa136-ab72-4cb2-bd9c-5ef0a6a41ad4-idea.became-1" uuid "39fa133c-ab27-4c1e-8622-3c2b18ac3bc7" {
+    what = "mapped: PC49 (the pipeline's nodes in Emerge) and DB32 / canvas.spec (EGX); after DB27"
+    version = "0.60.829"
+    at = 1796861903758
+    at_iso = "2026-12-10T00:18:23.758Z"
+  }
+}

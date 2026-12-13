@@ -1,0 +1,15 @@
+field idea : idea id "idea.18f9a63b-9fa6-4813-8f5d-f7e3b2a4ce2c-idea" uuid "dbe77b2a-df5f-4f4b-8e93-306035a3c875" {
+  uuid = "18f9a63b-9fa6-4813-8f5d-f7e3b2a4ce2c"
+  slug = "the-chat-being-in-its-own-compartment-is-high-leve"
+  text = "the chat being in its own compartment is high leverage because it helps the agents build and iterate, using it as a work area and working memory."
+  quotes = ["the chat being in its own compartment is high leverage because it helps the agents build and iterate, using it as a work area and working memory."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796881365103
+  updatedAt = 1796881365103
+  said_on = "2026-12-10"
+}

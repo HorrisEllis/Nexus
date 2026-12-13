@@ -1,0 +1,15 @@
+field idea : idea id "idea.c5985d04-1faf-4101-9343-a1f7e3ad251c-idea" uuid "22aede6d-fcfd-4616-876b-0ea9b743b2bd" {
+  uuid = "c5985d04-1faf-4101-9343-a1f7e3ad251c"
+  slug = "like-each-component-is-isolated-each-layer-each-sc"
+  text = "like each component is isolated. each layer, each scene"
+  quotes = ["like each component is isolated. each layer, each scene"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1796901886635
+  updatedAt = 1796901886635
+  said_on = "2026-12-10"
+}
