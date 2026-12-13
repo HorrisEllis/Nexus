@@ -1,0 +1,15 @@
+field idea : idea id "idea.846877e7-8cce-46f0-a9d1-f234cc1dc30e-idea" uuid "d1d97c42-226f-4310-8919-276a6154acbe" {
+  uuid = "846877e7-8cce-46f0-a9d1-f234cc1dc30e"
+  slug = "right-i-am-in-over-my-head-with-the-benchmark-numb"
+  text = "right? i am in over my head with the benchmark numbers. i want to make sure like thats its own project. like emergence is a projection for the projects. i want the audio engine. okay but emerge isn't just for nexus or me. like emerge needs to be seperate from its outputs. each spec a seperate folder, with its files."
+  quotes = ["right? i am in over my head with the benchmark numbers. i want to make sure like thats its own project. like emergence is a projection for the projects. i want the audio engine. okay but emerge isn't just for nexus or me. like emerge needs to be seperate from its outputs. each spec a seperate folder, with its files."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797190534950
+  updatedAt = 1797190534950
+  said_on = "2026-12-13"
+}
