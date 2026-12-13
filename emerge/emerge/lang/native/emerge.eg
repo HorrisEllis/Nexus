@@ -348,14 +348,15 @@ fn main() {
     if out ends_with ".eg" { out = slice(out, 0, len(out) - 3) }
     if target == "windows" { out = out + ".exe" }
   }
-  // RB2 slice a: the runtime is the bundle the platform's core declares (platforms.eg), its parts joined in order; on Windows that is rt.eg
+  // RB2 slice a: the runtime is the bundle the platform's own core file declares (emerge/kinds/core/platforms/<target>.eg, read by
+  // platforms.eg; nothing hardcoded, his 2026-12-13), its parts joined in order; on Windows that is rt.eg
   // with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls), as before (CIE12)
   let part_text = { rt: rt_text.TEXT, rt_win: rt_win_text.TEXT }
   let declared = platforms.bundle(target)
-  if declared == null { raise("emerge: no platform core declares a runtime bundle for target {target}") }
+  if not declared.ok { raise("emerge: the {target} platform's runtime bundle: {declared.why}") }
   var rt_src = ""
   var pi = 0
-  for pn in declared {
+  for pn in declared.parts {
     if not has(part_text, pn) { raise("emerge: the {target} core's bundle names {pn}, which this compiler does not carry") }
     if pi > 0 { rt_src = rt_src + "\n" }
     rt_src = rt_src + part_text[pn]

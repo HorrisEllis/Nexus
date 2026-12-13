@@ -516,6 +516,7 @@ phases:
       core file (`field primitives : bundle ...`), read as data like spec.kind.eg's shape.
     proof: "the same programs byte-identical before and after (hello, the compiler's fixed point, EGX goldens, the riff's hash); the Windows bundle chosen by the core's declaration, not by the compiler's if; each primitive file's bytes listed"
     status_slice_a: "BUILT 2026-12-13 (0.60.901): each platform's core declares its runtime bundle as data (emerge/emerge/lang/native/platforms.eg); the compiler joins the parts the target's bundle names, the hardcoded if target == windows gone; programs byte-identical before and after on both targets (emg33-cli, terrain, narrow tests); compiler fixed point 3e87c7ed"
+    status_slice_a_corrected: "2026-12-13 (0.60.902), his: \"Nothing should be hard coded.\" The bundles table in platforms.eg was itself a hardcode; each platform's core is now its own box file (emerge/kinds/core/platforms/linux.eg, windows.eg), read when a program is built; a missing core, or a part the compiler does not carry, is refused by name. Programs byte-identical again on both targets; fixed point 09e9b3ce. Found, not yet fixed: codegen.eg's own target list (\"no target plan9 (linux, windows)\"), the next hardcode."
     expanded_2026_12_13: >-
       His words that drive the slices after a: "Everything I said today is for emerge. Each layer as a constrain field, each relational field
       is the interaction point between points. Each component is a bundle of its previous layer. Each component is a field, structured by the

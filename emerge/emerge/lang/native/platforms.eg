@@ -1,20 +1,20 @@
-// emerge/emerge/lang/native/platforms.eg — each platform's core declares the bundle of runtime parts it is made of, as data (RB2 slice a,
-// docs/2026-11-06-cie-eg-build-phasemap.spec). James Brooks, 2026-12-11: "A core defines the primitives bundle. Could be anything. Kernal
-// engine runtime" · 2026-12-12: "Both, nested" · "bundles are every level to optimize. change one and you change the shipe" · 2026-12-13:
-// "The shape of the structure is the constraints. The field is the contents."
-// The compiler no longer decides a platform's runtime with an if: it reads the platform's bundle here and joins the parts it names, in order.
-// A platform not yet built (a kernel, WebAssembly, ARM64) is one more entry; the compiler's code does not change for it.
-//   bundle(target) → the part names the platform's core declares (null when the platform is not declared)
-//   parts()        → every part name a bundle may name
+// emerge/emerge/lang/native/platforms.eg — reads a platform's core and gives the bundle of runtime parts it declares (RB2 slice a).
+// James Brooks, 2026-12-13: "Nothing should be hard coded." · "The shape of the structure is the constraints. The field is the contents."
+// The compiler holds no table of platforms: each platform's core is its own box file, emerge/kinds/core/platforms/<target>.eg, read when a
+// program is built. A platform with no core file, or a core that declares no bundle, is refused by name; nothing is assumed in its place.
+//   bundle(target) → { ok, parts, why }
+use "../../../kinds/core/box.eg" as bx
 
-let BUNDLES = {
-  linux: ["rt"],
-  windows: ["rt", "rt_win"]
-}
+fn core_path(target) = "emerge/kinds/core/platforms/{target}.eg"
 
 fn bundle(target) {
-  if has(BUNDLES, target) { return BUNDLES[target] }
-  return null
+  let path = core_path(target)
+  if not path_exists(path) { return { ok: false, parts: [], why: "no platform core at {path}" } }
+  let r = bx.parse(read_file(path), [])
+  if not r.ok { return { ok: false, parts: [], why: "{path}: {r.why}" } }
+  let b = bx.find(r.boxes, "platform.{target}")
+  if b == null { return { ok: false, parts: [], why: "{path} holds no box with id platform.{target}" } }
+  let parts = get(b.fields, "bundle", null)
+  if parts == null or len(parts) == 0 { return { ok: false, parts: [], why: "{path} declares no bundle" } }
+  return { ok: true, parts: parts, why: "" }
 }
-
-fn parts() = ["rt", "rt_win"]
