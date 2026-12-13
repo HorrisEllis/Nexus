@@ -1,7 +1,5 @@
-// lang/native/embed.eg — writes a source file as one Emerge string, so the native compiler carries its runtime and the
-// prelude inside itself (one executable, CIE-EG section 0). Run after changing rt.eg or core/prelude.eg:
-//   eg run embed.eg rt.eg rt_text.eg
-//   eg run embed.eg ../core/prelude.eg prelude_text.eg
+// lang/native/embed.eg — writes one file as one Emerge string. Since 2026-12-13 everything the compiler carries (the runtime, the prelude,
+// every module, the machine cores) comes from Emerge's own core through carry.eg; this stays for check_env_text.eg only (from env.txt).
 fn escaped(b) {
   if b == 10 { return [92, 110] }
   if b == 9 { return [92, 116] }

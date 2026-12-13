@@ -12,12 +12,15 @@
 //       what they held to: edge_hi = crest + the held crests' own widest spread, edge_lo likewise (2026-12-09, his: "the calculated average
 //       from invariants"); a turning point past what the ones before it held is a tension point, given back in tension_points to inform (the band still learns from it: a band learned only from the points that held shrank onto its first three and flagged 9.9% of COS's ordinary stalls, against 2.4%);
 //       mid: where the two poles meet, (crest + trough) / 2 — the baseline set by both peaks; swing: (crest − trough) / 2, its own amplitude
+//   deviation(values, x) → { x, baseline, sigma }   sigma alone (no direction)
 //   measure(values, x, way) → { x, baseline, sigma, delta, tension, gap, why }
 //       way: "spike" (its gap is above: latency), "dip" (below: throughput), or "both" — each signal declares which way its gap runs
 //       sigma: how far x departs from the mid, in swings (deviation; signed)
 //       delta: how far x goes past the band its peaks hold, in the gap's direction (0 inside): the gap, delta's alone
 //       tension: delta in swings — the deepest dip (or highest spike) past the band carries the most
 //       gap: delta > 0; why says which pole and by how much
+
+use "../lang/core/primitives.eg" as PR
 
 fn mean_of(xs: list): num {
   if len(xs) == 0 { return 0 }
@@ -48,7 +51,7 @@ fn distance(a: num, b: num): num {
 }
 
 // held(points, beyond) → { held, tension }: a pole's invariants. Walking its turning points in order, each is measured against what the ones
-// before it held to (their mean plus their own widest spread); one past that, once at least three came before, is a tension point, given back
+// before it held to (their mean plus their own widest spread); one past that, once PR.wave.held_after came before (primitives.eg), is a tension point, given back
 // to inform. Every point still teaches the band (tested on COS's ledger, 2026-12-09). beyond(p, m, spread) says which side is past.
 // James, 2026-12-09: "the calculated average from invariants" · "using the tension points from anomolies or contradiction, to inform".
 fn held(points: list, beyond: any): map {
@@ -56,7 +59,7 @@ fn held(points: list, beyond: any): map {
   var tension = []
   for p in points {
     var past = false
-    if len(kept) >= 3 {
+    if len(kept) >= PR.wave.held_after {
       let m = mean_of(kept)
       past = beyond(p, m, spread_of(kept, m))
     }
@@ -115,10 +118,19 @@ fn baseline(values: list): map {
            tension_points: tp, learned: learned }
 }
 
-fn measure(values: list, x: num, way: string): map {
+// deviation(values, x) → { x, baseline, sigma }: sigma alone, which has no direction (sigma_delta.eg, 2026-12-13: where a spec declares no
+// way for a gap, the deviation is still read and the gap is not)
+fn deviation(values: list, x: num): map {
   let b = baseline(values)
   var sigma = 0
   if b.swing > 0 { sigma = (x - b.mid) / b.swing }
+  return { x: x, baseline: b, sigma: sigma }
+}
+
+fn measure(values: list, x: num, way: string): map {
+  let dv = deviation(values, x)
+  let b = dv.baseline
+  let sigma = dv.sigma
   var delta = 0
   var pole = ""
   if (way == "spike" or way == "both") and x > b.edge_hi {

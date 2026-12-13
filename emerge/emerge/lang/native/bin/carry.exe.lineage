@@ -1,0 +1,69 @@
+field e1 : build.begin id "carry.1" uuid "be8fd52b-b90d-010e-e60d-d4e17adb3e5f" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "be8fd52bb90d010ee60dd4e17adb3e5f411d9e4245a3d8ad315e37614e2867e1"
+  field body : body id "carry.1.body" uuid "44f79004-d2a2-64b6-878a-f9209c1b106d" {
+    compiler = "emerge"
+    main = "emerge/emerge/lang/native/carry.eg"
+    target = "windows"
+    version = "1.13.0"
+  }
+}
+field e2 : build.module id "carry.2" uuid "81796d77-913a-77f7-73c6-9e0550cb2832" {
+  seq = 2
+  prev = "be8fd52bb90d010ee60dd4e17adb3e5f411d9e4245a3d8ad315e37614e2867e1"
+  hash = "81796d77913a77f773c69e0550cb2832eb114d229970081bf7c81001f76cdf96"
+  field body : body id "carry.2.body" uuid "6163a7bf-323b-de43-06b2-5957dc1ec7a1" {
+    cause = "build"
+    hash = "528f276d07b17665a2c7c11b29b947d9d2c0c13fadcedab2e11a84966d6305a8"
+    id = "rt"
+    path = "<runtime>/rt.eg"
+    uses = []
+  }
+}
+field e3 : build.module id "carry.3" uuid "b2ed7c11-cf26-65da-8de2-972491f7ca3f" {
+  seq = 3
+  prev = "81796d77913a77f773c69e0550cb2832eb114d229970081bf7c81001f76cdf96"
+  hash = "b2ed7c11cf2665da8de2972491f7ca3f0bf85ea77e28f06318a4c033cd81d964"
+  field body : body id "carry.3.body" uuid "93449242-d6cc-d396-802c-366aa2e67898" {
+    cause = "build"
+    hash = "fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a"
+    id = "prelude"
+    path = "<prelude>"
+    uses = []
+  }
+}
+field e4 : build.module id "carry.4" uuid "3d961ddd-8f9d-b4db-611d-2e9489c4e021" {
+  seq = 4
+  prev = "b2ed7c11cf2665da8de2972491f7ca3f0bf85ea77e28f06318a4c033cd81d964"
+  hash = "3d961ddd8f9db4db611d2e9489c4e021188f56bf3683160d3684aeab6f898b3f"
+  field body : body id "carry.4.body" uuid "ede1cdf5-e927-ce39-211f-ca96c37521fa" {
+    cause = "m3"
+    hash = "e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c"
+    id = "m2"
+    path = "emerge/kinds/core/box.eg"
+    uses = []
+  }
+}
+field e5 : build.module id "carry.5" uuid "148fcd20-d42a-41d6-5a8f-bb5acc7f8892" {
+  seq = 5
+  prev = "3d961ddd8f9db4db611d2e9489c4e021188f56bf3683160d3684aeab6f898b3f"
+  hash = "148fcd20d42a41d65a8fbb5acc7f8892336a354ce2d6b1e64ef9dc7dae8a5984"
+  field body : body id "carry.5.body" uuid "6145b1c2-a52c-69cd-05ce-a1217e945aef" {
+    cause = "build"
+    hash = "d432e6c8630d9849f7aa725e017bb9d273b31aa335f8523815ffdafa7346ebae"
+    id = "m3"
+    path = "emerge/emerge/lang/native/carry.eg"
+    uses = ["m2"]
+  }
+}
+field e6 : build.output id "carry.6" uuid "c317545f-3ce3-1850-c795-4bd2489093a0" {
+  seq = 6
+  prev = "148fcd20d42a41d65a8fbb5acc7f8892336a354ce2d6b1e64ef9dc7dae8a5984"
+  hash = "c317545f3ce31850c7954bd2489093a00df2a54d8bbc83c3b82e9dd204f9871b"
+  field body : body id "carry.6.body" uuid "24201f9d-36f4-9775-a1bb-aa52df2f42ad" {
+    bytes = 254976
+    hash = "0f884f1c4d0d5874d50e58077330f57c703fb03e6858e7cce595c659b384adb3"
+    path = "Emerge/emerge/lang/native/bin/carry.exe"
+  }
+}

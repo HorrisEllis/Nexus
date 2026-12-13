@@ -10,12 +10,14 @@
 //             are outside or unknown (unknown is a gap, never a pass).
 //   learned   against what the core has learned: each number the crossing sets, measured by field/wave.eg measure() against the values
 //             this field admitted before (read from its own ledger): sigma its departure from the learned middle, delta how far past the
-//             band its own peaks hold. A value with no crest and trough behind it yet is not measured (measured: false), never 0.
+//             band its own peaks hold, in the way its gap runs: the spec's, way = "spike" | "dip" | "both" on the path's constraint. With
+//             no way declared, sigma is read (it has no direction) and delta is not: the missing way is said, never chosen (his 2026-12-13:
+//             "nothing is hardcoded."). A value with no crest and trough behind it yet is not measured (measured: false), never 0.
 //   drift     where the two disagree: a declared band the learned band has gone past. The core has moved from its spec; the signal for
 //             the spec to change (or the core to be brought back). Map and terrain, read both ways (OH4).
 // Pure: the same constraints, ledger entries and state give the same measure. Nothing here writes; crf.eg writes the measure with the
 // crossing into the ledger. Nothing hardcoded: bands are the spec's, baselines the field's own.
-//   start(name, constraints, entries) → a measure: { declared: synth field or null, bands, series }   (series: path → admitted values)
+//   start(name, constraints, entries) → a measure: { declared: synth field or null, bands, ways, series }   (series: path → admitted values)
 //   measure(m, next, set) → { declared, learned, drift }   next: the state the crossing would make; set: what it sets
 //   grow(m, set)          → the measure with an admitted crossing's numbers learned
 //   brief(r)              → what is written in the ledger with the crossing: { sigma, delta, learned, drift }
@@ -92,16 +94,31 @@ fn start(name, constraints, entries) {
   }
   var d = null
   if len(vars) > 0 { d = SY.field(name, vars) }
-  return { declared: d, bands: bands, series: series_of(name, entries) }
+  return { declared: d, bands: bands, ways: ways_of(constraints), series: series_of(name, entries) }
 }
 
-/** one number against what this field learned of it */
-fn learned_of(values, x) {
+/** the way each path's gap runs, as the spec declares it on a constraint (way: "spike", "dip" or "both"); a path with none has none */
+fn ways_of(constraints) {
+  var w = {}
+  for c in constraints {
+    if not has(c, "check") and has(c, "field") and has(c, "way") { w[str(c.field)] = c.way }
+  }
+  return w
+}
+
+/** one number against what this field learned of it. The way its gap runs is the spec's (way on its constraint); where the spec declares
+ *  none, sigma is still measured (it has no direction) and delta is not: the missing way is said, never chosen here. */
+fn learned_of(values, x, way) {
   let p = W.peaks(values)
   if len(p.crests) == 0 or len(p.troughs) == 0 {
     return { measured: false, why: "no crest and trough learned yet (" + str(len(values)) + " values): not measured, not 0" }
   }
-  let r = W.measure(values, x, "both")
+  if way == null {
+    let s = W.deviation(values, x)
+    return { measured: true, sigma: s.sigma, delta: null, tension: null, gap: null, lo: s.baseline.edge_lo, hi: s.baseline.edge_hi,
+             why: "the spec declares no way for its gap (spike, dip or both): delta not measured, a gap to declare" }
+  }
+  let r = W.measure(values, x, way)
   return { measured: true, sigma: r.sigma, delta: r.delta, tension: r.tension, gap: r.gap, lo: r.baseline.edge_lo, hi: r.baseline.edge_hi, why: r.why }
 }
 
@@ -118,12 +135,12 @@ fn measure(m, next, set) {
   }
   var learned = {}
   let ls = leaves(set, "")
-  for path in keys(ls) { learned[path] = learned_of(get(m.series, path, []), ls[path]) }
+  for path in keys(ls) { learned[path] = learned_of(get(m.series, path, []), ls[path], get(m.ways, path, null)) }
   var drift = []
   for b in m.bands {
     let values = get(m.series, b.path, [])
     if len(values) > 0 {
-      let l = learned_of(values, values[len(values) - 1])
+      let l = learned_of(values, values[len(values) - 1], get(m.ways, b.path, null))
       if l.measured and (l.lo < b.lo or l.hi > b.hi) {
         drift = push(drift, { path: b.path, declared: [b.lo, b.hi], learned: [l.lo, l.hi],
           why: b.path + " has learned " + str(l.lo) + " to " + str(l.hi) + ", past the spec's " + str(b.lo) + " to " + str(b.hi) + ": the core has moved from its spec" })
@@ -138,7 +155,7 @@ fn grow(m, set) {
   for k in keys(m.series) { s[k] = m.series[k] }
   let ls = leaves(set, "")
   for p in keys(ls) { s[p] = push(get(s, p, []), ls[p]) }
-  return { declared: m.declared, bands: m.bands, series: s }
+  return { declared: m.declared, bands: m.bands, ways: m.ways, series: s }
 }
 
 fn brief(r) {

@@ -950,3 +950,8 @@ live) "that would be emerge right?"
   floored correctly (signs, ±(2^53-1), ints on the runtime's path); every suite as before. Fixed point e6268833.
 - Also measured, not a compiler change: a map's field costs 78 ns to read and write, a float buffer's 9, a call 7. EMG33 keeps its per-sample
   state in float buffers for that reason (emerge/media/emg33.eg). The map-field cache stays the named lever (0.60.896 (b)).
+# ── ADDENDUM 2026-12-13 (0.60.908) — RB2 slice b: Emerge's own core declares its bundle; the compiler is built from it (his) ──
+# James Brooks, 2026-12-13: "so everything builds from the core right? including emerge itself? nothing is hardcoded." · "okay were working on emerge. getting all of this built into the core and encoder". Built in the Emerge repo (806a021), received here: emerge/kinds/core/emerge.eg (CRF-CIE-EG)
+# declares the 37 pieces the compiler carries (RB2's "a core defines the primitives bundle", for Emerge's own core); emerge/emerge/lang/native/
+# carry.eg writes carried.eg from it; rt_text.eg, rt_win_text.eg and the other 33 *_text.eg in files: above are gone (RB2 slice a's platform
+# cores, carried as platform pieces of the core). Open: the core starting blank and filled from the bottom; the change ledger recording carry.

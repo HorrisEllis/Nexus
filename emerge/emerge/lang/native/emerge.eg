@@ -1,64 +1,18 @@
 // lang/native/emerge.eg — the native Emerge compiler (CIE-EG section 10). Built from Emerge source by Emerge itself:
 //   emerge <main.eg> [-o out]
 // reads the program and every module it uses, parses them (front.eg), and writes a Linux x86-64 executable (codegen.eg)
-// whose runtime (rt.eg, carried inside this compiler as rt_text.eg) and standard library (core/prelude.eg, carried as
-// prelude_text.eg) are linked in. No Node, no libc.
+// whose runtime (the parts its platform core's bundle names) and standard library (core/prelude.eg) are linked in, each carried inside
+// this compiler from Emerge's own core (kinds/core/emerge.eg, through carried.eg). No Node, no libc.
 use "./front.eg" as front
 use "./codegen.eg" as cg
-use "./rt_text.eg" as rt_text
-use "./rt_win_text.eg" as rt_win_text
+use "./carried.eg" as carried
 use "./platforms.eg" as platforms
-use "./prelude_text.eg" as prelude_text
-use "./box_text.eg" as box_text
-// 2026-12-12 — Emerge's own maths (lang/core/math.eg: fdlibm's sin, exp, ln, pow … through f64_hi/f64_lo/f64_make), carried as <emerge>/math.eg
-// (regenerate: embed.eg ../core/math.eg math_text.eg). James Brooks, 2026-12-11: "you should be using emerge in nexus so you improve it".
-use "./math_text.eg" as math_text
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
 use "./lineage.eg" as lineage
 // MOD-BUILD (crf-cie-eg.spec, DB31; his 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"):
 // every build lands in the change ledger of the system its main file belongs to (lang/cie/build.eg); --no-changes leaves it out
 use "../cie/build.eg" as build_record
-use "./world_text.eg" as world_text
-use "./ledger_text.eg" as ledger_text
-// ledger version 2, its own file (crf-cie-eg.spec 0.60.816; regenerate: embed.eg ../cie/ledger_v2.eg ledger_v2_text.eg)
-use "./ledger_v2_text.eg" as ledger_v2_text
-use "./ledger_file_text.eg" as ledger_file_text
-use "./contract_text.eg" as contract_text
-use "./regex_text.eg" as regex_text
-use "./json_text.eg" as json_text
-use "./observe_text.eg" as observe_text
-use "./debug_text.eg" as debug_text
-use "./primitives_text.eg" as primitives_text
-// MOD-ENCODER: CRF-CIE-EG's encoder and its forms, carried so every program writes and reads Emerge's own form (regenerate: embed.eg
-// ../cie/encoder.eg encoder_text.eg; the same for form_crf.eg, form_utf8.eg, form_utf16.eg)
-use "./encoder_text.eg" as encoder_text
-use "./form_crf_text.eg" as form_crf_text
-use "./form_utf8_text.eg" as form_utf8_text
-use "./form_utf16_text.eg" as form_utf16_text
-// the rest of CRF-CIE-EG, carried so every program has it (his, 2026-12-09: "yes crf-cie-eg needs to be fully build into the core."): CRF-CIE-EG
-// itself (crf.eg: its gate, and the way in from outside, which was the drawbridge kind's code: "the drawbridge is litterally a redunant version of crf-cie-eg"), the change ledger and the build record, old code converted, the deterministic-first synthesizer, the checker
-use "./crf_text.eg" as crf_text
-use "./sigma_delta_text.eg" as sigma_delta_text
-use "./ledger_eg_text.eg" as ledger_eg_text
-use "./change_text.eg" as change_text
-use "./build_text.eg" as build_text
-use "./convert_text.eg" as convert_text
-use "./synth_text.eg" as synth_text
-use "./check_text.eg" as check_text
-// every ledger read as WARP 2 links, each entry from its cause (W6 d; regenerate: embed.eg ../cie/ledger_warp.eg ledger_warp_text.eg)
-use "./ledger_warp_text.eg" as ledger_warp_text
-// WARP 2, carried so every program links what it makes to its cause (his, 2026-12-09: "okay. build in warp 2."); the field, its causal
-// layer and the wave it reads, as their own files (regenerate: embed.eg ../../field/<m>.eg field_<m>_text.eg for field, causal, wave, warp)
-use "./field_field_text.eg" as field_field_text
-use "./field_causal_text.eg" as field_causal_text
-use "./field_wave_text.eg" as field_wave_text
-use "./field_warp_text.eg" as field_warp_text
-// W6 (his, 2026-12-10: "warp 2 to map the process of each event"): the process map and the two it stands on, synth (a field from its
-// variables) and relationship (an edge's relational field); regenerate as the others: embed.eg ../../field/<m>.eg field_<m>_text.eg
-use "./field_synth_text.eg" as field_synth_text
-use "./field_relationship_text.eg" as field_relationship_text
-use "./field_process_text.eg" as field_process_text
 // CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
 // corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
 // carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
@@ -70,33 +24,11 @@ use "./json.eg" as json
 // like i said ealier. that way everything downstream uses it." The box format is read by the core's own parser (emerge/kinds/core/box.eg).
 use "../../../kinds/core/box.eg" as bx
 
-// CIE4 slice b: lang/cie/world.eg and lang/cie/ledger.eg carried inside the compiler, as the runtime and the prelude are (regenerate:
-// eg run embed.eg ../cie/world.eg world_text.eg; the same for ledger.eg and contract.eg). A program with a compartment, a component, a contract,
-// an on handler, an emit, a send or a wire is lowered to world.eg calls (lower.eg).
-let EMBEDDED = { "<cie>/world.eg": world_text.TEXT, "<cie>/ledger.eg": ledger_text.TEXT, "<cie>/ledger_v2.eg": ledger_v2_text.TEXT, "<cie>/contract.eg": contract_text.TEXT, "<cie>/regex.eg": regex_text.TEXT, "<cie>/json.eg": json_text.TEXT,
-  "<cie>/observe.eg": observe_text.TEXT, "<cie>/debug.eg": debug_text.TEXT, "<cie>/primitives.eg": primitives_text.TEXT,
-  // the ledger on disk (CIE-EG 4.8, MOD-LEDGER-FILE), carried so every program keeps its event ledger, failures included (P2). His, 2026-12-04:
-  // "each exe would have the event ledger like cie-eg." · 2026-12-05: "cie-eg is meant for all of this." (regenerate: embed.eg ../cie/ledger_file.eg ledger_file_text.eg)
-  "<cie>/ledger_file.eg": ledger_file_text.TEXT,
-  // CRF-CIE-EG's own form for text and the forms at its edge (MOD-ENCODER; his 2026-12-09: "continue it. get it done.")
-  "<cie>/encoder.eg": encoder_text.TEXT, "<cie>/form_crf.eg": form_crf_text.TEXT, "<cie>/form_utf8.eg": form_utf8_text.TEXT,
-  "<cie>/form_utf16.eg": form_utf16_text.TEXT,
-  // the rest of CRF-CIE-EG (his 2026-12-09: "yes crf-cie-eg needs to be fully build into the core."); self.eg is the compiler's map of itself and
-  // reads the compiler's own code, so it stays with the compiler, not carried (regenerate each as the others: embed.eg ../cie/<m>.eg <m>_text.eg,
-  // its uses mapped to <cie>/ and <field>/)
-  "<cie>/crf.eg": crf_text.TEXT, "<cie>/ledger_eg.eg": ledger_eg_text.TEXT, "<cie>/change.eg": change_text.TEXT, "<cie>/build.eg": build_text.TEXT, "<cie>/convert.eg": convert_text.TEXT,
-  "<cie>/synth.eg": synth_text.TEXT, "<cie>/check.eg": check_text.TEXT, "<cie>/ledger_warp.eg": ledger_warp_text.TEXT,
-  // sigmas and deltas, a module of CRF-CIE-EG (MOD-SIGMA-DELTA; his 2026-12-13: "can we add sigmas and deltas to crf--cie-eg, as a module")
-  "<cie>/sigma_delta.eg": sigma_delta_text.TEXT,
-  // WARP 2 (field/): the constrained relational field, its causal layer, the wave, and WARP 2 itself
-  "<field>/field.eg": field_field_text.TEXT, "<field>/causal.eg": field_causal_text.TEXT, "<field>/wave.eg": field_wave_text.TEXT,
-  "<field>/warp.eg": field_warp_text.TEXT,
-  // WARP 2 maps the process of each event (W6): fields the nodes, constraints the edges
-  "<field>/synth.eg": field_synth_text.TEXT, "<field>/relationship.eg": field_relationship_text.TEXT, "<field>/process.eg": field_process_text.TEXT,
-  // his own box format (emerge/kinds/core/box.eg, A_D5), carried so a program anywhere reads and writes .eg boxes; no JSON (his, 2026-12-02)
-  "<emerge>/box.eg": box_text.TEXT, "<emerge>/math.eg": math_text.TEXT }
+// Everything the compiler carries comes from Emerge's own core (kinds/core/emerge.eg), written into carried.eg by carry.eg: nothing
+// here names a piece (his, 2026-12-13: "everything starts from the core, even the core of emerge" · "nothing is hardcoded.").
+let EMBEDDED = carried.PIECES
 // The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.
-let VERSION = "1.13.0"
+let VERSION = carried.VERSION
 // emerge prog.eg --test: the program's test blocks run after it, as eg test does (CIE5); only the main file's tests, as eg test
 var TEST_MODE = false
 var RECORD_CHANGES = true
@@ -363,18 +295,18 @@ fn main() {
   // RB2 slice a: the runtime is the bundle the platform's own core file declares (emerge/kinds/core/platforms/<target>.eg, read by
   // platforms.eg; nothing hardcoded, his 2026-12-13), its parts joined in order; on Windows that is rt.eg
   // with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls), as before (CIE12)
-  let part_text = { rt: rt_text.TEXT, rt_win: rt_win_text.TEXT }
+  let part_text = carried.PIECES
   let declared = { ok: true, parts: pcore.parts }
   var rt_src = ""
   var pi = 0
   for pn in declared.parts {
-    if not has(part_text, pn) { raise("emerge: the {target} core's bundle names {pn}, which this compiler does not carry") }
+    if not has(part_text, pn) or carried.KINDS[pn] != "runtime" { raise("emerge: the {target} core's bundle names {pn}, which this compiler does not carry") }
     if pi > 0 { rt_src = rt_src + "\n" }
     rt_src = rt_src + part_text[pn]
     pi += 1
   }
   load("<runtime>/rt.eg", true, rt_src)
-  load_as("<prelude>", false, prelude_text.TEXT, "prelude")
+  load_as("<prelude>", false, carried.PIECES["<prelude>"], "prelude")
   MAIN_PATH = normalize(main_path)
   let m = load(MAIN_PATH, false, null)
   let program = cg.compile_bundle({ modules: modules, main: m })

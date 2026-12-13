@@ -2148,3 +2148,10 @@ spec:
 # Cost, measured (DB28: "measured when built"): 200 crossings 2.47 s off, 3.33 s on (+35 %); the ledger 115 KB off, 202 KB on (+75 %).
 # The learned baseline is recomputed from a path's whole series each crossing, so the cost grows with the history: a window or a running
 # baseline is the next step if a field crosses often (to measure, not to guess).
+
+# ── ADDENDUM 2026-12-13 (0.60.908) — MOD-SIGMA-DELTA: the gap's way is the spec's; the compiler carries CRF-CIE-EG from Emerge's own core ──
+# His, 2026-12-13: "nothing is hardcoded." sigma_delta.eg measured every learned gap both ways; the way is now declared on the path's
+# constraint (way = "spike" | "dip" | "both"), and with none, sigma is read and delta is not, the missing way said (sigma_delta.test 9/9).
+# wave.eg's held_after is primitives.eg's. Every CRF-CIE-EG module the compiler carries is now a piece of Emerge's own core
+# (kinds/core/emerge.eg), written into the compiler by carry.eg: emerge.spec ADDENDUM 2026-12-13 (0.60.908). Correction to 0.60.907 above:
+# the lang/cie and field tests then numbered 120, not 129.

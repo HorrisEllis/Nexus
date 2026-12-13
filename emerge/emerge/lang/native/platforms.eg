@@ -1,21 +1,34 @@
 // emerge/emerge/lang/native/platforms.eg — reads a platform's core and gives the bundle of runtime parts it declares (RB2 slice a).
 // James Brooks, 2026-12-13: "Nothing should be hard coded." · "The shape of the structure is the constraints. The field is the contents."
-// The compiler holds no table of platforms: each platform's core is its own box file, emerge/kinds/core/platforms/<target>.eg, read when a
-// program is built. A platform with no core file, or a core that declares no bundle, is refused by name; nothing is assumed in its place.
+// The compiler holds no table of platforms: each platform's core is its own box file (kinds/core/platforms/<target>.eg), declared as a
+// platform piece in Emerge's own core (kinds/core/emerge.eg) and carried inside the compiler (carried.eg), so the compiler finds its machine
+// cores wherever it runs, never by a folder path (2026-12-13: it had read emerge/kinds/... from the folder it was run in, Nexus's layout).
+// A platform with no core, or a core that declares no bundle, is refused by name; nothing is assumed in its place.
 //   core(target)   → { ok, name, parts, system, suffix, backslashes, doors, why }   the platform's core, every field required
 //   all_doors()    → every door any platform's core declares
 //   here()         → { ok, name, why }: the core whose system is the one this compiler was built for (the default; nothing chosen)
 //   bundle(target) → { ok, parts, why }
 use "../../../kinds/core/box.eg" as bx
+use "./carried.eg" as carried
 
-fn core_path(target) = "emerge/kinds/core/platforms/{target}.eg"
+fn core_path(target) = "<platforms>/{target}.eg"
+
+/** every platform the core carries, by name */
+fn names() {
+  var out = []
+  for k in keys(carried.KINDS) {
+    if carried.KINDS[k] == "platform" { out = push(out, slice(k, len("<platforms>/"), len(k) - 3)) }
+  }
+  return sort(out)
+}
+
 fn no(why) = { ok: false, why: why }
 
 // a platform's core: { ok, name, parts, system, suffix, backslashes, doors, why }; every field is required, none assumed
 fn core(target) {
   let path = core_path(target)
-  if not path_exists(path) { return no("no platform core at {path}") }
-  let r = bx.parse(read_file(path), [])
+  if not has(carried.PIECES, path) or carried.KINDS[path] != "platform" { return no("Emerge's core carries no platform core {path}") }
+  let r = bx.parse(carried.PIECES[path], [])
   if not r.ok { return no("{path}: {r.why}") }
   let b = bx.find(r.boxes, "platform.{target}")
   if b == null { return no("{path} holds no box with id platform.{target}") }
@@ -30,12 +43,10 @@ fn core(target) {
 // every door any platform's core declares: a door no core declares is answered everywhere; one some core declares is answered only where declared
 fn all_doors() {
   var out = []
-  for f in list_dir("emerge/kinds/core/platforms") {
-    if f ends_with ".eg" {
-      let c = core(slice(f, 0, len(f) - 3))
-      if c.ok {
-        for d in c.doors { out = push(out, d) }
-      }
+  for n in names() {
+    let c = core(n)
+    if c.ok {
+      for d in c.doors { out = push(out, d) }
     }
   }
   return out
@@ -45,11 +56,9 @@ fn all_doors() {
 // More than one such core, or none, is said; then --target names it.
 fn here() {
   var found = []
-  for f in list_dir("emerge/kinds/core/platforms") {
-    if f ends_with ".eg" {
-      let c = core(slice(f, 0, len(f) - 3))
-      if c.ok and c.system == built_for() { found = push(found, c.name) }
-    }
+  for n in names() {
+    let c = core(n)
+    if c.ok and c.system == built_for() { found = push(found, c.name) }
   }
   if len(found) == 1 { return { ok: true, name: found[0], why: "" } }
   if len(found) == 0 { return { ok: false, name: "", why: "no core declares system {built_for()}, the one this compiler was built for" } }

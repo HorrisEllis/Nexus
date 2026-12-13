@@ -18,7 +18,7 @@ fn fresh(name) {
 
 // the spec declares a band (min and max) for the restart floor and an expected load with its band; the mode is not a band
 let CS = [{ id: "restart-band", field: "process.restart_min_ms", min: 1000, max: 5000 },
-          { id: "load", field: "load", expected: 50, band: 10 },
+          { id: "load", field: "load", expected: 50, band: 10, way: "both" },
           { id: "mode-known", field: "mode", one_of: ["console", "service"] }]
 let SEED = { mode: "console", load: 50, process: { restart_min_ms: 3000 } }
 
@@ -98,4 +98,15 @@ test "a refused crossing is measured and written, but nothing is learned from it
   expect len(get(r.field.measure.series, "process.restart_min_ms", [])) == 0
   let es = C.entries_of(led)
   expect es[len(es) - 1].kind == "rejected" and has(es[len(es) - 1].body, "measure")
+}
+
+test "nothing chosen: with no way declared for a gap, sigma is read and delta is not, and the missing way is said" {
+  let led = fresh("no-way")
+  let open = [{ id: "load", field: "load", expected: 50, band: 10 }]
+  var g = C.measured(C.constraint_field("svc", led, { load: 50 }, open))
+  for x in [48, 52, 47, 53, 48, 52, 47, 53] { g = C.cross(g, { id: "w" + str(x), set: { load: x }, cause: "the hour's swing" }).field }
+  let r = C.cross(g, { id: "out", set: { load: 58 }, cause: "a surge" })
+  let l = r.measure.learned["load"]
+  expect l.measured and l.sigma > 0 and l.delta == null, json(l)
+  expect find_text(l.why, "declares no way") >= 0, l.why
 }

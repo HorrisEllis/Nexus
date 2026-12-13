@@ -150,3 +150,9 @@ let observe = {
     tension: { weight_pressure: 0.5, weight_age: 0.25, weight_repeat: 0.25, age_cap: 1024, repeat_cap: 5, medium: 0.4, high: 0.7, critical: 0.9 }
   }
 }
+
+// the wave (field/wave.eg, CF1): a pole's turning points it holds to before one past them counts as a tension point. Was a literal in
+// wave.eg's held(); moved here 2026-12-13 (his: "nothing is hardcoded."), read by wave.eg and carried with it.
+let wave = {
+  held_after: 3
+}
