@@ -1,0 +1,15 @@
+field idea : idea id "idea.a0ee37c3-28c8-4e24-a375-bfc02f41ffde-idea" uuid "904f51f1-7197-4acd-806a-d04dcafb4aa7" {
+  uuid = "a0ee37c3-28c8-4e24-a375-bfc02f41ffde"
+  slug = "should-the-pipeline-be-for-emerge-thats-what-it-wa"
+  text = "SHOULD THE PIPELINE BE FOR emerge. thats what it was for, or the compiler. im confused about how it works. some things in the canvas and in raid got mixed up same with idearium."
+  quotes = ["SHOULD THE PIPELINE BE FOR emerge. thats what it was for, or the compiler. im confused about how it works. some things in the canvas and in raid got mixed up same with idearium."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797189241494
+  updatedAt = 1797189241494
+  said_on = "2026-12-13"
+}
