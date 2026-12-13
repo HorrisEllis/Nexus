@@ -298,3 +298,12 @@ spec:
 #   P2 EGX ...................... whether EmergentGraphics is a Pillar framework or stays its own repository, declared by cores: his call, open.
 #   P3 the rule ................. a piece several systems use is a Pillar piece; a piece one system uses stays in that system.
 # Open, his: P2; and whether 12-11's "that would be emerge right?" (the kernels in Emerge) is superseded by this (the coder's reading: yes).
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — Pillar's own API: its core (his) ──
+# James Brooks, 2026-12-13: (an API for Emerge and EmergentGraphics) "also one for pillar right?"
+#   PA1 Pillar's core ............. Pillar gets a core of its own (CRF-CIE-EG, as Emerge's and Emergence's): every framework and library it holds
+#                                    named, with the shapes of what it offers, and the Emerge release it stands on, pinned by hash
+#                                    (emerge.spec API1). A system uses a Pillar piece only through that core.
+#   PA2 the ripple ................ a new Emerge release reaches Pillar after Emerge's core and before the systems that use it (API3); a changed
+#                                    offered shape is a named gap first (API2).
+# Open, his: as before, P2 (EGX a Pillar framework or its own repository).
