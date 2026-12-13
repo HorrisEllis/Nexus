@@ -1,0 +1,59 @@
+envelope: 1
+uuid: nexus-export-graph-phase:OH4a_the_spec_reads_its_held_phases:e42b2ee7432f94fe
+type: graph
+id: phase:OH4a_the_spec_reads_its_held_phases:e42b2ee7432f94fe
+context: dependency graph of phase OH4a_the_spec_reads_its_held_phases
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797166719391
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797166719391
+lastSeenAt: 1797166719391
+fingerprint: null
+payload:
+  for: OH4a_the_spec_reads_its_held_phases
+  kind: phase
+  repo: null
+  hash: e42b2ee7432f94fe
+  nodes:
+    - path: emerge/kinds/spec/terrain.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: emerge/kinds/spec/tests/terrain.eg
+      role: changes
+      exists: true
+      system: emerge
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 7
+    deps:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+    dependents: []
+    upstream:
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE0_the_census_and_the_old_noise
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE1_a_spec_is_an_emerge_file
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE2_identity_context_intent
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE3_contract_and_end_state
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE4_the_gaps
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE5_reuse_from_pillar_first
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE6_the_dag_and_prerequisites
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE7_a_gate_on_every_edge
+      - docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 7
+      - 'depends on (1): SE9_emit_what_is_determined · all upstream 9'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec::SE9_emit_what_is_determined
+        kind: declared

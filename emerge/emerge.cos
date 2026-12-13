@@ -2662,6 +2662,7 @@ payload:
       kinds/spec/shape.eg: e0d160ecc9ca9267609355fc2fd1ea264e1cf8bc3f6ee1311bfb7637dded283a
       kinds/spec/spec-compiler.spec.eg: f4526e5c45f2f128b72b1b149e1e55cd943379cb84f615ec1820e010c493b544
       kinds/spec/template.eg: 46fbc6d8d4882728b6a39ac0d2060cc71650251caaaaca319c23cb6ea0a6a0f5
+      kinds/spec/terrain.eg: 6d0bbd3806bf809115019babe7368c397801c4609c97ce1a9008fae5b86fb48f
       kinds/spec/tests/axioms.eg: 570bb7ed3898b27735d8eb9a18007399d7d0ac803c0954ea651d3398986e6f36
       kinds/spec/tests/block.eg: cb87bf06f1366f0a7348acc42abe242fe17c93c49d13427f83c4955db0decbbe
       kinds/spec/tests/briefs.eg: 5b836cbbf1b7c90568396bb09f787a81736511fcbf7034bf9aaac706c80b7b5b
@@ -2680,6 +2681,7 @@ payload:
       kinds/spec/tests/self.eg: e8e873de8bc8bdc612563c9e365bfb51779beabe34302122a805a218fdd476c2
       kinds/spec/tests/shape.eg: ebcb52c4269bb245f47660c1146f86e199f1027b53f0d3185654af58d1a30ec4
       kinds/spec/tests/template.eg: 79a11b7b91e4523fcd80fdda6c35d66f6d090c453a05812dc0e3ef489eeb7a16
+      kinds/spec/tests/terrain.eg: 9642bd23454a9a4ce60aa56ab54232aabf5c48a4c01f18d7e9c4b2fec72255da
       kinds/system.eg: e571bbc982cec9f2d2a0cff103d0bf27f7bb0bf5638e9d9fbc5f3e7d772213cc
       kinds/systems.eg: 52a24b36e1ed21a4b45c96893c72c6ebca9854ae7591bd4f698513f0bd8c31b7
       kinds/task.eg: 9f02d88c283d712e64106de99e80b1ffbe3222002cb4d14b6676afbfaf3b2318

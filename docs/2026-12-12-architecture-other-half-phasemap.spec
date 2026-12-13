@@ -99,6 +99,19 @@ spec:
         (chunks.eg's parts and relationships) and written into its spec; each crossing a WARP 2 link with its cause, so neither drifts"
       relationalfield_out: "a spec edited: the project follows; a project file edited: the spec follows; both crossings in the chain; a conflict (both changed) said, never merged silently"
 
+    OH4a_the_spec_reads_its_held_phases:
+      status: BUILT 2026-12-13 (slice a): emerge/kinds/spec/terrain.eg, tests/terrain.eg 7/7
+      at: "2026-12-13"
+      his_words: ["UPDATE THE SPEC SHOULD UPDATE THE RESR (2026-12-12)", "Both ways (2026-12-12)", "build the rest (2026-12-12)"]
+      expands: OH4_map_and_terrain_both_ways
+      depends_on: ["docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec SE9_emit_what_is_determined"]
+      axioms: ["§1.2 nothing fails silently: an unread phase is a gap, never done", "TRUTH_OVER_COHERENCE", "§5.9 a map reached by its text handed in, never by the reader opening another system's files"]
+      files: [emerge/kinds/spec/terrain.eg, emerge/kinds/spec/tests/terrain.eg]
+      does: "the terrain read back into the map for phases: a spec's part names the phases it holds (holds) and a state written by hand; terrain.eg reads each held phase's status from the maps that own it (handed in as text) and derives the part's state: built when every held phase is done or decided, open when any is open, a gap naming each phase no map holds or no word reads. Where the derived state differs from the written one, the part is named as disagreeing."
+      first_run: "2026-12-13, on docs/2026-12-12-the-timeline.spec.eg against 19+ maps: 7 of 8 parts agree; 'built' disagreed: its EMG33_our_own_format read MAPPED in Looking-Glass's emergence.map.spec, where an addendum had built it (0.60.897) but the status line was never changed. The line corrected in Looking-Glass a474fc6. The first run also ran out of memory splitting every map whole for every id; the reader now splits only the stretch after the key."
+      slice_b: "OPEN: compile.eg's report prints each part's derived state and the disagreements (the caller hands the maps in); then the written state is dropped where holds can say it"
+      relationalfield_out: "a part's state follows its phases; a disagreement is named; unknown is a gap"
+
     OH5_the_axioms_say_relational_field:
       status: MAPPED
       his_words: ["we stop using gates. we use relational fields"]

@@ -7,11 +7,11 @@ intent: null
 summary: 6 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1797095035509
+exported_at: 1797166719375
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1797095035509
-lastSeenAt: 1797095035509
+firstSeenAt: 1797166719375
+lastSeenAt: 1797166719375
 fingerprint: null
 payload:
   for: OH1a_emerge_askers_write_crf
@@ -62,7 +62,7 @@ payload:
     conflicts: []
     dangling: []
     lines:
-      - layer 0 · ready
+      - layer 0
       - 'depends on (0): —'
       - >-
         needed by (1): OH1b_js_askers_through_emerges_encoder · all downstream 3 · finishing it
