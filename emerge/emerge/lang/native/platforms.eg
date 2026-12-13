@@ -2,19 +2,46 @@
 // James Brooks, 2026-12-13: "Nothing should be hard coded." · "The shape of the structure is the constraints. The field is the contents."
 // The compiler holds no table of platforms: each platform's core is its own box file, emerge/kinds/core/platforms/<target>.eg, read when a
 // program is built. A platform with no core file, or a core that declares no bundle, is refused by name; nothing is assumed in its place.
+//   core(target)   → { ok, name, parts, system, suffix, backslashes, doors, why }   the platform's core, every field required
+//   all_doors()    → every door any platform's core declares
 //   bundle(target) → { ok, parts, why }
 use "../../../kinds/core/box.eg" as bx
 
 fn core_path(target) = "emerge/kinds/core/platforms/{target}.eg"
+fn no(why) = { ok: false, why: why }
+
+// a platform's core: { ok, name, parts, system, suffix, backslashes, doors, why }; every field is required, none assumed
+fn core(target) {
+  let path = core_path(target)
+  if not path_exists(path) { return no("no platform core at {path}") }
+  let r = bx.parse(read_file(path), [])
+  if not r.ok { return no("{path}: {r.why}") }
+  let b = bx.find(r.boxes, "platform.{target}")
+  if b == null { return no("{path} holds no box with id platform.{target}") }
+  for k in ["bundle", "system", "suffix", "backslashes", "doors"] {
+    if not has(b.fields, k) { return no("{path} does not declare {k}") }
+  }
+  if len(b.fields.bundle) == 0 { return no("{path} declares an empty bundle") }
+  return { ok: true, name: target, parts: b.fields.bundle, system: b.fields.system, suffix: b.fields.suffix,
+           backslashes: b.fields.backslashes, doors: b.fields.doors, why: "" }
+}
+
+// every door any platform's core declares: a door no core declares is answered everywhere; one some core declares is answered only where declared
+fn all_doors() {
+  var out = []
+  for f in list_dir("emerge/kinds/core/platforms") {
+    if f ends_with ".eg" {
+      let c = core(slice(f, 0, len(f) - 3))
+      if c.ok {
+        for d in c.doors { out = push(out, d) }
+      }
+    }
+  }
+  return out
+}
 
 fn bundle(target) {
-  let path = core_path(target)
-  if not path_exists(path) { return { ok: false, parts: [], why: "no platform core at {path}" } }
-  let r = bx.parse(read_file(path), [])
-  if not r.ok { return { ok: false, parts: [], why: "{path}: {r.why}" } }
-  let b = bx.find(r.boxes, "platform.{target}")
-  if b == null { return { ok: false, parts: [], why: "{path} holds no box with id platform.{target}" } }
-  let parts = get(b.fields, "bundle", null)
-  if parts == null or len(parts) == 0 { return { ok: false, parts: [], why: "{path} declares no bundle" } }
-  return { ok: true, parts: parts, why: "" }
+  let c = core(target)
+  if not c.ok { return { ok: false, parts: [], why: c.why } }
+  return { ok: true, parts: c.parts, why: "" }
 }

@@ -2,16 +2,16 @@
 // that own them (OH4a, docs/2026-12-12-architecture-other-half-phasemap.spec). James Brooks, 2026-12-10: "think we could potentially have it
 // so you change the spec and it changes the project. map and terrain bridged" · 2026-12-12: "Both ways" · "UPDATE THE SPEC SHOULD UPDATE THE
 // RESR". A part's state is written by hand today (state = "built"); this reads what its held phases say and names where the two disagree.
+use "../core/box.eg" as bx
 // Pure: no I/O. The maps are handed in as { path, text } (the caller reads them); nothing is known here that is not handed in.
+// The words a status may start with, and what each means, are data (status-words.eg), handed in; none are written here.
 // Unknown is never done (§1.2, TRUTH_OVER_COHERENCE): a phase no map holds, or a status no word below reads, is a gap that says so.
 //   status_in(text, id)          → the status line's value under the key id, or null when the key is not there
-//   state_of(status)             → "done" | "decided" | "open" | "unknown", by the status's first word
-//   find(maps, id)               → { id, found, status, state, map }: the first map that holds the key
-//   part(maps, holds, written)   → { state, disagree, why, each, unknown }: the held phases read, and the part's state from them
-//
-// The words (the coder's reading of the statuses the maps use, 2026-12-13; his to correct): BUILT, DONE, CLOSED, SHIPPED, PASSED, VERIFIED
-// are done; DECIDED is a decision made (done, for a part that holds it); OPEN, MAPPED, PARTLY, PARTIAL, WRITTEN, PLANNED, BLOCKED, WAITING,
-// PROPOSED, EXPANDED are open; any other word is unknown.
+//   words_from(text)             → { ok, done, decided, open }: the status words read from their box
+//   state_of(status, words)      → "done" | "decided" | "open" | "unknown", by the status's first word
+//   find(maps, id, words)        → { id, found, status, state, map }: the first map that holds the key
+//   part(maps, holds, written, words) → { state, disagree, why, each, unknown }: the held phases read, and the part's state from them
+
 
 fn _indent(line: string): int {
   var n = 0
@@ -85,29 +85,38 @@ fn _in(xs: list, x: string): bool {
   return false
 }
 
-fn state_of(status: any): string {
+// the words, read from their box (emerge/kinds/spec/status-words.eg, or any text of that shape the caller hands in)
+fn words_from(text: string): map {
+  let r = bx.parse(text, [])
+  if not r.ok { return { ok: false, why: r.why } }
+  let b = bx.find(r.boxes, "spec.status_words")
+  if b == null { return { ok: false, why: "no box spec.status_words" } }
+  return { ok: true, done: get(b.fields, "done", []), decided: get(b.fields, "decided", []), open: get(b.fields, "open", []) }
+}
+
+fn state_of(status: any, words: map): string {
   if status == null { return "unknown" }
   let w = lower(_first_word(str(status)))
-  if _in(["built", "done", "closed", "shipped", "passed", "verified"], w) { return "done" }
-  if w == "decided" { return "decided" }
-  if _in(["open", "mapped", "partly", "partial", "written", "planned", "blocked", "waiting", "proposed", "expanded"], w) { return "open" }
+  if _in(words.done, w) { return "done" }
+  if _in(words.decided, w) { return "decided" }
+  if _in(words.open, w) { return "open" }
   return "unknown"
 }
 
-fn find(maps: list, id: string): map {
+fn find(maps: list, id: string, words: map): map {
   for m in maps {
     let s = status_in(m.text, id)
-    if s != null { return { id: id, found: true, status: s, state: state_of(s), map: m.path } }
+    if s != null { return { id: id, found: true, status: s, state: state_of(s, words), map: m.path } }
   }
   return { id: id, found: false, status: null, state: "unknown", map: null }
 }
 
-fn part(maps: list, holds: list, written: string): map {
+fn part(maps: list, holds: list, written: string, words: map): map {
   var each = []
   var unknown = []
   var open = 0
   for h in holds {
-    let f = find(maps, h)
+    let f = find(maps, h, words)
     each = push(each, f)
     if f.state == "unknown" { unknown = push(unknown, f) }
     if f.state == "open" { open = open + 1 }

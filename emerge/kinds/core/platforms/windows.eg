@@ -2,4 +2,8 @@
 // system calls). His, 2026-12-13: "Nothing should be hard coded."
 box windows : core id "platform.windows" uuid "c209df2d-e26a-451a-9528-9e27c0aae893" {
   bundle = ["rt", "rt_win"]
+  system = "kernel32"
+  suffix = ".exe"
+  backslashes = true
+  doors = ["surface_", "speaker_", "net_", "proc_pid", "env_set", "service_"]
 }

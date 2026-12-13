@@ -2,4 +2,8 @@
 // defines the primitives bundle"; 2026-12-13: "Nothing should be hard coded."). Change the bundle here and every program built for Linux follows.
 box linux : core id "platform.linux" uuid "74fafeb4-f554-486a-836e-bcb8dc8258ce" {
   bundle = ["rt"]
+  system = "linux"
+  suffix = ""
+  backslashes = false
+  doors = []
 }

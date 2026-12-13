@@ -3,6 +3,8 @@
 // OH4a's proof: "a part written built whose held phase is open is named as disagreeing; a phase no map holds is a gap, never done".
 use "../terrain.eg" as T
 
+fn W(): map = T.words_from(read_file("emerge/kinds/spec/status-words.eg"))
+
 let MAP_A = "spec:\n  phases:\n    P1_base:\n      status: BUILT 2026-12-01\n      does: the base\n    P2_next:\n      depends_on: [P1_base]\n      status: OPEN\n    P3_quoted:\n      status: \"MAPPED (nothing built)\"\n"
 let MAP_B = "decisions:\n  D1_the_call:\n    status: DECIDED 2026-12-02\n  P4_no_status:\n    does: nothing said\n  P5_odd:\n    status: SIMMERING\n"
 fn maps(): list = [{ path: "a.spec", text: MAP_A }, { path: "b.spec", text: MAP_B }]
@@ -16,41 +18,48 @@ test "a status is read under its own key, and never from the key after it" {
 }
 
 test "the words: done, decided, open, and anything else unknown" {
-  expect T.state_of("BUILT 2026-12-01") == "done"
-  expect T.state_of("closed") == "done"
-  expect T.state_of("DECIDED 2026-12-02") == "decided"
-  expect T.state_of("MAPPED (nothing built)") == "open"
-  expect T.state_of("OPEN — waits") == "open"
-  expect T.state_of("SIMMERING") == "unknown"
-  expect T.state_of(null) == "unknown"
+  expect T.state_of("BUILT 2026-12-01", W()) == "done"
+  expect T.state_of("closed", W()) == "done"
+  expect T.state_of("DECIDED 2026-12-02", W()) == "decided"
+  expect T.state_of("MAPPED (nothing built)", W()) == "open"
+  expect T.state_of("OPEN — waits", W()) == "open"
+  expect T.state_of("SIMMERING", W()) == "unknown"
+  expect T.state_of(null, W()) == "unknown"
 }
 
 test "find looks through the maps in order and says which one held the phase" {
-  let f = T.find(maps(), "D1_the_call")
+  let f = T.find(maps(), "D1_the_call", W())
   expect f.found and f.state == "decided" and f.map == "b.spec", json(f)
-  let g = T.find(maps(), "P9_absent")
+  let g = T.find(maps(), "P9_absent", W())
   expect not g.found and g.state == "unknown" and g.map == null, json(g)
 }
 
 test "a part whose held phases are all done is built, and agrees when it was written built" {
-  let p = T.part(maps(), ["P1_base", "D1_the_call"], "built")
+  let p = T.part(maps(), ["P1_base", "D1_the_call"], "built", W())
   expect p.state == "built" and not p.disagree, json(p)
 }
 
 test "a part written built whose held phase is open disagrees, naming how many" {
-  let p = T.part(maps(), ["P1_base", "P2_next"], "built")
+  let p = T.part(maps(), ["P1_base", "P2_next"], "built", W())
   expect p.state == "open" and p.disagree, json(p)
   expect p.why == "1 of 2 held phases open", p.why
 }
 
 test "a phase no map holds, or no word reads, makes a gap, never done" {
-  let p = T.part(maps(), ["P1_base", "P9_absent", "P5_odd"], "built")
+  let p = T.part(maps(), ["P1_base", "P9_absent", "P5_odd"], "built", W())
   expect p.state == "gap" and p.disagree, json(p)
   expect len(p.unknown) == 2, json(p.unknown)
   expect find_text(p.why, "P9_absent") >= 0 and find_text(p.why, "P5_odd") >= 0, p.why
 }
 
 test "a part that holds no phase keeps its written state" {
-  let p = T.part(maps(), [], "open")
+  let p = T.part(maps(), [], "open", W())
   expect p.state == "open" and not p.disagree, json(p)
+}
+
+test "the words are data: a word added to the box is read, one never listed is unknown" {
+  expect W().ok, json(W())
+  let w2 = T.words_from("box status_words : words id \"spec.status_words\" uuid \"0\" \{\n  done = [\"simmering\"]\n  decided = []\n  open = []\n\}\n")
+  expect T.state_of("SIMMERING", w2) == "done", json(w2)
+  expect T.state_of("BUILT", w2) == "unknown"
 }
