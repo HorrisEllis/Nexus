@@ -1,0 +1,41 @@
+// emerge/kinds/core/tests/shape.eg — the spec and the core change each other (OH4). Run from the repository's folder with --test.
+use "../shape.eg" as S
+use "../box.eg" as bx
+
+let SPEC = "field linux : core id \"spec.platform.linux\" uuid \"1\" \{\n  bundle = [\"rt\"]\n  system = \"linux\"\n\}\n"
+let CORE = "field linux : core id \"platform.linux\" uuid \"2\" \{\n  bundle = [\"rt\"]\n  system = \"linux\"\n\}\n"
+fn field_of(text, id, k) = bx.find(bx.parse(text, []).boxes, id).fields[k]
+
+test "the same fields agree, whatever their order" {
+  let core2 = "field linux : core id \"platform.linux\" uuid \"2\" \{\n  system = \"linux\"\n  bundle = [\"rt\"]\n\}\n"
+  let r = S.sync(SPEC, "spec.platform.linux", core2, "platform.linux", null)
+  expect r.ok and r.action == "same", json(r)
+}
+
+test "a spec changed since the last sync rewrites the core" {
+  let first = S.sync(SPEC, "spec.platform.linux", CORE, "platform.linux", null)
+  let spec2 = replace(SPEC, "[\"rt\"]", "[\"rt\", \"extra\"]")
+  let r = S.sync(spec2, "spec.platform.linux", CORE, "platform.linux", first.synced)
+  expect r.ok and r.action == "spec_to_core", json(r)
+  expect field_of(r.core_text, "platform.linux", "bundle") == ["rt", "extra"], r.core_text
+  expect bx.find(bx.parse(r.core_text, []).boxes, "platform.linux").uuid == "2", "the core keeps its own id and uuid"
+}
+
+test "a core changed since the last sync is written back into its spec" {
+  let first = S.sync(SPEC, "spec.platform.linux", CORE, "platform.linux", null)
+  let core2 = replace(CORE, "\"linux\"\n", "\"linux2\"\n")
+  let r = S.sync(SPEC, "spec.platform.linux", core2, "platform.linux", first.synced)
+  expect r.ok and r.action == "core_to_spec", json(r)
+  expect field_of(r.spec_text, "spec.platform.linux", "system") == "linux2", r.spec_text
+}
+
+test "both changed is a conflict, said, and nothing is taken over" {
+  let first = S.sync(SPEC, "spec.platform.linux", CORE, "platform.linux", null)
+  let r = S.sync(replace(SPEC, "[\"rt\"]", "[\"a\"]"), "spec.platform.linux", replace(CORE, "[\"rt\"]", "[\"b\"]"), "platform.linux", first.synced)
+  expect not r.ok and r.action == "conflict", json(r)
+}
+
+test "with no sync before, the spec leads" {
+  let r = S.sync(replace(SPEC, "[\"rt\"]", "[\"a\"]"), "spec.platform.linux", CORE, "platform.linux", null)
+  expect r.ok and r.action == "spec_to_core", json(r)
+}

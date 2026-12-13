@@ -2626,8 +2626,12 @@ payload:
       kinds/core/box.eg: e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c
       kinds/core/handler.eg: 46ffec87987d10f95a396e87e86241053c7b582ddf866a6d6613f8ae53383574
       kinds/core/open.eg: 7734196420112f9e9dd412b51c2a2b2f1e1e846d0696a5ae9e0da06853663976
-      kinds/core/platforms/linux.eg: 0c147cd7b5d6172856a2e6374751a73f21f4bf1719252a70d7ece715ccf5f79d
-      kinds/core/platforms/windows.eg: b28cc45b69c623a1f6f2f280e8e5a0a8f7f1ad6bd92caa5a47cdc387f74dc84a
+      kinds/core/platforms/platforms.spec.eg: 29e4e69328732abab4887e0a1865a042d1b9f3b2dac29d43990fa93ff574047b
+      kinds/core/shape.eg: b8731c6ccc8a229f357dfb0ed3281dd7d6763c79163ba1d02e4de69deee0752d
+      kinds/core/shape_cli.eg: 25edd3b525377569ba2aae576b64aa927cfe4314d5ffcacfede458fefdf2f286
+      kinds/core/tests/shape.eg: 4fbe643821da2f89696ffb1c4bcf5ebf5406c872a7605519ee2f8ee4ae31a2cd
+      kinds/core/platforms/linux.eg: d011669a9c86d723ad65733752dd45d04d5c6d187d359930a7eacc61eb99dda4
+      kinds/core/platforms/windows.eg: db39555c4e5405f835a995f7ac6171aacffd0c02f71acff02e41cc23e034ecc1
       kinds/core/settings.eg: 6d719e22e0dfdb04725ec9287b07d8d1f9c1f937210e742a4cd61ba402c19c87
       kinds/core/template.eg: a6f32b9251723852b9676b81ee1fd20ff6979738884718d5cbc6ccda1acde864
       kinds/database.eg: 2765cb9e001fb49a980e923f11afcdccf528199a3a2842c750476e975da7ab4f

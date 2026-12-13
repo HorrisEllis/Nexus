@@ -1,0 +1,19 @@
+¿¡shapes3emerge/kinds/core/platforms/linux.eg#platform.linuxsyncedtemerge/kinds/core/platforms/linux.eg#platform.linux=fa2eddc4ae2616e97a20c5491ccaa92a7ace08ac2163bad3e11fdd32593c1065shapes7emerge/kinds/core/platforms/windows.eg#platform.windowssyncedxemerge/kinds/core/platforms/windows.eg#platform.windows=d4e5fe894e4b9aa50fcd793a7b0af72d6d976ca6beba4d0b31c2e084cb5e6001by2James Brooks, 2026-12-13: Crf-cie-eg is everything√// emerge/kinds/core/platforms/platforms.spec.eg î@ the spec that shapes the machine cores beside it (OH4). Change a part here and its core
+// follows; change a core and its part here follows (emerge/kinds/core/shape.eg, shape_cli.eg); both are CRF-CIE-EG, the link in their
+// relations. James Brooks, 2026-12-13: "the spec should change the shape the core and vise versa through crf-cie-cg."
+field linux : core id "spec.platform.linux" uuid "96a42196-ab38-4e86-8427-c0d2d903c1f7" {
+  bundle = ["rt"]
+  system = "linux"
+  suffix = ""
+  backslashes = false
+  doors = []
+}
+
+field windows : core id "spec.platform.windows" uuid "2005b42e-3fc0-4e2c-a9cc-373342c8ce5b" {
+  bundle = ["rt", "rt_win"]
+  system = "kernel32"
+  suffix = ".exe"
+  backslashes = true
+  doors = ["surface_", "speaker_", "net_", "proc_pid", "env_set", "service_"]
+}
+ß˜ÎÛóç]ﬁŒV±Ö[Y&$·rääMdπÃô*‚lå

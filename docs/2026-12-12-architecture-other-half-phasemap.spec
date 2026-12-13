@@ -107,6 +107,7 @@ spec:
       shapes). Built first, 0.60.905: the machine cores (emerge/kinds/core/platforms) are CRF-CIE-EG, their relations naming their source and
       him; read_file reads them as before; every program byte-identical with the cores in either encoding. Next: the link relations, and
       the two crossings.
+    OH4_status_cores: "BUILT 2026-12-13 (0.60.906), his: \"Yes. We need to get that build.\" emerge/kinds/core/shape.eg (sync, tests 5/5) and shape_cli.eg: the machine cores' spec (emerge/kinds/core/platforms/platforms.spec.eg) and each core change each other both ways, written as CRF-CIE-EG; the link and the last agreement carried in both files' relations (shaped_by, shapes, synced). Proven on the real files: a spec edit rewrote the Linux core; a core edit was written back into the spec; both changed with one side's record kept is a conflict (tests). Said: an edit that drops both files' relations (plain-text editors on both) leaves no record, and the spec leads. The file names are the coder's, his to rename."
     OH4a_the_spec_reads_its_held_phases:
       status: BUILT 2026-12-13 (slice a): emerge/kinds/spec/terrain.eg, tests/terrain.eg 7/7
       at: "2026-12-13"
