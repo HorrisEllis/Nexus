@@ -35,7 +35,7 @@ use "<cie>/form_crf.eg" as CRF
 use "<cie>/form_utf8.eg" as U8
 
 let FORMAT = "EMG33"
-let VERSION = 1
+let VERSION = 2
 let BLOCK = 16384
 let PREC = 13
 let LPCMAX = 32
@@ -228,6 +228,8 @@ let C_LS = 16
 let C_V = 24
 let C_PR = 32
 let C_C = 40
+let C_REP = 39   // 1: the "repeat the last sample" candidate is on (version 2, EMG33c)
+let REP = 4      // its index among the candidates: after the three stages (C_V + REP, C_LM + REP, C_LS + REP)
 let C_ST = 80
 // a stage at its base: n, sh, pos, en, then the weights (n), then the history twice over (2n), so its last n values are contiguous
 let S_N = 0
@@ -329,7 +331,7 @@ fn pick(p) {
   var k = 0
   var best = (float_get(p, C_LM) + float_get(p, C_LS)) * 256
   var j = 1
-  while j <= NS {
+  while j <= NS + float_get(p, C_REP) {
     let sc = (float_get(p, C_LM + j) + float_get(p, C_LS + j)) * (256 + SEL_PEN * j)
     if sc < best {
       best = sc
@@ -344,7 +346,7 @@ let TR_DF = P2[SEL_FAST]
 let TR_DS = P2[SEL_SLOW]
 fn track(p) {
   var j = 0
-  while j <= NS {
+  while j <= NS + float_get(p, C_REP) {
     var a = float_get(p, C_V + j)
     if a < 0 { a = 0 - a }
     let lm = float_get(p, C_LM + j)
@@ -750,6 +752,23 @@ fn encode_ints(chans, n, sr, bits) {
           j += 1
         }
       }
+      // EMG33c (his, 2026-12-13: "sigmas and deltas", "nothing hardcoded"): the block measures what repeating would cost against what its
+      // prediction would cost; the candidate is offered only where that delta says it pays. No threshold: the smaller estimate wins.
+      var e_rep = 0
+      var e_lpc = 0
+      var t = s0
+      while t < s0 + blen {
+        let xt = float_get(xs[c], t)
+        var xq = 0
+        if t > 0 { xq = float_get(xs[c], t - 1) }
+        e_rep = e_rep + nbits(absv(xt - xq))
+        e_lpc = e_lpc + nbits(absv(xt - lpc_pred(xs[c], p, t)))
+        t += 1
+      }
+      var offer = 0
+      if e_rep < e_lpc { offer = 1 }
+      float_set(p, C_REP, offer)
+      enc_bits(r, offer, 1)
       c += 1
     }
     i = s0
@@ -764,6 +783,9 @@ fn encode_ints(chans, n, sr, bits) {
           float_set(p, C_V + k + 1, float_get(p, C_V + k) - st_pred(p, SB[k]))
           k += 1
         }
+        var xp = 0
+        if i > 0 { xp = float_get(xs[c], i - 1) }
+        float_set(p, C_V + REP, x - xp)
         code_value(r, p, float_get(p, C_V + pick(p)))
         adapt(p)
         c += 1
@@ -878,11 +900,11 @@ fn read(b) {
   let prec = num(h.prec)
   if nc < 1 or nc > 8 or (bits != 8 and bits != 16 and bits != 24) or shift < 0 or shift > 23 or block < 1 or prec < 2 or prec > 16 or
       n < 0 or (h.stereo != "ms" and h.stereo != "none") or (h.stereo == "ms" and nc != 2) {
-    return no("the header's numbers are outside version 1's ranges")
+    return no("the header's numbers are outside versions 1 and 2's ranges")
   }
   if h.stages != join(STAGES, ",") or h.steps != join(STEPS, ",") or h.select != "{SEL_FAST},{SEL_SLOW},{SEL_PEN}" or
       num(h.modelled) != MODELLED {
-    return no("this file's stage settings ({h.stages} / {h.steps} / {h.select} / {h.modelled}) are not version 1's")
+    return no("this file's stage settings ({h.stages} / {h.steps} / {h.select} / {h.modelled}) are not versions 1 and 2's")
   }
   let d = decoder(b, 4 + hl)
   let lim = P2[bits]
@@ -916,6 +938,7 @@ fn read(b) {
           j += 1
         }
       }
+      if num(h.version) >= 2 { float_set(p, C_REP, dec_bits(d, b, 1)) }
       c += 1
     }
     var i = s0
@@ -929,13 +952,23 @@ fn read(b) {
           k += 1
         }
         let ks = pick(p)
-        float_set(p, C_V + ks, read_value(d, b, p))
-        k = ks - 1
-        while k >= 0 {
-          float_set(p, C_V + k, float_get(p, C_V + k + 1) + float_get(p, C_PR + k))
-          k = k - 1
+        let gv = read_value(d, b, p)
+        var xp = 0
+        if i > 0 { xp = float_get(xs[c], i - 1) }
+        var x = 0
+        if ks == REP and float_get(p, C_REP) == 1 {
+          x = gv + xp
+          float_set(p, C_V, x - lpc_pred(xs[c], p, i))
+        } else {
+          float_set(p, C_V + ks, gv)
+          k = ks - 1
+          while k >= 0 {
+            float_set(p, C_V + k, float_get(p, C_V + k + 1) + float_get(p, C_PR + k))
+            k = k - 1
+          }
+          x = float_get(p, C_V) + lpc_pred(xs[c], p, i)
         }
-        let x = float_get(p, C_V) + lpc_pred(xs[c], p, i)
+        float_set(p, C_V + REP, x - xp)
         if x > lim or x < 0 - lim {
           region_end(m, null)
           return no("sample {i}, channel {c}: {x} is outside {bits} bits: the body is damaged")
