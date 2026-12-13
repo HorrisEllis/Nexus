@@ -1,0 +1,15 @@
+field idea : idea id "idea.943bafff-8235-4952-a669-376a68b17db6-idea" uuid "130095ff-d534-4240-890c-4c7cac918dc8" {
+  uuid = "943bafff-8235-4952-a669-376a68b17db6"
+  slug = "like-look-how-many-things-in-nexus-there-are-clear"
+  text = "like look how many things in nexus there are. clearglass. raid."
+  quotes = ["like look how many things in nexus there are. clearglass. raid."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797189048510
+  updatedAt = 1797189048510
+  said_on = "2026-12-13"
+}

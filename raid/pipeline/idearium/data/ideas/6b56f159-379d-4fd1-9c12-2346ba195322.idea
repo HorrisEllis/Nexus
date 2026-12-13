@@ -1,0 +1,15 @@
+field idea : idea id "idea.6b56f159-379d-4fd1-9c12-2346ba195322-idea" uuid "843421cb-fc43-4f98-810d-98428724bf27" {
+  uuid = "6b56f159-379d-4fd1-9c12-2346ba195322"
+  slug = "okay-but-maybe-it-should-be-in-the-compiler-think-"
+  text = "okay but maybe it should be in the compiler. think its not limited to code. look at the pipeline and automation workflow in idearium, and canvas in cos. that could be used for a million things. look at all the phases for those."
+  quotes = ["okay but maybe it should be in the compiler. think its not limited to code. look at the pipeline and automation workflow in idearium, and canvas in cos. that could be used for a million things. look at all the phases for those."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797189048477
+  updatedAt = 1797189048477
+  said_on = "2026-12-13"
+}
