@@ -1,0 +1,15 @@
+field idea : idea id "idea.4d668c3e-8c22-4fa5-976c-eacd6b6f1faa-idea" uuid "910b04b8-3e53-44cf-87c7-85148f23a156" {
+  uuid = "4d668c3e-8c22-4fa5-976c-eacd6b6f1faa"
+  slug = "make-emergence-build-from-emerges-core-emerges-is-"
+  text = "make emergence build from emerge's core. emerges is a product. it is a seperate way to expand emerge."
+  quotes = ["make emergence build from emerge's core. emerges is a product. it is a seperate way to expand emerge."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797186993808
+  updatedAt = 1797186993808
+  said_on = "2026-12-13"
+}

@@ -1,0 +1,15 @@
+field idea : idea id "idea.2b1b01c4-3c05-48c8-aab4-3b01169f7062-idea" uuid "6dfb4c48-43d5-47ba-8235-0b78b97b954a" {
+  uuid = "2b1b01c4-3c05-48c8-aab4-3b01169f7062"
+  slug = "how-many-ideas-are-in-idearium-i-need-a-ui-for-it-"
+  text = "how many ideas are in idearium. i need a ui for it at somepoint. i need emerge core done. like the core constraint field. it is the foundation everything else builds on."
+  quotes = ["how many ideas are in idearium. i need a ui for it at somepoint. i need emerge core done. like the core constraint field. it is the foundation everything else builds on."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797186993926
+  updatedAt = 1797186993926
+  said_on = "2026-12-13"
+}

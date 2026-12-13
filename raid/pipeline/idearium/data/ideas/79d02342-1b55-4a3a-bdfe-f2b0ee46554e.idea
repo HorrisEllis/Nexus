@@ -1,0 +1,15 @@
+field idea : idea id "idea.79d02342-1b55-4a3a-bdfe-f2b0ee46554e-idea" uuid "08448f41-6f8d-4a4f-8832-1868971c3556" {
+  uuid = "79d02342-1b55-4a3a-bdfe-f2b0ee46554e"
+  slug = "like-i-want-emerges-core-isolated-like-emergence-i"
+  text = "like i want emerges core isolated like emergence is."
+  quotes = ["like i want emerges core isolated like emergence is."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797186993874
+  updatedAt = 1797186993874
+  said_on = "2026-12-13"
+}
