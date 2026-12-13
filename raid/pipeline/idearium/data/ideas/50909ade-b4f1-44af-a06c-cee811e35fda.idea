@@ -1,0 +1,15 @@
+field idea : idea id "idea.50909ade-b4f1-44af-a06c-cee811e35fda-idea" uuid "1d2f082b-8dbe-4ddc-81ee-2a9d3c96c978" {
+  uuid = "50909ade-b4f1-44af-a06c-cee811e35fda"
+  slug = "like-everything-has-to-be-specced-first-using-the-"
+  text = "like everything has to be specced first using the spec compiler"
+  quotes = ["like everything has to be specced first using the spec compiler"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797190292260
+  updatedAt = 1797190292260
+  said_on = "2026-12-13"
+}
