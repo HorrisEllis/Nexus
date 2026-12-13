@@ -28,6 +28,16 @@ spec:
   components: []   # the idea's components, as they are added to registry-components.js
   generated: [interaction-contract (GET /contract), event-taxonomy, node-index, bundles]
 
+# ── ADDENDUM 2026-12-13 (night) — the input decides its core; CRF-CIE-EG is everything (his) ──
+# James Brooks, 2026-12-13: "The input decides the the structure of its core. Everthing builds from the core. Crf-cie-eg is everything" ·
+# just before: "I'm saying why would that choose. It's agnostic" (0.60.904: the compiler reads where it stands; nothing chooses the target).
+# Read against what Emerge has (the coder's reading, to confirm): a core is not declared ahead of its input; it is the shape the input gives
+# it. Two inputs decide a program's cores today: the machine it is built on (0.60.904, the core whose system matches) and the program itself
+# (RB1: a program carries only the parts of the runtime it reaches). RB2 slice b, read by these words: the program's own core is written from
+# what the input reached (its modules, the runtime parts and the doors it calls), not declared by hand; and every core, a machine's and a
+# program's, is CRF-CIE-EG (lang/cie/crf.eg, form_crf.eg): the one encoding that carries each part with its relations, so the core is read,
+# built from and changed through the same thing everything else is.
+
 # ── ADDENDUM 2026-12-13 (evening) — Emerge is its own system; its repository is where Emerge lives (his) ──
 # James Brooks, 2026-12-13, after EMG33 version 2 was merged into Nexus: "it needs to be on the, it's not Nexus, is it? So put it on the
 # actual projects branch, you know, emerge, you know, EGX looking glass. This is what I was talking about earlier about compartment OS using
