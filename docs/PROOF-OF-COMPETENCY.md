@@ -2183,3 +2183,24 @@ before the last run. The predictor design is the coder's recommendation, accepte
 -compression_level 8; wavpack -hh -x6. Material: map (x)'s corpus, the seven held-out librosa clips (map (y)), ESC-50 by T29's rule.
 **Bias named.** The coder designed EMG33, chose the held-out set and the ESC-50 rule, wrote the predictions and ran every test. Grade A needs his
 run or a stranger's.
+
+## 2026-12-13 — "Nothing hardcoded", measured: his call turned a one-signal hack into an adaptive part of EMG33 (0.60.900)
+**His words.** "Also what ChatGPT said about the boundary. Like we need to test the variance. Different images, video, sound, etc." · "Each
+problem or constraint can be solved. Self correcting?" · "The spec is the structure, that defines the constraints. The field is what's filled
+in. That's what makes it handle complexity. And nothing hardcoded" · "So yeah, so sigmas and deltas" · "Add it to proof of competency."
+**The issue.** His variance test (17 new signals) found EMG33's boundary: on a square wave WavPack was 8.9x smaller (38,203 against 339,875
+bytes); on a clipped signal 1.27x smaller.
+**The alternative tried first (the coder's).** Attempt 1: a fixed fifth candidate, "repeat the last sample", always on. Square 339,875 -> 10,411.
+But four other signals grew (pink noise +0.19 %, up to 1,329 bytes) and its registered prediction failed.
+**His call.** Nothing hardcoded; sigmas and deltas: the candidate offered per block only where the block's own measured delta (what repeating
+would cost against what its prediction would cost) says it pays, one bit per block, no threshold.
+**Result.** Attempt 2, merged as EMG33 format version 2: square 339,875 -> 10,414 (now 3.7x under WavPack; it was 8.9x over); impulses 1,802
+-> 819; the other 15 signals within +1 to +18 bytes of version 1, where attempt 1 cost up to 1,329. All 17 bit-exact. Smallest of FLAC (strongest
+settings), WavPack 8 and ALAC on 16 of 17 (was 15). Grade **C**: its own registered prediction failed narrowly (clipped +4 bytes; four signals
+over the 4-byte bound registered), logged with what it taught.
+**What it shows.** The difference between his rule and the alternative is measured on the same 17 signals: the hardcode paid on one signal
+and charged the rest; his adaptive version kept the win and cut the charge by about 100x.
+**To repeat.** Nexus 0.60.900 (f36b2d19), Emerge main 3f27a04: emerge/media/emg33.eg; the signals and the judge are Looking-Glass
+apps/emergence/docs/benchmarks/variance-make.sh and variance-run.py; attempt 1 is emg33c-attempt1.patch beside them; both predictions and
+results in Looking-Glass's map (EMG33c).
+**Bias named.** The coder wrote both attempts, both predictions and the judging script, and ran every test.
