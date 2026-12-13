@@ -284,3 +284,17 @@ spec:
 # MOD-PIL-SYSTEM's exports read as hooks now: send Pillar.contracts {} | contract {id} | check {id, impl} | identity_of {id, file} → out answer.
 # test-pillar PI-02 checks the record and that every in hook has a command and every command sends to a hook; a planted hook with no command fails it.
 # Open, his (B): whether every Emerge module should become a compartment, so any file can be listed. Not done.
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — Pillar holds the frameworks and libraries, all built from Emerge; Emerge kept free of noise (his) ──
+# James Brooks, 2026-12-13: "should everything be building to pillar. that way we keep emerge free from noise?" · "i mean the full audio engine.
+# for the canvas not per tool. yes like pillar would hold like frameworks/libraries like js does. like all things build from emerge."
+# Written before it is built. Pillar is where shared frameworks and libraries live, as packages do for JavaScript; each is written in Emerge
+# and built by Emerge's compiler; a system's core declares the Pillar pieces it stands on, by hash (as Emergence's core pins EGX, 2026-12-13);
+# Emerge itself holds only the language and its core (the constraint field, CRF-CIE-EG, the compiler). PIL7's recast (a bundle a core declares,
+# never a table in the compiler) is the same rule.
+#   P1 the audio engine ......... the full engine for the canvas (one engine every tool plays through, his: "not per tool"), its kernels moved
+#                                  from Emerge/audio (5 built, bit-exact to v1: filter-svf, delay-line, lfo, osc-va, env-adsr; 44 to go) into
+#                                  Pillar, with the engine around them and the sound door; Emerge/audio kept as superseded, said.
+#   P2 EGX ...................... whether EmergentGraphics is a Pillar framework or stays its own repository, declared by cores: his call, open.
+#   P3 the rule ................. a piece several systems use is a Pillar piece; a piece one system uses stays in that system.
+# Open, his: P2; and whether 12-11's "that would be emerge right?" (the kernels in Emerge) is superseded by this (the coder's reading: yes).

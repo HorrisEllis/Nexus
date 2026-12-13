@@ -1247,3 +1247,10 @@ James Brooks, 2026-12-12: "finish the other half of the 12-10". Asked the open r
 Already done of the other half (read 2026-12-12): no gates in Emerge's core (0.60.872, 0.60.876); the field graph (emerge/emerge/field/process.eg,
 W6); every ledger as WARP 2 links (ledger_warp.eg); the spec compiler SE1-SE11. The "Missing" line above is superseded in part by these (kept, §0.3).
 What is left is mapped: docs/2026-12-12-architecture-other-half-phasemap.spec (OH1a-OH5).
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — each system in its own folder outside Nexus, when it can be decoupled (his) ──
+# James Brooks, 2026-12-13: "okay i want each system in its own folder outside of nexus. when we can decouple it. crf-cie-eg fixes the coupling
+# problem". Written before any move. A system leaves Nexus when its core declares everything it stands on (Emerge's release, Pillar's pieces,
+# by hash) and nothing in it reads another system's folder by path: then it is its own repository, as Emerge, Emergence and EmergentGraphics
+# are (2026-12-13). Nexus keeps the tools that join them. The order and each system's readiness: to be mapped one system at a time, its
+# couplings counted first (each a path into another folder), its move a phase of its own.
