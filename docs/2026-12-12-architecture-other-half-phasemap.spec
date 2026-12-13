@@ -99,6 +99,14 @@ spec:
         (chunks.eg's parts and relationships) and written into its spec; each crossing a WARP 2 link with its cause, so neither drifts"
       relationalfield_out: "a spec edited: the project follows; a project file edited: the spec follows; both crossings in the chain; a conflict (both changed) said, never merged silently"
 
+    OH4_expanded_2026_12_13: >-
+      His, 2026-12-13: "The input decides the the structure of its core. Everthing builds from the core. Crf-cie-eg is everything" · "Okay
+      then the spec should change the shape the core and vise versa through crf-cie-cg." Read (the coder's, to confirm): OH4's both ways
+      reaches the core itself: a change to the spec that shapes a core rewrites the core, a change to the core is written back into its spec,
+      and both crossings travel as CRF-CIE-EG, whose relations carry the link (the core names the spec that shapes it; the spec the core it
+      shapes). Built first, 0.60.905: the machine cores (emerge/kinds/core/platforms) are CRF-CIE-EG, their relations naming their source and
+      him; read_file reads them as before; every program byte-identical with the cores in either encoding. Next: the link relations, and
+      the two crossings.
     OH4a_the_spec_reads_its_held_phases:
       status: BUILT 2026-12-13 (slice a): emerge/kinds/spec/terrain.eg, tests/terrain.eg 7/7
       at: "2026-12-13"

@@ -1,4 +1,4 @@
-// emerge/kinds/core/platforms/windows.eg â€” the Windows platform's core: rt.eg, then rt_win.eg after it, one module (win_sys6 answers rt.eg's
+ÀÁfromutf-8source@1a99200bb18c0e66ffdacca32a91ee0ef2d72267a4eed05284d24d9440c145dfby2James Brooks, 2026-12-13: Crf-cie-eg is everythingÑ// emerge/kinds/core/platforms/windows.eg ”@ the Windows platform's core: rt.eg, then rt_win.eg after it, one module (win_sys6 answers rt.eg's
 // system calls). His, 2026-12-13: "Nothing should be hard coded."
 box windows : core id "platform.windows" uuid "c209df2d-e26a-451a-9528-9e27c0aae893" {
   bundle = ["rt", "rt_win"]
@@ -7,3 +7,4 @@ box windows : core id "platform.windows" uuid "c209df2d-e26a-451a-9528-9e27c0aae
   backslashes = true
   doors = ["surface_", "speaker_", "net_", "proc_pid", "env_set", "service_"]
 }
+K–KîîyÄ«?‘Œ8ˆ’ôÁ‚}àE#Èqqî.QÐ­

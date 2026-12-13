@@ -2626,8 +2626,8 @@ payload:
       kinds/core/box.eg: e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c
       kinds/core/handler.eg: 46ffec87987d10f95a396e87e86241053c7b582ddf866a6d6613f8ae53383574
       kinds/core/open.eg: 7734196420112f9e9dd412b51c2a2b2f1e1e846d0696a5ae9e0da06853663976
-      kinds/core/platforms/linux.eg: 5d0e0c4162630e788d4e6532531271702861cfecbc4f816f8492e14283186114
-      kinds/core/platforms/windows.eg: 1a99200bb18c0e66ffdacca32a91ee0ef2d72267a4eed05284d24d9440c145df
+      kinds/core/platforms/linux.eg: 0c147cd7b5d6172856a2e6374751a73f21f4bf1719252a70d7ece715ccf5f79d
+      kinds/core/platforms/windows.eg: b28cc45b69c623a1f6f2f280e8e5a0a8f7f1ad6bd92caa5a47cdc387f74dc84a
       kinds/core/settings.eg: 6d719e22e0dfdb04725ec9287b07d8d1f9c1f937210e742a4cd61ba402c19c87
       kinds/core/template.eg: a6f32b9251723852b9676b81ee1fd20ff6979738884718d5cbc6ccda1acde864
       kinds/database.eg: 2765cb9e001fb49a980e923f11afcdccf528199a3a2842c750476e975da7ab4f
