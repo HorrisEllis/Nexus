@@ -1,0 +1,15 @@
+field idea : idea id "idea.20ead4bf-43a0-492a-bd2e-157a85eafb6a-idea" uuid "3b61204d-2039-46c5-8e25-c967a4a26d00" {
+  uuid = "20ead4bf-43a0-492a-bd2e-157a85eafb6a"
+  slug = "crf-cie-eg-the-glue-that-holds-the-components-that"
+  text = "crf-cie-eg the glue that holds the components, that replaced utf-8 is what is supposed to be baked in the language automatically emerge and pillar would be an sdk right in the studio? like android does with android sdk to build apps?"
+  quotes = ["crf-cie-eg the glue that holds the components, that replaced utf-8 is what is supposed to be baked in the language automatically emerge and pillar would be an sdk right in the studio? like android does with android sdk to build apps?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797191803965
+  updatedAt = 1797191803965
+  said_on = "2026-12-13"
+}
