@@ -179,6 +179,15 @@ phases:
     supersedes: [CE1_the_compartment_machine, CE1a_cos_answers_on_a_route, CE2_the_shell_is_declared, CE3_the_handshake, CON8_nexus_server_hook]
     files: [cos/host, cos/compartment, cos/manager/server.js]
     interface: [route]
+    expanded_2026_12_13: >-
+      His, 2026-12-13, after "Each system needs to be its own" (Emerge moved to its own repository as its source): "Okay but then each system is
+      contained in compartment os. In its own compartment then managed by cos like a virtual machine. They aren't static. They can be moved,
+      ran, start, stopped." What exists for it (read 2026-12-13): every system walled by COS (CP1a, DONE 0.60.355); pause and resume (CP5b,
+      DONE 0.60.362 on Linux, Windows unproven); each system's core file joined to RAID's field and announced to COS (DB27, PARTLY). What this
+      phase adds by his words: the compartment is the system's machine, run like a virtual machine: started, stopped, run, and moved (to
+      another folder or machine) with its core, its data and its ledger, so a system is never pinned to where it was made. Emerge is the first
+      system made its own (its repository its source), so it is the first compartment to prove it. CS7_spawn_despawn_and_balance (shelved
+      2026-11-07 as one of his top-of-the-head ideas) is picked up here by his words, not written again.
     does: "every compartment's machine (process or VM), behind its wall, declared shell, reached only through its server.js and its interaction contract, the handshake verifying both; COS answers it on a route (DO6 does this for each Nexus system)"
     proof: "a fixture compartment and a Nexus system each started walled, their handshake from their contract, reached only by their door"
   CP2_the_window:
