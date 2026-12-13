@@ -9,18 +9,25 @@ intent: null
 summary: CP12_each_project_its_own_core_and_bus (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1797167282449
+exported_at: 1797168621478
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1797167282449
-lastSeenAt: 1797167282449
+firstSeenAt: 1797168621478
+lastSeenAt: 1797168621478
 fingerprint: null
 payload:
   id: CP12_each_project_its_own_core_and_bus
   map: docs/2026-11-01-the-compartment-phasemap.spec
   repo: null
   layer: null
-  status: MAPPED
+  status: >-
+    "REDUNDANT 2026-12-13, kept (§0.3): what it maps already exists. raid/core/field.eg (DB27,
+    0.60.831-0.60.833): the core is WARP 2's field; every module a node; its word expands only when
+    asked (nesting); discover(root, depth) hooks every core file under a root, and a new one
+    announces itself as a COS compartment; every ask crosses through CRF-CIE-EG and a refused one is
+    kept. raid/core/make_cores.eg writes the core files. His, 2026-12-13: \"It's what it does now.
+    Look at it. Stop mapping redundancy\". The coder mapped this before reading field.eg: the
+    mistake his rule names (\"Never build what exists\"); the text below is kept as written."
   files:
     - raid/core/make_cores.eg
     - raid/core/field.eg

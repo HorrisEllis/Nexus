@@ -270,7 +270,8 @@ phases:
       built: cos/ui (the import form's option), cos/manager/add-system (the option carried), idearium/repo (the ingest under the compartment).
 
   CP12_each_project_its_own_core_and_bus:
-    status: MAPPED
+    status: "REDUNDANT 2026-12-13, kept (§0.3): what it maps already exists. raid/core/field.eg (DB27, 0.60.831-0.60.833): the core is WARP 2's field; every module a node; its word expands only when asked (nesting); discover(root, depth) hooks every core file under a root, and a new one announces itself as a COS compartment; every ask crosses through CRF-CIE-EG and a refused one is kept. raid/core/make_cores.eg writes the core files. His, 2026-12-13: \"It's what it does now. Look at it. Stop mapping redundancy\". The coder mapped this before reading field.eg: the mistake his rule names (\"Never build what exists\"); the text below is kept as written."
+    status_before: MAPPED
     at: "2026-12-13"
     his_words: ["I want nexus, specifically cos to be able to give a clear line of seperate between projects and when use each core as an event bus. Then update the phasemaps to reflect new changes. (2026-12-13)", "each system builds from the core. each as module of the core. crf-cie-eg is the event bus for the modules. (2026-12-09)", "i want the core files made for each system. (2026-12-09)"]
     confirmed: "his, 2026-12-13, on the reading below: \"Yes the core is the foundation of any project.\" Still open (his): whether COS refuses a crossing that skips a way in, or only shows it."
