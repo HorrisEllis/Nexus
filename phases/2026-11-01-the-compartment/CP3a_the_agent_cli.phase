@@ -7,11 +7,11 @@ intent: null
 summary: CP3a_the_agent_cli (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1794032240123
+exported_at: 1797167282555
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794032240123
-lastSeenAt: 1794032240123
+firstSeenAt: 1797167282555
+lastSeenAt: 1797167282555
 fingerprint: null
 payload:
   id: CP3a_the_agent_cli
@@ -30,4 +30,4 @@ payload:
     - PD1_procedure_nodes_and_commands
   blocks: []
   spec: null
-  graph: 9d9596a200a6ae59
+  graph: 24f0becf0f283b05

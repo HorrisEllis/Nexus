@@ -7,11 +7,11 @@ intent: null
 summary: CP10_miniworlds (?) — 3 file(s)
 system: idearium
 tags: []
-exported_at: 1794551934997
+exported_at: 1797167282453
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794551934997
-lastSeenAt: 1794551934997
+firstSeenAt: 1797167282453
+lastSeenAt: 1797167282453
 fingerprint: null
 payload:
   id: CP10_miniworlds
@@ -30,4 +30,4 @@ payload:
     - CP9_cos_and_idearium_one_link
   blocks: []
   spec: null
-  graph: f9af251354638c08
+  graph: 88c55178681896b2

@@ -7,11 +7,11 @@ intent: null
 summary: CP6a_caps_priority_accounting (?) — 12 file(s)
 system: idearium
 tags: []
-exported_at: 1794551935030
+exported_at: 1797167282502
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1794551935030
-lastSeenAt: 1794551935030
+firstSeenAt: 1797167282502
+lastSeenAt: 1797167282502
 fingerprint: null
 payload:
   id: CP6a_caps_priority_accounting
@@ -39,4 +39,4 @@ payload:
     - MOD-CP-USAGE
     - MOD-CP-RESOURCES
   spec: cos/spec/compartment.spec
-  graph: fabdf5e0e28c6c11
+  graph: 448d2dc2d9008f6e
